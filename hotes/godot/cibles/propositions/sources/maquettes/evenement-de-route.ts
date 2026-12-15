@@ -13,7 +13,7 @@ const TRAJET: Trajet = { titre: 'La route d’Altdorf', de: 'Sept Rayons', vers:
 const ERINTANT: Arret = {
   ruban: 'Péripétie de la route', titre: 'Voyage éreintant !', ou: 'Sur la route d’Altdorf', jour: true, vignette: 'pont',
   texte: 'La route est bloquée. Un pont peut être effondré, une rivière bloquée ou une route inondée, ou quelque autre obstacle insurmontable. Un Personnage effectue un Test de Survie en extérieur Accessible (+20) pour trouver un bon itinéraire de substitution, sinon tout le monde arrive un jour plus tard avec un État Exténué.',
-  de: { valeur: 4, de: 'd10' },
+  de: 4,
 };
 const SINON = 'Sinon tout le monde arrive un jour plus tard avec un État Exténué.';
 /** Bjorn au Test de Survie en extérieur. */

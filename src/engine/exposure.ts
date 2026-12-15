@@ -5,7 +5,7 @@ import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { estLigneDeDR, CHAR_LABELS, type ActiveEffect, type LigneDeDR, type Combatant, type CharKey, type ItemInstance } from './types';
 import type { RNG } from './dice';
-import { COND, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
+import { COND, finDEffet, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
 import { entreeDeFait, type Applique } from './faits';
@@ -60,9 +60,9 @@ export const perilDExposition = (e: ActiveEffect): boolean => e.perilDExposition
 
 /** La mise à l'abri lève le péril mortel, le répit seul dissipe les pénalités. #6164 c.7652158286 */
 export function mettreALAbri(c: Combatant, cat: Catalogue): Applique {
-  const recueil: Applique = [];
-  removeActiveEffects(c, perilDExposition, recueil, cat);
-  return recueil;
+  const portes: Applique = [];
+  const echus = removeActiveEffects(c, perilDExposition, portes, cat);
+  return [...echus.map((e) => finDEffet(c, e)), ...portes];
 }
 
 /** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */

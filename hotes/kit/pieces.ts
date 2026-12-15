@@ -13,7 +13,7 @@ import { bascule } from './jet';
 import { esc, medaillon, moinsPlus, picto, plaque, rond, type Reglage } from './kit';
 import { filet, ligneDeListe, puce as puceDeListe, separateur } from './listes';
 import { champ } from './saisies';
-import { disque, rangDePas, reserves, sceau } from './marques';
+import { d10, disque, rangDePas, reserves, sceau } from './marques';
 import { defile, prose } from './pages';
 import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
 
@@ -64,6 +64,8 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
+/** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet. */
+const desDe = (valeur: string | null | undefined, taille?: 'grand') => `<span class="des-tires">${(valeur?.match(/\d+/g) ?? ['']).map((n) => d10(n, taille)).join('')}</span>`;
 /** Un geste qui tire au dé, en petite plaque. */
 const plaqueAuDe = (b: Bouton, d: DessinsDeLHote) => plaque(esc(b.libelle), gesteDuBouton(b), { icone: d.icone('navigation/d20'), taille: 'petite', fermee: b.refus !== null });
 /** Les gains d'une page (`gain/<part>`), chacun un compte. */
@@ -162,15 +164,15 @@ export const PIECES = {
     const options = els.flatMap(valeursDe);
     return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.map((b) => optionDe(b, d)).join('')}</div>`;
   },
-  /** Le tirage : le sceau des dés, la rubrique, le geste qui tire et son gain ; sans lui, ce qu'il reste à répartir des
+  /** Le tirage : le dé d'avant le jet, la rubrique, le geste qui tire et son gain ; sans lui, ce qu'il reste à répartir des
    *  éléments qui se règlent et leurs bornes. */
-  tirage: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
+  tirage: (els: readonly Element[], p: MotsDeLaPiece, _d: DessinsDeLHote) => {
     const tirer = els.find((e): e is Bouton => e.type === 'bouton');
     const pages = els.map(pageDe);
     const reparti = pages.map((x) => parId(x?.elements, 'jauge', 'reste')).find((j) => j);
     const bornes = pages.map((x) => parId(x?.elements, 'ligne', 'bornes')).find((l) => l);
     if (tirer) {
-      return `<div class="tirage-c">${sceau(d.icone('navigation/des'), 'moyen')}<div class="l">${rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') })}</div>${plaque(esc(tirer.page?.nom ?? tirer.libelle), gesteDuBouton(tirer), { prix: pucesDe(tirer.page?.elements, 'gain/').map((g) => esc(texteDe(g))).join(' '), taille: 'petite', fermee: tirer.refus !== null })}</div>`;
+      return `<div class="tirage-c">${desDe(null)}<div class="l">${rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') })}</div>${plaque(esc(tirer.page?.nom ?? tirer.libelle), gesteDuBouton(tirer), { prix: pucesDe(tirer.page?.elements, 'gain/').map((g) => esc(texteDe(g))).join(' '), taille: 'petite', fermee: tirer.refus !== null })}</div>`;
     }
     return reparti ? `<div class="tirage-c">${reste(reparti, reparti.courant ? 'cire' : 'or')}${bornes ? glose({ texte: esc(bornes.texte) }) : ''}</div>` : '';
   },
@@ -184,7 +186,7 @@ export const PIECES = {
   /** Chaque Talent acquis en ligne cochée, en deux colonnes, sous la rubrique de la place. */
   acquis: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) =>
     `${rubrique({ texte: esc(p.rubrique ?? '') })}<div class="deux">${els.map((e) => ligneDeListe({ marque: rond(d.icone('interface/fait'), 'Fait', '', 'menu', { arme: true, marque: true }), nom: nomPrecise(pageDe(e)), cle: esc(pageDe(e)?.nom ?? ''), fin: `<span class="raison">${MOTS.acquis}</span>` })).join('')}</div>`,
-  /** Les Talents tirés, sous leur compte au dé de leur table : chacun son jet au sceau, son nom, son état, son
+  /** Les Talents tirés, sous leur compte au dé de leur table : chacun son jet au dé, son nom, son état, son
    *  utilisation (à la cire tant qu'elle reste à préciser) et sa relance ; chacun se presse, ce qui ouvre son détail ;
    *  avant le dé, le geste qui les tire. */
   tires: (els: readonly Element[], _p: MotsDeLaPiece, d: DessinsDeLHote, pressee: string | undefined) => {
@@ -196,18 +198,18 @@ export const PIECES = {
       const relance = suite('relance');
       const utilisation = suite('utilisation');
       const aPreciser = !!utilisation && !valeursDe(utilisation).some((b) => b.presse);
-      return `<div class="tire" ${presse(t, t.id === pressee)}>${sceau(esc(parId(page?.elements, 'puce', 'de')?.valeur ?? ''), 'petit')}${ligneDeListe({ nom: nomPrecise(page), cle: esc(page?.nom ?? ''), precision: t.valeur ? esc(t.valeur) : '', choisie: t.id === pressee,
+      return `<div class="tire" ${presse(t, t.id === pressee)}>${desDe(parId(page?.elements, 'puce', 'de')?.valeur)}${ligneDeListe({ nom: nomPrecise(page), cle: esc(page?.nom ?? ''), precision: t.valeur ? esc(t.valeur) : '', choisie: t.id === pressee,
         fin: `${utilisation ? etiquette({ texte: `${MOTS.utilisation} ${picto(d.icone('interface/chevron-droit'), 12, '', 2)}`, variante: 'pastille', teinte: aPreciser ? 'cire' : '' }) : ''}${relance?.type === 'bouton' ? plaque(esc(relance.libelle), gesteDuBouton(relance), { taille: 'petite' }) : ''}` })}</div>`;
     };
     return `${rubrique({ texte: MOTS.tires(tires.length, esc(parId(pageDe(tires[0])?.elements, 'puce', 'de')?.libelle ?? '')) })}${tires.map(tire).join('')}`;
   },
-  /** La bourse tombée : le dé au sceau maître, son libellé, la somme, le Statut et sa formule ; avant elle, le tirage. */
+  /** La bourse tombée : ses dés, en grand, son libellé, la somme, le Statut et sa formule ; avant elle, le tirage. */
   bourse: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const jet = els.find((e): e is Jet => e.type === 'jet');
     if (!jet) return PIECES.tirage(els, p, d);
     const [du, statut] = ['de', 'statut'].map((id) => parId(jet.page?.elements, 'puce', id));
     const formule = parId(jet.page?.elements, 'ligne', 'formule');
-    return `<div class="tirage">${sceau(esc(du?.valeur ?? ''), 'maitre')}<div class="col">${rubrique({ texte: esc(jet.libelle) })}<span class="somme chiffres">${esc(jet.resultat ?? '')}</span>${statut ? rubrique({ texte: `${esc(statut.libelle)}${separateur()}${esc(statut.valeur ?? '')}`, note: esc(formule?.texte ?? '') }) : ''}</div></div>`;
+    return `<div class="tirage">${desDe(du?.valeur, 'grand')}<div class="col">${rubrique({ texte: esc(jet.libelle) })}<span class="somme chiffres">${esc(jet.resultat ?? '')}</span>${statut ? rubrique({ texte: `${esc(statut.libelle)}${separateur()}${esc(statut.valeur ?? '')}`, note: esc(formule?.texte ?? '') }) : ''}</div></div>`;
   },
   /** Chaque dotation de la place : son origine, chaque objet en ligne (son nom, sa spécialisation, sa note ; l'option choisie d'un choix,
    *  « Choisi »). */
@@ -224,13 +226,13 @@ export const PIECES = {
     return `${sexe ? teteDeListe(rubrique({ texte: esc(sexe.libelle) }), `<div class="plaques">${sexe.valeurs.map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.presse, taille: 'petite' })).join('')}</div>`) : ''}
       ${teteDeListe(rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') }), tirages)}${nom ? ligneEcrite(nom, '', d) : ''}`;
   },
-  /** Sous la rubrique et la note de la place, le geste qui tire le physique ; chaque trait tiré, son jet au sceau, son
+  /** Sous la rubrique et la note de la place, le geste qui tire le physique ; chaque trait tiré, son jet au dé, son
    *  nom et le dé de sa table, sa valeur. */
   physique: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const tirer = els.find((e): e is Bouton => e.type === 'bouton');
     const trait = (x: Puce) => {
       const du = parId(x.page?.elements, 'puce', 'de');
-      return `<div class="mesure">${sceau(esc(du?.valeur ?? ''), 'moyen')}${ligne({ libelle: `${esc(x.libelle)} ${glose({ texte: esc(du?.libelle ?? '') })}`, valeur: esc(x.valeur ?? ''), variante: 'empilee' })}</div>`;
+      return `<div class="mesure">${desDe(du?.valeur)}${ligne({ libelle: `${esc(x.libelle)} ${glose({ texte: esc(du?.libelle ?? '') })}`, valeur: esc(x.valeur ?? ''), variante: 'empilee' })}</div>`;
     };
     return `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') }), tirer ? plaqueAuDe(tirer, d) : '')}
         <div class="physique">${els.filter((e): e is Puce => e.type === 'puce').map(trait).join('')}</div>`;
@@ -252,7 +254,7 @@ export const PIECES = {
   ecrit: (els: readonly Element[]) => els.filter((e): e is Puce => e.type === 'puce').map((e) => `${rubrique({ texte: esc(e.libelle) })}<div class="motivation" data-texte="${esc(e.id)}">${esc(e.valeur ?? '')}</div>`).join(''),
   /** Les éléments rendus par le kit (`dessinerLesElements`). */
   elements: (els: readonly Element[], _p: MotsDeLaPiece, d: DessinsDeLHote) => dessinerLesElements(els, d),
-  /** Un jet tombé : son résultat au sceau maître, son libellé et la note de la place, l'option pressée des choix et ses
+  /** Un jet tombé : son résultat au dé, en grand, son libellé et la note de la place, l'option pressée des choix et ses
    *  gains, sans choix ce qu'il a tiré (son détail) et le gain de la place, coché tant qu'il le vaut, la note de sa
    *  page ; avant lui, le tirage. */
   jet: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
@@ -262,17 +264,17 @@ export const PIECES = {
     const note = parId(jet.page?.elements, 'ligne', 'note');
     const gain = pucesDe(els, '').map((g) => compte(esc(texteDe(g)), 'or')).join('');
     const tire = !garde && jet.detail ? ligneDeListe({ marque: puceDeListe(gain ? d.icone('interface/fait') : undefined), nom: esc(jet.detail), cle: 'tiré au dé', fin: gain, choisie: !!gain }) : '';
-    return `<div class="tirage">${sceau(esc(jet.resultat ?? ''), 'maitre')}<div class="col">${rubrique({ texte: esc(jet.libelle), note: esc(p.note ?? '') })}
+    return `<div class="tirage">${desDe(jet.resultat, 'grand')}<div class="col">${rubrique({ texte: esc(jet.libelle), note: esc(p.note ?? '') })}
         ${garde ? optionDe(garde, d) : tire}${note ? glose({ texte: esc(note.texte) }) : ''}</div></div>`;
   },
-  /** Des jets tombés qui offrent plusieurs tirées : le sceau des dés, leur libellé et leurs résultats ; dessous, chaque
+  /** Des jets tombés qui offrent plusieurs tirées : leurs dés, chacun son résultat, et leur libellé ; dessous, chaque
    *  tirée en pastille (la choisie au laiton) et les gestes d'après le premier, puis le premier geste, qui relance, en
    *  plaque ; avant eux, le tirage. */
   tirees: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const jet = els.find((e): e is Jet => e.type === 'jet');
     if (!jet) return PIECES.tirage(els, p, d);
     const [relance, ...suites] = els.filter((e): e is Bouton => e.type === 'bouton');
-    return `<div class="tirage-c">${sceau(d.icone('navigation/des'), 'moyen')}<div class="l">${rubrique({ texte: esc(jet.libelle), note: `<span class="chiffres">${esc(jet.resultat ?? '')}</span>` })}</div></div>
+    return `<div class="tirage-c">${desDe(jet.resultat)}<div class="l">${rubrique({ texte: esc(jet.libelle) })}</div></div>
       <div class="tirees"><div class="pills">${[...els.flatMap(valeursDe), ...suites].map((b) => pastilleDe(b, 'pastille')).join('')}</div>${relance ? plaque(esc(relance.libelle), gesteDuBouton(relance), { taille: 'petite', fermee: relance.refus !== null }) : ''}</div>`;
   },
   /** Chaque geste qui s'allume ou s'éteint, en bascule. */
@@ -295,12 +297,12 @@ export const PIECES = {
     const hors = parId(page?.elements, 'puce', 'horsDuPlafond');
     return `<div class="comptes">${reparti ? reste(reparti, 'or') : ''}${plafond ? glose({ texte: esc(plafond.texte) }) : ''}</div>${hors ? `<div class="comptes">${pointsDEspece(hors)}${glose({ texte: esc(hors.valeur ?? '') })}</div>` : ''}`;
   },
-  /** Sous le filet, chaque table que la page d'un jet porte : son sceau vide, son libellé et la note de sa page, chaque
+  /** Sous le filet, chaque table que la page d'un jet porte : son dé d'avant le jet, son libellé et la note de sa page, chaque
    *  valeur en pastille à sa plage, la pressée au laiton. */
   tables: (els: readonly Element[], _p: MotsDeLaPiece) => els.flatMap((e) => (e.type === 'jet' ? e.page?.elements ?? [] : [])).filter((e): e is Choix => e.type === 'choix').map((c) => {
     const note = parId(c.page?.elements, 'ligne', 'note');
     const pastille = (b: Bouton) => etiquette({ texte: `<b class="chiffres">${esc(parId(b.page?.elements, 'puce', 'plage')?.valeur ?? '')}</b>${esc(b.page?.nom ?? b.libelle)}`, variante: 'pastille', teinte: b.presse ? 'or' : '' });
-    return `${filet({ fondu: true, losange: true })}<div class="variante">${sceau('', 'petit', { etat: 'vide' })}${rubrique({ texte: esc(c.libelle), note: note ? esc(note.texte) : '' })}<div class="pills">${c.valeurs.map(pastille).join('')}</div></div>`;
+    return `${filet({ fondu: true, losange: true })}<div class="variante">${desDe(null)}${rubrique({ texte: esc(c.libelle), note: note ? esc(note.texte) : '' })}<div class="pills">${c.valeurs.map(pastille).join('')}</div></div>`;
   }).join(''),
 };
 
@@ -312,7 +314,7 @@ const noteDeLObjet = (o: Element, choisi: string) => (o.type === 'bouton' ? (o.p
 const caseDe = (e: Element, pressee: Element | undefined, d: DessinsDeLHote, sePresse = false) => {
   const els = pageDe(e)?.elements;
   const [origine, points, du] = ['origine', 'points', 'de'].map((id) => parId(els, 'puce', id));
-  const porte = origine ? `<span class="pts" data-bulle="${esc(origine.libelle)}"><span>${esc(origine.libelle)}</span></span>` : points ? `<span class="pts nb">${esc(texteDe(points))}</span>` : du ? `<span class="pts">${sceau(esc(texteDe(du)), 'petit')}</span>` : '';
+  const porte = origine ? `<span class="pts" data-bulle="${esc(origine.libelle)}"><span>${esc(origine.libelle)}</span></span>` : points ? `<span class="pts nb">${esc(texteDe(points))}</span>` : du ? `<span class="pts de">${desDe(texteDe(du))}</span>` : '';
   const valeur = parId(els, 'puce', 'valeur') ?? (e.type === 'puce' ? e : undefined);
   return caseDeCarac({ abr: 'libelle' in e ? e.libelle : '', sur: porte, valeur: esc(valeur ? texteDe(valeur) : ''), sous: points ? moinsPlus('', reglageDe(valeursDe(e), d)) : '', marquee: e === pressee, ...(sePresse ? { attrs: presse(e, e === pressee) } : {}) });
 };
@@ -403,7 +405,7 @@ export const DETAILS = {
     const nom = esc(page?.nom ?? '');
     return `${profilEnCases(els.map((e) => caseDe(e, pressee, d, true)).join(''))}
         ${titre({ texte: nom, cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page?.elements, 'ligne', 'sous')?.texte ?? '') })}
-        ${jets.length ? `${rubrique({ texte: `${MOTS.jet} ${de(nom)}`, note: MOTS.echange })}<div class="jets">${jets.map((j) => `<div class="jet${j.presse ? ' pris' : ''}" ${gesteDuBouton(j)}>${sceau(esc(j.page?.nom ?? ''), 'petit')}<i>${esc(parId(j.page?.elements, 'puce', 'carac')?.libelle ?? '')}</i></div>`).join('')}</div>`
+        ${jets.length ? `${rubrique({ texte: `${MOTS.jet} ${de(nom)}`, note: MOTS.echange })}<div class="jets">${jets.map((j) => `<div class="jet${j.presse ? ' pris' : ''}" ${gesteDuBouton(j)}>${desDe(j.page?.nom)}<i>${esc(parId(j.page?.elements, 'puce', 'carac')?.libelle ?? '')}</i></div>`).join('')}</div>`
     : texte ? `${filet({ fondu: true, losange: true })}${proseDeLaPage([texte], 'texte de la caractéristique', d)}` : ''}
         <div class="faits pied">${pucesDe(page?.elements, 'fait/').map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>`;
   },

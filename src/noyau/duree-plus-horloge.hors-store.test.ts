@@ -13,7 +13,7 @@ import { poserLaPrierePnj, SOEUR, sansPriere } from './pnjPriant.testkit';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { runDailyUpkeep } from './upkeep';
-import { t } from '../i18n';
+import { FIN } from '../engine/journal.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../engine/flowCore';
 import type { Scene } from './monde/scene';
@@ -132,7 +132,7 @@ describe('au repos, une fin d’effet d’horloge à Test rend la main avant la 
     expect(effetsDe(banc, 'h'), 'le Round 5 n’a pas encore décompté le témoin').toEqual([['Témoin', 56, false]]);
     banc.setState({ gameTime: t0 + MINUTES_PER_DAY });
     const bilan = runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => entree);
-    expect(bilan).toContainEqual(expect.objectContaining({ texte: t('upkeep.fades', { name: 'h', what: 'Veille' }) }));
+    expect(bilan).toContainEqual(FIN(banc.getState().party[0], 'Veille'));
   });
 });
 

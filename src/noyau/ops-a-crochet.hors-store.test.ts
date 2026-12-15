@@ -47,6 +47,20 @@ describe('zone d’un sort lancé par `castSpell` forcerLaReussite (#5676)', () 
     effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'heal', amount: 1 }] }] } },
   };
 
+  it('C9c : la pose de la zone d’un sort se dit par sa zone, nommée par le sort, ses Rounds et sa vue bloquée (#6926)', () => {
+    const mur = { ...sort, id: 'sort-de-la-fixture-6926', label: 'Mur (fixture)', duration: { kind: 'rounds', value: 3 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', blocksLoS: true }] } } } satisfies EntreeVivante<EntreeDuDataset<'spells'>>;
+    const base = catalogueDuBanc();
+    const catalogue = catalogueDeTest({ ...livreDe(base), [fichierDesSorts]: [...collectionDuCatalogue('spells', base), mur] });
+    const lanceur = combattantDeTest({ id: 'lanceur', kind: 'heros', pos: { x: 2, y: 2 } });
+    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 6, y: 2 } });
+    const banc = ouvrirLeBanc({ catalogue, etat: bataille([lanceur, cible]) });
+    const garanti = { kind: 'effet', effet: { type: 'castSpell', casterId: lanceur.id, sort: { id: mur.id }, targetId: cible.id, mode: 'forcerLaReussite' } } as unknown as Flow;
+    jouerFlowEntier(runFlow(banc.getState, banc.setState, garanti));
+    const entrees = [...(banc.getState().battle?.log ?? []).map((e) => e.entree), ...banc.getState().journal];
+    expect(entrees.filter((e) => e.sorte === 'zone'))
+      .toEqual([{ sorte: 'zone', zone: { entite: { kind: 'sort', id: mur.id }, libelle: 'Mur (fixture)' }, issue: 'posee', rounds: 3, bloqueLaVue: true }]);
+  });
+
   it('la zone du sort se pose à son ancrage', () => {
     const base = catalogueDuBanc();
     const catalogue = catalogueDeTest({ ...livreDe(base), [fichierDesSorts]: [...collectionDuCatalogue('spells', base), sort] });

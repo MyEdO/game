@@ -3,7 +3,7 @@
  * `(get, set)` que combatFlow : équipement (équiper/transférer), avancement PX
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeGeste, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { Combatant, CharKey, CHAR_LABELS, ItemInstance, MAINS, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -174,7 +174,6 @@ import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
-import type { SansMarqueNonAffichable } from '../i18n/playerText';
 
 /** Contexte carrière d'un héros : niveaux, emplacements achetables, désignations. LDB 07 ; CRB 045 l.58 */
 function careerCtx(hero: Combatant, cat: Catalogue) {
@@ -211,11 +210,11 @@ function isCompleted(hero: Combatant, cat: Catalogue): boolean {
 }
 
 /** Pose `equipped` à `porte` sur un item d'un porteur (héros OU possession, #620) en place : le porter retire d'abord
- *  les conflits de port (armure de même couche, autre cape — LDB 63, échange façon jeu vidéo, journalisé).
- *  `items` est muté EN PLACE (référence du porteur clone) — le retour n'est que le message. */
+ *  les conflits de port (armure de même couche, autre cape — LDB 63, échange façon jeu vidéo), dont le geste `troquer`
+ *  du porteur `acteur` est le retour. `items` est muté EN PLACE (référence du porteur clone). */
 export function applyEquip(
   porteur: { items: ItemInstance[] } & Partial<Pick<Combatant, 'loadouts'>>,
-  uid: string, porte: boolean, label: SansMarqueNonAffichable, cat: Catalogue = catalogueDuProcessus(),
+  uid: string, porte: boolean, acteur: Designe, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal | null {
   let msg: EntreeDuJournal | null = null;
   const it = porteur.items.find((i) => i.uid === uid);
@@ -224,7 +223,8 @@ export function applyEquip(
     it.inside = undefined; // on ne porte pas un objet rangé dans un sac : il en sort d'abord
     const out = equipConflicts(porteur, it, cat);
     for (const o of out) o.equipped = false;
-    if (out.length) msg = ligneDeTexte(t('pf.swapLayer', { name: label, out: out.map((o) => o.label).join(' + '), item: it.label }));
+    const [premier, ...autres] = out;
+    if (premier) msg = entreeDeGeste(acteur, { verbe: 'troquer', objet: objetTenu(it), contre: [objetTenu(premier), ...autres.map((o) => objetTenu(o))] });
   }
   it.equipped = porte;
   return msg;
@@ -270,7 +270,7 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
     if (carrier.kind === 'heros') {
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
-        msg = applyEquip({ items: clone.items ??= [], loadouts: clone.loadouts }, uid, porte, nomDe(clone), cat);
+        msg = applyEquip({ items: clone.items ??= [], loadouts: clone.loadouts }, uid, porte, { id: clone.id, nom: nomDe(clone) }, cat);
         recomputeLoadout(clone, cat);
         return clone;
       });
@@ -279,7 +279,7 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
       possessions: s.possessions.map((p) => {
         if (p.uid !== carrierId) return p;
         const clone: Possession = structuredClone(p);
-        msg = applyEquip(clone, uid, porte, possessionLabel(clone, cat), cat);
+        msg = applyEquip(clone, uid, porte, { id: clone.uid, nom: possessionLabel(clone, cat) }, cat);
         return clone;
       }),
     };
@@ -289,22 +289,22 @@ export function equiperLObjet(get: Get, set: Set, uid: string, porte: boolean): 
 
 /** Range (`containerUid` non-null) ou sort (null) un objet d'un PORTEUR d'un contenant (LDB 64). Ranger
  *  vérifie la capacité (`canStow`) et met l'objet à l'état « rangé » (ni porté ni tenu) ; sortir le remet
- *  en vrac. Renvoie l'entrée du mouvement, ou le refus de capacité (`refus`, que l'appelant dit par
+ *  en vrac. Renvoie le geste `ranger` ou `sortir` du porteur `acteur`, ou le refus de capacité (`refus`, que l'appelant dit par
  *  `refuserGeste`) ; `items` muté EN PLACE. */
 function applyStow(
-  items: ItemInstance[], uid: string, containerUid: string | null, label: SansMarqueNonAffichable, cat: Catalogue,
+  items: ItemInstance[], uid: string, containerUid: string | null, acteur: Designe, cat: Catalogue,
 ): { moved: true; msg: EntreeDuJournal } | { moved: false; refus: string | null } {
   const it = items.find((i) => i.uid === uid);
   if (!it) return { moved: false, refus: null };
   if (containerUid) {
-    if (!canStow({ items }, it, containerUid, cat)) return { moved: false, refus: t('pf.stowTooBig', { name: label, item: it.label }) };
+    if (!canStow({ items }, it, containerUid, cat)) return { moved: false, refus: t('pf.stowTooBig', { name: acteur.nom, item: it.label }) };
     const bag = items.find((i) => i.uid === containerUid);
     it.inside = containerUid; // rangé : ni porté ni tenu
     it.equipped = false;
-    return { moved: true, msg: ligneDeTexte(t('pf.stow', { name: label, item: it.label, bag: bag ? t('pf.fragInBag', { bag: bag.label }) : '' })) };
+    return { moved: true, msg: entreeDeGeste(acteur, { verbe: 'ranger', objet: objetTenu(it), ...(bag ? { dans: objetTenu(bag) } : {}) }) };
   }
   it.inside = undefined; // sorti du sac (remis en vrac)
-  return { moved: true, msg: ligneDeTexte(t('pf.unstow', { name: label, item: it.label })) };
+  return { moved: true, msg: entreeDeGeste(acteur, { verbe: 'sortir', objet: objetTenu(it) }) };
 }
 
 /** Même patron qu'`equiperLObjet` (clone + recomputeLoadout réservé au héros) — porteur héros OU possession. */
@@ -321,7 +321,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
         clone.items ??= [];
-        r = applyStow(clone.items, uid, containerUid, nomDe(clone), cat);
+        r = applyStow(clone.items, uid, containerUid, { id: clone.id, nom: nomDe(clone) }, cat);
         if (!r.moved) return h; // capacité insuffisante ou item introuvable : aucune mutation, pas de recompute
         recomputeLoadout(clone, cat);
         return clone;
@@ -331,7 +331,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
       possessions: s.possessions.map((p) => {
         if (p.uid !== carrierId) return p;
         const clone: Possession = structuredClone(p);
-        r = applyStow(clone.items, uid, containerUid, possessionLabel(clone, cat), cat);
+        r = applyStow(clone.items, uid, containerUid, { id: clone.uid, nom: possessionLabel(clone, cat) }, cat);
         return r.moved ? clone : p;
       }),
     };
@@ -439,7 +439,8 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const { patch, faits } = patchDuTransfert(state, [{ de: fromCarrierId, vers: toCarrierId, lot: lotDeLObjet(fromItems, uid) }], cat, { libelle: t('pf.don') });
   set(patch);
   const rangement = !faits.some((e) => e.sorte === 'fait' && e.fait.genre === 'possession');
-  get().ecrireAuJournal(rangement ? [ligneDeTexte(t('pf.give', { from: nomDuPorteur(from, cat), item: item.label, to: nomDuPorteur(to, cat) })), ...faits] : faits);
+  const don = entreeDeGeste({ id: fromCarrierId, nom: nomDuPorteur(from, cat) }, { verbe: 'transmettre', objet: objetTenu(item), a: { id: toCarrierId, nom: nomDuPorteur(to, cat) } });
+  get().ecrireAuJournal(rangement ? [don, ...faits] : faits);
 }
 
 /** #2967 */

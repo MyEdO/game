@@ -22,6 +22,8 @@ import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { texteDe } from '../engine/journal.testkit';
+import { ligneDeTexte } from '../engine/journal';
+import { t } from '../i18n';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
@@ -120,7 +122,9 @@ describe('Poursuite — l’exemple canonique du Source (LDB 15 l.98-102)', () =
     // Étape 3 : 0 − 3 = −3 → Distance −1, les Personnages rattrapent (l.100).
     expect(deltas().manche).toBe(-3);
     // Le camp PNJ poursuivi sacrifie son plus lent (DR 0) — pas de fenêtre : il est tenu par le jeu.
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('abandonnent Cultiste 1'))).toBe(true);
+    expect(banc.getState().journal).toContainEqual({
+      sorte: 'geste', acteur: null, geste: { verbe: 'poursuite', choix: 'abandonner', camp: 'adversaires', retardataire: { id: 'foe-1', nom: 'Cultiste 1' } },
+    });
     // (b) le GROUPE poursuit : c'est LUI qui décide qui s'arrête — Sigrid, comme au Source.
     const choix = banc.getState().pendingCascade!.participants[0];
     expect(choix.options?.map((o) => o.key)).toEqual([`arreter:${sigrid.id}`, `arreter:${eichengard.id}`, 'ignorer']);
@@ -169,6 +173,22 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     expect(p.distance).toBe(1 + d.recalcul); // recalculée depuis la Distance d'AVANT la manche
   });
 
+  it('(a)+(b) le journal après le choix : la voie du groupe, celle du poursuivant, puis le recalcul, une seule voix chacune (C17)', () => {
+    banc.getState().ensemencerLeTirage(4);
+    const [a, b, c] = heroes();
+    banc.setState({ sequence: pursuitSeq({ distance: 1, foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
+    closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: a.id, sl: drFixe(-6) }, { id: b.id, sl: drFixe(2) }, { id: c.id, sl: drFixe(3) }]));
+    const n = banc.getState().journal.length;
+    banc.getState().jetRegler('cascade', 'choix', 'sacrifier', banc.getState().pendingCascade!.participants[0].id);
+    banc.getState().jetValider('cascade');
+    const alix = { id: a.id, nom: 'Alix' };
+    expect(banc.getState().journal.slice(n)).toEqual([
+      { sorte: 'geste', acteur: null, geste: { verbe: 'poursuite', choix: 'abandonner', camp: 'groupe', retardataire: alix } },
+      { sorte: 'geste', acteur: { id: 'foe-1', nom: 'Cavalier' }, geste: { verbe: 'poursuite', choix: 'affronter', camp: 'adversaires', retardataire: alix } },
+      ligneDeTexte(t('pursuit.recompute', { who: 'Alix', delta: '+2', distance: 3, evasion: 10 })),
+    ]);
+  });
+
   it('(b) camp PNJ poursuivant : le plus lent des poursuivants s’arrête, les autres continuent', () => {
     banc.getState().ensemencerLeTirage(4);
     const [a, b, c] = heroes();
@@ -183,7 +203,9 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     banc.getState().jetValider('cascade');
     const p = pursuitOf(banc.getState())!;
     expect(p.foes.map((f) => f.label), 'le poursuivant le plus lent quitte la chasse').toEqual(['Cavalier vif']);
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('Trainard s’arrête pour affronter Alix'))).toBe(true);
+    expect(banc.getState().journal).toContainEqual({
+      sorte: 'geste', acteur: { id: 'foe-2', nom: 'Trainard' }, geste: { verbe: 'poursuite', choix: 'affronter', camp: 'adversaires', retardataire: { id: a.id, nom: 'Alix' } },
+    });
   });
 
   it('(c) le retardataire qui n’est PAS une cible prioritaire est purement et simplement IGNORÉ', () => {
@@ -202,7 +224,9 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     const p = pursuitOf(banc.getState())!;
     expect(p.foes, 'aucun poursuivant ne s’arrête pour un retardataire sans intérêt').toHaveLength(1);
     expect(p.retires).toEqual([a.id]);
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('n’est pas une cible prioritaire'))).toBe(true);
+    expect(banc.getState().journal).toContainEqual({
+      sorte: 'geste', acteur: null, geste: { verbe: 'poursuite', choix: 'ignorer', camp: 'adversaires', retardataire: { id: a.id, nom: 'Alix' } },
+    });
   });
 
   it('(b)+(c) quand c’est le GROUPE qui poursuit, la décision est une FENÊTRE : qui s’arrête, ou ignorer', () => {

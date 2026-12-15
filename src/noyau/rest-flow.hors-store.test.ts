@@ -41,7 +41,6 @@ import { setCadence } from '../engine/cadence';
 import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -233,7 +232,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     expect(bandeValidee('cauchemar', h, false)).toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 1 } }]);
   });
 
-  it('avec une TENTE dans le paquetage : pas d’Exposition par nuit difficile (note de campement au journal)', () => {
+  it('avec une TENTE dans le paquetage : pas d’Exposition par nuit difficile (le geste du groupe qui la monte, au journal)', () => {
     const sc = emptyScene('scene-test', 10, 10);
     sc.weather = { id: 'pluie' };
     banc.setState({ scene: sc });
@@ -243,7 +242,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
     expect(cas.participants.some((s) => s.kind === 'exposition-nocturne')).toBe(false); // tente → 0 Test difficile
-    expect(banc.getState().journal.filter((e) => /tente/i.test(texteDe(e))), 'la note de campement, une fois au journal').toHaveLength(1);
+    expect(banc.getState().journal.filter((e) => e.sorte === 'geste'), 'le geste du groupe, une fois au journal').toEqual([{ sorte: 'geste', acteur: null, geste: { verbe: 'monterLaTente' } }]);
   });
 });
 

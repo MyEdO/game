@@ -3,12 +3,14 @@ import { expect } from 'vitest';
 import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
 import type { FaitApplique, MitigationDesBlessures, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
-import type { CharKey, HitLocation } from './types';
+import type { CharKey, Combatant, EffectSource, HitLocation } from './types';
 import type { ToucheDuCoup } from './combat';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import { nomDe } from './nom';
+import { campOf } from './relations';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 /** La prose d'une entrée : le texte d'une `ligne` ou d'une `narration`, la chaîne vide pour les autres, qui n'en ont pas ;
  *  `undefined` sans entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
@@ -20,7 +22,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
     case 'ligne': case 'narration': return e.texte;
     case 'plaie': return '';
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'geste': return '';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'zone': case 'geste': return '';
     case 'chirurgie': return '';
     default: { const jamais: never = e; return jamais; }
   }
@@ -32,7 +34,18 @@ export const donneeDe = (e: EntreeDuJournal): string | FaitApplique | CodexTarge
   (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.fait : e.sorte === 'donnee' ? e.cible : e.sorte === 'critique' || e.sorte === 'critiqueDeNavire' || e.sorte === 'critiqueDeStructure' ? e.critique : e);
 
 /** L'op que pose une entrée `fait` de genre `effet` ; `undefined` pour toute autre entrée. */
-export const opPoseeDe = (e: EntreeDuJournal): OpAppliquee | undefined => (e.sorte === 'fait' && e.fait.genre === 'effet' && e.fait.valeur > 0 ? e.fait.op : undefined);
+export const opPoseeDe = (e: EntreeDuJournal): OpAppliquee | undefined => (e.sorte === 'fait' && e.fait.genre === 'effet' && 'op' in e.fait && e.fait.valeur > 0 ? e.fait.op : undefined);
+
+/** L'entrée de la fin de l'effet de libellé `libelle` que porte `c`, posé par `entite`. */
+export const FIN = (c: Pick<Combatant, 'id' | 'label' | 'kind'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
+  ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: -1 } });
+
+/** L'entrée de la prolongation d'un Round de l'effet de libellé `libelle` que porte `c`, posé par `entite`. LDB 47 l.311 */
+export const PROL = (c: Pick<Combatant, 'id' | 'label' | 'kind'>, libelle: string, entite?: EffectSource): EntreeDuJournal =>
+  ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: 0, duree: { rounds: 1 } } });
+
+/** Vrai pour l'entrée d'une fin ou d'une prolongation d'effet actif (`FIN`, `PROL`). */
+export const estUneFinDEffet = (e: EntreeDuJournal): boolean => e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait;
 
 /** Les Blessures critiques que portent `entrees` (entrées `critique`), dans leur ordre. */
 export const critiquesDe = (entrees: readonly EntreeDuJournal[]): CritiqueDuCombattant[] =>
@@ -90,6 +103,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'sansObjet': case 'differe': return e.nom;
     case 'refus': return e.raison.motif === 'pose' ? e.raison.navire : 'qui' in e.raison ? e.raison.qui ?? '' : '';
     case 'consequencePerdue': return sourceEnClair(e.source);
+    case 'zone': return sourceEnClair(e.zone);
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;
     case 'chirurgie': return e.phase === 'interruption' ? e.soignant : `${e.soignant} ${e.patient}`;
     case 'geste': return [e.acteur?.nom, 'cible' in e.geste ? e.geste.cible?.nom : undefined].filter((x) => x != null).join(' ');

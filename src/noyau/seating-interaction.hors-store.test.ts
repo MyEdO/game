@@ -4,7 +4,7 @@
  * EXACT, l'unicité de l'occupant sur la dernière place, et les libérations de la marche.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import { emptyScene, type Scene } from './monde/scene';
 import { assignSeat, seatPoseOf, seatSlotsOf, type SeatOccupant } from './monde/seating';
@@ -56,6 +56,11 @@ function poser(pos: { x: number; y: number }, seatAssignments?: Scene['seatAssig
 const poseDuMeneur = () => seatPoseOf(banc.getState().scene!, MENEUR, CAT);
 const dernierJournal = () => { const j = banc.getState().journal; return texteDe(j[j.length - 1]) ?? ''; };
 const journalEntier = () => banc.getState().journal.map((e) => texteDe(e)).join(' | ');
+const derniereEntree = () => banc.getState().journal.slice(-1)[0];
+/** Le geste du meneur `h` qui prend place ou se lève. */
+const DU_MENEUR = (verbe: 'sAsseoir' | 'seLever') => ({ sorte: 'geste', acteur: { id: 'h', nom: 'H' }, geste: { verbe } });
+/** Le geste du groupe qui prend l'offre `Fouiller` de la table, décor sans nom. */
+const FOUILLE_PRISE = { sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Fouiller' } };
 const occupants = (sc: Scene) => Object.values(sc.seatAssignments ?? {}).flatMap((m) => Object.values(m));
 
 it('l’offre, le plan et le geste d’assise lisent les places du catalogue de la partie', () => {
@@ -90,14 +95,15 @@ it('l’offre, le plan et le geste d’assise lisent les places du catalogue de 
 describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir / se relever', () => {
   beforeEach(() => poser(ABORD_NORD));
 
-  it('assoit puis relève party[0] par le même interagirAvecLEntite', () => {
+  it('assoit puis relève party[0] par le même interagirAvecLEntite, chaque fois le geste du meneur (C16b)', () => {
+    const entrees = capterLesEntrees(banc);
     banc.getState().interagirAvecLEntite(PROP);
     expect(poseDuMeneur()).toMatchObject({ propId: PROP, slotId: 'place-1' });
-    expect(dernierJournal()).toContain('Vous prenez place');
+    expect(entrees.splice(0)).toEqual([DU_MENEUR('sAsseoir')]);
 
     banc.getState().interagirAvecLEntite(PROP);
     expect(poseDuMeneur()).toBeNull();
-    expect(dernierJournal()).toContain('Vous vous levez');
+    expect(entrees).toEqual([DU_MENEUR('seLever')]);
   });
 
   it('la place prise porte l’ANCRE et le CAP de la place, pas la case du groupe', () => {
@@ -146,7 +152,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
     banc.setState({ partyPos: { x: 5, y: 4 } });
     banc.getState().interagirAvecLEntite('caisse');
     expect(banc.getState().scene!.seatAssignments).toBeUndefined();
-    expect(dernierJournal()).not.toContain('Vous prenez place');
+    expect(derniereEntree()).not.toEqual(DU_MENEUR('sAsseoir'));
   });
 });
 
@@ -171,12 +177,12 @@ describe('meuble à places ET fouillable — les deux affordances restent atteig
   it('fouille D’ABORD, assise ENSUITE : les deux gestes passent par le même meuble', () => {
     posrFouillable(ABORD_NORD);
     banc.getState().interagirAvecLEntite(PROP);
-    expect(journalEntier(), 'le journal NOMME le geste joué').toContain('Fouiller…');
+    expect(banc.getState().journal, 'le journal NOMME le geste joué').toContainEqual(FOUILLE_PRISE);
     expect(poseDuMeneur(), 'la fouille ne fait pas asseoir').toBeNull();
 
     banc.getState().interagirAvecLEntite(PROP); // fouille épuisée → la place prend le relais
     expect(poseDuMeneur()).toMatchObject({ slotId: 'place-1' });
-    expect(dernierJournal()).toContain('Vous prenez place');
+    expect(derniereEntree()).toEqual(DU_MENEUR('sAsseoir'));
   });
 
   it('assis à un meuble fouillable : le clic du meuble occupé RELÈVE, quoi que porte le meuble', () => {
@@ -192,7 +198,7 @@ describe('meuble à places ET fouillable — les deux affordances restent atteig
     const pris = (id: string): SeatOccupant => ({ kind: 'entite', entityId: { id: id } });
     posrFouillable(ABORD_NORD, { [PROP]: { 'place-1': pris('a'), 'place-2': pris('b'), 'place-3': pris('c'), 'place-4': pris('d') } });
     banc.getState().interagirAvecLEntite(PROP);
-    expect(journalEntier(), 'le journal NOMME le geste joué').toContain('Fouiller…');
+    expect(banc.getState().journal, 'le journal NOMME le geste joué').toContainEqual(FOUILLE_PRISE);
     // …et une fois épuisée, le meuble dit la seule chose qui reste vraie.
     banc.getState().interagirAvecLEntite(PROP);
     expect(banc.getState().refus?.texte).toContain('Toutes les places sont occupées');
@@ -201,7 +207,7 @@ describe('meuble à places ET fouillable — les deux affordances restent atteig
   it('un meuble à places SANS fouille ne journalise jamais la fouille', () => {
     poser(ABORD_NORD);
     banc.getState().interagirAvecLEntite(PROP);
-    expect(dernierJournal()).toContain('Vous prenez place');
+    expect(derniereEntree()).toEqual(DU_MENEUR('sAsseoir'));
   });
 });
 
