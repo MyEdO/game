@@ -53,6 +53,8 @@ export {
 } from '../engine/types';
 export { elanDe, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
+export { activiteDeMecenat } from './verdictsDInterlude';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {

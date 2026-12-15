@@ -37,7 +37,7 @@ const CATALOGUE = catalogueAvec({
     difficulty: 'accessible', resolver: 'income', desc: 'Activité de fixture.',
   }, {
     id: ARTISANAT, type: 'activities', label: 'Artisanat de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    resolver: 'craftExtended', desc: 'Activité de fixture.',
+    tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', desc: 'Activité de fixture.',
   }],
   'trappings.json': [{
     id: OUVRAGE, type: 'trappings', label: 'Ouvrage de fixture', accord: 'masculin', categorie: 'trapping', subType: null,
