@@ -7,7 +7,7 @@
  * PRÉFIXE du déplacement (`combatFlow.ts:mobileDuTour`, celui de `resolveMovement`), sa case `pos`.
  * Le coût propre à chaque geste (Mouvement, Action du Test) reste au geste.
  */
-import { entreeDeSansObjet, ligneDeTexte } from '../engine/journal';
+import { entreeDeSansObjet } from '../engine/journal';
 import type { Jeu, BattleState } from './etat';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
@@ -43,7 +43,7 @@ import { refuserGeste } from './refusVisible';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
 import { planClimb } from './monde/climbMove';
 import { gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
-import { ev } from './combatLog';
+import { evDuGeste } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { effectiveTalents } from '../engine/talentEffects';
 import type { Get, Set } from './flowTypes';
@@ -336,7 +336,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       if (arriveeOccupee(battle, mover, to, get().catalogue)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
       if (plan.kind === 'free') placeCombatant(mover, scene, to);
       const log = plan.kind === 'free' && plan.auto
-        ? [...battle.log, ev('deplacement', ligneDeTexte(t('climb.auto', { name: nomDe(mover) })), mover.id)]
+        ? [...battle.log, evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })]
         : battle.log;
       set({ battle: { ...battle, log, acted: plan.kind === 'test' || battle.acted, action: null, movementUsed: (battle.movementUsed ?? 0) + cost, movedPreAction: battle.movedPreAction || !battle.acted, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -403,7 +403,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (movementRemaining(battle, mover, sceneMetresPerTile(scene)) < cout) return void refuserGeste(get, set, t('enjamber.mouvementInsuffisant', { name: nomDe(mover), cout }));
     if (arriveeOccupee(battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, t('franchir.caseOccupee', { name: nomDe(mover) }));
     placeCombatant(mover, scene, plan.to);
-    const log = [...battle.log, ev('deplacement', ligneDeTexte(t('enjamber.fait', { name: nomDe(mover) })), mover.id)];
+    const log = [...battle.log, evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })];
     set({ battle: { ...battle, log, action: null, movementUsed: (battle.movementUsed ?? 0) + cout, movedPreAction: battle.movedPreAction || !battle.acted, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);
   },

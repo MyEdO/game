@@ -7,12 +7,10 @@ import type { Combatant } from '../engine/types';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { t } from '../i18n';
 import { poserLEtat } from '../engine/conditions';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { budgetsDAllure } from './refusDuTour';
 import type { BattleState } from './etat';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -92,7 +90,7 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
 });
 
 describe('Course ennemie — le journal du tour (LDB 15 l.41)', () => {
-  it('se joue par le geste du joueur : la Course, Test joué d’office, et sa ligne, celle du héros (`cs.run`, cases parcourues)', () => {
+  it('se joue par le geste du joueur : la Course, Test joué d’office, et son geste `courir`, celui du héros (cases parcourues)', () => {
     const enemy = C('ennemi', 'e', 2, { label: 'Gobelin' } as Partial<Combatant>);
     // Héros à 11 cases : hors de la Charge (8), au contact par la Course — l'ennemi s'arrête AVANT
     // d'épuiser son budget (Marche + Course + DR), et la ligne dit les cases PARCOURUES, pas le budget.
@@ -104,10 +102,10 @@ describe('Course ennemie — le journal du tour (LDB 15 l.41)', () => {
     runEnemyAI(banc.getState, banc.setState, 'e');
     banc.reprendreLesEnAttente();
     const b = banc.getState().battle!;
-    const lignes = b.log.filter((l) => l.actorId === 'e' && l.kind === 'deplacement').map((l) => texteDe(l.entree));
+    const gestes = b.log.filter((l) => l.actorId === 'e' && l.kind === 'deplacement').map((l) => l.entree);
     expect(chebyshev(depart, enemy.pos!), 'au-delà de la Marche').toBeGreaterThan(4);
     expect(b.runBudget, 'le budget du Tour est celui de la Course jouée (LDB 15 l.41)').toBeGreaterThan(4);
-    expect(lignes).toEqual([t('cs.run', { name: 'Gobelin', cost: chebyshev(depart, enemy.pos!), short: '' })]);
+    expect(gestes).toEqual([{ sorte: 'geste', acteur: { id: 'e', nom: 'Gobelin' }, geste: { verbe: 'courir', cases: chebyshev(depart, enemy.pos!) } }]);
   });
 });
 

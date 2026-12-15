@@ -6,12 +6,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { t } from '../i18n';
 import { mouvementDeMarche } from './mount';
 import { sceneMetresPerTile } from '../geometry/grid';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 import type { CascadeStep } from './pendings';
 
 let banc: Banc;
@@ -124,10 +122,11 @@ describe('Course (Courir) : étape du Test de Course', () => {
     const avant = banc.getState().battle!.log.length;
     banc.getState().jetValider('cascade');
     const b = banc.getState().battle!;
-    const lignes = b.log.slice(avant).map((e) => texteDe(e.entree));
     const arrivee = b.combatants.find((c) => c.id === H.id)!.pos!;
     const court = arrivee.x !== 16 || arrivee.y !== 10;
-    expect(lignes).toEqual([t('cs.run', { name: nomDe(H), cost: b.movementUsed, short: court ? t('cs.fragRunShort') : '' })]);
+    expect(b.log.slice(avant).map((e) => e.entree)).toEqual([
+      { sorte: 'geste', acteur: { id: H.id, nom: nomDe(H) }, geste: { verbe: 'courir', cases: b.movementUsed, ...(court ? { court: true } : {}) } },
+    ]);
   });
 
   it('Engagé → ouvrirLaCourse n’ouvre rien', () => {
