@@ -23,6 +23,7 @@ import { listerDossier } from '../guards/lib/lister.mjs'
 import * as ts from 'typescript/unstable/ast'
 import { loadSource } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
+import { tableauMarkdown } from './lib/tableauMarkdown.mjs'
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
@@ -180,7 +181,6 @@ function rendu() {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const table = (rows, entete, ligne) => `| ${entete.join(' | ')} |\n|${entete.map(() => '---').join('|')}|\n${rows.map(ligne).join('\n')}`
 
   const out = `# Ajouter / curer une donnée dans \`src/data/*.json\`
 
@@ -209,7 +209,7 @@ lecture de source par un agent).
 Si ton ajout tombe dans une de ces familles, **STOP** — le skill dédié couvre les canaux
 d'effet / la résolution que ce guide générique ne connaît pas.
 
-${table(ROUTAGE_MESURE, ['Tu ajoutes…', 'Skill', 'Donnée', 'Ce que le skill dit de lui-même'], (r) => `| ${r.quoi} | \`${r.skill}\` | ${r.data.map((d) => `\`${d}\``).join(', ')} | ${r.desc} |`)}
+${tableauMarkdown(['Tu ajoutes…', 'Skill', 'Donnée', 'Ce que le skill dit de lui-même'], ROUTAGE_MESURE.map((r) => [`${r.quoi}`, `\`${r.skill}\``, `${r.data.map((d) => `\`${d}\``).join(', ')}`, `${r.desc}`]))}
 
 Sinon (le RESTE de \`${DATA}\`, soit ${DATASETS.length} fichiers), suis le déroulé ci-dessous.
 
@@ -249,11 +249,7 @@ Tout document passe par \`document(...)\` (\`${DOC}\`), qui pose SEULE les
 ${CLES_ENVELOPPE.length} clés d'enveloppe ci-dessous : les redéclarer dans les champs du def est une erreur de
 compilation ET d'exécution. Leur libellé FR appartient donc lui aussi à la fabrique.
 
-${table(
-    CLES_ENVELOPPE.map((k) => ({ k, l: LIBELLES.get(k), ex: EXIGIBLES.includes(k) })),
-    ['Clé', 'Libellé FR', 'Un document peut-il l’EXIGER ?'],
-    (r) => `| \`${r.k}\` | ${r.l} | ${r.ex ? 'oui (`options.exiges`)' : '—'} |`,
-  )}
+${tableauMarkdown(['Clé', 'Libellé FR', 'Un document peut-il l’EXIGER ?'], CLES_ENVELOPPE.map((k) => ({ k, l: LIBELLES.get(k), ex: EXIGIBLES.includes(k) })).map((r) => [`\`${r.k}\``, `${r.l}`, `${r.ex ? 'oui (`options.exiges`)' : '—'}`]))}
 
 **LIBELLÉS** : le nom FR d'un CHAMP vit dans la \`meta\` du def ; le nom FR d'une **valeur d'enum
 affichée se pose par \`enumNomme\`** (\`src/data/schemas/grammaire/valeurs.ts\`), qui porte la table
@@ -287,7 +283,7 @@ JAMAIS un choix d'agent silencieux enterré. Avant de conclure « le moteur ne s
 - \`npm test\` + \`npm run typecheck\` verts.
 - Si l’élément est visible au Compendium ou dans l’éditeur Godot, jouer le geste correspondant avec \`npm run godot:recette\`.
 
-${table(GARDES_MESUREES, ['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], (g) => `| \`${g.p}\` | ${g.quoi} |`)}
+${tableauMarkdown(['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], GARDES_MESUREES.map((g) => [`\`${g.p}\``, `${g.quoi}`]))}
 `
   return {
     out,

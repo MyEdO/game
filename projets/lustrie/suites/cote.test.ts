@@ -1,10 +1,10 @@
 /** Les destinations jouables du comptoir (MyEdO/game#6499, #6502, #6503). */
 import { describe, expect, it } from 'vitest';
-import { composerLeJeu } from '../../../../src/hote/catalogue';
-import { entreeDe, placeServices } from '../../../../src/noyau';
-import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR, scenesDeLustrie } from './cote';
-import { JEU } from './lustrie';
-import { rencontreDuSite } from './maitre';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { entreeDe, placeServices } from '../../../src/noyau';
+import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR, scenesDeLustrie } from '../cote';
+import { JEU } from '../partie';
+import { rencontreDuSite } from '../maitre';
 
 describe('la côte de Lustrie', () => {
   it('chaque site a sa scène, une piste depuis la colonie et une sortie vers un port marchand', () => {
@@ -56,7 +56,7 @@ describe('la côte de Lustrie', () => {
     const carte = carteDeLustrie(cat);
     const ports = carte.places.filter((p) => p.port && p.id !== COLONIE);
     expect(Object.fromEntries(ports.map((p) => [p.id, p.services?.filter((s) => s.niveau).length]))).toEqual({
-      'skeggi': 19, 'port-reaver': 8, 'swamp-town': 6, 'santa-magritta': 5, 'citadelle-du-crepuscule': 15,
+      'skeggi': 19, 'port-reaver': 8, 'swamp-town': 6, 'santa-magritta': 5, 'citadelle-du-crepuscule': 16,
     });
     for (const port of ports) {
       const trajets = carte.routes.filter((r) => r.a.id === COLONIE && r.b.id === port.id);

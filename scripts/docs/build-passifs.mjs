@@ -26,6 +26,7 @@ import { contexteImports, liaisonImportee } from '../guards/lib/canonUnique.mjs'
 import { resolveImport, estModule } from '../guards/lib/importGraph.mjs'
 import { virtualProgram, libererSessions } from '../guards/lib/tsProgram.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
+import { tableauMarkdown } from './lib/tableauMarkdown.mjs'
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
@@ -326,7 +327,6 @@ function renduDuProgramme(session) {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const table = (rows, entete, l) => `| ${entete.join(' | ')} |\n|${entete.map(() => '---').join('|')}|\n${rows.map(l).join('\n')}`
   const combinaison = (k) => (k === ADDITIF ? 'Σ dans la BASE (additif)' : 'volatile — Σ (LDB 14 l.95), sauf pool déduit de la SOURCE (`poolDeNonCumul`) ; les États : pool LDB 16 l.13 au consommateur')
 
   const out = `# Système de passifs unifié & Corruption
@@ -364,12 +364,7 @@ collecteur emballe chaque op dans un \`PassiveMod = { op, kind?, src?, label? }\
 
 ## 2. \`PassiveKind\` — annulation et combinaison
 
-${table(
-    KINDS.map((k) => ({ ...k, c: CANCELLERS.map.get(k.nom) })),
-    ['`kind`', 'Ce qu’il désigne', 'Annulé par', 'Combinaison'],
-    (k) =>
-      `| \`${k.nom}\` | ${k.note ?? '—'} | ${k.c.liste.length ? k.c.liste.map((x) => `\`${x}\``).join(', ') : k.c.note ? plat(k.c.note) : 'rien'} | ${combinaison(k.nom)} |`,
-  )}
+${tableauMarkdown(['`kind`', 'Ce qu’il désigne', 'Annulé par', 'Combinaison'], KINDS.map((k) => ({ ...k, c: CANCELLERS.map.get(k.nom) })).map((k) => [`\`${k.nom}\``, `${k.note ?? '—'}`, `${k.c.liste.length ? k.c.liste.map((x) => `\`${x}\``).join(', ') : k.c.note ? plat(k.c.note) : 'rien'}`, `${combinaison(k.nom)}`]))}
 
 Table des annulateurs : \`PASSIVE_CANCELLERS\` (\`${TRAUMA}:${CANCELLERS.l}\`) — elle doit rester
 TOTALE sur l'union (ce générateur échoue si un kind n'y figure plus). Seul \`${ADDITIF}\` se somme
@@ -383,16 +378,11 @@ ${TRAUMA_OP_KIND.rows.map((r) => `\`${r.op}\` → \`${r.kind}\``).join(' · ')},
 \`passiveMods\` (\`${TRAUMA}:${ligne(TR_SF, PASSIVE_MODS.name.getStart(TR_SF))}\`) est le **point de
 lecture UNIQUE**. Ses ${BRANCHES.length} branches d'émission, dans l'ordre du code :
 
-${table(
-    BRANCHES,
-    ['Ligne', '`kind` émis', 'Producteur', 'Ce que la branche collecte (commentaire du code)'],
-    (b) =>
-      `| \`${TRAUMA}:${b.l}\` | ${b.kinds.length ? b.kinds.map((k) => `\`${k}\``).join(', ') : '—'} | ${b.producteurs.length ? b.producteurs.map((p) => `\`${p}\``).join(', ') : 'inline'} | ${b.note ?? '—'} |`,
-  )}
+${tableauMarkdown(['Ligne', '`kind` émis', 'Producteur', 'Ce que la branche collecte (commentaire du code)'], BRANCHES.map((b) => [`\`${TRAUMA}:${b.l}\``, `${b.kinds.length ? b.kinds.map((k) => `\`${k}\``).join(', ') : '—'}`, `${b.producteurs.length ? b.producteurs.map((p) => `\`${p}\``).join(', ') : 'inline'}`, `${b.note ?? '—'}`]))}
 
 Producteurs nommés, avec leur site réel :
 
-${table(PRODUCTEURS, ['Producteur', 'Site', 'Rôle (JSDoc)'], (p) => `| \`${p.nom}\`${p.alias.size ? ` (appelé ${[...p.alias].map((a) => `\`${a}\``).join(', ')})` : ''} | \`${p.site}\` | ${p.role ? plat(p.role) : '—'} |`)}
+${tableauMarkdown(['Producteur', 'Site', 'Rôle (JSDoc)'], PRODUCTEURS.map((p) => [`\`${p.nom}\`${p.alias.size ? ` (appelé ${[...p.alias].map((a) => `\`${a}\``).join(', ')})` : ''}`, `\`${p.site}\``, `${p.role ? plat(p.role) : '—'}`]))}
 
 **Ajouter une source de passif = ajouter une branche ICI**, jamais un second collecteur ni une
 lecture directe d'un champ typé au consommateur. Les consommateurs
@@ -412,11 +402,7 @@ branche : un producteur nommé quand le module est une feuille, une boucle inlin
 Chaque document qui porte un passif le DÉCLARE dans son def zod ; la colonne de droite est la
 population qui l'exerce vraiment aujourd'hui.
 
-${table(
-    PORTEURS_MESURES,
-    ['Document', 'Champ(s)', 'Def', 'Entrées porteuses'],
-    (p) => `| \`${p.json}\` | ${p.cles.map((k) => `\`${k}\``).join(', ')} | \`${p.def}\` | ${p.pop.n} / ${p.pop.total} |`,
-  )}
+${tableauMarkdown(['Document', 'Champ(s)', 'Def', 'Entrées porteuses'], PORTEURS_MESURES.map((p) => [`\`${p.json}\``, `${p.cles.map((k) => `\`${k}\``).join(', ')}`, `\`${p.def}\``, `${p.pop.n} / ${p.pop.total}`]))}
 
 Le \`kind\` n'est PAS dans la donnée : le collecteur l'affecte à l'émission (le kind d'une séquelle
 est dérivé, celui d'un trait/mutation/objet est \`${ADDITIF}\`). **Un seul format en donnée :

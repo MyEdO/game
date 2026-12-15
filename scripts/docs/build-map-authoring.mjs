@@ -30,6 +30,7 @@ import {
 } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { fileExports } from './lib/engineExports.mjs'
+import { tableauMarkdown } from './lib/tableauMarkdown.mjs'
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
@@ -390,13 +391,12 @@ function rendu() {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const table = (rows, entete, ligne) => `| ${entete.join(' | ')} |\n|${entete.map(() => '---').join('|')}|\n${rows.map(ligne).join('\n')}`
 
   const tableChamps = (rows) =>
-    table(rows, ['Champ', 'Type', 'Rôle (JSDoc)'], (c) => `| \`${c.nom}\` | \`${c.type}\` | ${c.role ?? '—'} |`)
+    tableauMarkdown(['Champ', 'Type', 'Rôle (JSDoc)'], rows.map((c) => [`\`${c.nom}\``, `\`${c.type}\``, `${c.role ?? '—'}`]))
 
   const tableFormes = ({ rows, doc }) =>
-    `${doc ? `${doc}\n\n` : ''}${table(rows, ['Forme', 'Rôle (JSDoc)'], (r) => `| \`${r.forme}\` | ${r.role ?? '—'} |`)}`
+    `${doc ? `${doc}\n\n` : ''}${tableauMarkdown(['Forme', 'Rôle (JSDoc)'], rows.map((r) => [`\`${r.forme}\``, `${r.role ?? '—'}`]))}`
 
   const lignesUsages = USAGES.filter((u) => u.docs.length)
     .map(
@@ -586,7 +586,7 @@ Le harnais transforme les critères flous (« chaque pièce accessible », « pa
 assertions MÉCANIQUES générales, réutilisables par le test de N'IMPORTE QUELLE scène compilée.
 Fonctions de \`${MAPQC}\` (démontrées par \`src/noyau/mapQC.test.ts\`) :
 
-${table(QC, ['Fonction', 'Site', 'Rôle (JSDoc)'], (e) => `| \`${e.name}\` | \`${MAPQC}:${e.line}\` | ${e.role ?? '—'} |`)}
+${tableauMarkdown(['Fonction', 'Site', 'Rôle (JSDoc)'], QC.map((e) => [`\`${e.name}\``, `\`${MAPQC}:${e.line}\``, `${e.role ?? '—'}`]))}
 
 **Jugement visuel**. Joue la carte avec \`hotes/godot/recette.mjs\`. Regarde les étages et les
 rotations, le plan source en regard. La réfutation vérifie les pièces, les ouvertures et les proportions.
@@ -595,7 +595,7 @@ rotations, le plan source en regard. La réfutation vérifie les pièces, les ou
 
 Le CONCEPT est éditorial, le chemin est ANCRÉ (un scénario renommé fait échouer la génération) :
 
-${table(REPERES, ['Pour…', 'Regarde'], (r) => `| ${r.quoi} | ${r.ou.map((p) => `\`${p}\``).join(', ')} |`)}
+${tableauMarkdown(['Pour…', 'Regarde'], REPERES.map((r) => [`${r.quoi}`, `${r.ou.map((p) => `\`${p}\``).join(', ')}`]))}
 
 ## Où voir quoi — par CHAMP (mesuré)
 

@@ -266,7 +266,17 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
 import { hasActiveFlag } from '../engine/activeFlags';
-import { compagnieParId, effectifDeLaCompagnie, positionDuGroupe, refusAutreLieu, refusEnRoute, type CampsDeLaRencontre } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieDeLaPlace,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  placeDuHeros,
+  positionDuGroupe,
+  refusAutreLieu,
+  refusEnRoute,
+  type CampsDeLaRencontre,
+} from './compagnies';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeNarration, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
@@ -1657,10 +1667,13 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   return executerFlow<Effect, SignalDeSuite>(lie.flow, {
     // Le DR et la Maladresse du Test dont ce Flow est la branche se lisent aux Conditions (`slThreshold`, `maladresse`).
-    // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences.
+    // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences, sous le
+    // contexte de la compagnie de sa place (`conditionCtxDe`), ses drapeaux compris. MyEdO/game#7012
     conditions: () => {
-      const h = porteur !== undefined ? get().party.find((m) => m.id === porteur.heroId) : undefined;
-      return { ...(h ? ccDuTesteur(condCtx(get), h, get().catalogue) : condCtx(get)), ...(sl !== undefined ? { sl } : {}), ...(maladresse ? { maladresse } : {}) };
+      const s = get();
+      const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
+      const cc = place ? ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, s.catalogue) : condCtx(get);
+      return { ...cc, ...(sl !== undefined ? { sl } : {}), ...(maladresse ? { maladresse } : {}) };
     },
     avantDecision: vidange,
     feuille: (node, reste) => {
@@ -1891,8 +1904,8 @@ function choisirHeros(s: Jeu, heroId: string | undefined, pick?: (heros: Combata
 
 const idsDuGroupe = (s: Jeu): string[] => s.party.map((h) => h.id);
 
-/** Écrit l'entrée `cle` d'un registre clé → valeur de l'état : drapeaux de scénario (`setFlag`), états de
- *  campagne (`poserEtat`). */
+/** Écrit l'entrée `cle` d'un registre clé → valeur de l'état : drapeaux de scénario (`setFlag`) de la compagnie du
+ *  groupe, ceux d'une autre compagnie allant à `Compagnie.flags`, états de campagne (`poserEtat`). MyEdO/game#7012 */
 function ecrireEntree<K extends 'flags' | 'etats'>(env: EffectEnv, champ: K, cle: string, valeur: Jeu[K][string]): void {
   env.set((s: Jeu) => {
     const registre: Jeu[K] = { ...s[champ], [cle]: valeur };
@@ -2279,7 +2292,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('setFlag'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'setFlag', flag: '', value: true }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => ecrireEntree(env, 'flags', e.flag, e.value ?? true),
+    apply: (e, env) => {
+      const s = env.get();
+      const place = env.porteurId === undefined ? undefined : placeDuHeros(s, env.porteurId);
+      const compagnie = place ? compagnieDeLaPlace(s, place) : s.compagnieDuGroupe;
+      if (compagnie === s.compagnieDuGroupe) return ecrireEntree(env, 'flags', e.flag, e.value ?? true);
+      env.set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, compagnie, (c) => ({ ...c, flags: { ...c.flags, [e.flag]: e.value ?? true } })) }));
+    },
   },
   // États de campagne (#2539, registre `narratif.etats`) : forme et valeur contrôlées au chargement.
   poserEtat: {

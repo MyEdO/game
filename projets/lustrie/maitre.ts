@@ -1,7 +1,7 @@
 /** Les huit terrains de la table de découverte (Lustria 84 l.23-32). Plans et maîtres facultatifs
  * sont des adaptations du roguelite (#6505, #4960). Les défenses du livre restent celles des fouilles
  * (Lustria 84 l.44-51). Affronter le maître ne vaut pas capture d’une cité vivante. */
-import { buildScene, entreeDe, type Catalogue, type Scene } from '../../../../src/noyau';
+import { buildScene, entreeDe, type Catalogue, type Scene } from '../../src/noyau';
 
 interface Salle {
   nom: string;

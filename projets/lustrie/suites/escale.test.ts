@@ -1,15 +1,15 @@
 /** Les services du port jouent leurs gestes dans la partie de Lustrie. MyEdO/game#6506 */
 import { expect, it } from 'vitest';
-import { zonesDeLEcran } from '../../../../src/hote/ecran';
-import type { Bouton, Entite, Jeu } from '../../../../src/hote/elements';
-import { fenetreADessiner } from '../../../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat } from '../../../../src/hote/jouerLeJeu';
-import { entreesDuJeu, ouvrirAuGroupe } from '../../../../src/hote/partie';
-import { projeter, PROJECTION_SANS_BORNE } from '../../../../src/hote/projection';
-import { escaleEnVue, fenetreDuJeu, lancementDuProjet } from '../../../../src/noyau';
-import { colons } from './colons';
-import { carteDeLustrie, scenesDeLustrie } from './cote';
-import { JEU } from './lustrie';
+import { zonesDeLEcran } from '../../../src/hote/ecran';
+import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
+import { fenetreADessiner } from '../../../src/hote/gestes';
+import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
+import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
+import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
+import { escaleEnVue, fenetreDuJeu, lancementDuProjet } from '../../../src/noyau';
+import { colons } from '../colons';
+import { carteDeLustrie, scenesDeLustrie } from '../cote';
+import { JEU } from '../partie';
 
 it('à Swamp Town les devis du port suivent la pose, les salariés et les réserves de la cogue', () => {
   const o = { ...ouvrirAuGroupe(entreesDuJeu(3, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
