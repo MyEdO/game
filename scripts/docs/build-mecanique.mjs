@@ -27,6 +27,7 @@ import * as ts from 'typescript/unstable/ast'
 import { loadSource, firstSentence, jsdocBody, readSchemaUnionMembers } from './lib/jsdocUnion.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { champsDuSchemaObjet, schemaInfere } from './lib/canauxMecaniques.mjs'
+import { tableauMarkdown } from './lib/tableauMarkdown.mjs'
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
 function rendu() {
@@ -277,9 +278,8 @@ function rendu() {
 
   // ── Rendu ────────────────────────────────────────────────────────────────────────────────────────
 
-  const table = (rows, entete, l) => `| ${entete.join(' | ')} |\n|${entete.map(() => '---').join('|')}|\n${rows.map(l).join('\n')}`
   const tablePorteurs = (cle) =>
-    table(PORTEURS_MESURES.get(cle), ['Document', 'Champ(s)', 'Def', 'Entrées porteuses'], (p) => `| \`${p.json}\` | ${p.cles.map((k) => `\`${k}\``).join(', ')} | \`${p.def}\` | ${p.pop.n} / ${p.pop.total} |`)
+    tableauMarkdown(['Document', 'Champ(s)', 'Def', 'Entrées porteuses'], PORTEURS_MESURES.get(cle).map((p) => [`\`${p.json}\``, `${p.cles.map((k) => `\`${k}\``).join(', ')}`, `\`${p.def}\``, `${p.pop.n} / ${p.pop.total}`]))
 
   const out = `# Ajouter une mécanique à une entité (trait, talent, qualité, mutation, maladie, atout…)
 
@@ -304,15 +304,11 @@ Toute mécanique — trait de créature, talent, atout d'arme/armure, mutation, 
 
 ## 0. Les 3 canaux
 
-${table(
-    [
+${tableauMarkdown(['Canal', 'Ce qu’il porte', 'Lu par'], [
       { c: '`passive: OpPassive[]`', porte: 'modificateur CONTINU, sans déclencheur', lu: PASSIF },
       { c: '`effects: TriggeredEffect[]`', porte: 'effet sur ÉVÉNEMENT (à la touche, en fin de Round…)', lu: DECLENCHE },
       { c: '`capabilities`', porte: 'drapeau IRRÉDUCTIBLE que le moteur INTERROGE (aucune valeur numérique ni formule)', lu: CAPACITE },
-    ],
-    ['Canal', 'Ce qu’il porte', 'Lu par'],
-    (r) => `| ${r.c} | ${r.porte} | \`${r.lu.nom}\` (\`${r.lu.site}\`) |`,
-  )}
+    ].map((r) => [`${r.c}`, `${r.porte}`, `\`${r.lu.nom}\` (\`${r.lu.site}\`)`]))}
 
 Chaque champ est du **\`GameOp[]\`** ou du **\`TriggeredEffect[]\`** — jamais un type propre à
 l'entité. Si un besoin ne rentre dans aucune op existante, on **étend le vocabulaire**, on n'invente
@@ -353,13 +349,13 @@ ${tablePorteurs('passive')}
 Un \`TriggeredEffect\` (\`${EFFET.site}\`) est un Flow d'ops appliqué à \`on\` quand \`trigger\` se
 produit — le MÊME Flow que les sorts, jamais un handler en dur par nom d'entité.
 
-${table(EFFET.champs, ['Champ', 'Schéma ou type', 'Rôle (JSDoc)'], (c) => `| \`${c.nom}\` | \`${c.type}\` | ${c.role ?? '—'} |`)}
+${tableauMarkdown(['Champ', 'Schéma ou type', 'Rôle (JSDoc)'], EFFET.champs.map((c) => [`\`${c.nom}\``, `\`${c.type}\``, `${c.role ?? '—'}`]))}
 
 ### Les ${TRIGGERS_LIST.length} déclencheurs (\`EffectTrigger\`, \`effectTriggerSchema\`, \`${MECANIQUE}:${LIGNE_TRIGGER}\`)
 
 ${TRIGGERS_LIST.map((t) => `\`${t.nom}\``).join(' · ')}
 
-${TRIGGERS_LIST.filter((t) => t.note).length ? `${table(TRIGGERS_LIST.filter((t) => t.note), ['Déclencheur', 'Ce que le JSDoc en dit'], (t) => `| \`${t.nom}\` | ${t.note} |`)}\n` : ''}
+${TRIGGERS_LIST.filter((t) => t.note).length ? `${tableauMarkdown(['Déclencheur', 'Ce que le JSDoc en dit'], TRIGGERS_LIST.filter((t) => t.note).map((t) => [`\`${t.nom}\``, `${t.note}`]))}\n` : ''}
 ### Les ${CIBLAGES.length} formes de ciblage (\`EffectTargeting\`, \`effectTargetingSchema\`, \`${MECANIQUE}:${LIGNE_CIBLAGE}\`)
 
 ${CIBLAGES.map((c) => `- \`${c}\``).join('\n')}
@@ -384,15 +380,11 @@ Réservé aux drapeaux que le moteur **interroge** (résolution, IA, psychologie
 SANS formule ni déclencheur : un booléen qui pilote une branche de code, jamais un nombre (voir
 ci-dessous).
 
-${table(CAPACITES, ['Type', 'Site', 'Drapeaux déclarés'], (c) => `| \`${c.nom}\` | \`${c.site}\` | ${c.drapeaux} |`)}
+${tableauMarkdown(['Type', 'Site', 'Drapeaux déclarés'], CAPACITES.map((c) => [`\`${c.nom}\``, `\`${c.site}\``, `${c.drapeaux}`]))}
 
 Lecture — un seul point d'entrée par portée, chaque canal restant disjoint par nom de capacité :
 
-${table(
-    [CAP_TRAIT, CAP_ITEM, CAPACITE],
-    ['Lecteur', 'Site', 'Portée'],
-    (c) => `| \`${c.nom}\` | \`${c.site}\` | ${c === CAP_TRAIT ? 'par trait' : c === CAP_ITEM ? 'par objet' : 'agrégat cross-source, par personnage'} |`,
-  )}
+${tableauMarkdown(['Lecteur', 'Site', 'Portée'], [CAP_TRAIT, CAP_ITEM, CAPACITE].map((c) => [`\`${c.nom}\``, `\`${c.site}\``, `${c === CAP_TRAIT ? 'par trait' : c === CAP_ITEM ? 'par objet' : 'agrégat cross-source, par personnage'}`]))}
 
 ### Une capacité peut être ANNULÉE par un autre trait porté
 
@@ -457,7 +449,7 @@ références avec les primitives de la grammaire. \`OP_DEFS\` rassemble les char
 
 ## Gardes
 
-${table(GARDES_MESUREES, ['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], (g) => `| \`${g.p}\` | ${g.quoi} |`)}
+${tableauMarkdown(['Garde', 'Ce qu’elle verrouille (son propre `describe`)'], GARDES_MESUREES.map((g) => [`\`${g.p}\``, `${g.quoi}`]))}
 `
   return {
     out,

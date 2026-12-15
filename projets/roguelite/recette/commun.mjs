@@ -1,13 +1,11 @@
 // La recette de l'interface : le jeu construit (`npm run roguelite:construire`, sous `SORTIE`), servi à chaque contexte
-// du navigateur par l'interception de ses requêtes (`BrowserContext.route`), sans serveur ni port. Le stockage de la
+// du navigateur par l'interception de ses requêtes (`pageServie`, scripts/recette/navigateur.mjs), sans serveur ni port. Le stockage de la
 // page se pose et se lit par l'état du contexte (`newContext({ storageState })`, `storageState()`) : un contexte neuf
 // est un stockage vide. Chaque script reçoit en premier argument le dossier des captures, en second le fichier de la
 // partie fixe (`partie-fixe.json`, que `lot.mjs` pose sous `dist/roguelite-recette/`).
 // Usage : npm run roguelite:recette, ou node projets/roguelite/recette/<script>.mjs <dossier-des-captures> <partie-fixe.json> [...]
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { lancerLeNavigateurEpingle } from '../../../scripts/recette/navigateur.mjs';
+import { readFileSync } from 'node:fs';
+import { lancerSousLesPolices as lancer, pageServie, polices } from '../../../scripts/recette/navigateur.mjs';
 import { SORTIE } from '../construire.mjs';
 
 /** L'origine sous laquelle la page se charge, servie par `route`. */
@@ -25,10 +23,6 @@ const poserLesNiveaux = (save, niveaux) => {
 };
 /** Les erreurs de page de toutes les pages du script. */
 const erreurs = [];
-
-/** Le navigateur de la recette : le build épinglé (`lancerLeNavigateurEpingle`), celui de sa référence d'images, sous
- *  les polices système et le rendu de texte de `polices.conf`, ceux de tout poste. */
-const lancer = () => lancerLeNavigateurEpingle({ env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) } });
 
 /** Le stockage local de la page `p`, entrée par entrée (`{ clé: valeur }`). */
 async function stockage(p) {
@@ -65,23 +59,10 @@ function surLaPartieFixe(regler = () => {}) {
   return { [cle]: JSON.stringify(regler(save) ?? save) };
 }
 
-/** Une page de la recette dans un contexte neuf, à la vue `[largeur, hauteur]`, sur le stockage `entrees`
+/** Une page de la recette dans un contexte neuf (`pageServie`), à la vue `[largeur, hauteur]`, sur le stockage `entrees`
  *  (`{ clé: valeur }`, vide par défaut : une partie neuve), prête quand `attendre` paraît. */
-async function page(navigateur, [width, height], entrees = {}, attendre = '.enseigne', chemin = 'grisefosse/index.html') {
-  const contexte = await navigateur.newContext({
-    viewport: { width, height },
-    storageState: { cookies: [], origins: [{ origin: BASE, localStorage: Object.entries(entrees).map(([name, value]) => ({ name, value })) }] },
-  });
-  await contexte.route(`${BASE}/**`, (r) => {
-    const fichier = join(SORTIE, new URL(r.request().url()).pathname);
-    return existsSync(fichier) ? r.fulfill({ path: fichier }) : r.fulfill({ status: 404 });
-  });
-  const p = await contexte.newPage();
-  p.on('pageerror', (e) => erreurs.push(e.message));
-  await p.goto(`${BASE}/${chemin}`);
-  await p.waitForSelector(attendre);
-  return p;
-}
+const page = (navigateur, taille, entrees = {}, attendre = '.enseigne') =>
+  pageServie(navigateur, { sortie: SORTIE, origine: BASE, erreurs }, taille, entrees, attendre);
 
 /** La page `p` rechargée dans un contexte neuf sur son stockage, sa sauvegarde passée par `regler(e, argument)`, qui la
  *  modifie en place ou en rend une autre ; l'ancien contexte est fermé. */
@@ -95,11 +76,6 @@ async function recharger(p, regler, attendre = '.enseigne', argument) {
   await p.context().close();
   return page(navigateur, [width, height], { ...entrees, [cle]: JSON.stringify(regle) }, attendre);
 }
-
-/** Attend les polices de la page `p` : une face que l'écran emploie pour la première fois se charge à son premier
- *  usage, et une mesure prise avant porte les métriques de la police de repli. La lecture de `offsetHeight` force la
- *  mise en page qui déclenche ce chargement, que `document.fonts.ready` attend. */
-const polices = (p) => p.evaluate(async () => { void document.body.offsetHeight; await document.fonts.ready; });
 
 /** Clique un bouton par son geste (`data-a`) et son id, sans viser une enseigne du panorama ni un groupe SVG. */
 const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`button[data-a="${x}"]${i ? `[data-id="${i}"]` : ''}`).click(), [a, id]);
