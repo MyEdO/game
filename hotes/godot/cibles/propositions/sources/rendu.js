@@ -1275,15 +1275,6 @@
 
   /* chaque étape : le choix à gauche, le ruban du détail, le détail au milieu ; la classe du choix */
   const ETAPES_DE_CREATION = {
-    signe: (p) => [places('choix', { 'rangee-1': `<div class="tirage">${Kit.sceau(p.tirage.de, 'maitre')}<div class="col">${Kit.rubrique({ texte: 'Signe au d100', note: 'tiré' })}
-        ${optionDe({ nom: p.tenu, choisie: true }, compte(`+${px(p.tirage.px)}`, 'or'))}${Kit.glose({ texte: `Le signe gardé tel que le dé l’a tiré vaut ses PX.` })}</div></div>`,
-      'rangees-2-3': `${Kit.rubrique({ texte: 'Signe astral' })}${Kit.defile(p.signes.map((s) => optionDe({ nom: s, ...(s === p.tenu ? { choisie: true } : {}) })).join(''), { classe: 'deux signes', liste: true })}`,
-      'rangee-4': `${Kit.filet({ fondu: true, losange: true })}<div class="variante">${Kit.sceau('', 'petit', { etat: 'vide' })}${Kit.rubrique({ texte: 'Variante au d10', note: 'l’Étoile du Sorcier seule' })}<div class="pills">${p.variantes.map((v) => Kit.etiquette({ texte: `<b class="chiffres">${v.d10}</b>${echapper(v.nom)}`, variante: 'pastille' })).join('')}</div></div>` }),
-    echapper(p.page.constellation),
-    `<div class="vignette laiton">${ciel()}</div>${nomDuDetail(p.tenu, '')}${Kit.filet({ fondu: true, losange: true })}
-      <div class="faits">${faitDu({ rubrique: 'Nom classique', valeur: p.page.classique })}${faitDu({ rubrique: 'Dates', valeur: p.page.dates })}${faitDu({ rubrique: 'Dans le ciel', valeur: p.page.ciel })}
-        ${Kit.ligne({ libelle: 'Attributs de départ', valeur: `<div class="attributs">${p.page.attributs.map((a) => compte(`${a.carac} ${Kit.avecSigne(a.valeur)}`, a.valeur < 0 ? 'cire' : 'or')).join('')}</div>`, variante: 'empilee' })}</div>
-      <p class="prose" data-texte="texte du signe">${echapper(p.page.texte)}</p>`],
     identite: (p) => {
       const ecrit = (e, tete = Kit.rubrique({ texte: echapper(e.nom) })) => `<div class="ligne-ecrite${e.saisi ? ' saisi' : ''}">${tete}<div class="ecrit" data-texte="${echapper(e.nom)}">${echapper(e.texte)}${e.saisi ? '<u></u>' : ''}${Kit.picto(dessin('plume'), 16, '', 1.5)}</div></div>`;
       return [places('choix', { 'rangee-1': `${teteDeListe(Kit.rubrique({ texte: 'Sexe' }), `<div class="plaques">${p.sexe.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { armee: k === p.sexe.tenue, taille: 'petite' })).join('')}</div>`)}
@@ -1347,7 +1338,7 @@
     return t.innerHTML;
   };
   const auKitDuHeros = (f) => [
-    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: dessinDObjet, portrait: (id) => portraitDuBuste(id, { taille: 'affiche' }) }, { pressee: f.pressee }), f.survol, f.zones),
+    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: fondDuHeros, portrait: (id) => portraitDuBuste(id, { taille: 'affiche' }) }, { pressee: f.pressee }), f.survol, f.zones),
     bandeauDu(f.groupe), coinsHorsCombat(),
   ];
 

@@ -1353,18 +1353,6 @@ export interface HerosEnCreation {
   geste: Geste;
 }
 
-/** Le signe astral : le d100 et le signe qu'il tire, ses PX ; les vingt signes, le signe tenu ; les variantes que le d10
- *  départage ; la page du signe (son nom de constellation, son nom classique, ses dates, ce qu'on voit au ciel, ses
- *  attributs de départ, son texte). */
-export interface PageDuSigne {
-  etape: 'signe';
-  tirage: { de: number; px: number };
-  signes: string[];
-  tenu: string;
-  variantes: { d10: string; nom: string }[];
-  page: { constellation: string; classique: string; dates: string; ciel: string; attributs: { carac: Carac; valeur: number }[]; texte: string };
-}
-
 /** Un trait du physique tiré aux dés : le jet, son nom, sa formule, ce qu'il donne. */
 export interface Physique {
   de: number;
@@ -1414,7 +1402,7 @@ export interface Creation {
   gabarit: 'fiche';
   etapes: string[];
   rang: number;
-  page: PageDuSigne | PageDeLIdentite | PageDeLaPresentation;
+  page: PageDeLIdentite | PageDeLaPresentation;
   heros: HerosEnCreation;
   groupe: HerosDuGroupe[];
 }

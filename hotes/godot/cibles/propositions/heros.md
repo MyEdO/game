@@ -16,9 +16,9 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
 
-Les dessins de la famille (figure du héros, ciel du signe, objets du bagage, signature) vivent dans
+Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
 `sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/` ; le
-filigrane au pied d'une page est au kit (`FILIGRANE`, `hotes/kit/creation.ts`).
+filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`, `hotes/kit/creation.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
 La création suit le découpage du code (`src/noyau/creation/vueDeLaCreation.ts:402-413`) : dix étapes, dont « Signe
@@ -67,6 +67,10 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `src/noyau/creation/brouillon.ts:1018` ; `validatePointBuy`, `src/engine/creation.ts:108-131`).
 
 ## creation-signe-astral (4/10)
+- L'état monte le gabarit `creation` du kit à `CREATION.star` : le jet et sa page (les variantes de l'Étoile du
+  Sorcier), la liste des signes, les tables au pied, la page du signe pressé au détail sous son fond (`fondDuHeros`,
+  `sources/heros/heros.js`, par l'id de donnée). La figure se pose au rang de la page (0,4) : accord de Clément du
+  2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133).
 - Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 03 l.36, `src/engine/creation.ts:53`), les vingt signes
   en deux colonnes, la page du signe sous un ciel nocturne (`src/data/stars.json`).
 - L'Étoile du Sorcier est le vingtième signe ; ses quatre variantes (Sixième sens, Seconde vue, Magie mineure,

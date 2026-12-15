@@ -120,6 +120,29 @@ const pageDeLaCreation = (nom: string, page: string, corps: Element[], acquis: A
 const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[], retenu: Acquis, refus?: string): CreationDuHeros =>
   pageDeLaCreation(nom, 'chars', caracteristiques(methode, porte), [...ACQUIS.slice(0, 2), retenu], 'carac/Dex', { refus });
 
+/* ───────── le signe astral, aux zones de la création du kit ───────── */
+const SIGNES = ['Wymund l\'Anachorète', 'La Grande Croix', 'Le Trait du Peintre', 'Gnuthus le Buffle', 'Dragomas le Dragon', 'Le Crépuscule', 'Le Fourreau de Grungni', 'Mammit le Sage', 'Mummit le Fou', 'Les Deux Bœufs',
+  'Le Danseur', 'Le Tambour', 'Le Flûtiste', 'Vobist le Pâle', 'La Charrette Brisée', 'La Chèvre Sauvage', 'Le Chaudron de Rhya', 'Cackelfax le Coq', 'La Scie à Os', 'L\'Étoile du Sorcier'];
+const TENU = 'Le Trait du Peintre';
+const VARIANTES = [['1-3', 'Sixième sens'], ['4-6', 'Seconde vue'], ['7-9', 'Magie mineure'], ['10', 'Sorcier !']];
+/** Les éléments de la page du signe astral : le signe tiré au d100 et la table du d10 de l'Étoile du Sorcier, refusée hors
+ *  d'elle ; la liste des signes, le gardé et ses PX ; le signe ouvert (sa constellation, son ciel, ses faits, ses attributs
+ *  de départ, son texte). */
+const signe = (): Element[] => [
+  { ...jet('tirage', { libelle: 'Signe au d100', resultat: '13' }), page: entite('tirage', 'Signe au d100', [
+    ligne('note', 'Le signe gardé tel que le dé l’a tiré vaut ses PX.'),
+    { ...choix('variantes', 'Variante au d10', VARIANTES.map(([d10, nom]) => ({ ...geste(`variantes/${nom}`, nom, 'Le dé n’a pas tiré l’Étoile du Sorcier.'), page: entite('variante', nom, [puce('plage', 'd10', d10)]) }))),
+      page: entite('variantes', 'L’Étoile du Sorcier', [ligne('note', 'l’Étoile du Sorcier seule')]) },
+  ]) },
+  choix('signe', 'Signe astral', SIGNES.map((x) => ({ ...geste(`signe/${x}`, x, null, x === TENU), page: entite('option', x, x === TENU ? [gainDePx('+25 PX')] : []) })), 'liste'),
+  { ...puce('signeChoisi', TENU, null), page: entite('signe', TENU, [
+    ligne('constellation', 'Signe de la Précision'), { type: 'fond', id: 'ciel', fond: 'le-trait-du-peintre' },
+    puce('classique', 'Nom classique', 'Verros'), puce('dates', 'Dates', '9 nachhexen – 28 nachhexen'), puce('apparence', 'Dans le ciel', 'un archer bandant son arc'),
+    entite('attributs', 'Attributs de départ', [puce('attribut/CT', 'CT', '+2'), puce('attribut/Ag', 'Ag', '+2'), puce('attribut/CC', 'CC', '−3', null, 'alerte')]),
+    ligne('texte', 'Les natifs du Trait du Peintre sont faits pour devenir poètes, peintres, sculpteurs... Des artistes de toutes sortes. Ils créent de la beauté partout où ils vont, et même ceux qui, au gré des aléas de l\'existence, ne se retrouvent pas à exercer dans un domaine artistique, trouvent le moyen de faire de l\'œuvre de leur vie une sorte d\'art.'),
+  ]) },
+];
+
 /* ───────── les Compétences, aux zones de la création du kit ───────── */
 /** Une Compétence d'exemple : sa Caractéristique et sa valeur, son nom, sa spécialisation. */
 type Competence = { carac: Carac; base: number; nom: string; precision?: string };
@@ -248,21 +271,7 @@ export default {
     pageDesCaracteristiques('creation-caracteristiques', 'garder', JETS, ACQUIS[2]),
     pageDesCaracteristiques('creation-caracteristiques-reassigner', 'reassigner', [9, 8, 7, 13, 14, 10, 16, 12, 11, 15], { rubrique: 'Caractéristiques', valeur: 'Jets réassignés', px: 25 }),
     pageDesCaracteristiques('creation-caracteristiques-points', 'points', [9, 8, 7, 13, 14, 10, 16, 10, 4, 5], { rubrique: 'Caractéristiques', valeur: 'Cent points répartis' }, 'Répartition des 100 Points : total 96/100 Points.'),
-    {
-      nom: 'creation-signe-astral', gabarit: 'fiche', etapes: ETAPES, rang: 4,
-      page: {
-        etape: 'signe', tirage: { de: 13, px: 25 }, tenu: 'Le Trait du Peintre',
-        signes: ['Wymund l\'Anachorète', 'La Grande Croix', 'Le Trait du Peintre', 'Gnuthus le Buffle', 'Dragomas le Dragon', 'Le Crépuscule', 'Le Fourreau de Grungni', 'Mammit le Sage', 'Mummit le Fou', 'Les Deux Bœufs',
-          'Le Danseur', 'Le Tambour', 'Le Flûtiste', 'Vobist le Pâle', 'La Charrette Brisée', 'La Chèvre Sauvage', 'Le Chaudron de Rhya', 'Cackelfax le Coq', 'La Scie à Os', 'L\'Étoile du Sorcier'],
-        variantes: [{ d10: '1-3', nom: 'Sixième sens' }, { d10: '4-6', nom: 'Seconde vue' }, { d10: '7-9', nom: 'Magie mineure' }, { d10: '10', nom: 'Sorcier !' }],
-        page: {
-          constellation: 'Signe de la Précision', classique: 'Verros', dates: '9 nachhexen – 28 nachhexen', ciel: 'un archer bandant son arc',
-          attributs: [{ carac: 'CT', valeur: 2 }, { carac: 'Ag', valeur: 2 }, { carac: 'CC', valeur: -3 }],
-          texte: 'Les natifs du Trait du Peintre sont faits pour devenir poètes, peintres, sculpteurs... Des artistes de toutes sortes. Ils créent de la beauté partout où ils vont, et même ceux qui, au gré des aléas de l\'existence, ne se retrouvent pas à exercer dans un domaine artistique, trouvent le moyen de faire de l\'œuvre de leur vie une sorte d\'art.',
-        },
-      },
-      heros: heros(ACQUIS, 0.42), groupe: groupe(),
-    },
+    pageDeLaCreation('creation-signe-astral', 'star', signe(), ACQUIS, 'signeChoisi'),
     pageDeLaCreation('creation-competences-de-race', 'skills.race', competencesDeRace(), [...ACQUIS, { rubrique: 'Compétences de race', valeur: '5 sur 6' }], 'palier/0', { refus: 'Encore une Compétence de race à +3.' }),
     pageDeLaCreation('creation-competences-de-carriere', 'skills.career', competencesDeCarriere(),
       [...ACQUIS, { rubrique: 'Compétences de race', valeur: 'Six augmentées' }, { rubrique: 'Compétences de carrière', valeur: '34 sur 40' }], 'competence/0', { refus: 'Six Augmentations restent à répartir.' }),
