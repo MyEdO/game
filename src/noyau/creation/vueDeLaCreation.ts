@@ -544,9 +544,10 @@ const PALIERS = [0, 3, 5] as const;
 
 const descDeLaCompetence = (id: string, cat: Catalogue): string | undefined => entreeDe('skills', id, cat)?.desc;
 
-/** Les Compétences en vue d'une page du brouillon `d` (`CompetenceEnVue`), sur un seul aperçu du héros : chacune par
+/** Les Compétences en vue d'une page du brouillon `d` (`CompetenceEnVue`), sur un seul aperçu du héros, bâti à la première lecture : chacune par
  *  la référence `tenue` qui la désigne entière (`null` : un joker encore sans spécialisation), celle qui la teste
- *  (`designee`) et son nom `nom` ; la note, les paliers et le palier hors du plafond de la page. */
+ *  (`designee`) et son nom `nom` ; la note, les paliers et le palier hors du plafond de la page. Le sujet d'une Compétence
+ *  la lit par un accesseur : la page qu'on ne fait que jouer ne bâtit pas l'aperçu. */
 function competencesEnVue(d: CreatorDraft, note: PlayerText | null, paliers: CompetenceEnVue['paliers'], cat: Catalogue, horsDuPlafond: number | null = null) {
   let apercu: Combatant | undefined;
   return (tenue: RefDesignee | null, designee: RefDesignee, nom: PlayerText): CompetenceEnVue => {
@@ -585,7 +586,7 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
       const nom = retenue?.spec ? refLabel('skills', retenue, undefined, cat) : advancementLabel('skills', ref, cat);
       const autres = [...d.speciesPlus5, ...d.speciesPlus3].filter((r) => r !== retenue);
       return [
-        choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, competence: enVue(retenue?.spec ? retenue : ref.choix == null ? ref : null, designee, nom) },
+        choix(`palier/${i}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(retenue?.spec ? retenue : ref.choix == null ? ref : null, designee, nom); } },
           paliers.map((p): OptionDeCreation => ({ genre: 'palier', n: p, geste: geste('palier', ref, p), choisie: p === palier, refus: p !== palier && withSpeciesSkillTier(d, ref, p, cat) === d ? t('crea.vue.rienAREpartir') : null })), undefined, descDeLaCompetence(designee.id, cat)),
         ...(ref.choix != null && retenue
           ? [choix(`specialite/${i}`, { genre: 'specialite', competence: { id: ref.id, nom: refLabel('skills', { id: ref.id }, undefined, cat) } },
@@ -608,7 +609,7 @@ function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreat
       const designee = c.designee ?? c.ref;
       const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
       return [
-        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, competence: enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom) }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
+        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom); } }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
         ...(c.ref.choix != null && (contexte.choixComplets || (d.skillAdvances[c.cle] ?? 0) > 0)
           ? [choix(`specialite/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
               poolDuJoker('skill', c.ref, cat).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s, cat), geste('specialiteDeCarriere', c.adresse, s), d.specChoices[c.adresse] === s)))]
