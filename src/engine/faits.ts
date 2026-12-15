@@ -98,15 +98,24 @@ export interface FaitDArgent extends FaitSurUneCible {
   pct?: number;
 }
 
-/** Un point de Standing perçu gagné ou perdu au train de vie. LDB 08 l.97 */
+/** Un point de Standing perçu gagné ou perdu : au train de vie, aux Revenus ou aux devoirs du rang. LDB 08 l.97 */
 export interface FaitDeStanding extends FaitSurUneCible {
   genre: 'standing';
-  /** +1 : semaine tenue, point regagné ; −1 : semaine manquée, point perdu. */
+  /** +1 : semaine tenue ou Revenus, point regagné ; −1 : semaine manquée ou devoirs négligés, point perdu. */
   valeur: 1 | -1;
   /** Le Statut perçu après le fait (`actorStatus`). */
   statut: Status;
-  /** LDB 08 l.110-118 */
-  raison?: 'revenus';
+  /** Les Revenus qui le rendent (LDB 08 l.110-118), ou les devoirs du rang négligés qui le coûtent (CRB 048 l.19-25). */
+  raison?: 'revenus' | 'chargesDuPouvoir';
+}
+
+/** Un Niveau de carrière perdu, sans PX : `niveau`, celui d'arrivée ; `raison`, ce qui le coûte. LDB 23 l.33 ;
+ *  CRB 048 l.19-25 ; LDB 23 l.141 */
+export interface FaitDeNiveauDeCarriere extends FaitSurUneCible {
+  genre: 'niveauDeCarriere';
+  valeur: -1;
+  niveau: number;
+  raison: 'sansRevenus' | 'chargesDuPouvoir' | 'parjure';
 }
 
 /** Une semaine de train de vie manquée. LDB 08 l.97 */
@@ -462,7 +471,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
   & ({ valeur: 1; bonus: number } | { valeur: -1 });
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
   | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration;

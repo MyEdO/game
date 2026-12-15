@@ -786,6 +786,33 @@ describe('le journal rédige le Trait psychologique accordé envers un individu,
   });
 });
 
+describe('le journal rédige la Faveur par son issue, le Niveau de carrière perdu et le Standing par leur raison (LDB 23 l.33, l.139-151 ; CRB 048 l.19-25, l.206)', () => {
+  const faveur = { sorte: 'faveur', nom: fixtureText('Cobaye'), level: 'majeure', owedTo: fixtureText('un noble') } as const;
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  it.each<[string, EntreeDuJournal, string]>([
+    ['contractée', { ...faveur, issue: 'contractee' }, 'Cobaye contracte une Faveur majeure envers un noble.'],
+    ['acquise', { ...faveur, issue: 'acquise' }, 'Cobaye gagne une Faveur majeure de un noble.'],
+    ['avancée', { ...faveur, issue: 'avancee', progress: 1, required: 2 }, 'Cobaye avance l’acquittement de sa Faveur majeure envers un noble (1/2 Activités consécutives).'],
+    ['acquittée', { ...faveur, issue: 'acquittee' }, 'Cobaye s’acquitte de sa Faveur majeure envers un noble.'],
+    ['rabaissée', { ...faveur, issue: 'rabaissee' }, 'La Faveur de Cobaye envers un noble descend au niveau majeure.'],
+    ['rompue', { ...faveur, issue: 'rompue' }, 'Cobaye rompt sa Faveur majeure envers un noble.'],
+    ['rompue au prix d’un Échelon', { ...faveur, issue: 'rompue', statut: { tier: 'argent', standing: 2 } },
+      'Cobaye rompt sa Faveur majeure envers un noble — nul ne se fie à un parjure : Statut réduit à Argent 2.'],
+    ['Niveau perdu sans Revenus', entreeDeFait(heros(), { genre: 'niveauDeCarriere', ...sur, valeur: -1, niveau: 2, raison: 'sansRevenus' }),
+      'Cobaye a négligé ses responsabilités (pas de Revenus) : retour au Niveau 2 de sa Carrière.'],
+    ['Niveau perdu aux devoirs du rang', entreeDeFait(heros(), { genre: 'niveauDeCarriere', ...sur, valeur: -1, niveau: 3, raison: 'chargesDuPouvoir' }),
+      'Cobaye a négligé les devoirs de son rang : retour au Niveau 3 de sa Carrière.'],
+    ['Niveau perdu au parjure', entreeDeFait(heros(), { genre: 'niveauDeCarriere', ...sur, valeur: -1, niveau: 0, raison: 'parjure' }),
+      'Cobaye : la rumeur de sa perfidie se répand, retour au Niveau 0 de sa Carrière.'],
+    ['Standing perdu aux devoirs du rang', entreeDeFait(heros(), { genre: 'standing', ...sur, valeur: -1, statut: { tier: 'bronze', standing: 1 }, raison: 'chargesDuPouvoir' }),
+      'Cobaye a négligé les devoirs de son rang : un Standing perdu pour de bon (Bronze 1).'],
+    ['Standing rendu par les Revenus', entreeDeFait(heros(), { genre: 'standing', ...sur, valeur: 1, statut: { tier: 'bronze', standing: 2 }, raison: 'revenus' }),
+      'Cobaye regagne un Standing perdu aux devoirs de son rang (Bronze 2).'],
+  ])('%s', (_cas, e, texte) => {
+    expect(redigerLEntree(e)).toBe(texte);
+  });
+});
+
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
   const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {

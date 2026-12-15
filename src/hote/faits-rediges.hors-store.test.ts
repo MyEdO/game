@@ -203,49 +203,69 @@ describe('le ton d’une conséquence de maladie, de soin ou d’alcool se déri
   });
 });
 
+/** Les puces des conséquences `faitsDe(lui)` du héros `lui` d'une partie du commun, à la révélation d'une étape
+ *  (`zonesDeLEcran`) : leur libellé, leur valeur, leur détail et leur ton. */
+function pucesDesFaits(faitsDe: (lui: { cible: string; camp: 'groupe' }) => FaitApplique[]): [string, string | null, string | null, string][] {
+  const catalogue = catalogueDeLaPartie([]);
+  const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
+  try {
+    const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits: faitsDe({ cible: heros.id, camp: 'groupe' }) });
+    const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
+    const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
+    return corps.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('incantationImparfaite/')).map((p) => [p.libelle, p.valeur, p.detail, p.ton]);
+  } finally {
+    partie.fermer();
+  }
+}
+
 /** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation et de psychologie, à la révélation d'une étape (`zonesDeLEcran`). */
 describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation ou de psychologie (#4574 ; #6840)', () => {
   it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition, air, Trait accordé envers un individu et cauchemars : leur libellé, leur valeur, leur ton', () => {
-    const catalogue = catalogueDeLaPartie([]);
-    const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
-    try {
-      const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
-      const lui = { cible: heros.id, camp: 'groupe' } as const;
-      const faits: FaitApplique[] = [
-        { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'contractee', valeur: 1 },
-        { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'guerie', valeur: -1 },
-        { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
-        { genre: 'aideMedicale', ...lui, valeur: 1 },
-        { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
-        { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
-        { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
-        { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
-        { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
-        { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
-        { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
-        { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
-      ];
-      const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
-      const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
-      const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
-      const puces = corps.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('incantationImparfaite/'));
-      const rhume = refLabel('maladies', { id: 'rhume-commun' });
-      expect(puces.map((p) => [p.libelle, p.valeur, p.detail, p.ton])).toEqual([
-        [rhume, 'contractée', null, 'echec'],
-        [rhume, 'guérie', null, 'reussite'],
-        [rhume, '−2 j', null, 'reussite'],
-        ['Aide Médicale', null, null, 'reussite'],
-        ['Ivresse', '−30', null, 'echec'],
-        ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
-        ['Exposition (froid)', '+1', null, 'echec'],
-        ['Suffocation', '10 s d’air', null, 'neutre'],
-        ['Suffocation', '+1', null, 'echec'],
-        ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
-        [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
-        ['Cauchemars', '+1', null, 'neutre'],
-      ]);
-    } finally {
-      partie.fermer();
-    }
+    const rhume = refLabel('maladies', { id: 'rhume-commun' });
+    expect(pucesDesFaits((lui) => [
+      { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'contractee', valeur: 1 },
+      { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'guerie', valeur: -1 },
+      { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
+      { genre: 'aideMedicale', ...lui, valeur: 1 },
+      { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
+      { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
+      { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
+      { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
+      { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
+      { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
+      { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
+      { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
+    ])).toEqual([
+      [rhume, 'contractée', null, 'echec'],
+      [rhume, 'guérie', null, 'reussite'],
+      [rhume, '−2 j', null, 'reussite'],
+      ['Aide Médicale', null, null, 'reussite'],
+      ['Ivresse', '−30', null, 'echec'],
+      ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
+      ['Exposition (froid)', '+1', null, 'echec'],
+      ['Suffocation', '10 s d’air', null, 'neutre'],
+      ['Suffocation', '+1', null, 'echec'],
+      ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
+      [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
+      ['Cauchemars', '+1', null, 'neutre'],
+    ]);
+  });
+});
+
+/** La puce d'un Niveau de carrière perdu dit sa raison, celle d'un Standing perdu aux devoirs du rang le Statut d'arrivée. */
+describe('la puce d’un Niveau de carrière perdu, par sa raison, et d’un Standing perdu aux devoirs du rang (#4574 ; LDB 23 l.33, l.141 ; CRB 048 l.19-25)', () => {
+  it('sans Revenus, devoirs du rang, parjure, puis le Standing : leur libellé, leur valeur, leur ton', () => {
+    expect(pucesDesFaits((lui) => [
+      { genre: 'niveauDeCarriere', ...lui, valeur: -1, niveau: 2, raison: 'sansRevenus' },
+      { genre: 'niveauDeCarriere', ...lui, valeur: -1, niveau: 3, raison: 'chargesDuPouvoir' },
+      { genre: 'niveauDeCarriere', ...lui, valeur: -1, niveau: 0, raison: 'parjure' },
+      { genre: 'standing', ...lui, valeur: -1, statut: { tier: 'bronze', standing: 1 }, raison: 'chargesDuPouvoir' },
+    ])).toEqual([
+      ['Niveau de carrière', 'Niveau 2, sans Revenus', null, 'echec'],
+      ['Niveau de carrière', 'Niveau 3, devoirs du rang négligés', null, 'echec'],
+      ['Niveau de carrière', 'Niveau 0, parjure', null, 'echec'],
+      ['Statut perçu', 'Bronze 1', null, 'echec'],
+    ]);
   });
 });
