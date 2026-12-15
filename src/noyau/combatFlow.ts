@@ -8120,20 +8120,19 @@ function ouvrirLaDispersion(set: SetFn, d: DispersionDifferee, cat: Catalogue): 
 
 /** Pose ce qui tombe de la Dispersion `d` à sa case d'arrivée, la rangée `direction` décalée de `metres`. LDB 14 l.142-151 ;
  *  CRB 021 l.195 */
-function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: number, metres: number): Applique {
+function faireTomber(get: Get, set: SetFn, d: DispersionDifferee, direction: number, metres: number): void {
   const s = get();
   const land = scatter(d.depuis, d.vers, direction, metres, sceneMetresPerTile(s.scene), s.scene?.dimensions, s.catalogue);
   const chute = d.chute;
   if (chute.genre === 'armeDesarmee') {
     lacherAuSol(get, set, chute.objet, land);
-    return [];
+    return;
   }
   const attacker = porteurParId(s, chute.attaquantId);
   const target = porteurParId(s, chute.cibleId);
   bus.emit(EVT.ANIM_FLOAT, { pos: land, text: tr('cf.dispersionFlottante'), kind: 'rate' });
   if (attacker && target) poserLesZonesALArrivee(get, set, attacker, target, chute.arme, land);
   if (chute.objet) lacherAuSol(get, set, chute.objet, land);
-  return attacker ? [ligneDeTexte(tr('cf.dispersion', { name: nomDe(attacker) }))] : [];
 }
 
 /** La distance et la direction de la Dispersion d'une arme désarmée que le vainqueur d'un Désarmer choisit. LDB 10 l.306 */
@@ -8153,7 +8152,7 @@ function desarmer(get: Get, set: SetFn, attaquant: Combatant, porteur: Combatant
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
   for (const objet of envoles) {
     const d: DispersionDifferee = { depuis: attaquant.pos ?? vers, vers, distance: DISTANCE_DU_DESARMEMENT, unite: 'pieds', chute: { genre: 'armeDesarmee', objet }, ...pose };
-    if (d.direction !== undefined && d.distancePosee !== undefined) lignes.push(...faireTomber(get, set, d, d.direction, d.distancePosee * METRES_PAR_UNITE[d.unite]));
+    if (d.direction !== undefined && d.distancePosee !== undefined) faireTomber(get, set, d, d.direction, d.distancePosee * METRES_PAR_UNITE[d.unite]);
     else ouvrirLaDispersion(set, d, get().catalogue);
   }
   set(touchActors(get()));
@@ -8289,7 +8288,7 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
     onPoussee: (op, metres, cible, ctx) => {
       const battle = get().battle;
       const scene = get().scene;
-      const immobile = { lignes: [], parcourus: 0, heurte: null };
+      const immobile = { parcourus: 0, heurte: null };
       // Le couple de la cible recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
       const corps = battle && (mountOf(battle, cible) ?? cible);
       if (!battle || !scene || !corps?.pos || isOutOfAction(cible, get().catalogue)) return immobile;
@@ -8300,32 +8299,29 @@ export function crochetDePoussee(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const r = pushAway(scene, sens, corps.pos, casesDansLaPortee(metres, mpt), { blocked: occupied(battle, corps, get().catalogue) }, get().catalogue);
       const depart = { ...corps.pos };
       const bouge = r.pushed > 0 && placerLeCouple(battle, scene, cible, r.dest, get().catalogue);
-      const lignes: EntreeDuJournal[] = [];
       if (bouge) {
         for (const id of porteursDuDeplacement(battle, cible)) bus.emit(EVT.ANIM_MOVE, { id, path: [{ ...r.dest }] });
-        lignes.push(ligneDeTexte(tr('cf.pousse', { name: nomDe(cible), m: r.pushed * mpt })));
         applyZoneCrossings(get, set, cible, [...tilesBetween(depart, r.dest), { ...r.dest }]); // une poussée TRAVERSE (Mur de feu, L11)
       }
-      if (r.heurte) lignes.push(ligneDeTexte(tr(r.heurte === 'obstacle' ? 'cf.percuteUnObstacle' : 'cf.percuteUnOccupant', { name: nomDe(cible) })));
-      return { lignes, parcourus: bouge ? r.pushed * mpt : 0, heurte: r.heurte };
+      return { parcourus: bouge ? r.pushed * mpt : 0, heurte: r.heurte };
     },
   };
 }
 
 /** TÉLÉPORTATION (op `teleport`) de sa cible, lanceur compris : elle entre dans la file `battle.teleportes`, dont la tête
  *  choisit sa case d'arrivée au mode `teleportation`, parmi les cases que sa distance survole (`teleportationEnTete`).
- *  LDB 47 l.517-519 ; VDM 08 l.247 */
+ *  Rend si elle se téléporte : hors grille, sans file ; hors de combat, non. LDB 47 l.517-519 ; VDM 08 l.247 */
 export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onTeleportation'>> {
   return {
     onTeleportation: (_op, metres, cible) => {
       const battle = get().battle;
       const scene = get().scene;
-      if (!battle || !scene || !cible.pos) return [ligneDeTexte(tr('cf.teleportationLibre', { name: nomDe(cible), m: metres }))];
-      if (isOutOfAction(cible, get().catalogue)) return [];
+      if (!battle || !scene || !cible.pos) return true;
+      if (isOutOfAction(cible, get().catalogue)) return false;
       const teleportes = [...(battle.teleportes ?? []), { id: cible.id, cases: casesDansLaPortee(metres, sceneMetresPerTile(scene)) }];
       set({ battle: { ...battle, ...teleportationEnTete(scene, { ...battle, teleportes }, get().catalogue) } });
       bus.emit(EVT.SCENE_DIRTY);
-      return [ligneDeTexte(tr('cf.teleportationAuChoix', { name: nomDe(cible), m: metres }))];
+      return true;
     },
   };
 }
@@ -11647,10 +11643,10 @@ export const TABLES = {
       const d = step.meta?.dispersion;
       if (!d || !step.de?.result) return;
       const total = step.de.result.total;
-      if (d.direction !== undefined) return { applique: faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity)) };
-      if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) return { applique: faireTomber(get, set, d, total, 0) };
-      if (d.distancePosee !== undefined) return { applique: faireTomber(get, set, d, total, d.distancePosee * METRES_PAR_UNITE[d.unite]) };
-      ouvrirLaDispersion(set, { ...d, direction: total }, get().catalogue);
+      if (d.direction !== undefined) faireTomber(get, set, d, d.direction, Math.min(total * METRES_PAR_UNITE[d.unite], d.plafondM ?? Infinity));
+      else if (!rangeeADistance(rangeeDeDispersion(total, get().catalogue))) faireTomber(get, set, d, total, 0);
+      else if (d.distancePosee !== undefined) faireTomber(get, set, d, total, d.distancePosee * METRES_PAR_UNITE[d.unite]);
+      else ouvrirLaDispersion(set, { ...d, direction: total }, get().catalogue);
       return { applique: [] };
     },
     /** La saisie au vol de l'arme désarmée est décidée : saisie, l'arme va à l'attaquant contre son Momentum ; sinon, ou

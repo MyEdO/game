@@ -1,7 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import type { BattleState } from './etat';
 import { applyAttackResult } from './combatFlow';
 import { seedBattleRng } from './battleRng';
@@ -11,7 +11,7 @@ import type { AttackResult } from '../engine/combat';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe, MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,21 +56,18 @@ function setBattle(combatants: Combatant[]) {
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test'), gameTime: 12 * 60, pendingCascade: null, pendingFateSave: null });
 }
 
-const logText = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join(' | ');
-
 describe('Dispersion — câblage d’un raté de Lancer (LDB 14 l.144-151)', () => {
   beforeEach(() => { seedBattleRng(20260627); });
 
-  it('tir de LANCER raté → ligne de journal de Dispersion', () => {
+  it('tir de LANCER raté → ses deux dés de Dispersion, direction puis distance', () => {
     setBattle([hero({ weapons: [thrown] }), enemy({})]);
     applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], banc.getState().battle!.combatants[1], thrown, missRes());
-    draineCascade(banc.getState, 20, poseSurDeNonTombe(4));
-    expect(logText()).toMatch(/Dispersion/);
+    expect(draineEtapes(banc.getState, 20, poseSurDeNonTombe(4)).map((e) => e.kind)).toEqual(['dispersionDe', 'dispersionDe']);
   });
 
   it('tir d’ARC raté → AUCUNE Dispersion (Groupe Arc, pas une arme lancée)', () => {
     setBattle([hero({ weapons: [bow] }), enemy({})]);
     applyAttackResult(banc.getState, banc.setState, banc.getState().battle!.combatants[0], banc.getState().battle!.combatants[1], bow, missRes());
-    expect(logText()).not.toMatch(/Dispersion/);
+    expect(draineEtapes(banc.getState, 20, poseSurDeNonTombe(4)).map((e) => e.kind)).toEqual([]);
   });
 });

@@ -37,7 +37,6 @@ import { psychologiesEclipsees, type PsychAffliction } from '../engine/psycholog
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDIndividu } from './monde/sceneNpc';
 import { applyZoneCrossings } from './combatPlacement';
-import { fixtureText } from '../i18n/fixtureText';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -296,25 +295,25 @@ describe('nomDIndividu — le nom d’un individu ciblé (libellé d’un Test d
   });
 });
 
-describe('cf.traverseeDeZone — la traversée d’une zone par un combattant (`applyZoneCrossings`)', () => {
-  /** La ligne de journal de `c` traversant une flaque acide posée sous ses pieds. */
-  function ligneDeTraversee(banc: ReturnType<typeof siege>['banc'], c: Combatant): string {
-    const [flaque] = sceneZonesToBattle([{ id: 'acide', label: 'Flaque acide', area: { kind: 'disc', cx: c.pos!.x, cy: c.pos!.y, radius: 0 }, onCross: [{ op: 'wounds', amount: 0, ignoreTB: false, ignoreAP: true }] }]);
+describe('la traversée d’une zone par un combattant (`applyZoneCrossings`) : les faits de ses ops le nomment', () => {
+  /** Les noms que portent les faits du journal de `c` traversant une flaque acide posée sous ses pieds. */
+  function nomsDeLaTraversee(banc: ReturnType<typeof siege>['banc'], c: Combatant): string[] {
+    const [flaque] = sceneZonesToBattle([{ id: 'acide', label: 'Flaque acide', area: { kind: 'disc', cx: c.pos!.x, cy: c.pos!.y, radius: 0 }, onCross: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] }]);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, zones: [...(b.zones ?? []), flaque] } });
     const avant = banc.getState().battle!.log.length;
     applyZoneCrossings(banc.getState, banc.setState, c, [{ ...c.pos! }]);
-    return banc.getState().battle!.log.slice(avant).map((l) => texteOuNomDe(l.entree)).join('\n');
+    return banc.getState().battle!.log.slice(avant).flatMap((l) => (l.entree.sorte === 'fait' ? [l.entree.nom] : []));
   }
 
   it('hors de vue : « Inconnu »', () => {
     const { banc, cache } = siege();
-    expect(ligneDeTraversee(banc, cache)).toContain(t('cf.traverseeDeZone', { name: INCONNU, zone: 'Flaque acide' }));
+    expect(nomsDeLaTraversee(banc, cache)).toEqual([INCONNU]);
   });
 
   it('en vue : son nom', () => {
     const { banc, vu } = siege();
-    expect(ligneDeTraversee(banc, vu)).toContain(t('cf.traverseeDeZone', { name: fixtureText(vu.label), zone: 'Flaque acide' }));
+    expect(nomsDeLaTraversee(banc, vu)).toEqual([vu.label]);
   });
 });
 

@@ -24,9 +24,8 @@ import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuneToSpellDomain } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { t } from '../../i18n';
 import { nomDe } from '../../engine/nom';
-import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 
 export interface BattleZone {
@@ -260,7 +259,6 @@ export function crossZones(
     if (!path.some((p) => zoneCovers(z, p))) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })));
     lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat }));
   }
   return lines;
