@@ -586,7 +586,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
       combat: { fearImmune: true }, source,
     }],
     'trappings.json': [{
-      id: 'mains-nues', type: 'trappings', label: 'Mains nues', categorie: 'melee', subType: null,
+      id: 'mains-nues', type: 'trappings', label: 'Mains nues', accord: 'femininPluriel', categorie: 'melee', subType: null,
       availability: null, qualities: [], price: null, unarmed: true, damage: { plusBF: true, flat: 0 }, source,
     }],
     'stakes.json': [{

@@ -1,9 +1,10 @@
 /**
- * Les figures du kit (#5220), une image et ses mots : le cartouche, le rang d'un personnage, la carte de choix, la bourse
- * et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
+ * Les figures du kit (#5220), une image et ses mots : le cartouche, la carte illustrée, le rang d'un personnage, la carte
+ * de choix, la bourse et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
 import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type DessinDIcone, type Reglage } from './kit';
-import { de, etiquette, nom, releve, sousTitre } from './textes';
+import { disque } from './marques';
+import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
 
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
@@ -17,6 +18,20 @@ export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 
   const figure = `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
   return deTitre ? cadre(`${figure}${fin}`, { fond: 'bois', classe: 'de-titre', attrs }) : `${figure}${fin}`;
 };
+
+/** La carte illustrée d'une arme : sa `vignette` (HTML rendu), son nom ; la valeur de son `test` en disque sous son
+ *  libellé, ses `mesures` titrées, ses `atouts` (HTML rendu, des pastilles), son `corps` (HTML rendu) ; `attrs`, son geste. */
+export interface CarteIllustree {
+  vignette: string; nom: string; test?: { libelle: string; valeur: number | string }; mesures?: readonly { libelle: string; valeur: string }[];
+  atouts?: readonly string[]; corps?: string; attrs?: string;
+}
+export const carteIllustree = ({ vignette, nom: nomme, test, mesures = [], atouts = [], corps = '', attrs = '' }: CarteIllustree) => `<div class="arme"${attrs ? ` ${attrs}` : ''} data-primitive="carteIllustree">
+      <div class="vignette laiton"><div>${vignette}</div></div>
+      <div class="texte">${nom({ texte: nomme, taille: 'grand' })}${test ? `
+        <div class="mesures">${disque(Number(test.valeur), { taille: 'grand' })}${rubrique({ texte: test.libelle })}
+          ${mesures.map((m) => `<div class="m"><span class="rubrique">${m.libelle}</span><b>${m.valeur}</b></div>`).join('')}</div>
+        ${atouts.length ? `<div class="atouts">${atouts.join('')}</div>` : ''}` : ''}${corps}</div>
+    </div>`;
 
 /** Le rang d'un personnage : son `portrait` (`portrait`, rendu), son nom (`gothique` : celui qui agit, à la taille de son
  *  `nom` ; sinon en petites capitales), sur une ligne, `sous` ce qu'il est, `corps` sous son nom, `fin`

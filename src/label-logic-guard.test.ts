@@ -404,7 +404,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         couche: 1, matiere: suffixe === 'ambre' ? 'metal' : 'leather', source,
       }],
       'trappings.json': [{
-        id: `piece-${suffixe}`, type: 'trappings', label: 'Coque', categorie: 'armor', subType: { id: 'plate' },
+        id: `piece-${suffixe}`, type: 'trappings', label: 'Coque', accord: 'feminin', categorie: 'armor', subType: { id: 'plate' },
         loc: suffixe === 'ambre' ? 'Tête' : 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
       }],
     });

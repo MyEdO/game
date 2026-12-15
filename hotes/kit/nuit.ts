@@ -3,7 +3,7 @@
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Bouton, Choix, Entite, Element } from '../../src/hote/elements';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
-import { bouton, carteDeLEntite, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { bouton, carteDeLEntite, dansLaCarte, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { esc, retour } from './kit';
 import { hasard, melange } from './peinture';
 import { vignette, frise } from './route';
@@ -35,8 +35,7 @@ function couchages(heros: Entite[]): string {
 
 /** Le bouton de fiche et les choix de repas sont voisins. Aucun bouton de pitance n’est dans celui de la fiche. */
 function dormeur(h: Entite, d: DessinsDeLHote): string {
-  const fiche = h.elements.filter((e) => !choix(e) && (e.type !== 'bouton' || e.id.startsWith('fiche/'))
-    && (e.type !== 'puce' || !e.jeu));
+  const fiche = h.elements.filter(dansLaCarte);
   const reste = h.elements.filter((e) => !fiche.includes(e) && !(choix(e) && e.id === 'couchage'));
   return `<div class="carte-du-soir" data-zone="groupe.heros">${carteDeLEntite({ ...h, elements: fiche }, d)}
     ${dessinerLesElements(reste, d)}</div>`;

@@ -52,7 +52,7 @@ import {
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
-import { bourse, carte, cartouche, rang, rangeeDeBourses } from './figures';
+import { bourse, carte, carteIllustree, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue } from './pages';
@@ -61,7 +61,7 @@ import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
 import { ecran, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { encadreImprime } from './encadreImprime';
-import { fiche } from './fiche';
+import { fiche, figure } from './fiche';
 import * as jet from './jet';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
 
@@ -188,7 +188,9 @@ const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
   suite(piece('cartouche({ icone, nom, sous })', cartouche({ icone: D.chope, nom: 'Odelina Landau', sous: 'L’aubergiste' })), piece('{ marque }', cartouche({ icone: D.chope, nom: 'Palier 2', marque: 'Neuf', sous: 'Auberge relais' })),
     piece('{ ferme }', cartouche({ icone: D.chope, nom: 'Palier 1', sous: 'en ruine', ferme: true })),
     piece("{ taille: 'titre' }", large(372, cartouche({ icone: D.voyage, nom: 'Lisière du Reikwald', sous: 'Salle 1 sur 6 · jour 12', taille: 'titre' }))),
-    piece('picto(arme, 16) · picto(arme) · picto(arme, 32)', `<span>${picto(D.arme, 16)} ${picto(D.arme)} ${picto(D.arme, 32)}</span>`)));
+    piece('picto(arme, 16) · picto(arme) · picto(arme, 32)', `<span>${picto(D.arme, 16)} ${picto(D.arme)} ${picto(D.arme, 32)}</span>`)),
+  suite(piece('carteIllustree({ vignette, nom, test, mesures })', large(320, carteIllustree({ vignette: picto(D.arme, 100, '', 1.3), nom: 'Épée', test: { libelle: 'Corps à corps', valeur: 42 },
+    mesures: [{ libelle: 'Dégâts', valeur: '+BF+4' }, { libelle: 'Allonge', valeur: 'Moyenne' }] })))));
 
 const marques = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Marques · ${fond}`, fond,
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`disque(3, { taille: '${t}' })`, disque(3, { taille: t }))), piece('{ vide }', disque(0, { vide: true })),
@@ -246,6 +248,7 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
     colonnes: [['M', 4], ['CC', 33], ['CT', 34], ['F', 30], ['E', 35], ['I', 32], ['Ag', 36], ['Dex', 30], ['Int', 30], ['FM', 31], ['Soc', 30], ['B', 12]],
     rubriques: [{ titre: 'Traits', lignes: [{ libelle: 'Vision nocturne', texte: 'Voit dans la pénombre.' }] }],
   }))),
+  suite(piece('figure(1)', large(100, figure(1)), 120), piece('figure(0.4, { palette: true })', large(100, figure(0.4, { palette: true })), 120)),
   suite(piece("ecran({ nom, cadres: fiche({ identite, bande, gauche, droite }), socle, fermer })", `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
     nom: 'Bjorn', fermer: D.fermer,
     cadres: fiche({

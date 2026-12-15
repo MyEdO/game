@@ -11,7 +11,6 @@ import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commer
 import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
-import { dossier } from '../kit/dossier';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { segments } from '../kit/saisies';
 import { menuDePartie } from '../kit/menuDePartie';
@@ -57,9 +56,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let postes = false;
   let marin = '';
   let selection: { membre?: string; service?: string } = {};
+  // La fiche montrée, l'id de son porteur et la section pressée, que le clic de son onglet change.
+  let fiche: { vue: Vue; porteur: string; pressee: string } | undefined;
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
+    const section = (ev.target as Element).closest<HTMLElement>('[data-piece="sections-du-heros"] [data-a="onglet"]');
+    if (section && fiche) {
+      ev.stopPropagation();
+      fiche.pressee = section.dataset.k ?? '';
+      afficher(fiche.vue);
+      return;
+    }
     const bord = (ev.target as Element).closest<HTMLElement>('[data-bord], [data-bord-heros]');
     if (bord && escale && !bord.matches(':disabled')) {
       if (bord.dataset.bord) postes = bord.dataset.bord === 'postes';
@@ -119,10 +127,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       }
     }
     negoce = undefined;
-    const fiche = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
-    const bien = fiche && dossier(fiche, dessins, message);
-    if (bien) {
-      vue.innerHTML = bien;
+    const zones = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
+    const porteur = zones?.['fiche.porteur'][0]?.id;
+    fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '' } : undefined;
+    if (zones && fiche) {
+      vue.innerHTML = monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message });
       taille?.observe(vue.querySelector('.ecran-plein')!);
       return poserLaVue(vue, 720);
     }

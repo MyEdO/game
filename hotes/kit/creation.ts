@@ -1,0 +1,293 @@
+/**
+ * La création d'un héros au gabarit du kit (`creation`, #6916) : la frise de ses pages (`Ligne.etapes`), le choix de la
+ * page ouverte à ses places (`choix/<place>`, `PLACES`), le détail de l'élément pressé, le héros en création (la page du
+ * bouton qui ouvre la création : son nom, ce que chaque page a acquis) et les gestes de la page. Les places de chaque
+ * page se déclarent dans `CREATION`, chacune sa pièce ; ce qu'aucune place ne prend va à `choix/corps` quand la page la
+ * déclare (`zone.gd`). Le kit ne lit aucune donnée de jeu : il lit les pages des éléments, par leurs ids.
+ */
+import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { Bouton, Choix, CreationOuverte, Element, Entite, Fond, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
+import { CADRES, auxPlaces, cadreA, ecran, place } from './ecran';
+import { carteDeLEntite, dansLaCarte, dessinerLesElements, elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { figure } from './fiche';
+import type { PlaceDuGabarit } from './gabarits';
+import { cadre, croix, esc, moinsPlus, picto, plaque, rond, ruban, type Reglage } from './kit';
+import { filet, ligneDeListe, puce as puceDeListe, separateur } from './listes';
+import { rangDePas, sceau } from './marques';
+import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
+import { defile } from './pages';
+
+/** Une page de la création (`PageDeCreation`), par l'état que l'hôte tient. */
+type PageDeCreation = NonNullable<CreationOuverte['page']>;
+
+/** Une place du choix d'une page : les éléments qu'elle prend à `creation.corps` (`PlaceDuGabarit` ; sans `ids`, ceux
+ *  qu'aucune autre place ne prend), la pièce qui les rend (`PIECES`) ; `rubrique`, `note` : les mots qu'elle porte ;
+ *  `classe` : celle de sa liste. */
+type PlaceDuChoix = PlaceDuGabarit & { zone: 'creation.corps'; piece: keyof typeof PIECES; note?: string };
+
+/** La disposition d'une page : la classe de ses panneaux, les places de son choix, le détail de l'élément pressé (son
+ *  ruban, un mot ou la ligne de sa page qui le porte ; les éléments qu'il ouvre ; sa pièce), absent quand la page n'en a
+ *  pas. */
+interface DispositionDeLaPage {
+  classe: string;
+  choix: Readonly<Record<string, PlaceDuChoix>>;
+  detail?: { ruban: string | { ligne: string }; ids: readonly string[]; piece: keyof typeof DETAILS };
+}
+
+/** Une page dont le choix tient en une place, le corps (`choix/corps`) : ses éléments, rendus par le kit. */
+const AU_CORPS = (classe: string): DispositionDeLaPage => ({ classe, choix: { corps: { zone: 'creation.corps', piece: 'elements' } } });
+
+/** Les mots de la création que les éléments ne portent pas : le jet d'une Caractéristique réassignée et ce qu'en
+ *  prendre un autre fait. */
+const MOTS = { jet: 'Le jet', echange: 'en prendre un autre échange les deux' };
+
+/** Le texte d'une puce : sa valeur, sinon son libellé. */
+const texteDe = (p: Puce) => p.valeur ?? p.libelle;
+/** L'élément de type `type` et d'id `id` parmi `els`. */
+const parId = <T extends Element['type']>(els: readonly Element[] | undefined, type: T, id: string) =>
+  els?.find((e): e is Extract<Element, { type: T }> => e.type === type && e.id === id);
+/** Les puces de `els` dont l'id commence par `prefixe`. */
+const pucesDe = (els: readonly Element[] | undefined, prefixe: string) => (els ?? []).filter((e): e is Puce => e.type === 'puce' && e.id.startsWith(prefixe));
+/** Les valeurs d'un choix, vides pour un autre élément. */
+const valeursDe = (e: Element | undefined): Bouton[] => (e && (e.type === 'choix' || e.type === 'liste') ? e.valeurs : []);
+/** La page d'un élément qui en porte une. */
+const pageDe = (e: Element | undefined): Entite | undefined => (e && 'page' in e ? e.page : undefined);
+/** Un compte du kit (`etiquette`) : `or` à tenir, `cire` à corriger. */
+const compte = (texte: string, teinte: '' | 'or' | 'cire' = '') => etiquette({ texte, variante: 'compte', teinte });
+/** Ce qu'il reste à répartir d'une jauge, en compte. */
+const reste = (j: Jauge, teinte: 'or' | 'cire') => compte(`${esc(j.libelle)}${separateur()}${j.courant} / ${j.max}`, teinte);
+/** La tête d'une liste : sa rubrique à gauche, ce qui se règle à droite. */
+const teteDeListe = (gauche: string, droite: string) => `<div class="tete-l">${gauche}${droite}</div>`;
+/** Les gains d'une page (`gain/<part>`), chacun un compte. */
+const gains = (page: Entite | undefined, teinte: '' | 'or' = '') => pucesDe(page?.elements, 'gain/').map((g) => compte(esc(texteDe(g)), teinte)).join('');
+
+/** Le réglage du compteur dont `valeurs` sont les valeurs : − et + vers les voisines de la pressée, chacun fermé sans
+ *  elle ou quand elle se refuse. */
+function reglageDe(valeurs: readonly Bouton[], d: DessinsDeLHote): Reglage {
+  const k = valeurs.findIndex((b) => b.presse);
+  const [moins, plus] = [valeurs[k - 1], valeurs[k + 1]];
+  return {
+    dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') },
+    attrsMoins: moins ? gesteDuBouton(moins) : '', attrsPlus: plus ? gesteDuBouton(plus) : '',
+    moins: !!moins && moins.refus === null, plus: !!plus && plus.refus === null,
+  };
+}
+
+/** Une option d'un choix en ligne cochée : le nom de sa page, ses gains (au laiton, la choisie) quand `avecGains`. */
+const optionDe = (b: Bouton, d: DessinsDeLHote, avecGains = true) => {
+  const n = esc(b.page?.nom ?? b.libelle);
+  return ligneDeListe({ marque: puceDeListe(b.presse ? d.icone('interface/fait') : undefined), nom: n, cle: n, fin: avecGains ? gains(b.page, b.presse ? 'or' : '') : '', choisie: b.presse, refusee: b.refus !== null, attrs: gesteDuBouton(b) });
+};
+
+/** Une ligne d'un compteur réparti : la Caractéristique qu'il règle, son nom, ses pas (la pressée sur la dernière), son
+ *  réglage, la valeur qu'il fait. */
+const ligneDuCompteur = (c: Element, d: DessinsDeLHote) => {
+  const page = pageDe(c);
+  const valeurs = valeursDe(c);
+  const carac = parId(page?.elements, 'puce', 'carac');
+  const valeur = parId(page?.elements, 'puce', 'valeur');
+  const n = esc(page?.nom ?? '');
+  return ligneDeListe({ marque: carac ? etiquette({ texte: esc(carac.libelle) }) : '', nom: n, cle: n,
+    fin: `${rangDePas({ pleins: valeurs.findIndex((b) => b.presse), total: valeurs.length - 1, forme: 'clous' })}${moinsPlus('', reglageDe(valeurs, d))}<span class="val">${valeur ? esc(texteDe(valeur)) : ''}</span>` });
+};
+
+/** Les pièces d'une place du choix, chacune sur les éléments `els` que la place prend. */
+const PIECES = {
+  /** Chaque option de ses choix en ligne, sous la rubrique de la place. */
+  options: (els: readonly Element[], p: PlaceDuChoix, d: DessinsDeLHote) =>
+    `${rubrique({ texte: esc(p.rubrique ?? '') })}<div class="lignes ${p.classe ?? ''}">${els.flatMap(valeursDe).map((b) => optionDe(b, d)).join('')}</div>`,
+  /** Le tirage : le sceau des dés, la rubrique, le geste qui tire et son gain ; sans lui, ce qu'il reste à répartir des
+   *  éléments qui se règlent et leurs bornes. */
+  tirage: (els: readonly Element[], p: PlaceDuChoix, d: DessinsDeLHote) => {
+    const tirer = els.find((e): e is Bouton => e.type === 'bouton');
+    const pages = els.map(pageDe);
+    const reparti = pages.map((x) => parId(x?.elements, 'jauge', 'reste')).find((j) => j);
+    const bornes = pages.map((x) => parId(x?.elements, 'ligne', 'bornes')).find((l) => l);
+    if (tirer) {
+      return `<div class="tirage-c">${sceau(d.icone('navigation/des'), 'moyen')}<div class="l">${rubrique({ texte: esc(p.rubrique ?? ''), note: esc(p.note ?? '') })}</div>${plaque(esc(tirer.page?.nom ?? tirer.libelle), gesteDuBouton(tirer), { prix: pucesDe(tirer.page?.elements, 'gain/').map((g) => esc(texteDe(g))).join(' '), taille: 'petite', fermee: tirer.refus !== null })}</div>`;
+    }
+    return reparti ? `<div class="tirage-c">${reste(reparti, reparti.courant ? 'cire' : 'or')}${bornes ? glose({ texte: esc(bornes.texte) }) : ''}</div>` : '';
+  },
+  /** Une répartition : sous le filet, sa rubrique et la note de ses compteurs, ce qu'il en reste ; chaque compteur en
+   *  ligne. */
+  repartition: (els: readonly Element[], p: PlaceDuChoix, d: DessinsDeLHote) => {
+    const page = pageDe(els[0]);
+    const reparti = parId(page?.elements, 'jauge', 'reste');
+    const note = parId(page?.elements, 'ligne', 'note');
+    return `${filet({ fondu: true, losange: true })}${teteDeListe(rubrique({ texte: esc(p.rubrique ?? ''), note: note ? esc(note.texte) : '' }), reparti ? reste(reparti, 'or') : '')}<div class="lignes">${els.map((c) => ligneDuCompteur(c, d)).join('')}</div>`;
+  },
+  /** Les éléments rendus par le kit (`dessinerLesElements`). */
+  elements: (els: readonly Element[], _p: PlaceDuChoix, d: DessinsDeLHote) => dessinerLesElements(els, d),
+  /** Un jet tombé : son résultat au sceau maître, son libellé et la note de la place, l'option pressée des choix et ses
+   *  gains, la note de sa page ; avant lui, le tirage. */
+  jet: (els: readonly Element[], p: PlaceDuChoix, d: DessinsDeLHote) => {
+    const jet = els.find((e): e is Jet => e.type === 'jet');
+    if (!jet) return PIECES.tirage(els, p, d);
+    const garde = els.flatMap(valeursDe).find((b) => b.presse);
+    const note = parId(jet.page?.elements, 'ligne', 'note');
+    return `<div class="tirage">${sceau(esc(jet.resultat ?? ''), 'maitre')}<div class="col">${rubrique({ texte: esc(jet.libelle), note: esc(p.note ?? '') })}
+        ${garde ? optionDe(garde, d) : ''}${note ? glose({ texte: esc(note.texte) }) : ''}</div></div>`;
+  },
+  /** Chaque option de ses choix en liste défilante, sous la rubrique de la place, sans ses gains. */
+  liste: (els: readonly Element[], p: PlaceDuChoix, d: DessinsDeLHote) =>
+    `${rubrique({ texte: esc(p.rubrique ?? '') })}${defile(els.flatMap(valeursDe).map((b) => optionDe(b, d, false)).join(''), { classe: p.classe ?? '', liste: true })}`,
+  /** Sous le filet, chaque table que la page d'un jet porte : son sceau vide, son libellé et la note de sa page, chaque
+   *  valeur en pastille à sa plage, la pressée au laiton. */
+  tables: (els: readonly Element[], _p: PlaceDuChoix) => els.flatMap((e) => (e.type === 'jet' ? e.page?.elements ?? [] : [])).filter((e): e is Choix => e.type === 'choix').map((c) => {
+    const note = parId(c.page?.elements, 'ligne', 'note');
+    const pastille = (b: Bouton) => etiquette({ texte: `<b class="chiffres">${esc(parId(b.page?.elements, 'puce', 'plage')?.valeur ?? '')}</b>${esc(b.page?.nom ?? b.libelle)}`, variante: 'pastille', teinte: b.presse ? 'or' : '' });
+    return `${filet({ fondu: true, losange: true })}<div class="variante">${sceau('', 'petit', { etat: 'vide' })}${rubrique({ texte: esc(c.libelle), note: note ? esc(note.texte) : '' })}<div class="pills">${c.valeurs.map(pastille).join('')}</div></div>`;
+  }).join(''),
+};
+
+/** Une case du profil : l'abréviation, ce qui la porte (son origine, ses Points, son dé), sa valeur, le réglage de ses
+ *  Points ; pressée, cernée. */
+const caseDe = (e: Element, pressee: Element | undefined, d: DessinsDeLHote) => {
+  const els = pageDe(e)?.elements;
+  const [origine, points, du] = ['origine', 'points', 'de'].map((id) => parId(els, 'puce', id));
+  const porte = origine ? `<span class="pts">${esc(origine.libelle)}</span>` : points ? `<span class="pts nb">${esc(texteDe(points))}</span>` : du ? `<span class="pts">${sceau(esc(texteDe(du)), 'petit')}</span>` : '';
+  const valeur = parId(els, 'puce', 'valeur');
+  return `<div class="c${e === pressee ? ' carr' : ''}"><span class="ab">${esc('libelle' in e ? e.libelle : '')}</span>${porte}<span class="v">${esc(valeur ? texteDe(valeur) : '')}</span>${points ? moinsPlus('', reglageDe(valeursDe(e), d)) : ''}</div>`;
+};
+
+/** Les pièces du détail, chacune sur les éléments `els` qu'il ouvre et le pressé. */
+const DETAILS = {
+  /** Le profil : chaque élément en case, la pressée cernée ; son nom et ce dont elle se compose ; les jets qu'il échange
+   *  quand ses valeurs en ont, sinon sa prose ; ses faits au pied. */
+  profil: (els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote) => {
+    const page = pageDe(pressee);
+    const jets = valeursDe(pressee).filter((b) => b.page);
+    const texte = parId(page?.elements, 'ligne', 'texte');
+    const nom = esc(page?.nom ?? '');
+    return `<div class="profil-c"><div class="fond">${els.map((e) => caseDe(e, pressee, d)).join('')}</div></div>
+        ${titre({ texte: nom, cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page?.elements, 'ligne', 'sous')?.texte ?? '') })}
+        ${jets.length ? `${rubrique({ texte: `${MOTS.jet} ${de(nom)}`, note: MOTS.echange })}<div class="jets">${jets.map((j) => `<div class="jet${j.presse ? ' pris' : ''}" ${gesteDuBouton(j)}>${sceau(esc(j.page?.nom ?? ''), 'petit')}<i>${esc(parId(j.page?.elements, 'puce', 'carac')?.libelle ?? '')}</i></div>`).join('')}</div>`
+    : texte ? `${filet({ fondu: true, losange: true })}<p class="prose" data-texte="texte de la caractéristique">${esc(texte.texte)}</p>` : ''}
+        <div class="faits pied">${pucesDe(page?.elements, 'fait/').map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>`;
+  },
+  /** Une entité nommée : son fond en vignette, son nom, ses faits empilés et, en comptes, ceux de l'entité qu'elle porte
+   *  (au laiton, à la cire ceux d'un autre ton) ; sa prose. */
+  entite: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote) => {
+    const page = pageDe(pressee);
+    if (!page) return '';
+    const fond = page.elements.find((e): e is Fond => e.type === 'fond');
+    const fait = (libelle: string, valeur: string, cle = '') => ligne({ libelle: esc(libelle), valeur, variante: 'empilee', cle });
+    const comptes = page.elements.filter((e): e is Entite => e.type === 'entite')
+      .map((e) => fait(e.nom, `<div class="attributs">${pucesDe(e.elements, '').map((a) => compte(`${esc(a.libelle)} ${esc(a.valeur ?? '')}`, a.ton === 'neutre' ? 'or' : 'cire')).join('')}</div>`)).join('');
+    const texte = parId(page.elements, 'ligne', 'texte');
+    return `<div class="vignette laiton">${fond ? d.fond(fond.fond) : ''}</div>${titre({ texte: esc(page.nom), cle: 'titre de page' })}${sousTitre({ texte: '' })}${filet({ fondu: true, losange: true })}
+      <div class="faits">${page.elements.filter((e): e is Puce => e.type === 'puce').map((f) => fait(f.libelle, esc(f.valeur ?? ''), esc(f.libelle))).join('')}
+        ${comptes}</div>
+      ${texte ? `<p class="prose" data-texte="texte de la page">${esc(texte.texte)}</p>` : ''}`;
+  },
+};
+
+/** Les dispositions des pages de la création, par page : celles des Caractéristiques (la méthode, le tirage ou ce
+ *  qu'il reste des Points, les Augmentations de carrière, Destin et Résilience ; le profil au détail), les autres au
+ *  corps du choix. LDB 05 l.337-341 */
+export const CREATION: Readonly<Record<PageDeCreation, DispositionDeLaPage>> = {
+  species: AU_CORPS('race'),
+  variante: AU_CORPS('variante'),
+  career: AU_CORPS('carriere'),
+  chars: {
+    classe: 'caracteristiques',
+    choix: {
+      'rangee-1': { zone: 'creation.corps', ids: ['methode'], piece: 'options', rubrique: 'Méthode', classe: 'methodes' },
+      'rangee-2': { zone: 'creation.corps', ids: ['tirage', 'carac/'], piece: 'tirage', rubrique: 'Les dix 2d10', note: 'tirés' },
+      'rangee-3': { zone: 'creation.corps', ids: ['augmentation/'], piece: 'repartition', rubrique: 'Augmentations de carrière' },
+      'rangee-4': { zone: 'creation.corps', ids: ['destin', 'resilience'], piece: 'repartition', rubrique: 'Destin et Résilience' },
+    },
+    detail: { ruban: 'Profil', ids: ['carac/'], piece: 'profil' },
+  },
+  star: {
+    classe: 'signe',
+    choix: {
+      'rangee-1': { zone: 'creation.corps', ids: ['tirage', 'signe'], piece: 'jet', note: 'tiré' },
+      'rangees-2-3': { zone: 'creation.corps', ids: ['signe'], piece: 'liste', rubrique: 'Signe astral', classe: 'deux signes' },
+      'rangee-4': { zone: 'creation.corps', ids: ['tirage'], piece: 'tables' },
+    },
+    detail: { ruban: { ligne: 'constellation' }, ids: ['signeChoisi'], piece: 'entite' },
+  },
+  'skills.race': AU_CORPS('competencesDeRace'),
+  'skills.career': AU_CORPS('competencesDeCarriere'),
+  'skills.talents': AU_CORPS('talents'),
+  trappings: AU_CORPS('possessions'),
+  details: AU_CORPS('identite'),
+  presentation: AU_CORPS('presentation'),
+};
+
+/** La frise des pages (`etapes`) : celles d'avant l'ouverte cochées, l'ouverte en ruban et son rang, les clous de celles
+ *  à venir, la suivante nommée ; la croix qui abandonne la création (`fermer`). Le rail se trace une fois posée
+ *  (`tracerLaFrise`). */
+function friseDesEtapes(etapes: readonly Bouton[], fermer: Bouton | undefined, d: DessinsDeLHote): string {
+  const rang = etapes.findIndex((b) => b.presse);
+  const etape = (b: Bouton, k: number) => (k < rang
+    ? `<div class="etape faite" ${gesteDuBouton(b)}>${rond(d.icone('interface/fait'), 'Fait', '', 'menu', { marque: true })}<span class="rubrique">${esc(b.libelle)}</span></div>`
+    : k === rang ? `<div class="etape en-cours" ${gesteDuBouton(b)}>${ruban(`${esc(b.libelle)}<small class="chiffres">${rang + 1}/${etapes.length}</small>`)}</div>`
+      : `<div class="etape a-venir" ${gesteDuBouton(b)}><i class="clou"></i>${k === rang + 1 ? `<span class="rubrique">${esc(b.libelle)}</span>` : ''}</div>`);
+  return `<div class="suite"><i class="rail"></i><i class="rail fait"></i>${etapes.map(etape).join('')}</div>${croix(d.icone('interface/fermer'), fermer ? gesteDuBouton(fermer) : '')}`;
+}
+
+/** Trace le rail de la frise posée sous `racine` : de la première page à la dernière, et sa part faite jusqu'à
+ *  l'ouverte ; rien sans frise. */
+export function tracerLaFrise(racine: ParentNode): void {
+  const suite = racine.querySelector<HTMLElement>('#etapes .suite');
+  if (!suite) return;
+  const etapes = [...suite.querySelectorAll<HTMLElement>('.etape')];
+  const centre = (e: HTMLElement) => e.offsetLeft + e.offsetWidth / 2;
+  const debut = centre(etapes[0]);
+  const poser = (rail: HTMLElement | null, fin: number) => rail && Object.assign(rail.style, { left: `${debut}px`, width: `${fin - debut}px` });
+  poser(suite.querySelector<HTMLElement>('.rail:not(.fait)'), centre(etapes[etapes.length - 1]));
+  poser(suite.querySelector<HTMLElement>('.rail.fait'), centre(suite.querySelector<HTMLElement>('.en-cours')!));
+}
+
+/** Un acquis du héros en création : sa rubrique et ses gains quand il retient quelque chose, ce qu'il retient ; sans
+ *  rien de retenu, ses gains. */
+const acquisDe = (a: Entite) => {
+  const valeur = parId(a.elements, 'puce', 'valeur');
+  const g = pucesDe(a.elements, 'gain/').map((p) => esc(texteDe(p))).join(' ');
+  return ligne({ libelle: `${esc(a.nom)}${valeur && g ? compte(g) : ''}`, variante: 'empilee', cle: `acquis ${esc(a.nom)}`,
+    ...(valeur ? { valeur: esc(valeur.libelle) } : { valeur: g, format: 'nombre' }) });
+};
+
+/** Le héros en création : sa figure, posée au rang de la page ouverte ; son nom, ses acquis ; le dernier geste de la
+ *  page (la suivante ou l'engagement), armé tant qu'il se joue, et ceux d'avant (la précédente). */
+function herosEnCreation(heros: Entite | undefined, pose: number, gestes: readonly Bouton[], d: DessinsDeLHote): string {
+  const avance = gestes[gestes.length - 1];
+  const retours = gestes.slice(0, -1);
+  return `<div class="niche laiton"><div>${figure(pose)}</div></div>
+    <div class="acquis">${nomme({ texte: esc(heros?.nom ?? ''), taille: 'grand', cle: 'nom du héros' })}${(heros?.elements ?? []).flatMap((e) => (e.type === 'entite' ? [acquisDe(e)] : [])).join('')}
+      <div class="gestes">${avance ? plaque(`${esc(avance.libelle)} ${picto(d.icone('interface/chevron-droit'), 16, '', 2)}`, gesteDuBouton(avance), { armee: avance.refus === null, fermee: avance.refus !== null }) : ''}
+        ${retours.map((b) => plaque(`${picto(d.icone('interface/chevron-gauche'), 15, '', 2)} ${esc(b.libelle)}`, gesteDuBouton(b), { taille: 'petite' })).join('')}</div></div>`;
+}
+
+/** La création au gabarit (`GABARITS.creation`) sur les zones `z` : la frise des pages du titre (`Ligne.etapes`) et la
+ *  croix du bouton qui ouvre la création ; le choix de la page ouverte, chaque place de sa disposition (`CREATION`) sa
+ *  pièce ; le détail de l'élément pressé (`o.pressee`, le premier sinon) ; le héros en création (la page du bouton
+ *  pressé de `groupe.gestes`) et les gestes de la page ; le groupe au socle. Vide sans page ouverte. */
+export function creationDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string } = {}): string {
+  const etapes = (z['creation.titre'] ?? []).find((l): l is Ligne & { etapes: Bouton[] } => !!l.etapes)?.etapes;
+  const ouverte = etapes?.find((b) => b.presse);
+  if (!etapes || !ouverte) return '';
+  const disposition = CREATION[ouverte.id as PageDeCreation];
+  const creer = z['groupe.gestes']?.find((b) => b.page);
+  const placees = Object.values(disposition.choix).filter((p) => p.ids).flatMap((p) => elementsDeLaPlace(p, z));
+  const contenus = Object.fromEntries(Object.entries(disposition.choix).map(([nom, p]) => {
+    const els = p.ids ? elementsDeLaPlace(p, z) : (z['creation.corps'] ?? []).filter((e) => !placees.includes(e));
+    return [nom, els.length ? PIECES[p.piece](els, p, d) : ''];
+  }));
+  const detail = disposition.detail;
+  const ouverts = detail ? elementsDeLaPlace({ zone: 'creation.corps', ids: detail.ids }, z) : [];
+  const pressee = ouverts.find((e) => e.id === o.pressee) ?? ouverts[0];
+  const rang = etapes.indexOf(ouverte) + 1;
+  const cadres = [
+    '<div id="mur" class="bois"></div>',
+    `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, creer, d), { fond: 'bois', attrs: 'id="etapes" data-piece="etapes"' })}</div>`,
+    cadreA(CADRES.choix, auxPlaces('choix', contenus, 'creationDuHeros'), { classe: disposition.classe, attrs: 'id="choix" data-piece="choix"' }),
+    detail ? cadreA(CADRES.detail, `<div class="page-c">${DETAILS[detail.piece](ouverts, pressee, d)}</div>`, { ruban: esc(typeof detail.ruban === 'string' ? detail.ruban : parId(pageDe(pressee)?.elements, 'ligne', detail.ruban.ligne)?.texte ?? ''), classe: disposition.classe, attrs: 'id="detail" data-piece="detail"' }) : '',
+    cadreA(CADRES['heros-neuf'], herosEnCreation(creer?.page, rang / etapes.length, z['creation.gestes'] ?? [], d), { fond: 'bois', attrs: 'id="heros-neuf" data-piece="heros-neuf"' }),
+  ].join('');
+  const cartes = (z['groupe.heros'] ?? []).map((e) => carteDeLEntite({ ...e, elements: e.elements.filter(dansLaCarte) }, d));
+  return ecran({ nom: ouverte.libelle, cadres, ...(cartes.length ? { socle: { cartes } } : {}) });
+}
+

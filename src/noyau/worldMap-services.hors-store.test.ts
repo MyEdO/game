@@ -24,7 +24,7 @@ const CAT = catalogueDeTest({
   'trappings.json': ([
     ['chambre-privee-nuit', 47], ['chambre-commune-nuit', 19], ['repas-auberge', 11],
   ] as const).map(([id, brass]) => ({
-    id, type: 'trappings', label: id, categorie: 'trapping', subType: null, availability: 'commune',
+    id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, availability: 'commune',
     damage: null, qualities: [], price: fromBrass(brass), service: id !== 'repas-auberge',
     source: { book: 'registre-du-bourg', page: 15 },
   })),

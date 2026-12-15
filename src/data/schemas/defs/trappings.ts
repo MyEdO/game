@@ -428,7 +428,7 @@ const doc = document(
   // `categorie` : univers des sources `weaponsMelee`/`weaponsRanged` (`grammaire/sourcesDeSpecs.ts`).
   // `service` : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`) ; `difficulteDesIngredients` : univers de la source `potions`.
   {
-    exiges: ['source'],
+    exiges: ['source', 'accord'],
     variantes: VARIANT_RESOLVED_FIELDS,
     espace: {
       discriminant: ['categorie', 'subType'],

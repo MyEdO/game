@@ -38,7 +38,7 @@ export const QUALITES_D_ARME: readonly Qualite[] = [
 
 /** Le profil de l'Arme improvisée que lit `improvisedProfile`. LDB 62 l.31 */
 export const ARME_IMPROVISEE: Objet = {
-  id: 'arme-improvisee', type: 'trappings', label: 'Arme improvisée', categorie: 'melee', subType: { id: 'base' },
+  id: 'arme-improvisee', type: 'trappings', label: 'Arme improvisée', accord: 'feminin', categorie: 'melee', subType: { id: 'base' },
   damage: { plusBF: true, flat: 1 }, qualities: [{ id: 'inoffensive' }], reach: 'Variable', improvised: true,
   availability: null, price: null, source: { book: 'livre-de-base', page: 294 },
 };

@@ -5,11 +5,11 @@
  * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
-import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Saisie, Ton } from '../../src/hote/elements';
+import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
 import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
-import { d10, sceau } from './marques';
+import { d10, sceau, type Reserve } from './marques';
 import { defile } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
@@ -47,13 +47,13 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 };
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette), les symboles des plans (`MotifsDuProjet`)
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `affiche` en tête d'une fiche), les symboles des plans (`MotifsDuProjet`)
  *  et le cadre de leur décor. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
-  portrait: (combattant: string, taille?: 'menu' | 'petit') => string;
+  portrait: (combattant: string, taille?: 'menu' | 'petit' | 'affiche') => string;
   figurine?: (combattant: string) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
@@ -61,7 +61,7 @@ export interface DessinsDeLHote {
 }
 
 /** La teinte du kit d'un ton. */
-const TEINTE: Record<Ton, '' | 'or' | 'cire' | 'fer'> = { neutre: '', reussite: 'or', echec: 'cire', alerte: 'cire', ferme: 'fer' };
+export const TEINTE: Record<Ton, '' | 'or' | 'cire' | 'fer'> = { neutre: '', reussite: 'or', echec: 'cire', alerte: 'cire', ferme: 'fer' };
 
 /** Les attributs qui nomment un élément : son type, son id, son ton, et son détail en bulle. */
 const nomme = (type: string, id: string, ton: Ton | null = null, detail: string | null = null) =>
@@ -72,6 +72,12 @@ const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
 export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
+/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton et son jeu quand elle en a un. */
+export const gesteDeLaPuce = (p: Puce) => `${nomme('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}`;
+
+/** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
+export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>
+  jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle) }));
 
 /** Le geste local à une page, sans commande du noyau à sérialiser. */
 export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
@@ -271,7 +277,7 @@ function element(e: Element, d: DessinsDeLHote): string {
       if (e.prix) return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
       return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
-      ? plaque(esc(e.libelle), `${nomme('puce', e.id, e.ton)} ${joue(e.jeu)}`, { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
+      ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${nomme('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${nomme('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
     case 'jet': return campDuJet(e, d);
@@ -310,6 +316,11 @@ function partsDeLEntite(e: Entite, d: DessinsDeLHote) {
     corps: dessinerLesElements(e.elements.filter((x) => x.type !== 'bouton' && x.type !== 'ligne' && x !== portrait), d),
   };
 }
+
+/** Ce que la carte d'un héros du groupe garde : son portrait, ses lignes, ses jauges, ses puces sans geste et le bouton
+ *  qui ouvre sa fiche ; ses autres gestes et ses décisions vivent hors de sa carte, ou nulle part. MyEdO/game#6916 */
+export const dansLaCarte = (e: Element) => e.type === 'portrait' || e.type === 'ligne' || e.type === 'jauge'
+  || (e.type === 'puce' && !e.jeu) || (e.type === 'bouton' && 'fiche' in e.jeu);
 
 /** L'entité `e` en `carte` du kit, suivie de ses autres gestes : son premier bouton est le geste de la carte (son jeu,
  *  pressé, fermé de son refus en bulle) ; son portrait ou son icône au portrait, ses lignes en sous-titre, ses autres

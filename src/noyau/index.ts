@@ -33,7 +33,7 @@ export {
   reserveDuHeros,
   type AdversaireDuCombat,
 } from './compagnies';
-export type { JeuDuNoyau } from './machinerieDuNoyau';
+export type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
@@ -186,15 +186,20 @@ export {
   ammoFamily,
   chargeLArme,
   contexteDeNaissanceDObjet,
+  COUCHES_D_ARMURE,
   damageString,
+  emplacementDArmure,
+  emplacementDeCape,
   equipConflicts,
   gabaritDObjet,
   isOffHandEligible,
   isShieldTrapping,
   isWearable,
   itemFromTrappingById,
+  itemLabel,
   itemsEncumbrance,
   loadoutCreate,
+  loadoutLabel,
   loadoutSetSlot,
   maxEncumbrance,
   objetsDeLInventaire,
@@ -202,6 +207,7 @@ export {
   profilDArmeDuGabarit,
   reachRankOf,
   recomputeLoadout,
+  setADeuxMains,
   totalEncumbrance,
   unitesDeLObjet,
   unitesDuTrapping,
@@ -210,6 +216,7 @@ export {
   type ObjetDAuteur,
   type GabaritDObjet,
 } from '../engine/items';
+export { favorRequiredActivities } from '../engine/favor';
 export {
   carriereActuelle,
   designationsDeCarriere,
@@ -626,8 +633,18 @@ export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } fro
 export { fenetreDuSoin, fenetreDuDRDuSoin } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';
-export { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, type EntreeDeLaFiche, type FicheDuPorteur, type Renvoyable } from './ficheDuPorteur';
-export { weaponStatParts } from '../engine/weaponStats';
+export {
+  enTeteDuPorteur,
+  estEquipee,
+  ficheDuCombattant,
+  ficheDuPorteur,
+  porteurDeLaFiche,
+  type EntreeDeLaFiche,
+  type FicheDuPorteur,
+  type PossessionDeLaFiche,
+  type Renvoyable,
+} from './ficheDuPorteur';
+export { noteDesConditionnels, rangeSpecLabel, weaponStatParts } from '../engine/weaponStats';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { gesteDeSoins, refusDeSoins } from './medicFlow';
 export { devisDeTrajet, vehiculeAuPas } from './travelFlow';
@@ -778,6 +795,7 @@ export {
   refusDeLancer,
   refusDeMettreEnReserve,
   refusDeRenvoyer,
+  refusDeSupprimerSet,
   refusEmplacementDeMain,
   simulerAchatsDeProgression,
 } from './partyFlow';
@@ -796,10 +814,13 @@ export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouill
 export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {
+  acquisDuBrouillon,
   apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
+  faitsDuProfil,
   nomsDesGestesDuBrouillon,
+  pagesAtteignables,
   pagesDeCreation,
   PARTS_DU_GAIN,
   refusDeLaPage,

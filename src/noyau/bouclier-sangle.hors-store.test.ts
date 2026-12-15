@@ -14,7 +14,7 @@ import { gesteDeLaPanoplie, gestesDeLObjet } from './gestesDeLObjet';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const objet = (id: string, profil: object) => ({
-  id, type: 'trappings', label: id, categorie: 'melee', subType: { id: 'base' }, damage: { plusBF: true, flat: 2 },
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'melee', subType: { id: 'base' }, damage: { plusBF: true, flat: 2 },
   reach: 'Moyenne', enc: 1, qualities: [], availability: null, price: null, source: SOURCE, ...profil,
 });
 const ajouts = {

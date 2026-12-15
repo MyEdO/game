@@ -29,11 +29,11 @@ function catalogueDuMarche(prix: number, polarite: 'atout' | 'defaut', rapport: 
     'qualities.json': qualites,
     'trappings.json': [
       {
-        type: 'trappings', id: OBJET_CEDE, label: 'Objet cédé', categorie: 'trapping', subType: null,
+        type: 'trappings', id: OBJET_CEDE, label: 'Objet cédé', accord: 'masculin', categorie: 'trapping', subType: null,
         qualities: [], availability: 'commune', price: { gold: 0, silver: 0, brass: 30 }, source: sourceObjet,
       },
       {
-        type: 'trappings', id: OBJET_ACQUIS, label: 'Objet acquis', categorie: 'trapping', subType: null,
+        type: 'trappings', id: OBJET_ACQUIS, label: 'Objet acquis', accord: 'masculin', categorie: 'trapping', subType: null,
         qualities: [qualite], availability: 'limitee', price: { gold: 0, silver: 0, brass: prix }, source: sourceObjet,
       },
     ],

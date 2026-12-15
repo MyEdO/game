@@ -11,7 +11,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { texteDe } from '../engine/journal.testkit';
 
 const ARME = {
-  id: 'arme-a-enchanter', type: 'trappings', label: 'Pertuisane/Fauchard', categorie: 'melee',
+  id: 'arme-a-enchanter', type: 'trappings', label: 'Pertuisane/Fauchard', accord: 'feminin', categorie: 'melee',
   subType: { id: 'armes-d-hast' }, hands: 2, availability: null, qualities: [], damage: { plusBF: true, flat: 4 },
   shape: { id: 'pertuisane' }, formChoices: ['pertuisane_lance', 'fauchard'],
   price: null, source: { book: 'aux-armes', page: 97 },

@@ -28,7 +28,7 @@ const source = { book: 'livre-de-base', page: 291 };
 const CATALOGUE = catalogueAvec({
   ...DECLARES,
   'trappings.json': [...DECLARES['trappings.json'], {
-    type: 'trappings', id: HORS_DE_PRIX, label: 'Objet hors de prix', categorie: 'trapping', subType: null, qualities: [],
+    type: 'trappings', id: HORS_DE_PRIX, label: 'Objet hors de prix', accord: 'masculin', categorie: 'trapping', subType: null, qualities: [],
     availability: 'exotique', price: { gold: 100_000, silver: 0, brass: 0 }, source,
   }],
   'plans-de-carriere.json': [...DECLARES['plans-de-carriere.json'], {

@@ -44,10 +44,10 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   icone: dessinDeLIcone,
   fond: () => '',
   paysage: dessinDuPaysage,
-  portrait: (id) => {
+  portrait: (id, taille) => {
     const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
-    return portrait(buste(apparenceDuCombattant(c), camp), camp);
+    return portrait(buste(apparenceDuCombattant(c), camp), camp, { taille });
   },
   figurine: (id) => {
     const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
