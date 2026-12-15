@@ -1,3 +1,4 @@
+import { litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 /**
  * RÉFÉRENCES de la grammaire de document (#1466 L1a) — les formes ACTUELLES de désignation d'une
@@ -53,7 +54,7 @@ import {
   type Parmi,
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
-import { litLIndiceDeLInstance } from '../../../engine/flowCore';
+
 import { RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';

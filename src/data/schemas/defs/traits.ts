@@ -1,3 +1,4 @@
+import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 /** LDB 85 */
 import { z } from 'zod';
@@ -11,7 +12,7 @@ import {
   valeurParIndiceSchema,
 } from '../grammaire/valeurs';
 import { tableTotale } from '../../../lib/tableTotale';
-import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/flowCore';
+
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeSansCle } from '../grammaire/liste-sans-cle';

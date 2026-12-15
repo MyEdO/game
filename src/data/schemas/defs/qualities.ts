@@ -1,3 +1,4 @@
+import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
@@ -5,7 +6,7 @@ import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
 import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
-import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/flowCore';
+
 
 export const file = 'qualities.json';
 export const famille = 'entite';

@@ -1,3 +1,4 @@
+import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps } from './meta';
 /**
  * MÉCANIQUE de la grammaire de document (#1466 L1a) — l'algèbre exécutable portée en donnée :
@@ -62,7 +63,6 @@ import {
   ARG_TEMPLATE,
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
   DECLENCHEURS_SANS_STORE,
-  INDICE_TEMPLATE,
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
@@ -3785,7 +3785,7 @@ function construire<R extends Regimes>(regimes: R) {
   const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif, moveMod: moveModPassif }, regimesDuPassif, commun);
   const effectOp = effetDOperations(gameOp, regimes);
 
-  // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/flowCore::INDICE_TEMPLATE`) — accepté AU PARSE
+  // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/indiceDeLInstance::INDICE_TEMPLATE`) — accepté AU PARSE
   // seulement : `withArg` (`noyau/triggeredEffects`) le remplace par l'Indice de l'instance porteuse.
   // Le Test de flux de la famille, `chacun` seulement là où `runFlow` la joue : la sortie de l'arbre est la plus large.
   const testDeFlux: z.ZodType<z.output<typeof flowTestDeSceneSchema>> = joueParRunFlow(regimes) ? flowTestDeSceneSchema : flowTestSchema;

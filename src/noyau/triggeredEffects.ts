@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
 import { campOf } from '../engine/relations';
 import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -28,7 +29,6 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import {
   ARG_TEMPLATE,
-  INDICE_TEMPLATE,
   type EffectTrigger,
   flowHasTest,
   flowHasFreeAttack,

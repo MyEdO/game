@@ -1,6 +1,7 @@
 /**
  * `OP_DEFS` (`grammaire/mecanique.ts`) — payload strict par op, refus au site.
  */
+import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { elanFixe } from '../../../engine/elan.testkit';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -20,7 +21,7 @@ import {
   SELF_REF,
   type GameOp,
 } from '../../../engine/ops';
-import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/flowCore';
+import { ARG_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { desDuTest } from '../../../engine/dice.testkit';
