@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps } from './ops';
-import { applyContraction, applyDiseasePersist, avancerLesMaladies, contractDisease, contractDiseaseOnce, tickDisease, type Disease } from './disease';
+import { applyContraction, applyDiseasePersist, contractDisease, contractDiseaseOnce, tickDisease, type Disease } from './disease';
 import { resolveWoundsHeal } from './healing';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -39,7 +39,6 @@ const catalogue = catalogueDeTest({
   'maladies.json': [
     maladie(febrile, { symptoms: [{ symptomId: toux, severity: 'moderee' }] }),
     maladie(fievre, { reExposition: { prolonge: unDixJours } }),
-    maladie('mue-du-banc', { mutation: { afterDays: 1, into: fievre } }),
     maladie('persistante-du-banc'),
   ],
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -54,28 +53,24 @@ const seulFait = (a: Applique) => {
   return faitsDe(a)[0];
 };
 
-/** Les producteurs de contraction, chacun sur `c`, pour la maladie `id` (`fievre-du-banc`, sauf la mue). */
+/** Les producteurs de contraction, chacun sur `c`, pour la maladie `fievre-du-banc`. */
 const PRODUCTEURS: [string, (c: Combatant) => Applique][] = [
   ['op `contractDisease`', (c) => applyOps(c, [{ op: 'contractDisease', disease: { id: fievre } }], contexte)],
   ['Test de Contraction raté', (c) => applyContraction(c, 'fievre-du-banc', false, desDuTest, undefined, catalogue)],
   ['Exposition à l’incubation tirée', (c) => contractDiseaseOnce(c, 'fievre-du-banc', desDuTest, { incubation: 'raw' }, catalogue)],
-  ['mue de la maladie portée', (c) => {
-    c.diseases = [portee('mue-du-banc', 5)];
-    return avancerLesMaladies(c, 2 * MINUTES_PER_DAY, desDuTest, undefined, catalogue).filter((e) => e.sorte === 'fait');
-  }],
 ];
 
 describe('contraction : un producteur, un fait `maladie` (LDB 20 l.10-14)', () => {
   it.each(PRODUCTEURS)('%s → le fait `maladie` du porteur, sans ligne', (_nom, produire) => {
     const c = heros();
-    expect(seulFait(produire(c))).toEqual({ genre: 'maladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: 1 });
+    expect(seulFait(produire(c))).toEqual({ genre: 'maladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', issue: 'contractee', valeur: 1 });
     expect((c.diseases ?? []).map((d) => d.id)).toContain('fievre-du-banc');
   });
 
   it('échec stupéfiant de Guérison → le fait `maladie` de l’Infection mineure (LDB 09 l.263)', () => {
     const c = heros();
     const { log } = resolveWoundsHeal(c, 0, -6, false, desDuTest, { test: 'guerison', bandages: false });
-    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: 'h', camp: 'groupe', id: 'infection-mineure', valeur: 1 }]);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: 'h', camp: 'groupe', id: 'infection-mineure', issue: 'contractee', valeur: 1 }]);
   });
 
   it.each(PRODUCTEURS)('immunisé : %s ne contracte rien et n’en pose aucun fait (LDB 20 l.127-129)', (_nom, produire) => {

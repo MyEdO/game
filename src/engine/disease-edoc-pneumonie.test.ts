@@ -17,7 +17,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from './journal.testkit';
-import type { Applique } from './faits';
+import { faitsDe, type Applique } from './faits';
 import { nomDe } from './nom';
 import { campOf } from './relations';
 
@@ -102,7 +102,10 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
     // 15ᵉ jour : la durée de la PNEUMONIE contractée est 3d10 → 4+4+4 = 12 jours.
     const log = tickDisease(c, MINUTES_PER_DAY, seq([4, 4, 4]), ignore, undefined, undefined, cat);
     expect(c.diseases!.map((d) => d.id)).toEqual(['pneumonie']);
-    expect(log.some((l) => /se transforme en/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie'), 'la mue, puis la contraction').toEqual([
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'rhume-commun', issue: 'muee', vers: 'pneumonie', valeur: 1 },
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'pneumonie', issue: 'contractee', valeur: 1 },
+    ]);
   });
 
   it('la pneumonie née de la mue démarre ACTIVE avec ses symptômes RAW (l.100-102)', () => {
@@ -262,7 +265,7 @@ describe('FK des ops de symptôme : une coquille est REFUSÉE AU PARSE (#674 M1)
 });
 
 describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)', () => {
-  it('pneumonie déjà contractée → aucune ligne « se transforme en », et le rhume cède quand même la place', () => {
+  it('pneumonie déjà contractée → la mue seule, sans seconde contraction, et le rhume cède la place', () => {
     const c = hero({
       diseases: [
         contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 }, cat)!,
@@ -272,8 +275,9 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
     // Aucun jet n'est roulé par le moteur (ils partent à la porte) : seule la MUE du 15ᵉ jour bouge la liste.
     const log = tickDisease(c, 15 * MINUTES_PER_DAY, seq([]), ignore, undefined, undefined, cat);
     expect(c.diseases!.map((d) => d.id), 'le rhume disparaît (la mue a bien eu lieu)').toEqual(['pneumonie']);
-    expect(log.some((l) => /se transforme en/.test(texteDe(l))), 'aucune 2ᵉ pneumonie n’a été contractée').toBe(false);
-    expect(log.some((l) => /cède la place/.test(texteDe(l))), 'la mue est journalisée pour ce qu’elle est').toBe(true);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie'), 'la mue, aucune 2ᵉ pneumonie').toEqual([
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'rhume-commun', issue: 'muee', vers: 'pneumonie', valeur: 1 },
+    ]);
   });
 });
 

@@ -1920,7 +1920,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'cureDisease': {
         const n = Math.max(0, (o.count ?? 1) + slBonus(ctx, o.countPerSL));
-        lines.push(...cureDiseases(target, n, o.disease?.id, cat));
+        lines.push(...cureDiseases(target, n, o.disease?.id, sourceDuLot(ctx), cat));
         break;
       }
       case 'reduceDiseaseDays': {

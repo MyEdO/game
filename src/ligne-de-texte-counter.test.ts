@@ -17,10 +17,8 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 const RESTANT: Record<string, number> = {
   'hotes/godot/pont/pont.ts': 2,
   'src/engine/conditions.ts': 3,
-  'src/engine/disease.ts': 8,
   'src/engine/exposure.ts': 2,
   'src/engine/ops.ts': 3,
-  'src/engine/rest.ts': 1,
   'src/engine/suffocation.ts': 3,
   'src/engine/trauma.ts': 1,
   'src/engine/vehicle.ts': 1,

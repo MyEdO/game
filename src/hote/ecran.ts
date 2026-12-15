@@ -1497,7 +1497,8 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
       const detail = fiches.flatMap((x) => (x.desc ? [x.desc] : [])).join('\n\n');
       return puce(`${cle}/sequelle/${i}`, listeEt(fiches.map(libelleDeSequelle)), locationLabel(f.localisation, f.forme), (f.valeur > 0 && detail) || null, ton);
     }
-    case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.contractee'), null, ton);
+    case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }),
+      f.issue === 'gangrene' && f.perdue ? t('ecran.maladie.gangrene.perdue') : t(`ecran.maladie.${f.issue}`), null, ton);
     case 'mutation': return puce(`${cle}/mutation/${f.id}/${i}`, refLabel('mutations', { id: f.id }),
       f.duree && !('parRound' in f.duree) ? texteDeDuree(f.duree) : t('ecran.mutation.acquise'), null, ton);
     case 'monture': return puce(`${cle}/monture/${i}`, t('ecran.monture'), avecSigne(f.valeur), f.monture.nom, ton);

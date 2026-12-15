@@ -12,7 +12,7 @@ import {
   type Banc,
   capterLesEntrees,
 } from './banc.testkit';
-import { entreeDeFait, faitDePossession } from '../engine/faits';
+import { entreeDeFait, faitDePossession, faitsDe } from '../engine/faits';
 import { possessionLabel } from '../engine/possession';
 import { seedBattleRng } from './battleRng';
 import { emptyScene, Scene } from './monde/scene';
@@ -614,7 +614,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     // en place du reste d'incubation, ligne au journal.
     expect(sick!.phase).toBe('active');
     expect(sick!.minutesLeft).toBe(sick!.durationMinutes);
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('les symptômes de « Rhume commun » se déclarent'))).toBe(true);
+    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: banc.getState().party[0].id, camp: 'groupe', id: 'rhume-commun', issue: 'declaree', valeur: 1 });
   });
 
   it('ré-exposition d’un héros déjà enrhumé : la durée du Rhume est PROLONGÉE de 1d10 jours (EDOC 8 l.122)', () => {

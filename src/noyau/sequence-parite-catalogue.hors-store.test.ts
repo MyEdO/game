@@ -268,7 +268,7 @@ const V8C2: Site[] = [
   {
     site: 'disease.ts — déclaration des symptômes (guillemets français)',
     avant: `${HEROS3} : les symptômes de « ${MALADIE} » se déclarent.`,
-    apres: t('dz.symptomsOnset', { name: HEROS3, disease: MALADIE }),
+    apres: t('journal.maladie.declaree', { name: HEROS3, disease: MALADIE }),
   },
   {
     site: 'disease.ts — maladie prolongée (+1d10 jours)',
@@ -278,7 +278,7 @@ const V8C2: Site[] = [
   {
     site: 'disease.ts — Gangrène qui progresse (« échec(s) » invariable)',
     avant: `${HEROS3} : la Gangrène progresse (${2} échec(s)).`,
-    apres: t('dz.gangreneProgress', { name: HEROS3, fails: 2 }),
+    apres: t('journal.maladie.gangrene', { name: HEROS3, echecs: 2 }),
   },
   {
     site: 'disease.ts — restant d’une instance à l’échelle du jour (unité accolée)',
