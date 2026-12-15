@@ -1682,6 +1682,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       'sea-navigation.json': origine['sea-navigation.json'],
       'sea-events.json': origine['sea-events.json'],
       'sea-cargo.json': origine['sea-cargo.json'],
+      'sizes.json': origine['sizes.json'],
       'stakes.json': origine['stakes.json'],
       'reglesOptionnelles.json': [
         ...REGLES_DES_FLUX,
@@ -3971,7 +3972,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     expect(get().travelPlan!.sea!.causeDuJour).toEqual({ cause: 'echoue' });
   });
 
-  it('ÉCHOUÉ, cargaison de 18 Enc : le Test de Force de dégagement reste Intermédiaire et porte −18 sur la cible (MDG 13 l.473)', () => {
+  it('ÉCHOUÉ, cargaison de 18 Enc et 3 héros Moyens en surnombre (18 Enc) : le Test de Force de dégagement reste Intermédiaire et porte −36 sur la cible (MDG 13 l.473 ; MDG 12 l.21-33)', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-6', cargoId: 'vin', enc: 18, basePriceGold: 0 }] } });
     const plan = planWithSea();
     set({ travelPlan: { ...plan, orders: { cadence: 'jourParJour' } } });
@@ -3979,7 +3980,7 @@ describe('Échouage/Empêtrement — dégagement par Test de Force (#444, applie
     runSeaDay(get, set);
     const st = get().pendingCascade?.participants.find((x) => x.kind === 'mer-degagement');
     expect(st?.difficulty).toBe('intermediaire');
-    expect(ligneDe(st?.mods, RULE_REF['echouer-en-mer'])).toMatchObject({ value: -18, famille: 'circonstance' });
+    expect(ligneDe(st?.mods, RULE_REF['echouer-en-mer'])).toMatchObject({ value: -36, famille: 'circonstance' });
   });
 });
 

@@ -6,8 +6,8 @@
  * (`EcouteDeLaRencontre`), jusqu'à la sortie de l'écran de fin.
  */
 import {
-  fenetreDuJeu, horlogeVirtuelle,
-  type Combatant, type FenetreDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type Jeu, type ResultatDeLAppel,
+  cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
+  type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
@@ -66,6 +66,29 @@ export interface EcouteDeLaRencontre {
   ecouter?: (r: ResultatDeLAppel) => void;
   choisir?: (fenetre: FenetreDuJeu, etat: Jeu) => Intention | null;
   surVidage?: (reprises: number) => void;
+}
+
+/** L'intention qui joue le geste `g` d'une fenêtre : son verbe, sur le flux ou la fenêtre qu'il vise. */
+export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
+
+/** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
+ *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape. */
+export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
+  // LDB 17 l.67
+  if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
+  if (f.cle !== 'cascade') return null;
+  const fermetures = fermeturesDeLaFenetre(s, f);
+  const validation = f.gestes.find((g) =>
+    g.flux === 'cascade' && verbeDeJetDe(g.verbe) === 'valider' && !fermetures.get(cleDuGeste(g)),
+  );
+  if (validation) return intentionDuGeste(validation);
+
+  const etape = f.etape;
+  if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null || etape.defaultChoice == null) return null;
+  const reglage = f.gestes.find((g) =>
+    g.verbe === VERBE_DE_REGLAGE && g.flux === 'cascade' && g.reglage === 'choix' && !fermetures.get(cleDuGeste(g)),
+  );
+  return reglage ? { type: VERBE_DE_REGLAGE, args: ['cascade', 'choix', etape.defaultChoice, etape.id] } : null;
 }
 
 /** Les héros qu'engage une rencontre de `s` : le groupe, puis les membres des compagnies (`Compagnie.reserve`), ceux

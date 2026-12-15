@@ -81,7 +81,7 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const substitut = pd.feinte && pd.substituteSkillId ? { skillId: pd.substituteSkillId } : pd.weapon.type === 'melee' ? combatSubstitute(defenseur, attaquant, 'defense', cat) : null;
   const social = substitut ? { skillId: substitut.skillId, libelle: refLabel('skills', { id: substitut.skillId }, undefined, cat) } : null;
   const armesDeParade = defenseur.weapons.filter((w) => !isUnarmed(w) && !!w.uid);
-  const parade = parryWeaponOf(defenseur, pd);
+  const parade = parryWeaponOf(defenseur, pd, cat);
   const ouvert = (m: 'parade' | 'esquive') => !pd.feinte && (!pd.modes || pd.modes.includes(m));
   // Le jet du mode `mode`, sa Compétence sociale posée comme le réglage `defense.reaction` la pose.
   const ligneDu = (mode: DefenseMode) => ligneDeDefense(defenseur, {

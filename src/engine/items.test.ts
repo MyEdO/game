@@ -77,12 +77,12 @@ describe('weaponHands (latéralité)', () => {
     ({ uid: 'w', label: 'X', kind: 'melee', qualities: [], enc: 0, equipped: false, ...p } as ItemInstance);
 
   it('`hands` posé fait foi', () => {
-    expect(weaponHands(it_({ label: 'Hallebarde', subType: "Armes d'hast", hands: 2 }))).toBe(2);
-    expect(weaponHands(it_({ label: 'Epee', subType: 'Base', hands: 1 }))).toBe(1);
+    expect(weaponHands(it_({ label: 'Hallebarde', subType: "Armes d'hast", hands: 2 }), undefined, CAT)).toBe(2);
+    expect(weaponHands(it_({ label: 'Epee', subType: 'Base', hands: 1 }), undefined, CAT)).toBe(1);
   });
   it('fallback sans `hands` typé : Groupe Deux-mains (subType)', () => {
-    expect(weaponHands(it_({ label: 'Espadon', subType: 'deux-mains' }))).toBe(2); // id de Groupe
-    expect(weaponHands(it_({ label: 'Epee', subType: 'Base' }))).toBe(1);
+    expect(weaponHands(it_({ label: 'Espadon', subType: 'deux-mains' }), undefined, CAT)).toBe(2); // id de Groupe
+    expect(weaponHands(it_({ label: 'Epee', subType: 'Base' }), undefined, CAT)).toBe(1);
   });
 });
 

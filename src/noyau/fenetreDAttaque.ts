@@ -221,7 +221,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
   // Les lignes de contexte de la défense, avant le jet seulement : après lui, la ligne résolue les porte.
-  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: defenseAuTir?.parryWeapon?.uid }));
+  const lignesDeDefense = res ? undefined : defenseEnv(s, cible, attaquant, parryWeaponOf(cible, { parryWeaponUid: defenseAuTir?.parryWeapon?.uid }, cat));
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
   const annonce = res

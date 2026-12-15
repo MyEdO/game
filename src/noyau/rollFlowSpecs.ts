@@ -134,6 +134,7 @@ import {
   deAuChoixContre,
   porteeDuTir,
 } from '../engine/combat';
+import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { lignesDuTestRateALObjet } from '../engine/qualities/dispatch';
 import {
   clampTarget,
@@ -226,8 +227,9 @@ import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
-import { nomDe, nomOuAbsence } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { nomOuAbsence } from '../engine/nom';
+import { entreeDeFait } from '../engine/faits';
+import { ev } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
@@ -268,10 +270,10 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, scene: Scene |
     { rng: battleRng(), fige: r.critLocation, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
 }
 
-/** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon `defaultParryWeapon`. Lue par le jet et par sa fenêtre,
+/** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon la main principale (`defaultParryWeapon`). Lue par le jet et par sa fenêtre,
  *  et par les sites qui figent les lignes de contexte de la Parade (`defenseEnv`) avant que l'attente existe. */
-export function parryWeaponOf(defender: Combatant, p: Pick<PendingDefense, 'parryWeaponUid'>): Weapon | undefined {
-  return (p.parryWeaponUid ? defender.weapons.find((w) => w.uid === p.parryWeaponUid) : undefined) ?? defaultParryWeapon(defender);
+export function parryWeaponOf(defender: Combatant, p: Pick<PendingDefense, 'parryWeaponUid'>, cat: Catalogue): Weapon | undefined {
+  return defaultParryWeapon(defender, cat, p.parryWeaponUid);
 }
 
 /** Délègue à `finishRanged` ou `finishMelee` selon le type de l'arme figée dans `p.weapon`.
@@ -283,7 +285,7 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'campaignNarratif
   const binome = bouclierDuBinomeEnJeu(s, defender, catalogueDu(s));
   const cat = catalogueDu(s);
   const sub = defenseSubOf(defender, p, cat);
-  const parry = parryWeaponOf(defender, p);
+  const parry = parryWeaponOf(defender, p, cat);
   const atk = forcedOpposedAtk(p, def);
   // LDB 18 l.53 ; AA 07 l.32
   const tirage = { rng: battleRng(), fige: p.result?.critLocation ?? p.critLocation };
@@ -343,7 +345,7 @@ export function defenseSubOf(defender: Combatant, p: PendingDefense, cat: Catalo
 /** Ce que teste la défense de `defender` dans `p` : la Compétence substituée, sinon Parade ou Esquive (`defenseTestOf`,
  *  la même source que `rollMeleeDefender`). LDB 13 l.161-167 ; LDB 09 l.207/287 */
 function testeDeLaDefense(defender: Combatant, p: PendingDefense, cat: Catalogue): TestDesigne {
-  return designeGaranti(defenseTestOf(defender, p.mode, parryWeaponOf(defender, p), p.substituteSkillId, cat), defender.id);
+  return designeGaranti(defenseTestOf(defender, p.mode, parryWeaponOf(defender, p, cat), p.substituteSkillId, cat), defender.id);
 }
 
 /** Ce que teste l'attaque `p` de `actor` sur `target` : l'arme FIGÉE au jet fait foi, jamais un re-choix qui pourrait
@@ -902,7 +904,7 @@ export const FLOWS = paresseux({
         const [attaquant, cible, cat] = [porteurParId(s, p.attackerId), actorIn(s, p.targetId), catalogueDu(s)];
         if (!attaquant || !cible || !p.weapon) return false;
         const portee = p.weapon.type === 'distance'
-          ? porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, p.weapon, cat), sceneMetresPerTile(s.scene), cat)
+          ? porteeDuTir(p.distanceTiles, porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attaquant, p.weapon, cat), sceneMetresPerTile(s.scene), cat, reglesIgnorees(attaquant, p.weapon, cat))
           : 'melee';
         return deAuChoixContre(cible, portee, cat);
       },
@@ -995,9 +997,11 @@ export const FLOWS = paresseux({
         const u = pa.chargeUndo;
         for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) c.pos = { ...p }; } // restaure TOUS (un grand a pu en déplacer d'autres)
         const attacker = inBattleId(battle, pa.attackerId);
-        if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; if (u.advGained) campSpend(get, attacker, u.advGained); } // rend le +1 Avantage de la charge
+        if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; }
+        const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge
         clearApproachMoves(attacker); // la charge est DÉFAITE (position d'avant restaurée) : aucune approche due (LDB 21 l.27)
-        set({ facing: { ...u.facing }, battle: { ...battle, movementUsed: u.movementUsed, movedPreAction: u.movedPreAction, action: null, reachable: new Map(), preview: null } });
+        const log = attacker && rendu ? [...battle.log, ev('detail', entreeDeFait(attacker, rendu), attacker.id)] : battle.log;
+        set({ facing: { ...u.facing }, battle: { ...battle, log, movementUsed: u.movementUsed, movedPreAction: u.movedPreAction, action: null, reachable: new Map(), preview: null } });
         fermer();
         bus.emit(EVT.SCENE_DIRTY);
         return;
@@ -1053,7 +1057,7 @@ export const FLOWS = paresseux({
       }
       // LDB 62 l.298-302
       const cat = get().catalogue;
-      const def = rollMeleeDefender(actor, p.mode, battleRng(), p.defenseEnv, parryWeaponOf(actor, p), p.weapon, defenseSubOf(actor, p, cat), cat);
+      const def = rollMeleeDefender(actor, p.mode, battleRng(), p.defenseEnv, parryWeaponOf(actor, p, cat), p.weapon, defenseSubOf(actor, p, cat), cat);
       return { def, result: finishDefenseResult(s, attacker, actor, p, def) };
     },
     outcome: (p) => testOutcome(p.def),
@@ -2032,9 +2036,9 @@ export function bandeCourante(s: Jeu) {
 }
 
 /** Ce que l'immunité de `porteur` écarte de son jet de Psychologie ouvert : le malus du Test de scène, que
- *  `openSkillTest` a porté à sa valeur et à sa cible, avec la ligne qui le dit ; sa rangée de la bande, réglée sans dé
+ *  `openSkillTest` a porté à sa valeur et à sa cible ; sa rangée de la bande, réglée sans dé
  *  (le DR 0 ne sert qu'à faire avancer la bande). `null` : aucun jet à frapper. */
-export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<Jeu, 'pendingTest' | 'pendingCascade'>>; ligne: EntreeDuJournal | null } | null {
+export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<Jeu, 'pendingTest' | 'pendingCascade'>> } | null {
   const test = s.pendingTest;
   if (test?.actorId === porteur.id && test.psychMod && test.roll == null) {
     const { target, clamped } = clampTarget(avecModificateur(cibleDe(test), -test.psychMod));
@@ -2048,14 +2052,11 @@ export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<J
       ...pc,
       participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, voie: _voie, voies: _voies, ...sans }) => sans)(st) : st)),
     };
-    return {
-      patch: { pendingTest: { ...test, skillValue: value, ...immunite }, ...(fige ? { pendingCascade: fige } : {}) },
-      ligne: ligneDeTexte(t('psy.determinationSocial', { name: nomDe(porteur) })),
-    };
+    return { patch: { pendingTest: { ...test, skillValue: value, ...immunite }, ...(fige ? { pendingCascade: fige } : {}) } };
   }
   const pc = s.pendingCascade;
   const bande = bandeCourante(s);
   if (!pc || !bande || !(bande.psychologieDeCombat || bande.psychologieDeRencontre) || !bande.participants?.some((p) => p.id === porteur.id && !p.result)) return null;
   const participants = bande.participants.map((p) => (p.id === porteur.id ? { ...p, immune: true, result: { roll: p.target, target: p.target, ...issueAgregee(0, true) } } : p));
-  return { patch: { pendingCascade: { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? { ...st, participants } : st)) } }, ligne: null };
+  return { patch: { pendingCascade: { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? { ...st, participants } : st)) } } };
 }

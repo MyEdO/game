@@ -1078,7 +1078,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().jetRegler('desengagement', 'sacrifier', true);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.advantage).toBe(1);
-    expect(b.log[b.log.length - 1]).toMatchObject({ kind: 'fuite', entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'donnee' } });
+    expect(b.log[b.log.length - 1]).toEqual({ kind: 'fuite', actorId: H.id, targetId: undefined, entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'geste', acteur: { id: H.id, nom: H.label }, geste: { verbe: 'joue', entite: { kind: 'action', id: 'desengagement' } } } });
   });
 
   it('Désengagement B échec : l’adversaire gagne +1 Avantage, fuite impossible, Action consommée (LDB 15 l.49)', () => {
@@ -1823,7 +1823,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   it('le journal NOMME le geste joué (et non « Vous fouillez » pour toute action)', () => {
     poser([{ id: 'ouvrir', label: 'Ouvrir', flow: don(1) }]);
     banc.getState().jouerAction('coffre', 'ouvrir');
-    expect(banc.getState().journal.map((e) => texteRedige(e)).join(' ')).toContain('Coffre : Ouvrir…');
+    expect(banc.getState().journal).toContainEqual({ sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Ouvrir', lieu: 'Coffre' } });
   });
 
   /**
@@ -2744,8 +2744,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   function archer() {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     H.items = [
-      { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
-      { uid: 'am1', label: 'Carreau', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'Arbalète', qty: 2 },
+      { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
+      { uid: 'am1', label: 'Carreau', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'arbalete', qty: 2 },
     ] as ItemInstance[];
     H.loadouts = [{ id: 'arb', main: 'w-arb' }] as never;
     H.activeLoadoutId = 'arb';
@@ -2845,7 +2845,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('la recharge validée : un DR insuffisant (Recharge 2) laisse l’arme déchargée et garde le progrès', () => {
     const { H } = archer();
-    H.weapons = [{ label: 'Arbalète lourde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 2 }], subType: 'Arbalète', reload: 2 }];
+    H.weapons = [{ label: 'Arbalète lourde', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100, qualities: [{ id: 'recharge', value: 2 }], subType: 'arbalete', reload: 2 }];
     chargeDe(H).loaded = false;
     chargeDe(H).reloadProgress = 0;
     banc.getState().ensemencerLeTirage(2);
@@ -2877,18 +2877,19 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // La munition se fixe au CHARGEMENT et l'état de charge vit sur CHAQUE ARME : charger sélectionne une
   // munition, et deux armes à distance gèrent chacune leur rechargement et leur munition. Test étendu de
   // rechargement : LDB 62 l.335.
-  const am2 = () => ({ uid: 'am2', label: 'Carreau perçant', kind: 'ammo', qualities: [{ id: 'perforante' }], enc: 0, equipped: false, subType: 'Arbalète', qty: 3 } as ItemInstance);
+  const am2 = () => ({ uid: 'am2', label: 'Carreau perçant', kind: 'ammo', qualities: [{ id: 'perforante' }], enc: 0, equipped: false, subType: 'arbalete', qty: 3 } as ItemInstance);
 
   // CONTRAT CENTRAL du modèle par-arme : deux armes à distance dans deux SETS, chacune son cycle. Changer
   // de set ne téléporte ni n'efface un coup chargé — l'arme retrouvée est dans l'état où on l'a laissée.
   it('changement de set : chaque arme garde SON état de charge (arbalète en cours de recharge ⇄ pistolet chargé)', () => {
     const { H, E } = archer();
     H.items = [
-      { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
-      { uid: 'w-pist', label: 'Pistolet', kind: 'distance', subType: 'Poudre noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
-      { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false },
-      { uid: 'am-balles', label: 'Balles et poudre', kind: 'ammo', subType: 'Poudre noire', qty: 5, qualities: [], enc: 0, equipped: false },
+      { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
+      { uid: 'w-pist', label: 'Pistolet', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
+      { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false },
+      { uid: 'am-balles', label: 'Balles et poudre', kind: 'ammo', subType: 'poudre-noire', qty: 5, qualities: [], enc: 0, equipped: false },
     ] as ItemInstance[];
+    H.skills = [...H.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     H.loadouts = [{ id: 'arb', main: 'w-arb' }, { id: 'pist', main: 'w-pist' }] as never;
     H.activeLoadoutId = 'arb';
     const swap = (id: string) => {
@@ -2926,10 +2927,10 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('deux armes à distance tenues : recharger/choisir vise l’arme DÉSIGNÉE, l’autre garde son état', () => {
     const { H } = archer();
     H.items = [
-      { uid: 'p1', label: 'Pistolet droit', kind: 'distance', subType: 'Poudre noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
-      { uid: 'p2', label: 'Pistolet gauche', kind: 'distance', subType: 'Poudre noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
-      { uid: 'balles', label: 'Balles et poudre', kind: 'ammo', subType: 'Poudre noire', qty: 9, qualities: [], enc: 0, equipped: false },
-      { uid: 'balles-fines', label: 'Balles fines', kind: 'ammo', subType: 'Poudre noire', qty: 4, qualities: [], enc: 0, equipped: false },
+      { uid: 'p1', label: 'Pistolet droit', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
+      { uid: 'p2', label: 'Pistolet gauche', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
+      { uid: 'balles', label: 'Balles et poudre', kind: 'ammo', subType: 'poudre-noire', qty: 9, qualities: [], enc: 0, equipped: false },
+      { uid: 'balles-fines', label: 'Balles fines', kind: 'ammo', subType: 'poudre-noire', qty: 4, qualities: [], enc: 0, equipped: false },
     ] as ItemInstance[];
     H.loadouts = [{ id: 'duo', main: 'p1', secondaire: 'p2' }] as never;
     H.activeLoadoutId = 'duo';
@@ -3044,10 +3045,11 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('arme SANS cycle de chargement (Arc, Recharge 0) : la bascule reste libre et le tir suit la sélection', () => {
     const { H, E } = archer();
-    H.weapons = [{ uid: 'w-arc', label: 'Arc', type: 'distance', damage: { plusBF: true, flat: 3 }, range: 60, qualities: [], subType: 'Arc', reload: 0 }];
+    H.skills = [...H.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }];
+    H.weapons = [{ uid: 'w-arc', label: 'Arc', type: 'distance', damage: { plusBF: true, flat: 3 }, range: 60, qualities: [], subType: 'arc', reload: 0 }];
     H.items = [
-      { uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'Arc', qty: 5 } as ItemInstance,
-      { uid: 'fl2', label: 'Flèche barbelée', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'Arc', qty: 5 } as ItemInstance,
+      { uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'arc', qty: 5 } as ItemInstance,
+      { uid: 'fl2', label: 'Flèche barbelée', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'arc', qty: 5 } as ItemInstance,
     ];
     chargeDe(H).loaded = true;
     banc.getState().approvisionnerLArme('fl2');
@@ -3065,9 +3067,10 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H, E } = archer();
     H.weapons = [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] },
-      { label: 'Arc', type: 'distance', damage: { plusBF: true, flat: 3 }, range: 60, qualities: [], subType: 'Arc', reload: 0 },
+      { label: 'Arc', type: 'distance', damage: { plusBF: true, flat: 3 }, range: 60, qualities: [], subType: 'arc', reload: 0 },
     ];
-    H.items = [{ uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'Arc', qty: 5 } as ItemInstance];
+    H.skills = [...H.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }];
+    H.items = [{ uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'arc', qty: 5 } as ItemInstance];
     chargeDe(H).loaded = true;
     chargeDe(H).ammoUid = 'fl1';
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // E à (4,0) → l'Arc (weapons[1]) doit s'employer, pas « hors de portée de mêlée »
@@ -3143,8 +3146,8 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   it('interruption : un héros touché en plein rechargement repart de zéro, DANS le registre de son arme (LDB 62 l.335)', () => {
     const { H, E } = archer();
     H.items = [
-      { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'Arbalète', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
-      { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'Arbalète', qty: 5, qualities: [], enc: 0, equipped: false },
+      { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
+      { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false },
     ] as ItemInstance[];
     H.loadouts = [{ id: 'arb', main: 'w-arb' }] as never;
     H.activeLoadoutId = 'arb';

@@ -8,7 +8,7 @@
 import * as J from '../jeu';
 import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
-  type IconId, type Maniement, type Money,
+  type IconId, type Money,
 } from '../noyau';
 import {
   apercuDesPaliers, cadreDeService, carteDArticle, carteDeRecrue, carteDeRoute, carteDeService, enseigneDeRoute, enseigneDeService,
@@ -107,12 +107,9 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
   ] };
 }
 
-/** Ce que dit l'étiquette d'une arme mal maîtrisée : sans sa Spécialisation (Caractéristique seule), ou maniée par une
- *  autre Spécialisation de Tir qui lui fait perdre ses Atouts. LDB 62 l.180-184 */
-const MAITRISE: Partial<Record<Maniement['maitrise'], { mot: string; bulle: string }>> = {
-  aucun: { mot: 'Non entraîné', bulle: 'sa Compétence ne couvre pas ce Groupe d’armes, il tire sur la Caractéristique seule' },
-  degrade: { mot: 'Sans ses Atouts', bulle: 'une autre Spécialisation de Tir garde son bonus, l’arme perd ses Atouts' },
-};
+/** Ce que dit l'étiquette d'une arme mal maîtrisée (`Maniement.maitrise` faux) : sans sa Spécialisation, ou maniée par
+ *  une autre qui la pénalise. LDB 62 l.139 ; LDB 62 l.180-192 */
+const NON_MAITRISEE = { mot: 'Non entraîné', bulle: 'sa Compétence ne couvre pas pleinement ce Groupe d’armes : l’arme y perd ses Atouts ou le Test du DR' };
 
 /** La forge pour le héros servi : à gauche ce qu'il porte — ses deux mains, son arme à distance, qu'il tire de loin
  *  en gardant l'arme de mêlée pour le corps à corps, son armure —, un emplacement ouvert ; à droite ce que la forge
@@ -132,7 +129,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
     const t = tenue?.id ? maniement(h.c, tenue.id, e.etat.catalogue) : undefined;
     const mesures: Mesure[] = [
       { nom: 'Attaque', valeur: m.attaque, ecart: t && m.attaque - t.attaque, chiffre: true,
-        bulle: `Test ${deElide(m.test)}${MAITRISE[m.maitrise]?.bulle ? ` — ${MAITRISE[m.maitrise]!.bulle}` : ''}` },
+        bulle: `Test ${deElide(m.test)}${m.maitrise ? '' : ` — ${NON_MAITRISEE.bulle}`}` },
       { nom: 'Dégâts', valeur: m.degats, ecart: t && m.degats - t.degats, chiffre: true },
     ];
     if (a.portee) mesures.push({ nom: 'Portée', valeur: `${a.portee} m`, ecart: tenue?.portee ? a.portee - tenue.portee : undefined });
@@ -170,7 +167,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
       acheter: achat({ verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'armure', id: h.c.id, cle: a.id }) }),
     }))
     : armes.map(({ a, m }) => {
-      const defaut = MAITRISE[m.maitrise];
+      const defaut = m.maitrise ? undefined : NON_MAITRISEE;
       return carteDArticle({
         icone: iconeDArme(a), nom: a.label, mesures: mesuresDArme(a, tenue), deuxMains: a.mains === 2 && emplacement !== 'tir',
         secondaire: p.secondaire?.label, maitrise: defaut && { mot: defaut.mot, bulle: `${defaut.bulle} : ${m.test}` },

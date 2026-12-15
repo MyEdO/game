@@ -4,12 +4,12 @@
  * ligne émise est donc celle que le Codex affiche) et ses `tests` (le `FlowTest` d'un Test qu'elle nomme,
  * Difficulté comprise). #1173
  *
- * À la première lecture d'une fiche sous un catalogue, l'index vérifie les clés de sa fiche de BASE et de ses variantes
- * contre le vocabulaire de `ruleRefs.ts` (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`), puis indexe celles de son entrée
- * effective : ses rangées EN VIGUEUR (`rangeesEnVigueur`), qu'une variante peut vider ou que son livre retire.
+ * L'index d'une fiche sous un catalogue porte les clés de son entrée effective : ses rangées EN VIGUEUR
+ * (`rangeesEnVigueur`), qu'une variante peut vider ou que son livre retire. Le vocabulaire de `ruleRefs.ts`
+ * (`RANGEES_DE_REGLE`, `TESTS_DE_REGLE`) se garde sur `regles.json` (`regles-chiffrees-raw.test.ts`).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeBruteDe, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { modificateurDeDifficulte, type LigneDeModificateur, type ModLine } from './types';
@@ -17,7 +17,6 @@ import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { findTierEntry } from './tables';
 import {
-  RANGEES_DE_REGLE, TESTS_DE_REGLE,
   type CodexTarget, type RegleChiffree, type RangeeDe, type RegleATest, type TestDe,
 } from './ruleRefs';
 
@@ -25,20 +24,7 @@ type RegleData = EntreeDuDataset<'regles'>;
 type RangeeDeRegleData = NonNullable<RegleData['rangees']>[number];
 type TestDeRegleData = NonNullable<RegleData['tests']>[number];
 
-/** Contrôle les clés d'une fiche contre celles que déclare le vocabulaire : ni manquante, ni inconnue. */
-function champDeLaFiche<C extends 'rangees' | 'tests'>(
-  id: string, fiche: RegleData | undefined, champ: C, attendues: readonly string[], nom: string,
-): void {
-  if (!fiche) throw new Error(`Règle « ${id} » : aucune fiche dans regles.json.`);
-  const lues = new Set([fiche, ...(fiche.variants ?? [])].flatMap((f) => ((f[champ as 'rangees'] ?? []) as { id: string }[]).map((r) => r.id)));
-  const manquantes = attendues.filter((cle) => !lues.has(cle));
-  const inconnues = [...lues].filter((cle) => !attendues.includes(cle));
-  if (manquantes.length || inconnues.length)
-    throw new Error(`Règle « ${id} » : ${champ} manquantes [${manquantes.join(', ')}], inconnues [${inconnues.join(', ')}] (${nom}, ruleRefs.ts).`);
-}
-
 function indexDuChamp<R extends string, E extends { readonly id: string }>(
-  vocabulaire: Readonly<Record<R, readonly string[]>>, champ: 'rangees' | 'tests', nom: string,
   lire: (fiche: RegleData | undefined, cat: Catalogue) => readonly E[],
 ): (id: R, cat: Catalogue) => Map<string, E> {
   const fiches = memoParIdentite((_cat: Catalogue) => new Map<R, Map<string, E>>());
@@ -46,7 +32,6 @@ function indexDuChamp<R extends string, E extends { readonly id: string }>(
     const index = fiches(cat);
     const connus = index.get(id);
     if (connus) return connus;
-    champDeLaFiche(id, entreeBruteDe('regles', id, cat), champ, vocabulaire[id], nom);
     const lus = new Map(lire(entreeDe('regles', id, cat), cat).map((r) => [r.id, r]));
     index.set(id, lus);
     return lus;
@@ -84,8 +69,8 @@ export function rangeesEnVigueur(fiche: RegleData, cat: Catalogue): RangeeEnVigu
   return fiche.rangees.map((rangee) => ({ id: rangee.id, rangee, ...lecture(rangee, coeur, converti) }));
 }
 
-const rangees = indexDuChamp(RANGEES_DE_REGLE, 'rangees', 'RANGEES_DE_REGLE', (f, cat) => (f ? rangeesEnVigueur(f, cat) : []));
-const tests = indexDuChamp(TESTS_DE_REGLE, 'tests', 'TESTS_DE_REGLE', (f) => f?.tests ?? []);
+const rangees = indexDuChamp<RegleChiffree, RangeeEnVigueur>((f, cat) => (f ? rangeesEnVigueur(f, cat) : []));
+const tests = indexDuChamp<RegleATest, TestDeRegleData>((f) => f?.tests ?? []);
 
 /** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée. */
 export type TestNomme = Readonly<TestDeRegleData['test'] & { label: string }>;

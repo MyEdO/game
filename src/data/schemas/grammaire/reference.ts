@@ -166,7 +166,7 @@ export type QualityRef = z.infer<typeof qualityRefSchema>;
 /** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
-  retire: refs('quality', { min: 1 }).optional(),
+  removeQualities: refs('quality', { min: 1 }).optional(),
   allonge: reachSchema.optional(),
   ajusteeAuPorteur: z.literal(true).optional(),
   groupesDeManiement: refs('weaponGroup', { sousListe: 'melee', min: 1 }).optional(),
@@ -175,7 +175,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   message: 'Indiquer au moins un écart au profil de l’arme.',
 }), {
   qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
-  retire: { label: 'Atouts et Défauts ôtés' },
+  removeQualities: { label: 'Atouts et Défauts ôtés' },
   allonge: { label: 'Allonge' },
   ajusteeAuPorteur: { label: 'Ajustée au porteur' },
   groupesDeManiement: { label: 'Groupes de maniement alternatifs' },
@@ -359,29 +359,36 @@ export const qualiteDObjetRefSchema = nommerNoeud(z.union([qualityRefSchema, qua
 /** Les deux branches se lisent sans garde de clé (`q.value`, `q.majoration`) : chacune déclare l'autre clé absente. */
 export type QualiteDObjetRef = (QualityRef & { majoration?: never }) | (z.infer<typeof qualiteMajoreeRefSchema> & { value?: never });
 
-/** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes de Corps à corps qui manient aussi
- *  l'arme : `TrappingData.manieAussi`, `GroupeDArme.manieAussi`. AA 08 l.188 ; AA 08 l.194 ; AA 08 l.343 */
-export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictObject({
+/** `ConsequenceDeManiement` (`schemas/trappings.types.ts`) : ce que subit une arme maniée par une autre Spécialisation
+ *  (`manieAussi`), sans Augmentation dans son Groupe (`GroupeDArme.sansAugmentation`) ou tirée sans équipe
+ *  (`perteSansEquipe`). LDB 62 l.139 ; LDB 62 l.147 ; LDB 62 l.184-188 ; CRB 086 l.19 ; CRB 086 l.98 ; CRB 086 l.114-118 ;
+ *  AA 10 l.148 ; ZI 13 l.193 */
+export const consequenceDeManiementSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema)).optional(),
-  retire: refs('quality').optional(),
+  removeQualities: refs('quality').optional(),
+  removeType: z.literal('atout').optional(),
+  dr: z.number().int().negative().optional(),
+  damageBonus: z.number().int().optional(),
+}), {
+  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
+  removeQualities: { label: 'Atouts et Défauts ôtés', hint: 'Ôtés de l’arme et de son Groupe' },
+  removeType: { label: 'Perd tous ses Atouts' },
+  dr: { label: 'DR du Test', hint: 'Modificateur de DR du Test d’attaque' },
+  damageBonus: { label: 'Dégâts', hint: 'Ajoutés aux Dégâts de l’arme, ôtés s’ils sont négatifs' },
+});
+
+/** `ManiementAlternatif` (`schemas/trappings.types.ts`), keyé par les Groupes d'arme dont la Spécialisation manie
+ *  aussi l'arme : `TrappingData.manieAussi`, `GroupeDArme.manieAussi`. AA 08 l.188 ; AA 08 l.194 ; AA 08 l.343 ;
+ *  LDB 62 l.188-192 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
+export const manieAussiSchema = recordDIds('weaponGroup', nommerChamps(z.strictObject({
+  ...consequenceDeManiementSchema.shape,
   aPied: z.literal(true).optional(),
   mains: z.literal(1).optional(),
 }), {
-  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id de l’arme' },
-  retire: { label: 'Atouts et Défauts ôtés', hint: 'Ôtés de l’arme et de son Groupe' },
+  ...metaDesChamps(consequenceDeManiementSchema, { exigees: true }),
   aPied: { label: 'À pied seulement', hint: 'Ouvert seulement quand le porteur n’est pas monté' },
   mains: { label: 'Tenue à une main', hint: 'L’arme y est tenue à une main' },
-}), 'melee');
-
-
-/** `PerteSansEquipe` (`engine/types`). AA 10 l.148 ; ZI 13 l.193 */
-export const perteSansEquipeSchema = nommerChamps(z.strictObject({
-  removeQualities: refs('quality').optional(),
-  removeType: z.literal('atout').optional(),
-}), {
-  removeQualities: { label: 'Qualités perdues' },
-  removeType: { label: 'Perd tous ses Atouts' },
-});
+}), 'weapon');
 
 /** LDB 73 */
 export const weaponSchema = nommerChamps(z.strictObject({
@@ -393,7 +400,7 @@ export const weaponSchema = nommerChamps(z.strictObject({
   qualities: listeSansCle(z.array(qualityRefSchema)),
   subType: ref('weaponGroup').optional(),
   weaponGroup: ref('weaponGroup').optional(),
-  perteSansEquipe: perteSansEquipeSchema.optional(),
+  perteSansEquipe: consequenceDeManiementSchema.optional(),
   indirect: z.boolean().optional(),
   /** LDB 62 l.278 */
   bladed: z.boolean().optional(),

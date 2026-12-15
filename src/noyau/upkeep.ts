@@ -70,6 +70,7 @@ import {
   echoirLesEffets,
   echoirPionsLies,
   echuAHorloge,
+  finDEffet,
   purgerLesEtats,
   removeActiveEffects,
   syncDerivedConditions,
@@ -171,7 +172,6 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   const { catalogue: cat } = get();
   const lignes: EntreeDuJournal[] = [];
   const exp = (h.castPenalties ?? []).filter((p) => p.untilTime != null && p.untilTime <= a);
-  const dissipes = exp.map((p) => p.label);
   const abri: Applique = [];
   if (exp.length) {
     h.castPenalties = h.castPenalties!.filter((p) => !(p.untilTime != null && p.untilTime <= a));
@@ -183,17 +183,16 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
     const { temps } = meteoDuLieu(get());
     if (isWeatherWarded(h) || (ici && ((scene && isIndoor(scene)) || (temps && severiteDExposition(temps, cat) === 'clement')))) {
       abri.push(...mettreALAbri(h, cat));
-      dissipes.push(t('exp.peril'));
     }
   }
-  for (const what of dissipes) lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what })));
+  for (const p of exp) lignes.push(finDEffet(h, p));
   lignes.push(...abri);
   const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
   const { echus, geles } = echoirLesEffets(h, echuAHorloge(a), porte, cat);
   for (const e of echus) {
     if (perilDExposition(e)) {
       if (!h.dead) fateSaveOrDie(h, { genre: 'effet', source: e.source }, null, !!inBattleId(get().battle, h.id), lignes, cat);
-    } else lignes.push(ligneDeTexte(t('upkeep.fades', { name: nomDe(h), what: e.label })));
+    } else lignes.push(finDEffet(h, e));
   }
   lignes.push(...jouerLesFinsDEffet(get, set, h, echus), ...porte);
   // LDB 72 l.18
@@ -286,7 +285,7 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
     const fx = removeActiveEffects(h, (e) => e.duration.scale === 'adventure', porte, cat);
     const contrecoups = (h.castPenalties ?? []).filter((p) => p.aventure);
     if (contrecoups.length) h.castPenalties = h.castPenalties!.filter((p) => !p.aventure);
-    for (const e of [...fx, ...contrecoups]) expiredLog.push(ligneDeTexte(t('upkeep.fadesAdventure', { name: nomDe(h), what: e.label })));
+    for (const e of [...fx, ...contrecoups]) expiredLog.push(finDEffet(h, e));
     expiredLog.push(...porte);
   }
   if (expiredLog.length) { set({ party: [...get().party] }); get().ecrireAuJournal(expiredLog); }

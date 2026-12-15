@@ -88,6 +88,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
     const { banc, id, vue } = forge('marchand');
     expect(vue().depot.genres.map((g) => [g.valeur, g.refus]).slice(0, 2), 'un marchand Argent investit').toEqual([['investir', null], ['planque', null]]);
     banc.actions.deposerALaBanque(id, 'investir', 1200);
+    draineCascade(banc.getState);
     const [depot] = banc.getState().bank;
     expect(interludeEnVue(banc.getState())!.depots[0], 'l’investissement, son Indice et son rendu').toMatchObject({
       heros: { id, nom: 'Forgeron' }, genre: 'investir', montant: fromBrass(depot.brass), investissement: { indice: depot.rate, rendu: fromBrass(bankPayout('investir', depot.brass, depot.rate)) },

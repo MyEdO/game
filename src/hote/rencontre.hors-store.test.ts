@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeLancement, type PartieOuverte } from './partie';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
-import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
+import { choisirSansJoueur, jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { buildScene, type EncounterSpec } from '../noyau/mapSpec';
 import type { CustomStatblock } from '../engine/statblock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -16,7 +16,7 @@ import { recomputeLoadout } from '../engine/items';
 import { groupeAuSeuilDeCorruption, heros, poserLHorreurDeTest, HORREUR_DE_TEST } from '../noyau/herosDeRencontre.testkit';
 import { chebyshev } from '../engine/grid';
 import { REPORT_DE_COMBATTANT } from '../engine/persistence';
-import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant, type Intention, type ResultatDeLAppel } from '../noyau/index';
+import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant, type ResultatDeLAppel } from '../noyau/index';
 import { cadence } from '../engine/cadence';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -140,10 +140,10 @@ describe('l’hôte écoute la rencontre et répond à ses choix sans défaut (#
     expect(ecoutes.some((r) => r.evenements.some((e) => e.type === 'emis' && e.evt === EVT.ANIM_ATTACK)), 'l’écoute ne voit aucun coup').toBe(true);
   });
 
-  it('« Je te renie ! » ouvert : la rencontre joue le choix que l’hôte rend, puis va à son issue ; sans réponse, elle s’arrête en impasse sur cette fenêtre', () => {
+  it('« Je te renie ! » ouvert : la rencontre joue le choix sans joueur (`choisirSansJoueur`), puis va à son issue ; sans réponse, elle s’arrête en impasse sur cette fenêtre', () => {
     const vues: string[] = [];
     const repondu = jouer(ouvrir(1, groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST]), {
-      choisir: (f) => { vues.push(f.cle); return f.cle === 'renier' ? ({ type: 'fenetreChoisir', args: ['renier', 'renier', false] } as unknown as Intention) : null; },
+      choisir: (f, e) => { vues.push(f.cle); return choisirSansJoueur(f, e); },
     });
     expect(vues, 'la fenêtre du renoncement ne s’est pas ouverte').toContain('renier');
     expect(close(repondu.issue).issue).toBe('victoire');

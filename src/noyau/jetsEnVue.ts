@@ -85,12 +85,13 @@ import { ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { cibleDeLaRangee, porteurDeLaRangee, rangeesDuRoundCourant } from './progresEtendu';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
-import type { Designe, RecapTone } from '../engine/journal';
+import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
 import {
   type ChampDeReserve,
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
+  type FaitDAcquis,
   type FaitDeDesignation,
   type FaitDeJauge,
   type FaitDeNiveauDeCarriere,
@@ -261,16 +262,27 @@ export interface DetailDObjet {
  * @contrat Vue
  * Le détail d'une conséquence de genre `effet`.
  */
-export interface DetailDEffet {
-  /** L'op appliquée : montants résolus, sans durée ni échelle de DR. */
-  op: OpAppliquee;
-  /** Durée de la pose, quand elle est bornée. */
-  duree?: DureeDuFait;
-  /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
-  arme?: ObjetTenu;
-  /** Le lieu que l'op vise : son id et son nom à la naissance du fait (le port d'une commission). */
-  lieu?: Designe;
-}
+export type DetailDEffet =
+  /** Une op appliquée : montants résolus, sans durée ni échelle de DR. */
+  | {
+    /** L'op appliquée. */
+    op: OpAppliquee;
+    /** Durée de la pose, quand elle est bornée. */
+    duree?: DureeDuFait;
+    /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
+    arme?: ObjetTenu;
+    /** Le lieu que l'op vise : son id et son nom à la naissance du fait (le port d'une commission). */
+    lieu?: Designe;
+    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+    envers?: Designe;
+  }
+  /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.311 */
+  | {
+    /** L'effet, nommé comme sa pastille : son libellé et l'entité qui l'a posé. */
+    effetActif: SourceDuFait;
+    /** La prolongation. */
+    duree?: { rounds: number };
+  };
 
 /**
  * @contrat Vue
@@ -474,6 +486,18 @@ export interface DetailDeDesignation {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `acquis`. LDB 07 l.91-148 ; LDB 46 l.14-20 ; CRB 038 l.280 ; LDB 73 l.19, l.23
+ */
+export interface DetailDAcquis {
+  /** Ce que la progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort, la main
+   *  secondaire, un Niveau de carrière ou un palier d'entraînement d'une prothèse. */
+  acquis: FaitDAcquis['acquis'];
+  /** Acquise hors de la carrière de la cible. */
+  horsCarriere?: true;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
@@ -592,7 +616,9 @@ export type DetailDeConsequence =
   /** Genre `designation`. */
   | DetailDeDesignation
   /** Genre `chute`. */
-  | DetailDeChute;
+  | DetailDeChute
+  /** Genre `acquis`. */
+  | DetailDAcquis;
 
 /**
  * @contrat Vue
@@ -617,7 +643,8 @@ export interface ConsequenceEnVue {
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, −1 d'une
-   *  ivresse dissipée, mètres d'une chute), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la Localisation frappée). */
+   *  ivresse dissipée, −1 d'un effet actif qui prend fin, 0 d'un effet prolongé, mètres d'une chute), ou l'id de ce que
+   *  la conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
   qui: string | null;
@@ -933,7 +960,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const defenseur = actorIn(s, pd.defenderId);
     const referenceAttaque = referenceDeLAttaque(attaquant, pd.weapon, cat);
     const test = defenseur && defenseTestOf(defenseur, pd.result?.defenderDetail?.mode ?? pd.mode,
-      pd.result?.parryWeapon ?? parryWeaponOf(defenseur, pd), pd.substituteSkillId, cat);
+      pd.result?.parryWeapon ?? parryWeaponOf(defenseur, pd, cat), pd.substituteSkillId, cat);
     const referenceDefense = referenceDuSujet(test || undefined);
     if (pd.result) return lireCoup('defense', pd.attackerId, pd.defenderId, pd.result, referenceAttaque, referenceDefense, fenetreDeDefense(s)?.issue?.faits, cat);
     const revele = jetFigeRevele(s, JET_FIGE.defense(pd));

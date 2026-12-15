@@ -233,7 +233,10 @@ describe('les sorties et les transferts dits par un fait (P3)', () => {
   it('un don à la mule d’un autre héros se dit chez son propriétaire ; un rangement sur sa propre mule ne dit aucune possession', () => {
     groupe();
     expect(possessions(ajoutees(() => get().transmettreLObjet('objet-a', 'mule-b')))).toEqual([lui('a', -1), lui('b', 1)]);
-    expect(ajoutees(() => get().transmettreLObjet('objet-b', 'mule-b')).map((e) => e.sorte)).toEqual(['ligne']);
+    expect(ajoutees(() => get().transmettreLObjet('objet-b', 'mule-b'))).toEqual([{
+      sorte: 'geste', acteur: { id: 'b', nom: 'Bruno' },
+      geste: { verbe: 'transmettre', objet: { id: 'objet-de-la-fixture', nom: 'Objet de la fixture' }, a: { id: 'mule-b', nom: 'Mule de la fixture' } },
+    }]);
   });
 
   it('la Bourse donnée dit le même argent chez le donneur, que le receveur la fonde dans la sienne ou la garde', () => {

@@ -131,7 +131,7 @@ function ficheArme(base: ReturnType<typeof profil>, variante: ReturnType<typeof 
   };
 }
 
-describe('profil brut et profil effectif sous le même catalogue', () => {
+describe('profil du cœur et profil effectif sous le même catalogue', () => {
   const baseA = profil(3, imprimeeA);
   const baseB = profil(5, imprimeeB);
   const varianteA = profil(7, reviseeA);
@@ -141,7 +141,7 @@ describe('profil brut et profil effectif sous le même catalogue', () => {
   const a = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheA], regles: { [ARMEMENT_AA]: true } });
   const b = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheB], regles: { [ARMEMENT_AA]: true } });
 
-  it('copie le profil brut et conserve l’occurrence attachée à chaque reprojection', () => {
+  it('copie le profil du cœur et conserve l’occurrence attachée à chaque reprojection', () => {
     function naissanceEtProjection(
       cat: Catalogue,
       base: ReturnType<typeof profil>,
@@ -179,7 +179,7 @@ describe('profil brut et profil effectif sous le même catalogue', () => {
     expect(objetAuProfilEffectif(premier.portee, aSansVariante)).toBe(premier.portee);
   });
 
-  it('ramène la fiche effective à son brut et respecte la réponse d’un résolveur injecté', () => {
+  it('ramène la fiche effective à celle du cœur et respecte la réponse d’un résolveur injecté', () => {
     const effectif = (id: string) => entreeDe('trappings', id, a);
     expect(gabaritDObjet(ARME, effectif, undefined, a)).toMatchObject(baseA);
 

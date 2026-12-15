@@ -84,8 +84,9 @@ export function bibliothequeDe(cat: Catalogue): Readonly<Record<string, unknown>
 
 const origineParEntreeEffective = new WeakMap<object, object>();
 
-/** La fiche de base de l'entrée lue sous `cat`, avant application de sa variante, sa modification appliquée. */
-export function entreeBruteDe<K extends CleDeListe>(cle: K, id: string | null | undefined, cat: Catalogue): EntreeDuDataset<K> | undefined {
+/** La fiche de l'entrée sous le seul cœur de `cat`, avant application d'une variante de règle optionnelle, sa modification
+ *  appliquée : celle dont naît un objet de la partie. #1816 ; #6968 */
+export function entreeDuCoeurDe<K extends CleDeListe>(cle: K, id: string | null | undefined, cat: Catalogue): EntreeDuDataset<K> | undefined {
   const effective = entreeDe(cle, id, cat);
   if (effective === undefined) return undefined;
   return (origineParEntreeEffective.get(effective) as EntreeDuDataset<K> | undefined) ?? effective;
@@ -242,13 +243,14 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
   const modificationsDu = modificationsParFichier(composition.modifications);
   function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {
     const effective = aDesVariantes(entree) ? entreeEffective(entree, lire, coeur, blessures) : entree;
+    const origine = aDesVariantes(entree) ? entreeEffective(entree, () => undefined, coeur, blessures) : entree;
     const patch = estObjet(entree) ? modifications?.get(entree.id as string) : undefined;
     if (patch) {
       const { variants: _variants, ...modifiee } = remplacerLesChamps(effective as Champs, patch);
-      if (aDesVariantes(entree)) origineParEntreeEffective.set(modifiee, remplacerLesChamps(entree as Champs, patch));
+      if (aDesVariantes(entree)) origineParEntreeEffective.set(modifiee, remplacerLesChamps(origine as Champs, patch));
       return modifiee;
     }
-    if (effective !== entree) origineParEntreeEffective.set(effective as object, entree as object);
+    if (effective !== entree) origineParEntreeEffective.set(effective as object, origine as object);
     return effective;
   }
   const effectifs = Object.fromEntries(

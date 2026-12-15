@@ -24,7 +24,6 @@ import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { deFixe } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import { catalogueDuBanc } from '../banc.testkit';
 
@@ -69,14 +68,15 @@ describe('wallTiles — Mur de feu perpendiculaire à l’axe lanceur→centre',
 });
 
 describe('decayZones — TTL en Rounds', () => {
-  it('décrémente et dissipe à 0', () => {
-    const { zones, log } = decayZones([
+  it('décrémente, dissipe à 0, et dit la dissipation par la zone nommée', () => {
+    const SRC = { kind: 'sort', id: 'sort-de-la-fixture-6926' } as const;
+    expect(decayZones([
       { label: 'Fumée', tiles: [{ x: 1, y: 1 }], rounds: 2 },
-      { label: 'Mur de feu', tiles: [{ x: 2, y: 2 }], rounds: 1 },
-    ]);
-    expect(zones).toHaveLength(1);
-    expect(zones[0].rounds).toBe(1);
-    expect(log.join(' ')).toMatch(/Mur de feu se dissipe/);
+      { label: 'Mur (fixture)', source: SRC, tiles: [{ x: 2, y: 2 }], rounds: 1 },
+    ])).toEqual({
+      zones: [{ label: 'Fumée', tiles: [{ x: 1, y: 1 }], rounds: 1 }],
+      journal: [{ sorte: 'zone', zone: { entite: SRC, libelle: 'Mur (fixture)' }, issue: 'dissipee' }],
+    });
   });
 });
 
@@ -92,7 +92,11 @@ describe('crossZones — « Quiconque traverse le mur de feu » (LDB 47)', () =>
     const lines = crossZones([wall], m, [{ x: 3, y: 5 }, { x: 4, y: 5 }, { x: 5, y: 5 }], () => caster, rng, idsDeTest, undefined, CAT);
     expect(m.wounds.current).toBe(11);
     expect(m.conditions.some((c) => c.id === 'en-flammes')).toBe(true);
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/traverse Mur de feu/);
+    const source = { libelle: 'Mur de feu' };
+    expect(lines).toEqual([
+      { sorte: 'fait', fait: { genre: 'blessures', cible: 'm', camp: 'hostile', valeur: -1, mitigation: { pa: 'touches', be: 'deduit' } }, nom: 'Brigand', source },
+      { sorte: 'fait', fait: { genre: 'etat', cible: 'm', camp: 'hostile', id: 'en-flammes', valeur: 1 }, nom: 'Brigand', source },
+    ]);
   });
   // LDB 48 l.286 ; #1595 c.6240485441 Q2.
   it('BE + PA ≥ BFM : la traversée ne coûte aucune Blessure, En flammes reste', () => {

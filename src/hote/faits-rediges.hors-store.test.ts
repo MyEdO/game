@@ -223,10 +223,10 @@ function pucesDesFaits(faitsDe: (lui: { cible: string; camp: 'groupe' }) => Fait
   }
 }
 
-/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute, de psychologie, de désignation et de
- *  réparation, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute, de psychologie, de désignation ou de réparation (#4574 ; #6840 ; #6952)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse et son dessoûlage, séquelle guérie, Exposition, air, chute, objet réparé, Trait accordé envers un individu, cauchemars et désignations : leur libellé, leur valeur, leur ton', () => {
+/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute, de psychologie, de désignation, de
+ *  réparation et de progression, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute, de psychologie, de désignation, de réparation ou de progression (#4574 ; #6840 ; #6952 ; #6845)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse et son dessoûlage, séquelle guérie, Exposition, air, chute, objet réparé, Trait accordé envers un individu, cauchemars, désignations et progressions acquises : leur libellé, leur valeur, leur ton', () => {
     const rhume = refLabel('maladies', { id: 'rhume-commun' });
     expect(pucesDesFaits((lui) => [
       { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'contractee', valeur: 1 },
@@ -247,6 +247,13 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
       { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
       { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, horsCarriere: true },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'competence', competence: { id: 'competence-du-banc' } } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'talent', talent: { id: 'talent-du-banc' } } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'sort', sort: { id: 'sort-du-banc' } } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'main' } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 } },
+      { genre: 'acquis', ...lui, valeur: 1, acquis: { quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') } },
     ])).toEqual([
       [rhume, 'contractée', null, 'echec'],
       [rhume, 'guérie', null, 'reussite'],
@@ -266,6 +273,38 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       ['competence-du-banc', 'choix de carrière', null, 'neutre'],
       ['Racine du banc', 'lié à sort-du-banc', null, 'neutre'],
       ['Personne désignée', 'Grogne', null, 'neutre'],
+      ['Intelligence', '+1', null, 'reussite'],
+      ['competence-du-banc', '+1', null, 'reussite'],
+      ['talent-du-banc', '+1', null, 'reussite'],
+      ['sort-du-banc', '+1', null, 'reussite'],
+      ['Main secondaire', '+1', null, 'reussite'],
+      ['Carrière du banc', 'Niveau 2', null, 'reussite'],
+      ['Crochet du banc', 'Palier du banc', null, 'reussite'],
+    ]);
+  });
+});
+
+/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.311 */
+describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)', () => {
+  const effetActif = { entite: { kind: 'sort', id: 'sort-de-la-fixture-6926' }, libelle: fixtureText('Bénédiction (fixture)') } as const;
+  it('C11 : chaque fait, sa phrase et son ton', () => {
+    const entrees: EntreeDuJournal[] = [
+      fait({ genre: 'effet', ...sur, effetActif, valeur: -1 }),
+      fait({ genre: 'effet', ...sur, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } }),
+    ];
+    expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
+      ['Cobaye : Bénédiction (fixture) se dissipe.', 'neutre'],
+      ['Cobaye : Arme (fixture) est prolongé pendant 1 Round.', 'neutre'],
+    ]);
+  });
+
+  it('C12 : la puce d’une fin dit son effet et −1, celle d’une prolongation sa durée', () => {
+    expect(pucesDesFaits((lui) => [
+      { genre: 'effet', ...lui, effetActif, valeur: -1 },
+      { genre: 'effet', ...lui, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } },
+    ])).toEqual([
+      ['Bénédiction (fixture)', '−1', null, 'neutre'],
+      ['Arme (fixture)', '1 Round', null, 'neutre'],
     ]);
   });
 });

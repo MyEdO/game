@@ -13207,7 +13207,7 @@
         "arg": "pistolet-a-malepierre",
         "range": 20,
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "dangereuse"
           ]
         }
@@ -13305,7 +13305,7 @@
         "arg": "canon-ratling",
         "range": 40,
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "imprecise"
           ]
         }
@@ -33183,7 +33183,7 @@
         "value": 5,
         "arg": "matraque-2",
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "assommante",
             "desequilibree",
             "inoffensive"
@@ -33360,7 +33360,7 @@
         "value": 5,
         "arg": "matraque-2",
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "assommante",
             "desequilibree",
             "inoffensive"
@@ -39277,7 +39277,7 @@
         "value": 5,
         "arg": "matraque-2",
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "assommante",
             "desequilibree",
             "inoffensive"
@@ -39472,7 +39472,7 @@
         "value": 5,
         "arg": "matraque-2",
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "assommante",
             "desequilibree",
             "inoffensive"
@@ -40048,7 +40048,7 @@
         "value": 7,
         "arg": "lance",
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "empaleuse"
           ],
           "allonge": "Longue"
@@ -53819,7 +53819,7 @@
               "id": "devastatrice"
             }
           ],
-          "retire": [
+          "removeQualities": [
             "epuisante",
             "percutante"
           ]
@@ -54029,7 +54029,7 @@
               "id": "magique"
             }
           ],
-          "retire": [
+          "removeQualities": [
             "epuisante",
             "percutante"
           ]
@@ -54259,7 +54259,7 @@
               "id": "magique"
             }
           ],
-          "retire": [
+          "removeQualities": [
             "epuisante",
             "percutante"
           ]
@@ -75807,7 +75807,7 @@
         "value": 9,
         "arg": "hallebarde",
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "empaleuse"
           ]
         }
@@ -76190,7 +76190,7 @@
         "value": 13,
         "arg": "hallebarde",
         "profilDArme": {
-          "retire": [
+          "removeQualities": [
             "empaleuse"
           ]
         }

@@ -6,6 +6,10 @@ import { Combatant } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
+import { RANGEES_DE_REGLE } from '../../engine/ruleRefs';
+import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 
 /** Projectile magique RÉSOLU minimal (`CastableSpell`) — `range` en cases (null = pas de gate). */
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
@@ -55,5 +59,32 @@ describe('IA — respecte la PORTÉE (tir : bande Extrême ×3 ; sort : portée 
   it('portée non chiffrable (sort spécial / arme sans Portée) → pas de gate', () => {
     const ok = chooseEnemyAction({ enemy: enemy({ weapons: [] }), heroes: [hero(8)], scene: scene(10), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [castable({ range: null })] });
     expect(ok.kind).toBe('incantation');
+  });
+});
+
+describe('IA — une arme sans fourchette de portée ne vise que jusqu’à sa Portée (LDB 62 l.101)', () => {
+  const SOURCE = { book: 'livre-de-base', page: 297 } as const;
+  const groupe = (id: string, champs: object = {}) => ({ id, type: 'weaponGroups', label: id, kind: 'weapon', combat: 'distance', source: SOURCE, ...champs }) as const;
+  const catalogue = catalogueDeTest({
+    ...LIVRE_D_AMBIANCE,
+    'reglesOptionnelles.json': REGLES_DU_COMBAT,
+    'etats.json': ETATS_DU_COMBAT,
+    'regles.json': [{ id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',
+      rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({ id, label: id, valeur: 0, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i] })) }],
+    'weaponGroups.json': [groupe('arc'), groupe('entraves', { variants: [{ when: { coeur: '4e' }, source: SOURCE, reglesIgnorees: ['portee-d-une-arme'] }] })],
+  });
+  /** Le Tireur armé d'une arme de Portée 10 m (5 cases) du Groupe `groupe`, face à un héros à `x` cases, sous 4e. */
+  const action = (groupeDeLArme: string, x: number) => chooseEnemyAction({
+    enemy: enemy({ weapons: [{ name: groupeDeLArme, type: 'distance', subType: groupeDeLArme, damage: { plusBF: false, flat: 0 }, range: 10, qualities: [] }] as never }),
+    heroes: [hero(x)], scene: scene(12), env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [], catalogue,
+  }).kind;
+
+  it('Lasso (Groupe Entraves) : tire à 1× sa Portée, s’approche à 2×', () => {
+    expect(action('entraves', 5)).toBe('tir');
+    expect(action('entraves', 10)).toBe('deplacement');
+  });
+
+  it('Arc : tire à 2× sa Portée', () => {
+    expect(action('arc', 10)).toBe('tir');
   });
 });

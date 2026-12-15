@@ -10,10 +10,10 @@ import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { entreeDeFait, faitDArgent, faitDePossession, objetPossede, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDAcquis, faitDArgent, faitDePossession, objetPossede, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
-import { d10, roll, rollDice } from '../engine/dice';
+import { roll, rollDice } from '../engine/dice';
 import {
   isImpressiveSuccess,
   isImpressiveFailure,
@@ -90,6 +90,7 @@ import { sansRabaisDIntermede } from './merchantFlow';
 import { refuseSi } from './verrousDeFiche';
 import { progresDActivite } from './progresEtendu';
 import {
+  activiteDeMecenat,
   activiteDuVerbe,
   inventionPlanifiee,
   prixDeLaCommande,
@@ -179,7 +180,7 @@ import { t, t as msg, type MsgKey } from '../i18n'; // `msg` : alias local — `
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { choiceStep, idDansLaSequence, monoStep, stepDetail, worldStep } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -722,10 +723,10 @@ const trappingLabelOf = (id: string, cat: Catalogue): string => entreeDe('trappi
 
 /** Engage un Artisanat : Compétence Métier, matériaux payés avant l'Activité ; l'engagement n'en consomme
  *  aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`). LDB 23 l.76 */
-function craftStart(get: Get, set: Set, heroId: string, trappingId: string, atouts: string[], defauts: string[], source: SourceDuFait): void {
+function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, trappingId: string, atouts: string[], defauts: string[], source: SourceDuFait): void {
   const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
-  const metier = h && metierOf(h);
+  const metier = h && metierOf(h, def);
   const cat = get().catalogue;
   const id = idDObjet(trappingId, cat);
   const t = entreeDe('trappings', trappingId, cat);
@@ -741,13 +742,13 @@ function craftStart(get: Get, set: Set, heroId: string, trappingId: string, atou
   const h2 = get().party.find((x) => x.id === heroId)!;
   h2.craft = { trappingId: id, tier, avail, atouts, defauts, drDone: 0, drTarget: target.dr, difficulty: target.difficulty };
   set({ party: [...get().party] });
-  for (const e of journaliserLOuvrage(get, h2, debits, source)) get().ecrireAuJournal(e);
+  for (const e of journaliserLOuvrage(get, h2, def, debits, source)) get().ecrireAuJournal(e);
 }
 
 /** L'ouvrage d'Artisanat de `h` installé sous `source` : les matériaux débités `debits`, puis l'ouvrage. LDB 23 l.76 */
-function journaliserLOuvrage(get: Get, h: Combatant, debits: Record<string, Money>, source: SourceDuFait): EntreeDuJournal[] {
+function journaliserLOuvrage(get: Get, h: Combatant, def: ActivityDef, debits: Record<string, Money>, source: SourceDuFait): EntreeDuJournal[] {
   const { trappingId, drTarget } = garanti(h.craft, h.id, 'ouvrage d’Artisanat');
-  const { id, spec } = garanti(metierOf(h), h.id, 'Métier de l’artisan');
+  const { id, spec } = garanti(metierOf(h, def), h.id, 'Métier de l’artisan');
   return [
     ...faitsDuMouvement(get(), debits, -1, source),
     entreeDeFait(h, { genre: 'ouvrage', cible: h.id, camp: campOf(h), ouvrage: { id: trappingId }, etape: 'engage', valeur: 1, dr: drTarget, metier: spec === undefined ? { id } : { id, spec } }, source),
@@ -768,7 +769,7 @@ function planStart(h: Combatant, def: ActivityDef, resultat: string, cat: Catalo
 
 /** Engage la Construction par l'Artisanat de l'invention planifiée de `heroId` : les matériaux payés, l'Artisanat en cours
  *  devient un ouvrage ordinaire. Le choix `pratiquer` l'a jugée (`refusDeConstruction`). CRB 048 l.169 */
-function construireLInvention(get: Get, set: Set, heroId: string, source: SourceDuFait): void {
+function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityDef, source: SourceDuFait): void {
   const h = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
   const { materiaux } = garanti(inventionPlanifiee(h, get().catalogue), heroId, 'invention planifiée');
   const debits = soloPayer(heroId, fromBrass(materiaux));
@@ -776,7 +777,7 @@ function construireLInvention(get: Get, set: Set, heroId: string, source: Source
   const h2 = garanti(get().party.find((x) => x.id === heroId), heroId, 'héros de l’interlude');
   h2.craft = { ...garanti(h2.craft, heroId, 'invention planifiée'), etape: undefined };
   set({ party: [...get().party] });
-  for (const e of journaliserLOuvrage(get, h2, debits, source)) get().ecrireAuJournal(e);
+  for (const e of journaliserLOuvrage(get, h2, def, debits, source)) get().ecrireAuJournal(e);
 }
 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────
@@ -1083,7 +1084,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
         const ligne = apprendreLeTalent(get, set, h, talentId, tuteur, sourceDuTuteur);
         return { lines: ligne ? [ligne] : [] };
       }
-      depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) })); // PX perdus en vain (échec)
+      depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }), sourceDuTuteur); // PX perdus en vain (échec)
       const learnFails = { ...st.learnFails };
       learnFails[talentId] = (learnFails[talentId] ?? 0) + 1; // clé = id stable du Talent, +10 à la reprise
       payerLePrix(get, set, tuteur, sourceDuTuteur);
@@ -1298,8 +1299,8 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
   for (const e of [...faitsDuMouvement(get(), debits, -1, source), differe]) get().ecrireAuJournal(e);
 }
 /** Acquiert le Talent `talentId` hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
- *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend la ligne de
- *  journal, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
+ *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend l'entrée du
+ *  Talent acquis, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
 function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): EntreeDuJournal | null {
   const cat = get().catalogue;
   let r: ReturnType<typeof engineBuyTalent> = { ok: false, cost: 0 };
@@ -1311,10 +1312,10 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
     applyTalentAcquisition(appris, talentId, undefined, cat);
     reporterLaHausseDesMaxima(appris, maximaAvant, cat);
     return appris;
-  });
+  }, source);
   if (!r.ok) return null;
   payerLePrix(get, set, tuteur, source);
-  return ligneDeTexte(msg('if.learnTalentOk', { name: nomDe(h), label: refLabel('talents', { id: talentId }, undefined, cat), cost: r.cost, tutor: formatMoney(tuteur.montant) }));
+  return entreeDeFait(h, faitDAcquis(h, { quoi: 'talent', talent: { id: talentId } }, true), source);
 }
 
 /** Apprentissage SANS Test d'un modèle qui n'en demande pas (`ModeleDeProgression.apprentissage`) : Talent acquis, tuteur
@@ -1340,6 +1341,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   if (!st || !h || !opt) return;
   const { kind, id, spec } = opt;
   const cat = get().catalogue;
+  const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
   let r: ReturnType<typeof engineBuyCharAdvance> = { ok: false, cost: 0 };
   const accepte = depenserPx(get, set, heroId, (lu) => {
     const entraine = structuredClone(lu);
@@ -1354,16 +1356,16 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
     if (!r.ok) return lu;
     reporterLaHausseDesMaxima(entraine, maximaAvant, cat);
     return entraine;
-  });
+  }, source);
   if (!accepte) return;
   if (!r.ok) {
     refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' }));
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
-  payerLePrix(get, set, tuteur, { entite: { kind: 'activite', id: def.id } });
+  payerLePrix(get, set, tuteur, source);
   depenserDesActivites(get, set, heroId, def);
-  get().ecrireAuJournal(ligneDeTexte(t('if.entrainementDone', { name: nomDe(h), label: opt.label, cost: r.cost, tutor: formatMoney(tuteur.montant) })));
+  get().ecrireAuJournal(entreeDeFait(h, faitDAcquis(h, opt.kind === 'caracteristique' ? { quoi: 'caracteristique', caracteristique: { id: opt.id } } : { quoi: 'competence', competence: { id: opt.id, ...(opt.spec === undefined ? {} : { spec: opt.spec }) } }, true), source));
 }
 
 /** Ce que le tuteur d'une Activité enseigne : un Talent, ou l'option d'Entraînement (`cleDEntrainement`). */
@@ -1478,19 +1480,37 @@ export function refusDIndice(kind: GenreDeDepot, indice: number | undefined): st
   return Number.isInteger(indice) && indice >= 1 && indice <= 10 ? null : msg('if.bankIndiceHorsBornes', { indice });
 }
 
-/** Opérations bancaires (LDB 23 l.164-170) — dépôt (1 Activité). Invest : Statut Or/Argent.
+/** Opérations bancaires (LDB 23 l.164-170) — dépôt (1 Activité). Invest : Statut Or/Argent ; l'Indice non choisi se tire
+ *  au d10 de monde (`etapeDeLIndice`), le dépôt se constituant à sa chute.
  *  `mecenat` (ACE 12 l.49) : variante d'Opération bancaire — « au moins 5 CO » (minInvest de
  *  la donnée), gate géographique de l'Activité ; le retrait se résout par un Test d'Évaluation. */
 export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDepot, amountBrass: number, indice?: number): void {
-  const st = heroState(get(), heroId);
   const h = get().party.find((x) => x.id === heroId);
   if (refuseSi(get, set, (s) => (kind ? devisDeDepot(s, heroId, kind, amountBrass).refus : msg('interlude.choisir.depot')))) return;
   if (refuseSi(get, set, () => refusDIndice(kind, indice))) return;
-  if (!st || !h) return;
+  if (!heroState(get(), heroId) || !h) return;
+  if (kind === 'investir' && indice === undefined) {
+    pushDie(set, etapeDeLIndice(h, amountBrass), INTERLUDE_PURPOSE);
+    return;
+  }
+  for (const l of constituerLeDepot(get, set, h, kind, amountBrass, indice ?? 0)) get().ecrireAuJournal(l);
+}
+
+/** Le d10 de monde de l'Indice d'intérêts du placement de `amountBrass` que `h` n'a pas choisi. LDB 23 l.168 */
+function etapeDeLIndice(h: Combatant, amountBrass: number): DieStepSpec {
+  return {
+    id: `indice-bancaire-${h.id}`, kind: INTERET_BANCAIRE, label: msg('if.deBancaireIndice', { name: nomDe(h) }), icon: 'ressource/bourse',
+    spec: { n: 1, sides: 10 }, worldOwner: true, meta: { heroId: h.id, montant: amountBrass },
+  };
+}
+
+/** Constitue le dépôt `kind` de `amountBrass` de `h` à l'Indice `r` (0 hors placement) : le débit, le dépôt, l'Activité
+ *  dépensée, puis la vérification de faillite que la période exige. Rend ce qui s'écrit. LDB 23 l.164-170 ; LDB 22 l.111 */
+function constituerLeDepot(get: Get, set: Set, h: Combatant, kind: GenreDeDepot, amountBrass: number, r: number): EntreeDuJournal[] {
+  const heroId = h.id;
   const { debite: amount, depose: deposited } = devisDeDepot(get(), heroId, kind, amountBrass);
   const lines: EntreeDuJournal[] = [];
   for (const m of depotsDeLaPeriode(get(), heroId).effets) lines.push(ligneDeTexte(msg('if.eventBankPct', { pct: m.pct, event: libelleDuModificateur(m) })));
-  const r = kind === 'investir' ? indice ?? d10(battleRng()) : 0;
   const debits = soloPayer(heroId, fromBrass(amount));
   payWithAllocation(get, set, { debits, motif: 'depot' });
   const uid = get().forgerUnId('it');
@@ -1500,10 +1520,18 @@ export function bankDeposit(get: Get, set: Set, heroId: string, kind: GenreDeDep
   lines.push(...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(h, {
     genre: 'depot', cible: h.id, camp: campOf(h), montant: deposited, valeur: 1, ...(kind === 'investir' ? { depot: kind, indice: r } : { depot: kind }),
   }, source));
-  for (const l of lines) get().ecrireAuJournal(l);
   // Un dépôt en banque réputée vérifie la faillite sous la période qui l'exige. LDB 22 l.111
   const depot = (get().bank ?? []).find((b) => b.uid === uid);
   if (depot && kind === 'investir' && verificationDeFaillite(get(), heroId)) ouvrirLeDeBancaire(get, set, depot, 'faillite');
+  return lines;
+}
+
+/** Le d10 de l'Indice est tombé : le placement se constitue à cet Indice. LDB 23 l.168 */
+function appliquerLIndiceBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJournal[] {
+  const h = get().party.find((x) => x.id === step.meta?.heroId);
+  const indice = step.de?.result?.total;
+  if (!h || indice == null) return [];
+  return constituerLeDepot(get, set, h, 'investir', Number(step.meta?.montant), indice);
 }
 
 /** Retrait d'un dépôt, refusé par `refusDeRetrait` (investissement : une Activité, LDB 23 l.168 ; planque : aucune,
@@ -1516,7 +1544,7 @@ export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
   if (dep.kind === 'mecenat') {
     // Retrait de Mécénat (ACE 12 l.49) = 1 Activité résolue par un Test d'Évaluation Intermédiaire :
     // la modale d'Activité applique la bande (payoutPct) et consomme l'Activité à la validation.
-    const def = collectionDuCatalogue('activities', get().catalogue).find((a) => a.resolver === 'mecenat');
+    const def = activiteDeMecenat(get().catalogue);
     if (def) openCatalogActivity(get, set, dep.heroId, def, { depotId });
     return;
   }
@@ -1754,13 +1782,13 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
         ...(finance?.entreprise ? { cible: finance.entreprise } : {}),
         ...(finance?.entreprise && c.cibles.sourceId !== undefined ? { releve: c.cibles.sourceId } : {}),
       }),
-      nom: nomDe(heros), libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
+      nom: undefined, libelle: def.label, clotures: [], preneur: { heroId, activite: def.id },
     }, 0);
     depenserDesActivites(get, set, heroId, def);
   } else if (def.resolver === 'craftExtended' && !heros.craft) {
-    craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts, { entite: { kind: 'activite', id: def.id } });
+    craftStart(get, set, heroId, def, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts, { entite: { kind: 'activite', id: def.id } });
   } else if (def.resolver === 'craftExtended' && heros.craft?.etape === ETAPES_D_INVENTION.pret) {
-    construireLInvention(get, set, heroId, { entite: { kind: 'activite', id: def.id } });
+    construireLInvention(get, set, heroId, def, { entite: { kind: 'activite', id: def.id } });
     openCatalogActivity(get, set, heroId, def, c.cibles);
   } else if (def.resolver === 'invention') {
     planStart(heros, def, garanti(c.ouvrage, heroId, 'invention composée'), get().catalogue);
@@ -1846,9 +1874,11 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'bonusDeDressage', 'expeditionFinancee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
+/** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
+const INTERET_BANCAIRE = 'interetBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** La FAMILLE des tables tirables d'intermède (`famillesTirables`) : les tables d'événements des modèles de progression et
  *  celles qui les remplacent (`tablesDIntermedeDe`), rangées et libellés lus dans la donnée à chaque lecture. LDB 22 l.5 ;
  *  CRB 046 l.5 ; CRB 047 l.5 ; Lustria 87 l.7 */
@@ -1922,6 +1952,7 @@ export const TABLES = {
     testDeBete: appliquerLeTestDeBete,
     bonusDeDressage: appliquerLeBonusDeDressage,
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
+    interetBancaire: (get, set, step) => ({ applique: appliquerLIndiceBancaire(get, set, step) }),
     chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),
     expeditionFinancee: (get, set, step, hero) => {
       const applique = appliquerLExpedition(get, set, step, hero);

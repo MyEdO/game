@@ -43,8 +43,8 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     pirate('vieth', 2, 3, { creature: { id: 'reginhard-vieth' } }),
     pirate('pirate-1', 2, 2, { creature: { id: 'boris-landsmaan' }, label: 'Pirate' }),
     pirate('pirate-2', 6, 3, { creature: { id: 'boris-landsmaan' }, label: 'Pirate' }),
-    pirate('pirate-3', 7, 3, { creature: { id: 'boris-landsmaan' }, label: 'Pirate', inventaire: { arc: false, fleche: false } }),
-    pirate('pirate-4', 1, 3, { creature: { id: 'boris-landsmaan' }, label: 'Pirate', inventaire: { arc: false, fleche: false } }),
+    pirate('pirate-3', 7, 3, { creature: { id: 'boris-landsmaan' }, label: 'Pirate', inventaire: { arc: false, fleche: false }, combat: { skills: [{ id: 'projectiles', spec: 'arc', value: 30 }] } }),
+    pirate('pirate-4', 1, 3, { creature: { id: 'boris-landsmaan' }, label: 'Pirate', inventaire: { arc: false, fleche: false }, combat: { skills: [{ id: 'projectiles', spec: 'arc', value: 30 }] } }),
     pirate('pirate-5', 8, 3, { creature: { id: 'boris-landsmaan' }, label: 'Pirate', inventaire: { arbalete: false, carreau: false } }),
   ],
   encounters: [

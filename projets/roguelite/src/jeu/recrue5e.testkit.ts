@@ -75,13 +75,12 @@ export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchat
         if (!offre) throw new Error(`Achat absent de la vue : ${JSON.stringify(achat)}`);
         const avant = heros().xp ?? 0;
         const { verbe, args } = offre.geste;
-        const journal = partie.envoyer({ type: verbe, args } as unknown as Intention).journal;
+        partie.envoyer({ type: verbe, args } as unknown as Intention);
+        const refus = partie.etat().refus?.texte ?? null;
         if (avant === (heros().xp ?? 0)) {
-          const refus = journal.find((l) => l.de === 'journal');
-          if (refus?.de !== 'journal') throw new Error(`Achat sans débit ni refus : ${JSON.stringify(achat)}`);
+          if (refus === null) throw new Error(`Achat sans débit ni refus : ${JSON.stringify(achat)}`);
           if (depart !== avant) couts.push(depart - avant);
-          if (refus.entree.sorte !== 'ligne') throw new Error(`Refus d’achat sans texte : ${JSON.stringify(refus.entree)}`);
-          return { heros: heros(), couts, refus: refus.entree.texte };
+          return { heros: heros(), couts, refus };
         }
       }
       couts.push(depart - (heros().xp ?? 0));

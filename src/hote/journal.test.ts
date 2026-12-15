@@ -30,8 +30,9 @@ import {
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritKey, type ShipCritTable } from '../data/schemas/catalogue/shipCriticals';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { inanimateCombatant } from '../engine/inanimate';
-import { locationLabel } from '../engine/types';
+import { libelleDeDifficulte, locationLabel } from '../engine/types';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure, type CritiqueDeStructure } from '../engine/structureCritical';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -41,7 +42,7 @@ import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { humanizeRefus, jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
   ChiffresDuCoup,
@@ -724,6 +725,22 @@ describe('le journal rédige l’Effondrement d’une Structure et la chute de s
   });
 });
 
+describe('le journal rédige la pose et la dissipation d’une zone de bataille (#6926 ; LDB 85 l.329)', () => {
+  it('C11 : chaque issue, sa phrase et son ton', () => {
+    const zone = (libelle: string) => ({ libelle: fixtureText(libelle) });
+    const entrees: EntreeDuJournal[] = [
+      { sorte: 'zone', zone: zone('Fumée'), issue: 'posee', rounds: 4, bloqueLaVue: true },
+      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'posee', rounds: 3 },
+      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'dissipee' },
+    ];
+    expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
+      ['Fumée : la zone persiste 4 Round(s) — Lignes de vue bloquées.', 'neutre'],
+      ['Mur (fixture) : la zone persiste 3 Round(s).', 'neutre'],
+      ['Mur (fixture) se dissipe.', 'neutre'],
+    ]);
+  });
+});
+
 describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l.95)', () => {
   it('chaque fait se dit sur les noms gelés de l’entrée, la coque retenue avec la raison de son refus', () => {
     const grappin = (fait: Extract<EntreeDuJournal, { sorte: 'grappin' }>['fait']): EntreeDuJournal => ({ sorte: 'grappin', fait });
@@ -851,6 +868,28 @@ describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ;
   });
 });
 
+describe('le journal rédige une progression acquise, chose par chose, et la dépense de PX signée (#6845)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  const acquis = (a: Extract<FaitApplique, { genre: 'acquis' }>['acquis'], horsCarriere?: true): FaitApplique => ({ genre: 'acquis', ...sur, valeur: 1, acquis: a, ...(horsCarriere ? { horsCarriere } : {}) });
+  it.each<[string, FaitApplique, string]>([
+    ['la Caractéristique hors carrière', acquis({ quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, true), 'Cobaye : Intelligence +1, hors carrière.'],
+    ['la Compétence', acquis({ quoi: 'competence', competence: { id: 'competence-du-banc' } }), 'Cobaye : competence-du-banc +1.'],
+    ['le Talent et ses sorts de Magie mineure', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsMineurs: 2 }),
+      'Cobaye : Talent talent-du-banc. 2 sorts de Magie mineure inclus — à mémoriser (Avancement).'],
+    ['le Talent hors carrière', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' } }, true), 'Cobaye : Talent talent-du-banc, hors carrière.'],
+    ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
+    ['le Sort inclus au Talent', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, inclus: true }), 'Cobaye reçoit sort-du-banc (inclus au Talent).'],
+    ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
+    ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye : carrière → Carrière du banc (niv. 2).'],
+    ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
+      "Cobaye s'entraîne à Crochet du banc — Palier du banc."],
+    ['les PX dépensés', { genre: 'px', ...sur, valeur: -100 }, 'Cobaye perd 100 PX (Source du banc).'],
+    ['les PX gagnés', { genre: 'px', ...sur, valeur: 50 }, 'Cobaye gagne 50 PX (Source du banc).'],
+  ])('%s', (_cas, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
+  });
+});
+
 describe('le journal rédige l’ouvrage par son étape, le dépôt par son issue et un fait différé par son échéance (CRB 048 l.59, l.64, l.163-169 ; LDB 23 l.76, l.164-172, l.182, l.191 ; ACE 12 l.45-65)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
   const ouvrage = { genre: 'ouvrage', ...sur, ouvrage: { id: 'ouvrage-du-banc' } } as const;
@@ -863,7 +902,6 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
     ['ouvrage installé', entreeDeFait(heros(), { ...ouvrage, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
       `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
     ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
-    ['Mécénat posé', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: 1 }), `Cobaye sponsorise un dramaturge prometteur : ${M} (retrait par Test d'Évaluation Intermédiaire).`],
     ['planque posée', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 10).`],
     ['dépôt retiré', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 0 }), `Cobaye retire son dépôt de ${M}.`],
     ['placement perdu', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: -1 }), `Cobaye — la banque a fait faillite : ${M} perdus !`],
@@ -875,6 +913,23 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
   ])('%s', (_cas, e, texte) => {
     expect(redigerLEntree(e)).toBe(texte);
+  });
+
+  it('Mécénat posé : le Test du retrait est celui que déclare l’Activité de Mécénat du catalogue, sa Compétence à sa Difficulté (ACE 12 l.49)', () => {
+    const livre = livreDe(catalogueDuProcessus());
+    const source = { book: 'livre-de-base', page: 1 };
+    const cat = catalogueDeTest({
+      ...livre,
+      'skills.json': [...(livre['skills.json'] ?? []), { id: 'competence-du-mecene', type: 'skills', label: 'Compétence du mécène', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+      'activities.json': [{ id: 'mecenat-de-fixture', type: 'activities', label: 'Mécénat de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-du-mecene' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+    });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect(redigerLEntree(entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: 1 }))).toBe(`Cobaye sponsorise un dramaturge prometteur : ${M} (retrait par Test de Compétence du mécène ${libelleDeDifficulte('difficile', coeurDeLaPartie(cat))}).`);
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
   });
 
   it('un fait différé prend le ton de son fait', () => {

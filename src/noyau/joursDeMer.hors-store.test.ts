@@ -12,7 +12,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { NavalTraitRef } from '../engine/types';
-import type { CargoLot } from '../engine/cargo';
+import { cargoTotalEnc, type CargoLot } from '../engine/cargo';
 import { findVehicleById } from '../data';
 import { dureeDeTraversee, mDeCroisiere, refusDAppareiller } from './seaVoyageFlow';
 import type { RuleValue } from '../engine/policy';
@@ -83,10 +83,10 @@ describe('#3059 — jours de mer : une seule durée pour la carte et le noyau', 
 
   it("l'estimation de la carte lit le M de croisière et le refus d'appareiller du noyau", () => {
     for (const navire of [COGUE, COGUE_LISSEE]) {
-      expect(refusDAppareiller(navire)).toBeNull();
+      expect(refusDAppareiller(navire, 0)).toBeNull();
       expect(dureeDeTraversee(KM, mDeCroisiere(navire))).toBe(joursDeLaTraverseeRapide(navire));
     }
-    expect(refusDAppareiller(CORACLE_IMMOBILE)).toEqual({ motif: 'immobile' });
-    expect(refusDAppareiller(COGUE_SURCHARGEE)).toEqual({ motif: 'cale', ratioPct: 200 });
+    expect(refusDAppareiller(CORACLE_IMMOBILE, 0)).toEqual({ motif: 'immobile' });
+    expect(refusDAppareiller(COGUE_SURCHARGEE, cargoTotalEnc(COGUE_SURCHARGEE.cargo ?? []))).toEqual({ motif: 'cale', ratioPct: 200 });
   });
 });

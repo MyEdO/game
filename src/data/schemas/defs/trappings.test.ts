@@ -67,12 +67,18 @@ describe('trappings.json — `shape` et `formChoices` sont des racines du catalo
 });
 
 /** AA 08 l.188 ; AA 08 l.343 */
-describe('trappings.json — un maniement alternatif se fait dans un Groupe de Corps à corps', () => {
+describe('trappings.json — un maniement alternatif se fait par la Spécialisation d’un Groupe d’arme', () => {
   const sabre = (doc: ReturnType<typeof clone>) => doc.find((t) => t.id === 'sabre')!;
 
+  it('un Groupe de Projectiles parse', () => {
+    const doc = clone();
+    Object.assign(sabre(doc), { manieAussi: { arc: {} } });
+    expect(parserSousCatalogue(schema, doc, catalogueDuProcessus()).success).toBe(true);
+  });
+
   it.each([
-    ['inventé', 'sabre-de-fantaisie', /« sabre-de-fantaisie » est hors de la sous-liste « melee »/],
-    ['de Projectiles', 'arc', /« arc » est hors de la sous-liste « melee »/],
+    ['inventé', 'sabre-de-fantaisie', /« sabre-de-fantaisie » est hors de la sous-liste « weapon »/],
+    ['d’armure', 'mailles', /« mailles » est hors de la sous-liste « weapon »/],
   ])('un Groupe %s est refusé, nommément', (_cas, groupe, motif) => {
     const doc = clone();
     Object.assign(sabre(doc), { manieAussi: { [groupe]: {} } });

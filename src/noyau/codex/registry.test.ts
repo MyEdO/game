@@ -18,7 +18,7 @@ import { replier } from '../../lib/ordre.mjs';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { isEditableCategory } from '../../data/schemas/catalogue/atelier';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeBruteDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDuCoeurDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { charAbr } from '../../data/schemas/catalogue/libelles';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
@@ -146,8 +146,8 @@ describe('Codex registry — références INVERSES (relations.ts → fiches)', (
   it('la fiche d’un trait liste « Créatures ayant ce trait » (inversion bout-en-bout)', () => {
     // Donnée → attendu : une créature réelle + son 1er trait → la fiche du trait DOIT la lister.
     const cat = catalogueDuProcessus();
-    const c = collectionDuCatalogue('creatures', cat).find((x) => x.traits.length > 0 && entreeBruteDe('traits', x.traits[0].id, cat))!;
-    const trait = entreeBruteDe('traits', c.traits[0].id, cat)!;
+    const c = collectionDuCatalogue('creatures', cat).find((x) => x.traits.length > 0 && entreeDuCoeurDe('traits', x.traits[0].id, cat))!;
+    const trait = entreeDuCoeurDe('traits', c.traits[0].id, cat)!;
     const item = codexLookupById('traits', trait.id);
     expect(item, trait.label).toBeTruthy();
     const sec = item!.sections?.find((s) => s.title === 'Créatures ayant ce trait');
@@ -711,7 +711,7 @@ describe('Codex registry — Effets de Saturation par Vent (libellé de Domaine 
     const rows = categoryByKey('arcanePhenomena')!.items.filter((i) => i.group === 'Effets de Saturation par Vent');
     expect(rows.length).toBe(windSaturationEffects.length);
     for (const w of windSaturationEffects) {
-      const domain = entreeBruteDe('domains', w.domainId.id, cat)!;
+      const domain = entreeDuCoeurDe('domains', w.domainId.id, cat)!;
       const item = rows.find((i) => i.id === w.id)!;
       expect(item.label).toBe(`${w.wind} — ${domain.label}`);
     }
@@ -736,8 +736,8 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   const catalogueDesHomonymes = catalogueDeTest(bibliotheque);
 
   it('les deux sorts homonymes partagent leur libellé plié sous deux ids', () => {
-    const a = entreeBruteDe('spells', premier, catalogueDesHomonymes)!;
-    const b = entreeBruteDe('spells', second, catalogueDesHomonymes)!;
+    const a = entreeDuCoeurDe('spells', premier, catalogueDesHomonymes)!;
+    const b = entreeDuCoeurDe('spells', second, catalogueDesHomonymes)!;
     expect(a.id).not.toBe(b.id);
     expect(replier(a.label)).toBe(replier(b.label));
   });

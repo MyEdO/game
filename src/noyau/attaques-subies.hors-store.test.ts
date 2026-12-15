@@ -553,7 +553,8 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   it('Piège-lame en Parade, « Coup Critique » : le Critique placé sur l’assaillant se dit, la série se poursuit : LDB 62 l.278, LDB 14 l.3', () => {
     const { banc, H } = piegeALameDansLaSerie('critique');
     const s = banc.getState();
-    expect(s.journal.map((e) => texteDe(e))).toContain(t('cf.critiqueEnDefense', { name: nomDe(H) }));
+    const assaillant = s.serieSubie!.assaillant;
+    expect(s.journal).toContainEqual({ sorte: 'geste', acteur: { id: H.id, nom: nomDe(H) }, geste: { verbe: 'placerUnCritique', cible: { id: assaillant.id, nom: nomDe(assaillant) }, circonstance: 'enDefense' } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 1 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
@@ -578,7 +579,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
    *  Tête du héros (d100 20 → 02) : la Défense perdue, l'étape `testDeclenche` de l'Atout ouverte. */
   function assommanteALaTete() {
     const { banc, H } = horsBataille(testScene());
-    const brute = { type: 'statblock', label: 'Brute', char: { 'capacite-de-combat': 35, force: 60 }, traits: [{ id: 'arme', value: 5, arg: 'marteau-a-bec-de-corbin' }] };
+    const brute = { type: 'statblock', label: 'Brute', char: { 'capacite-de-combat': 35, force: 60 }, skills: [{ id: 'corps-a-corps', spec: 'cavalerie', value: 35 }], traits: [{ id: 'arme', value: 5, arg: 'marteau-a-bec-de-corbin' }] };
     const opBrute = jugerSousCatalogue(catalogueDuProcessus(), () => mecaniqueDe(REGIMES_DE_SCENE).gameOp.parse({ op: 'attaquesSubies', assaillant: { statblock: brute }, nombre: { dice: { n: 1, sides: 10 } } }));
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: H.id, ops: [opBrute] }]);
     imposerLesD100(20, 23, 20, 23, 20);

@@ -72,6 +72,15 @@
     "verrou": "raison-du-refus.hors-store.test.ts"
   },
   {
+    "id": "gesteJoue",
+    "type": "primitives.manifest",
+    "label": "GesteJoue/entreeDeGeste/evDuGeste",
+    "fichier": "src/engine/journal.ts",
+    "concept": "le geste qu'un acteur joue, en données : un verbe fermé, ses cibles et ses objets en références (`Designe`, `ObjetTenu`, `EffectSource`, `CodexTarget`) ; l'entrée `geste` du journal le porte (acteur `null` : le groupe), `evDuGeste` (`src/noyau/combatLog.ts`) en fait l'évènement de combat qui garde sa cible et son entité, et seul `src/hote/journal.ts` le rédige",
+    "perimetre": "actions de combat, objets de combat, gestes d'exploration, de voyage, de navire et de séquence",
+    "verrou": "geste-annonce.hors-store.test.ts"
+  },
+  {
     "id": "raisonSansObjet",
     "type": "primitives.manifest",
     "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",
@@ -229,7 +238,7 @@
     "type": "primitives.manifest",
     "label": "depenserPx",
     "fichier": "src/noyau/partyFlow.ts",
-    "concept": "dépense de PX d'un héros : refus en combat, puis écriture par id",
+    "concept": "dépense de PX d'un héros : refus en combat, puis écriture par id, et le fait `px` de l'écart non nul sous la source de la dépense",
     "perimetre": "tout achat de progression, rachat de prothèse, changement de Carrière (#2312)",
     "verrou": "couture-de-retour.hors-store.test.ts"
   },
@@ -1528,5 +1537,14 @@
     "concept": "empreinte FNV-1a 32 bits déterministe (Math.imul) : de parts textuelles ou numériques, séparées ; d’un tableau numérique pris au millième, sa longueur comprise, poursuivie depuis une empreinte de départ, sans passer par son texte",
     "perimetre": "toute couche : empreintes des morceaux, nappes et couronnes du volume du monde (src/noyau/monde/volume/volume.ts), clés du plateau (src/noyau/monde/aretes.ts)",
     "verrou": "src/lib/hash.test.ts"
+  },
+  {
+    "id": "tableauMarkdown",
+    "type": "primitives.manifest",
+    "label": "tableauMarkdown/nomEtId",
+    "fichier": "scripts/docs/lib/tableauMarkdown.mjs",
+    "concept": "table Markdown rendue d'un en-tête et de lignes de cellules (sans échappement ni alignement), et libellé `nom (id)` d'une entrée de catalogue",
+    "perimetre": "générateurs de docs (`scripts/docs/build-*.mjs`) et catalogues de projet (`projets/roguelite/catalogue.ts`, `projets/lustrie/catalogue.ts`)",
+    "verrou": "npm run docs:check (sorties des générateurs) ; projets/roguelite/src/jeu/catalogue.test.ts, projets/lustrie/suites/catalogue.test.ts"
   }
 ]

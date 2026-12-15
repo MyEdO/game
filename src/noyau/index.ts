@@ -53,6 +53,8 @@ export {
 } from '../engine/types';
 export { elanDe, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
+export { activiteDeMecenat } from './verdictsDInterlude';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
@@ -79,11 +81,13 @@ export {
   ligneDeTexte,
   type CampDuJet,
   type ContexteDuJet,
+  type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,
   type FaitDuTour,
+  type GesteJoue,
   type RecapTone,
   type SourceDuFait,
   type SujetDuCamp,
@@ -111,7 +115,7 @@ export {
   type DayPhaseId,
   type ImperialDate,
 } from '../engine/clock';
-export { libelleDeDistance } from '../engine/travel';
+export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres } from '../engine/seaWeather';
@@ -368,7 +372,7 @@ export type {
 export {
   attackTestOf,
   combatBaseValue,
-  weaponGroupSkillMode,
+  hasWeaponGroupSkill,
   weaponSkillId,
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';

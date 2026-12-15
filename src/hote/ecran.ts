@@ -11,6 +11,7 @@
  */
 import {
   ACTIONS,
+  CHAR_LABELS,
   fragmentDeRecuperation,
   formatDice,
   CADRE,
@@ -127,7 +128,16 @@ import {
   type Projection,
 } from './projection';
 import { type FenetreADessiner } from './gestes';
-import { RESERVES, libelleDeLObjetPossede, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
+import {
+  RESERVES,
+  libelleDeLaSource,
+  libelleDeLObjetPossede,
+  libelleDuStupefiant,
+  redigerLEntree,
+  redigerSansRattache,
+  texteDeDuree,
+  tonDeLEntree,
+} from './journal';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
 import { escale } from './escale';
@@ -1423,6 +1433,21 @@ function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['de
   }
 }
 
+/** La puce d'une progression acquise : ce qu'elle acquiert et son gain, le Niveau d'une carrière, le palier d'une
+ *  prothèse. LDB 07 l.91-148 ; LDB 46 l.14-20 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+function puceDAcquis(a: Extract<FaitVisible, { genre: 'acquis' }>['acquis'], cle: string, ton: Ton): Puce {
+  const gain = avecSigne(1);
+  switch (a.quoi) {
+    case 'caracteristique': return puce(cle, CHAR_LABELS[a.caracteristique.id], gain, null, ton);
+    case 'competence': return puce(cle, refLabel('skills', a.competence), gain, null, ton);
+    case 'talent': return puce(cle, refLabel('talents', a.talent), gain, null, ton);
+    case 'sort': return puce(cle, refLabel('spells', a.sort), gain, null, ton);
+    case 'main': return puce(cle, t('ecran.acquis.main'), gain, null, ton);
+    case 'carriere': return puce(cle, a.carriere.nom, t('ecran.acquis.niveau', { n: a.niveau }), null, ton);
+    case 'palier': return puce(cle, a.objet.nom, a.palier, null, ton);
+  }
+}
+
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
 function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
@@ -1470,6 +1495,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
       f.valeur === 0 ? t('ecran.depot.solde') : avecSigne(f.valeur * f.montant, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'effet': {
+      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif), f.valeur === 0 ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
       const rangee = opRow(f.op);
       if (f.valeur === -1) return puce(`${cle}/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), avecSigne(f.valeur), null, ton);
       const arme = f.arme?.nom ?? null;
@@ -1482,6 +1508,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'chargement': return puce(`${cle}/chargement/${f.contenu}/${i}`, f.objet ? f.objet.nom : t('ecran.bien.eau'), avecSigne(f.valeur), f.porteur?.nom ?? null, ton);
     case 'amelioration': return puce(`${cle}/amelioration/${f.amelioration.id}/${i}`, f.amelioration.nom, avecSigne(f.valeur), null, ton);
     case 'designation': return puceDeDesignation(f.designe, `${cle}/designation/${f.designe.quoi}/${i}`, ton);
+    case 'acquis': return puceDAcquis(f.acquis, `${cle}/acquis/${f.acquis.quoi}/${i}`, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
   }
 }

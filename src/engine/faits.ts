@@ -20,6 +20,7 @@ import type { CodexTarget } from './ruleRefs';
 import type {
   BodyShape,
   CauseDuDeces,
+  CharKey,
   Combatant,
   ConditionId,
   HitLocation,
@@ -264,6 +265,27 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'personne'; personne: Designe };
 }
 
+/** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort (la
+ *  remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, un Niveau de
+ *  carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
+ *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+export type Acquis =
+  | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
+  | { quoi: 'competence'; competence: RefDesignee }
+  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
+  | { quoi: 'main' }
+  | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
+
+/** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */
+export interface FaitDAcquis extends FaitSurUneCible {
+  genre: 'acquis';
+  valeur: 1;
+  acquis: Acquis;
+  horsCarriere?: true;
+}
+
 /** Points d'Expérience reçus ou perdus. */
 export interface FaitDePx extends FaitSurUneCible {
   genre: 'px';
@@ -286,7 +308,7 @@ export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Applique
 export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
- *  source de son lot (`sourceDuLot`). */
+ *  source de son lot (`sourceDuLot`) ; ou un effet actif qui prend fin (−1) ou est prolongé (0), nommé dans le fait. */
 export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
@@ -297,7 +319,15 @@ export type FaitDEffet = FaitSurUneCible & {
   lieu?: Designe;
   /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
   envers?: Designe;
-} & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
+} & (
+  | { op: OpAppliquee; valeur: 1 }
+  | { op: OpLevable; valeur: -1 }
+  /** Un effet actif ou un contrecoup d'incantation qui prend fin (échu, dissipé, interrompu, mis à l'abri, purgé), nommé
+   *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`). */
+  | { effetActif: SourceDuFait; valeur: -1; duree?: never }
+  /** Le même, prolongé de `duree`. LDB 47 l.311 ; LRCC 23 l.107 */
+  | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
+);
 
 /** La Localisation qu'une Blessure critique frappe. */
 export interface FaitDeLocalisation extends FaitSurUneCible {
@@ -503,7 +533,7 @@ export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; v
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -540,6 +570,10 @@ export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: numbe
 
 /** Le fait de `valeur` PX (signée) reçus par `cible`. */
 export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
+
+/** Le fait de la progression `acquis` acquise par `cible`, hors de sa carrière quand `horsCarriere`. */
+export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acquis, horsCarriere: boolean): FaitDAcquis =>
+  ({ genre: 'acquis', cible: cible.id, camp: campOf(cible), valeur: 1, acquis, ...(horsCarriere ? { horsCarriere: true } : {}) });
 
 /** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>
@@ -589,10 +623,12 @@ export function nomDeSource(ctx: { label?: string } | undefined, nature: NatureD
 export type Applique = EntreeDuJournal[];
 
 /** Ce qui applique le lot d'ops de `ctx` : son entité source et son libellé, l'un ou l'autre, `undefined` sans l'un ni l'autre. */
-export const sourceDuLot = (ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined => {
+export function sourceDuLot(ctx: { source?: EffectSource; label: string }): SourceDuFait;
+export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined;
+export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined {
   const libelle = ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
   return ctx.source ? { entite: ctx.source, ...libelle } : libelle;
-};
+}
 
 /** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */
 export const entreeDeFait = (cible: Pick<Combatant, 'id' | 'label'>, f: FaitApplique, source?: SourceDuFait): EntreeDuJournal =>
