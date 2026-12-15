@@ -1,0 +1,50 @@
+/** #4574, classe A : `texteDuGeste` rédige chaque verbe de `GesteJoue` par sa clé `journal.geste.*`. */
+import { describe, expect, it } from 'vitest';
+import type { Designe, GesteJoue } from '../noyau/index';
+import { fixtureText } from '../i18n/fixtureText';
+import { redigerLEntree, tonDeLEntree } from './journal';
+
+const H: Designe = { id: 'h', nom: 'Hans' };
+const F: Designe = { id: 'f', nom: 'Fritz' };
+const O = { id: 'objet-de-la-fixture-6998', nom: fixtureText('Objet') };
+const P = { id: 'parade-de-la-fixture-6998', nom: fixtureText('Parade') };
+const entite = { kind: 'action', id: 'action-de-la-fixture-6998' } as const;
+const codex = { category: 'seaShanties', id: 'chanson-de-la-fixture-6998' } as const;
+
+/** Un littéral par branche de l'union, chaque option posée et absente. */
+const GESTES: readonly GesteJoue[] = [
+  { verbe: 'joue', entite }, { verbe: 'joue', entite, cible: F },
+  { verbe: 'utiliser', objet: O },
+  { verbe: 'prendreLaPanoplie', armes: [O, P] }, { verbe: 'prendreLaPanoplie', armes: [] },
+  { verbe: 'servirLaPiece', piece: O }, { verbe: 'quitterLaPiece', piece: O },
+  { verbe: 'courir', cases: 5 }, { verbe: 'courir', cases: 3, court: true }, { verbe: 'courir', cases: 0 },
+  { verbe: 'seDesengager', voie: 'plusPetits' }, { verbe: 'seDesengager', voie: 'couvert' }, { verbe: 'seDesengager', voie: 'fuite', cible: F },
+  { verbe: 'seDesengager', voie: 'esquive', cible: F, reussi: true }, { verbe: 'seDesengager', voie: 'esquive', cible: F, reussi: false },
+  { verbe: 'repousserAuBouclier', cible: F }, { verbe: 'entrainer', cible: F }, { verbe: 'surgir', cible: F }, { verbe: 'briserLEmpoignade', cible: F },
+  { verbe: 'percuter', cible: F }, { verbe: 'percuter', cible: F, deFront: true },
+  { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense' }, { verbe: 'placerUnCritique', cible: F, circonstance: 'malgreLaDefaite' },
+  { verbe: 'placerUnCritique', cible: F, circonstance: 'enDefense', piege: { parade: P, lame: O } },
+  { verbe: 'auContact', cible: F, choix: 'contact' }, { verbe: 'auContact', cible: F, choix: 'normal' }, { verbe: 'auContact', cible: F, choix: null },
+  { verbe: 'agirEnPremier' }, { verbe: 'agirEnPremier', rapide: true },
+  { verbe: 'franchir', passage: 'escalade' }, { verbe: 'franchir', passage: 'rebord' },
+  { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' },
+  { verbe: 'prendreLOffre', offre: fixtureText('Offre') }, { verbe: 'prendreLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
+  ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'mettrePiedATerre', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
+  { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P },
+  { verbe: 'sortir', objet: O }, { verbe: 'transmettre', objet: O, a: F },
+  { verbe: 'presenterLeBillet', mode: 'mer' },
+  { verbe: 'accorderLaRelache', accordee: true }, { verbe: 'accorderLaRelache', accordee: false },
+  { verbe: 'renoncer', dr: 2 }, { verbe: 'entonner', chanson: codex }, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: 'peril-de-la-fixture-6998' } },
+  ...(['faireFace', 'abandonner', 'ignorer', 'affronter'] as const).flatMap((choix) =>
+    (['groupe', 'adversaires'] as const).map((camp) => ({ verbe: 'poursuite' as const, choix, camp, retardataire: F }))),
+  { verbe: 'annoncerLeNombre', nombre: 7 }, { verbe: 'viserLaRangee', rangee: fixtureText('Rangée') }, { verbe: 'menerLeCamp', camp: F },
+];
+
+describe('texteDuGeste : chaque branche de `GesteJoue` a sa phrase (C19)', () => {
+  it.each(GESTES.flatMap((geste) => [H, null].map((acteur) => [`${geste.verbe} ${JSON.stringify(geste)} ${acteur ? 'acteur' : 'groupe'}`, acteur, geste] as const)))('%s', (_, acteur, geste) => {
+    const entree = { sorte: 'geste', acteur, geste } as const;
+    const texte = redigerLEntree(entree);
+    expect(texte).not.toMatch(/journal\.geste\.|undefined|\{/);
+    expect(tonDeLEntree(entree)).toBe('neutre');
+  });
+});

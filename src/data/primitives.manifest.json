@@ -72,6 +72,15 @@
     "verrou": "raison-du-refus.hors-store.test.ts"
   },
   {
+    "id": "gesteJoue",
+    "type": "primitives.manifest",
+    "label": "GesteJoue/entreeDeGeste/evDuGeste",
+    "fichier": "src/engine/journal.ts",
+    "concept": "le geste qu'un acteur joue, en données : un verbe fermé, ses cibles et ses objets en références (`Designe`, `ObjetTenu`, `EffectSource`, `CodexTarget`) ; l'entrée `geste` du journal le porte (acteur `null` : le groupe), `evDuGeste` (`src/noyau/combatLog.ts`) en fait l'évènement de combat qui garde sa cible et son entité, et seul `src/hote/journal.ts` le rédige",
+    "perimetre": "actions de combat, objets de combat, gestes d'exploration, de voyage, de navire et de séquence",
+    "verrou": "geste-annonce.hors-store.test.ts"
+  },
+  {
     "id": "raisonSansObjet",
     "type": "primitives.manifest",
     "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",

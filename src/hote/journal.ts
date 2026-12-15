@@ -31,6 +31,7 @@ import {
   toDate,
   tonDuFait,
   type ContexteDuJet,
+  type Designe,
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
@@ -60,6 +61,7 @@ import {
   type FaitDEtat,
   type FaitDuGrappin,
   type FaitDuTour,
+  type GesteJoue,
   type CampDuJet,
   type RecapTone,
   type SujetDuCamp,
@@ -72,6 +74,7 @@ import {
   libelleDeLUnite,
   catalogueDu,
   coeurDeLaPartie,
+  travelModeLabels,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 
@@ -180,12 +183,66 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
+    case 'geste': return texteDuGeste(e.acteur, e.geste);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
       roll: e.roll,
       total: e.unite ? `${e.total} ${e.unite}` : e.total,
     });
+  }
+}
+
+/** La phrase du geste `g` que joue `acteur`, le groupe quand il est `null`. */
+function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
+  const name = acteur?.nom ?? t('journal.geste.leGroupe');
+  switch (g.verbe) {
+    case 'joue': return g.cible
+      ? t('journal.geste.joue.cible', { name, entite: libelleDeLEntite(g.entite), cible: g.cible.nom })
+      : t('journal.geste.joue', { name, entite: libelleDeLEntite(g.entite) });
+    case 'utiliser': return t('journal.geste.utiliser', { name, objet: g.objet.nom });
+    case 'prendreLaPanoplie': return g.armes.length
+      ? t('journal.geste.prendreLaPanoplie', { name, armes: listeEt(g.armes.map((a) => a.nom)) })
+      : t('journal.geste.prendreLaPanoplie.mainsNues', { name });
+    case 'servirLaPiece': case 'quitterLaPiece': return t(`journal.geste.${g.verbe}`, { name, piece: g.piece.nom });
+    case 'courir':
+      if (g.cases === 0) return t('journal.geste.courir.trebuche', { name });
+      return t(g.court ? 'journal.geste.courir.court' : 'journal.geste.courir', { name, cases: g.cases });
+    case 'seDesengager':
+      if (g.voie === 'esquive') return t(g.reussi ? 'journal.geste.seDesengager.esquive.reussi' : 'journal.geste.seDesengager.esquive.rate', { name, cible: g.cible.nom });
+      if (g.voie === 'fuite') return t('journal.geste.seDesengager.fuite', { name, cible: g.cible.nom });
+      return t(`journal.geste.seDesengager.${g.voie}`, { name });
+    case 'repousserAuBouclier': case 'entrainer': case 'surgir': case 'briserLEmpoignade': return t(`journal.geste.${g.verbe}`, { name, cible: g.cible.nom });
+    case 'percuter': return t(g.deFront ? 'journal.geste.percuter.deFront' : 'journal.geste.percuter', { name, cible: g.cible.nom });
+    case 'placerUnCritique': return g.piege
+      ? t('journal.geste.placerUnCritique.piege', { name, cible: g.cible.nom, parade: g.piege.parade.nom, lame: g.piege.lame.nom })
+      : t(`journal.geste.placerUnCritique.${g.circonstance}`, { name, cible: g.cible.nom });
+    case 'auContact': return t(`journal.geste.auContact.${g.choix ?? 'aucun'}`, { name, cible: g.cible.nom });
+    case 'agirEnPremier': return t(g.rapide ? 'journal.geste.agirEnPremier.rapide' : 'journal.geste.agirEnPremier', { name });
+    case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
+    case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
+    case 'avancer': return t('journal.geste.avancer', { name, cases: g.cases, s: pluriel(g.cases), cap: g.cap });
+    case 'prendreLOffre': return g.lieu
+      ? t('journal.geste.prendreLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
+      : t('journal.geste.prendreLOffre', { name, offre: g.offre });
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'mettrePiedATerre': case 'refuserLeTribut': case 'abandonnerLaManche':
+      return t(`journal.geste.${g.verbe}`, { name });
+    case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
+    case 'ranger': return g.dans
+      ? t('journal.geste.ranger.dans', { name, objet: g.objet.nom, dans: g.dans.nom })
+      : t('journal.geste.ranger', { name, objet: g.objet.nom });
+    case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });
+    case 'transmettre': return t('journal.geste.transmettre', { name, objet: g.objet.nom, a: g.a.nom });
+    case 'presenterLeBillet': return t('journal.geste.presenterLeBillet', { name, mode: travelModeLabels(catalogueDu({}))[g.mode].toLowerCase() });
+    case 'accorderLaRelache': return t(g.accordee ? 'journal.geste.accorderLaRelache.accordee' : 'journal.geste.accorderLaRelache.refusee', { name });
+    case 'renoncer': return t('journal.geste.renoncer', { name, dr: g.dr });
+    case 'entonner': return t('journal.geste.entonner', { name, chanson: refLabel(g.chanson.category, { id: g.chanson.id }) });
+    case 'deblayer': return t('journal.geste.deblayer', { name, obstacle: refLabel(g.obstacle.category, { id: g.obstacle.id }) });
+    case 'poursuite': return t(`journal.geste.poursuite.${g.choix}.${g.camp}`, { name, retardataire: g.retardataire.nom });
+    case 'annoncerLeNombre': return t('journal.geste.annoncerLeNombre', { name, nombre: g.nombre });
+    case 'viserLaRangee': return t('journal.geste.viserLaRangee', { name, rangee: g.rangee });
+    case 'menerLeCamp': return t('journal.geste.menerLeCamp', { name, camp: g.camp.nom });
+    default: { const jamais: never = g; return jamais; }
   }
 }
 
@@ -571,7 +628,6 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'especeTiree') return t('crea.journal.especeTiree', { jet: detail.jet, espece: libelle });
   if (detail?.nature === 'carriereTiree') return t('crea.journal.carriereTiree', { jet: detail.jet, carriere: libelle });
   if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });
-  if (detail?.nature === 'geste') return t('if.geste', { name: detail.nom, label: libelle });
   if (detail?.nature === 'prophetieDeDestinee') return t('instructionDestinee.prophetie', { prediction: detail.prediction });
   if (detail?.nature === 'causeDeDestinee') {
     const source = detail.source && refLabel(detail.source.category, { id: detail.source.id });
@@ -611,7 +667,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
  *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour une Faveur, pour un échange de ravitaillement, pour une op
- *  sans objet, pour une conséquence perdue, pour une narration et pour le Round d'un Test étendu qui tient ; l'échec du
+ *  sans objet, pour une conséquence perdue, pour une narration, pour un geste et pour le Round d'un Test étendu qui tient ; l'échec du
  *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
@@ -619,7 +675,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'geste': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'mefiance': case 'recolteVide': return 'echec';

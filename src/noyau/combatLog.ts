@@ -6,11 +6,10 @@
  * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind`, jamais de mots-clés.
  */
 import { conditionIdInText, conditionSeverity } from '../engine/conditions';
-import { entreeDeDonnee, type CampDuJet, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeGeste, type CampDuJet, type Designe, type EntreeDuJournal, type GesteJoue } from '../engine/journal';
 import type { ActionId } from '../data/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { PlayerText } from '../i18n/playerText';
-import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../engine/types';
+import type { EffectSource } from '../engine/types';
 import { fixedJetOpen } from './fixedDieMark';
 // Alias LOCAL du `set` de Zustand : ce fichier déclare déjà un `Set<CombatEventKind>` (le Set global),
 // que le nom importé masquerait.
@@ -54,13 +53,11 @@ export function evDAction(kind: CombatEventKind, action: ActionId, entree: Entre
   return { kind, entree, actorId, targetId, entite: entiteDAction(action) };
 }
 
-/** L'évènement du geste de l'entité `entite` que joue `acteur`, nommé `nom`, quand rien d'autre ne le dit au journal. */
-export const evDuGesteDeLEntite = (kind: CombatEventKind, entite: EffectSource, acteur: { id: string; nom: PlayerText }): CombatEvent =>
-  ({ ...ev(kind, entreeDeDonnee({ category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id }, { nature: 'geste', nom: acteur.nom }), acteur.id), entite });
-
-/** L'évènement du geste de l'action `action` que joue `acteur` (`evDuGesteDeLEntite`). */
-export const evDuGeste = (kind: CombatEventKind, action: ActionId, acteur: { id: string; nom: PlayerText }): CombatEvent =>
-  evDuGesteDeLEntite(kind, { kind: 'action', id: action }, acteur);
+/** L'évènement du geste `geste` que joue `acteur` : sa cible, et l'entité qui le nomme, `entite` à défaut de celle d'un
+ *  geste `joue`. */
+export const evDuGeste = (kind: CombatEventKind, acteur: Designe, geste: GesteJoue, entite?: EffectSource): CombatEvent =>
+  ({ kind, entree: entreeDeGeste(acteur, geste), actorId: acteur.id, targetId: 'cible' in geste ? geste.cible?.id : undefined,
+    entite: entite ?? (geste.verbe === 'joue' ? geste.entite : undefined) });
 
 /** L'entité que nomme la ligne `e` : celle de son évènement, à défaut celle de son entrée, la source d'un fait ou la
  *  précision du sujet d'un jet, ou du défenseur d'une opposition. */

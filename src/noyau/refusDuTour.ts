@@ -5,7 +5,7 @@
  * `mount.ts` (`mountMovement`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`).
  */
-import type { Combatant } from '../engine/types';
+import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { BattleState } from './etat';
@@ -36,25 +36,23 @@ export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuPr
   return canTakeAction(c, cat) ? null : t('agate.unableToAct');
 }
 
-/** Plafonds /Round des sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`)
- *  sur SON tour : les États PSY (1), seuls passifs que la grammaire ouvre à l'attaque gratuite (`defs/psychology.ts`).
- *  L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME donnée ; le frappeur la
- *  joue par l'offre `arme`. */
-function plafondsDesGratuitesDArme(c: Combatant, cat: Catalogue): number[] {
-  const out: number[] = [];
+/** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,
+ *  plafonnées à 1 /Round chacune : les États PSY, seuls passifs que la grammaire ouvre à l'attaque gratuite
+ *  (`defs/psychology.ts`). L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME
+ *  donnée ; le frappeur la joue par l'offre `arme`. */
+export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSource[] {
+  const out: EffectSource[] = [];
   for (const p of c.psychState ?? [])
     for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? [])
       if (op.op === 'grantFreeAttack' && op.when === 'available')
-        out.push(1);
+        out.push({ kind: 'psychologie', id: p.type });
   return out;
 }
 
 /** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? (compteur partagé `freeAttacksThisTurn
- *  ['arme']` < plafond de la source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
-export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => {
-  const used = c.freeAttacksThisTurn?.['arme'] ?? 0;
-  return plafondsDesGratuitesDArme(c, cat).some((cap) => used < cap);
-};
+ *  ['arme']` sous le plafond de 1 d'une source). Lue par `availableAttacks` + CombatConsole/IsoStage/turnEconomy. */
+export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  (c.freeAttacksThisTurn?.['arme'] ?? 0) < 1 && sourcesDesGratuitesDArme(c, cat).length > 0;
 
 /** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
  *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */
