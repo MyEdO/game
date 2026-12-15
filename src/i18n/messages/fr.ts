@@ -2672,6 +2672,7 @@ export const fr = {
   'if.deBancaireTitre': 'Dépôt',
   'if.deBancaireInvest': 'Placement de {name}',
   'if.deBancairePlanque': 'Planque de {name}',
+  'if.deBancaireIndice': "Indice d'intérêts du placement de {name}",
   'if.deBancaireTient': 'les fonds sont saufs',
   // CRB 048 l.19-25
   'if.chargesDuPouvoirTitre': 'Devoirs du rang',
@@ -4671,9 +4672,9 @@ export const fr = {
   'journal.ouvrage.plan.rate': '{name} ne parvient pas à achever les plans : {label}.',
   'journal.ouvrage.engage': '{name} installe son ouvrage : {label} ({dr} DR à atteindre, {skill}).',
   // LDB 23 l.164-172 ; CRB 048 l.59, l.64 ; ACE 12 l.45-65
-  'journal.depot.pose.investir': "{name} investit {montant} (Indice d'intérêts {indice} — {indice} % de gains, faillite sur ≤ {indice}).",
-  'journal.depot.pose.mecenat': "{name} sponsorise un dramaturge prometteur : {montant} (retrait par Test d'Évaluation Intermédiaire).",
-  'journal.depot.pose.planque': '{name} planque {montant} (retrait libre — découverte sur ≤ 10).',
+  'journal.depot.pose.investir': "{name} investit {montant} (Indice d'intérêts {indice} — {pct} % de gains, faillite sur ≤ {seuil}).",
+  'journal.depot.pose.mecenat': "{name} sponsorise un dramaturge prometteur : {montant} (retrait par {test}).",
+  'journal.depot.pose.planque': '{name} planque {montant} (retrait libre — découverte sur ≤ {seuil}).',
   'journal.depot.solde': '{name} retire son dépôt de {montant}.',
   'journal.depot.perdu.investir': '{name} — la banque a fait faillite : {montant} perdus !',
   'journal.depot.perdu.planque': '{name} — la planque a été découverte : {montant} perdus !',
