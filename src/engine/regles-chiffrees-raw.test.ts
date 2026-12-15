@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { RANGEES_DE_REGLE, TESTS_DE_REGLE, type RegleChiffree, type RegleATest } from './ruleRefs';
 import { rangeesEnVigueur, testDeRegle, type RangeeEnVigueur } from './reglesChiffrees';
-import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { composer, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Difficulty, SensDuJeton } from './types';
 import { findTraitById, findQualityById, findTalentById, findSpellById } from '../data';
@@ -205,6 +205,19 @@ it('les deux tables couvrent exactement le vocabulaire des rangées', () => {
     expect([...couvertes].sort(), regle).toEqual([...RANGEES_DE_REGLE[regle]].sort());
   }
 });
+
+/** Les clés `champ` de la fiche `id` de `regles.json` livré, sa base et toutes ses variantes, indépendamment du cœur. */
+function clesDeLaFiche(id: string, champ: 'rangees' | 'tests'): string[] | undefined {
+  const fiche = (BIBLIOTHEQUE['regles.json'] as readonly EntreeDuDataset<'regles'>[]).find((f) => f.id === id);
+  return fiche && [...new Set([fiche, ...(fiche.variants ?? [])].flatMap((f) => ((f[champ as 'rangees'] ?? []) as { id: string }[]).map((c) => c.id)))].sort();
+}
+
+it.each([['rangees', RANGEES_DE_REGLE], ['tests', TESTS_DE_REGLE]] as const)(
+  'chaque règle du vocabulaire porte dans regles.json, base et variantes, exactement ses clés de %s',
+  (champ, vocabulaire) => {
+    for (const [id, cles] of Object.entries(vocabulaire)) expect(clesDeLaFiche(id, champ), id).toEqual([...cles].sort());
+  },
+);
 
 /**
  * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173) : compétence et Difficulté imprimées à la

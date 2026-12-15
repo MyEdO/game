@@ -4,7 +4,7 @@
  * entrées, sous sa source ; une composition incohérente est refusée, la chaîne cassée nommée.
  */
 import { describe, expect, it } from 'vitest';
-import { composer, entreeBruteDe, entreeDe, offertASonEdition, type Catalogue } from './catalogue';
+import { composer, entreeDuCoeurDe, entreeDe, offertASonEdition, type Catalogue } from './catalogue';
 import { composerLaComposition, texteDuRefus, type CompositionDeclaree, type Livre, type ModificationDe, type Modifications } from './composition';
 import { bibliothequeDe } from './catalogue';
 import { catalogueDeTest, documentDeRaceDeTest } from './catalogueDeTest.testkit';
@@ -110,13 +110,13 @@ describe('composerLaComposition — une composition incohérente est refusée, l
   });
 });
 
-describe('la fiche brute d’une entrée modifiée porte la modification, sans figer de variante', () => {
+describe('la fiche du cœur d’une entrée modifiée porte la modification, sans figer de variante', () => {
   it('l’objet né sous la variante active porte la modification ; la règle coupée, il garde la modification', () => {
     const modifications = { trappings: { [OBJET]: { label: 'Objet renommé' } } };
     const sousLaVariante = composee(modifications, { [REGLE]: true });
     expect(entreeDe('trappings', OBJET, sousLaVariante)).toMatchObject({ label: 'Objet renommé', availability: 'rare' });
     expect(gabaritDObjet(OBJET, undefined, undefined, sousLaVariante)).toMatchObject({ trappingId: OBJET, label: 'Objet renommé' });
-    expect(entreeBruteDe('trappings', OBJET, sousLaVariante)).toMatchObject({ label: 'Objet renommé', availability: null });
+    expect(entreeDuCoeurDe('trappings', OBJET, sousLaVariante)).toMatchObject({ label: 'Objet renommé', availability: null });
 
     const regleCoupee = composee(modifications);
     expect(entreeDe('trappings', OBJET, regleCoupee)).toMatchObject({ label: 'Objet renommé', availability: null });

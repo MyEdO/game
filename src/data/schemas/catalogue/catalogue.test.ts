@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { collectionDuCatalogue, composer, entreeBruteDe, entreeDe, ouvertParSaRegle, regle, type CleDeListe } from './catalogue';
+import { collectionDuCatalogue, composer, entreeDuCoeurDe, entreeDe, ouvertParSaRegle, regle, type CleDeListe } from './catalogue';
 import { idDObjet } from './objets';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from './catalogueDeTest.testkit';
@@ -100,12 +100,12 @@ describe('composer — les variantes du cœur de la partie (#1816)', () => {
   } satisfies LivreDeTest;
   const sous = (coeur?: '4e' | '5e') => composer(bibliotheque, { regles: {}, ...(coeur ? { coeur } : {}) });
 
-  it('sous le cœur 5e, la variante `{ coeur: "5e" }` d’un trait et d’une manœuvre est l’entrée effective', () => {
+  it('sous le cœur 5e, la variante `{ coeur: "5e" }` d’un trait et d’une manœuvre est l’entrée effective et celle du cœur', () => {
     const cat = sous('5e');
     expect(entreeDe('traits', TRAIT, cat)).toMatchObject({ desc: 'Forme du cœur 5e.', source: source5e, grantsManeuvers: [] });
     expect(entreeDe('maneuvers', MANOEUVRE, cat)).toMatchObject({ activation: 'action', coutEnAvantage: 0, source: source5e, ciblage: 'zone' });
-    expect(entreeBruteDe('traits', TRAIT, cat)).toBe(bibliotheque['traits.json'][0]);
-    expect(entreeBruteDe('maneuvers', MANOEUVRE, cat)).toBe(bibliotheque['maneuvers.json'][0]);
+    expect(entreeDuCoeurDe('traits', TRAIT, cat)).toEqual(entreeDe('traits', TRAIT, cat));
+    expect(entreeDuCoeurDe('maneuvers', MANOEUVRE, cat)).toEqual(entreeDe('maneuvers', MANOEUVRE, cat));
   });
 
   it('sous le cœur 4e, et sans cœur, l’entrée est rendue telle quelle', () => {
@@ -137,15 +137,15 @@ describe('profils d’objet sous le catalogue reçu', () => {
     expect(effectiveB?.source.page).toBe(4);
     expect(effectiveA).not.toBe(origineA);
     expect(effectiveB).not.toBe(origineB);
-    expect(entreeBruteDe('trappings', OBJET, a)).toBe(origineA);
-    expect(entreeBruteDe('trappings', OBJET, b)).toBe(origineB);
-    expect(entreeBruteDe('trappings', OBJET, a)).toBe(origineA);
-    expect(entreeBruteDe('trappings', OBJET, { ...a })).toBe(origineA);
+    expect(entreeDuCoeurDe('trappings', OBJET, a)).toBe(origineA);
+    expect(entreeDuCoeurDe('trappings', OBJET, b)).toBe(origineB);
+    expect(entreeDuCoeurDe('trappings', OBJET, a)).toBe(origineA);
+    expect(entreeDuCoeurDe('trappings', OBJET, { ...a })).toBe(origineA);
 
     const sansVarianteActive = catalogueDeTest({ ...LIVRE_DE_TEST, 'trappings.json': [origineA] });
-    expect(entreeBruteDe('trappings', OBJET, sansVarianteActive)).toBe(entreeDe('trappings', OBJET, sansVarianteActive));
-    expect(entreeBruteDe('trappings', OBJET, sansVarianteActive)).toBe(origineA);
-    expect(entreeBruteDe('trappings', 'objet-inconnu', a)).toBeUndefined();
+    expect(entreeDuCoeurDe('trappings', OBJET, sansVarianteActive)).toBe(entreeDe('trappings', OBJET, sansVarianteActive));
+    expect(entreeDuCoeurDe('trappings', OBJET, sansVarianteActive)).toBe(origineA);
+    expect(entreeDuCoeurDe('trappings', 'objet-inconnu', a)).toBeUndefined();
   });
 
   it('valide un id privé seulement dans le catalogue qui le déclare', () => {
