@@ -2,7 +2,7 @@
 // MyEdO/game#6916
 import { describe, expect, it } from 'vitest';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { creationDuHeros } from './creation';
 import type { DessinsDeLHote } from './elements';
 
@@ -237,6 +237,30 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Possessions', '2 possessions · bourse 7/–']);
     expect([...detail.querySelectorAll('.objet')].map((o) => [o.className, o.textContent])).toEqual([['objet', 'Dague'], ['objet choisi', 'PinceauAu choix']]);
     expect([detail.querySelector('.objet-pris .cartouche')!.textContent, detail.querySelector('.objet-pris>.chiffres')!.textContent]).toEqual(['Pinceau (brosse)Outils', '4/–']);
+  });
+
+  it('l’identité : le sexe en plaques, le tirage du nom et sa ligne écrite, le physique à ses sceaux ; au détail, le héros, son espèce et son Niveau, ses traits, chaque ligne écrite et l’emblème de sa carrière', () => {
+    const ecrit = (id: string, libelle: string, valeur: string, focus = false): Formulaire => ({ type: 'formulaire', id, libelle, verbe: 'renommer', focus, refus: null,
+      champs: [{ type: 'saisieTexte', id: 'nom', nom: 'valeur', optionnel: false, ton: 'neutre', libelle, valeur }] });
+    const trait = (id: string, nom: string, valeur: string, de: string, n: string): Puce => ({ ...puce(id, nom, valeur), page: entite(id, nom, [puce('de', de, n)]) });
+    const z = zones('details', [
+      { ...choix('sexe', [bouton('sexe/0', 'Masculin'), bouton('sexe/1', 'Féminin', { presse: true })]), libelle: 'Sexe' },
+      bouton('nom', 'Tirer un nom'), ecrit('nomDuHeros', 'Nom', 'Astrid <A>'), trait('age', 'Âge', '23', '1d10+15', '8'), trait('yeux', 'Yeux', 'Marron', '2d10', '16'),
+      ecrit('motivation', 'Motivation', 'Peindre', true), choix('choixYeux', [bouton('choixYeux/0', 'Bleu')]),
+    ]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('details', 'Identité', { presse: true })] }];
+    z['groupe.gestes'] = [bouton('creer', 'Créer', { page: entite('heros', 'Astrid <A>', [puce('espece', 'Humains'), { ...puce('carriere', 'Artiste Apprentie'), icone: 'objet/palette' }]) })];
+    const page = poser(z);
+    const nom = place(page, 'rangee-1')!;
+    expect([...nom.querySelectorAll('.plaque')].map((p) => [p.textContent!.trim(), p.classList.contains('armee')])).toEqual([['Masculin', false], ['Féminin', true], ['Tirer un nom', false]]);
+    expect([[...nom.querySelectorAll('.rub')].map((r) => r.textContent), nom.querySelector('.ligne-ecrite .ecrit')!.textContent]).toEqual([['Sexe', 'Nom tiré ou écrit'], 'Astrid <A>']);
+    expect([...place(page, 'rangee-3')!.querySelectorAll('.mesure')].map((m) => [m.querySelector('.sceau')!.textContent, m.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([['8', '8Âge 1d10+1523'], ['16', '16Yeux 2d10Marron']]);
+    expect(place(page, 'rangee-4')!.querySelector('[data-id="choixYeux"]')).not.toBeNull();
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Identité', 'Astrid <A>', 'Humains · Artiste Apprentie']);
+    expect([...detail.querySelectorAll('.faits.quatre>.libelle-valeur')].map((f) => f.textContent)).toEqual(['Âge23', 'YeuxMarron']);
+    expect([...detail.querySelectorAll('.ligne-ecrite')].map((l) => [l.className, l.textContent])).toEqual([['ligne-ecrite saisi', 'MotivationPeindre']]);
+    expect([...detail.querySelector('.signature')!.children].map((e) => e.tagName === 'svg' ? 'svg' : e.className.split(' ')[0])).toEqual(['svg', 'sceau']);
   });
 
   it('le héros en création : son nom échappé, un acquis par page, ce qu’il retient ou ses PX ; la suivante fermée de son refus, la précédente après', () => {

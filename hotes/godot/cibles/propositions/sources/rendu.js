@@ -1293,7 +1293,7 @@
       'Identité',
       `${nomDuDetail(p.nom, `${echapper(p.espece)}${Kit.separateur()}${echapper(p.carriere)}`)}${Kit.filet({ fondu: true, losange: true })}
         <div class="faits quatre">${p.physique.map((x) => faitDu({ rubrique: x.nom, valeur: x.valeur })).join('')}</div>
-        ${p.ecrits.map(ecrit).join('')}<div class="signature">${SIGNATURE}${Kit.sceau(dessin(p.marque), 'moyen')}</div>`];
+        ${p.ecrits.map(ecrit).join('')}<div class="signature">${Kit.SIGNATURE}${Kit.sceau(dessin(p.marque), 'moyen')}</div>`];
     },
     presentation: (p) => [places('choix', { corps: `<div class="tete">${portraitDuBuste(p.buste, { taille: 'affiche' })}<div class="q">${Kit.nom({ texte: echapper(p.nom), taille: 'grand', cle: 'nom' })}<div class="l">${echapper(p.espece)}</div><div class="l">${echapper(p.carriere)}${Kit.separateur()}${echapper(p.classe)}</div>
         <div class="faits">${p.physique.map(faitDu).join('')}</div></div></div>

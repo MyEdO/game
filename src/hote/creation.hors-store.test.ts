@@ -27,6 +27,7 @@ import {
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeJetDuSigne,
+  rollDraftDetails,
   rollDraftWealth,
   speciesSkillRefs,
   quotasDEspece,
@@ -56,6 +57,7 @@ import {
   XP_STAR_ROLLED,
   variantesDuSigneAuJet,
 } from '../engine/creation';
+import { deDAge, deDuTableauDeCouleur } from '../data/schemas/catalogue/creation';
 import { formatDice } from '../engine/dice';
 import { formatMoney, formuleDeRevenus, libelleDuStatut } from '../engine/money';
 import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
@@ -323,10 +325,30 @@ describe('l’hôte compose la création depuis ses données', () => {
     const d = avecLesFaces(avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1));
     const heros = zonesDeLaCreation(creant(d), { page: 'chars' })['groupe.gestes'][0].page!;
     const acquis = acquisDuBrouillon(d, 'chars');
-    expect(heros.elements.map((e) => [e.id, (e as Entite).nom])).toEqual(acquis.map((a) => [`acquis/${a.page}`, t(`crea.page.${a.page}`)]));
+    expect(heros.elements.flatMap((e) => (e.type === 'entite' ? [[e.id, e.nom]] : []))).toEqual(acquis.map((a) => [`acquis/${a.page}`, t(`crea.page.${a.page}`)]));
     const espece = heros.elements[0] as Entite;
     expect(espece.elements.find((e) => e.id === 'gain/px')).toMatchObject({ type: 'puce', valeur: `+${XP_SPECIES_ACCEPTED} PX` });
     expect(espece.elements.find((e) => e.id === 'valeur')).toMatchObject({ libelle: (acquis[0].retenu as { nom: string }).nom });
+  });
+
+  it('le héros en création porte son état civil : son espèce, le Niveau 1 de sa carrière au sexe du héros (LDB 05 l.701-768)', () => {
+    const d = soldat();
+    const heros = zonesDeLaCreation(creant(d), { page: 'details' })['groupe.gestes'][0].page!;
+    const niveau = draftLevel(d, 1)!;
+    expect(heros.elements.flatMap((e) => (e.type === 'puce' ? [[e.id, e.libelle]] : []))).toEqual([
+      ['espece', dataLabel(draftSpecies(d)!.label)], ['carriere', displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)],
+    ]);
+  });
+
+  it('un trait du physique tiré ouvre le dé de sa table et son jet ; avant le tirage, aucun (LDB 05 l.701-768)', () => {
+    const d = rollDraftDetails(soldat());
+    const race = draftSpecies(d)!.refChar;
+    const jets = d.jetsDuPhysique!;
+    const deDe = (id: string) => de<Puce>(d, 'details', id).page!.elements.find((e): e is Puce => e.id === 'de');
+    expect([deDe('age')?.libelle, deDe('age')?.valeur]).toEqual([formatDice(deDAge(race, catalogueDuProcessus())), String(jets.age)]);
+    expect([deDe('yeux')?.libelle, deDe('yeux')?.valeur]).toEqual([formatDice(deDuTableauDeCouleur('eyes', catalogueDuProcessus())), jets.eyes.join(' · ')]);
+    expect(deDe('cheveux')?.valeur).toBe(String(jets.hair));
+    expect(corps(soldat(), 'details').find((e) => e.id === 'age')).toBeUndefined();
   });
 
   it('le gain de PX d’une page est signé, le total de la présentation un nombre nu', () => {

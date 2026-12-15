@@ -119,6 +119,11 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - À valider : titre « Le bagage » ; pictogrammes d'objets neufs.
 
 ## creation-identite (9/10)
+- Le gabarit `creation` du kit porte la page à `CREATION.details` : le sexe et le nom (pièce `nom`), le physique à ses
+  sceaux (pièce `physique`, le dé de chaque trait et son jet : `jetsDuPhysique`, `src/noyau/creation/brouillon.ts`) ; au
+  détail, le héros, son espèce et son Niveau (`etatCivilDuBrouillon`), ses traits, ses lignes écrites, le paraphe
+  (`SIGNATURE`, `hotes/kit/creation.ts`). L'état reste sur `rendu.js` : son rendu validé nomme les trois lignes écrites
+  « 0 », « 1 », « 2 » (rang de `ecrits.map(ecrit)`), le gabarit leur rubrique : l'écart attend la décision de Clément.
 - Ce que les dés donnent (sexe, âge 15 + d10 : LDB 05 l.711, taille 145 + 5d10 : l.728, yeux, cheveux), le
   physique en un seul tirage (plaque « Physique aux dés », `tirerLePhysique`, `vueDeLaCreation.ts:83`) ; le nom tiré
   ou écrit (LDB 05 l.590) ; un feuillet signé où s'écrivent Motivation (l.432) et Ambitions (l.732), champs à plume.

@@ -9,6 +9,7 @@
 import {
   acquisDuBrouillon,
   creationDuSiege,
+  etatCivilDuBrouillon,
   faitsDuProfil,
   GESTES_DE_LA_CREATION,
   libelleDuChoix,
@@ -393,7 +394,8 @@ function pageDuSigne(v: Extract<Rubrique<'valeur'>['donnee'], { genre: 'signe' }
 /** Une valeur en puce : son libellé, sa valeur, son détail (la Caractéristique en toutes lettres, la description). Une
  *  part du gain d'une page se dit par sa part (`partDuGain`), le total de la présentation un nombre, les premiers tirages
  *  gardés leur Destin, une langue courante ses points, un astre du thème son signe ; une entité, un Talent ou le nom du
- *  héros (`nom`) se nomment au libellé. */
+ *  héros (`nom`) se nomment au libellé ; un trait du physique tiré porte à sa page le dé de sa table et ses jets (`de`).
+ *  LDB 05 l.701-768 */
 function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
   const v = r.donnee;
   const [libelle, valeur, detail] = ((): [string, string | null, string | null] => {
@@ -415,7 +417,9 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
       case 'cheveux': return [t('crea.vue.cheveux'), v.couleur?.nom ?? null, null];
     }
   })();
+  const jet = v.genre === 'age' || v.genre === 'taille' || v.genre === 'yeux' || v.genre === 'cheveux' ? v.jet : null;
   const page = v.genre === 'signe' ? pageDuSigne(v, r.desc)
+    : jet ? entite(r.id, libelle, [puce('de', formatDice(jet.de), jet.n.join(t('crea.vue.separateur')))])
     : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, v.jet)
     : v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc, faits)
     : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc, faits)
@@ -429,12 +433,18 @@ const retenuEnMots = (r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number
 
 /** Le héros que le brouillon `d` crée, ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
- *  retenu (`valeur`), son gain (`gain/<part>`). */
+ *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
+ *  carrière. */
 function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Parameters<typeof acquisDuBrouillon>[2]): Entite {
-  return entite('heros', d.label || t('ecran.creation.creer'), acquisDuBrouillon(d, page, cat).map((a) => entite(`acquis/${a.page}`, t(`crea.page.${a.page}`), [
-    ...(a.retenu ? [puce('valeur', retenuEnMots(a.retenu), null)] : []),
-    ...pucesDuGain(a.gain),
-  ])));
+  const civil = etatCivilDuBrouillon(d, cat);
+  return entite('heros', d.label || t('ecran.creation.creer'), [
+    ...acquisDuBrouillon(d, page, cat).map((a) => entite(`acquis/${a.page}`, t(`crea.page.${a.page}`), [
+      ...(a.retenu ? [puce('valeur', retenuEnMots(a.retenu), null)] : []),
+      ...pucesDuGain(a.gain),
+    ])),
+    ...(civil.espece ? [puce('espece', civil.espece, null)] : []),
+    ...(civil.carriere ? [puce('carriere', civil.carriere, null)] : []),
+  ]);
 }
 
 /** Une rubrique de la page en élément : un geste en bouton, un jet tombé, un choix en rangée ou en liste (chaque option

@@ -1,6 +1,5 @@
 /* Héros : création, fiche et progression, images d'intention (#3935, #4411). Les dessins de la famille, que
-   `../rendu.js` pose : le ciel du signe astral et la signature d'une page ; les objets du bagage, fonds du gabarit du kit
-   (`DessinsDeLHote.fond`).
+   `../rendu.js` pose : le ciel du signe astral ; les objets du bagage, fonds du gabarit du kit (`DessinsDeLHote.fond`).
    Maquette hors du jeu. */
 /* le ciel du signe astral : l'archer bandant son arc, au-dessus des toits */
 const ciel = () => {
@@ -32,7 +31,5 @@ const DESSINS = {
   peigne: `<path d="M10 20h44v10H10zM14 30v20M20 30v20M26 30v20M32 30v20M38 30v20M44 30v20M50 30v20"/>`,
 };
 const dessinDObjet = (id) => `<svg width="62" height="62" viewBox="0 0 64 64" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DESSINS[id]}</svg>`;
-/* la signature d'un feuillet */
-const SIGNATURE = '<svg width="120" height="34" viewBox="0 0 120 34" fill="none" stroke="#2b1a3a" stroke-width="1.300" stroke-linecap="round"><path d="M4 24c8-14 14-18 16-10 2 8-6 14-8 6-1-8 14-14 20-6 4 6 8 8 12 0 3-6 8-6 10 0 2 6 6 6 10-2 3-6 8-8 12-2 3 5 10 6 28-6M10 30c30-4 60-4 96-6"/></svg>';
 // Partagé avec `../rendu.js`, chargé avant ce script.
-Object.assign(globalThis, { ciel, dessinDObjet, SIGNATURE });
+Object.assign(globalThis, { ciel, dessinDObjet });

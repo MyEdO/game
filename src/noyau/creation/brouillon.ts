@@ -37,6 +37,7 @@ import {
   rollInitialWealth,
   type TirageDeRichesse,
   tirerLesDetails,
+  type JetsDuPhysique,
   rangeeDuSigneAuJet,
   signeAuJet,
   XP_STAR_ROLLED,
@@ -195,6 +196,9 @@ export interface CreatorDraft
    *  ADE3 06 l.20 */
   entrepriseDeDepart?: EntrepriseDeDepart;
   // 6) Détails
+  /** Le total naturel des dés de chaque trait du physique tiré (`rollDraftDetails`) : absent avant le geste. LDB 05
+   *  l.701-768 */
+  jetsDuPhysique?: JetsDuPhysique;
   label: string;
   motivation: string;
   ambitionShort: string;
@@ -1084,7 +1088,9 @@ export function rollDraftName(d: CreatorDraft, graine: number, emprunt = false, 
 /** Geste « Aux dés » du physique ; sans espèce, le brouillon est INCHANGÉ. */
 export function rollDraftDetails(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   const sp = draftSpecies(d, cat);
-  return sp ? withEtatCivil(d, tirerLesDetails(sp.refChar, fluxDeCreation(d.seed, 'details'), cat)) : d;
+  if (!sp) return d;
+  const { details, jets } = tirerLesDetails(sp.refChar, fluxDeCreation(d.seed, 'details'), cat);
+  return withEtatCivil({ ...d, jetsDuPhysique: jets }, details);
 }
 
 export type StepId = 'species' | 'variante' | 'career' | 'chars' | 'star' | 'skills' | 'trappings' | 'details' | 'presentation';
