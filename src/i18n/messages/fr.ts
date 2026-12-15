@@ -1860,6 +1860,9 @@ export const fr = {
   'ecran.groupe.places': 'Places',
   'ecran.groupe.engager': 'Engager',
   'ecran.groupe.gages': 'Gages',
+  'ecran.groupe.coeur': 'Règles',
+  'ecran.groupe.coeur.refus.groupe': 'Renvoyez d’abord les membres de la compagnie pour changer de règles.',
+  'ecran.groupe.coeur.refus.salon': 'Quittez le salon pour changer de règles.',
   'ecran.partie.sauvegardes': 'Sauvegardes',
   'ecran.partie.reglages': 'Options',
   'ecran.reglages.fermer': 'Fermer',
@@ -4594,7 +4597,6 @@ export const fr = {
   // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.674 / LDB 09 l.372 /
   // LDB 18 l.344). La Compétence (Natation) vient de `skills.json` : jamais bakée au gabarit.
   'wreck.sinks': '{ship} sombre corps et biens.',
-  'wreck.cargoSinks': '{label} et sa cargaison embarquée sombrent avec elle.',
   'wreck.unconscious': '{name} — inconscient dans les flots : emporté sans pouvoir nager (noyé).',
   'wreck.banner': '— NAUFRAGE —',
   'wreck.issueSwims': 'rejoint la surface et nage vers la côte',
@@ -5507,6 +5509,7 @@ export const fr = {
   'codex.op.sansSouffle': "n'a plus besoin de respirer",
   'codex.op.sansFaim': "n'a plus besoin de manger ni de boire",
   'codex.op.moitieDesRations': 'subsiste avec la moitié de la nourriture nécessaire, et ne teste la faim que tous les 3 jours',
+  'codex.op.nourriParLeFourrage': 'trouve sa nourriture à chaque Test de fourrage du groupe, même raté',
   'codex.op.ignorerLAnimosite': 'ignore ses Animosités et Préjugés',
   'codex.op.modificateurDeTest.bras': '{mod} DR aux Tests qui utilisent le bras touché',
   'codex.op.modificateurDeTest.gagne': 'gagne {mod} aux Tests{main}',

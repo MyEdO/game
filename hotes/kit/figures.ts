@@ -8,13 +8,14 @@ import { de, etiquette, nom, releve, sousTitre } from './textes';
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
  *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
  *  `titre` : celui de l'écran, dans son cadre de chêne (`attrs`, ceux du cadre), médaillon de fer inerte ; `cle` : le rôle
- *  de son nom au relevé. */
-export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false, cle = '', attrs = '' }: { icone: DessinDIcone; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean; cle?: string; attrs?: string }) => {
+ *  de son nom au relevé ; `fin` : ce que l'écran pose au bout de la figure, dans son cadre (le choix des règles de la
+ *  nouvelle partie). */
+export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false, cle = '', attrs = '', fin = '' }: { icone: DessinDIcone; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean; cle?: string; attrs?: string; fin?: string }) => {
   const deTitre = taille === 'titre';
   const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
   const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique"${releve(cle)}>${tenu}</div>` : nom({ texte: tenu, taille: 'grand', cle })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
   const figure = `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
-  return deTitre ? cadre(figure, { fond: 'bois', classe: 'de-titre', attrs }) : figure;
+  return deTitre ? cadre(`${figure}${fin}`, { fond: 'bois', classe: 'de-titre', attrs }) : `${figure}${fin}`;
 };
 
 /** Le rang d'un personnage : son `portrait` (`portrait`, rendu), son nom (`gothique` : celui qui agit, à la taille de son

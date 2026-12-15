@@ -246,7 +246,7 @@ function ownEnc(p: Possession, cat: Catalogue): number {
 const EMBARK_HOST_NATURES: ReadonlySet<Possession['nature']> = new Set(['navire']);
 
 /** Natures pouvant ÊTRE embarquées — un navire ne se charge pas comme du fret (trop gros). */
-const EMBARK_CHILD_NATURES: ReadonlySet<Possession['nature']> = new Set(['bete', 'serviteur', 'vehicule']);
+export const EMBARK_CHILD_NATURES: ReadonlySet<Possession['nature']> = new Set(['bete', 'serviteur', 'vehicule']);
 
 /** Une possession peut-elle embarquer sur cet hôte ? Borne de chaîne par NATURE (§5) — la capacité
  *  libre s'y ajoute dans `refusDEmbarquer`. PUR. */

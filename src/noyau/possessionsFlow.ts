@@ -279,20 +279,13 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
 }
 
-/** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque, puis levé de l'état, et la
- *  Possession navire qui est ce navire (même `uid`), avec ce qu'elle embarque, détruites (`detruireLaPossession`), tous
- *  sous `source` ; rend cette Possession, `undefined` sans elle, et les faits de ces pertes. MDG 13 l.674 ; Lustria 87 l.35 ;
- *  I-L4.1, I-L4.3 (#6869) */
-export function perdreLeNavireDeCampagne(
-  get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined,
-): { sombre: Possession | undefined; applique: Applique } {
+/** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
+ *  de l'état ; rend les faits de ces pertes. MDG 13 l.674 ; Lustria 87 l.35 ; #6877 */
+export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);
-  const sombre = get().possessions.find((p) => p.nature === 'navire' && p.uid === vessel.uid && !p.destroyed);
-  const coule = (p: Possession) => p.uid === sombre?.uid || (p.location.kind === 'embarquee' && p.location.hostUid === sombre?.uid);
   set({ vessel: null });
-  const perdues = sombre ? get().possessions.filter((p) => !p.destroyed && coule(p)) : [];
-  return { sombre, applique: [...cargaison, ...perdues.flatMap((p) => detruireLaPossession(get, set, p.uid, source))] };
+  return cargaison;
 }
 
 /** Ajoute un trait appris (`learnedTraits`, nature `bete` uniquement — LDB 23 → LDB 85, dresse-*). */
@@ -335,8 +328,8 @@ export function creerActionsDesPossessions(get: Get, set: Set) {
 }
 
 /** Joue le sinistre des coques au lieu du groupe (`coquesAQuai`) : chaque coque détruite sur son d100 (clé
- *  `cleDeDe(i, 'coque')`, posé dans `des`) ≤ `chance`, le navire de campagne levé avec le navire possédé qui le porte ; ou
- *  la demande du premier dé manquant. Sans position, rien. Lustria 87 l.35 */
+ *  `cleDeDe(i, 'coque')`, posé dans `des`) ≤ `chance` (`perdreLeNavireDeCampagne` ; une Possession navire avec ce qu'elle
+ *  embarque, `detruireLaPossession`) ; ou la demande du premier dé manquant. Sans position, rien. Lustria 87 l.35 ; #6877 */
 export function sinistrerLesCoques(
   get: Get, set: Set, chance: number, des: ReadonlyMap<string, number> | undefined, source: SourceDuFait | undefined,
 ): EntreeDuJournal[] | DemandeDe {
@@ -352,8 +345,13 @@ export function sinistrerLesCoques(
     jets.push(jet);
   }
   return coques.filter((_, i) => jets[i] <= chance).flatMap(({ c, nom }) => {
-    if (!('vessel' in c)) return detruireLaPossession(get, set, c.possession.uid, source);
-    const { applique } = perdreLeNavireDeCampagne(get, set, c.vessel, source);
+    if (!('vessel' in c)) {
+      const coque = c.possession.uid;
+      const coulees = get().possessions.filter((p) => !p.destroyed
+        && (p.uid === coque || (p.location.kind === 'embarquee' && p.location.hostUid === coque)));
+      return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source));
+    }
+    const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];
   });
 }
