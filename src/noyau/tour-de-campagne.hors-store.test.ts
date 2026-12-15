@@ -1664,18 +1664,36 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     }
   });
 
-  it('la save refuse un motif d’une compagnie absente ou d’un lieu hors de la carte', () => {
-    const { o } = partieDuTour();
+  it('la save refuse le motif gardé d’une compagnie à un lieu hors de la carte ou à un but inconnu (MyEdO/game#7013)', () => {
+    const { o, g1 } = partieDuTour();
     try {
       const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
-      const lire = (motifs: object) => lireSave(JSON.stringify({ ...save, data: { ...save.data, tourDeCampagne: { ...save.data.tourDeCampagne!, motifs } } }), null);
-      const g1 = garanti(save.data.compagnies!.find((c) => c.label === 'Guilde 1'), 'Guilde 1', 'compagnie').id;
-      expect(typeof lire({ [g1]: vise('conquerir', E) }), 'un motif admis').toBe('object');
-      expect(lire({ fantome: vise('conquerir', E) }), 'une compagnie absente').toBe('sceneInvalide');
-      expect(lire({ [g1]: vise('conquerir', 'lieu-fantome') }), 'un lieu hors de la carte').toBe('sceneInvalide');
-      expect(lire({ [g1]: vise('patrouiller', E) }), 'un but inconnu').toBe('sceneInvalide');
+      const lire = (motif: object) => lireSave(JSON.stringify({
+        ...save, data: { ...save.data, compagnies: save.data.compagnies!.map((c) => (c.id === g1 ? { ...c, pilotage: { ...c.pilotage!, motif } } : c)) },
+      }), null);
+      expect(typeof lire(vise('conquerir', E)), 'un motif admis').toBe('object');
+      expect(lire(vise('conquerir', 'lieu-fantome')), 'un lieu hors de la carte').toBe('sceneInvalide');
+      expect(lire(vise('patrouiller', E)), 'un but inconnu').toBe('sceneInvalide');
     } finally {
       o.partie.fermer();
+    }
+  });
+
+  it('le motif gardé mène la compagnie à sa cible d’un tour à l’autre, save comprise : le but plus lourd né derrière elle ne la fait pas rebrousser chemin ; à la cible, le choix revient à l’utilité (MyEdO/game#7013)', () => {
+    const jeuDuGardien = jeuAuxProfils({ gardien: auxButs({ conquerir: 1, defendre: 2 }) });
+    const o = lancerSur(carte(), jeuDuGardien);
+    const g = poserSous(o, 'Gardien', ['gg'], C, GUILDE, 'gardien');
+    auSiege(o, 'resoudreLeTour');
+    poser(o, 'Ligue', 'l1', C, LIGUE, false);
+    const r = rouvertAvec(o, (h) => h, jeuDuGardien);
+    try {
+      expect([ou(r, g), compagnieParId(r.partie.etat(), g)?.pilotage?.motif], 'de C, E à conquérir à 8 km : en D, le motif gardé par la save').toEqual([D, vise('conquerir', E)]);
+      expect(choixDeLIA(r, g), 'défendre C derrière elle, à 4 km (2/2), passerait conquérir E à 4 km (1/2) : le motif gardé l’emporte').toEqual({ ordre: marche(3, E), motif: vise('conquerir', E) });
+      auSiege(r, 'resoudreLeTour');
+      expect(ou(r, g), 'à la cible').toBe(E);
+      expect(choixDeLIA(r, g), 'à la cible, le motif gardé sort du choix : C, que la ligue a pris, à conquérir à 8 km').toEqual({ ordre: marche(3, D), motif: vise('conquerir', C) });
+    } finally {
+      r.partie.fermer();
     }
   });
 });
