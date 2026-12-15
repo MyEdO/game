@@ -343,13 +343,14 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     expect(get().journal.some((e) => (e.sorte === 'fait' && e.fait.genre === 'chargement' && e.fait.valeur < 0) || /intéressé|Ragot/.test(texteDe(e)))).toBe(true);
   });
 
-  it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450)', () => {
-    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 290, basePriceGold: 1 }] } });
-    expect(encLibreNominale(get().vessel)).toBe(10); // 300 − 290 (nominal)
-    expect(encEmbarquable(get().vessel)).toBe(160); // 450 − 290 (surcharge possible)
-    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-2', cargoId: 'bois-mer', enc: 440, basePriceGold: 1 }] } });
-    expect(encLibreNominale(get().vessel)).toBe(0); // au-delà de la Contenance : plus de headroom nominal
-    expect(encEmbarquable(get().vessel)).toBe(10); // 450 − 440
+  it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450 ; 3 héros Moyens en surnombre, 18 Enc)', () => {
+    // MDG 12 l.21-33 : les 3 héros embarquent au-delà de l'Équipage complet, 6 Enc chacun.
+    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
+    expect(encLibreNominale(get())).toBe(12); // 300 − (270 + 18) (nominal)
+    expect(encEmbarquable(get())).toBe(162); // 450 − (270 + 18) (surcharge possible)
+    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-2', cargoId: 'bois-mer', enc: 420, basePriceGold: 1 }] } });
+    expect(encLibreNominale(get())).toBe(0); // au-delà de la Contenance : plus de headroom nominal
+    expect(encEmbarquable(get())).toBe(12); // 450 − (420 + 18)
   });
 
   it('#243 — l’achat au-delà de la Contenance surcharge (jusqu’à 150 %) et l’avertit ; jamais au-delà du plafond dur', async () => {
@@ -359,14 +360,14 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     get().ouvrirLePort();
     const offer = get().port!.offers[0]; // production/surplus copieux (Taille 4 + Richesse 4 × d10 × 10)
     get().fenetreChoisir('port', 'offre', offer.cargoId);
-    const plafond = Math.min(offer.enc, 160); // plafond dur : 450 − 290
+    const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre, MDG 12 l.21-33)
     expect(reglageDuChoixDeFenetre(get(), 'port', 'encombrement').bornes?.max, 'l’Enc se borne au plafond dur').toBe(plafond);
     expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toBe(t('choix.refus.bornes'));
     acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond);
     await drainPortSellCascade(); // #266 — Marchandage d'achat SURFACÉ (cascade openRoll)
-    const enc = (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0);
-    expect(enc).toBeLessThanOrEqual(450); // jamais au-delà du maximum absolu (150 %)
-    expect(enc).toBeGreaterThan(300); // a bien SURchargé (au-delà de la Contenance nominale)
+    const charge = (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0) + 18;
+    expect(charge).toBeLessThanOrEqual(450); // jamais au-delà du maximum absolu (150 %)
+    expect(charge).toBeGreaterThan(300); // a bien SURchargé (au-delà de la Contenance nominale)
     expect(get().journal.map((e) => texteDe(e)).some((l) => /SURCHARG/i.test(l))).toBe(true); // achat en zone de surcharge → avertissement
   });
 

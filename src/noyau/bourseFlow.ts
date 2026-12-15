@@ -215,7 +215,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     worldMap: s.worldMap ?? null, compagnies: s.compagnies, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat, compagnieDuGroupe: compagnie,
     positionDuGroupe: position, ...(position ? { lieuEvalue: position.lieu } : {}),
     ravitaillementEchange: s.ravitaillementEchange ?? {}, mecenes: s.mecenes ?? {}, blocus: s.blocus ?? {}, jungle: s.jungle ?? {}, enInterlude: !!s.interlude,
-    contenanceAFlot: position ? contenanceAFlot({ vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
+    contenanceAFlot: position ? contenanceAFlot({ party: s.party, compagnies: s.compagnies, compagnieDuGroupe: s.compagnieDuGroupe, vessel: s.vessel ?? null, possessions: s.possessions ?? [] }, position.lieu, cat) : 0,
     faveursDues: (s.favors ?? []).filter((f) => f.sens === 'due'),
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),

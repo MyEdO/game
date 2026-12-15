@@ -13,6 +13,7 @@ import {
   monterLaBete,
   quitterLaSelle,
   refusGestePossession,
+  refusDAcces,
 } from './possessionsFlow';
 import { heroCombatMount, heroMount, partyFullyMounted } from '../engine/mountTravel';
 import { t } from '../i18n';
@@ -190,6 +191,24 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const cedee = get().possessions.find((p) => p.uid === uid)!;
     expect(cedee.destroyed).toBe(true);
     expect(journal).toEqual([entreeDeFait(h1, faitDePossession(h1, { possession: { id: uid, nom: possessionLabel(cedee) } }, -1), { libelle: t('ecran.bien.abandonner') })]);
+  });
+
+  it('cederLaPossession d’un navire laisse ce qu’il embarquait là où il se trouvait, accessible au groupe', () => {
+    const { get, set } = makeHarness([makeHero('h1')]);
+    const auLieu = ajouterLaPossession(get, set, barge('h1'));
+    const avecLui = ajouterLaPossession(get, set, barge('h1'));
+    const mulePosee = ajouterLaPossession(get, set, mule('h1'));
+    const muleSuivie = ajouterLaPossession(get, set, mule('h1'));
+    embarquer(get, set, mulePosee, auLieu);
+    embarquer(get, set, muleSuivie, avecLui);
+    remiserLaPossession(get, set, auLieu);
+    cederLaPossession(get, set, auLieu);
+    cederLaPossession(get, set, avecLui);
+    const ou = (uid: string) => get().possessions.find((p) => p.uid === uid)!;
+    expect(ou(mulePosee).location).toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('lieu-1') } });
+    expect(refusDAcces(get(), ou(mulePosee))).toBeNull();
+    expect(ou(muleSuivie).location).toEqual({ kind: 'avec-son-proprietaire' });
+    expect([ou(mulePosee).destroyed, ou(muleSuivie).destroyed]).toEqual([undefined, undefined]);
   });
 
   it('apprendreLeTrait ajoute un trait appris (nature bete), idempotent', () => {
