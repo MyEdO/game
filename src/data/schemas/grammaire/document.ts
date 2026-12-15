@@ -42,7 +42,7 @@ export type CleEnveloppe = (typeof CLES_ENVELOPPE)[number];
 
 /** Clés hors d'une variante COMPLÈTE (`options.variantes: 'completes'`) : l'identité et l'affichage neutre de
  *  l'entrée, sa marque (`champsDeMarque`) et son rendu de geste comprises. #6165 */
-const CLES_NEUTRES_D_UNE_VARIANTE = ['id', 'type', 'label', 'labelF', 'icon', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
+const CLES_NEUTRES_D_UNE_VARIANTE = ['id', 'type', 'label', 'labelF', 'icon', 'accord', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
 type CleNeutreDUneVariante = (typeof CLES_NEUTRES_D_UNE_VARIANTE)[number];
 
 /**

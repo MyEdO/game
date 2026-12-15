@@ -1910,7 +1910,7 @@ export function wornArmourPoints<I extends GabaritDObjet>(
   exclude: ((it: I) => boolean) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): ArmourPoints {
-  const couches = Object.fromEntries(COUCHES_D_ARMURE.map((c) => [c, emptyArmour()])) as Record<ArmourLayer, ArmourPoints>;
+  const couches = tableTotale(COUCHES_D_ARMURE, () => emptyArmour());
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     if (exclude?.(it)) continue;

@@ -57,7 +57,7 @@ const ACTIVITES: ActivityDef[] = [
 ];
 
 const objet = (id: string, consequence: string) => ({
-  id, type: 'trappings', label: id, categorie: 'trapping', subType: { id: 'possessions-diverses' }, enc: 1, availability: null,
+  id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, enc: 1, availability: null,
   reach: null, loc: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
   consequences: [consequence],
 });
