@@ -38,6 +38,12 @@ Les Caractéristiques du profil sont des moyennes ; leur individualisation par 2
 
 Un profil range son équipement sous deux rubriques : **Attacks** (arme et attaques naturelles, avec leurs valeurs entre parenthèses) et **Armour** (*Toughness Bonus*, puis armures). Le chapitre *Bestiary* ne définit pas le préfixe **Optional** d'une ligne d'arme ou d'armure ; il ne définit que les *Optional Traits* (`CRB 102 l.13`).
 
+Une créature bipède à mains peut recevoir toute arme et toute armure du *Consumer Guide* ; elle est réputée avoir les Compétences qu'il faut pour s'en servir sans pénalité (`CRB 103 l.19`).
+
+> « *Armour* and *weapons* given to bipedal creatures with hands are just suggestions. If the GM wishes, such creatures could be armed and armoured with anything from the Consumer Guide, and can be assumed to have any Skills they need to use the items without penalty. » — `CRB 103 l.19`
+
+**Lecture retenue** (#6968) : le « *If the GM wishes* » se tranche ainsi : une créature du Bestiaire dont le profil n'imprime aucune Compétence manie sans pénalité les armes qu'elle porte, celles de ses Traits comme celles qu'une scène lui donne, Atouts compris ; un profil qui imprime des Compétences suit la règle d'une arme maniée sans Augmentation dans son Groupe (`CRB 086 l.19`).
+
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairelire-un-profil-du-bestiary)
 
 ## Profils d'espèce

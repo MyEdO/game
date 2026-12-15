@@ -91,12 +91,6 @@ export function hasQuality(w: QualityCarrier | undefined, id: QualityId, cat: Ca
   return resolveQualities(w, cat).some((r) => r.id === id);
 }
 
-/** La qualité d'`id` est-elle un Atout (≠ Défaut) ? Lu dans la DONNÉE (`qualities.json` champ `polarite`). Qualité
- *  inconnue → false (pas un Atout). LDB 62 l.184/188 */
-export function isAtoutQuality(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return entreeDe('qualities', id, cat)?.polarite === 'atout';
-}
-
 /** Indice de la qualité d'`id` sur l'objet (ex. Solide/Recharge → N), ou undefined si absente/sans Indice. */
 export function qualityIndice(w: QualityCarrier | undefined, id: QualityId, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   return resolveQualities(w, cat).find((r) => r.id === id)?.indice;
