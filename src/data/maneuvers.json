@@ -235,7 +235,6 @@
                     "id": {
                       "id": "empetre"
                     },
-                    "grapple": true,
                     "escapeStrength": {
                       "charOf": "force"
                     }

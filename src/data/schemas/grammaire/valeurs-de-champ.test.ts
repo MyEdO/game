@@ -353,7 +353,7 @@ const NOMMES = [
   // `revenusInterdits.sourceVisee`, `statutDeSource.sourceVisee` (#5481) : la Source visée par une rangée d'événement.
   'laPlusPrise',
   'auChoix',
-  'held|mainHand|autreMain',
+  'held|mainHand|autreMain|traitArme',
   'magic',
   'maxUnits',
   'nullify',
