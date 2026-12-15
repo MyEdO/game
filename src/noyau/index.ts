@@ -743,6 +743,7 @@ export { declarationDuReglageNomme, REGLAGE_DE_L_AXE, VERBE_DE_REGLAGE } from '.
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
+export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { formatDice } from '../engine/dice';
 export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';

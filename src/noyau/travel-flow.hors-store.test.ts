@@ -342,8 +342,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     const st = get();
     const eff = (st.party[0].activeEffects ?? []).map((e) => e.effectId);
     expect(eff.filter((e) => e === 'exposition-froid').length).toBe(3); // rang 1 : −10 CT/Ag/Dex
-    // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5).
-    expect(st.journal.map((e) => texteDe(e))).toContain(t('exp.shivers', { name: nomDe(st.party[0]) }));
+    expect(st.journal).toContainEqual({ sorte: 'fait', fait: { genre: 'privation', cible: st.party[0].id, camp: 'groupe', besoin: 'froid', valeur: 1 }, nom: nomDe(st.party[0]) });
   });
 
   it('Péripétie seed 2 : Test de Survie réussi → pas de retard', () => {

@@ -104,11 +104,10 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     h.wounds.current = 1;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([
-      'Hardi suffoque.',
       faitDePerte(h.id, 1, 'sans'),
       faitDEtat(h.id, 'a-terre'),
       faitDEtat(h.id, 'inconscient'),
-      'Hardi étouffe — mort dans 4 Round(s).',
+      { genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'air', valeur: 0, roundsAvantMort: 4 },
     ]);
   });
 
@@ -117,7 +116,6 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     h.wounds.current = 5;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([
-      'Hardi suffoque.',
       { genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -1, mitigation: 'sans' },
       { genre: 'avantage', unite: 'avantage', cible: h.id, camp: 'groupe', valeur: -3, total: 0 },
     ]);
@@ -127,7 +125,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = hardi();
     h.wounds.current = 0;
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
-    expect(suffocationTick(h).map(donneeDe)).toEqual([faitDEtat(h.id, 'inconscient'), 'Hardi étouffe — mort dans 4 Round(s).']);
+    expect(suffocationTick(h).map(donneeDe)).toEqual([faitDEtat(h.id, 'inconscient'), { genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'air', valeur: 0, roundsAvantMort: 4 }]);
   });
 
   it('Incident de Tir sur un tireur à 2 PB : le fait dit la perte réelle, aucune ligne de l’Oups n’en porte le nombre (LDB 14 l.34)', () => {

@@ -8,7 +8,8 @@ import type { RNG } from './dice';
 import { COND, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
-import type { Applique } from './faits';
+import { entreeDeFait, type Applique } from './faits';
+import { campOf } from './relations';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
 import { chuteSansCritique, degatsDePrivation, EFFET_D_EXPOSITION, penaliteDEchec, PREMIER_ECHEC } from './passifsDePrivation';
@@ -49,7 +50,7 @@ export function sealskinDR(c: Combatant): number {
 /** Volet d'Exposition. LDB 18 l.330, l.334 */
 export type ExposureKind = 'froid' | 'chaleur';
 
-const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
+export const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
   froid: ['capacite-de-combat', 'force', 'endurance', 'initiative', 'intelligence', 'force-mentale', 'sociabilite'],
   chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],
 };
@@ -156,12 +157,11 @@ export function applyExposureFailure(
       applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
     const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.330
-    const penalite = desavantage
-      ? t('exp.desavantage', { name: nomDe(c), cause: label, tests: failures === 1 ? exposureFirstFailChars(kind) : t('exp.tousLesTests') })
-      : kind === 'froid'
-      ? (failures === 1 ? t('exp.shivers', { name: nomDe(c) }) : t('exp.frozen', { name: nomDe(c) }))
-      : (failures === 1 ? t('exp.heatstruck', { name: nomDe(c) }) : t('exp.overwhelmed', { name: nomDe(c) }));
-    log.push(ligneDeTexte(penalite), ...pertes, ...extenue);
+    const penalite = entreeDeFait(c, {
+      genre: 'privation', cible: c.id, camp: campOf(c), besoin: kind, valeur: 1,
+      ...(failures === 2 ? { aggrave: true } : {}), ...(desavantage ? { desavantage: true } : {}),
+    });
+    log.push(penalite, ...pertes, ...extenue);
   } else {
     wounds = degatsDePrivation(bonusDe(c, 'endurance', undefined, cat), rng); // LDB 18 l.330, l.334
     const consequences: Applique = [];
