@@ -28,7 +28,7 @@ import { testValue, rawCombatTestBase, skillBaseValue, effectiveSkillCharKey, ty
 import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
-import type { ActiveEffect, Combatant, Difficulty, EffectSource } from '../../engine/types';
+import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -190,7 +190,9 @@ export function applyTriggeredTestBranch(
   if (brancheDuWalkerDeCombat(branch, cat)) {
     // L'ENTITÉ PORTEUSE (`source`) voyage dans la branche : un SECOND Test qui y est enfoui dérive son
     // enjeu de la même entité que le premier (#1262 V2 L6d).
-    runCombatFlow({ get: exec.get, set: exec.set, target: c, caster, label: nomDeSource(oc), opsCtx: oc, ...(exec.freeAttack ? { freeAttack: exec.freeAttack } : {}), ...(exec.piegeALame ? { piegeALame: exec.piegeALame } : {}) }, branch);
+    // Piège-lame sans opposition : la brisure est l'issue de CE Test, que le freeze recueille. CRB 086 l.272
+    const bt = exec.piegeALame?.mode.regime === 'arrachement' ? { ...exec.piegeALame, mode: { ...exec.piegeALame.mode, brisure: !!t.success } } : exec.piegeALame;
+    runCombatFlow({ get: exec.get, set: exec.set, target: c, caster, label: nomDeSource(oc), opsCtx: oc, ...(exec.freeAttack ? { freeAttack: exec.freeAttack } : {}), ...(bt ? { piegeALame: bt } : {}) }, branch);
     return [];
   }
   // La branche pure relaie le MÊME contexte : un effet actif y est posé ancré à sa source, comme partout
@@ -233,6 +235,12 @@ export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: Flow
   return { sorte: 'jet', camp: campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulte, source), jet), reussi: jet.success };
 }
 
+/** La ligne de DR que le jeteur d'un Test NON opposé ajoute à son jet (`FlowTest.bonusSL`) ; sous opposition, ce bonus
+ *  entre à la résolution de l'opposition. CRB 086 l.272 ; LDB 62 l.280 */
+export function surLeDRDuJeteur(ft: FlowTest): { surLeDR?: LigneDeDR[] } {
+  return ft.bonusSL && !ft.opposed ? { surLeDR: [{ label: t('roll.bonusDeDR'), famille: 'jet', dr: ft.bonusSL }] } : {};
+}
+
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
  *  le MONTEUR CANONIQUE (`rollSeam.rollStep`, canal `combat`/`test`) — `base` = Niveau de Compétence NU
  *  (`LDB 09 l.17`), États et autres composantes en lignes NOMMÉES (`mods`), Difficulté en donnée de ligne.
@@ -252,7 +260,7 @@ export function simpleTriggeredTestStep(
   return monoStep({
     id: triggeredTestStepId(c, ft.label, skillLabel),
     kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: c, ligne: { test: decision.sujet, combat: { kind: 'test' } },
+    actor: c, ligne: { test: decision.sujet, combat: { kind: 'test' }, ...surLeDRDuJeteur(ft) },
     difficulty, label: dataLabel(ft.label, skillLabel),
     // ENJEU du Flow (#1117/#1262 V2 L6d) : déjà résolu par `withDerivedStake` chez l'appelant (déclaré,
     // sinon dérivé du porteur) — cette fabrique le TRANSMET, elle ne devine rien.
@@ -359,7 +367,7 @@ export function frozenOpposedBatchStep(
     ...(ft.menace ? { menace: ft.menace } : {}),
     meta: {
       onSuccess: branches.onSuccess, onFail: branches.onFail, after, casterId: attacker.id,
-      opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), ...(declaree ? { difficulty: declaree } : {}), ...(opp.bonusSL ? { bonusSL: opp.bonusSL } : {}), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
+      opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), ...(declaree ? { difficulty: declaree } : {}), ...(ft.bonusSL ? { bonusSL: ft.bonusSL } : {}), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) },
     },
   }, participants);
 }
@@ -392,7 +400,7 @@ export function simpleBatchTestStep(
     const { difficulty } = decision;
     participants.push({
       id: c.id, interactive: true, result: null, difficulty, label: skillLabel,
-      ...rollStep({ actor: c, test: decision.sujet, difficulty, combat: { kind: 'test' } }, cat),
+      ...rollStep({ actor: c, test: decision.sujet, difficulty, combat: { kind: 'test' }, ...surLeDRDuJeteur(ft) }, cat),
       ...(ft.menace ? { menace: ft.menace } : {}),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
@@ -646,7 +654,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
         actor: c, ligne: { test: decision.sujet }, label, difficulty,
         stake: ft.stake,
-        meta: { onSuccess: node.reussite, onFail: node.echec, after, opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp!), difficulty: decision.declaree, ...(opp!.bonusSL ? { bonusSL: opp!.bonusSL } : {}), ...(opp!.defenderMustWin ? { defenderMustWin: true } : {}) }, ...extraMeta, differeLaSuite: true },
+        meta: { onSuccess: node.reussite, onFail: node.echec, after, opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp!), difficulty: decision.declaree, ...(ft.bonusSL ? { bonusSL: ft.bonusSL } : {}), ...(opp!.defenderMustWin ? { defenderMustWin: true } : {}) }, ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),
       }, cat)
       : simpleTriggeredTestStep(c, ft, cc, { onSuccess: node.reussite, onFail: node.echec }, after, extraMeta, cat);
@@ -663,13 +671,13 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Ennemi OU héros rapide/auto : jet INLINE + branche + continuation ; ligne de parité.
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
-  const t = rollTest({ porteur: c.id, teste }, base, difficulty, battleRng(), penalty, getTestPolicy(cat), cat);
+  const t = rollTest({ porteur: c.id, teste }, base, difficulty, battleRng(), penalty, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR));
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`
     // — statu quo à l'égalité parfaite, LDB 12 l.160), jamais recomposée ici. Le bonus de DR du défenseur
     // (Piège-lame, LDB 62 l.280) s'AJOUTE à son `sl` AVANT l'opposition (vainqueur ET marge nette).
-    const bonusSL = opp.bonusSL ?? 0;
+    const bonusSL = ft.bonusSL ?? 0;
     // Départage à DR égal (LDB 12 l.160) : les DEUX camps portent leur valeur NUE — l'attaquant depuis
     // son pré-jet (`rollFrozenOpposedAttacker`), le défenseur posée ICI (le `t` de `rollTest` n'en a pas).
     const o = resoudreOppositionDeCascade(t, { aT, bonusSL, defenderMustWin: opp.defenderMustWin }, skillBaseValue(c, ft, cat));

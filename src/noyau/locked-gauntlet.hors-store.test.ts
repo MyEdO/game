@@ -62,7 +62,7 @@ const malusCC = (c: Combatant, main: Main) => activeCharTestMod(c, 'capacite-de-
 
 /** Piège-lame gagné par `E` contre l'arme `uid` de `H`, marge nette 2 : désarmement sans casse (LDB 62 l.280). */
 function piegeALame(H: Combatant, E: Combatant, uid: string): void {
-  const bt: BladeTrapFreeze = { attackerId: H.id, weaponUid: uid, defSL: 0, attackerSL: 0 };
+  const bt: BladeTrapFreeze = { attackerId: H.id, weaponUid: uid, defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } };
   applyBladeTrap(banc.getState, banc.setState, E, bt, 2);
 }
 

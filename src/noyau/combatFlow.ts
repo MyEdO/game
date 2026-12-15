@@ -262,6 +262,7 @@ import {
   ciblesDeLEffet,
   flowOffert,
   faitsDeLArmeAdverse,
+  effectSourcesOf,
   type TriggerCtx,
 } from './triggeredEffects';
 import {
@@ -481,6 +482,7 @@ import { checkPartyWiped } from './partyWipe';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from './reglagesDIncantation';
 import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
+import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
@@ -4083,11 +4085,11 @@ function appliquerLaTouche(
     }
     // (b) Défenseur : LDB 13 l.183 ; LDB 62 l.278. `res.parryWeapon` n'est posé qu'en Parade (finishMelee).
     if (dd.success && isDoubleRoll(dd.roll) && !isOutOfAction(attacker, get().catalogue) && res.parryWeapon) {
-      if (target.kind === 'heros' && res.parryWeapon && hasBladeTrap(res.parryWeapon, get().catalogue) && weaponHasBlade(weapon)) {
-        // Folding P3b : le choix Piéger/Critique devient une ÉTAPE de la séquence (texte + options),
-        // au lieu d'une modale `pendingBladeTrap` séparée. L'applier 'piegeALame' appelle resolveBladeTrap.
+      const regime = hasBladeTrap(res.parryWeapon, get().catalogue);
+      // CRB 086 l.270
+      if (regime && weaponHasBlade(weapon) && (regime === 'opposeDeForce' || sizeGap(target.size, attacker.size, get().catalogue) >= 0)) {
         const pbt: PendingBladeTrap = { defenderId: target.id, attackerId: attacker.id, weapon, parryWeaponUid: res.parryWeapon.uid!, defSL: dd.sl, roll: dd.roll };
-        proposerLePiegeALame(set, pbt, target, attacker, res.parryWeapon);
+        proposerLePiegeALame(get, set, pbt, target, attacker, res.parryWeapon);
       } else {
         critLog.push(ligneDeTexte(tr('cf.critiqueEnDefense', { name: nomDe(target) })));
         applyCoupCritiqueSec(get, set, attacker, dd.roll, 'double', { attackerId: target.id, weapon: res.parryWeapon?.label, weaponObj: res.parryWeapon }, critLog, target, instantaneAvantLeCoup(attacker));
@@ -4890,25 +4892,44 @@ export function defenseEnCours(s: Pick<Jeu, 'pendingDefense'>): boolean {
   return s.pendingDefense != null;
 }
 
-/** L'étape de choix Piéger ou Critique d'une parade Piège-lame (LDB 62 l.278-280), avec ses lignes de portée et
- *  d'issue : le flux de la mêlée et l'outillage de recette la poussent (`pushChoice`). */
-export function choixPiegeLame(pbt: PendingBladeTrap, defenseur: Combatant, attaquant: Combatant, parade: Weapon): ChoiceSpec {
+/** L'étape de choix Piéger ou Critique d'une parade Piège-lame, avec ses lignes de portée et d'issue : le flux de la mêlée
+ *  et l'outillage de recette la poussent (`pushChoice`). Sous `arrachement`, chaque option dit aussi si le défenseur saisit
+ *  la lame (offert quand `saisie`) et s'il tente de la briser. Le défaut est le choix de l'IA : piéger, saisir si elle le
+ *  peut, tenter la brisure. LDB 62 l.278-280 ; CRB 086 l.270-272 */
+export function choixPiegeLame(
+  pbt: PendingBladeTrap, defenseur: Combatant, attaquant: Combatant, parade: Weapon, regime: NonNullable<QualityCapabilities['piegeALame']>, saisie: boolean,
+): ChoiceSpec {
+  const arrachement = regime === 'arrachement';
+  const pieger = arrachement
+    ? [
+      ...(saisie ? [{ key: 'saisirEtBriser', label: tr('opt.saisirEtBriserLaLame') }, { key: 'saisir', label: tr('opt.saisirLaLame') }] : []),
+      { key: 'briser', label: tr('opt.piegerEtBriserLaLame') }, { key: 'piege', label: tr('opt.piegerLame') },
+    ]
+    : [{ key: 'piege', label: tr('opt.piegerLame') }];
   return {
     id: `cons-piege-a-lame-${pbt.defenderId}`, kind: 'piegeALame', actorId: pbt.defenderId, icon: 'objet/arme',
     label: tr('step.paradePiegerLame'),
-    options: [{ key: 'piege', label: tr('opt.piegerLame') }, { key: 'critique', label: tr('opt.coupCritique') }],
-    defaultChoice: 'critique', piegeLame: pbt, meta: { differeLaSuite: true },
+    options: [...pieger, { key: 'critique', label: tr('opt.coupCritique') }],
+    defaultChoice: pieger[0].key, piegeLame: pbt, meta: { differeLaSuite: true },
     outcome: recapDe([
       ligneDeTexte(tr('cf.piegeLamePortee', { name: nomDe(defenseur), parade: parade.label, foe: nomDe(attaquant), weapon: pbt.weapon.label })),
-      ligneDeTexte(tr('cf.piegeLameIssue', { dr: pbt.defSL, foe: nomDe(attaquant) })),
+      ligneDeTexte(tr(arrachement ? 'cf.piegeLameArrachement' : 'cf.piegeLameIssue', { dr: pbt.defSL, foe: nomDe(attaquant) })),
     ]),
   };
 }
 
 /** Pousse le choix Piéger/Critique (`choixPiegeLame`) et y suspend le Coup Critique sur l'attaquant, avec l'attaquant
- *  d'avant le coup. LDB 62 l.278 ; LDB 17 l.32 */
-export function proposerLePiegeALame(set: SetFn, pbt: PendingBladeTrap, defenseur: Combatant, attaquant: Combatant, parade: Weapon): void {
-  const choix = choixPiegeLame(pbt, defenseur, attaquant, parade);
+ *  d'avant le coup. Sous `arrachement`, la saisie au vol est offerte au défenseur qui porte un effet `onSaisieEnLAir`, a
+ *  du Momentum à dépenser et une main libre qui peut tenir la lame. LDB 62 l.278 ; LDB 17 l.32 ; CRB 086 l.272 ;
+ *  CRB 021 l.195 */
+export function proposerLePiegeALame(get: Get, set: SetFn, pbt: PendingBladeTrap, defenseur: Combatant, attaquant: Combatant, parade: Weapon): void {
+  const etat = get();
+  const cat = etat.catalogue;
+  const regime = garanti(hasBladeTrap(parade, cat), parade.uid, 'régime de la parade Piège-lame');
+  const objet = objetSourceDeLArme(attaquant, pbt.weapon);
+  const saisie = regime === 'arrachement' && spendableAdvantage(etat.battle, defenseur) > 0 && !!objet && !!mainLibrePour(defenseur, objet, cat)
+    && effectSourcesOf(defenseur, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((src) => src.effects.some((e) => e.trigger === 'onSaisieEnLAir'));
+  const choix = choixPiegeLame(pbt, defenseur, attaquant, parade, regime, saisie);
   pushChoice(set, choix);
   suspendreLeCritique(set, choix.id, attaquant.id, instantaneAvantLeCoup(attaquant));
 }
@@ -9169,12 +9190,14 @@ export function cloreLeCombatQuitte(get: Get, set: SetFn): boolean {
 }
 
 /**
- * La conséquence d'un Test opposé de Piège-lame gagné par le défenseur (op `breakBlade`, hook `piegeALame`), sur la lame
- * `bt.weaponUid` de l'attaquant : l'op `disarm` la lui fait perdre ; au Succès Stupéfiant de la
- * marge nette, d'abord brisée, ou sauvée. Sa Sauvegarde Solide part à la porte avant toute mutation, et sa reprise
- * ré-entre ici avec son dé. La conséquence va au journal à son application, et s'affiche dans une étape d'affichage de
- * la cascade (applier muet) : ses faits, et leurs phrases en `outcome`. `defenderSL` : le DR propre du jet résolu.
- * LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236
+ * La conséquence d'un Piège-lame (op `breakBlade`, ou sans Test sous `arrachement`) sur la lame `bt.weaponUid` de
+ * l'attaquant, selon le régime `bt.mode` : sous `opposeDeForce`, le Test opposé gagné ; brisée au Succès Stupéfiant de
+ * la marge nette, ou sauvée. Sous `arrachement`, brisée quand le Test de brisure a réussi (`brisure`), ou sauvée. Sa
+ * Sauvegarde Solide part à la porte avant toute mutation, et sa reprise ré-entre ici avec son dé. Puis la lame tombe
+ * (op `disarm`), ou passe intacte dans la main libre du défenseur qui la saisit au vol (`desarmer` en `saisie`). La
+ * conséquence va au journal à son application, et s'affiche dans une étape d'affichage de la cascade (applier muet) :
+ * ses faits, et leurs phrases en `outcome`. `defenderSL` : le DR propre du jet résolu.
+ * LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236 ; CRB 086 l.272 ; CRB 021 l.195
  */
 export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: BladeTrapFreeze, defenderSL: number, des: Map<string, number> = new Map()): SignalDeSuite {
   const etat = get();
@@ -9183,10 +9206,9 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
   if (!attacker || isOutOfAction(attacker, catalogue)) return undefined;
   const drop = attacker.weapons.find((w) => w.uid === bt.weaponUid);
   if (!drop) return undefined;
-  const netSL = defenderSL + bt.defSL - bt.attackerSL;
   const a: Applique = [];
   let brisee = false;
-  if (netSL >= getTestPolicy(catalogue).paliers.stupefiant) {
+  if (bt.mode.regime === 'arrachement' ? bt.mode.brisure : defenderSL + bt.defSL - bt.attackerSL >= getTestPolicy(catalogue).paliers.stupefiant) {
     const reste = desDeBrisDeLame(attacker, drop, catalogue).filter((d) => !des.has(d.cle));
     if (reste.length) {
       ouvrirDeDeCasse(set, attacker, reste[0], { des: [...des], reprise: { mode: 'piegeALame', defenderId: defender.id, bt, defenderSL } }, catalogue);
@@ -9201,6 +9223,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
     const chute: Applique = [];
     a.push(entreeDeFait(attacker, lacherLaTenue(attacker, drop, forgerUnId, crochetDuSol(get, set).onLacher, chute, catalogue)), ...chute);
   }
+  else if (bt.mode.regime === 'arrachement' && bt.mode.saisie) a.push(...desarmer(get, set, defender, attacker, drop, 'saisie'));
   else a.push(...applyOps(attacker, [{ op: 'disarm' }], { rng: battleRng(), idNeuf: forgerUnId, catalogue, auteurId: defender.id, armeVisee: drop, ...crochetDuSol(get, set) }));
   journaliser(get, set, a, 'information', { actorId: defender.id });
   // `actorId` : le défenseur piégeur, propriétaire de la modale en coop.
@@ -11821,11 +11844,13 @@ export const TABLES = {
     /** Applier muet de l'étape d'affichage du Piège-lame : `applyBladeTrap` a appliqué et journalisé la conséquence,
      *  que l'étape montre. */
     issueDuPiegeALame: () => {},
-    /** Applier de l'étape de CHOIX « piège-lame » (LDB 62 l.278-280). « Coup Critique » (défaut) inflige le
-     *  critique normal sur sa défense (LDB 14 l.3). « Piéger » route un Test opposé de Force CADENCE-AWARE
-     *  (le héros défenseur PEUT dépenser Chance/Résilience) via `runCombatFlow` : le défenseur jette, l'attaquant
-     *  (porteur) oppose sa Force, en ajoutant le DR de la défense (`defSL`) au jet du défenseur (l.295) ; la
-     *  branche de VICTOIRE porte l'op IMPURE `breakBlade` (désarme/brise, conséquence procédurale APRÈS le Test). */
+    /** Applier de l'étape de CHOIX « piège-lame ». « Coup Critique » inflige le critique normal sur sa défense. Piéger
+     *  sous `opposeDeForce` route un Test opposé de Force (le défenseur jette, l'attaquant oppose sa Force, le DR de la
+     *  défense `defSL` s'ajoute au jet du défenseur), dont la victoire porte l'op `breakBlade`. Piéger sous `arrachement`
+     *  arrache la lame sans Test (`applyBladeTrap`), saisie au vol si l'option le dit ; l'option qui tente la brisure route
+     *  d'abord un Test de Force Très difficile, `defSL` en bonus de DR, dont les deux branches portent `breakBlade` et
+     *  dont l'issue fait la brisure. Les Tests sont CADENCE-AWARE (`runCombatFlow`). LDB 62 l.278-280 ; LDB 14 l.3 ;
+     *  CRB 086 l.270-272 */
     piegeALame: (get, set, step) => {
       const pbt = step.piegeLame;
       if (!pbt) return;
@@ -11833,12 +11858,10 @@ export const TABLES = {
       const defender = porteurParId(get(), pbt.defenderId);
       const attacker = porteurParId(get(), pbt.attackerId);
       if (!defender || !attacker) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      if (step.chosen !== 'piege') {
-        // Coup Critique normal sur la défense (le défenseur place le Critique sur l'attaquant).
-        const parryWeaponObj = defender.weapons.find((w) => w.uid === pbt.parryWeaponUid);
-        const parryWeaponName = parryWeaponObj?.label ?? 'arme';
+      const parade = defender.weapons.find((w) => w.uid === pbt.parryWeaponUid);
+      if (step.chosen === 'critique') {
         const lines = [ligneDeTexte(tr('cf.critiqueEnDefense', { name: nomDe(defender) }))];
-        applyCoupCritiqueSec(get, set, attacker, pbt.roll, 'double', { attackerId: defender.id, weapon: parryWeaponName, weaponObj: parryWeaponObj }, lines, defender, avantLeCoup);
+        applyCoupCritiqueSec(get, set, attacker, pbt.roll, 'double', { attackerId: defender.id, weapon: parade?.label ?? 'arme', weaponObj: parade }, lines, defender, avantLeCoup);
         journaliser(get, set, lines, 'information', { actorId: defender.id, targetId: attacker.id });
         set(touchActors(get()));
         bus.emit(EVT.SCENE_DIRTY);
@@ -11846,20 +11869,26 @@ export const TABLES = {
         return;
       }
       if (isOutOfAction(attacker, get().catalogue)) return;
-      // Test opposé de Force CADENCE-AWARE : la branche success porte `breakBlade` (désarme/brise). Le bonus de DR
-      // de la défense (`defSL`, l.295) s'ajoute au jet du défenseur via `opposed.bonusSL` (modifie vainqueur ET
-      // marge nette) ; le contexte `piegeALame` cible la lame de l'attaquant. `resolveFlowTest` complète le freeze
-      // avec le DR de l'attaquant qu'IL jette (`attackerSL`) → la conséquence recompose la marge nette, sans
-      // double-jet. `runCombatFlow` route le Test (héros manuel → cascade influençable ; ennemi/auto → inline).
-      const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, defSL: pbt.defSL, attackerSL: 0 };
-      const flow = testFlow<Effect>(
-        // `defenderMustWin` : ici « vous » (LDB 62 l.280 « Si vous l'emportez ») est le PIÉGEUR, qui est le
-        // jeteur de ce Test — la lame ne s'arrache qu'à SA victoire, jamais sur une égalité.
-        { characteristic: 'force', label: 'Piège-lame', stake: combatStakeRef('piege-lame-force', undefined, get().catalogue), opposed: { attacker: 'force', bonusSL: pbt.defSL, defenderMustWin: true } },
-        { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'breakBlade' }] } },
-        EMPTY_FLOW,
-      );
-      runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt }, flow);
+      const cat = get().catalogue;
+      const stake = combatStakeRef('piege-lame-force', undefined, cat);
+      const breakBlade: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'breakBlade' }] } };
+      if (hasBladeTrap(parade, cat) === 'arrachement') {
+        const saisie = step.chosen === 'saisir' || step.chosen === 'saisirEtBriser';
+        const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, defSL: pbt.defSL, attackerSL: 0, mode: { regime: 'arrachement', saisie, brisure: false } };
+        if (step.chosen === 'briser' || step.chosen === 'saisirEtBriser') {
+          runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
+            testFlow<Effect>({ characteristic: 'force', difficulty: 'tresDifficile', label: 'Piège-lame', stake, bonusSL: pbt.defSL }, breakBlade, breakBlade));
+          return;
+        }
+        nePeutPasDifferer(applyBladeTrap(get, set, defender, bt, 0), 'Piège-lame sans Test de brisure');
+        return;
+      }
+      // `resolveFlowTest` complète le freeze avec le DR de l'attaquant qu'IL jette (`attackerSL`) → la conséquence
+      // recompose la marge nette, sans double-jet.
+      const bt: BladeTrapFreeze = { attackerId: attacker.id, weaponUid: pbt.weapon.uid!, defSL: pbt.defSL, attackerSL: 0, mode: { regime: 'opposeDeForce' } };
+      // `defenderMustWin` : le piégeur est le jeteur de ce Test, la lame ne s'arrache qu'à SA victoire. LDB 62 l.280
+      runCombatFlow({ get, set, target: defender, caster: attacker, label: 'Piège-lame', piegeALame: bt },
+        testFlow<Effect>({ characteristic: 'force', label: 'Piège-lame', stake, bonusSL: pbt.defSL, opposed: { attacker: 'force', defenderMustWin: true } }, breakBlade, EMPTY_FLOW));
     },
     /** Applier de BANDE de Psychologie de combat : la déclaration de règle est celle de l'ÉTAPE, la
      *  conséquence se joue RANGÉE PAR RANGÉE (résultat, charge utile et Détermination du porteur), et

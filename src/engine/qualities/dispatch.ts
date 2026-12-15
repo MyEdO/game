@@ -403,9 +403,10 @@ export function canPushback(w: QualityCarrier | undefined, cat: Catalogue = cata
   return resolveQualities(w, cat).some((r) => r.caps?.pushback);
 }
 
-/** Piège-lame (LDB 62 l.278) : l'arme peut piéger une lame sur un Critique défensif. */
-export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return resolveQualities(w, cat).some((r) => r.caps?.piegeALame);
+/** Ce que fait le choix de piéger une lame que l'arme offre sur un Critique défensif, sinon undefined. LDB 62 l.278 ;
+ *  CRB 086 l.270 */
+export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): QualityCapabilities['piegeALame'] {
+  return resolveQualities(w, cat).find((r) => r.caps?.piegeALame)?.caps?.piegeALame;
 }
 
 /** Attaque d'arme MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */

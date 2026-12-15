@@ -2666,13 +2666,11 @@ const opposeSchema = nommerChamps(z
     attacker: charKeySchema,
     attackerSkill: idDe('skill').optional(),
     attackerLabel: z.string().optional(),
-    /** LDB 62 l.280 */
-    bonusSL: z.number().optional(),
     /** LDB 85 */
     attackerBonusSL: z.number().optional(),
     /** LDB 62 l.235, l.280 ; LDB 12 l.160 */
     defenderMustWin: z.boolean().optional(),
-  }), { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, bonusSL: { label: "bonus de DR" }, attackerBonusSL: { label: "bonus de DR de l’attaquant" }, defenderMustWin: { label: "le défenseur doit l’emporter" } });
+  }), { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, attackerBonusSL: { label: "bonus de DR de l’attaquant" }, defenderMustWin: { label: "le défenseur doit l’emporter" } });
 
 /** Les champs d'un Test de donnée qui précèdent sa décision. */
 const champsDuTestAvantLaDecision = {
@@ -2811,8 +2809,12 @@ function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg`
  *  (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
-const ajoutDuTestDeFlux = { ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional() };
-const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" } };
+const ajoutDuTestDeFlux = {
+  ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(),
+  /** Les DR que le jeteur ajoute à son Test, opposé ou non. LDB 62 l.280 ; CRB 086 l.272 */
+  bonusSL: z.number().optional(),
+};
+const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, bonusSL: { label: "bonus de DR" } };
 
 /** Le Test de flux. */
 export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, metaDeLAjoutDuTestDeFlux);

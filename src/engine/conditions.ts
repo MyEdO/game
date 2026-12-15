@@ -834,7 +834,7 @@ export function refusDeReserveDeDetermination(resolve: number): string | undefin
 export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const reserve = refusDeReserveDeDetermination(determinationDe(c));
   if (reserve || !conditionId) return reserve;
-  if (!c.conditions.some((x) => x.id === conditionId)) return t('agate.stateNotCarried');
+  if (!c.conditions.some((x) => x.id === conditionId) || !entreeDe('etats', conditionId, cat)) return t('agate.stateNotCarried');
   return raisonRefusDetermination(c, conditionId, cat);
 }
 

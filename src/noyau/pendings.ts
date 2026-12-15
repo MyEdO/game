@@ -1070,16 +1070,14 @@ export interface PendingRenounce {
   /** Alignement de la source (cf. PendingCorruption.align) — table EDOC si la mutation est subie. */
   align?: import('../engine/corruption').ChaosAlign;
 }
-/** Piège-lame (LDB 62 l.278-280) : le HÉROS défenseur a obtenu un Critique en parant avec une arme
- *  Piège-lame face à une arme à lame — il choisit entre le Coup Critique normal (LDB 14 l.3) et
- *  PIÉGER la lame (Test opposé de Force + DR de la défense ; victoire → désarme, Stupéfiant → brise
- *  sauf Incassable, échec → l'adversaire se libère). */
+/** Le choix d'un défenseur qui a obtenu un Critique en parant avec une arme Piège-lame face à une arme à lame : le Coup
+ *  Critique, ou piéger la lame. LDB 62 l.278-280 ; LDB 14 l.3 ; CRB 086 l.270-272 */
 export interface PendingBladeTrap {
-  defenderId: string; // le héros piégeur
+  defenderId: string; // le défenseur piégeur
   attackerId: string; // l'adversaire dont la lame est visée
   weapon: Weapon; // la lame de l'attaquant
   parryWeaponUid: string; // l'arme Piège-lame du défenseur — résolue en NOM à l'affichage
-  /** DR du Test de Corps à corps (défense) — ajouté au Test opposé de Force (l.293). */
+  /** DR du Test de Corps à corps (défense) — ajouté au Test de Force. LDB 62 l.280 ; CRB 086 l.272 */
   defSL: number;
   /** d100 du jet de défense critique (localisation du Coup Critique si refusé). */
   roll: number;
@@ -1499,17 +1497,18 @@ export interface FreeAttackFreeze {
   /** Le coup qui ouvre l'attaque de l'autre main : l'arme qui l'a porté et sa touche. CRB 036 l.214 ; CRB 086 l.246 */
   apresLeCoup?: { armeUid: string; touche: boolean };
 }
-/** Contexte SÉRIALISABLE de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) porté par
- *  une étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le
- *  bonus de DR de la défense (`defSL`, LDB 62 l.280) et le DR FIGÉ de l'attaquant (`attackerSL`). La marge
- *  nette = `(DR du défenseur + defSL) − attackerSL` ≥ 6 → la lame est BRISÉE (sauf Incassable), sinon
- *  ARRACHÉE. Reconstruit l'`exec` impur de l'applier (le bris/désarmement passe par `runCombatFlow` + le
- *  hook `piegeALame`). Tout est primitif → mirroir dans `meta.piegeALame` pour la voie cascade (héros manuel). */
+/** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
+ *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le bonus de DR de la
+ *  défense (`defSL`), le DR FIGÉ de l'attaquant sous Test opposé (`attackerSL`) et le régime de la Qualité (`mode`). Tout
+ *  est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.280 ; CRB 086 l.272 */
 export interface BladeTrapFreeze {
   attackerId: string;
   weaponUid: string;
   defSL: number;
   attackerSL: number;
+  /** Le régime de la Qualité (`hasBladeTrap`) ; sous `arrachement`, les choix que le défenseur a faits avant la mutation :
+   *  saisir la lame au vol (`saisie`), et la brisure que son Test de Force a obtenue (`brisure`). CRB 086 l.272 */
+  mode: { regime: 'opposeDeForce' } | { regime: 'arrachement'; saisie: boolean; brisure: boolean };
 }
 /**
  * CLÔTURE d'un verbe, différée AVEC sa continuation (#1508) — ce que le site allait faire APRÈS son

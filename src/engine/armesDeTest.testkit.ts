@@ -22,7 +22,7 @@ export const QUALITES_D_ARME: readonly Qualite[] = [
   qualite('immobilisante', 'Immobilisante', 'atout'),
   qualite('percutante', 'Percutante', 'atout', { passive: [{ op: 'weaponDamageMod', plusUnits: true }] }),
   qualite('perturbante', 'Perturbante', 'atout', { capabilities: { pushback: true } }),
-  qualite('piege-lame', 'Piège-lame', 'atout', { capabilities: { piegeALame: true } }),
+  qualite('piege-lame', 'Piège-lame', 'atout', { capabilities: { piegeALame: 'opposeDeForce' } }),
   qualite('pointue', 'Pointue', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'attaqueReussie', drMod: 1 }] }),
   qualite('precise', 'Précise', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'attaque', flatMod: 10 }] }),
   qualite('protectrice', 'Protectrice', 'atout', { capabilities: { parryAP: true } }),

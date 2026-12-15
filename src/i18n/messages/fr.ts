@@ -89,6 +89,7 @@ export const fr = {
   // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
   'roll.secondeLecture': '{label} · 2ᵉ lecture',
   'roll.memeDe': 'même dé',
+  'roll.bonusDeDR': 'Bonus de DR',
   // Localisations d'impact (LDB) — lu par `HIT_LOCATION_LABELS` (`engine/types.ts`) et par la table de classement d'un Trait (`engine/classementDeTrait.ts`).
   'hitloc.tete': 'Tête',
   'hitloc.brasG': 'Bras gauche',
@@ -772,6 +773,7 @@ export const fr = {
   'ecran.offre.attaque-zone': 'Zone',
   'ecran.offre.determination-etat': 'État',
   'ecran.offre.mise-en-selle': 'Monter',
+  'ecran.offre.liberation-de-l-arme': 'Relâcher',
   'ecran.offre.service-poste': 'Servir',
   'ecran.offre.poussee': 'Pousser',
   'ecran.offre.ramassage': 'Ramasser',
@@ -2445,6 +2447,7 @@ export const fr = {
   'cf.critiqueEnDefense': '{name} place un Critique sur sa défense.',
   'cf.piegeLamePortee': '{name} place un Critique en parant avec {parade} — la lame de {foe} ({weapon}) est à portée.',
   'cf.piegeLameIssue': 'Piéger : Test opposé de Force (+{dr} DR). Succès → {foe} lâche sa lame (Stupéfiant → brisée).',
+  'cf.piegeLameArrachement': 'Piéger : {foe} lâche sa lame. Briser : Test de Force Très difficile (+{dr} DR) ; réussi → la lame se brise, sauf Incassable.',
   'cf.riposte': '{name} contre-attaque en défendant.',
   'cf.reactionDeBouclierPoussee': '{name} pousse {foe} de son bouclier (2 m) et se désengage.',
   'cf.reactionDeBouclierDegats': '{name} riposte du bouclier comme si c’était son Action.',
@@ -3259,6 +3262,9 @@ export const fr = {
   'opt.devier': 'Dévier (−1 PA)',
   'opt.subir': 'Subir',
   'opt.piegerLame': 'Piéger la lame',
+  'opt.piegerEtBriserLaLame': 'Piéger la lame et tenter de la briser',
+  'opt.saisirLaLame': 'Piéger la lame et la saisir au vol',
+  'opt.saisirEtBriserLaLame': 'Piéger la lame, la saisir au vol et tenter de la briser',
   'opt.coupCritique': 'Coup Critique',
   'opt.tenterProlonger': 'Tenter le Test {de} pour prolonger {quoi}',
   'opt.abandonner': 'Abandonner {who}',

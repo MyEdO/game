@@ -23,8 +23,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fumbleDigits: z.array(z.number()).optional(),
   /** Perturbante : repousse au lieu de blesser. */
   pushback: z.boolean().optional(),
-  /** Piège-lame : piéger ou briser une lame sur un Critique défensif. */
-  piegeALame: z.boolean().optional(),
+  /** Piège-lame : ce qui suit le choix de piéger une lame sur un Critique défensif. LDB 62 l.280 ; CRB 086 l.270-272 */
+  piegeALame: enumNomme({ opposeDeForce: 'Test opposé de Force', arrachement: 'lame arrachée sans Test' }).optional(),
   /** CRB 086 l.246 */
   parade: z.boolean().optional(),
   /** Taille : endommage l'armure ou le bouclier frappé. */
@@ -87,7 +87,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fumbleOn9: { label: 'Maladresse sur un 9' },
   fumbleDigits: { label: 'Chiffres de maladresse' },
   pushback: { label: 'Repousse' },
-  piegeALame: { label: 'Piège-lame' },
+  piegeALame: { label: 'Piège-lame', hint: 'Ce que fait le choix de piéger la lame : un Test opposé de Force, ou l’arracher sans Test' },
   parade: { label: 'Parade', hint: 'Arme de parade du combat à deux armes' },
   damagesArmour: { label: 'Dommages à l’armure' },
   firearm: { label: 'Arme à feu' },
