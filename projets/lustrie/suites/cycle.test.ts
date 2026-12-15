@@ -1,10 +1,10 @@
 /** Le parcours passe par les mêmes boutons que l'hôte. MyEdO/game#6497, #6504, #6509. */
 import { expect, it } from 'vitest';
-import { zonesDeLEcran } from '../../../../src/hote/ecran';
-import type { Bouton, Jeu } from '../../../../src/hote/elements';
-import { fenetreADessiner } from '../../../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../../../src/hote/jouerLeJeu';
-import { projeter, PROJECTION_SANS_BORNE } from '../../../../src/hote/projection';
+import { zonesDeLEcran } from '../../../src/hote/ecran';
+import type { Bouton, Jeu } from '../../../src/hote/elements';
+import { fenetreADessiner } from '../../../src/hote/gestes';
+import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
 import {
   domainesEnVue,
   effetDArgentDuGroupe,
@@ -17,11 +17,12 @@ import {
   marcheEnVue,
   preferenceDef,
   type ResultatDeLAppel,
-} from '../../../../src/noyau';
-import { COLONIE, RELAIS_DU_COMPTOIR } from './cote';
-import { apres, cycle } from './cycle';
-import { ouvrir, ouvrirLInterlude } from './lustrie';
-import { jouerLeCombatDansLaPartie } from './partie';
+} from '../../../src/noyau';
+import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
+import { apres, cycle } from '../cycle';
+import { ouvrir, ouvrirLInterlude } from '../partie';
+import { jouerLeCombat } from '../../../src/hote/combat';
+import { choisirSansJoueur } from '../../../src/hote/rencontre';
 
 function zones(o: PartieDeLHote) {
   const s = o.partie.etat();
@@ -304,7 +305,7 @@ it.each([
     const entree = combat!.jouer();
     if (!('issue' in entree)) throw new Error('La rencontre doit être entrée.');
     expect(etat().battle).toBeTruthy();
-    expect(jouerLeCombatDansLaPartie(o, entree).issue).toBe(issue);
+    expect(jouerLeCombat(o, [entree], { choisir: choisirSansJoueur }).issue).toBe(issue);
     expect(etat().battle).toBeNull();
     const ici = lieuDuGroupe(etat());
     expect(ici?.id).toBe(issue === 'victoire' ? lieu : COLONIE);

@@ -1,11 +1,10 @@
 /** La fondation et la reprise de la colonie, dans la vraie partie du roguelite. MyEdO/game#6497 */
 import { describe, expect, it } from 'vitest';
-import { AUTO_SLOT, cleDEmplacement } from '../../../../src/hote/sauvegardes';
-import { stockageEnMemoire, stockageQuiLeve } from '../../../../src/lib/stockage.testkit';
-import { domainesEnVue, fenetreDuJeu, snapshotSave } from '../../../../src/noyau';
-import { COLONIE } from './cote';
-import { garder, ouvrir, reprendre } from './lustrie';
-import { JEU_DU_ROGUELITE } from './partie';
+import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
+import { stockageEnMemoire, stockageQuiLeve } from '../../../src/lib/stockage.testkit';
+import { domainesEnVue, fenetreDuJeu, snapshotSave } from '../../../src/noyau';
+import { COLONIE } from '../cote';
+import { garder, JEU, ouvrir, reprendre } from '../partie';
 
 const DATE = '2026-12-12T12:00:00.000Z';
 
@@ -29,7 +28,7 @@ describe('le comptoir de Lustrie', () => {
 
   it('la reprise conserve le tirage et la fenêtre sans rejouer la fondation ni écrire sur Grisefosse', () => {
     const stockage = stockageEnMemoire();
-    const autre = cleDEmplacement(JEU_DU_ROGUELITE, AUTO_SLOT);
+    const autre = cleDEmplacement({ ...JEU, id: 'grisefosse' }, AUTO_SLOT);
     stockage.setItem(autre, 'intacte');
     expect(reprendre(stockage)).toBeNull();
     const o = ouvrir(7);

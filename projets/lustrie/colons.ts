@@ -1,11 +1,11 @@
 /** Les quatre postes du premier départ en Lustrie. MyEdO/game#4947, #6497, #6507. */
-import type { PartieDeLHote } from '../../../../src/hote/jouerLeJeu';
-import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
+import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   brouillonDeLaPartie, buildHero, careersForSpecies, domainesEnVue, equiperDuPlan, especesOffertes, fabriqueLocale, lieuDuGroupe,
   makeRNG, rangeesDuTirageDEspece, refusDeRenvoyer, remettreEtPorter, withCareer, withSpecies,
   type Catalogue, type Combatant, type DotationResolue, type FabriqueDId, type Id, type Partie, type RNG,
-} from '../../../../src/noyau';
+} from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from './cote';
 
 type Poste = 'front' | 'tireur' | 'soigneur' | 'eclaireur';

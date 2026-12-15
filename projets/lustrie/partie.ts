@@ -1,28 +1,30 @@
 /** La partie de Lustrie (MyEdO/game#6497, #6502, #6503, #6504). La carte, l'équipage,
  * les réserves et la tenue de la colonie vivent dans la sauvegarde du noyau. */
-import { jouerLeResultat, type PartieDeLHote } from '../../../../src/hote/jouerLeJeu';
-import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../../../src/hote/partie';
-import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../../../src/hote/sauvegardes';
-import type { Stockage } from '../../../../src/lib/stockage';
-import { flowFromEffects, lancementDuProjet, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../../../src/noyau';
+import { jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
+import { flowFromEffects, lancementDuProjet, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
 import { colons } from './colons';
 import { carteDeLustrie, COLONIE, LIVRE_DE_LUSTRIE, scenesDeLustrie } from './cote';
-import { JEU_DU_ROGUELITE } from './partie';
 
-/** Sous les règles de création et de combat du roguelite, les Étapes de la jungle et l'avancement
- * pendant l'interlude. Son propre emplacement évite d'écraser Grisefosse. Lustria 83 ; CRB 048 l.45, l.72. */
+/** La composition de Lustrie, valeur d'adaptation MyEdO/game#7006 : quatre héros, une réserve, la création du cœur
+ *  5e (`creation-5e`, CRB 005), l'incantation de VDM (`magie-vdm-incantation`, VDM 02 l.5-7), les règles rapides
+ *  d'armure (`armure-regles-rapides`, LDB 63 l.95-103), sans privation de sommeil (`voyage-privation-de-sommeil`,
+ *  MyEdO/game#5121), les Étapes de la jungle (`voyage-etapes`, Lustria 83) et l'avancement pendant l'interlude
+ *  (`interlude-avancement-par-endeavour`, CRB 048 l.45, l.72) ; les libellés d'espèce (MyEdO/game#5232) et le livre de
+ *  la colonie (`LIVRE_DE_LUSTRIE`). */
 export const JEU = {
-  ...JEU_DU_ROGUELITE,
-  id: 'lustrie',
-  formatDuContenu: null,
+  id: 'lustrie', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
-    ...JEU_DU_ROGUELITE.composition,
-    livre: LIVRE_DE_LUSTRIE,
     regles: {
-      ...JEU_DU_ROGUELITE.composition.regles,
-      'voyage-etapes': true,
-      'interlude-avancement-par-endeavour': true,
+      'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
+      'interlude-avancement-par-endeavour': true, 'voyage-etapes': true,
     },
+    modifications: {
+      species: { 'humains-reiklander': { label: 'Humain' }, nains: { label: 'Nain' }, halflings: { label: 'Halfling' } },
+    },
+    livre: LIVRE_DE_LUSTRIE,
   },
 } satisfies JeuOuvert<typeof LIVRE_DE_LUSTRIE> & JeuQuiRelitSesSauvegardes;
 

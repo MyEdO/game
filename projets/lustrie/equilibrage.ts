@@ -1,5 +1,5 @@
 /** Premier départ de la compagnie de Lustrie (#6507). Les parcours repartent chacun de la même
- * graine, sans sauvegarde. Commande et limites de mesure dans EQUILIBRAGE-LUSTRIE.md. */
+ * graine, sans sauvegarde. Commande et limites de mesure dans EQUILIBRAGE.md. */
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { zonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Jeu } from '../../src/hote/elements';
@@ -10,11 +10,12 @@ import {
   domainesEnVue, fenetreDuJeu, isOutOfAction, lieuDuGroupe, marchandEnVue, MINUTES_PER_DAY, poursuitesEnVue,
   preferenceDef, toBrass, totalDesBourses, type ResultatDeLAppel,
 } from '../../src/noyau';
-import { RATION } from './src/noyau/colons';
-import { COLONIE } from './src/noyau/cote';
-import { apres, cycle } from './src/noyau/cycle';
-import { ouvrir } from './src/noyau/lustrie';
-import { jouerLeCombatDansLaPartie } from './src/noyau/partie';
+import { RATION } from './colons';
+import { COLONIE } from './cote';
+import { apres, cycle } from './cycle';
+import { ouvrir } from './partie';
+import { jouerLeCombat } from '../../src/hote/combat';
+import { choisirSansJoueur } from '../../src/hote/rencontre';
 
 const sites = ['pyramides-des-lianes', 'bassins-de-jade', 'terres-des-cendres'] as const;
 type Site = typeof sites[number];
@@ -94,7 +95,7 @@ function mesurer(graine: number, site: Site) {
     if (site !== 'pyramides-des-lianes') {
       const entree = commande('affronterLeMaitre');
       if (!('issue' in entree)) throw new Error('Rencontre non engagée');
-      const { issue, morts, destinDepense } = jouerLeCombatDansLaPartie(o, entree);
+      const { issue, morts, destinDepense } = jouerLeCombat(o, [entree], { choisir: choisirSansJoueur });
       const destin = Object.values(destinDepense).reduce((n, d) => n + d, 0);
       return { ...base, issue, morts: morts.length, destin, fin: bilan(etat()) };
     }
