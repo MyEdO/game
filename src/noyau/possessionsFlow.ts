@@ -262,10 +262,13 @@ const sansLeDrapeau = (b: Possession & { nature: 'bete' }): Possession => {
   return reste;
 };
 
-/** Abandon (§6, décision №4) — pose `destroyed`, la CONFIRMATION reste côté appelant/UI. */
+/** Abandon (§6, décision №4) — pose `destroyed`, la CONFIRMATION reste côté appelant/UI ; ce qu'elle embarquait reste
+ *  où elle se trouvait. */
 export function cederLaPossession(get: Get, set: Set, uid: string): void {
   const refus = refusGestePossession(get(), uid, { kind: 'abandonner' });
   if (refus) return void refuserGeste(get, set, refus);
+  const hote = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession cédée');
+  set((s) => ({ possessions: s.possessions.map((p) => (!p.destroyed && p.location.kind === 'embarquee' && p.location.hostUid === uid ? { ...p, location: hote.location } : p)) }));
   get().ecrireAuJournal(detruireLaPossession(get, set, uid, { libelle: t('ecran.bien.abandonner') }));
 }
 

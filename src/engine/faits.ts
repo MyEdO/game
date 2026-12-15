@@ -7,6 +7,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import type { GenreDeDepot } from './activities';
 import type { SensDuPrix } from './bargain';
 import type { UniteDElan } from './elan';
 import type { ChampsDesReserves } from './modeleDeProgression';
@@ -19,6 +20,7 @@ import type { CodexTarget } from './ruleRefs';
 import type {
   BodyShape,
   CauseDuDeces,
+  CharKey,
   Combatant,
   ConditionId,
   HitLocation,
@@ -263,6 +265,27 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'personne'; personne: Designe };
 }
 
+/** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort (la
+ *  remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, un Niveau de
+ *  carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
+ *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+export type Acquis =
+  | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
+  | { quoi: 'competence'; competence: RefDesignee }
+  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
+  | { quoi: 'main' }
+  | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
+
+/** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */
+export interface FaitDAcquis extends FaitSurUneCible {
+  genre: 'acquis';
+  valeur: 1;
+  acquis: Acquis;
+  horsCarriere?: true;
+}
+
 /** Points d'Expérience reçus ou perdus. */
 export interface FaitDePx extends FaitSurUneCible {
   genre: 'px';
@@ -488,15 +511,21 @@ export interface FaitDeChute extends FaitSurUneCible {
   table?: { id: string };
 }
 
-/** CRB 048 l.165, l.169 */
-export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
-  & ({ valeur: 1; bonus: number } | { valeur: -1 });
+/** Un ouvrage d'Artisanat : le plan de son invention achevé (`valeur` 1, `bonus` de DR à sa Construction) ou manqué
+ *  (−1), ou l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`. CRB 048 l.163-169 ; LDB 23 l.76 */
+export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: string } }
+  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee });
+
+/** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
+ *  d'intérêts. LDB 23 l.164-172 ; CRB 048 l.59, l.64 ; ACE 12 l.45-65 */
+export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
+  & ({ depot: 'investir'; indice: number } | { depot: Exclude<GenreDeDepot, 'investir'> });
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
-  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDePlanDInvention | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 
@@ -533,6 +562,10 @@ export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: numbe
 
 /** Le fait de `valeur` PX (signée) reçus par `cible`. */
 export const faitDePx = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDePx => ({ genre: 'px', cible: cible.id, camp: campOf(cible), valeur });
+
+/** Le fait de la progression `acquis` acquise par `cible`, hors de sa carrière quand `horsCarriere`. */
+export const faitDAcquis = (cible: Pick<Combatant, 'id' | 'kind'>, acquis: Acquis, horsCarriere: boolean): FaitDAcquis =>
+  ({ genre: 'acquis', cible: cible.id, camp: campOf(cible), valeur: 1, acquis, ...(horsCarriere ? { horsCarriere: true } : {}) });
 
 /** Le fait de la chute de `metres` de `cible`, depuis la table de hauteur `table` quand elle en vient. */
 export const faitDeChute = (cible: Pick<Combatant, 'id' | 'kind'>, metres: number, table?: { id: string }): FaitDeChute =>

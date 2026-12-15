@@ -295,6 +295,9 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'chirurgie'; phase: 'operation'; soignant: PlayerText; patient: PlayerText; reussie: boolean }
   | { sorte: 'chirurgie'; phase: 'interruption'; soignant: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
+  /** Le fait sur `nom` que l'interlude ne pose qu'à son `echeance` : sa clôture, ou l'ouverture du prochain. LDB 23 l.168-172,
+   *  l.182, l.191, l.228-234 ; CRB 048 l.188 */
+  | { sorte: 'differe'; echeance: 'cloture' | 'prochainInterlude'; fait: FaitApplique; nom: PlayerText }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }

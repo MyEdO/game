@@ -191,7 +191,7 @@ const COMBAT: Site[] = [
  * sur les formes qui se cassent le plus vite : pluriel porté par une variable, composition de deux
  * clés, ponctuation typographique (« », —, ≤, −), fragments optionnels. */
 
-const HEROS3 = 'Sigrid', OBJET = 'Épée runique', ARGENT = '12 CO', ACTIVITE = 'Artisanat';
+const HEROS3 = 'Sigrid', OBJET = 'Épée runique', ACTIVITE = 'Artisanat';
 
 const V8C1: Site[] = [
   {
@@ -203,16 +203,6 @@ const V8C1: Site[] = [
     site: 'interludeFlow.ts — ligne d’Événement du héros',
     avant: `${HEROS3} — Événement : Un vieil ami.`,
     apres: t('if.eventLine', { name: HEROS3, label: 'Un vieil ami' }),
-  },
-  {
-    site: 'interludeFlow.ts — dépôt investi (la même variable rendue trois fois)',
-    avant: `${HEROS3} investit ${ARGENT} (Indice d'intérêts ${4} — ${4} % de gains, faillite sur ≤ ${4}).`,
-    apres: t('if.bankInvest', { name: HEROS3, money: ARGENT, rate: 4 }),
-  },
-  {
-    site: 'interludeFlow.ts — dépôt perdu (issue composée d’une 2ᵉ clé)',
-    avant: `${HEROS3} — ${'la banque a fait faillite'} : ${ARGENT} perdus !`,
-    apres: t('if.bankLost', { name: HEROS3, what: t('if.bankFailBank'), money: ARGENT }),
   },
   {
     site: 'massBattleFlow.ts — libellé d’issue chiffrée (camp composé, signe porté par l’appelant)',
@@ -474,15 +464,14 @@ const V8C4: Site[] = [
     apres: t('port.overloaded', { pct: 130, label: 'Lourde', m: -1, dr: -2 }),
   },
   {
-    site: 'partyFlow.ts — sort mémorisé (remise universitaire en fragment, U+2212)',
-    avant: `${HEROS3} mémorise ${'Dard de feu'} (−${100} PX${`, remise de ${100} PX — Recherche universitaire`}).`,
-    apres: t('pf.spellLearned', { name: HEROS3, spell: 'Dard de feu', cost: 100, remise: t('pf.fragSpellDiscount', { n: 100 }) }),
+    site: 'hote/journal.ts — sort acquis (remise universitaire en fragment)',
+    avant: `${HEROS3} apprend ${'Dard de feu'}${`, remise de ${100} PX — Recherche universitaire`}.`,
+    apres: t('journal.acquis.sort', { name: HEROS3, spell: 'Dard de feu', remise: t('pf.fragSpellDiscount', { n: 100 }) }),
   },
   {
-    // CORRIGÉ : `${newCareer}` rendait l'ID de carrière (« carrière → chasseur-de-primes »).
-    site: 'partyFlow.ts — changement de carrière (CARRIÈRE lue à la donnée, U+2212)',
-    avant: `${HEROS3} : carrière → ${'Chasseur de primes'} (niv. ${2}, −${100} PX).`,
-    apres: t('pf.careerChanged', { name: HEROS3, career: dataLabel(findCareerById('chasseur-de-primes')!.label), level: 2, cost: 100 }),
+    site: 'hote/journal.ts — carrière acquise (CARRIÈRE lue à la donnée)',
+    avant: `${HEROS3} : carrière → ${'Chasseur de primes'} (niv. ${2}).`,
+    apres: t('journal.acquis.carriere', { name: HEROS3, career: dataLabel(findCareerById('chasseur-de-primes')!.label), level: 2 }),
   },
 ];
 
@@ -597,12 +586,12 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
-    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(12);
+    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(10);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(14);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(10);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(13);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(86);
+    expect(TOUS.length).toBe(84);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

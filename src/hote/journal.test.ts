@@ -15,6 +15,7 @@ import {
   type IssueDePrivation,
 } from '../engine/faits';
 import { modeleDe } from '../engine/modeleDeProgression';
+import { formatMoney, fromBrass } from '../engine/money';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
@@ -847,6 +848,59 @@ describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ;
       'Source du banc : Grogne est la personne désignée pour Cobaye.'],
   ])('%s', (_cas, f, texte) => {
     expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
+  });
+});
+
+describe('le journal rédige une progression acquise, chose par chose, et la dépense de PX signée (#6845)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  const acquis = (a: Extract<FaitApplique, { genre: 'acquis' }>['acquis'], horsCarriere?: true): FaitApplique => ({ genre: 'acquis', ...sur, valeur: 1, acquis: a, ...(horsCarriere ? { horsCarriere } : {}) });
+  it.each<[string, FaitApplique, string]>([
+    ['la Caractéristique hors carrière', acquis({ quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, true), 'Cobaye : Intelligence +1, hors carrière.'],
+    ['la Compétence', acquis({ quoi: 'competence', competence: { id: 'competence-du-banc' } }), 'Cobaye : competence-du-banc +1.'],
+    ['le Talent et ses sorts de Magie mineure', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsMineurs: 2 }),
+      'Cobaye : Talent talent-du-banc. 2 sorts de Magie mineure inclus — à mémoriser (Avancement).'],
+    ['le Talent hors carrière', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' } }, true), 'Cobaye : Talent talent-du-banc, hors carrière.'],
+    ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
+    ['le Sort inclus au Talent', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, inclus: true }), 'Cobaye reçoit sort-du-banc (inclus au Talent).'],
+    ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
+    ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye : carrière → Carrière du banc (niv. 2).'],
+    ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
+      "Cobaye s'entraîne à Crochet du banc — Palier du banc."],
+    ['les PX dépensés', { genre: 'px', ...sur, valeur: -100 }, 'Cobaye perd 100 PX (Source du banc).'],
+    ['les PX gagnés', { genre: 'px', ...sur, valeur: 50 }, 'Cobaye gagne 50 PX (Source du banc).'],
+  ])('%s', (_cas, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
+  });
+});
+
+describe('le journal rédige l’ouvrage par son étape, le dépôt par son issue et un fait différé par son échéance (CRB 048 l.59, l.64, l.163-169 ; LDB 23 l.76, l.164-172, l.182, l.191 ; ACE 12 l.45-65)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  const ouvrage = { genre: 'ouvrage', ...sur, ouvrage: { id: 'ouvrage-du-banc' } } as const;
+  const label = refLabel('trappings', { id: 'ouvrage-du-banc' });
+  const depot = { genre: 'depot', ...sur, montant: 1100 } as const;
+  const M = formatMoney(fromBrass(1100));
+  it.each<[string, EntreeDuJournal, string]>([
+    ['plan achevé', entreeDeFait(heros(), { ...ouvrage, etape: 'plan', valeur: 1, bonus: 2 }), `Cobaye achève les plans : ${label} (+2 DR à sa Construction).`],
+    ['plan manqué', entreeDeFait(heros(), { ...ouvrage, etape: 'plan', valeur: -1 }), `Cobaye ne parvient pas à achever les plans : ${label}.`],
+    ['ouvrage installé', entreeDeFait(heros(), { ...ouvrage, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
+      `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
+    ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
+    ['Mécénat posé', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: 1 }), `Cobaye sponsorise un dramaturge prometteur : ${M} (retrait par Test d'Évaluation Intermédiaire).`],
+    ['planque posée', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 1 }), `Cobaye planque ${M} (retrait libre — découverte sur ≤ 10).`],
+    ['dépôt retiré', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: 0 }), `Cobaye retire son dépôt de ${M}.`],
+    ['placement perdu', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: -1 }), `Cobaye — la banque a fait faillite : ${M} perdus !`],
+    ['planque perdue', entreeDeFait(heros(), { ...depot, depot: 'planque', valeur: -1 }), `Cobaye — la planque a été découverte : ${M} perdus !`],
+    ['Mécénat perdu', entreeDeFait(heros(), { ...depot, depot: 'mecenat', valeur: -1 }), `Cobaye perd son investissement de mécène (${M}).`],
+    ['argent à la clôture', { sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur, valeur: 240 }, nom: fixtureText('Cobaye') },
+      `À la clôture de l’interlude : Cobaye gagne ${formatMoney(fromBrass(240))} (Effet).`],
+    ['objet au prochain interlude', { sorte: 'differe', echeance: 'prochainInterlude', fait: { genre: 'possession', ...sur, objet: { custom: fixtureText('Épée du banc') }, valeur: 1 }, nom: fixtureText('Cobaye') },
+      'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
+  ])('%s', (_cas, e, texte) => {
+    expect(redigerLEntree(e)).toBe(texte);
+  });
+
+  it('un fait différé prend le ton de son fait', () => {
+    expect(tonDeLEntree({ sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur, valeur: 240 }, nom: fixtureText('Cobaye') })).toBe('reussite');
   });
 });
 

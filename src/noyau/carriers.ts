@@ -14,7 +14,8 @@ import { membreParId, positionDuGroupe } from './compagnies';
 import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import { possessionCapacity, possessionLabel } from '../engine/possession';
+import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
+import { effectiveSize, sizeShipboardEnc } from '../engine/size';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -27,6 +28,7 @@ import {
   type CargoLot,
   cargoTotalEnc,
   carrierFreeEnc,
+  carrierUsedEnc,
   carriersColocated,
   findCargoById,
   spoilCargoByPct,
@@ -87,11 +89,38 @@ export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: 
 /** La capacité de la cale d'une coque : celle de sa fiche de véhicule (`ship.capacity`), 0 sans elle. */
 const capaciteDeLaCoque = (vehicleId: string, cat: Catalogue): number => entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0;
 
-/** Porteur « navire de campagne » : la cale (`vessel.cargo`) EST la source unique (verrou 1). */
-function vesselCarrier(s: Pick<CarrierStateSlice, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue): CargoCarrier | undefined {
+/** L'Enc hors cale du navire de campagne `vessel` : le surnombre des héros à bord et des bêtes et serviteurs qui les
+ *  suivent au-delà des postes d'Équipage que ses pertes (`crewLost`) laissent vacants, plus ce que portent ces bêtes
+ *  et serviteurs, et les véhicules et engins qui les suivent. MDG 12 l.21-35, l.77 */
+function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+  const aBord = s.party.filter(heroInParty);
+  const proprietaires = new Set(aBord.map((h) => h.id));
+  const enc = sizeShipboardEnc(cat);
+  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], 0);
+  let portee = 0;
+  for (const p of s.possessions) {
+    if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
+    if (p.nature === 'bete' || p.nature === 'serviteur') occupants += ownEnc(p, cat);
+    if (p.nature === 'bete') portee += possessionLoadEnc(p, s.possessions, cat);
+    else if (p.nature === 'serviteur') portee += cargoTotalEnc(p.cargo ?? []);
+    else if (p.nature === 'vehicule' || p.nature === 'engin') portee += possessionTotalEnc(p, s.possessions, cat);
+  }
+  return Math.max(0, occupants - (vessel.crewLost ?? 0) * enc.moyenne) + portee;
+}
+
+/** Porteur « navire de campagne » : la cale (`vessel.cargo`) EST la source unique (verrou 1) ; hors cale, ce qui embarque
+ *  avec le groupe (`chargeHorsCale`). */
+function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
   if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
-  return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: 0, cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
+  return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
+}
+
+/** La charge du navire de campagne (`carrierUsedEnc` de son porteur), sa cale seule quand le groupe n'est pas avec lui ;
+ *  0 sans navire. MDG 12 l.21-35, l.68-77 ; MDG 13 l.473 */
+export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
+  const porteur = vesselCarrier(s, cat);
+  return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
 }
 
 /** Une coque à flot au lieu : le navire de campagne à quai, ou un navire possédé laissé au lieu. */
@@ -106,10 +135,15 @@ export const coquesAQuai = (s: Pick<CarrierStateSlice, 'vessel' | 'possessions'>
 ];
 
 /** L'Encombrement libre des coques à flot au lieu `lieu` (`coquesAQuai`, `carrierFreeEnc`), chacune à la capacité de sa
- *  fiche de véhicule. Lustria 86 l.40 */
-export function contenanceAFlot(s: Pick<CarrierStateSlice, 'vessel' | 'possessions'>, lieu: IdDeLieu, cat: Catalogue): number {
-  return coquesAQuai(s, lieu).map((c) => ('vessel' in c ? c.vessel : c.possession))
-    .reduce((libre, c) => libre + carrierFreeEnc({ capacity: capaciteDeLaCoque(c.vehicleId, cat), discreteEnc: 0, cargo: c.cargo ?? [] }), 0);
+ *  fiche de véhicule sous sa charge : le navire de campagne `chargeDuNavireDeCampagne`, un navire possédé
+ *  `possessionLoadEnc`. Lustria 86 l.40 */
+export function contenanceAFlot(s: CarrierStateSlice, lieu: IdDeLieu, cat: Catalogue): number {
+  return coquesAQuai(s, lieu).reduce((libre, c) => {
+    const [vehicleId, charge] = 'vessel' in c
+      ? [c.vessel.vehicleId, chargeDuNavireDeCampagne(s, cat)]
+      : [c.possession.vehicleId, possessionLoadEnc(c.possession, s.possessions, cat)];
+    return libre + carrierFreeEnc({ capacity: capaciteDeLaCoque(vehicleId, cat), discreteEnc: charge, cargo: [] });
+  }, 0);
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → navire). Chaque carrier LIT sa

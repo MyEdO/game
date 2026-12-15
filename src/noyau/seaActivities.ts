@@ -59,7 +59,7 @@ import {
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
-import { nomDuNavire } from './carriers';
+import { nomDuNavire, type CarrierStateSlice } from './carriers';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
@@ -93,8 +93,8 @@ function boursesLibres(s: Pick<Jeu, 'party' | 'pendingSeaActivities'>, pid: stri
 
 /** Plafond de mise du Commerce d'opportunité du héros `pid`, en CO (MDG 15 l.276) : l'Enc libre non surchargé du navire
  *  (`encLibreNominale`), borné par les bourses du groupe que les autres choix de la semaine laissent libres. PUR. */
-export function plafondDeMiseDOpportunite(s: Pick<Jeu, 'vessel' | 'party' | 'pendingSeaActivities'> & Partial<CatalogueDeLaPartie>, pid: string): number {
-  return Math.max(0, Math.min(encLibreNominale(s.vessel, catalogueDu(s)), boursesLibres(s, pid)));
+export function plafondDeMiseDOpportunite(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaActivities'> & Partial<CatalogueDeLaPartie>, pid: string): number {
+  return Math.max(0, Math.min(encLibreNominale(s, catalogueDu(s)), boursesLibres(s, pid)));
 }
 
 /** Plafond de la planque de Cartographie du héros `hero`, en CO (MDG 15 l.292) : sa bourse, bornée par les bourses du
@@ -104,14 +104,14 @@ export function plafondDePlanque(s: Pick<Jeu, 'party' | 'pendingSeaActivities'>,
 }
 
 /** Raison de BLOCAGE d'une Activité en mer pour un héros (affordance expliquée, jamais muette). PUR. */
-export function seaActivityBlocked(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, def: ActivityDef): string | null {
+export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, def: ActivityDef): string | null {
   const cat = catalogueDu(s);
   if (def.resolver === 'shipMaintenance' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return humanizeRefus({ motif: 'entretienSansNavire' }, cat);
   if (def.resolver === 'crewTraining') {
     // MDG 14
     return t('sact.crewIsPlayers');
   }
-  if (def.resolver === 'opportunityTrade' && encLibreNominale(s.vessel, cat) <= 0) {
+  if (def.resolver === 'opportunityTrade' && encLibreNominale(s, cat) <= 0) {
     return t('sact.noFreeEnc');
   }
   return null;

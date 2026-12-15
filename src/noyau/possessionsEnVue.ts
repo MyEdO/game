@@ -1,9 +1,8 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { cargoTotalEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
-import { bulkCarriers, nomDuNavire, planDeTransfert } from './carriers';
+import { bulkCarriers, chargeDuNavireDeCampagne, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -42,13 +41,13 @@ export function possessionsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
       lieu: location.kind === 'au-lieu' ? nomDuLieu(s.worldMap, location.ref.lieu) : undefined,
       aBord: hote ? possessionLabel(hote, cat) : undefined,
       blessures: p.nature === 'bete' ? porteurParId(s, p.uid)?.wounds : 'wounds' in p ? p.wounds : undefined,
-      ...(p.nature === 'navire' ? { moral: p.naval.morale.score, eau: p.naval.waterLitres } : {}),
+      ...(p.nature === 'navire' ? { moral: p.naval.morale.score } : {}),
     };
   });
   const v = s.vessel;
   if (v) biens.push({
     uid: v.uid, nature: 'campagne', nom: nomDuNavire(v, cat),
-    charge: cargoTotalEnc(v.cargo ?? []), capacite: entreeDe('vehicles', v.vehicleId, cat)?.ship?.capacity,
+    charge: chargeDuNavireDeCampagne(s, cat), capacite: entreeDe('vehicles', v.vehicleId, cat)?.ship?.capacity,
     lieu: v.escale && nomDuLieu(s.worldMap, v.escale), blessures: v.wounds, moral: v.morale.score, eau: v.waterLitres,
   });
   return biens;
@@ -68,7 +67,6 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const coque = vehicule?.hull?.char;
   const navire = vehicule?.ship;
   const prive = p?.nature === 'navire' ? p : undefined;
-  const bord = prive?.naval ?? v;
   const bete = p?.nature === 'bete' ? ficheDuPorteur(s, uid) : null;
   const traitsNavals = (refs: readonly { id: string }[]) => refs.flatMap(({ id }) => {
     const trait = entreeDe('navalTraits', id, cat);
@@ -100,8 +98,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     traits: bete?.traits ?? traitsNavals(navire?.traits ?? []),
     ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
-    pertes: bord?.crewLost ?? 0, vivres: bord?.provisions?.reduce((n, l) => n + l.rations, 0),
-    salissures: bord?.fouling?.level ?? 0, avaries: bord?.criticals?.length ?? 0,
+    pertes: v?.crewLost ?? 0, vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
+    salissures: v?.fouling?.level ?? 0, avaries: v?.criticals?.length ?? 0,
     lots, objets: (p?.items ?? []).map((i) => i.label),
     embarques: !prive ? [] : s.possessions.filter((x) => !x.destroyed && x.location.kind === 'embarquee' && x.location.hostUid === uid)
       .map((x) => ({ nom: possessionLabel(x, cat), enc: possessionTotalEnc(x, s.possessions, cat),

@@ -22,9 +22,9 @@ import { testScene } from '../scenes/test-fixture';
 import { pratiquer } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, donneeDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
-import { faitsDe } from '../engine/faits';
+import { entreeDeFait, faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -226,7 +226,11 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     forceRoll(97, false, -1);
     expect(banc.getState().bank).toHaveLength(0);
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(before); // rien ne revient
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/perd son investissement/);
+    const depot = banc.getState().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'depot');
+    expect(depot, 'le dépôt de Mécénat se dit perdu').toEqual([
+      entreeDeFait(h, { genre: 'depot', cible: h.id, camp: 'groupe', depot: 'mecenat', montant: stake, valeur: 1 }, { libelle: t('if.deBancaireTitre') }),
+      entreeDeFait(h, { genre: 'depot', cible: h.id, camp: 'groupe', depot: 'mecenat', montant: stake, valeur: -1 }, { entite: { kind: 'activite', id: 'mecenat' } }),
+    ]);
   });
 
   // ── Recherche universitaire ────────────────────────────────────────────────────────────────────
@@ -245,7 +249,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     forceRoll(10, true, 1); // +1 DR → remise 100 : 200 − 100 = 100 PX
     expect(hero().spells).toContain(feu[4]);
     expect(hero().xp).toBe(400);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/remise de 100 PX/);
+    expect(banc.getState().journal.map(donneeDe)).toContainEqual(expect.objectContaining({ genre: 'acquis', acquis: { quoi: 'sort', sort: { id: feu[4] }, remise: 100 } }));
     expect(st().left).toBe(2);
   });
 
