@@ -23,7 +23,7 @@ import { nomDe } from '../engine/nom';
 import { jete } from '../engine/tests.testkit';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { redigerLEntree } from '../hote/journal';
-import { FIN } from '../engine/journal.testkit';
+import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { BattleState } from './etat';
@@ -200,7 +200,7 @@ describe('C1-f — la dissipation dit son cumul vers le NI, son achèvement avan
     applyOps(heros, [{ op: 'charMod', characteristic: 'agilite', mod: 5 }], { auteurId: null, label: sort.label, rng: desDuTest, idNeuf: idsDeTest, defaultDurationRounds: 9, sourceSpell: sort });
     const [ordre1, ordre2] = g().battle!.combatants.filter((c) => c === heros || c === ennemi);
     round(2);
-    const fins = round(1).filter((e) => e.sorte === 'etendu' || (e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait));
+    const fins = round(1).filter((e) => e.sorte === 'etendu' || estUneFinDEffet(e));
     expect(fins).toEqual([FIN(ordre1, sort.label), FIN(ordre2, sort.label), { sorte: 'etendu', test: 'dissipation', objet: sort.label, cumul: 3, cible: 3 }]);
   });
 

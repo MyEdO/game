@@ -12,7 +12,7 @@ import { garanti } from '../lib/garanti';
 import { purgeClockEffects } from './upkeep';
 import { itemFromTrappingById } from '../engine/items';
 import type { EntreeDuJournal } from '../engine/journal';
-import { FIN } from '../engine/journal.testkit';
+import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import type { BattleState } from './etat';
 import { franchirLeTour } from './combatFlow';
 import { createHero } from '../engine/character';
@@ -126,9 +126,8 @@ describe('fin de durée d’horloge — jouée à la purge, perte puis Test', ()
 });
 
 /** La fin d'effet dans `entrees`, et l'entrée qui la suit. */
-const estUneFin = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait;
 function finEtSuite(entrees: readonly EntreeDuJournal[]): { fin: EntreeDuJournal | undefined; suite: EntreeDuJournal | undefined } {
-  const index = entrees.findIndex(estUneFin);
+  const index = entrees.findIndex(estUneFinDEffet);
   return { fin: entrees[index], suite: index < 0 ? undefined : entrees[index + 1] };
 }
 const estExtenue = (e: EntreeDuJournal | undefined) => e?.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === COND.extenue && e.fait.valeur > 0;
@@ -176,7 +175,7 @@ describe('fin de durée — un héros en bataille la vit une fois, sur sa copie 
     const avant = stacks(copie, COND.extenue);
     banc.setState({ gameTime: 8 * 60 + 11 });
     const lignes = purgeClockEffects(banc.getState, banc.setState);
-    expect(lignes.map(({ entree }) => entree).filter(estUneFin)).toEqual([FIN(h, 'Fin de durée')]);
+    expect(lignes.map(({ entree }) => entree).filter(estUneFinDEffet)).toEqual([FIN(h, 'Fin de durée')]);
     expect(stacks(copie, COND.extenue)).toBe(avant + 1);
   });
 });

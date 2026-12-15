@@ -20,7 +20,7 @@ import { garanti } from '../lib/garanti';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { FIN, MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { FIN, MANQUE_DE_TEST, estUneFinDEffet } from '../engine/journal.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
@@ -222,7 +222,7 @@ describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, cha
     b.activeEffects = [{ label: ARME_CONJUREE.label, source: SRC, bonus: 0, duration: { scale: 'rounds', left: 3 }, spell: { spellId: ARME_CONJUREE.id, ni: 0, casterId: a.id, label: ARME_CONJUREE.label } }];
     const l0 = banc.getState().battle!.log.length;
     lancer(a, e, arme, true);
-    const fins = banc.getState().battle!.log.slice(l0).filter((x) => x.entree.sorte === 'fait' && x.entree.fait.genre === 'effet' && 'effetActif' in x.entree.fait);
+    const fins = banc.getState().battle!.log.slice(l0).filter((x) => estUneFinDEffet(x.entree));
     expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, SRC)], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
   });
 });
