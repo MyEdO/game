@@ -2,6 +2,7 @@
 import { domainesDeLaPartie, planDesDomaines } from '../../src/hote/domaines';
 import { bouton as commande, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { graineDEntropie } from '../../src/hote/entropie';
+import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
@@ -39,6 +40,9 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   let o = reprise ?? config.ouvrir(graine);
   let fondee = !!reprise;
   let depart = graine;
+  /** Le cœur de règles de la partie neuve que le joueur fonde, celui de la partie ouverte tant qu'il n'en choisit pas
+   *  d'autre. MyEdO/game#7000 */
+  let coeur = o.partie.etat().catalogue.composition.coeur;
   let panneau: PanneauDeLHote = null;
   let lignes: Ligne[] = [];
   let page = 'jeu';
@@ -89,6 +93,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const lieu = carte ? domaines.find((d) => d.id === destination) ?? ici : base;
     tableau.innerHTML = tableauDuComptoir({
       nom: config.titre, introduction: config.introduction, aide, accueil, fondee, fin, jouer, page, depart,
+      regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
       plan: plan || undefined, domaines, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
     }, dessins);
   }
@@ -166,8 +171,10 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
         const champ = tableau.querySelector<HTMLInputElement>('[data-graine]')!;
         if (!champ.reportValidity()) return;
         depart = champ.valueAsNumber;
-        if (fondee || depart !== graine) remplacer(config.ouvrir(depart));
+        if (fondee || depart !== graine || coeur !== o.partie.etat().catalogue.composition.coeur) remplacer(config.ouvrir(depart, coeur));
         else { fondee = true; enregistrer(); }
+      } else if (colonie === 'coeur') {
+        coeur = COEURS_DE_REGLES.find((c) => c === el.dataset.coeur) ?? coeur;
       } else if (lieuCotier) {
         destination = lieuCotier;
         page = 'carte';

@@ -157,6 +157,16 @@ describe('recette du projet malepierre', () => {
     expect(brouillonDeLaPartie(7, 1).procedure).toBe('5e');
   });
 
+  it('sous le cœur 4e, un héros créé par la porte suit la création de la 4e jusqu’à sa présentation, porte le barème de la 4e, et revient de la sauvegarde sous ses règles', () => {
+    const o = ouvrir(7, '4e');
+    const brouillon = brouillonDeLaPartie(7, 0, o.partie.etat().catalogue);
+    expect(brouillon.procedure).toBe('4e');
+    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillon) }] }).issue).toBe('appliquee');
+    const [heros] = o.partie.etat().party;
+    expect(heros.progression, 'le barème de la 4e, celui d’un héros sans barème').toBeUndefined();
+    expect(recharger(relue(sauver(o, DATE))).partie.etat().party).toEqual([heros]);
+  });
+
   it('deux bandes se recrutent par les gestes du noyau, chaque membre après le chef à gages payés d’avance par sa compagnie, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
     const { o, adversaire, faits } = deuxBandes(11, [15, 5]);
     const s = o.partie.etat();

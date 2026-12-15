@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   acheter,
   acheterUnPas,
@@ -18,14 +18,12 @@ import {
   type PartieDuRoguelite,
   type Heros,
 } from './index';
-import { equipementManquant, planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite, suivreLePlan, type EtapeDuPlan } from '../noyau';
+import { equipementManquant, planDuNiveau, porterAuNiveau, progression, suivreLePlan, type EtapeDuPlan } from '../noyau';
 import { memeSpecialisation, planDe, refCouvre } from '../../../../src/noyau';
 import { createHero } from '../../../../src/engine/character';
 import { buildAdvancementView, HORS_COMBAT, casesDuNiveau, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 /** Une recrue de `carriere` portée au niveau `niveau`, la salle d'armes bâtie par le jeu (`ameliorer`) jusqu'à
  *  enseigner le niveau 3. */
@@ -40,9 +38,9 @@ function recrueDe(carriere: string, niveau: number, xp: number): { e: PartieDuRo
   return { e, h };
 }
 const soldat = (niveau: number, xp: number) => recrueDe('soldat', niveau, xp);
-/** Un Soldat 4e (`heros4e`) au roster d'une partie dont la salle d'armes est bâtie. */
+/** Un Soldat 4e (`heros4e`) au roster d'une partie sous la 4e dont la salle d'armes est bâtie. */
 function soldat4e(xp: number): { e: PartieDuRoguelite; h: Heros } {
-  const e = nouvellePartie(7);
+  const e = nouvellePartie(7, '4e');
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = heros4e('soldat', 3, xp, createHero);
@@ -214,7 +212,7 @@ describe('progression : plan conseillé', () => {
 
   it('le plan préfère une Compétence utile à Musicien et Pari quand les deux complètent l’exigence', () => {
     const { e, h } = soldat(2, 0);
-    const offertes = offresDeCarriere(h).competences;
+    const offertes = offresDeCarriere(e, h).competences;
     expect(offertes.find((k) => k.ref.id === 'musicien')?.utile).toBe(false);
     expect(offertes.find((k) => k.ref.id === 'survie-en-exterieur')?.utile).toBe(true);
     const etapes = planDuHeros(e, h).flatMap((x) => (x.genre === 'competence' ? [x.ref] : []));
@@ -340,7 +338,7 @@ describe('progression : Compétences montrées', () => {
         if (k.pourLeNiveau) expect(plan, `${p.id} ${k.label}`).toContain(`${k.ref.id}:${k.ref.spec ?? ''}`);
       }
       const montrees = competencesMontrees(e, h).map((k) => `${k.ref.id}:${k.ref.spec ?? ''}`);
-      expect(offresDeCarriere(h).competences.filter((k) => k.utile).every((k) => montrees.includes(`${k.ref.id}:${k.ref.spec ?? ''}`))).toBe(true);
+      expect(offresDeCarriere(e, h).competences.filter((k) => k.utile).every((k) => montrees.includes(`${k.ref.id}:${k.ref.spec ?? ''}`))).toBe(true);
     }
   });
 });
@@ -369,7 +367,7 @@ describe('progression 5e : le même code, au barème du héros', () => {
     expect(coutDuPremierNiveau(r.achats)).toBe(totalDe(plan));
     const membre = e.heros(h.c.id)!.c;
     expect(membre.careerLevel).toBeGreaterThanOrEqual(2);
-    expect(casesDuNiveau(membre, 'soldat', 1)).toBe(10);
+    expect(casesDuNiveau(membre, membre.career!, 1)).toBe(10);
   });
 
   it.each([300, 200])('suivi à %i PX par retour, le plan valide le niveau au prix du plan payé en une fois (#5014)', (apport) => {
@@ -391,7 +389,7 @@ describe('progression 5e : le même code, au barème du héros', () => {
     const { e, h } = recrue5e(0);
     const c = porterAuNiveau(h.c, 3, e.etat.forgerUnId);
     expect(c.careerLevel).toBe(3);
-    expect([casesDuNiveau(c, 'soldat', 1), casesDuNiveau(c, 'soldat', 2)]).toEqual([10, 12]);
+    expect([casesDuNiveau(c, c.career!, 1), casesDuNiveau(c, c.career!, 2)]).toEqual([10, 12]);
     expect(progression({ ...c, careerLevel: 2 }).complet).toBe(true);
     expect(Object.values(c.charAdvances ?? {}).filter((n) => n % 5)).toEqual([]);
     expect(c.skills.filter((s) => s.advances % 5).map((s) => s.id)).toEqual([]);

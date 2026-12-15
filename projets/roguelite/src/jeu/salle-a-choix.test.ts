@@ -1,13 +1,11 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite } from '../noyau';
+import { describe, expect, it } from 'vitest';
 import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';
 import { agirDansLaSalle, EPREUVES, herosDuGroupe, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
 import { blessures, devant, recit } from './salles.testkit';
 import { gainEnCouronnes } from './bourse.testkit';
 import { relireLaPartie } from './partie.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
+import { duProfil } from './groupe.testkit';
 
 /** La nonne de Shallya : ni la meilleure en Perception, ni la première du groupe. */
 const NONNE = 1;
@@ -20,10 +18,10 @@ describe('la cache piégée, salle à choix', () => {
     expect(gainEnCouronnes(e)).toBe(0);
   });
 
-  it('fouiller : le héros choisi jette et lui seul reçoit la lame ; réussi, la bourse est prise', () => {
+  it('sous la 4e, fouiller : le héros choisi jette et lui seul reçoit la lame ; réussi, la bourse est prise', () => {
     const issues = new Set<boolean>();
     for (let g = 1; g <= 60 && issues.size < 2; g++) {
-      const e = devant('tresor', g);
+      const e = devant('tresor', g, [], '4e');
       const choisi = e.roster[NONNE].c.id;
       const avant = blessures(e);
       const r = recit(agirDansLaSalle(e, 'fouiller', choisi)).epreuve!;
@@ -60,9 +58,9 @@ describe('la cache piégée, salle à choix', () => {
 
   it('désarmer : refusé à qui n’a ni Piégeage ni Crochetage, sans rien jouer ; tenté par le Chasseur', () => {
     const e = devant('tresor', 5, ['chasseur']);
-    const [soldat, chasseur] = [e.roster[0], herosDuGroupe(e).find((h) => h.c.career === 'chasseur')!];
-    expect(refusDAction(soldat, 'desarmer')).toBe('Ne sait tenter ni Piégeage ni Crochetage.');
-    expect(agirDansLaSalle(e, 'desarmer', soldat.c.id)).toBe(refusDAction(soldat, 'desarmer'));
+    const [soldat, chasseur] = [e.roster[0], herosDuGroupe(e).find(duProfil(e, 'chasseur'))!];
+    expect(refusDAction(e, soldat, 'desarmer')).toBe('Ne sait tenter ni Piégeage ni Crochetage.');
+    expect(agirDansLaSalle(e, 'desarmer', soldat.c.id)).toBe(refusDAction(e, soldat, 'desarmer'));
     expect(salleAChoisir(e)).toBe(true);
     const r = recit(agirDansLaSalle(e, 'desarmer', chasseur.c.id)).epreuve!;
     expect([r.testeur, r.competence]).toEqual([chasseur.c.id, 'Piégeage']);
@@ -77,7 +75,7 @@ describe('la cache piégée, salle à choix', () => {
         e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
         e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });
         const r = agirDansLaSalle(e, action, h.c.id);
-        expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(h, action) ?? h.c.id);
+        expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(e, h, action) ?? h.c.id);
       }
     }
   });
@@ -85,19 +83,19 @@ describe('la cache piégée, salle à choix', () => {
     const e = devant('tresor', 7);
     const h = e.roster[0];
     poserLEtat(h.c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
-    expect(refusDAction(h, 'fouiller')).toBe('Hors de combat.');
+    expect(refusDAction(e, h, 'fouiller')).toBe('Hors de combat.');
     expect(agirDansLaSalle(e, 'fouiller', h.c.id)).toBe('Hors de combat.');
     expect(salleAChoisir(e)).toBe(true);
   });
 
   it('un héros qui saigne jette d’abord : le temps de l’action court après le Test, puis il est repris hors de combat (#2689)', () => {
     const e = devant('tresor', 8, ['chasseur']);
-    const h = herosDuGroupe(e).find((g) => g.c.career === 'chasseur')!;
+    const h = herosDuGroupe(e).find(duProfil(e, 'chasseur'))!;
     h.c.wounds.current = 2; poserLEtat(h.c, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     const r = recit(agirDansLaSalle(e, 'desarmer', h.c.id));
     const repris = herosDuGroupe(e).find((g) => g.c.id === h.c.id)!;
     expect(r.epreuve!.testeur).toBe(h.c.id);
     expect(hasCondition(repris.c, COND.inconscient)).toBe(true);
-    expect(refusDAction(repris, 'desarmer')).toBe('Hors de combat.');
+    expect(refusDAction(e, repris, 'desarmer')).toBe('Hors de combat.');
   });
 });

@@ -1,11 +1,10 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   achatALEchoppe,
   agirAuComptoir,
   argentAuGroupe,
   EMPTY_FLOW,
   fromBrass,
-  poserLesReglesDuRoguelite,
   prixDAchat,
   toBrass,
   totalDesBourses,
@@ -19,8 +18,6 @@ import { auHameau, ouvrirLeBancDuHameau } from '../../recette/noyau.testkit';
 import { groupeDeTrois } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
 import { humanizeRefus } from './';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 const groupe = () => groupeDeTrois(41);
 /** Les sous de cuivre de la bourse du héros `c`. */

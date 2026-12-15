@@ -32,6 +32,7 @@ import {
   unitesDuTrapping,
   HAMEAU,
   type ArticleDuCatalogue,
+  type Catalogue,
   type Echoppe,
   type Geste,
   type GabaritDObjet,
@@ -87,14 +88,14 @@ const auPalier = (r: readonly ObjetEnRayon[], palier: number): string[] => {
 };
 /** Le héros manie-t-il l'arme `id` : un Groupe proposé à tous (`GROUPES_SANS_COMPETENCE`), ou que couvre pleinement
  *  (`maniement`) une Compétence de Corps à corps ou de Projectiles de sa fiche ou de sa carrière (`progression`). */
-function manie(h: Pick<Heros, 'c'>, id: string): boolean {
+function manie(h: Pick<Heros, 'c'>, id: string, cat: Catalogue): boolean {
   if (GROUPES_SANS_COMPETENCE.has(articleDuCatalogue(id).groupe as GroupeDeLaForge)) return true;
   const deCarriere = progression(h.c).competences.filter((k) => k.ref.id === 'corps-a-corps' || k.ref.id === 'projectiles');
   const skills = [...h.c.skills, ...deCarriere.filter((k) => !h.c.skills.some((s) => s.id === k.ref.id && s.spec === k.ref.spec)).map((k) => ({ ...k.ref, characteristic: k.ref.id === 'projectiles' ? 'capacite-de-tir' as const : 'capacite-de-combat' as const, advances: 0 }))];
-  return maniement({ ...h.c, skills }, id).maitrise === 'complet';
+  return maniement({ ...h.c, skills }, id, cat).maitrise === 'complet';
 }
 /** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`). */
-export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.niveaux.forge).filter((id) => manie(h, id)).map(article);
+export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.niveaux.forge).filter((id) => manie(h, id, e.etat.catalogue)).map(article);
 
 /** Les armures d'une pièce que le héros porte (`armureRapideDe`). */
 const armuresRapidesPortees = (h: Pick<Heros, 'c'>): ItemInstance[] =>

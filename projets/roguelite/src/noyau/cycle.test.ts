@@ -114,8 +114,8 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('suspend la reprise quand un héros ne marche plus puis reprend après une nuit', () => {
-  const o = ouvrir(10);
+it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
+  const o = ouvrir(48);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');
@@ -125,8 +125,10 @@ it('suspend la reprise quand un héros ne marche plus puis reprend après une nu
     expect(halte.commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeTruthy();
     expect(halte.commandes.find((c) => c.id === 'ouvrirLeMedecin')?.refus).toBeTruthy();
     expect(halte.commandes.some((c) => c.id.startsWith('inventaire/') && !c.refus)).toBe(true);
-    choisir('ouvrirLeRepos');
-    passer();
+    for (let nuit = 0; nuit < 5 && cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus; nuit++) {
+      choisir('ouvrirLeRepos');
+      passer();
+    }
     expect(cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeNull();
     choisir('reprendreLeVoyage');
     passer();
@@ -135,7 +137,7 @@ it('suspend la reprise quand un héros ne marche plus puis reprend après une nu
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(4);
+  const o = ouvrir(71);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
@@ -224,8 +226,8 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
-  const o = ouvrir(8);
+it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
+  const o = ouvrir(8, '4e');
   try {
     const { choisir, agir } = pilote(o);
     choisir('bassins-de-jade');
@@ -324,7 +326,7 @@ it.each([
 }, 60_000);
 
 it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
-  const o = ouvrir(2);
+  const o = ouvrir(3);
   const { passer, choisir, agir } = pilote(o);
   const etat = o.partie.etat;
   const marche = () => marcheEnVue(etat(), etat().catalogue)!;

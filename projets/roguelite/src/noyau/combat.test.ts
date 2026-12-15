@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { combattreEnAuto, poserLesReglesDuRoguelite, type Pas } from './index';
+import { describe, expect, it } from 'vitest';
+import { combattreEnAuto, JEU_DU_ROGUELITE, type Pas } from './index';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { groupeDeTrois as groupe, recrueDu as recrue } from '../jeu/groupe.testkit';
 import { chebyshev } from '../../../../src/engine/grid';
 import { poserLeDataset } from '../../../../src/data/datasetDeTest.testkit';
@@ -8,11 +9,12 @@ import type { Combatant } from '../../../../src/engine/types';
 import { groupeAuSeuilDeCorruption, poserLHorreurDeTest, HORREUR_DE_TEST } from '../../../../src/noyau/herosDeRencontre.testkit';
 import { doctrineDeTest } from '../../../../src/noyau/monde/doctrinesDeTest.testkit';
 
-beforeAll(() => poserLesReglesDuRoguelite());
-
 
 /** La case du combattant `id` sur le plateau du pas `p`. */
 const caseDe = (p: Pas, id: string): readonly [number, number] => { const [x, y] = p.plateau.find((c) => c.id === id)!.pos!; return [x, y]; };
+
+/** Le jeu sous le cœur 4e, celui des combattants de test que ses suites déclarent. */
+const SOUS_LA_4E = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' });
 
 describe('l’issue d’un combat joué par la couture de la rencontre (#4847)', () => {
   // Fixtures déclarées au seam des datasets : une brute qui, quand elle touche, tue sa victime (op `kill`, que le Destin
@@ -36,7 +38,7 @@ describe('l’issue d’un combat joué par la couture de la rencontre (#4847)',
 
   it('un héros que le Destin sauve n’est pas compté mort : la rencontre rend son Destin dépensé, lu après la fenêtre du Destin', () => {
     const groupe = [heros()];
-    const issue = combattreEnAuto(groupe, ['brute-de-test'], 1);
+    const issue = combattreEnAuto(groupe, ['brute-de-test'], 1, SOUS_LA_4E);
     const sauves = Object.entries(issue.destinDepense).filter(([, n]) => n > 0).map(([id]) => id);
     expect(sauves).toEqual(['victime']);
     for (const id of sauves) {
@@ -49,7 +51,7 @@ describe('l’issue d’un combat joué par la couture de la rencontre (#4847)',
 describe('le placement du groupe et la consigne de chaque héros (#4959)', () => {
   it('le noyau pose le groupe en file dans son ordre, tournée vers la ligne des ennemis : le premier en tête', () => {
     const g = groupe();
-    const issue = combattreEnAuto(g, ['gobelin', 'gobelin'], 4);
+    const issue = combattreEnAuto(g, ['gobelin', 'gobelin'], 4, composerLeJeu(JEU_DU_ROGUELITE.composition));
     const [premier] = issue.pas;
     const [x, y] = [(id: string) => caseDe(premier, id)[0], (id: string) => caseDe(premier, id)[1]];
     const ennemis = premier.plateau.filter((c) => c.camp === 'ennemi');
@@ -65,7 +67,7 @@ describe('le placement du groupe et la consigne de chaque héros (#4959)', () =>
     const premierPas = (aiDoctrine?: typeof REPLI.id) => {
       const h = recrue(31, 'soldat', 'Hans');
       const c = { ...h, wounds: { ...h.wounds, current: 2 }, ...(aiDoctrine ? { aiDoctrine } : {}) };
-      const issue = combattreEnAuto([c], ['gobelin'], 4);
+      const issue = combattreEnAuto([c], ['gobelin'], 4, composerLeJeu(JEU_DU_ROGUELITE.composition));
       const depart = caseDe(issue.pas[0], h.id);
       const ennemi = issue.pas[0].plateau.find((c) => c.camp === 'ennemi')!.pos!;
       const apres = issue.pas.map((p) => caseDe(p, h.id)).find((q) => q[0] !== depart[0] || q[1] !== depart[1])!;
@@ -81,7 +83,7 @@ describe('« Je te renie ! » à la fin d’un combat (#4904)', () => {
   poserLHorreurDeTest();
 
   it('le roguelite répond au choix sans défaut (`choixDuRoguelite`) : le combat va à son issue et la mutation vient', () => {
-    const issue = combattreEnAuto(groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST], 1);
+    const issue = combattreEnAuto(groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST], 1, SOUS_LA_4E);
     expect(issue.issue).toBe('victoire');
     expect(issue.groupe.find((c) => c.id === 'h1')!.mutations ?? [], 'la mutation n’est pas venue').not.toHaveLength(0);
   });

@@ -5,6 +5,7 @@ import {
   passer, CAPTURES,
   enSous,
   erreurs,
+  fenetreDuCombat,
   geste,
   GESTE_DU_RECIT,
   jouerLeCombat,
@@ -186,7 +187,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   // Un camp, une rencontre et un autel profané après la première salle, et un blessé à soigner après le premier combat.
   p = await recharger(p, (e) => {
     contenu(e).expedition.salles.splice(1, 0, { type: 'camp', ennemis: [], faite: false }, { type: 'rencontre', ennemis: [], faite: false }, { type: 'autel', ennemis: [], faite: false });
-    const blesse = membres(e).find((h) => h.career === 'soldat');
+    const blesse = membres(e).find((h) => h.career === 'soldat-5e');
     blesse.wounds.current = 2;
   }, '[data-a="avancer"]');
 
@@ -213,6 +214,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
       // Chaque fiche figure dans l'ordre du round. Les adversaires hors de vue n'y figurent pas.
       const ordre = p.locator('#combat .ordre[aria-label="Ordre du round"]');
       const heros = ordre.locator('li.heros[data-porteur]');
+      for (let f; !(await heros.count()) && (f = await fenetreDuCombat(p)); await p.waitForTimeout(100)) await f.click();
       await heros.first().waitFor();
       const fiches = await heros.evaluateAll((rangs) => rangs.map((r) => ({
         id: r.dataset.porteur, nom: r.querySelector('.nom-propre')?.innerText.trim(),
@@ -262,7 +264,8 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
           'l’intimidation ratée se raconte d’abord, sans combat ni « Continuer » : le carton n’offre que « Combattre »');
         await p.click('.carton [data-a="avancer"]');
         constater(await p.isVisible('#combat'), '« Combattre » livre le combat de la rencontre');
-        await p.waitForTimeout(400); await jouerLeCombat(p);
+        await p.waitForTimeout(400);
+        constater(await jouerLeCombat(p), 'le combat de la rencontre joué jusqu’à son issue rend la main à la page');
       }
       if (k !== 'intimider') {
         await p.click(`.carton [data-a="action"][data-k="${k}"]`);

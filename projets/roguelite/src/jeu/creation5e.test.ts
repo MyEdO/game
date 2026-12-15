@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   nouvellePartie,
   recrue,
@@ -6,17 +6,28 @@ import {
   type Heros,
   type Profil,
 } from './index';
-import { planDuNiveau, porterAuNiveau, porterParLeBudget, poserLesReglesDuRoguelite } from '../noyau';
-import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, races, rangeesDuTirageDEspece, recrueDeLaCarriere } from '../../../../src/noyau';
+import { JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
+import {
+  brouillonDeLaPartie,
+  carriereSousLEdition,
+  fabriqueLocale,
+  findSpeciesById,
+  races,
+  rangeesDuTirageDEspece,
+  recrueDeLaCarriere,
+} from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 import { detenteur } from '../../../../src/lib/detenteur.testkit';
 
-beforeAll(() => poserLesReglesDuRoguelite());
-
-/** Le poids de chaque espèce au tirage d'une recrue de carrière `carriere` : ses faces du dé (`rangeesDuTirageDEspece`). */
-function poids(carriere: string): Record<string, number> {
+/** Le jeu du roguelite, sous son cœur par défaut. */
+const JEU = composerLeJeu(JEU_DU_ROGUELITE.composition);
+/** Le poids de chaque espèce au tirage d'une recrue du profil `profil`, dans sa carrière sous l'édition du jeu : ses faces
+ *  du dé (`rangeesDuTirageDEspece`). */
+function poids(profil: string): Record<string, number> {
   const compte: Record<string, number> = {};
-  for (const r of rangeesDuTirageDEspece(recrueDeLaCarriere(brouillonDeLaPartie(0, 0), carriere))) for (const id of r.ids) compte[id] = (compte[id] ?? 0) + r.max - r.min + 1;
+  const brouillon = recrueDeLaCarriere(brouillonDeLaPartie(0, 0, JEU), carriereSousLEdition(profil, JEU)!);
+  for (const r of rangeesDuTirageDEspece(brouillon, JEU)) for (const id of r.ids) compte[id] = (compte[id] ?? 0) + r.max - r.min + 1;
   return compte;
 }
 /** Les espèces que le tirage peut donner à la recrue de `p`. */
@@ -70,7 +81,7 @@ describe('recrues : la création 5e du noyau', () => {
         if (passage.type !== 'cases') { ecarts.push(`${cle} : passage ${passage.type}`); continue; }
         const casesAuSeuil = (x: Combatant, jusquA: number, quoi: string) => {
           for (let n = 1; n <= jusquA; n++) {
-            const cases = casesDuNiveau(x, p.id, n);
+            const cases = casesDuNiveau(x, x.career!, n);
             if (cases !== passage.seuils[n - 1]) ecarts.push(`${cle} ${quoi} : ${cases} cases au niveau ${n} pour un seuil de ${passage.seuils[n - 1]}`);
           }
         };
@@ -87,7 +98,7 @@ describe('recrues : la création 5e du noyau', () => {
         const suivante = planDuNiveau(budget)[0];
         if (reliquat < 0 || (suivante && reliquat >= suivante.cout)) ecarts.push(`${cle} : budget de ${BUDGET} PX, reliquat ${reliquat} pour une étape suivante à ${suivante?.cout}`);
         for (let n = 1; n <= (budget.careerLevel ?? 1); n++) {
-          const cases = casesDuNiveau(budget, p.id, n);
+          const cases = casesDuNiveau(budget, budget.career!, n);
           if (cases > passage.seuils[n - 1]) ecarts.push(`${cle} budget : ${cases} cases au niveau ${n} au-delà du seuil de ${passage.seuils[n - 1]}`);
         }
       }

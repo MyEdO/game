@@ -48,10 +48,11 @@ function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
   for (const r of jouerLeResultat(o, resultat, null).resultats) if (r.refus) throw new Error(r.refus);
 }
 
-/** Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
+/** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` que le joueur a choisi (absent : celui du jeu),
+ * MyEdO/game#7000. Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
  * colons avec vingt tonneaux d'eau et sept semaines de biscuits pour son équipage. MDG 14 l.242, l.250. */
-export function ouvrir(graine: number): PartieDeLHote {
-  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles), JEU, sansPersistance));
+export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
+  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance));
   try {
     const { catalogue, forgerUnId } = o.partie.etat();
     const worldMap = carteDeLustrie(catalogue);

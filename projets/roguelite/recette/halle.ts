@@ -64,7 +64,7 @@ function parcours(o: PartieDeLHote) {
 }
 
 function halle() {
-  const o = ouvrir(2);
+  const o = ouvrir(3);
   const etat = o.partie.etat;
   const { avancer, choisir, jouer, decision } = parcours(o);
   try {

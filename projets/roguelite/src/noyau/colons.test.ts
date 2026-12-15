@@ -3,7 +3,7 @@ import { projeterLesEtats } from '../../../../src/engine/conditions';
 import { describe, expect, it } from 'vitest';
 import { jouerLeJeu, jouerLeResultat } from '../../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../../src/hote/partie';
-import { lancementDuProjet, parserSousCatalogue, placeServiceSchema } from '../../../../src/noyau';
+import { carriereSousLEdition, lancementDuProjet, parserSousCatalogue, placeServiceSchema } from '../../../../src/noyau';
 import { colons, recrues } from './colons';
 import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, scenesDeLustrie } from './cote';
 import { cycle } from './cycle';
@@ -37,7 +37,7 @@ describe('les colons en Lustrie', () => {
     const o = auComptoir('complet');
     try {
       const groupe = o.partie.etat().party;
-      expect(groupe.map((h) => h.career)).toEqual(['garde', 'chasseur-de-primes', 'herboriste', 'voleur']);
+      expect(groupe.map((h) => h.career)).toEqual(['garde', 'chasseur-de-primes', 'herboriste', 'voleur'].map((id) => carriereSousLEdition(id, o.partie.etat().catalogue)));
       expect(new Set(groupe.map((h) => h.id)).size).toBe(4);
       for (const h of groupe) expect(h.items!.filter((i) => i.trappingId === 'ration').length).toBeGreaterThanOrEqual(4);
       expect(groupe[1].items!.map((i) => i.trappingId)).toEqual(expect.arrayContaining(['arbalete', 'carreau']));
@@ -91,7 +91,7 @@ describe('les colons en Lustrie', () => {
       expect(apres.filter((h) => !h.dead)).toHaveLength(4);
       expect(apres.map((h) => h.id)).toEqual(expect.arrayContaining(vivants));
       const nouveau = apres.find((h) => !avant.party.some((x) => x.id === h.id))!;
-      expect(['chasseur', 'chasseur-de-primes']).toContain(nouveau.career);
+      expect(['chasseur', 'chasseur-de-primes'].map((id) => carriereSousLEdition(id, o.partie.etat().catalogue))).toContain(nouveau.career);
       expect(recrues(o)).toEqual([]);
     } finally { o.partie.fermer(); }
   });

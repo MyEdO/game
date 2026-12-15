@@ -1,13 +1,11 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { rendre } from '../../../../hotes/pions/renduDAventure';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { COND, poserInconscientDeSaignement, poserLEtat } from '../../../../src/engine/conditions';
 import { disponible, nouvellePartie, partir, type Heros } from '../jeu';
-import { causesDEtat, poserLesReglesDuRoguelite, texteDeLEtat } from '../noyau';
+import { causesDEtat, texteDeLEtat } from '../noyau';
 import { carteDeHeros, causeDEtat, etats } from './pieces';
 import { ecranDeLExpedition } from './lieux';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 const inconscient = (h: Heros) => h.c.conditions.find((x) => x.id === COND.inconscient)!;
 /** Les aperçus (`apercuDe`) d'un fragment, dans l'ordre, décodés. */
@@ -43,13 +41,14 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
   });
 
   it('chaque État porté a un texte au survol, sur la fiche et sur la carte, même quand le noyau tait sa cause', () => {
-    const h = nouvellePartie(3).roster[0];
+    const partie = nouvellePartie(3);
+    const h = partie.roster[0];
     poserLEtat(h.c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(h.c, COND.sonne, 2, catalogueDuProcessus());
     const fiche = apercus(rendre(etats(h.c))).map((a) => JSON.parse(a) as { nom: string; texte: string });
     expect(fiche.map((a) => a.nom)).toEqual(h.c.conditions.map((e) => texteDeLEtat(e.id, e.value)));
     for (const a of fiche) expect(a.texte, a.nom).not.toBe('');
-    const carte = JSON.parse(apercus(rendre(carteDeHeros(h, false)))[0]) as { texte: string };
+    const carte = JSON.parse(apercus(rendre(carteDeHeros(h, partie.etat.catalogue, false)))[0]) as { texte: string };
     for (const e of h.c.conditions) expect(carte.texte).toContain(`**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(h.c, e)}`);
   });
 });

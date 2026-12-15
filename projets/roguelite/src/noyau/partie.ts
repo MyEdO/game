@@ -20,21 +20,18 @@ import {
 } from '../../../../src/hote/partie';
 import {
   cleDuGeste,
-  effacerLesSurcharges,
+  coeurDeLaPartie,
   emptyNarratif,
   fenetreDuJeu,
   fermeturesDeLaFenetre,
   FORMAT_DES_CONTENUS_DE_PROJET,
   type Intention,
   type EntreeEnScene,
+  type Catalogue,
   type SaveGame,
   type Scene,
   snapshotSave,
-  type RegleOptionnelleId,
-  type RuleValue,
   stepInteraction,
-  surchargerUneSaisie,
-  surchargesHorsPartie,
   VERBE_DE_CHOIX,
   VERBE_DE_REGLAGE,
   VERBE_DE_VALIDATION,
@@ -59,8 +56,8 @@ type Lancement = Parameters<typeof ouvrirLeLancement>[2];
 export const lignesDuJournal = (r: Resultat): string[] =>
   r.journal.flatMap((l) => { const t = redigerLEntree(l.de === 'journal' ? l.entree : l.evenement.entree); return t ? [t] : []; });
 
-/** Une partie ouverte par `ouvrirEnAuto`. `envoyer` joue une intention et en file les jetons ; `pomper` reprend les
- *  jetons en file et joue la fenêtre qui tient la main jusqu'à ce qu'il n'y ait plus rien à jouer. */
+/** Une partie ouverte par `ouvrirEnAuto`. `recevoir` et `envoyer` reprennent les jetons de chaque résultat avant de rendre
+ *  la main ; `pomper` joue la fenêtre qui tient la main jusqu'à ce qu'il n'y ait plus rien à jouer. */
 export interface PartieEnAuto {
   partie: PartieOuverte;
   recevoir: (r: Resultat) => void;
@@ -68,13 +65,6 @@ export interface PartieEnAuto {
   pomper: () => void;
   /** Joue le premier geste de la fenêtre qui tient la main que `choisi` retient (`fenetreDuJeu`), s'il y en a un. */
   jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void;
-}
-
-/** Pose hors partie les règles de la composition du roguelite (`JEU_DU_ROGUELITE`), aux `ecarts` près (une mesure qui compare le jeu avec et sans une règle), à la
- *  place des règles posées avant (`surchargerUneSaisie`) : le démarrage du roguelite, avant toute recrue. */
-export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, RuleValue>> = {}): void {
-  effacerLesSurcharges();
-  for (const [id, valeur] of Object.entries({ ...JEU_DU_ROGUELITE.composition.regles, ...ecarts })) surchargerUneSaisie(id as RegleOptionnelleId, valeur);
 }
 
 /** Le nombre de héros qu'engage chaque partie du roguelite, posé à son ouverture (`ouvrirLaPartieAuto`). MyEdO/game#4947 */
@@ -86,10 +76,10 @@ const MODIFICATIONS_DU_ROGUELITE = {
 } satisfies NonNullable<JeuOuvert['composition']['modifications']>;
 
 /** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251
- *  Sa composition : les règles optionnelles du noyau que le roguelite pose aussi hors partie à son démarrage
- *  (`poserLesReglesDuRoguelite`), sous lesquelles il calcule hors partie et chacune de ses parties s'ouvre
- *  (`ouvrirLaPartieAuto`) : création, combat, hameau et épreuve. MyEdO/game#4947.
- *  `creation-5e` : CRB 005, `src/noyau/creation/procedure.ts` ; `magie-vdm-incantation` : VDM 02 l.5-7,
+ *  Sa composition : le cœur de règles par défaut d'une partie neuve, que le joueur choisit avant son ouverture
+ *  (MyEdO/game#7000), et les règles optionnelles du noyau sous lesquelles chacune de ses parties s'ouvre : création,
+ *  combat, hameau et épreuve. MyEdO/game#4947.
+ *  `magie-vdm-incantation` : VDM 02 l.5-7,
  *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
  *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121 ;
  *  `interlude-avancement-par-endeavour` écartée : Grisefosse n'a pas d'intermède, ses héros montent au retour.
@@ -98,8 +88,9 @@ const MODIFICATIONS_DU_ROGUELITE = {
 export const JEU_DU_ROGUELITE = {
   id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
+    coeur: '5e',
     regles: {
-      'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
+      'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
       'interlude-avancement-par-endeavour': false,
     },
     modifications: MODIFICATIONS_DU_ROGUELITE,
@@ -127,14 +118,16 @@ export function reprendreLePilotage(): void {
 }
 const sansPersistance = (): void => {};
 
-/** La partie neuve, sur les scènes `scenesDeSejour` et la carte du hameau (`carteDuHameau`), ou rouverte, sa carte
- *  revenue de la save, avec son catalogue et ses dés. */
-export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[] } | { save: SaveGame }): PartieAuGroupe {
+/** La partie neuve sous le cœur de règles `coeur` (absent : celui du jeu), sur les scènes `scenesDeSejour` et la carte
+ *  du hameau (`carteDuHameau`) composée sous ce cœur, ou rouverte, sa carte revenue de la save, avec son catalogue et
+ *  ses dés. */
+export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[]; coeur?: unknown } | { save: SaveGame }): PartieAuGroupe {
   if ('save' in entree) return rouvrirLaSauvegarde(entree.save, JEU_DU_ROGUELITE, sansPersistance, 0, PILOTAGE);
-  const { graine, scenesDeSejour } = entree;
+  const { graine, scenesDeSejour, coeur } = entree;
+  const entrees = nouvellesEntrees({ graine, regles: JEU_DU_ROGUELITE.composition.regles, coeur, ...PILOTAGE });
   const campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
-  const worldMap = carteDuHameau(composerLeJeu(JEU_DU_ROGUELITE.composition));
-  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: JEU_DU_ROGUELITE.composition.regles, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap });
+  const worldMap = carteDuHameau(composerLeJeu({ ...JEU_DU_ROGUELITE.composition, ...(entrees.coeur ? { coeur: entrees.coeur } : {}) }));
+  return ouvrirAuGroupe(entrees, JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap });
 }
 
 /** L'instantané de la partie et des règles de son catalogue ouvert. */
@@ -173,10 +166,11 @@ function choixDuRoguelite(f: FenetreDuJeu, s: Jeu): Intention | null {
 const PLAFOND_DE_POMPE = 200;
 
 /** Ouvre la partie du noyau en cadence automatique à la graine `graine` sur ce que `lancement` construit
- *  (`ouvrirLeLancement`, `src/hote/partie.ts`), sous ce que déclare le roguelite (`JEU_DU_ROGUELITE`) sans contenu de projet, sous les règles
- *  posées hors partie (`surchargesHorsPartie`), que l'hôte compose dans son catalogue. */
-function ouvrirLaPartieAuto(graine: number, lancement: Lancement): PartieDuLancement {
-  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { ...JEU_DU_ROGUELITE, formatDuContenu: null }, lancement, () => {});
+ *  (`ouvrirLeLancement`, `src/hote/partie.ts`), sous ce que déclare le roguelite (`JEU_DU_ROGUELITE`) sans contenu de
+ *  projet, sous les règles et le cœur du catalogue `cat` de la partie d'où viennent ses héros. */
+function ouvrirLaPartieAuto(graine: number, lancement: Lancement, cat: Catalogue): PartieDuLancement {
+  const entrees = { graine, regles: cat.composition.regles, coeur: coeurDeLaPartie(cat), ...PILOTAGE };
+  return ouvrirLeLancement(entrees, { ...JEU_DU_ROGUELITE, formatDuContenu: null }, lancement, () => {});
 }
 
 /** Les lots que les héros ont laissés au sol pendant la rencontre (`LotAuSol` : on lâche ce qu'on tient en tombant
@@ -200,13 +194,14 @@ function ramasser(avant: readonly Combatant[], apres: Combatant[], auSol: readon
 type LieuDuCombat = Pick<CampsDuCombat, 'lumiere' | 'terrain' | 'lisiere'> & { lumiere: string };
 
 /** Joue le combat du `groupe` contre les créatures `ennemis` (ids du Bestiaire) à la graine `graine`, par la capacité
- *  commune de combat (`areneDuCombat`, `jouerLeCombat`) dans la partie ouverte (`ouvrirLaPartieAuto`), au `lieu` : sous
+ *  commune de combat (`areneDuCombat`, `jouerLeCombat`) dans la partie ouverte (`ouvrirLaPartieAuto`) sous le catalogue
+ *  `cat` de la partie du groupe, au `lieu` : sous
  *  sa lumière (id d'un `lightLevels`, sans laquelle le premier jour de l'arène tomberait de nuit), sur son terrain (id
  *  d'un terrain ; sans lui, celui de l'arène), entourée de sa lisière. La `victoire` octroie ce qu'elle porte au groupe vainqueur, qui reprend ce
  *  qu'il a laissé au sol (`ramasser`). */
-export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lieu: LieuDuCombat = { lumiere: 'jour' }, victoire?: FlowDeScene): IssueDuCombat {
+export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly string[], graine: number, cat: Catalogue, lieu: LieuDuCombat = { lumiere: 'jour' }, victoire?: FlowDeScene): IssueDuCombat {
   const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, lisiere: lieu.lisiere, victoire });
-  const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }));
+  const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }), cat);
   try {
     const issue = jouerLeCombat(o, [o.lancement], { choisir: choixDuRoguelite });
     return issue.issue === 'victoire' ? { ...issue, groupe: ramasser(groupe, issue.groupe, issue.auSol) } : issue;
@@ -273,10 +268,10 @@ export function ramassageDesLots(o: PartieAuGroupe): (close: RencontreClose) => 
  *  son entrée non repris (`jouerLeCombat`), le roguelite répondant aux choix sans défaut (`choixDuRoguelite`). */
 export const jouerLeCombatDansLaPartie = (o: PartieAuGroupe, entree: Resultat): IssueDuCombat => jouerLeCombat(o, [entree], { choisir: choixDuRoguelite });
 
-/** Ouvre la partie (`ouvrirLaPartieAuto`) et en file les jetons de son lancement ; chaque résultat reçu passe d'abord à
- *  `ecouter`. */
-export function ouvrirEnAuto(graine: number, lancement: Lancement, ecouter: (r: Resultat) => void = () => {}): PartieEnAuto {
-  const { partie, jetons, lancement: premier } = ouvrirLaPartieAuto(graine, lancement);
+/** Ouvre la partie (`ouvrirLaPartieAuto`) sous le catalogue `cat` et en reprend les jetons de son lancement ; chaque
+ *  résultat reçu passe d'abord à `ecouter`. */
+export function ouvrirEnAuto(graine: number, lancement: Lancement, cat: Catalogue, ecouter: (r: Resultat) => void = () => {}): PartieEnAuto {
+  const { partie, jetons, lancement: premier } = ouvrirLaPartieAuto(graine, lancement, cat);
   const pilote = piloterLaPartie({ partie, jetons }, ecouter);
   pilote.recevoir(premier);
   return pilote;
@@ -285,14 +280,21 @@ export function ouvrirEnAuto(graine: number, lancement: Lancement, ecouter: (r: 
 /** Le pilote des jetons et des fenêtres d'une partie ouverte. */
 export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r: Resultat) => void): PartieEnAuto {
   const file: number[] = [];
-  const recevoir = (r: Resultat) => { ecouter(r); file.push(...jetons.programmes(r).map((p) => p.id)); };
-  const vider = () => { while (file.length) recevoir(jetons.reprendre(file.shift()!)); };
+  let enVidage = false;
+  const recevoir = (r: Resultat) => {
+    ecouter(r);
+    file.push(...jetons.programmes(r).map((p) => p.id));
+    if (enVidage) return;
+    enVidage = true;
+    try {
+      while (file.length) recevoir(jetons.reprendre(file.shift()!));
+    } finally {
+      enVidage = false;
+    }
+  };
   const envoyer = (type: string, args: readonly unknown[]) => recevoir(partie.envoyer({ type, args } as unknown as Intention));
   const pomper = () => {
-    for (let n = 0; n < PLAFOND_DE_POMPE; n++) {
-      vider();
-      if (!jouerLaFenetre(partie, recevoir)) return;
-    }
+    for (let n = 0; n < PLAFOND_DE_POMPE && jouerLaFenetre(partie, recevoir); n++);
   };
   const jouerDansLaFenetre = (choisi: (g: GesteDuJeu) => boolean) => {
     const g = fenetreDuJeu(partie.etat() as never)?.gestes.find(choisi);

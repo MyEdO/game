@@ -14,9 +14,9 @@ describe('le comptoir de Lustrie', () => {
     const o = ouvrir(7);
     try {
       const etat = o.partie.etat();
-      expect(etat.catalogue.composition.regles).toMatchObject({
-        'creation-5e': true, 'voyage-etapes': true, 'interlude-avancement-par-endeavour': true,
-      });
+      expect([etat.catalogue.composition.coeur, etat.catalogue.composition.regles]).toMatchObject(['5e', {
+        'voyage-etapes': true, 'interlude-avancement-par-endeavour': true,
+      }]);
       expect(etat.party).toHaveLength(4);
       expect(etat.tenants[COLONIE]).toEqual({ compagnie: { id: etat.compagnieDuGroupe } });
       expect(etat.interlude?.weeks).toBe(1);

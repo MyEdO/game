@@ -94,7 +94,7 @@ export const refusDeDepart = (h: Heros): string | null => sejourDit(h) ?? (!vali
 
 const estUneRencontre = (t: TypeDeSalle): boolean => (RENCONTRES as readonly TypeDeSalle[]).includes(t);
 /** Le rang du héros à l'entrée d'une rencontre : celui où le joueur l'a placé, sinon celui du rôle de sa carrière. */
-export const rangDe = (h: Heros): Rang => h.rang ?? RANG_DU_ROLE[roleDe(h.c.career) ?? 'front'];
+export const rangDe = (e: PartieDuRoguelite, h: Heros): Rang => h.rang ?? RANG_DU_ROLE[roleDe(h.c.career, e.etat.catalogue) ?? 'front'];
 /** Place le héros `id` au rang `rang`. */
 export function placer(e: PartieDuRoguelite, id: string, rang: Rang): void {
   const h = heros(e, id);
@@ -176,7 +176,7 @@ function composerLeGroupe(e: PartieDuRoguelite, groupe: readonly Heros[]): void 
     for (const id of ids) e.envoyer({ type: NOM_DE_VERBE.engagerLeHeros, args: [id] });
   }
   for (const h of groupe) {
-    const rang = rangDe(h);
+    const rang = rangDe(e, h);
     if (!h.c.dead && h.c.rangDeCombat !== rang) e.envoyer({ type: NOM_DE_VERBE.affecterAuRang, args: [h.c.id, rang] });
   }
 }
@@ -268,10 +268,10 @@ export type ActionDeSalle = IdActionAJet | 'passer' | 'reposer';
 export const salleAChoisir = (e: PartieDuRoguelite): boolean => !!e.expedition?.salles[e.expedition.index]?.ouverte;
 
 /** Pourquoi le héros `h` ne peut pas tenter l'`action`, ou `null` s'il le peut. LDB 09 l.30 */
-export function refusDAction(h: Heros, action: IdActionAJet): string | null {
+export function refusDAction(e: PartieDuRoguelite, h: Heros, action: IdActionAJet): string | null {
   if (!valide(h)) return 'Hors de combat.';
   const { flux } = ACTIONS_A_JET[action].epreuve;
-  return voiesTentables(h.c, flux).length ? null : `Ne sait tenter ni ${partiesDuTest(flux).voies.join(' ni ')}.`;
+  return voiesTentables(h.c, flux).length ? null : `Ne sait tenter ni ${partiesDuTest(flux, e.etat.catalogue).voies.join(' ni ')}.`;
 }
 
 /** Visée du Test de l'action pour ce héros : sur la `voie` choisie parmi celles qu'il peut tenter (`voiesTentables`),
@@ -360,7 +360,7 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   const h = groupe.find((g) => g.c.id === herosId);
   if (!h) return 'Choisissez un héros du groupe.';
   const id = action as IdActionAJet;
-  const refus = refusDAction(h, id);
+  const refus = refusDAction(e, h, id);
   if (refus) return refus;
   const a = ACTIONS_A_JET[id];
   const avant = structuredClone(h.c);
@@ -370,7 +370,7 @@ export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, her
   if (refusDeSejour) noter(e, refusDeSejour);
   if ('refus' in r) return { titre: s.titre, lignes: r.journal.includes(r.refus) ? r.journal : [...r.journal, r.refus] };
   const { competence } = r;
-  const { difficulte } = partiesDuTest(a.epreuve.flux);
+  const { difficulte } = partiesDuTest(a.epreuve.flux, e.etat.catalogue);
   const nom = h.c.label;
   const victimes = [marques(avant, apres)].filter((v): v is Victime => !!v);
   const d = destinationCourante(e)!;

@@ -1,10 +1,11 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   acheter,
   acheterUneArmure,
   ameliorer,
   candidatsAuPalier,
   dieuDe,
+  identiteDuProfil,
   nouvellePartie,
   offresDeCarriere,
   panoplie,
@@ -14,34 +15,50 @@ import {
   PROFILS,
   ROLES,
   TAILLE_DU_GROUPE,
+  type Coeur,
   type PartieDuRoguelite,
   type Heros,
 } from './index';
-import { equipementManquant, porterAuNiveau, poserLesReglesDuRoguelite, progression } from '../noyau';
-import { pasDuPlan, planDe } from '../../../../src/noyau';
+import { equipementManquant, porterAuNiveau, progression } from '../noyau';
+import { carriereSousLEdition, coeurDeLaPartie, pasDuPlan, planDe } from '../../../../src/noyau';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
+import { duProfil } from './groupe.testkit';
 
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
-/** Une partie au relais `palier`, bâti par le jeu (`ameliorer`). */
-function auRelais(graine: number, palier: number): PartieDuRoguelite {
-  const e = nouvellePartie(graine);
+/** Une partie au relais `palier`, bâti par le jeu (`ameliorer`), sous le cœur `coeur` (absent : celui du jeu). */
+function auRelais(graine: number, palier: number, coeur?: Coeur): PartieDuRoguelite {
+  const e = nouvellePartie(graine, coeur);
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   for (let i = 0; i < palier; i++) expect(ameliorer(e, 'relais')).toBeNull();
   return e;
 }
 
 describe('recrues du relais', () => {
+  it.each(['4e', '5e'] as const)('sous le cœur %s, chaque profil du roster se recrute aux graines 1 à 5, dans sa carrière sous l’édition et son Talent d’identité', (coeur) => {
+    for (const graine of [1, 2, 3, 4, 5]) {
+      const e = nouvellePartie(graine, coeur);
+      try {
+        const cat = e.etat.catalogue;
+        expect(coeurDeLaPartie(cat)).toBe(coeur);
+        for (const p of PROFILS) {
+          const h = recrue(e, p);
+          expect(h.c.career, `${p.id} graine ${graine}`).toBe(carriereSousLEdition(p.id, cat));
+          expect(h.c.talents.some((t) => t.talentId === identiteDuProfil(p, cat).identite.talent.id), `${p.id} graine ${graine}`).toBe(true);
+        }
+      } finally { e.session.partie.fermer(); }
+    }
+  });
+
   it('une recrue de niveau 2 sort du noyau au niveau 2, son niveau 1 complété, sans PX restant', () => {
-    const h = recrue(nouvellePartie(3), profilDe('repurgateur'));
-    const o = offresDeCarriere(h);
+    const e = nouvellePartie(3);
+    const h = recrue(e, profilDe('repurgateur'));
+    const o = offresDeCarriere(e, h);
     expect(h.c.careerLevel).toBe(2);
     expect(h.c.xp ?? 0).toBe(0);
     expect(o.niveau).toBe(2);
     expect(o.suivant?.niveau).toBe(3);
     expect(progression({ ...h.c, careerLevel: 1 }).complet).toBe(true);
-    for (const k of ['capacite-de-combat', 'endurance', 'force-mentale'] as const) expect(h.c.charAdvances?.[k] ?? 0).toBeGreaterThanOrEqual(5);
+    for (const k of ['capacite-de-combat', 'initiative', 'force-mentale'] as const) expect(h.c.charAdvances?.[k] ?? 0).toBeGreaterThanOrEqual(5);
   });
 
   it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])(
@@ -50,7 +67,7 @@ describe('recrues du relais', () => {
       for (const palier of [0, 1, 2]) {
         const e = auRelais(graine, palier);
         try {
-          const roles = e.candidats.map((c) => roleDe(c.c.career));
+          const roles = e.candidats.map((c) => roleDe(c.c.career, e.etat.catalogue));
           expect(roles).toHaveLength(candidatsAuPalier(palier));
           expect(roles.length).toBeGreaterThanOrEqual(TAILLE_DU_GROUPE);
           expect(new Set(roles).size).toBe(Math.min(roles.length, Object.keys(ROLES).length));
@@ -67,8 +84,8 @@ describe('recrues du relais', () => {
     }
   });
 
-  it('l’Ingénieur s’engage au niveau 2, Artilleur, un pistolet et ses balles au set de tir', () => {
-    const h = recrue(nouvellePartie(4), profilDe('ingenieur'));
+  it('sous la 4e, l’Ingénieur s’engage au niveau 2, Artilleur, un pistolet et ses balles au set de tir', () => {
+    const h = recrue(nouvellePartie(4, '4e'), profilDe('ingenieur'));
     expect(h.c.careerLevel).toBe(2);
     expect(h.c.talents.some((t) => t.talentId === 'artilleur')).toBe(true);
     const tir = panoplie(h).tir;
@@ -76,8 +93,8 @@ describe('recrues du relais', () => {
     expect(tir?.munitions?.nombre).toBeGreaterThan(0);
   });
 
-  it('le Répurgateur reçoit l’équipement de son plan à son niveau, sans doublon, et tient une arme de tir munie', () => {
-    const e = nouvellePartie(6);
+  it('sous la 4e, le Répurgateur reçoit l’équipement de son plan à son niveau, sans doublon, et tient une arme de tir munie', () => {
+    const e = nouvellePartie(6, '4e');
     const profil = profilDe('repurgateur');
     for (let i = 0; i < 6; i++) {
       const h = recrue(e, profil);
@@ -97,8 +114,8 @@ describe('recrues du relais', () => {
     expect(panoplie(h).tir?.munitions?.nombre).toBeGreaterThan(0);
   });
 
-  it('le Tueur tient sa hache de carrière ; Maniement de deux armes acquis, sa meilleure autre arme à une main va en main secondaire', () => {
-    const e = auRelais(8, 1);
+  it('sous la 4e, le Tueur tient sa hache de carrière ; Maniement de deux armes acquis, sa meilleure autre arme à une main va en main secondaire', () => {
+    const e = auRelais(8, 1, '4e');
     expect(ameliorer(e, 'salle')).toBeNull();
     const h = recrue(e, profilDe('tueur'));
     const membre = () => e.heros(h.c.id)!.c;
@@ -116,7 +133,9 @@ describe('recrues du relais', () => {
     const colleges = PROFILS.filter((p) => p.role === 'lanceur');
     expect(colleges.map((p) => p.id).sort()).toEqual(['alchimiste', 'chamane', 'druide', 'hierophante', 'pyromancien', 'spirite']);
     for (const palier of [0, 1, 2]) expect(colleges.some((p) => p.relais === palier)).toBe(true);
-    const feu = voieDe('pyromancien', recrue(nouvellePartie(1), profilDe('pyromancien')).c)!;
+    const e = nouvellePartie(1);
+    const pyromancien = recrue(e, profilDe('pyromancien')).c;
+    const feu = voieDe(pyromancien.career, pyromancien, e.etat.catalogue)!;
     expect(feu).toMatchObject({ talent: 'magie-des-arcanes', spec: 'feu' });
     expect(feu.sorts.length).toBeGreaterThan(0);
     expect(feu.sorts).toEqual(pasDuPlan(planDe({ career: 'pyromancien' })!).flatMap(({ niveau, achat }) => (achat.genre === 'sort' ? [{ id: achat.id, niveau }] : [])));
@@ -125,7 +144,8 @@ describe('recrues du relais', () => {
   it('la compagnie de départ : le Soldat et la Nonne, puis deux autres carrières du relais 0 tirées sans doublon', () => {
     const compositions = new Set<string>();
     for (let graine = 1; graine <= 40; graine++) {
-      const carrieres = nouvellePartie(graine).roster.map((h) => h.c.career);
+      const e = nouvellePartie(graine);
+      const carrieres = e.roster.map((h) => PROFILS.find((p) => duProfil(e, p.id)(h))?.id);
       expect(carrieres).toHaveLength(4);
       expect(carrieres.slice(0, 2)).toEqual(['soldat', 'nonne']);
       expect(new Set(carrieres).size).toBe(4);
@@ -136,10 +156,11 @@ describe('recrues du relais', () => {
   });
 
   it('le bouclier du Soldat de la partie fixe coche une case de son niveau 1', () => {
-    const soldat = nouvellePartie(42).roster.find((h) => h.c.career === 'soldat')!;
+    const e = nouvellePartie(42);
+    const soldat = e.roster.find(duProfil(e, 'soldat'))!;
     expect(soldat.c.careerLevel).toBe(1);
     expect(soldat.c.items?.some((objet) => objet.trappingId === 'bouclier')).toBe(true);
-    expect(soldat.c.casesDeCarriere?.soldat?.[1]?.dotations).toHaveLength(1);
+    expect(soldat.c.casesDeCarriere?.[soldat.c.career!]?.[1]?.dotations).toHaveLength(1);
   });
 
   it('le Prêtre-guerrier tire son dieu parmi Sigmar, Ulric et Myrmidia ; son Béni et sa voie le suivent', () => {
@@ -149,8 +170,8 @@ describe('recrues du relais', () => {
       const h = recrue(e, profilDe('pretre-guerrier'));
       const dieu = dieuDe(h.c)!;
       dieux.add(dieu);
-      expect(voieDe(h.c.career, h.c)).toMatchObject({ talent: 'invocation', spec: dieu });
-      expect(voieDe(h.c.career, h.c)!.sorts.length).toBeGreaterThan(0);
+      expect(voieDe(h.c.career, h.c, e.etat.catalogue)).toMatchObject({ talent: 'invocation', spec: dieu });
+      expect(voieDe(h.c.career, h.c, e.etat.catalogue)!.sorts.length).toBeGreaterThan(0);
     }
     expect([...dieux].sort()).toEqual(['myrmidia', 'sigmar', 'ulric']);
   });
@@ -165,7 +186,7 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
     const h = recrue(e, profilDe(id));
     Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId));
     h.c.xp = 1000;
-    const voie = voieDe(id, h.c)!;
+    const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();
     return { e, h };
   }

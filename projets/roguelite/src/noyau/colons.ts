@@ -2,7 +2,7 @@
 import type { PartieDeLHote } from '../../../../src/hote/jouerLeJeu';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import {
-  brouillonDeLaPartie, buildHero, careersForSpecies, domainesEnVue, equiperDuPlan, especesOffertes, fabriqueLocale, lieuDuGroupe,
+  brouillonDeLaPartie, buildHero, careersForSpecies, carriereSousLEdition, domainesEnVue, equiperDuPlan, especesOffertes, fabriqueLocale, lieuDuGroupe,
   makeRNG, rangeesDuTirageDEspece, refusDeRenvoyer, remettreEtPorter, withCareer, withSpecies,
   type Catalogue, type Combatant, type DotationResolue, type FabriqueDId, type Id, type Partie, type RNG,
 } from '../../../../src/noyau';
@@ -60,7 +60,8 @@ function candidat(partie: Pick<Partie, 'leverLeBrouillon'>, cat: Catalogue, grai
     const offertes = careersForSpecies(espece, false, cat);
     const carrieres = RELAIS[poste].flatMap(({ id, poids, complement }) => {
       const faces = Object.entries(poids).find(([cle]) => cle === colonne)?.[1];
-      return faces && offertes.some((c) => c.id === id) ? [{ id, poids: faces, complement }] : [];
+      const sousLEdition = carriereSousLEdition(id, cat);
+      return faces && sousLEdition && offertes.some((c) => c.id === sousLEdition) ? [{ id: sousLEdition, poids: faces, complement }] : [];
     });
     return carrieres.length ? [{ espece, carrieres, poids: max - min + 1 }] : [];
   });
