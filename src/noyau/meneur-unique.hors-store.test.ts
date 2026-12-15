@@ -207,7 +207,7 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
 
   it('Talent porté par le héros AU SOL (premier du roster) : la paroi se refuse', () => {
     poser([hero('a', 0, [{ talentId: 'grimpeur', times: 1 }]), B_DEBOUT()], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
-    banc.getState().franchirLArete(SOMMET);
+    banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
     expect(banc.getState().pendingTest).toBeNull();
   });
@@ -220,7 +220,7 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
     projeterLesEtats(a, [...a.conditions, { id: 'inconscient', value: 1 }]);
     b.talents = [...(b.talents ?? []), { talentId: 'grimpeur', times: 1 }];
     poser([a, b], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
-    banc.getState().franchirLArete(SOMMET);
+    banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
     expect(banc.getState().pendingTest).toMatchObject({ actorId: b.id, sujet: { skill: { id: 'escalade' } } });
     setDesFixes(true);
@@ -233,14 +233,14 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
 
   it('meneur INCONSCIENT (8 Blessures) porteur du Talent : la paroi se refuse — il ne grimpe pas', () => {
     poser([A_INCONSCIENT([{ talentId: 'grimpeur', times: 1 }]), B_DEBOUT()], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
-    banc.getState().franchirLArete(SOMMET);
+    banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
     expect(banc.getState().pendingTest).toBeNull();
   });
 
   it('GROUPE ENTIER à terre : la paroi se refuse — aucun meneur n’est fabriqué pour grimper', () => {
     poser([hero('a', 0, [{ talentId: 'grimpeur', times: 1 }]), hero('b', 0, [{ talentId: 'grimpeur', times: 1 }])], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);
-    banc.getState().franchirLArete(SOMMET);
+    banc.getState().franchirLArete(SOMMET, 'escalade');
     expect(banc.getState().partyPos).toMatchObject(PIED);
     expect(banc.getState().pendingTest).toBeNull();
   });

@@ -47,7 +47,7 @@ describe('franchirLArete, escalade — aucun grimpeur (#1906)', () => {
     hero.wounds.current = 0;
     for (const climb of [{ kind: 'surface', requiresGrimpeur: true }, { kind: 'ladder' }] as WallClimb[]) {
       banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: foot, scene: cliffScene(climb), journal: [] });
-      expect(() => banc.getState().franchirLArete(top)).not.toThrow();
+      expect(() => banc.getState().franchirLArete(top, 'escalade')).not.toThrow();
       expect(banc.getState().refus?.texte).toBe(t('geste.refus.personne'));
       expect(banc.getState().partyPos).toEqual(foot);
     }
@@ -64,13 +64,13 @@ describe('franchirLArete, escalade — exploration', () => {
 
   it('échelle : le groupe monte au sommet (z-transition, sans Test)', () => {
     banc.setState({ scene: cliffScene({ kind: 'ladder' }), partyPos: foot });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(top);
   });
 
   it('paroi en montée : le groupe ne bouge qu’après la réussite du Test', () => {
     banc.setState({ scene: cliffScene({ kind: 'surface' }) });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(foot);
     resoudreLeTest(28, 2, true);
     expect(banc.getState().partyPos).toEqual(top);
@@ -79,7 +79,7 @@ describe('franchirLArete, escalade — exploration', () => {
 
   it('paroi en descente : le groupe reste au sommet sur un échec ordinaire', () => {
     banc.setState({ scene: cliffScene({ kind: 'surface' }), partyPos: top });
-    banc.getState().franchirLArete(foot);
+    banc.getState().franchirLArete(foot, 'escalade');
     resoudreLeTest(79, -3);
     expect(banc.getState().partyPos).toEqual(top);
     expect(chutesOuvertes()).toHaveLength(0);
@@ -87,7 +87,7 @@ describe('franchirLArete, escalade — exploration', () => {
 
   it('paroi en descente : le groupe atteint le pied sur une réussite', () => {
     banc.setState({ scene: cliffScene({ kind: 'surface' }), partyPos: top });
-    banc.getState().franchirLArete(foot);
+    banc.getState().franchirLArete(foot, 'escalade');
     expect(banc.getState().partyPos).toEqual(top);
     resoudreLeTest(28, 2, true);
     expect(banc.getState().partyPos).toEqual(foot);
@@ -96,7 +96,7 @@ describe('franchirLArete, escalade — exploration', () => {
 
   it('paroi exigeant Grimpeur, Talent absent : le groupe ne bouge pas (refus)', () => {
     banc.setState({ scene: cliffScene({ kind: 'surface', requiresGrimpeur: true }), partyPos: foot });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(foot);
   });
 
@@ -104,7 +104,7 @@ describe('franchirLArete, escalade — exploration', () => {
     const s = cliffScene({ kind: 'ladder' });
     s.walls = [{ x: 2, y: 1, side: 'N' }];
     banc.setState({ scene: s, partyPos: foot, journal: [] });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     expect(banc.getState().partyPos).toEqual(foot);
     const plan = planFranchissement(s, foot, top);
     if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
@@ -138,7 +138,7 @@ describe('franchirLArete, escalade — combat', () => {
 
   it('échelle : le héros actif monte, le Mouvement est consommé, l’Action NON (pas de Test)', () => {
     const { H } = setup({ kind: 'ladder' });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 2, y: 0 });
     expect(b.movementUsed).toBeGreaterThan(0); // ½ vitesse sur 4 m (LDB 15 l.55)
@@ -147,7 +147,7 @@ describe('franchirLArete, escalade — combat', () => {
 
   it('paroi : l’Action est consommée à l’ouverture, le héros monte à la réussite', () => {
     const { H } = setup({ kind: 'surface' });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject(foot);
     expect(b.acted).toBe(true);
@@ -158,7 +158,7 @@ describe('franchirLArete, escalade — combat', () => {
 
   it('paroi exigeant Grimpeur, Talent absent : le héros ne bouge pas', () => {
     const { H } = setup({ kind: 'surface', requiresGrimpeur: true });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 2, y: 1 });
     expect(b.acted).toBe(false);
@@ -170,7 +170,7 @@ describe('franchirLArete, escalade — combat', () => {
     const { H } = setup({ kind: 'surface', requiresGrimpeur: true });
     H.traits = [{ id: 'grimpant' }];
     banc.setState({ battle: { ...banc.getState().battle! } });
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     const b = banc.getState().battle!;
     const hc = b.combatants.find((c) => c.id === H.id)!;
     expect(hc.pos).toMatchObject({ x: 2, y: 0 });
@@ -182,7 +182,7 @@ describe('franchirLArete, escalade — combat', () => {
   it('un échec à −4 DR en montée depuis le pied laisse le héros au sol sans dé de dégâts', () => {
     const { H } = setup({ kind: 'surface' });
     const before = H.wounds.current;
-    banc.getState().franchirLArete(top);
+    banc.getState().franchirLArete(top, 'escalade');
     resoudreLeTest(84, -4);
     const grimpeur = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(grimpeur.pos).toMatchObject(foot);
@@ -201,7 +201,7 @@ describe('franchirLArete, escalade — combat', () => {
     const { H } = setup({ kind: 'surface' }, top);
     if (doigts) H.traumas = [{ uid: 'doigt', label: 'Doigt amputé', traumaId: 'doigt-ampute', location: 'brasG', count: doigts }];
     const before = H.wounds.current;
-    banc.getState().franchirLArete(foot);
+    banc.getState().franchirLArete(foot, 'escalade');
     expect(H.pos).toMatchObject(top);
     resoudreLeTest(de, sl);
     if (chute) {
@@ -231,7 +231,7 @@ describe('franchirLArete, escalade — combat', () => {
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, combatants: [...battle.combatants, allie] } });
 
-    banc.getState().franchirLArete(arrivee);
+    banc.getState().franchirLArete(arrivee, 'escalade');
     const pc = banc.getState().pendingCascade;
     expect(pc?.participants[pc.cursor]?.stake).toMatchObject({ key: { kind: 'escalade-test-sans-chute' } });
     resoudreLeTest(84, -4);
@@ -243,7 +243,7 @@ describe('franchirLArete, escalade — combat', () => {
   it('règle maison désactivée : un échec à −4 DR laisse le héros au sommet', () => {
     banc.recomposer(catalogueDeTest({ ...livreDe(banc.getState().catalogue), regles: { 'escalade-chute-sur-echec': false } }));
     const { H } = setup({ kind: 'surface' }, top);
-    banc.getState().franchirLArete(foot);
+    banc.getState().franchirLArete(foot, 'escalade');
     resoudreLeTest(84, -4);
     expect(H.pos).toMatchObject(top);
     expect(chutesOuvertes()).toHaveLength(0);

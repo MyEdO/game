@@ -17,7 +17,7 @@
  * guilde hostile à la ligue. Compagnies posées et ralliées par les ops du monde d'un Flow de scène (plan § 3.2).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
+import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre, type RencontreJouee } from './tour';
@@ -45,6 +45,7 @@ import type { WorldMap } from '../noyau/worldMap';
 import type { Scene } from '../noyau/monde/scene';
 import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
+import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 const LIEUX = [A, B, C, D, E];
@@ -84,24 +85,25 @@ beforeAll(() => {
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
 /** Crée la compagnie `label` pilotée sous le profil `profil`, les conquérants par défaut, ou non pilotée (`null`), y
- *  recrute `n` membres `<prefixe>1` à `<prefixe>n`, cinq par défaut, la pose à `lieu` et la rallie à `faction`, par les ops
+ *  recrute `n` membres `<prefixe>1` à `<prefixe>n`, cinq par défaut, tirés sous `sous` (`engage`), la pose à `lieu` et la rallie à `faction`, par les ops
  *  du monde d'un Flow de la scène courante. */
-function poser(o: PartieOuverte, label: string, prefixe: string, lieu: string, faction: string, profil: string | null = 'conquerants', n = 5): string {
+function poser(o: PartieOuverte, label: string, prefixe: string, lieu: string, faction: string, profil: string | null = 'conquerants', n = 5, sous?: Catalogue): string {
   o.partie.etat().creerLaCompagnie(label, profil ?? undefined);
   const { compagnies } = o.partie.etat();
   const id = compagnies[compagnies.length - 1].id;
-  for (let i = 1; i <= n; i++) o.partie.etat().recruterLeHeros(engage(`${prefixe}${i}`), id);
+  for (let i = 1; i <= n; i++) o.partie.etat().recruterLeHeros(engage(`${prefixe}${i}`, undefined, sous), id);
   const ops = [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }] as GameOp[];
   o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });
   return id;
 }
 
-/** La partie du jeu `jeu` lancée sur la carte à la cadence `cadence`, le groupe vide : G1 (guilde) en B, G2 (guilde) en
+/** La partie du jeu `jeu` lancée sur la carte à la cadence `cadence`, sous l'entrée de cœur `coeur`, qui tire ses recrues, le groupe vide : G1 (guilde) en B, G2 (guilde) en
  *  A, L1 (ligue) en E. */
-function partieDuTour(graine: number = ENTREES.graine, jeu: JeuOuvert<Livre> = JEU, cadence: 'auto' | 'manuel' = ENTREES.cadence) {
+function partieDuTour(graine: number = ENTREES.graine, jeu: JeuOuvert<Livre> = JEU, cadence: 'auto' | 'manuel' = ENTREES.cadence, coeur?: EntreesDeLEntete['coeur']) {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-  const o = ouvrirLeLancement({ ...ENTREES, graine, cadence }, jeu, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-  return { o, g1: poser(o, 'Guilde 1', 'g', B, GUILDE), g2: poser(o, 'Guilde 2', 'h', A, GUILDE), l1: poser(o, 'Ligue 1', 'l', E, LIGUE) };
+  const o = ouvrirLeLancement({ ...ENTREES, graine, cadence, ...(coeur ? { coeur } : {}) }, jeu, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  const sous = coeur && o.partie.etat().catalogue;
+  return { o, g1: poser(o, 'Guilde 1', 'g', B, GUILDE, undefined, undefined, sous), g2: poser(o, 'Guilde 2', 'h', A, GUILDE, undefined, undefined, sous), l1: poser(o, 'Ligue 1', 'l', E, LIGUE, undefined, undefined, sous) };
 }
 
 /** Ce que le monde de `o` garde d'un tour : compagnies, possessions, tenants, tour, scène et prochain id. */
@@ -191,6 +193,23 @@ describe('le tour de campagne joué par l’hôte à zéro siège (MyEdO/game#57
       o.partie.fermer();
       autre.o.partie.fermer();
       rouverte?.partie.fermer();
+    }
+  });
+});
+
+describe('la partie dérivée d’une rencontre (#6167)', () => {
+  it('d’un monde ouvert sous le cœur 5e, s’ouvre sous le cœur 5e', () => {
+    const { o } = partieDuTour(ENTREES.graine, JEU, ENTREES.cadence, '5e');
+    let derivee: PartieOuverte | null = null;
+    try {
+      jouerLeTourDeCampagne(o, JEU);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      expect(o.partie.etat().tourDeCampagne?.rencontres, 'témoin : la rencontre attend').toHaveLength(1);
+      derivee = ouvrirLaRencontre(o, JEU);
+      expect(coeurDeLaPartie(derivee.partie.etat().catalogue)).toBe('5e');
+    } finally {
+      derivee?.partie.fermer();
+      o.partie.fermer();
     }
   });
 });

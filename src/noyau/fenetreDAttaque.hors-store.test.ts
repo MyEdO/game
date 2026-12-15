@@ -8,7 +8,7 @@ import { creerPartie, etatInitialDuJeu, fenetreDAttaque, LOCALISATIONS_DE_COUP, 
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
-import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, coeurDeLaPartie, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { montantAffiche } from '../engine/types';
 import { t } from '../i18n';
@@ -133,7 +133,8 @@ it.each<[string, Catalogue, boolean, { id: string; unite?: string; n?: number }]
 ])('l’issue du coup manqué dit le gain de la cible d’après ses faits, %s (LDB 13 l.123 ; CRB 037 l.11)', (_nom, catalogue, parade, attendue) => {
   const entrees: EntreesDeLaPartie = { ...ENTREES, catalogue };
   const ouverture = creerPartie(etatInitialDuJeu(), entrees);
-  ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  const heros = coeurDeLaPartie(catalogue) === '5e' ? { ...heroDuDuel(), progression: '5e' as const } : heroDuDuel();
+  ouverture.lancer({ party: [heros], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();

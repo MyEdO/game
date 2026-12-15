@@ -386,7 +386,9 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
 
 describe('le journal rédige le Round d’un Test étendu, par son test et sa phase (#6921 ; LDB 12 l.174 ; CRB 076 l.113)', () => {
   const porteur = fixtureText('Ada');
-  const [arbalete, gobelin, kurt, dome, dague, pierre, serrure] = ['Arbalète', 'Gobelin', 'Kurt', 'Dôme', 'Dague', 'Pierre', 'Serrure'].map((nom) => fixtureText(nom));
+  const [arbalete, gobelin, kurt, dome, dague, pierre, serrure, debris, remous, rats, cartes, mouette] = [
+    'Arbalète', 'Gobelin', 'Kurt', 'Dôme', 'Dague', 'Pierre', 'Serrure', 'Débris', 'Remous', 'Rats', 'Cartes', 'La Mouette',
+  ].map((nom) => fixtureText(nom));
 
   it('chaque phase de chaque test a sa phrase, et la rupture est au ton de l’échec', () => {
     const cas: [EntreeDuJournal, string, 'neutre' | 'echec'][] = [
@@ -416,6 +418,21 @@ describe('le journal rédige le Round d’un Test étendu, par son test et sa ph
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 2, cible: 6 }, 'Serrure : DR cumulé 2 / 6.', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 7, cible: 6 }, 'Serrure : réussi (DR cumulé 7 / 6).', 'neutre'],
       [{ sorte: 'etendu', test: 'scene', objet: serrure, cumul: 3, cible: 6, echoue: true }, 'Serrure : échoué (DR cumulé 3 / 6).', 'echec'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 3, cible: 6 }, 'Débris : le dégagement progresse (3/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 6, cible: 6 }, 'Débris : le dégagement progresse (6/6 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'degagement', objet: debris, cumul: 0, cible: 6, echoue: true }, 'Débris : le dégagement échoue, il repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 4, cible: 10 }, 'Remous : évasion 4/10 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 11, cible: 10 }, "Remous : le navire s'en arrache (11/10 DR).", 'neutre'],
+      [{ sorte: 'etendu', test: 'evasion', objet: remous, cumul: 0, cible: 10, echoue: true }, "Remous : l'évasion échoue, elle repart de zéro.", 'echec'],
+      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 7, cible: 10 }, 'Rats : la purge avance (7/10 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 10, cible: 10 }, 'Rats : la vermine est exterminée (10/10 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'extermination', objet: rats, cumul: 0, cible: 10, echoue: true }, 'Rats : la purge échoue, elle repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 2, cible: 4 }, 'Cartes : 2/4 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 4, cible: 4 }, 'Cartes : achevée (4/4 DR).', 'neutre'],
+      [{ sorte: 'etendu', test: 'activite', objet: cartes, cumul: 0, cible: 4, echoue: true }, 'Cartes : manquée, le cumul repart de zéro.', 'echec'],
+      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 5, cible: 80 }, 'La Mouette : voile improvisée, 5/80 DR.', 'neutre'],
+      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 80, cible: 80 }, 'L’équipage a installé une voile improvisée.', 'neutre'],
+      [{ sorte: 'etendu', test: 'voile', objet: mouette, cumul: 0, cible: 80, echoue: true }, "La Mouette : l'installation de la voile improvisée échoue, elle repart de zéro.", 'echec'],
     ];
     expect(cas.map(([e]) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual(cas.map(([, phrase, ton]) => [phrase, ton]));
   });

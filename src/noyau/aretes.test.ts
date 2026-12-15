@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, decorBoiteDeTest, structureDeTest } from './monde/sceneCatalogue.testkit';
-import { edgeOf, emptyScene, type Scene, type WallSeg } from './monde/scene';
+import { edgeOf, emptyScene, escaladeDuPas, heightAt, type Scene, type WallClimb, type WallSeg } from './monde/scene';
 import type { RoomPortal } from './monde/roomPortals';
 import { cloisons, piece } from './pieces.fixture';
-import type { BattleState } from './etat';
-import type { Combatant } from '../engine/types';
+import { planFranchissement } from './fallMove';
 import {
   aretesUtilisables,
+  capacitesDuPas,
   caseOpposee,
   casesADenivele,
   libellePortail,
-  PRIORITE_ARETES,
   type AreteUtilisable,
   type ContexteAretes,
 } from './aretes';
@@ -22,21 +21,15 @@ const CAT = catalogueDeTest({
   'props.json': [{ ...decorBoiteDeTest('brasero'), solid: true }],
 });
 
-// PARITÉ DÉRIVEUR ⇄ PEINTRE (#1687, lot 1b-1) — chaque banc reprend la scène du banc de rendu
-// correspondant (`escalade-et-chute-par-l-arete.test.tsx`, `structure-par-l-arete.test.tsx`,
-// `AreteOverlay.test.tsx` : leurs fabriques sont locales, elles sont donc reconstruites ici à
-// l'identique) et exige du dériveur la MÊME sélection, sans aucune géométrie d'écran : aucun rendu
-// dans ce fichier.
-
-/** Escalade : une arête grimpable en (1,1,E) — la case d'en face (2,1) est 4 m plus
- *  haut — et une seconde en (3,3,E), que rien ne borde. */
-function scèneGrimpable(): Scene {
+/** Escalade : une arête grimpable `climb` en (1,1,E) — la case d'en face (2,1) est 4 m plus
+ *  haut — et une échelle de plain-pied en (3,3,E). */
+function scèneGrimpable(climb: WallClimb = { kind: 'surface' }): Scene {
   const s = emptyScene('scene-test', 5, 4, CAT);
   const h = new Array(5 * 4).fill(0) as number[];
   h[1 * 5 + 2] = 4;
   s.layers[0].height = h;
   s.walls = [
-    { x: 1, y: 1, side: 'E', climb: { kind: 'surface' } },
+    { x: 1, y: 1, side: 'E', climb },
     { x: 3, y: 3, side: 'E', climb: { kind: 'ladder' } },
   ];
   return s;
@@ -51,18 +44,6 @@ function scèneDeFalaise(): Scene {
   s.layers[0].height = h;
   return s;
 }
-
-/** `structure-par-l-arete.test.tsx` : une fortification d'arête en (1,1,E). */
-function scèneFortifiée(): Scene {
-  const s = emptyScene('scene-test', 5, 4, CAT);
-  s.walls = [{ x: 1, y: 1, side: 'E', structure: 'mur-a-ossature-en-bois' }];
-  return s;
-}
-
-const ID_MUR = 'structure-1-1-E-0';
-const mur = { id: ID_MUR, label: 'Mur à ossature en bois' } as unknown as Combatant;
-const bataille = (combatants: Combatant[]): BattleState =>
-  ({ combatants, order: [], turn: 0 } as unknown as BattleState);
 
 /** Deux pièces d'une case, (1,1) et (2,1), reliées par l'arête (1,1,E) — `seuil` absent = passage ;
  *  les trois autres côtés de la première sont murés, son seul accès est donc celui-là. */
@@ -108,10 +89,9 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     });
   });
 
-  it('ESCALADE : depuis la case HAUTE, le même geste descend — et le libellé le dit', () => {
-    // Le haut de la paroi borde le vide de trois côtés : ces cardinaux descendants offrent une CHUTE
-    // (le quatrième, vers (1,1), porte l'arête grimpable — `planFranchissement` s'y refuse). Gestes distincts
-    // sur arêtes distinctes : la priorité n'a rien à départager ici.
+  it('ESCALADE : depuis la case HAUTE, l’arête grimpable offre la chute à dessein ET la descente en escalade (LDB 15 l.82)', () => {
+    // Le haut de la paroi borde le vide de trois côtés, qui offrent la chute ; le quatrième, vers (1,1), porte l'arête
+    // grimpable : ses deux gestes déplaçants sortent, au choix du joueur.
     const aretes = aretesUtilisables({
       catalogue: CAT,
       scene: scèneGrimpable(),
@@ -119,12 +99,11 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
       controleur: { x: 2, y: 1, z: 0 },
       activeZ: 0,
     });
-    const arete = aretes.find((a) => a.capacite === 'escalade')!;
 
-    expect(arete.libelle).toBe('Descendre en escalade');
-    expect(arete.ancrage).toEqual({ x: 2, y: 1, z: 0 });
-    expect(aretes.filter((a) => a.capacite === 'chute').map((a) => a.cle))
-      .toEqual(['2,1,E,0', '2,2,N,0', '2,1,N,0']);
+    expect(aretes.filter((a) => a.cle === '1,1,E,0').map((a) => [a.capacite, a.libelle, a.ancrage]))
+      .toEqual([['chute', 'Sauter en bas (4 m)', { x: 2, y: 1, z: 0 }], ['escalade', 'Descendre en escalade', { x: 2, y: 1, z: 0 }]]);
+    expect(aretes.filter((a) => a.cle !== '1,1,E,0').map((a) => [a.capacite, a.cle]))
+      .toEqual([['chute', '2,1,E,0'], ['chute', '2,2,N,0'], ['chute', '2,1,N,0']]);
   });
 
   it('ESCALADE : un contrôleur qui ne borde aucune arête grimpable n’offre rien', () => {
@@ -154,38 +133,6 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
       ancrage: { x: 2, y: 0, z: 0 },
       libelle: 'Sauter en bas (4 m)',
     });
-  });
-
-  it('STRUCTURE : l’arête fortifiée ENRÔLÉE en combat, nommée par son Combattant et ancrée sur la case du MUR', () => {
-    const aretes = aretesUtilisables({
-      catalogue: CAT,
-      scene: scèneFortifiée(),
-      visible: VU_11,
-      controleur: { x: 0, y: 1, z: 0 },
-      activeZ: 0,
-      battle: bataille([mur]),
-    });
-
-    expect(aretes).toEqual([{
-      cle: '1,1,E,0',
-      x: 1, y: 1, side: 'E', z: 0,
-      capacite: 'structure',
-      // La case du mur (`Combatant.pos` de la Structure), jamais celle du frappeur en (0,1) : le geste
-      // est le clic du jeton, et la prise se projette au lift du mur.
-      ancrage: { x: 1, y: 1, z: 0 },
-      libelle: 'Mur à ossature en bois',
-      cid: ID_MUR,
-    }]);
-  });
-
-  it('STRUCTURE : aucune arête sans Combattant qui la tienne, hors combat, ou hors de mon tour', () => {
-    const ctx = { scene: scèneFortifiée(), visible: VU_11, controleur: { x: 0, y: 1, z: 0 }, activeZ: 0 };
-    expect(aretesUtilisables({ ...ctx, catalogue: CAT, battle: bataille([]) })).toEqual([]);
-    expect(aretesUtilisables({ ...ctx, catalogue: CAT }), 'hors combat, la structure n’est pas une cible').toEqual([]);
-    expect(
-      aretesUtilisables({ ...ctx, catalogue: CAT, controleur: null, battle: bataille([mur]) }),
-      'sans héros en main (hors de mon tour), une enceinte ne se frappe pas',
-    ).toEqual([]);
   });
 
   it('PORTE : l’accès de la pièce du contrôleur, ancré sur la case de départ', () => {
@@ -233,36 +180,18 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     expect(libellePortail(passage)).toBe('Passage vers une autre pièce');
   });
 
-  it('PRIORITÉ : une arête à la fois porte et fortification enrôlée sort UNE fois, en structure', () => {
-    const ctx = {
-      scene: scèneÀDeuxPièces({ x: 1, y: 1, side: 'E', door: true, closed: false, structure: 'mur-a-ossature-en-bois' }),
-      visible: VU_11,
-      controleur: { x: 1, y: 1, z: 0 },
-      activeZ: 0,
-    };
-    expect(aretesUtilisables({ ...ctx, catalogue: CAT }).map((a) => a.capacite), 'hors combat, la même arête est une porte').toEqual(['porte']);
+  it('PRIORITÉ : une porte fermée franchissable au bord d’un dénivelé offre la chute, qui masque la porte', () => {
+    const scene = emptyScene('scene-test', 4, 3, CAT);
+    scene.layers[0].height = Array.from({ length: 12 }, (_, i) => (i === 1 * 4 + 1 ? 4 : 0));
+    scene.effectZones = [piece('chambre', 1, 1)];
+    scene.walls = [
+      { x: 1, y: 1, side: 'E', door: true, closed: true, structure: 'mur-a-ossature-en-bois', crossable: true, allege: 1 },
+      ...cloisons(1, 1, ['N', 'S', 'O']),
+    ];
+    const ctx = { scene, catalogue: CAT, visible: VU_11, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 };
 
-    const aretes = aretesUtilisables({ ...ctx, catalogue: CAT, battle: bataille([mur]) });
-    expect(aretes, 'la même arête ne peut offrir qu’un geste').toHaveLength(1);
-    expect(aretes[0].capacite).toBe('structure');
-    expect(aretes[0].cid).toBe(ID_MUR);
-  });
-
-  it('PRIORITÉ : deux arêtes DISTINCTES sortent dans l’ordre déclaré, la plus forte d’abord', () => {
-    const scene = scèneGrimpable();
-    scene.walls = [...scene.walls!, { x: 1, y: 1, side: 'N', structure: 'mur-a-ossature-en-bois' }];
-
-    const aretes = aretesUtilisables({
-      catalogue: CAT,
-      scene,
-      visible: new Set(['1,1,0', '2,1,0', '1,0,0']),
-      controleur: { x: 1, y: 1, z: 0 },
-      activeZ: 0,
-      battle: bataille([{ id: 'structure-1-1-N-0', label: 'Mur à ossature en bois' } as unknown as Combatant]),
-    });
-
-    expect(aretes.map((a) => a.capacite)).toEqual(['structure', 'escalade']);
-    expect(PRIORITE_ARETES.indexOf('structure')).toBeLessThan(PRIORITE_ARETES.indexOf('escalade'));
+    expect(aretesUtilisables(ctx, ['porte']).map((a) => [a.capacite, a.cle]), 'l’arête porte aussi la porte').toEqual([['porte', '1,1,E,0']]);
+    expect(aretesUtilisables(ctx).map((a) => [a.capacite, a.cle])).toEqual([['chute', '1,1,E,0']]);
   });
 
   it('CAPACITÉS NOMMÉES : la dérivation se borne à celles qu’on lui nomme, dans l’ordre de priorité', () => {
@@ -326,21 +255,19 @@ describe('aretesUtilisables — le dériveur d’arêtes rend ce que les overlay
     const rien = new Set<string>();
     expect(aretesUtilisables({ catalogue: CAT, scene: scèneGrimpable(), visible: rien, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 })).toEqual([]);
     expect(aretesUtilisables({ catalogue: CAT, scene: scèneDeFalaise(), visible: rien, controleur: { x: 2, y: 0, z: 0 }, activeZ: 0 })).toEqual([]);
-    expect(aretesUtilisables({ catalogue: CAT, scene: scèneFortifiée(), visible: rien, controleur: null, activeZ: 0, battle: bataille([mur]) })).toEqual([]);
     expect(aretesUtilisables({ catalogue: CAT, scene: scèneÀDeuxPièces(), visible: rien, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 })).toEqual([]);
   });
 });
 
 /** Un contexte par capacité, bâti des MÊMES fabriques que les bancs ci-dessus : la population
- *  mesurée est celle des quatre dériveurs réels, jamais une arête forgée à la main. */
+ *  mesurée est celle des dériveurs réels, jamais une arête forgée à la main. */
 const CONTEXTES: ReadonlyArray<readonly [string, ContexteAretes]> = [
   ['escalade', { scene: scèneGrimpable(), visible: VU_11, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 }],
   ['chute', { scene: scèneDeFalaise(), visible: new Set(['2,0,0', '2,1,0']), controleur: { x: 2, y: 0, z: 0 }, activeZ: 0 }],
-  ['structure', { scene: scèneFortifiée(), visible: VU_11, controleur: { x: 0, y: 1, z: 0 }, activeZ: 0, battle: bataille([mur]) }],
   ['porte', { scene: scèneÀDeuxPièces(), visible: VU_11, controleur: { x: 1, y: 1, z: 0 }, activeZ: 0 }],
 ];
 
-describe('caseOpposee — l’ancrage BORDE l’arête, sur les quatre dériveurs', () => {
+describe('caseOpposee — l’ancrage BORDE l’arête, sur chaque dériveur', () => {
   it.each(CONTEXTES)('%s : l’ancrage et la case d’en face sont les deux cases que l’arête sépare', (capacite, ctx) => {
     const aretes = aretesUtilisables({ ...ctx, catalogue: CAT }).filter((a) => a.capacite === capacite);
     expect(aretes, 'le contexte offre bien cette capacité').toHaveLength(1);
@@ -362,5 +289,57 @@ describe('caseOpposee — l’ancrage BORDE l’arête, sur les quatre dériveur
       libelle: 'Escalader',
     } as AreteUtilisable;
     expect(() => caseOpposee(horsSujet)).toThrow(/\(4,3\).*1,1,E,0/);
+  });
+});
+
+/** Le piège de la paroi (géométrie de `combat-naval` (14,4)) : un pont (1,2) à 1,95 m et un château (1,1) à 5,6 m, à la
+ *  couche 1, reliés par une échelle ; sous le château, une cale praticable à −2 m, à la couche 0. */
+function scèneDuChateau(): Scene {
+  const s = emptyScene('scene-test', 3, 3, CAT);
+  const plancher = s.layers[0].tiles[0];
+  s.layers[0].height = Array.from({ length: 9 }, (_, i) => (i === 1 * 3 + 1 ? -2 : 0));
+  s.layers.push({
+    z: 1,
+    tiles: Array.from({ length: 9 }, (_, i) => (i === 1 * 3 + 1 || i === 2 * 3 + 1 ? plancher : 'vide')),
+    height: Array.from({ length: 9 }, (_, i) => (i === 1 * 3 + 1 ? 5.6 : i === 2 * 3 + 1 ? 1.95 : 0)),
+  });
+  s.walls = [{ x: 1, y: 2, side: 'N', z: 1, climb: { kind: 'ladder' } }];
+  return s;
+}
+
+describe('capacitesDuPas — du haut d’une escalade, l’escalade ou la chute à dessein ; du bas, l’escalade seule (LDB 15 l.53-57, l.82 ; CRB 032 l.13, l.41-43)', () => {
+  const haut = { x: 2, y: 1, z: 0 };
+  const bas = { x: 1, y: 1, z: 0 };
+
+  it.each([{ kind: 'ladder' }, { kind: 'surface' }] as WallClimb[])('$kind : en haut [chute, escalade], en bas [escalade]', (climb) => {
+    const scene = scèneGrimpable(climb);
+    expect(capacitesDuPas(scene, haut, bas)).toEqual(['chute', 'escalade']);
+    expect(capacitesDuPas(scene, bas, haut)).toEqual(['escalade']);
+  });
+
+  it('la chute atterrit à l’arrivée de l’escalade, de l’écart de leurs sols', () => {
+    const scene = scèneGrimpable();
+    const arrivee = escaladeDuPas(scene, haut, bas, CAT)!.arrivee;
+    expect(planFranchissement(scene, haut, bas, CAT)).toEqual({
+      kind: 'fall', to: { ...arrivee, z: arrivee.z ?? 0 }, metres: heightAt(scene, haut.x, haut.y, haut.z) - heightAt(scene, arrivee.x, arrivee.y, arrivee.z ?? 0),
+    });
+  });
+
+  it('une échelle de plain-pied n’offre que l’escalade', () => {
+    const scene = scèneGrimpable();
+    expect(capacitesDuPas(scene, { x: 3, y: 3, z: 0 }, { x: 4, y: 3, z: 0 })).toEqual(['escalade']);
+    expect(capacitesDuPas(scene, { x: 4, y: 3, z: 0 }, { x: 3, y: 3, z: 0 })).toEqual(['escalade']);
+  });
+
+  it('du pont, l’échelle qui monte au château ne s’ouvre jamais sur la cale d’en dessous ; du château, la chute jusqu’au pont', () => {
+    const scene = scèneDuChateau();
+    const pont = { x: 1, y: 2, z: 1 };
+    const chateau = { x: 1, y: 1, z: 1 };
+    expect(capacitesDuPas(scene, pont, chateau)).toEqual(['escalade']);
+    expect(planFranchissement(scene, pont, chateau, CAT).kind).toBe('none');
+    expect(capacitesDuPas(scene, chateau, pont)).toEqual(['chute', 'escalade']);
+    const plan = planFranchissement(scene, chateau, pont, CAT);
+    expect(plan).toMatchObject({ kind: 'fall', to: pont });
+    expect(plan.kind === 'fall' && plan.metres).toBeCloseTo(3.65);
   });
 });

@@ -12,6 +12,7 @@ import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { snapshotSave, packHouseRules, unpackHouseRules } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -31,7 +32,7 @@ export function buildDeLaCoop(): string {
 export const LOCALES_AU_CLIENT = ['localIntent', 'dispelCarrierId', 'refus', 'tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'offreLesPretires', 'richesseDeDepartDeCompagnie', 'profilsDeCompagnie', 'reglageDuTour'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** L'instantané coop de `etat` (spec coop §3, spec v2 §5) : les clés de la sauvegarde (`snapshotSave`), le paquet de
- *  campagne réduit à son stub (`campaignDoc` porte ses scènes), les règles maison de son catalogue et la cadence de table de l'hôte.
+ *  campagne réduit à son stub (`campaignDoc` porte ses scènes), les règles maison et le cœur de règles de son catalogue et la cadence de table de l'hôte.
  *  Les clés `LOCALES_AU_CLIENT` restent au client. `buildDeLaCoop` porte la compatibilité de l'instantané. */
 export function instantaneDeLaCoop(etat: EtatDeJeu & CatalogueDeLaPartie): Record<string, unknown> {
   const data = snapshotSave(etat, 'net').data as unknown as Record<string, unknown>;
@@ -41,7 +42,7 @@ export function instantaneDeLaCoop(etat: EtatDeJeu & CatalogueDeLaPartie): Recor
     : null;
   data.pendingCampaign = stub;
   for (const k of LOCALES_AU_CLIENT) delete data[k];
-  return packHouseRules({ ...data, cadenceHote: cadence() }, etat.catalogue.composition.regles);
+  return packHouseRules({ ...data, cadenceHote: cadence() }, etat.catalogue.composition.regles, coeurDeLaPartie(etat.catalogue));
 }
 
 /** Un instantané appliqué : l'état de jeu de l'invité, et ce que sa couture en tire pour son interface. */
@@ -54,7 +55,7 @@ export interface InstantaneApplique {
 }
 
 /** Applique l'instantané `data` à l'état `mien` d'un invité : l'état de jeu de l'hôte est posé sur l'état initial du
- *  jeu, sans ses règles maison, que l'hôte de l'invité compose dans son catalogue (`unpackHouseRules`), le paquet de campagne
+ *  jeu, sans ses règles maison ni son cœur de règles, que l'hôte de l'invité compose dans son catalogue (`unpackHouseRules`), le paquet de campagne
  *  re-dérivé (`reposerPaquetDeCampagne`), et l'invité garde son identité réseau (mode, siège, liaison),
  *  `LOCALES_AU_CLIENT`, et son écran « créateur » pendant la composition d'équipe de l'hôte. La cadence reçue décrit le pilotage décidé par l'hôte. La préférence du joueur conserve
  *  sa valeur. */

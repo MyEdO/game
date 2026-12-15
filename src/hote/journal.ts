@@ -126,19 +126,15 @@ export function redigerSansRattache(e: EntreeDuJournal): string | null {
   return texte !== null && e.deFixe ? `${texte} ${t('journal.deFixe')}` : texte;
 }
 
-/** Le texte d'un Test étendu échoué, par ce qu'il visait. CRB 076 l.113 */
-function texteDeLEtenduEchoue(e: Extract<EntreeDuJournal, { sorte: 'etenduEchoue' }>): string {
-  switch (e.etendu) {
-    case 'degagement': return t('sv.disentangleFailed', { label: e.objet });
-  }
-}
-
 /** Le texte du Round d'un Test étendu, par son test et sa phase : rompu sous `echoue`, atteint à `cumul >= cible` hors des
  *  tests dont un fait dit l'achèvement (`EtenduAcheveParUnFait`), sinon en avance. LDB 12 l.174 ; CRB 076 l.113 */
 function texteDeLEtendu(e: Extract<EntreeDuJournal, { sorte: 'etendu' }>): string {
   const params = { porteur: 'porteur' in e ? e.porteur : '', objet: e.objet, deObjet: deElide(e.objet), cumul: e.cumul, cible: e.cible };
   if (e.echoue) return t(`etendu.${e.test}.echoue`, params);
-  if (e.cumul < e.cible || e.test === ('peur' satisfies EtenduAcheveParUnFait) || e.test === ('ouvrage' satisfies EtenduAcheveParUnFait)) return t(`etendu.${e.test}.avance`, params);
+  if (
+    e.cumul < e.cible || e.test === ('peur' satisfies EtenduAcheveParUnFait) || e.test === ('ouvrage' satisfies EtenduAcheveParUnFait)
+    || e.test === ('degagement' satisfies EtenduAcheveParUnFait)
+  ) return t(`etendu.${e.test}.avance`, params);
   return t(`etendu.${e.test}.atteint`, params);
 }
 
@@ -174,7 +170,6 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       return t(e.reussie ? 'medic.chirurgieReussie' : 'medic.chirurgieRatee', { healer, patient: e.patient });
     }
     case 'etendu': return texteDeLEtendu(e);
-    case 'etenduEchoue': return texteDeLEtenduEchoue(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
@@ -612,7 +607,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveurAcquittee': case 'faveurRabaissee': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
-    case 'mefiance': case 'etenduEchoue': case 'recolteVide': return 'echec';
+    case 'mefiance': case 'recolteVide': return 'echec';
   }
 }
 

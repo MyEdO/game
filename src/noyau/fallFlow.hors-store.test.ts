@@ -1,7 +1,7 @@
 import { flowFromEffects } from './monde/flow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { emptyScene, type Scene } from './monde/scene';
+import { emptyScene, type Scene, type WallClimb } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
@@ -24,15 +24,23 @@ import { nomDe } from '../engine/nom';
  * tombants qui tentent le Test d'Athlétisme ; son applier règle la chute de chacun, ses 1d10 dans la même séquence.
  */
 
-// Falaise de 4 m entre le sommet (2,0) à 4 m et le pied (2,1) à 0 m — AUCUNE arête `climb`.
-function cliffScene(): Scene {
+// Falaise de 4 m entre le sommet (2,0) à 4 m et le pied (2,1) à 0 m ; l'arête N de (2,1) porte `climb` si fourni.
+function cliffScene(climb?: WallClimb): Scene {
   const s = emptyScene('scene-test', 4, 4);
   const w = 4;
   const h = new Array(w * 4).fill(0) as number[];
   h[0 * w + 2] = 4;
   s.layers[0].height = h;
+  if (climb) s.walls = [{ x: 2, y: 1, side: 'N', climb }];
   return s;
 }
+/** Le haut d'une escalade, de chaque genre. */
+const GRIMPES: readonly { arete: string; climb: WallClimb }[] = [
+  { arete: 'haut d’une échelle', climb: { kind: 'ladder' } },
+  { arete: 'haut d’une paroi', climb: { kind: 'surface' } },
+];
+/** La falaise nue, puis le haut d'une escalade : la chute à dessein s'y offre pareil (LDB 15 l.82 ; CRB 032 l.41-43). */
+const FALAISES: readonly { arete: string; climb?: WallClimb }[] = [{ arete: 'sans arête' }, ...GRIMPES];
 const top = { x: 2, y: 0 };
 const foot = { x: 2, y: 1 };
 
@@ -90,16 +98,16 @@ function drainerChutes(): (readonly [string | undefined, unknown, string])[] {
   return [...vues.values()];
 }
 
-describe('franchirLArete, chute — exploration, un tombant', () => {
+describe.each(FALAISES)('franchirLArete, chute — exploration, un tombant, $arete', ({ climb }) => {
   let H = '';
   beforeEach(() => {
     const hero = heros('H', 1);
     H = hero.id;
-    banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: top, scene: cliffScene(), pendingCascade: null, journal: [] });
+    banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: top, scene: cliffScene(climb), pendingCascade: null, journal: [] });
   });
 
   it('ouvre au but `test` la déclaration du tombant : tenter ou sauter, Annuler offert à l’initiateur', () => {
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     expect(g().pendingCascade!.purpose).toBe('test');
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: H, defaultChoice: 'tenter', annulable: {} });
     expect(courante().options!.map((o) => [o.key, o.label])).toEqual([
@@ -110,23 +118,23 @@ describe('franchirLArete, chute — exploration, un tombant', () => {
 
   it('geste inapplicable (pas une falaise descendante) → refus NOMMÉ (la raison du plan `none`)', () => {
     banc.setState({ partyPos: foot });
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'chute');
     expect(g().pendingCascade).toBeNull();
-    const plan = planFranchissement(cliffScene(), foot, top);
+    const plan = planFranchissement(cliffScene(climb), foot, top);
     if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
     expect(dernierRefus()).toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
   });
 
   it('sans scène, le saut est refusé EN LE DISANT (porteur du geste, `gesteDArete`)', () => {
     banc.setState({ scene: null });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     expect(g().pendingCascade).toBeNull();
     expect(dernierRefus()).toBe(t('geste.refus.aucuneScene'));
   });
 
   it('« Sauter » : aucune bande, le groupe atterrit au pied, chute PLEINE dont le 1d10 suit dans la même séquence', () => {
     const avant = g().party[0].wounds.current;
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     expect(courante().stake).toMatchObject({ key: { kind: 'chute-choix' }, values: { metres: 4 } });
     declarer('sauter');
     expect(g().partyPos).toEqual({ ...foot, z: 0 });
@@ -136,7 +144,7 @@ describe('franchirLArete, chute — exploration, un tombant', () => {
   });
 
   it('« Tenter » : la bande du Test d’Athlétisme, une rangée ; la chute retenue est la hauteur moins le DR positif (LDB 15 l.82)', () => {
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     declarer('tenter');
     expect(courante()).toMatchObject({ kind: 'chute-volontaire', actorId: H });
     expect(courante().participants!.map((x) => x.id)).toEqual([H]);
@@ -148,7 +156,7 @@ describe('franchirLArete, chute — exploration, un tombant', () => {
 
   it('Test réduit à 0 m ou moins → AUCUN Dégât, ni 1d10', () => {
     const avant = g().party[0].wounds.current;
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     declarer('tenter');
     expect(jeter(H, 0, 1)).toBeGreaterThanOrEqual(4);
     g().jetValider('cascade');
@@ -159,7 +167,7 @@ describe('franchirLArete, chute — exploration, un tombant', () => {
   });
 
   it('Annuler la déclaration de l’initiateur : la chute n’a pas lieu (R4)', () => {
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     g().jetAnnuler('cascade');
     expect(drainerChutes()).toEqual([]);
     expect(g().pendingCascade).toBeNull();
@@ -184,7 +192,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
     scene.layers[0].height = hauteur;
     scene.triggers = [{ id: 'pied', rect: { ...foot, w: 1, h: 1 }, once: true, flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-mutants' } }]) }];
     banc.setState({ scene, party: g().party.slice(0, 2) });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     declarer('sauter');
     declarer('sauter');
     expect(g().mode).toBe('battle');
@@ -198,7 +206,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
 
   it('les déclarations s’enchaînent une à une, l’initiateur d’abord, seul annulable ; la bande ne porte que les tentants', () => {
     banc.setState({ party: g().party.slice(0, 2) });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: A, annulable: {} });
     declarer('sauter');
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: B });
@@ -213,7 +221,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
 
   it('personne ne tente : la dernière déclaration règle la chute, deux chutes pleines', () => {
     banc.setState({ party: g().party.slice(0, 2) });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     declarer('sauter');
     declarer('sauter');
     expect(g().partyPos).toEqual({ ...foot, z: 0 });
@@ -222,7 +230,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
 
   it('maison `refus` (défaut) : un membre vivant non debout → refus NOMMÉ du geste', () => {
     banc.setState({ party: g().party.map((h) => (h.id === C ? aTerre(h) : h)) });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     expect(g().pendingCascade).toBeNull();
     expect(dernierRefus()).toBe(t('fall.refus.nonDebout', { name: 'C' }));
     expect(g().partyPos).toEqual(top);
@@ -231,7 +239,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
   it('cas canonique — arête suspendue, maison `chute-pleine` : A se suspend et tente, B saute, C non debout chute pleine sans étape', () => {
     banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), regles: { 'chute-tombant-non-debout': 'chute-pleine' } }));
     banc.setState({ party: g().party.map((h) => (h.id === C ? aTerre(h) : h)), partyPos: chambre, scene: etage(2) });
-    g().franchirLArete(rue);
+    g().franchirLArete(rue, 'chute');
     expect(courante().options!.map((o) => o.key)).toEqual(['suspendreTenter', 'tenter', 'suspendreSauter', 'sauter']);
     expect(courante().options!.find((o) => o.key === 'suspendreTenter')!.label).toBe(t('fall.option.suspendreTenter', { metres: 2 }));
     declarer('suspendreTenter');
@@ -247,14 +255,14 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
 
   it('un tombant qu’aucun humain ne tient prend la voie dominante à sa naissance, sans étape (R5)', () => {
     banc.setState({ party: g().party.slice(0, 2).map((h) => (h.id === B ? { ...h, aiControlled: true } : h)) });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     declarer('sauter');
     expect(courante(), 'B n’a pas d’étape : la bande suit').toMatchObject({ kind: 'chute-volontaire', actorId: B });
     expect(courante().participants!.map((x) => [x.id, x.interactive])).toEqual([[B, false]]);
   });
 });
 
-describe('franchirLArete, chute — combat', () => {
+describe.each(FALAISES)('franchirLArete, chute — combat, $arete', ({ climb }) => {
   afterEach(() => {
     banc.abandonner();
   });
@@ -265,7 +273,7 @@ describe('franchirLArete, chute — combat', () => {
     g().lancerLeCombat('enc-mutants');
     g().fenetreValider('debutDuRound');
     banc.abandonner();
-    const sc = cliffScene();
+    const sc = cliffScene(climb);
     const b = g().battle!;
     const H = maj(b.combatants.find((c) => c.kind === 'heros')!);
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
@@ -278,7 +286,7 @@ describe('franchirLArete, chute — combat', () => {
 
   it('« Sauter » : l’actif seul déclare ; il atterrit au pied, l’Action N’EST PAS consommée', () => {
     const { H } = setup();
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     expect(courante()).toMatchObject({ kind: 'declaration-de-chute', actorId: H.id });
     declarer('sauter');
     drainerChutes();
@@ -288,7 +296,7 @@ describe('franchirLArete, chute — combat', () => {
 
   it('« Tenter » : le Test consomme l’Action (LDB 13 l.86)', () => {
     const { H } = setup();
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     declarer('tenter');
     jeter(H.id, 10);
     g().jetValider('cascade');
@@ -300,7 +308,7 @@ describe('franchirLArete, chute — combat', () => {
   it('Action déjà prise : la voie « tenter » est refusée en le disant, « sauter » reste ouverte', () => {
     setup();
     banc.setState({ battle: { ...g().battle!, acted: true } });
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     const tenter = courante().options!.find((o) => o.key === 'tenter')!;
     expect(tenter.refus).toBe(t('fall.actionDejaPrise', { name: 'H' }));
     expect(courante().defaultChoice).toBe('sauter');
@@ -309,7 +317,7 @@ describe('franchirLArete, chute — combat', () => {
   it('aucun déclarant (l’actif non debout, maison `chute-pleine`) : la chute se règle d’emblée, sans étape (R3)', () => {
     banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), regles: { 'chute-tombant-non-debout': 'chute-pleine' } }));
     const { H } = setup(top, aTerre);
-    g().franchirLArete(foot);
+    g().franchirLArete(foot, 'chute');
     expect(g().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false).toBe(false);
     drainerChutes();
     expect(posDe(H.id)).toMatchObject(foot);
@@ -318,10 +326,20 @@ describe('franchirLArete, chute — combat', () => {
 
   it('geste inapplicable (pas de falaise adjacente) → refus NOMMÉ, aucune séquence', () => {
     setup(foot);
-    g().franchirLArete(top);
+    g().franchirLArete(top, 'chute');
     expect(g().pendingCascade).toBeNull();
-    const plan = planFranchissement(cliffScene(), foot, top);
+    const plan = planFranchissement(cliffScene(climb), foot, top);
     if (plan.kind !== 'none') throw new Error('le sens ascendant doit être un plan `none`');
     expect(g().refus?.texte, 'combat : la bannière (`refuserGeste`)').toBe(t(REFUS_FRANCHISSEMENT[plan.raison]));
+  });
+});
+
+describe.each(GRIMPES)('franchirLArete, escalade — du $arete, la descente n’ouvre aucune chute', ({ climb }) => {
+  it('exploration : l’escalade descend, ni déclaration ni bande de chute', () => {
+    banc.setState({ battle: null, party: [heros('H', 1)], mode: 'exploration', partyPos: top, scene: cliffScene(climb), pendingCascade: null, journal: [] });
+    g().franchirLArete(foot, 'escalade');
+    expect(g().pendingCascade?.participants.some((e) => e.kind === 'declaration-de-chute' || e.kind === 'chute-volontaire') ?? false).toBe(false);
+    if (climb.kind === 'ladder') expect(g().partyPos).toMatchObject(foot);
+    else expect(g().pendingTest).toMatchObject({ sujet: { skill: { id: 'escalade' } } });
   });
 });

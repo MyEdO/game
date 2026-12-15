@@ -57,7 +57,7 @@ describe('Résilience AVANT le jet (LDB 17 l.68) : le dé du flux tombe, puis la
     const falaise = emptyScene('scene-test', 4, 4);
     falaise.layers[0].height = Array.from({ length: 16 }, (_, i) => (i === 2 ? 4 : 0));
     banc.setState({ battle: null, mode: 'exploration', party: [H], partyPos: { x: 2, y: 0 }, scene: falaise, pendingCascade: null });
-    g().franchirLArete({ x: 2, y: 1 });
+    g().franchirLArete({ x: 2, y: 1 }, 'chute');
     g().jetRegler('cascade', 'choix', 'tenter', courante().id);
     g().jetValider('cascade');
     expect(courante(), 'prémisse : la bande de la chute (LDB 15 l.82)').toMatchObject({ kind: 'chute-volontaire' });

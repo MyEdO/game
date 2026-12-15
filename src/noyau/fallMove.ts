@@ -24,7 +24,6 @@ export type RefusFranchissement =
   | 'non-adjacente' // pas une case cardinale voisine
   | 'aucune-surface' // rien de marchable à atteindre en (to.x, to.y)
   | 'muree' // l'arête barre le pas et n'est pas franchissable
-  | 'escalade' // arête grimpable → flux dédié (`franchirLArete`, Escalade)
   | 'marche'; // pas ordinaire sans arête franchissable : la marche, pas un geste
 
 /** `fall` : `suspendu` = hauteur de chute de qui SE SUSPEND d'abord (EDO 01 l.231), présente
@@ -55,9 +54,11 @@ function analyser(scene: Scene, from: Pt, to: Pt, cat: Catalogue): Analyse {
   if (atterrissage.kind === 'aucune-surface') return refus('aucune-surface');
   // L'arête se lit à la couche la PLUS HAUTE du pas (patron `path.ts::neighborsOf`).
   const zHaut = Math.max(from.z ?? 0, atterrissage.to.z ?? 0);
-  const barrent = aretesA(scene, e.x, e.y, e.side, zHaut).filter((w) => !wallIsOpen(scene, w));
+  // Du HAUT d'une escalade (son arrivée plus basse que le départ), le segment grimpable ne barre pas le saut, sauf
+  // franchissable (son allège se compte) ; du bas, il reste un mur. LDB 15 l.82 ; CRB 032 l.41-43
   const escalade = escaladeDuPas(scene, from, to, cat);
-  if (escalade && !wallIsOpen(scene, escalade.seg)) return refus('escalade');
+  const segDescendu = escalade && heightAt(scene, escalade.arrivee.x, escalade.arrivee.y, escalade.arrivee.z ?? 0) < hDepart ? escalade.seg : undefined;
+  const barrent = aretesA(scene, e.x, e.y, e.side, zHaut).filter((w) => !wallIsOpen(scene, w) && (w !== segDescendu || estFranchissable(w)));
   const franchissables = barrent.length > 0 && barrent.every(estFranchissable) ? barrent : null;
   if (barrent.length > 0 && !franchissables) return refus('muree');
   // UNE arête, UN segment (#1624) : l'arête franchie est la première.

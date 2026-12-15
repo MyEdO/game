@@ -474,7 +474,7 @@ import { ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge } from './progresEtendu';
 import { touchActors, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
-import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions } from '../engine/relations';
+import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
 import type { ShipRig } from '../engine/combat';
 import { rigDuNavire } from '../engine/shipBuild';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
@@ -518,6 +518,7 @@ import {
   retirerLEtat,
   hasCondition,
   cannotDefend,
+  sansCouvertDeStructure,
   canTakeAction,
   conditionGating,
   applyZeroWounds,
@@ -1491,11 +1492,13 @@ export function attackEnv(
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
     // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
     // une case des ponts d'une coque posée (`provenanceDesNavires`) reçoit le couvert de la coque (`couvertDuPoste`),
-    // le plus protecteur avec celui du terrain. MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111 ; AA 10 l.23.
+    // le plus protecteur avec celui du terrain. Une cible au statut `sansCouvertDeStructure` perd le couvert de Structure
+    // (arêtes et coque), une cible inanimée celui de la coque. MDG 12 l.364 ; MSRC 12 l.85 ; AA 10 l.23 ; MSRC 12 l.111.
+    const exposee = sansCouvertDeStructure(target, cat);
     const servi = crewPosteOf(target.id, battle.combatants);
     const bord = target.pos && provenanceDesNavires(scene, cat).cases.get(`${target.pos.x},${target.pos.y},${target.pos.z ?? 0}`);
-    const coque = servi?.hull ?? (bord === undefined || bord === target.id ? undefined : inBattleId(battle, bord));
-    const cover = couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
+    const coque = exposee || isInanimate(target) ? undefined : servi?.hull ?? (bord === undefined ? undefined : inBattleId(battle, bord));
+    const cover = exposee ? los.cover : couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
     couvrir(coque ? couvertLePlusProtecteur(cover, couvertDuPoste(coque, servi?.poste, cat)) : cover);
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70) : si l'on bouge ET tire au même Round. Le Mouvement étant
@@ -8866,15 +8869,16 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   if (fallen.length) removeEntities(get, set, fallen);
 }
 
-/** `c` garde-t-il le groupe en vie dans l'issue du combat (`checkBattleOver`, `finishCombatEnd`) ? Un allié en action,
- *  ni engin INERTE (affût servi), ni monture (`mountable`), ni possession en jeu (`possessionEnJeu`, #4804). */
-function herosEnAction(s: Pick<Jeu, 'possessions'>, c: Combatant, cat: Catalogue): boolean {
-  return campOf(c) === 'groupe' && !c.inert && !c.mountable && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat);
+/** `c` tient-il `camp` ouvert dans l'issue du combat (`checkBattleOver`, `finishCombatEnd`, `reachZone`) ? Un combattant
+ *  de ce camp en action, ni objet inanimé (`isInanimate`), ni possession en jeu (`possessionEnJeu`, #4804).
+ *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128 ; LDB 14 l.184 ; CRB 036 l.243 */
+function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
+  return campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat);
 }
 
 /** L'OBJECTIF de victoire de la rencontre en cours est-il rempli ? (#197) Absent = `allEnemiesDead`
- *  (équivalent à `!enemiesAlive`, comportement historique inchangé). `enemiesAlive` est passé par
- *  l'appelant (déjà calculé par `checkBattleOver`, hors engins INERTES). PUR (aucune écriture). */
+ *  (équivalent à `!enemiesAlive`). `enemiesAlive` est passé par l'appelant (déjà calculé par `checkBattleOver`,
+ *  `tientSonCamp`). PUR (aucune écriture). */
 function victoryConditionMet(s: Pick<Jeu, 'possessions'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, enemiesAlive: boolean, cat: Catalogue): boolean {
   switch (vc?.type) {
     case undefined:
@@ -8886,12 +8890,13 @@ function victoryConditionMet(s: Pick<Jeu, 'possessions'>, vc: VictoryCondition |
       return battle.round > vc.rounds;
     case 'reachZone': {
       const camp = (vc.camp ?? 'groupe') === 'groupe' ? 'groupe' : 'hostile';
-      return battle.combatants.some((c) => campOf(c) === camp && !c.inert && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat) && c.pos && inRect(c.pos, vc.rect));
+      return battle.combatants.some((c) => tientSonCamp(s, c, camp, cat) && c.pos && inRect(c.pos, vc.rect));
     }
     case 'woundsThreshold': {
       if (vc.targetId === undefined) return !enemiesAlive;
+      // MDG 15 l.143
       const target = inBattleId(battle, vc.targetId.id);
-      return !!target && auSeuilDeBlessures(target, vc.atOrBelowPercent);
+      return !enemiesAlive || (!!target && auSeuilDeBlessures(target, vc.atOrBelowPercent));
     }
     case 'firstBlood':
       // Les DEUX fins du RAW restent actives en parallèle (NADJ 06 l.175-177) : premier sang — marqué
@@ -8961,8 +8966,9 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (scene) verser(sweepDismountDeaths(battle, scene));
   // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
   // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.150, l.171
-  if (scene) verser(monterLesVagues(battle, scene, get().catalogue));
-  verser(resolveShipUnits(battle.combatants, get().catalogue));
+  const balayerLesNavires = (b: BattleState): EntreeDuJournal[] =>
+    [...(scene ? monterLesVagues(b, scene, get().catalogue) : []), ...resolveShipUnits(b.combatants, get().catalogue)];
+  verser(balayerLesNavires(battle));
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 14 l.161
@@ -8976,7 +8982,9 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const enFuite = peserLesBandes(get, set, battle);
   if (enFuite.length) {
     const b = get().battle!;
-    set({ battle: { ...b, log: [...b.log, ...evLines(enFuite, 'fuite')] } });
+    // MDG 13 l.420 ; MDG 15 l.150, l.171 ; MSRC 14 l.163-165
+    const navires = balayerLesNavires(b);
+    set({ battle: { ...b, log: [...b.log, ...evLines(enFuite, 'fuite'), ...evLines(navires, 'detail')] } });
     bus.emit(EVT.SCENE_DIRTY);
   }
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
@@ -9002,13 +9010,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
       return true;
     }
   }
-  // Un engin INERTE (affût servi, immune) ne compte JAMAIS comme un combattant vivant côté ennemi : la victoire/défaite
-  // se joue sur les créatures (l'équipage), pas l'objet.
-  const heroesAlive = battle.combatants.some((c) => herosEnAction(get(), c, get().catalogue));
-  const enemiesAlive = battle.combatants.some((c) => campOf(c) === 'hostile' && !c.inert && !isOutOfAction(c, get().catalogue));
-  // Objectif de victoire authorable (#197) : par défaut `allEnemiesDead` (équivalent à `!enemiesAlive`,
-  // comportement historique inchangé) — un autre type NE termine PAS le combat à la mort du dernier
-  // ennemi tant que sa propre condition n'est pas remplie (ex. porte intacte, bélier-porte).
+  // LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128
+  const heroesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
+  const enemiesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'hostile', get().catalogue));
+  // Objectif de victoire authorable (#197) : par défaut `allEnemiesDead` (`!enemiesAlive`) ; chaque autre type dit sa
+  // propre fin (`victoryConditionMet`).
   if (grappins.echappee || victoryConditionMet(get(), battle.victoryCondition, battle, scene, enemiesAlive, get().catalogue)) {
     // Tests de fin de combat des héros survivants (maladie/Corruption) AVANT l'écran de victoire (décision
     // utilisateur) : cadence-aware (héros manuel → cascade influençable). Si une cascade s'ouvre, on DIFFÈRE
@@ -9102,7 +9108,7 @@ export function finishVictory(get: Get, set: SetFn): void {
 export function finishCombatEnd(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
-  const heroesAlive = battle.combatants.some((c) => herosEnAction(get(), c, get().catalogue));
+  const heroesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
   if (heroesAlive) { finishVictory(get, set); return; }
   // Aucun héros en action à la fermeture de la cascade → défaite.
   finalizeBattle(get, set);
@@ -11117,9 +11123,9 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       bus.emit(EVT.SCENE_DIRTY);
     } else if (action.kind === 'franchir') {
       // Le geste d'arête du joueur (`franchirLArete`), puis l'IA re-décide sur le Mouvement qui reste.
-      const { vers } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
+      const { vers, geste } = action; // capture AVANT la closure (narrowing perdu sur un `let` réassigné)
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.franchirLArete(vers));
+      jouerSousLePiloteIA(get, enemy, (a) => a.franchirLArete(vers, geste));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) break;
     } else if ((gratuite = manoeuvreGratuiteVoulue(get, enemy, input, action))) {

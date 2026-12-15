@@ -14,7 +14,6 @@ import { applierDe } from './cascade';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -92,7 +91,7 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     const nextBatch = next.find((s) => s.kind === 'etapePosteEnBande');
     expect(nextBatch?.participants?.some((p) => p.id === 'h') ?? false).toBe(false);
     const done = next.find((s) => s.kind === 'etapePosteFini');
-    expect(texteDe(done?.outcome?.[0]?.entree)).toContain(`${drTarget}/${drTarget} DR`);
+    expect(done?.outcome?.map((l) => l.entree)).toEqual([{ sorte: 'etendu', test: 'activite', objet: done?.label, cumul: drTarget, cible: drTarget }]);
   });
 });
 
