@@ -55,6 +55,7 @@ import {
   type Renvoyable,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { parLibelle } from '../lib/ordre.mjs';
 import { t, type MsgKey } from '../i18n';
 import { RESERVES } from './journal';
 import {
@@ -228,9 +229,6 @@ const SECTIONS_DU_STATBLOC = {
   progression: 'ecran.statbloc.progression',
 } as const;
 
-/** L'ordre des entrées de la fiche : par leur nom. */
-export const parNom = (a: { libelle: string }, b: { libelle: string }): number => a.libelle.localeCompare(b.libelle, 'fr');
-
 /** Les Talents de `f`, chacun en puce (`terme`), son nombre et le premier paragraphe de sa description au détail. */
 export const talentsDeLaFiche = (f: FicheDuPorteur): Puce[] => f.talents.map((x, i) => terme(puce(`talent/${i}`, x.libelle, nombre(x.fois), resume(x.desc)), x));
 
@@ -265,7 +263,7 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
         const k = carac.get(c.caracteristique)!;
         return terme(puce(`competence/${i}`, c.libelle, String(c.valeur), t('ecran.fiche.competence', { carac: k.abrege, base: k.valeur, avances: c.avances })), c);
       })
-      .sort(parNom),
+      .sort((a, b) => parLibelle(a.libelle, b.libelle)),
     talents: talentsDeLaFiche(f),
     destinee: elementsDeLaDestinee(f.destinee),
     sorts: entrees('sort', f.sorts),

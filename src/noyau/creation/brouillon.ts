@@ -44,7 +44,7 @@ import {
   pettySpellQuotaFor,
   applyStarOps,
 } from '../../engine/creation';
-import { listeEt, t } from '../../i18n';
+import { listeEt, pluriel, t } from '../../i18n';
 import {
   createHero,
   resolveSpeciesTalentsDetail,
@@ -71,7 +71,8 @@ import {
 } from '../../engine/character';
 import { adresseDeCreation, deFamille, tirageSous, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import {
-  dotationsDuHeros,
+  dotationsDeLaClasse,
+  dotationsDuPnj,
   emplacementsDeDotation,
   emplacementTranche,
   estEmplacementRacine,
@@ -1009,12 +1010,19 @@ function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, c
     : refusDeLEntrepriseDeDepart(e, cat);
 }
 
-/** Les dotations du brouillon : celles de sa classe et de son Niveau 1, puis celles du Niveau 2 retenues
- *  (`dotationsDuNiveauSuivant`) — la liste que `createHero` dote. LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
-export function dotationsDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] {
+/** Les dotations du brouillon par leur source : celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues
+ *  (`dotationsDuNiveauSuivant`). LDB 05 l.552 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
+export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { source: 'classe' | 'niveau' | 'niveauSuivant'; refs: TrappingRef[] }[] {
   const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
-  return [...dotationsDuHeros(d.careerId, 1, cat), ...d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])];
+  return [
+    { source: 'classe', refs: dotationsDeLaClasse(d.careerId, cat) },
+    { source: 'niveau', refs: dotationsDuPnj(d.careerId, 1, cat) },
+    { source: 'niveauSuivant', refs: d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? []) },
+  ];
 }
+
+/** Les dotations du brouillon, à plat (`dotationsParSource`) : la liste que `createHero` dote. */
+export const dotationsDuBrouillon = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] => dotationsParSource(d, cat).flatMap((s) => s.refs);
 
 /** Libellés des emplacements de dotation du Niveau 1 que le joueur n'a pas tranchés
  *  (`emplacementTranche`) — gate de `validateStep('trappings')`. */
@@ -1135,7 +1143,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (sp && !carrieresOffertes(d, cat).some((c) => c.id === d.careerId)) return t('crea.carriereHorsEspece');
     if (!level) return t('crea.carriereSansNiveau1');
     const quota = gainDeCarriere(d, cat).dotations ?? 0;
-    if (d.dotationsDuNiveauSuivant.length > quota) return t('crea.dotationsDuNiveauSuivant', { n: quota, actuel: d.dotationsDuNiveauSuivant.length });
+    if (d.dotationsDuNiveauSuivant.length > quota) return t('crea.dotationsDuNiveauSuivant', { n: quota, s: pluriel(quota), actuel: d.dotationsDuNiveauSuivant.length });
     return null;
   },
   chars: ({ d, sp, cat }) => {
