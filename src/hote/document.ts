@@ -13,7 +13,6 @@ function lignesDuNaufrage(doc: DocumentDeNaufrage): string[] {
   const rescapes = doc.heros.filter((h) => h.issue === 'nage').map((h) => h.nom);
   return [
     t('wreck.sinks', { ship: doc.navire.nom }),
-    ...(doc.cargaison ? [t('wreck.cargoSinks', { label: doc.cargaison.nom })] : []),
     ...doc.heros.map((h) => (h.issue === 'inconscient'
       ? t('wreck.unconscious', { name: h.nom })
       : t('wreck.applierLine', { name: h.nom, test: swimTestLabel(h.test.difficulty), issue: t(h.issue === 'nage' ? 'wreck.issueSwims' : 'wreck.issueDrowns') }))),

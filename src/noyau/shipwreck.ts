@@ -17,8 +17,8 @@ import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/
 import { startCascade } from './cascade';
 import { rollSansPilote, rollStep } from './rollSeam';
 import { humanControlled } from './netOwnership';
-import { possessionLabel } from '../engine/possession';
-import { perdreLeNavireDeCampagne } from './possessionsFlow';
+import { EMBARK_CHILD_NATURES } from '../engine/possession';
+import { detruireLaPossession, perdreLeNavireDeCampagne } from './possessionsFlow';
 import { appliquerAuNavire, navireVise } from './navireOps';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
@@ -45,21 +45,18 @@ export type IssueDuNaufrage =
   | { issue: 'nage' | 'noye'; test: { roll: number; target: number; sl: number; difficulty: Difficulty } };
 
 /** Le document d'un naufrage (MDG 13 l.674) : ses FAITS, les noms vus gelés à l'écriture (`nomDe`), que l'hôte
- *  rédige. `cargaison` : la Possession qui sombre avec la coque ; `rivage` : le lieu où les rescapés s'échouent,
- *  `null` sans carte. */
+ *  rédige. `rivage` : le lieu où les rescapés s'échouent, `null` sans carte. */
 export interface DocumentDeNaufrage {
   genre: 'naufrage';
   navire: { nom: string };
-  cargaison: { nom: string } | null;
   heros: ({ id: string; nom: string } & IssueDuNaufrage)[];
   rivage: { id: string; nom: string } | null;
 }
 
-/** Ce qu'un naufrage sait dès qu'il coule, porté jusqu'à sa clôture (`finishShipwreck`) : le navire, sa cargaison,
- *  les héros hors d'état qui sombrent sans jet, et le rivage. */
+/** Ce qu'un naufrage sait dès qu'il coule, porté jusqu'à sa clôture (`finishShipwreck`) : le navire, les héros hors
+ *  d'état qui sombrent sans jet, et le rivage. */
 interface NaufrageEnCours {
   navire: DocumentDeNaufrage['navire'];
-  cargaison: DocumentDeNaufrage['cargaison'];
   inconscients: string[];
   rivage: MapPlace | undefined;
 }
@@ -137,18 +134,18 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   });
   const stake = pilotes.size ? stakeRef('voyage', 'mer-naufrage-nage', undefined, cat) : undefined;
 
-  // MDG 13 l.674
+  // MDG 13 l.674 ; #6877
+  const source = { libelle: t('wreck.title') };
   const opening: EntreeDuJournal[] = sombrerAvecLeNavire(get, set);
-  let cargaison: DocumentDeNaufrage['cargaison'] = null;
-  if (vessel) {
-    const { sombre, applique } = perdreLeNavireDeCampagne(get, set, vessel, { libelle: t('wreck.title') });
-    if (sombre) cargaison = { nom: possessionLabel(sombre, cat) };
-    opening.push(...applique);
-  }
+  if (vessel) opening.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
+  const aBord = new Set(get().party.filter(isAboard).map((h) => h.id));
+  const coulees = get().possessions.filter((p) => !p.destroyed && p.location.kind === 'avec-son-proprietaire'
+    && EMBARK_CHILD_NATURES.has(p.nature) && aBord.has(p.ownerId));
+  opening.push(...coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source)));
   set({ party, travelPlan: null, travelRecap: null, worldMapOpen: false });
   get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...noyades]);
 
-  const naufrage: NaufrageEnCours = { navire, cargaison, inconscients, rivage: shore };
+  const naufrage: NaufrageEnCours = { navire, inconscients, rivage: shore };
   if (!swimmerIds.length) { emitShipwreckLines(get, finishShipwreck(get, set, naufrage, [], diff)); return; }
 
   const swimmers = swimmerIds.map((id) => get().party.find((h) => h.id === id)!);
@@ -182,7 +179,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   // drapeau d'étape. La clôture (dernière étape validée) exécute `finishShipwreck` —
   // `purpose:'test'` : aucun crochet dédié requis dans le store (générique, `dispatchCascadeDone`
   // n'a rien à router).
-  const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, cargaison: cargaison?.nom, inconscients };
+  const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, inconscients };
   const steps: CascadeStep[] = swimmers.map((h) => {
     const value = testValue(h, SUJET_NATATION, undefined, cat);
     const human = pilotes.has(h.id);
@@ -225,7 +222,7 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
   // #686
   if (survivors.length && shore) arriverAuLieu(get, set, shore);
   get().remettreLeDocument({
-    genre: 'naufrage', navire: naufrage.navire, cargaison: naufrage.cargaison, heros,
+    genre: 'naufrage', navire: naufrage.navire, heros,
     rivage: shore ? { id: shore.id, nom: shore.label } : null,
   });
   // Aucun survivant → défaite hors combat (écran unique `checkPartyWiped`).
@@ -251,7 +248,6 @@ export const TABLES = {
       const m = step.meta ?? {};
       const naufrage: NaufrageEnCours = {
         navire: { nom: String(m.navire) },
-        cargaison: m.cargaison ? { nom: String(m.cargaison) } : null,
         inconscients: (m.inconscients as string[] | undefined) ?? [],
         rivage: m.lieu ? placeById(get().worldMap as WorldMap, m.lieu) : undefined,
       };
