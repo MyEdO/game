@@ -49,7 +49,7 @@ function projeter<T extends object, K extends keyof T>(src: T, cles: readonly K[
 
 /** L'arme `w` dessinée seule : ses clés, ses mains, ses candidats, et la main que lui donne `mainsDesArmes`. */
 export function armeDeDessin(w: Weapon, maniement: ContexteDeManiement = {}, cat: Catalogue = catalogueDuProcessus()): ArmeDeDessin {
-  const [{ hand, mains }] = mainsDesArmes([w], maniement).tenues;
+  const [{ hand, mains }] = mainsDesArmes([w], maniement, cat).tenues;
   return { ...projeter(w, CLES_ARME), hands: mains, candidats: apparencesCandidates(w, cat), bouclier: isShieldItem(w), hand };
 }
 
@@ -58,13 +58,13 @@ type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
 /** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution
  *  des mains. Les mains explicites passent d'abord ; une arme naturelle ou les mains nues (`estUneVraieArme`) ne
  *  réservent aucune main. */
-function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement): { tenues: ArmeTenue[]; surplus: Weapon[] } {
+function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement, cat: Catalogue): { tenues: ArmeTenue[]; surplus: Weapon[] } {
   const libres = new Set<Main>(MAINS);
   const tenues: (ArmeTenue & { position: number })[] = [];
   const surplus: { position: number; arme: Weapon }[] = [];
   const priorites = weapons.map((w, position) => ({ w, position })).sort((a, b) => Number(a.w.hand === undefined) - Number(b.w.hand === undefined));
   for (const { w, position } of priorites) {
-    const mains = weaponHands(w, maniement);
+    const mains = weaponHands(w, maniement, cat);
     const vraie = estUneVraieArme(w);
     const hand = w.hand ?? (isShieldItem(w) ? 'secondaire' : !vraie || libres.has('main') ? 'main' : 'secondaire');
     if (!vraie) { tenues.push({ position, arme: w, hand, mains }); continue; }
@@ -93,7 +93,7 @@ export function emblemeDe(porteur: Combatant, cat: Catalogue = catalogueDuProces
  *  surplus des mains). */
 export function armesDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { tenues: ArmeTenue[]; rangees: Weapon[] } {
   const maniement: ContexteDeManiement = { mounted: !!c.mountId };
-  const { tenues, surplus } = mainsDesArmes(c.weapons ?? [], maniement);
+  const { tenues, surplus } = mainsDesArmes(c.weapons ?? [], maniement, cat);
   return { tenues, rangees: [...armesRangees(c, cat), ...surplus] };
 }
 

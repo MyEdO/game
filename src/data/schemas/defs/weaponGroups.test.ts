@@ -74,11 +74,15 @@ describe('weaponGroups.json — présentation portée par la donnée (#3076)', (
 
 });
 
-/** AA 08 l.194 */
-describe('weaponGroups.json — un Groupe d’arme manié aussi dans un autre Groupe de Corps à corps', () => {
+/** AA 08 l.194 ; LDB 62 l.188-192 ; CRB 086 l.110 ; CRB 086 l.118 */
+describe('weaponGroups.json — un Groupe d’arme manié aussi par la Spécialisation d’un autre Groupe d’arme', () => {
+  it.each(['base', 'arc'])('le Groupe d’arme « %s » parse', (groupe) => {
+    expect(parserSousCatalogue(schema, avec({ ...ARME, manieAussi: { [groupe]: {} } }), catalogueDuProcessus()).success).toBe(true);
+  });
+
   it.each([
-    ['inventé', 'base-de-fantaisie', /« base-de-fantaisie » est hors de la sous-liste « melee »/],
-    ['de Projectiles', 'arc', /« arc » est hors de la sous-liste « melee »/],
+    ['inventé', 'base-de-fantaisie', /« base-de-fantaisie » est hors de la sous-liste « weapon »/],
+    ['d’armure', 'mailles', /« mailles » est hors de la sous-liste « weapon »/],
   ])('un Groupe %s est refusé, nommément', (_cas, groupe, motif) => {
     expect(refus(avec({ ...ARME, manieAussi: { [groupe]: {} } }))).toMatch(motif);
   });
@@ -106,7 +110,7 @@ describe('weaponGroups.json — un Groupe d’arme lu comme un autre Groupe du m
     ['variante lue sous un autre registre', { ...ARME, ...au5e(TIR.id) }, '« armes-de-fixture » se lit comme « tir-de-fixture » — un autre Groupe, du même registre de combat'],
     ['racine lue comme elle-même', { ...ARME, luComme: { id: ARME.id } }, '« armes-de-fixture » se lit comme « armes-de-fixture » — un autre Groupe, du même registre de combat'],
     ['racine lue sous un autre registre', { ...ARME, luComme: { id: TIR.id } }, '« armes-de-fixture » se lit comme « tir-de-fixture » — un autre Groupe, du même registre de combat'],
-    ['variante de lecture d’un Groupe d’armure', { ...ARMURE, ...au5e(CIBLE.id) }, 'seul un Groupe d’arme peut porter une variante de maniement ou de lecture'],
+    ['variante de lecture d’un Groupe d’armure', { ...ARMURE, ...au5e(CIBLE.id) }, 'seul un Groupe d’arme peut porter une variante de Qualités, de maniement ou de lecture'],
   ])('%s : refusée, nommément', (_cas, entree, motif) => {
     const r = parse(entree as Entree);
     expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toContain(motif);

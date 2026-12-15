@@ -2498,6 +2498,7 @@ export const fr = {
   'cf.refusEngagePistolet': '{name} est Engagé : {arme} ne peut pas tirer (Atout Pistolet requis).',
   'cf.refusARecharger': '{name} doit recharger {arme}.',
   'cf.refusAttaqueInterdite': '{name} ne peut pas attaquer avec {arme} : un État le lui interdit.',
+  'cf.refusSansSpecialisation': '{name} ne peut pas tirer avec {arme} : il n’a pas la Spécialisation de Projectiles de son Groupe.',
   'cf.incantationCritique': 'Incantation Critique : effet choisi.',
   'cf.surincantationPleinePuissance': 'Puissance totale : le sort est lancé quels que soient NI et DR (mais peut être Dissipé).',
   'cf.surincantationIrresistible': 'Force inéluctable : le sort ne peut pas être Dissipé.',

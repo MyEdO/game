@@ -38,6 +38,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Weapon, Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { effectiveWeapon } from '../engine/weaponDamage';
+import { resolveQualities } from '../engine/qualities/dispatch';
 import { spawnEnemy } from './monde/spawn';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { critiquesDeStructureDe, donneeDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -582,27 +583,28 @@ describe('Structures de siège — CHEMIN DE CLIC joueur (overlay d’arête →
   });
 });
 
-describe('weaponContextOf — exceptions hors-spécialisation dégradées (LDB 62 l.184/188, #472)', () => {
+describe('weaponContextOf — maniement hors de la Spécialisation du Groupe (LDB 62 l.184/192, #472)', () => {
   const attacker = (spec: string) => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     hero.skills = [{ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances: 5 }];
     return hero;
   };
 
-  it("Arbalète via une AUTRE Spé de Tir (Arc) → mode 'degrade' : Atouts retirés, Défauts conservés", () => {
+  it('Arbalète sans sa Spé (Arc) → sans Augmentation : Atouts retirés, Défauts conservés', () => {
     const h = attacker('arc');
     const arbalete = mkWeapon({ label: 'Arbalète', type: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 10 }, qualities: [{ id: 'siege' }, { id: 'imprecise' }] });
     const ctx = weaponContextOf(h, arbalete);
-    expect(ctx.groupSkillMode).toBe('degrade');
+    expect(ctx.sansAugmentation).toBe(true);
     const eff = effectiveWeapon(arbalete, ctx);
-    expect(eff.qualities.map((q) => q.id)).toEqual(['imprecise']); // Atout Siège perdu, Défaut Imprécise gardé
+    expect(resolveQualities(eff).map((q) => q.id)).toEqual(['imprecise']); // Atout Siège perdu, Défaut Imprécise gardé
   });
 
-  it("Poudre noire via Ingénierie (Spé exacte réciproque) → mode 'complet' : aucun retrait (LDB 62 l.192)", () => {
+  it('Poudre noire maniée en Ingénierie → aucun retrait (LDB 62 l.192)', () => {
     const h = attacker('ingenierie');
     const pistolet = mkWeapon({ label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 10 }, qualities: [{ id: 'siege' }, { id: 'imprecise' }] });
     const ctx = weaponContextOf(h, pistolet);
-    expect(ctx.groupSkillMode).toBe('complet');
+    expect(ctx.sansAugmentation).toBe(false);
+    expect(ctx.maniement?.groupe).toBe('ingenierie');
     const eff = effectiveWeapon(pistolet, ctx);
     expect(eff.qualities.map((q) => q.id)).toEqual(['siege', 'imprecise']); // rien de retiré
   });

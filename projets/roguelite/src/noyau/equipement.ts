@@ -35,7 +35,7 @@ import {
   attackTestOf,
   catalogueDu,
   combatBaseValue,
-  weaponGroupSkillMode,
+  hasWeaponGroupSkill,
   forceDuPorteur,
   effectiveWeaponDamage,
   ZONES_D_ARMURE,
@@ -126,9 +126,9 @@ export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qu
     return { nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, texte: d?.desc ?? '', defaut: d?.polarite === 'defaut' };
   });
 
-/** `maitrise` : `complet`, la Spécialisation du Groupe de l'arme ; `degrade`, une autre Spécialisation de Tir qui garde
- *  son bonus mais fait perdre les Atouts de l'arme (Arbalète, Lancer : LDB 62 l.184) ; `aucun`, la Caractéristique seule. */
-export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: 'complet' | 'degrade' | 'aucun'; degats: number; rangDAllonge: number | null }
+/** `maitrise` : une Spécialisation couvre le Groupe de l'arme sans lui faire perdre de qualité ni peser sur le DR
+ *  (`hasWeaponGroupSkill`). LDB 62 l.139 ; LDB 62 l.180-192 */
+export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: boolean; degats: number; rangDAllonge: number | null }
 /** L'arme `id` du catalogue entre les mains de `c` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
  *  couvre le Groupe de l'arme, ses Dégâts au Bonus de Force du porteur, le rang de son allonge. LDB 09 l.44 */
 export function maniement(c: Combatant, id: string): Maniement {
@@ -137,7 +137,7 @@ export function maniement(c: Combatant, id: string): Maniement {
   const ctx = { cat: catalogueDu({}) };
   const designe = attackTestOf(c, arme, genre, ctx);
   return {
-    attaque: combatBaseValue(c, genre, arme, ctx), designe, test: testSkillLabel(designe), maitrise: weaponGroupSkillMode(c, arme, genre),
+    attaque: combatBaseValue(c, genre, arme, ctx), designe, test: testSkillLabel(designe), maitrise: hasWeaponGroupSkill(c, arme, genre, ctx.cat),
     degats: effectiveWeaponDamage(arme, forceDuPorteur(c)), rangDAllonge: reachRankOf(arme.reach),
   };
 }

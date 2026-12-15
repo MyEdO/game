@@ -2662,7 +2662,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const declaree = { ...pd, parryWeaponUid: uid ?? undefined };
         const defenseur = s.battle && inBattleId(s.battle, pd.defenderId);
         const attaquant = s.battle && inBattleId(s.battle, pd.attackerId);
-        set({ pendingDefense: defenseur ? { ...declaree, defenseEnv: defenseEnv(s, defenseur, attaquant ?? undefined, parryWeaponOf(defenseur, declaree)) } : declaree });
+        set({ pendingDefense: defenseur ? { ...declaree, defenseEnv: defenseEnv(s, defenseur, attaquant ?? undefined, parryWeaponOf(defenseur, declaree, catalogueDu(s))) } : declaree });
       },
       porteBouclier: (kind) => {
         const pd = get().pendingDefense;

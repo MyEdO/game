@@ -4,7 +4,7 @@ import { datasetArray, setDataset } from '../../data/overrides';
 import { replier } from '../../lib/ordre.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
-import { bibliothequeDe, collectionDuCatalogue, entreeBruteDe } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, entreeDuCoeurDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/characteristics';
 import { file as fichierDesEtats } from '../../data/schemas/defs/etats';
@@ -74,7 +74,7 @@ describe('relations — graphe inverse id-based', () => {
   it('compétence → carrière par rang, détail « N{level} » fusionné', () => {
     // Une compétence d'un niveau de carrière → l'inverse liste la CARRIÈRE avec son rang.
     const lv = collectionDuCatalogue('careerLevels', cat).find((l) => l.skills.some((a) => 'id' in a))!;
-    const career = entreeBruteDe('careers', lv.career.id, cat)!;
+    const career = entreeDuCoeurDe('careers', lv.career.id, cat)!;
     const skillId = lv.skills.flatMap((a) => ('id' in a ? [a.id] : []))[0];
     const groups = reverseGroups('skills', skillId, bibliotheque, cat);
     const careerRef = groups.find((g) => g.category === 'careers')?.referrers.find((r) => r.label === career.label);
@@ -86,7 +86,7 @@ describe('relations — graphe inverse id-based', () => {
     const locations = collectionDuCatalogue('locations', cat);
     for (const l of locations) {
       expect(typeof l.id, l.label).toBe('string');
-      if (l.parent) expect(entreeBruteDe('locations', l.parent.id, cat), `${l.label} → parent ${l.parent.id}`).toBeTruthy();
+      if (l.parent) expect(entreeDuCoeurDe('locations', l.parent.id, cat), `${l.label} → parent ${l.parent.id}`).toBeTruthy();
     }
     // Au moins un lieu-parent expose ses sous-lieux (inversion vivante).
     const parent = locations.find((l) => locations.some((c) => c.parent?.id === l.id));

@@ -29,6 +29,7 @@ function ouvrirLattaque(aa: boolean, usee = false) {
   const arme = hallebarde();
   if (usee) arme.damageTaken = 4;
   H.weapons = [arme];
+  H.skills = [...H.skills, { id: 'corps-a-corps', spec: 'armes-d-hast', characteristic: 'capacite-de-combat', advances: 0 }];
   openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
   const armeDuCoup = () => {
     const s = banc.getState();

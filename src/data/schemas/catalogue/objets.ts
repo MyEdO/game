@@ -7,7 +7,7 @@ import { libelleDeValeur } from '../grammaire/meta';
 import { natureDeMentionSchema, type MatiereDArmure, type NatureDeMention } from '../grammaire/valeurs';
 import type { TrappingData } from '../trappings.types';
 import {
-  collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, ouvertParSaRegle,
+  collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, ouvertParSaRegle,
   type Catalogue, type EntreeDuDataset,
 } from './catalogue';
 import { porteLeMarqueur } from './marqueurs';
@@ -84,7 +84,7 @@ export function bandeDe(trappingId: string, cat: Catalogue): TrappingData | unde
 const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
   const parLivreEtType = new Map<string, Set<string>>();
   for (const entree of collectionDuCatalogue('trappings', cat)) {
-    const piece = entreeBruteDe('trappings', entree.id, cat);
+    const piece = entreeDuCoeurDe('trappings', entree.id, cat);
     if (piece?.categorie !== 'armor' || piece.remplace || !piece.subType) continue;
     const cle = `${piece.source.book}:${piece.subType.id}`;
     const qualites = parLivreEtType.get(cle) ?? new Set<string>();

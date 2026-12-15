@@ -77,7 +77,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
       objet.equipped = true;
       objet.qualities.push({ id: 'solide', value: 2 });
       const c = porteur([objet], [{ id: 'arme', arg: 'fleuret', value: 9, profilDArme: {
-        allonge: 'Courte', retire: ['empaleuse'], qualites: [{ id: 'defensive' }],
+        allonge: 'Courte', removeQualities: ['empaleuse'], qualites: [{ id: 'defensive' }],
       } }]);
 
       ajusterTraitsDuProfil(c, [objet], [], { armureDecriteParLeTrait: false, traitsImprimes: c.traits ?? [] }, catalogueDuProcessus());
@@ -86,7 +86,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
       const arme = c.weapons.find((w) => w.uid === objet.uid)!;
       expect(arme).toMatchObject({ reach: 'Courte', damage: { plusBF: false, flat: 9, bfInclus: true } });
       expect(resolveQualities(arme, catalogueDuProcessus()).map((q) => q.instance)).toEqual([
-        { id: 'precise' }, { id: 'inoffensive' }, { id: 'solide', value: 2 }, { id: 'defensive' }, { id: 'rapide' },
+        { id: 'precise' }, { id: 'inoffensive' }, { id: 'rapide' }, { id: 'solide', value: 2 }, { id: 'defensive' },
       ]);
       expect(objet.qualities).toContainEqual({ id: 'solide', value: 2 });
       expect(objet.reach).toBe('Moyenne');
@@ -191,7 +191,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     const canon = c.weapons.find((a) => a.trappingId === 'canon-ratling')!;
     expect(canon).toMatchObject({ damage: { plusBF: false, flat: 11 }, range: 40, onHitEffects: [expect.any(Object)] });
     expect(resolveQualities(canon, catalogueDuProcessus()).map((q) => q.id)).toEqual([
-      'a-poudre-noire', 'empaleuse', 'a-explosion', 'perforante', 'dangereuse', 'arme-d-equipe',
+      'a-poudre-noire', 'empaleuse', 'a-explosion', 'perforante', 'dangereuse', 'arme-d-equipe', 'devastatrice',
     ]);
     expect(attackDRAdjust(canon, true, catalogueDuProcessus())).toBe(0);
     expect(attackDRAdjust(weaponFromTrait(t({ id: 'a-distance', arg: 'canon-ratling', value: 11 }), undefined, catalogueDuProcessus())!, true, catalogueDuProcessus())).toBe(-1);

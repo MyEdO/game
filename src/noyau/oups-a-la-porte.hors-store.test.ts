@@ -147,7 +147,9 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     // 8 (arme) + 4 (unités de 44) − BE 4, Bras principal sans PA (LDB 14 l.34).
     expect(hero.wounds.max - hero.wounds.current).toBe(8);
     expect(brisee(arme), 'l’arme est détruite').toBe(true);
-    expect(battleRng().int(1, 1000), 'aucun tirage du RNG de combat').toBe(makeRNG(7).int(1, 1000));
+    const seulCalme = makeRNG(7);
+    seulCalme.int(1, 100); // LDB 62 l.99, l.227
+    expect(battleRng().int(1, 1000), 'aucun tirage du RNG de combat hors le Test de Calme de la cible').toBe(seulCalme.int(1, 1000));
   });
 
   it('jet 98, pistolet Dangereux : Maladresse hors double (LDB 62 l.315), paire → Dégâts de l’arme + 8 (unités, pas dizaines)', () => {

@@ -1,14 +1,14 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveWeapon, effectiveWeaponDamage } from './weaponDamage';
 import { resolveMelee, hasWeaponGroupSkill, combatValue, attackTestOf } from './combat';
 import { weaponHands, recomputeLoadout, itemFromTrappingById, weaponFromItem, setADeuxMains, loadoutSetSlot, activeLoadout } from './items';
 import { maniementRetenu } from './weaponGroup';
 import { resolveQualities } from './qualities/dispatch';
-import { dangerousNine, hasQuality } from './qualities/dispatch';
+import { hasQuality } from './qualities/dispatch';
 import { makeRNG } from './dice';
 import type { Weapon, Combatant, SkillInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -18,8 +18,7 @@ import {
 
 // Règles d'arme CONTEXTUELLES de Groupe (Issue #43.1, LDB 62) :
 //  - 43.1c Lance de cavalerie hors Charge → Arme improvisée (l.59)
-//  - 43.1b Fléau sans la Spécialisation → Défaut Dangereuse, aucun autre Atout (l.146-147)
-//  - 43.1a Cavalerie (2M) à pied → vraie arme à Deux Mains (l.142-143)
+//  - 43.1a Cavalerie (2M) à pied → vraie arme à Deux Mains (l.143)
 
 type Groupe = Extract<NonNullable<LivreDeTest['weaponGroups.json']>[number], { kind: 'weapon' }>;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -37,10 +36,10 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
   'etats.json': ETATS_DU_COMBAT,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, REGLE_AA_ARMEMENT],
   'weaponGroups.json': [
-    groupe('base'), groupe('cavalerie'), groupe('deux-mains'), groupe('armes-d-hast'),
-    groupe('escrime', { qualities: [{ id: 'rapide' }, { id: 'empaleuse' }], variants: [{ when: AA, source: SOURCE, manieAussi: { base: {} } }] }),
-    groupe('fleau', { qualities: [{ id: 'perturbante' }, { id: 'a-enroulement' }] }),
-    groupe('parade', { qualities: [{ id: 'defensive' }], manieLesDefensives: true, opposeSansMainSecondaire: true }),
+    groupe('base'), groupe('cavalerie', { uneMainMonte: true }), groupe('deux-mains'), groupe('armes-d-hast'),
+    groupe('escrime', { variants: [{ when: AA, source: SOURCE, manieAussi: { base: {} } }] }),
+    groupe('fleau'),
+    groupe('parade', { manieLesDefensives: true, opposeSansMainSecondaire: true }),
     groupe('arbalete', { combat: 'distance' }),
   ],
   'trappings.json': [
@@ -66,11 +65,11 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
       ...melee, id: 'bouclier', label: 'Bouclier', subType: { id: 'base' }, shield: true, reach: 'Très courte',
       damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'protectrice', value: 2 }, { id: 'defensive' }, { id: 'inoffensive' }],
     },
-    { ...melee, accord: 'feminin', id: 'rapiere', label: 'Rapière', subType: { id: 'escrime' }, reach: 'Longue', damage: { plusBF: true, flat: 4 }, qualities: [] },
-    { ...melee, id: 'fleuret', label: 'Fleuret', subType: { id: 'escrime' }, reach: 'Moyenne', damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'pointue' }, { id: 'inoffensive' }] },
+    { ...melee, accord: 'feminin', id: 'rapiere', label: 'Rapière', subType: { id: 'escrime' }, reach: 'Longue', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'rapide' }, { id: 'empaleuse' }] },
+    { ...melee, id: 'fleuret', label: 'Fleuret', subType: { id: 'escrime' }, reach: 'Moyenne', damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'pointue' }, { id: 'inoffensive' }, { id: 'rapide' }, { id: 'empaleuse' }] },
     {
       ...melee, id: 'main-gauche', label: 'Main gauche', subType: { id: 'parade' }, reach: 'Très courte', damage: { plusBF: true, flat: 2 },
-      qualities: [], variants: [{ when: AA, source: SOURCE, manieAussi: { base: { retire: ['defensive'] } } }],
+      qualities: [{ id: 'defensive' }], variants: [{ when: AA, source: SOURCE, manieAussi: { base: { removeQualities: ['defensive'] } } }],
     },
   ],
   regles,
@@ -136,25 +135,7 @@ describe('43.1c — Lance de cavalerie hors Charge → Arme improvisée (LDB 62 
   });
 });
 
-describe('43.1b — Fléau sans la Spécialisation → Dangereuse + aucun Atout (LDB 62 l.146-147)', () => {
-  it('SANS compétence → Dangereuse ajoutée, Atouts (Perturbante/À Enroulement) retirés', () => {
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: false }, cat);
-    expect(w.qualities).toEqual([{ id: 'dangereuse' }]);
-    expect(hasQuality(w, 'perturbante', cat)).toBe(false);
-    expect(w.damage).toEqual({ plusBF: true, flat: 5 }); // Dégâts inchangés (seul l'Atout change)
-  });
-  it('un jet RATÉ incluant un 9 déclenche la Maladresse (Dangereuse)', () => {
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: false }, cat);
-    expect(dangerousNine(w, 19, false, cat)).toBe(true);  // raté + 9 aux unités
-    expect(dangerousNine(w, 90, false, cat)).toBe(true);  // raté + 9 aux dizaines
-    expect(dangerousNine(w, 19, true, cat)).toBe(false);  // réussite : pas de Maladresse Dangereuse
-  });
-  it('AVEC compétence → Fléau intact (pas Dangereuse, Atouts conservés)', () => {
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: true }, cat);
-    expect(hasQuality(w, 'dangereuse', cat)).toBe(false);
-    expect(hasQuality(w, 'perturbante', cat)).toBe(true);
-    expect(dangerousNine(w, 19, false, cat)).toBe(false);
-  });
+describe('Fléau sans la Spécialisation : le Test se fait sur la Caractéristique (LDB 62 l.139)', () => {
   it('hasWeaponGroupSkill : la Spé « Corps à corps (Fléau) » est détectée (réutilise acceptableSpecs)', () => {
     const sans = combatant({ skills: [] });
     const avec = combatant({ skills: [{ id: 'corps-a-corps', spec: 'fleau', advances: 10 } as any] });
@@ -165,57 +146,26 @@ describe('43.1b — Fléau sans la Spécialisation → Dangereuse + aucun Atout 
     // Perso avec Corps à corps (Épées)+20, AUCUNE Spé Fléau : maniant un Fléau sans sa Spé, le Test
     // se fait sur la Caractéristique SEULE — jamais gonflé par les avances d'un AUTRE Groupe.
     const c = combatant({ skills: [{ id: 'corps-a-corps', spec: 'epees', advances: 20 } as any] });
-    const w = effectiveWeapon(fleau(), { hasGroupSkill: false }, cat);
-    expect(w.subType).toBe('fleau'); // le Groupe reste PORTÉ (compétence/talent net-identiques) — seules les qualités changent
-    expect(combatValue(c, 'melee', w, cat)).toBe(c.characteristics['capacite-de-combat']); // 55, PAS 55+20=75
+    expect(combatValue(c, 'melee', fleau(), cat)).toBe(c.characteristics['capacite-de-combat']); // 55, PAS 55+20=75
   });
 });
 
-describe('effectiveWeapon — Groupes d’Armes à distance dégradés (LDB 62 l.184/188)', () => {
-  const arbalete = (): Weapon => ({
-    label: 'Arbalète', type: 'distance', subType: 'arbalete', range: 60,
-    damage: { plusBF: false, flat: 12 }, qualities: [{ id: 'precise' }, { id: 'imprecise' }],
+describe('43.1a — une arme à deux mains d’un Groupe `uneMainMonte` se tient à une main monté (LDB 62 l.143 ; CRB 086 l.23)', () => {
+  const sous5e = (): Catalogue => composer(bibliothequeDe(cat), { regles: {}, coeur: '5e' });
+  it.each([['4e', () => cat], ['5e', sous5e]] as const)('sous %s : deux mains à pied, une monté, que l’arme dise son Groupe par `subType` ou par `weaponGroup`', (_coeur, catalogue) => {
+    const c = catalogue();
+    for (const it of [{ subType: 'cavalerie', hands: 2 as const }, { weaponGroup: 'cavalerie', hands: 2 as const }]) {
+      expect(weaponHands(it, undefined, c)).toBe(2);
+      expect(weaponHands(it, { mounted: false }, c)).toBe(2);
+      expect(weaponHands(it, { mounted: true }, c)).toBe(1);
+    }
   });
-
-  it('mode dégradé → tous les Atouts perdus (Précise), Défauts conservés (Imprécise)', () => {
-    const w = effectiveWeapon(arbalete(), { groupSkillMode: 'degrade' }, cat);
-    expect(w.qualities).toEqual([{ id: 'imprecise' }]);
-    expect(hasQuality(w, 'precise', cat)).toBe(false);
-    expect(hasQuality(w, 'imprecise', cat)).toBe(true);
-    expect(w.damage).toEqual({ plusBF: false, flat: 12 }); // Dégâts inchangés
-  });
-
-  it('mode plein → profil inchangé (même référence)', () => {
-    const w = arbalete();
-    expect(effectiveWeapon(w, { groupSkillMode: 'complet' }, cat)).toBe(w);
-  });
-
-  it('mode none (aucune Spé) → profil inchangé', () => {
-    const w = arbalete();
-    expect(effectiveWeapon(w, { groupSkillMode: 'aucun' }, cat)).toBe(w);
-  });
-
-  it('sans ctx.groupSkillMode → profil inchangé (non-régression)', () => {
-    const w = arbalete();
-    expect(effectiveWeapon(w, undefined, cat)).toBe(w);
-  });
-});
-
-describe('43.1a — Cavalerie (2M) à pied → Deux Mains (LDB 62 l.142-143)', () => {
-  it('weaponHands : cavalerie hands:2 → 2 à pied, 1 monté', () => {
-    const it = { subType: 'cavalerie', hands: 2 as const };
-    expect(weaponHands(it)).toBe(2);                    // ctx absent = à pied (défaut)
-    expect(weaponHands(it, { mounted: false })).toBe(2); // à pied : vraie arme à Deux Mains
-    expect(weaponHands(it, { mounted: true })).toBe(1);  // monté : maniée à une main (rênes)
-  });
-  it('n’affecte que la Cavalerie : une arme « deux-mains » reste 2 même montée', () => {
-    expect(weaponHands({ subType: 'deux-mains', hands: 2 }, { mounted: true })).toBe(2);
-    expect(weaponHands({ subType: 'cavalerie', hands: 1 }, { mounted: false })).toBe(1); // lance 1-main inchangée
+  it('un Groupe sans le marqueur garde ses deux mains monté ; une arme de Cavalerie à une main reste à une main', () => {
+    expect(weaponHands({ subType: 'deux-mains', hands: 2 }, { mounted: true }, cat)).toBe(2);
+    expect(weaponHands({ subType: 'cavalerie', hands: 1 }, { mounted: false }, cat)).toBe(1);
   });
   it('recomputeLoadout : Marteau à bec-de-corbin dérive 2 mains à pied, 1 main monté', () => {
     const marteau = objet('marteau-a-bec-de-corbin');
-    expect(marteau.subType).toBe('cavalerie');
-    expect(marteau.hands).toBe(2);
     const onFoot = combatant({ items: [{ ...marteau, equipped: true }] });
     recomputeLoadout(onFoot, cat);
     expect(onFoot.weapons.find((w) => w.label.includes('bec-de-corbin'))?.hands).toBe(2);

@@ -383,7 +383,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.767-773 ; LDB 14 l.138)', () 
    *  f1 et f2 à 3 cases, `loin` hors de portée de pistolet. */
   function tireur(main: ItemInstance, secondaire: ItemInstance, munitions: ItemInstance[]) {
     seedBattleRng(1);
-    const h = mkHero({ ...DEUX_ARMES, characteristics: { ...CHARS(50), 'capacite-de-tir': 60 } });
+    const h = mkHero({ ...DEUX_ARMES, characteristics: { ...CHARS(50), 'capacite-de-tir': 60 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }] });
     h.items = [main, secondaire, ...munitions];
     h.loadouts = [{ id: 'lo', main: main.uid, secondaire: secondaire.uid }];
     h.activeLoadoutId = 'lo';
@@ -526,6 +526,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     seedBattleRng(seed);
     porteur.talents = [{ talentId: 'maniement-de-deux-armes', times: 1 }] as Combatant['talents'];
     porteur.characteristics = { ...CHARS(95), 'capacite-de-tir': 95 } as Combatant['characteristics'];
+    porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     porteur.items = [main, secondaire, ...munitions];
     porteur.loadouts = [{ id: 'lo', main: main.uid, secondaire: secondaire.uid }];
     porteur.activeLoadoutId = 'lo';
