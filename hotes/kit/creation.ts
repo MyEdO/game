@@ -10,6 +10,8 @@ type PageDeCreation = NonNullable<CreationOuverte['page']>;
 
 /** La zone du corps de la page ouverte. */
 const CORPS = 'creation.corps';
+/** Ce qu'une page gagne, par l'id de sa part (`Gain`, `src/noyau/creation/procedure.ts`). */
+const GAINS = ['px', 'fortune', 'dotations', 'bonusDeCarriere'];
 
 /** La création : la race (le d100 et ce qu'il vaut gardé, la table des races à leur plage et les lignées de la choisie
  *  côte à côte ; la race au détail), sa variante, la carrière (le d100 et ses tirées, la classe et ses carrières côte à
@@ -19,10 +21,11 @@ const CORPS = 'creation.corps';
 export const CREATION: Parcours<PageDeCreation> = {
   zones: { etapes: 'creation.titre', corps: CORPS, pas: 'creation.gestes', porteur: 'groupe.gestes', groupe: 'groupe.heros' },
   groupe: { titre: 'La compagnie', vide: 'Ce héros en sera le premier.' },
+  gains: GAINS,
   etapes: {
     species: {
       choix: {
-        'rangee-1': { zone: CORPS, ids: ['tirage', 'px'], piece: 'jet', rubrique: 'Au dé' },
+        'rangee-1': { zone: CORPS, ids: ['tirage', ...GAINS], piece: 'jet', rubrique: 'Au dé' },
         'colonne-1': { zone: CORPS, ids: ['famille'], piece: 'liste', rubrique: 'Race', classe: 'lignes' },
         'colonne-2': { zone: CORPS, ids: ['lignee'], piece: 'liste', rubrique: 'Lignée', classe: 'lignes' },
       },
@@ -40,7 +43,7 @@ export const CREATION: Parcours<PageDeCreation> = {
         'rangee-1': { zone: CORPS, ids: ['tirage', 'relance', 'variante/', 'tirees'], piece: 'tirees', rubrique: 'Au dé', classe: 'deux' },
         'colonne-1': { zone: CORPS, ids: ['classe'], piece: 'liste', rubrique: 'Classe', classe: 'lignes' },
         'colonne-2': { zone: CORPS, ids: ['carriere'], piece: 'liste', rubrique: 'Carrière', classe: 'lignes' },
-        'rangee-4': { zone: CORPS, ids: ['restrictions', 'cotiers', 'dotationsDuNiveauSuivant'], piece: 'bascules', filet: true },
+        'rangee-4': { zone: CORPS, ids: ['restrictions', 'cotiers'], piece: 'bascules', filet: true },
       },
       detail: { ruban: 'Carrière', ids: ['carriereChoisie'], piece: 'entite' },
     },
@@ -90,7 +93,7 @@ export const CREATION: Parcours<PageDeCreation> = {
         'rangee-1': { zone: CORPS, ids: ['bourse'], piece: 'bourse' },
         'rangee-2': { zone: CORPS, piece: 'options', rubrique: 'Au choix', note: 'un seul', classe: 'trois auto' },
         'rangee-3': { zone: CORPS, ids: ['dotations/'], rang: 0, piece: 'dotations', filet: true },
-        'rangee-4': { zone: CORPS, ids: ['dotations/'], rang: 1, piece: 'dotations', filet: true },
+        'rangee-4': { zone: CORPS, ids: ['dotations/'], rang: 1, suite: true, piece: 'dotations', filet: true },
       },
       detail: { ruban: 'Possessions', ids: ['bourse', 'bagage'], piece: 'bagage' },
     },

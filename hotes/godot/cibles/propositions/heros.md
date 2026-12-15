@@ -12,7 +12,9 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   `creation-competences-de-race`, `creation-competences-de-carriere`, `creation-talents`, `creation-talents-doublon`,
   `creation-talents-sorts-mineurs`, `creation-possessions`, `creation-identite`, `creation-presentation`, et cinq états
   proposés des gestes ouverts, #6916 : `creation-caracteristiques-pressee`, `creation-talents-utilisation`,
-  `creation-identite-nom-en-saisie`, `creation-race-refus`, `creation-race-au-de`), au gabarit
+  `creation-identite-nom-en-saisie`, `creation-race-refus`, `creation-race-au-de`, et quatre états proposés des
+  données longues : `creation-carriere-dotations`, `creation-caracteristiques-gain-long`,
+  `creation-caracteristiques-table`, `creation-presentation-noms-longs`), au gabarit
   `parcours` du kit (`parcoursParEtapes`, `hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`),
   disposition validée le 2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351) ;
 - `fiche-du-heros` : `fiche-possessions`, `fiche-possessions-composant`, `fiche-possessions-prothese`,

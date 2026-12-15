@@ -20,7 +20,7 @@ import {
 } from './elements';
 import { carteIllustree, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
-import { apercuDe, croix, esc, jauge, moinsPlus, onglets, picto, plaque, rond, type Apercu, type Reglage } from './kit';
+import { apercuDe, coins, croix, esc, jauge, moinsPlus, onglets, picto, plaque, rond, type Apercu, type Reglage } from './kit';
 import { ligneDeListe, puce as puceDeListe, separateur } from './listes';
 import { reserves, sceau } from './marques';
 import { defile } from './pages';
@@ -273,8 +273,9 @@ const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (p
  *  onglet), tous se partageant la largeur du
  *  cadre dès qu'une section est hors de la table ; l'ouverte (`o.pressee`, la première sinon) en page quand elle en a
  *  une, par la place qui la tient (`PAGES_PAR_PLACE`), en termes quand elle n'a que des puces (`pageDesTermes`), ses
- *  éléments sinon ; la croix ; `o.avis`, le refus que l'hôte dit ; le groupe au socle. */
-export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; avis?: string } = {}): string {
+ *  éléments sinon ; la croix ; `o.avis`, le refus que l'hôte dit ; `o.coin`, ce qu'il pose au coin bas-droit de l'écran
+ *  (`coins`) ; le groupe au socle. */
+export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; avis?: string; coin?: string } = {}): string {
   const [identite, sections] = FICHE.cadres;
   const porteur = z['fiche.porteur']?.[0];
   if (!porteur) return '';
@@ -313,6 +314,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
     cadreA(CADRES['sections-du-heros'], contenu, { tete: onglets(tetes, ouverte?.id ?? '', { place: ancre }), classe: 'panneau-de-pieces sections', attrs: 'id="sections" data-piece="sections-du-heros"' }),
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
     o.avis ?? '',
+    o.coin ? coins(o.coin, 'data-piece="coins"') : '',
   ].join('');
   const cartes = (z['groupe.heros'] ?? []).map((e) => carteDeLEntite({ ...e, elements: e.elements.filter(dansLaCarte) }, d));
   return ecran({ nom: porteur.nom, cadres, ...(cartes.length ? { socle: { cartes } } : {}) });

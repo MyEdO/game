@@ -10,7 +10,7 @@ import { carte, rang } from './figures';
 import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
 import { d10, sceau, type Reserve } from './marques';
-import { defile } from './pages';
+import { defile, type LecteurDeTable } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 
@@ -48,7 +48,7 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
  *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `affiche` en tête d'une fiche), les symboles des plans (`MotifsDuProjet`)
- *  et le cadre de leur décor. */
+ *  et le cadre de leur décor ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
@@ -58,6 +58,7 @@ export interface DessinsDeLHote {
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
   decor: { largeur: number; hauteur: number };
+  table?: LecteurDeTable;
 }
 
 /** La teinte du kit d'un ton. */

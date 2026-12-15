@@ -1289,7 +1289,7 @@
     return t.innerHTML;
   };
   const auKitDuHeros = (f) => [
-    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: fondDuHeros, portrait: (id, taille = 'affiche') => portraitDuBuste(id, { taille }) }, { pressee: f.pressee, ...(f.avis ? { avis: raison(echapper(f.avis)) } : {}) }), f.survol, f.zones).replace('data-piece="fenetre"', 'data-piece="fenetre" data-surcouche'),
+    survole(Kit.monterLeGabarit(f.kit, f.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: fondDuHeros, portrait: (id, taille = 'affiche') => portraitDuBuste(id, { taille }), table: Kit.tableDuLivre }, { pressee: f.pressee, ...(f.avis ? { avis: raison(echapper(f.avis)) } : {}) }), f.survol, f.zones).replace('data-piece="fenetre"', 'data-piece="fenetre" data-surcouche'),
     ...(f.groupe ? [bandeauDu(f.groupe)] : []), coinsHorsCombat(),
   ];
 

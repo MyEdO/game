@@ -13,6 +13,7 @@ import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { tracerLaFrise } from '../kit/etapes';
+import { plierLesLignes } from '../kit/listes';
 import { segments } from '../kit/saisies';
 import { menuDePartie } from '../kit/menuDePartie';
 import { glose, rubrique } from '../kit/textes';
@@ -144,10 +145,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
     parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
     if (zones && (fiche || parcours)) {
-      vue.innerHTML = coin + (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message })
-        : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
+      vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message, coin })
+        : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);
+      plierLesLignes(vue);
       return tracerLaFrise(vue);
     }
     if (v.type !== 'onglets') {
