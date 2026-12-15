@@ -8,7 +8,6 @@ import { activeCombatant } from '../combatFlow';
 import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';
 import { capterLesEntrees } from '../banc.testkit';
-import { evDuGeste } from '../combatLog';
 import { nomDe } from '../../engine/nom';
 
 const CAT = catalogueDuBanc();
@@ -56,7 +55,8 @@ describe('Scénario « Pastilles d’entité » — le banc de recette de la zon
     const journal = capterLesEntrees(banc);
     banc.getState().ramasserLObjet('coffre-de-cour', 'fouiller:eff:0', soldat.id);
     const log = banc.getState().battle!.log;
-    expect(log[log.length - 1]).toEqual(evDuGeste('objet', 'ramassage', { id: soldat.id, nom: nomDe(soldat) }));
+    const geste = { verbe: 'joue', entite: { kind: 'action', id: 'ramassage' } } as const;
+    expect(log[log.length - 1]).toEqual({ kind: 'objet', entree: { sorte: 'geste', acteur: { id: soldat.id, nom: nomDe(soldat) }, geste }, actorId: soldat.id, entite: geste.entite });
     expect(journal.map((e) => (e.sorte === 'fait' ? [e.fait.genre, e.fait.cible, e.fait.valeur] : e.sorte))).toEqual([['possession', soldat.id, 1]]);
   });
 

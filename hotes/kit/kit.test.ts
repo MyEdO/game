@@ -19,7 +19,7 @@ import {
   signets,
   picto,
 } from './kit';
-import { ligneDeListe, puce } from './listes';
+import { ligneDeListe, plierLesLignes, puce } from './listes';
 import { fondDeCarton } from './ecran';
 import { colonne } from './pages';
 import { rangDePas, reglette, reserves, sceau } from './marques';
@@ -155,6 +155,15 @@ describe('les primitives du kit', () => {
   it('la ligne de liste dit son choix, son refus, et porte son aperçu', () => {
     const l = poser(ligneDeListe({ nom: 'Lettrés', choisie: true, refusee: true, apercu: { nom: 'Lettrés' } })).querySelector<HTMLElement>('.ligne-de-liste')!;
     expect([l.classList.contains('choisie'), l.classList.contains('refusee'), JSON.parse(l.dataset.apercu!).nom]).toEqual([true, true, 'Lettrés']);
+  });
+
+  it('plierLesLignes passe sur deux lignes le nom qui en prend deux une fois libre de se couper, pas celui qui tient ni la ligne à précision', () => {
+    const racine = poser(`<div>${ligneDeListe({ nom: 'Métier (Imprimerie)' })}${ligneDeListe({ nom: 'Calme' })}${ligneDeListe({ nom: 'Art', precision: 'Peinture' })}</div>`);
+    const noms = [...racine.querySelectorAll<HTMLElement>('.ligne-de-liste > .n')];
+    document.body.append(racine);
+    noms.forEach((n, k) => { n.style.lineHeight = '19px'; Object.defineProperty(n, 'offsetHeight', { value: k === 1 ? 19 : 38 }); });
+    plierLesLignes(racine);
+    expect(noms.map((n) => n.parentElement!.classList.contains('a-deux-lignes'))).toEqual([true, false, false]);
   });
 
   it('les réserves disent le nom et la valeur de chaque jeton au survol, et marquent l’épuisée', () => {

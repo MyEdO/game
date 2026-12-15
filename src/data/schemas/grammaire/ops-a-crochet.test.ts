@@ -6,7 +6,7 @@
  *  - `zone` (`zones`) : sort (sa zone, `placeSpellZone`), effet déclenché d'une source que `effectSourcesOf` énumère
  *    (crochet `onZone` du walker de combat), hors des déclencheurs tirés sans store (`DECLENCHEURS_SANS_STORE`) ;
  *  - `grantFreeAttack` (`attaquesGratuites`) : effet déclenché à `onHit` ou `onCharged` (`resolveFreeAttacks`), passif
- *    de Psychologie (`plafondsDesGratuitesDArme`) ;
+ *    de Psychologie (`sourcesDesGratuitesDArme`) ;
  *  - `interruptFocus`, `breakBlade` (`marqueursDeCombat`) : aucun conteneur d'auteur ;
  *  - `summon`, `scheduleRespawn` (`opsDuWalkerDeCombat`, #5698) : sort, effet déclenché d'une source que
  *    `effectSourcesOf` énumère (crochets du walker de combat), hors des déclencheurs tirés sans store ;

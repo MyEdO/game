@@ -6,7 +6,7 @@ import { applyActiveEffect } from './effetsActifs';
 import type { ActiveEffect, Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { FIN, PROL } from './journal.testkit';
 import { sortDeTest } from './grimoireCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -122,7 +122,7 @@ describe('tickDurations/endOfRound — gel à l’expiration au lieu du retrait 
     const c = dummy({ activeEffects: [noPlusEffect(1)] });
     const log = endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees).journal;
     expect(c.activeEffects ?? []).toHaveLength(0);
-    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/se dissipe/);
+    expect(log).toEqual([FIN(c, 'Perturbant')]);
     expect(pendingPlusExtensions(c)).toHaveLength(0);
   });
 });
@@ -136,7 +136,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
     expect(c.activeEffects).toHaveLength(1);
     expect(offre.effets[0].awaitingExtension).toBeUndefined();
     expect(offre.effets[0].duration).toEqual({ scale: 'rounds', left: 1 });
-    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/prolongé/);
+    expect(log).toEqual([PROL(c, 'Arme aethyrique')]);
   });
 
   it('échec/refus → expiration NORMALE (retrait effectif)', () => {
@@ -144,7 +144,7 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
     endOfRound(c, desDuTest, idsDeTest, undefined, catalogueDesDurees);
     const log = resolvePlusExtension(c, pendingPlusExtensions(c)[0], false, catalogueDesDurees).journal;
     expect(c.activeEffects ?? []).toHaveLength(0);
-    expect(log.map((e) => texteDe(e)).join('\n')).toMatch(/se dissipe/);
+    expect(log).toEqual([FIN(c, 'Arme aethyrique')]);
   });
 
   it('un Sort = (sort, lanceur) : deux lanceurs du même sort sur un porteur → deux offres, issues indépendantes', () => {

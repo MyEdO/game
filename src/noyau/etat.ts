@@ -18,7 +18,7 @@ import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDeMembre, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import type { ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
+import type { MotifDeLIA, ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
 import type { RefusIHM } from './refusVisible';
 import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
@@ -540,8 +540,10 @@ export interface Compagnie {
    *  recrue, ou la compagnie levée sans elle (`creerLaCompagnie`). MyEdO/game#5202 ; MyEdO/game#5236 */
   readonly richesseVersee?: true;
   /** Absent : aucun pilotage. Le profil que la compagnie suit (`EtatDeJeu.profilsDeCompagnie`) et le moment de jeu de son
-   *  dernier tour, posés par `creerLaCompagnie`. MyEdO/game#5214 */
-  readonly pilotage?: { profil: IdDeProfil; dernierTour: number };
+   *  dernier tour, posés par `creerLaCompagnie` ; son motif gardé (`motif`), absent tant que l'IA n'en a donné aucun,
+   *  posé et retiré par l'ordre de l'IA au tour de campagne (`donnerLesOrdresDeLIA`), lu par `ordreDeLIA`.
+   *  MyEdO/game#5214, MyEdO/game#7013 */
+  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par `payerLeTravail` ; `depuis` : la première
    *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `avecLaPosition`.

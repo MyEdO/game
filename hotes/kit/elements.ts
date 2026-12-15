@@ -10,7 +10,7 @@ import { carte, rang } from './figures';
 import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
 import { d10, sceau, type Reserve } from './marques';
-import { defile } from './pages';
+import { defile, type LecteurDeTable } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 
@@ -48,7 +48,7 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
  *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `affiche` en tête d'une fiche), les symboles des plans (`MotifsDuProjet`)
- *  et le cadre de leur décor. */
+ *  et le cadre de leur décor ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
@@ -58,22 +58,26 @@ export interface DessinsDeLHote {
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
   decor: { largeur: number; hauteur: number };
+  table?: LecteurDeTable;
 }
 
 /** La teinte du kit d'un ton. */
 export const TEINTE: Record<Ton, '' | 'or' | 'cire' | 'fer'> = { neutre: '', reussite: 'or', echec: 'cire', alerte: 'cire', ferme: 'fer' };
 
-/** Les attributs qui nomment un élément : son type, son id, son ton, et son détail en bulle. */
-const nomme = (type: string, id: string, ton: Ton | null = null, detail: string | null = null) =>
+/** Les attributs qui désignent un élément : son type, son id, son ton, et son détail en bulle. */
+export const designe = (type: string, id: string, ton: Ton | null = null, detail: string | null = null) =>
   `data-element="${esc(type)}" data-id="${esc(id)}"${ton ? ` data-ton="${ton}"` : ''}${detail ? ` data-bulle="${esc(detail)}"` : ''}`;
 
 /** Les attributs d'un geste : son jeu en JSON. */
 const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
-export const gesteDuBouton = (b: Bouton) => `${nomme('bouton', b.id)} ${joue(b.jeu)}`;
+export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}`;
+/** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
+ *  le rend au gabarit, qui ouvre son détail. */
+export const presse = (e: Element, pressee: boolean) => `${designe(e.type, e.id)} data-a="presse" aria-pressed="${pressee}"`;
 /** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton et son jeu quand elle en a un. */
-export const gesteDeLaPuce = (p: Puce) => `${nomme('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}`;
+export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}`;
 
 /** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
 export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>
@@ -95,14 +99,17 @@ export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'peti
 /** Un choix : son libellé, puis chacune de ses valeurs en plaque ; une liste défile. */
 const choix = (c: Choix, d: DessinsDeLHote) => {
   const valeurs = c.valeurs.map((v) => bouton(v, d, 'petite')).join('');
-  return `<div ${nomme(c.type, c.id, c.ton)}>${rubrique({ texte: `${c.icone ? picto(d.icone(c.icone), 15) : ''}${esc(c.libelle)}` })}${c.type === 'liste' ? defile(valeurs) : valeurs}${c.refus ? glose({ texte: esc(c.refus), variante: 'avertissement' }) : ''}</div>`;
+  return `<div ${designe(c.type, c.id, c.ton)}>${rubrique({ texte: `${c.icone ? picto(d.icone(c.icone), 15) : ''}${esc(c.libelle)}` })}${c.type === 'liste' ? defile(valeurs) : valeurs}${c.refus ? glose({ texte: esc(c.refus), variante: 'avertissement' }) : ''}</div>`;
 };
 
-/** Une saisie, dans sa place qui dit son type, son argument et s'il est optionnel ; une saisie à choix requise, ce qui
- *  ferme son formulaire tant qu'elle attend sa valeur (`data-attente`). */
-function saisie(s: Saisie): string {
-  const place = (corps: string, valeurs = '') =>
-    `<div ${nomme(s.type, s.id)} data-saisie="${s.type}" data-nom="${esc(s.nom)}" data-optionnel="${s.optionnel}"${valeurs}>${corps}</div>`;
+/** La place d'une saisie, qui dit son type, son argument et s'il est optionnel, autour de son `corps` ; une saisie à
+ *  choix requise, ce qui ferme son formulaire tant qu'elle attend sa valeur (`data-attente`, dans `valeurs`). */
+export const saisieALaPlace = (s: Saisie, corps: string, valeurs = '') =>
+  `<div ${designe(s.type, s.id)} data-saisie="${s.type}" data-nom="${esc(s.nom)}" data-optionnel="${s.optionnel}"${valeurs}>${corps}</div>`;
+
+/** Une saisie à sa place, par son type. */
+export function saisie(s: Saisie): string {
+  const place = (corps: string, valeurs = '') => saisieALaPlace(s, corps, valeurs);
   switch (s.type) {
     case 'fixe': return place('', ` data-valeur="${esc(JSON.stringify(s.valeur))}"`);
     case 'saisieChoix': return place(
@@ -136,12 +143,12 @@ const formulaire = (f: Formulaire) => {
   const attente = f.refus === null ? attenteDes(f.champs) : undefined;
   const raison = f.refus ?? attente;
   const attrs = `data-a="formulaire"${f.refus === null ? ' data-attente' : ''}`;
-  return `<form ${nomme('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), attrs, { armee: f.focus || f.principal, fermee: raison !== undefined && raison !== null, titre: esc(raison ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
+  return `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisie).join('')}${plaque(esc(f.libelle), attrs, { armee: f.focus || f.principal, fermee: raison !== undefined && raison !== null, titre: esc(raison ?? '') })}${f.refus ? glose({ texte: esc(f.refus), variante: 'avertissement' }) : ''}</form>`;
 };
 
 /** Un curseur : son libellé et le nombre réglé, son verbe et ses arguments posés sur sa place. */
 const curseur = (c: Curseur) =>
-  `<div ${nomme('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${champ(esc(c.libelle), `min="${c.min}" max="${c.max}" step="${c.pas}"${c.refus ? ' disabled' : ''}`, { valeur: String(c.valeur), nature: 'nombre' })}</div>`;
+  `<div ${designe('curseur', c.id, c.ton, c.refus)} data-curseur="${esc(JSON.stringify({ type: c.verbe, args: c.arguments }))}">${champ(esc(c.libelle), `min="${c.min}" max="${c.max}" step="${c.pas}"${c.refus ? ' disabled' : ''}`, { valeur: String(c.valeur), nature: 'nombre' })}</div>`;
 
 /** Les deux d10 du d100 `resultat`, la dizaine puis l'unité. */
 export const facesDuD100 = (resultat: string | null): string[] => {
@@ -157,7 +164,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
     : deNumerique && (j.cible !== null || marchand)
-    ? facesDuD100(de).map(d10).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
     : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
@@ -189,8 +196,8 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   const svg = `<svg viewBox="0 0 ${L} ${H}" role="img">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, ref, motifs, L, H, cote)}`
     + `<g>${traits.join('')}</g><g>${points.join('')}</g>${esquisse}${p.surligne ?? ''}</svg>`;
-  const sous = p.points.filter((x) => x.elements.length).map((x) => `<div ${nomme('point', x.id, x.ton)}>${nom({ texte: esc(x.nom), taille: 'petit' })}${dessinerLesElements(x.elements, d)}</div>`);
-  return `<div ${nomme('plan', p.id)}>${svg}${sous.join('')}</div>`;
+  const sous = p.points.filter((x) => x.elements.length).map((x) => `<div ${designe('point', x.id, x.ton)}>${nom({ texte: esc(x.nom), taille: 'petit' })}${dessinerLesElements(x.elements, d)}</div>`);
+  return `<div ${designe('plan', p.id)}>${svg}${sous.join('')}</div>`;
 }
 
 /** La légende du plan de l'éditeur : le titre de la carte et la distance de ses routes. MyEdO/game#6789 */
@@ -273,20 +280,20 @@ export function annoterLePlan(svg: SVGSVGElement, plan: Plan, routes: Legende['r
 function element(e: Element, d: DessinsDeLHote): string {
   switch (e.type) {
     case 'ligne':
-      if (e.enjeu) return `<span ${nomme('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
-      if (e.prix) return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
-      return `<div ${nomme('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
+      if (e.enjeu) return `<span ${designe('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
+      if (e.prix) return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
+      return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
-      : `<span ${nomme('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
-    case 'jauge': return `<div ${nomme('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
+      : `<span ${designe('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
+    case 'jauge': return `<div ${designe('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
     case 'jet': return campDuJet(e, d);
-    case 'entite': return `<div ${nomme('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom), taille: 'petit' })}${dessinerLesElements(e.elements, d)}</div>`;
+    case 'entite': return `<div ${designe('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom), taille: 'petit' })}${dessinerLesElements(e.elements, d)}</div>`;
     case 'plan': return plan(e, d);
-    case 'portrait': return `<div ${nomme('portrait', e.id)}>${d.portrait(e.combattant)}</div>`;
-    case 'icone': return `<span ${nomme('icone', e.id)}>${picto(d.icone(e.icone))}</span>`;
-    case 'fond': return `<div ${nomme('fond', e.id)}>${d.fond(e.fond)}</div>`;
-    case 'paysage': return `<div ${nomme('paysage', e.id)}>${d.paysage(e.paysage)}</div>`;
+    case 'portrait': return `<div ${designe('portrait', e.id)}>${d.portrait(e.combattant)}</div>`;
+    case 'icone': return `<span ${designe('icone', e.id)}>${picto(d.icone(e.icone))}</span>`;
+    case 'fond': return `<div ${designe('fond', e.id)}>${d.fond(e.fond)}</div>`;
+    case 'paysage': return `<div ${designe('paysage', e.id)}>${d.paysage(e.paysage)}</div>`;
     case 'bouton': return bouton(e, d);
     case 'choix':
     case 'liste': return choix(e, d);
@@ -334,14 +341,14 @@ export function carteDeLEntite(e: Entite, d: DessinsDeLHote): string {
   const geste = principal
     ? { attrs: gesteDuBouton(principal), armee: principal.presse, fermee: principal.refus !== null, titre: esc(principal.refus ?? principal.detail ?? '') }
     : { attrs: '' };
-  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${dessinerLesElements(puces, d)}</div>`;
+  return `<div ${designe('entite', e.id, e.ton)} data-entite>${carte({ nom: esc(e.nom), sous, portrait, corps, ...geste })}${autres.map((b) => bouton(b, d, 'petite')).join('')}${dessinerLesElements(puces, d)}</div>`;
 }
 
 /** L'entité `e` au `rang` du kit, une ligne compacte : son portrait ou son icône, son nom, ses lignes en sous-titre, ses
  *  autres éléments au corps, et tous ses boutons en plaques petites au bout du rang. MyEdO/game#5236 */
 export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
   const { boutons, portrait, sous, corps } = partsDeLEntite(e, d);
-  return `<div ${nomme('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous, corps, fin: boutons.map((b) => bouton(b, d, 'petite')).join('') })}</div>`;
+  return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait, nom: esc(e.nom), gothique: 'petit', sous, corps, fin: boutons.map((b) => bouton(b, d, 'petite')).join('') })}</div>`;
 }
 
 /** Le groupe en bande : sous son `titre`, chaque héros au `rang` du kit (son portrait à la taille d'une liste, son nom, ce
@@ -349,7 +356,7 @@ export function rangDeLEntite(e: Entite, d: DessinsDeLHote): string {
 export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots: { titre: string; vide: string }): string {
   const membre = (e: Entite) => {
     const visage = e.elements.find((x) => x.type === 'portrait');
-    return `<div ${nomme('entite', e.id, e.ton)} data-entite>${rang({ portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '', nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
+    return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '', nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
   };
   return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide) })}</div>`;
 }
@@ -475,8 +482,10 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     ev.preventDefault();
     if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
   });
+  // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
-    const jeu = jeuDuCurseur(ev.target);
+    const ecrit = ev.target instanceof HTMLInputElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;
+    const jeu = ecrit ? appelDuFormulaire(ecrit) : jeuDuCurseur(ev.target);
     if (jeu) jouer(jeu);
   });
 }

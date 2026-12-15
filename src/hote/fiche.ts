@@ -42,6 +42,7 @@ import {
   setADeuxMains,
   weaponStatParts,
   wornArmourPoints,
+  type Catalogue,
   type CatalogueDeLaPartie,
   type ChampDeReserve,
   type Combatant,
@@ -54,7 +55,9 @@ import {
   type PossessionDeLaFiche,
   type Renvoyable,
 } from '../noyau/index';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { parLibelle } from '../lib/ordre.mjs';
 import { t, type MsgKey } from '../i18n';
 import { RESERVES } from './journal';
 import {
@@ -199,16 +202,16 @@ function teteDeLaFiche(etat: Jeu, f: FicheDuPorteur): Entite {
 }
 
 /** La colonne `id` du profil, d'abréviation `abrege`, de valeur `valeur`, de nom `nom` au détail : elle ouvre le
- *  Compendium sur sa règle, l'entrée `regle` des Caractéristiques (`terme`). */
-const colonne = (id: string, abrege: string, valeur: number, nom: string, regle: string): Puce =>
-  terme(puce(id, abrege, String(valeur), nom), { libelle: nom, renvoi: cibleDuCodex('characteristics', regle) });
+ *  Compendium sur sa règle, l'entrée `regle` des Caractéristiques du catalogue `cat` (`terme`). */
+const colonne = (id: string, abrege: string, valeur: number, nom: string, regle: string, cat: Catalogue): Puce =>
+  terme(puce(id, abrege, String(valeur), nom), { libelle: nom, renvoi: cibleDuCodex('characteristics', regle, undefined, bibliothequeDe(cat), cat) });
 
-/** Le profil du statbloc de `f`, une puce par colonne, son nom au détail : le Mouvement, chaque Caractéristique par
- *  son abréviation, les Blessures à leur maximum. */
-export const profilDeLaFiche = (f: FicheDuPorteur): Puce[] => [
-  colonne('profil/m', t('ecran.statbloc.m'), f.mouvement, t('ecran.jauge.mouvement'), 'mouvement'),
-  ...f.caracteristiques.map((c) => colonne(`carac/${c.cle}`, c.abrege, c.valeur, c.libelle, c.cle)),
-  colonne('profil/b', t('ecran.statbloc.b'), f.blessures[1], t('ecran.jauge.blessures'), 'blessure'),
+/** Le profil du statbloc de `f` sous le catalogue `cat`, une puce par colonne, son nom au détail : le Mouvement, chaque
+ *  Caractéristique par son abréviation, les Blessures à leur maximum. */
+export const profilDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] => [
+  colonne('profil/m', t('ecran.statbloc.m'), f.mouvement, t('ecran.jauge.mouvement'), 'mouvement', cat),
+  ...f.caracteristiques.map((c) => colonne(`carac/${c.cle}`, c.abrege, c.valeur, c.libelle, c.cle, cat)),
+  colonne('profil/b', t('ecran.statbloc.b'), f.blessures[1], t('ecran.jauge.blessures'), 'blessure', cat),
 ];
 
 
@@ -227,9 +230,6 @@ const SECTIONS_DU_STATBLOC = {
   possessions: 'ecran.statbloc.possessions',
   progression: 'ecran.statbloc.progression',
 } as const;
-
-/** L'ordre des entrées de la fiche : par leur nom. */
-export const parNom = (a: { libelle: string }, b: { libelle: string }): number => a.libelle.localeCompare(b.libelle, 'fr');
 
 /** Les Talents de `f`, chacun en puce (`terme`), son nombre et le premier paragraphe de sa description au détail. */
 export const talentsDeLaFiche = (f: FicheDuPorteur): Puce[] => f.talents.map((x, i) => terme(puce(`talent/${i}`, x.libelle, nombre(x.fois), resume(x.desc)), x));
@@ -265,7 +265,7 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
         const k = carac.get(c.caracteristique)!;
         return terme(puce(`competence/${i}`, c.libelle, String(c.valeur), t('ecran.fiche.competence', { carac: k.abrege, base: k.valeur, avances: c.avances })), c);
       })
-      .sort(parNom),
+      .sort((a, b) => parLibelle(a.libelle, b.libelle)),
     talents: talentsDeLaFiche(f),
     destinee: elementsDeLaDestinee(f.destinee),
     sorts: entrees('sort', f.sorts),
@@ -512,7 +512,7 @@ const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>): Choi
  * Le dossier d'une bête, d'un véhicule ou d'un navire (#4411). La section et la confirmation
  * d'abandon restent dans le choix de fiche de l'hôte. Chaque ouverture relit la possession.
  */
-function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[] {
+function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, objet: string): Entite[] {
   const [, uid, volet = 'etat'] = objet.split('/');
   const b = dossierDuBien(etat, f.id, uid);
   if (!b) return [];
@@ -521,7 +521,7 @@ function dossierDeLaFiche(etat: Jeu, f: FicheDuPorteur, objet: string): Entite[]
   const v = b.vehicule;
   const n = b.navire;
   const forme = b.nature;
-  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete) : [];
+  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, catalogueDu(etat)) : [];
   const caseDuProfil = (ab: string, nom: string, valeur?: number) => {
     if (valeur !== undefined) profil.push(puce('profil/' + ab, ab, String(valeur), nom));
   };
@@ -647,7 +647,7 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
 /** Les zones de la fiche `ouverte`, le statbloc de son porteur : sa tête, sa fermeture, son profil, chaque section
  *  non vide en entité (son bandeau pour nom), la source de son profil, la possession choisie ; vides sans fiche, sans
  *  son porteur, ou son porteur hors de vue (`porteurEnVue`). */
-export function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): ZonesDeLaFiche {
+export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte: FicheOuverte | null): ZonesDeLaFiche {
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
   if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
   const sections = sectionsDeLaFiche(etat, f, ouverte);
@@ -658,7 +658,7 @@ export function zonesDeLaFiche(etat: Jeu, ouverte: FicheOuverte | null): ZonesDe
   return {
     'fiche.porteur': [teteDeLaFiche(etat, f)],
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
-    'fiche.profil': profilDeLaFiche(f),
+    'fiche.profil': profilDeLaFiche(f, catalogueDu(etat)),
     'fiche.sections': (Object.keys(SECTIONS_DU_STATBLOC) as (keyof typeof SECTIONS_DU_STATBLOC)[]).flatMap((k): Entite[] =>
       sections[k].length ? [{ ...entite(`section/${k}`, t(SECTIONS_DU_STATBLOC[k]), sections[k]), ...(pages[k] ? { page: pages[k] } : {}) }] : []),
     'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source)],

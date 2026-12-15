@@ -13,7 +13,7 @@ import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { FIN } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -105,7 +105,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     banc.setState({ party: [c], gameTime: t0, lastUpkeepDay: 0 });
     banc.getState().reposerLeGroupe(); // le repos pose gameTime directement (pas avancerLeTemps)
     expect(banc.getState().party[0].castPenalties ?? []).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join(' ')).toMatch(/Pensez à vos actes se dissipe/);
+    expect(banc.getState().journal).toContainEqual(FIN(c, 'Pensez à vos actes'));
   });
 
   it('un buff de sort à durée d’HORLOGE (« 1 heure ») expire à son échéance, pas à 9999 Rounds (A4)', () => {
@@ -120,6 +120,6 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     expect(banc.getState().party[0].activeEffects).toHaveLength(1);
     banc.getState().avancerLeTemps(31); // 61 min : échéance dépassée → dissipé
     expect(banc.getState().party[0].activeEffects ?? []).toHaveLength(0);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join(' ')).toMatch(/Tour de force se dissipe/);
+    expect(banc.getState().journal).toContainEqual(FIN(c, 'Tour de force'));
   });
 });

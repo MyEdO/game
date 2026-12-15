@@ -19,7 +19,7 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
-import { entiteDAction, evLines, type CombatEvent } from './combatLog';
+import { entiteDAction, evDuGeste, evLines } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
   combatValue,
@@ -91,7 +91,7 @@ import { chebyshev, porteeEnCases } from '../engine/grid';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { smokeZone } from './monde/lineOfSight';
-import { clampZoneTiles, discTiles } from './monde/zones';
+import { clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
 import { applyTriggeredEffects, effetsDesTraits, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
 import {
@@ -124,10 +124,6 @@ type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
 // ---------------------------------------------------------------------------
 // Émission d'animation + énumération
 // ---------------------------------------------------------------------------
-
-/** L'évènement de la ligne `entree` du geste de la manœuvre `def` que joue `attacker`. */
-const evDeManoeuvre = (entree: EntreeDuJournal, attacker: Combatant, def: { id: string }): CombatEvent =>
-  ({ kind: 'attaque', entree, actorId: attacker.id, entite: { kind: 'manoeuvre', id: def.id } });
 
 /** Émet le coup d'une manœuvre à cible unique (`melee`, `distance`) de `attacker` sur `tgt` (`EVT.ANIM_ATTACK`), touché
  *  quand ses effets s'y appliquent (`touche`), manqué quand la cible l'évite ou y résiste. */
@@ -589,7 +585,7 @@ export function resolveManeuver(
   else campSpend(get, attacker, spent);
   const rng = battleRng();
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
-  set({ battle: { ...get().battle!, log: [...get().battle!.log, evDeManoeuvre(ligneDeTexte(t('manv.trigger', { name: nomDe(attacker), label: def.label })), attacker, def)] } });
+  set({ battle: { ...get().battle!, log: [...get().battle!.log, evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] } });
   const lines: EntreeDuJournal[] = [];
   // Orientation du geste : l'attaquant vise le centre RÉELLEMENT résolu plus bas (la cible cliquée peut
   // être écartée — morte, hors portée — et le souffle recentré sur le plus proche). UNE écriture par
@@ -651,9 +647,9 @@ export function resolveManeuver(
       // ne bloque pas la Ligne de Vue à un autre étage de même (x,y).
       const cz = center.pos!.z;
       const tiles = cz ? rawTiles.map((tl) => ({ ...tl, z: cz })) : rawTiles;
-      const zones = [...(get().battle!.zones ?? []), { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) }];
-      lines.push(ligneDeTexte(t('manv.smoke', { dur })));
-      set({ battle: { ...get().battle!, zones } });
+      const zone: BattleZone = { label: t('manv.smokeZone'), tiles, rounds: dur, blocksLoS: true, ...(def.rendu ? { rendu: { id: def.rendu.id } } : {}) };
+      lines.push(entreeDeZone(zone, 'posee'));
+      set({ battle: { ...get().battle!, zones: [...(get().battle!.zones ?? []), zone] } });
     }
   } else if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
     emitAoe(get, attacker.id, attacker.pos, radius!, def.rendu?.id);

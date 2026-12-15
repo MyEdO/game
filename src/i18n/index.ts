@@ -91,6 +91,19 @@ export function listeEt(items: readonly string[]): string {
   return items.length > 1 ? t('liste.et', { debut: items.slice(0, -1).join(', '), fin: items[items.length - 1] }) : (items[0] ?? '');
 }
 
+/** Le compte `n` en lettres, accordé au genre `genre` du nom qu'il compte (« un », « une ») : les mots du catalogue
+ *  (`nombre.<n>`, au féminin `nombre.<n>.f` quand il s'en distingue) ; en chiffres au-delà de ceux qu'il écrit. */
+export function compteEnLettres(n: number, genre: 'm' | 'f' = 'm'): string {
+  const feminin = `nombre.${n}.f`;
+  const cle = genre === 'f' && estUneCle(feminin) ? feminin : `nombre.${n}`;
+  return estUneCle(cle) ? t(cle) : String(n);
+}
+
+/** `texte` en tête de phrase : sa première lettre en capitale. */
+export function enTete(texte: string): string {
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
 /** Marque du pluriel d'un compte affiché (« 1 point », « 2 points », « -2 points ») : `s` au-delà de 1 en
  *  valeur absolue, rien sinon. */
 export function pluriel(n: number): string {

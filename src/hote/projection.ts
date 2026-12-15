@@ -162,6 +162,9 @@ import {
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   COUCHES_DE_PAYSAGE,
+  ID_D_APERCU,
+  apercuDuHeros,
+  creationDuSiege,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -631,8 +634,12 @@ export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null
 export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencontre;
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
- *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris. MyEdO/game#5236 */
-export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros;
+ *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
+ *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`). MyEdO/game#5236, MyEdO/game#6916 */
+export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => {
+  const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
+  return porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined);
+};
 
 /** Le document SVG de l'emblème que porte la portée `portee` (`dessinDeLEmbleme`), à peindre par l'hôte. MyEdO/game#6427 */
 export const svgDeLEmblemePorte = (portee: PorteeDeComposition | null | undefined): string | undefined =>

@@ -81,7 +81,7 @@ import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../../data/schemas/rangees';
 import { facesDuDe, fourchette } from '../../engine/tables';
-import { deElide, pluriel, t, type MsgKey } from '../../i18n';
+import { deElide, enTete, pluriel, t, type MsgKey } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
@@ -1004,9 +1004,6 @@ const porteeDIntermede = (o: { groupe?: true; parLEntreprise?: true; investisseu
 // Flow
 // ---------------------------------------------------------------------------
 
-/** Met une majuscule initiale (première phrase d'un effet). */
-const cap = (s: string): string => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-
 /** La durée TIRÉE d'une feuille `ops` (`pendantJours`), en suffixe ; vide sans elle. */
 export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProcessus()): string =>
   (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat) })})`);
@@ -1207,7 +1204,7 @@ export const refusDit = (r: RaisonDuRefus | null, cat: Catalogue = catalogueDuPr
 
 /** Wrapper : effet de Flow rendu comme UNE phrase (majuscule initiale). Utilisé par `describe`. */
 export function humanizeFlowSentence(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue = catalogueDuProcessus()): string {
-  return cap(humanizeFlow(f, etats, cat));
+  return enTete(humanizeFlow(f, etats, cat));
 }
 
 /** Bonus d'incantation d'un Domaine (`castBonus`) en français JOUEUR — « +10 par cible affectée par En

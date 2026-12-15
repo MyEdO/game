@@ -724,6 +724,22 @@ describe('le journal rédige l’Effondrement d’une Structure et la chute de s
   });
 });
 
+describe('le journal rédige la pose et la dissipation d’une zone de bataille (#6926 ; LDB 85 l.329)', () => {
+  it('C11 : chaque issue, sa phrase et son ton', () => {
+    const zone = (libelle: string) => ({ libelle: fixtureText(libelle) });
+    const entrees: EntreeDuJournal[] = [
+      { sorte: 'zone', zone: zone('Fumée'), issue: 'posee', rounds: 4, bloqueLaVue: true },
+      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'posee', rounds: 3 },
+      { sorte: 'zone', zone: zone('Mur (fixture)'), issue: 'dissipee' },
+    ];
+    expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
+      ['Fumée : la zone persiste 4 Round(s) — Lignes de vue bloquées.', 'neutre'],
+      ['Mur (fixture) : la zone persiste 3 Round(s).', 'neutre'],
+      ['Mur (fixture) se dissipe.', 'neutre'],
+    ]);
+  });
+});
+
 describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l.95)', () => {
   it('chaque fait se dit sur les noms gelés de l’entrée, la coque retenue avec la raison de son refus', () => {
     const grappin = (fait: Extract<EntreeDuJournal, { sorte: 'grappin' }>['fait']): EntreeDuJournal => ({ sorte: 'grappin', fait });
