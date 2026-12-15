@@ -1328,12 +1328,6 @@ export interface Option {
   survol?: true;
 }
 
-/** Un fait lu sur une page : sa rubrique, sa valeur. */
-export interface Fait {
-  rubrique: string;
-  valeur: string;
-}
-
 /** Ce que le héros en création a retenu à une étape : sa rubrique, ce qui est retenu, sa bourse, les PX qu'il vaut ; sans
  *  rien de retenu, le total des PX. */
 export interface Acquis {
