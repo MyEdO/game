@@ -6,7 +6,7 @@ extends SceneTree
 ## (`_scenario`) ; lui ne le déclare pas, `rendre` ne le joue pas seul. La partie tourne sur son pont espion
 ## (`PontDuNavire`) et son combat (`scenes/Combat.tscn`). Le monde, le navire, les cases que couvrent ses morceaux, leur
 ## sol (`monde.hauteurs`) et le masque (la réponse `vision`) viennent du pont. Calques de l'écran, combattants et ce que
-## montre chaque foyer (sa flamme animée, `Foyer`) cachés,
+## montre chaque foyer (sa flamme animée, `Foyer`) cachés, sa lampe figée (elle vacille, `Foyer._process`),
 ## tonemap linéaire (la part se lit en lumière linéaire), brouillard volumétrique coupé, MSAA coupé (une arête ne mêle
 ## pas deux positions), le fondu avancé par la recette seule, sous la caméra tactique centrée sur le navire servi, dans
 ## une fenêtre de `FENETRE`. La part d'un pixel est sa luminance voilée sur celle de la même image sans vision. Sous
@@ -19,13 +19,15 @@ extends SceneTree
 ## (b) le flanc dont la part chute de plus de `CHUTE` quand l'eau (toute colonne sans case de pont) passe inconnue,
 ## d'au moins `EAU_LISIBLE` pixels, a une part médiane d'au moins `EAU_VUE` sous le masque servi, et la teinte inconnue
 ## sous l'eau retournée si tous ses pixels sont purs. Sous les deux rendus : le masque servi tout vu donne l'image sans
-## vision au pixel ; sous chacun des trois regards (tactique, plateau, immersion, `_uniformes`), tout exploré (octets à
-## 128), puis tout inconnu (à 0), chaque surface lue (sous la caméra tactique, le plancher, le flanc et la mâture au
-## moins) prend la part de son état (`PIXELS.borne_du_pilote`) ; à mi-fondu de la vue vers l'inconnu, la part qu'elle prend
-## explorée ; coupé sous son avant-dernière couche de pont, ce que la coupe découvre (ses pixels intérieurs) est, voilé,
-## ce qu'il est sans voile ; sous l'œil de l'immersion, sur une case de pont couverte, elle et ce qui est dessous vus,
-## le reste inconnu, le plafond à la part 1. Les appels de dessin, voilé et sans voile, imprimés. La recette joue
-## ensuite le geste Quitter et vérifie le retour à l'accueil après libération de Combat, avant `erreurs=<n>` (#4215).
+## vision au pixel ; sous chacun des trois regards (tactique, plateau, immersion, `_uniformes`), le navire coupé comme le
+## sert chaque regard (`_regarder`), puis sous la caméra tactique le navire entier, tout exploré (octets à
+## 128), puis tout inconnu (à 0), chaque surface que la coupe laisse lue (sous la caméra tactique, le plancher et le
+## flanc au moins, et la mâture du navire entier) prend la part de son état (`PIXELS.borne_du_pilote`) ; à mi-fondu de la
+## vue vers l'inconnu, la part qu'elle prend explorée ; le navire entier coupé sous son avant-dernière couche de pont, ce
+## que la coupe découvre (ses pixels intérieurs) est, voilé, ce qu'il est sans voile ; sous l'œil de l'immersion, sur
+## une case de pont couverte, elle et ce qui est dessous vus, le reste inconnu, le plafond à la part 1. Les appels de
+## dessin, voilé et sans voile, imprimés. La recette joue ensuite le geste Quitter et vérifie le retour à l'accueil
+## après libération de Combat, avant `erreurs=<n>` (#4215).
 ##
 ## Rendu réel, sous chacun des deux rendus : `node hotes/godot/construire.mjs --rendus`.
 
@@ -71,6 +73,7 @@ var _monde: Monde
 var _navires: MontageDesModeles
 var _vue: Dictionary
 var _id := ""
+var _pont: PontDuNavire
 ## Le masque servi, le sol de chaque couche (`monde.hauteurs`, en mètres), les couches et les cases de pont servies.
 var _servi: Dictionary
 var _hauteurs: Array
@@ -140,6 +143,7 @@ func _demarrer(scenario: String) -> Node:
 	_nom = scenario
 	_signales.clear()
 	var pont := PontDuNavire.new()
+	_pont = pont
 	pont.scenario = scenario
 	PontDuNoyau.remplacer(self, pont)
 	pont.panne.connect(func(message: String) -> void: _signales.append("panne : " + message))
@@ -162,6 +166,7 @@ func _demarrer(scenario: String) -> Node:
 		couche.visible = false
 	plateau.get_node("Combattants").visible = false
 	for foyer: Foyer in root.find_children("*", "Foyer", true, false):
+		foyer.set_process(false)
 		for montre: Node in foyer.get_children():
 			if montre is Node3D and not montre is Light3D:
 				(montre as Node3D).visible = false
@@ -219,10 +224,16 @@ func _metres_par_case() -> float:
 	return _vue.plateau.metresParCase
 
 
-## La caméra du regard `regard` (`tactique` ou `plateau`) centrée sur le navire servi.
+## Le regard `regard` posé, le navire coupé comme le pont le sert sous lui (`regarder`, `coupesDesNavires`).
+func _regarder(regard: String) -> void:
+	_monde.regarder(regard)
+	_navires.poser(_vue.corps.coques, _vue.corps.decors, _pont.appeler("regarder", {regard = regard}).vue.plateau.coupesDesNavires, _metres_par_case())
+
+
+## La caméra du regard `regard` (`tactique` ou `plateau`, `_regarder`) centrée sur le navire servi.
 func _cadrer(regard: String) -> void:
 	var centre: Dictionary = _vue.corps.coques[_id].centre
-	_monde.regarder(regard)
+	_regarder(regard)
 	_monde.cadrer(MiseEnPage.point_de_la_carte(centre.x - 0.5, centre.y - 0.5, 0.0), MiseEnPage.lacet_de_l_azimut(30.0), DISTANCE[_nom])
 
 
@@ -256,19 +267,19 @@ func _peinte(matiere: Material) -> Image:
 	return image
 
 
-static func _matiere(code: String) -> ShaderMaterial:
+## La matière de code `code` qui écarte ce que la coupe posée écarte, comme le voile (`coupe`, `art/voile.gdshader`).
+func _matiere(code: String) -> ShaderMaterial:
 	var matiere := ShaderMaterial.new()
 	matiere.shader = Shader.new()
-	matiere.shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, fog_disabled;\nvarying vec3 p;\nvec3 octets(vec3 s) { return mix(pow((s + 0.055) / 1.055, vec3(2.4)), s / 12.92, lessThan(s, vec3(0.04045))); }\nvoid vertex() { p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() { vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); %s }\n" % code
+	matiere.shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled, fog_disabled;\nuniform float coupe;\nvarying vec3 p;\nvec3 octets(vec3 s) { return mix(pow((s + 0.055) / 1.055, vec3(2.4)), s / 12.92, lessThan(s, vec3(0.04045))); }\nvoid vertex() { p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }\nvoid fragment() { if (COLOR.a < coupe) { discard; } vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); %s }\n" % code
+	matiere.set_shader_parameter("coupe", _monde.volume.voile(_id).get_shader_parameter("coupe"))
 	return matiere
 
 
-## Les pixels intérieurs de chaque surface lue (au moins `INTERIEUR_LISIBLE`) : la coque, par sa normale, en plancher,
-## plafond et flanc ; les autres pièces, en mâture.
+## Les pixels intérieurs de chaque surface lue (au moins `INTERIEUR_LISIBLE`) sous la coupe posée (`_matiere`) : la
+## coque, par sa normale, en plancher, plafond et flanc ; les autres pièces, en mâture.
 func _surfaces() -> Dictionary:
-	var noir := StandardMaterial3D.new()
-	noir.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	noir.albedo_color = Color.BLACK
+	var noir := _matiere("ALBEDO = vec3(0.0);")
 	var normale := _matiere("ALBEDO = vec3(step(0.7, n.y), step(0.7, -n.y), 1.0);")
 	var images := []
 	_montage().voiler(null)
@@ -308,25 +319,23 @@ func _tactique() -> void:
 	var appels_sans_vision := _appels()
 	var voilee := await _voir(_servi)
 	var surfaces := await _surfaces()
-	for nom in ["plancher", "flanc", "mâture"]:
-		if not surfaces.has(nom):
-			_fautes.append("%s : le %s n'a pas %d pixels intérieurs" % [_nom, nom, INTERIEUR_LISIBLE])
 	if (await _voir(PIXELS.uniforme(_servi, VUE))).get_data() != temoin.get_data():
 		_fautes.append("%s : tout vu, l'image n'est pas celle sans vision" % _nom)
 	var appels_voilee := _appels()
 	await _sans_voile()
 	print("[voile-du-navire] %s : appels de dessin %d voilé, %d sans voile, %d sans vision" % [_nom, appels_voilee, _appels(), appels_sans_vision])
-	await _uniformes(temoin, surfaces)
+	await _uniformes(temoin, surfaces, _monde.regard(), ["plancher", "flanc"])
 	if Lumiere.rendu_complet():
 		await _oracles(surfaces.get("flanc", []))
 
 
-## Sous le regard posé, d'image sans vision `temoin` et de surfaces lues `surfaces` (au moins une) : tout exploré
-## (octets à 128), puis tout inconnu (à 0), chaque surface prend la part de son état (`PIXELS.borne_du_pilote`) ; à mi-fondu
-## de la vue vers l'inconnu, la part qu'elle prend explorée.
-func _uniformes(temoin: Image, surfaces: Dictionary) -> void:
-	var regard := _monde.regard()
+## Sous le regard posé, nommé `regard`, d'image sans vision `temoin` et de surfaces lues `surfaces` (au moins une, et
+## chacune de `exigees`) : tout exploré (octets à 128), puis tout inconnu (à 0), chaque surface prend la part de son état
+## (`PIXELS.borne_du_pilote`) ; à mi-fondu de la vue vers l'inconnu, la part qu'elle prend explorée.
+func _uniformes(temoin: Image, surfaces: Dictionary, regard := _monde.regard(), exigees: Array[String] = []) -> void:
 	_verifier(not surfaces.is_empty(), "%s, %s : aucune surface n'a %d pixels intérieurs" % [_nom, regard, INTERIEUR_LISIBLE])
+	for nom in exigees:
+		_verifier(surfaces.has(nom), "%s, %s : le %s n'a pas %d pixels intérieurs" % [_nom, regard, nom, INTERIEUR_LISIBLE])
 	var explorees := {}
 	for etat: Array in [[EXPLOREE, _servi.teintes.explored, "exploré"], [INCONNUE, _servi.teintes.unknown, "inconnu"]]:
 		var image := await _voir(PIXELS.uniforme(_servi, etat[0]))
@@ -569,9 +578,10 @@ func _chrono(etape: String, debut: int) -> void:
 	print("[voile-du-navire] %s : %s à %.1f s" % [_nom, etape, (Time.get_ticks_msec() - debut) / 1000.0])
 
 
-## Coupé sous le sol le plus bas de son avant-dernière couche de pont : ce que la coupe découvre (les pixels que la coupe
-## change, où le navire coupé rend l'image sans lui, intérieurs : un pixel du navire coupé de la couleur exacte de ce
-## qu'il cache n'en est pas) est, voilé, ce qu'il est sans voile.
+## Le navire entier : `_uniformes`, le plancher, le flanc et la mâture lus ; puis coupé sous le sol le plus bas de son
+## avant-dernière couche de pont : ce que la coupe découvre (les pixels que la coupe change, où le navire coupé rend
+## l'image sans lui, intérieurs : un pixel du navire coupé de la couleur exacte de ce qu'il cache n'en est pas) est,
+## voilé, ce qu'il est sans voile. La coupe servie reposée.
 func _coupe() -> void:
 	var couche: int = _couches[_couches.size() - 2]
 	var coupe := INF
@@ -579,7 +589,9 @@ func _coupe() -> void:
 		if c.z == couche:
 			coupe = minf(coupe, _hauteurs[_couches.size() - 2].rangees[c.y][c.x])
 	_monde.volume.voir(null)
+	_navires.poser(_vue.corps.coques, _vue.corps.decors, {}, _metres_par_case())
 	var entier := await PIXELS.image(self)
+	await _uniformes(entier, await _surfaces(), "tactique, entier", ["plancher", "flanc", "mâture"])
 	_navires.poser(_vue.corps.coques, _vue.corps.decors, {_id: coupe}, _metres_par_case())
 	var coupee := await PIXELS.image(self)
 	_montage().scene.visible = false
@@ -599,7 +611,7 @@ func _coupe() -> void:
 		if autres > 0:
 			_fautes.append("%s, coupé, état %d : %d pixels découverts voilés" % [_nom, etat, autres])
 	_monde.volume.voir(null)
-	_navires.poser(_vue.corps.coques, _vue.corps.decors, _vue.plateau.coupesDesNavires, _metres_par_case())
+	_regarder("tactique")
 	await process_frame
 
 
@@ -612,7 +624,7 @@ func _immersion() -> void:
 		return
 	var oeil: Vector3i = cases[cases.size() / 2]
 	var sol: float = _hauteurs[1].rangees[oeil.y][oeil.x]
-	_monde.regarder("immersion")
+	_regarder("immersion")
 	_monde.poser_l_oeil(MiseEnPage.point_de_la_carte(oeil.x, oeil.y, MiseEnPage.hauteur_au_plateau(sol + 1.2, _metres_par_case())), PI / 2.0, 0.0)
 	_monde.volume.voir(null)
 	var temoin := await PIXELS.image(self)
