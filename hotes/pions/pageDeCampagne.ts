@@ -2,8 +2,8 @@
  *  une partie ouverte à la graine 1, sur l'écran de la carte du monde (`ouvrirLEcranDeLaCarte`) : ses compagnies en pions,
  *  leurs trajets, les rencontres du dernier tour marquées sur la carte, que l'on revoit dans l'écran de combat (`ouvrirLeCombat`) ; son cartouche
  *  dit la date impériale, l'heure et le tour, que « Tour suivant » joue, les pions glissant vers leur nouvelle place ; ses
- *  panneaux, la chronique de chaque tour joué dans la session (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
- *  et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
+ *  panneaux, la chronique de chaque tour joué dans la session (`dansLaChronique`), ses faits du tour lus à l'archive de la
+ *  partie (`faitsDuTour`), ses faits rédigés (`redigerLEntree`), et les rencontres jouées. Feuille : `pageDeCampagne.css`. */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
@@ -25,9 +25,10 @@ import { dessinDeLIcone } from '../../src/hote/icones';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
 interface RencontreDuTour { numero: number; jouee: RencontreJouee }
-/** Les faits du tour `numero` joué dans la session que la chronique garde (`dansLaChronique`), pris au journal de ses
- *  appels au monde. */
-interface ChroniqueDuTour { numero: number; faits: TourJoue['journal'] }
+/** Les faits de la vie matérielle du tour `numero` joué dans la session que la chronique garde (`dansLaChronique`), pris
+ *  au journal de ses appels au monde, chacun au rang de son entrée (`lignesAuJournal`) ; ses faits du tour se lisent à
+ *  l'archive de la partie (`faitsDuTour`). */
+interface ChroniqueDuTour { numero: number; faits: { rang: number; entree: TourJoue['journal'][number] }[] }
 
 /** La rencontre `i` de la session, `r`, à marquer et à revoir. */
 function rencontreDeLaCarte(o: PartieAuGroupe, { numero, jouee }: RencontreDuTour, i: number): RencontreDeLaCarte {
@@ -44,11 +45,15 @@ const listeDesRencontres = (o: PartieAuGroupe, rencontres: readonly RencontreDuT
     }).reverse().join('')
     : '<p class="aucune">Aucune rencontre jouée.</p>'}</div>`;
 
-/** La chronique des tours `tours`, le dernier en tête, chacun ses faits rédigés (`redigerLEntree`). */
-const chronique = (tours: readonly ChroniqueDuTour[]): string =>
+/** La chronique des tours `tours` de la partie `o`, le dernier en tête, chacun ses faits rédigés (`redigerLEntree`) dans
+ *  l'ordre de leurs rangs : ses faits du tour à l'archive (`faitsDuTour`, par `FaitDuTour.numero`) et ses faits de la vie
+ *  matérielle. */
+const chronique = (o: PartieAuGroupe, tours: readonly ChroniqueDuTour[]): string =>
   `<div class="chronique">${tours.length
     ? tours.map(({ numero, faits }) => `<section class="tour-de-la-chronique"><p class="numero">Tour ${numero}</p><ol>${
-      faits.flatMap((e) => { const texte = redigerLEntree(e); return texte === null ? [] : [`<li>${esc(texte)}</li>`]; }).join('')
+      [...o.partie.etat().faitsDuTour.flatMap(({ rang, fait }) => (fait.numero === numero ? [{ rang, entree: { sorte: 'tour' as const, fait } }] : [])), ...faits]
+        .sort((a, b) => a.rang - b.rang)
+        .flatMap(({ entree }) => { const texte = redigerLEntree(entree); return texte === null ? [] : [`<li>${esc(texte)}</li>`]; }).join('')
     }</ol></section>`).reverse().join('')
     : '<p class="aucune">Aucun tour joué.</p>'}</div>`;
 
@@ -79,7 +84,7 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
       panneaux: [
         { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' } },
         { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },
-        { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
+        { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(o, tours) },
         { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(o, rencontres) },
       ],
       appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: false },
@@ -94,9 +99,10 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
       let jouees: RencontreJouee[] = [];
       refus = null;
       try {
+        const rang = o.partie.etat().lignesAuJournal;
         const tour = jouerLeTour(o);
         jouees = tour.rencontres;
-        tours.push({ numero, faits: tour.journal.filter(dansLaChronique) });
+        tours.push({ numero, faits: tour.journal.flatMap((entree, i) => (entree.sorte !== 'tour' && dansLaChronique(entree) ? [{ rang: rang + i, entree }] : [])) });
       } catch (e) {
         refus = e instanceof Error ? e.message : String(e);
       }
