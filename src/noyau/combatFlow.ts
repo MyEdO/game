@@ -3910,11 +3910,17 @@ export function applyAttackResult(
 /** La défense de `defenseur` perdue dans la Compétence substituée `skillId` : chez tous les combattants, la Peur que
  *  l'action `leveSurEchec` de cette Compétence a causée de la part de `defenseur` prend fin. LDB 09 l.287 */
 function leverLaPeurDeLAction(get: Get, defenseur: Combatant, skillId: string): EntreeDuJournal[] {
-  const { battle, catalogue: cat, forgerUnId } = get();
+  const { battle, catalogue: cat } = get();
   const cause = entreeDe('skills', skillId, cat)?.combatSubstitute?.leveSurEchec;
   if (!battle || !cause) return [];
-  const fin: GameOp = { op: 'endPsych', type: { id: PSY.peur }, sourceId: defenseur.id, cause };
-  return battle.combatants.flatMap((c) => applyOps(c, [fin], { idNeuf: forgerUnId, rng: battleRng(), auteurId: defenseur.id, source: { kind: 'action', id: cause.id }, label: nomDe(defenseur), catalogue: cat }));
+  return opsPsyDeLAction(get, battle, battle.combatants, { op: 'endPsych', type: { id: PSY.peur }, sourceId: defenseur.id, cause }, defenseur, cause.id);
+}
+
+/** L'op psychologique `op` de l'action `actionId` de `auteur`, appliquée à chacune des `cibles` : la pose d'Intimider et de
+ *  Dresser, la levée de leur Peur. LDB 09 l.204, l.287 */
+function opsPsyDeLAction(get: Get, battle: BattleState, cibles: readonly Combatant[], op: GameOp, auteur: Combatant, actionId: string): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  return cibles.flatMap((c) => applyOps(c, [op], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: auteur.id, tourDeLAuteur: tientLeTour(battle, auteur.id), source: { kind: 'action', id: actionId }, label: nomDe(auteur), catalogue: cat }));
 }
 
 /** L'APPLICATION du coup, sans son après-coup. Rend la touche FINALE, celle que les modificateurs de
@@ -11416,8 +11422,7 @@ export const TABLES = {
       });
       const visees = (garanti(step.meta?.cibles, step.id, 'cibles d’Intimider') as string[]).flatMap((id) => inBattleId(battle, id) ?? []);
       const cibles = !step.result.success ? [] : step.meta?.parBonusDeForce ? visees.slice(0, Math.max(0, bonusDeForce(mover, cat) + net)) : visees;
-      const peurs = cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)).flatMap((c) =>
-        applyOps(c, [pose], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: mover.id, tourDeLAuteur: tientLeTour(battle, mover.id), source: { kind: 'action', id: action.id }, label: nomDe(mover), catalogue: cat }));
+      const peurs = opsPsyDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)), pose, mover, action.id);
       const gagnant = step.result.success ? mover : opposant;
       const gain = step.result.statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
       if (gain) gagnant.gainedAdvThisRound = true;
