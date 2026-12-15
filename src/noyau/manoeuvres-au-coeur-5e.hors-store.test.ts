@@ -216,6 +216,23 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect(banc.getState().pendingAttack?.result?.defenderDetail?.label, 'à la relance').toBe(INTUITION.label);
     });
 
+    it('feintée et battue en Intuition, la cible garde la Peur que son Intimidation a causée (LDB 09 l.287)', () => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
+      apprendre(vif(H), FEINTE);
+      poserLElan(vif(H), 1);
+      applyOps(vif(H), [{ op: 'beginPsych', type: { id: 'peur' }, sourceId: E.id, cause: { id: 'intimider' }, indice: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: DUEL_5E });
+      attaquer(H, E);
+      banc.getState().jetRegler('attaque', 'feinte', true);
+      imposerLesD100(1, 99);
+      banc.getState().jetLancer('attaque');
+      vi.restoreAllMocks();
+      const res = banc.getState().pendingAttack?.result;
+      expect([res?.hit, res?.defenderDetail?.substituteSkillId], 'prémisse : la défense en Intuition battue').toEqual([true, INTUITION.id]);
+      banc.getState().jetValider('attaque');
+      banc.jusquA((s) => !s.pendingAttack);
+      expect((vif(H).psychState ?? []).map((p) => [p.sourceId, p.cause])).toEqual([[E.id, 'intimider']]);
+    });
+
     it.each<[string, number, number]>([['sans Momentum', 0, 0], ['quand la cible a le Momentum', 1, 1]])('pas de feinte %s', (_nom, porteur, cible) => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DUEL_5E);
       apprendre(vif(H), FEINTE);

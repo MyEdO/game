@@ -74,8 +74,8 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
   banc.setState({
     party, vessel: { uid: 'coque', vehicleId, label: 'Alouette', morale },
     possessions: [{
-      uid: 'coque', nature: 'navire', vehicleId, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
-      label: 'Cale du banc', items: [], naval: { morale },
+      uid: 'mule', nature: 'bete', ref: { id: 'mule' }, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
+      label: 'Mule du banc', items: [],
     }],
     travelPlan: { routeId: 'route', fromPlaceId: lieuDeTest('port'), toPlaceId: lieuDeTest('rive'), mode: 'mer', km: 10, kmDone: 2, hoursPerDay: 8, interrupted: false },
     battle: null, scene: null, worldMap: null, worldMapOpen: true, partyWiped: false,
@@ -88,8 +88,8 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
 /** Les morts que le naufrage a écrites au journal, dans leur ordre. */
 const morts = () => faitsDe(entrees).filter((f) => f.genre === 'mort');
 const noye = (cible: string) => ({ genre: 'mort', cible, camp: 'groupe', cause: 'noyade', valeur: -1 });
-/** La coque engloutie, perdue par son propriétaire. */
-const coquePerdue = (cible: string) => ({ genre: 'possession', cible, camp: 'groupe', objet: { possession: { id: 'coque', nom: 'Cale du banc' } }, valeur: -1 });
+/** La mule du premier héros à bord, perdue avec le navire. #6877 */
+const mulePerdue = (cible: string) => ({ genre: 'possession', cible, camp: 'groupe', objet: { possession: { id: 'mule', nom: 'Mule du banc' } }, valeur: -1 });
 
 function denouerLesTestsDeNatation() {
   const { participants } = get().pendingCascade!;
@@ -108,7 +108,7 @@ describe('naufrage sous le catalogue de la partie', () => {
       beginShipwreck(get, banc.setState);
       expect(journal.slice(0, 1)).toEqual([t('wreck.banner')]);
       expect(morts(), 'le marin inconscient se noie, dit après la bannière et l’ouverture').toEqual([noye('Marin')]);
-      expect(faitsDe(entrees.slice(1, 3))).toEqual([coquePerdue('Pilote'), noye('Marin')]);
+      expect(faitsDe(entrees.slice(1, 3))).toEqual([mulePerdue('Pilote'), noye('Marin')]);
       const [pilote, mousse] = banc.getState().pendingCascade!.participants;
       for (const step of [pilote, mousse]) {
         expect(step).toMatchObject({
@@ -120,7 +120,7 @@ describe('naufrage sous le catalogue de la partie', () => {
       expect(mousse).toMatchObject({ actorId: 'Mousse', result: { roll: 27, target: cible, success: issue === 'nage' } });
       denouerLesTestsDeNatation();
       expect(banc.getState().document).toMatchObject({
-        genre: 'naufrage', navire: { nom: 'Alouette' }, cargaison: { nom: 'Cale du banc' }, rivage: null,
+        genre: 'naufrage', navire: { nom: 'Alouette' }, rivage: null,
         heros: [
           { id: 'Pilote', nom: 'Pilote', issue, test: { difficulty: diff, target: cible, roll: 27 } },
           { id: 'Mousse', nom: 'Mousse', issue, test: { difficulty: diff, target: cible, roll: 27 } },
@@ -137,7 +137,7 @@ describe('naufrage sous le catalogue de la partie', () => {
       beginShipwreck(get, banc.setState);
       expect(banc.getState().pendingCascade).toBeNull();
       expect(banc.getState().document).toMatchObject({
-        genre: 'naufrage', navire: { nom: 'Alouette' }, cargaison: { nom: 'Cale du banc' },
+        genre: 'naufrage', navire: { nom: 'Alouette' },
         heros: [{ id: 'Mousse', nom: 'Mousse', issue: temoin.issue, test: { roll: 27, target: temoin.cible, difficulty: temoin.diff } }],
       });
       expect(entrees).toContainEqual(expect.objectContaining({
@@ -181,7 +181,7 @@ describe('naufrage sous le catalogue de la partie', () => {
       genre: 'naufrage', navire: { nom: 'Alouette' }, heros: [{ id: 'Marin', nom: 'Marin', issue: 'inconscient' }],
     });
     expect(journal.slice(0, 1)).toEqual([t('wreck.banner')]);
-    expect(faitsDe(entrees.slice(1, 3))).toEqual([coquePerdue('Marin'), noye('Marin')]);
+    expect(faitsDe(entrees.slice(1, 3))).toEqual([mulePerdue('Marin'), noye('Marin')]);
     expect(morts()).toEqual([noye('Marin')]);
     expect(banc.getState().partyWiped).toBe(true);
   });

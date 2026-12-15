@@ -340,6 +340,73 @@
     ]
   },
   {
+    "id": "rive-du-reik",
+    "type": "lisieres",
+    "label": "Rive du Reik",
+    "bords": [
+      "nord",
+      "sud"
+    ],
+    "bandes": [
+      {
+        "min": 1,
+        "max": 1,
+        "densite": 0.5,
+        "decors": [
+          {
+            "decor": {
+              "id": "roseaux"
+            },
+            "poids": 5
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "souche"
+            },
+            "poids": 1
+          }
+        ]
+      },
+      {
+        "min": 2,
+        "max": 3,
+        "densite": 0.6,
+        "decors": [
+          {
+            "decor": {
+              "id": "saule"
+            },
+            "poids": 4
+          },
+          {
+            "decor": {
+              "id": "buisson"
+            },
+            "poids": 3
+          },
+          {
+            "decor": {
+              "id": "arbre"
+            },
+            "poids": 2
+          },
+          {
+            "decor": {
+              "id": "roseaux"
+            },
+            "poids": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "oree-des-bois",
     "type": "lisieres",
     "label": "Orée des bois",

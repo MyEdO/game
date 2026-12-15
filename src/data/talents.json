@@ -761,6 +761,38 @@
       {
         "op": "subsisterAvecPeu"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stone-soup",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f95491b7fff2a41e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.620"
+        },
+        "test": null,
+        "passive": [
+          {
+            "op": "nourriParLeFourrage"
+          }
+        ]
+      }
     ]
   },
   {

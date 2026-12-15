@@ -408,8 +408,9 @@ interface RetraitDuRegard {
 
 /** Ce que le regard `regard` retire du volume du monde pour le groupe posé sur `allies` : au plateau, les couches
  *  au-dessus de la sienne (`activeZ`) et ce qui la couvre (`couvrantsDeLaCouche`) au-dessus de son pied le plus haut ;
- *  en tactique, le couvercle au-dessus de sa tête (`clearedSpace`, `overheadCells`, ses cases `x,y,z` dont le sol
- *  dépasse le pied le plus haut du groupe) ; en immersion, rien. Un navire dont il ôte des cases de ses ponts
+ *  en tactique, le couvercle au-dessus de sa tête (`clearedSpace`, `overheadCells`, et les cases des ponts de chaque
+ *  navire qui a une case de pont à la verticale d'un allié, aux couches au-dessus de la sienne : ses cases `x,y,z` dont
+ *  le sol dépasse le pied le plus haut du groupe) ; en immersion, rien. Un navire dont il ôte des cases de ses ponts
  *  (`provenanceDesNavires`) est coupé au plus bas de leurs sols (`coupes`, en mètres) : son modèle ne montre rien de cette
  *  hauteur et au-dessus, et le volume rien des cases de ses ponts aux couches au-dessus du groupe dont le sol y est. */
 function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, cat: Catalogue): RetraitDuRegard {
@@ -417,12 +418,18 @@ function retraitDuRegard(scene: Scene, allies: readonly Pt[], regard: Regard, ca
   const activeZ = regard === 'plateau' ? couche : undefined;
   const pied = Math.max(-Infinity, ...allies.map((a) => piedDe(scene, a)));
   const auDessus = (cle: string): boolean => { const [x, y, z] = cle.split(',').map(Number); return heightAt(scene, x, y, z) > pied; };
-  const couvercle = regard === 'tactique' ? new Set([...clearedSpace(scene, allies, cat).overheadCells].filter(auDessus))
-    : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche, cat)].filter(auDessus)) : new Set<string>();
   const ponts = [...provenanceDesNavires(scene, cat).cases].map(([cle, navire]) => {
     const [x, y, z] = cle.split(',').map(Number);
-    return { cle, navire, z, sol: heightAt(scene, x, y, z) };
+    return { cle, navire, x, y, z, sol: heightAt(scene, x, y, z) };
   });
+  const pontsDesNaviresSurAllie = (a: Pt): string[] => {
+    const surAllie = ponts.filter(({ cle, z }) => z > (a.z ?? 0) && auDessus(cle));
+    const couvrants = new Set(surAllie.filter(({ x, y }) => x === a.x && y === a.y).map(({ navire }) => navire));
+    return surAllie.filter(({ navire }) => couvrants.has(navire)).map(({ cle }) => cle);
+  };
+  const couvercle = regard === 'tactique'
+    ? new Set([...[...clearedSpace(scene, allies, cat).overheadCells].filter(auDessus), ...allies.flatMap(pontsDesNaviresSurAllie)])
+    : regard === 'plateau' ? new Set([...couvrantsDeLaCouche(scene, couche, cat)].filter(auDessus)) : new Set<string>();
   const coupes: Record<string, number> = {};
   for (const { cle, navire, z, sol } of ponts)
     if ((activeZ !== undefined && z > activeZ) || couvercle.has(cle)) coupes[navire] = Math.min(coupes[navire] ?? Infinity, sol);
@@ -497,9 +504,10 @@ const oeilsSousPlafond = (scene: Scene, cat: Catalogue): Record<string, number> 
  * ses cases (chaque héros posé en combat, sinon la case du groupe, `casesDuGroupe`) : en tactique, par la loi de
  * dégagement (`clearedSpace`, `src/noyau/monde/volume/toits.ts`), les nappes de toit qui couvrent l'espace où il se
  * tient, le couvercle au-dessus de sa tête (`overheadCells` : les masses qui le surplombent et l'emprise de sa pièce
- * aux couches au-dessus de la sienne) et les arêtes qu'il dégage ; au plateau, toutes les nappes de toit, les
- * couches au-dessus de la plus haute où il se tient, arêtes et cases du volume, et les cases d'une couche plus basse
- * dont le sol dépasse celui de cette couche à leur verticale et le pied le plus haut du groupe ; en immersion, rien.
+ * aux couches au-dessus de la sienne ; et les ponts d'un navire qui le surplombe, `provenanceDesNavires`) et les
+ * arêtes qu'il dégage ; au plateau, toutes les nappes de toit, les couches au-dessus de la plus haute où il se tient,
+ * arêtes et cases du volume, et les cases d'une couche plus basse dont le sol dépasse celui de cette couche à leur
+ * verticale et le pied le plus haut du groupe ; en immersion, rien.
  * Le masque du retrait (`retrait`, section « Monde ») nomme les cases que le regard retire. Le volume se calcule sur
  * la scène et son catalogue.
  */

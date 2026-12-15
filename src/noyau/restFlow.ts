@@ -54,7 +54,7 @@ import {
 } from '../engine/rest';
 import { contractionDue, applyDiseaseGangrene, tirageDeDureeDeLInfection, infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/disease';
 import { applyOps } from '../engine/ops';
-import { applyFractureEnd } from '../engine/trauma';
+import { applyFractureEnd, passiveMods } from '../engine/trauma';
 import type { DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
@@ -469,9 +469,9 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   const restantes = vagues - Number(band.meta?.wave ?? 0) - 1;
   const ecoulees = band.kind === 'exposition-nocturne' && vagues > 1 ? Math.round(8 * 60 * restantes / vagues) : 0;
   return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, [], ecoulees);
-}, (_get, _set, band, _ctx, drops) => {
+}, (get, _set, band, _ctx, drops) => {
   // La vague suivante se construit après les délestages : le dernier la déclenche (`meta.nextWaveOf`).
-  if (!drops.length) return nextExposureWave(band);
+  if (!drops.length) return nextExposureWave(get, band);
   const last = drops[drops.length - 1];
   last.meta = { ...last.meta, nextWaveOf: String(band.id) };
   return [...drops];
@@ -1326,13 +1326,10 @@ export const TABLES = {
     'exposition-delestage': (get, set, step, hero, ctx) => {
       if (!hero || step.chosen == null) return;
       const band = ctx.steps.find((s) => s.id === step.meta?.nextWaveOf);
-      const insert = band ? nextExposureWave(band) : [];
-      if (step.chosen === 'jeter') {
-        const applique: Applique = [];
-        dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
-        return { applique, insert };
-      }
-      return { ...appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature), insert };
+      const applique: Applique = [];
+      if (step.chosen === 'jeter') dropHeaviestPossession(hero, applique, { libelle: t('step.possessionLourde') }, get().catalogue); // LDB 18 l.332
+      const sortie = step.chosen === 'jeter' ? { applique } : appliquerLEchecDExposition(get, set, hero, 'chaleur', step.meta?.temperature);
+      return { ...sortie, insert: band ? nextExposureWave(get, band) : [] };
     },
     // LDB 09 l.554 ; MyEdO/game#6112
     campement: bandeDeNuit((get, _set, band, row, hero) => {
@@ -1344,7 +1341,8 @@ export const TABLES = {
       });
       const pourvus = ids('pourvus');
       const testes = [...ids('testes'), hero.id];
-      const applique: Applique = [];
+      const applique: Applique = campeurs.filter((h) => passiveMods(h, catalogue).some((m) => m.op.op === 'nourriParLeFourrage')) // CRB 021 l.618-620
+        .flatMap((h) => donnerLesRations([h], 1, get().forgerUnId, catalogue, { libelle: t('step.campement') }));
       const insert: BuiltCascadeStep[] = [];
       if (row.result!.success) {
         const autres = ordreDuPourvoi(campeurs.filter((h) => h.id !== hero.id && !pourvus.includes(h.id)), catalogue);

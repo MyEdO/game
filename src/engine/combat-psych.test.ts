@@ -57,6 +57,11 @@ describe('psychDRAdjust — Traits psy modulent le DR de l’attaque (LDB 21)', 
     expect(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat)).toBe(-1);
   });
 
+  it('deux Peurs d’une même source, celle d’un Trait et celle d’une Intimidation → −1 DR une fois (LDB 21 l.27)', () => {
+    const att = mk({ psychState: [{ type: 'peur', sourceId: 't', indice: 2, calmeDR: 0 }, { type: 'peur', sourceId: 't', cause: 'intimider' as never, indice: 1, calmeDR: 0 }] });
+    expect(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat)).toBe(-1);
+  });
+
   it('Peur SURMONTÉE → aucun malus', () => {
     const att = mk({ psychState: [{ type: 'peur', sourceId: 't', indice: 2, calmeDR: 2, surmontee: true }] });
     expect(psychDRAdjust(att, mk({ id: 't', groups: [] }), cat)).toBe(0);

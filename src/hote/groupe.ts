@@ -1,7 +1,7 @@
 /**
  * LA PARTIE HORS DE SA SCÈNE (#3009), commune aux hôtes du noyau : tant qu'aucune partie n'est en cours
  * (`partieEnCours`), chaque candidat d'une autre compagnie en entité, avec le bouton qui l'engage à gages, chaque
- * pré-tiré de la donnée en entité, avec le bouton qui le recrute, chaque héros du roster de
+ * pré-tiré de la donnée en entité, avec le bouton qui le recrute, le cœur de règles à choisir, chaque héros du roster de
  * l'hôte en entité, avec le bouton qui le recrute et celui qui le retire du roster (`{ roster }`), et chaque campagne
  * que le jeu remet à l'affichage (`ContenuDUnJeu`, `contenu.ts`) en entité, avec le bouton qui la lance
  * (`{ lancer }`) ; à tout moment, ses gestes (`partie.gestes`) et le menu qui les offre (`partie.menu`). Le noyau juge
@@ -10,18 +10,23 @@
 import {
   bourseDeLaCompagnie,
   candidatsOfferts,
+  catalogueDu,
+  coeurDeLaPartie,
   compagnieParId,
   formatMoney,
   herosDuRosterOfferts,
+  membresDeLaCompagnieDuGroupe,
   partieEnCours,
   pretiresOfferts,
   refusDeLancer,
+  type Catalogue,
   type Jeu as Partie,
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { avecCout, bouton, jauge, ligne, puce, type Bouton, type Entite, type Ligne, type Portrait, type Puce } from './elements';
+import { coeurSchema } from '../data/schemas/grammaire/valeurs';
+import { avecCout, bouton, choix, jauge, ligne, puce, type Bouton, type Choix, type Entite, type Ligne, type Portrait, type Puce } from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
 
@@ -37,6 +42,12 @@ export interface ZonesDeLaPartie {
    * (`bourseDeLaCompagnie`, ce que portent ses membres) en puce.
    */
   'groupe.titre': Entite[];
+  /**
+   * « Règles », le cœur de règles de la partie à choisir (`coeurSchema`), le sien pressé, chaque valeur dont le `jeu`
+   * `{ coeur }` rouvre la partie neuve à sa graine sous ce cœur (méthode `coeur`), refusée avec sa raison quand un salon
+   * est ouvert ou que la compagnie du groupe a un membre (`membresDeLaCompagnieDuGroupe`).
+   */
+  'groupe.coeur': Choix[];
   /**
    * chaque candidat en entité (`candidatsOfferts`, surface du noyau : un membre de la réserve d'une autre compagnie au
    * lieu de la compagnie du groupe) : son nom, son espèce et sa carrière, son portrait (`Portrait`, le combattant que
@@ -95,7 +106,7 @@ const carte = (id: string, h: { nom: string; espece: string | null; carriere: st
  *  (`offreLesPretires`) et du roster `roster` de l'hôte, `null` pour un jeu sans roster, et la campagne à lancer,
  *  parmi les campagnes `campagnes` du jeu. */
 export function zonesDeLaPartie(
-  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires'>,
+  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires'> & { readonly catalogue?: Catalogue },
   roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
@@ -106,8 +117,11 @@ export function zonesDeLaPartie(
     bouton('quitter', t('ecran.partie.quitter'), { quitter: true }),
   ];
   const menu: Entite[] = [{ type: 'entite', id: 'menu', ton: 'neutre', nom: t('ecran.partie.menu'), elements: [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }] }];
-  if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
+  if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
   const refus = refusDeLancer(etat);
+  const coeur = coeurDeLaPartie(catalogueDu(etat));
+  const refusDuCoeur = etat.net.mode !== 'local' ? t('ecran.groupe.coeur.refus.salon')
+    : membresDeLaCompagnieDuGroupe(etat).length > 0 ? t('ecran.groupe.coeur.refus.groupe') : null;
   return {
     'partie.gestes': gestes,
     'partie.menu': menu,
@@ -116,6 +130,7 @@ export function zonesDeLaPartie(
       elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe]),
         puce('bourse', t('ecran.bourse'), formatMoney(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe)))],
     }],
+    'groupe.coeur': [choix('coeur', t('ecran.groupe.coeur'), coeurSchema.options.map((c) => bouton(`coeur/${c}`, c, { coeur: c }, c === coeur, refusDuCoeur)))],
     'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),

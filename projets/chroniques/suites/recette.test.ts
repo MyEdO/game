@@ -3,9 +3,13 @@
  *  suivant à l'identique de la partie qui ne l'a pas été. */
 import { afterAll, describe, expect, it } from 'vitest';
 import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
-import type { RencontreJouee } from '../../../src/hote/tour';
+import { provenanceDesNavires } from '../../../src/noyau/planDeNavire';
+import { isObjet } from '../../../src/engine/structures';
+import { jouerLeCombat } from '../../../src/hote/combat';
+import { ouvrirLaRencontre, type RencontreJouee } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { jouerLeTour, ouvrir, recharger, sauver } from '../partie';
+import { contenu } from '../contenu';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -49,4 +53,45 @@ describe('recette du projet chroniques (MyEdO/game#5585)', () => {
       rechargee.partie.fermer();
     }
   }, 60_000);
+});
+
+/** Les ponts d'une barge à flot, au-dessus de sa cale (`vehicles.json › barge-fluviale › ponts`). */
+const PONT_PRINCIPAL = 1;
+const PONT_SUPERIEUR = 2;
+
+describe('l’embuscade d’une route fluviale (MyEdO/game#6461)', () => {
+  it('sur le fleuve, deux barges posées par leurs ponts, chaque camp sur le pont de la sienne, trois grappins, et le combat mené à son issue', () => {
+    const monde = ouvrir(1);
+    const s = monde.partie.etat();
+    const route = s.worldMap!.routes.find((r) => r.river && r.ambush?.scene.id === 'combat-fleuve')!;
+    const [patrouille, pirates] = ['patrouille-fluviale-imperiale', 'pirates-des-rivieres'].map((f) => s.compagnies.find((c) => c.faction === f)!.id);
+    const save = sauver(monde, DATE);
+    monde.partie.fermer();
+    const tour = save.data.tourDeCampagne!;
+    const enRoute = { ...save, data: { ...save.data,
+      compagnies: save.data.compagnies.map((c) => (c.id === patrouille || c.id === pirates ? { ...c, position: null } : c)),
+      tourDeCampagne: { ...tour, rencontres: [{ route: route.id, minute: 60, camps: [[patrouille], [pirates]] as [string[], string[]] }] } } };
+    const o = recharger(enRoute);
+    const d = ouvrirLaRencontre(o, contenu);
+    try {
+      const { battle, scene, catalogue } = d.partie.etat();
+      const { cases, flottaison } = provenanceDesNavires(scene!, catalogue);
+      expect([...new Set(flottaison.values())].sort(), 'les deux barges posées par leurs ponts').toEqual(['barge-adverse', 'barge-du-groupe']);
+      const posDe = (id: string) => battle!.combatants.find((c) => c.id === id)!.pos!;
+      const bordDe = (id: string) => cases.get(`${posDe(id).x},${posDe(id).y},${posDe(id).z ?? 0}`);
+      const camp = (compagnie: string) => s.compagnies.find((c) => c.id === compagnie)!.reserve.map((m) => m.heros.id).filter((id) => battle!.combatants.some((c) => c.id === id));
+      const pontDe = (id: string) => [bordDe(id), posDe(id).z];
+      expect(camp(patrouille).map(pontDe), 'le groupe sur le pont supérieur de sa barge').toEqual(camp(patrouille).map(() => ['barge-du-groupe', PONT_SUPERIEUR]));
+      expect(camp(pirates).map(pontDe), 'l’adversaire sur le pont principal de la sienne').toEqual(camp(pirates).map(() => ['barge-adverse', PONT_PRINCIPAL]));
+      expect(battle!.amarrages!.flatMap((a) => a.cordes.map(({ lanceur }) => [a.coque, a.cible, lanceur])), 'trois lignes de grappin').toEqual(
+        [1, 2, 3].map((i) => ['barge-adverse', 'barge-du-groupe', `marinier-adverse-${i}`]));
+      expect(battle!.combatants.filter(isObjet).map((c) => bordDe(c.id)), 'les cordes sur la barge du groupe').toEqual(['barge-du-groupe', 'barge-du-groupe', 'barge-du-groupe']);
+      const { issue, pas } = jouerLeCombat(d, [d.lancement]);
+      expect(['victoire', 'defaite'], 'le combat mené à son issue').toContain(issue);
+      expect(pas.length, 'joué pas à pas').toBeGreaterThan(0);
+    } finally {
+      d.partie.fermer();
+      o.partie.fermer();
+    }
+  }, 120_000);
 });

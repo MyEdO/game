@@ -63,6 +63,9 @@ export interface PsychAffliction {
   type: string;
   /** Créature source (Peur/Terreur) ou groupe ciblé. */
   sourceId?: string;
+  /** L'action de la source qui l'a causée (`actions.json`), absente d'une pose de Trait, de Test ou de donnée. LDB 09 l.204,
+   *  l.287 */
+  cause?: Id<'action'>;
   cible?: CiblePsy;
   /** Indice de Peur à surmonter (Test étendu de Calme), lu par `indiceDePeur`. */
   indice?: number;
@@ -112,9 +115,10 @@ export const idDeSource = (s: SourceEnVue): string => (s.genre === 'combattant' 
 export const libelleDeSource = (s: SourceEnVue): PlayerText => (s.genre === 'combattant' ? nomDe(s.c) : dataLabel(s.label));
 
 /** `self` a-t-il déjà affronté la source `id` : une affliction de régime Peur ou Terreur la porte, Peur héritée
- *  d'une Terreur comprise ? Une affliction ciblée née de la même source n'en dit rien. LDB 21 l.25, l.54 ; #3045 */
+ *  d'une Terreur comprise ? Une affliction ciblée née de la même source n'en dit rien, ni une Peur qu'une action de la
+ *  source a causée (`cause`). LDB 21 l.25, l.54 ; LDB 09 l.287 ; #3045 */
 export const sourceDejaAffrontee = (self: Combatant, id: string): boolean =>
-  (self.psychState ?? []).some((p) => (p.type === PSY.peur || p.type === PSY.terreur) && p.sourceId === id);
+  (self.psychState ?? []).some((p) => (p.type === PSY.peur || p.type === PSY.terreur) && p.sourceId === id && p.cause === undefined);
 
 /** Ce qu'un lecteur regarde de la source : ce qu'elle EST (`groupesDe`), ou ce que l'observateur en
  *  PERÇOIT (`groupesPercus`). #3045 */
@@ -172,10 +176,10 @@ export function sousPeur(p: PsychAffliction): boolean {
   return p.type === PSY.peur && !p.surmontee;
 }
 
-/** L'Indice d'une Peur portée, seul lecteur du champ. Une pose authorée peut l'omettre (`GameOpEditor`,
- *  op `beginPsych`) : Peur 0, le plancher du Test étendu (`extendedTestStep`). */
-export function indiceDePeur(p: PsychAffliction): number {
-  return p.indice ?? 0;
+/** L'Indice d'une Peur portée, seul lecteur du champ ; absent, la Peur n'ouvre aucun Test étendu de Calme. LDB 21 l.25 ;
+ *  LDB 09 l.204 ; M1 de #6901 */
+export function indiceDePeur(p: PsychAffliction): number | undefined {
+  return p.indice;
 }
 
 /** « Si la créature est considérée comme AGRESSIVE » (LDB 85 l.383) : porte de la Peur/Terreur de
@@ -689,6 +693,8 @@ function failAmountSpec(
 export interface PsychStake {
   kind: string;
   sourceId?: string;
+  /** L'action qui a causé l'entrée affrontée (`PsychAffliction.cause`). */
+  cause?: Id<'action'>;
   cible?: CiblePsy;
   indice: number;
 }
@@ -719,6 +725,7 @@ export function psychBranchOps(
   const res = psychResolution(stake.kind, cat);
   const anchor = {
     ...(stake.sourceId != null ? { sourceId: stake.sourceId } : {}),
+    ...(stake.cause != null ? { cause: { id: stake.cause } } : {}),
     ...(outcome.round != null ? { lastTestRound: outcome.round } : {}),
   };
   if (res.mode === 'terreur') {

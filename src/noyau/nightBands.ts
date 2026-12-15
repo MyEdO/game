@@ -15,7 +15,7 @@
  *
  * EAGER partout comme avant, SAUF deux endroits où l'état lu doit être POSTÉRIEUR :
  *  - abri → Exposition (l'abri décide du nombre de jets, `restFlow`) ;
- *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : elle suit les délestages de la vague N. LDB 18 l.332
+ *  - vague N → vague N+1 d'Exposition (`nextExposureWave`) : la fabrique rappelée sur l'état d'après la vague N. LDB 18 l.328, l.332
  */
 import type { CascadeStep, BatchParticipant, CascadeRoll } from './pendings';
 import { easeDifficulty, type EchecSansJet } from '../engine/tests';
@@ -229,22 +229,36 @@ export function genuineExposureFail(hero: Combatant, kind: ExposureKind, r: Casc
 }
 
 /**
- * VAGUE SUIVANTE d'Exposition, matérialisée quand la précédente est tranchée (délestages compris) : les rangées
- * de la vague courante, remises à zéro. `[]` quand la dernière vague vient d'être jouée. La bande est re-mintée
- * (`bandStep`, #1262). LDB 18 l.328
+ * VAGUE SUIVANTE d'Exposition, matérialisée quand la précédente est tranchée (délestages compris) : la fabrique
+ * `exposureWaveBand` rappelée, sur les porteurs vivants des rangées de la vague courante relus dans l'état courant, avec
+ * les entrées que la bande garde dans son `meta` ; ce que la fabrique dit sans jet va au journal. `[]` quand la dernière
+ * vague vient d'être jouée. La bande est re-mintée à l'adresse de sa vague (`bandStep`, #1262). LDB 18 l.328, l.332
  */
-export function nextExposureWave(band: CascadeStep): BuiltCascadeStep[] {
-  const wave = Number(band.meta?.wave ?? 0) + 1;
-  if (wave >= Number(band.meta?.waves ?? 1)) return [];
-  const rows = (band.participants ?? []).map((row) => (
-    { ...row, result: null, outcome: undefined, rerolled: undefined, forcee: undefined, immune: undefined, fixed: undefined }
-  ));
-  const suivante = bandStep({
-    ...bandSpecOf(band),
-    id: `${String(band.id).split('#w')[0]}#w${wave}`,
-    meta: { ...band.meta, wave },
-  }, rows);
-  return suivante ? [suivante] : [];
+export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[] {
+  const m = band.meta ?? {};
+  const wave = Number(m.wave ?? 0) + 1;
+  const vagues = Number(m.waves ?? 1);
+  if (wave >= vagues || !band.stake) return [];
+  const etat = get();
+  const heros = (band.participants ?? []).flatMap((r) => {
+    const h = porteurParId(etat, r.id);
+    return h && !h.dead ? [h] : [];
+  });
+  const { bande, applique } = exposureWaveBand(heros, {
+    route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
+    difficulte: m.difficulte as Difficulty, vagues, stake: band.stake,
+    etape: typeof m.abri === 'boolean' ? { abri: m.abri } : null,
+    ...(typeof m.pont === 'string' ? { pont: m.pont } : {}),
+    ...(typeof m.temperature === 'string' ? { temperature: m.temperature } : {}),
+    ...(m.differeLaSuite ? { differeLaSuite: true } : {}),
+    ...(typeof m.auRepos === 'boolean' ? { auRepos: m.auRepos } : {}),
+  }, etat.catalogue);
+  for (const l of applique) etat.ecrireAuJournal(l);
+  const id = `${String(band.id).split('#w')[0]}#w${wave}`;
+  return bande.flatMap((b) => {
+    const suivante = bandStep({ ...bandSpecOf(b), id, meta: { ...b.meta, wave } }, b.participants ?? []);
+    return suivante ? [suivante] : [];
+  });
 }
 
 /**
@@ -302,7 +316,10 @@ export function exposureWaveBand(
       refusePorte(`Exposition « ${b.id} » (${b.kind}) : étape non bandable — ni rangée, ni vague à dérouler. Étape écartée.`);
       return [];
     }
-    const band = bandStep({ ...bandSpecOf(b), meta: { ...b.meta, kind: volet, wave: 0, waves: vagues, ...(differeLaSuite ? { differeLaSuite } : {}), ...(temperature ? { temperature } : {}) } }, b.participants);
+    const band = bandStep({ ...bandSpecOf(b), meta: {
+      ...b.meta, kind: volet, wave: 0, waves: vagues, id, difficulte, ...(etape ? { abri: etape.abri } : {}), ...(pont ? { pont } : {}),
+      ...(auRepos === undefined ? {} : { auRepos }), ...(differeLaSuite ? { differeLaSuite } : {}), ...(temperature ? { temperature } : {}),
+    } }, b.participants);
     return band ? [band] : [];
   });
   return { bande, applique };

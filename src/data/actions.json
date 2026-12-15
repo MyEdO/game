@@ -963,6 +963,10 @@
     ],
     "run": "tenterDIntimider",
     "coutAction": "action",
+    "rule": {
+      "id": "intimider-en-combat",
+      "type": "regle"
+    },
     "maison": "Un seul Test opposé, contre le meilleur Calme des adversaires en vue ; la Peur touche jusqu’à Bonus de Force + DR d’entre eux, l’adversaire choisi d’abord, puis les plus proches (LDB 09 l.273, l.287 ; l’opposant d’un groupe est muet, LDB 12 l.160-166).",
     "source": {
       "book": "livre-de-base",
@@ -982,6 +986,31 @@
         "maison": "Le groupe : les adversaires en vue d’une même bande ; « bien mené » : son chef est debout, ni Brisé ni Inconscient, et a des Augmentations en Commandement (CRB 037 l.33-37 ; lecture A50 de #6165)."
       }
     ],
+    "rendu": null
+  },
+  {
+    "id": "dresser",
+    "type": "actions",
+    "label": "Dresser",
+    "icon": "drapeau/peur",
+    "surface": "grille",
+    "gate": [
+      "action-libre",
+      "dressage-en-combat",
+      "animal-a-dresser"
+    ],
+    "run": "tenterDIntimider",
+    "coutAction": "action",
+    "rule": {
+      "id": "dresser-en-combat",
+      "type": "regle"
+    },
+    "maison": "L’IA ne dresse pas (M3, https://github.com/MyEdO/game/issues/6901#issuecomment-7718456576) ; un animal que la Peur de ce dresseur tient déjà n’est pas offert.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 121,
+      "note": "LDB 09 l.204"
+    },
     "rendu": null
   },
   {

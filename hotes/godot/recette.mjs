@@ -2194,11 +2194,12 @@ async function appelerLePont(methode, entree) {
   return r
 }
 
-/** Un héros créé et engagé par le pont, sans l'écran, dans une partie ouverte au groupe puis quittée : chaque page
+/** Un héros créé et engagé par le pont, sans l'écran, dans une partie ouverte au groupe, sous le cœur de règles `coeur`
+ *  (absent : celui du jeu), puis quittée : chaque page
  *  jouée par ses boutons (ses tirages, chaque fenêtre de jet qu'ils ouvrent jouée par son geste au focus, puis chaque
  *  choix ouvert tranché par sa première valeur libre). Rend son nom. */
-async function creerUnHerosParLePont() {
-  let v = (await appelerLePont('ouvrir', { graine: Number(o.graine) })).vue
+async function creerUnHerosParLePont(coeur) {
+  let v = (await appelerLePont('ouvrir', { graine: Number(o.graine), ...(coeur ? { coeur } : {}) })).vue
   const jouer = async (b) => {
     v = (await appelerLePont('creation', b.jeu)).vue
     while (v.projection.fenetre) v = (await appelerLePont('jouer', zone(v, 'fenetre.gestes').find((g) => g.type === 'bouton' && g.focus).jeu)).vue
@@ -2277,6 +2278,62 @@ async function parcoursRoster() {
   assert.equal(element(v, 'groupe.roster', carte.id), undefined, 'supprimé, il a quitté le roster, page rechargée comprise')
   noter(`« Supprimer » : ${nom} a quitté le roster`)
   await capturer('3009-roster-5-supprime')
+}
+
+/** La valeur `coeur` du choix des règles (`groupe.coeur`) de la vue `v`. */
+const valeurDuCoeur = (v, coeur) => zone(v, 'groupe.coeur')[0]?.valeurs.find((b) => b.id === `coeur/${coeur}`)
+/** Les ids des règles optionnelles que les réglages de la partie ouverte offrent, lus au pont (`reglages`). */
+async function reglesOffertes() {
+  const aplatir = (es) => es.flatMap((e) => (e.type === 'entite' ? [e, ...aplatir(e.elements)] : [e]))
+  return aplatir((await appelerLePont('reglages')).zones['reglages.regles']).flatMap((e) => (e.id.startsWith('regle/') ? [e.id.slice('regle/'.length)] : []))
+}
+
+async function parcoursPartie5e() {
+  const nom = await creerUnHerosParLePont('5e')
+  noter(`${nom} créé sous la 5e et engagé par le pont, la partie quittée`)
+  await recharger()
+  let v = await ouvrirAuGroupe()
+  assert.deepEqual(zone(v, 'groupe.coeur')[0]?.valeurs.map((b) => [b.libelle, b.presse, b.refus]), [['4e', true, null], ['5e', false, null]], 'groupe vide, la partie neuve s’ouvre sous le cœur du jeu, l’autre à choisir')
+  await capturer('6167-partie-5e-1-regles')
+  await cliquerBouton(bouton(valeurDuCoeur(v, '5e')))
+  await attendreLaVue(`v.zones['groupe.coeur'][0]?.valeurs.find((b) => b.id === 'coeur/5e')?.presse`)
+  v = await vue()
+  assert.deepEqual(zone(v, 'groupe.heros'), [], 'rouverte sous la 5e, la partie neuve a un groupe vide')
+  noter('« 5e » pressé : la partie neuve rouverte sous la 5e')
+  await capturer('6167-partie-5e-2-cinquieme')
+  const carte = zone(v, 'groupe.roster').find((e) => e.nom === nom)
+  assert.ok(carte, `${nom} est au roster : ${zone(v, 'groupe.roster').map((e) => e.nom).join(', ')}`)
+  await cliquerBouton(bouton(boutonDeLEntite(v, 'groupe.roster', carte.id, 'recruter')))
+  await attendreLaVue(`v.zones['groupe.heros'].length === 1`)
+  v = await vue()
+  const refus = valeurDuCoeur(v, '4e').refus
+  assert.ok(refus, 'un héros au groupe, le cœur ne se change plus')
+  assert.equal(trouver((await ecran()).boutons, bouton(valeurDuCoeur(v, '4e'))), undefined, 'sa valeur refusée ne se joue pas')
+  noter(`${nom} recruté du roster ; « 4e » refusé : ${refus}`)
+  await capturer('6167-partie-5e-3-recrute')
+  v = await lancerLaCampagne(premiereCampagne(v))
+  assert.deepEqual([zone(v, 'groupe.heros').map((e) => e.nom), zone(v, 'groupe.coeur')], [[nom], []], 'il entre en scène, le choix des règles retiré')
+  await presserAuMenu('sauvegardes')
+  await attendreLeBouton('bouton/sauvegarder/1')
+  await cliquerBouton({ element: 'bouton/sauvegarder/1' })
+  await attendreLeBouton('bouton/charger/1')
+  await cliquerBouton({ element: 'bouton/fermer' })
+  await waitFor(session, '!!globalThis.wfrpEcran && !wfrpEcran.boutons.some((b) => b.element === "bouton/fermer")', { timeoutMs: 30000, evaluerMs: FIL_DE_LA_PAGE_MS })
+  await presserAuMenu('quitter')
+  await attendreLeMenu()
+  noter(`campagne lancée sous la 5e avec ${nom}, écrite à l’emplacement 1, quittée`)
+  await recharger()
+  await cliquerBouton('Reprendre')
+  await attendreLeBouton('bouton/charger/1')
+  await cliquerBouton({ element: 'bouton/charger/1' })
+  await attendreLaVue('v.projection.scene && v.plateau', 120000)
+  await attendreLeMonde()
+  const reprise = await vue()
+  assert.deepEqual(zone(reprise, 'groupe.heros').map((e) => e.nom), [nom], 'la partie reprise après le rechargement de la page, son groupe')
+  const offertes = await reglesOffertes()
+  assert.ok(offertes.length > 0 && !offertes.includes('creation-5e'), `reprise sous la 5e : la règle « creation-5e » ne s’offre plus (${offertes.join(', ')})`)
+  noter(`page rechargée, emplacement 1 chargé : la partie reprise sous la 5e, ${offertes.length} règles offertes sans « creation-5e »`)
+  await capturer('6167-partie-5e-4-reprise')
 }
 
 /** Le bouton de la vue d'id `id` dans la zone `z` pressé à l'écran, puis la vue que le pont rend. */
@@ -4615,6 +4672,7 @@ const PARCOURS = {
   campagne: parcoursCampagne,
   carte: parcoursCarte,
   roster: parcoursRoster,
+  'partie-5e': parcoursPartie5e,
   editeur: parcoursEditeur,
   compendium: parcoursCompendium,
   atelier: parcoursAtelier,

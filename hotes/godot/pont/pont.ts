@@ -1319,6 +1319,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     tenue.partie.abonner(() => { tenue.aDire = true; });
     return relireLeRoster(tenue);
   };
+  /** La partie du jeu ouverte au groupe à la graine `graine` sous le cœur de règles `coeur` (absent : celui du jeu), les
+   *  réglages reposés : celle du pont. */
+  const ouvrirLaPartieDuJeu = (graine: number, coeur: unknown): Tenue => {
+    reposerLesReglages();
+    return (ouverte = tenir(ouvrirAuGroupe(entreesDuJeu(graine, regles, coeur), contenu, persisterLeHeros, premierJeton)));
+  };
 
   const methodes: Record<string, (json?: string | null) => object> = {
     /**
@@ -1366,9 +1372,26 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     ouvrir(json) {
       const e = entreeDe('ouvrir', json, ['graine', 'coeur']);
       sansPartie('ouvrir');
-      reposerLesReglages();
-      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles, e.coeur);
-      return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton))));
+      return suite(ouvrirLaPartieDuJeu(graineDUnePartieDuJeu(e), e.coeur));
+    },
+    /**
+     * `{ coeur }` : le cœur de règles (`'4e'` ou `'5e'`), le `jeu` d'une valeur de la zone `groupe.coeur`
+     *
+     * @returns une `Suite` : la partie fermée, sa création en cours avec elle, puis rouverte au groupe à la même graine
+     * sous ce cœur, comme `ouvrir` l'ouvre ; le cœur qu'elle a déjà la laisse telle quelle. Refusé (`validation`) sans
+     * partie ouverte ou sur une valeur que l'écran n'offre pas (la partie en cours ne l'offre plus) ; refusé (`regle`)
+     * avec la raison de la valeur refusée (salon ouvert, compagnie du groupe qui a un membre).
+     */
+    coeur(json) {
+      const o = demarree();
+      const e = entreeDe('coeur', json, ['coeur']);
+      const b = vueDe(o).zones['groupe.coeur'].flatMap((c) => c.valeurs).find((v) => 'coeur' in v.jeu && v.jeu.coeur === e.coeur);
+      valider(b, 'coeur : coeur, une valeur de la zone groupe.coeur que l’écran offre');
+      if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
+      if (b!.presse) return suite(o);
+      const etat = o.partie.etat();
+      fermerLaPartie(o);
+      return suite(ouvrirLaPartieDuJeu(etat.suiteDesBrouillons.graine, e.coeur));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone

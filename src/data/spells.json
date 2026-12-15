@@ -76,7 +76,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "freeReroll"
+                "op": "freeReroll",
+                "surEchecSeulement": true
               }
             ]
           }
@@ -21686,7 +21687,8 @@
                 "competences": [
                   "langue",
                   "focalisation"
-                ]
+                ],
+                "surEchecSeulement": true
               }
             ]
           }

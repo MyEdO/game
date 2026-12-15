@@ -48,10 +48,15 @@ const doc = document(
       chars: { label: 'Caractéristiques' },
     }).optional(),
     combatAdvantage: nommerChamps(z.strictObject({ cap: charKeySchema }), { cap: { label: 'Plafond' } }).optional(),
+    /** `gate` : l'adversaire a Peur du porteur, celle que l'action `peurDeLAction` du porteur a causée quand elle est
+     *  nommée ; `leveSurEchec` : la défense perdue dans la Compétence lève, chez tous, la Peur que cette action du porteur
+     *  a causée. LDB 09 l.204-207, l.287 */
     combatSubstitute: nommerChamps(z.strictObject({
       role: z.enum(['defense', 'attaque', 'lesDeux']),
       gate: z.literal('peur'),
-    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' } }).nullable().optional(),
+      peurDeLAction: ref('action').optional(),
+      leveSurEchec: ref('action').optional(),
+    }), { role: { label: 'Rôle' }, gate: { label: 'Condition d’accès' }, peurDeLAction: { label: 'Peur causée par l’action' }, leveSurEchec: { label: 'Peur levée sur un échec' } }).nullable().optional(),
     /** `capability` = une clé des capacités d'objet (`capabilities`, `schemas/defs/trappings.ts`). */
     tool: nommerChamps(z.strictObject({ capability: capaciteDObjetSchema, withoutMod: z.number() }), { capability: { label: 'Capacité' }, withoutMod: { label: 'Modificateur sans outil' } }).optional(),
     /** Compétence que compte la valeur d'un combattant (`valeurDuCombattant`). MyEdO/game#6609 */
