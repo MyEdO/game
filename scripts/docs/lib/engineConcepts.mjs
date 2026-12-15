@@ -98,6 +98,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/grantedTraits.ts', 'Traits octroyés'],
   ['src/engine/grapple.ts', 'Empoignade, entrave'],
   ['src/engine/grimoire.ts', 'Grimoire, sorts connus'],
+  ['src/engine/indiceDeLInstance.ts', 'Indice de l’instance : jeton `$indice` d’un argument authoré'],
   ['src/engine/sortsDuPnj.ts', "Grimoire : sorts d'un PNJ, choix d'auteur et quotas du livre"],
   ['src/engine/groups.ts', 'Groupes de créatures/joueurs'],
   ['src/engine/harvest.ts', 'Récolte (ingrédients)'],
