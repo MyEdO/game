@@ -1,5 +1,5 @@
 /**
- * Les marques du kit (#5220) : disque numéroté, réserves, sceau de cire, d10, rang de pas, réglette et clous d'un cadre.
+ * Les marques du kit (#5220) : disque numéroté, réserves, sceau de cire, dé, rang de pas, réglette et clous d'un cadre.
  * Chaînes HTML que dessine `kit.css`.
  */
 import { picto, type DessinDIcone } from './kit';
@@ -16,8 +16,9 @@ export interface Reserve { valeur: number; icone: string; nom: string; bulle?: s
 export const reserves = (jetons: Reserve[], taille: 'grand' | 'petit' = 'petit') =>
   `<div class="en-reserve ${taille}" data-primitive="reserves">${jetons.map(({ valeur, icone, nom, bulle = '' }) => `<div class="res${valeur ? '' : ' vide'}" data-bulle="${nom} : ${valeur}">${icone}${disque(valeur, { taille, vide: !valeur })}${bulle}</div>`).join('')}</div>`;
 
-/** Le d10 du d100, vu de face : la silhouette et la face du dé de `navigation/d10-plein`, à 36×40, son chiffre dessus. */
-export const d10 = (texte: string) => `<svg data-primitive="d10" width="36" height="40" viewBox="0.5 -0.5 23 25" role="img" aria-label="${texte}"><path d="M12 1L21.5 9.9V14.1L12 23L2.5 14.1V9.9Z" fill="#b8a67e"/><path d="M12 23V18.4L4.8 13.6L2.5 14.1ZM12 23V18.4L19.2 13.6L21.5 14.1Z" fill="#2a1d12" fill-opacity=".16"/><path d="M12 1L19.2 13.6L12 18.4L4.8 13.6Z" fill="#f1e6cc"/><path d="M12 1L19.2 13.6L12 18.4L4.8 13.6ZM4.8 13.6L2.5 14.1M19.2 13.6L21.5 14.1M12 18.4V23" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-linejoin="round"/><path d="M12 1L21.5 9.9V14.1L12 23L2.5 14.1V9.9Z" fill="none" stroke="#2a1d12" stroke-width=".8" stroke-linejoin="round"/><text x="12" y="${texte.length > 1 ? 14.2 : 14.8}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="600" font-size="${texte.length > 1 ? 6.6 : 8.4}" fill="#2a1d12">${texte}</text></svg>`;
+/** Le dé du kit, un d10 vu de face : la silhouette et la face du dé de `navigation/d10-plein`, son chiffre dessus, rien
+ *  avant le dé ; à 36×40, `grand` à 54×60. */
+export const d10 = (texte: string, taille: 'moyen' | 'grand' = 'moyen') => `<svg data-primitive="d10" width="${taille === 'grand' ? 54 : 36}" height="${taille === 'grand' ? 60 : 40}" viewBox="0.5 -0.5 23 25" role="img" aria-label="${texte}"><path d="M12 1L21.5 9.9V14.1L12 23L2.5 14.1V9.9Z" fill="#b8a67e"/><path d="M12 23V18.4L4.8 13.6L2.5 14.1ZM12 23V18.4L19.2 13.6L21.5 14.1Z" fill="#2a1d12" fill-opacity=".16"/><path d="M12 1L19.2 13.6L12 18.4L4.8 13.6Z" fill="#f1e6cc"/><path d="M12 1L19.2 13.6L12 18.4L4.8 13.6ZM4.8 13.6L2.5 14.1M19.2 13.6L21.5 14.1M12 18.4V23" fill="none" stroke="#2a1d12" stroke-width=".55" stroke-linejoin="round"/><path d="M12 1L21.5 9.9V14.1L12 23L2.5 14.1V9.9Z" fill="none" stroke="#2a1d12" stroke-width=".8" stroke-linejoin="round"/><text x="12" y="${texte.length > 1 ? 14.2 : 14.8}" text-anchor="middle" font-family="Grenze Gotisch" font-weight="600" font-size="${texte.length > 1 ? 6.6 : 8.4}" fill="#2a1d12">${texte}</text></svg>`;
 
 type TailleDeSceau = 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre';
 /** Le sceau de cire : un pictogramme gravé (`picto`) ou un chiffre, nombre ou chiffres écrits (`05` d'un d100), rien pour

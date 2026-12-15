@@ -4,7 +4,6 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/19-grimpant';
 import { runEnemyAI } from '../../noyau/combatFlow';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -78,10 +77,12 @@ describe('Grimpant — l’araignée escalade (grimpant)', () => {
     expect(after.pos!.y).toBeLessThanOrEqual(2); // a grimpé sur le plateau
   });
 
-  it('journalise le franchissement (climb.auto, #504) : le pathing IA n’est pas un jet silencieux', () => {
+  it('journalise le franchissement, le geste `franchir` d’escalade : le pathing IA n’est pas un jet silencieux (#504)', () => {
     const { spider } = startGrimpant();
     toursJusquAuPlateau(spider.id);
-    const log = banc.getState().battle!.log;
-    expect(log.some((l) => texteDe(l.entree).includes('escalade la paroi sans effort'))).toBe(true);
+    const escalades = banc.getState().battle!.log.filter((l) => l.entree.sorte === 'geste' && l.entree.geste.verbe === 'franchir');
+    expect(escalades).toEqual([
+      { kind: 'deplacement', entree: { sorte: 'geste', acteur: { id: spider.id, nom: spider.label }, geste: { verbe: 'franchir', passage: 'escalade' } }, actorId: spider.id },
+    ]);
   });
 });

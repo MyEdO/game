@@ -111,7 +111,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(detail.querySelector('.faits')!.textContent).toContain('Blessures');
   });
 
-  it('le signe : le jet au sceau, l’option gardée et ses PX, la liste sans gains, la table du d10 de la page du jet, le signe ouvert sous sa constellation', () => {
+  it('le signe : le jet au dé, l’option gardée et ses PX, la liste sans gains, la table du d10 de la page du jet, le signe ouvert sous sa constellation', () => {
     const variante = (nom: string, plage: string, presse = false) => bouton(`variantes/${nom}`, nom, { presse, refus: presse ? null : 'Pas ce signe.', page: entite('variante', nom, [puce('plage', 'd10', plage)]) });
     const jet: Jet = { type: 'jet', id: 'tirage', ton: 'neutre', qui: null, combattant: null, libelle: 'Signe au d100', cible: null, resultat: '13', dr: null, verdict: null, modificateurs: [], detail: null,
       page: entite('tirage', 'Signe au d100', [ligne('note', 'Gardé, il vaut ses PX.'), choix('variantes/etoile', [variante('Sixième sens', '1-3'), variante('Sorcier !', '10', true)], entite('variantes/etoile', 'Étoile', [ligne('note', 'l’Étoile seule')]))]) };
@@ -124,7 +124,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const page = document.createElement('main');
     page.innerHTML = parcoursParEtapes(zones('star', [jet, signes, ouvert]), CREATION, { ...dessins, fond: (id: string) => `<svg data-fond="${id}"></svg>` });
     const tire = place(page, 'rangee-1')!;
-    expect([tire.querySelector('.sceau')!.textContent, tire.querySelector('.rub')!.textContent]).toEqual(['13', expect.stringMatching(/^Signe au d100\s*tiré$/)]);
+    expect([tire.querySelector('[data-primitive="d10"]')!.textContent, tire.querySelector('.rub')!.textContent]).toEqual(['13', expect.stringMatching(/^Signe au d100\s*tiré$/)]);
     expect(tire.querySelector('.ligne-de-liste')!.textContent).toMatch(/Le Trait.*\+25 PX/);
     expect(tire.textContent).toContain('Gardé, il vaut ses PX.');
     const liste = [...place(page, 'rangees-2-3')!.querySelectorAll('.ligne-de-liste')];
@@ -195,7 +195,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(place(page, 'rangee-2')!.querySelector('.choisie')!.textContent).toBe('Perspicace');
     const tires = [...place(page, 'rangee-3')!.querySelectorAll('.tire')];
     expect(place(page, 'rangee-3')!.querySelector('.rub')!.textContent).toBe('2 Talents au d100');
-    expect(tires.map((t) => [t.querySelector('.sceau')!.textContent, t.querySelector('.precision')?.textContent ?? '', t.querySelector('.etiquette')?.textContent ?? '', t.querySelector<HTMLElement>('.plaque')?.dataset.id ?? ''])).toEqual([['15', '', 'Utilisation ', ''], ['68', 'Maxi atteint', '', 'relance/1']]);
+    expect(tires.map((t) => [t.querySelector('[data-primitive="d10"]')!.textContent, t.querySelector('.precision')?.textContent ?? '', t.querySelector('.etiquette')?.textContent ?? '', t.querySelector<HTMLElement>('.plaque')?.dataset.id ?? ''])).toEqual([['15', '', 'Utilisation ', ''], ['68', 'Maxi atteint', '', 'relance/1']]);
     const carriere = place(page, 'rangee-4')!;
     expect(carriere.querySelector('.rub')!.textContent).toBe('Talent de carrière un seul');
     expect(carriere.querySelector('small')!.textContent).toBe('(Au choix)');
@@ -253,7 +253,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('trappings', 'Possessions', { presse: true })] }];
     const page = poser(z, 'bagage');
     const tirage = place(page, 'rangee-1')!;
-    expect([tirage.querySelector('.sceau')!.textContent, tirage.querySelector('.somme')!.textContent, [...tirage.querySelectorAll('.rub')].map((r) => r.textContent)]).toEqual(['7', '7/–', ['Bourse', 'Statut · Argent 1 1d10 pistoles × Standing']]);
+    expect([tirage.querySelector('[data-primitive="d10"]')!.textContent, tirage.querySelector('.somme')!.textContent, [...tirage.querySelectorAll('.rub')].map((r) => r.textContent)]).toEqual(['7', '7/–', ['Bourse', 'Statut · Argent 1 1d10 pistoles × Standing']]);
     expect([place(page, 'rangee-2')!.querySelector('.rub')!.textContent, place(page, 'rangee-2')!.querySelector('.choisie small')!.textContent]).toEqual(['Au choix · Apprentie un seul', '(brosse)']);
     expect([...place(page, 'rangee-3')!.querySelectorAll('.dot')].map((d) => d.textContent)).toEqual(['Dague', 'Cure-oreille× 2']);
     expect([place(page, 'rangee-4')!.querySelector('.rub')!.textContent, place(page, 'rangee-4')!.querySelector('.dot')!.textContent]).toEqual(['Dotation de l’Apprentie', 'Pinceau (brosse)Choisi']);
@@ -263,7 +263,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([detail.querySelector('.objet-pris .cartouche')!.textContent, detail.querySelector('.objet-pris>.chiffres')!.textContent]).toEqual(['Pinceau (brosse)Outils', '4/–']);
   });
 
-  it('l’identité : le sexe en plaques, le tirage du nom et sa ligne écrite au champ du kit, jouée dès qu’elle est écrite, le physique à ses sceaux ; au détail, le héros, son espèce et son Niveau, ses traits, chaque ligne écrite et l’emblème de sa carrière', () => {
+  it('l’identité : le sexe en plaques, le tirage du nom et sa ligne écrite au champ du kit, jouée dès qu’elle est écrite, le physique à ses dés ; au détail, le héros, son espèce et son Niveau, ses traits, chaque ligne écrite et l’emblème de sa carrière', () => {
     const ecrit = (id: string, libelle: string, valeur: string, focus = false): Formulaire => ({ type: 'formulaire', id, libelle, verbe: 'renommer', focus, refus: null,
       champs: [{ type: 'fixe', id: 'axe', nom: 'axe', optionnel: false, valeur: id }, { type: 'saisieTexte', id: 'nom', nom: 'valeur', optionnel: false, ton: 'neutre', libelle, valeur }] });
     const trait = (id: string, nom: string, valeur: string, de: string, n: string): Puce => ({ ...puce(id, nom, valeur), page: entite(id, nom, [puce('de', de, n)]) });
@@ -284,7 +284,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     champDuNom.value = 'Brunhilde';
     champDuNom.dispatchEvent(new Event('change', { bubbles: true }));
     expect(joues, 'le nom écrit joue son formulaire').toEqual([{ type: 'renommer', args: ['nomDuHeros', 'Brunhilde'] }]);
-    expect([...place(page, 'rangee-3')!.querySelectorAll('.mesure')].map((m) => [m.querySelector('.sceau')!.textContent, m.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([['8', '8Âge 1d10+1523'], ['16', '16Yeux 2d10Marron']]);
+    expect([...place(page, 'rangee-3')!.querySelectorAll('.mesure')].map((m) => [m.querySelector('[data-primitive="d10"]')!.textContent, m.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([['8', '8Âge 1d10+1523'], ['16', '16Yeux 2d10Marron']]);
     expect(place(page, 'rangee-4')!.querySelector('[data-id="choixYeux"]')).not.toBeNull();
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Identité', 'Astrid <A>', 'Humains · Artiste Apprentie']);
@@ -372,7 +372,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const lignees = choix('lignee', [bouton('lignee/0', 'Reiklander', { presse: true }), bouton('lignee/1', 'Middenheim')]);
     const gardee = poser(zones('species', [jet, races, lignees, espece, puce('px', 'PX de création', '+20 PX')]));
     const tiree = place(gardee, 'rangee-1')!;
-    expect([tiree.querySelector('.sceau')!.textContent, tiree.querySelector('.rub')!.textContent, tiree.querySelector('.ligne-de-liste')!.className, tiree.querySelector('.ligne-de-liste')!.textContent]).toEqual(['14', 'Race au d100', expect.stringContaining('choisie'), 'Humains (Reiklander)+20 PX']);
+    expect([tiree.querySelector('[data-primitive="d10"]')!.textContent, tiree.querySelector('.rub')!.textContent, tiree.querySelector('.ligne-de-liste')!.className, tiree.querySelector('.ligne-de-liste')!.textContent]).toEqual(['14', 'Race au d100', expect.stringContaining('choisie'), 'Humains (Reiklander)+20 PX']);
     expect([...place(gardee, 'colonne-1')!.querySelectorAll('.ligne-de-liste')].map((l) => [l.className.includes('choisie'), l.querySelector('.n')!.textContent, l.querySelector('em.chiffres')!.textContent])).toEqual([[true, 'Humains', '01–90'], [false, 'Nains', '95–98']]);
     expect([place(gardee, 'colonne-2')!.querySelector('.rub')!.textContent, ...[...place(gardee, 'colonne-2')!.querySelectorAll('.ligne-de-liste .n')].map((l) => l.textContent)]).toEqual(['Lignée', 'Reiklander', 'Middenheim']);
     const detail = gardee.querySelector<HTMLElement>('#detail')!;
@@ -403,7 +403,7 @@ describe('la création d’un héros au gabarit du kit', () => {
       { ...puce('carriereChoisie', 'Artiste'), page: entite('carriereChoisie', 'Artiste', [ligne('sous', 'Courtisans'), puce('fait/statut', 'Statut', 'Argent 1')]) },
     ]));
     const tirage = place(page, 'rangee-1')!;
-    expect(tirage.querySelector('.rub')!.textContent).toBe('Carrière au d100 14 · 31');
+    expect([tirage.querySelector('.rub')!.textContent, [...tirage.querySelectorAll('[data-primitive="d10"]')].map((e) => e.textContent)]).toEqual(['Carrière au d100', ['14', '31']]);
     expect([...tirage.querySelectorAll<HTMLElement>('.tirees .pills .etiquette')].map((e) => [e.dataset.id, e.className.includes(' or')])).toEqual([['tirees/0', true], ['tirees/1', false], ['variante/1', false]]);
     expect([...tirage.querySelectorAll<HTMLElement>('.plaque')].map((b) => b.dataset.id)).toEqual(['relance']);
     expect(['colonne-1', 'colonne-2'].map((c) => [place(page, c)!.querySelector('.rub')!.textContent, place(page, c)!.querySelector('.choisie')!.textContent])).toEqual([['Classe', 'Courtisans'], ['Carrière', 'Artiste']]);

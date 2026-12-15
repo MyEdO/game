@@ -62,9 +62,10 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .race.sans{visibility:hidden}
 .bulles-a-droite .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
 .bulles-a-droite .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
-/* un tirage au dé : avant lui, son sceau, sa rubrique et le geste qui tire ; tombé, son résultat au sceau maître et ce
-   qu'il donne, sa somme ; les tirées en pastilles et le geste qui relance ; un tiré d'une liste à son sceau ; la table
+/* un tirage au dé : avant lui, son dé, sa rubrique et le geste qui tire ; tombé, ses dés (`d10`), un par nombre, et ce
+   qu'il donne, sa somme ; les tirées en pastilles et le geste qui relance ; un tiré d'une liste à son dé ; la table
    d'un dé, ses valeurs à leur plage */
+.des-tires{flex:none;display:flex;align-items:center;gap:3px}
 .tirage-c{flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
 .tirage-c>.l{flex:1}
 .tirage-c .plaque{flex:none;width:250px}
@@ -77,7 +78,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .tirees{flex:none;height:52px;display:flex;align-items:flex-start;gap:10px;margin-top:6px}
 .tirees>.pills{flex:1;min-width:0}
 .tirees>.plaque{flex:none;min-width:214px;max-width:270px}
-.panneau-de-pieces .tire{display:flex;align-items:center;gap:10px;height:38px}
+.panneau-de-pieces .tire{display:flex;align-items:center;gap:10px;height:44px}
 .panneau-de-pieces .tire>.ligne-de-liste{flex:1}
 .panneau-de-pieces .tire .plaque{flex:none}
 .panneau-de-pieces .variante{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;margin-top:6px}
@@ -111,10 +112,11 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .profil-en-cases .carac .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
 .profil-en-cases .carac .pts{box-sizing:border-box;max-width:100%;padding:0 3px;height:22px;display:grid;place-items:center;font-family:"Fell SC";font-size:10px;letter-spacing:.6px;color:var(--rouille)}
 .profil-en-cases .carac .pts>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profil-en-cases .carac .pts.de{height:40px}
 .profil-en-cases .carac .pts.nb{font-family:"Chiffres";font-size:13.5px;font-weight:600;letter-spacing:0;color:var(--encre-2)}
 .panneau-de-pieces .jets{align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:2px 0}
-.panneau-de-pieces .jet{display:flex;align-items:center;gap:5px;padding:2px 6px 2px 2px;border:2px solid transparent;border-radius:3px}
-.panneau-de-pieces .jet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;color:var(--rouille)}
+.panneau-de-pieces .jet{display:flex;flex-direction:column;align-items:center;padding:2px 8px;border:2px solid transparent;border-radius:3px}
+.panneau-de-pieces .jet i{font-family:"Fell SC";font-style:normal;font-size:11px;line-height:13px;letter-spacing:.8px;color:var(--rouille)}
 .panneau-de-pieces .jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
 /* une Compétence en carte, trois par rang : sa Caractéristique, son Test, son nom, ce qui le fait ; la place libre ; le
    Test d'une Compétence ouverte */
@@ -145,7 +147,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .objet-pris{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:auto;padding:8px 12px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
 .objet-pris .chiffres{flex:none;margin-left:auto;font-size:15px;color:var(--encre)}
 .objet-pris .sous-titre{white-space:normal}
-/* des plaques côte à côte, de même largeur ; un trait du physique tiré, à son sceau ; la ligne écrite et sa plume, cernée
+/* des plaques côte à côte, de même largeur ; un trait du physique tiré, à son dé ; la ligne écrite et sa plume, cernée
    en saisie ; le paraphe au pied d'une page ; ce qu'un porteur a écrit */
 .panneau-de-pieces .plaques{display:flex;gap:8px;margin-top:5px}
 .panneau-de-pieces .plaques .plaque{flex:1}

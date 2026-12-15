@@ -25,7 +25,6 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
-import { faitsDe } from '../engine/faits';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeOp } from './codex/humanize';
 import { catalogueDuBanc } from './banc.testkit';
@@ -133,8 +132,9 @@ describe('Momentum au cœur 5e, au combat', () => {
     donnerUnTourNeuf(banc, H.id, { movedPreAction: false });
     return { H, E: ennemis.slice(0, n) };
   }
-  /** Les lignes du journal du combat, rédigées. */
-  const lignes = (): string[] => banc.getState().battle!.log.map((l) => texteRedige(l.entree));
+  /** L'entrée du Désengagement par Esquive de `H` face à `E`, `reussi` ou non. */
+  const esquive = (H: Combatant, E: Combatant, reussi: boolean) =>
+    ({ sorte: 'geste', acteur: { id: H.id, nom: nomDe(H) }, geste: { verbe: 'seDesengager', voie: 'esquive', cible: { id: E.id, nom: nomDe(E) }, reussi } });
   /** `H` Engagé avec chacun de `E`, puis le menu de Désengagement ouvert (`rompreLEngagement`). */
   function desengager(H: Combatant, E: Combatant[]): void {
     H.engagedWith = E.map((e) => e.id);
@@ -180,19 +180,26 @@ describe('Momentum au cœur 5e, au combat', () => {
   it('le Désengagement raté donne le Momentum à chaque adversaire (CRB 035 l.51)', () => {
     const { H, E } = combat(2);
     desengager(H, E);
+    const n = banc.getState().battle!.log.length;
     esquiver('echec');
     expect(E.map(lu)).toEqual([1, 1]);
-    expect(lignes(), 'le gain dit en Momentum').toContainEqual(expect.stringMatching(/échoue à se désengager ; .+ gagne \+1 Momentum\.$/));
+    expect(banc.getState().battle!.log.slice(n).map((l) => l.entree), 'le raté, puis le gain de chaque adversaire, en Momentum').toEqual([
+      esquive(H, E[0], false),
+      ...E.map((e) => ({ sorte: 'fait', fait: { genre: 'avantage', cible: e.id, camp: 'hostile', valeur: 1, total: 1, unite: 'momentum' }, nom: nomDe(e) })),
+    ]);
   });
 
   it('le Désengagement réussi fait perdre le Momentum à l’adversaire qui a perdu l’Opposé, sans en donner au héros (CRB 035 l.51 ; CRB 037 l.17)', () => {
     const { H, E } = combat(1);
     poserLElan(E[0], 1);
     desengager(H, E);
+    const n = banc.getState().battle!.log.length;
     esquiver('reussite');
     expect([lu(H), lu(E[0])]).toEqual([0, 0]);
-    expect(lignes(), 'aucun gain annoncé').toContainEqual(expect.stringMatching(/se désengage \(Esquive réussie\)\.$/));
-    expect(faitsDe(banc.getState().battle!.log.map((l) => l.entree)), 'la perte est dite au journal').toContainEqual(expect.objectContaining({ genre: 'avantage', cible: E[0].id, valeur: -1, total: 0 }));
+    expect(banc.getState().battle!.log.slice(n, n + 2).map((l) => l.entree), 'la perte de l’adversaire, puis la réussite, sans gain').toEqual([
+      { sorte: 'fait', fait: { genre: 'avantage', cible: E[0].id, camp: 'hostile', valeur: -1, total: 0, unite: 'momentum' }, nom: nomDe(E[0]) },
+      esquive(H, E[0], true),
+    ]);
   });
 
   it('qui n’a pris part à aucune mêlée du Round perd le Momentum (CRB 037 l.17 ; CRB 035 l.31)', () => {
