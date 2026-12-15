@@ -1,5 +1,7 @@
 # Les carrières en Lustrie : employeur, place, travail
 
+Ticket: #7005
+
 Tableau du 2026-12-15, pour la vision ([`vision.md`](vision.md), § 4) : chaque carrière est
 un emploi qui a **sa place** et **son travail concret**.
 

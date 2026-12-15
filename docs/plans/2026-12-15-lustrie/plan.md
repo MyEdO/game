@@ -1,5 +1,7 @@
 # Plan — Lustrie : séparation d'avec Grisefosse, puis jalon 0 « la tranche »
 
+Ticket: #7005
+
 - **Base** : `origin/main` `8bb1339a3e0c` (2026-12-15, fusion de la PR #6992).
 - **Vision suivie** : [`vision.md`](vision.md), itération 12. Elle fait foi ;
   ce plan ne la paraphrase pas, il renvoie à ses sections (§ n, Mn, partie III « Ses jalons »).
@@ -138,7 +140,7 @@ L'outil d'équilibrage de Lustrie lit le combat par la porte du noyau, pas par `
 - la CI : le job `roguelite-recette` (`.github/workflows/ci.yml:344-386`) et `scripts/gates/gatesDeCi.mjs:149` ;
   Lustrie reçoit son job ;
 - le catalogue : `catalogue.ts:26,43-71`, le § Lustrie de `CATALOGUE.md`, `EQUILIBRAGE-LUSTRIE.md` ;
-- `knip.json:15-17` ; `docs/plans/6497/` (mode d'emploi et captures) ;
+- `knip.json:15-17` ; le mode d'emploi et ses captures (devenus `projets/lustrie/mode-d-emploi/`) ;
 - les tests du pont Godot qui nomment le scénario `colonie-de-lustrie` (`hotes/godot/pont/interlude.hors-store.test.ts:34`)
   restent au noyau : ce scénario de test est celui de #5480, pas celui du projet.
 

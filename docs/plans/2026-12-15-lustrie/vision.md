@@ -1,5 +1,7 @@
 # Le jeu, et la Lustrie : vision, itération 12
 
+Ticket: #7005
+
 Itération 12 du 2026-12-15. Elle **remplace toutes les précédentes** et se lit seule. Le tableau des carrières est à
 part : [`carrieres.md`](carrieres.md).
 
