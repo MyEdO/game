@@ -227,8 +227,9 @@ import { estOperation, soinSansAcces } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
-import { nomDe, nomOuAbsence } from '../engine/nom';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { nomOuAbsence } from '../engine/nom';
+import { entreeDeFait } from '../engine/faits';
+import { ev } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
@@ -996,9 +997,11 @@ export const FLOWS = paresseux({
         const u = pa.chargeUndo;
         for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) c.pos = { ...p }; } // restaure TOUS (un grand a pu en déplacer d'autres)
         const attacker = inBattleId(battle, pa.attackerId);
-        if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; if (u.advGained) campSpend(get, attacker, u.advGained); } // rend le +1 Avantage de la charge
+        if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; }
+        const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge
         clearApproachMoves(attacker); // la charge est DÉFAITE (position d'avant restaurée) : aucune approche due (LDB 21 l.27)
-        set({ facing: { ...u.facing }, battle: { ...battle, movementUsed: u.movementUsed, movedPreAction: u.movedPreAction, action: null, reachable: new Map(), preview: null } });
+        const log = attacker && rendu ? [...battle.log, ev('detail', entreeDeFait(attacker, rendu), attacker.id)] : battle.log;
+        set({ facing: { ...u.facing }, battle: { ...battle, log, movementUsed: u.movementUsed, movedPreAction: u.movedPreAction, action: null, reachable: new Map(), preview: null } });
         fermer();
         bus.emit(EVT.SCENE_DIRTY);
         return;
@@ -2033,9 +2036,9 @@ export function bandeCourante(s: Jeu) {
 }
 
 /** Ce que l'immunité de `porteur` écarte de son jet de Psychologie ouvert : le malus du Test de scène, que
- *  `openSkillTest` a porté à sa valeur et à sa cible, avec la ligne qui le dit ; sa rangée de la bande, réglée sans dé
+ *  `openSkillTest` a porté à sa valeur et à sa cible ; sa rangée de la bande, réglée sans dé
  *  (le DR 0 ne sert qu'à faire avancer la bande). `null` : aucun jet à frapper. */
-export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<Jeu, 'pendingTest' | 'pendingCascade'>>; ligne: EntreeDuJournal | null } | null {
+export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<Jeu, 'pendingTest' | 'pendingCascade'>> } | null {
   const test = s.pendingTest;
   if (test?.actorId === porteur.id && test.psychMod && test.roll == null) {
     const { target, clamped } = clampTarget(avecModificateur(cibleDe(test), -test.psychMod));
@@ -2049,14 +2052,11 @@ export function jetImmunise(s: Jeu, porteur: Combatant): { patch: Partial<Pick<J
       ...pc,
       participants: pc.participants.map((st, i) => (i === pc.cursor ? (({ candidats: _candidats, voie: _voie, voies: _voies, ...sans }) => sans)(st) : st)),
     };
-    return {
-      patch: { pendingTest: { ...test, skillValue: value, ...immunite }, ...(fige ? { pendingCascade: fige } : {}) },
-      ligne: ligneDeTexte(t('psy.determinationSocial', { name: nomDe(porteur) })),
-    };
+    return { patch: { pendingTest: { ...test, skillValue: value, ...immunite }, ...(fige ? { pendingCascade: fige } : {}) } };
   }
   const pc = s.pendingCascade;
   const bande = bandeCourante(s);
   if (!pc || !bande || !(bande.psychologieDeCombat || bande.psychologieDeRencontre) || !bande.participants?.some((p) => p.id === porteur.id && !p.result)) return null;
   const participants = bande.participants.map((p) => (p.id === porteur.id ? { ...p, immune: true, result: { roll: p.target, target: p.target, ...issueAgregee(0, true) } } : p));
-  return { patch: { pendingCascade: { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? { ...st, participants } : st)) } }, ligne: null };
+  return { patch: { pendingCascade: { ...pc, participants: pc.participants.map((st, i) => (i === pc.cursor ? { ...st, participants } : st)) } } };
 }

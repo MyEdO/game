@@ -129,7 +129,7 @@ describe('la création d’un héros par le pont', () => {
     s = suiteDe(appel('jouer', { type: formulaire.verbe, args: formulaire.champs.map(c => c.type === 'fixe' ? c.valeur : nom) }));
     expect(elementDe(s, 'nomDuHeros')).toMatchObject({ champs: expect.arrayContaining([expect.objectContaining({ valeur: nom })]) });
     s = jouer(boutonDe(s, 'creation.corps', 'physique'));
-    expect((elementDe(s, 'age') as Puce).valeur, 'le physique tombé dit l’âge').toMatch(/^\d+$/);
+    expect((elementDe(s, 'age') as Puce).valeur, 'le physique tombé dit l’âge').toMatch(/^\d+\b/);
     s = jouer(boutonDe(s, 'creation.gestes', 'suivante'));
 
     // Présentation, puis l'engagement.

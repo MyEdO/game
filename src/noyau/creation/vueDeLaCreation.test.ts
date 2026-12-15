@@ -4,6 +4,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
+  apercuDuHeros,
   buildHero,
   draftFromHero,
   rollDraftDetails,
@@ -16,6 +17,9 @@ import {
   gainDesCaracteristiques,
   gainDeCarriere,
   xpTotal,
+  careerCharKeys,
+  dotationsParSource,
+  withVariante,
   especesOffertes,
   languesDEspece,
   newDraft,
@@ -38,27 +42,35 @@ import {
   withSpecies,
   type CreatorDraft,
 } from './brouillon';
-import { avecLesFaces } from './remplir.testkit';
+import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
 import { remplirJusquAuTirage } from './defauts';
 import {
   acquisDuBrouillon,
   apresLeGeste,
   brouillonDeLaPartie,
+  etatCivilDuBrouillon,
   pagesAtteignables,
   pagesDeCreation,
   refusDeLaPage,
   rubriquesDeLaPage,
+  type PageDeCreation,
   type RubriqueDeCreation,
 } from './vueDeLaCreation';
+import { catalogueAVariantes, ESPECE, ORDINAIRE } from '../../hote/varianteDEspece.testkit';
+import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
+import { cleDuTrait } from '../../engine/statEntry';
+import { caracteristiquesDeLEspece, variationDEspece } from '../../engine/character';
 import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
-import { deDAge, deDeTaille, deDuTableauDeCouleur, libelleDeCouleur } from '../../data/schemas/catalogue/creation';
+import { deDAge, deDeTaille, deDuTableauDeCouleur, documentDeRace, libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueAvecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/schemas/catalogue/dotationsDeTest.testkit';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { parLibelle } from '../../lib/ordre.mjs';
+import { ficheDuCombattant } from '../ficheDuPorteur';
 import { CHAR_KEYS } from '../../engine/types';
 import { schema as schemaDesNoms } from '../../data/schemas/defs/races';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -435,7 +447,71 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
       especes: tire.speciesRoll!.ids.map((id) => ({ id, nom: dataLabel(species.find((s) => s.id === id)!.label) })),
     });
     expect(donnee(page, 'px')).toEqual({ genre: 'gain', part: 'px', n: XP_SPECIES_ACCEPTED });
-    expect(donnee(page, 'espece')).toEqual({ genre: 'entite', id: tire.speciesId, nom: dataLabel(draftSpecies(tire, cat)!.label) });
+    const sp = draftSpecies(tire, cat)!;
+    expect(donnee(page, 'espece')).toEqual({
+      genre: 'espece', id: tire.speciesId, nom: dataLabel(sp.label),
+      espece: {
+        competences: speciesSkillRefs(tire, cat).length, mouvement: sp.movement,
+        reserves: { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra },
+        caracteristiques: caracteristiquesDeLEspece(sp).map((cle) => ({ cle, variation: variationDEspece(sp.baseChar[cle]!, tire.procedure) })),
+        talents: sp.talents.map((a) => advancementLabel('talents', a, cat)),
+      },
+    });
+    expect(du(page, 'espece', 'valeur').desc).toBe(sp.desc);
+  });
+
+  it('chaque race du choix porte sa plage au dé du Tableau des Races aléatoires (LDB 04 l.91)', () => {
+    const d = newDraft(1, cat);
+    const table = randomSpeciesTable(especesOffertes(d, cat), cat);
+    const familles = options(rubrique(rubriquesDeLaPage(d, 'species', undefined, cat), 'famille'));
+    expect(familles.length).toBeGreaterThan(1);
+    for (const f of familles) {
+      const id = (f.geste.args as readonly string[])[0];
+      const rangee = table.entries.find((e) => e.ids.includes(id))!;
+      expect(f).toMatchObject({ genre: 'nom', plage: { de: table.die, min: rangee.min, max: rangee.max } });
+    }
+  });
+
+  it('la race tirée porte le gain du tirage gardé, gardée ou non ; aucune autre, ni avant le jet (LDB 04 l.91 ; CRB 006 l.7)', () => {
+    const avecGain = (x: CreatorDraft) => options(rubrique(rubriquesDeLaPage(x, 'species', undefined, cat), 'famille'))
+      .flatMap((o) => (o.genre === 'nom' && o.gain ? [[o.choisie, o.gain]] : []));
+    expect(avecGain(newDraft(1, cat))).toEqual([]);
+    const tire = avecLeJetDEspece(newDraft(1, cat), 42, cat);
+    expect(avecGain(tire)).toEqual([[true, gainDEspece(tire)]]);
+    const autre = options(rubrique(rubriquesDeLaPage(tire, 'species', undefined, cat), 'famille')).find((o) => !o.choisie)!;
+    expect(avecGain(apresLeGeste(tire, autre.geste, cat))).toEqual([[false, gainDEspece(tire)]]);
+  });
+
+  it('les possessions : les dotations de chaque source, puis le bagage du héros, que le registre compte (LDB 05 l.552 ; CRB 016 l.9-11)', () => {
+    const d = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'artiste');
+    const page = rubriquesDeLaPage(d, 'trappings', undefined, cat);
+    const { carriere } = donnee(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie') as Extract<ReturnType<typeof donnee>, { genre: 'carriere' }>;
+    const [classe, niveau] = dotationsParSource(d, cat);
+    expect(page.filter((r) => r.id.startsWith('dotations/')).map((r) => [r.id, r.genre === 'valeur' && r.donnee])).toEqual([
+      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => trappingRefLabel(r, cat)) }],
+      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => trappingRefLabel(r, cat)) }],
+    ]);
+    const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)!;
+    expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
+    expect(donnee(page, 'bagage')).toEqual({ genre: 'bagage', objets: possessions });
+    expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });
+  });
+
+  it('la carrière choisie : sa classe, son Niveau 1, son Statut, ses dotations, Augmentations, Compétences et Talents (LDB 05 l.204-212, l.535)', () => {
+    const d = soldat();
+    const niveau = draftLevel(d, 1, cat)!;
+    const carriere = entreeDe('careers', 'soldat', cat)!;
+    expect(du(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie', 'valeur')).toEqual({
+      genre: 'valeur', id: 'carriereChoisie', desc: carriere.desc,
+      donnee: {
+        genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat),
+        carriere: {
+          classe: dataLabel(entreeDe('classes', carriere.class.id, cat)!.label), niveau: displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF),
+          statut: niveau.status, dotations: niveau.trappings.map((r) => trappingRefLabel(r, cat)), augmentations: careerCharKeys(d, cat),
+          competences: niveau.skills.map((a) => advancementLabel('skills', a, cat)), talents: niveau.talents.map((a) => advancementLabel('talents', a, cat)),
+        },
+      },
+    });
   });
 
   it('les jets de carrière : deux de plus pour leurs PX, puis la relance sans gain', () => {
@@ -456,7 +532,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(augmentation).toMatchObject({ genre: 'choix', sujet: { genre: 'augmentation', cle: augmentation.id.slice('augmentation/'.length), niveau: displayLabelForSex(d.apparence.sex, draftLevel(d, 1, cat)!.label, draftLevel(d, 1, cat)!.labelF) } });
     expect(options(augmentation).map(nombreDe)).toEqual([0, 1, 2, 3, 4, 5]);
     const sp = draftSpecies(d, cat)!;
-    expect(du(chars, 'destin', 'choix').sujet).toEqual({ genre: 'reserves', champ: 'fate', espece: { nom: dataLabel(sp.label), destin: sp.fate!.fate, resilience: sp.fate!.resilience } });
+    expect(du(chars, 'destin', 'choix').sujet).toEqual({ genre: 'reserves', champ: 'fate', espece: { nom: dataLabel(documentDeRace(sp.refChar, cat).groupe), destin: sp.fate!.fate, resilience: sp.fate!.resilience } });
     const palier = du(rubriquesDeLaPage(d, 'skills.race', undefined, cat), 'palier/0', 'choix');
     const [ref] = speciesSkillRefs(d, cat);
     expect(palier.sujet).toEqual({ genre: 'competence', id: ref.id, spec: ref.spec, nom: advancementLabel('skills', ref, cat), competence: expect.objectContaining({ note: dataLabel(sp.label) }) });
@@ -547,6 +623,14 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
     expect(donnee(rubriquesDeLaPage(garde(), 'species', undefined, cat), 'fortune')).toEqual({ genre: 'gain', part: 'fortune', n: 1 });
   });
 
+  it('les Compétences de race se lisent dans l’ordre de leur nom (`parLibelle`), chacune à l’adresse de sa référence', () => {
+    const d = garde();
+    const noms = rubriquesDeLaPage(d, 'skills.race', undefined, cat).flatMap((r) => (r.genre === 'choix' && r.sujet?.genre === 'competence' ? [[r.id, r.sujet.nom]] : []));
+    const refs = speciesSkillRefs(d, cat).map((ref, i) => [`palier/${i}`, advancementLabel('skills', ref, cat)]);
+    expect(noms.map(([, nom]) => nom), 'la donnée ne les range pas déjà').not.toEqual(refs.map(([, nom]) => nom));
+    expect(noms).toEqual([...refs].sort(([, a], [, b]) => parLibelle(a, b)));
+  });
+
   it('la recrue d’une carrière : son espèce se tire parmi les admises qui l’offrent ; aucune ne l’offre : refus (CRB 006 l.5-17)', () => {
     const recrue = (carriere: string): CreatorDraft => recrueDeLaCarriere(neuf(), carriere);
     const ratier = recrue('ratier');
@@ -616,11 +700,52 @@ describe('les acquis du brouillon : chaque page jusqu’à l’ouverte, au rang 
     expect(acquisDuBrouillon(d, 'presentation').reduce((n, a) => n + (a.gain.px ?? 0), 0)).toBe(xpTotal(d));
   });
 
+  it('le héros complet : chaque page retient ce qu’elle compte, la présentation rien (LDB 05 l.484, l.535, l.542-583)', () => {
+    const d = rollDraftWealth(brouillonAuxJets(newDraft(1, cat), 'presentation', cat));
+    const retenu = (page: PageDeCreation) => acquisDuBrouillon(d, 'presentation', cat).find((a) => a.page === page)!;
+    const augmentees = (page: PageDeCreation, prefixe: string) => rubriquesDeLaPage(d, page, undefined, cat)
+      .filter((r) => r.id.startsWith(prefixe) && options(r).some((o) => o.choisie && (o.genre === 'palier' || o.genre === 'nombre') && o.n > 0)).length;
+    const talents = rubriquesDeLaPage(d, 'skills.talents', undefined, cat);
+    const nTalents = talents.filter((r) => r.genre === 'valeur').length + talents.filter((r) => r.genre === 'choix' && r.id !== 'sorts').length;
+    expect(augmentees('skills.race', 'palier/')).toBeGreaterThan(0);
+    expect(retenu('skills.race')).toEqual({ page: 'skills.race', retenu: { genre: 'augmentees', n: augmentees('skills.race', 'palier/') }, gain: {} });
+    expect(retenu('skills.career')).toEqual({ page: 'skills.career', retenu: { genre: 'augmentees', n: augmentees('skills.career', 'competence/') }, gain: {} });
+    expect(retenu('skills.talents')).toEqual({ page: 'skills.talents', retenu: { genre: 'talents', n: nTalents }, gain: {} });
+    expect(retenu('trappings')).toEqual({ page: 'trappings', retenu: { genre: 'possessions', n: (donnee(rubriquesDeLaPage(d, 'trappings', undefined, cat), 'bagage') as Extract<ReturnType<typeof donnee>, { genre: 'bagage' }>).objets.length, bourse: draftWealth(d, undefined, cat).montant }, gain: {} });
+    expect(retenu('details')).toEqual({ page: 'details', retenu: { genre: 'nom', nom: d.label }, gain: {} });
+    expect(retenu('presentation')).toEqual({ page: 'presentation', retenu: null, gain: {} });
+    expect(etatCivilDuBrouillon(d, cat).px).toBe(xpTotal(d, cat));
+  });
+
   it('avant les dix 2d10, la méthode n’est pas retenue et les pages atteignables s’arrêtent aux Caractéristiques', () => {
     const d = avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1);
     expect(acquisDuBrouillon(d, 'chars').find((a) => a.page === 'chars')!.retenu).toBeNull();
     expect(refusDeLaPage(d, 'chars')).not.toBeNull();
     const atteignables = pagesAtteignables(d);
     expect(atteignables[atteignables.length - 1]).toBe('chars');
+  });
+});
+
+describe('la variante choisie : son Trait en vue, ce que la page retient (LDB 76 l.45 ; #6003)', () => {
+  const aVariantes = catalogueAVariantes(true);
+  const brouillon = withCareer(withSpecies(newDraft(1, aVariantes), ESPECE), CARRIERE_DE_LA_RECRUE);
+  const ordinaire = cleDuTrait({ id: ORDINAIRE })!;
+  const page = (d: CreatorDraft) => rubriquesDeLaPage(d, 'variante', undefined, aVariantes);
+  const retenu = (d: CreatorDraft) => acquisDuBrouillon(d, 'variante', aVariantes).find((a) => a.page === 'variante')!.retenu;
+
+  it('un Facultatif choisi se voit, son Trait et sa description ; l’espèce le nomme', () => {
+    const d = withVariante(brouillon, ordinaire, aVariantes);
+    expect(du(page(d), 'varianteChoisie', 'valeur')).toEqual({
+      genre: 'valeur', id: 'varianteChoisie', desc: entreeDe('traits', ORDINAIRE, aVariantes)!.desc,
+      donnee: { genre: 'variante', id: ORDINAIRE, nom: dataLabel(entreeDe('traits', ORDINAIRE, aVariantes)!.label), espece: dataLabel(draftSpecies(d, aVariantes)!.label) },
+    });
+    expect(retenu(d)).toEqual({ genre: 'entite', id: ORDINAIRE, nom: dataLabel(entreeDe('traits', ORDINAIRE, aVariantes)!.label) });
+  });
+
+  it('aucune variante : rien en vue, la page retient qu’il n’y en a aucune ; à trancher, rien', () => {
+    const aucune = withVariante(brouillon, null, aVariantes);
+    expect(page(aucune).map((r) => r.id)).toEqual(['tirage', 'variante']);
+    expect(retenu(aucune)).toEqual({ genre: 'aucuneVariante' });
+    expect(retenu(brouillon)).toBeNull();
   });
 });

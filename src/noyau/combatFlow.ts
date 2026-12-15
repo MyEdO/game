@@ -67,8 +67,7 @@ import { battleRng } from './battleRng';
 import {
   entiteDAction,
   ev,
-  evDAction,
-  evDuGesteDeLEntite,
+  evDuGeste,
   evLines,
   journaliser,
   type AuteurDuGeste,
@@ -2272,7 +2271,7 @@ export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatan
   for (const f of engages) if (campGain(get, f, 1, 'fuiteAdversesEngages')) f.gainedAdvThisRound = true;
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
   sortie(() => {
-    journaliser(get, set, [], 'fuite', { extra: [evDuGesteDeLEntite('fuite', { kind: 'regle', id: 'fuite' }, { id: mover.id, nom: nomDe(mover) })] });
+    journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: { kind: 'regle', id: 'fuite' } })] });
     poursuivreLaFuite(get, set, { moverId: mover.id, foeId: foe.id, frappeurs: engages.map((f) => f.id), brises: engages.length });
   });
   return true;
@@ -5273,7 +5272,7 @@ export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Comb
   // Tir ennemi : annoncé dans le journal de COMBAT (battle.log → fil + tiroir) DÈS la décision (#12d).
   if (arme.type === 'distance') {
     const b0 = get().battle;
-    if (b0) set({ battle: { ...b0, log: [...b0.log, ev('tir', ligneDeTexte(tr('cf.visee', { name: nomDe(attacker), target: nomDe(target) })), attacker.id, target.id)] } });
+    if (b0) set({ battle: { ...b0, log: [...b0.log, evDuGeste('tir', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'action', id: 'attaque' }, cible: { id: target.id, nom: nomDe(target) } })] } });
   }
   applyIncomingMeleeAdvantage(get, attacker, target, arme); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
   // Charge montée (LDB 14 l.183) : si l'attaquant a chargé ce tour, ses dégâts utilisent la Force + la
@@ -5795,7 +5794,7 @@ export function accorderLAttaqueGratuite(get: Get, set: SetFn, actor: Combatant,
 function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: EffectSource): void {
   const enFile = drainPendingLog(get, set);
   const b = garanti(get().battle, acteur.id, 'combat du geste');
-  set({ battle: { ...b, log: [...b.log, ...enFile, evDuGesteDeLEntite('information', entite, { id: acteur.id, nom: nomDe(acteur) })] } });
+  set({ battle: { ...b, log: [...b.log, ...enFile, evDuGeste('information', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite })] } });
 }
 
 /** SEUL émetteur des Flows qui accordent une attaque gratuite (`flowHasFreeAttack`) de `actor` pour
@@ -9961,8 +9960,8 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
   }
   chargeur.chargedThisTurn = true;
   const b = get().battle!;
-  const ligne = ligneDeTexte(tr('cs.charge', { name: nomDe(chargeur), target: nomDe(cible), adv: gain ? tr('cs.fragChargeAdv', { gain: fragmentDuGain(gain) }) : '' }));
-  set({ battle: { ...b, log: [...b.log, evDAction('charge', 'charge', ligne, chargeur.id, cible.id)] } });
+  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: cible.id, nom: nomDe(cible) } });
+  set({ battle: { ...b, log: [...b.log, geste, ...(gain ? [ev('detail', entreeDeFait(chargeur, gain), chargeur.id)] : [])] } });
   return subirLaCharge(get, set, cible, chargeur);
 }
 
@@ -10857,8 +10856,7 @@ function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, batt
   if (enemy.activeLoadoutId === want.id) return; // déjà le bon set en main
   enemy.activeLoadoutId = want.id;
   recomputeLoadout(enemy, cat);
-  const drawn = enemy.weapons.find((w) => w.type === (want === meleeSet ? 'melee' : 'distance'));
-  battle.log.push(ev('detail', ligneDeTexte(tr('cs.draw', { name: nomDe(enemy), weapon: garanti(drawn, want.id, 'arme du set dégainé').label })), enemy.id));
+  battle.log.push(evDuGeste('detail', { id: enemy.id, nom: nomDe(enemy) }, { verbe: 'degainer', armes: armesDuSet(enemy, want, cat).map(objetTenu) }, { kind: 'action', id: 'panoplie' }));
   set({ battle: { ...battle } });
 }
 
@@ -11154,7 +11152,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       if (!poste || pieceServie || (poste.crewIds ?? []).includes(enemy.id)) break;
       pieceServie = true;
       serveAtPoste(enemy, poste, batailleCourante.combatants, get().catalogue);
-      batailleCourante.log.push(evDAction('detail', 'service-poste', ligneDeTexte(tr('cs.manPoste', { name: nomDe(enemy), weapon: poste.item.label })), enemy.id));
+      batailleCourante.log.push(evDuGeste('detail', { id: enemy.id, nom: nomDe(enemy) }, { verbe: 'servirLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: 'service-poste' }));
       set({ battle: { ...batailleCourante } });
       bus.emit(EVT.SCENE_DIRTY);
     } else if (action.kind === 'franchir') {

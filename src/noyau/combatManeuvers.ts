@@ -19,7 +19,7 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
-import { entiteDAction, evLines, type CombatEvent } from './combatLog';
+import { entiteDAction, evDuGeste, evLines } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
   combatValue,
@@ -124,10 +124,6 @@ type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
 // ---------------------------------------------------------------------------
 // Émission d'animation + énumération
 // ---------------------------------------------------------------------------
-
-/** L'évènement de la ligne `entree` du geste de la manœuvre `def` que joue `attacker`. */
-const evDeManoeuvre = (entree: EntreeDuJournal, attacker: Combatant, def: { id: string }): CombatEvent =>
-  ({ kind: 'attaque', entree, actorId: attacker.id, entite: { kind: 'manoeuvre', id: def.id } });
 
 /** Émet le coup d'une manœuvre à cible unique (`melee`, `distance`) de `attacker` sur `tgt` (`EVT.ANIM_ATTACK`), touché
  *  quand ses effets s'y appliquent (`touche`), manqué quand la cible l'évite ou y résiste. */
@@ -589,7 +585,7 @@ export function resolveManeuver(
   else campSpend(get, attacker, spent);
   const rng = battleRng();
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
-  set({ battle: { ...get().battle!, log: [...get().battle!.log, evDeManoeuvre(ligneDeTexte(t('manv.trigger', { name: nomDe(attacker), label: def.label })), attacker, def)] } });
+  set({ battle: { ...get().battle!, log: [...get().battle!.log, evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] } });
   const lines: EntreeDuJournal[] = [];
   // Orientation du geste : l'attaquant vise le centre RÉELLEMENT résolu plus bas (la cible cliquée peut
   // être écartée — morte, hors portée — et le souffle recentré sur le plus proche). UNE écriture par

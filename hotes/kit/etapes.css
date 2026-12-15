@@ -17,8 +17,8 @@
 .tete-du-registre .libelle-valeur>.rub{color:var(--or-eclat)}
 .registre-d-etapes{display:flex;flex-direction:column;justify-content:space-between}
 .etape-du-registre{padding:1px 0 1px 9px;border-left:2px solid transparent}
-.etape-du-registre .rub{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:15px}
-.etape-du-registre .rub>.etiquette{flex:none;margin:-3px 0}
+.etape-du-registre .rub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 8px;line-height:15px}
+.etape-du-registre .rub>.etiquette{flex:none;margin:-3px 0 -3px auto}
 .etape-du-registre>.libelle-valeur>.valeur{line-height:18px;white-space:nowrap}
 .etape-du-registre>.libelle-valeur>.valeur:empty{display:none}
 .etape-du-registre.ouverte{border-left-color:var(--laiton);background:linear-gradient(90deg,rgba(214,170,84,.16),transparent 70%)}

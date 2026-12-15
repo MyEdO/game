@@ -28,6 +28,7 @@ import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, ty
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
+import { enTete } from '../../src/i18n';
 
 /** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit). */
 export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre }
@@ -93,7 +94,7 @@ function apercuDuLieu(monde: MondeAMontrer, l: MondeAMontrer['lieux'][number]): 
   const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === l.id).map((c) => c.nom);
   const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === l.id).map((c) => c.nom);
   const texte = [l.etablissements.length ? `Établissements : ${l.etablissements.join(', ')}.` : '', ici.length ? `Ici : ${ici.join(', ')}.` : '', viennent.length ? `En route vers lui : ${viennent.join(', ')}.` : ''].filter(Boolean).join(' ');
-  return { nom: l.nom, ...(nature ? { nature: nature[0].toUpperCase() + nature.slice(1) } : {}), ...(texte ? { texte } : {}), pied: 'Un clic ouvre sa fiche.' };
+  return { nom: l.nom, ...(nature ? { nature: enTete(nature) } : {}), ...(texte ? { texte } : {}), pied: 'Un clic ouvre sa fiche.' };
 }
 
 /** La teinte de chaque faction du plan (`teintesDesFactions`). */

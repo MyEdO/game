@@ -79,11 +79,13 @@ export {
   ligneDeTexte,
   type CampDuJet,
   type ContexteDuJet,
+  type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,
   type FaitDuTour,
+  type GesteJoue,
   type RecapTone,
   type SourceDuFait,
   type SujetDuCamp,
@@ -111,7 +113,7 @@ export {
   type DayPhaseId,
   type ImperialDate,
 } from '../engine/clock';
-export { libelleDeDistance } from '../engine/travel';
+export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres } from '../engine/seaWeather';
@@ -763,6 +765,7 @@ export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
+export { facesDuDe, fourchette, type DeDeTable } from '../engine/tables';
 export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
@@ -802,6 +805,7 @@ export {
 } from './partyFlow';
 export {
   apercuDuHeros,
+  ID_D_APERCU,
   buildHero,
   especesOffertes,
   newDraft,
