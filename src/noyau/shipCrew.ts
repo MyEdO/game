@@ -4,7 +4,7 @@
  * `CrewAssignment[]` que `resolveBattery`/la manœuvre attendent. Partagé par TOUS les Tests d'équipage (manœuvre,
  * batterie, perception…) — un seul endroit assigne les marins aux postes.
  */
-import { entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeGeste, entreeDeRefus, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -404,7 +404,7 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const until = get().gameTime + minutes;
   const combatants = get().battle?.combatants ?? get().party;
   const crew = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
-  const lines: EntreeDuJournal[] = [ligneDeTexte(t('crew.shantyStart', { name: nomDe(singer), shanty: shanty.label, min: minutes }))];
+  const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
   for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
     const roles = shipDefaultRoles(crew, 'manoeuvre', navigationDuNavire(get, ship), catalogue);

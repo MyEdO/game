@@ -2491,8 +2491,6 @@ export const fr = {
   'cf.priereInterdite': '{spell} échoue automatiquement sur {name}.',
   'cf.zoneSansCible': '{spell} : la zone ne touche personne.',
   'cf.immuniteAuDomaine': '{name} est immunisé aux Sorts de ce Domaine : {spell} est sans effet.',
-  'cf.percuteNavire': '{name} percute {cible} !',
-  'cf.percuteNavireDePleinFouet': '{name} percute {cible} de plein fouet !',
   'cf.souffleRecit': '{name} crache un Souffle qui n’inflige aucun Dégât.',
   'cf.colereDeclenchee': 'Le dé des unités ({units}) trahit les Péchés de {name} ({sin}) — Colère des dieux !',
   'cf.zonePersiste': '{spell} : impossible de placer la zone.',
@@ -3422,9 +3420,7 @@ export const fr = {
   'mf.marchandAbsent': 'Aucun marchand « {id} » dans cette scène.',
 
   // ── #1318 V8c₂ — STORE (`store.*`) : les lignes de journal des actions du jeu et du store
-  // (navire de combat, sauvegarde, transition, fouille, dialogue, Test étendu, porte). ──
-  'store.shipTack': '{ship} vire de bord — nouveau cap : {dir}.',
-  'store.avancerLeNavire': '{ship} avance de {n} case{s} (cap {dir}).',
+  // (sauvegarde, transition, fouille, dialogue, Test étendu, porte). ──
   'store.saveInBattle': 'Impossible de sauvegarder en plein combat.',
   'store.saveInvite': 'Seul l’hôte de la partie sauvegarde.',
   'store.saveOk': 'Partie sauvegardée (emplacement {slot}).',
@@ -3578,7 +3574,6 @@ export const fr = {
   'fleuve.ventContraire': 'vent contraire',
   'fleuve.sansBarreur': "Aucun batelier à la barre — le fleuve emporte l'embarcation à sa guise.",
   'fleuve.chavirageSansBarreur': 'Sans barreur, le bateau se renverse sous le vent violent et coule.',
-  'fleuve.greementSansBarreur': 'Vent très fort contraire — aucun barreur : le gréement lâche.',
   'fleuve.controleGarde': 'le barreur garde le cap.',
   'fleuve.controleRattrape': 'le barreur rattrape la barre in extremis (Savoir Voies fluviales).',
   'fleuve.controlePerdu': 'le contrôle est perdu — le courant emporte le bateau.',
@@ -3596,14 +3591,11 @@ export const fr = {
   'fleuve.modificateurHorsDeControle': 'Hors de contrôle',
   'fleuve.resteSurLeFlanc': 'Le bateau reste sur le flanc (Round {n}/{be}).',
   'fleuve.naufrageSansRedressement': "Le bateau n'est pas redressé et coule en {be} tours.",
-  'fleuve.critiqueAuGreement': 'Critique au gréement !',
   'fleuve.detailDuDeblayage': 'Dégager les débris (3d10 objets) : du temps perdu, mais la coque est épargnée.',
   'fleuve.detailDuBelier': 'Enfoncer le barrage : +{dmg} Dégâts à la coque.',
-  'fleuve.deblaySimple': '{peril} — déblayé à la main : la coque est épargnée.',
   'fleuve.deblaye': '{peril} — déblayé à la main : {objects} objets ({enc} Enc) dégagés en ~{hours} h, coque épargnée (progression du jour −{pct} %).',
   'fleuve.naufrageParVoieDEau': "La coque prend l'eau plus vite qu'on ne la vide — le bateau sombre.",
   'fleuve.libelleDExposition': 'Exposition hydrique',
-  'fleuve.impactDuPeril': '{peril} — impact !',
   'fleuve.manoeuvreDEvitement': "{peril} en aval — manœuvre d'évitement : {issue}",
   'fleuve.evites': 'évités.',
   'fleuve.collision': 'collision !',
@@ -3717,7 +3709,6 @@ export const fr = {
   // ── #1318 V8c₃ — ÉQUIPAGE DE NAVIRE (`noyau/shipCrew.ts`, `crew.*`, MDG 09/13/14/15) : chansons de
   // marin, résolution d'unité navale, Moral et solde hebdomadaire, désertion. ──
   'crew.shantyLabel': 'Chanson de marin — {label}',
-  'crew.shantyStart': '{name} entonne « {shanty} » ({min} min).',
   'crew.shantyPorte': '« {shanty} » porte {min} minute(s) : {desc}',
   'crew.shantyPorteSansTexte': '« {shanty} » porte {min} minute(s).',
   'crew.shantyAPlat': 'La chanson tombe à plat — aucun effet (le quart est consommé).',
@@ -3940,7 +3931,6 @@ export const fr = {
   'sv.sourcePillage': 'Pillage des forbans',
   'sv.detailLivrer': 'Un marin est emmené — perte réelle d’équipage, l’équipage est ébranlé.',
   'sv.detailRefuser': 'Les forbans passent à l’abordage.',
-  'sv.tributeRefused': 'Le tribut est refusé — les forbans passent à l’abordage.',
   'sv.hostilePasse': '{label} : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.',
   'sv.whirlpoolEvasion': '{label} : Évasion = Test étendu de Manœuvre pour {dr} DR.',
   'sv.refusCale': 'Cale surchargée à {pct} % — impossible de prendre la mer. Allégez la cale.',
@@ -3968,8 +3958,6 @@ export const fr = {
   'sv.portEvent': 'Événement de port ({die} {roll}) — {label} (dans les {hours} heures)',
   'sv.relacheRefusee': "Relâche refusée : « {label} » n'a pas lieu pour l'équipage, qui reste à bord.",
   'sv.portTropGrand': '« {label} » n’a pas lieu : le port dépasse la Taille {taille}.',
-  'sv.shoreLeaveGranted': "Vous autorisez l'équipage à faire relâche à terre.",
-  'sv.shoreLeaveDenied': "Vous refusez à l'équipage la permission de faire relâche à terre.",
   'sv.desertion': 'Désertion',
 
   // ── #1318 V8c₄ — FAIM & SOIF (`engine/provisions.ts`, `prov.*`, LDB 18 l.338/340/342). Le libellé
