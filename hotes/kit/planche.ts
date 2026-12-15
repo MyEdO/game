@@ -59,7 +59,7 @@ import { colonne, defile, issue, prose } from './pages';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
 import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
-import { ecran, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
+import { ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { encadreImprime } from './encadreImprime';
 import { fiche, figure } from './fiche';
 import * as jet from './jet';
@@ -286,7 +286,10 @@ const jets = (D: Dessins) => {
       ...jet.reglage({ sous: 'Épée', mot: 'Test opposé', figure: jet.silhouette(86, { tete: 'choisie' }),
         lignes: [jet.options([plaque('Prudente', '', { taille: 'petite', armee: true }), plaque('Normale', '', { taille: 'petite' })]), jet.bascule('Charge', true)], phrase: 'Bjorn vise la tête.' }),
       testeurs: jet.testeurs('Testeur', [heros, portrait(BUSTES.bjorn, 'heros', { taille: 'menu' })], 0),
-    }, [plaque('Lancer', '', { taille: 'geste', armee: true })])), 640)),
+    }, [plaque('Lancer', '', { taille: 'geste', armee: true })])), 640),
+    piece('fenetreAuRole(fenetreDuBas(…))', reduite('Au rôle', fenetreAuRole(fenetreDuBas('Race', {
+      gauche: rubrique({ texte: 'Tableau des Races aléatoires' }), centre: glose({ texte: 'Un d100 : la rangée atteinte est la race du personnage.' }),
+    }, [plaque('Lancer le dé', '', { taille: 'geste', armee: true })]))), 640)),
     suite(piece('bascule(libelle, allumee)', `${jet.bascule('Charge', true)}${jet.bascule('Riposte')}`),
       piece("silhouette(86, { tete: 'choisie', brasD: 'touchee' })", jet.silhouette(86, { tete: 'choisie', brasD: 'touchee' })),
       piece('consequences(liste)', `<div id="jet">${jet.consequences(touches)}</div>`)));

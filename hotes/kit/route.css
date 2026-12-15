@@ -94,12 +94,8 @@
 .route-voyage .incident-route [data-zone="fenetre.gestes"] .plaque { width:auto; }
 .route-voyage .incident-route [data-element="choix"] > .rub { flex-basis:100%; }
 .route-voyage .incident-route [data-zone="route.cadence"] { margin-top:0; justify-content:center; }
-.route-voyage .jet-route { position:absolute; }
 .route-voyage .jet-route [data-zone="fenetre.gestes"] .plaque { width:auto; }
 .route-voyage .fiches-route { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
-@media (max-width:899px) {
-  .route-voyage .jet-route { margin-inline:12px; position:relative; inset:auto!important; width:auto!important; height:auto!important; }
-}
 .route-voyage .navire-route { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }
 .route-voyage .incident-route .glose { margin:0; }
 .route-voyage .incident-route [data-id="voyage/enjeu"] .glose { font-size:18px; }
