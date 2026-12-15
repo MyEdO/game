@@ -1,6 +1,6 @@
 /* Les pièces partagées par les écrans (`pieces.ts`) : ce que la carte de héros du kit porte en propre (marques du
    portrait, ligne d'état), sacs, qualités, séquelles, séjours, et la table des paliers d'un aperçu. */
-.rang-heros { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: thin; }
+.rang-heros { display: flex; gap: 10px; overflow-x: auto; }
 /* la carte d'un héros (`carte` du kit) : son portrait porte la marque du bâtiment où il séjourne et la pastille de qui
    peut progresser ; sa ligne d'état, sous sa vie */
 .au-portrait { position: relative; flex: none; display: block; }

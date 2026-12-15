@@ -94,7 +94,7 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .atelier .talents-de-carriere, .atelier .genre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .atelier .fiche .apparence, .atelier .fiche .description { margin: 4px 0; color: var(--encre); }
 .atelier .tenu { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--filet-encre); }
-.atelier .encadre { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; scrollbar-width: thin; }
+.atelier .encadre { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
 .atelier .encadre > .gestes { justify-content: flex-end; margin-bottom: 14px; }
 .atelier .autres-gestes { position: relative; }
 .atelier .autres-gestes > summary { list-style: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 3px; cursor: pointer; font-size: 22px; color: var(--encre);

@@ -35,7 +35,7 @@
 
 /* le bloc de progression, posé tel quel par la salle d'armes et l'onglet Progression de la fiche */
 .progression { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 2fr); gap: 16px; min-height: 0; height: 100%; overflow: hidden; }
-.progression .colonne { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.progression .colonne { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow-y: auto; }
 .progression .colonne .rub { margin-top: 4px; white-space: normal; }
 .progression .colonne .rub:first-child { margin-top: 0; }
 .progression .deux-colonnes { columns: 2; column-gap: 18px; }

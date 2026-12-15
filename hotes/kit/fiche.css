@@ -4,11 +4,11 @@
 .place-cadre > .cadre.bande > .fond { display: grid; overflow: visible; flex-direction: row; }
 .place-cadre > .cadre.fiche-droite > .fond { padding-top: 34px; }
 .fiche-droite .rub, .fiche-gauche .rub { white-space: normal; }
-.fiche-gauche > .fond > .defile, .fiche-droite > .fond { overflow-y: auto; scrollbar-width: thin; }
+.fiche-gauche > .fond > .defile, .fiche-droite > .fond { overflow-y: auto; }
 .fiche-gauche > .fond > .defile { flex: 1; min-height: 0; }
 .fiche-droite .rub { margin-top: 9px; }
 .fiche-droite .rub:first-child { margin-top: 0; }
-.ident > .fond { overflow-y: auto; scrollbar-width: thin; gap: 6px; }
+.ident > .fond { overflow-y: auto; gap: 6px; }
 .ident .tete { display: flex; gap: 14px; }
 .ident .tete > .q { flex: 1; min-width: 0; }
 .ident .l { font-family: "Fell SC"; font-size: 12.5px; line-height: 19px; letter-spacing: 1px; color: var(--rouille); white-space: nowrap; }

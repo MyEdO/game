@@ -39,7 +39,7 @@
   .commerce :is(.services,.negociants,.compte) :is(.champ,form) { display:grid; grid-template-columns:minmax(0,1fr); width:auto; }
 }
 
-.commerce .etals { display:flex; flex-direction:column; gap:7px; overflow-y:auto; scrollbar-width:thin; }
+.commerce .etals { display:flex; flex-direction:column; gap:7px; overflow-y:auto; }
 .commerce .etals > * { flex:none; }
 .commerce .etal .fond { padding:8px 14px; }
 .commerce .ouvrir-offre { appearance:none; padding:4px; background:none; border:none; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; }

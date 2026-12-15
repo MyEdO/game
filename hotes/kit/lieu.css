@@ -17,7 +17,7 @@
 .interlude .visiteur .portrait { flex: none; width: 30px; height: 38px; }
 .interlude .visiteur > span { flex: 1; line-height: 1.15; }
 .interlude small { display: block; font-size: 13px; }
-.interlude .habitants > .fond { overflow-y: auto; scrollbar-width: thin; }
+.interlude .habitants > .fond { overflow-y: auto; }
 .interlude .rangs { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
 .interlude .habitant { display: block; width: 100%; padding: 2px; background: transparent; color: inherit; font: inherit; cursor: pointer; border: 1px solid transparent; text-align: left; }
 .interlude .habitant:is(:hover, [aria-pressed=true]) { border-color: var(--filet-or-vif); background: #e6b96818; }

@@ -36,7 +36,7 @@
 .combat-ecran .ordre {
   position: absolute; bottom: var(--socle); left: 0; z-index: 2; list-style: none; margin: 0;
   padding: 10px var(--bord); width: 204px; max-height: calc(100% - var(--socle) - 78px);
-  display: flex; flex-direction: column; gap: 8px; overflow-y: auto; scrollbar-width: thin;
+  display: flex; flex-direction: column; gap: 8px; overflow-y: auto; 
 }
 .ordre li { flex: none; color: var(--creme); text-shadow: 0 1px 3px #000, 0 0 5px #000; }
 .ordre li.ennemi { color: #ffb59d; }
@@ -128,7 +128,7 @@
   display: inline-flex; gap: 9px; align-items: center; background: none; padding: 0; border: 0;
 }
 .agrandir-journal svg { background: var(--chene-nuit); border: 2px solid var(--or-moyen); padding: 6px; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 2px 6px #000; }
-.panneau-journal .journal { margin: 4px 0 0; padding: 0; list-style: none; max-height: 82px; overflow: hidden; font: italic 15px/1.35 "Fell",serif; color: var(--creme); text-shadow: 0 1px 3px #000, 0 0 5px #000; white-space: pre-line; scrollbar-width: thin; }
+.panneau-journal .journal { margin: 4px 0 0; padding: 0; list-style: none; max-height: 82px; overflow: hidden; font: italic 15px/1.35 "Fell",serif; color: var(--creme); text-shadow: 0 1px 3px #000, 0 0 5px #000; white-space: pre-line; }
 .panneau-journal.ouvert { background: #130d09ed; border: 1px solid var(--or-moyen); padding: 14px; pointer-events: auto; width: min(380px, 90vw); bottom: var(--socle); z-index: 5; }
 .combat-ecran:has(.panneau-journal.ouvert) > .ronds-du-zoom { display: none; }
 .panneau-journal.ouvert .journal { overflow-y: auto; max-height: max(90px, calc(100vh - var(--socle) - 160px)); }

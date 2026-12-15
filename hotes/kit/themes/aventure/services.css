@@ -14,7 +14,7 @@
 /* la croix du kit, à la fin de la tête */
 .tete-service .croix { position: static; }
 
-.corps-service { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; container-type: size; }
+.corps-service { flex: 1; min-height: 0; overflow-y: auto; container-type: size; }
 .pied-service { flex: none; display: flex; justify-content: center; padding-top: 10px; border-top: 1px solid var(--filet-encre); }
 .pied-service .plaque { min-width: 340px; }
 
@@ -42,8 +42,8 @@
 /* un héros servi à gauche, son étal à droite */
 .corps-service:is(.forge, .chapelle) { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; overflow: hidden; }
 .corps-service.salle { display: grid; overflow: hidden; }
-.porteur { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding-right: 16px; border-right: 1px solid var(--filet-encre); overflow-y: auto; scrollbar-width: thin; }
-.etal { display: grid; grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); gap: 10px; align-content: start; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.porteur { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding-right: 16px; border-right: 1px solid var(--filet-encre); overflow-y: auto; }
+.etal { display: grid; grid-template-columns: repeat(var(--colonnes, 4), minmax(0, 1fr)); gap: 10px; align-content: start; min-height: 0; overflow-y: auto; }
 .etal.ample { grid-auto-rows: minmax(0, 1fr); align-content: stretch; }
 
 /* la forge */

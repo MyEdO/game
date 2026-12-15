@@ -14,7 +14,7 @@ main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: 
 .fondation .de-titre { grid-column: 1 / -1; }
 .fondation .recrutement { grid-row: span 2; }
 .fondation .action-de-coin { position: static; width: auto; justify-self: end; align-self: end; }
-.fondation :is(.recrutement, .effectif) > .fond { overflow-y: auto; max-height: max(300px, calc(100dvh - 230px)); scrollbar-width: thin; }
+.fondation :is(.recrutement, .effectif) > .fond { overflow-y: auto; max-height: max(300px, calc(100dvh - 230px)); }
 .fondation .effectif > .fond { max-height: max(210px, calc(100dvh - 320px)); }
 .cartes-du-groupe, .vue .ecran-de-la-bande .bande { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
 .cartes-du-groupe .plaque.carte { min-width: 0; max-width: none; width: 100%; }
