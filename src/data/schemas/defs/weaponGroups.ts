@@ -13,7 +13,7 @@ import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'manieAussi', 'luComme'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'luComme'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -44,7 +44,7 @@ const doc = document(
     kind: enumNomme(KINDS),
     matiere: matiereDArmureSchema.optional(),
     combat: genreDArmeSchema.optional(),
-    /** Qualités COMMUNES à toute la famille, mergées par `resolveQualities` (LDB 62 l.137). */
+    /** Qualités COMMUNES à toute la famille, mergées par `resolveQualities` (LDB 62 l.99 ; CRB 086 l.196). */
     qualities: z.array(qualityRefSchema).optional(),
     /** Rang de couche d'un Groupe d'armure : la pièce de rang le plus haut s'affiche par-dessus. */
     couche: z.number().int().min(0).optional(),
@@ -116,9 +116,9 @@ const doc = document(
       entree
         .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })
         .refine(
-          (g: { kind?: Kind; variants?: readonly { manieAussi?: unknown; luComme?: unknown }[] }) =>
-            g.kind === 'weapon' || !g.variants?.some((v) => v.manieAussi !== undefined || v.luComme !== undefined),
-          { path: ['variants'], message: 'seul un Groupe d’arme peut porter une variante de maniement ou de lecture' },
+          (g: { kind?: Kind; variants?: readonly { qualities?: unknown; manieAussi?: unknown; luComme?: unknown }[] }) =>
+            g.kind === 'weapon' || !g.variants?.some((v) => v.qualities !== undefined || v.manieAussi !== undefined || v.luComme !== undefined),
+          { path: ['variants'], message: 'seul un Groupe d’arme peut porter une variante de Qualités, de maniement ou de lecture' },
         ),
       (lire) => {
         const cat = lire.catalogueLu('gardeRobe');

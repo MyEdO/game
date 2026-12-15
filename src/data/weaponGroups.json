@@ -86,14 +86,6 @@
     "icon": "objet/arme",
     "kind": "weapon",
     "combat": "melee",
-    "qualities": [
-      {
-        "id": "rapide"
-      },
-      {
-        "id": "empaleuse"
-      }
-    ],
     "rendu": {
       "id": "arme-blanche"
     },
@@ -125,14 +117,6 @@
     "icon": "objet/fleau",
     "kind": "weapon",
     "combat": "melee",
-    "qualities": [
-      {
-        "id": "perturbante"
-      },
-      {
-        "id": "a-enroulement"
-      }
-    ],
     "rendu": {
       "id": "arme-contondante"
     },
@@ -149,11 +133,6 @@
     "icon": "objet/bouclier",
     "kind": "weapon",
     "combat": "melee",
-    "qualities": [
-      {
-        "id": "defensive"
-      }
-    ],
     "rendu": {
       "id": "arme-blanche"
     },
@@ -172,7 +151,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 301,
-          "note": "CRB 086 l.73-78 ; CRB 020 l.169. Lecture maison (#6163, Q8 2026-12-07) : cape-2 suit la Parade vers l'Escrime (CRB 086 l.76, l.78). filet-leste : CRB 086 l.64 ; #6796."
+          "note": "CRB 086 l.73-78 ; CRB 020 l.169. Lecture maison (#6163, Q8 2026-12-07) : cape-2 suit la Parade vers l'Escrime (CRB 086 l.76, l.78)."
         },
         "luComme": {
           "id": "escrime"
@@ -243,7 +222,27 @@
       "book": "livre-de-base",
       "page": 297,
       "note": "Groupes d'Armes à distance, LDB 62 l.178."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 303,
+          "note": "CRB 086 l.196"
+        },
+        "qualities": [
+          {
+            "id": "a-poudre-noire"
+          },
+          {
+            "id": "devastatrice"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "fronde",
@@ -285,6 +284,14 @@
     "icon": "objet/canon",
     "kind": "weapon",
     "combat": "distance",
+    "qualities": [
+      {
+        "id": "a-poudre-noire"
+      },
+      {
+        "id": "devastatrice"
+      }
+    ],
     "rendu": {
       "id": "poudre-noire"
     },
@@ -292,7 +299,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.178."
+      "note": "Groupes d'Armes à distance, LDB 62 l.178. Atouts Poudre noire et Dévastatrice, LDB 62 l.99."
     }
   },
   {
@@ -302,6 +309,14 @@
     "icon": "objet/canon",
     "kind": "weapon",
     "combat": "distance",
+    "qualities": [
+      {
+        "id": "a-poudre-noire"
+      },
+      {
+        "id": "devastatrice"
+      }
+    ],
     "rendu": {
       "id": "poudre-noire"
     },
@@ -309,7 +324,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.178."
+      "note": "Groupes d'Armes à distance, LDB 62 l.178. Atouts Poudre noire et Dévastatrice, LDB 62 l.99."
     }
   },
   {

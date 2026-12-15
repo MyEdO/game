@@ -38,9 +38,9 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, REGLE_AA_ARMEMENT],
   'weaponGroups.json': [
     groupe('base'), groupe('cavalerie'), groupe('deux-mains'), groupe('armes-d-hast'),
-    groupe('escrime', { qualities: [{ id: 'rapide' }, { id: 'empaleuse' }], variants: [{ when: AA, source: SOURCE, manieAussi: { base: {} } }] }),
-    groupe('fleau', { qualities: [{ id: 'perturbante' }, { id: 'a-enroulement' }] }),
-    groupe('parade', { qualities: [{ id: 'defensive' }], manieLesDefensives: true, opposeSansMainSecondaire: true }),
+    groupe('escrime', { variants: [{ when: AA, source: SOURCE, manieAussi: { base: {} } }] }),
+    groupe('fleau'),
+    groupe('parade', { manieLesDefensives: true, opposeSansMainSecondaire: true }),
     groupe('arbalete', { combat: 'distance' }),
   ],
   'trappings.json': [
@@ -66,11 +66,11 @@ const sous = (regles: LivreDeTest['regles'] = {}): Catalogue => catalogueDeTest(
       ...melee, id: 'bouclier', label: 'Bouclier', subType: { id: 'base' }, shield: true, reach: 'Très courte',
       damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'protectrice', value: 2 }, { id: 'defensive' }, { id: 'inoffensive' }],
     },
-    { ...melee, accord: 'feminin', id: 'rapiere', label: 'Rapière', subType: { id: 'escrime' }, reach: 'Longue', damage: { plusBF: true, flat: 4 }, qualities: [] },
-    { ...melee, id: 'fleuret', label: 'Fleuret', subType: { id: 'escrime' }, reach: 'Moyenne', damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'pointue' }, { id: 'inoffensive' }] },
+    { ...melee, accord: 'feminin', id: 'rapiere', label: 'Rapière', subType: { id: 'escrime' }, reach: 'Longue', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'rapide' }, { id: 'empaleuse' }] },
+    { ...melee, id: 'fleuret', label: 'Fleuret', subType: { id: 'escrime' }, reach: 'Moyenne', damage: { plusBF: true, flat: 3 }, qualities: [{ id: 'pointue' }, { id: 'inoffensive' }, { id: 'rapide' }, { id: 'empaleuse' }] },
     {
       ...melee, id: 'main-gauche', label: 'Main gauche', subType: { id: 'parade' }, reach: 'Très courte', damage: { plusBF: true, flat: 2 },
-      qualities: [], variants: [{ when: AA, source: SOURCE, manieAussi: { base: { retire: ['defensive'] } } }],
+      qualities: [{ id: 'defensive' }], variants: [{ when: AA, source: SOURCE, manieAussi: { base: { retire: ['defensive'] } } }],
     },
   ],
   regles,

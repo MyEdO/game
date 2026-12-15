@@ -42,7 +42,7 @@ describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77
 
   it('applique les changements de qualités, d’indice, de dégâts et de disponibilité du tableau', () => {
     expect(qualites('arme-improvisee')).toEqual(['inoffensive']);
-    expect(qualites('fleuret')).toEqual(['pointue', 'inoffensive']);
+    expect(qualites('fleuret')).toEqual(['pointue', 'inoffensive', 'rapide', 'empaleuse']);
     expect(qualites('fleche-elfique')).toEqual(['precise', 'empaleuse', 'perforante']);
     expect(findTrappingById('brise-epee')?.damage).toEqual({ plusBF: true, flat: 3 });
     expect(findTrappingById('hallebarde')?.qualitesAuChoix).toBeUndefined();
@@ -52,7 +52,7 @@ describe('Option commune des profils d’armement (AA 02 l.17-21 ; AA 08 l.63-77
 
     setRule(REGLE, true);
     expect(qualites('arme-improvisee')).toEqual(['desequilibree', 'inoffensive']);
-    expect(qualites('fleuret')).toEqual(['precise', 'inoffensive']);
+    expect(qualites('fleuret')).toEqual(['precise', 'inoffensive', 'rapide', 'empaleuse']);
     expect(qualites('fleche-elfique')).toEqual(['pointue', 'empaleuse', 'perforante']);
     expect(findTrappingById('fleche-elfique')?.alsoIn).toEqual([{ book: 'livre-de-base', page: 296, quote: 'Flèche elfe' }]);
     expect(findTrappingById('brise-epee')?.damage).toEqual({ plusBF: true, flat: 1 });

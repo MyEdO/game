@@ -1995,7 +1995,7 @@ export function profilDuCoup(weapon: Weapon, retenu: boolean, cat: Catalogue = c
   const w = effectiveWeapon(weapon, undefined, cat); // LDB 62 l.135 ; enchantements : recomputeLoadout (applyEnchants).
   if (!retenu || regimeDesBlessures(cat).regime === 'ldb') return w;
   // `resolveQualities` (avec Groupe) énumère propre+FAMILLE avant filtrage — sinon une qualité retirée
-  // portée par la FAMILLE (ex. Empaleuse d'Escrime) survivrait au retrait (elle est absente de la liste
+  // portée par la FAMILLE (ex. Dévastatrice de Poudre noire) survivrait au retrait (elle est absente de la liste
   // propre de l'arme, `resolveQualities` la réinjecterait). `noFamilyQualities` bloque cette ré-injection
   // SANS effacer `subType`/`weaponGroup` — `combatValue` doit voir la MÊME Spé (Retenir ses coups ne
   // change pas la compétence maniée).

@@ -1283,6 +1283,12 @@
       },
       {
         "id": "inoffensive"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "empaleuse"
       }
     ],
     "price": {
@@ -1317,6 +1323,12 @@
           },
           {
             "id": "inoffensive"
+          },
+          {
+            "id": "rapide"
+          },
+          {
+            "id": "empaleuse"
           }
         ]
       }
@@ -1341,7 +1353,14 @@
       "plusBF": true,
       "flat": 4
     },
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
     "price": {
       "gold": 5,
       "silver": 0,
@@ -1378,7 +1397,14 @@
       "plusBF": true,
       "flat": 5
     },
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "a-enroulement"
+      }
+    ],
     "price": {
       "gold": 2,
       "silver": 0,
@@ -1417,6 +1443,12 @@
     "qualities": [
       {
         "id": "imprecise"
+      },
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "a-enroulement"
       }
     ],
     "price": {
@@ -1460,6 +1492,12 @@
       },
       {
         "id": "epuisante"
+      },
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "a-enroulement"
       }
     ],
     "price": {
@@ -1500,6 +1538,9 @@
     "qualities": [
       {
         "id": "piege-lame"
+      },
+      {
+        "id": "defensive"
       }
     ],
     "price": {
@@ -1576,7 +1617,11 @@
       "plusBF": true,
       "flat": 2
     },
-    "qualities": [],
+    "qualities": [
+      {
+        "id": "defensive"
+      }
+    ],
     "price": {
       "gold": 1,
       "silver": 0,
@@ -12449,6 +12494,9 @@
       {
         "id": "protectrice",
         "value": 1
+      },
+      {
+        "id": "defensive"
       }
     ],
     "desc": "Un filet lesté est encombrant et peu maniable, mais peut beaucoup gêner un opposant pour se battre s'il est utilisé au bon moment. Quand vous effectuez un Test pour savoir si un adversaire s'empêtre dans un filet lesté, le filet a une Force de 55.",
@@ -12600,6 +12648,12 @@
     "qualities": [
       {
         "id": "precise"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "empaleuse"
       }
     ],
     "desc": "Une version plus légère du fleuret. L'épée de cour n'est pas considérée comme une arme sérieuse et est plutôt employée lors des tournois sportifs ou des duels au premier sang. Les épées de cour à la pointe boutonnée et à la lame émoussée sont souvent utilisées comme armes de sport et ont le Défaut Inoffensive.",
@@ -12893,6 +12947,9 @@
       },
       {
         "id": "inoffensive"
+      },
+      {
+        "id": "defensive"
       }
     ],
     "desc": "Certains experts en escrime et en parade recommandent de garder une cape en tissu épais sous la main. Si vous l'enroulez autour de votre bras, vous pouvez l'utiliser pour distraire vos adversaires ou pour détourner leurs attaques. Vous pouvez même la jeter sur un opposant dans l'espoir qu'il s'empêtre dans ses plis. Cependant, les capes sont peu adaptées aux attaques d'entrave. Quand vous effectuez un Test pour savoir si un ennemi s'empêtre dans une cape, la cape est considérée comme ayant une Force de 25.",
@@ -19552,6 +19609,12 @@
     "qualities": [
       {
         "id": "maudit"
+      },
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "a-enroulement"
       }
     ],
     "desc": "**Bienfait :** +10 à la Compétence Corps à corps (Fléau)\n\n**Méfait :** attire plusieurs ennemis\n\n**Déclencheur :** n'importe quelle attaque avec ce fléau maudit\n\n**Description :** Ce fléau sans ornement augmente la Compétence de Corps à corps (Fléau) de 10, mais pour une curieuse raison, les ennemis du porteur se liguent tous contre lui. Deux opposants ou plus l'attaquent en priorité, même si cela suppose que d'autres Personnages se retrouvent sans adversaire. La supériorité numérique accorde aux attaquants un bonus pour toucher.\n\nLe porteur perd tous ses niveaux du Talent *Maîtrise du combat* quand il manie ce fléau.",
