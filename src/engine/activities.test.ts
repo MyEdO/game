@@ -103,6 +103,8 @@ const cat = catalogueDeTest({
     { id: 'fourrage', type: 'activities', label: 'Fourrage', icon: 'navigation/activite', contexts: ['voyage'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], failExtenue: true, resolver: 'forage', source },
     { id: 'repos', type: 'activities', label: 'Repos', icon: 'navigation/activite', contexts: ['voyage'], stageOutcome: 'countsAsRest', source },
     { id: 'pratique', type: 'activities', label: 'Pratique', icon: 'navigation/activite', contexts: ['voyage'], freeSkill: [{ id: 'perception' }], failExtenue: true, source },
+    { id: 'artisanat', type: 'activities', label: 'Artisanat', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', source },
+    { id: 'artisanat-de-survie', type: 'activities', label: 'Artisanat de survie', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'survie' }, difficulty: 'intermediaire' }], resolver: 'craftExtended', source },
   ],
 });
 
@@ -246,11 +248,13 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     expect(ids).toContain(offerte);
     expect(ids).not.toContain(refusee);
   });
-  it('metierOf : Compétence Métier avec avances seulement', () => {
+  it('metierOf : la Compétence avancée que nomme un Test de l’Activité, toute Spécialisation couverte (LDB 23 l.76)', () => {
     const h = heros();
-    expect(metierOf(h)).toBeUndefined();
-    h.skills.push({ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 5 });
-    expect(skillInstanceLabel(metierOf(h)!, cat)).toBe('Métier (Forgeron)');
+    const artisanat = entreeDe('activities', 'artisanat', cat)!;
+    expect(metierOf(h, artisanat)).toBeUndefined();
+    h.skills.push({ id: 'survie', characteristic: 'intelligence', advances: 3 }, { id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 5 });
+    expect(skillInstanceLabel(metierOf(h, artisanat)!, cat)).toBe('Métier (Forgeron)');
+    expect(metierOf(h, entreeDe('activities', 'artisanat-de-survie', cat)!)?.id, 'la Compétence vient de la donnée de l’Activité').toBe('survie');
   });
 });
 
@@ -326,7 +330,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
 describe('activitiesFor — les Activités d’un contexte', () => {
   it('rend les Activités déclarées du contexte, aucune autre', () => {
     expect(activitiesFor('voyage', cat).map((a) => a.id)).toEqual(['guet', 'fourrage', 'repos', 'pratique']);
-    expect(activitiesFor('interlude', cat)).toEqual([]);
+    expect(activitiesFor('interlude', cat).map((a) => a.id)).toEqual(['artisanat', 'artisanat-de-survie']);
   });
 });
 

@@ -56,7 +56,7 @@ describe('la côte de Lustrie', () => {
     const carte = carteDeLustrie(cat);
     const ports = carte.places.filter((p) => p.port && p.id !== COLONIE);
     expect(Object.fromEntries(ports.map((p) => [p.id, p.services?.filter((s) => s.niveau).length]))).toEqual({
-      'skeggi': 19, 'port-reaver': 8, 'swamp-town': 6, 'santa-magritta': 5, 'citadelle-du-crepuscule': 15,
+      'skeggi': 19, 'port-reaver': 8, 'swamp-town': 6, 'santa-magritta': 5, 'citadelle-du-crepuscule': 16,
     });
     for (const port of ports) {
       const trajets = carte.routes.filter((r) => r.a.id === COLONIE && r.b.id === port.id);

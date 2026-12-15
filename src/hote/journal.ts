@@ -19,6 +19,11 @@ import {
   surUnePieceDArmure,
   refLabel,
   codexLookupById,
+  seuilDePerteBancaire,
+  tauxDInteretBancaire,
+  activiteDeMecenat,
+  designeDe,
+  DIFFICULTE_PAR_DEFAUT,
   shipLocationLabel,
   SIZE_LABEL,
   libelleDeSequelle,
@@ -976,7 +981,11 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       const montant = formatMoney(fromBrass(f.montant));
       if (f.valeur === 0) return t('journal.depot.solde', { name, montant });
       const issue = f.valeur === 1 ? 'pose' : 'perdu';
-      return f.depot === 'investir' ? t(`journal.depot.${issue}.investir`, { name, montant, indice: f.indice }) : t(`journal.depot.${issue}.${f.depot}`, { name, montant });
+      if (f.depot === 'investir') return t(`journal.depot.${issue}.investir`, { name, montant, indice: f.indice, pct: tauxDInteretBancaire('investir', f.indice), seuil: seuilDePerteBancaire('investir', f.indice) });
+      if (f.depot === 'planque') return t(`journal.depot.${issue}.planque`, { name, montant, seuil: seuilDePerteBancaire('planque', 0) });
+      if (issue === 'perdu') return t('journal.depot.perdu.mecenat', { name, montant });
+      const essai = garanti(activiteDeMecenat(catalogueDu({}))?.tests?.[0], f.depot, 'Test de retrait du Mécénat');
+      return t('journal.depot.pose.mecenat', { name, montant, test: libelleDuSujet({ teste: designeDe(essai), difficulte: essai.difficulty ?? DIFFICULTE_PAR_DEFAUT }) });
     }
     case 'effet': {
       const duree = fragmentPendant(f.duree);

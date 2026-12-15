@@ -586,7 +586,14 @@
       "book": "livre-de-base",
       "page": 196
     },
-    "difficulty": "intermediaire",
+    "tests": [
+      {
+        "skill": {
+          "id": "metier"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
     "resolver": "craftExtended",
     "desc": "Plutôt que de courir les échoppes ou de passer commande auprès de quelqu'un pour faire le travail, vous pouvez confectionner votre propre équipement. *Artisanat* vous permet de créer de l'équipement du **Chapitre 11 : Guide de l'équipement** (ou toute autre chose que le MJ vous autorise à créer) si vous possédez les Compétences Métier appropriées. Pour cela, vous avez besoin des Outils de la profession, de matériaux de base, et d'un accès à un atelier adéquat. En général, les matières premières pour créer l'équipement de votre choix coûteront un quart du prix de l'équipement, et devront être achetées avant le début de l'Activité *Artisanat*.\n\nPour créer l'équipement, effectuez un Test **étendu de Métier**, dont la Difficulté est fixée par le MJ, généralement basé sur la Disponibilité de l'Équipement.",
     "stake": [
@@ -633,7 +640,14 @@
     "contexts": [
       "interlude"
     ],
-    "difficulty": "intermediaire",
+    "tests": [
+      {
+        "skill": {
+          "id": "metier"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
     "resolver": "craftExtended",
     "stake": [
       {
