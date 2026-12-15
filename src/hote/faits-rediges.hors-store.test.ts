@@ -207,10 +207,10 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute 
   });
 });
 
-/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute, de psychologie et de réparation, à la
- *  révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute, de psychologie ou de réparation (#4574 ; #6840)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse et son dessoûlage, séquelle guérie, Exposition, air, chute, objet réparé, Trait accordé envers un individu et cauchemars : leur libellé, leur valeur, leur ton', () => {
+/** La puce de chaque conséquence de maladie, de soin, d'alcool, de privation, de chute, de psychologie, de désignation et de
+ *  réparation, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute, de psychologie, de désignation ou de réparation (#4574 ; #6840 ; #6952)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse et son dessoûlage, séquelle guérie, Exposition, air, chute, objet réparé, Trait accordé envers un individu, cauchemars et désignations : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
@@ -232,6 +232,9 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         { genre: 'objet', ...lui, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 },
         { genre: 'effet', ...lui, op: { op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { personnage: 'p' } }, valeur: 1, envers: { id: 'p', nom: 'Grogne' } },
         { genre: 'psychologie', ...lui, trauma: 'cauchemars', valeur: 1 },
+        { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
+        { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
+        { genre: 'designation', ...lui, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
       ];
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
@@ -254,6 +257,9 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
         ['Dague', 'réparé', null, 'reussite'],
         [refLabel('psychologies', { id: 'animosite' }), 'Grogne', null, 'neutre'],
         ['Cauchemars', '+1', null, 'neutre'],
+        ['competence-du-banc', 'choix de carrière', null, 'neutre'],
+        ['Racine du banc', 'lié à sort-du-banc', null, 'neutre'],
+        ['Personne désignée', 'Grogne', null, 'neutre'],
       ]);
     } finally {
       partie.fermer();

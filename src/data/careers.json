@@ -1891,9 +1891,6 @@
     "aLaPlaceDe": {
       "id": "conseiller"
     },
-    "gatedByRule": {
-      "id": "carrieres-crb"
-    },
     "descRef": {
       "book": "livre-de-base",
       "ch": "08",
@@ -1919,7 +1916,8 @@
         "page": 45,
         "quote": "Adviser"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "agitateur-5e",
@@ -1936,9 +1934,6 @@
     ],
     "aLaPlaceDe": {
       "id": "agitateur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -1965,7 +1960,8 @@
         "page": 46,
         "quote": "Agitator"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "apothicaire-5e",
@@ -1982,9 +1978,6 @@
     ],
     "aLaPlaceDe": {
       "id": "apothicaire"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2011,7 +2004,8 @@
         "page": 47,
         "quote": "Apothecary"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "artisan-5e",
@@ -2030,9 +2024,6 @@
     ],
     "aLaPlaceDe": {
       "id": "artisan"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2059,7 +2050,8 @@
         "page": 48,
         "quote": "Artisan"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "artiste-5e",
@@ -2077,9 +2069,6 @@
     ],
     "aLaPlaceDe": {
       "id": "artiste"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2106,7 +2095,8 @@
         "page": 49,
         "quote": "Artist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "bailli-5e",
@@ -2126,9 +2116,6 @@
     ],
     "aLaPlaceDe": {
       "id": "bailli"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2155,7 +2142,8 @@
         "page": 50,
         "quote": "Bailiff"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "mendiant-5e",
@@ -2172,9 +2160,6 @@
     ],
     "aLaPlaceDe": {
       "id": "mendiant"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2209,7 +2194,8 @@
         "page": 51,
         "quote": "Beggar"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "batelier-5e",
@@ -2227,9 +2213,6 @@
     ],
     "aLaPlaceDe": {
       "id": "batelier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2256,7 +2239,8 @@
         "page": 52,
         "quote": "Boatman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "chasseur-de-primes-5e",
@@ -2275,9 +2259,6 @@
     ],
     "aLaPlaceDe": {
       "id": "chasseur-de-primes"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2304,7 +2285,8 @@
         "page": 53,
         "quote": "Bounty Hunter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "cavalier-5e",
@@ -2324,9 +2306,6 @@
     ],
     "aLaPlaceDe": {
       "id": "cavalier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2353,7 +2332,8 @@
         "page": 54,
         "quote": "Cavalryman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "charlatan-5e",
@@ -2370,9 +2350,6 @@
     ],
     "aLaPlaceDe": {
       "id": "charlatan"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2399,7 +2376,8 @@
         "page": 55,
         "quote": "Charlatan"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "cocher-5e",
@@ -2416,9 +2394,6 @@
     ],
     "aLaPlaceDe": {
       "id": "cocher"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2445,7 +2420,8 @@
         "page": 56,
         "quote": "Coachman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "duelliste-5e",
@@ -2461,9 +2437,6 @@
     ],
     "aLaPlaceDe": {
       "id": "duelliste"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2490,7 +2463,8 @@
         "page": 57,
         "quote": "Duellist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "ingenieur-5e",
@@ -2507,9 +2481,6 @@
     ],
     "aLaPlaceDe": {
       "id": "ingenieur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2544,7 +2515,8 @@
         "page": 58,
         "quote": "Engineer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "saltimbanque-5e",
@@ -2562,9 +2534,6 @@
     ],
     "aLaPlaceDe": {
       "id": "saltimbanque"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2599,7 +2568,8 @@
         "page": 59,
         "quote": "Entertainer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "emissaire-5e",
@@ -2620,9 +2590,6 @@
     ],
     "aLaPlaceDe": {
       "id": "emissaire"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2649,7 +2616,8 @@
         "page": 60,
         "quote": "Envoy"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "receleur-5e",
@@ -2667,9 +2635,6 @@
     ],
     "aLaPlaceDe": {
       "id": "receleur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2696,7 +2661,8 @@
         "page": 61,
         "quote": "Fence"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "flagellant-5e",
@@ -2715,9 +2681,6 @@
     ],
     "aLaPlaceDe": {
       "id": "flagellant"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2744,7 +2707,8 @@
         "page": 62,
         "quote": "Flagellant"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "pilleur-de-tombes-5e",
@@ -2760,9 +2724,6 @@
     ],
     "aLaPlaceDe": {
       "id": "pilleur-de-tombes"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2789,7 +2750,8 @@
         "page": 63,
         "quote": "Grave Robber"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "garde-5e",
@@ -2811,9 +2773,6 @@
     ],
     "aLaPlaceDe": {
       "id": "garde"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2840,7 +2799,8 @@
         "page": 64,
         "quote": "Guard"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "sorcier-de-village-5e",
@@ -2858,9 +2818,6 @@
     ],
     "aLaPlaceDe": {
       "id": "sorcier-de-village"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2887,7 +2844,8 @@
         "page": 65,
         "quote": "Hedge Witch"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "herboriste-5e",
@@ -2905,9 +2863,6 @@
     ],
     "aLaPlaceDe": {
       "id": "herboriste"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2934,7 +2889,8 @@
         "page": 66,
         "quote": "Herbalist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "chasseur-5e",
@@ -2953,9 +2909,6 @@
     ],
     "aLaPlaceDe": {
       "id": "chasseur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -2982,7 +2935,8 @@
         "page": 67,
         "quote": "Hunter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "enqueteur-5e",
@@ -3000,9 +2954,6 @@
     ],
     "aLaPlaceDe": {
       "id": "enqueteur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3029,7 +2980,8 @@
         "page": 68,
         "quote": "Investigator"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "entremetteur-5e",
@@ -3046,9 +2998,6 @@
     ],
     "aLaPlaceDe": {
       "id": "entremetteur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3075,7 +3024,8 @@
         "page": 69,
         "quote": "Knave"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "chevalier-5e",
@@ -3096,9 +3046,6 @@
     ],
     "aLaPlaceDe": {
       "id": "chevalier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3125,7 +3072,8 @@
         "page": 70,
         "quote": "Knight"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "juriste-5e",
@@ -3146,9 +3094,6 @@
     ],
     "aLaPlaceDe": {
       "id": "juriste"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3175,7 +3120,8 @@
         "page": 71,
         "quote": "Lawyer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "marchand-5e",
@@ -3193,9 +3139,6 @@
     ],
     "aLaPlaceDe": {
       "id": "marchand"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3222,7 +3165,8 @@
         "page": 72,
         "quote": "Merchant"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "messager-5e",
@@ -3241,9 +3185,6 @@
     ],
     "aLaPlaceDe": {
       "id": "messager"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3270,7 +3211,8 @@
         "page": 73,
         "quote": "Messenger"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "mineur-5e",
@@ -3287,9 +3229,6 @@
     ],
     "aLaPlaceDe": {
       "id": "mineur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3316,7 +3255,8 @@
         "page": 74,
         "quote": "Miner"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "mystique-5e",
@@ -3332,9 +3272,6 @@
     ],
     "aLaPlaceDe": {
       "id": "mystique"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3361,7 +3298,8 @@
         "page": 75,
         "quote": "Mystic"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "noble-5e",
@@ -3383,9 +3321,6 @@
     ],
     "aLaPlaceDe": {
       "id": "noble"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3412,7 +3347,8 @@
         "page": 76,
         "quote": "Noble"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "nonne-5e",
@@ -3430,9 +3366,6 @@
     ],
     "aLaPlaceDe": {
       "id": "nonne"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3459,7 +3392,8 @@
         "page": 77,
         "quote": "Nun"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "hors-la-loi-5e",
@@ -3480,9 +3414,6 @@
     ],
     "aLaPlaceDe": {
       "id": "hors-la-loi"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3509,7 +3440,8 @@
         "page": 78,
         "quote": "Outlaw"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "colporteur-5e",
@@ -3526,9 +3458,6 @@
     ],
     "aLaPlaceDe": {
       "id": "colporteur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3555,7 +3484,8 @@
         "page": 79,
         "quote": "Pedlar"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "medecin-5e",
@@ -3572,9 +3502,6 @@
     ],
     "aLaPlaceDe": {
       "id": "medecin"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3601,7 +3528,8 @@
         "page": 80,
         "quote": "Physician"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "nautonier-5e",
@@ -3619,9 +3547,6 @@
     ],
     "aLaPlaceDe": {
       "id": "nautonier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3648,7 +3573,8 @@
         "page": 81,
         "quote": "Pilot"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "gladiateur-5e",
@@ -3667,9 +3593,6 @@
     ],
     "aLaPlaceDe": {
       "id": "gladiateur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3696,7 +3619,8 @@
         "page": 82,
         "quote": "Pit Fighter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "pretre-5e",
@@ -3715,9 +3639,6 @@
     ],
     "aLaPlaceDe": {
       "id": "pretre"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3744,7 +3665,8 @@
         "page": 83,
         "quote": "Priest"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "spadassin-5e",
@@ -3762,9 +3684,6 @@
     ],
     "aLaPlaceDe": {
       "id": "spadassin"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3791,7 +3710,8 @@
         "page": 84,
         "quote": "Protagonist"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "ranconneur-5e",
@@ -3808,9 +3728,6 @@
     ],
     "aLaPlaceDe": {
       "id": "ranconneur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3839,7 +3756,8 @@
         "page": 85,
         "quote": "Racketeer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "ratier-5e",
@@ -3856,9 +3774,6 @@
     ],
     "aLaPlaceDe": {
       "id": "ratier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3885,7 +3800,8 @@
         "page": 86,
         "quote": "Rat Catcher"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "patrouilleur-fluvial-5e",
@@ -3906,9 +3822,6 @@
     ],
     "aLaPlaceDe": {
       "id": "patrouilleur-fluvial"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3935,7 +3848,8 @@
         "page": 87,
         "quote": "Riverwarden"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "femme-du-fleuve-5e",
@@ -3951,9 +3865,6 @@
     ],
     "aLaPlaceDe": {
       "id": "femme-du-fleuve"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -3980,7 +3891,8 @@
         "page": 88,
         "quote": "Riverwoman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "patrouilleur-routier-5e",
@@ -4000,9 +3912,6 @@
     ],
     "aLaPlaceDe": {
       "id": "patrouilleur-routier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4029,7 +3938,8 @@
         "page": 89,
         "quote": "Roadwarden"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "marin-5e",
@@ -4046,9 +3956,6 @@
     ],
     "aLaPlaceDe": {
       "id": "marin"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4075,7 +3982,8 @@
         "page": 90,
         "quote": "Sailor"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "erudit-5e",
@@ -4094,9 +4002,6 @@
     ],
     "aLaPlaceDe": {
       "id": "erudit"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4123,7 +4028,8 @@
         "page": 91,
         "quote": "Scholar"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "eclaireur-5e",
@@ -4142,9 +4048,6 @@
     ],
     "aLaPlaceDe": {
       "id": "eclaireur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4171,7 +4074,8 @@
         "page": 92,
         "quote": "Scout"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "serviteur-5e",
@@ -4188,9 +4092,6 @@
     ],
     "aLaPlaceDe": {
       "id": "serviteur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4217,7 +4118,8 @@
         "page": 93,
         "quote": "Servant"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "tueur-5e",
@@ -4232,9 +4134,6 @@
     ],
     "aLaPlaceDe": {
       "id": "tueur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4261,7 +4160,8 @@
         "page": 94,
         "quote": "Slayer"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "contrebandier-5e",
@@ -4279,9 +4179,6 @@
     ],
     "aLaPlaceDe": {
       "id": "contrebandier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4308,7 +4205,8 @@
         "page": 95,
         "quote": "Smuggler"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "soldat-5e",
@@ -4331,9 +4229,6 @@
     ],
     "aLaPlaceDe": {
       "id": "soldat"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4360,7 +4255,8 @@
         "page": 96,
         "quote": "Soldier"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "espion-5e",
@@ -4379,9 +4275,6 @@
     ],
     "aLaPlaceDe": {
       "id": "espion"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4408,7 +4301,8 @@
         "page": 97,
         "quote": "Spy"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "debardeur-5e",
@@ -4425,9 +4319,6 @@
     ],
     "aLaPlaceDe": {
       "id": "debardeur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4454,7 +4345,8 @@
         "page": 98,
         "quote": "Stevedore"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "voleur-5e",
@@ -4472,9 +4364,6 @@
     ],
     "aLaPlaceDe": {
       "id": "voleur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4501,7 +4390,8 @@
         "page": 99,
         "quote": "Thief"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "bourgeois-5e",
@@ -4519,9 +4409,6 @@
     ],
     "aLaPlaceDe": {
       "id": "bourgeois"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4548,7 +4435,8 @@
         "page": 100,
         "quote": "Townsman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "villageois-5e",
@@ -4565,9 +4453,6 @@
     ],
     "aLaPlaceDe": {
       "id": "villageois"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4594,7 +4479,8 @@
         "page": 101,
         "quote": "Villager"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "intendant-5e",
@@ -4616,9 +4502,6 @@
     ],
     "aLaPlaceDe": {
       "id": "intendant"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4645,7 +4528,8 @@
         "page": 102,
         "quote": "Warden"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "pretre-guerrier-5e",
@@ -4664,9 +4548,6 @@
     ],
     "aLaPlaceDe": {
       "id": "pretre-guerrier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4693,7 +4574,8 @@
         "page": 103,
         "quote": "Warrior Priest"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "milicien-5e",
@@ -4715,9 +4597,6 @@
     ],
     "aLaPlaceDe": {
       "id": "milicien"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4744,7 +4623,8 @@
         "page": 104,
         "quote": "Watchman"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "sorcier-dissident-5e",
@@ -4763,9 +4643,6 @@
     ],
     "aLaPlaceDe": {
       "id": "sorcier-dissident"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4792,7 +4669,8 @@
         "page": 105,
         "quote": "Witch"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "repurgateur-5e",
@@ -4810,9 +4688,6 @@
     ],
     "aLaPlaceDe": {
       "id": "repurgateur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4839,7 +4714,8 @@
         "page": 106,
         "quote": "Witch Hunter"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "sorcier-5e",
@@ -4856,9 +4732,6 @@
     ],
     "aLaPlaceDe": {
       "id": "sorcier"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4885,7 +4758,8 @@
         "page": 107,
         "quote": "Wizard"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "naufrageur-5e",
@@ -4906,9 +4780,6 @@
     ],
     "aLaPlaceDe": {
       "id": "naufrageur"
-    },
-    "gatedByRule": {
-      "id": "carrieres-crb"
     },
     "descRef": {
       "book": "livre-de-base",
@@ -4935,7 +4806,8 @@
         "page": 108,
         "quote": "Wrecker"
       }
-    ]
+    ],
+    "coeur": "5e"
   },
   {
     "id": "brise-fer",

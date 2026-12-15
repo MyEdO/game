@@ -807,6 +807,22 @@ describe('le journal rédige le Trait psychologique accordé envers un individu,
   });
 });
 
+describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  it.each<[string, FaitApplique, string]>([
+    ['l’emplacement de Compétence', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
+      "Cobaye : « competence-du-banc » devient le choix de carrière de l'emplacement."],
+    ['l’emplacement de Talent', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', talent: { id: 'talent-du-banc' } } },
+      "Cobaye : « talent-du-banc » devient le choix de carrière de l'emplacement."],
+    ['le composant lié', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
+      'Cobaye lie Racine du banc à sort-du-banc.'],
+    ['la personne', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
+      'Source du banc : Grogne est la personne désignée pour Cobaye.'],
+  ])('%s', (_cas, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
+  });
+});
+
 describe('le journal rédige la sortie vivante de la rencontre, raison par raison (LDB 17 l.31 ; #215 ; #237)', () => {
   const RAISONS = { reddition: true, prise: true, destin: true, naufrage: true, firstBlood: true, repousse: true, fuite: true, finDInvocation: true } as const satisfies Record<RaisonDuRetrait, true>;
   for (const raison of Object.keys(RAISONS) as RaisonDuRetrait[]) {

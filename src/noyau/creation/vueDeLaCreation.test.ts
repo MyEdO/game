@@ -52,7 +52,7 @@ import {
 } from './vueDeLaCreation';
 import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -315,11 +315,12 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
   const offertes = (d: CreatorDraft, cat = catDeBase) => carrieresOffertes(d, cat).map((c) => c.id).sort();
   const brouillon = (speciesId: string, swap: boolean) => withCoastalSwap(withSpecies(newDraft(1, cat), speciesId), swap);
 
-  it('par espèce, quelle que soit la bascule : les tirées sous l’un ou l’autre remplacement que leurs `races` n’excluent pas, et toute carrière dont les `races` portent la sienne', () => {
+  it('par espèce, quelle que soit la bascule : celles de l’édition de la partie, tirées sous l’un ou l’autre remplacement ou dont les `races` portent la sienne (CRB 102 l.19 ; #6168)', () => {
     for (const sp of species) {
       const table = new Set([false, true].flatMap((swap) => tirees(brouillon(sp.id, swap))));
       const attendues = collectionDuCatalogue('careers', catDeBase)
-        .filter((c) => ouvertParSaRegle(c, catDeBase) && (c.races ? c.races.includes(sp.refChar) : table.has(c.id))).map((c) => c.id).sort();
+        .filter((c) => ouvertParSaRegle(c, catDeBase) && offertASonEdition(c, coeurDeLaPartie(catDeBase), catDeBase)
+          && (c.races?.includes(sp.refChar) || table.has(c.id))).map((c) => c.id).sort();
       for (const swap of [false, true]) {
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(attendues);
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(expect.arrayContaining(tirees(brouillon(sp.id, swap))));

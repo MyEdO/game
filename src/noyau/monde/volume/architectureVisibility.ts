@@ -15,12 +15,16 @@ export type Cutaway = 'hidden' | 'visible';
  *  au-dessus de la sienne. C'est ce qui sépare « le bâti où je me
  *  tiens » de « ce qui est posé par-dessus ma tête » — un passage couvert est abrité par une masse dont
  *  l'allié n'occupe AUCUN niveau, et l'étage au-dessus d'une salle n'appartient à aucune de ses pièces.
- *  Tout y tombe, la DALLE comprise : cette dalle est le plafond de l'allié. */
+ *  Tout y tombe, la DALLE comprise : cette dalle est le plafond de l'allié.
+ *
+ *  `overheadCellsByAlly` = ce couvercle allié par allié, sous la clé `x,y,z` de sa case (`spaceCellKey`) ;
+ *  `overheadCells` en est l'union. MyEdO/game#6953 */
 export interface ClearedSpace {
   zoneIds: ReadonlySet<string>;
   zoneCells: ReadonlyMap<string, ReadonlySet<string>>;
   roomlessCells: ReadonlySet<string>;
   overheadCells: ReadonlySet<string>;
+  overheadCellsByAlly: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
 export const spaceCellKey = (x: number, y: number, z: number) => `${x},${y},${z}`;
