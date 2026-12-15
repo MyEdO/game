@@ -405,7 +405,7 @@ const TIREE = ACQUIS[0];
 
 /* ───────── les données longues : un gain en toutes lettres, des dotations au choix, une prose à table, des noms longs ───────── */
 /** Ce que la carrière tirée et les jets gardés rapportent, en toutes lettres. */
-const GAINS_LONGS = { carriere: '2 dotation(s) du niveau 2', garder: '+6 aux Caractéristiques de carrière', reassigner: '+3 aux Caractéristiques de carrière' };
+const GAINS_LONGS = { carriere: '2 dotations du niveau 2', garder: '+6 aux Caractéristiques de carrière', reassigner: '+3 aux Caractéristiques de carrière' };
 const TEXTE_DE_L_AGITATEUR = ['*Charismatique et beau parleur, vous défendez votre cause face à l\'ordre établi.*',
   'Les Agitateurs font pression pour diverses causes politiques, en utilisant des affiches, en manifestant et en prenant la parole en public. Ils gagnent la sympathie et le soutien des populations les plus pauvres, mais doivent faire attention à ne pas attirer l\'attention des Sigmarites ou des nains, très conservateurs. Les Agitateurs les plus dangereux parviennent à mettre à mal l\'autorité de nobles, de villes, et même quelquefois de provinces entières. Les Pamphlétaires placardent des tracts sur les panneaux d\'affichage ou les distribuent sur les places de marché.',
   'Les Agitateurs religieux parviennent à gagner leur vie en étant prêcheurs de rue, recevant l\'aumône de la part des fidèles les plus pieux et attirent des disciples en la personne des flagellants et des fanatiques. Les Agitateurs qui survivent assez longtemps pour devenir Démagogues sont la plupart du temps soutenus par des alliés qui restent dans l\'ombre et qui cherchent à imposer un changement aux motivations, souvent connues d\'eux seuls.'];
@@ -415,7 +415,7 @@ const CITADINS = ['Agitateur', 'Artisan', 'Bourgeois', 'Enquêteur', 'Marchand',
 /** Les éléments de la page d'une carrière tirée dont la relance et le gain se disent en toutes lettres, et le choix des
  *  dotations du niveau suivant, qu'aucune place ne nomme. */
 const carriereAuxDotations = (): Element[] => [
-  jet('tirage', { libelle: 'Carrière au d100', resultat: '1' }), geste('relance', 'Deux jets de plus (1 dotation(s) du niveau 2)'), options('tirees', 'Tirées', ['Agitateur'], 0),
+  jet('tirage', { libelle: 'Carrière au d100', resultat: '1' }), geste('relance', 'Deux jets de plus (1 dotation du niveau 2)'), options('tirees', 'Tirées', ['Agitateur'], 0),
   options('classe', 'Classe', ['Citadins', ...CLASSES.filter((c) => c !== 'Citadins')], 0), options('carriere', 'Carrière', CITADINS, 0),
   geste('restrictions', 'Ignorer les restrictions de race'), geste('cotiers', 'Côtiers à la place des Riverains', 'Avant le premier jet de carrière.'),
   choix('dotationsDuNiveauSuivant', 'Dotations du niveau 2 (2 au choix)', ['Veste de cuir', 'Porte-voix', 'Pinceau', 'Pot de colle'].map((x, k) => geste(`dotationsDuNiveauSuivant/${k}`, x, null, k === 0))),
