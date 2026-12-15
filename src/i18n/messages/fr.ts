@@ -4592,7 +4592,6 @@ export const fr = {
   // ── #1318 V8c₅ — NAUFRAGE en mer (`noyau/shipwreck.ts`, `wreck.*`, MDG 13 l.674 / LDB 09 l.372 /
   // LDB 18 l.344). La Compétence (Natation) vient de `skills.json` : jamais bakée au gabarit.
   'wreck.sinks': '{ship} sombre corps et biens.',
-  'wreck.cargoSinks': '{label} et sa cargaison embarquée sombrent avec elle.',
   'wreck.unconscious': '{name} — inconscient dans les flots : emporté sans pouvoir nager (noyé).',
   'wreck.banner': '— NAUFRAGE —',
   'wreck.issueSwims': 'rejoint la surface et nage vers la côte',
