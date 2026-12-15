@@ -55,7 +55,7 @@ import { BUSTES } from './bustes';
 import { bourse, carte, carteIllustree, cartouche, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
-import { colonne, defile, issue } from './pages';
+import { colonne, defile, issue, prose } from './pages';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
 import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
@@ -196,7 +196,7 @@ const marques = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Marques · 
   suite(...(['grand', 'moyen', 'petit'] as const).map((t) => piece(`disque(3, { taille: '${t}' })`, disque(3, { taille: t }))), piece('{ vide }', disque(0, { vide: true })),
     piece("reserves(jetons, 'grand')", reserves([{ valeur: 2, icone: picto(D.destin, 20), nom: 'Destin' }, { valeur: 0, icone: picto(D.blessures, 20), nom: 'Résilience' }], 'grand'))),
   suite(...TAILLES.map((t) => piece(`sceau(blessures, '${t}')`, sceau(D.blessures, t))), piece("sceau(7, 'grand')", sceau(7, 'grand')), piece("{ etat: 'reussite' }", sceau(7, 'grand', { etat: 'reussite' })),
-    piece("{ etat: 'critique' }", sceau(9, 'grand', { etat: 'critique' })), piece("sceau('', 'grand', { etat: 'vide' })", sceau('', 'grand', { etat: 'vide' })), piece("sceau(4, 'maitre', { de: 'd10' })", sceau(4, 'maitre', { de: 'd10' })), piece("d10('7') · d10('10')", `<span>${d10('7')} ${d10('10')}</span>`)),
+    piece("{ etat: 'critique' }", sceau(9, 'grand', { etat: 'critique' })), piece("sceau('', 'grand', { etat: 'vide' })", sceau('', 'grand', { etat: 'vide' })), piece("sceau(4, 'maitre', { de: 'd10' })", sceau(4, 'maitre', { de: 'd10' })), piece("d10('7') · d10('10') · d10('')", `<span>${d10('7')} ${d10('10')} ${d10('')}</span>`), piece("d10('4', 'grand')", d10('4', 'grand'))),
   suite(piece('rangDePas({ pleins: 3, total: 5 })', rangDePas({ pleins: 3, total: 5 })), piece("{ taille: 'petit' }", rangDePas({ pleins: 2, total: 4, taille: 'petit' })), piece("{ teinte: 'cire' }", rangDePas({ pleins: 2, total: 4, teinte: 'cire' })),
     piece("{ forme: 'clous' }", rangDePas({ pleins: 6, total: 8, forme: 'clous' })), piece('reglette(.6)', reglette(0.6)), piece('reglette(.3, null)', large(140, reglette(0.3, null)))),
   suite(piece("jauge(.6)", large(140, jauge(0.6))), piece("{ taille: 'forte' }", large(140, jauge(0.6, { taille: 'forte' }))), piece("{ teinte: 'or', ajout: .2 }", large(140, jauge(0.5, { teinte: 'or', taille: 'forte', ajout: 0.2 })))),
@@ -229,7 +229,8 @@ const listes = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Listes · ${
 const pages = (D: Dessins) => feuille('Pages et survols', 'bois',
   suite(piece("issue('Victoire', { suite, geste })", scene(300, issue('Victoire', { suite: 'Les orcs fuient vers la forêt.', geste: plaque('Continuer', 'data-a="continuer"', { armee: true, taille: 'appel' }) }), 600), 600),
     piece('colonne({ tete, corps, pied, geste, note })', scene(300, cadre(colonne({ tete: titre({ texte: 'Équipement' }), corps: [1, 2, 3, 4, 5, 6, 7, 8].map((k) => ligneDeListe({ marque: puce(), nom: `Objet ${k}` })).join(''), pied: ligne({ libelle: 'Encombrement', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { teinte: 'or', taille: 'forte' }) }), geste: plaque('Partir', '', { armee: true }), note: glose({ texte: 'le détail au survol' }) }), { fond: 'parchemin', classe: 'echantillon' }), 300), 300),
-    piece('defile(contenu)', scene(140, defile([1, 2, 3, 4, 5, 6, 7].map((k) => `<p>Ligne ${k} de ce qui défile.</p>`).join(''))), 200)),
+    piece('defile(contenu)', scene(140, defile([1, 2, 3, 4, 5, 6, 7].map((k) => `<p>Ligne ${k} de ce qui défile.</p>`).join(''))), 200),
+    piece('prose(textes, cle)', large(300, cadre(`<div class="panneau-de-pieces">${prose(['Un paragraphe du livre, son **gras** et son *italique*.\n\n- une liste\n- du livre'], 'prose de la planche')}</div>`, { fond: 'parchemin', classe: 'echantillon' })))),
   suite(piece('caseObjet({ icone, nom, apercu, compte, attrs })', caseObjet({ icone: D.arme, nom: 'Épée', compte: 2, attrs: 'data-a="objet"', apercu: { nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4.' } })),
     piece("{ taille: 'grande', refus }", caseObjet({ icone: D.chope, nom: 'Bière', taille: 'grande', attrs: 'data-a="objet"', refus: 'Sac plein', apercu: { nom: 'Bière', nature: 'Provision' } })),
     piece('caseObjet({ nom, apercu }) : vide', caseObjet({ nom: 'Vide', apercu: { nom: 'Vide' } })),

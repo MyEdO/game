@@ -1,13 +1,12 @@
 /**
- * Zones persistantes de bataille (Jalon 2.6 L11) — généralisation de l'ancien `battle.smoke[]` :
- * une zone = des cases + un TTL en Rounds + des effets optionnels :
+ * Zones persistantes de bataille (Jalon 2.6 L11) : une zone = des cases + un TTL en Rounds + des effets optionnels :
  *  - `blocksLoS`   : bloque la Ligne de Vue (fumée du Souffle (Fumée), RAW LDB 85) ;
  *  - `onCross`     : appliqué à quiconque TRAVERSE une case de la zone en se déplaçant
  *                    (Mur de feu, LDB 47 : « Quiconque traverse le mur de feu ») ;
  *  - `perRound`    : appliqué à quiconque est DANS la zone au franchissement de Round
  *                    (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »).
- * Le TTL est décrémenté à chaque frontière de Round (dissipation à 0) — même cadence que
- * l'ancienne fumée. La TÉLÉPORTATION ne « traverse » pas (apparition — exempte d'onCross).
+ * Le TTL est décrémenté à chaque frontière de Round (dissipation à 0). La TÉLÉPORTATION ne « traverse » pas
+ * (apparition — exempte d'onCross).
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Pt } from './path';
@@ -25,9 +24,9 @@ import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuneToSpellDomain } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { t } from '../../i18n';
 import { nomDe } from '../../engine/nom';
-import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
+import { sourceDuLot } from '../../engine/faits';
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
@@ -225,12 +224,18 @@ export function wallTiles(from: Pt, center: Pt, lengthTiles: number, z?: number)
   return out;
 }
 
-/** TTL : décrémente les zones temporaires d'un Round, dissipe celles à 0. Les zones PERMANENTES
+/** L'entrée du journal de la zone `z` posée ou dissipée. */
+export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): EntreeDuJournal =>
+  issue === 'dissipee'
+    ? { sorte: 'zone', zone: sourceDuLot(z), issue }
+    : { sorte: 'zone', zone: sourceDuLot(z), issue, rounds: z.rounds, ...(z.blocksLoS ? { bloqueLaVue: true } : {}) };
+
+/** TTL : décrémente les zones temporaires d'un Round, dissipe celles à 0, dont `journal` dit la fin. Les zones PERMANENTES
  *  (pièges authorés) sont conservées telles quelles — pas de décompte, pas de dissipation. */
-export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone[]; log: string[] } {
+export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map((z) => (z.permanent ? z : { ...z, rounds: z.rounds - 1 }));
-  const log = next.filter((z) => !z.permanent && z.rounds <= 0).map((z) => `${z.label} se dissipe.`);
-  return { zones: next.filter((z) => z.permanent || z.rounds > 0), log };
+  const journal = next.filter((z) => !z.permanent && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
+  return { zones: next.filter((z) => z.permanent || z.rounds > 0), journal };
 }
 
 /** Traversée : applique l'`onCross` de chaque zone dont une case du CHEMIN fait partie —
@@ -254,7 +259,6 @@ export function crossZones(
     if (!path.some((p) => zoneCovers(z, p))) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })));
     lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, label: z.label, source: z.source, resolveTrapping, catalogue: cat }));
   }
   return lines;

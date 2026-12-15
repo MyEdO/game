@@ -84,7 +84,7 @@ describe('op `polymorph` : la métamorphose est un fait `effet`, après les `cha
     const c = dummy({});
     const grande = idDeFixtureSousCatalogue('creature', 'bete-grande', undefined, cat);
     const a = applyOps(c, [{ op: 'polymorph', creature: { id: grande } }], ctx('Forme bestiale', 3));
-    expect(a.map((e) => (e.sorte === 'fait' && e.fait.genre === 'effet' ? e.fait.op.op : e.sorte))).toEqual(['charMod', 'charMod', 'charMod', 'charMod', 'grantTrait', 'grantTrait', 'polymorph']);
+    expect(a.map((e) => (e.sorte === 'fait' && e.fait.genre === 'effet' && 'op' in e.fait ? e.fait.op.op : e.sorte))).toEqual(['charMod', 'charMod', 'charMod', 'charMod', 'grantTrait', 'grantTrait', 'polymorph']);
     expect(a[a.length - 1]).toEqual(expect.objectContaining({
       sorte: 'fait', fait: expect.objectContaining({ genre: 'effet', cible: 'x', op: { op: 'polymorph', creature: { id: 'bete-grande' } }, valeur: 1, duree: { rounds: 3 } }),
     }));

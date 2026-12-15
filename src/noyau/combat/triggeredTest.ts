@@ -468,7 +468,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
 /** Joue sur `c`, à la cadence de jet (`runCombatFlow`), le Flow d'expiration (`flowAtExpiry`) de chaque effet de
  *  `echus` : collecteur UNIQUE de tout retrait qui achève un effet — frontière de Round (`tickDurations`,
  *  `resolvePlusExtension`) en combat comme hors combat, purge d'horloge (`purgeClockEffects`), Dissipation
- *  (`dissipateSpell`). Rend le journal de ces fins (`drainPendingLog`), que l'appelant verse juste après la ligne de fin
+ *  (`dissipateSpell`). Rend le journal de ces fins (`drainPendingLog`), que l'appelant verse après le fait de fin
  *  d'effet. #6043 */
 export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): EntreeDuJournal[] {
   const fins = echus.flatMap((e) => (e.flowAtExpiry ? [{ e, flow: e.flowAtExpiry }] : []));

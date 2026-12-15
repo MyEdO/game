@@ -11,6 +11,7 @@ import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { stockageWeb } from '../../src/hote/stockageWeb';
+import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
@@ -39,7 +40,7 @@ const figurant: NonNullable<DessinsDeLHote['pnj']> = (role, enPied) => {
 
 /** Les dessins des éléments d'une page : l'icône du catalogue (`dessinDeLIcone`), ni fond ni paysage, le portrait du
  *  combattant de la partie que lit `etat` (`combattantDeLEcran`) au buste de son pion, les symboles des plans
- *  (`motifsDesPlans`) et le cadre de leur décor. */
+ *  (`motifsDesPlans`), le cadre de leur décor et la lecture des tables du livre (`tableDuLivre`). */
 export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran>[0]): DessinsDeLHote => ({
   icone: dessinDeLIcone,
   fond: () => '',
@@ -56,6 +57,7 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   pnj: figurant,
   motifs: motifsDesPlans(),
   decor: { largeur: 100, hauteur: 64 },
+  table: tableDuLivre,
 });
 
 /** Le stockage d'une page : le stockage local du navigateur, où persistent ses préférences (#6000). */

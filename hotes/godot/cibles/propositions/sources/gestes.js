@@ -175,11 +175,8 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     folio.querySelector('b').textContent = `Page 1 sur ${n}`;
     folio.hidden = n < 2;
   });
-  /* une ligne de liste dont le nom ne tient pas sur une ligne le passe sur deux, à 44 de haut */
-  const plier = () => document.querySelectorAll('.ligne-de-liste:not(.a-precision)').forEach((l) => {
-    const n = l.querySelector(':scope>.n');
-    l.classList.toggle('a-deux-lignes', n.scrollWidth > n.clientWidth);
-  });
+  /* une ligne de liste dont le nom ne tient pas sur une ligne le passe sur deux (`Kit.plierLesLignes`) */
+  const plier = () => Kit.plierLesLignes(document);
   /* pose les pièces ; une fois les polices chargées, range les cartes, dégage les rubans de leurs clous, plie les lignes
      trop longues, pose les bulles, annonce les suites et les pages ; passe le grain */
   const monter = (pieces) => {

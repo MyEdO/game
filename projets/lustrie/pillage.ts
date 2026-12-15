@@ -1,7 +1,7 @@
 /** Les fouilles offertes au groupe dans le lieu courant. Lustria 84 l.9-11, l.44-51. MyEdO/game#6505 */
-import type { PartieDeLHote } from '../../../../src/hote/jouerLeJeu';
-import { t } from '../../../../src/i18n';
-import { isOutOfAction, nomEnVue, poursuitesEnVue, siteDuLieuEnVue, siteEnVue, type GesteFermable } from '../../../../src/noyau';
+import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { t } from '../../src/i18n';
+import { isOutOfAction, nomEnVue, poursuitesEnVue, siteDuLieuEnVue, siteEnVue, type GesteFermable } from '../../src/noyau';
 import { rencontreDuSite } from './maitre';
 
 function action(id: string, titre: string, { geste, refus }: GesteFermable) {

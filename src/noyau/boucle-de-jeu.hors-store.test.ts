@@ -1078,7 +1078,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().jetRegler('desengagement', 'sacrifier', true);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.advantage).toBe(1);
-    expect(b.log[b.log.length - 1]).toMatchObject({ kind: 'fuite', entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'donnee' } });
+    expect(b.log[b.log.length - 1]).toEqual({ kind: 'fuite', actorId: H.id, targetId: undefined, entite: { kind: 'action', id: 'desengagement' }, entree: { sorte: 'geste', acteur: { id: H.id, nom: H.label }, geste: { verbe: 'joue', entite: { kind: 'action', id: 'desengagement' } } } });
   });
 
   it('Désengagement B échec : l’adversaire gagne +1 Avantage, fuite impossible, Action consommée (LDB 15 l.49)', () => {
@@ -1823,7 +1823,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   it('le journal NOMME le geste joué (et non « Vous fouillez » pour toute action)', () => {
     poser([{ id: 'ouvrir', label: 'Ouvrir', flow: don(1) }]);
     banc.getState().jouerAction('coffre', 'ouvrir');
-    expect(banc.getState().journal.map((e) => texteRedige(e)).join(' ')).toContain('Coffre : Ouvrir…');
+    expect(banc.getState().journal).toContainEqual({ sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Ouvrir', lieu: 'Coffre' } });
   });
 
   /**

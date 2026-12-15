@@ -59,9 +59,9 @@ export function registreDesEtapes(porteur: Entite | undefined, etapes: readonly 
 }
 
 /** Les gestes de pas : ceux d'avant le dernier (le retour), petits, puis le dernier (l'étape suivante ou ce qui clôt
- *  le parcours), armé tant qu'il se joue. */
-export function gestesDePas(gestes: readonly Bouton[], d: DessinsDeLHote): string {
+ *  le parcours), armé tant qu'il se joue ; `avis`, la bulle du refus que l'hôte dit (`bulle`), sur lui. */
+export function gestesDePas(gestes: readonly Bouton[], d: DessinsDeLHote, avis = ''): string {
   const avance = gestes[gestes.length - 1];
   return `<div class="gestes-de-pas">${gestes.slice(0, -1).map((b) => plaque(`${picto(d.icone('interface/chevron-gauche'), 15, '', 2)} ${esc(b.libelle)}`, gesteDuBouton(b), { taille: 'petite' })).join('')}
-    ${avance ? plaque(`${esc(avance.libelle)} ${picto(d.icone('interface/chevron-droit'), 16, '', 2)}`, gesteDuBouton(avance), { armee: avance.refus === null, fermee: avance.refus !== null }) : ''}</div>`;
+    ${avance ? plaque(`${esc(avance.libelle)} ${picto(d.icone('interface/chevron-droit'), 16, '', 2)}`, gesteDuBouton(avance), { armee: avance.refus === null, fermee: avance.refus !== null, bulle: avis }) : ''}</div>`;
 }

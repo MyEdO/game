@@ -3,7 +3,7 @@
  * Perturbante, dégagement des plus petits, retrait d'entités, traversée de zones. La géométrie
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
-import { entreeDeSansObjet, ligneDeTexte } from '../engine/journal';
+import { entreeDeSansObjet } from '../engine/journal';
 import type { BattleState } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -18,7 +18,6 @@ import { isOutOfAction } from '../engine/conditions';
 import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
 import { battleRng } from './battleRng';
 import { ev } from './combatLog';
-import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
 import { occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
@@ -208,7 +207,6 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
     if (!z.crossTest || !path.some((p) => zoneCovers(z, p))) continue;
     const sansEffet = zoneSansEffetSur(z, mover, catalogue);
     if (sansEffet) { get().battle?.log.push(ev('information', entreeDeSansObjet(nomDe(mover), sansEffet), mover.id)); continue; }
-    get().battle?.log.push(ev('deplacement', ligneDeTexte(t('cf.traverseeDeZone', { name: nomDe(mover), zone: z.label })), mover.id));
     bus.emit(EVT.SCENE_DIRTY);
     const caster = resolveCaster(z.casterId) ?? mover;
     const flow: CoreFlow<EffectOp> = {

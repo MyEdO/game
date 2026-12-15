@@ -603,7 +603,7 @@ export interface Arret {
   jour?: true;
   texte: string;
   vignette: 'pont' | 'barrage' | 'port' | 'paie' | 'chaudiere';
-  de?: { valeur: number; de: 'd10' | 'd100' };
+  de?: number;
   choix?: { cartes: Carte[]; geste: Geste; parts?: Part[] };
 }
 
@@ -1341,7 +1341,8 @@ export interface FicheDuHeros {
 }
 
 /** La création d'un héros au kit : les zones de la création qu'il monte (`GABARITS.parcours`, `hotes/kit/creation.ts`),
- *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte. */
+ *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ;
+ *  `avis`, le refus que l'hôte dit. */
 export interface CreationDuHeros {
   nom: string;
   gabarit: 'fiche';
@@ -1349,6 +1350,7 @@ export interface CreationDuHeros {
   zones: ZonesDeLaCreation;
   pressee: string;
   survol?: string;
+  avis?: string;
 }
 
 /** L'identité du héros qui progresse : son buste, son nom, son espèce, son niveau, sa Classe et son rang ; ses PX et ce

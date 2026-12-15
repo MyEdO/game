@@ -123,6 +123,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import {
   entreeDeDonnee,
+  entreeDeGeste,
   entreeDeRefus,
   entreeDeSansObjet,
   ligneDeTexte,
@@ -600,8 +601,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   let billet = billetApresDepart(get().billetEnMain, routeId, mode);
   const offre = devis.passage?.offre;
   if (offre) {
-    const modeLabel = travelModeLabels(get().catalogue)[mode].toLowerCase();
-    if (offre.couvert) log(get, set, [ligneDeTexte(t('tf.billetPresente', { mode: modeLabel }))]);
+    if (offre.couvert) log(get, set, [entreeDeGeste(null, { verbe: 'presenterLeBillet', mode })]);
     else {
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
@@ -707,7 +707,7 @@ function runTravelDays(get: Get, set: Set): void {
     const party = get().party;
     if (plan.mode === 'monture' && !partyFullyMounted(party, get().possessions, get().catalogue)) {
       set({ travelPlan: { ...plan, mode: 'pied', allure: undefined } });
-      log(get, set, [ligneDeTexte(t('tf.pasTousMontes'))]);
+      log(get, set, [entreeDeGeste(null, { verbe: 'continuerAPied' })]);
       aPied = true;
       if (recap) recap.mode = 'pied';
       continue;
@@ -784,7 +784,7 @@ function runTravelDays(get: Get, set: Set): void {
     set({ travelPlan: { ...get().travelPlan!, kmDone } });
     const recapDay: TravelRecapDay = {
       kmFrom: plan.kmDone, kmTo: kmDone, hours: hoursToday,
-      lines: recapDe([...(aPied ? [ligneDeTexte(t('tf.pasTousMontes'))] : []), ...(forced?.lines ?? [])]),
+      lines: recapDe([...(aPied ? [entreeDeGeste(null, { verbe: 'continuerAPied' })] : []), ...(forced?.lines ?? [])]),
       entries: [...(forced?.entries ?? [])],
       ...meteoQuiTient(plan),
     };

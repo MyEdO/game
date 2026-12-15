@@ -37,7 +37,7 @@ import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIs
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeGeste, ligneDeTexte } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
@@ -619,7 +619,7 @@ export const TABLES = {
       const insert: BuiltCascadeStep[] = [];
       if (step.chosen === 'renoncer') {
         pousseSi(insert, choixDuCamp(get(), camps, index + 1));
-        return { applique: [ligneDeTexte(t('tp.campForfeit', { name: nomDe(campeur), n: dr }))], insert };
+        return { applique: [entreeDeGeste({ id: campeur.id, nom: nomDe(campeur) }, { verbe: 'renoncer', dr })], insert };
       }
       const separateur = step.chosen.indexOf(':');
       const usage = step.chosen.slice(0, separateur);

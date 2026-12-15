@@ -12,6 +12,7 @@ import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { faitsDe } from '../../engine/faits';
+import { PROL } from '../../engine/journal.testkit';
 import { nomDe } from '../../engine/nom';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { ciblePsy } from '../../engine/psych/ciblage';
@@ -145,8 +146,9 @@ describe('roundHooks — Durée « + » PNJ (LDB 47 l.311, #543) : arbitrage —
     const dits: EntreeDuJournal[] = [];
     runCombatHooks('onRoundEnd', ctx([c], catalogueDeBase, dits));
     expect(dits.map((e) => (e.sorte === 'jet' ? [e.sorte, e.camp.sujet, e.reussi] : [e.sorte])), 'le jet de Force Mentale, puis la prolongation').toEqual([
-      ['jet', { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' }, true], ['ligne'],
+      ['jet', { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire' }, true], ['fait'],
     ]);
+    expect(dits[1]).toEqual(PROL(c, 'Arme aethyrique'));
     expect(pendingPlusExtensions(c)).toHaveLength(0); // résolu, plus d'offre en attente
     expect(c.activeEffects).toHaveLength(1);
     expect(c.activeEffects![0].duration).toEqual({ scale: 'rounds', left: 1 });

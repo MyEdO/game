@@ -107,6 +107,11 @@ n'a pas de cible écrite (`src/noyau/monde/advancement.ts`, LDB 07).
 | `creation-talents-sorts-mineurs` | état : les Sorts de Magie mineure en pastilles, quota du Bonus de FM | liste servie par le noyau |
 | `creation-possessions` | la bourse au dé, le bagage en vignettes | pictogrammes d'objets neufs |
 | `creation-identite` | ce que les dés donnent, nom, Motivation et Ambitions à la plume | saisies non servies par la vue de l'hôte (#3009) |
+| `creation-caracteristiques-pressee` | état proposé (#6916) : une Caractéristique pressée autre que la première, sa page au centre | aucun |
+| `creation-talents-utilisation` | état proposé (#6916) : le Talent tiré pressé, ses utilisations en pastilles au centre, « Suivant » refusé tant qu'aucune n'est prise | l'utilisation au centre, comme les Sorts de Magie mineure |
+| `creation-identite-nom-en-saisie` | état proposé (#6916) : le nom en cours de saisie au champ du kit | aucun |
+| `creation-race-refus` | état proposé (#6916) : le refus du jeu en bulle sur « Suivant » | aucun |
+| `creation-race-au-de` | état proposé (#6916) : la fenêtre du dé de la race devant le parcours | aucun |
 | `creation-presentation` | le héros achevé, « Engager » | la vue ne sert pas tout ce qui est dessiné |
 | `progression-depense-d-experience` | la fiche dont profil, Compétences et Talents deviennent pressables, avec leur prix ; onglets « Talents, Sorts » | onglet de la fiche ou écran à part ; achat immédiat |
 | `progression-depense-d-experience-creneaux` | état : un emplacement « (Au choix) » déplié, « Désigner » ou acheter | « Désigner » séparé de l'achat |

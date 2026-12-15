@@ -1,10 +1,10 @@
 /** Les destinations jouables du comptoir (MyEdO/game#6499, #6502, #6503). */
 import { describe, expect, it } from 'vitest';
-import { composerLeJeu } from '../../../../src/hote/catalogue';
-import { entreeDe, placeServices } from '../../../../src/noyau';
-import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR, scenesDeLustrie } from './cote';
-import { JEU } from './lustrie';
-import { rencontreDuSite } from './maitre';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { entreeDe, placeServices } from '../../../src/noyau';
+import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR, scenesDeLustrie } from '../cote';
+import { JEU } from '../partie';
+import { rencontreDuSite } from '../maitre';
 
 describe('la côte de Lustrie', () => {
   it('chaque site a sa scène, une piste depuis la colonie et une sortie vers un port marchand', () => {

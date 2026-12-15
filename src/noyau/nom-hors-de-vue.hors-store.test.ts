@@ -69,7 +69,8 @@ describe('siege-enceinte — la touche d’un assaillant', () => {
     declarerLaCharge(banc.getState, banc.setState, cache, heros, 0);
     frapper(banc, cache, heros, desDUneTouche(cache, heros), cache.weapons[0]);
     const lignes = journal(banc);
-    expect(lignes.filter((l) => l.startsWith(t('cs.charge', { name: INCONNU, target: nomDe(heros), adv: '' }))), lignes.join('\n')).toHaveLength(1);
+    const gestes = banc.getState().battle!.log.flatMap((l) => (l.entree.sorte === 'geste' ? [l.entree] : []));
+    expect(gestes).toEqual([{ sorte: 'geste', acteur: { id: cache.id, nom: INCONNU }, geste: { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: heros.id, nom: nomDe(heros) } } }]);
     expect(lignes.filter((l) => l.startsWith(t('touche.tete', { attaquant: INCONNU, cible: nomDe(heros) }))), lignes.join('\n')).toHaveLength(1);
     expect(lignes.filter((l) => l.includes(cache.label)), 'son nom n’est nulle part au journal').toEqual([]);
   });

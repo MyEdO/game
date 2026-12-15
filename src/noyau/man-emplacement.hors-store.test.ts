@@ -30,6 +30,7 @@ import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { entiteDeLaLigne } from './combatLog';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -220,6 +221,7 @@ describe('(D) Affordance joueur — store `servirLePoste` / `quitterLePoste`', (
     expect(poste.crewIds![0]).toBe('hero');
     expect(hero.weapons.some((w) => w.uid === poste.item.uid)).toBe(true);
     expect(st.battle!.acted).toBe(false); // LDB 13 l.106
+    expect(entiteDeLaLigne(st.battle!.log.slice(-1)[0]), 'le geste nomme son action').toEqual({ kind: 'action', id: 'service-poste' });
   });
 
   it('Sonné, le héros prend quand même la pièce : son verrou est l’Action (LDB 16 l.125, LDB 13 l.106)', () => {
@@ -237,6 +239,7 @@ describe('(D) Affordance joueur — store `servirLePoste` / `quitterLePoste`', (
     expect(hero.mannedPoste).toBeUndefined();
     expect(hero.weapons.some((w) => w.uid === poste.item.uid)).toBe(false);
     expect(st.battle!.acted).toBe(false); // LDB 13 l.106
+    expect(entiteDeLaLigne(st.battle!.log.slice(-1)[0]), 'le geste nomme son action').toEqual({ kind: 'action', id: 'abandon-poste' });
   });
 
   it('Engagé, le héros prend puis quitte la pièce, toujours sans Action (LDB 13 l.106, arbitrage #3595 du 2026-11-07)', () => {

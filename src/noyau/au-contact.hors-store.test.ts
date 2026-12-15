@@ -9,7 +9,6 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage, setContact, areInContact } from '../engine/engagement';
-import { texteDe } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { emptyScene } from './monde/scene';
 import { firedWeapon } from './combatFlow';
@@ -51,7 +50,10 @@ function duel(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}): void {
 
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-const journal = () => banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+const gestes = () => banc.getState().battle!.log.flatMap((e) => e.entree.sorte === 'geste' ? [e.entree] : []);
+/** Le geste Au contact de `acteur` sur `cible` ; `deFixe` quand il clôt l'Opposé lui-même, aux dés imposés (`jeter`). */
+const auContact = (acteur: string, cible: string, choix: 'contact' | 'normal' | null, deFixe?: true) =>
+  ({ sorte: 'geste', acteur: { id: acteur, nom: acteur }, geste: { verbe: 'auContact', cible: { id: cible, nom: cible }, choix }, ...(deFixe ? { deFixe } : {}) });
 /** Ouvre l'Au contact du héros, le jet figé de l'adversaire à `adverse`, puis joue le Test du héros à `meneur`. */
 function jeter(adverse: number, meneur: number): void {
   imposerLesD100(adverse);
@@ -95,7 +97,7 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
     jeter(90, 10);
     draineCascade(banc.getState, 5, undefined, () => 'contact');
     expect([areInContact(vif('h'), vif('e')), banc.getState().pendingCascade]).toEqual([true, null]);
-    expect(journal()).toMatch(/entre au contact/);
+    expect(gestes()).toEqual([auContact('h', 'e', 'contact')]);
   });
 
   it('le héros l’emporte et choisit « combat normal » : l’état au contact est retiré', () => {
@@ -123,7 +125,7 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
     setContact(vif('h'), vif('e'));
     jeter(10, 90);
     expect(areInContact(vif('h'), vif('e'))).toBe(false);
-    expect(journal(), 'le vainqueur prend l’ascendant').toMatch(/e prend l’ascendant sur h/);
+    expect(gestes(), 'le vainqueur garde le combat à distance d’arme').toEqual([auContact('e', 'h', 'normal', true)]);
   });
 
   it('l’adversaire sans arme de mêlée (Mains nues, Personnelle) l’emporte face à une arme Moyenne : au contact (LDB 62 l.28, l.156)', () => {
@@ -136,7 +138,7 @@ describe('Au contact, étape de la cascade (LDB 62 l.176 ; LDB 12 l.160)', () =>
     duel();
     jeter(30, 30);
     expect([areInContact(vif('h'), vif('e')), banc.getState().pendingCascade, banc.getState().battle!.acted]).toEqual([false, null, true]);
-    expect(journal()).toMatch(/se neutralisent/);
+    expect(gestes()).toEqual([auContact('h', 'e', null, true)]);
   });
 
   it('le vainqueur gagne +1 Avantage, le vaincu perd les siens (LDB 14 l.208, l.219)', () => {

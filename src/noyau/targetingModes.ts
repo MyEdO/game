@@ -13,7 +13,6 @@
  * targeting.ts, combatSlice.ts, combatCursor.ts, combatOrParty.ts.
  */
 import { elanDe, poserLElan } from '../engine/elan';
-import { ligneDeTexte } from '../engine/journal';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
@@ -56,7 +55,7 @@ import { mountOf, mountMovement, attackGeomOf, combatGeomOf, pickAttackWeapon } 
 import { pilotedByHuman } from './netOwnership';
 import { acteursEnJeu, actorIn, corpsDuCouple, inBattleId } from './monde/combatants';
 import { detenteurDuCiblage } from './targetingHolder';
-import { entiteDAction, ev } from './combatLog';
+import { entiteDAction } from './combatLog';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -810,9 +809,8 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   displaceSmaller(get, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374
   get().orienterSelonLeChemin(teleporte.id, [from, pt]);
   for (const c of corpsDuCouple(battle, teleporte)) bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [{ ...pt }] });
-  const ligne = ev('deplacement', ligneDeTexte(t('cs.teleport', { name: nomDe(teleporte) })), teleporte.id);
   const suite = teleportationEnTete(scene, { ...battle, teleportes: battle.teleportes?.slice(1) }, cat);
-  set({ battle: { ...battle, ...suite, preview: null, log: [...battle.log, ligne] } });
+  set({ battle: { ...battle, ...suite, preview: null } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 

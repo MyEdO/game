@@ -62,8 +62,8 @@ const DEV_ONLY = new Set([
  * LIMITES RÉSIDUELLES, nommées (le garde MESURE ce qu'il sait voir, il ne certifie pas le zéro) :
  *   - phrase FR sans accent, sans guillemets ET sans mot-outil : `reprend connaissance.`,
  *     la forme `{sujet} — {quoi} !` (`{label} — MALADRESSE ({roll}) !`, `interludeFlow`)
- *     restent hors du compte. MESURÉ sur deux d'entre eux (`isFrench` rendu `false` pour les deux) :
- *     « incante … (rituel garanti). » (`eff.rituelGaranti`), « utilise : … » (`cs.useConsumable`).
+ *     restent hors du compte. MESURÉ sur l'un d'eux (`isFrench` rendu `false`) :
+ *     « incante … (rituel garanti). » (`eff.rituelGaranti`).
  *     Conséquence à dire : un compte de 0 ne veut pas dire « aucun texte FR », seulement « aucun que ce
  *     prédicat sache voir » ;
  *   - littéral d'UN SEUL mot FR (`Carreaux`, `Aucun`, `Standard`) : indiscernable d'un id/clé ASCII —

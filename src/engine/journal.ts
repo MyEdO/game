@@ -1,6 +1,6 @@
 import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
-import type { FaitApplique } from './faits';
+import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type VainqueurOppose, type VerdictDuJet } from './tests';
@@ -13,6 +13,8 @@ import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
 import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
+import type { TravelMode } from './travel';
+import type { Dir8 } from '../geometry/dir8';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -28,7 +30,6 @@ type DetailDeDonnee =
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
-  | { nature: 'geste'; nom: PlayerText }
   | { nature: 'prophetieDeDestinee'; prediction: string }
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise'; animal: PlayerText }
@@ -252,7 +253,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
- *  tiré qu'elle annonce. */
+ *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -301,7 +302,53 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
   | { sorte: 'narration'; texte: PlayerText; nombre?: number }
+  /** La pose d'une zone de bataille pour `rounds` Rounds, ou sa dissipation ; `zone`, son entité et son libellé (`sourceDuLot`) ;
+   *  `bloqueLaVue`, une zone qui coupe les Lignes de vue. LDB 47 l.15, l.28 ; LDB 85 l.329 */
+  | { sorte: 'zone'; zone: SourceDuFait; issue: 'posee'; rounds: number; bloqueLaVue?: true }
+  | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
+  /** Le geste `geste` que joue `acteur`, `null` : le groupe. */
+  | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
 );
+
+/** Le geste que joue un acteur, par verbe fermé ; cibles et objets en références. `degainer` : `armes` vide, les
+ *  mains nues ; `courir` : `cases` 0, il trébuche. */
+export type GesteJoue =
+  | { verbe: 'joue'; entite: EffectSource; cible?: Designe }
+  | { verbe: 'utiliser'; objet: ObjetTenu }
+  | { verbe: 'degainer'; armes: readonly ObjetTenu[] }
+  | { verbe: 'servirLaPiece' | 'quitterLaPiece'; piece: ObjetTenu }
+  | { verbe: 'courir'; cases: number; court?: true }
+  | { verbe: 'seDesengager'; voie: 'plusPetits' | 'couvert' }
+  | { verbe: 'seDesengager'; voie: 'fuite'; cible: Designe }
+  | { verbe: 'seDesengager'; voie: 'esquive'; cible: Designe; reussi: boolean }
+  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade'; cible: Designe }
+  | { verbe: 'percuter'; cible: Designe; deFront?: true }
+  | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
+  | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }
+  | { verbe: 'agirEnPremier'; rapide?: true }
+  | { verbe: 'franchir'; passage: 'escalade' | 'rebord' }
+  | { verbe: 'virerDeBord'; cap: Dir8 }
+  | { verbe: 'avancer'; cases: number; cap: Dir8 }
+  | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'refuserLeTribut' | 'abandonnerLaManche' }
+  | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
+  | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
+  | { verbe: 'sortir'; objet: ObjetTenu }
+  | { verbe: 'transmettre'; objet: ObjetTenu; a: Designe }
+  | { verbe: 'presenterLeBillet'; mode: TravelMode }
+  | { verbe: 'accorderLaRelache'; accordee: boolean }
+  | { verbe: 'renoncer'; dr: number }
+  /** `chanson` : `{ category: 'seaShanties', id }`. */
+  | { verbe: 'entonner'; chanson: CodexTarget }
+  /** `obstacle` : `{ category: 'riverPerils', id }`. */
+  | { verbe: 'deblayer'; obstacle: CodexTarget }
+  | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
+  | { verbe: 'annoncerLeNombre'; nombre: number }
+  | { verbe: 'viserLaRangee'; rangee: PlayerText }
+  | { verbe: 'menerLeCamp'; camp: Designe };
+
+/** L'entrée du geste `geste` que joue `acteur` (`null` : le groupe). */
+export const entreeDeGeste = (acteur: Designe | null, geste: GesteJoue): EntreeDuJournal => ({ sorte: 'geste', acteur, geste });
 
 /** L'entrée qui dit qu'une op, un Effet, un événement tiré ou une étape est resté sans objet, `nom` son sujet (le
  *  porteur, sinon le libellé du navire, de l'Effet ou de l'événement), rédigée par `humanizeSansObjet`. */
