@@ -803,6 +803,7 @@ export {
 } from './partyFlow';
 export {
   apercuDuHeros,
+  ID_D_APERCU,
   buildHero,
   especesOffertes,
   newDraft,

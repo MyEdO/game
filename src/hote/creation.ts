@@ -10,6 +10,7 @@ import {
   acquisDuBrouillon,
   apercuDuHeros,
   creationDuSiege,
+  ID_D_APERCU,
   etatCivilDuBrouillon,
   faitsDuProfil,
   ficheDuCombattant,
@@ -549,7 +550,7 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Paramete
   ];
 }
 
-/** Le héros que le brouillon `d` crée, ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ses PX
+/** Le héros que le brouillon `d` crée, à l'id de son aperçu (`ID_D_APERCU`, que `combattantDeLEcran` résout), ouvert à la page `page` : son nom (« Nouveau héros » tant qu'il n'en a pas), ses PX
  *  de création (`px`, `etatCivilDuBrouillon`), ce que
  *  chaque page jusqu'à elle a acquis (`acquisDuBrouillon`), en entité `acquis/<page>` nommée de sa page : ce qu'elle a
  *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
@@ -557,7 +558,7 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Paramete
  *  (`profilDuHeros`). */
 function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Parameters<typeof acquisDuBrouillon>[2]): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
-  return entite('heros', d.label || t('ecran.creation.creer'), [
+  return entite(ID_D_APERCU, d.label || t('ecran.creation.creer'), [
     puce('px', t('crea.vue.px'), String(civil.px)),
     ...acquisDuBrouillon(d, page, cat).map((a) => entite(`acquis/${a.page}`, t(`crea.page.${a.page}`), [
       ...(a.retenu ? [puce('valeur', retenuEnMots(a.retenu), null)] : []),
