@@ -294,8 +294,8 @@ type DonneeDeValeur =
   | { genre: 'yeux'; couleurs: CouleurEnVue[]; jet: JetDuPhysique | null }
   | { genre: 'cheveux'; couleur: CouleurEnVue | null; jet: JetDuPhysique | null };
 
-/** Le tirage d'un trait du physique : le dé de sa table, le total naturel de chaque jet (`jetsDuPhysique`). LDB 05
- *  l.701-768 */
+/** Le tirage d'un trait du physique : le dé de sa table, le total naturel de chaque jet (`jetsDuPhysique`).
+ *  LDB 05 l.701-768 */
 type JetDuPhysique = { de: DiceSpec; n: readonly number[] };
 
 /** Ce qu'un compteur règle (`Compteur`) : ce qu'il reste à répartir de son quota (`repartition`), la valeur qu'il fait

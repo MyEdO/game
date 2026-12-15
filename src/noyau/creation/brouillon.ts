@@ -196,8 +196,8 @@ export interface CreatorDraft
    *  ADE3 06 l.20 */
   entrepriseDeDepart?: EntrepriseDeDepart;
   // 6) Détails
-  /** Le total naturel des dés de chaque trait du physique tiré (`rollDraftDetails`) : absent avant le geste. LDB 05
-   *  l.701-768 */
+  /** Le total naturel des dés de chaque trait du physique tiré (`rollDraftDetails`) : absent avant le geste.
+   *  LDB 05 l.701-768 */
   jetsDuPhysique?: JetsDuPhysique;
   label: string;
   motivation: string;
