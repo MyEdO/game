@@ -9,6 +9,7 @@
 import {
   acquisDuBrouillon,
   apercuDuHeros,
+  catalogueDu,
   creationDuSiege,
   ID_D_APERCU,
   etatCivilDuBrouillon,
@@ -32,6 +33,7 @@ import {
   refusDEngagement,
   refusDOuvrirLaCreation,
   rubriquesDeLaPage,
+  type Catalogue,
   type CharKey,
   type DeDeTable,
   type Gain,
@@ -547,13 +549,13 @@ function retenuEnMots(r: NonNullable<ReturnType<typeof acquisDuBrouillon>[number
  *  Blessures en jauge, ses réserves de Points (`reservesDuPorteur`), son profil (`profilDeLaFiche`), ses Compétences par
  *  nom, chacune la valeur de son Test, qui ouvre son nom nu et sa spécialisation (`nomDeLaCompetence`), ses Talents
  *  (`talentsDeLaFiche`) ; rien avant sa carrière. */
-function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Parameters<typeof acquisDuBrouillon>[2]): Element[] {
+function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Catalogue): Element[] {
   const f = d.careerId ? ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat) : null;
   if (!f) return [];
   return [
     jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
     ...reservesDuPorteur(f.reserves, 'fiche'),
-    ...profilDeLaFiche(f),
+    ...profilDeLaFiche(f, cat),
     ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((c, i) => {
       const { nom, precision } = nomDeLaCompetence(c, cat);
       return { ...puce(`competence/${i}`, c.libelle, String(c.valeur)), page: entite(c.id, nom, precision ? [puce('specialisation', precision, null)] : []) };
@@ -568,7 +570,7 @@ function profilDuHeros(d: Parameters<typeof acquisDuBrouillon>[0], cat: Paramete
  *  retenu (`valeur`), son gain (`gain/<part>`) ; son état civil (`etatCivilDuBrouillon`) : son espèce, le Niveau de sa
  *  carrière et sa classe, son signe, son Statut et sa bourse une fois sa carrière choisie, son physique ; son profil
  *  (`profilDuHeros`). */
-function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Parameters<typeof acquisDuBrouillon>[2]): Entite {
+function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageDeCreation, cat: Catalogue): Entite {
   const civil = etatCivilDuBrouillon(d, cat);
   return entite(ID_D_APERCU, d.label || t('ecran.creation.creer'), [
     puce('px', t('crea.vue.px'), String(civil.px)),
@@ -661,7 +663,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
   const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDOuvrir, !!montree);
   if (!montree) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
-  const cat = etat.catalogue;
+  const cat = catalogueDu(etat);
   const { brouillon, entree } = enCours;
   const pages = pagesDeCreation(brouillon, cat);
   const rang = Math.max(0, c.page === null ? -1 : pages.indexOf(c.page));
