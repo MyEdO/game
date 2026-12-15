@@ -6,6 +6,7 @@ import {
   CHAR_LABELS,
   conditionLabel,
   exposureFirstFailChars,
+  findFallTable,
   SECOND_FAIL,
   libelleDeDifficulte,
   formatMoney,
@@ -99,7 +100,7 @@ const libelleDeLaSource = (s: SourceDuFait): PlayerText => (s.entite ? s.libelle
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, niveauDeCarriere: true, trainDeVie: true, gages: true, logement: true, mort: true, mortSuspendue: true, retrait: true, reserve: true, peche: true, possession: true, px: true, effet: true, planDInvention: true, psychologie: true, privation: true, sequelle: true, maladie: true, mutation: true, monture: true, dureeDeMaladie: true, aideMedicale: true, ivresse: true, localisation: false, prix: true, objet: true, jauge: true, equipage: true, chargement: true, amelioration: true, designation: true, chute: true,
 };
 
 /** Chaque réserve de Points, par le champ qu'elle écrit : son libellé, celui de la fiche, et l'id de son dessin au registre
@@ -770,6 +771,16 @@ function texteDObjet(f: FaitDObjet, name: string): string | null {
   return cle && t(cle, { name, objet: f.objet.nom });
 }
 
+/** La phrase d'une désignation : l'option d'un emplacement de carrière, le Sort d'un composant lié, la personne désignée
+ *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327 */
+function texteDeDesignation(d: Extract<FaitApplique, { genre: 'designation' }>['designe'], name: string, source: string | undefined): string {
+  switch (d.quoi) {
+    case 'creneau': return t('journal.designation.creneau', { name, label: 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent) });
+    case 'composant': return t('journal.designation.composant', { name, objet: d.objet.nom, spell: refLabel('spells', d.sort) });
+    case 'personne': return t('journal.designation.personne', { name, personne: d.personne.nom, src: nomDeSource({ label: source }) });
+  }
+}
+
 /** La phrase d'un fait : `name`, le nom de sa cible à sa naissance ; `lot`, ce qui applique son lot, dit par son nom
  *  (`nomDeSource`), et pour une Psychologie par le seul libellé que la donnée lui donne. `null` pour un genre muet
  *  (`GENRE_AVEC_LIGNE`) ou un objet sauvé par son dé. */
@@ -833,6 +844,9 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'maladie': return texteDeMaladie(f, name);
     case 'mutation': return t('journal.mutation', { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) });
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
+    case 'chute': return f.table
+      ? t('journal.chute.table', { name, m: f.valeur, table: findFallTable(f.table.id)?.label ?? f.table.id })
+      : t('journal.chute', { name, m: f.valeur });
     case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);
     case 'aideMedicale': return t('tra.medicalAid', { name });
     case 'ivresse': return texteDIvresse(f, name);
@@ -869,6 +883,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       role: f.role ? t('journal.equipage.role', { role: f.role.nom }) : '',
       solde: f.solde !== undefined ? t('journal.equipage.solde', { solde: formatMoney(fromBrass(f.solde)) }) : '',
     });
+    case 'designation': return texteDeDesignation(f.designe, name, source);
     case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
     case 'planDInvention': {
       const label = refLabel('trappings', { id: f.ouvrage });

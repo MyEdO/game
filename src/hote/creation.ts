@@ -16,6 +16,8 @@ import {
   charAbr,
   formatDice,
   formatMoney,
+  formuleDeRevenus,
+  libelleDuStatut,
   pagesAtteignables,
   pagesDeCreation,
   PARTS_DU_GAIN,
@@ -30,7 +32,7 @@ import {
   type RubriqueDeCreation,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { listeEt, t, type MsgKey } from '../i18n';
+import { deElide, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { RESERVES } from './journal';
 import {
@@ -137,7 +139,8 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
 }
 
 /** Un jet tombé : son libellé au dé de sa table, son résultat (les jets de carrière et leur second lancer, la bourse),
- *  son détail (les espèces, le signe, les faces de la bourse). */
+ *  son détail (les espèces, le signe, les faces de la bourse) ; la page du signe (`pageDuSigneTire`), de la bourse
+ *  (`pageDeLaBourse`). */
 function jetTombe(r: Rubrique<'jet'>): Jet {
   const j = r.jet;
   const [libelle, resultat, detail] = ((): [string, string, string | null] => {
@@ -152,8 +155,18 @@ function jetTombe(r: Rubrique<'jet'>): Jet {
       case 'bourse': return [t('crea.vue.bourse'), formatMoney(j.montant), j.faces.join(t('crea.vue.separateur'))];
     }
   })();
-  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle) : undefined;
+  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle) : j.tirage === 'bourse' ? pageDeLaBourse(j, libelle) : undefined;
   return { type: 'jet', id: r.id, ton: 'neutre', qui: null, combattant: null, libelle, cible: null, resultat, dr: null, verdict: null, modificateurs: [], detail, ...(page ? { page } : {}) };
+}
+
+/** La page de la bourse tombée `j`, nommée `libelle` : ses dés et leurs faces, le Statut qui les donne et la formule de
+ *  son gain par Standing. LDB 05 l.576-578 */
+function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>, libelle: string): Entite {
+  return entite('bourse', libelle, [
+    puce('de', formatDice(j.de), j.faces.join(t('crea.vue.separateur'))),
+    puce('statut', t('codex.fiche.statut'), libelleDuStatut(j.statut)),
+    ligne('formule', t('crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier) })),
+  ]);
 }
 
 /** La plage d'une variante au dé de sa table : son seul nombre, ou ses deux bornes. */
@@ -200,7 +213,7 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
     case 'reserves': return t(RESERVES[s.champ].libelle);
     case 'augmentation': return t('crea.vue.augmentation', { carac: charAbr(s.cle) });
     case 'competence': case 'talent': case 'dotation': return s.nom;
-    case 'specialite': return t('crea.vue.specialite', { nom: s.competence.nom });
+    case 'specialite': return t('crea.vue.specialite', { nom: deElide(s.competence.nom) });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
     case 'sorts': return t('crea.vue.sortsMineurs', { n: s.quota });
     case 'dotationsDuNiveauSuivant': return t('crea.vue.dotationsDuNiveauSuivant', { n: s.quota });
@@ -208,21 +221,43 @@ function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
   }
 }
 
+/** Une description en lignes, un paragraphe chacune (`texte/<k>`). */
+const paragraphes = (desc: string | null | undefined): Ligne[] => (desc ?? '').split('\n\n').filter(Boolean).map((x, i) => ligne(`texte/${i}`, x));
+
+type TalentEnVue = Extract<Rubrique<'choix'>['options'][number], { genre: 'talent' }>['talent'];
+
+/** La page d'id `id` du Talent `v` : son nom nu, sa spécialisation, le jet qui l'a tiré au dé de sa table, la note de sa
+ *  page, son Maxi, ses Tests, sa description, un paragraphe par ligne (`texte/<k>`). */
+function pageDuTalent(id: string, v: TalentEnVue, jet: { de: Parameters<typeof formatDice>[0]; n: number } | null = null): Entite {
+  return entite(id, v.nom, [
+    ...(v.precision ? [puce('specialisation', v.precision, null)] : []),
+    ...(jet ? [puce('de', formatDice(jet.de), String(jet.n))] : []),
+    ...(v.note ? [ligne('note', v.note)] : []),
+    puce('maxi', t('crea.vue.maxi'), v.maxi),
+    ...(v.tests ? [puce('tests', t('crea.vue.tests'), v.tests)] : []),
+    ...paragraphes(v.texte),
+  ]);
+}
+
 /** Le libellé d'une option et sa page : son nom ; ses Atouts, joints par une virgule ; son nombre ; un jet des dix 2d10,
- *  la Caractéristique qui le tient à sa page ; un palier de Compétence de race, signé ; une méthode et son gain, son nom
- *  et son gain à sa page ; la couleur unique des yeux. */
+ *  la Caractéristique qui le tient à sa page ; un palier de Compétence de race, signé, sa page d'id `palier/<n>` ; une méthode et son gain, son nom
+ *  et son gain à sa page ; un Talent, sa page (`pageDuTalent`) ; la couleur unique des yeux. */
 function libelleDOption(o: Rubrique<'choix'>['options'][number]): Pick<Bouton, 'libelle' | 'page'> {
   switch (o.genre) {
     case 'nom': return { libelle: o.nom, ...(o.gain ? { page: entite('option', o.nom, pucesDuGain(o.gain)) } : {}) };
     case 'atouts': return { libelle: o.atouts.map((a) => a.nom).join(', ') };
     case 'nombre': return { libelle: String(o.n) };
     case 'jet': return { libelle: String(o.n), page: entite('jet', String(o.n), [puce('carac', charAbr(o.tenuPar), null, CHAR_LABELS[o.tenuPar])]) };
-    case 'palier': return { libelle: o.n ? avecSigne(o.n) : '0' };
+    case 'palier': {
+      const libelle = o.n ? avecSigne(o.n) : '0';
+      return { libelle, page: entite(`palier/${o.n}`, libelle, []) };
+    }
     case 'methode': {
       const methode = t(`crea.vue.methode.${o.methode}`);
       const gain = libelleDuGain(o.gain);
       return { libelle: gain ? t('crea.vue.etSonGain', { nom: methode, gain }) : methode, page: entite('methode', methode, pucesDuGain(o.gain)) };
     }
+    case 'talent': return { libelle: o.nom, page: pageDuTalent('talent', o.talent) };
     case 'uneSeuleCouleur': return { libelle: t('crea.vue.uneSeuleCouleurDesYeux') };
   }
 }
@@ -281,25 +316,60 @@ function noteDuCompteur(s: Rubrique<'choix'>['sujet']): string | null {
   }
 }
 
-/** La page d'un compteur qui n'est pas une Caractéristique (une Augmentation, Destin, Résilience) : ce qu'il règle (la
- *  Caractéristique entière et son abréviation, sinon son libellé), la valeur qu'il fait, ce qu'il reste à répartir, sa
- *  note (`noteDuCompteur`). */
+/** La page d'un compteur qui n'est pas une Caractéristique (une Augmentation, Destin, Résilience, les sorts de Magie
+ *  mineure) : ce qu'il règle (la Caractéristique entière et son abréviation, sinon son libellé), la valeur qu'il fait
+ *  quand il en publie une, ce qu'il reste à répartir, sa note (`noteDuCompteur`). */
 function pageDuCompteur(r: Rubrique<'choix'>, libelle: string): Entite | undefined {
   const c = r.compteur;
-  if (!c || c.valeur === null || r.sujet?.genre === 'carac') return undefined;
+  if (!c || r.sujet?.genre === 'carac') return undefined;
   const augmentee = r.sujet?.genre === 'augmentation' ? r.sujet.cle : null;
   const note = noteDuCompteur(r.sujet);
   return entite(r.id, augmentee ? CHAR_LABELS[augmentee] : libelle, [
     ...(augmentee ? [puce('carac', charAbr(augmentee), null)] : []),
-    puce('valeur', libelle, String(c.valeur)),
+    ...(c.valeur === null ? [] : [puce('valeur', libelle, String(c.valeur))]),
     jauge('reste', t('crea.vue.aRepartir'), [c.reste, c.quota]),
     ...(note ? [ligne('note', note)] : []),
   ]);
 }
 
-/** La page d'un choix : celle de la Caractéristique qu'il règle, quand elle se compose, ou celle de son compteur. */
+type CompetenceEnVue = Extract<NonNullable<Rubrique<'choix'>['sujet']>, { genre: 'competence' }>['competence'];
+
+/** La page d'une Compétence `c` que règle le choix `r` : son nom nu, la Caractéristique qui la teste (son abréviation et
+ *  sa valeur), sa spécialisation, son Test, ses points d'espèce, la note de sa page ; chaque palier de l'espèce, ce qui
+ *  en est pris sur son quota (`palier/<n>`) ; pour un compteur, ce qu'il reste à répartir, ce dont le Test se compose (`sous` :
+ *  la Caractéristique entière, sa valeur, les Augmentations pressées), le plafond (la dernière option) et le palier de
+ *  l'espèce qui reste hors du barème ; ses spécialisations, la retenue pressée ; sa description, un paragraphe par
+ *  ligne (`texte/<k>`). */
+function pageDeLaCompetence(r: Rubrique<'choix'>, c: CompetenceEnVue): Entite {
+  const n = (o: Rubrique<'choix'>['options'][number] | undefined) => (o?.genre === 'nombre' ? o.n : 0);
+  const plafond = n(r.options[r.options.length - 1]);
+  const k = r.compteur;
+  return entite(r.id, c.nom, [
+    puce('carac', charAbr(c.carac), String(c.base), CHAR_LABELS[c.carac]),
+    ...(c.precision ? [puce('specialisation', c.precision, null)] : []),
+    puce('test', t('jet.test'), String(c.test)),
+    ...(c.espece ? [puce('espece', avecSigne(c.espece), null)] : []),
+    ...(c.note ? [ligne('note', c.note)] : []),
+    ...c.paliers.map((p) => jauge(`palier/${p.n}`, avecSigne(p.n), [p.pris, p.quota])),
+    ...(k
+      ? [jauge('reste', t('crea.vue.aRepartir'), [k.reste, k.quota]),
+          ligne('sous', t('crea.vue.testDeLaCompetence', { carac: CHAR_LABELS[c.carac], base: c.base, n: n(r.options.find((o) => o.choisie)), s: pluriel(n(r.options.find((o) => o.choisie))) })),
+          ligne('plafond', t('crea.vue.plafondParCompetence', { n: plafond })),
+          ...(c.horsDuPlafond ? [puce('horsDuPlafond', avecSigne(c.horsDuPlafond), t('crea.vue.especeHorsDuBareme', { quota: k.quota, plafond }))] : [])]
+      : []),
+    ...(c.specialisations.length
+      ? [{ type: 'choix', id: 'specialisations', ton: 'neutre', libelle: t('crea.vue.specialite', { nom: deElide(c.nom) }), focus: false, refus: null,
+          valeurs: c.specialisations.map((x, i) => bouton(`specialisations/${i}`, x.nom, null, null, x.retenue)) } satisfies Choix]
+      : []),
+    ...paragraphes(r.desc),
+  ]);
+}
+
+/** La page d'un choix : celle de la Caractéristique qu'il règle, quand elle se compose, celle de la Compétence, ou celle
+ *  de son compteur. */
 function pageDuChoix(r: Rubrique<'choix'>, libelle: string, faits: () => Puce[]): Entite | undefined {
   if (r.sujet?.genre === 'carac' && r.sujet.composition) return pageDeLaCarac(r.sujet.cle, r.sujet.composition, r.desc, faits, r.compteur);
+  if (r.sujet?.genre === 'competence') return pageDeLaCompetence(r, r.sujet.competence);
   return pageDuCompteur(r, libelle);
 }
 
@@ -346,6 +416,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[]): Puce {
     }
   })();
   const page = v.genre === 'signe' ? pageDuSigne(v, r.desc)
+    : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, v.jet)
     : v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc, faits)
     : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc, faits)
       : v.genre === 'blessures' ? pageDeLaColonne(r.id, detail!, t('crea.vue.calcule'), libelle, valeur, r.desc, faits) : undefined;

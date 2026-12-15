@@ -295,11 +295,11 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     expect(200 - par('h1').wounds.current).toBe(3 * 4 + 8 - BE);
     expect(hasCondition(par('h1'), 'a-terre'), 'perte (17) > BE (3), LDB 15 l.84').toBe(true);
     const j = banc.getState().journal;
-    const iChute = j.findIndex((e) => texteDe(e) === 'h1 — chute de 4 m.');
+    const iChute = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'chute');
     const iPerte = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === par('h1').id);
     const iTerre = j.findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'a-terre' && e.fait.cible === par('h1').id && e.fait.valeur === 1);
-    expect(iChute, JSON.stringify(j)).toBeGreaterThanOrEqual(0);
-    expect(iPerte, `le fait de la perte suit la ligne de chute : ${JSON.stringify(j)}`).toBe(iChute + 1);
+    expect(j[iChute], JSON.stringify(j)).toEqual({ sorte: 'fait', fait: { genre: 'chute', cible: 'h1', camp: 'groupe', valeur: 4 }, nom: 'h1', deFixe: true });
+    expect(iPerte, `le fait de la perte suit le fait de la chute : ${JSON.stringify(j)}`).toBe(iChute + 1);
     expect(j[iPerte], 'LDB 15 l.80').toEqual(expect.objectContaining({ fait: expect.objectContaining({ valeur: -17, mitigation: { pa: 'ignores', be: 'deduit' } }) }));
     expect(iTerre, `le fait d’À Terre suit la perte : ${JSON.stringify(j)}`).toBeGreaterThan(iPerte);
   });
@@ -1128,8 +1128,8 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     expect(apres.conditions?.some((c) => c.id === 'a-terre'), 'À Terre (LDB 15 l.80)').toBe(true);
   });
 
-  it('(G2) la ligne de chute n’HÉRITE pas du « dé fixé » du Test amont', () => {
-    // Le d100 du Test amont est POSÉ (99) ; les dés de la chute, eux, sont LANCÉS. La ligne de la chute
+  it('(G2) le fait de la chute n’HÉRITE pas du « dé fixé » du Test amont', () => {
+    // Le d100 du Test amont est POSÉ (99) ; les dés de la chute, eux, sont LANCÉS. Le fait de la chute
     // ne doit donc pas porter la mention — elle la portait, héritée du slot amont : mensonge d'affordance.
     const ott = marinPoste('ott', 'greement');
     monteLeCombat([ott]);
@@ -1137,9 +1137,9 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     ouvrirLaBande([ott], 'combat');
     raterLeTest();
     draineCascade(banc.getState); // les deux dés de chute sont LANCÉS, jamais posés
-    // La chute est jouée EN COMBAT : sa ligne se lit au journal de COMBAT (`combatLog.journaliser`),
+    // La chute est jouée EN COMBAT : son fait se lit au journal de COMBAT (`combatLog.journaliser`),
     // seule surface ouverte au joueur pendant un combat — pas au journal d'exploration.
-    const ligne = banc.getState().battle!.log.map((e) => e.entree).find((l) => texteDe(l).includes('chute de'));
+    const ligne = banc.getState().battle!.log.map((e) => e.entree).find((l) => l.sorte === 'fait' && l.fait.genre === 'chute');
     expect(ligne, 'la chute a bien été dite').toBeDefined();
     expect(ligne!.deFixe, 'aucun dé de LA CHUTE n’a été saisi : la provenance serait un mensonge').toBeUndefined();
   });

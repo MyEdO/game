@@ -52,7 +52,7 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { elanDe, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
-export { avecLeMontant, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
@@ -761,6 +761,7 @@ export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreA
 export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
+export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
 export { charAbr } from '../data';
 export { maniementDeLaForme } from './animation';

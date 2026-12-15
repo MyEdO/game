@@ -103,8 +103,9 @@ export type RosterImportResult = { entry: RosterEntry; retraits?: RetraitsDElaga
 
 /** Lit une chaîne `rosterExport` → `RosterEntry` sous le catalogue `cat` du jeu qui importe, ou une erreur EXPLICITE :
  *  un fichier illisible ou d'un autre `kind` est invalide, un export d'un autre format est d'un autre format, un
- *  brouillon que `cat` refuse est refusé de ce refus (`refusDuBrouillon`), puis de son édition (`refusDeLEdition`). Le héros est élagué de ce
- *  qu'`elaguerLePersiste` refuse sous `cat`, retrait rendu (#1463 LD.1). MyEdO/game#5218 */
+ *  brouillon d'une édition que `cat` refuse est refusé de son édition (`refusDeLEdition`), puis d'un refus de `cat`
+ *  (`refusDuBrouillon`). Le héros est élagué de ce
+ *  qu'`elaguerLePersiste` refuse sous `cat`, retrait rendu (#1463 LD.1). MyEdO/game#5218 ; #6168 */
 export function rosterImport(str: string, cat: Catalogue): RosterImportResult {
   let parsed: unknown;
   try {
@@ -116,7 +117,7 @@ export function rosterImport(str: string, cat: Catalogue): RosterImportResult {
   if (!doc || typeof doc !== 'object' || doc.kind !== EXPORT_KIND) return { error: t('picker.import.error') };
   if (doc.version !== FORMAT_EXPORT_HEROS) return { error: t('picker.import.error.autreFormat') };
   if (!doc.hero || typeof doc.hero.id !== 'string' || !doc.wealth || !doc.draft) return { error: t('picker.import.error') };
-  const refus = refusDuBrouillon(doc.draft, cat) ?? refusDeLEdition(doc.draft.procedure, cat);
+  const refus = refusDeLEdition(doc.draft.procedure, cat) ?? refusDuBrouillon(doc.draft, cat);
   if (refus) return { error: refus };
   const { porteurs: [hero], retraits } = elaguerLePersiste({ porteurs: [doc.hero] }, cat);
   return { entry: { hero: { ...hero, id: doc.hero.id }, wealth: doc.wealth, draft: doc.draft }, ...(rienDElague(retraits) ? {} : { retraits }) };

@@ -52,7 +52,7 @@ import {
 } from './vueDeLaCreation';
 import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { collectionDuCatalogue, entreeDe, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
 import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -96,7 +96,7 @@ const du = <G extends RubriqueDeCreation['genre']>(r: RubriqueDeCreation[], id: 
   return x as Genre<G>;
 };
 /** Le nom d'une option, `null` quand elle n'en porte pas. */
-const nomDe = (o: ReturnType<typeof options>[number]): string | null => (o.genre === 'nom' ? o.nom : null);
+const nomDe = (o: ReturnType<typeof options>[number]): string | null => (o.genre === 'nom' || o.genre === 'talent' ? o.nom : null);
 /** Les Atouts d'une option, `null` quand elle n'en porte pas. */
 const atoutsDe = (o: ReturnType<typeof options>[number]) => (o.genre === 'atouts' ? o.atouts : null);
 /** Le nombre d'une option, `null` quand elle n'en porte pas. */
@@ -315,11 +315,12 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
   const offertes = (d: CreatorDraft, cat = catDeBase) => carrieresOffertes(d, cat).map((c) => c.id).sort();
   const brouillon = (speciesId: string, swap: boolean) => withCoastalSwap(withSpecies(newDraft(1, cat), speciesId), swap);
 
-  it('par espèce, quelle que soit la bascule : les tirées sous l’un ou l’autre remplacement que leurs `races` n’excluent pas, et toute carrière dont les `races` portent la sienne', () => {
+  it('par espèce, quelle que soit la bascule : celles de l’édition de la partie, tirées sous l’un ou l’autre remplacement ou dont les `races` portent la sienne (CRB 102 l.19 ; #6168)', () => {
     for (const sp of species) {
       const table = new Set([false, true].flatMap((swap) => tirees(brouillon(sp.id, swap))));
       const attendues = collectionDuCatalogue('careers', catDeBase)
-        .filter((c) => ouvertParSaRegle(c, catDeBase) && (c.races ? c.races.includes(sp.refChar) : table.has(c.id))).map((c) => c.id).sort();
+        .filter((c) => ouvertParSaRegle(c, catDeBase) && offertASonEdition(c, coeurDeLaPartie(catDeBase), catDeBase)
+          && (c.races?.includes(sp.refChar) || table.has(c.id))).map((c) => c.id).sort();
       for (const swap of [false, true]) {
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(attendues);
         expect(offertes(brouillon(sp.id, swap)), `${sp.id} swap=${swap}`).toEqual(expect.arrayContaining(tirees(brouillon(sp.id, swap))));
@@ -458,17 +459,18 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(du(chars, 'destin', 'choix').sujet).toEqual({ genre: 'reserves', champ: 'fate', espece: { nom: dataLabel(sp.label), destin: sp.fate!.fate, resilience: sp.fate!.resilience } });
     const palier = du(rubriquesDeLaPage(d, 'skills.race', undefined, cat), 'palier/0', 'choix');
     const [ref] = speciesSkillRefs(d, cat);
-    expect(palier.sujet).toEqual({ genre: 'competence', id: ref.id, spec: ref.spec, nom: advancementLabel('skills', ref, cat) });
+    expect(palier.sujet).toEqual({ genre: 'competence', id: ref.id, spec: ref.spec, nom: advancementLabel('skills', ref, cat), competence: expect.objectContaining({ note: dataLabel(sp.label) }) });
     expect(palier.options.map((o) => o.genre === 'palier' && o.n)).toEqual([0, 3, 5]);
     const reparti = du(rubriquesDeLaPage(apresLeGeste(d, du(chars, 'methode', 'choix').options[2].geste, cat), 'chars', undefined, cat), 'carac/force', 'choix');
     expect(reparti.sujet).toMatchObject({ genre: 'carac', cle: 'force', composition: { porte: { points: expect.any(Number) } } });
   });
 
-  it('la bourse : son montant en Money et les faces de ses dés', () => {
+  it('la bourse : son montant en Money, les faces de ses dés, autant que les dés du Statut du niveau 1 (LDB 05 l.576-578)', () => {
     const d = rollDraftWealth(soldat());
     const { montant, faces } = draftWealth(d, undefined, cat);
     expect(faces.length).toBeGreaterThan(0);
-    expect(du(rubriquesDeLaPage(d, 'trappings', undefined, cat), 'bourse', 'jet').jet).toEqual({ tirage: 'bourse', montant, faces });
+    const { jet } = du(rubriquesDeLaPage(d, 'trappings', undefined, cat), 'bourse', 'jet');
+    expect(jet).toMatchObject({ tirage: 'bourse', montant, faces, statut: draftLevel(d, 1, cat)!.status, de: { n: faces.length, sides: 10 } });
   });
 
   it('l’âge en années, la taille en centimètres, les couleurs par leur cellule ; sans taille, pas de rubrique de taille', () => {
@@ -484,13 +486,13 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
   it('les Talents par id et spécialisation : acquis, tiré en double et sa relance', () => {
     const s = soldat();
     const [acquis] = speciesTalentFixedEntries(s, cat);
-    expect(donnee(rubriquesDeLaPage(s, 'skills.talents', undefined, cat), 'acquis/0')).toEqual({ genre: 'talent', id: acquis.id, spec: acquis.spec, nom: refLabel('talents', acquis, undefined, cat), etat: null });
+    expect(donnee(rubriquesDeLaPage(s, 'skills.talents', undefined, cat), 'acquis/0')).toEqual({ genre: 'talent', id: acquis.id, spec: acquis.spec, nom: refLabel('talents', acquis, undefined, cat), etat: null, talent: expect.objectContaining({ note: dataLabel(draftSpecies(s, cat)!.label) }), jet: null });
     const tire = rollDraftTalents(soldat(1));
     const double = speciesTalentRandomDrawn(tire, cat).find((x) => x.doublon);
     if (!double) throw new Error('la graine 1 doit tirer un Talent en double');
     const page = rubriquesDeLaPage(tire, 'skills.talents', undefined, cat);
     const talent = { id: double.ref.id, nom: refLabel('talents', { id: double.ref.id }, undefined, cat) };
-    expect(donnee(page, `tire/${double.adresse}`)).toEqual({ genre: 'talent', ...talent, etat: double.auMaxi ? 'auMaxi' : 'dejaPossede' });
+    expect(donnee(page, `tire/${double.adresse}`)).toEqual({ genre: 'talent', ...talent, etat: double.auMaxi ? 'auMaxi' : 'dejaPossede', talent: expect.objectContaining({ nom: talent.nom }), jet: { de: double.de, n: double.jet } });
     expect(du(page, `relance/${double.adresse}`, 'geste').donnees).toEqual({ genre: 'relanceDeTalent', talent });
   });
 

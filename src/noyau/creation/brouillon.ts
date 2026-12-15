@@ -47,6 +47,7 @@ import { listeEt, t } from '../../i18n';
 import {
   createHero,
   resolveSpeciesTalentsDetail,
+  type TalentDEspece,
   competencesDeCarriere,
   repartitionDeCarriere,
   speciesSkillDefaults,
@@ -482,11 +483,13 @@ const JETS_DE_CARRIERE_A_BONUS = 3;
 /** Le brouillon `d` et son `jet` de carrière (`carriereAuJet`, sa colonne avec ou sans les Côtiers) : le premier engage
  *  sa carrière, les deux de plus s'offrent au choix, une relance libre engage la sienne. LDB 05 l.210-212 ; MDG 09 l.9 */
 export function avecLeJetDeCarriere(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const r = carriereAuJet(garanti(draftSpecies(d, cat), d.seed, 'espèce du jet de carrière'), d.coastalSwap, jet, cat);
+  const sp = garanti(draftSpecies(d, cat), d.seed, 'espèce du jet de carrière');
+  const r = carriereAuJet(sp, d.coastalSwap, jet, cat);
   const careerRolls = [...d.careerRolls, r];
   // LDB 05 l.211
   if (careerRolls.length > 1 && careerRolls.length <= JETS_DE_CARRIERE_A_BONUS) return { ...d, careerRolls };
-  return withCareer({ ...d, careerRolls }, r.id);
+  // CRB 013 l.9-13
+  return withCareer({ ...d, careerRolls }, offreDuJet(sp, r, cat)[0]);
 }
 /** La variante de la carrière du jet `i` de `d` que son second lancer tirerait (`varianteDe`) : aucune si ce jet l'a
  *  déjà fait, ou si sa carrière n'en a pas pour l'espèce. AA 02 l.109-113 ; VDM 03 l.17-19 */
@@ -745,19 +748,11 @@ export function speciesTalentRandomTables(d: CreatorDraft, cat: Catalogue = cata
 export function speciesTalentRandomCount(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
   return speciesTalentRandomTables(d, cat).reduce((n, a) => n + a.pick, 0);
 }
-/** Un Talent tiré (`TalentDEspece.tirage`) ; `auMaxi` : doublon dont le Maxi est déjà atteint
- *  (LDB 10 l.18), sans effet s'il est gardé ; `utilisations` : le pool de `rollRandomTalent`
- *  (`specPoolOf`, LDB 10 l.17), vide quand la table fixe la spécialisation (CRB 006 l.35) ; `utilisationChoisie` :
- *  `randomSpecPicks[adresse]` s'il est de ce pool. */
-export interface TirageDeTalent {
-  ref: RefDesignee;
-  adresse: AdresseDeCreation;
-  rang: number;
-  doublon: boolean;
-  auMaxi: boolean;
-  utilisations: string[];
-  utilisationChoisie: string | null;
-}
+/** Un Talent tiré (`TalentDEspece.tirage` : son adresse, son rang, le dé de sa table et le jet qui l'a tiré) ;
+ *  `auMaxi` : doublon dont le Maxi est déjà atteint (LDB 10 l.18), sans effet s'il est gardé ; `utilisations` : le pool
+ *  de `rollRandomTalent` (`specPoolOf`, LDB 10 l.17), vide quand la table fixe la spécialisation (CRB 006 l.35) ;
+ *  `utilisationChoisie` : `randomSpecPicks[adresse]` s'il est de ce pool. */
+export type TirageDeTalent = NonNullable<TalentDEspece['tirage']> & { ref: RefDesignee; auMaxi: boolean; utilisationChoisie: string | null };
 /** Les Talents tirés (LDB 05 l.484, l.514-531), tels que le geste 5c les découvre — VIDE tant que le
  *  joueur n'a pas tiré (#393 agentivité). Utilisation : `withRandomTalentSpec` ; relance : `rerollDraftTalent`. */
 export function speciesTalentRandomDrawn(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TirageDeTalent[] {

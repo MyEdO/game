@@ -11,6 +11,7 @@ import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProg
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
 import { t } from '../i18n';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
+import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
 import type { ButDeCampagne } from '../engine/journal';
@@ -57,19 +58,20 @@ export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<Id
 
 /** Ce qui refuse la recrue `r` sous `cat` : sa fiche refusée (`refusDeLaFiche`) ; carrière, espèce ou plan inconnus,
  *  carrière qu'aucune espèce n'offre ou que son espèce n'offre pas sous la procédure de création du catalogue branché
- *  (`especesQuiOffrent`), plan d'une autre carrière, budget refusé
- *  (`refusDuBudget`) ; `null` si elle est admise. */
+ *  (`especesQuiOffrent`), sa carrière et celle de son plan lues sous l'édition de la partie (`carriereSousLEdition`), plan
+ *  d'une autre carrière, budget refusé (`refusDuBudget`) ; `null` si elle est admise. #1816 */
 function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | null {
   if ('fiche' in r) return refusDeLaFiche(r.fiche, cat);
   if (!entreeDe('careers', r.carriere, cat)) return t('profil.carriereInconnue', { carriere: r.carriere });
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
-  const offrent = especesQuiOffrent(newDraft(0, cat), r.carriere, cat);
+  const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
+  const offrent = especesQuiOffrent(newDraft(0, cat), carriere, cat);
   if (r.espece === undefined && offrent.length === 0) return t('profil.aucuneEspece', { carriere: r.carriere });
   if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return t('profil.especeSansCarriere', { espece: r.espece, carriere: r.carriere });
   if (r.plan !== undefined) {
     const plan = entreeDe('plansDeCarriere', r.plan, cat);
     if (!plan) return t('profil.planInconnu', { plan: r.plan });
-    if (plan.carriere.id !== r.carriere) return t('profil.planHorsCarriere', { plan: r.plan, carriere: r.carriere });
+    if (carriereSousLEdition(plan.carriere.id, cat) !== carriere) return t('profil.planHorsCarriere', { plan: r.plan, carriere: r.carriere });
   }
   const refus = refusDuBudget(r.budget);
   return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus });

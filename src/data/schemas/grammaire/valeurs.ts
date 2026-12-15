@@ -108,7 +108,8 @@ export function enumNomme<const V extends Readonly<Record<string, string>>>(
 }
 
 /** Un cœur de règles : celui d'une partie (`coeurDeLaPartie`), d'un livre (`books.coeur`), d'une règle optionnelle
- *  (`reglesOptionnelles.coeur`) ou d'une variante (`variantWhenSchema`). #1816 #6161 */
+ *  (`reglesOptionnelles.coeur`), d'une carrière (`careers.coeur`) ou d'une variante (`variantWhenSchema`). #1816 #6161
+ *  #6168 */
 export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' });
 
 /** La famille d'un engin qu'une règle lit (`siege-engines.json` `famille`, op `removeShipPoste`). MDG 12 l.385, l.393 */

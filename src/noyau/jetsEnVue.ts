@@ -91,6 +91,7 @@ import {
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
+  type FaitDeDesignation,
   type FaitDeJauge,
   type FaitDeNiveauDeCarriere,
   type IssueDeMaladie,
@@ -100,6 +101,7 @@ import {
   type OpAppliquee,
   type PrixDuNegoce,
   type RaisonDEquipage,
+  type FaitDeChute,
 } from '../engine/faits';
 import type { SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
@@ -471,6 +473,16 @@ export interface DetailDAmelioration {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327
+ */
+export interface DetailDeDesignation {
+  /** Ce que la cible désigne : l'option d'un emplacement de carrière (`creneau`, sa Compétence ou son Talent), le Sort
+   *  qu'un composant sert (`composant`, l'objet et son Sort), ou la personne envers qui un effet est tenu (`personne`). */
+  designe: FaitDeDesignation['designe'];
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
@@ -485,6 +497,16 @@ export interface DetailDEquipage {
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre. */
   solde?: number;
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.684
+ */
+export interface DetailDeChute {
+  /** La table de hauteur de chute d'où vient la hauteur (`ship-criticals.json#tablesDeChute`), absente pour une hauteur
+   *  donnée en mètres. */
+  table?: FaitDeChute['table'];
 }
 
 /**
@@ -555,7 +577,11 @@ export type DetailDeConsequence =
   /** Genre `chargement`. */
   | DetailDeChargement
   /** Genre `amelioration`. */
-  | DetailDAmelioration;
+  | DetailDAmelioration
+  /** Genre `designation`. */
+  | DetailDeDesignation
+  /** Genre `chute`. */
+  | DetailDeChute;
 
 /**
  * @contrat Vue
@@ -566,7 +592,8 @@ export type DetailDeConsequence =
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `peche`, `reserve`, `argent`, `standing`,
    *  `niveauDeCarriere`, `trainDeVie`, `gages`, `logement`, `mort`, `retrait`, `localisation`, `prix`, `objet`, `possession`, `px`, `effet`,
-   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale` ou `ivresse`. */
+   *  `planDInvention`, `psychologie`, `privation`, `sequelle`, `maladie`, `mutation`, `monture`, `dureeDeMaladie`, `aideMedicale`, `ivresse`
+   *  ou `chute`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, Points de Péché, Points d'une réserve, sous de cuivre, Point de Standing perçu,
    *  −1 d'un Niveau de carrière perdu,
@@ -576,7 +603,7 @@ export interface ConsequenceEnVue {
    *  où il tombe ou d'un trauma subi et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
-   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté), ou l'id de ce que la
+   *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté, mètres d'une chute), ou l'id de ce que la
    *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

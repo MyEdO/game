@@ -213,6 +213,17 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
   });
 });
 
+describe('le journal rédige la chute (LDB 15 l.80 ; MDG 13 l.684)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  it('sa hauteur, et la table d’où elle vient', () => {
+    const table = garanti(jeuDesCritiquesMaritimes(catalogueDuProcessus()).tablesDeChute?.[0], 'chute', 'table de hauteur');
+    expect([
+      redigerLEntree(entreeDeFait(heros(), { genre: 'chute', ...sur, valeur: 4 })),
+      redigerLEntree(entreeDeFait(heros(), { genre: 'chute', ...sur, valeur: 6, table: { id: table.id } })),
+    ]).toEqual(['Cobaye chute de 4\u00a0m.', `Cobaye chute de 6\u00a0m (${table.label}).`]);
+  });
+});
+
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
 const campDe = (characteristic: CharKey, extra: Partial<Pick<CampDuJet, 'nom' | 'sujet' | 'roll' | 'cible' | 'dr'>> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
   ({ ...campDuJet(fixtureText('Brawn'), { teste: { characteristic }, difficulte }, { roll: 45, target: 60, success: true, sl: 2 }), ...extra });
@@ -810,6 +821,22 @@ describe('le journal rédige la Faveur par son issue, le Niveau de carrière per
       'Cobaye regagne un Standing perdu aux devoirs de son rang (Bronze 2).'],
   ])('%s', (_cas, e, texte) => {
     expect(redigerLEntree(e)).toBe(texte);
+  });
+});
+
+describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327)', () => {
+  const sur = { cible: 'h', camp: 'groupe' } as const;
+  it.each<[string, FaitApplique, string]>([
+    ['l’emplacement de Compétence', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', competence: { id: 'competence-du-banc' } } },
+      "Cobaye : « competence-du-banc » devient le choix de carrière de l'emplacement."],
+    ['l’emplacement de Talent', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'creneau', talent: { id: 'talent-du-banc' } } },
+      "Cobaye : « talent-du-banc » devient le choix de carrière de l'emplacement."],
+    ['le composant lié', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'sort-du-banc' } } },
+      'Cobaye lie Racine du banc à sort-du-banc.'],
+    ['la personne', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
+      'Source du banc : Grogne est la personne désignée pour Cobaye.'],
+  ])('%s', (_cas, f, texte) => {
+    expect(redigerLEntree(entreeDeFait(heros(), f, { libelle: fixtureText('Source du banc') }))).toBe(texte);
   });
 });
 
