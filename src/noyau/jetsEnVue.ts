@@ -92,6 +92,7 @@ import {
   type FaitApplique,
   type FaitDeChargement,
   type FaitDeJauge,
+  type IssueDeMaladie,
   type IssueDObjet,
   type MitigationDesBlessures,
   type ObjetTenu,
@@ -368,6 +369,14 @@ export interface DetailDeSequelle {
 export interface DetailDeMaladie {
   /** L'id de la maladie (`maladies.json`). */
   id: string;
+  /** Genre `maladie` : ce qui lui arrive, `contractee`, `declaree`, `gangrene`, `guerie`, `aggravee` ou `muee`. LDB 20 l.10-14 */
+  issue?: IssueDeMaladie['issue'];
+  /** Les échecs cumulés d'une Gangrène. LDB 20 l.176 */
+  echecs?: number;
+  /** La Localisation perdue à la Gangrène. LDB 20 l.176 */
+  perdue?: true;
+  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.200 ; EDOC 08 l.122 */
+  vers?: string;
 }
 
 /**
