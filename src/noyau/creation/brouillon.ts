@@ -702,7 +702,7 @@ export function withStarTalentSpec(d: CreatorDraft, k: number, spec: string): Cr
 // ── 4) Compétences & Talents ──
 /** Talents d'espèce résolus (choix appliqués, tirages aléatoires FIGÉS par le seed) — les TIRÉS AU
  *  D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé (`talentsRolled`, #393). */
-function resolvedSpeciesTalents(d: CreatorDraft, cat: Catalogue): RefDesignee[] {
+export function resolvedSpeciesTalents(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
   const sp = draftSpecies(d, cat);
   return sp ? resolveSpeciesTalentsDetail(sp, d, cat).map((t) => t.ref) : [];
 }
