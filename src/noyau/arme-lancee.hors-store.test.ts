@@ -9,7 +9,7 @@ import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { demiDistance, scatter } from '../engine/scatter';
 import { resolveRanged, type AttackResult } from '../engine/combat';
 import { deMin } from '../engine/dice.testkit';
-import { findTrappingById, findCreatureById, findSpellById } from '../data';
+import { findTrappingById, findCreatureById, findSpellById, type SpellData } from '../data';
 import type { CastResult } from '../engine/magic';
 import { effectiveRange, effectiveWeaponDamage } from '../engine/weaponDamage';
 import { t as tr } from '../i18n';
@@ -20,7 +20,8 @@ import { garanti } from '../lib/garanti';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { FIN, MANQUE_DE_TEST, estUneFinDEffet } from '../engine/journal.testkit';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -201,6 +202,30 @@ function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
   applyCast(banc.getState, banc.setState, a, [e], findSpellById(FLAMME)!, incantee, false);
   return banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];
 }
+
+/** Un Sort de fixture qui conjure une arme de jet. LRCC 23 l.69 */
+const ARME_CONJUREE = sortDeTest('arme-conjuree-6926', {
+  label: 'Arme conjurée (fixture)', range: { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' }, target: { kind: 'count', n: 1 },
+  duration: { kind: 'clock', value: 1, unit: 'hours' },
+  effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantWeapon', label: 'Arme conjurée (fixture)', damage: { bonusOf: 'force-mentale' }, plusBF: true, subType: { id: 'lancer' }, range: { charOf: 'force-mentale' } }] } }] },
+});
+poserLesSorts(ARME_CONJUREE);
+
+describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, chaque fin attribuée à son porteur (LRCC 23 l.69 ; #6926)', () => {
+  it('C4c : le lanceur et l’allié qui porte le même Sort disent chacun sa fin', () => {
+    const allie = { ...cible(), id: 'b1', kind: 'heros', pos: { x: 2, y: 9 } } as Combatant;
+    poserLaBataille([mage(), cible(), allie]);
+    const [a, e, b] = banc.getState().battle!.combatants;
+    applyCast(banc.getState, banc.setState, a, [e], ARME_CONJUREE as SpellData, incantee, false);
+    const arme = banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];
+    const SRC = { kind: 'sort', id: ARME_CONJUREE.id } as const;
+    b.activeEffects = [{ label: ARME_CONJUREE.label, source: SRC, bonus: 0, duration: { scale: 'rounds', left: 3 }, spell: { spellId: ARME_CONJUREE.id, ni: 0, casterId: a.id, label: ARME_CONJUREE.label } }];
+    const l0 = banc.getState().battle!.log.length;
+    lancer(a, e, arme, true);
+    const fins = banc.getState().battle!.log.slice(l0).filter((x) => estUneFinDEffet(x.entree));
+    expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, SRC)], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
+  });
+});
 
 describe('Flamme fantomatique : une arme de jet conjurée (LRCC 23 l.59-69)', () => {
   it('le lanceur tient une arme à distance du Groupe Lancer, Dégâts BF+BFM, Portée FM mètres, et éclaire comme une torche', () => {

@@ -30,6 +30,7 @@ import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import {
+  avecLaCompagnie,
   compagnieParId,
   compagnieTenante,
   effectifDeLaCompagnie,
@@ -94,14 +95,12 @@ export type RencontreDuTour = ({ lieu: RefDeLieu } | { route: IdDeRoute; minute:
 export interface MotifDeLIA { but: ButDeCampagne; cible: RefDeLieu }
 
 /** Le tour de campagne : son numéro, son début (`gameTime`), la graine de reprise du tirage à son ouverture, les ordres
- *  donnés et le motif de ceux que l'IA a donnés (`motifs`, MyEdO/game#5956), les marches en cours et les rencontres
- *  révélées. `rencontres` non vide : le tour est révélé et les attend ; vide : il attend ses ordres. */
+ *  donnés, les marches en cours et les rencontres révélées. `rencontres` non vide : le tour est révélé et les attend ; vide : il attend ses ordres. */
 export interface TourDeCampagne {
   numero: number;
   debut: number;
   graine: number;
   ordres: Partial<Record<IdDeCompagnie, OrdreDeCampagne>>;
-  motifs: Partial<Record<IdDeCompagnie, MotifDeLIA>>;
   readonly trajets: Readonly<Partial<Record<IdDeCompagnie, TrajetDuTour>>>;
   rencontres: RencontreDuTour[];
 }
@@ -123,7 +122,7 @@ const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 /** Le tour 1 d'une partie neuve ouverte à la minute `debut` aux dés de la graine `graineDeLaPartie` : sa graine est la
  *  graine de reprise du tirage à l'ouverture (`RNGAGraine.graine`). */
 export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCampagne =>
-  ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, motifs: {}, trajets: {}, rencontres: [] });
+  ({ numero: 1, debut, graine: makeRNG(graineDeLaPartie).graine(), ordres: {}, trajets: {}, rencontres: [] });
 
 /** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
  *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu qui manque aux scènes de la partie ou ne porte pas la
@@ -424,8 +423,10 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  refuge atteint. Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Un repli n'entre dans aucun lieu
- *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Aucun dé. PUR. MyEdO/game#5956, MyEdO/game#5959,
- *  MyEdO/game#6081, MyEdO/game#6112 */
+ *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
+ *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
+ *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Aucun dé. PUR. MyEdO/game#5956,
+ *  MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -438,7 +439,9 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   };
   type Chemins = ReturnType<typeof chemins>;
   const forces = forcesHostiles(s, c!);
+  const garde = c!.pilotage!.motif;
   const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>) => {
+    if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && CANDIDATS[garde.but](s, c!, lieux, forces).includes(garde.cible.lieu)) return { motif: garde };
     let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
     for (const but of BUTS_DE_CAMPAGNE) {
       const poids = buts[but] ?? 0;
@@ -696,7 +699,8 @@ const avecLeTour = (set: Set, changer: (tour: TourDeCampagne) => TourDeCampagne)
   set((s: Jeu) => ({ tourDeCampagne: s.tourDeCampagne && changer(s.tourDeCampagne) }));
 
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet donne le sien par `jouerPourLIA` et le verbe
- *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`), et son motif s'écrit aux motifs du tour (`ordreDeLIA`). */
+ *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`), et son motif (`ordreDeLIA`) devient le motif gardé de son
+ *  pilotage (`Compagnie.pilotage.motif`), retiré sans motif. MyEdO/game#7013 */
 function donnerLesOrdresDeLIA(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -704,7 +708,10 @@ function donnerLesOrdresDeLIA(get: Get, set: Set): void {
     const { ordre, motif } = ordreDeLIA(s, id);
     if (refusDOrdonner(s, id, ordre) !== null) continue;
     jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
-    if (motif) avecLeTour(set, (tour) => ({ ...tour, motifs: { ...tour.motifs, [id]: motif } }));
+    set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
+      const { motif: _garde, ...pilotage } = c.pilotage!;
+      return { ...c, pilotage: motif ? { ...pilotage, motif } : pilotage };
+    }) }));
   }
 }
 
@@ -715,7 +722,7 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
   get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
 }
 
-/** Étape 2 : chaque ordre révélé s'écrit au journal, avec son motif (`motifs`) ; chaque compagnie qui tient se met au travail si elle est sans le
+/** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ; chaque compagnie qui tient se met au travail si elle est sans le
  *  sou (`seMettreAuTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
  *  `refusDeResoudreLeTour` et `refusDOrdonner` garantissent le plan et le paiement) par sa cotisation (`payFromGroup`), un
  *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
@@ -724,10 +731,10 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
-    const { numero, debut, ordres, motifs } = s.tourDeCampagne!;
+    const { numero, debut, ordres } = s.tourDeCampagne!;
     const ordre = ordres[id];
     if (!ordre) continue;
-    const motif = motifs[id];
+    const motif = compagnieParId(s, id)?.pilotage?.motif;
     journaliser(get, {
       genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers),
       ...(motif ? { but: motif.but, cible: designeLeLieu(s, motif.cible) } : {}),
@@ -870,12 +877,12 @@ function leverLesCompagnies(get: Get, set: Set): void {
 
 /** Étape 6, la clôture du tour : les compagnies que la mort a vidées dissoutes
  *  (`dissoudreLesCompagniesVideesParLaMort`), puis les levées échues (`leverLesCompagnies`), numéro suivant, début à
- *  `gameTime`, ordres et motifs vidés, graine de reprise du tirage. */
+ *  `gameTime`, ordres vidés, graine de reprise du tirage. */
 function cloreLeTour(get: Get, set: Set): void {
   dissoudreLesCompagniesVideesParLaMort(get, set);
   leverLesCompagnies(get, set);
   const numero = get().tourDeCampagne!.numero;
-  avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {}, motifs: {} }));
+  avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
   journaliser(get, { genre: 'cloture', numero });
 }
 
@@ -933,7 +940,7 @@ export function partieDeLaRencontre(monde: SaveGame): SaveGame {
     data: {
       ...data, scene: null, party, journal: [], compagnies,
       possessions: data.possessions.filter((p) => membres.has(p.ownerId)),
-      tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), motifs: deLaRencontre(tour.motifs), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
+      tourDeCampagne: { ...tour, ordres: deLaRencontre(tour.ordres), trajets: deLaRencontre(tour.trajets), rencontres: [rencontre] },
     },
     tirage: ('lieu' in rencontre ? fluxDerive(tour.graine, tour.numero, cleDuNoeud(rencontre.lieu)) : fluxDerive(tour.graine, tour.numero, 'en-chemin', rencontre.route, rencontre.minute)).graine(),
   };

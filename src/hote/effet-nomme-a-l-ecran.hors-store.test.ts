@@ -27,7 +27,7 @@ const effetsDu = (cas: (typeof MATRICE_DES_OPS_POSEES)[number]) => {
 describe('l’op posée se rédige par le Codex', () => {
   it.each(MATRICE_DES_OPS_POSEES.map((cas) => [cas.nom, cas] as const))('%s : sa phrase dit la rédaction Codex de son op', (_nom, cas) => {
     for (const e of effetsDu(cas)) {
-      if (e.sorte !== 'fait' || e.fait.genre !== 'effet') throw new Error('fait `effet` attendu');
+      if (e.sorte !== 'fait' || e.fait.genre !== 'effet' || !('op' in e.fait)) throw new Error('fait `effet` d’une op attendu');
       const phrase = redigerLEntree(e);
       if (e.fait.valeur > 0) expect(phrase).toContain(humanizeOp(e.fait.op));
       expect(phrase).toContain('Aldric');
@@ -59,7 +59,7 @@ describe('l’op posée se rédige par le Codex', () => {
     ]);
     expect(porteur.traits).toEqual([{ id: 'peur', value: 2 }]);
     const levee = faitsDe(sortie).find((f) => f.genre === 'effet' && f.valeur === -1)!;
-    if (levee.genre !== 'effet') throw new Error('fait `effet` attendu');
+    if (levee.genre !== 'effet' || !('op' in levee)) throw new Error('fait `effet` d’une op attendu');
     const rangee = opRow(levee.op);
     expect(rangee.t === 'ref' ? [rangee.show, '−1'] : rangee).toEqual(['Peur 1', '−1']);
   });
@@ -82,7 +82,7 @@ describe('l’op posée se rédige par le Codex', () => {
       const corps = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
       const puces = corps.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('incantationImparfaite/effet/'));
       expect(puces.map((p) => [p.id, p.libelle, p.valeur, p.detail])).toEqual(faits.map((f, i) => {
-        if (f.genre !== 'effet') throw new Error('fait `effet` attendu');
+        if (f.genre !== 'effet' || !('op' in f)) throw new Error('fait `effet` d’une op attendu');
         const rangee = opRow(f.op);
         if (f.valeur === -1) return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), '−1', null];
         return [`incantationImparfaite/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : rangee.text, rangee.t === 'ref' ? rangee.badge ?? null : null, f.arme?.nom ?? null];

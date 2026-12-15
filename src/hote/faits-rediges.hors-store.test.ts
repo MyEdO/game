@@ -284,6 +284,31 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
   });
 });
 
+/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.311 */
+describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)', () => {
+  const effetActif = { entite: { kind: 'sort', id: 'sort-de-la-fixture-6926' }, libelle: fixtureText('Bénédiction (fixture)') } as const;
+  it('C11 : chaque fait, sa phrase et son ton', () => {
+    const entrees: EntreeDuJournal[] = [
+      fait({ genre: 'effet', ...sur, effetActif, valeur: -1 }),
+      fait({ genre: 'effet', ...sur, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } }),
+    ];
+    expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
+      ['Cobaye : Bénédiction (fixture) se dissipe.', 'neutre'],
+      ['Cobaye : Arme (fixture) est prolongé pendant 1 Round.', 'neutre'],
+    ]);
+  });
+
+  it('C12 : la puce d’une fin dit son effet et −1, celle d’une prolongation sa durée', () => {
+    expect(pucesDesFaits((lui) => [
+      { genre: 'effet', ...lui, effetActif, valeur: -1 },
+      { genre: 'effet', ...lui, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } },
+    ])).toEqual([
+      ['Bénédiction (fixture)', '−1', null, 'neutre'],
+      ['Arme (fixture)', '1 Round', null, 'neutre'],
+    ]);
+  });
+});
+
 /** La puce d'un ouvrage dit son étape, celle d'un dépôt son issue. CRB 048 l.163-169 ; LDB 23 l.76, l.164-172 */
 describe('la puce d’un ouvrage, par son étape, et d’un dépôt, par son issue (#4574 ; #6846)', () => {
   it('plan achevé, plan manqué, ouvrage installé, puis dépôt posé, retiré et perdu : leur libellé, leur valeur, leur ton', () => {

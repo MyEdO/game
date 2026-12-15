@@ -72,7 +72,7 @@ describe('Ivresse — Résistance à l’alcool (LDB 09 l.471-487)', () => {
   it('l’op `intoxicate` : le fait de l’échec, puis ceux des ops de la rangée tirée', () => {
     const c = hero(10);
     const a = applyOps(c, [{ op: 'intoxicate' }], { auteurId: null, idNeuf: idsDeTest, rng: d10fixed(1), catalogue: CAT });
-    expect(faitsDe(a).map((f) => (f.genre === 'effet' ? f.op.op : f.genre))).toEqual(['ivresse', 'skillMod']);
+    expect(faitsDe(a).map((f) => (f.genre === 'effet' && 'op' in f ? f.op.op : f.genre))).toEqual(['ivresse', 'skillMod']);
   });
 
   it('−10 aux CC/CT/Ag/Dex/Int par Test raté, plafond −30', () => {

@@ -128,7 +128,16 @@ import {
   type Projection,
 } from './projection';
 import { type FenetreADessiner } from './gestes';
-import { RESERVES, libelleDeLObjetPossede, libelleDuStupefiant, redigerLEntree, redigerSansRattache, texteDeDuree, tonDeLEntree } from './journal';
+import {
+  RESERVES,
+  libelleDeLaSource,
+  libelleDeLObjetPossede,
+  libelleDuStupefiant,
+  redigerLEntree,
+  redigerSansRattache,
+  texteDeDuree,
+  tonDeLEntree,
+} from './journal';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
 import { redigerLeDocument } from './document';
 import { escale } from './escale';
@@ -1486,6 +1495,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
       f.valeur === 0 ? t('ecran.depot.solde') : avecSigne(f.valeur * f.montant, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'effet': {
+      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif), f.valeur === 0 ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
       const rangee = opRow(f.op);
       if (f.valeur === -1) return puce(`${cle}/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), avecSigne(f.valeur), null, ton);
       const arme = f.arme?.nom ?? null;

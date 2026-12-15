@@ -13,6 +13,7 @@ import type { RNG } from './dice';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { FIN } from './journal.testkit';
 
 const source = { book: 'livre-des-temoins' };
 const espaceDuTemoin = catalogueDeTest({
@@ -122,7 +123,7 @@ describe('#166/#167 — Aide Médicale reçue (LDB 18 l.305-311) : flag partagé
     c.activeEffects = [{ label: 'Gantelet verrouillé', bonus: 0, duration: { scale: 'rounds', left: 0 }, tantQue: { sequelles: ['trauma-1'] } }];
     expect(applyOps(c, [{ op: 'aideMedicale' }], ctx), 'délier ne change rien de visible').toEqual([]);
     expect(c.activeEffects.map((e) => e.tantQue)).toEqual([undefined]);
-    expect(tickDurations(c, cat).journal.map((e) => e.sorte), 'une seule fin d’effet, au terme').toEqual(['ligne']);
+    expect(tickDurations(c, cat).journal, 'une seule fin d’effet, au terme').toEqual([FIN(c, 'Gantelet verrouillé')]);
     expect(c.activeEffects).toEqual([]);
   });
 });
