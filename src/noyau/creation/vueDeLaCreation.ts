@@ -33,11 +33,26 @@ import {
 } from '../../data/schemas/catalogue/libelles';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { offreDuJet, tableDeCarrieres } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { documentDeRace, libelleDeCouleur, starDie, tableDeTalents, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
+import {
+  deDuSousTirageDesSignes,
+  documentDeRace,
+  libelleDeCouleur,
+  starDie,
+  tableDeTalents,
+  type TableauDeCouleur,
+} from '../../data/schemas/catalogue/creation';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CharKey, type CouleurDePersonnage, type EntrepriseDeDepart, type ReferenceDeCouleur } from '../../engine/types';
 import { baseDEspece, cleDOption, libreDEspece, poolDuJoker } from '../../engine/character';
-import { randomSpeciesTable, rangeeDuSigne, signesAuChoix, XP_STAR_ROLLED, type BornesDesPoints } from '../../engine/creation';
+import {
+  randomSpeciesTable,
+  rangeeDuSigne,
+  rangeeDuSigneAuJet,
+  signesAuChoix,
+  variantesDuSigneAuJet,
+  XP_STAR_ROLLED,
+  type BornesDesPoints,
+} from '../../engine/creation';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { effectiveChar, effectiveMaxWounds } from '../../engine/characteristics';
 import { BLESSURES_PAR_TAILLE, tailleCourante, type SizeCategory } from '../../engine/size';
@@ -188,8 +203,12 @@ type DonneesDuGeste =
 type JetDeCreation =
   | { tirage: 'espece'; de: DiceSpec; jet: number; especes: Nomme[] }
   | { tirage: 'carriere'; de: DiceSpec; jets: { jet: number; second: number | null }[] }
-  | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null }
+  | { tirage: 'signe'; de: DiceSpec; jet: number; signe: Nomme | null; tables: TableDesVariantes[] }
   | { tirage: 'bourse'; montant: Money; faces: number[] };
+
+/** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
+ *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
+type TableDesVariantes = { signe: Nomme; de: DiceSpec; variantes: { id: string; nom: PlayerText; min: number; max: number; tiree: boolean; refus: string | null }[] };
 
 /** Ce qu'un choix règle ; `null` quand son id le dit. */
 type SujetDuChoix =
@@ -219,7 +238,7 @@ type CompositionDeLaCaracteristique = {
 /** Une option d'un choix : ce qu'elle vaut (un nom, un nombre, un jet des dix 2d10 et la Caractéristique qui le tient, un
  *  palier, une méthode et son gain), le geste qui la choisit et l'identifie, si elle est la choisie, pourquoi elle se refuse. */
 type OptionDeCreation = { geste: GesteDuBrouillon; choisie: boolean; refus: string | null } & (
-  | { genre: 'nom'; nom: PlayerText }
+  | { genre: 'nom'; nom: PlayerText; gain?: Gain }
   | { genre: 'atouts'; atouts: Nomme[] }
   | { genre: 'nombre'; n: number }
   | { genre: 'jet'; n: number; tenuPar: CharKey }
@@ -238,6 +257,7 @@ type DonneeDeValeur =
   | { genre: 'mouvement'; n: number; espece: PlayerText }
   | { genre: 'blessures'; n: number | null }
   | { genre: 'entite'; id: string; nom: PlayerText }
+  | { genre: 'signe'; id: string; nom: PlayerText; constellation: PlayerText | null; classique: PlayerText | null; dates: PlayerText | null; apparence: PlayerText | null; attributs: { cle: CharKey; mod: number }[] }
   | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | null }
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
@@ -453,6 +473,30 @@ function astrologieDe(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   ];
 }
 
+/** Les tables du d10 des signes astraux qui en portent une, au jet `jet` qui a tiré la variante `tiree`
+ *  (`TableDesVariantes`). ADE II 03 l.63 */
+function tablesDesVariantes(jet: number, tiree: string | undefined, cat: Catalogue): TableDesVariantes[] {
+  const de = deDuSousTirageDesSignes(cat);
+  return collectionDuCatalogue('stars', cat).filter((s) => !s.sub).flatMap((rangee) => {
+    const variantes = variantesDuSigneAuJet(rangee.min, cat);
+    if (!variantes.length) return [];
+    const nom = dataLabel(rangee.label);
+    const refus = rangeeDuSigneAuJet(jet, cat) === rangee.id ? null : t('crea.vue.variantesDUnAutreSigne', { signe: nom });
+    return [{ signe: { id: rangee.id, nom }, de, variantes: variantes.map((v) => ({ ...v, nom: dataLabel(garanti(entreeDe('stars', v.id, cat), v.id, 'variante de signe').label), tiree: v.id === tiree, refus })) }];
+  });
+}
+
+/** Le signe astral `signe` en vue : son nom ; sa constellation, son nom classique, ses dates et son apparence au ciel,
+ *  ceux de sa rangée (`rangeeDuSigne`) ; les attributs de départ que ses `charMod` ajustent. ADE II 03 l.36-63 */
+function signeEnVue(signe: EntreeDuDataset<'stars'>, cat: Catalogue): Extract<DonneeDeValeur, { genre: 'signe' }> {
+  const rangee = rangeeDuSigne(signe, cat);
+  const lu = (v: string | undefined) => (v ? dataLabel(v) : null);
+  return {
+    genre: 'signe', id: signe.id, nom: dataLabel(signe.label), constellation: lu(rangee.signe), classique: lu(rangee.classique), dates: lu(rangee.dates), apparence: lu(rangee.apparence),
+    attributs: (signe.ops ?? []).flatMap((op) => (op.op === 'charMod' ? [{ cle: op.characteristic, mod: op.mod }] : [])),
+  };
+}
+
 /** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe ; l'ascendant et les demeures célestes. */
 function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
@@ -461,9 +505,12 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   return [
     d.starRollValue === undefined
       ? gesteDe('tirage', geste('tirerLeSigne'), { genre: 'tirage', de, gain: { px: XP_STAR_ROLLED } })
-      : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null }),
-    choix('signe', null, signesAuChoix(cat).map((s) => nomme(dataLabel(s.label), geste('signe', s.id), s.id === d.star))),
-    ...(signe ? [valeur('signeChoisi', { genre: 'entite', id: signe.id, nom: dataLabel(signe.label) }, rangeeDuSigne(signe, cat).desc ?? null)] : []),
+      : jet('tirage', { tirage: 'signe', de, jet: d.starRollValue, signe: tire ? { id: tire.id, nom: dataLabel(tire.label) } : null, tables: tablesDesVariantes(d.starRollValue, d.starRoll, cat) }),
+    choix('signe', null, signesAuChoix(cat).map((s) => {
+      const g = geste('signe', s.id);
+      return { ...nomme(dataLabel(s.label), g, s.id === d.star), gain: { px: starXp(apresLeGeste(d, g, cat)) } };
+    })),
+    ...(signe ? [valeur('signeChoisi', signeEnVue(signe, cat), rangeeDuSigne(signe, cat).desc ?? null)] : []),
     ...astrologieDe(d, cat),
     ...gains({ px: starXp(d) }),
   ];

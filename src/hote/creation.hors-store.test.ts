@@ -18,6 +18,7 @@ import {
   pettySpellQuota,
   avecLeJetDeCarriere,
   avecLeJetDEspece,
+  avecLeJetDuSigne,
   rollDraftWealth,
   speciesSkillRefs,
   speciesTalentRandomTables,
@@ -39,13 +40,15 @@ import {
   XP_CHARS_REASSIGNED,
   XP_SPECIES_ACCEPTED,
   XP_STAR_ROLLED,
+  variantesDuSigneAuJet,
 } from '../engine/creation';
 import { formatDice } from '../engine/dice';
 import { formatMoney } from '../engine/money';
 import { CHAR_KEYS, CHAR_LABELS } from '../engine/types';
 import { effectiveMaxWounds } from '../engine/characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { avecSigne } from '../lib/avecSigne';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { displayLabelForSex } from '../data/schemas/catalogue/libelles';
 import {
@@ -96,6 +99,29 @@ describe('l’hôte compose la création depuis ses données', () => {
 
   it('le tirage du signe dit son dé et ses PX', () => {
     expect(de<Bouton>(soldat(), 'star', 'tirage').libelle).toBe(`Signe au ${formatDice(starDie())} (+${XP_STAR_ROLLED} PX)`);
+  });
+
+  it('la page du signe : la table du d10 du signe qui en porte une, refusée hors de lui ; l’option gardée et ses PX ; le signe ouvert', () => {
+    const cat = catalogueDuProcessus();
+    const rangees = collectionDuCatalogue('stars', cat).filter((s) => !s.sub);
+    const aVariantes = rangees.find((r) => variantesDuSigneAuJet(r.min, cat).length)!;
+    const variantes = variantesDuSigneAuJet(aVariantes.min, cat);
+    const simple = rangees.find((r) => !variantesDuSigneAuJet(r.min, cat).length && r.ops?.some((op) => op.op === 'charMod'))!;
+    const table = (d: CreatorDraft) => de<Jet>(d, 'star', 'tirage').page!.elements.find((e): e is Choix => e.type === 'choix')!;
+
+    const d = avecLeJetDuSigne(soldat(), simple.min, undefined);
+    expect(table(d).page!.nom).toBe(dataLabel(aVariantes.label));
+    expect(table(d).valeurs.map((b) => [b.page!.nom, b.presse, b.refus !== null])).toEqual(variantes.map((v) => [dataLabel(entreeDe('stars', v.id, cat)!.label), false, true]));
+    expect(table(avecLeJetDuSigne(soldat(), aVariantes.min, variantes[0].min)).valeurs.map((b) => [b.presse, b.refus])).toEqual(variantes.map((_, k) => [k === 0, null]));
+
+    const signe = de<Choix>(d, 'star', 'signe');
+    expect(signe.valeurs.filter((b) => b.page!.elements.length).map((b) => [b.presse, (b.page!.elements[0] as Puce).valeur])).toEqual([[true, `+${XP_STAR_ROLLED} PX`]]);
+
+    const page = de<Puce>(d, 'star', 'signeChoisi').page!;
+    const parId = (id: string) => page.elements.find((e) => e.id === id);
+    expect([page.nom, (parId('constellation') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'fond', id: 'ciel', fond: simple.id }]);
+    expect((parId('attributs') as Entite).elements.map((a) => [(a as Puce).libelle, (a as Puce).valeur]))
+      .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic), avecSigne(op.mod)]] : [])));
   });
 
   it('la relance de carrière : deux jets de plus pour leurs PX, puis « Relancer » sans gain', () => {

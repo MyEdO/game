@@ -2,7 +2,7 @@
 // MyEdO/game#6916
 import { describe, expect, it } from 'vitest';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Choix, Element, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { creationDuHeros } from './creation';
 import type { DessinsDeLHote } from './elements';
 
@@ -106,10 +106,38 @@ describe('la création d’un héros au gabarit du kit', () => {
   });
 
   it('une page au corps du choix y pose ses éléments, sans détail', () => {
-    const page = poser(zones('star', [bouton('tirage', 'Signe au d100')]));
-    expect(place(page, 'corps')!.querySelector('[data-id="tirage"]')).not.toBeNull();
+    const page = poser(zones('presentation', [bouton('engager', 'Engager')]));
+    expect(place(page, 'corps')!.querySelector('[data-id="engager"]')).not.toBeNull();
     expect(page.querySelector('#detail')).toBeNull();
-    expect(page.querySelector('#choix')!.className).toContain('signe');
+    expect(page.querySelector('#choix')!.className).toContain('presentation');
+  });
+
+  it('le signe : le jet au sceau, l’option gardée et ses PX, la liste sans gains, la table du d10 de la page du jet, le signe ouvert sous sa constellation', () => {
+    const variante = (nom: string, plage: string, presse = false) => bouton(`variantes/${nom}`, nom, { presse, refus: presse ? null : 'Pas ce signe.', page: entite('variante', nom, [puce('plage', 'd10', plage)]) });
+    const jet: Jet = { type: 'jet', id: 'tirage', ton: 'neutre', qui: null, combattant: null, libelle: 'Signe au d100', cible: null, resultat: '13', dr: null, verdict: null, modificateurs: [], detail: null,
+      page: entite('tirage', 'Signe au d100', [ligne('note', 'Gardé, il vaut ses PX.'), choix('variantes/etoile', [variante('Sixième sens', '1-3'), variante('Sorcier !', '10', true)], entite('variantes/etoile', 'Étoile', [ligne('note', 'l’Étoile seule')]))]) };
+    const signes = { ...choix('signe', [
+      bouton('signe/0', 'Wymund', { page: entite('option', 'Wymund', []) }),
+      bouton('signe/1', 'Le Trait', { presse: true, page: entite('option', 'Le Trait', [puce('gain/px', 'PX', '+25 PX')]) }),
+    ]), type: 'liste' as const };
+    const ouvert: Puce = { ...puce('signeChoisi', 'Le Trait'), page: entite('signe', 'Le Trait', [ligne('constellation', 'Signe de la Précision'), { type: 'fond', id: 'ciel', fond: 'le-trait' },
+      puce('classique', 'Nom classique', 'Verros'), entite('attributs', 'Attributs de départ', [puce('attribut/CT', 'CT', '+2'), { ...puce('attribut/CC', 'CC', '−3'), ton: 'alerte' }]), ligne('texte', 'Les natifs.')]) };
+    const page = document.createElement('main');
+    page.innerHTML = creationDuHeros(zones('star', [jet, signes, ouvert]), { ...dessins, fond: (id) => `<svg data-fond="${id}"></svg>` });
+    const tire = place(page, 'rangee-1')!;
+    expect([tire.querySelector('.sceau')!.textContent, tire.querySelector('.rub')!.textContent]).toEqual(['13', expect.stringMatching(/^Signe au d100\s*tiré$/)]);
+    expect(tire.querySelector('.ligne-de-liste')!.textContent).toMatch(/Le Trait.*\+25 PX/);
+    expect(tire.textContent).toContain('Gardé, il vaut ses PX.');
+    const liste = [...place(page, 'rangees-2-3')!.querySelectorAll('.ligne-de-liste')];
+    expect(liste.map((l) => [l.textContent, l.classList.contains('choisie')])).toEqual([[expect.stringContaining('Wymund'), false], ['Le Trait', true]]);
+    const table = place(page, 'rangee-4')!;
+    expect(table.querySelector('.rub')!.textContent).toMatch(/^variantes\/etoile\s*l’Étoile seule$/);
+    expect([...table.querySelectorAll('.pills .etiquette')].map((e) => [e.textContent, e.className.includes('or')])).toEqual([['1-3Sixième sens', false], ['10Sorcier !', true]]);
+    const detail = page.querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent]).toEqual(['Signe de la Précision', 'Le Trait']);
+    expect(detail.querySelector('.vignette [data-fond]')!.getAttribute('data-fond')).toBe('le-trait');
+    expect([...detail.querySelectorAll('.attributs .etiquette')].map((e) => [e.textContent, e.className.includes('cire')])).toEqual([['CT +2', false], ['CC −3', true]]);
+    expect(detail.querySelector('.prose')!.textContent).toBe('Les natifs.');
   });
 
   it('le héros en création : son nom échappé, un acquis par page, ce qu’il retient ou ses PX ; la suivante fermée de son refus, la précédente après', () => {

@@ -111,6 +111,8 @@ export interface Jet {
   /** les réserves que son testeur peut dépenser sur ce Test, une puce par réserve (`reserve/<champ>`) ; absent : nul
    *  ne les dépense ici. Le kit les rend, Godot non (`ChampDuKit`). */
   reserves?: ChampDuKit<Puce[]>;
+  /** ce qu'il a tiré, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */

@@ -6,7 +6,7 @@
  * déclare (`zone.gd`). Le kit ne lit aucune donnée de jeu : il lit les pages des éléments, par leurs ids.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, CreationOuverte, Element, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
+import type { Bouton, Choix, CreationOuverte, Element, Entite, Fond, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, auxPlaces, cadreA, ecran, place } from './ecran';
 import { carteDeLEntite, dansLaCarte, dessinerLesElements, elementsDeLaPlace, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { figure } from './fiche';
@@ -15,6 +15,7 @@ import { cadre, croix, esc, moinsPlus, picto, plaque, rond, ruban, type Reglage 
 import { filet, ligneDeListe, puce as puceDeListe, separateur } from './listes';
 import { rangDePas, sceau } from './marques';
 import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
+import { defile } from './pages';
 
 /** Une page de la création (`PageDeCreation`), par l'état que l'hôte tient. */
 type PageDeCreation = NonNullable<CreationOuverte['page']>;
@@ -25,11 +26,12 @@ type PageDeCreation = NonNullable<CreationOuverte['page']>;
 type PlaceDuChoix = PlaceDuGabarit & { zone: 'creation.corps'; piece: keyof typeof PIECES; note?: string };
 
 /** La disposition d'une page : la classe de ses panneaux, les places de son choix, le détail de l'élément pressé (son
- *  ruban, les éléments qu'il ouvre, sa pièce), absent quand la page n'en a pas. */
+ *  ruban, un mot ou la ligne de sa page qui le porte ; les éléments qu'il ouvre ; sa pièce), absent quand la page n'en a
+ *  pas. */
 interface DispositionDeLaPage {
   classe: string;
   choix: Readonly<Record<string, PlaceDuChoix>>;
-  detail?: { ruban: string; ids: readonly string[]; piece: keyof typeof DETAILS };
+  detail?: { ruban: string | { ligne: string }; ids: readonly string[]; piece: keyof typeof DETAILS };
 }
 
 /** Une page dont le choix tient en une place, le corps (`choix/corps`) : ses éléments, rendus par le kit. */
@@ -71,10 +73,10 @@ function reglageDe(valeurs: readonly Bouton[], d: DessinsDeLHote): Reglage {
   };
 }
 
-/** Une option d'un choix en ligne cochée : le nom de sa page, ses gains (au laiton, la choisie). */
-const optionDe = (b: Bouton, d: DessinsDeLHote) => {
+/** Une option d'un choix en ligne cochée : le nom de sa page, ses gains (au laiton, la choisie) quand `avecGains`. */
+const optionDe = (b: Bouton, d: DessinsDeLHote, avecGains = true) => {
   const n = esc(b.page?.nom ?? b.libelle);
-  return ligneDeListe({ marque: puceDeListe(b.presse ? d.icone('interface/fait') : undefined), nom: n, cle: n, fin: gains(b.page, b.presse ? 'or' : ''), choisie: b.presse, refusee: b.refus !== null, attrs: gesteDuBouton(b) });
+  return ligneDeListe({ marque: puceDeListe(b.presse ? d.icone('interface/fait') : undefined), nom: n, cle: n, fin: avecGains ? gains(b.page, b.presse ? 'or' : '') : '', choisie: b.presse, refusee: b.refus !== null, attrs: gesteDuBouton(b) });
 };
 
 /** Une ligne d'un compteur réparti : la Caractéristique qu'il règle, son nom, ses pas (la pressée sur la dernière), son
@@ -116,6 +118,26 @@ const PIECES = {
   },
   /** Les éléments rendus par le kit (`dessinerLesElements`). */
   elements: (els: readonly Element[], _p: PlaceDuChoix, d: DessinsDeLHote) => dessinerLesElements(els, d),
+  /** Un jet tombé : son résultat au sceau maître, son libellé et la note de la place, l'option pressée des choix et ses
+   *  gains, la note de sa page ; avant lui, le tirage. */
+  jet: (els: readonly Element[], p: PlaceDuChoix, d: DessinsDeLHote) => {
+    const jet = els.find((e): e is Jet => e.type === 'jet');
+    if (!jet) return PIECES.tirage(els, p, d);
+    const garde = els.flatMap(valeursDe).find((b) => b.presse);
+    const note = parId(jet.page?.elements, 'ligne', 'note');
+    return `<div class="tirage">${sceau(esc(jet.resultat ?? ''), 'maitre')}<div class="col">${rubrique({ texte: esc(jet.libelle), note: esc(p.note ?? '') })}
+        ${garde ? optionDe(garde, d) : ''}${note ? glose({ texte: esc(note.texte) }) : ''}</div></div>`;
+  },
+  /** Chaque option de ses choix en liste défilante, sous la rubrique de la place, sans ses gains. */
+  liste: (els: readonly Element[], p: PlaceDuChoix, d: DessinsDeLHote) =>
+    `${rubrique({ texte: esc(p.rubrique ?? '') })}${defile(els.flatMap(valeursDe).map((b) => optionDe(b, d, false)).join(''), { classe: p.classe ?? '', liste: true })}`,
+  /** Sous le filet, chaque table que la page d'un jet porte : son sceau vide, son libellé et la note de sa page, chaque
+   *  valeur en pastille à sa plage, la pressée au laiton. */
+  tables: (els: readonly Element[], _p: PlaceDuChoix) => els.flatMap((e) => (e.type === 'jet' ? e.page?.elements ?? [] : [])).filter((e): e is Choix => e.type === 'choix').map((c) => {
+    const note = parId(c.page?.elements, 'ligne', 'note');
+    const pastille = (b: Bouton) => etiquette({ texte: `<b class="chiffres">${esc(parId(b.page?.elements, 'puce', 'plage')?.valeur ?? '')}</b>${esc(b.page?.nom ?? b.libelle)}`, variante: 'pastille', teinte: b.presse ? 'or' : '' });
+    return `${filet({ fondu: true, losange: true })}<div class="variante">${sceau('', 'petit', { etat: 'vide' })}${rubrique({ texte: esc(c.libelle), note: note ? esc(note.texte) : '' })}<div class="pills">${c.valeurs.map(pastille).join('')}</div></div>`;
+  }).join(''),
 };
 
 /** Une case du profil : l'abréviation, ce qui la porte (son origine, ses Points, son dé), sa valeur, le réglage de ses
@@ -143,6 +165,21 @@ const DETAILS = {
     : texte ? `${filet({ fondu: true, losange: true })}<p class="prose" data-texte="texte de la caractéristique">${esc(texte.texte)}</p>` : ''}
         <div class="faits pied">${pucesDe(page?.elements, 'fait/').map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>`;
   },
+  /** Une entité nommée : son fond en vignette, son nom, ses faits empilés et, en comptes, ceux de l'entité qu'elle porte
+   *  (au laiton, à la cire ceux d'un autre ton) ; sa prose. */
+  entite: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote) => {
+    const page = pageDe(pressee);
+    if (!page) return '';
+    const fond = page.elements.find((e): e is Fond => e.type === 'fond');
+    const fait = (libelle: string, valeur: string, cle = '') => ligne({ libelle: esc(libelle), valeur, variante: 'empilee', cle });
+    const comptes = page.elements.filter((e): e is Entite => e.type === 'entite')
+      .map((e) => fait(e.nom, `<div class="attributs">${pucesDe(e.elements, '').map((a) => compte(`${esc(a.libelle)} ${esc(a.valeur ?? '')}`, a.ton === 'neutre' ? 'or' : 'cire')).join('')}</div>`)).join('');
+    const texte = parId(page.elements, 'ligne', 'texte');
+    return `<div class="vignette laiton">${fond ? d.fond(fond.fond) : ''}</div>${titre({ texte: esc(page.nom), cle: 'titre de page' })}${sousTitre({ texte: '' })}${filet({ fondu: true, losange: true })}
+      <div class="faits">${page.elements.filter((e): e is Puce => e.type === 'puce').map((f) => fait(f.libelle, esc(f.valeur ?? ''), esc(f.libelle))).join('')}
+        ${comptes}</div>
+      ${texte ? `<p class="prose" data-texte="texte de la page">${esc(texte.texte)}</p>` : ''}`;
+  },
 };
 
 /** Les dispositions des pages de la création, par page : celles des Caractéristiques (la méthode, le tirage ou ce
@@ -162,7 +199,15 @@ export const CREATION: Readonly<Record<PageDeCreation, DispositionDeLaPage>> = {
     },
     detail: { ruban: 'Profil', ids: ['carac/'], piece: 'profil' },
   },
-  star: AU_CORPS('signe'),
+  star: {
+    classe: 'signe',
+    choix: {
+      'rangee-1': { zone: 'creation.corps', ids: ['tirage', 'signe'], piece: 'jet', note: 'tiré' },
+      'rangees-2-3': { zone: 'creation.corps', ids: ['signe'], piece: 'liste', rubrique: 'Signe astral', classe: 'deux signes' },
+      'rangee-4': { zone: 'creation.corps', ids: ['tirage'], piece: 'tables' },
+    },
+    detail: { ruban: { ligne: 'constellation' }, ids: ['signeChoisi'], piece: 'entite' },
+  },
   'skills.race': AU_CORPS('competencesDeRace'),
   'skills.career': AU_CORPS('competencesDeCarriere'),
   'skills.talents': AU_CORPS('talents'),
@@ -239,7 +284,7 @@ export function creationDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
     '<div id="mur" class="bois"></div>',
     `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, creer, d), { fond: 'bois', attrs: 'id="etapes" data-piece="etapes"' })}</div>`,
     cadreA(CADRES.choix, auxPlaces('choix', contenus, 'creationDuHeros'), { classe: disposition.classe, attrs: 'id="choix" data-piece="choix"' }),
-    detail ? cadreA(CADRES.detail, `<div class="page-c">${DETAILS[detail.piece](ouverts, pressee, d)}</div>`, { ruban: esc(detail.ruban), classe: disposition.classe, attrs: 'id="detail" data-piece="detail"' }) : '',
+    detail ? cadreA(CADRES.detail, `<div class="page-c">${DETAILS[detail.piece](ouverts, pressee, d)}</div>`, { ruban: esc(typeof detail.ruban === 'string' ? detail.ruban : parId(pageDe(pressee)?.elements, 'ligne', detail.ruban.ligne)?.texte ?? ''), classe: disposition.classe, attrs: 'id="detail" data-piece="detail"' }) : '',
     cadreA(CADRES['heros-neuf'], herosEnCreation(creer?.page, rang / etapes.length, z['creation.gestes'] ?? [], d), { fond: 'bois', attrs: 'id="heros-neuf" data-piece="heros-neuf"' }),
   ].join('');
   const cartes = (z['groupe.heros'] ?? []).map((e) => carteDeLEntite({ ...e, elements: e.elements.filter(dansLaCarte) }, d));
