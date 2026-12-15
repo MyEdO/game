@@ -704,8 +704,8 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
   }
 }
 
-/** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, ses dés et le Statut qui les donne (`gainDeStatut`, LDB 05
- *  l.576-578), puis chaque emplacement de dotation à trancher. */
+/** 5) Les possessions (LDB 05 l.542-583) : la bourse tirée, ses dés et le Statut qui les donne (`gainDeStatut`,
+ *  LDB 05 l.576-578), puis chaque emplacement de dotation à trancher. */
 function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const bourse = draftWealth(d, undefined, cat);
   const statut = draftStatus(d, undefined, cat);
