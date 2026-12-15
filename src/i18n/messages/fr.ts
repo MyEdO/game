@@ -2184,7 +2184,6 @@ export const fr = {
   'eff.titreDeMaladie': 'Maladie — {disease}',
   'eff.titreDeCritique': 'Blessure Critique',
   'eff.psychologieSocialeEnvers': '{mods} envers {groupes}',
-  'eff.cauchemars': '{name} est marqué par un trauma : des cauchemars le hanteront chaque nuit.',
   'eff.titreDAmbition': 'Ambition anéantie',
   'eff.ambitionLabel': 'Ambition anéantie ({skill})',
   'eff.ambitionTrauma': 'échec : il développe un Trauma psychologique, un Trait à choisir',
@@ -2545,9 +2544,6 @@ export const fr = {
   'cf.agitEnDernier': '{name} agira en dernier ce Round (Maladresse).',
   'cf.titreDeFinDeRound': 'Fin du Round {n}',
   'cf.cedeALaPsychologie': '{name} cède à la Psychologie.',
-  'cf.phobieAcquise': '{name} développe une Phobie durable : {groupe}.',
-  'cs.haineGain': '{name} voue désormais une Haine à {groupe}.',
-  'cs.animositeGain': '{name} développe une Animosité envers {groupe}.',
   // Cible d'individu sans nom connu (`libelleDeCible`, `engine/psych/ciblage.ts`).
   'cible.personneDeLaScene': 'une personne de la scène',
   'cible.personneChoisie': 'une personne choisie',
@@ -4179,6 +4175,7 @@ export const fr = {
   'journal.mort.dissolution': '{name} se délite et disparaît.',
   'journal.destin.eviter': '« Comment ça a pu rater ? »',
   'journal.mortSuspendue': '{name} est épargné par la mort, suspendue par un sort.',
+  'journal.psychologie.cauchemars': '{name} est marqué par un trauma : des cauchemars le hanteront chaque nuit{src}.',
   // La ligne d'une sortie vivante de la rencontre (fait `retrait`, `redigerLEntree`, `hote/journal.ts`).
   'journal.retrait.fuite': '{name} prend la fuite.',
   'journal.retrait.reddition': '{name} amène son pavillon.',
@@ -4692,7 +4689,8 @@ export const fr = {
   // ── #4574 — JOURNAL rédigé par l'hôte (`hote/journal.ts`) : provenance d'une entrée (#939).
   'journal.deFixe': '(dé fixé)',
   'journal.rattache': '  ↳ {texte}',
-  'journal.effet': '{name} {effet}{lieu}{duree} ({src}).',
+  'journal.effet': '{name} {effet}{envers}{lieu}{duree} ({src}).',
+  'journal.effet.envers': ' envers {envers}',
   'journal.effet.lieu': ' — {lieu}',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
   'journal.maladie.contractee': '{name} contracte : {disease}.',

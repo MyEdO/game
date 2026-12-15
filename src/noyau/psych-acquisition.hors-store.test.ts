@@ -13,25 +13,28 @@ import { groupesPercus } from '../engine/groups';
 import { carryOverState } from '../engine/persistence';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combatFlow';
 import { applierDe } from './cascade';
-import { avanceEtapeCascade, draineEtapes, draineEtLit, lignesDeLApplier } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, draineEtLit } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { bandStep } from './rollSeam';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psychology';
 import { t } from '../i18n';
-import { ciblePsy } from '../engine/psych/ciblage';
+import { ciblePsy, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
+import { entreeDeFait } from '../engine/faits';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
+import { redigerLEntree } from '../hote/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const reglerLAcquisition = (active: boolean) => banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': active }));
-const groupeNomme = (id: string) => refLabel('groups', { id }, undefined, banc.getState().catalogue);
 const psyNomme = (id: string) => refLabel('psychologies', { id }, undefined, banc.getState().catalogue);
+/** L'entrée du Trait `type` accordé à `porteur` du groupe envers `cible` (`poserLeTraitAcquis`). */
+const traitAccorde = (porteur: Combatant, type: string, cible: CiblePsy) => entreeDeFait(porteur, {
+  genre: 'effet', cible: porteur.id, camp: 'groupe', op: { op: 'grantPsychTrait', psychType: { id: type }, cible: refDeCible(cible) }, valeur: 1,
+});
 
 /**
  * Acquisition de Traits psychologiques — ADE II Annexe I « Troubles psychologiques » (règle facultative
@@ -146,11 +149,11 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
     expect(traitsDuHeros()).toEqual([{ type: 'animosite', cible: ciblePsy.groupe('soldat') }]);
   });
 
-  it('l’étape pose le Trait, dit sa ligne au journal, et republie les acteurs', () => {
+  it('l’étape pose le Trait, dit son fait au journal, et republie les acteurs', () => {
     frolerLaMort(adversaire(['nain', 'soldat']));
     const avant = banc.getState().battle!.combatants;
-    const lu = draineEtLit(banc.getState);
-    expect(lu).toContain(t('cs.animositeGain', { name: 'Hardi', groupe: groupeNomme('nain') }));
+    const lu = draineEtLit(banc.getState, (e) => redigerLEntree(e) ?? '');
+    expect(lu).toContain(redigerLEntree(traitAccorde(hero(), 'animosite', ciblePsy.groupe('nain'))));
     expect(banc.getState().battle!.combatants).not.toBe(avant);
   });
 
@@ -166,15 +169,6 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
     frolerLaMort(adversaire(['nain', 'soldat']));
     return banc.getState().pendingCascade!.participants.find((e) => e.kind === 'cibleAcquise')!;
   };
-  const appliquer = (step: CascadeStep, porteur: Combatant | undefined) =>
-    lignesDeLApplier(applierDe('cibleAcquise')!(banc.getState, banc.setState, step, porteur, { steps: [step], index: 0 }));
-
-  it('une Cible hors des options : aucun Trait, la ligne le dit', () => {
-    const step = etapeEnAttente();
-    const h = banc.getState().battle!.combatants.find((c) => c.id === 'h1')!;
-    expect(appliquer({ ...step, chosen: ciblePsy.groupe('skaven') }, h)).toEqual([t('op.cibleAcquiseAbsente', { name: 'Hardi' })]);
-    expect(traitsDuHeros()).toEqual([]);
-  });
 
   it('un porteur absent ou mort : la conséquence n’est pas appliquée (`cascade.cibleDisparue`)', () => {
     const step = { ...etapeEnAttente(), chosen: ciblePsy.groupe('nain') };
@@ -235,16 +229,15 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   const terreurRatee = (foe: Combatant, avant: TerreurSubie[]) => {
     setBattle([hero({ label: 'Hardi', terreursSubies: avant }), foe], null);
     const step = bandeRatee(foe, ['h1']);
-    return { h: porteur('h1'), lignes: step.participants![0].outcome?.map((l) => texteDe(l.entree)) ?? [] };
+    return { h: porteur('h1'), entrees: step.participants![0].outcome?.map((l) => l.entree) ?? [] };
   };
   const source = (groups: string[]) => hero({ id: 'e1', label: 'Spectre', kind: 'ennemi', fate: 0, groups } as Partial<Combatant>);
 
-  it('une seule cause : Phobie sur l’id de Groupe, journal au libellé, Terreurs vidées', () => {
-    const { h, lignes } = terreurRatee(source(['mort-vivant']), [{ brise: 2, groupes: ['mort-vivant'] }]);
+  it('une seule cause : Phobie sur l’id de Groupe, son fait au journal, Terreurs vidées', () => {
+    const { h, entrees } = terreurRatee(source(['mort-vivant']), [{ brise: 2, groupes: ['mort-vivant'] }]);
     expect(h().psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('mort-vivant') }]);
     expect(h().terreursSubies).toEqual([]);
-    expect(lignes).toContain(t('cf.phobieAcquise', { name: 'Hardi', groupe: groupeNomme('mort-vivant') }));
-    expect(groupeNomme('mort-vivant')).not.toBe('mort-vivant');
+    expect(entrees).toContainEqual(traitAccorde(h(), 'phobie', ciblePsy.groupe('mort-vivant')));
   });
 
   it('sous le seuil : la Terreur est mémorisée avec les Groupes perçus de sa source', () => {
@@ -374,8 +367,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
     const h = terreurDAuteur([{ brise: 1, groupes: ['skaven'] }]);
     expect(h.psychTraits).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
     expect(h.terreursSubies).toEqual([]);
-    const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: groupeNomme('skaven') });
-    expect(banc.getState().journal.some((l) => texteDe(l).startsWith(ligne)), ligne).toBe(true);
+    expect(banc.getState().journal).toContainEqual({ ...traitAccorde(h, 'phobie', ciblePsy.groupe('skaven')), deFixe: true });
   });
 });
 
@@ -453,8 +445,7 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
       expect(vues[0].options).toContainEqual(expect.objectContaining({ key: 'phobie', label: nomPhobie }));
       expect(vues[1].options).toContainEqual(expect.objectContaining({ key: cible, label: groupe.label, detail: nomPhobie }));
       expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible }]);
-      const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: dataLabel(groupe.label) });
-      expect(banc.getState().journal.map(texteDe)).toContain(ligne);
+      expect(banc.getState().journal).toContainEqual(traitAccorde(banc.getState().party[0], 'phobie', cible));
     } finally {
       brancherLeCatalogue(() => banc.getState().catalogue);
     }

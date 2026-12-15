@@ -272,6 +272,8 @@ export type FaitDEffet = FaitSurUneCible & {
   arme?: ObjetTenu;
   /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.261 */
   lieu?: Designe;
+  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+  envers?: Designe;
 } & ({ op: OpAppliquee; valeur: 1 } | { op: OpLevable; valeur: -1 });
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -340,13 +342,13 @@ export interface FaitDePossession extends FaitSurUneCible {
   total?: number;
 }
 
-/** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1). LDB 21 l.9 */
-export interface FaitDePsychologie extends FaitSurUneCible {
-  genre: 'psychologie';
+/** Une affliction psychologique où la cible tombe (`valeur` 1) ou dont elle sort (`valeur` −1), ou le trauma qu'elle
+ *  subit. LDB 21 l.9, l.95 */
+export type FaitDePsychologie = FaitSurUneCible & { genre: 'psychologie' } & (
   /** Id de l'état psychologique. */
-  id: string;
-  valeur: 1 | -1;
-}
+  | { id: string; valeur: 1 | -1 }
+  | { trauma: 'cauchemars'; valeur: 1 }
+);
 
 /** Ce qu'une privation fait à sa cible : elle y tombe ou s'y aggrave (`valeur` 1), ou en sort (`valeur` −1). */
 export type IssueDePrivation =

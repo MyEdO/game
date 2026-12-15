@@ -5,7 +5,7 @@
  * l'étape comme d'office. #1463 #3045 #4056
  */
 import type { Combatant } from '../engine/types';
-import { followsCharacterRules } from '../engine/relations';
+import { campOf, followsCharacterRules } from '../engine/relations';
 import {
   acquisitionPsychoActive,
   ciblesDePhobieDuNoir,
@@ -16,40 +16,40 @@ import {
   type PsychTrait,
   type TypeAcquis,
 } from '../engine/psychology';
-import { libelleDeCible, type CiblePsy } from '../engine/psych/ciblage';
+import { enversDeLaCible, libelleDeCible, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { desactiverLAfflictionSansTrait, grantPsychTrait } from '../engine/grantedTraits';
 import { groupesPercus, type PorteurDeGroupes } from '../engine/groups';
 import { COND } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
+import type { EntreeDuJournal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import { pushStep } from './cascade';
 import { choiceStep, surfaceOf } from './rollSeam';
 import { revealPurpose } from './combatEffects';
 import { nomDIndividu } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
-import { faitsDe, type Applique } from '../engine/faits';
+import { entreeDeFait, faitsDe, type Applique } from '../engine/faits';
 
 /** Pose sur `c` le Trait acquis envers `cible` (`traitAcquis`, `grantPsychTrait`), en retire ceux qu'il remplace
  *  de sa fiche comme des suspensions de ses effets, désactive leur affliction (`desactiverLAfflictionSansTrait`),
- *  et rend la ligne de journal. */
-export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cible: CiblePsy): string {
+ *  et rend le fait `effet` de son octroi, l'individu visé nommé (`enversDeLaCible`). */
+export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cible: CiblePsy): EntreeDuJournal {
   const acquis = traitAcquis(c, type, cible);
   const garder = (l: readonly PsychTrait[]) => l.filter((p) => !acquis.remplace.includes(p));
   c.psychTraits = garder(c.psychTraits ?? []);
   for (const e of c.activeEffects ?? []) if (e.suppressedPsych) e.suppressedPsych = garder(e.suppressedPsych);
   for (const p of acquis.remplace) desactiverLAfflictionSansTrait(c, p);
   grantPsychTrait(c, acquis.type, cible);
-  const jeu = get();
-  const groupe = libelleDeCible(cible, nomDIndividu(jeu), jeu.catalogue);
-  return t(acquis.type === PSY.phobie ? 'cf.phobieAcquise' : acquis.type === PSY.haine ? 'cs.haineGain' : 'cs.animositeGain', { name: nomDe(c), groupe });
+  const op = { op: 'grantPsychTrait', psychType: { id: acquis.type }, cible: refDeCible(cible) } as const;
+  return entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1, ...enversDeLaCible(cible, nomDIndividu(get())) });
 }
 
 /** Le Trait `type` que `c` acquiert : à choisir à une étape `cibleAcquise`, ajoutée à la séquence d'accueil,
  *  quand plusieurs Cibles s'offrent à un porteur surfacé (`surfaceOf`), ou sans Cible par défaut — rend `null`,
- *  l'étape posera le Trait —, sinon posé d'office envers la Cible par défaut — rend sa ligne de journal. */
-export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcquis, cibles: CiblesAcquises): string | null {
+ *  l'étape posera le Trait —, sinon posé d'office envers la Cible par défaut — rend son entrée de journal. */
+export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcquis, cibles: CiblesAcquises): EntreeDuJournal | null {
   const { parDefaut } = cibles;
   if (parDefaut !== undefined && (cibles.candidats.length < 2 || !surfaceOf(get, c.id))) return poserLeTraitAcquis(get, c, type, parDefaut);
   const jeu = get();
@@ -85,8 +85,8 @@ export function ouvrirLeTrauma(set: Set, c: Combatant, cat: Catalogue): void {
  *  (`applique` : ce que l'application a fait) : mémorise sur `c`, s'il suit les règles de Personnage (`followsCharacterRules`), les États
  *  Brisé que l'application lui a posés et les Groupes perçus de sa `cause` (aucun sans cause), règle `psycho-acquisition-optionnelle`
  *  allumée, puis acquiert la Phobie du noir qu'offre la mémoire (`ciblesDePhobieDuNoir`), qui vide les Terreurs subies ;
- *  rend la ligne d'une Phobie posée d'office. ADE II 09 l.5, l.9, l.11 ; #3045 */
-export function subirLaTerreur(get: Get, set: Set, c: Combatant, applique: Applique, cause: PorteurDeGroupes | undefined): string | null {
+ *  rend l'entrée d'une Phobie posée d'office. ADE II 09 l.5, l.9, l.11 ; #3045 */
+export function subirLaTerreur(get: Get, set: Set, c: Combatant, applique: Applique, cause: PorteurDeGroupes | undefined): EntreeDuJournal | null {
   const cat = get().catalogue;
   const brise = faitsDe(applique).reduce((n, f) => (f.genre === 'etat' && f.id === COND.brise && f.cible === c.id && !f.porte && f.valeur > 0 ? n + f.valeur : n), 0);
   if (brise <= 0 || !followsCharacterRules(c) || !acquisitionPsychoActive(cat)) return null;

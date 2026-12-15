@@ -1142,6 +1142,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });
     case 'invocationSansCase': return t('summon.noRoom', { name });
     case 'sansPersonneADesigner': return t('op.personneAbsente', { name });
+    case 'cibleAcquiseAbsente': return t('op.cibleAcquiseAbsente', { name });
     case 'roleSansTitulaire': return t('sansObjet.roleSansTitulaire', { name, role: refLabel('crewRoles', { id: r.role }, undefined, cat) });
     case 'sansVolontaire': return t('eff.volontairesAucun', { question: name });
     case 'pillageSansCargaison': return t('sansObjet.pillageSansCargaison', { name });

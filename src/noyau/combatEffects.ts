@@ -52,7 +52,7 @@ import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { acteurOuPnjDeScene, ficheDuPnjDeScene } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, ficheDuPnjDeScene, nomDIndividu } from './monde/sceneNpc';
 import {
   refusDesSortsChoisis,
   sortsImprimes,
@@ -956,6 +956,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     rng: battleRng(),
     idNeuf: etat.forgerUnId,
     catalogue: etat.catalogue,
+    nomDIndividu: nomDIndividu(etat),
     ...crochetsDeCorruption(get, set),
     ...crochetDePerteHorsCoup(get, set),
     ...campAdvantageHooks(get),
@@ -2748,7 +2749,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       // Trauma « Cauchemars » (LDB 21 l.95) posé sur un héros (défaut : le premier).
       const who = env.mutateHero(e.heroId, (h) => ({ ...h, nightmares: true }));
-      if (who) env.get().ecrireAuJournal(ligneDeTexte(t('eff.cauchemars', { name: nomDe(who) })));
+      if (who) env.get().ecrireAuJournal(entreeDeFait(who, { genre: 'psychologie', cible: who.id, camp: campOf(who), trauma: 'cauchemars', valeur: 1 }, { libelle: libelleEffet('inflictNightmares') }));
     },
   },
   ambitionLost: {

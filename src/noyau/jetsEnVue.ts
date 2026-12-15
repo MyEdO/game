@@ -325,10 +325,11 @@ export interface DetailDePlanDInvention {
  * @contrat Vue
  * Le détail d'une conséquence de genre `psychologie`.
  */
-export interface DetailDePsychologie {
+export type DetailDePsychologie =
   /** L'identifiant de l'état psychologique. */
-  id: string;
-}
+  | { id: string }
+  /** Le trauma subi. LDB 21 l.95 */
+  | { trauma: 'cauchemars' };
 
 /**
  * @contrat Vue
@@ -550,7 +551,7 @@ export interface ConsequenceEnVue {
    *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, note d'un logement payée en
    *  sous de cuivre, négative, −1 d'un combattant qui meurt ou qui sort de la rencontre,
    *  points de pourcentage d'un prix, −1 d'un objet entamé, brisé ou perdu, nombre d'objets reçus, +1 d'une affliction psychologique
-   *  où il tombe et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
+   *  où il tombe ou d'un trauma subi et −1 de celle dont il sort, +1 d'une privation où il tombe ou s'aggrave et −1 de celle dont il sort,
    *  +N fiches d'une pose de séquelles et −N fiches guéries, +1 d'une maladie contractée, +1 d'une mutation acquise,
    *  +1 d'un cavalier qui enfourche sa monture et −1 de celui qui la quitte, jours signés de la Durée d'une
    *  maladie allongée ou raccourcie, +1 d'une Aide Médicale reçue, +1 d'un Test de Résistance à l'alcool raté), ou l'id de ce que la

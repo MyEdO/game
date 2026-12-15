@@ -10772,7 +10772,7 @@ function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: Combat
     progres.push(pas.echoue ? { ...commun, echoue: true } : commun);
   }
   // Immunités croisées (LDB 21) : Animosité/Préjugé cèdent dès qu'on tombe sous un effet psy dominant.
-  return [...applique, ...valentPourLesAutres, ...progres, ...(phobie ? [ligneDeTexte(phobie)] : []), ...psychologiesEclipsees(hero, get().catalogue)];
+  return [...applique, ...valentPourLesAutres, ...progres, ...(phobie ? [phobie] : []), ...psychologiesEclipsees(hero, get().catalogue)];
 }
 
 // === TRACE DE DÉCISION IA (DEV uniquement) ==================================================

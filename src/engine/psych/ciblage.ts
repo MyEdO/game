@@ -10,6 +10,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import type { VarianteDeCible } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
 import type { NonAffichable, PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText';
+import type { Designe } from '../journal';
 
 declare const CIBLE_PSY: unique symbol;
 
@@ -141,6 +142,19 @@ export function libelleDeCible(
     individu: (id) => {
       const nom = nomDIndividu?.(id);
       return nom ? dataLabel(nom) : t('cible.personneDeLaScene');
+    },
+  });
+}
+
+/** L'individu envers qui un Trait est tenu, nommé (`FaitDEffet.envers`) : rien pour un Groupe, que les données nomment, ni
+ *  sans Cible ou sans nom connu. Seul lieu qui décide d'un `envers`. ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+export function enversDeLaCible(cible: CiblePsy | undefined, nomDIndividu: NomDIndividu | undefined): { envers?: Designe } {
+  if (cible === undefined) return {};
+  return selonCible<{ envers?: Designe }>(cible, {
+    groupe: () => ({}),
+    individu: (id) => {
+      const nom = nomDIndividu?.(id);
+      return nom ? { envers: { id, nom: dataLabel(nom) } } : {};
     },
   });
 }
