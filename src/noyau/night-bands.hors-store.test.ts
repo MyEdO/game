@@ -23,7 +23,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { nightBands, splitBandRows } from './nightBands';
+import { exposureWaveBand, nightBands, splitBandRows } from './nightBands';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { pushStep } from './cascade';
 import { modalOwnerOf } from './modalArbiter';
@@ -308,6 +309,33 @@ describe('une bande par MALADIE', () => {
     const cont = bandsOf('contagion');
     expect(cont).toHaveLength(1);
     expect(cont[0].participants!.map((r) => r.id).sort()).toEqual(['s1', 's2']);
+  });
+});
+
+/** La vague N+1 d'Exposition est un Test neuf, jugé sur l'état du porteur au moment de son Test. LDB 18 l.328-332 */
+describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état courant', () => {
+  it('l’Exténué du premier échec gardé pèse sur la cible de la vague 1, comme sur un Test monté à neuf', () => {
+    const h1 = h('h1');
+    h1.items = [{ uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never];
+    set({ party: [h1], pendingCascade: null, journal: [] } as never);
+    applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
+    const cur = () => { const c = get().pendingCascade!; return c.participants[c.cursor]; };
+    const cible0 = cur().participants![0].target;
+    const p = get().pendingCascade!;
+    const rows = cur().participants!.map((r) => ({ ...r, result: { roll: 99, target: r.target, sl: drFixe(-5), success: verdictFixe(false) } }));
+    set({ pendingCascade: { ...p, participants: p.participants.map((s, k) => (k === p.cursor ? { ...s, participants: rows } : s)) } });
+    get().jetValider('cascade');
+    get().jetRegler('cascade', 'choix', 'garder', cur().id);
+    get().jetValider('cascade');
+
+    const porteur = get().party[0];
+    const aNeuf = exposureWaveBand([porteur], {
+      route: 'exposition-nocturne', volet: 'chaleur', difficulte: DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: null,
+      stake: stakeRef('nuit', 'exposition-nocturne', undefined, get().catalogue),
+    }, get().catalogue).bande[0].participants![0];
+    expect(cur()).toMatchObject({ kind: 'exposition-nocturne', meta: { wave: 1 } });
+    expect(aNeuf.target).toBeLessThan(cible0);
+    expect(cur().participants![0]).toMatchObject({ target: aNeuf.target, mods: aNeuf.mods });
   });
 });
 
