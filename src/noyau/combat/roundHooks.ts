@@ -396,10 +396,10 @@ export const TABLES = {
       run: ({ get, battle, sink }) => {
         // LDB 16 l.105 ; AA 07 l.7 ; #1595 c.6240485441
         const { catalogue } = get();
-        const doomed: { id: string; annonce: EntreeDuJournal }[] = [];
+        const doomed: { id: string; annonce?: EntreeDuJournal }[] = [];
         for (const c of battle.combatants) {
           const bd = bleedDeathRoll(c, battleRng(), catalogue);
-          if (bd.died) doomed.push({ id: c.id, annonce: bd.log[0] }); // annonce différée (après le jet de Destin)
+          if (bd.died) doomed.push({ id: c.id, ...(bd.log[0] ? { annonce: bd.log[0] } : {}) }); // annonce différée (après le jet de Destin)
           else bd.log.forEach((e) => sink(e, c)); // survie ou coagulation (double : retrait + éventuel Exténué), visible de suite
         }
         battle.bleedDoomed = doomed.length ? doomed : undefined;

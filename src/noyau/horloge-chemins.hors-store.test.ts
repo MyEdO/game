@@ -21,11 +21,10 @@ import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
 import { contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
 import { deFixe } from '../engine/dice.testkit';
-import { t } from '../i18n';
-import { diseaseLabel } from '../data';
+import { faitsDe } from '../engine/faits';
+import { WORLD_STEP_OWNER } from './pendings';
 import type { CampaignVessel } from './etat';
 import { draineCascade, draineEtapes } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
@@ -148,7 +147,7 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
     navire({ diseases: [contractDisease('verole-urticante', deFixe(1) as never, { incubation: 0, duration: 2 })!] }, escale);
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
     expect(get().vessel!.porteurDeLEquipage?.diseases ?? []).toEqual([]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('dz.cured', { name: t('crew.lEquipage'), disease: diseaseLabel('verole-urticante') }));
+    expect(faitsDe(get().journal)).toContainEqual({ genre: 'maladie', cible: WORLD_STEP_OWNER, camp: 'groupe', id: 'verole-urticante', issue: 'guerie', valeur: -1 });
   });
 
   it('à quai, son scorbut décompte sa Durée ; en mer aux biscuits, non (MDG 14 l.232)', () => {

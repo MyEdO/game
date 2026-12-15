@@ -9406,8 +9406,8 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
   const doomedBleed = (battle.bleedDoomed ?? [])
-    .map((d) => ({ c: inBattleId(battle, d.id), annonce: d.annonce }))
-    .filter((d): d is { c: Combatant; annonce: EntreeDuJournal } => !!d.c && !d.c.dead && !d.c.outOfRencontre);
+    .map(({ id, ...d }) => ({ ...d, c: inBattleId(battle, id) }))
+    .filter((d): d is { c: Combatant; annonce?: EntreeDuJournal } => !!d.c && !d.c.dead && !d.c.outOfRencontre);
   const bleedFate = doomedBleed.find((d) => (d.c.fate ?? 0) > 0);
   if (bleedFate) {
     ouvrirLaFenetreDuDestin(get, set, { heroId: bleedFate.c.id, source: 'slow', cause: { genre: 'hemorragie' } });
@@ -9416,7 +9416,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   for (const d of doomedBleed) {
     const a: Applique = [];
     constaterDeces(d.c, { genre: 'hemorragie' }, sourceDeLEtat(d.c, COND.hemorragique), a, catalogue);
-    battle.log.push(ev('mort', d.annonce, d.c.id), ...evLines(a, 'mort', d.c.id));
+    battle.log.push(...(d.annonce ? [ev('mort', d.annonce, d.c.id)] : []), ...evLines(a, 'mort', d.c.id));
   }
   battle.bleedDoomed = undefined;
   // (3) Avantage : LDB 14 l.219 ; AA 11 l.44 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.

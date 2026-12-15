@@ -28,7 +28,7 @@ import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
 import { findTableEntry } from './tables';
 import { evalCondition, spellOps, type FlowTestNode } from './flowCore';
 import { buildActorView } from './actorView';
-import { entreeDeFait, type Applique, type OpAppliquee } from './faits';
+import { entreeDeFait, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -48,7 +48,7 @@ import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
 import type { SujetContextualise } from './skills';
 import { infectionsDePlaie, plaiesOuvertesActives } from './plaiesOuvertes';
 import { nomDe } from './nom';
-import { ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from './journal';
+import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
@@ -422,9 +422,9 @@ export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, 
 export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): boolean =>
   contractionSansObjet(c, diseaseName, cat) === null;
 
-/** L'entrée de la maladie `id` contractée par `p`. LDB 20 l.10-14 */
-const entreeDeMaladie = (p: PorteurDeMaladies, id: string): EntreeDuJournal =>
-  entreeDeFait(p, { genre: 'maladie', cible: p.id, camp: campOf(p), id, valeur: 1 });
+/** L'entrée de l'issue `issue` de la maladie `id` de `p` ; `source`, ce qui l'applique. LDB 20 l.10-14 */
+const entreeDeMaladie = (p: PorteurDeMaladies, id: string, issue: IssueDeMaladie, source?: SourceDuFait): EntreeDuJournal =>
+  entreeDeFait(p, { genre: 'maladie', cible: p.id, camp: campOf(p), id, ...issue }, source);
 
 /** L'entrée de la Durée de la maladie `id` de `p` allongée (+) ou raccourcie (−) de `jours`. */
 export const entreeDeDureeDeMaladie = (p: PorteurDeMaladies, id: string, jours: number): EntreeDuJournal =>
@@ -440,7 +440,7 @@ function contracter(p: PorteurDeMaladies, id: string, rng: RNG, incubation: 0 | 
 
 function poserLaMaladie(p: PorteurDeMaladies, dz: Disease): Applique {
   p.diseases = [...(p.diseases ?? []), dz];
-  return [entreeDeMaladie(p, dz.id)];
+  return [entreeDeMaladie(p, dz.id, { issue: 'contractee', valeur: 1 })];
 }
 
 /** LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 */
@@ -508,7 +508,7 @@ export function declareDisease(c: PorteurDeMaladies, dz: Disease, rng: RNG, cat:
   }
   dz.phase = 'active';
   dz.minutesLeft = dz.durationMinutes;
-  return [ligneDeTexte(t('dz.symptomsOnset', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) }))];
+  return [entreeDeMaladie(c, dz.id, { issue: 'declaree', valeur: 1 })];
 }
 
 /** Prolonge la DURÉE d'une maladie EN COURS de `days` jours. La durée active porte l'allonge ; si la
@@ -523,25 +523,24 @@ export function prolongDisease(c: PorteurDeMaladies, name: string, days: number)
   return true;
 }
 
-/** Conséquence d'un Test de Gangrène DIFFÉRÉ (l.135+) : échec → +1 échec ; au-delà du BE → Localisation perdue. */
+/** LDB 20 l.172-178 */
 export function applyDiseaseGangrene(c: Combatant, diseaseName: string, success: boolean, be: number): EntreeDuJournal[] {
   if (success) return [];
   const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && maladieDeclaree(d));
   if (!dz) return [];
-  dz.gangreneFails = (dz.gangreneFails ?? 0) + 1;
-  if (dz.gangreneFails > be) {
-    dz.gangreneLost = true;
-    return [ligneDeTexte(t('dz.gangreneLost', { name: nomDe(c) }))];
-  }
-  return [ligneDeTexte(t('dz.gangreneProgress', { name: nomDe(c), fails: dz.gangreneFails }))];
+  const echecs = (dz.gangreneFails ?? 0) + 1;
+  dz.gangreneFails = echecs;
+  const perdue = echecs > be;
+  if (perdue) dz.gangreneLost = true;
+  return [entreeDeMaladie(c, dz.id, { issue: 'gangrene', valeur: 1, echecs, ...(perdue ? { perdue: true } : {}) })];
 }
 
-/** LDB 20 l.127-129 */
-function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue): string {
+/** La guérison de `dz` par `p`, l'immunité qu'elle pose comprise ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129 */
+export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, source?: SourceDuFait): EntreeDuJournal {
   if (entreeDe('maladies', dz.id, cat)?.immuneAfterCure) {
     p.diseaseImmunities = [...(p.diseaseImmunities ?? []), dz.id];
   }
-  return t('dz.cured', { name: nomDe(p), disease: diseaseLabel(dz.id, cat) });
+  return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
 }
 
 /** LDB 20 l.200 ; paliers du cœur, CRB 024 l.97-108 */
@@ -553,16 +552,16 @@ export function applyDiseasePersist(
   dz.endTestPending = undefined;
   const log: EntreeDuJournal[] = [];
   const remove = () => { c.diseases = (c.diseases ?? []).filter((d) => d !== dz); };
-  const cure = () => { remove(); log.push(ligneDeTexte(guerison(c, dz, cat))); };
+  const cure = () => { remove(); log.push(guerison(c, dz, cat)); };
   const seuils = getTestPolicy(cat).paliers;
   if (success) cure();
   else if (sl <= -seuils.stupefiant) {
     remove();
-    log.push(ligneDeTexte(t('dz.degenerate', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
+    log.push(entreeDeMaladie(c, dz.id, { issue: 'aggravee', valeur: 1, vers: 'infection-du-sang' }));
     log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat));
   } else if (sl <= -seuils.normal) {
     remove();
-    log.push(ligneDeTexte(t('dz.infects', { name: nomDe(c), disease: diseaseLabel(dz.id, cat) })));
+    log.push(entreeDeMaladie(c, dz.id, { issue: 'aggravee', valeur: 1, vers: 'blessure-purulente' }));
     log.push(...contractDiseaseOnce(c, 'blessure-purulente', rng, undefined, cat));
   } else {
     const extra = roll(1, 10, rng);
@@ -620,7 +619,7 @@ export function avancerLesMaladies(
     const dz = contractDisease(name, rng, { incubation: 0 }, cat); // LDB 20 l.27, l.127-129
     if (dz) {
       contracted.push(dz);
-      log.push(entreeDeMaladie(p, name));
+      log.push(entreeDeMaladie(p, name, { issue: 'contractee', valeur: 1 }));
     }
     return true;
   };
@@ -654,9 +653,8 @@ export function avancerLesMaladies(
         // EDOC 08 l.122
         const mut = entreeDe('maladies', dz.id, cat)?.mutation;
         if (mut && dz.activeDaysElapsed > mut.afterDays) {
-          const convertie = contractOnce(mut.into);
-          const valeurs = { name: nomDe(p), from: diseaseLabel(dz.id, cat), to: diseaseLabel(mut.into, cat) };
-          log.push(ligneDeTexte(t(convertie ? 'dz.mutates' : 'dz.mutatesAbsorbed', valeurs)));
+          log.push(entreeDeMaladie(p, dz.id, { issue: 'muee', valeur: 1, vers: mut.into }));
+          contractOnce(mut.into);
           continue;
         }
       }
@@ -691,7 +689,7 @@ export function avancerLesMaladies(
         survivors.push(dz);
         continue;
       }
-      log.push(ligneDeTexte(guerison(p, dz, cat)));
+      log.push(guerison(p, dz, cat));
     }
     p.diseases = survivors;
   }

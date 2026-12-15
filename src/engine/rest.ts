@@ -38,6 +38,7 @@ import {
   diseaseBlesseCount,
   applyDiseasePersist,
   entreeDeDureeDeMaladie,
+  guerison,
   maladieDeclaree,
   sansEcheance,
   type CycleDeFiche,
@@ -49,13 +50,12 @@ import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures
 import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 import { garanti } from '../lib/garanti';
-import { entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from './journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté. LDB 18 l.296 */
@@ -137,16 +137,14 @@ export const maladiesAGuerir = (c: Combatant, disease: string | undefined): Dise
 /** Retire jusqu'à `n` maladies de `c`, la seule `disease` quand elle est nommée, actives d'abord, l'immunité après
  *  guérison et les États que portaient leurs symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ;
  *  LDB 20 l.127-129 ; MSR 08 l.70 */
-export function cureDiseases(c: Combatant, n: number, disease: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+export function cureDiseases(
+  c: Combatant, n: number, disease: string | undefined, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuJournal[] {
   if (!c.diseases?.length || n <= 0) return [];
-  const log: EntreeDuJournal[] = [];
   const order = maladiesAGuerir(c, disease).sort((a, b) => (maladieDeclaree(a) ? 0 : 1) - (maladieDeclaree(b) ? 0 : 1));
   const removed = new Set(order.slice(0, n));
   c.diseases = c.diseases.filter((d) => !removed.has(d));
-  for (const d of removed) {
-    log.push(ligneDeTexte(t('rest.cured', { name: nomDe(c), disease: refLabel('maladies', { id: d.id }, undefined, cat) })));
-    if (entreeDe('maladies', d.id, cat)?.immuneAfterCure) c.diseaseImmunities = [...(c.diseaseImmunities ?? []), d.id];
-  }
+  const log = [...removed].map((d) => guerison(c, d, cat, source));
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }

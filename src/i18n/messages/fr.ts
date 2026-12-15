@@ -691,7 +691,15 @@ export const fr = {
   'ecran.retrait.destin': 'Survit hors du combat',
   'ecran.retrait.finDInvocation': 'Dissipé',
   'ecran.maladie.contractee': 'contractée',
+  'ecran.maladie.declaree': 'déclarée',
+  'ecran.maladie.gangrene': 'gangrène',
+  'ecran.maladie.gangrene.perdue': 'Localisation perdue',
+  'ecran.maladie.guerie': 'guérie',
+  'ecran.maladie.aggravee': 'aggravée',
+  'ecran.maladie.muee': 'transformée',
   'ecran.maladie.jours': '{n} j',
+  'ecran.privation.souffle': '{s} s d’air',
+  'ecran.privation.roundsAvantMort': 'mort dans {n} Round{s}',
   'ecran.mutation.acquise': 'acquise',
   'ecran.monture': 'Monture',
   'ecran.aideMedicale': 'Aide Médicale',
@@ -1955,7 +1963,6 @@ export const fr = {
   'cond.derivedLoss': '{name} perd l’État {cond} — {src} ne le porte plus.',
   'cond.derivedSrcFallback': 'un mal qu’il traîne',
   'cond.refusDeterminationVerrou': '{cond} ne se lèvera pas avant la guérison ({src}).',
-  'cond.dixHemorragies': "L’hémorragie emporte {name} dès le dixième pion.",
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.blessures': '{name} subit {n} Blessure(s){mitig}{src}.',
   'op.soin': '{name} regagne {n} Blessure(s).',
@@ -3254,16 +3261,7 @@ export const fr = {
 
   // ── #1318 V8c₂ — MALADIES (`engine/disease.ts`, `dz.*`). Le moteur PUR résout par `t()` : même
   // voie que `engine/ops.ts` (`op.*`) et `engine/conditions.ts` (`cond.*`), aucun canal nouveau. ──
-  'dz.contract': '{name} contracte : {disease}.',
-  'dz.cured': '{name} guérit de : {disease}.',
-  'dz.degenerate': '{name} : {disease} dégénère (échec stupéfiant).',
-  'dz.infects': "{name} : {disease} s'infecte (échec).",
   'dz.persists': '{name} : {disease} persiste (+{days} jours).',
-  'dz.symptomsOnset': '{name} : les symptômes de « {disease} » se déclarent.',
-  'dz.mutates': '{name} : « {from} » se transforme en « {to} ».',
-  'dz.mutatesAbsorbed': '{name} : « {from} » cède la place à « {to} », déjà contractée.',
-  'dz.gangreneLost': '{name} : la Gangrène a gagné — la Localisation atteinte est inutilisable (Amputation requise).',
-  'dz.gangreneProgress': '{name} : la Gangrène progresse ({fails} échec(s)).',
   'dz.endStep': 'Fin de « {disease} »',
   // Résidu de Résistance qui survit à l'infection et décroît de 1/jour (MSRC 16 l.138) — chip NOMMÉE
   // de la ligne de jet, qui porte la pénalité en clair (#1685).
@@ -3703,7 +3701,6 @@ export const fr = {
 
   // ── #1318 V8c₃ — REPOS (`engine/rest.ts`, `rest.*`, LDB 16/18/20/21). La MALADIE citée vient de la
   // donnée (`diseaseLabel`) : les deux lignes de purge/bénédiction affichaient son id (« peste-noire »).
-  'rest.cured': '{name} est purgé de : {disease}.',
   'rest.diseaseUnchanged': '{name} : la durée de « {disease} » ne peut pas être réduite.',
   'rest.noDiseaseToBless': '{name} : aucune maladie active à soulager{ciblee}{benie}.',
   'rest.fragTargeted': ' (ciblée)',
@@ -4031,7 +4028,7 @@ export const fr = {
   // ── #1318 V8c₄ — SUFFOCATION (`engine/suffocation.ts`, `suff.*`, LDB 18 l.345-346).
   'suff.holding': "{name} retient son souffle ({s} s d'air).",
   'suff.noAir': "{name} n'a plus d'air — la suffocation commence.",
-  'suff.lose': '{name} suffoque.',
+  'suff.libelle': 'Suffocation',
   'suff.countdown': '{name} étouffe — mort dans {n} Round(s).',
 
   // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La
@@ -4043,10 +4040,10 @@ export const fr = {
   'exp.tousLesTests': 'tous',
   'exp.peril': 'Exposition mortelle',
   'exp.sombre': '{name} mourra dans {heures} h sans protection.',
-  'exp.shivers': '{name} grelotte — −10 CT/Agilité/Dextérité (Exposition au froid).',
-  'exp.frozen': '{name} est transi — −10 à toutes les autres Caractéristiques.',
-  'exp.heatstruck': '{name} suffoque de chaleur — −10 Intelligence/Force Mentale.',
-  'exp.overwhelmed': '{name} est accablé — −10 à toutes les autres Caractéristiques.',
+  'exp.shivers': '{name} grelotte — −10 {caracs} (Exposition au froid).',
+  'exp.frozen': '{name} est transi — −10 {caracs}.',
+  'exp.heatstruck': '{name} suffoque de chaleur — −10 {caracs}.',
+  'exp.overwhelmed': '{name} est accablé — −10 {caracs}.',
   'exp.sealskinHeld': '{name} — la peau de phoque retient le froid (échec de justesse tenu, +1 DR).',
 
   // ── #1318 V8c₄ — LOCALISATIONS DE BATEAU (`engine/shipCritical.ts`, `shipLoc.*`, MDG 13 l.575-582
@@ -4702,6 +4699,13 @@ export const fr = {
   'journal.effet': '{name} {effet}{lieu}{duree} ({src}).',
   'journal.effet.lieu': ' — {lieu}',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
+  'journal.maladie.contractee': '{name} contracte : {disease}.',
+  'journal.maladie.declaree': '{name} : les symptômes de « {disease} » se déclarent.',
+  'journal.maladie.gangrene': '{name} : la Gangrène progresse ({echecs} échec(s)).',
+  'journal.maladie.gangrene.perdue': '{name} : la Gangrène a gagné — la Localisation atteinte est inutilisable (Amputation requise).',
+  'journal.maladie.guerie': '{name} guérit de : {disease}.',
+  'journal.maladie.aggravee': '{name} : {disease} s’aggrave en {vers}.',
+  'journal.maladie.muee': '{name} : « {disease} » se transforme en « {vers} ».',
   'journal.monture.monte': '{name} enfourche {monture}.',
   'journal.monture.descend': '{name} quitte sa monture ({monture}).',
   'journal.effet.arme': '{name} {effet} ({arme}){duree} ({src}).',

@@ -76,7 +76,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 4 }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
   // LDB 20 l.10-14
-  [{ genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
+  [{ genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // LDB 19 l.76 ; EDOC 13 l.276
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1 }, 'Cobaye mute : Pattes d’animaux.'],
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1, duree: { rounds: 5 } }, 'Cobaye mute : Pattes d’animaux pendant 5 Rounds.'],
@@ -189,7 +189,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
 describe('le ton d’une conséquence de maladie, de soin ou d’alcool se dérive de son sens pour la cible (#4574)', () => {
   const sequelle = (valeur: number): FaitApplique => ({ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur });
   const MATRICE: [string, FaitApplique, string][] = [
-    ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', valeur: 1 }, 'echec'],
+    ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'echec'],
     ['Durée allongée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 3 }, 'echec'],
     ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
     ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
@@ -203,20 +203,25 @@ describe('le ton d’une conséquence de maladie, de soin ou d’alcool se déri
   });
 });
 
-/** La puce de chaque conséquence de maladie, de soin et d'alcool, à la révélation d'une étape (`zonesDeLEcran`). */
-describe('la puce d’une conséquence de maladie, de soin ou d’alcool (#4574)', () => {
-  it('maladie, Durée, Aide Médicale, Ivresse et séquelle guérie : leur libellé, leur valeur, leur ton', () => {
+/** La puce de chaque conséquence de maladie, de soin, d'alcool et de privation, à la révélation d'une étape (`zonesDeLEcran`). */
+describe('la puce d’une conséquence de maladie, de soin, d’alcool ou de privation (#4574)', () => {
+  it('maladie, Durée, Aide Médicale, Ivresse, séquelle guérie, Exposition et air : leur libellé, leur valeur, leur ton', () => {
     const catalogue = catalogueDeLaPartie([]);
     const { partie } = ouvrirLaPartie(catalogue, contenuDuCommun, nouvelEntete(catalogue, 'dome', { graine: 7 }), () => {});
     try {
       const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
       const lui = { cible: heros.id, camp: 'groupe' } as const;
       const faits: FaitApplique[] = [
-        { genre: 'maladie', ...lui, id: 'rhume-commun', valeur: 1 },
+        { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'contractee', valeur: 1 },
+        { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'guerie', valeur: -1 },
         { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
         { genre: 'aideMedicale', ...lui, valeur: 1 },
         { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
         { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
+        { genre: 'privation', ...lui, besoin: 'froid', valeur: 1, aggrave: true },
+        { genre: 'privation', ...lui, besoin: 'air', valeur: 0, souffle: 10 },
+        { genre: 'privation', ...lui, besoin: 'air', valeur: 1 },
+        { genre: 'privation', ...lui, besoin: 'air', valeur: 0, roundsAvantMort: 1 },
       ];
       const etape = revealToStep({ kind: 'incantationImparfaite', title: fixtureText('Révélation'), lines: [], subjectId: heros.id }, 0, { faits });
       const etat: Jeu = { ...partie.etat(), pendingCascade: { title: fixtureText('Effet'), icon: 'journal/information', purpose: 'combat', cursor: 0, participants: [etape], seq: 1 } };
@@ -225,10 +230,15 @@ describe('la puce d’une conséquence de maladie, de soin ou d’alcool (#4574)
       const rhume = refLabel('maladies', { id: 'rhume-commun' });
       expect(puces.map((p) => [p.libelle, p.valeur, p.detail, p.ton])).toEqual([
         [rhume, 'contractée', null, 'echec'],
+        [rhume, 'guérie', null, 'reussite'],
         [rhume, '−2 j', null, 'reussite'],
         ['Aide Médicale', null, null, 'reussite'],
         ['Ivresse', '−30', null, 'echec'],
         ['Déchirure musculaire (Mineure)', 'Bras gauche', null, 'reussite'],
+        ['Exposition (froid)', '+1', null, 'echec'],
+        ['Suffocation', '10 s d’air', null, 'neutre'],
+        ['Suffocation', '+1', null, 'echec'],
+        ['Suffocation', 'mort dans 1 Round', null, 'neutre'],
       ]);
     } finally {
       partie.fermer();

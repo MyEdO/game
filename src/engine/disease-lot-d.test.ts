@@ -13,7 +13,8 @@ import { porteEntretien, applique } from './upkeepPorte.testkit';
 import type { GameOp } from './ops';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
+import { campOf } from './relations';
 
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const refs = catalogueDeTest({});
@@ -160,7 +161,8 @@ describe('gangrène — progression journalière (l.135+)', () => {
     expect(gangrenes[0].test, 'la porte sait ce qui est testé').toEqual({ skill: { id: 'resistance' } });
     expect(gangrenes[0].difficulty).toBe('accessible');
     const log = gangrenes.flatMap((s) => applique(c, s, { success: false }, desDuTest, catalogue));
-    expect(log.some((l) => /Gangrène a gagné/.test(texteDe(l)))).toBe(true);
+    expect(faitsDe(log)[0], 'BE 0 : le premier échec perd la Localisation').toEqual(
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'gangrene-du-banc', issue: 'gangrene', echecs: 1, perdue: true, valeur: 1 });
     expect(c.diseases![0].gangreneLost).toBe(true);
   });
 });

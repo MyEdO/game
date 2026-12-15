@@ -357,15 +357,20 @@ export type IssueDePrivation =
   /** Elle en sort. */
   | { valeur: -1 };
 
-/** Une privation de nourriture (`faim`) ou d'eau (`soif`). LDB 18 l.338-342 */
-export type FaitDePrivation = FaitSurUneCible & {
-  genre: 'privation';
-  besoin: 'faim' | 'soif';
-  /** CRB 037 l.65-67 : le premier échec impose le Désavantage, le passage à zéro atteint le profil. */
-  desavantage?: true;
-  endurancePerdue?: number;
-  joursAvantMort?: number;
-} & IssueDePrivation;
+/** Une privation de nourriture (`faim`) ou d'eau (`soif`), une Exposition au froid ou à la chaleur, une privation d'air.
+ *  LDB 18 l.326-346 ; CRB 037 l.57-59 */
+export type FaitDePrivation = FaitSurUneCible & { genre: 'privation' } & (
+  | ({
+    besoin: 'faim' | 'soif';
+    /** CRB 037 l.65-67 : le premier échec impose le Désavantage, le passage à zéro atteint le profil. */
+    desavantage?: true;
+    endurancePerdue?: number;
+    joursAvantMort?: number;
+  } & IssueDePrivation)
+  /** `aggrave` : le second échec. LDB 18 l.330, l.334 ; CRB 037 l.57-59 */
+  | { besoin: 'froid' | 'chaleur'; valeur: 1; aggrave?: true; desavantage?: true }
+  /** Privé d'air (`valeur` 1), le souffle qui reste en secondes, ou les Rounds avant la mort. LDB 18 l.344-346 */
+  | ({ besoin: 'air' } & ({ valeur: 1 } | { valeur: 0; souffle: number } | { valeur: 0; roundsAvantMort: number })));
 
 /** Une fiche de Traumatisme (`traumas.json`) posée, et ses unités (LDB 18 l.247, l.281). */
 export interface FicheDeSequelle {
@@ -387,13 +392,25 @@ export interface FaitDeSequelle extends FaitSurUneCible {
   cumul?: { nombre: number; de: string };
 }
 
-/** Une maladie contractée. LDB 20 l.10-14 */
-export interface FaitDeMaladie extends FaitSurUneCible {
+/** Ce qui arrive à une maladie portée ; `vers`, id de la maladie qui la remplace (`maladies.json`). */
+export type IssueDeMaladie =
+  /** LDB 20 l.10-14 */
+  | { issue: 'contractee'; valeur: 1 }
+  /** LDB 20 l.12-14 */
+  | { issue: 'declaree'; valeur: 1 }
+  /** LDB 20 l.172-178 */
+  | { issue: 'gangrene'; valeur: 1; echecs: number; perdue?: true }
+  /** LDB 20 l.13 */
+  | { issue: 'guerie'; valeur: -1 }
+  /** LDB 20 l.200 ; EDOC 08 l.122 */
+  | { issue: 'aggravee' | 'muee'; valeur: 1; vers: string };
+
+/** Une maladie et son issue. LDB 20 l.10-14 */
+export type FaitDeMaladie = FaitSurUneCible & {
   genre: 'maladie';
   /** Id de la maladie (`maladies.json`). */
   id: string;
-  valeur: 1;
-}
+} & IssueDeMaladie;
 
 /** Une mutation acquise. LDB 19 l.76 ; EDOC 13 l.276 */
 export interface FaitDeMutation extends FaitSurUneCible {
@@ -511,7 +528,7 @@ export const faitDeLogement = (cible: Pick<Combatant, 'id' | 'kind'>, prise: Fai
   ({ genre: 'logement', cible: cible.id, camp: campOf(cible), valeur, prise, ...(depart ? { depart } : {}) });
 
 /** Le fait de privation `issue` de `cible` pour le besoin `besoin`. */
-export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: FaitDePrivation['besoin'], issue: IssueDePrivation): FaitDePrivation =>
+export const faitDePrivation = (cible: Pick<Combatant, 'id' | 'kind'>, besoin: 'faim' | 'soif', issue: IssueDePrivation): Extract<FaitDePrivation, { besoin: 'faim' | 'soif' }> =>
   ({ genre: 'privation', cible: cible.id, camp: campOf(cible), besoin, ...issue });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';

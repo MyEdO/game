@@ -108,7 +108,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
   it('la maladie GUÉRIE rend la conscience (le fait source a disparu)', () => {
     const { c } = pneumoniqueGrave();
-    cureDiseases(c, 1);
+    cureDiseases(c, 1, undefined, undefined);
     expect(c.diseases).toHaveLength(0);
     expect(stacks(c, 'inconscient')).toBe(0);
     expect(c.conditions.find((x) => x.id === 'inconscient')).toBeUndefined();
@@ -192,9 +192,9 @@ describe('Malaise → l’État Exténué est MATÉRIALISÉ et COLLANT (LDB 20 l
     });
     expect(syncDerivedConditions(c)).toHaveLength(1); // une ligne : l'État, à 2 pions
     expect(stacks(c, 'extenue')).toBe(2);
-    cureDiseases(c, 1);
+    cureDiseases(c, 1, undefined, undefined);
     expect(stacks(c, 'extenue')).toBe(1);
-    cureDiseases(c, 1);
+    cureDiseases(c, 1, undefined, undefined);
     expect(stacks(c, 'extenue')).toBe(0);
   });
 

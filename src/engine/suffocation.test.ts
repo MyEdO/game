@@ -10,6 +10,10 @@ import { applyOps } from './ops';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { FaitApplique } from './faits';
+import type { SourceDuFait } from './journal';
+import { nomDe } from './nom';
+import { t } from '../i18n';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -92,6 +96,19 @@ describe('suffocationTick — Noyade et Suffocation (LDB 18 l.346)', () => {
     suffocationTick(c, cat);
     expect(c.suffocationCountdown).toBeUndefined();
     expect(inDeathCondition(c, cat)).toBe(false);
+  });
+});
+
+describe('la suffocation se dit par ses faits de privation d’air, et sa perte par le fait de Blessures sous sa source (LDB 18 l.344-346 ; #6952)', () => {
+  it('Round de 10 s, 20 s de souffle, 3 PB : le souffle qui reste, l’air qui manque, puis la perte', () => {
+    const c = mk({ wounds: blessuresDeBase(12, 3), breathHoldSeconds: 20 });
+    const H = { cible: c.id, camp: 'groupe' } as const;
+    const E = (fait: FaitApplique, source?: SourceDuFait) => ({ sorte: 'fait', fait, nom: nomDe(c), ...(source ? { source } : {}) });
+    expect([suffocationTick(c, cat), suffocationTick(c, cat), suffocationTick(c, cat)]).toEqual([
+      [E({ genre: 'privation', ...H, besoin: 'air', valeur: 0, souffle: 10 })],
+      [E({ genre: 'privation', ...H, besoin: 'air', valeur: 1 })],
+      [E({ genre: 'blessures', ...H, valeur: -1, mitigation: 'sans' }, { libelle: t('suff.libelle') })],
+    ]);
   });
 });
 

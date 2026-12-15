@@ -5,6 +5,8 @@ import { garanti } from '../lib/garanti';
 import {
   CHAR_LABELS,
   conditionLabel,
+  exposureFirstFailChars,
+  SECOND_FAIL,
   libelleDeDifficulte,
   formatMoney,
   fromBrass,
@@ -694,7 +696,42 @@ function texteDeSequelle(f: FaitDeSequelle, name: string): string {
 const TEXTE_DE_PRIVATION = {
   faim: { tombe: 'prov.starving', aggrave: 'prov.wasting', sort: 'prov.fedAgain' },
   soif: { tombe: 'prov.parched', aggrave: 'prov.dehydrating', sort: 'prov.quenched' },
-} satisfies Record<Extract<FaitApplique, { genre: 'privation' }>['besoin'], Record<'tombe' | 'aggrave' | 'sort', MsgKey>>;
+  froid: { tombe: 'exp.shivers', aggrave: 'exp.frozen' },
+  chaleur: { tombe: 'exp.heatstruck', aggrave: 'exp.overwhelmed' },
+  air: { tombe: 'suff.noAir', souffle: 'suff.holding', roundsAvantMort: 'suff.countdown' },
+} satisfies Record<'faim' | 'soif', Record<'tombe' | 'aggrave' | 'sort', MsgKey>> & Record<'froid' | 'chaleur', Record<'tombe' | 'aggrave', MsgKey>>
+  & Record<'air', Record<'tombe' | 'souffle' | 'roundsAvantMort', MsgKey>> & Record<Extract<FaitApplique, { genre: 'privation' }>['besoin'], object>;
+
+/** La phrase d'une Exposition : sa pénalité, ou le Désavantage qu'elle impose au régime du cœur 5e. LDB 18 l.330, l.334 ;
+ *  CRB 037 l.57-59 */
+function texteDExposition(f: Extract<FaitApplique, { genre: 'privation'; besoin: 'froid' | 'chaleur' }>, name: string): string {
+  if (f.desavantage) {
+    const cause = t(f.besoin === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur');
+    return t('exp.desavantage', { name, cause, tests: f.aggrave ? t('exp.tousLesTests') : exposureFirstFailChars(f.besoin) });
+  }
+  const textes = TEXTE_DE_PRIVATION[f.besoin];
+  return f.aggrave
+    ? t(textes.aggrave, { name, caracs: SECOND_FAIL[f.besoin].map((k) => CHAR_LABELS[k]).join('/') })
+    : t(textes.tombe, { name, caracs: exposureFirstFailChars(f.besoin) });
+}
+
+/** La phrase d'une privation d'air : privé d'air, le souffle qui reste, ou les Rounds avant la mort. LDB 18 l.344-346 */
+function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation'; besoin: 'air' }>, name: string): string {
+  const textes = TEXTE_DE_PRIVATION.air;
+  if ('souffle' in f) return t(textes.souffle, { name, s: f.souffle });
+  if ('roundsAvantMort' in f) return t(textes.roundsAvantMort, { name, n: f.roundsAvantMort });
+  return t(textes.tombe, { name });
+}
+
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.172-178, l.200 ; EDOC 08 l.122 */
+function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
+  const disease = refLabel('maladies', { id: f.id });
+  switch (f.issue) {
+    case 'gangrene': return t(f.perdue ? 'journal.maladie.gangrene.perdue' : 'journal.maladie.gangrene', { name, echecs: f.echecs });
+    case 'aggravee': case 'muee': return t(`journal.maladie.${f.issue}`, { name, disease, vers: refLabel('maladies', { id: f.vers }) });
+    default: return t(`journal.maladie.${f.issue}`, { name, disease });
+  }
+}
 
 /** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 08 l.122 ; LDB 41 l.84 ; LDB 20 l.200 */
 function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
@@ -762,6 +799,10 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       return f.valeur > 0 ? t('op.debutDePsychologie', { name, psych, src }) : t('op.finDePsychologie', { name, de: elision('de', psych), psych, src });
     }
     case 'privation': {
+      switch (f.besoin) {
+        case 'froid': case 'chaleur': return texteDExposition(f, name);
+        case 'air': return texteDuManqueDAir(f, name);
+      }
       const textes = TEXTE_DE_PRIVATION[f.besoin];
       if (f.valeur < 0) return t(textes.sort, { name });
       if (f.desavantage) {
@@ -780,7 +821,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     }
     case 'peche': return t(f.valeur > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name, n: Math.abs(f.valeur), s: pluriel(Math.abs(f.valeur)), total: f.total });
     case 'sequelle': return texteDeSequelle(f, name);
-    case 'maladie': return t('dz.contract', { name, disease: refLabel('maladies', { id: f.id }) });
+    case 'maladie': return texteDeMaladie(f, name);
     case 'mutation': return t('journal.mutation', { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) });
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
     case 'dureeDeMaladie': return texteDeDureeDeMaladie(f, name);

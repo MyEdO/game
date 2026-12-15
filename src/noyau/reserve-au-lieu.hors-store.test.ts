@@ -8,7 +8,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { opPoseeDe, texteDe } from '../engine/journal.testkit';
+import { opPoseeDe } from '../engine/journal.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { isRation } from '../engine/provisions';
 import { contractDisease } from '../engine/disease';
@@ -49,7 +49,6 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
@@ -767,7 +766,7 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     }
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect(herosDe(banc, 'malade').diseases![0].phase, 'les symptômes se sont déclarés').toBe('active');
-    expect(banc.getState().journal.map(texteDe)).toContain(t('dz.symptomsOnset', { name: 'malade', disease: refLabel('maladies', { id: 'infection-mineure' }, undefined, CATALOGUE) }));
+    expect(faitsDe(banc.getState().journal)).toContainEqual({ genre: 'maladie', cible: 'malade', camp: 'groupe', id: 'infection-mineure', issue: 'declaree', valeur: 1 });
     expect(surfaceTientLaMain(banc.getState())).toBe(false);
   });
 });

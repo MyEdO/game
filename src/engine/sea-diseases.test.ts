@@ -18,7 +18,8 @@ import { mangerLaCale, noterLeRepas, type LotDeVivres } from './provisions';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { fixtureText } from '../i18n/fixtureText';
-import { texteDe } from './journal.testkit';
+import { faitsDe } from './faits';
+import { campOf } from './relations';
 
 /** RNG scripté : renvoie les valeurs dans l'ordre. */
 const seq = (values: number[]): RNG => desEnSuite(values);
@@ -135,7 +136,9 @@ describe('Scorbut (MDG 14 l.232) — la Durée ne décroît qu’aux jours de vi
     noterLeRepas(c, FRAIS, catalogue);
     const log = tickDisease(c, MINUTES_PER_DAY, seq([]), () => {}, undefined, undefined, catalogue);
     expect(c.diseases).toEqual([]);
-    expect(log.some((l) => texteDe(l).includes('Scorbut'))).toBe(true);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([
+      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'scorbut', issue: 'guerie', valeur: -1 },
+    ]);
   });
 
   it('une maladie sans `dureeAuFrais` décroît sans vivre frais', () => {

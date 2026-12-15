@@ -16,12 +16,9 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 /** Stock RESTANT par fichier de production (`src/`, `hotes/`). */
 const RESTANT: Record<string, number> = {
   'hotes/godot/pont/pont.ts': 2,
-  'src/engine/conditions.ts': 3,
-  'src/engine/disease.ts': 8,
-  'src/engine/exposure.ts': 2,
+  'src/engine/conditions.ts': 2,
+  'src/engine/exposure.ts': 1,
   'src/engine/ops.ts': 3,
-  'src/engine/rest.ts': 1,
-  'src/engine/suffocation.ts': 3,
   'src/engine/trauma.ts': 1,
   'src/engine/vehicle.ts': 1,
   'src/hote/coop/salon.ts': 5,
