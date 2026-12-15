@@ -40,10 +40,6 @@ export const caseDeCarac = ({ abr, valeur, sous = '', marquee = false, reglage, 
   return `<div class="carac${marquee ? ' marquee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
 };
 
-/** La tête d'une identité, celle de la fiche du héros (`ficheDuHeros`) et de la fiche (`fiche`) : le portrait rendu, le
- *  nom, ce qu'il est (HTML rendu). */
-const teteDe = (portrait: string, nom: string, lignes: string[]) => `<div class="tete">${portrait}<div class="q">${nomme({ texte: nom, taille: 'grand', cle: 'nom' })}${lignes.map((l) => `<div class="l">${l}</div>`).join('')}</div></div>`;
-
 /** L'identité : le `portrait` rendu, le `nom`, ses `lignes` (ce qu'il est), une `precision` en note, ses Blessures, le
  *  `corps` qui suit (HTML rendu : États, séquelles) et le `pied` (ses gestes), au bas du cadre. */
 export interface Identite { portrait: string; nom: string; lignes: string[]; precision?: string; blessures: { pv: number; max: number }; corps?: string; pied?: string }
@@ -53,7 +49,8 @@ interface Panneau { contenu: string; ruban?: string; onglets?: string }
 /** Les cadres de la fiche, posés aux rôles du gabarit (`identite`, `bande`, `gauche`, `droite`) : à passer à `ecran`. */
 export function fiche(o: { identite: Identite; bande: CaseDeCarac[]; gauche: Panneau; droite: Panneau }): string {
   const { portrait, nom, lignes, precision, blessures, corps = '', pied = '' } = o.identite;
-  const identite = `${teteDe(portrait, esc(nom), lignes.map((l) => esc(l)))}
+  const identite = `<div class="tete">${portrait}<div class="q">${nomme({ texte: esc(nom) })}
+    ${lignes.map((l) => `<div class="l">${esc(l)}</div>`).join('')}</div></div>
     ${precision ? glose({ texte: esc(precision) }) : ''}${mesureDesBlessures(blessures.pv, blessures.max)}${corps}${pied ? `<div class="gestes-ident">${pied}</div>` : ''}`;
   const panneau = (rect: Rect, cote: 'gauche' | 'droite', p: Panneau) => cadreA(rect, p.contenu, { ruban: p.ruban, tete: p.onglets, classe: `fiche-${cote}` });
   return `<div class="fiche-de-personnage" data-primitive="fiche">${cadreA(CADRES.identite, identite, { classe: 'ident' })}
