@@ -167,9 +167,9 @@ export interface EnemyTurnInput {
   /** La cible que le geste d'attaque du joueur a refusée à une décision précédente du tour : ni mêlée ni tir sur elle.
    *  ABSENT = aucune. */
   attaqueRetenue?: (cibleId: string) => boolean;
-  /** Le tir de l'arme `w` sur `cible` que la porte du tir du joueur refuse (`firedAttackBlock` : munition, portée
-   *  minimale, arc, effectif). Posé par l'appelant ; ABSENT = aucun refus. */
-  tirRefuse?: (w: Weapon, cible: Combatant) => boolean;
+  /** L'attaque de l'arme `w` sur `cible` que la porte d'attaque du joueur refuse (`firedAttackBlock` : munition, portée
+   *  minimale, arc, effectif, arme qui entrave, attaque interdite). Posé par l'appelant ; ABSENT = aucun refus. */
+  attaqueRefusee?: (w: Weapon, cible: Combatant) => boolean;
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
@@ -1171,7 +1171,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   if (canShoot) {
     const pool = restrict(fpick ? [fpick].filter((h) => shootPool.includes(h)) : shootPool);
     for (const w of armesTirables) for (const t of pool) {
-      if (!aPorteeDe(w, t) || input.tirRefuse?.(w, t)) continue;
+      if (!aPorteeDe(w, t) || input.attaqueRefusee?.(w, t)) continue;
       candidates.push({ action: { kind: 'tir', targetId: t.id, ...(w.uid ? { weaponUid: w.uid } : {}) }, kind: 'tir', utility: attackUtility(t, { kind: 'distance', weapon: w, dist: fpDist(t) }), targetId: t.id, coord: t.pos ?? null });
     }
   }
@@ -1185,8 +1185,10 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Une cible est ATTAQUABLE ce tour (mêlée au contact, tir, ou sort offensif en portée) → on ne s'en
   // APPROCHE pas (on la frappe sur place) — c'est ce qui fait kiter un tireur/lanceur (il n'avance que vers
   // l'inatteignable).
+  // LDB 62 l.258 ; CRB 086 l.238
+  const meleeLibreContre = (t: Combatant): boolean => enemy.weapons.some((w) => w.type === 'melee' && !input.attaqueRefusee?.(w, t));
   const attackableNow = (t: Combatant): boolean =>
-    (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t))
+    (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t) && meleeLibreContre(t))
     || (canShoot && shootPool.includes(t))
     || (canCast && shootableHeroes.includes(t) && offensiveSingles.some((sp) => sp.range == null || fpDist(t) <= sp.range));
 
@@ -1201,7 +1203,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const targetUtility = (t: Combatant): number =>
     meleeWeapon ? attackUtility(t, { kind: 'melee', weapon: meleeWeapon }) : (Weff.threat * threatOf(t) - (isNeutralized(t) ? Weff.overkill : 0));
   for (const t of vivier) {
-    if (hasMeleeWeapon && meleeWeapon && frappableAuContact(t)) {
+    if (hasMeleeWeapon && meleeWeapon && frappableAuContact(t) && meleeLibreContre(t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
       candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(t, { kind: 'melee', weapon: meleeWeapon }), targetId: t.id, coord: t.pos ?? null });
     } else if (!committingPrep && !attackableNow(t)) {
@@ -1212,7 +1214,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // AA 10 l.94-98, l.138 ; ADE II 08 l.249, l.258, l.292, l.296-300.
   if (tirPossible) for (const w of armesTirables) for (const st of shootableStructures) {
-    if (structureImmune(w, st) || !aPorteeDe(w, st) || input.tirRefuse?.(w, st)) continue;
+    if (structureImmune(w, st) || !aPorteeDe(w, st) || input.attaqueRefusee?.(w, st)) continue;
     candidates.push({
       action: { kind: 'tir', targetId: st.id, ...(w.uid ? { weaponUid: w.uid } : {}) },
       kind: 'tir', utility: attackUtility(st, { kind: 'distance', weapon: w, dist: fpDist(st) }),

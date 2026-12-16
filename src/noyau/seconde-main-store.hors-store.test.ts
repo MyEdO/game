@@ -209,4 +209,17 @@ describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvageri
     expect(crits[0].reveal!.dice).toBe(D100_SAUVAGERIE_RETENU);
     expect(jet()).toBe(D100_SAUVAGERIE_RETENU);
   });
+
+  it('Bénédiction de Sauvagerie, le bretteur garde le plus bas de ses deux jets : la 2ᵉ frappe vaut ce jet gardé par la porte', () => {
+    premiereFrappe({ roll: 33, opsDuHeros: [{ op: 'critTwice' }] });
+    let jets: number[] = [];
+    const plusBas = (e: CascadeStep): string | undefined => {
+      if (e.kind !== 'deuxJets') return undefined;
+      jets = e.deuxJets!.jets.map((j) => j.roll);
+      return String(jets.indexOf(Math.min(...jets)));
+    };
+    for (let i = 0; i < 20 && !banc.getState().pendingDualStrike; i++) avanceEtapeCascade(banc.getState, undefined, plusBas);
+    expect({ jets: jets.length, distincts: new Set(jets).size }).toEqual({ jets: 2, distincts: 2 });
+    expect(jet()).toBe(Math.min(...jets));
+  });
 });

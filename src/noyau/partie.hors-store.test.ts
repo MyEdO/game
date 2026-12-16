@@ -173,7 +173,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
   /** L'intention d'un verbe envoyée sans argument : la garde passe avant toute lecture des arguments. */
   const sansArgument = (verbe: string): Intention => ({ type: verbe, args: [] }) as unknown as Intention;
   /** L'état sans fonction ni journal, ni son compte, ni le refus dit : ce qu'un geste refusé ne doit pas changer. */
-  const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, refus: undefined });
+  const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse à l’écran sans rien jouer, écrire ni envoyer', () => {
     expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287, MyEdO/game#5221) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
@@ -237,7 +237,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
       const appel = partie.envoyer({ type: 'jetLancer', args: ['attaque'], siege: 1 });
       expect(appel.evenements, 'le refus a émis').toEqual([]);
       expect(partie.etat().refus?.texte).toBe(t('coop.siegeHoteSeul'));
-      expect(JSON.stringify({ ...partie.etat(), refus: undefined, journal: undefined, lignesAuJournal: undefined }), 'l’intention du siège s’est jouée').toBe(JSON.stringify({ ...JSON.parse(avant), refus: undefined }));
+      expect(JSON.stringify({ ...partie.etat(), refus: undefined, journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined }), 'l’intention du siège s’est jouée').toBe(JSON.stringify({ ...JSON.parse(avant), refus: undefined }));
       expect(envoi).not.toHaveBeenCalled();
     } finally {
       partie.fermer();

@@ -31,6 +31,10 @@ export const casesDansLaPortee = (metres: number, metresPerTile: number): number
 /** Portée STRICTE → cases entières qu'elle couvre sans la dépasser, sans plancher (minimum 0). */
 export const casesDansLaPorteeSansPlancher = (metres: number, metresPerTile: number): number => Math.max(0, Math.floor(metres / metresPerTile));
 
+/** Disque chiffré en mètres par son rayon ou son diamètre → son rayon en cases, sans plancher. */
+export const rayonDuDisque = (span: 'radius' | 'diameter', metres: number, metresPerTile: number): number =>
+  casesDansLaPorteeSansPlancher(span === 'diameter' ? metres / 2 : metres, metresPerTile);
+
 /** Seuil « au moins » et rayon d'aura → cases qui l'atteignent ou le dépassent : arrondi au SUPÉRIEUR, plancher d'UNE case
  *  (une aura couvre au moins la case de son porteur). */
 export const porteeEnCases = (metres: number, metresPerTile: number): number => Math.max(1, Math.ceil(metres / metresPerTile));

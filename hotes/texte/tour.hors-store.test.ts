@@ -23,6 +23,8 @@ import { buildScene } from '../../src/noyau/mapSpec';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { compagnieParId } from '../../src/noyau/compagnies';
 import { t } from '../../src/i18n';
+import { joursParSemaine, MINUTES_PER_DAY } from '../../src/engine/clock';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import type { JeuOuvert } from '../../src/hote/partie';
 import type { ReglageDuTour } from '../../src/noyau/tourDeCampagne';
@@ -77,22 +79,23 @@ beforeAll(() => {
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 afterEach(fermerLaTable);
 
-/** L'état que rejoue le texte `texte` d'un fichier de partie. */
-function etatDuFichier(texte: string) {
+/** L'état que rejoue le texte `texte` d'un fichier de partie du contenu `contenu`. */
+function etatDuFichier(texte: string, contenu: ContenuDUnJeu = CONTENU) {
   const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
-  const r = rejouer(CATALOGUE, CONTENU, entete, gestes);
+  const r = rejouer(CATALOGUE, contenu, entete, gestes);
   try {
-    const { compagnies, tourDeCampagne, net } = r.partie.etat();
-    return structuredClone({ compagnies, tourDeCampagne, mySeat: net.mySeat });
+    const { compagnies, tourDeCampagne, net, gameTime } = r.partie.etat();
+    return structuredClone({ compagnies, tourDeCampagne, mySeat: net.mySeat, gameTime });
   } finally {
     r.partie.fermer();
   }
 }
 
-/** La partie neuve : la compagnie de départ de l'IA posée en A sous les conquérants, ralliée à la guilde, à son effectif ;
- *  le meneur mis en réserve puis renvoyé, le groupe sans membre. Rend aussi l'id de la compagnie de l'IA. */
-function partieAuTour() {
-  const tb = table(undefined, [SCENARIO], JEU);
+/** La partie neuve du jeu `jeu` : la compagnie de départ de l'IA posée en A sous les conquérants, ralliée à la guilde, à
+ *  son effectif ; le meneur mis en réserve puis renvoyé, le groupe sans membre. Rend aussi l'id de la compagnie de l'IA. */
+function partieAuTour(jeu: typeof JEU = JEU) {
+  const contenu = { ...CONTENU, ...jeu };
+  const tb = table(undefined, [SCENARIO], jeu);
   const applique = (...gestes: GesteDeLAgent[]) => {
     const r = tb.jouer(...gestes);
     if (r.erreur) throw new Error(r.texte);
@@ -101,10 +104,10 @@ function partieAuTour() {
   const n = tb.nouvelle(SCENARIO.id, { graine: 5695 });
   if (n.erreur) throw new Error(n.texte);
   applique(verbe('mettreEnReserve', 'meneur'), verbe('renvoyerLeHeros', 'meneur'));
-  const ia = etatDuFichier(tb.fichier()).compagnies.find((c) => c.label === 'Conquérants');
+  const ia = etatDuFichier(tb.fichier(), contenu).compagnies.find((c) => c.label === 'Conquérants');
   expect(ia, 'la compagnie de départ de l’IA, ralliée en A').toMatchObject({ faction: GUILDE, position: { lieu: A }, pilotage: { profil: 'conquerants' } });
   expect(ia!.reserve.map((m) => m.heros.career), 'la compagnie de départ née à son effectif').toEqual(['soldat']);
-  return { ...tb, applique, ia: ia!.id };
+  return { ...tb, applique, ia: ia!.id, etat: () => etatDuFichier(tb.fichier(), contenu) };
 }
 
 /** Les rangs des lignes `lignes` dans `texte`, chacune présente et dans l'ordre. */
@@ -146,6 +149,15 @@ describe('le tour de campagne à l’hôte texte : l’IA ordonne (MyEdO/game#56
     expect(rejoue.tourDeCampagne, 'le tour 2 attend').toMatchObject({ numero: 2, ordres: {}, trajets: {}, rencontres: [] });
     tb.hote.fermer();
     expect(journalDepuis(tb.lire, 0), 'la partie rouverte par son fichier').toBe(journal);
+  });
+
+  it('un tour d’une semaine (`joursParSemaine` jours) : l’horloge avance d’autant, la compagnie de l’IA arrive à B et le tour 2 attend (MyEdO/game#7009)', () => {
+    const semaine = joursParSemaine(catalogueDuProcessus()) * MINUTES_PER_DAY;
+    const tb = partieAuTour({ ...JEU, reglageDuTour: { ...REGLAGE, duree: semaine } });
+    const avant = tb.etat().gameTime;
+    tb.applique(verbe('resoudreLeTour'));
+    const apres = tb.etat();
+    expect([apres.gameTime - avant, compagnieParId(apres, tb.ia)?.position, apres.tourDeCampagne?.numero]).toEqual([semaine, { lieu: B }, 2]);
   });
 
   it('`ordonner` sur la compagnie de l’IA : refusé en règle sans siège, en permission au siège, rien ne s’écrit', () => {

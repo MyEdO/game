@@ -1,3 +1,4 @@
+import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, type MetaDesChamps } from './meta';
 /**
  * MÉCANIQUE de la grammaire de document (#1466 L1a) — l'algèbre exécutable portée en donnée :
@@ -62,7 +63,6 @@ import {
   ARG_TEMPLATE,
   DECLENCHEURS_D_ATTAQUE_GRATUITE,
   DECLENCHEURS_SANS_STORE,
-  INDICE_TEMPLATE,
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
@@ -699,6 +699,8 @@ export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
  *  tout catalogue ; l'op la refuse si la partie ne l'a pas. #5753 */
 export const compagnieDeLaPartieSchema = ref(z.string());
 
+/** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `withArg` (`noyau/triggeredEffects`). */
+const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
@@ -806,12 +808,21 @@ const DECLARATIONS_D_OPS = {
     plusUnits: z.boolean().optional(),
     negateAtouts: z.boolean().optional(),
     chargeGated: z.boolean().optional(),
+    /** CRB 086 l.304 ; LDB 62 l.327 */
+    armureDoublee: z.boolean().optional(),
+    /** CRB 086 l.304 ; LDB 62 l.327 */
+    sansMinimumDeBlessure: z.boolean().optional(),
+    /** CRB 086 l.212 */
+    sansDR: z.boolean().optional(),
   }), {
     op: { label: "opération" },
     mode: { label: "mode" },
     plusUnits: { label: "ajouter le dé des unités" },
     negateAtouts: { label: "annuler les Atouts de Dégâts" },
     chargeGated: { label: "exiger une Charge" },
+    armureDoublee: { label: "PA doublés contre l’arme" },
+    sansMinimumDeBlessure: { label: "sans minimum de 1 Blessure" },
+    sansDR: { label: "DR hors des Dégâts" },
   }),
   weaponRollMod: nommerChamps(z.strictObject({
     op: z.literal('weaponRollMod'),
@@ -822,10 +833,11 @@ const DECLARATIONS_D_OPS = {
       paradeAdverse: 'parade adverse',
       defenseAdverse: 'défense adverse',
       testRate: 'Test raté',
+      initiative: 'Initiative de combat',
     }),
     drMod: z.number().optional(),
     flatMod: z.number().optional(),
-  }), { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au Test" } }),
+  }), { op: { label: "opération" }, phase: { label: "phase" }, drMod: { label: "modificateur de DR" }, flatMod: { label: "modificateur au jet" } }),
 
   narrative: proseNommee(nommerChamps(z.strictObject({ op: z.literal('narrative'), nombre: formulaSchema.optional() }), { op: { label: 'opération'  }, nombre: { label: 'nombre tiré', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }), 'narrative.text'),
   banish: nommerChamps(z.strictObject({ op: z.literal('banish'), narration: banishNarrationSchema.optional(), onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional() }), { op: { label: "opération"  }, narration: { label: "narration"  }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} } }),
@@ -968,7 +980,7 @@ const DECLARATIONS_D_OPS = {
     onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE }).optional(),
     onlyIfCondition: refDEtatSchema.optional(),
     unlessCondition: refDEtatSchema.optional(),
-    escapeStrength: formulaSchema.optional(),
+    escapeStrength: formuleOuIndice.optional(),
     escapeThreshold: formulaSchema.optional(),
     entangleOnFail: z.boolean().optional(),
     struggleDamage: formulaSchema.optional(),
@@ -1399,7 +1411,7 @@ const DECLARATIONS_D_OPS = {
   }),
   healCaster: nommerChamps(z.strictObject({ op: z.literal('healCaster'), amount: formulaSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   gainAdvantage: nommerChamps(z.strictObject({ op: z.literal('gainAdvantage'), amount: formulaSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
-  topUpAdvantage: nommerChamps(z.strictObject({ op: z.literal('topUpAdvantage'), amount: ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' })), feedOpposingPool: z.boolean().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, feedOpposingPool: { label: "réserve adverse" } }),
+  topUpAdvantage: nommerChamps(z.strictObject({ op: z.literal('topUpAdvantage'), amount: formuleOuIndice, feedOpposingPool: z.boolean().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, feedOpposingPool: { label: "réserve adverse" } }),
   spendAdvantage: nommerChamps(z.strictObject({ op: z.literal('spendAdvantage'), amount: z.number().optional() }), { op: { label: "opération"  }, amount: { label: "quantité" } }),
   kill: nommerChamps(z.strictObject({ op: z.literal('kill') }), { op: { label: "opération"  } }),
   /** LDB 09 l.260 */
@@ -2654,13 +2666,11 @@ const opposeSchema = nommerChamps(z
     attacker: charKeySchema,
     attackerSkill: idDe('skill').optional(),
     attackerLabel: z.string().optional(),
-    /** LDB 62 l.280 */
-    bonusSL: z.number().optional(),
     /** LDB 85 */
     attackerBonusSL: z.number().optional(),
     /** LDB 62 l.235, l.280 ; LDB 12 l.160 */
     defenderMustWin: z.boolean().optional(),
-  }), { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, bonusSL: { label: "bonus de DR" }, attackerBonusSL: { label: "bonus de DR de l’attaquant" }, defenderMustWin: { label: "le défenseur doit l’emporter" } });
+  }), { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, attackerBonusSL: { label: "bonus de DR de l’attaquant" }, defenderMustWin: { label: "le défenseur doit l’emporter" } });
 
 /** Les champs d'un Test de donnée qui précèdent sa décision. */
 const champsDuTestAvantLaDecision = {
@@ -2799,8 +2809,12 @@ function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg`
  *  (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
-const ajoutDuTestDeFlux = { ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional() };
-const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" } };
+const ajoutDuTestDeFlux = {
+  ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(),
+  /** Les DR que le jeteur ajoute à son Test, opposé ou non. LDB 62 l.280 ; CRB 086 l.272 */
+  bonusSL: z.number().optional(),
+};
+const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, bonusSL: { label: "bonus de DR" } };
 
 /** Le Test de flux. */
 export const flowTestSchema = testDeDonnee(stakeRefSchema, ajoutDuTestDeFlux, metaDeLAjoutDuTestDeFlux);
@@ -3771,7 +3785,7 @@ function construire<R extends Regimes>(regimes: R) {
   const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif, moveMod: moveModPassif }, regimesDuPassif, commun);
   const effectOp = effetDOperations(gameOp, regimes);
 
-  // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/flowCore::INDICE_TEMPLATE`) — accepté AU PARSE
+  // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/indiceDeLInstance::INDICE_TEMPLATE`) — accepté AU PARSE
   // seulement : `withArg` (`noyau/triggeredEffects`) le remplace par l'Indice de l'instance porteuse.
   // Le Test de flux de la famille, `chacun` seulement là où `runFlow` la joue : la sortie de l'arbre est la plus large.
   const testDeFlux: z.ZodType<z.output<typeof flowTestDeSceneSchema>> = joueParRunFlow(regimes) ? flowTestDeSceneSchema : flowTestSchema;

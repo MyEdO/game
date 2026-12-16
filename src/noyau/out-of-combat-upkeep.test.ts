@@ -18,6 +18,7 @@ import { seatOwns } from './sieges';
 import { applyCriticalToTarget } from './combatFlow';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { battleRng } from './battleRng';
+import { sourcesDEtats } from './triggeredEffects';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 
 function espionneEffets(c: Combatant, effets: unknown[]): { lectures: number } {
@@ -114,6 +115,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(get().pendingTest).toBeNull();
     expect(get().pendingCascade).toBeNull();
     expect(porteur(banc, c).conditions).toContainEqual({ id: 'sonne', value: 1, unlockBy: 'medicalAid' });
+    expect(sourcesDEtats(porteur(banc, c), get().catalogue).some((s) => s.key === 'cond:sonne'), 'le Sonné verrouillé n’offre aucun effet de fin de Round : son porteur ne retient pas les Rounds (MyEdO/game#7043)').toBe(false);
   });
 
   it('Brisé isolé : hors de vue sans dissimulation, Calme est Intermédiaire et vide Brisé avant Exténué (LDB 16 l.54-58)', () => {

@@ -3,14 +3,13 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
-import type { RNG } from './dice';
 import { hasActiveFlag, consumeActiveFlag } from './activeFlags';
 import { applyOps, opSansObjet } from './ops';
 import { hasCondition, combatTestPenalty, testStatePenalty, endOfRound, poserLEtat } from './conditions';
-import { resolveCritique } from './critical';
+import { lanceDeuxFois } from './combatFeatures/dispatch';
 import { findSpellById } from '../data';
 import { spellOps } from './flowCore';
-import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
+import { deFixe, desDuTest } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
 import { contractDisease } from './disease';
 import { effectivePsychTraits, isFrenzyCapable, sourceCombattant, targetedTrigger } from './psychology';
@@ -20,11 +19,6 @@ import { campOf } from './relations';
 
 /** Ops `on:'target'` d'un sort par label (les EFFETS vivent sur `SpellData.effects`, plus sur la spec). */
 const opsOf = (id: string) => spellOps(findSpellById(id)?.effects, 'target');
-
-/** RNG scripté : renvoie les valeurs dans l'ordre (padding 5). */
-function seq(values: number[]): RNG {
-  return desEnSuite(values, { ensuite: 5 });
-}
 
 function mk(over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -43,7 +37,6 @@ describe('activeFlags — drapeaux portés par un ActiveEffect (Jalon 2.6 L9)', 
     expect(hasActiveFlag(c, 'freeReroll')).toBe(false);
     c.activeEffects = [{ label: 'Bénédiction de Chance', bonus: 0, duration: { scale: 'rounds', left: 6 }, freeReroll: true }];
     expect(hasActiveFlag(c, 'freeReroll')).toBe(true);
-    expect(hasActiveFlag(c, 'critRollTwice')).toBe(false);
   });
   it('consumeActiveFlag : retire UNE instance et rend son label ; null si absent', () => {
     const c = mk();
@@ -122,15 +115,11 @@ describe('Sommeil — « Si la cible possède un État À Terre, elle gagne Inco
 });
 
 describe('Bénédiction de Sauvagerie — « deux lancers, choisissez le meilleur » (LDB 41)', () => {
-  it('resolveCritique(twice) : garde le plus sévère des deux d100', () => {
-    const single = resolveCritique('ldb', mk(), 'corps', seq([15]));
-    const double = resolveCritique('ldb', mk(), 'corps', seq([15, 85]), { twice: true });
-    expect(single.roll).toBe(15);
-    expect(double.roll).toBe(85);
-  });
-  it('resolveCritique(twice) : l’ordre des tirages est indifférent (max)', () => {
-    const r = resolveCritique('ldb', mk(), 'corps', seq([85, 15]), { twice: true });
-    expect(r.roll).toBe(85);
+  it('l’op critTwice fait lancer deux fois la sévérité des Critiques du porteur tant que l’effet dure', () => {
+    const beni = mk({ id: 'b' });
+    expect(lanceDeuxFois(beni, 'critique')).toBe(false);
+    applyOps(beni, [{ op: 'critTwice' }], { auteurId: beni.id, idNeuf: idsDeTest, rng: desDuTest, caster: beni, label: 'Bénédiction', defaultDurationRounds: 6 });
+    expect({ critique: lanceDeuxFois(beni, 'critique'), mutation: lanceDeuxFois(beni, 'mutation') }).toEqual({ critique: true, mutation: false });
   });
   it('effets curés : Bénédiction de Sauvagerie porte l’op critTwice', () => {
     expect(opsOf('benediction-de-sauvagerie').some((o) => o.op === 'critTwice')).toBe(true);

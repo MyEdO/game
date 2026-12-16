@@ -159,6 +159,11 @@ export function attackDRAdjust(w: QualityCarrier | undefined, success: boolean, 
   return rollModSum(w, 'attaque', cat) + (success ? rollModSum(w, 'attaqueReussie', cat) : 0) + (crewedTeamIndice(w, cat) >= 3 ? -1 : 0);
 }
 
+/** Le modificateur d'Initiative de combat des `weaponRollMod` de phase `initiative` de l'arme `w`. CRB 086 l.224 */
+export function initiativeAdjust(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return rollModSum(w, 'initiative', cat, 'flatMod');
+}
+
 /** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331). */
 export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return rollModSum(attackerWeapon, 'defenseAdverse', cat);
@@ -398,9 +403,10 @@ export function canPushback(w: QualityCarrier | undefined, cat: Catalogue = cata
   return resolveQualities(w, cat).some((r) => r.caps?.pushback);
 }
 
-/** Piège-lame (LDB 62 l.278) : l'arme peut piéger une lame sur un Critique défensif. */
-export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return resolveQualities(w, cat).some((r) => r.caps?.piegeALame);
+/** Ce que fait le choix de piéger une lame que l'arme offre sur un Critique défensif, sinon undefined. LDB 62 l.278 ;
+ *  CRB 086 l.270 */
+export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): QualityCapabilities['piegeALame'] {
+  return resolveQualities(w, cat).find((r) => r.caps?.piegeALame)?.caps?.piegeALame;
 }
 
 /** Attaque d'arme MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */
@@ -424,7 +430,8 @@ export interface DamageStep {
 }
 
 /** Ajustement de Dégâts dû aux qualités (ops PASSIVES `weaponDamageMod`) : Dévastatrice (DR = max(DR, dé
- *  des unités)), Percutante (+ dé des unités) ; **annulés** si une qualité Inoffensive est présente. `extra` =
+ *  des unités)), Percutante (+ dé des unités) ; **annulés** si une qualité Inoffensive est présente ; `sansDR` retire
+ *  le DR, les unités de Dévastatrice restent. `extra` =
  *  qualités conférées hors arme (ex. par la Taille, LDB 85 l.360). Épuisante (`chargeGated`, LDB 62 l.319) :
  *  les Atouts de Dégâts DE L'ARME ne valent qu'en Charge (`ctx.charged`) — pas ceux conférés par la Taille. Pur. */
 export function qualityDamageStep(
@@ -445,8 +452,9 @@ export function qualityDamageStep(
   for (const id of extra)
     for (const op of passiveOf(id, cat)) if (op.op === 'weaponDamageMod') extraOps.push(op);
   const ops = [...armOps, ...extraOps];
-  if (ops.some((op) => op.negateAtouts)) return { dmgDR: ctx.effDR, bonus: 0 };
-  const dmgDR = ops.some((op) => op.mode === 'maxUnits') ? Math.max(ctx.effDR, ctx.units) : ctx.effDR;
+  const effDR = ops.some((op) => op.sansDR) ? 0 : ctx.effDR; // CRB 086 l.212
+  if (ops.some((op) => op.negateAtouts)) return { dmgDR: effDR, bonus: 0 };
+  const dmgDR = ops.some((op) => op.mode === 'maxUnits') ? Math.max(effDR, ctx.units) : effDR;
   const bonus = ops.some((op) => op.plusUnits) ? ctx.units : 0;
   return { dmgDR, bonus };
 }

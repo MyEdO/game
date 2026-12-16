@@ -62,6 +62,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { CrewRoleRoll } from './pendings';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
+import { evDuGeste, journaliser } from './combatLog';
 import { footprintTiles, footprintN, porteParLaScene } from './monde/footprint';
 import { applyShipCollision } from './monde/shipCollision';
 import {
@@ -375,15 +376,15 @@ export function manoeuvrerLeNavirePose(get: Get, set: Set, hull: Combatant, vers
 
 /** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 13 l.444-464) : collision FRONTALE si la victime
  *  tient un cap opposé à un octant près, frappée en `struck` ; les Dégâts des deux coques passent par
- *  `applyShipCollision`, ses lignes au journal. */
-function percuter(get: Get, hull: Combatant, victim: Combatant, dir: Dir8, struck: CollisionShip['struck']): void {
+ *  `applyShipCollision`, ses lignes au journal du combat. */
+function percuter(get: Get, set: Set, hull: Combatant, victim: Combatant, dir: Dir8, struck: CollisionShip['struck']): void {
   const etat = get();
   const opp = rotateDir8(dir, 4);
   const vf = capEnCombat(etat, victim.id);
   const frontal = vf === opp || vf === rotateDir8(opp, 1) || vf === rotateDir8(opp, -1);
   const milieu = milieuDeLaCoque(hull, etat.travelPlan, etat.catalogue);
   const retour = applyShipCollision(hull, victim, milieu, { ramProue: true, frontal, struck }, battleRng(), get().forgerUnId);
-  for (const line of retour.lines) get().ecrireAuJournal(line);
+  journaliser(get, set, retour.lines, 'deplacement', { actorId: hull.id, targetId: victim.id });
 }
 
 export function creerActionsDeManoeuvre(get: Get, set: Set) {
@@ -402,7 +403,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
       } else if (seMontreParLeMonde(scene, shipId, cat)) return;
       else set({ facing: { ...etat.facing, [shipId]: next } });
       // Re-mappe TOUS les arcs de bordée d'un coup : firedAttackBlock / targeting relisent son cap (`capEnCombat`).
-      get().ecrireAuJournal(ligneDeTexte(t('store.shipTack', { ship: nomDe(ship), dir: next })));
+      journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'virerDeBord', cap: next })] });
       bus.emit(EVT.SCENE_DIRTY);
     },
     avancerLeNavire: (shipId, cases) => {
@@ -463,8 +464,8 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         emettreLaFormation(deplaces ?? [], hull.id);
         if (moved === 0 && voulu > 0) refuserGeste(get, set, t('cs.refusFormationBloquee'));
       }
-      if (moved > 0) get().ecrireAuJournal(ligneDeTexte(t('store.avancerLeNavire', { ship: nomDe(hull), n: moved, s: moved > 1 ? 's' : '', dir })));
-      if (victim) percuter(get, hull, victim, dir, struck);
+      if (moved > 0) journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: hull.id, nom: nomDe(hull) }, { verbe: 'avancer', cases: moved, cap: dir })] });
+      if (victim) percuter(get, set, hull, victim, dir, struck);
       if (moved > 0 || victim) { set({ battle: { ...get().battle! } }); bus.emit(EVT.SCENE_DIRTY); }
       return moved;
     },

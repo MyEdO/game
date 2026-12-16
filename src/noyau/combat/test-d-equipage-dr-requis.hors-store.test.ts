@@ -56,11 +56,11 @@ beforeEach(() => {
 });
 const drapeau = (flag: string): Flow => ({ kind: 'effet', effet: { type: 'setFlag', flag, value: true } } as never);
 
-/** Ouvre le Test d'équipage de la fixture, chaque rangée réussie à DR `dr`, et le valide : rend le DR exigé de
- *  l'étape et les drapeaux posés par la branche jouée. */
-function jouer(requireSL: number | undefined, dr: number) {
+/** Ouvre le Test d'équipage de la fixture, DR `bonusSL` accordé, chaque rangée réussie à DR `dr`, et le valide : rend
+ *  le DR exigé de l'étape et les drapeaux posés par la branche jouée. */
+function jouer(requireSL: number | undefined, dr: number, bonusSL?: number) {
   set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! } as never);
-  const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { requireSL } : {}) };
+  const test = { crewTestType: TYPE, stake: stakeRef('voyage', ENJEU, undefined, get().catalogue), ...(requireSL ? { requireSL } : {}), ...(bonusSL ? { bonusSL } : {}) };
   expect(ouvrirLeTestDEquipage(get, set, { kind: 'test', test, reussite: drapeau('ok'), echec: drapeau('ko') } as never, 'DR exigé')).toBe(true);
   const p = get().pendingCascade!;
   const etape = p.participants[p.cursor];
@@ -80,6 +80,12 @@ describe('Test d’équipage à DR exigé (`FlowTest.requireSL`) : la branche su
 
   it('témoin sans DR exigé : le même total prend la branche réussite', () => {
     const r = jouer(undefined, 1);
+    expect(r.flags).toMatchObject({ ok: true });
+    expect(r.flags.ko).toBeUndefined();
+  });
+
+  it('le bonus de DR du Test (`FlowTest.bonusSL`) s’ajoute au total : le même total atteint le DR exigé (LDB 62 l.280 ; CRB 086 l.272)', () => {
+    const r = jouer(50, 1, 60);
     expect(r.flags).toMatchObject({ ok: true });
     expect(r.flags.ko).toBeUndefined();
   });

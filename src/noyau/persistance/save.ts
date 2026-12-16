@@ -44,7 +44,7 @@ import { refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { noeudDe } from '../../engine/factions';
-import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
+import { BUTS_DE_CAMPAGNE, type FaitDuTour } from '../../engine/journal';
 import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
@@ -281,7 +281,9 @@ const lieuxDuMembreSchema = z.object({
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
-const travailSchema = z.strictObject({ semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()) }).optional();
+const travailSchema = z.strictObject({
+  semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()), paie: z.record(z.string(), z.int().nonnegative()).optional(),
+}).optional();
 
 /** La tenue d'un établissement de la carte de l'état à la frontière de la save : son tenant d'auteur et les factions
  *  présentes, jugés sous le catalogue de la partie. MyEdO/game#5587 */
@@ -436,15 +438,30 @@ const tourDeCampagneSchema = z.strictObject({
   ])),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
-    aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(),
+    aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
-    z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]) }),
-    z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]) }),
+    z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
+    z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
   ])),
 }).nullable();
 
-/** Le tour de campagne de `data` est-il refusé : sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
+/** L'archive des faits du tour (`EtatDeJeu.faitsDuTour`) à la frontière de la save : chaque fait à son rang entier, d'un genre
+ *  de `FaitDuTour`, à son numéro de tour, et à une `origine` entière sur un départ, une arrivée et une issue, sur eux
+ *  seuls. MyEdO/game#7008 */
+const faitsDuTourSchema = z.array(z.strictObject({
+  rang: z.int().nonnegative(),
+  fait: z.looseObject({
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture' } satisfies { [G in FaitDuTour['genre']]: G }),
+    numero: z.int().positive(),
+    origine: z.int().nonnegative().optional(),
+  }).refine(({ genre, origine }) => (origine !== undefined) === (genre === 'depart' || genre === 'arrivee' || genre === 'issue')),
+}));
+
+/** Le tour de campagne de `data` est-il refusé : l'archive de ses faits (`faitsDuTourSchema`) à rangs non strictement
+ *  croissants ou atteignant `lignesAuJournal`, une origine d'un fait archivé, le fait du départ d'un trajet
+ *  (`TrajetDuTour.faitDuDepart`) ou le fait d'une rencontre (`RencontreDuTour.fait`) qui ne résout dans cette archive à aucun
+ *  rang (MyEdO/game#7008), sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
  *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre) absente de la save, un
  *  lieu qu'il nomme (ordre, trajet, rencontre) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
  *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti après le début du tour ou
@@ -452,10 +469,16 @@ const tourDeCampagneSchema = z.strictObject({
  *  (`modeDesservi`, qui juge aussi le mode lui-même), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
  *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
+  const archive = faitsDuTourSchema.safeParse(data.faitsDuTour);
+  if (!archive.success) return true;
+  const rangs = new Set(archive.data.map(({ rang }) => rang));
+  if (archive.data.some(({ rang }, i) => rang >= data.lignesAuJournal || (i > 0 && rang <= archive.data[i - 1]!.rang))
+    || !archive.data.every(({ fait }) => fait.origine === undefined || rangs.has(fait.origine))) return true;
   const lu = tourDeCampagneSchema.safeParse(data.tourDeCampagne);
   if (!lu.success) return true;
   if (!lu.data) return false;
   const { debut, ordres, trajets, rencontres } = lu.data;
+  if (![...Object.values(trajets).flatMap((t) => (t ? [t.faitDuDepart] : [])), ...rencontres.map((r) => r.fait)].every((rang) => rangs.has(rang))) return true;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
   const lieux = [

@@ -386,8 +386,8 @@ export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
 /**
  * LE ROULAGE d'un dé d'étape (#1508) — GESTE UNIQUE de tout tirage de la porte, quelle que soit sa
  * LECTURE (nue ou en table) : `forcedRoll` FIGE le naturel (dé posé par un siège, injection d'un
- * résolveur moteur), sinon `n` dés de `sides` faces sont totalisés ; `keepHighest` (N > 1) rejoue le
- * tirage NATUREL et retient le plus élevé — un dé POSÉ n'est jamais re-tiré.
+ * résolveur moteur), sinon `n` dés de `sides` faces sont totalisés. Deux jets dont l'un se garde passent par la
+ * porte de garde (`rollSeam.gardeDeDeuxJets`), jamais par ce geste.
  *
  * Le TOTAL est `totalDuDe(spec, naturel) + mod` : c'est lui que la conséquence consomme (dé nu) ou que le
  * lookup lit (table, où il est le dé EFFECTIF). `modPerActor` a déjà été versé dans `mod` par le site
@@ -400,8 +400,7 @@ export function roulerDe(decl: CascadeDeTirage, spec: DiceSpec, rng: RNG): Casca
   if (!(spec.n > 0) || !(spec.sides > 0)) {
     throw new Error(`roulerDe : dés non tirables (${spec.n}d${spec.sides}) — aucun dé à jeter.`);
   }
-  let natural = decl.forcedRoll ?? roll(spec.n, spec.sides, rng);
-  if (decl.forcedRoll == null) for (let i = 1; i < (decl.keepHighest ?? 1); i++) natural = Math.max(natural, roll(spec.n, spec.sides, rng));
+  const natural = decl.forcedRoll ?? roll(spec.n, spec.sides, rng);
   return { roll: natural, total: totalDuDe(spec, natural) + (decl.mod ?? 0) };
 }
 

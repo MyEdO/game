@@ -373,30 +373,20 @@ export function aaDeathByCriticalCount(inconscient: boolean, wounds: number, cri
 export interface OptionsCritique {
   /** PB perdus au-delà des PB courants : LDB 18 l.17 ; AA 07 l.36. */
   overkill?: number;
-  /** Bénédiction de Sauvagerie (LDB 41 l.170) : deux lancers, le porteur béni CHOISIT lequel. */
-  twice?: boolean;
   /**
    * Dé de sévérité INJECTÉ (dé de l'étape à table, dé posé, test) : c'est le dé NATUREL — le
-   * modificateur de sévérité du jeu reste appliqué ICI, comme sur un dé tiré. Il PRIME sur `twice`
-   * (aucun dé n'est tiré) : les DEUX lancers de la Bénédiction de Sauvagerie (LDB 41 l.170 : « Quand
-   * votre cible inflige par la suite des Blessures Critiques, effectuez deux lancers et choisissez le
-   * meilleur résultat. ») sont alors déjà tranchés en amont — par l'étape à table (`keepHighest`, qui
-   * retient un dé et l'affiche) ou par le dé que POSE le joueur (le résultat gardé que `LDB 41 l.170` /
-   * `AA 13 l.57` lui confient, nommé directement).
-   *
-   * Le CHOIX que le RAW confie au porteur béni (« choisissez ») a pour référent l'ATTAQUANT ; sa
-   * surface joueur est portée par #982 (le tirage rend ici un dé déjà arbitré).
+   * modificateur de sévérité du jeu reste appliqué ICI, comme sur un dé tiré. Un dé de sévérité tiré deux fois
+   * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304
    */
   forcedRoll?: number;
 }
 
-/** Lancer du tableau des Critiques de la `location` dans le `jeu`, au dé de sa table (`critiqueDie`), meilleur
- *  de deux sous `twice`. LDB 18 l.53 ; LDB 10 l.773 ; LDB 41 l.170 ; AA 07 l.32 ; #1667. */
+/** Lancer du tableau des Critiques de la `location` dans le `jeu`, au dé de sa table (`critiqueDie`).
+ *  LDB 18 l.53 ; LDB 10 l.773 ; AA 07 l.32 ; #1667. */
 export function lancerDuTableau(
-  jeu: JeuDeCritique, location: HitLocation, rng: RNG, twice: boolean, cat: Catalogue = catalogueDuProcessus(),
+  jeu: JeuDeCritique, location: HitLocation, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  const de = critiqueDie(jeu, critTableKeyFor(location), cat);
-  return twice ? Math.max(rollDice(de, rng), rollDice(de, rng)) : rollDice(de, rng);
+  return rollDice(critiqueDie(jeu, critTableKeyFor(location), cat), rng);
 }
 
 /** Le bras tiré par une rangée, parmi ceux du blessé. CRB 038 l.160 ; #6164 c.7652331641 */
@@ -422,10 +412,10 @@ export function resolveCritique(
   options: OptionsCritique = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
-  const { overkill = 0, twice = false, forcedRoll } = options;
+  const { overkill = 0, forcedRoll } = options;
   const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
-  const raw = forcedRoll ?? lancerDuTableau(jeu, location, rng, twice, cat);
+  const raw = forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
   const roll = Math.max(1, raw + regime.severite(target, overkill, cat));
   const table = critTableKeyFor(location);
   const entry = structuredClone(findTableEntry(critTableRows(jeu, table, cat), roll)); // LDB 76 l.21 ; #2097
