@@ -59,6 +59,7 @@ import { payerLeTravail } from './travailDesCompagnies';
 import { ravitaillementDuLieu, sourcesAtteintes } from '../engine/croissances';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { semaineCourante } from '../engine/gages';
+import { tableTotale } from '../lib/tableTotale';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, richesseDeDepart, validateStep, withEntrepriseDeDepart } from './creation/brouillon';
@@ -371,7 +372,7 @@ function cloreAuPoste(banc: Banc, ...ids: string[]) {
     g().changerDeCompagnie(id, ia);
   }
   const debut = semaineCourante(g()) - regle('entre-deux-a-poste-semaines', g().catalogue);
-  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: debut, depuis: Object.fromEntries(ids.map((id) => [id, debut])) } })) }));
+  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: debut, depuis: tableTotale(ids, () => debut) } })) }));
   payerLeTravail(g, banc.setState);
   expect(compagnieParId(g(), ia)?.travail?.paie, 'témoin : la période close, sa paie retirée').toBeUndefined();
   return ia;
