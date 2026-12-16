@@ -16,6 +16,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
 import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeProfil, IdDeRoute } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe, type EntreeDuJournal, type FaitDuTour, type OuDuFait } from '../engine/journal';
 import type { Possession } from '../engine/possession';
@@ -27,7 +28,7 @@ import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import {
   avecLaCompagnie,
@@ -107,17 +108,22 @@ export interface TourDeCampagne {
   rencontres: RencontreDuTour[];
 }
 
-/** La levée d'une faction : le profil (`profil`) et le libellé (`label`) de la compagnie qu'elle lève, son rythme en jours
- *  (`rythme`) et le plafond des compagnies de la faction (`plafond`). MyEdO/game#5959 */
-export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: number; plafond: number }
+/** La levée d'une faction : le profil (`profil`) et le libellé (`label`) de la compagnie qu'elle lève, son rythme, en jours ou
+ *  en semaines du calendrier (`rythme`, `DureeEnJours`), et le plafond des compagnies de la faction (`plafond`). MyEdO/game#5959 */
+export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number }
 
-/** Ce que le jeu déclare du tour : sa durée en minutes, l'id de la rencontre, à ancre `adversaire`, que porte la scène de
- *  chaque lieu de la carte (`MapPlace.scene`), et la levée de chaque faction qui en a une (`levees`, MyEdO/game#5959).
- *  Une rencontre en chemin se joue au combat de sa route (`MapRoute.ambush`, `plateauDeLaRencontre`). */
-export interface ReglageDuTour { duree: number; rencontre: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>> }
+/** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
+ *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`), et la levée de
+ *  chaque faction qui en a une (`levees`, MyEdO/game#5959). Une rencontre en chemin se joue au combat de sa
+ *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). */
+export interface ReglageDuTour { duree: number | { semaines: number }; rencontre: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>> }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
 const leveesDu = (r: ReglageDuTour) => Object.entries(r.levees ?? {}) as [Id<'faction'>, LeveeDeFaction][];
+
+/** La durée du réglage `r` en minutes, la semaine à celle du catalogue `cat` (`minutesParSemaine`). */
+const dureeDuTour = (r: ReglageDuTour, cat: Catalogue): number =>
+  typeof r.duree === 'number' ? r.duree : r.duree.semaines * minutesParSemaine(cat);
 
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 
@@ -135,9 +141,11 @@ export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCamp
  *  (MyEdO/game#5959) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
 export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): string | null {
-  if (!Number.isInteger(r.duree) || r.duree <= 0) return t('tour.reglage.duree', { duree: r.duree });
   const entier = (n: number) => Number.isInteger(n) && n > 0;
-  for (const [faction, { profil, rythme, plafond }] of leveesDu(r)) {
+  const duree = dureeDuTour(r, catalogueDu(s));
+  if (!entier(duree)) return t('tour.reglage.duree', { duree });
+  for (const [faction, { profil, rythme: declare, plafond }] of leveesDu(r)) {
+    const rythme = dureeEnJours(declare, catalogueDu(s));
     if (!entreeDe('factions', faction, catalogueDu(s))) return t('tour.reglage.leveeFactionInconnue', { faction });
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.leveeProfilInconnu', { faction, profil });
     if (!entier(rythme)) return t('tour.reglage.leveeRythme', { faction, rythme });
@@ -551,8 +559,8 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
   return haut;
 }
 
-/** La fin du tour de `s` : son début et la durée du réglage. */
-const finDuTour = (s: Jeu): number => s.tourDeCampagne!.debut + s.reglageDuTour!.duree;
+/** La fin du tour de `s` : son début et la durée du réglage (`dureeDuTour`) au catalogue de la partie. */
+const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
 /** Une tranche de 24 h d'un trajet : son rang (`rang`, son jour de marche compté de 0 depuis le départ), ses heures
  *  marchées et la minute où sa marche finit (`fin`, à la fin de ses heures ou à l'arrivée). */
@@ -867,7 +875,7 @@ function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'facti
  *  la porte (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 ; #7009 */
 function leverLesCompagnies(get: Get, set: Set): void {
   for (const [faction, { profil, label, rythme, plafond }] of leveesDu(get().reglageDuTour!)) {
-    const periode = rythme * MINUTES_PER_DAY;
+    const periode = dureeEnJours(rythme, catalogueDu(get())) * MINUTES_PER_DAY;
     const { gameTime, tourDeCampagne } = get();
     const echues = Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode);
     for (let n = 0; n < echues; n++) {

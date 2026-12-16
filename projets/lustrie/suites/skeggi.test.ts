@@ -3,6 +3,7 @@
  *  suivant à l'identique. MyEdO/game#7011 */
 import { afterAll, describe, expect, it } from 'vitest';
 import { exporterLaSauvegarde, lireSave, paquetDuJeu, type SaveGame } from '../../../src/noyau';
+import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { contenu, partie } from '../skeggi';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -28,12 +29,13 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     const reglage = contenu.reglageDuTour!;
     const tour = partie.jouerLeTour(o);
     const s = o.partie.etat();
-    expect(s.gameTime).toBe(avant.gameTime + reglage.duree);
+    expect(reglage.duree, 'le tour d’une semaine du calendrier').toEqual({ semaines: 1 });
+    expect(s.gameTime).toBe(avant.gameTime + minutesParSemaine(s.catalogue));
     const factionDe = new Map(s.compagnies.map((c) => [c.id, c.faction]));
     const levees = tour.journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'levee' ? [{ faction: factionDe.get(e.fait.compagnie.id), lieu: e.fait.lieu.id }] : []));
-    const jour = 24 * 60;
     for (const [faction, levee] of Object.entries(reglage.levees ?? {})) {
-      const echues = Math.floor(s.gameTime / (levee!.rythme * jour)) - Math.floor(avant.gameTime / (levee!.rythme * jour));
+      const periode = dureeEnJours(levee!.rythme, s.catalogue) * MINUTES_PER_DAY;
+      const echues = Math.floor(s.gameTime / periode) - Math.floor(avant.gameTime / periode);
       const siennes = (etat: typeof s) => etat.compagnies.filter((c) => c.faction === faction).length;
       const leveesSiennes = levees.filter((l) => l.faction === faction);
       expect(leveesSiennes.length, `levées de ${faction}`).toBe(Math.min(echues, levee!.plafond - siennes(avant)));

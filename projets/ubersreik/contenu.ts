@@ -44,10 +44,10 @@ const PROFILS: ProfilsDeCompagnie = {
 /** La levée de chaque puissance de la ville, sous le profil de ses compagnies de départ, au plafond de celles-ci plus
  *  une : les gangs chaque semaine, le Guet et les Doigts Crochus chaque quinzaine. Valeur d'adaptation MyEdO/game#6081 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
-  'guet-d-ubersreik': { profil: 'patrouille-du-guet', label: 'Levée du Guet', rythme: 14, plafond: 4 },
-  'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: 7, plafond: 3 },
-  'clan-havrebas': { profil: 'bande-havrebas', label: 'Levée des Havrebas', rythme: 7, plafond: 3 },
-  'doigts-crochus': { profil: 'doigts-crochus', label: 'Levée des Doigts Crochus', rythme: 14, plafond: 2 },
+  'guet-d-ubersreik': { profil: 'patrouille-du-guet', label: 'Levée du Guet', rythme: { semaines: 2 }, plafond: 4 },
+  'gangs-du-baron': { profil: 'bande-du-baron', label: 'Levée du Baron', rythme: { semaines: 1 }, plafond: 3 },
+  'clan-havrebas': { profil: 'bande-havrebas', label: 'Levée des Havrebas', rythme: { semaines: 1 }, plafond: 3 },
+  'doigts-crochus': { profil: 'doigts-crochus', label: 'Levée des Doigts Crochus', rythme: { semaines: 2 }, plafond: 2 },
 };
 
 /** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier) et les levées

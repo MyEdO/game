@@ -41,14 +41,14 @@ const PROFILS: ProfilsDeCompagnie = {
  *  à la Playa, où pose le pied chaque arrivant (Lustria 21 l.59), au plafond de trois compagnies par faction. Valeur
  *  d'adaptation MyEdO/game#7011 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
-  'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: 7, plafond: 3 },
-  'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: 7, plafond: 3 },
+  'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 3 },
+  'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 3 },
 };
 
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu et les levées (`LEVEES`) ; une rencontre de
  *  route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive du lac). Valeur d'adaptation
  *  MyEdO/game#7011 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 7 * 24 * 60, rencontre: 'rencontre', levees: LEVEES };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES };
 
 /** Un héros, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse de départ de
  *  compagnie, les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par
