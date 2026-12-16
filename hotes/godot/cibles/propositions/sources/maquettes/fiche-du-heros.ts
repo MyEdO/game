@@ -81,18 +81,19 @@ const COUCHES: [Couche, string][] = [['souple', 'Souple'], ['flexible', 'Flexibl
 const LOCALISATIONS: [Localisation, string][] = [['tete', 'Tête'], ['brasG', 'Bras gauche'], ['brasD', 'Bras droit'], ['corps', 'Corps'], ['jambeG', 'Jambe gauche'], ['jambeD', 'Jambe droite']];
 const BRAS: Localisation[] = ['brasG', 'brasD'];
 const JAMBES: Localisation[] = ['jambeG', 'jambeD'];
-/** L'armure portée : par localisation, la pièce de chaque couche, qui ouvre sa possession (`pressee`, celle ouverte),
- *  et la somme de leurs Points d'Armure ; la `cape`, à part. */
+/** L'armure portée : par localisation, la pièce de chaque couche, qui ouvre sa possession, la couche vide sa
+ *  localisation (`pressee`, celle ouverte : l'id d'une pièce, ou `localisation/<l>/<couche>`), et la somme de leurs
+ *  Points d'Armure ; la `cape`, à part. */
 const armure = (pieces: Piece[] = [], cape: [id: string, nom: string] | null = null, pressee?: string): Entite => {
-  const emplacement = (id: string, libelle: string, piece?: [id: string, nom: string, ...unknown[]]): Puce => ({
-    ...puce(id, libelle, piece?.[1] ?? null, null, piece && piece[0] === pressee ? 'reussite' : 'neutre'), ...(piece ? { jeu: { type: `possession/${piece[0]}`, args: [] } } : {}),
+  const emplacement = (id: string, libelle: string, ou: string, piece?: [id: string, nom: string, ...unknown[]]): Puce => ({
+    ...puce(id, libelle, piece?.[1] ?? null, null, (piece ? piece[0] : ou) === pressee ? 'reussite' : 'neutre'), jeu: { type: piece ? `possession/${piece[0]}` : ou, args: [] },
   });
   return entite('armure', 'Armure portée', [
     ...LOCALISATIONS.map(([l, nom]) => {
       const portees = pieces.filter((x) => x[3].includes(l));
-      return entite(`localisation/${l}`, nom, [...COUCHES.map(([c, libelle]) => emplacement(`couche/${c}`, libelle, portees.find((x) => x[2] === c))), puce('pa', 'PA', String(portees.reduce((n, x) => n + x[4], 0)))]);
+      return entite(`localisation/${l}`, nom, [...COUCHES.map(([c, libelle]) => emplacement(`couche/${c}`, libelle, `localisation/${l}/${c}`, portees.find((x) => x[2] === c))), puce('pa', 'PA', String(portees.reduce((n, x) => n + x[4], 0)))]);
     }),
-    entite('cape', 'Cape', [emplacement('piece', 'Cape', cape ?? undefined)]),
+    entite('cape', 'Cape', [emplacement('piece', 'Cape', 'localisation/cape', cape ?? undefined)]),
   ]);
 };
 
@@ -118,8 +119,8 @@ const groupe = (lu: string): HerosDuGroupe[] => [
   { id: 'berta', nom: 'Berta', carriere: 'Soldate', blessures: 12, max: 12, ...(lu === 'berta' ? { choisi: true } : {}) },
 ];
 /** Les zones de la fiche : le porteur, son profil, ses sections, la possession ouverte, la croix. */
-const zones = (lu: Entite, valeurs: { carac: Carac; valeur: number }[], ouvertes: Entite[], objetOuvert: Entite | null): ZonesDeLaFiche => ({
-  'fiche.porteur': [lu], 'fiche.profil': valeurs.map((c) => puce(`carac/${c.carac}`, c.carac, String(c.valeur))),
+const zones = (lu: Entite, valeurs: { carac: Carac; valeur: number }[] | Puce[], ouvertes: Entite[], objetOuvert: Entite | null): ZonesDeLaFiche => ({
+  'fiche.porteur': [lu], 'fiche.profil': valeurs.map((c) => ('carac' in c ? puce(`carac/${c.carac}`, c.carac, String(c.valeur)) : c)),
   'fiche.sections': ouvertes, 'fiche.objet': objetOuvert ? [objetOuvert] : [], 'fiche.gestes': [geste('fermer', 'Fermer')], 'fiche.source': [], 'groupe.heros': [],
 });
 
@@ -140,7 +141,7 @@ const ARMURE_DE_GUERRE: Piece[] = [
   ['calotte', 'Calotte de cuir', 'souple', ['tete'], 1], ['heaume', 'Heaume ouvert', 'rigide', ['tete'], 2], ...ARMURE_DE_BERTA,
   ['cotte', 'Cotte de mailles', 'flexible', [...BRAS, 'corps'], 2], ['plastron', 'Plastron', 'rigide', ['corps'], 2], ['jambieres', 'Jambières de cuir', 'souple', JAMBES, 1],
 ];
-const possessionsDeBerta = (pressee?: 'prothese' | 'faveur' | 'cotte', vrac: Bouton[] = VRAC_DE_BERTA, pieces = ARMURE_DE_BERTA, cape: [string, string] | null = null) => possessions(
+const possessionsDeBerta = (pressee?: 'prothese' | 'faveur' | 'cotte' | `localisation/${Localisation}/${Couche}`, vrac: Bouton[] = VRAC_DE_BERTA, pieces = ARMURE_DE_BERTA, cape: [string, string] | null = null) => possessions(
   armure(pieces, cape, pressee),
   [panoplie('epee', ['objet/arme', 'Arme simple'], ['objet/bouclier', 'Bouclier'], { tenue: true, refus: 'Dernière panoplie — un héros en garde toujours une.' })],
   [objet('epee', 'objet/arme', 'Arme simple', 'En main'), objet('bouclier', 'objet/bouclier', 'Bouclier', 'En main'),
@@ -193,6 +194,79 @@ const ARMES_D_ILYANWE = attaques([
   arme(1, 'objet/dague', 'Dague', 38, ['+BF+2', 4], ['allonge', 'Très courte']),
 ]);
 const CONTENUS_D_ILYANWE = { attaques: ARMES_D_ILYANWE, competences: COMPETENCES_D_ILYANWE, talents: TALENTS_D_ILYANWE, sorts: SORTS_D_ILYANWE };
+
+/** Une chose de règle qui s'ouvre au volet : son geste, cernée quand elle est l'ouverte. */
+const ouvrable = (p: Puce, ouverte?: string): Puce => ({ ...p, ton: p.id === ouverte ? 'reussite' : p.ton, jeu: { type: p.id, args: [] } });
+/** Le geste qui achète sur la ligne : son libellé, son coût, son refus. */
+const achat = (libelle: string, cout: number, refus: string | null = null): Bouton => ({ ...geste('acheter', libelle, refus), detail: `${cout} PX` });
+/** Le geste qui ouvre le Compendium sur la chose ouverte. */
+const AU_CODEX = geste('renvoi', 'Ouvrir au Codex');
+/** La chose de règle ouverte : son dessin, son nom, ce qu'elle est, ses faits, le texte du livre et sa source, puis ses
+ *  `parts` ; ses `gestes`, le renvoi au Codex le dernier. */
+const chose = (id: string, dessin: string, nom: string, sous: string, faits: [string, string][], texte: string, source: string, gestes: Element[] = [], parts: Element[] = []): Entite =>
+  ouverte(id, dessin, nom, sous, [...gestes, AU_CODEX], [...faits.map(([l, v], k) => puce(`fait/${k}`, l, v)), ligne('texte', texte), ligne('source', source), ...parts]);
+
+/** Le profil composé : chaque Caractéristique, son initiale et ses Augmentations (`augmentations`, ce qu'elles
+ *  ajoutent, écrit comme la feuille de l'édition l'écrit) en `page`, qui s'ouvre au volet (`ouverte`, cernée) ; le
+ *  Mouvement et les Blessures, sans composition. */
+const NOMS_DES_CARACS: Partial<Record<Carac, string>> = { CC: 'Capacité de Combat', CT: 'Capacité de Tir', F: 'Force', E: 'Endurance', I: 'Initiative', Ag: 'Agilité', Dex: 'Dextérité', Int: 'Intelligence', FM: 'Force Mentale', Soc: 'Sociabilité' };
+const profilCompose = (valeurs: { carac: Carac; valeur: number }[], augmentations: Partial<Record<Carac, number>>, ouverte?: Carac): Puce[] => valeurs.map(({ carac, valeur }) => {
+  const nom = NOMS_DES_CARACS[carac];
+  const p = puce(`carac/${carac}`, carac, String(valeur), nom ?? null);
+  const a = augmentations[carac] ?? 0;
+  return nom ? { ...ouvrable(p, ouverte && `carac/${ouverte}`), page: entite(carac, nom, [puce('initiale', 'Initiale', String(valeur - a)), puce('augmentations', 'Augmentations', a ? `+${a}` : null)]) } : p;
+});
+const AUGMENTATIONS_D_ILYANWE: Partial<Record<Carac, number>> = { I: 5, Int: 15, FM: 10 };
+
+/** Les Compétences composées d'un héros : chacune sa Caractéristique et la valeur de celle-ci, ses Augmentations
+ *  (`ecrit` : comme la feuille de l'édition les écrit), son total, le geste qui en achète une quand sa carrière
+ *  l'offre ; elle s'ouvre au volet (`ouverte`, son rang). */
+type Competence = [nom: string, carac: Carac, augmentations: number, achat?: [cout: number, refus?: string]];
+const competencesComposees = (profilDuHeros: { carac: Carac; valeur: number }[], liste: Competence[], ecrit: (a: number) => string, pas: string, ouverte?: number): Puce[] => liste.map(([nom, carac, a, offre], k) => {
+  const base = profilDuHeros.find((c) => c.carac === carac)!.valeur;
+  return {
+    ...ouvrable(puce(`competence/${k}`, nom, String(base + a)), ouverte === undefined ? undefined : `competence/${ouverte}`),
+    page: entite(`competence/${k}`, nom, [puce('caracteristique', carac, String(base)), puce('augmentations', 'Augmentations', a ? ecrit(a) : null), ...(offre ? [achat(pas, offre[0], offre[1] ?? null)] : [])]),
+  };
+});
+const MANQUE = (px: number) => `Il manque ${px} PX.`;
+const COMPETENCES_COMPOSEES_D_ILYANWE: Competence[] = [
+  ['Art (Calligraphie)', 'Dex', 5], ['Athlétisme', 'Ag', 0], ['Calme', 'FM', 10, [20]], ['Charme', 'Soc', 0, [10]], ['Chevaucher (Cheval)', 'Ag', 0],
+  ['Commandement', 'Soc', 5], ['Conduite d’attelage', 'Ag', 0], ['Corps à corps (Base)', 'CC', 5], ['Discrétion (Rurale)', 'Ag', 0], ['Divertissement (Chant)', 'Soc', 5],
+  ['Escalade', 'F', 0], ['Esquive', 'Ag', 5, [15]], ['Évaluation', 'Int', 5], ['Focalisation (Aqshy)', 'FM', 15, [30, MANQUE(10)]], ['Intimidation', 'F', 0], ['Intuition', 'I', 5, [15]],
+  ['Langue (Magick)', 'Int', 10, [20]], ['Langue (Reikspiel)', 'Int', 3], ['Marchandage', 'Soc', 0], ['Musicien (Harpe)', 'Dex', 5], ['Natation', 'F', 0], ['Orientation', 'I', 3],
+  ['Pari', 'Int', 0], ['Perception', 'I', 10, [20]], ['Projectiles (Arc)', 'CT', 5], ['Ragot', 'Soc', 0], ['Résistance', 'E', 0], ['Résistance à l’alcool', 'E', 0],
+  ['Savoir (Magie)', 'Int', 10, [20]], ['Savoir (Théologie)', 'Int', 3], ['Soin aux animaux', 'Int', 0], ['Subornation', 'Soc', 0], ['Survie en extérieur', 'Int', 0], ['Voile', 'Ag', 0],
+];
+/** Les Talents d'Ilyanwe qui s'ouvrent, puis ceux que sa carrière offre, à apprendre. */
+const talentsOuvrables = (ouvert?: number): Element[] => [
+  ...TALENTS_D_ILYANWE.map((t) => ouvrable(t, ouvert === undefined ? undefined : `talent/${ouvert}`)),
+  ligne('groupe/offerts', 'À apprendre'),
+  { ...ouvrable(puce('talent/offert/0', 'Détection de la magie', null)), page: entite('offert/0', 'Détection de la magie', [achat('Apprendre', 100)]) },
+  { ...ouvrable(puce('talent/offert/1', 'Harmonisation aethyrique', null)), page: entite('offert/1', 'Harmonisation aethyrique', [achat('Apprendre', 300, MANQUE(60))]) },
+];
+/** Les Sorts d'Ilyanwe qui s'ouvrent, puis ceux qu'elle peut apprendre. */
+const sortsOuvrables = (ouvert?: number): Element[] => [
+  ...SORTS_D_ILYANWE.map((t) => ouvrable(t, ouvert === undefined ? undefined : `sort/${ouvert}`)),
+  ligne('groupe/offerts', 'À apprendre'),
+  { ...ouvrable(puce('sort/offert/0', 'Bouclier d’Aqshy', 'NI 5')), page: entite('offert/0', 'Bouclier d’Aqshy', [achat('Apprendre', 100)]) },
+  { ...ouvrable(puce('sort/offert/1', 'Couronne de flammes', 'NI 8')), page: entite('offert/1', 'Couronne de flammes', [achat('Apprendre', 100)]) },
+];
+/** Les Compétences de Berta sous la 5e : une Augmentation y vaut +5 (CRB 015 l.7). */
+const COMPETENCES_5E_DE_BERTA: Competence[] = [
+  ['Athlétisme', 'Ag', 5, [25]], ['Calme', 'FM', 5, [25]], ['Charme', 'Soc', 0], ['Corps à corps (Base)', 'CC', 10, [50]], ['Escalade', 'F', 5, [25]], ['Esquive', 'Ag', 5, [25]],
+  ['Intimidation', 'F', 0, [25]], ['Intuition', 'I', 0], ['Langue (Bataille)', 'Int', 5, [25]], ['Pari', 'Int', 5, [25]], ['Perception', 'I', 5, [25]], ['Projectiles (Arbalète)', 'CT', 5, [25]],
+  ['Ragot', 'Soc', 0], ['Résistance', 'E', 5, [75, MANQUE(25)]], ['Résistance à l’alcool', 'E', 5, [25]],
+];
+const PX = (px: number) => puce('experience', 'PX', String(px));
+/** La fiche d'Ilyanwe aux Augmentations : son profil composé, ses PX, la section `pressee` et ses `contenus`, la
+ *  `chose` ouverte au volet. */
+const augmentations = (nom: string, pressee: string, contenus: Record<string, Entite | Element[]>, objetOuvert: Entite | null = null, carac?: Carac): FicheDuHeros => ({
+  nom, gabarit: 'fiche', kit: 'fiche', pressee: `section/${pressee}`, groupe: groupe('ilyanwe'),
+  zones: zones(porteur('ilyanwe', 'Ilyanwe la Voilée', 'Hauts elfes', 'Sorcière', [17, 17], [4, 4, 3, 3], [puce('bourse', 'Bourse', '12 CO 4/-'), PX(240)]), profilCompose(PROFIL_D_ILYANWE, AUGMENTATIONS_D_ILYANWE, carac),
+    sections(SECTIONS_D_ILYANWE, possessionsDIlyanwe(), { ...CONTENUS_D_ILYANWE, ...contenus }), objetOuvert),
+});
+const competencesDIlyanwe = (ouverte?: number) => ({ competences: competencesComposees(PROFIL_D_ILYANWE, COMPETENCES_COMPOSEES_D_ILYANWE, String, '+1', ouverte) });
 
 /** Un long vrac : ce qu'un héros amasse en route, assez pour que la liste défile. */
 const LONG_VRAC = ([
@@ -257,6 +331,52 @@ export default {
         sections(SECTIONS_DE_BERTA, possessionsDeBerta('cotte', VRAC_DE_BERTA, ARMURE_DE_GUERRE, ['cape', 'Cape'])),
         ouverte('cotte', 'objet/armure', 'Cotte de mailles', 'Armure · Mailles · portée', [geste('oter', 'Ôter'), RANGER, vers('donner', 'Donner à', 'Ilyanwe'), POSER],
           [puce('fait/pa', 'PA', '2'), puce('fait/localisations', 'Localisations', 'Bras, Corps'), puce('fait/enc', 'Enc.', '3')])),
+    },
+    augmentations('fiche-competences-augmentations', 'competences', competencesDIlyanwe()),
+    augmentations('fiche-competence-ouverte', 'competences', competencesDIlyanwe(2), chose('competence/2', 'interface/etoile', 'Calme', 'Compétence de base · Force Mentale',
+      [['FM', '70'], ['Augmentations', '10'], ['Test', '80']],
+      'La Compétence Calme vous permet de rester serein sous la pression, de résister à la peur quand vous affrontez l\'horreur, et à vous en tenir à vos convictions.\n\nLe Calme est en général utilisé pour résister aux autres Compétences – Charme, Intimidation et autres Compétences similaires –, mais vous devrez peut-être aussi faire un Test de Calme face à quelque chose qui vous oblige à agir contre votre volonté. Le Calme est aussi la principale Compétence utilisée pour résister aux effets de la Psychologie (voir page 190).',
+      'Livre de base, p. 119', [{ ...achat('Augmenter · 20 PX', 20), id: 'augmenter', detail: null, focus: true }])),
+    augmentations('fiche-caracteristique-ouverte', 'competences', competencesDIlyanwe(), chose('carac/Int', 'interface/etoile', 'Intelligence', 'Caractéristique',
+      [['Initiale', '65'], ['Augmentations', '15'], ['Actuelle', '80']],
+      'L\'Intelligence symbolise le potentiel de pensée, d\'analyse et de compréhension. Utile pour soigner, évaluer et pour les connaissances en général, elle est indispensable pour comprendre et lancer des Sorts.',
+      'Livre de base, p. 34', [geste('augmenter', 'Augmenter · 250 PX', MANQUE(10))]), 'Int'),
+    augmentations('fiche-talent-ouvert', 'talents', { talents: talentsOuvrables(8) }, chose('talent/8', 'interface/etoile', 'Seconde vue', 'Talent · Maximum : Bonus d’Initiative',
+      [['Tests', 'N\'importe quel Test pour détecter les Vents de Magie']],
+      'Vous pouvez percevoir les Vents changeants de la Magie, qui soufflent depuis les Portes du Chaos jusqu\'aux pôles du monde. Vous possédez à présent Seconde vue (voir page 233).',
+      'Livre de base, p. 145')),
+    augmentations('fiche-sort-ouvert', 'sorts', { sorts: sortsOuvrables(0) }, chose('sort/0', 'navigation/compendium', 'Carreau', 'Sort · Magie des Arcanes',
+      [['NI', '4'], ['Portée', 'Force Mentale mètres'], ['Cible', '1']],
+      'Vous concentrez la magie en un carreau destructeur. Carreau est un Projectile magique avec Dégât +4.',
+      'Livre de base, p. 243')),
+    {
+      nom: 'fiche-armure-vide-ouverte', gabarit: 'fiche', kit: 'fiche', pressee: 'section/possessions', groupe: groupe('berta'),
+      zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2], [puce('bourse', 'Bourse', '3 CO 12/4')]), PROFIL_DE_BERTA,
+        sections(SECTIONS_DE_BERTA, possessionsDeBerta('localisation/tete/rigide')),
+        ouverte('localisation/tete/rigide', 'objet/armure', 'Tête', 'Localisation · couche rigide vide', [AU_CODEX],
+          [puce('fait/pa', 'PA', '0'), puce('fait/couches', 'Couches portées', 'Aucune'), choix('porter', 'Ce qu’elle peut porter', [
+            { ...geste('porter/heaume', 'Heaume ouvert'), detail: 'Rigide · PA 2' }, { ...geste('porter/calotte', 'Calotte de cuir'), detail: 'Souple · PA 1' },
+            { ...geste('porter/camail', 'Camail de mailles', 'Rangé dans le Sac à dos d’Ilyanwe.'), detail: 'Flexible · PA 2' },
+          ])])),
+    },
+    {
+      nom: 'fiche-carriere-ouverte', gabarit: 'fiche', kit: 'fiche', pressee: 'section/attaques', groupe: groupe('berta'),
+      zones: zones({ ...porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], [...SUITE_DE_BERTA, PX(140)]) }, PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),
+        chose('carriere', 'melee/poing', 'Soldate', 'Guerriers · niveau 1 : Recrue', [['Statut', 'Argent 1'], ['Cases cochées', '6 / 8']],
+          'Vous êtes payé pour vous entraîner, être discipliné et, quand c\'est nécessaire, partir en guerre.',
+          'Livre de base, p. 110', [geste('niveau', 'Passer Soldat · 100 PX', 'Il reste 2 cases de carrière à cocher à ce niveau.'), vers('changer', 'Changer de carrière', 'Guerriers')])),
+    },
+    {
+      nom: 'fiche-etat-ouvert', gabarit: 'fiche', kit: 'fiche', pressee: 'section/attaques', groupe: groupe('berta'),
+      zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], SUITE_DE_BERTA), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),
+        chose('etat/hemorragique', 'medical/dechirure', 'Hémorragique', 'État · 2', [],
+          'Vous saignez abondamment. Perdez 1 Blessure à la fin de chaque Round, en ignorant tous les modificateurs. De plus, vous subissez une pénalité de -10 lorsqu\'il s\'agit de faire un Test pour résister à une Blessure Purulente, Infection Mineure ou Infection du Sang (voir page 187). Si vous atteignez 0 Blessure, vous ne perdez plus de Points de Blessure supplémentaires et tombez immédiatement inconscient (et vous gagnez l\'État Inconscient) à cause de la perte de sang.',
+          'Livre de base, p. 169')),
+    },
+    {
+      nom: 'fiche-competences-augmentations-5e', gabarit: 'fiche', kit: 'fiche', pressee: 'section/competences', groupe: groupe('berta'),
+      zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2], [puce('bourse', 'Bourse', '3 CO 12/4'), PX(50)]), profilCompose(PROFIL_DE_BERTA, { CC: 5, E: 5 }),
+        sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { competences: competencesComposees(PROFIL_DE_BERTA, COMPETENCES_5E_DE_BERTA, (a) => `+${a}`, '+5') }), null),
     },
   ],
 } satisfies Ecran;

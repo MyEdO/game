@@ -2428,7 +2428,7 @@
       "joueur": "Au choix du joueur",
       "faveur": "Toujours une Faveur"
     },
-    "hint": "Quand une Entreprise manque un intérêt, son créancier sanctionne l’investisseur qui en porte la plus grande part. « Au choix du joueur » offre, à chaque palier, la sanction chiffrée ou la Faveur due au créancier. « Toujours une Faveur » ne retient que la Faveur.",
+    "hint": "Quand une Entreprise manque un intérêt, son créancier sanctionne, parmi ceux qui clôturent leur entre-deux, l’investisseur qui en porte la plus grande part. « Au choix du joueur » offre, à chaque palier, la sanction chiffrée ou la Faveur due au créancier. « Toujours une Faveur » ne retient que la Faveur.",
     "maison": "ADE3 07 l.7 et l.27-29 laissent au MJ le créancier et le choix entre la sanction et la Faveur. Sans MJ, le joueur choisit entre les deux, ou le créancier exige toujours la Faveur."
   },
   {

@@ -4,7 +4,7 @@ import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
-import type { CharKey, Combatant } from '../../src/engine/types';
+import type { Combatant } from '../../src/engine/types';
 import { COND } from '../../src/engine/conditions';
 import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
@@ -68,7 +68,8 @@ function ecran(o: PartieDeLHote) {
   let pressee = '';
   const rendre = () => {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
-    racine.innerHTML = z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
+    racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendium', z, DESSINS)
+      : z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
       : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS) : dessinerLesZones(z, DESSINS);
   };
   brancherLesElements(racine, (jeu) => {
@@ -169,7 +170,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(() => e.cliquer(fixer.querySelector<HTMLElement>('[data-a="formulaire"]'))).toThrow(/jetImposerLeResultat : roll : /);
   });
 
-  it('la fiche d’un héros : ouverte, une possession choisie, sa nature et ses faits au Compendium, son nom qui l’y ouvre, ôtée puis portée, une autre rangée', () => {
+  it('la fiche d’un héros : ouverte, une possession choisie, sa nature et ses faits au Compendium, son renvoi qui l’y ouvre, ôtée puis portée, une autre rangée', () => {
     const o = auBourg({ lieuOuvert: false }, [{ id: COND.aTerre, value: 1 }]);
     const e = ecran(o);
     const id = o.partie.etat().party[0].id;
@@ -178,7 +179,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     /** Ce que la possession ouverte est, ses faits, son nom au Compendium. */
     const sous = () => e.racine.querySelector('.ouvert .sous-titre')?.textContent;
     const faits = () => [...e.racine.querySelectorAll('.ouvert .faits .rub')].map((x) => x.textContent);
-    const nomAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert .cartouche [data-id="renvoi"]');
+    const renvoiAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert [data-id="renvoi"]');
     /** Où la ligne de la possession `uid` la dit. */
     const ou = (uid: string) => e.racine.querySelector(`[data-id="possession/${uid}"] .raison`)?.textContent;
     /** La première possession de la fiche dont le geste `gid` se joue, choisie. */
@@ -203,7 +204,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const rangee = choisir('ranger/0');
     const auCodex = codexLookupById('trappings', objet(rangee).trappingId);
     expect([sous(), faits()], 'la nature et les faits de sa fiche au Compendium').toEqual([auCodex?.sub, auCodex?.meta?.map((x) => x.label)]);
-    expect(JSON.parse(nomAuCompendium()!.dataset.jeu!), 'son nom ouvre le Compendium sur elle').toMatchObject({ compendium: { categorie: 'trappings', id: objet(rangee).trappingId } });
+    expect(JSON.parse(renvoiAuCompendium()!.dataset.jeu!), 'son renvoi ouvre le Compendium sur elle').toMatchObject({ compendium: { categorie: 'trappings', id: objet(rangee).trappingId } });
     e.cliquer(geste('ranger/0'));
     expect(e.panneau()).toEqual({ fiche: { porteur: id, objet: rangee } });
     expect(ou(rangee)).toContain(t('ecran.objet.contenant', { contenant: '' }).trim());
@@ -222,23 +223,25 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
   describe('une carrière de fixture', () => {
     const { carriere, talent } = poserLaCarriereDeTest('fiche-web');
 
-    it('la fiche d’un héros : sa progression montre ses offres, un clic achète', () => {
+    it('la fiche d’un héros : une Caractéristique pressée s’augmente au volet, une Compétence s’achète au bout de sa ligne, un Talent sous « À apprendre »', () => {
       const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
       const o = auBourg({ lieuOuvert: false, party: [heros] });
       const e = ecran(o);
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
-      e.presser('section/progression');
-      const section = () => e.racine.querySelector<HTMLElement>('[data-piece="sections-du-heros"]')!;
-      expect(['carac/', 'competence/', 'talent/'].map((p) => section().querySelectorAll(`[data-element="entite"][data-id^="${p}"]`).length > 0), 'ses Caractéristiques, Compétences et Talents').toEqual([true, true, true]);
-      const offre = section().querySelector<HTMLElement>('[data-element="entite"][data-id^="carac/"]')!;
-      const carac = offre.dataset.id!.slice('carac/'.length) as CharKey;
-      e.cliquer(offre.querySelector<HTMLElement>('[data-id="acheter"]'));
-      const h = o.partie.etat().party[0];
-      expect(h.xp).toBeLessThan(10_000);
-      expect(h.charAdvances?.[carac] ?? 0).toBeGreaterThan(0);
+      const carac = e.jouant((j) => 'fiche' in j && j.fiche?.objet === 'carac/sociabilite')[0];
+      e.cliquer(carac);
+      expect(e.panneau(), 'la case pressée s’ouvre au volet').toEqual({ fiche: { porteur: heros.id, objet: 'carac/sociabilite' } });
+      e.cliquer(e.racine.querySelector<HTMLElement>('.colonne-du-volet .ouvert [data-id="augmenter"]'));
+      expect([o.partie.etat().party[0].xp! < 10_000, o.partie.etat().party[0].charAdvances?.sociabilite ?? 0], 'augmentée, ses PX dépensés').toEqual([true, 5]);
+      e.presser('section/competences');
+      const xp = o.partie.etat().party[0].xp!;
+      e.cliquer(e.racine.querySelector<HTMLElement>('.termes [data-id="acheter"]'));
+      expect(o.partie.etat().party[0].xp, 'la Compétence achetée au bout de sa ligne').toBeLessThan(xp);
+      e.presser('section/talents');
+      expect([...e.racine.querySelectorAll('.termes > .rub')].map((r) => r.textContent), 'les Talents à apprendre sous leur intertitre').toEqual([t('ecran.progression.offertes')]);
     });
 
-    it('la fiche d’un héros au Compendium : une puce du profil ouvre son entrée, un renvoi se suit, « Fermer » rend la fiche', () => {
+    it('la fiche d’un héros au Compendium : une puce du profil s’ouvre au volet, d’où son entrée s’ouvre, un renvoi se suit, « Fermer » rend la fiche', () => {
       const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, pos: { x: 1, y: 1 } });
       const e = ecran(auBourg({ lieuOuvert: false, party: [heros] }));
       const fiche = { fiche: { porteur: heros.id } };
@@ -247,24 +250,29 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       const suivant = (dans: string, id: string) => e.jouant((j) => 'compendium' in j && j.compendium?.geste === 'suivre' && j.compendium.id === id)
         .find((el) => el.closest(dans));
       const montree = () => (e.panneau() as { compendium: CompendiumOuvert }).compendium.session.montree?.id;
-      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="compendium.gestes"] [data-id="fermer"]'));
+      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-piece="barre-du-compendium"] [data-id="fermer"]'));
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
 
-      const puce = e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]')!;
-      e.cliquer(puce);
-      expect(e.panneau()).toMatchObject({ compendium: { fiche: fiche.fiche } });
-      expect(montree(), 'l’entrée de la puce').toBe(renvoi(puce).id);
+      e.cliquer(e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]'));
+      const ouverte = { fiche: { ...fiche.fiche, objet: 'profil/m' } };
+      expect(e.panneau(), 'la puce s’ouvre au volet').toEqual(ouverte);
+      const auCodex = e.racine.querySelector<HTMLElement>('.colonne-du-volet .ouvert [data-id="renvoi"]')!;
+      e.cliquer(auCodex);
+      expect(e.panneau()).toMatchObject({ compendium: { fiche: ouverte.fiche } });
+      expect(montree(), 'l’entrée de la puce').toBe(renvoi(auCodex).id);
+      expect((e.panneau() as { compendium: CompendiumOuvert }).compendium.session.edition, 'sous l’édition de la partie, sans cœur déclaré la 4e').toBe('4e');
       expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche cède la place').toBeNull();
-      expect(e.racine.querySelector('[data-zone="compendium.fiche"] [data-id="tete"]'), 'la fiche de l’entrée').not.toBeNull();
+      expect(e.racine.querySelector('[data-piece="fiche-du-compendium"] .tete'), 'la fiche de l’entrée').not.toBeNull();
       fermer();
-      expect(e.panneau()).toEqual(fiche);
+      expect(e.panneau()).toEqual(ouverte);
 
-      e.cliquer(suivant('[data-piece="identite-du-heros"]', carriere));
+      e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.objet === 'carriere')[0]);
+      e.cliquer(suivant('.colonne-du-volet', carriere));
       expect(montree(), 'la carrière').toBe(carriere);
-      e.cliquer(suivant('[data-zone="compendium.fiche"]', talent));
+      e.cliquer(suivant('[data-piece="fiche-du-compendium"]', talent));
       expect(montree(), 'son Talent, renvoi suivi').toBe(talent);
       fermer();
-      expect(e.panneau()).toEqual(fiche);
+      expect(e.panneau()).toEqual({ fiche: { ...fiche.fiche, objet: 'carriere' } });
       expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche rouverte').not.toBeNull();
     });
   });

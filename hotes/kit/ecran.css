@@ -13,10 +13,11 @@
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
 .place-cadre > .cadre.pan > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; }
-/* la fenêtre du bas (`fenetreDuBas`) posée à son rect, que son fond remplit sans la marge d'un cadre de page : ses places
-   s'y posent depuis son coin */
-.scene-fixe > [data-piece="fenetre"] { position: absolute; }
-.scene-fixe > [data-piece="fenetre"] > .fond { height: 100%; padding: 0; }
+/* un cadre posé à son rôle de la scène (`data-piece`) reste à son rect, son fond le remplit ; celui de la fenêtre du bas
+   (`fenetreDuBas`) sans la marge d'un cadre de page : ses places s'y posent depuis son coin */
+.scene-fixe > .cadre[data-piece] { position: absolute; }
+.scene-fixe > .cadre[data-piece] > .fond { height: 100%; }
+.scene-fixe > [data-piece="fenetre"] > .fond { padding: 0; }
 /* la fenêtre qui tient la main (`fenetreAuRole`) : au rôle `fenetre`, devant les cadres et leurs rubans, centrée sur
    son pied */
 .fenetre-au-role { position: absolute; z-index: 2; display: flex; align-items: flex-end; justify-content: center; }

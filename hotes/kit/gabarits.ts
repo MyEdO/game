@@ -36,6 +36,7 @@ import { dossier } from './dossier';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
+import { COMPENDIUM, compendiumDuKit, type TenueDuCompendium } from './compendium';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
 import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
@@ -73,12 +74,14 @@ export interface Gabarit {
  *  (`CREATION`) : la frise de ses étapes, le choix de l'étape ouverte et son détail, le registre des étapes, les gestes
  *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
+ *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
   combat: TOUR,
   fenetreDeCombat: FENETRE_DE_COMBAT,
   fiche: FICHE,
+  compendium: COMPENDIUM,
   parcours: {
     cadres: [
       { role: 'etapes', ruban: '', zones: ['creation.titre', 'groupe.gestes'] },
@@ -240,7 +243,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; disposition?: string; coin?: string }];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; disposition?: string; coin?: string } & TenueDuCompendium];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -260,6 +263,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d);
   if (nom === 'fiche') return dossier(lues, d, o.avis) || ficheDuHeros(lues, d, o);
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
+  if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

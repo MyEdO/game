@@ -11,7 +11,7 @@ import {
   facettesOffertes,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
-  renvoisDeLEntree,
+  resultatsDeLaRecherche,
   transactionDemandee,
   type GesteDuCompendium,
   type SessionDuCompendium,
@@ -36,7 +36,7 @@ const jouer = (s: SessionDuCompendium, ...gestes: GesteDuCompendium[]): SessionD
 
 /** Le Compendium ouvert sans `Source/` ni paquet, sur l'entrée `id` de la catégorie `categorie` si elle est donnée. */
 const ouvert = (categorie?: string, id?: string, cat: Catalogue = catalogueDuProcessus()): SessionDuCompendium =>
-  ouvrirLeCompendium(null, [], categorie && id ? { categorie, id } : undefined, cat);
+  ouvrirLeCompendium(null, [], categorie && id ? { categorie, id } : undefined, cat, null);
 
 /** Le premier niveau de carrière, et le premier talent qu'il accorde, que la donnée désigne donc. */
 const NIVEAU = datasetArray('careerLevels')[0];
@@ -52,10 +52,12 @@ describe('consultation', () => {
     expect(compendium(s, { geste: 'categorie', categorie: 'inconnue' })).toEqual({ ...s, refus: 'La catégorie « inconnue » n’existe pas au Compendium.' });
   });
 
-  it('la recherche et une facette filtrent la liste ; la facette se bascule', () => {
+  it('la recherche cherche dans tout le Compendium, par catégorie ; une facette filtre la liste et se bascule', () => {
     const talents = jouer(ouvert(), { geste: 'categorie', categorie: 'talents' });
     const { label } = categoryByKey('talents')!.items.find((i) => i.id === TALENT_CITE)!;
-    expect(entreesListees(compendium(talents, { geste: 'recherche', terme: label })).map((i) => i.id)).toContain(TALENT_CITE);
+    const resultats = resultatsDeLaRecherche(compendium(ouvert(), { geste: 'recherche', terme: label }));
+    expect(resultats.find((r) => r.categorie.key === 'talents')?.entrees.map((i) => i.id)).toContain(TALENT_CITE);
+    expect(resultats.every((r) => r.entrees.length > 0)).toBe(true);
     const [{ facet, values }] = facettesOffertes(talents);
     const cochee = compendium(talents, { geste: 'facette', cle: facet.key, valeur: values[0].value });
     expect(entreesListees(cochee).length).toBe(values[0].count);
@@ -63,11 +65,11 @@ describe('consultation', () => {
     expect(compendium(talents, { geste: 'facette', cle: 'aucune', valeur: 'x' }).refus).toBe('Cette catégorie n’a pas de filtre « aucune ».');
   });
 
-  it('montrer une entrée la montre, son instance avec elle, ses renvois inverses lus ; une entrée absente est refusée', () => {
+  it('montrer une entrée la montre, son instance avec elle, ses renvois inverses en sections marquées ; une entrée absente est refusée', () => {
     const talents = jouer(ouvert(), { geste: 'categorie', categorie: 'talents' });
     const montre = compendium(talents, { geste: 'montrer', id: TALENT_CITE, instance: 'Instance +1' });
     expect([montre.montree, entreeMontree(montre)?.id]).toEqual([{ id: TALENT_CITE, instance: 'Instance +1' }, TALENT_CITE]);
-    expect(renvoisDeLEntree(montre)).toEqual(reverseGroups('talents', TALENT_CITE));
+    expect(entreeMontree(montre)!.sections!.flatMap((sec) => (sec.inverse ? [sec.inverse] : []))).toEqual(reverseGroups('talents', TALENT_CITE).map((g) => g.category));
     expect(compendium(talents, { geste: 'montrer', id: 'absente' }).refus).toBe('L’entrée « absente » n’est pas dans la catégorie « talents ».');
     expect(compendium(ouvert(), { geste: 'montrer', id: TALENT_CITE }).refus).toBe('Choisissez d’abord une catégorie.');
   });
@@ -250,7 +252,7 @@ describe('le chapitre que l’atelier demande', () => {
   const { ch } = (adressee as unknown as { descRef: { ch: string } }).descRef;
 
   it('ouvrir une entrée dont une adresse a un chapitre le demande ; son issue se garde, sans redemande', () => {
-    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }, cat), { geste: 'modifier' });
+    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }, cat, null), { geste: 'modifier' });
     expect(s.source.chapitreEnAttente).toEqual({ book: 'livre-de-base', ch });
     expect(compendium(s, { geste: 'chapitre', book: 'livre-de-base', ch: '99', texte: '' }).source).toBe(s.source);
     const introuvable = compendium(s, { geste: 'chapitre', book: 'livre-de-base', ch, texte: null });
