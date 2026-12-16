@@ -62,7 +62,7 @@ export function dossier(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, avis = '')
     + infos.filter((e) => e !== figure && e !== nature).map(rendre).join('');
   const profil = bloc('profil');
   const bande = profil?.elements.map((e) => e.type === 'puce' ? caseDeCarac({
-    abr: e.libelle, valeur: esc(e.valeur ?? '–'), apercu: e.detail ? { nom: e.detail } : undefined,
+    abr: e.libelle, valeur: esc(e.valeur ?? '–'), apercu: e.apercu ?? (e.detail ? { nom: e.detail } : undefined),
   }) : '').join('') ?? '';
   const onglets = bloc('volets')?.elements.map((b) => b.type === 'bouton'
     ? b.presse ? ruban(esc(b.libelle)) : bouton(b, d, 'petite') : '').join('') ?? '';

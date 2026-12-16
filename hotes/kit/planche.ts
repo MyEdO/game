@@ -223,7 +223,7 @@ const listes = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Listes · ${
   suite(piece('ligneDeListe({ marque: puce(), nom, fin })', large(260, ligneDeListe({ marque: puce(), nom: 'Apothicaire', fin: etiquette({ texte: '100 PX', variante: 'compte' }) }))),
     piece('{ precision, apercu }', large(260, ligneDeListe({ marque: puce(), nom: 'Garder les jets', precision: 'Intelligence · Ténacité', apercu: { nom: 'Garder les jets', nature: 'Talent', texte: 'Le texte du livre, au survol.' } })))),
   suite(piece('{ marque: puce(fait), choisie }', large(260, ligneDeListe({ marque: puce(D.fait), nom: 'Lettrés', choisie: true }))),
-    piece('{ marque: picto(arme), refusee }', large(260, ligneDeListe({ marque: picto(D.arme, 16), nom: 'Arme lourde', refusee: true })))),
+    piece('{ marque: picto(arme), refus }', large(260, ligneDeListe({ marque: picto(D.arme, 16), nom: 'Arme lourde', refus: 'Trop lourde' })))),
   suite(piece("{ nom: nom({ taille: 'petit' }), fin }", large(260, ligneDeListe({ nom: nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
     piece('{ fin: plaque(…) }', large(260, ligneDeListe({ marque: puce(), nom: 'Frénésie', fin: plaque('Apprendre', 'data-a="apprendre"', { taille: 'petite' }) })))),
   suite(piece('puce()', puce()), piece('puce(fait)', puce(D.fait)), piece('separateur()', `<span>Fer${separateur()}Bois</span>`)));

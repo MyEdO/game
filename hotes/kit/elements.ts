@@ -7,7 +7,7 @@
  */
 import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
-import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
+import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
 import { d10, sceau, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
@@ -71,13 +71,14 @@ export const designe = (type: string, id: string, ton: Ton | null = null, detail
 /** Les attributs d'un geste : son jeu en JSON. */
 const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
-/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
-export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}`;
+/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`) et son aperçu. */
+export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}${apercuDe(b.apercu)}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
  *  le rend au gabarit, qui ouvre son détail. */
 export const presse = (e: Element, pressee: boolean) => `${designe(e.type, e.id)} data-a="presse" aria-pressed="${pressee}"`;
-/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton et son jeu quand elle en a un. */
-export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}`;
+/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton, son jeu quand elle en a un et son
+ *  aperçu. */
+export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}${apercuDe(p.apercu)}`;
 
 /** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
 export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>
@@ -169,7 +170,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
-    <div class="lecture-du-jet">${qui}${rubrique({ texte: esc(j.libelle) })}
+    <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
     <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
   </div>`;
@@ -285,7 +286,7 @@ function element(e: Element, d: DessinsDeLHote): string {
       return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
-      : `<span ${designe('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
+      : `<span ${designe('puce', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${designe('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
     case 'jet': return campDuJet(e, d);
     case 'entite': return `<div ${designe('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom), taille: 'petit' })}${dessinerLesElements(e.elements, d)}</div>`;

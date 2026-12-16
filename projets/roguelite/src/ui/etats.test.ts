@@ -18,7 +18,7 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
     poserInconscientDeSaignement(h.c, null);
     h.c.wounds.current = 3;
     expect(causesDEtat(h.c, inconscient(h))).toHaveLength(1);
-    expect(rendre(etats(h.c))).toContain(causeDEtat(h.c, inconscient(h)));
+    expect(rendre(etats(h.c, catalogueDuProcessus()))).toContain(causeDEtat(h.c, inconscient(h)));
   });
 
   it('l’Inconscient d’un héros à 0 Blessure le dit', () => {
@@ -45,7 +45,7 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
     const h = partie.roster[0];
     poserLEtat(h.c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(h.c, COND.sonne, 2, catalogueDuProcessus());
-    const fiche = apercus(rendre(etats(h.c))).map((a) => JSON.parse(a) as { nom: string; texte: string });
+    const fiche = apercus(rendre(etats(h.c, catalogueDuProcessus()))).map((a) => JSON.parse(a) as { nom: string; texte: string });
     expect(fiche.map((a) => a.nom)).toEqual(h.c.conditions.map((e) => texteDeLEtat(e.id, e.value)));
     for (const a of fiche) expect(a.texte, a.nom).not.toBe('');
     const carte = JSON.parse(apercus(rendre(carteDeHeros(h, partie.etat.catalogue, false)))[0]) as { texte: string };

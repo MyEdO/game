@@ -89,8 +89,8 @@ function renvoiDuMembre(id: string, confirmer: boolean, refus: string | null) {
 interface Recrue {
   portrait: string; nom: string; carriere: string; espece: string; devise: string; blessures: number; engager: string;
   role?: { icone: string; nom: string };
-  voie?: { signe: string; nom: string; apercu: ApercuDAventure };
-  talent?: ApercuDAventure;
+  voie?: { signe: string; nom: string; apercu?: ApercuDAventure };
+  talent?: { nom: string; apercu?: ApercuDAventure };
 }
 export function carteDeRecrue(c: Recrue) {
   const { voie, talent, role } = c;
@@ -98,7 +98,7 @@ export function carteDeRecrue(c: Recrue) {
       <div class="nom-propre grand gothique">${esc(c.nom)}</div>
       <div class="sous-titre">${esc(c.carriere)} · ${esc(c.espece)}</div>
       ${role ? `<div class="role">${picto(icone(role.icone), 18)}${esc(role.nom)}</div>` : ''}<p class="effet">${esc(c.devise)}</p>
-      <div class="traits">${voie ? `<span class="etiquette rectangle qualite voie"${apercuDe(voie.apercu)}>${voie.signe}${esc(voie.nom)}</span>` : ''}${talent ? `<span class="etiquette rectangle qualite"${apercuDe(talent)}>${esc(talent.nom)}</span>` : ''}<span class="etiquette rectangle qualite neutre">${c.blessures} Blessures</span></div>
+      <div class="traits">${voie ? `<span class="etiquette rectangle qualite voie"${apercuDe(voie.apercu)}>${voie.signe}${esc(voie.nom)}</span>` : ''}${talent ? `<span class="etiquette rectangle qualite"${apercuDe(talent.apercu)}>${esc(talent.nom)}</span>` : ''}<span class="etiquette rectangle qualite neutre">${c.blessures} Blessures</span></div>
       ${c.engager}</article>`;
 }
 
@@ -134,7 +134,7 @@ export function carteDArticle(o: Article) {
   return `<article class="carte-service article"><header><span class="boite-objet">${picto(icone(o.icone), 26)}</span><span class="nom-propre petit gothique">${esc(o.nom)}</span></header><div class="mesures">${mesuresDesObjets(o.mesures)}</div><div class="traits">${mains}${defaut}${o.qualites}${poids}</div>${o.acheter}</article>`;
 }
 
-interface Provision { nom: string; icone: string; apercu: ApercuDAventure; acheter: string }
+interface Provision { nom: string; icone: string; apercu?: ApercuDAventure; acheter: string }
 export function provisionsEnVente(vente: Provision[]) {
   return vente.length ? `<div class="provisions">${vente.map((a) => `<div class="provision"${apercuDe(a.apercu)}>${picto(icone(a.icone), 20)}<span class="n">${esc(a.nom)}</span>${a.acheter}</div>`).join('')}</div>` : '';
 }
