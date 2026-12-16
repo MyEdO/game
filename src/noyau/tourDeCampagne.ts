@@ -29,7 +29,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { activityById } from '../engine/activities';
-import { dansSaPortee, griefsDuMonde, reclame } from './griefs';
+import { dansSaPortee, griefEnVie, griefsDuMonde, reclame } from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
@@ -783,10 +783,6 @@ function deplacer(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu | null)
 
 const avecLeTour = (set: Set, changer: (tour: TourDeCampagne) => TourDeCampagne): void =>
   set((s: Jeu) => ({ tourDeCampagne: s.tourDeCampagne && changer(s.tourDeCampagne) }));
-
-/** L'objet d'uid `uid` porte-t-il encore son grief, chez un porteur (`griefsDuMonde`) ou au sol (`objetsAuSol`). */
-const griefEnVie = (s: Jeu, uid: string): boolean =>
-  griefsDuMonde(s).some((g) => g.objet.uid === uid) || Object.values(s.objetsAuSol).some((lot) => lot.some((i) => i.uid === uid && i.grief));
 
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet donne le sien par `jouerPourLIA` et le verbe
  *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`), et son motif (`ordreDeLIA`) devient le motif gardé de son

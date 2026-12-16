@@ -686,8 +686,9 @@ export const tenantDesigneSchema = z.union([
 ]);
 export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
 
-/** La compagnie de la partie qu'une op du monde désigne : son id, forgé en partie (`forgerUnId('compagnie')`), hors de
- *  tout catalogue ; l'op la refuse si la partie ne l'a pas. #5753 */
+/** La compagnie de la partie que désigne une op du monde, refusée si la partie ne l'a pas (`refusDeLaCompagnieDeLOp`), ou
+ *  que la prise d'une offre écrit (`avecLEtablissement`) : son id, forgé en partie (`forgerUnId('compagnie')`), hors de
+ *  tout catalogue. #5753 */
 export const compagnieDeLaPartieSchema = ref(z.string());
 
 /** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `withArg` (`noyau/triggeredEffects`). */
@@ -2498,6 +2499,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Blocus d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('blocus'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.blocus')),
     // Lustria 87 l.91
     variante('La jungle avance sur un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('jungle'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.jungle')),
+    // Lustria 84 l.29 ; Lustria 85 l.23 ; MyEdO/game#7115
+    variante('Un objet grevé au profit d’une faction est détenu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('grief'), lese: ref('faction'), detenu: z.literal(true).optional() }), { kind: { label: "type" }, lese: { label: "faction lésée" }, detenu: { label: "par la compagnie" } }), 'conditionDe', 'condition.grief')),
     variante('Valeur d’une règle optionnelle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regle'), regle: ref('regleOptionnelle'), valeur: ruleValueSchema }), { kind: { label: "type" }, regle: { label: "règle" }, valeur: { label: "valeur", texte: { regime: "technique" } } }), 'conditionDe', 'condition.regle')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),

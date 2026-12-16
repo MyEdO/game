@@ -22,6 +22,10 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId } from './compagnies';
 import { dansSaPortee, griefsDuMonde } from './griefs';
+import { conditionCtxDe } from './bourseFlow';
+import { evalCondition, type Condition } from '../engine/flowCore';
+import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lireSave, snapshotSave } from './persistance/save';
 import type { GameOp } from '../engine/ops';
 import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites } from './sites.testkit';
@@ -131,6 +135,26 @@ describe('les griefs (MyEdO/game#6501)', () => {
 
       resoudreLeTour(o);
       expect(vengeurs.map(({ id }) => compagnieParId(o.partie.etat(), id)?.pilotage?.grief), 'le motif tombe avec le grief').toEqual([undefined, undefined]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('la Condition `grief` (MyEdO/game#7115) : fausse sans grief ; un objet grevé détenu la rend vraie à tout contexte, `detenu` à celui de la seule compagnie qui le détient, de l’IA comprise', () => {
+    const o = lancer();
+    try {
+      const pose: Condition = { kind: 'grief', lese: { id: LIGUE } };
+      const detenu: Condition = { ...pose, detenu: true };
+      const lire = (compagnie?: string) => {
+        const s = o.partie.etat();
+        return [pose, detenu].map((cond) => evalCondition(cond, conditionCtxDe(s, compagnie), s.catalogue));
+      };
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      expect(parserSousCatalogue(conditionCondCtxSchema, detenu, o.partie.etat().catalogue).success, 'évaluable hors combat').toBe(true);
+      expect([lire(), lire(c)], 'sans grief').toEqual([[false, false], [false, false]]);
+      resoudreLeTour(o);
+      expect(compagnieParId(o.partie.etat(), c)?.pilotage, 'prémisse : la compagnie de l’IA détient le butin').toBeDefined();
+      expect([lire(), lire(c)]).toEqual([[true, false], [true, true]]);
     } finally {
       o.partie.fermer();
     }
