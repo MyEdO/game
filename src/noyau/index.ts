@@ -899,6 +899,7 @@ export {
 } from './persistance/bibliotheque';
 export {
   CADRE,
+  dansLaRegion,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
@@ -910,11 +911,12 @@ export {
   parseSceneDeProjet,
   placeById,
   placeServices,
+  regionDe,
   type ProjectDoc,
   type ReposDAuberge,
   type WorldMap,
 } from './worldMap';
-export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export { niveauDe } from './developpement';
 export { refusDeConsommer } from './consumableFlow';
