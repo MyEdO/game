@@ -549,7 +549,6 @@ export {
 export {
   CODEX_GROUPS,
   categoryByKey,
-  cibleDuCodex,
   codexGroupLabel,
   codexLookupById,
   type CodexItem,
