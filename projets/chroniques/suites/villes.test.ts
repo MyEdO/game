@@ -47,11 +47,12 @@ describe('les villes de Chroniques et leurs établissements', () => {
     expect(taverne?.merchantArchetype).toBe('taverniere');
   });
 
-  it('un membre qui a mangé une ration en rachète à la taverne de son lieu : rations au sac, bourse débitée, à l’étal de la taverne', () => {
+  it('un membre qui a mangé une ration, sa compagnie à l’ordre de se tenir, en rachète à la taverne de son lieu : rations au sac, bourse débitée, à l’étal de la taverne', () => {
     const save = sauver(o, DATE);
     const ontMange = new Set<string>();
     for (const c of save.data.compagnies.filter((x) => x.pilotage && taverneDe(save.data, x.id))) {
       for (const { heros } of c.reserve) if (rationsDuSac(heros)(1, []) !== null) ontMange.add(heros.id);
+      save.data.tourDeCampagne!.ordres[c.id] = { verbe: 'tenir' };
     }
     const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);

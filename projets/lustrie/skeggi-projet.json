@@ -1556,15 +1556,11 @@
      "id": "stockade"
     },
     "km": 1,
-    "etapes": 1,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
-     },
-     "etapes": {
       "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
      }
     },
@@ -1587,15 +1583,11 @@
      "id": "tour-d-eriksson"
     },
     "km": 1,
-    "etapes": 1,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
-     },
-     "etapes": {
       "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
      }
     },

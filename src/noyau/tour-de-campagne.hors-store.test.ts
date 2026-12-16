@@ -372,6 +372,23 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     }
   });
 
+  it('deux compagnies de factions non hostiles au même lieu libre ne le prennent pas et ne le gardent pas pour but `conquerir` (MyEdO/game#7014)', () => {
+    const scenes = [sceneDu(E)];
+    const isole: WorldMap = { ...carte(), places: carte().places.filter((p) => p.id === E), routes: [] };
+    const o = ouvrirLeLancement(ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: isole, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    try {
+      const ligue = poser(o, 'Ligue 1', 'l1', E, LIGUE);
+      const alliee = poser(o, 'Alliée 1', 'a1', E, ALLIEE);
+      expect([ordreDeLIA(o.partie.etat(), ligue).motif, ordreDeLIA(o.partie.etat(), alliee).motif], 'aucun but `conquerir` sur E').toEqual([undefined, undefined]);
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().tourDeCampagne?.numero, 'le tour est clos').toBe(2);
+      expect(tenantDe(o.partie.etat(), { lieu: E }), 'E reste sans tenant').toBeNull();
+      expect(faitsDuTour(o).filter((f) => f.genre === 'prise')).toEqual([]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
   it('un membre Inconscient et Hémorragique, sans Destin, meurt au temps du tour ; le journal du tour dit sa mort, une fois (LDB 16 l.105 ; LDB 18 l.34)', () => {
     const { o: posee } = partieDuTour();
     const o = rouvertAvec(posee, (h) => (h.id === 'h1' ? { ...h, fate: 0, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }, { id: 'hemorragique', value: 3 }] as never } : h));
@@ -1740,7 +1757,7 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     const r = tues(o, ['r1', 'r2', 'n1', 'n2'], jeuOuvert);
     try {
       expect(choixDeLIA(r, ligue), 'un vivant sur trois, sous ⌈3 × 1/2⌉ : l’alliée en B à 8 km passe la présence en A à 12 km').toEqual({ ordre: marche(2, C), motif: vise('replier', B) });
-      expect(choixDeLIA(r, neutre), 'la neutre, sans lieu de sa faction, conquiert où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', D) });
+      expect(choixDeLIA(r, neutre), 'la neutre, sans lieu de sa faction, ne conquiert pas D où se tient la ligue, qui ne lui est pas hostile : elle vise C').toEqual({ ordre: marche(2, C), motif: vise('conquerir', C) });
       auSiege(r, 'resoudreLeTour');
       expect(faitsDuTour(r).find((f) => f.genre === 'ordre' && f.compagnie.id === ligue)).toMatchObject({ vers: { id: C }, but: 'replier', cible: { id: B } });
     } finally {
