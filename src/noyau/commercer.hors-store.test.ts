@@ -29,6 +29,7 @@ import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { itemFromTrappingById } from '../engine/items';
 import { jouerPourLIA } from './cascade';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
@@ -145,8 +146,8 @@ function vendre(B: IdDeCompagnie, ...uids: string[]): void {
 }
 
 /** Les bourses des héros `ids` et l'or de la partie. */
-const releve = (...ids: string[]) => ({ ...Object.fromEntries(ids.map((id) => [id, bourse(id)])), or: or() });
-const ecart = (avant: Record<string, number>, apres: Record<string, number>) => Object.fromEntries(Object.keys(avant).map((k) => [k, apres[k] - avant[k]]));
+const releve = (...ids: string[]) => ({ ...tableTotale(ids, bourse), or: or() });
+const ecart = (avant: Record<string, number>, apres: Record<string, number>) => tableTotale(Object.keys(avant), (k) => apres[k] - avant[k]);
 
 describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
   it('tenu par une compagnie : la prise passe à un membre de l’acheteuse, son prix de la bourse de l’acheteuse au vendeur, or de la partie inchangé', () => {
