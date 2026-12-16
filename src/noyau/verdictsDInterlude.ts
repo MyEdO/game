@@ -1350,7 +1350,7 @@ export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: Confirmation
 
 /** Refus du prix que porte le jet d'Activité confirmé (`prixDeLEtape`), payé par son héros ; `null` sans prix. */
 function refusDuPrixDeLEtape(s: EtatDeComposition, pa: ConfirmationDActivite): string | null {
-  const prix = prixDeLEtape(pa, pa.heroId);
+  const prix = prixDeLEtape(s, pa, pa.heroId);
   return prix ? refusDuPrix(s, prix) : null;
 }
 
