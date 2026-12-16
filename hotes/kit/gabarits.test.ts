@@ -52,6 +52,7 @@ const ZONES = {
     entite('heros/mira', 'Mira', [bouton('fiche/mira', 'Fiche', { fiche: { porteur: 'mira' } }), bouton('renvoyer/mira', 'Renvoyer', { type: 'renvoyer', args: ['mira'] })]),
   ],
   'salon.sieges': [],
+  'groupe.coeur': [],
 } satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
 
 const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], o?: Parameters<typeof monterLeGabarit<'gestion'>>[3]) => {

@@ -1,15 +1,14 @@
-import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { rendre } from '../../../../hotes/pions/renduDAventure';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../../../../src/engine/conditions';
-import { poserLesReglesDuRoguelite, probabiliteDeReussite, voiesTentables } from '../noyau';
+import { probabiliteDeReussite, voiesTentables } from '../noyau';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDeLExpedition } from '../ui/lieux';
 import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDAction, viseeDuSoigneur } from './index';
 import { devant, recit } from './salles.testkit';
 import { cibleDuTest } from '../../../../src/engine/tests';
-
-beforeAll(() => poserLesReglesDuRoguelite());
+import { getTestPolicy } from '../../../../src/engine/testPolicy';
+import { duProfil } from './groupe.testkit';
 
 /** La carte du héros `id` au socle de l'écran `html` au geste `geste` (sa voie `cle`, s'il en a une) : la carte de
  *  choix du kit (`carte`). */
@@ -23,19 +22,20 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
   it('« Qui intimide ? » : chaque carte dit la cible et les chances du Test que le noyau joue pour ce héros', () => {
     const e = devant('rencontre', 7);
     const groupe = herosDuGroupe(e);
-    poserLEtat(groupe[1].c, COND.extenue, 2, catalogueDuProcessus());
+    const cat = e.etat.catalogue;
+    poserLEtat(groupe[1].c, COND.extenue, 2, cat);
     const { epreuve } = ACTIONS_A_JET.intimider;
     const html = rendre(ecranDeLExpedition(e, '', null, '', { action: 'intimider' }));
     expect(html).toContain('Qui intimide ?');
     let tentables = 0;
     for (const h of groupe) {
       const c = carte(html, h.c.id);
-      const refus = refusDAction(h, 'intimider');
+      const refus = refusDAction(e, h, 'intimider');
       if (refus) { expect(c).toContain(' disabled'); expect(c).toContain(refus); continue; }
       tentables++;
-      const issue = jouerLEpreuve([h.c], epreuve, 1);
+      const issue = jouerLEpreuve([h.c], epreuve, 1, cat);
       if ('refus' in issue) throw new Error(issue.refus);
-      const chances = Math.round(100 * probabiliteDeReussite(cibleDuTest(issue.cible)));
+      const chances = Math.round(100 * probabiliteDeReussite(cibleDuTest(issue.cible, epreuve.flux.test.difficulty, 0, getTestPolicy(cat)), undefined, cat));
       expect(c).toContain(`Intimidation ${issue.cible} · <b class="chiffres">${chances}\u00a0%</b>`);
     }
     expect(tentables).toBeGreaterThan(0);
@@ -45,15 +45,15 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     const e = devant('camp', 2, ['medecin']);
     recit(agirDansLaSalle(e, 'reposer'));
     const groupe = herosDuGroupe(e);
-    const medecin = groupe.find((h) => h.c.career === 'medecin')!;
     groupe[0].c.wounds.current = 2;
-    const v = viseeDuSoigneur(e, medecin)!;
+    const soigneur = groupe.find((h) => viseeDuSoigneur(e, h))!;
+    const v = viseeDuSoigneur(e, soigneur)!;
     expect(rendre(ecranDeLExpedition(e, '', null, '', null))).toContain(`${v.chances} % au mieux`);
-    const html = rendre(ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: medecin.c.id }));
+    const html = rendre(ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: soigneur.c.id }));
     expect(html).toContain(SOIN_EN_ROUTE.patient);
     let soignables = 0;
     for (const h of groupe) {
-      const refus = refusDuPatient(medecin, h, e);
+      const refus = refusDuPatient(soigneur, h, e);
       if (refus) { expect(carte(html, h.c.id)).toContain(refus); continue; }
       soignables++;
     }
@@ -62,7 +62,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
 
   it('« Qui désarme ? » puis la voie : qui sait tenter Piégeage et Crochetage choisit sa Compétence, chaque carte à sa visée, la plus forte présélectionnée ; le Test se joue sur la voie choisie (EDOC 08 l.27 ; LDB 12 l.195)', () => {
     const e = devant('tresor', 5, ['chasseur']);
-    const h = herosDuGroupe(e).find((g) => g.c.career === 'chasseur')!;
+    const h = herosDuGroupe(e).find(duProfil(e, 'chasseur'))!;
     h.c.skills.push({ id: 'crochetage', characteristic: 'dexterite', advances: 1 });
     const voies = voiesTentables(h.c, ACTIONS_A_JET.desarmer.epreuve.flux);
     expect(voies.map((v) => v.skill?.id)).toEqual(['piegeage', 'crochetage']);
@@ -81,7 +81,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
 
   it('« Qui désarme ? » : qui ne sait tenter qu’une voie n’a pas de choix de Compétence ; sa carte vise sa seule voie, qu’il jette (LDB 09 l.30)', () => {
     const e = devant('tresor', 5, ['chasseur']);
-    const h = herosDuGroupe(e).find((g) => g.c.career === 'chasseur')!;
+    const h = herosDuGroupe(e).find(duProfil(e, 'chasseur'))!;
     expect(voiesTentables(h.c, ACTIONS_A_JET.desarmer.epreuve.flux).map((v) => v.skill?.id)).toEqual(['piegeage']);
     const v = viseeDAction(e, h, 'desarmer')!;
     expect(carte(rendre(ecranDeLExpedition(e, '', null, '', { action: 'desarmer' })), h.c.id)).toContain(`Piégeage ${v.cible} · <b class="chiffres">${v.chances}\u00a0%</b>`);

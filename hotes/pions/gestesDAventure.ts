@@ -1,4 +1,7 @@
 /** Passage des gestes des primitives à la configuration de la compagnie. MyEdO/game#5236 */
+import type { Jeu } from '../../src/hote/elements';
+import { COEURS_DE_REGLES } from '../../src/hote/partie';
+
 export interface Catalogue {
   batiments: readonly string[];
   onglets: readonly string[];
@@ -28,10 +31,12 @@ export type Gestes<C extends Catalogue> = {
   talent: (id: string, indice: number) => void;
   voie: (id: string, indice: number) => void;
   consigne: (id: string, consigne: string | null) => void;
+  /** La confirmation d'une partie neuve, sous le cœur de règles `coeur` s'il est choisi. MyEdO/game#7000 */
+  reset: (coeur?: Extract<Jeu, { coeur: unknown }>['coeur']) => void;
 } & Record<'arme' | 'armure' | 'provision' | 'sort' | 'utiliser' | 'prier', (id: string, cle: string) => void>
   & Record<'larmes' | 'client' | 'plan' | 'niveau' | 'relever' | 'congedier' | 'congedier-ok' | 'preparer' | 'choisir' | 'soigneur' | 'tenter', (id: string) => void>
   & Record<'chronique' | 'ouvrir-depart' | 'fermer-panneau' | 'congedier-non' | 'partir' | 'avancer' | 'revoir' | 'rentrer' | 'attendre' | 'fermer'
-    | 'relire' | 'reset' | 'reglages' | 'passer-tutoriel' | 'reset-ok', () => void>;
+    | 'relire' | 'reglages' | 'passer-tutoriel' | 'reset-ok', () => void>;
 
 type Champs = Readonly<Record<string, string | undefined>>;
 export const appartient = <T extends object>(table: T, cle: string): cle is Cles<T> => Object.prototype.hasOwnProperty.call(table, cle);
@@ -87,6 +92,7 @@ export function gestesDAventure<const C extends Catalogue>(c: C, gestes: Gestes<
         return;
       }
       case 'consigne': if (id) gestes.consigne(id, k || null); return;
+      case 'reset': gestes.reset(COEURS_DE_REGLES.find((c) => c === k)); return;
       case 'arme': case 'armure': case 'provision': case 'sort': case 'utiliser': case 'prier':
         if (id && k) gestes[a](id, k);
         return;

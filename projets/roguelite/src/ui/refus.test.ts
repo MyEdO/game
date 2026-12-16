@@ -6,19 +6,17 @@ import * as J from '../jeu';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
-import { poserLesReglesDuRoguelite } from '../noyau';
 import { installerLesBulles, texteDeLApercu } from '../../../../hotes/pions/aventure.testkit';
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
 import { panneauDeService, type Emplacement, type Service } from './services';
 
-poserLesReglesDuRoguelite();
 beforeAll(installerLesBulles);
 
-/** Une partie où presque tout se ferme : la bourse vide, les établissements au premier palier, le Cartographe et l'hospice
+/** Une partie sous la 4e où presque tout se ferme : la bourse vide, les établissements au premier palier, le Cartographe et l'hospice
  *  en ruine selon `ruines`, un héros à l'hospice, un autre hors de combat, sans PX. */
 function partieFermee(ruines: boolean): J.PartieDuRoguelite {
-  const e = J.nouvellePartie(3);
+  const e = J.nouvellePartie(3, '4e');
   poserLaBourse(e, 0);
   poserLesTrophees(e, 0);
   if (!ruines) for (const { id } of J.ETABLISSEMENTS) poserLeNiveau(e, id, 1);
@@ -49,12 +47,12 @@ function ficheDuDernier(): [string, string] {
   return ['fiche · dernier héros', rendre(ecranDuHameau(e, ecranDuHeros({ e, congediement: null }, e.roster[0].c.id, 'talents'), null, ''))];
 }
 
-/** Chaque écran d'une expédition dont le seul héros qui sait désarmer est hors de combat, dans une salle à choix de
+/** Chaque écran d'une expédition sous la 4e dont le seul héros qui sait désarmer est hors de combat, dans une salle à choix de
  *  `type` ou entre deux salles (`null`), chaque héros parti en pleine santé avec chaque potion et remède de l'hospice :
  *  la salle, le socle qui attend le héros de chaque action (le blessé du soin de la nonne, entre deux salles), et la
  *  fiche de chaque héros en route. */
 function ecransDeLExpedition(type: J.TypeDeSalle | null): [string, string][] {
-  const e = J.nouvellePartie(3);
+  const e = J.nouvellePartie(3, '4e');
   poserLaBourse(e, 1000);
   poserLeNiveau(e, 'hospice', 1);
   for (const h of e.roster) for (const a of J.provisionsEnVente(e)) expect(J.acheterUneProvision(e, h.c.id, a.id)).toBeNull();
@@ -140,7 +138,7 @@ describe('entre deux salles, la Guérison refusée dit la raison du noyau au sur
 
 describe('entre deux salles, « Se relever » sans Détermination dit la raison du noyau au survol (LDB 17 l.61)', () => {
   it('la case du héros À Terre', () => {
-    const e = J.nouvellePartie(3);
+    const e = J.nouvellePartie(3, '4e');
     expect(J.partir(e, J.DESTINATIONS[0].id, e.roster.map((h) => h.c.id))).toBeNull();
     const h = J.herosDuGroupe(e)[0];
     tombeDeTest(h.c);

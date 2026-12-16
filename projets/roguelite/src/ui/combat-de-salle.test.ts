@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { poserLesReglesDuRoguelite } from '../noyau';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { preferenceDef } from '../../../../src/noyau';
 import { avancer, combatRepris, type RecitDeSalle } from '../jeu';
 import { enRoute } from '../jeu/salles.testkit';
@@ -12,8 +11,6 @@ import * as combatDeLHote from '../../../../src/hote/combat';
 import type { Pas } from '../../../../src/hote/combat';
 import { ouvrirLesOptions, cliquer, GESTE_DU_RECIT, jouerAuClic } from '../../../../hotes/pions/ecranDeCombat.testkit';
 import { ouvrirLeCombatDeSalle, revoirLeCombat } from './combat';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 describe('le combat d’une salle s’ouvre dans l’écran des pions, en source vivante, dans la partie de la compagnie (#6036)', () => {
   sousLaCadence();

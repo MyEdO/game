@@ -1,5 +1,9 @@
 /** Le contenu des cartons d'un lieu, aux gestes locaux de la page d'aventure. MyEdO/game#5236 */
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
+import type { Jeu } from '../../src/hote/elements';
+import { COEURS_DE_REGLES } from '../../src/hote/partie';
+import { t } from '../../src/i18n';
+import { choixDesRegles } from '../kit/figures';
 import { esc, jauge, picto, plaque, portrait } from '../kit/kit';
 import { glose, nom } from '../kit/textes';
 import { attributsDAventure } from './piecesDAventure';
@@ -21,14 +25,21 @@ interface Offre {
   disponibilite?: { bulle: string; possible: boolean };
 }
 
+/** Le choix d'une salle : une pièce par offre à Test (`disponibilite`), qui est son geste, dans le texte ; une offre
+ *  sans Test est une plaque du pied, ce qu'elle laisse dit à côté d'elle, armée quand la salle n'offre aucun Test. */
 export function choixDAventure(annonce: string, offres: readonly Offre[], choix?: string) {
-  const piece = (o: Offre) => pieceDEpreuve(`action${!o.disponibilite ? ' passer' : ''}${choix === o.id ? ' choisi' : ''}`, '', esc(o.rub),
+  const geste = (o: Offre) => attributsDAventure('action', { k: o.id });
+  const aTest = offres.filter((o) => o.disponibilite);
+  const piece = (o: Offre) => pieceDEpreuve(`action${choix === o.id ? ' choisi' : ''}`, '', esc(o.rub),
     `<span class="titre-action">${nom({ texte: `${picto(icone(o.pictogramme), 18)}${esc(o.libelle)}` })}${o.difficulte ? `<span class="difficulte">· ${esc(o.difficulte)}</span>` : ''}</span>
     <span class="enjeu">${o.gain ? `<span${o.icone ? ' class="gain"' : ''}>${o.icone ? picto(icone(o.icone), 15) : ''}${esc(o.gain)}</span>` : ''}${o.risque ? `<span class="risque">${esc(o.risque)}</span>` : ''}</span>`,
-    `${attributsDAventure('action', { k: o.id })}${!o.disponibilite ? '' : ` data-bulle="${esc(o.disponibilite.bulle)}"`}${o.disponibilite?.possible === false ? ' disabled' : ''}`);
+    `${geste(o)} data-bulle="${esc(o.disponibilite!.bulle)}"${o.disponibilite!.possible ? '' : ' disabled'}`);
+  const sortie = (o: Offre) => plaque(esc(o.libelle), geste(o), { icone: icone(o.pictogramme), armee: !aTest.length })
+    + glose({ texte: esc([o.rub, o.gain].filter(Boolean).join(' · ')) });
   return {
-    texte: `<div class="recit epreuve choix"><p>${esc(annonce)}</p><div class="pieces-epreuve">${offres.map(piece).join('')}</div></div>`,
-    gestes: glose({ texte: choix ? 'Un second clic sur l’action y renonce.' : 'Choisissez une action.' }),
+    texte: `<div class="recit epreuve choix"><p>${esc(annonce)}</p>${aTest.length ? `<div class="pieces-epreuve">${aTest.map(piece).join('')}</div>` : ''}</div>`,
+    gestes: (aTest.length ? glose({ texte: choix ? 'Un second clic sur l’action y renonce.' : 'Choisissez une action.' }) : '')
+      + offres.filter((o) => !o.disponibilite).map(sortie).join(''),
   };
 }
 
@@ -83,9 +94,15 @@ export function reglagesDAventure(tailles: readonly { cle: string; nom: string; 
   };
 }
 
-export function confirmationDeReprise(texte: string) {
+/** La confirmation d'une partie neuve : son `texte` et, avec le cœur de règles `coeur` pressé, le choix des règles
+ *  (`choixDesRegles`) dont chaque valeur rouvre la confirmation sous elle (geste `reset`) ; sans partie à garder
+ *  (`aGarder` faux), le seul geste ouvre la partie neuve. MyEdO/game#7000 */
+export function confirmationDeReprise(texte: string, coeur?: Extract<Jeu, { coeur: unknown }>['coeur'], aGarder = true) {
+  const regles = coeur ? choixDesRegles({ libelle: t('ecran.groupe.coeur'), valeurs: COEURS_DE_REGLES.map((c) => ({
+    libelle: c, presse: c === coeur, refus: null, attrs: attributsDAventure('reset', { k: c }),
+  })) }) : '';
   return {
-    texte: `<div class="recit"><p>${esc(texte)}</p></div>`,
-    gestes: `${plaque('Garder ma partie', 'data-a="fermer"', { armee: true })}${plaque('Tout effacer', 'data-a="reset-ok"')}`,
+    texte: `<div class="recit"><p>${esc(texte)}</p>${regles}</div>`,
+    gestes: aGarder ? `${plaque('Garder ma partie', 'data-a="fermer"', { armee: true })}${plaque('Tout effacer', 'data-a="reset-ok"')}` : plaque('Commencer', 'data-a="reset-ok"', { armee: true }),
   };
 }

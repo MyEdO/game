@@ -224,7 +224,7 @@ import {
   type SaveSlot,
 } from '../../../src/hote/sauvegardes';
 import { graineDEntropie } from '../../../src/hote/entropie';
-import { boutonDuRoster } from '../../../src/hote/groupe';
+import { boutonDuRoster, coeurARouvrir } from '../../../src/hote/groupe';
 import { zonesDeLAccueil } from '../../../src/hote/accueil';
 import { chargerLesPreferences } from '../../../src/hote/preferences';
 import { jouerUnReglage, zonesDesReglages } from '../../../src/hote/reglages';
@@ -1393,13 +1393,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     coeur(json) {
       const o = demarree();
       const e = entreeDe('coeur', json, ['coeur']);
-      const b = vueDe(o).zones['groupe.coeur'].flatMap((c) => c.valeurs).find((v) => 'coeur' in v.jeu && v.jeu.coeur === e.coeur);
-      valider(b, 'coeur : coeur, une valeur de la zone groupe.coeur que l’écran offre');
-      if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
-      if (b!.presse) return suite(o);
-      const etat = o.partie.etat();
+      const demande = coeurARouvrir(o.partie.etat(), e.coeur);
+      if (!demande) return suite(o);
+      if ('refus' in demande) throw new ErreurDeGeste('regle', demande.refus);
       fermerLaPartie(o);
-      return suite(ouvrirLaPartieDuJeu(etat.suiteDesBrouillons.graine, e.coeur));
+      return suite(ouvrirLaPartieDuJeu(demande.graine, e.coeur));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone

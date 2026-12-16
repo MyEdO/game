@@ -1,6 +1,6 @@
 /** La partie de Grisefosse, ses vues et ses gestes de jeu. MyEdO/game#5236 */
 import * as J from './jeu';
-import { suivreLePlan, voiesTentables, type SujetDuJet } from './noyau';
+import { coeurDeLaPartie, suivreLePlan, voiesTentables, type SujetDuJet } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from '../../../hotes/pions/compositionDAventure';
 import { VIGNETTE_DE_SALLE } from './vignettes';
@@ -24,7 +24,7 @@ type Panneau = { type: 'batiment'; id: J.IdEtablissement } | { type: 'heros'; id
 let etat: J.PartieDuRoguelite;
 let panneau: Panneau | null = null;
 type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
-let ouvert: Recit | { type: 'reset' } | { type: 'reglages' } | null = null;
+let ouvert: Recit | { type: 'reset'; coeur: J.Coeur; aGarder: boolean } | { type: 'reglages' } | null = null;
 /** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes et revoir son combat. */
 let derniereSalle: Recit | null = null;
 /** Le héros que servent la forge, l'hospice et la salle d'armes. */
@@ -92,7 +92,7 @@ function serviceOuvert() {
 
 // ─── Écrans ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-const vueDuCarton = () => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton() : ouvert.type === 'reglages' ? reglagesEnCarton(etat) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
+const vueDuCarton = () => (!ouvert ? '' : ouvert.type === 'reset' ? recommencerEnCarton(ouvert.coeur, ouvert.aGarder) : ouvert.type === 'reglages' ? reglagesEnCarton(etat) : recitEnCarton(ouvert.recit, ouvert, J.herosDuGroupe(etat)));
 
 function vue() {
   return etat.expedition ? ecranDeLExpedition(etat, ficheOuverte(), serviceOuvert(), vueDuCarton(), choixDAction, !!derniereSalle) : ecranDuHameau(etat, ficheOuverte(), serviceOuvert(), vueDuCarton());
@@ -114,10 +114,14 @@ const basculer = (p: Panneau) => {
   rendre();
 };
 
-/** Rouvre la partie sauvegardée ou ouvre une partie neuve, puis branche les gestes de l’hôte ; une partie rouverte en
- *  plein combat rouvre l'écran de ce combat (`J.combatRepris`). */
-function demarrer(): void {
-  etat = charger() ?? J.nouvellePartie(Date.now() % 100000);
+/** Rouvre la partie sauvegardée, ou ouvre une partie neuve sous le cœur de règles du jeu et pose sur elle le carton de
+ *  « Recommencer » sans partie à garder, où le joueur choisit le cœur de sa partie avant d'y jouer, rien n'étant
+ *  sauvegardé avant (MyEdO/game#7000) ; puis branche les gestes de l’hôte ; une partie rouverte en plein combat rouvre
+ *  l'écran de ce combat (`J.combatRepris`). */
+export function demarrer(): void {
+  const sauvee = charger();
+  etat = sauvee ?? J.nouvellePartie(Date.now() % 100000);
+  if (!sauvee) ouvert = { type: 'reset', coeur: coeurDeLaPartie(etat.etat.catalogue), aGarder: false };
   rendre = monterLAventure({
     taille, vue, cartonOuvert: () => !!ouvert,
     catalogue: {
@@ -125,7 +129,7 @@ function demarrer(): void {
       caracteristiques: CARACS_DU_PROFIL, soins: J.TARIFS_DE_L_HOSPICE, rangs: J.RANGS, actions: { ...J.ACTIONS_A_JET, passer: true, reposer: true },
     },
     echapper: () => {
-      if (ouvert?.type === 'reset' || ouvert?.type === 'reglages') { ouvert = null; return rendre(); }
+      if ((ouvert?.type === 'reset' && ouvert.aGarder) || ouvert?.type === 'reglages') { ouvert = null; return rendre(); }
       if (panneau) { panneau = null; rendre(); }
     },
     gestes: {
@@ -165,7 +169,7 @@ function demarrer(): void {
       niveau(id) { return agir(() => J.acheter(etat, id, { genre: 'niveau' })); },
       talent(id, indice) {
         const h = etat.roster.find((x) => x.c.id === id);
-        const ref = h && J.offresDeCarriere(h).talents[indice]?.ref;
+        const ref = h && J.offresDeCarriere(etat, h).talents[indice]?.ref;
         return ref ? agir(() => J.acheter(etat, id, { genre: 'talent', ref })) : undefined;
       },
       utiliser(id, cle) { const ligne = J.utiliserUneProvision(etat, id, cle); sauver(etat); rendre(); return toast(ligne); },
@@ -225,7 +229,7 @@ function demarrer(): void {
         if (choixDAction.action !== 'soigner') {
           const { action } = choixDAction;
           const h = J.herosDuGroupe(etat).find((g) => g.c.id === id);
-          if (!h || J.refusDAction(h, action) || voiesTentables(h.c, J.ACTIONS_A_JET[action].epreuve.flux).length < 2) return raconterLAction(action, id);
+          if (!h || J.refusDAction(etat, h, action) || voiesTentables(h.c, J.ACTIONS_A_JET[action].epreuve.flux).length < 2) return raconterLAction(action, id);
           choixDAction = { action, heros: id };
           return rendre();
         }
@@ -262,11 +266,12 @@ function demarrer(): void {
       attendre() { return agir(() => J.attendreUneSemaine(etat)); },
       fermer() { ouvert = null; return rendre(); },
       relire() { if (derniereSalle) ouvert = derniereSalle; return rendre(); },
-      reset() { ouvert = { type: 'reset' }; return rendre(); },
+      reset(coeur) { ouvert = { type: 'reset', coeur: coeur ?? coeurDeLaPartie(etat.etat.catalogue), aGarder: ouvert?.type === 'reset' ? ouvert.aGarder : true }; return rendre(); },
       reglages() { ouvert = { type: 'reglages' }; return rendre(); },
       'passer-tutoriel'() { J.passerLeTutoriel(etat); ouvert = null; sauver(etat); return rendre(); },
       'reset-ok'() {
-        etat.session.partie.fermer(); effacer(); etat = J.nouvellePartie(Date.now() % 100000); ouvert = null; panneau = null; congediement = null; return agir(() => null);
+        const coeur = ouvert?.type === 'reset' ? ouvert.coeur : undefined;
+        etat.session.partie.fermer(); effacer(); etat = J.nouvellePartie(Date.now() % 100000, coeur); ouvert = null; panneau = null; congediement = null; return agir(() => null);
       },
     },
   });
@@ -275,7 +280,7 @@ function demarrer(): void {
     rendre();
     return combattreDansLaSalle(repris, salleCourante());
   }
-  sauver(etat);
+  if (sauvee) sauver(etat);
   rendre();
 }
 

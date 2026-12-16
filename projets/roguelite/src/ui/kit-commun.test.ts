@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 import { rendre } from '../../../../hotes/pions/renduDAventure';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { retoucherLeRang } from '../../../../hotes/pions/aventure.testkit';
 import { ecranDeLaBande } from '../../../../hotes/pions/bande';
-import { formatMoney, poserLesReglesDuRoguelite, totalDesBourses } from '../noyau';
+import { formatMoney, totalDesBourses } from '../noyau';
 import * as J from '../jeu';
 import { panneauDeService } from './services';
 
-beforeAll(() => poserLesReglesDuRoguelite());
 afterEach(() => vi.restoreAllMocks());
 
 /** Les rangs d'un fragment : chacun porte-t-il la retouche ? */

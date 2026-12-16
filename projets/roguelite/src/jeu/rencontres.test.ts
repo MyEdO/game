@@ -1,5 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { nomDeMaladie, poserLesReglesDuRoguelite, souillure } from '../noyau';
+import { describe, expect, it } from 'vitest';
+import { nomDeMaladie, souillure } from '../noyau';
 import {
   ACTIONS_A_JET,
   agirDansLaSalle,
@@ -15,11 +15,10 @@ import {
 } from './index';
 import { devant, recit } from './salles.testkit';
 import { gainEnCouronnes } from './bourse.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
+import { duProfil } from './groupe.testkit';
 
 /** Le héros de la carrière `carriere` dans le groupe. */
-const du = (e: PartieDuRoguelite, carriere: string) => herosDuGroupe(e).find((h) => h.c.career === carriere)!;
+const du = (e: PartieDuRoguelite, id: string) => herosDuGroupe(e).find(duProfil(e, id))!;
 const marquesDesAutres = (e: PartieDuRoguelite, testeur: string) => herosDuGroupe(e)
   .filter(({ c }) => c.id !== testeur)
   .map(({ c }) => [c.id, c.wounds.current, c.corruption ?? 0, structuredClone(c.diseases ?? [])]);
@@ -131,7 +130,7 @@ describe('les rencontres neuves et le roster', () => {
         e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
         e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });
         const r = agirDansLaSalle(e, action, h.c.id);
-        expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(h, action) ?? h.c.id);
+        expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(e, h, action) ?? h.c.id);
       }
     }
   }, 60_000);

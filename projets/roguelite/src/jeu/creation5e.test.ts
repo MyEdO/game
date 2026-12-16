@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   nouvellePartie,
   recrue,
@@ -6,17 +6,28 @@ import {
   type Heros,
   type Profil,
 } from './index';
-import { planDuNiveau, porterAuNiveau, porterParLeBudget, poserLesReglesDuRoguelite } from '../noyau';
-import { brouillonDeLaPartie, fabriqueLocale, findSpeciesById, races, rangeesDuTirageDEspece, recrueDeLaCarriere } from '../../../../src/noyau';
+import { JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau, porterParLeBudget } from '../noyau';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
+import {
+  brouillonDeLaPartie,
+  carriereSousLEdition,
+  fabriqueLocale,
+  findSpeciesById,
+  races,
+  rangeesDuTirageDEspece,
+  recrueDeLaCarriere,
+} from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 import { detenteur } from '../../../../src/lib/detenteur.testkit';
 
-beforeAll(() => poserLesReglesDuRoguelite());
-
-/** Le poids de chaque espèce au tirage d'une recrue de carrière `carriere` : ses faces du dé (`rangeesDuTirageDEspece`). */
-function poids(carriere: string): Record<string, number> {
+/** Le jeu du roguelite, sous son cœur par défaut. */
+const JEU = composerLeJeu(JEU_DU_ROGUELITE.composition);
+/** Le poids de chaque espèce au tirage d'une recrue du profil `profil`, dans sa carrière sous l'édition du jeu : ses faces
+ *  du dé (`rangeesDuTirageDEspece`). */
+function poids(profil: string): Record<string, number> {
   const compte: Record<string, number> = {};
-  for (const r of rangeesDuTirageDEspece(recrueDeLaCarriere(brouillonDeLaPartie(0, 0), carriere))) for (const id of r.ids) compte[id] = (compte[id] ?? 0) + r.max - r.min + 1;
+  const brouillon = recrueDeLaCarriere(brouillonDeLaPartie(0, 0, JEU), carriereSousLEdition(profil, JEU)!);
+  for (const r of rangeesDuTirageDEspece(brouillon, JEU)) for (const id of r.ids) compte[id] = (compte[id] ?? 0) + r.max - r.min + 1;
   return compte;
 }
 /** Les espèces que le tirage peut donner à la recrue de `p`. */
@@ -35,7 +46,15 @@ function recruesDe(p: Profil): Heros[] {
   return [...parEspece.values()];
 }
 /** Les recrues de chaque profil (`recruesDe`), tirées une fois pour le fichier. */
-const recruesDesProfils = detenteur(() => PROFILS.map((p) => [p, recruesDe(p)] as const));
+const recruesTirees = detenteur(() => new Map<Profil, Heros[]>());
+/** Les recrues du profil `p` (`recruesDe`), tirées une fois pour le fichier, au premier cas qui les lit. */
+function recruesDuProfil(p: Profil): Heros[] {
+  const tirees = recruesTirees();
+  if (!tirees.has(p)) tirees.set(p, recruesDe(p));
+  return tirees.get(p)!;
+}
+/** Les recrues de chaque profil (`recruesDuProfil`). */
+const recruesDesProfils = () => PROFILS.map((p) => [p, recruesDuProfil(p)] as const);
 
 /** Les points de chaque Caractéristique et Compétence de `c` hors d'un multiple de 5. CRB 014 l.21 ; CRB 015 l.7 */
 const horsDuPas = (c: Combatant): string[] => [
@@ -57,39 +76,37 @@ describe('recrues : la création 5e du noyau', () => {
     expect(poids('nonne')).toEqual({ 'humains-reiklander': 90 });
   });
 
-  it('PROFILS × espèces : la recrue au niveau du profil en 5e ; portée au niveau suivant par son plan, ses PX exacts et ses cases au seuil de chaque niveau passé ; portée par un budget, un reliquat sous le coût de l’étape suivante. CRB 018 l.21-25 ; CRB 048 l.45', () => {
+  it.each(PROFILS.map((p) => [p.id, p] as const))('%s × espèces : la recrue au niveau du profil en 5e ; portée au niveau suivant par son plan, ses PX exacts et ses cases au seuil de chaque niveau passé ; portée par un budget, un reliquat sous le coût de l’étape suivante. CRB 018 l.21-25 ; CRB 048 l.45', (_, p) => {
     const ecarts: string[] = [];
     const BUDGET = 1500;
-    for (const [p, recrues] of recruesDesProfils()) {
-      for (const h of recrues) {
-        const cle = `${p.id} × ${h.c.species}`;
-        const c = h.c;
-        if (c.progression !== '5e') ecarts.push(`${cle} : progression ${c.progression}`);
-        if (c.careerLevel !== p.niveau) ecarts.push(`${cle} : niveau ${c.careerLevel}`);
-        const passage = modeleDe(c).passage;
-        if (passage.type !== 'cases') { ecarts.push(`${cle} : passage ${passage.type}`); continue; }
-        const casesAuSeuil = (x: Combatant, jusquA: number, quoi: string) => {
-          for (let n = 1; n <= jusquA; n++) {
-            const cases = casesDuNiveau(x, p.id, n);
-            if (cases !== passage.seuils[n - 1]) ecarts.push(`${cle} ${quoi} : ${cases} cases au niveau ${n} pour un seuil de ${passage.seuils[n - 1]}`);
-          }
-        };
-        casesAuSeuil(c, p.niveau - 1, 'recrue');
-        ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
-
-        const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, fabriqueLocale('b'));
-        if (porte.careerLevel !== p.niveau + 1 || (porte.xp ?? 0) !== 0) ecarts.push(`${cle} : porté au niveau ${porte.careerLevel}, ${porte.xp} PX restants`);
-        casesAuSeuil(porte, p.niveau, 'porté');
-        ecarts.push(...horsDuPas(porte).map((x) => `${cle} porté : ${x}`));
-
-        const budget = porterParLeBudget({ ...c, xp: 0 }, { px: BUDGET, argent: { gold: 0, silver: 0, brass: 0 } }, fabriqueLocale('b'));
-        const reliquat = budget.xp ?? 0;
-        const suivante = planDuNiveau(budget)[0];
-        if (reliquat < 0 || (suivante && reliquat >= suivante.cout)) ecarts.push(`${cle} : budget de ${BUDGET} PX, reliquat ${reliquat} pour une étape suivante à ${suivante?.cout}`);
-        for (let n = 1; n <= (budget.careerLevel ?? 1); n++) {
-          const cases = casesDuNiveau(budget, p.id, n);
-          if (cases > passage.seuils[n - 1]) ecarts.push(`${cle} budget : ${cases} cases au niveau ${n} au-delà du seuil de ${passage.seuils[n - 1]}`);
+    for (const h of recruesDuProfil(p)) {
+      const cle = `${p.id} × ${h.c.species}`;
+      const c = h.c;
+      if (c.progression !== '5e') ecarts.push(`${cle} : progression ${c.progression}`);
+      if (c.careerLevel !== p.niveau) ecarts.push(`${cle} : niveau ${c.careerLevel}`);
+      const passage = modeleDe(c).passage;
+      if (passage.type !== 'cases') { ecarts.push(`${cle} : passage ${passage.type}`); continue; }
+      const casesAuSeuil = (x: Combatant, jusquA: number, quoi: string) => {
+        for (let n = 1; n <= jusquA; n++) {
+          const cases = casesDuNiveau(x, x.career!, n);
+          if (cases !== passage.seuils[n - 1]) ecarts.push(`${cle} ${quoi} : ${cases} cases au niveau ${n} pour un seuil de ${passage.seuils[n - 1]}`);
         }
+      };
+      casesAuSeuil(c, p.niveau - 1, 'recrue');
+      ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
+
+      const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1, fabriqueLocale('b'));
+      if (porte.careerLevel !== p.niveau + 1 || (porte.xp ?? 0) !== 0) ecarts.push(`${cle} : porté au niveau ${porte.careerLevel}, ${porte.xp} PX restants`);
+      casesAuSeuil(porte, p.niveau, 'porté');
+      ecarts.push(...horsDuPas(porte).map((x) => `${cle} porté : ${x}`));
+
+      const budget = porterParLeBudget({ ...c, xp: 0 }, { px: BUDGET, argent: { gold: 0, silver: 0, brass: 0 } }, fabriqueLocale('b'));
+      const reliquat = budget.xp ?? 0;
+      const suivante = planDuNiveau(budget)[0];
+      if (reliquat < 0 || (suivante && reliquat >= suivante.cout)) ecarts.push(`${cle} : budget de ${BUDGET} PX, reliquat ${reliquat} pour une étape suivante à ${suivante?.cout}`);
+      for (let n = 1; n <= (budget.careerLevel ?? 1); n++) {
+        const cases = casesDuNiveau(budget, budget.career!, n);
+        if (cases > passage.seuils[n - 1]) ecarts.push(`${cle} budget : ${cases} cases au niveau ${n} au-delà du seuil de ${passage.seuils[n - 1]}`);
       }
     }
     expect(ecarts).toEqual([]);
