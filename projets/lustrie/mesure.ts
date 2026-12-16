@@ -1,0 +1,117 @@
+/** LE BANC DE LA TRANCHE : le critère d'acceptation de la tranche (`docs/plans/2026-12-15-lustrie/vision.md:928-936`),
+ *  joué sans joueur sur la partie de Skeggi et Pahuax (`partie`, `skeggi.ts`) sous des graines, jusqu'à une fin de mois
+ *  du calendrier (`toDate`), et jugé ligne par ligne : tenue, hors borne, ou non lue. Commande : `npm run lustrie:mesure
+ *  -- --graines <multiple de 5> --mois <n>` ; code de sortie 1 tant qu'une ligne n'est pas tenue. */
+import { parseArgs } from 'node:util';
+import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
+import { dansLaRegion, effectifDeLaCompagnie, idDeRegionSchema, regionDe, toDate } from '../../src/noyau';
+import { contenu, partie } from './skeggi';
+
+/** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, le plus de PNJ vivants des compagnies posées à un
+ *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes, et les octets de la sauvegarde écrite
+ *  au dernier tour (`ecrireLaSauvegarde`). */
+export interface ReleveDeLaTranche {
+  readonly graine: number;
+  readonly compagniesActives: readonly number[];
+  readonly pnjASkeggi: number;
+  readonly duree: number;
+  readonly sauvegarde: number;
+}
+
+/** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
+const SKEGGI = idDeRegionSchema.parse('skeggi');
+
+/** Le jugement d'une ligne du critère sous des graines. */
+type EtatDeLaLigne = 'tenue' | 'hors-borne' | 'non-lue';
+
+/** Les dix lignes du critère, chacune avec la part des graines qui doit la tenir et, si la partie sait la lire, sa lecture :
+ *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
+ *  porteur du 2026-12-15. */
+export const BORNES = [
+  { libelle: 'Expédition vers Pahuax', borne: 'partie, rentrée ou morte', part: 4 / 5 },
+  { libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 4 / 5 },
+  { libelle: 'Grief déplacé', borne: 'vers l’acheteur, que la réponse atteint', part: 4 / 5 },
+  { libelle: 'Chaque fait a sa cause', borne: 'au journal', part: 4 / 5 },
+  {
+    libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },
+  },
+  { libelle: 'PNJ à Skeggi', borne: '40 au plus', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.pnjASkeggi], tient: (v: number) => v <= 40 } },
+  { libelle: 'Or total', borne: 'de la moitié au double du départ', part: 1 },
+  { libelle: 'Expéditions', borne: '3 parties et 1 rentrée au moins', part: 1 },
+  { libelle: 'Durée (s)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
+  { libelle: 'Sauvegarde (o)', borne: 'moins de 2 000 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 2_000_000 } },
+];
+
+/** Refuse `n` graines quand ce n'est pas un multiple de cinq, la part de chaque ligne étant comptée en cinquièmes. */
+function refuserLesGraines(n: number): void {
+  if (!Number.isSafeInteger(n) || n < 5 || n % 5 !== 0) throw new Error(`${n} graines : un multiple de cinq attendu`);
+}
+
+/** Joue la partie de la graine `graine` jusqu'à sa `mois`-ième fin de mois au calendrier, la ferme, et rend son relevé. */
+export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranche {
+  const o = partie.ouvrir(graine);
+  try {
+    const debut = o.partie.etat();
+    if (!debut.worldMap?.regions?.map((r) => r.id).includes(SKEGGI)) throw new Error(`la carte n’a pas de région ${SKEGGI}`);
+    let moisCourant = toDate(debut.gameTime, debut.catalogue).mois?.index;
+    const compagniesActives: number[] = [];
+    let pnjASkeggi = 0;
+    let duree = 0;
+    while (compagniesActives.length < mois) {
+      const t = performance.now();
+      partie.jouerLeTour(o);
+      duree += performance.now() - t;
+      const s = o.partie.etat();
+      const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, SKEGGI, regionDe(s.worldMap, c.position ?? undefined)));
+      pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
+      const m = toDate(s.gameTime, s.catalogue).mois?.index;
+      if (m === undefined) continue;
+      if (moisCourant !== undefined && m !== moisCourant) compagniesActives.push(s.compagnies.filter((c) => c.pilotage).length);
+      moisCourant = m;
+    }
+    const ecrites = new Map<string, string>();
+    const stockage: Stockage = { getItem: (k) => ecrites.get(k) ?? null, setItem: (k, v) => void ecrites.set(k, v), removeItem: (k) => void ecrites.delete(k) };
+    if (!ecrireLaSauvegarde(stockage, contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
+    const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
+    return { graine, compagniesActives, pnjASkeggi, duree: duree / 1000, sauvegarde };
+  } finally {
+    o.partie.fermer();
+  }
+}
+
+/** Le jugement de chaque ligne de `bornes` sur les relevés `releves`, un par graine : non lue sans lecture ; tenue quand la
+ *  part de la ligne des graines a toutes ses valeurs tenues ; hors borne sinon. Refuse un nombre de graines qui n'est pas
+ *  un multiple de cinq. */
+export function jugerLaTranche(releves: readonly ReleveDeLaTranche[], bornes: typeof BORNES) {
+  refuserLesGraines(releves.length);
+  return bornes.map(({ libelle, borne, part, lecture }) => {
+    if (!lecture) return { libelle, borne, etat: 'non-lue' as EtatDeLaLigne, tenues: 0, valeurs: [] as number[] };
+    const valeurs = releves.flatMap((r) => lecture.valeurs(r));
+    const tenues = releves.filter((r) => lecture.valeurs(r).every(lecture.tient)).length;
+    return { libelle, borne, etat: (tenues / releves.length >= part ? 'tenue' : 'hors-borne') as EtatDeLaLigne, tenues, valeurs };
+  });
+}
+
+if (import.meta.main) {
+  const { values } = parseArgs({ options: { graines: { type: 'string', default: '20' }, mois: { type: 'string', default: '10' } } });
+  const graines = Number(values.graines);
+  const mois = Number(values.mois);
+  refuserLesGraines(graines);
+  if (!Number.isSafeInteger(mois) || mois < 1) throw new Error(`${values.mois} mois : un entier positif attendu`);
+  const releves: ReleveDeLaTranche[] = [];
+  for (let graine = 1; graine <= graines; graine++) {
+    const releve = mesurerLaTranche(graine, mois);
+    releves.push(releve);
+    console.log(JSON.stringify(releve));
+  }
+  const nombre = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+  console.log(`\n${graines} graines, ${mois} mois\n\n| Ligne | Borne | Lu | Graines tenues | État |\n|---|---|---|---|---|`);
+  const jugement = jugerLaTranche(releves, BORNES);
+  for (const { libelle, borne, etat, tenues, valeurs } of jugement) {
+    const lu = valeurs.length === 0 ? '—' : `${nombre(Math.min(...valeurs))} à ${nombre(Math.max(...valeurs))}`;
+    console.log(`| ${libelle} | ${borne} | ${lu} | ${etat === 'non-lue' ? '—' : `${tenues}/${graines}`} | ${etat} |`);
+  }
+  if (jugement.some((l) => l.etat !== 'tenue')) process.exitCode = 1;
+}

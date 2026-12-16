@@ -1398,7 +1398,7 @@
      }
     ],
     "region": {
-     "id": "lustrie"
+     "id": "skeggi"
     }
    },
    {
@@ -1452,7 +1452,7 @@
      }
     ],
     "region": {
-     "id": "lustrie"
+     "id": "skeggi"
     }
    },
    {
@@ -1484,7 +1484,7 @@
      }
     ],
     "region": {
-     "id": "lustrie"
+     "id": "skeggi"
     }
    },
    {
@@ -1698,6 +1698,13 @@
       "page": 202,
       "note": "Lignes 9 à 17"
      }
+    }
+   },
+   {
+    "id": "skeggi",
+    "label": "Skeggi",
+    "parent": {
+     "id": "lustrie"
     }
    },
    {
