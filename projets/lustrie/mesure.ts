@@ -5,11 +5,12 @@
 import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { dansLaRegion, effectifDeLaCompagnie, idDeRegionSchema, regionDe, toDate } from '../../src/noyau';
+import { dansLaRegion, effectifDeLaCompagnie, idDeLieuSchema, idDeRegionSchema, orDeLaPartie, regionDe, toDate } from '../../src/noyau';
 import type { FaitDuTour } from '../../src/noyau';
 import { contenu, partie } from './skeggi';
 
-/** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, le plus de PNJ vivants des compagnies posées à un
+/** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
+ *  puis à chaque fin de mois (MyEdO/game#7016), le plus de PNJ vivants des compagnies posées à un
  *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes, les octets de la sauvegarde écrite
  *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
@@ -17,6 +18,7 @@ import { contenu, partie } from './skeggi';
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
+  readonly orTotal: readonly number[];
   readonly pnjASkeggi: number;
   readonly duree: number;
   readonly sauvegarde: number;
@@ -29,7 +31,7 @@ export interface ReleveDeLaTranche {
 /** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
 const SKEGGI = idDeRegionSchema.parse('skeggi');
 /** Le lieu de Pahuax au paquet (`skeggi-projet.json`), site de l'expédition du critère. */
-const PAHUAX = 'pahuax';
+const PAHUAX = idDeLieuSchema.parse('pahuax');
 
 /** Les lectures de l'archive des faits du tour `faits` (`EtatDeJeu.faitsDuTour`) que porte le relevé. MyEdO/game#7014 */
 function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pick<ReleveDeLaTranche, 'expeditionVersPahuax' | 'expeditionsParties' | 'expeditionsRentrees' | 'faitsSansCause'> {
@@ -66,7 +68,10 @@ export const BORNES = [
     lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },
   },
   { libelle: 'PNJ à Skeggi', borne: '40 au plus', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.pnjASkeggi], tient: (v: number) => v <= 40 } },
-  { libelle: 'Or total', borne: 'de la moitié au double du départ', part: 1 },
+  {
+    libelle: 'Or total', borne: 'de la moitié au double du départ', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => r.orTotal.slice(1).map((v) => v / r.orTotal[0]), tient: (v: number) => v >= 1 / 2 && v <= 2 },
+  },
   {
     libelle: 'Expéditions', borne: '3 parties et 1 rentrée au moins', part: 1,
     lecture: { valeurs: (r: ReleveDeLaTranche) => [Math.min(r.expeditionsParties / 3, r.expeditionsRentrees)], tient: (v: number) => v >= 1 },
@@ -88,6 +93,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     if (!debut.worldMap?.regions?.map((r) => r.id).includes(SKEGGI)) throw new Error(`la carte n’a pas de région ${SKEGGI}`);
     let moisCourant = toDate(debut.gameTime, debut.catalogue).mois?.index;
     const compagniesActives: number[] = [];
+    const orTotal = [orDeLaPartie(debut)];
     let pnjASkeggi = 0;
     let duree = 0;
     while (compagniesActives.length < mois) {
@@ -99,14 +105,17 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
       pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
       const m = toDate(s.gameTime, s.catalogue).mois?.index;
       if (m === undefined) continue;
-      if (moisCourant !== undefined && m !== moisCourant) compagniesActives.push(s.compagnies.filter((c) => c.pilotage).length);
+      if (moisCourant !== undefined && m !== moisCourant) {
+        compagniesActives.push(s.compagnies.filter((c) => c.pilotage).length);
+        orTotal.push(orDeLaPartie(s));
+      }
       moisCourant = m;
     }
     const ecrites = new Map<string, string>();
     const stockage: Stockage = { getItem: (k) => ecrites.get(k) ?? null, setItem: (k, v) => void ecrites.set(k, v), removeItem: (k) => void ecrites.delete(k) };
     if (!ecrireLaSauvegarde(stockage, contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
     const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
-    return { graine, compagniesActives, pnjASkeggi, duree: duree / 1000, sauvegarde, ...expeditionsDe(o.partie.etat().faitsDuTour) };
+    return { graine, compagniesActives, orTotal, pnjASkeggi, duree: duree / 1000, sauvegarde, ...expeditionsDe(o.partie.etat().faitsDuTour) };
   } finally {
     o.partie.fermer();
   }

@@ -723,7 +723,7 @@ export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { accueilDeLArrivee, lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
-export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
+export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { escaleEnVue } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';

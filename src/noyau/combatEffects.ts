@@ -163,7 +163,7 @@ import {
   porteursDeLaCotisation,
   cotisationDeLaCompagnie,
   creditBourse,
-  payFromGroup,
+  payerUnHerosDeLaCompagnie,
 } from './bourseFlow';
 import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
@@ -3361,7 +3361,7 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
 
 /** Solde `soldes`, atteints, ou échoués sous `echoue` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), une
  *  fois par clé (`memeCleDObjectif`), puis paie le `montantAuSolde` de chaque atteint : débité de la cotisation de son
- *  `poseur` (`cotisationDeLaCompagnie`) à hauteur de ce qu'elle a, crédité au héros porteur vivant (`herosVivantDuPorteur`), au
+ *  `poseur` à hauteur de ce qu'elle a (`payerUnHerosDeLaCompagnie`), crédité au héros porteur vivant (`herosVivantDuPorteur`), au
  *  premier membre vivant de la compagnie porteuse ; sans
  *  poseur, crédité sans débit. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
  *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en ligne. Sans objectif soldé, l'état ne change pas.
@@ -3378,11 +3378,10 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     const beneficiaire = echoue ? undefined : o.porteur && 'heros' in o.porteur ? herosVivantDuPorteur(s, o)
       : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
-    const cotisation = o.poseur === undefined ? undefined : cotisationDeLaCompagnie(s, o.poseur);
-    const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation))));
+    const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.poseur)))));
     if (beneficiaire && paye > 0) {
-      if (o.poseur !== undefined) payFromGroup(get, set, fromBrass(paye), { motif: 'gages' }, cotisation);
-      creditBourse(get, set, beneficiaire.id, fromBrass(paye));
+      if (o.poseur !== undefined) payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages');
+      else creditBourse(get, set, beneficiaire.id, fromBrass(paye));
     }
     const tour = s.tourDeCampagne;
     const objectif = { id: o.id, nom: o.text };

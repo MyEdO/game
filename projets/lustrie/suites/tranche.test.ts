@@ -5,15 +5,17 @@ import { BORNES, jugerLaTranche, mesurerLaTranche, type ReleveDeLaTranche } from
 
 /** Un relevé fabriqué de `pnj` PNJ à Skeggi, les autres lectures dans leurs bornes. */
 const releve = (pnj: number): ReleveDeLaTranche => ({
-  graine: pnj, compagniesActives: [5], pnjASkeggi: pnj, duree: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0,
+  graine: pnj, compagniesActives: [5], orTotal: [100, 150], pnjASkeggi: pnj, duree: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0,
 });
 
 describe('le banc de la tranche', () => {
-  it('relève une graine jusqu’à sa première fin de mois : les compagnies pilotées, les PNJ de la région skeggi, la durée et les octets écrits', () => {
+  it('relève une graine jusqu’à sa première fin de mois : les compagnies pilotées, l’or de la partie au départ et à la fin du mois, les PNJ de la région skeggi, la durée et les octets écrits', () => {
     const r = mesurerLaTranche(1, 1);
     expect(r.graine).toBe(1);
     expect(r.compagniesActives).toHaveLength(1);
     expect(r.compagniesActives[0]).toBeGreaterThan(0);
+    expect(r.orTotal).toHaveLength(2);
+    expect(r.orTotal[0]).toBeGreaterThan(0);
     expect(r.pnjASkeggi).toBeGreaterThan(0);
     expect(r.duree).toBeGreaterThan(0);
     expect(r.sauvegarde).toBeGreaterThan(0);
@@ -26,7 +28,7 @@ describe('le banc de la tranche', () => {
     expect(jugerLaTranche([10, 10, 10, 99, 99].map(releve), aQuatreCinquiemes)[0]).toMatchObject({ etat: 'hors-borne', tenues: 3 });
     const jugement = jugerLaTranche([10, 10, 10, 10, 10].map(releve), BORNES);
     expect(jugement.map((l) => l.etat)).toEqual(BORNES.map((l) => (l.lecture ? 'tenue' : 'non-lue')));
-    expect(jugement.filter((l) => l.etat === 'non-lue').map((l) => l.libelle)).toEqual(['Contrat né d’un besoin', 'Grief déplacé', 'Or total']);
+    expect(jugement.filter((l) => l.etat === 'non-lue').map((l) => l.libelle)).toEqual(['Contrat né d’un besoin', 'Grief déplacé']);
     expect(() => jugerLaTranche([10, 10, 10, 10].map(releve), BORNES)).toThrow('multiple de cinq');
   });
 });

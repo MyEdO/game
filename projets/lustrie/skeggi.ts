@@ -28,13 +28,14 @@ const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'],
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; la maisonnée du négociant, le négociant, ses deux gardes
  *  du corps et son guide (Lustria 18 l.19) ; la compagnie de quatre Défricheurs (Lustria 82 l.386). La garnison défend et
- *  chasse, la bande conquiert et chasse, la maisonnée défend, les Défricheurs explorent d'abord les sites, puis chassent
- *  et conquièrent (Lustria 82 l.390). Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014 */
+ *  chasse, la bande conquiert et chasse, la maisonnée défend, les Défricheurs explorent d'abord les sites, vendent leurs
+ *  prises (Lustria 85 l.7), puis chassent et conquièrent (Lustria 82 l.390). Valeur d'adaptation MyEdO/game#7011,
+ *  MyEdO/game#7014, MyEdO/game#7016 */
 const PROFILS: ProfilsDeCompagnie = {
   'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand'), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
-  'compagnie-de-defricheurs': profil({ explorer: 1, chasser: 0.6, conquerir: 0.2 }, recrues(4, 'defricheur')),
+  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, chasser: 0.6, conquerir: 0.2 }, recrues(4, 'defricheur')),
 };
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
@@ -50,8 +51,8 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
  *  MyEdO/game#7011 */
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, rencontres: 'resumees' };
 
-/** Un héros, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse de départ de
- *  compagnie, les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par
+/** Un héros, aucun contenu de projet, aucune succession de patron, aucune réserve, une richesse de départ de 20 couronnes
+ *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), chaque Étape d'une durée de marche (`voyage-etapes-duree`,
  *  MyEdO/game#7014) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
@@ -60,7 +61,7 @@ export const contenu: ContenuDUnJeu = {
   successionDuPatron: null,
   offreLesPretires: true,
   tientUneReserve: false,
-  richesseDeDepartDeCompagnie: null,
+  richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: { regles: { 'voyage-etapes': true, 'voyage-etapes-duree': true }, coeur: '5e' },
   tailleDuGroupe: 1,
