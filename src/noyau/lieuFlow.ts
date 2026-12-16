@@ -6,7 +6,7 @@
  * d'une autre compagnie à jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474) ; la prise d'une offre
  * d'établissement et le Marchandage de celle qui le déclare (`negoce`, Lustria 86 l.40).
  */
-import type { IdDEtablissement } from '../lib/idDeLieu';
+import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -241,6 +241,27 @@ export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?
     : n));
 }
 
+/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`) : une offre qui en pose est un
+ *  contrat. Lu par le refus d'une offre tenue (`refusDeLOffreDuService`) et par les contrats ouverts (`contratsOuverts`).
+ *  PUR. MyEdO/game#7017 ; MyEdO/game#7018 */
+export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): ReadonlySet<string> {
+  const ids = new Set<string>();
+  walkFlow(offre.flow, (n) => void (n.kind === 'effet' && n.effet.type === 'setObjective' && ids.add(n.effet.id)));
+  return ids;
+}
+
+/** Les contrats ouverts au lieu `lieu` à la compagnie `compagnie` (par défaut celle du groupe), chacun à son lieu, son
+ *  établissement et son offre, jugés comme si elle s'y tenait (`avecLaPosition`) : chaque offre à `when` d'un
+ *  établissement du lieu dont le Flow pose un objectif (`objectifsDeLOffre`) et que le refus de l'offre
+ *  (`refusDeLOffreDuService`) laisse prendre, dans l'ordre des établissements puis de leurs offres. Lu par le fait
+ *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
+export function contratsOuverts(s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }[] {
+  const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
+  return servicesDuLieu(la, compagnie).flatMap((etablissement) => etablissement.offres
+    .filter((offre) => offre.when !== undefined && objectifsDeLOffre(offre).size > 0 && refusDeLOffreDuService(la, etablissement.id, offre.id, compagnie) === null)
+    .map((offre) => ({ lieu, etablissement, offre })));
+}
+
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
@@ -255,8 +276,7 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  const ids = new Set<string>();
-  if (offre) walkFlow(offre.flow, (n) => void (n.kind === 'effet' && n.effet.type === 'setObjective' && ids.add(n.effet.id)));
+  const ids: ReadonlySet<string> = offre ? objectifsDeLOffre(offre) : new Set();
   const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
   const porteur = porteurDuFlow(s, preneur?.id);
   const tenue = s.objectives.some((o) => ids.has(o.id) && (offre?.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));

@@ -704,6 +704,10 @@ export interface EtatDeJeu {
    *  (`objectifsDeLaPartie`) ; la fin de séance lit et consomme les soldes atteints des héros à étapes (`terminerLaSeance`).
    *  CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`). MyEdO/game#7017 ; MyEdO/game#7019 */
   objectifsSoldes: (Objective & { issue?: 'echoue' })[];
+  /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
+   *  (lieu, établissement, offre) : un contrat qui y entre se dit au journal (fait `contrat-offert`), un contrat refermé
+   *  en sort. MyEdO/game#7018 */
+  contratsOffertsAuGroupe: { lieu: IdDeLieu; etablissement: string; offre: string }[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
   chapitreDepuis: ChapitreDepuis | null;
@@ -1136,6 +1140,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     remisesDeDocument: 0,
     objectives: [],
     objectifsSoldes: [],
+    contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,
     clues: {},

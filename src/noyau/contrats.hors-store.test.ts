@@ -4,11 +4,13 @@
  * (`relireLesConditionsDEtat`) solde chaque objectif au contexte de son porteur : atteint, il paie au porteur le montant
  * au solde que son Effet `setObjective` a figé, débité du poseur à hauteur de ce qu'il a ; échoué à son échéance ou sans porteur, il ne
  * paie rien ; le solde se dit en fait du tour sous un tour ouvert, en ligne sinon ; l'offre exclusive se refuse tant qu'un porteur la tient, l'offre ouverte au seul porteur qui la tient.
+ * Un contrat à `when` qui s'ouvre au groupe se dit une fois au journal (`contrat-offert`, MyEdO/game#7018) ; une compagnie
+ * de l'IA au but `servir` marche au lieu d'un contrat qui lui est ouvert, le prend et le remplit, l'or de la partie gardé.
  *
  * Carte, établissement et offres DÉCLARÉS ; compagnies et membres posés par leurs verbes (`creerLaCompagnie`,
  * `recruterLeHeros`).
  */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { premierTour } from './tourDeCampagne';
 import { engage } from './creation/engagement.testkit';
@@ -21,6 +23,17 @@ import { compagnieParId, ID_DE_LA_COMPAGNIE_DU_GROUPE, placeDuHeros } from './co
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
+import { orDeLaPartie } from './bourseFlow';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
+import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
+import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { lancementDuProjet } from './lancementDeScenario';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { draineCascade } from './cascade.testkit';
+import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import type { ProfilDeCompagnie } from './profilsDeCompagnie';
+import type { GameOp } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { lireSave, snapshotSave } from './persistance/save';
@@ -62,12 +75,17 @@ const EXCLUSIF: OffreDEtablissement = {
 };
 /** L'offre qui remplit le contrat : pose le drapeau `livre`. */
 const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'livre', value: true } } };
+/** Le contrat ouvert au drapeau `besoin` : l'objectif `chasse`. */
+const BESOIN: OffreDEtablissement = {
+  id: 'besoin', label: 'Le besoin', when: { kind: 'flag', expr: 'besoin' }, refus: { texte: 'Pas encore de besoin.' },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', desc: 'Chasser', quand: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
+};
 
 const CARTE: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
   places: [{
     id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' },
-    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER] }],
+    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER, BESOIN] }],
   }],
 };
 
@@ -269,4 +287,113 @@ describe('le solde se dit au journal', () => {
     ]);
     expect(banc.getState().faitsDuTour).toEqual([]);
   });
+});
+
+describe('le fait « contrat offert » (MyEdO/game#7018)', () => {
+  const besoin = (banc: Banc, value = true) => applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'besoin', value }]);
+  const lignes = (entrees: ReturnType<typeof capterLesEntrees>) => entrees.flatMap((e) => (e.sorte === 'ligne' ? [e.texte] : []));
+  const LIGNE = t('tour.journal.contratOffert', { contrat: 'Le besoin', etablissement: 'Bureau', lieu: 'Bourg' });
+
+  it('se dit une fois quand le `when` du contrat devient vrai, jamais pour une offre sans `when`', () => {
+    const { banc } = ouvrir();
+    const entrees = capterLesEntrees(banc);
+    relire(banc);
+    expect(lignes(entrees), 'ni le contrat sans `when`, ni le besoin fermé').toEqual([]);
+    besoin(banc);
+    relire(banc);
+    relire(banc);
+    expect(lignes(entrees)).toEqual([LIGNE]);
+    expect(banc.getState().contratsOffertsAuGroupe).toEqual([{ lieu: BOURG, etablissement: BUREAU, offre: 'besoin' }]);
+  });
+
+  it('refermé, il sort de la mémoire ; rouvert, il se dit de nouveau', () => {
+    const { banc } = ouvrir();
+    const entrees = capterLesEntrees(banc);
+    besoin(banc);
+    relire(banc);
+    besoin(banc, false);
+    relire(banc);
+    expect(banc.getState().contratsOffertsAuGroupe).toEqual([]);
+    besoin(banc);
+    relire(banc);
+    expect(lignes(entrees)).toEqual([LIGNE, LIGNE]);
+  });
+
+  it('déjà ouvert quand la partie s’ouvre, sa première relecture le dit', () => {
+    const { banc } = ouvrir();
+    besoin(banc);
+    const entrees = capterLesEntrees(banc);
+    relire(banc);
+    expect(lignes(entrees)).toEqual([LIGNE]);
+  });
+
+  it('sous un tour de campagne ouvert : un fait du tour qui nomme le contrat, l’établissement et le lieu, que la save garde', () => {
+    const { banc } = ouvrir();
+    banc.setState((s) => ({ reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(s.gameTime, 1) }));
+    besoin(banc);
+    relire(banc);
+    expect(banc.getState().faitsDuTour.map((f) => f.fait)).toEqual([
+      { genre: 'contrat-offert', numero: 1, contrat: { id: 'besoin', nom: 'Le besoin' }, etablissement: { id: BUREAU, nom: 'Bureau' }, lieu: { id: BOURG, nom: 'Bourg' } },
+    ]);
+    const relue = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null, CATALOGUE);
+    expect(typeof relue === 'string' ? relue : relue.data.contratsOffertsAuGroupe).toEqual([{ lieu: BOURG, etablissement: BUREAU, offre: 'besoin' }]);
+  });
+});
+
+/** LE TOUR : le Bourg, au bureau qui offre un contrat à `when` posé par le groupe, et le Hameau, à 4 km à pied. */
+describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => {
+  let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
+  beforeAll(() => {
+    bibliotheque = bibliothequeDeLHote();
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'lieux-services.json': [...(BIBLIOTHEQUE['lieux-services.json'] as unknown[]), { id: SORTE, type: 'lieux-services', label: 'Bureau de test' }] } as never);
+  });
+  afterAll(() => remplacerLaBibliotheque(bibliotheque));
+
+  const HAMEAU = lieuDeTest('hameau');
+  /** Le contrat de la mission, ouvert tant que le drapeau `clos` n'est pas posé : son Flow pose `pris` et l'objectif
+   *  `mission`, atteint à `pris`, que le groupe paie `MONTANT`. */
+  const MISSION: OffreDEtablissement = {
+    id: 'mission', label: 'La mission', when: { kind: 'not', of: { kind: 'flag', expr: 'clos' } }, refus: { texte: 'Close.' },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'mission', desc: 'Mission', quand: { kind: 'flag', expr: 'pris' }, ...PAIE } }] },
+  };
+  const carteDuTour: WorldMap = {
+    id: 'carte', label: 'Carte',
+    places: [{ ...CARTE.places[0]!, services: [{ ...CARTE.places[0]!.services![0]!, offres: [MISSION] }] }, { id: HAMEAU, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: `scene-${HAMEAU}` } }],
+    routes: [{ id: 'route-du-hameau', a: { id: BOURG }, b: { id: HAMEAU }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE }],
+  };
+  /** Les servants : au seul but `servir`. */
+  const SERVANTS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { servir: 1 }, portee: 10 } };
+
+  function lancer(): PartieAuGroupe {
+    const scenes = [BOURG, HAMEAU, 'route'].map((l) => sceneDu(l));
+    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, { ...jeu(REGLAGE), profilsDeCompagnie: { servants: SERVANTS } } as JeuOuvert,
+      () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  }
+  function resoudreLeTour(o: PartieAuGroupe): void {
+    const etat = o.partie.etat();
+    envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
+    draineCascade(() => o.partie.etat());
+  }
+  const leFait = (o: PartieAuGroupe, genre: string) => o.partie.etat().faitsDuTour.filter(({ fait }) => fait.genre === genre).map(({ fait }) => fait);
+
+  it('au Hameau, elle marche au Bourg au but `servir`, y prend le contrat au tour suivant et le remplit : le groupe paie, l’or de la partie ne bouge pas', () => {
+    const o = lancer();
+    try {
+      const servants = poserSous(o, 'Servants', ['s1'], HAMEAU, null, 'servants');
+      o.partie.etat().recruterLeHeros(engage('a1'));
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'a1', ops: [{ op: 'money', montant: { brass: BOURSE } } as GameOp] } } });
+      o.partie.etat().fenetreFermer('butin');
+      o.partie.etat().ouvrirLeLieu();
+      const bourseDe = (id: string) => toBrass(bourseOf(garanti(placeDuHeros(o.partie.etat(), id), id, 'héros placé').heros));
+      const avant = { a1: bourseDe('a1'), s1: bourseDe('s1'), or: orDeLaPartie(o.partie.etat()) };
+      resoudreLeTour(o);
+      expect(leFait(o, 'ordre')).toContainEqual(expect.objectContaining({ compagnie: expect.objectContaining({ id: servants }), but: 'servir', cible: expect.objectContaining({ id: BOURG }) }));
+      expect(compagnieParId(o.partie.etat(), servants)?.position?.lieu).toBe(BOURG);
+      expect(o.partie.etat().objectives, 'pas encore pris').toEqual([]);
+      resoudreLeTour(o);
+      expect(o.partie.etat().objectifsSoldes.map((x) => [porteur(x), x.id, x.issue ?? 'atteint'])).toEqual([[servants, 'mission', 'atteint']]);
+      expect({ a1: bourseDe('a1'), s1: bourseDe('s1'), or: orDeLaPartie(o.partie.etat()) }).toEqual({ a1: avant.a1 - MONTANT, s1: avant.s1 + MONTANT, or: avant.or });
+      expect(leFait(o, 'contrat-offert'), 'le contrat ouvert au groupe se dit une fois').toHaveLength(1);
+    } finally { o.partie.fermer(); }
+  }, 60_000);
 });

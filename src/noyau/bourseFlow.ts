@@ -60,17 +60,14 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
 
 /** Qui cotise : toute la compagnie du groupe, le seul héros placé `heros` (`placeDuHeros`, réserve de toute compagnie
  *  comprise ; absent : personne ne porte la dépense), ou chacun des héros placés `heros`, dans leur ordre, l'effectif de
- *  la compagnie `compagnie` hormis le héros `sauf`, sinon le groupe. MyEdO/game#5468 ; MyEdO/game#5222 ;
- *  MyEdO/game#5214 ; ADE3 06 l.36 */
-export type Cotisation = PorteeDeCotisation | { heros: string | undefined | readonly string[] } | { compagnie: IdDeCompagnie; sauf?: string };
+ *  la compagnie `compagnie`, sinon le groupe. MyEdO/game#5468 ; MyEdO/game#5214 ; ADE3 06 l.36 */
+export type Cotisation = PorteeDeCotisation | { heros: string | undefined | readonly string[] } | { compagnie: IdDeCompagnie };
 
 /** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 ; MyEdO/game#5468 */
 export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisation): Combatant[] {
   if (cotisation === 'compagnie') return membresDeLaCompagnieDuGroupe(s);
   if (cotisation === undefined) return s.party;
-  if ('compagnie' in cotisation) {
-    return effectifDeLaCompagnie(s, cotisation.compagnie).filter((h) => h.id !== cotisation.sauf);
-  }
+  if ('compagnie' in cotisation) return effectifDeLaCompagnie(s, cotisation.compagnie);
   const ids = cotisation.heros === undefined ? [] : typeof cotisation.heros === 'string' ? [cotisation.heros] : cotisation.heros;
   return ids.flatMap((id) => placeDuHeros(s, id)?.heros ?? []);
 }
@@ -81,6 +78,12 @@ export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisa
 export function cotisationDeLaCompagnie(s: EtatDesCompagnies, compagnie: IdDeCompagnie, portee?: PorteeDeCotisation): Cotisation | undefined {
   return compagnie === s.compagnieDuGroupe ? portee : { compagnie };
 }
+
+/** La cotisation de la compagnie `compagnie` qui paie le héros `heroId` : les porteurs de sa cotisation
+ *  (`cotisationDeLaCompagnie`) hormis lui, qu'aucune bourse ne paie de la sienne. Lue par le refus d'un paiement au héros
+ *  et par son débit (`payerUnHerosDeLaCompagnie`). LDB 75 l.5 ; MyEdO/game#7018 */
+export const cotisationQuiPaieLeHeros = (s: EtatDesCompagnies, compagnie: IdDeCompagnie, heroId: string | undefined): Cotisation =>
+  ({ heros: porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).filter((h) => h.id !== heroId).map((h) => h.id) });
 
 /** Somme des bourses d'un groupe donné (forme PURE de `partyMoneyTotal`, pour un verdict sur un état). */
 export function totalDesBourses(party: readonly Combatant[]): Money {
@@ -110,11 +113,12 @@ export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?
   return refusDesPorteurs(porteursDeLaCotisation(s, cotisation), montant);
 }
 
-/** Paie `montant` de gages par la cotisation `cotisation`, au seul motif des gages, ou rend son refus sans rien débiter.
- *  LDB 75 l.5 ; MDG 14 l.143 */
-export function payerLesGages(get: Get, set: Set, montant: Money, cotisation?: Cotisation): string | null {
-  const refus = refusDuMontant(get(), montant, cotisation);
-  if (!refus) payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
+/** Paie `montant` de gages par le groupe, au seul motif des gages, ou rend son refus sans rien débiter : la solde d'un
+ *  équipage (`shipCrew.ts`), qu'aucun héros ne reçoit ; les gages d'un héros passent par `payerUnHerosDeLaCompagnie`.
+ *  MDG 14 l.143 */
+export function payerLesGages(get: Get, set: Set, montant: Money): string | null {
+  const refus = refusDuMontant(get(), montant);
+  if (!refus) payFromGroup(get, set, montant, { motif: 'gages' });
   return refusDit(refus);
 }
 
@@ -336,12 +340,12 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
     beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) }) ? debits : null;
 }
 
-/** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` (`cotisationDeLaCompagnie`) au motif
- *  `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) ; rend l'allocation débitée,
- *  `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal. MyEdO/game#7017 ;
- *  MyEdO/game#7016 */
+/** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` qui le paie (`cotisationQuiPaieLeHeros`)
+ *  au motif `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) ; rend l'allocation
+ *  débitée, `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal.
+ *  MyEdO/game#7017 ; MyEdO/game#7016 ; MyEdO/game#7018 */
 export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense): Record<string, Money> | null {
-  const debits = payFromGroup(get, set, montant, { motif }, cotisationDeLaCompagnie(get(), compagnie));
+  const debits = payFromGroup(get, set, montant, { motif }, cotisationQuiPaieLeHeros(get(), compagnie, heroId));
   if (debits) creditBourse(get, set, heroId, montant);
   return debits;
 }

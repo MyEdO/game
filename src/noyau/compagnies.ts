@@ -102,6 +102,10 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
+/** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
+export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
+  avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
+
 /** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, son travail
  *  (`Compagnie.travail`) et sa défaite (`Compagnie.vaincue`) retirés : l'écriture unique de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 ;
  *  MyEdO/game#5906 */
@@ -239,6 +243,19 @@ export function premiereCompagnieTenante(s: EtatDesCompagnies & Pick<Jeu, 'posse
     if (tenante) return tenante;
   }
   return undefined;
+}
+
+/** Les sujets dont la tenue (`premiereCompagnieTenante`) juge le transfert du héros `heroId` à la compagnie `compagnie`
+ *  (`changerDeCompagnie`) : le héros, sauf s'il rentre à la compagnie d'où il est détaché (`Combatant.gages`), et la
+ *  compagnie, sauf pour l'engagement à gages d'un membre de la réserve de la compagnie du groupe, la place que toute
+ *  compagnie au même lieu lui offre (`placesOffertes`). Source unique de l'intention, du geste sur place et de l'offre.
+ *  MyEdO/game#7018 */
+export function sujetsDuTransfert(
+  s: EtatDesCompagnies, heroId: string | undefined, compagnie: IdDeCompagnie | undefined, options: { aGages?: true },
+): (string | undefined)[] {
+  const place = heroId === undefined ? undefined : placeDuHeros(s, heroId);
+  const offerte = options.aGages && place?.ou === 'reserve' && place.compagnie === s.compagnieDuGroupe;
+  return [compagnie !== undefined && place?.heros.gages?.detacheDe === compagnie ? undefined : heroId, offerte ? undefined : compagnie];
 }
 
 /** Le refus d'un geste humain sur ce que tient la compagnie `tenante` de l'IA ; `null` sans elle. MyEdO/game#5214 */
