@@ -89,7 +89,7 @@ function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Aperc
 
 /** Ce dont le détail est déjà à l'écran : la chose choisie ou pressée (`choisie` de `ligneDeListe` et de `carte`,
  *  `aria-pressed`, la case `marquee` de `caseDeCarac`) ; son aperçu ne se pose pas, sa bulle de refus si. */
-const MONTREE = '.choisie, .marquee, [aria-pressed="true"]';
+export const MONTREE = '.choisie, .marquee, [aria-pressed="true"]';
 
 function montrer(survols: Survols, cible: EventTarget | null) {
   const el = cible instanceof Element ? cible : null;
