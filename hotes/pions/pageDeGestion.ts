@@ -30,7 +30,7 @@ type Vue = { refus: string | null } & (
   | { type: 'gestion'; menu?: Bouton; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; menu?: Bouton; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; menu?: Bouton; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
@@ -206,7 +206,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           return poserLaVue(vue, 720);
         }
         const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);
-        vue.innerHTML = coin + message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond) : panneaux);
+        vue.innerHTML = coin + message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond, v.etape.aide) : panneaux);
         return poserLaVue(vue);
       }
       const compagnie = {
