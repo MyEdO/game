@@ -72,7 +72,8 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .tirage-c{flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
 .tirage-c>.l{flex:1}
 .tirage-c .plaque{flex:none;width:250px}
-/* la plaque d'un tirage : son libellé trop long passe à la ligne, la plaque à sa hauteur */
+/* la plaque d'un tirage : son libellé trop long passe à la ligne, la plaque à sa hauteur ; celle des tirées prend la
+   largeur de son libellé tant que leurs pastilles la lui laissent */
 :is(.tirage-c,.tirees)>.plaque{display:flex;height:auto}
 :is(.tirage-c,.tirees)>.plaque>div{flex:1;height:auto;white-space:normal;text-align:center}
 .panneau-de-pieces .tirage{display:flex;gap:18px;align-items:center}
@@ -82,8 +83,8 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .tirage .col>.rub>.glose{display:inline-block}
 .panneau-de-pieces .tirage .col .somme{font-size:23px;line-height:26px;color:var(--encre)}
 .tirees{flex:none;height:52px;display:flex;align-items:flex-start;gap:10px;margin-top:6px}
-.tirees>.pills{flex:1;min-width:0}
-.tirees>.plaque{flex:none;min-width:214px;max-width:270px}
+.tirees>.pills{flex:1 1 auto;min-width:0}
+.tirees>.plaque{flex:0 1000 auto;min-width:214px}
 .panneau-de-pieces .tire{display:flex;align-items:center;gap:10px;height:44px}
 .panneau-de-pieces .tire>.ligne-de-liste{flex:1}
 .panneau-de-pieces .tire .plaque{flex:none}

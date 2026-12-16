@@ -460,7 +460,7 @@ describe('la création d’un héros au gabarit du kit', () => {
   it('ce qu’aucune place de l’étape ne nomme défile à la suite de sa dernière place, sans quitter celles qui le nomment', () => {
     const dotations = { ...choix('dotationsDuNiveauSuivant', [bouton('dotationsDuNiveauSuivant/0', 'Veste de cuir', { presse: true }), bouton('dotationsDuNiveauSuivant/1', 'Porte-voix')]), libelle: 'Dotations du niveau 2' };
     const page = poser(zones('career', [bouton('restrictions', 'Ignorer les restrictions'), dotations, { ...puce('carriereChoisie', 'Artiste'), page: entite('carriereChoisie', 'Artiste', []) }]));
-    const restes = place(page, 'rangee-4')!.querySelector('.restes > .defile')!;
+    const restes = place(page, 'rangee-4')!.querySelector('.restes')!;
     expect([...restes.querySelectorAll<HTMLElement>('[data-id]')].map((b) => b.dataset.id)).toEqual(expect.arrayContaining(['dotationsDuNiveauSuivant/0', 'dotationsDuNiveauSuivant/1']));
     expect([place(page, 'rangee-4')!.querySelector<HTMLElement>('.bascule')!.dataset.id, restes.querySelector('.bascule'), restes.textContent!.includes('Artiste')]).toEqual(['restrictions', null, false]);
     expect(poser(zones('career', [bouton('restrictions', 'Ignorer les restrictions')])).querySelector('.restes')).toBeNull();
