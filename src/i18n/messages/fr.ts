@@ -2201,6 +2201,7 @@ export const fr = {
   'eff.constructeurDEscale': '{label} : jusqu’à l’appareillage, la réparation au port se teste à Métier (Constructeur de navires) {competence}, et chaque réparation ou Amélioration prend {duree} jour(s).',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifAccompli': 'Objectif accompli : {text}',
+  'eff.objectifEchoue': 'Objectif manqué : {text}',
   // ── Carnet d'enquête (#670, mécanique maison) ──
   'eff.indiceRevele': '« {titre} » — nouvel indice au carnet.',
   'eff.indicePrecise': '« {titre} » — l\'indice se précise.',
@@ -2213,11 +2214,6 @@ export const fr = {
   'carnet.detacher': 'Détacher',
   'carnet.lire': 'Marquer comme lu',
   'carnet.nouveau': 'Nouveau',
-  // ── Compte à rebours d'objectif (deadline, #668) — bandeau d'objectif courant. ──
-  'countdown.days': 'J-{n}',
-  'countdown.hours': 'dans {n} h',
-  'countdown.soon': 'imminent',
-  'countdown.due': 'échéance atteinte',
   // Refus d'un `learnSpell` sans héros désigné : aucun héros au verdict `eligible` (`verdictApprentissage`) ;
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
@@ -4462,6 +4458,10 @@ export const fr = {
   'tour.journal.but.replier': 'Tour {numero} : {compagnie} se replie sur {cible}.',
   'tour.journal.depart': '{compagnie} se met en route ({mode}) ; arrivée attendue {le}{date}.',
   'tour.journal.arrivee': '{compagnie} arrive à {lieu}.',
+  'tour.journal.objectifRempli': '{porteur} remplit l’objectif « {objectif} ».',
+  'tour.journal.objectifRempliPaye': '{porteur} remplit l’objectif « {objectif} » et reçoit {montant}.',
+  'tour.journal.objectifRempliEnPartie': '{porteur} remplit l’objectif « {objectif} » mais ne reçoit que {montant} : le poseur ne peut payer davantage.',
+  'tour.journal.objectifEchoue': '{porteur} échoue à l’objectif « {objectif} ».',
   'tour.journal.rencontre': 'À {lieu}, {camp} rencontre {adverse}.',
   'tour.journal.victoire': 'À {lieu}, {camp} l’emporte.',
   'tour.journal.impasse': 'À {lieu}, la rencontre reste sans issue.',
@@ -5321,6 +5321,7 @@ export const fr = {
   'codex.sujet.car': 'la {car} de {qui}',
   'codex.sujet.bonus': 'la {car} (Bonus) de {qui}',
   'codex.sujet.champ': '{champ} de {qui}',
+  'codex.sujet.competence': 'la Compétence {competence} de {qui}',
   'codex.cmp.porte': '{qui} porte {etat}',
   'codex.cmp.nePortePas': '{qui} ne porte pas {etat}',
   'codex.heure.entre': 'entre {a} et {b}',

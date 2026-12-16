@@ -17,6 +17,7 @@ import {
   VERBE_DE_REGLAGE,
   VERBE_DE_SORTIE,
   type Jeu,
+  type Catalogue,
   peutTenter,
   cibleDuTest,
   probabiliteDeReussite,
@@ -111,13 +112,15 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
 }
 
 /** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
- *  (`verdictDuSoin`) et ses chances ; sinon le refus du noyau. */
-export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): Visee | { refus: string } {
+ *  (`verdictDuSoin`) et ses chances sous le catalogue de la partie ; sinon le refus du noyau. */
+export function viseeDuSoin(
+  soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & { readonly catalogue: Catalogue },
+): Visee | { refus: string } {
   const v = verdictDuSoin(soigneur, patient, monde);
   return 'refus' in v ? v : {
     competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
     cible: v.cible,
-    chances: Math.round(100 * probabiliteDeReussite(cibleDuTest(v.cible))),
+    chances: Math.round(100 * probabiliteDeReussite(cibleDuTest(v.cible), undefined, monde.catalogue)),
   };
 }
 

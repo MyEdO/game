@@ -11,7 +11,8 @@ import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie, type Partie } from './partie';
 import type { EtatDeJeu } from './etat';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { applyEffects } from './combatEffects';
+import { applyEffects, runFlow } from './combatEffects';
+import { engage } from './creation/engagement.testkit';
 import { deriveChapterRecap, snapshotChapitre } from './chapitreRecap';
 import { snapshotSave } from './persistance/save';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
@@ -202,6 +203,25 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     jouer(partie, poser('chapitre-clos'));
     expect(partie.etat().pendingChapterRecap).toBeNull();
     expect(partie.etat().flags['chapitre-clos']).toBe(true);
+  });
+
+  it('le récap ne montre que les objectifs atteints de la partie ; « Terminer la séance » ne vide que la partie (MyEdO/game#7017)', () => {
+    banc.setState({ party: [hero('h1', 10)], tientUneReserve: true });
+    get().creerLaCompagnie('Bande');
+    get().recruterLeHeros(engage('b1'), get().compagnies[get().compagnies.length - 1]!.id);
+    runFlow(get, set, { kind: 'sequence', etapes: [
+      { kind: 'effet', effet: { type: 'setObjective', id: 'porte', desc: 'Porté', quand: { kind: 'flag', expr: 'fait' } } },
+      { kind: 'effet', effet: poser('fait') },
+    ] }, 'porté', undefined, { heroId: 'b1' });
+    const partie = ouvrirLaPartie({ campaignNarratif: narratifClos });
+    jouer(partie, { type: 'setObjective', id: 'tard', desc: 'Trop tard', afterMinutes: 1 }, { type: 'setObjective', id: 'obj-1', desc: 'Atteindre Altdorf' });
+    partie.etat().avancerLeTemps(10);
+    jouer(partie, { type: 'clearObjective', id: 'obj-1' });
+    expect(partie.etat().objectifsSoldes.map((o) => [o.id, o.issue ?? 'atteint'])).toEqual([['porte', 'atteint'], ['obj-1', 'atteint'], ['tard', 'echoue']]);
+    jouer(partie, poser('chapitre-clos'));
+    expect(partie.etat().pendingChapterRecap?.chronique.map((l) => texteDe(l.entree))).toEqual(['Atteindre Altdorf']);
+    partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
+    expect(partie.etat().objectifsSoldes.map((o) => o.id)).toEqual(['porte']);
   });
 
   it('une partie NEUVE rouvre la clôture (le fait meurt avec l’état, il ne se traîne pas)', () => {

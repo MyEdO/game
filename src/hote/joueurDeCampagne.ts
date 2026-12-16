@@ -1,12 +1,12 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
-import { flowFromEffects, lieuDuGroupe, refusDeLancer, refusDeSauvegarde } from '../noyau/index';
+import { flowFromEffects, lieuDuGroupe, refusDeLancer, refusDeSauvegarde, type Coeur } from '../noyau/index';
 import type { PanneauDeLHote } from './elements';
 import { jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { jouerLesGestesAttendus } from './rencontre';
 
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null) {
-  const o: PartieDeLHote = { ...(reprise ? campagne.recharger(reprise) : campagne.ouvrir(1)), lignes: 0, jour: null };
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string, reprise: ReturnType<PartieDeCampagne['sauver']> | null, coeur?: Coeur) {
+  const o: PartieDeLHote = { ...(reprise ? campagne.recharger(reprise) : campagne.ouvrir(1, coeur)), lignes: 0, jour: null };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
   if (!reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;

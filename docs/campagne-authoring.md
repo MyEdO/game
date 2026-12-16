@@ -329,24 +329,28 @@ scène, tout reste en l'état).
 
 ## 10. Objectifs courants (`setObjective` / `clearObjective`)
 
-Réponse à « je fais quoi maintenant ? » (#238, corollaire de « personne ne lit le journal ») : une PILE
-d’objectifs (`Jeu.objectives`, `{ id, text }[]`) que Godot reçoit avec la projection de la partie.
-Le plus récent est en tête.
+Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Jeu.objectives`), chacun à sa clé (porteur,
+`id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
+groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `objectifsDeLaPartie`.
 
-- `setObjective { id, desc } & ScheduleSpec` — pose OU met à jour (re-poser le même `id` STABLE remplace
-  sa `desc` et le remonte en tête). `desc` = consigne joueur verbatim (`Prose`-safe : pas d'id de code ni
-  de réf RAW brute). Une `ScheduleSpec` optionnelle (#668) pose `Objective.deadline` (minute absolue) →
-  échéance que la projection peut afficher.
-- `clearObjective { id? }` — retire l'objectif `id`, ou TOUS si `id` absent (fin d'acte).
+- `setObjective { id, desc, quand?, poseur?, montantAuSolde? } & ScheduleSpec` — pose OU met à jour (re-poser la même
+  clé remplace l’objectif et le remonte en fin de pile). `desc` = consigne joueur verbatim (`Prose`-safe : pas d'id de
+  code ni de réf RAW brute). `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
+  optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (une compagnie)
+  et `montantAuSolde` (formule sans tirage, résolue quand l’Effet s’applique) : ce que le porteur reçoit au solde
+  atteint, débité du poseur à hauteur de ce qu’il a (CRB 101 l.5, maison) ; sans poseur, crédité sans débit.
+- `clearObjective { id? }` — solde l’objectif `id` de la partie, ou tous ceux de la partie si `id` absent ; ceux d’un
+  porteur restent.
 
-La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle
-partie (`lancerLaScene`). Chaque pose/maj/retrait est aussi archivé au `journal`. L'étalon de campagne câble
-les objectifs acte par acte (passage dédié) — l'auteur n'a rien à coder en dur.
+La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
+La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie
+(`lancerLaScene`). Chaque solde se dit au journal : en fait du tour sous un tour de campagne ouvert, en ligne sinon. Une
+offre d’établissement `exclusif` se refuse tant qu’un porteur tient un objectif que pose son Flow (#7017).
 
 ### 10bis. Échéances (`ScheduleSpec`, `delayedEffect` & `setObjective`)
 
 `ScheduleSpec` (`src/engine/clock.ts`) est le vocabulaire UNIQUE d'échéance, partagé par `delayedEffect`
-(déclenche un `Flow` à l'échéance) et `setObjective` (pose `Objective.deadline`, compte à rebours). Résolu
+(déclenche un `Flow` à l'échéance) et `setObjective` (pose `Objective.deadline`, l’échéance de l’objectif). Résolu
 en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la partie. Priorité `atDate` > `afterDays` > `afterMinutes` >
 `atHour`/`atMinute` seuls (prochaine occurrence) :
 

@@ -32,6 +32,7 @@ import {
   unitesDuTrapping,
   HAMEAU,
   type ArticleDuCatalogue,
+  type Catalogue,
   type Echoppe,
   type Geste,
   type GabaritDObjet,
@@ -87,21 +88,21 @@ const auPalier = (r: readonly ObjetEnRayon[], palier: number): string[] => {
 };
 /** Le héros manie-t-il l'arme `id` : un Groupe proposé à tous (`GROUPES_SANS_COMPETENCE`), ou que couvre pleinement
  *  (`maniement`) une Compétence de Corps à corps ou de Projectiles de sa fiche ou de sa carrière (`progression`). */
-function manie(h: Pick<Heros, 'c'>, id: string): boolean {
+function manie(h: Pick<Heros, 'c'>, id: string, cat: Catalogue): boolean {
   if (GROUPES_SANS_COMPETENCE.has(articleDuCatalogue(id).groupe as GroupeDeLaForge)) return true;
   const deCarriere = progression(h.c).competences.filter((k) => k.ref.id === 'corps-a-corps' || k.ref.id === 'projectiles');
   const skills = [...h.c.skills, ...deCarriere.filter((k) => !h.c.skills.some((s) => s.id === k.ref.id && s.spec === k.ref.spec)).map((k) => ({ ...k.ref, characteristic: k.ref.id === 'projectiles' ? 'capacite-de-tir' as const : 'capacite-de-combat' as const, advances: 0 }))];
-  return maniement({ ...h.c, skills }, id).maitrise;
+  return maniement({ ...h.c, skills }, id, cat).maitrise;
 }
 /** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`). */
-export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.niveaux.forge).filter((id) => manie(h, id)).map(article);
+export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.niveaux.forge).filter((id) => manie(h, id, e.etat.catalogue)).map(article);
 
 /** Les armures d'une pièce que le héros porte (`armureRapideDe`). */
 const armuresRapidesPortees = (h: Pick<Heros, 'c'>): ItemInstance[] =>
   (h.c.items ?? []).filter((i) => i.kind === 'armor' && i.equipped && !!i.trappingId && armureRapideDe(i.trappingId) === i.trappingId);
 /** Les armures que le héros garde en revêtant `neuve` : celles d'une pièce qu'il porte sans conflit de couche avec elle
  *  (`equipConflicts`), une armure Flexible sous une autre qui ne l'est pas ; le reste de son armure est laissé au forgeron.
- *  LDB 63 l.74 ; MyEdO/game#4208 */
+ *  LDB 63 l.74 ; CRB 087 l.26 ; MyEdO/game#4208 */
 function gardeesSous(h: Pick<Heros, 'c'>, neuve: GabaritDObjet): ItemInstance[] {
   const portees = armuresRapidesPortees(h);
   const conflits = new Set(equipConflicts({ items: portees }, neuve).map((i) => i.uid));
@@ -329,7 +330,7 @@ function essaiDeLArmure(e: PartieDuRoguelite, h: Heros, armureId: string) {
   const essai = gabaritDObjet(armureId)!;
   const gardees = gardeesSous(h, essai);
   const dr = drPerdusSousLesPieces(h.c, [...gardees, essai]);
-  if (dr) return `${offre.label} : −${dr} DR à ses Tests d’Incantation.`; // LDB 46 l.150-152
+  if (dr) return `${offre.label} : −${dr} DR à ses Tests d’Incantation.`; // LDB 46 l.150-152 ; CRB 070 l.143
   return { offre, gardees };
 }
 

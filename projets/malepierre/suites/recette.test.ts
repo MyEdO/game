@@ -17,6 +17,7 @@ import { semaineCourante } from '../../../src/engine/gages';
 import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
+import { infectionsActives } from '../../../src/engine/disease';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -31,8 +32,8 @@ const DATE = '2026-01-01T00:00:00.000Z';
 
 describe('la création remplie sous le catalogue qu’elle reçoit (MyEdO/game#5218)', () => {
   it('un brouillon de l’espèce d’un livre se remplit sous le catalogue à livre ; sous la base, qui l’ignore, son espèce se tire parmi celles qu’elle offre, hors partie branchée', () => {
-    const avecLivre = composerLeJeu({ regles: { 'creation-5e': true }, livre: LIVRE_D_UNE_ESPECE });
-    const base = composerLeJeu({ regles: { 'creation-5e': true } });
+    const avecLivre = composerLeJeu({ coeur: '5e', regles: {}, livre: LIVRE_D_UNE_ESPECE });
+    const base = composerLeJeu({ coeur: '5e', regles: {} });
     const d = withSpecies(newDraft(1, avecLivre), ESPECE_DU_LIVRE);
     expect(brouillonAuxJets(d, 'presentation', avecLivre).speciesId).toBe(ESPECE_DU_LIVRE);
     const sousLaBase = brouillonAuxJets(d, 'presentation', base).speciesId;
@@ -72,9 +73,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 8, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 5, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
-  { graine: 35, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 103, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 159, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
+  { graine: 18, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -155,6 +156,16 @@ describe('recette du projet malepierre', () => {
     const rechargee = recharger(relue(sauver(o, DATE)));
     expect(rechargee.partie.etat().party).toEqual([heros]);
     expect(brouillonDeLaPartie(7, 1).procedure).toBe('5e');
+  });
+
+  it('sous le cœur 4e, un héros créé par la porte suit la création de la 4e jusqu’à sa présentation, porte le barème de la 4e, et revient de la sauvegarde sous ses règles', () => {
+    const o = ouvrir(7, '4e');
+    const brouillon = brouillonDeLaPartie(7, 0, o.partie.etat().catalogue);
+    expect(brouillon.procedure).toBe('4e');
+    expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonLeve(o, brouillon) }] }).issue).toBe('appliquee');
+    const [heros] = o.partie.etat().party;
+    expect(heros.progression, 'le barème de la 4e, celui d’un héros sans barème').toBeUndefined();
+    expect(recharger(relue(sauver(o, DATE))).partie.etat().party).toEqual([heros]);
   });
 
   it('deux bandes se recrutent par les gestes du noyau, chaque membre après le chef à gages payés d’avance par sa compagnie, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
@@ -365,7 +376,8 @@ describe('recette du projet malepierre', () => {
         const aGagesALaVeille = aGages();
         exiger(ouvrirLInterlude(o), 'interlude');
         drainer();
-        expect(bande().map((h) => h.wounds.current), 'CRB 044 l.19').toEqual(bande().map((h) => h.wounds.max));
+        const cat = o.partie.etat().catalogue;
+        expect(bande().map((h) => h.wounds.current), 'CRB 044 l.19 ; CRB 039 l.175').toEqual(bande().map((h) => h.wounds.max - infectionsActives(h, cat)));
         expect(o.partie.etat().interlude?.phase, 'les achats de l’interlude au bourg (CRB 044 l.23)').toBe('achats');
         envoyer({ type: 'fenetreValider', args: ['interlude'] }, 'fin des achats');
         envoyer({ type: 'fenetreValider', args: ['interlude'] }, 'clôture de l’interlude');

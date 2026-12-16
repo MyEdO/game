@@ -70,6 +70,8 @@
 .fenetre-du-tour .duel #suites > .place { inset: 0 !important; width: auto !important; display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; overflow: auto; }
 .fenetre-du-tour [data-zone="fenetre.gestes"]:not(#suites) { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 4px; max-height: 100%; overflow: auto; }
 .fenetre-du-tour .duel .plaque { height: auto; min-width: 0; flex: 0 1 auto; max-width: 100%; }
+/* les plaques d'une même place se partagent sa rangée (`#jet .place>.plaque`, `jet.css`, en pose une seule) */
+.fenetre-du-tour .duel #suites > .place > .plaque { width: auto; flex: 1 1 auto; }
 .fenetre-du-tour .duel .plaque > div { white-space: normal; font-size: 13px; line-height: 1.1; padding: 3px 6px; }
 .fenetre-du-tour .enjeu-du-jet strong { font-variant:small-caps; color:var(--sang); margin-right:4px; }
 .fenetre-du-tour .enjeu-du-jet + .enjeu-du-jet { margin-top:5px; }

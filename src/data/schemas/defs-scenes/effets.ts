@@ -145,19 +145,24 @@ export const scheduleShape = {
 
 export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional() }), { type: { label: "type"  }, flag: { label: "drapeau" , texte: { regime: "technique"} }, value: { label: "valeur" } });
 
-/** Pose/met à jour un OBJECTIF courant (surface « je fais quoi maintenant ? », #238) sur la pile
- *  `store.objectives`, keyé par `id` STABLE : re-poser le même `id` MET À JOUR sa prose (`desc`). Le HUD
- *  affiche le plus récent. Archivé aussi au journal. Échéance optionnelle (même `ScheduleSpec` que
- *  `delayedEffect`) → pose `Objective.deadline` (minute absolue) → compte à rebours dans le bandeau. */
+/** Pose ou met à jour un OBJECTIF de la pile (`EtatDeJeu.objectives`, #238), porté par la compagnie du porteur du Flow
+ *  (`porteurDuFlow`), par la partie pour le groupe : re-poser la même clé (porteur, `id`) met à jour sa prose (`desc`).
+ *  Dit au journal. Échéance optionnelle (même `ScheduleSpec` que `delayedEffect`) : `Objective.deadline`, minute
+ *  absolue, passée l'objectif échoue (`relireLesConditionsDEtat`). `poseur`, la compagnie qui paie, et `montantAuSolde`, ce
+ *  qu'elle paie au solde atteint, résolu et figé sur l'objectif quand l'Effet s'applique. CRB 101 l.5 (maison) ;
+ *  MyEdO/game#7017 */
 export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
   id: z.string(),
   ...scheduleShape,
   /** Soldé dès que vraie, relue à la fin de chaque verbe (`relireLesConditionsDEtat`, #5213). */
   quand: conditionCondCtxSchema.optional(),
-}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" } }), 'setObjective.desc');
+  poseur: compagnieDeLaPartieSchema.optional(),
+  montantAuSolde: montantSansTirageSchema.optional(),
+}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" } }), 'setObjective.desc');
 
-/** Retire un objectif de la pile : `id` précis, ou TOUS si absent (fin d'acte). */
+/** Solde un objectif de la partie : celui d'`id`, ou tous ceux de la partie (`objectifsDeLaPartie`) si absent ; ceux d'un
+ *  porteur restent. MyEdO/game#7017 */
 export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
 
 /** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne

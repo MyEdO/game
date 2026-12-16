@@ -12,6 +12,7 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync,
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { optionsDeVite, SORTIE_DE_VITE } from './options-de-vite.mjs';
+import { proseSource } from '../source/prose-source-plugin.mjs';
 
 /** Le kit commun que toute page de projet lit à côté d'elle. */
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '../../hotes/kit');
@@ -99,7 +100,7 @@ async function construire({ racine, sortie, facade, entree }, html, feuilleDePag
   // Un seul paquet aux deux entrées, dont la façade exporte de plus ce que la page tire du dépôt avec elle. #5547
   await build({
     ...optionsDeVite(racine),
-    plugins: [pointDEntree(resolve(racine, entree)), ...greffons],
+    plugins: [proseSource(), pointDEntree(resolve(racine, entree)), ...greffons],
     build: {
       lib: { entry: { ...(facade && { noyau: join(racine, facade) }), jeu: join(racine, entree) }, formats: ['es'], fileName: (_format, nom) => `${nom}.js` },
       rolldownOptions: { preserveEntrySignatures: 'allow-extension' },

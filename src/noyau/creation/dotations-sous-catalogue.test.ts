@@ -303,6 +303,7 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
       eyes: { source: SOURCE, tirages: 1, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
       hairs: { source: SOURCE, entries: [{ id: 'couleur', label: 'Couleur', min: 2, max: 20 }] },
     }],
+    'eyes.json': { id: 'couleur-des-yeux', type: 'eyes', label: 'Yeux', source: SOURCE, tirage: { die: { n: 2, sides: 10 } } },
   });
   const armand = composer('Armand', 12, true);
   const benoit = composer('Benoît', 20, false);

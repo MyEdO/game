@@ -216,7 +216,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const z = zones('skills.talents', [choix('talentDeCarriere', [
       bouton('talentDeCarriere/0', 'Infatigable', { presse: true, page: entite('talent', 'Infatigable', []) }),
       bouton('talentDeCarriere/1', 'Vivacité', { refus: 'Maxi atteint', page: entite('talent', 'Vivacité', []) }),
-      bouton('talentDeCarriere/2', 'Perspicace', { refus: 'Maxi atteint', page: entite('talent', 'Perspicace', []), apercu: { nom: 'Perspicace', nature: 'Talent', texte: 'Vous lisez les gens.', pied: 'LDB p.140' } }),
+      bouton('talentDeCarriere/2', 'Perspicace', { refus: 'Maxi atteint', page: entite('talent', 'Perspicace', []), apercu: { nom: 'Perspicace', nature: 'Talent', texte: 'Vous lisez les gens.', pied: 'pied de l’aperçu' } }),
     ])]);
     z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
     const page = poser(z, 'talentDeCarriere');
@@ -288,10 +288,13 @@ describe('la création d’un héros au gabarit du kit', () => {
     const ecrit = (id: string, libelle: string, valeur: string, focus = false): Formulaire => ({ type: 'formulaire', id, libelle, verbe: 'renommer', focus, refus: null,
       champs: [{ type: 'fixe', id: 'axe', nom: 'axe', optionnel: false, valeur: id }, { type: 'saisieTexte', id: 'nom', nom: 'valeur', optionnel: false, ton: 'neutre', libelle, valeur }] });
     const trait = (id: string, nom: string, valeur: string, de: string, n: string): Puce => ({ ...puce(id, nom, valeur), page: entite(id, nom, [puce('de', de, n)]) });
+    const couleur = (id: string, nom: string, plage: string, presse = false) => bouton(id, nom, { presse, page: entite('option', nom, [puce('plage', '2d10', plage)]) });
     const z = zones('details', [
       { ...choix('sexe', [bouton('sexe/0', 'Masculin'), bouton('sexe/1', 'Féminin', { presse: true })]), libelle: 'Sexe' },
       bouton('nom', 'Tirer un nom'), ecrit('nomDuHeros', 'Nom', 'Astrid <A>'), trait('age', 'Âge', '23', '1d10+15', '8'), trait('yeux', 'Yeux', 'Marron', '2d10', '16'),
-      ecrit('motivation', 'Motivation', 'Peindre', true), choix('choixYeux', [bouton('choixYeux/0', 'Bleu')]),
+      ecrit('motivation', 'Motivation', 'Peindre', true),
+      { ...choix('choixYeux', [couleur('choixYeux/0', 'Bleu', '05–07', true), couleur('choixYeux/1', 'Marron', '15–17')]), libelle: 'Choisir la couleur des yeux' },
+      { ...choix('choixSecondeCouleur', [bouton('choixSecondeCouleur/0', 'Une seule couleur', { presse: true }), couleur('choixSecondeCouleur/1', 'Bleu', '05–07')]), libelle: 'Seconde couleur des yeux' },
     ]);
     z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('details', 'Identité', { presse: true })] }];
     z['groupe.gestes'] = [bouton('creer', 'Créer', { page: entite('heros', 'Astrid <A>', [puce('espece', 'Humains'), { ...puce('carriere', 'Artiste Apprentie'), icone: 'objet/palette' }]) })];
@@ -306,7 +309,10 @@ describe('la création d’un héros au gabarit du kit', () => {
     champDuNom.dispatchEvent(new Event('change', { bubbles: true }));
     expect(joues, 'le nom écrit joue son formulaire').toEqual([{ type: 'renommer', args: ['nomDuHeros', 'Brunhilde'] }]);
     expect([...place(page, 'rangee-3')!.querySelectorAll('.mesure')].map((m) => [m.querySelector('[data-primitive="d10"]')!.textContent, m.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([['8', '8Âge 1d10+1523'], ['16', '16Yeux 2d10Marron']]);
-    expect(place(page, 'rangee-4')!.querySelector('[data-id="choixYeux"]')).not.toBeNull();
+    const yeux = place(page, 'rangee-4')!;
+    expect([...yeux.querySelectorAll('.rub')].map((r) => r.textContent)).toEqual(['Choisir la couleur des yeux', 'Seconde couleur des yeux']);
+    expect([...yeux.querySelectorAll('.lignes')].map((l) => [...l.querySelectorAll('.ligne-de-liste')].map((x) => [x.className.includes('choisie'), x.querySelector('.n')!.textContent, x.querySelector('em.chiffres')?.textContent ?? null])))
+      .toEqual([[[true, 'Bleu', '05–07'], [false, 'Marron', '15–17']], [[true, 'Une seule couleur', null], [false, 'Bleu', '05–07']]]);
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Identité', 'Astrid <A>', 'Humains · Artiste Apprentie']);
     expect([...detail.querySelectorAll('.faits.quatre>.libelle-valeur')].map((f) => f.textContent)).toEqual(['Âge23', 'YeuxMarron']);

@@ -1,7 +1,6 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { charger, sauver } from '../sauvegarde';
 import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
-import { poserLesReglesDuRoguelite } from '../noyau';
 import {
   avancerEnAuto,
   consigneDe,
@@ -16,30 +15,29 @@ import {
   roleDe,
 } from './index';
 
-beforeAll(() => poserLesReglesDuRoguelite());
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('le rang et la consigne de combat d’un héros (#4959)', () => {
   it('un héros que le joueur n’a pas placé entre au rang du rôle de sa carrière sans changer l’ordre du groupe', () => {
     const e = nouvellePartie(11);
-    for (const h of e.roster) expect(rangDe(h), h.c.career).toBe(RANG_DU_ROLE[roleDe(h.c.career)!]);
+    for (const h of e.roster) expect(rangDe(e, h), h.c.career).toBe(RANG_DU_ROLE[roleDe(h.c.career, e.etat.catalogue)!]);
     const ids = e.roster.map((h) => h.c.id).reverse();
     expect(partir(e, 'reikwald', ids)).toBeNull();
     expect(e.etat.party.map((c) => c.id)).toEqual(ids);
-    expect(e.etat.party.map((c) => c.rangDeCombat)).toEqual(herosDuGroupe(e).map(rangDe));
+    expect(e.etat.party.map((c) => c.rangDeCombat)).toEqual(herosDuGroupe(e).map((h) => rangDe(e, h)));
   });
 
   it('le rang et la consigne choisis survivent à la sauvegarde et entrent au combat suivant : le noyau place les rangs, le combattant porte la doctrine', () => {
     installerLeStockageDuBanc();
     const e = nouvellePartie(11);
-    const front = e.roster.find((h) => rangDe(h) === 'devant')!;
-    const arriere = e.roster.find((h) => rangDe(h) === 'derriere')!;
+    const front = e.roster.find((h) => rangDe(e, h) === 'devant')!;
+    const arriere = e.roster.find((h) => rangDe(e, h) === 'derriere')!;
     placer(e, front.c.id, 'derriere');
     placer(e, arriere.c.id, 'devant');
     consigner(e, front.c.id, 'tirailleurs');
     sauver(e);
     const lu = charger()!;
-    expect(rangDe(lu.roster.find((h) => h.c.id === front.c.id)!)).toBe('derriere');
+    expect(rangDe(lu, lu.roster.find((h) => h.c.id === front.c.id)!)).toBe('derriere');
     expect(consigneDe(lu.roster.find((h) => h.c.id === front.c.id)!)).toBe(CONSIGNES.find((c) => c.doctrine === 'tirailleurs'));
 
     const autre = lu.roster.find((h) => h.c.id !== front.c.id && h.c.id !== arriere.c.id)!;

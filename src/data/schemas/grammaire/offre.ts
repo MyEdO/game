@@ -68,11 +68,16 @@ function refuserLeNegoceNonLitteral(offre: z.output<typeof offreSchema> & { nego
   });
 }
 
-/** L'offre d'un établissement de la carte ou de son type au catalogue : une offre (`offreSchema`), et le sens de son
- *  Marchandage (`negoce`), qui module le prix de l'achat ou le gain de la vente à la prise. Lustria 86 l.40 ; LDB 59 l.43 */
+/** L'offre d'un établissement de la carte ou de son type au catalogue : une offre (`offreSchema`), le sens de son
+ *  Marchandage (`negoce`), qui module le prix de l'achat ou le gain de la vente à la prise, et l'offre `exclusif` dont un
+ *  seul porteur tient à la fois les objectifs que pose son Flow (`refusDeLOffreDuService`). Lustria 86 l.40 ; LDB 59 l.43 ;
+ *  MyEdO/game#7017 */
 export const offreDEtablissementSchema = nommerChamps(offreSchema.safeExtend({
   negoce: enumNomme({ achat: 'Achat', vente: 'Vente' }).optional(),
-}).superRefine(refuserLeNegoceNonLitteral), { ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' } });
+  exclusif: z.literal(true).optional(),
+}).superRefine(refuserLeNegoceNonLitteral), {
+  ...metaDesChamps(offreSchema, { exigees: true }), negoce: { label: 'marchandage' }, exclusif: { label: 'exclusif' },
+});
 
 /** Une offre d'établissement (`offreDEtablissementSchema`). */
 export type OffreDEtablissement = z.output<typeof offreDEtablissementSchema>;
