@@ -2797,6 +2797,31 @@
     ]
   },
   {
+    "id": "escarmouche-hors-scene",
+    "type": "regles",
+    "label": "Issue d’une escarmouche hors scène",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "la-bataille",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "b28495fb2730966e"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 85,
+      "note": "ADE II 8 « La Bataille »"
+    },
+    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement : chaque camp prend pour Puissance de départ celle de ses membres debout, le camp de la rencontre qui la révèle en premier en allié ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance de départ qu’un camp perd tue la même part de ses membres debout, arrondie au plus proche, en commençant par le dernier membre de sa réserve, chacun par le Destin. À égalité de Puissance, la rencontre reste sans issue."
+  },
+  {
     "id": "possession-pas-a-sa-taille",
     "type": "regles",
     "label": "Possession pas prévue pour sa taille",

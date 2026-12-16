@@ -2297,10 +2297,10 @@ export type CascadeStepBase = CascadeStepCore & LectureDuDe;
 /** Étape qui LANCE un dé : `target` (cible effective) et `rollLabel` (compétence lancée) vont
  *  ENSEMBLE — la ligne de jet a besoin des deux (`RollLine`, contrat d'affichage `docs/ajouter-un-flux-de-jet.md`). */
 export type CascadeRollStep = CascadeStepCore & { target: number; rollLabel: string } & (
-  /** CE QUE TESTE l'étape, Compétence ou Caractéristique (#4848), et à quelle Difficulté : son jet le nomme, l'inversion
+  /** CE QUE TESTE l'étape, Compétence, Caractéristique ou Puissance d'une armée (`CeQueTeste`, #4848), et à quelle Difficulté : son jet le nomme, l'inversion
    *  (Talent, jeton) le lit, comme `BatchParticipant.teste`. Un pourcentage pur (`'seuil'`) n'est pas un Test : son
    *  libellé nomme ce qui se joue. */
-  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: TestDesigne; difficulty: Difficulty })
+  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: CeQueTeste; difficulty: Difficulty })
   | (Extract<LectureDuDe, { evaluation: 'seuil' }> & { teste?: undefined; label: PlayerText }));
 
 /** Étape qui lance un dé LU EN TEST (`LectureDuDe` `'test'`, LDB 12 l.28). */

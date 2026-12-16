@@ -36,7 +36,7 @@ import type { Id } from '../../src/data/schemas/grammaire/ref';
 const [A, B] = ['a', 'b'].map((id) => lieuDeTest(`tour-texte-${id}`));
 /** La durée du tour, en minutes. */
 const DUREE_DU_TOUR = 480;
-const REGLAGE: ReglageDuTour = { duree: DUREE_DU_TOUR, rencontre: 'rencontre' };
+const REGLAGE: ReglageDuTour = { duree: DUREE_DU_TOUR, rencontre: 'rencontre', rencontres: 'jouees' };
 /** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
 const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
 /** Le profil des conquérants : un soldat, sa période la durée du tour. */

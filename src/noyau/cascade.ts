@@ -28,7 +28,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import { testeDeLaCle, type TestDesigne } from '../engine/skills';
+import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
 import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
@@ -104,6 +104,7 @@ import {
   hydrateTR,
   refusSansJet,
   cibleMesuree,
+  type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
   type JetDeTest,
@@ -839,7 +840,7 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
 }
 
 /** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `precision`. */
-function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
+function entreeDuTest(nom: PlayerText | null, test: { teste: CeQueTeste; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
   const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision: { libelle: precision } } : {}) };
   return { sorte: 'jet', camp: campDuJet(nom, sujet, jet), reussi: jet.success };
 }

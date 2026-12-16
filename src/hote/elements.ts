@@ -79,6 +79,9 @@ export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; c
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
  *  `scripts/gen-noyau-godot.mjs`). */
 type ChampDuKit<T> = T;
+/** Une zone que le kit rend et que Godot ne rend pas : elle n'est pas une source du pont (`Noyau.SOURCES`,
+ *  `scripts/gen-noyau-godot.mjs`). */
+export type ZoneDuKit<T> = T;
 
 /**
  * @contrat Vue

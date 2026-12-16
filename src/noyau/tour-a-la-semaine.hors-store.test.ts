@@ -2,16 +2,17 @@
  * L'ENTRE-DEUX D'UNE COMPAGNIE À SON POSTE (MyEdO/game#7009, plan du jalon 0 de Lustrie § 0.3 c, d), sous les cœurs 4e et
  * 5e : une compagnie pilotée au travail est payée chaque semaine (`payerLeTravail`) ; la semaine qui finit une période de
  * `entre-deux-a-poste-semaines` semaines, elle clôt l'entre-deux de ses membres par le devis de l'interlude
- * (`entreDeuxALaPaie`, `devisDeCloture`, `appliquerLeDevis`). La paie de la période vaut Revenus pris : elle échappe à la
- * dépense, jamais plus qu'il n'en reste (CRB 044 l.25), et garde le rang (LDB 23 l.33 ; CRB 048 l.19) ; rien n'est lu de
- * l'interlude du groupe (Lustria 86 l.100). La paie de la période survit à la sauvegarde (`travailSchema`).
+ * (`entreDeuxALaPaie`, `devisDeCloture`, `appliquerLeDevis`), puis en joue les suites sur ses membres
+ * (`jouerLesSuitesDeCloture`, MyEdO/game#7060). La paie de la période vaut Revenus pris : elle échappe à la dépense, jamais
+ * plus qu'il n'en reste (CRB 044 l.25), et garde le rang (LDB 23 l.33 ; CRB 048 l.19) ; rien n'est lu de l'interlude du
+ * groupe (Lustria 86 l.100). La paie de la période survit à la sauvegarde (`travailSchema`).
  *
  * Banc DÉCLARÉ : carrière de fixture posée au seam du registre (`poserLaCarriereDeTest`) ; compagnie pilotée créée et
  * peuplée par les gestes du noyau, au travail dès la semaine courante, sa période réglée à deux semaines par la
- * composition.
+ * composition ; le membre tardif recruté par le verbe du noyau une fois la compagnie au travail.
  */
 import { describe, expect, it } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { poserLaCarriereDeTest } from '../data/carriereDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -34,6 +35,8 @@ import { actorStatus, perdreUnStanding, standingsPerdus } from '../engine/social
 import { draineEtapes } from './cascade.testkit';
 import { poseSansEffet } from './interlude.testkit';
 import { garanti } from '../lib/garanti';
+import { lesDesA } from './battleRng.testkit';
+import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
 
@@ -65,7 +68,8 @@ const auLieu = () => ({
 const catalogueDu = (c: Coeur): Catalogue => composer(BIBLIOTHEQUE, { coeur: c.coeur, regles: { 'entre-deux-a-poste-semaines': PERIODE } });
 
 /** Le banc du cœur `c` : la compagnie pilotée `Poste`, `PAYE` et `TARD` recrutés à la carrière et au Niveau du cœur,
- *  chacun `brass` sous de cuivre en bourse ; au travail dès la semaine courante pour `PAYE`, après la période pour `TARD`. */
+ *  chacun `brass` sous de cuivre en bourse ; au travail dès la semaine courante pour `PAYE` ; `TARD` recruté une fois la
+ *  compagnie au travail (`recruterLeHeros`), donc jamais payé. */
 function auPoste(c: Coeur, brass = 0): { banc: Banc; id: IdDeCompagnie } {
   const catalogue = catalogueDu(c);
   const banc = ouvrirLeBanc({
@@ -75,10 +79,11 @@ function auPoste(c: Coeur, brass = 0): { banc: Banc; id: IdDeCompagnie } {
   const g = banc.getState;
   g().creerLaCompagnie('Poste', 'poste');
   const id = g().compagnies[g().compagnies.length - 1].id;
-  for (const m of [PAYE, TARD]) g().recruterLeHeros(engage(m, m, catalogue), id);
-  banc.setState((s) => ecrireActeur(s, [PAYE, TARD], (h) => withBourseMoney({ ...h, career: CARRIERE, careerLevel: c.niveau, progression: c.progression }, fromBrass(brass), idsDeTest)));
+  g().recruterLeHeros(engage(PAYE, PAYE, catalogue), id);
   const S = semaineCourante(g());
-  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (x) => ({ ...x, travail: { semaine: S, depuis: { [PAYE]: S, [TARD]: S + PERIODE } } })) }));
+  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (x) => ({ ...x, travail: { semaine: S, depuis: { [PAYE]: S } } })) }));
+  g().recruterLeHeros(engage(TARD, TARD, catalogue), id);
+  banc.setState((s) => ecrireActeur(s, [PAYE, TARD], (h) => withBourseMoney({ ...h, career: CARRIERE, careerLevel: c.niveau, progression: c.progression }, fromBrass(brass), idsDeTest)));
   return { banc, id };
 }
 
@@ -127,14 +132,26 @@ describe.each(COEURS)('l’entre-deux d’une compagnie à son poste, cœur $coe
     expect(bourse(banc, PAYE)).toBe(reste);
   });
 
-  it('LDB 23 l.33 ; CRB 048 l.19 : payé, il n’est ni rétrogradé ni soumis au Test de gain ; entré après la dernière semaine payée, il l’est selon le cœur', () => {
+  it('LDB 23 l.33 ; CRB 048 l.19 : payé, il n’est ni rétrogradé ni soumis au Test de gain ; recruté au travail, sans paie, il est rétrogradé (4e) ou passe sur place son Test de gain, qui raté lui coûte un Standing (5e) (MyEdO/game#7060)', () => {
     const { banc, id } = auPoste(c);
+    expect(compagnieParId(banc.getState(), id)?.travail?.depuis, 'témoin : le recruté au travail n’y est pas compté').toEqual({ [PAYE]: expect.any(Number) });
     uneSemaine(banc, id);
     const { membres, itl } = entreDeuxALaPaie(banc.getState(), id);
     const devis = devisDeCloture(banc.getState(), membres, itl);
     expect([devis.retrogradations, devis.testsDeGain]).toEqual(c.coeur === '4e' ? [[{ heroId: TARD, niveau: c.niveau - 1 }], []] : [[], [TARD]]);
-    uneSemaine(banc, id);
-    expect([membre(banc, PAYE).careerLevel, membre(banc, TARD).careerLevel]).toEqual([c.niveau, c.coeur === '4e' ? c.niveau - 1 : c.niveau]);
+    const entrees = capterLesEntrees(banc);
+    const vus: [unknown, number][] = [];
+    const fin = banc.subscribe((e) => { vus.push([e.compagnies, standingsPerdus(garanti(placeDuHeros(e, TARD), TARD, 'membre').heros)]); });
+    lesDesA(10, 99, () => uneSemaine(banc, id));
+    fin();
+    const tard = membre(banc, TARD);
+    const jetsDeTard = entrees.flatMap((e) => (e.sorte === 'jet' && JSON.stringify(e.camp.nom) === JSON.stringify(nomDe(tard)) ? [e.reussi] : []));
+    const pertes = entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'standing' && e.fait.cible === TARD ? [[e.fait.valeur, e.fait.raison]] : []));
+    expect(entrees.some((e) => e.sorte === 'jet' && JSON.stringify(e.camp.nom) === JSON.stringify(nomDe(membre(banc, PAYE)))), 'témoin du détecteur : le jet de paie').toBe(true);
+    expect({ pending: banc.getState().pendingCascade, niveaux: [membre(banc, PAYE).careerLevel, tard.careerLevel], jetsDeTard, pertes, perdus: standingsPerdus(tard) }).toEqual(c.coeur === '4e'
+      ? { pending: null, niveaux: [c.niveau, c.niveau - 1], jetsDeTard: [], pertes: [], perdus: 0 }
+      : { pending: null, niveaux: [c.niveau, c.niveau], jetsDeTard: [false], pertes: [[-1, 'chargesDuPouvoir']], perdus: 1 });
+    expect(vus.some(([compagnies, perdus], i) => i > 0 && compagnies === vus[i - 1][0] && perdus !== vus[i - 1][1]), 'un Standing perdu est une compagnie neuve, jamais une fiche mutée').toBe(false);
   });
 
   it('le devis d’une compagnie égale celui d’un groupe de mêmes membres dont l’interlude porte les Revenus pris de sa paie', () => {

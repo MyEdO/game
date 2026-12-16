@@ -169,7 +169,7 @@ export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R
 
 /** Ce qu'un jet de Test teste : sa Compétence ou sa Caractéristique (`TestDesigne`), ou la Puissance d'une armée
  *  (`massBattle.ts`, ADE II), seul Test qui ne vise pas une fiche. */
-export type CeQueTeste = TestDesigne | { readonly puissance: true };
+export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skill?: undefined; readonly characteristic?: undefined };
 
 /** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche) et ce qu'il teste. */
 export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste }

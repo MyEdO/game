@@ -15,7 +15,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { startCascade } from './cascade';
 import { ownsLocal } from './netOwnership';
 import { seatOwns } from './sieges';
-import { setCadence } from '../engine/cadence';
+import { resetCadence, setCadence } from '../engine/cadence';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
 import { cleDeFixture } from './noyau.testkit';
@@ -222,6 +222,21 @@ describe('#1262 — openChoice : une décision PORTÉE, jamais partagée', () =>
     expect(step.target, 'un choix ne lance aucun dé : ni cible, ni `test:{}` de convenance').toBeUndefined();
     expect(modalOwnerOf(banc.getState())).toBe('H1');
     expect(seatOwns(banc.getState(), 1, 'H1')).toBe(true);
+  });
+
+  it('la surface du choix se dérive de son porteur, hors cadence : en Rapide, le choix d’un héros tenu garde sa fenêtre et son icône (MyEdO/game#7060)', () => {
+    deuxSieges([hero('H1'), hero('H2')]);
+    setCadence('rapide');
+    try {
+      openChoice(banc.getState, banc.setState, {
+        id: 'payer', kind: cleDeFixture('pick'), label: fixtureText('Payer ?'), title: 'Prix', purpose: 'test', icon: 'interface/reflexion',
+        actorId: 'H1', options: [{ key: 'oui', label: fixtureText('Payer') }, { key: 'non', label: fixtureText('Renoncer') }], defaultChoice: 'oui',
+      });
+    } finally {
+      resetCadence();
+    }
+    const pc = banc.getState().pendingCascade;
+    expect([pc?.participants.map((p) => [p.id, p.actorId, p.chosen ?? null]), pc?.icon, pc?.purpose]).toEqual([[['payer', 'H1', null]], 'interface/reflexion', 'test']);
   });
 
   it('PORTEUR oublié → signalé (DEV : throw ; en PROD la décision se dégrade au lieu de disparaître)', () => {

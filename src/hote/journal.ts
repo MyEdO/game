@@ -295,9 +295,12 @@ function texteDuTour(f: FaitDuTour): string {
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs) };
-      if ('lieu' in f) return camp ? t('tour.journal.victoire', { lieu: f.lieu.nom, ...camp }) : t('tour.journal.impasse', { lieu: f.lieu.nom });
-      const route = { de: deElide(f.route[0].nom), a: f.route[1].nom };
-      return camp ? t('tour.journal.victoireEnRoute', { ...route, ...camp }) : t('tour.journal.impasseEnRoute', route);
+      const issue = (): string => {
+        if ('lieu' in f) return camp ? t('tour.journal.victoire', { lieu: f.lieu.nom, ...camp }) : t('tour.journal.impasse', { lieu: f.lieu.nom });
+        const route = { de: deElide(f.route[0].nom), a: f.route[1].nom };
+        return camp ? t('tour.journal.victoireEnRoute', { ...route, ...camp }) : t('tour.journal.impasseEnRoute', route);
+      };
+      return f.cause ? t('tour.journal.issueParLaRegle', { issue: issue(), regle: libelleDeLaSource(f.cause) }) : issue();
     }
     case 'prise': return t('tour.journal.prise', { lieu: f.lieu.nom, tenant: f.tenant.nom });
     case 'mort': return t('tour.journal.mort', { heros: f.heros.nom, compagnie: f.compagnie.nom });
@@ -326,8 +329,11 @@ function drDuCamp(c: CampDuJet, dr: number): string {
   return c.stupefiant ? t('casc.drStupefiant', { dr: signe, palier: libelleDuStupefiant(c.stupefiant) }) : signe;
 }
 
-/** Ce que nomme un sujet : sa Compétence ou sa Caractéristique, ou le libellé de sa donnée. */
-const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
+/** Ce que nomme un Test : sa Compétence ou sa Caractéristique, ou la Puissance d'une armée (ADE II 08 l.120). */
+const nomDuTeste = (teste: Extract<SujetDuCamp, { teste: unknown }>['teste']): PlayerText => ('puissance' in teste ? t('ecran.bataille.puissance') : testSkillLabel(teste));
+
+/** Ce que nomme un sujet : son Test (`nomDuTeste`), ou le libellé de sa donnée. */
+const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : nomDuTeste(s.teste));
 
 /** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
 const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) : '');
@@ -335,7 +341,7 @@ const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? libelleDeD
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
   if ('libelle' in s) return s.libelle;
-  const sujet = s.precision ? stepPrecision(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : testSkillLabel(s.teste);
+  const sujet = s.precision ? stepPrecision(nomDuTeste(s.teste), libelleDeLaSource(s.precision)) : nomDuTeste(s.teste);
   return t('casc.traceTestLabel', { sujet: deElide(sujet), diff: libelleDeDifficulte(s.difficulte, coeurDeLaPartie(catalogueDu({}))) });
 }
 
@@ -397,7 +403,7 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     const s = e.camp.sujet;
     return {
       label: 'teste' in s
-        ? t('fleuve.detectionLabel', { peril: s.precision ? libelleDeLaSource(s.precision) : '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
+        ? t('fleuve.detectionLabel', { peril: s.precision ? libelleDeLaSource(s.precision) : '', skill: nomDuTeste(s.teste), diff: difficulteDuSujet(s) })
         : s.libelle,
       issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
       nomme: false, dr: true,
@@ -487,7 +493,7 @@ const ISSUE_DE_L_OPPOSITION = {
 
 /** Le libellé d'un camp d'opposition : son sujet, précisé de la donnée qui le déclenche. */
 const libelleDuCampOppose = (s: SujetDuCamp): string =>
-  ('teste' in s && s.precision ? stepDetail(testSkillLabel(s.teste), libelleDeLaSource(s.precision)) : nomDuSujet(s));
+  ('teste' in s && s.precision ? stepDetail(nomDuTeste(s.teste), libelleDeLaSource(s.precision)) : nomDuSujet(s));
 
 /** Les deux jets d'une opposition sur une ligne. */
 function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>): string {

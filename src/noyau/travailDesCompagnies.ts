@@ -21,7 +21,7 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { bourseCouvre, creditBourse } from './bourseFlow';
 import { devisDeCloture, revenusDeLaPeriode, testDeGain } from './verdictsDInterlude';
-import { appliquerLeDevis, regagnerUnStandingAuxRevenus } from './interludeFlow';
+import { appliquerLeDevis, jouerLesSuitesDeCloture, regagnerUnStandingAuxRevenus } from './interludeFlow';
 import { ecrireActeur } from './monde/combatants';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { bourseOf } from '../engine/bourse';
@@ -106,9 +106,10 @@ export function entreDeuxALaPaie(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie
  *  de ses Tests de gain (`modDeGain`) sur la cible, par l'étape mono (`monoStep`, résolue à l'applier
  *  `revenusDuTravail`) ; la semaine qui finit une période d'entre-deux (`entre-deux-a-poste-semaines`), la compagnie clôt
  *  l'entre-deux de ses membres (`entreDeuxALaPaie`, `devisDeCloture`, `appliquerLeDevis`), chaque membre payé y regagnant
- *  un Standing perdu aux devoirs du rang (`regagnerUnStandingAuxRevenus`), et sa paie de la période retirée ; puis `travail.semaine`
- *  passe à la semaine courante. Hors combat seulement. LDB 08 l.105-112 ; LDB 23 l.5 ; CRB 044 l.25 ; CRB 048 l.19,
- *  l.143-153 ; ADE3 06 l.40 ; valeur maison (M28, #5481) ; MyEdO/game#7009 */
+ *  un Standing perdu aux devoirs du rang (`regagnerUnStandingAuxRevenus`), et sa paie de la période retirée, puis les suites
+ *  de la clôture jouées sur ses membres (`jouerLesSuitesDeCloture`) ; puis `travail.semaine` passe à la semaine courante.
+ *  Hors combat seulement. LDB 08 l.105-112 ; LDB 23 l.5 ; CRB 044 l.25 ; CRB 048 l.19, l.143-153 ; ADE3 06 l.40 ;
+ *  ADE3 07 l.27-29 ; valeur maison (M28, #5481) ; MyEdO/game#7009 ; MyEdO/game#7060 */
 export function payerLeTravail(get: Get, set: Set): void {
   if (get().battle) return;
   const semaine = semaineCourante(get());
@@ -130,7 +131,8 @@ export function payerLeTravail(get: Get, set: Set): void {
       }
       if ((w + 1) % regle('entre-deux-a-poste-semaines', get().catalogue) !== 0) continue;
       const { membres, itl } = entreDeuxALaPaie(get(), id);
-      const { lignes } = appliquerLeDevis(get, set, devisDeCloture(get(), membres, itl), membres);
+      const devis = devisDeCloture(get(), membres, itl);
+      const { lignes, impayes } = appliquerLeDevis(get, set, devis, membres);
       for (const heroId of Object.keys(itl.perHero).filter((h) => itl.perHero[h].didRevenus)) {
         const lu = { ...garanti(membreParId(get(), heroId), heroId, 'membre payé') };
         const regagne = regagnerUnStandingAuxRevenus(lu, get().catalogue);
@@ -140,6 +142,7 @@ export function payerLeTravail(get: Get, set: Set): void {
       }
       set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), paie: undefined } })) }));
       for (const l of lignes) get().ecrireAuJournal(l);
+      jouerLesSuitesDeCloture(get, set, { impayes, testsDeGain: devis.testsDeGain });
     }
     set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, travail: { ...garanti(c.travail, id, 'travail de la compagnie'), semaine } })) }));
   }
