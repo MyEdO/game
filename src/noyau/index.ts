@@ -898,6 +898,7 @@ export {
 } from './persistance/bibliotheque';
 export {
   CADRE,
+  dansLaRegion,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
@@ -909,6 +910,7 @@ export {
   parseSceneDeProjet,
   placeById,
   placeServices,
+  regionDe,
   type ProjectDoc,
   type ReposDAuberge,
   type WorldMap,

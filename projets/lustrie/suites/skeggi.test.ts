@@ -9,8 +9,8 @@ const DATE = '2026-01-01T00:00:00.000Z';
 const o = partie.ouvrir(1);
 afterAll(() => o.partie.fermer());
 
-/** Ce que la sauvegarde `save` garde du monde : ses compagnies, ses tenants, son tour et son heure. */
-const monde = ({ data: { compagnies, tenants, tourDeCampagne, gameTime } }: SaveGame) => ({ compagnies, tenants, tourDeCampagne, gameTime });
+/** Ce que la sauvegarde `save` garde du monde : ses compagnies, ses tenants, son tour, son heure et l'archive de ses faits. */
+const monde = ({ data: { compagnies, tenants, tourDeCampagne, gameTime, faitsDuTour } }: SaveGame) => ({ compagnies, tenants, tourDeCampagne, gameTime, faitsDuTour });
 
 describe('la partie de Skeggi et Pahuax sur sa carte', () => {
   it('s’ouvre sur la carte du paquet, sous le cœur 5e, pour un héros ; chaque compagnie de départ est posée à son lieu, ralliée à sa faction', () => {
