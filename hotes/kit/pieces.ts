@@ -293,11 +293,11 @@ export const PIECES = {
   /** Chaque geste qui s'allume ou s'éteint, en bascule. */
   bascules: (els: readonly Element[]) =>
     `<div class="bascules">${els.filter((e): e is Bouton => e.type === 'bouton').map((b) => bascule(esc(b.libelle), b.presse, gesteDuBouton(b))).join('')}</div>`,
-  /** Chaque choix en liste défilante de ses options, sans leurs gains, sous la tête que fait la rubrique de la place,
-   *  sinon le libellé du choix. */
+  /** Chaque choix en liste défilante de ses options, sur une colonne, sans leurs gains, chacune à sa plage, sous la
+   *  tête que fait la rubrique de la place, sinon le libellé du choix. */
   liste: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) =>
     els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste').map((c) =>
-      `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? c.libelle) }), '')}${defile(c.valeurs.map((b) => optionDe(b, d, false)).join(''), { classe: p.classe ?? '', liste: true })}`).join(''),
+      `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? c.libelle) }), '')}${defile(c.valeurs.map((b) => optionDe(b, d, false)).join(''), { classe: 'lignes', liste: true })}`).join(''),
   /** Les Compétences de race en ligne, leurs paliers en pastilles. */
   paliers: listeDesCompetences(ligneDuPalier),
   /** Les Compétences de carrière en ligne, chacune réglée. */

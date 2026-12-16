@@ -130,6 +130,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(tire.querySelector('.ligne-de-liste')!.textContent).toMatch(/Le Trait.*\+25 PX/);
     expect(tire.textContent).toContain('Gardé, il vaut ses PX.');
     const liste = [...place(page, 'rangees-2-3')!.querySelectorAll('.ligne-de-liste')];
+    expect(liste.map((l) => l.parentElement!.className), 'la liste sur une colonne : aucun nom ne passe sur deux lignes').toEqual(['defile lignes', 'defile lignes']);
     expect(liste.map((l) => [l.textContent, l.classList.contains('choisie')])).toEqual([[expect.stringContaining('Wymund'), false], ['Le Trait', true]]);
     const table = place(page, 'rangee-4')!;
     expect(table.querySelector('.rub')!.textContent).toMatch(/^variantes\/etoile\s*l’Étoile seule$/);
