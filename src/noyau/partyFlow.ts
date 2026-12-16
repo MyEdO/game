@@ -44,6 +44,7 @@ import {
   lotDeLObjet,
   patchDuTransfert,
 } from './monde/carrier';
+import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
@@ -1515,8 +1516,9 @@ export function refusDeTransfererLeReserviste(
   return 'refus' in resolu ? resolu.refus : null;
 }
 
-/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie` ; à gages (`options.aGages`), sa première
- *  semaine se paie d'avance par la compagnie qu'il rejoint (`avanceDesGages`). Rend le refus. LDB 09 l.265 */
+/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, et dit au journal les griefs que ses objets
+ *  et ses possessions emportent (`faitsDesGriefs`) ; à gages (`options.aGages`), sa première semaine se paie d'avance par
+ *  la compagnie qu'il rejoint (`avanceDesGages`). Rend le refus. LDB 09 l.265 ; MyEdO/game#6501 */
 export function transfererLeReserviste(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean, options: OptionsDeRecrutement = {}): string | null {
   const s = get();
   const resolu = transfert(s, heroId, compagnie, options);
@@ -1525,6 +1527,8 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
   const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
+  const griefs = faitsDesGriefs(s, get());
+  if (griefs.length) get().ecrireAuJournal(griefs);
   if (avance) payerLAvanceDesGages(get, set, place.membre.heros, avance);
   return null;
 }

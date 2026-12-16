@@ -451,14 +451,15 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
 /** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
 export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
-/** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon, pour le
- *  groupe en route, la route de son trajet (`travelPlan`). MyEdO/game#5490 */
+/** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
+ *  son trajet, celui du groupe (`travelPlan`) ou celui d'une autre compagnie au tour de campagne
+ *  (`TourDeCampagne.trajets`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
-  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
-  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined;
+  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : s.tourDeCampagne?.trajets[compagnie]?.route;
   return route === undefined ? undefined : { route };
 }
 

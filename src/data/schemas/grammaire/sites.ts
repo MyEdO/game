@@ -28,15 +28,20 @@ export const siteDuLieuSchema = structureDuDomaine(nommerChamps(affinerAvecCatal
   ticket: 6500,
 });
 
-/** Les prises qui déclenchent une activité de poursuite. Lustria 84 l.44-51, 85 l.27-51. */
+/** Les prises qui déclenchent une activité de poursuite, sa portée et sa relève. Lustria 84 l.44-51, 85 l.27-51 ;
+ *  MyEdO/game#6501 */
 export const poursuiteDuPillageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   prises: refs('trapping', { min: 1 }),
   croissance: ref('croissance').optional(),
   expedition: z.literal(true).optional(),
+  territoire: z.literal(true).optional(),
+  releve: z.literal(true).optional(),
 }), {
   prises: { label: 'Prises qui déclenchent la poursuite' },
   croissance: { label: 'Assaut différé au retour dans ce type de lieu' },
   expedition: { label: 'Attendre la prochaine entrée sur un site' },
+  territoire: { label: 'Ne poursuit pas hors du territoire du site', hint: 'Lustria 85 l.27, l.33' },
+  releve: { label: 'Une autre réponse après une défaite', hint: 'Lustria 85 l.51' },
 }), {
   raison: 'Seule l’activité de poursuite déclare les prises qui la déclenchent et le moment où elle doit être résolue.',
   ticket: 6505,

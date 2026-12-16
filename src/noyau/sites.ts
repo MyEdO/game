@@ -1,8 +1,9 @@
 /**
  * LES SITES À FOUILLER — l'entrée du groupe sur un site, la visite d'une compagnie de l'IA en expédition, la rangée de la
  * table des sites (`sites.json`) que désigne son dé ou sa destination connue, les fouilles que la rangée offre (des
- * Activités, issue par `appliquerIssueActivite`) et les conséquences qu'emporte la prise d'un objet (`trappings.json`,
- * `consequences`). Lustria 84 l.9-51 ; Lustria 85 l.23-51 ; MyEdO/game#7014.
+ * Activités, issue par `appliquerIssueActivite`), les conséquences qu'emporte la prise d'un objet (`trappings.json`,
+ * `consequences`) et le grief qu'il porte (`ItemInstance.grief`), d'où se dérivent les poursuites en scène du groupe.
+ * Lustria 84 l.9-51 ; Lustria 85 l.23-51 ; MyEdO/game#7014, MyEdO/game#6501.
  */
 import { categorieDeLaNiche, activityStakeRef, dataLabel, deDesSites, findTrappingById, flowStakeRef, rangeesDesSites, tableDesSites } from '../data';
 import { DATASET_DE_LA_CATEGORIE, type CleDeDataset } from '../data/schemas/_cles-de-dataset.generated';
@@ -14,18 +15,19 @@ import { entreeDeDonnee } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { findTableEntry, tableOuverte } from '../engine/tables';
 import type { EchecSansJet } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import type { Combatant, GriefDeLObjet } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite } from './activityIssue';
 import type { TableStepDef } from './cascade';
-import { cloturer, comptePorteursDeSuite, ecrireLeDrapeau, MAIN_RENDUE } from './combatEffects';
+import { cloturer, comptePorteursDeSuite, MAIN_RENDUE } from './combatEffects';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
 import type { VoyageursDuTrajet } from './travelFlow';
-import { avecLaCompagnie, membresDebout, porteurDuFlow } from './compagnies';
-import { conditionCtxDe } from './bourseFlow';
+import { avecLaCompagnie, membresDebout, placeDuHeros, porteurDuFlow } from './compagnies';
+import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
+import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './monde/flow';
@@ -47,10 +49,9 @@ export interface EtatDuSite {
   rangee: string;
   surPiste: boolean;
   closes: string[];
-  /** Défenses de cette visite et poursuites qui commenceront à la prochaine entrée. */
+  /** Défenses de cette visite. */
   vague?: number;
   voieLibre?: boolean;
-  differees?: string[];
 }
 
 const FICHIER_DES_SITES = 'sites.json';
@@ -102,7 +103,7 @@ function refusDeChangerDeSite(s: Jeu): string | null {
 // Le maître vaincu laisse passer le groupe pour cette fouille. Les vagues suivantes reviennent
 // à la défense déclarée par la rangée. MyEdO/game#6505
 const MAITRE_VAINCU = '__maitreDuSiteVaincu';
-type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'poursuites' | 'flags' | 'sitesVisites'> & EtatDuLieuDuGroupe;
+type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'battle' | 'possessions' | 'flags' | 'sitesVisites'> & EtatDuLieuDuGroupe;
 
 /** Le site du lieu `ici`, par défaut celui du groupe (`lieuDuGroupe`) : sa rangée, connue par l'auteur (`MapPlace.site`)
  *  ou découverte au cours d'une visite antérieure du groupe ou d'une compagnie (`sitesVisites`), sa piste et ses fouilles
@@ -141,14 +142,26 @@ export function siteAFouiller(s: Pick<EtatDeJeu, 'sitesVisites'> & EtatDuLieuDuG
   return ici.rangee === undefined || fouillesOffertes(ici, garanti(rangeeParId(ici.rangee), ici.rangee, 'rangée du site')).length > 0;
 }
 
-/** Une poursuite immédiate reste sur le site. Les autres suivent la compagnie jusqu'à une nouvelle
- *  expédition ou une colonie, même après une traversée. Lustria 85 l.27-51 */
+/** Le grief `grief` se poursuit-il en scène, là où se tient le groupe : une poursuite de croissance, au lieu de ce type de
+ *  croissance ; d'expédition, sur un site, sorti de celui de la prise (`parti`) ; sinon, sur le site de la prise.
+ *  Lustria 85 l.27-51 */
+function enScene(s: EtatDeFouille, grief: GriefDeLObjet): boolean {
+  const poursuite = activityById(grief.poursuite)?.poursuite;
+  if (poursuite?.croissance) return lieuDuGroupe(s)?.croissance?.id === poursuite.croissance.id;
+  if (!s.site) return false;
+  return poursuite?.expedition ? grief.parti === true : s.site.lieu === grief.site;
+}
+
+/** Les griefs que détient le groupe (`griefsDuMonde`) et que rien n'a encore répondus (`levees`). MyEdO/game#6501 */
+const griefsSansReponseDuGroupe = (s: EtatDeFouille): GriefDetenu[] =>
+  griefsDuMonde(s).filter((g) => g.compagnie === s.compagnieDuGroupe && !g.grief.levees);
+
+/** Les poursuites en scène du groupe : l'activité de chaque grief sans réponse qu'il détient
+ *  (`griefsSansReponseDuGroupe`) et qui se poursuit là où il se tient (`enScene`), chacune une fois. Lustria 85 l.27-51 ;
+ *  MyEdO/game#6501 */
 function poursuivants(s: EtatDeFouille): ActivityDef[] {
-  return s.poursuites.flatMap((id) => {
-    const def = activityById(id);
-    const cible = def?.poursuite?.croissance;
-    return def?.poursuite && (cible ? lieuDuGroupe(s)?.croissance?.id === cible.id : !!s.site) ? [def] : [];
-  });
+  const ids = new Set(griefsSansReponseDuGroupe(s).flatMap(({ grief }) => (enScene(s, grief) ? [grief.poursuite] : [])));
+  return [...ids].map((id) => garanti(activityById(id), id, 'activité de poursuite'));
 }
 
 /** Plusieurs approches d'une même vague sont des alternatives. La dernière vague tient le site ensuite. */
@@ -196,23 +209,45 @@ function poserLeSite(get: Get, set: Set, rangee: string, surPiste: boolean): App
   return [entreeDeDonnee({ category: categorieDesRangees(), id: rangee })];
 }
 
+/** Chaque objet reçu par le héros `heros` depuis les uids `avant` (patron de `ecrireLesPorteurs`), dont le trapping est
+ *  une prise d'une activité de poursuite de la rangée `rangee`, reçoit son grief : sa puissance lésée (`leseDuSite`), la
+ *  première de ces activités, le lieu du site `lieu` et la minute `depuis`. Lustria 85 l.23-51 ; MyEdO/game#6501 */
+function poserLesGriefs(get: Get, set: Set, heros: string, avant: ReadonlySet<string>, rangee: RangeeDeSite, lieu: IdDeLieu | undefined, depuis: number): void {
+  const poursuites = rangee.fouilles.flatMap((id) => {
+    const def = activityById(id);
+    return def?.poursuite ? [{ id, prises: def.poursuite.prises }] : [];
+  });
+  const lese = lieu === undefined ? undefined : leseDuSite(get(), lieu);
+  const griefDe = (trapping: string | undefined): GriefDeLObjet | undefined => {
+    const poursuite = poursuites.find((p) => p.prises.some((objet) => objet === trapping));
+    return poursuite && { ...(lese ? { lese } : {}), poursuite: poursuite.id, ...(lieu ? { site: lieu } : {}), depuis };
+  };
+  const recus = (placeDuHeros(get(), heros)?.heros.items ?? []).filter((i) => !avant.has(i.uid) && griefDe(i.trappingId));
+  if (!recus.length) return;
+  const uids = new Set(recus.map((i) => i.uid));
+  set(ecrireLesPorteurs(get(), { [heros]: (items) => items.map((i) => (uids.has(i.uid) ? { ...i, grief: griefDe(i.trappingId)! } : i)) }, get().catalogue));
+}
+
 /** Applique au héros l'issue de sa fouille (`appliquerIssueActivite`) et retouche ses voyageurs (`touchActors`), close une
- *  fouille non répétable à sa première trouvaille (#5274 A11) et dit chaque conséquence qu'un objet reçu déclenche
- *  (`consequences` de l'objet), une fois chez le porteur du héros (`ecrireLeDrapeau`) (Lustria 85 l.23-51 ; #5274 A3).
- *  Les voyageurs sont ceux du héros (`porteurDuFlow`) : le groupe, dont le site ouvert, la vague et les poursuites
+ *  fouille non répétable à sa première trouvaille (#5274 A11), dit une fois chaque conséquence qu'un objet reçu déclenche
+ *  (`consequences` de l'objet) et pose le grief de chaque prise (`poserLesGriefs`) (Lustria 85 l.23-51 ; #5274 A3 ;
+ *  MyEdO/game#6501). Une poursuite résolue, réussie ou non, répond aux griefs sans réponse de son activité que détient le
+ *  groupe (`levees`). Les voyageurs sont ceux du héros (`porteurDuFlow`) : le groupe, dont le site ouvert et la vague
  *  avancent ; ou une compagnie de l'IA en visite, dont la défense franchie mène à une fouille (`tenterAuSite`) et la
- *  fouille ou la défense manquée finissent la visite (`finirLaVisite`), sans poursuite (MyEdO/game#7014).
- *  Rend ce qu'elle a appliqué. */
+ *  fouille ou la défense manquée finissent la visite (`finirLaVisite`) (MyEdO/game#7014). Rend ce qu'elle a appliqué. */
 function resoudreLaFouille(
   get: Get, set: Set, hero: Combatant, def: ActivityDef, spec: TravelActivitySpec,
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
 ): Applique {
+  const avant = new Set((hero.items ?? []).map((i) => i.uid));
+  const depuis = get().gameTime;
   const { applique } = appliquerIssueActivite(get, hero, def, spec, roll);
   set(touchActors(get()));
   const voyageurs: VoyageursDuTrajet = porteurDuFlow(get(), hero.id) ?? 'groupe';
   if (def.poursuite) {
     // L'échec est payé par l'issue de l'Activité. La compagnie n'est jamais bloquée sur un Test impossible.
-    set({ poursuites: get().poursuites.filter((id) => id !== def.id) });
+    const repondus = griefsSansReponseDuGroupe(get()).filter(({ grief }) => grief.poursuite === def.id);
+    set(patchDesGriefs(get(), repondus, (g) => ({ ...g, levees: (g.levees ?? 0) + 1 }), get().catalogue));
     return applique;
   }
   const { etat, rangee } = garanti(rangeeEnCours(get(), voyageurs), def.id, 'site de la fouille');
@@ -233,18 +268,10 @@ function resoudreLaFouille(
       delete site.voieLibre;
       site.vague = (etat.vague ?? 1) + 1;
     }
-    const poursuites = new Set(get().poursuites);
-    for (const id of rangee.fouilles) {
-      const poursuite = activityById(id)?.poursuite;
-      if (!poursuite?.prises.some((objet) => prises.has(objet))) continue;
-      if (poursuite.expedition) site.differees = [...new Set([...(site.differees ?? []), id])];
-      else poursuites.add(id);
-    }
-    set({ site, poursuites: [...poursuites] });
+    set({ site });
   }
-  const { flags } = conditionCtxDe(get(), voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie);
-  const declenchees = [...new Set([...prises].flatMap((id) => findTrappingById(id)?.consequences ?? []))].filter((id) => !flags[id]);
-  for (const id of declenchees) ecrireLeDrapeau(get, set, hero.id, id, true);
+  poserLesGriefs(get, set, hero.id, avant, rangee, etat.lieu, depuis);
+  const declenchees = [...new Set([...prises].flatMap((id) => findTrappingById(id)?.consequences ?? []))];
   if (voyageurs !== 'groupe') finirLaVisite(set, voyageurs.compagnie, site);
   return [...applique, ...declenchees.map((id) => entreeDeDonnee({ category: 'regles', id }))];
 }
@@ -368,11 +395,13 @@ export function creerActionsDesSites(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const { site, sitesVisites } = get();
       if (!site) return;
-      const { lieu, rangee, surPiste, closes, differees } = site;
+      const { lieu, rangee, surPiste, closes } = site;
+      const partis = griefsSansReponseDuGroupe(get()).filter(({ grief }) => !grief.parti && activityById(grief.poursuite)?.poursuite?.expedition);
       set({
         ...(get().flags[MAITRE_VAINCU] ? { flags: { ...get().flags, [MAITRE_VAINCU]: false } } : {}),
-        site: null, poursuites: [...new Set([...get().poursuites, ...(differees ?? [])])],
+        site: null,
         ...(lieu ? { sitesVisites: { ...sitesVisites, [lieu]: { lieu, rangee, surPiste, closes } } } : {}),
+        ...patchDesGriefs(get(), partis, (g) => ({ ...g, parti: true }), get().catalogue),
       });
     },
     fouillerLeSite: (heros, fouille) => {

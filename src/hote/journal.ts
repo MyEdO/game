@@ -307,7 +307,9 @@ function texteDuTour(f: FaitDuTour): string {
     case 'dissolution':
       return 'lieu' in f ? t('tour.journal.dissolution', { compagnie: f.compagnie.nom, lieu: f.lieu.nom })
         : t('tour.journal.dissolutionEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom });
-    case 'levee': return t('tour.journal.levee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
+    case 'levee':
+      return f.grief ? t('tour.journal.leveePourUnGrief', { compagnie: f.compagnie.nom, lieu: f.lieu.nom, objet: f.grief.objet.nom })
+        : t('tour.journal.levee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'cloture': return t('tour.journal.cloture', { numero: f.numero });
     case 'objectif-rempli': {
       const sujet = { porteur: f.porteur?.nom ?? t('compagnie.duGroupe'), objectif: f.objectif.nom, montant: formatMoney(fromBrass(f.paye)) };
@@ -318,6 +320,8 @@ function texteDuTour(f: FaitDuTour): string {
     case 'expedition-partie': return t('tour.journal.expeditionPartie', { compagnie: f.compagnie.nom, site: f.site.nom });
     case 'expedition-rentree': return t('tour.journal.expeditionRentree', { compagnie: f.compagnie.nom, site: f.site.nom, lieu: f.lieu.nom });
     case 'expedition-perdue': return t('tour.journal.expeditionPerdue', { compagnie: f.compagnie.nom, site: f.site.nom });
+    case 'grief-deplace': return t('tour.journal.griefDeplace', { objet: f.objet.nom, de: f.de.nom, a: f.a.nom });
+    case 'grief-eteint': return t('tour.journal.griefEteint', { objet: f.objet.nom, compagnie: f.compagnie.nom });
   }
 }
 

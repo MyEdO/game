@@ -1,14 +1,14 @@
 /**
  * L'EXPÉDITION D'UNE COMPAGNIE DE L'IA (MyEdO/game#7014) : au but `explorer`, une compagnie pilotée part vers un lieu à
  * site (fait `expedition-partie`, origine son ordre), le visite par la machinerie du site du groupe (`visiterLeSite` :
- * découverte, défense, fouille), son butin chez un membre et ses conséquences dans ses propres drapeaux, sans rien
- * écrire au groupe (drapeaux de la partie, poursuites, horloge, site ouvert), puis rentre à un lieu de sa faction (fait
+ * découverte, défense, fouille), son butin chez un membre, chaque prise portant son grief (MyEdO/game#6501), sans rien
+ * écrire au groupe (griefs, horloge, site ouvert), puis rentre à un lieu de sa faction (fait
  * `expedition-rentree`), ou se perd à sa dissolution (fait `expedition-perdue`). La durée d'une Étape est la règle maison
  * `voyage-etapes-duree`, lue par le devis commun (`devisDeTrajet`). Lustria 83 l.9-11 ; Lustria 84 l.9-51 ;
  * Lustria 85 l.27 ; EDOC 08 l.9.
  *
  * Carte et scènes CONSTRUITES, table des sites de fixture (`sites.testkit.ts`) : la rangée profanée sans défense, dont la
- * fouille sans Test dure un jour et donne deux objets à conséquence, que des poursuites suivent.
+ * fouille sans Test dure un jour et donne trois objets à conséquence, que des poursuites suivent.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
@@ -31,8 +31,9 @@ import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { ordreDeLIA } from './tourDeCampagne';
 import { visiterLeSite } from './sites';
+import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
-import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, poserLaTableDesSites } from './sites.testkit';
+import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites } from './sites.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { ReglageDuTour } from './tourDeCampagne';
@@ -123,10 +124,9 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
       const explorateurs = compagnieParId(s, c)!;
       expect(explorateurs.pilotage?.expedition, 'l’expédition posée, visitée').toEqual({ site: RUINES, fait: partie.rang, visitee: true });
       expect(explorateurs.position?.lieu).toBe(RUINES);
-      expect(objets(effectifDeLaCompagnie(s, c)[0]), 'le butin chez le membre').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele]));
-      expect(explorateurs.flags, 'les conséquences dans les drapeaux de la compagnie').toEqual({ [CONSEQUENCES.or]: true, [CONSEQUENCES.stele]: true });
-      expect(Object.keys(s.flags).filter((k) => (Object.values(CONSEQUENCES) as string[]).includes(k)), 'ni les drapeaux de la partie').toEqual([]);
-      expect(s.poursuites, 'ni les poursuites du groupe').toEqual([]);
+      expect(objets(effectifDeLaCompagnie(s, c)[0]), 'le butin chez le membre').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele, OBJETS.plaque]));
+      expect(griefsDuMonde(s).map((g) => [g.compagnie, g.objet.trappingId, g.grief.poursuite, g.grief.site]), 'chaque prise porte son grief, chez la compagnie')
+        .toEqual([[c, OBJETS.or, FOUILLES.poursuite, RUINES], [c, OBJETS.stele, FOUILLES.assaut, RUINES], [c, OBJETS.plaque, FOUILLES.expedition, RUINES]]);
       expect(s.gameTime, 'ni l’horloge du monde : le tour finit à sa durée').toBe(debut + REGLAGE.duree);
       expect(s.site, 'ni le site ouvert du groupe').toBeNull();
       expect(s.sitesVisites[RUINES], 'la rangée gardée au lieu').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
@@ -281,7 +281,7 @@ const sansDestin = (o: PartieAuGroupe, c: string, jeuOuvert: JeuOuvert): PartieA
 }));
 
 describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', () => {
-  it('la fouille d’un membre de compagnie de l’IA écrit chez sa compagnie et chez lui, jamais chez le groupe', () => {
+  it('la fouille d’un membre de compagnie de l’IA pose ses griefs chez lui, jamais chez le groupe', () => {
     const membre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 }), id: 'r1' };
     const b = ouvrirLeBanc({
       etat: {
@@ -295,16 +295,14 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
     const s = b.getState();
     const compagnie = compagnieParId(s, 'c-ia')!;
     expect({
-      drapeauxDeLaPartie: Object.keys(s.flags).filter((k) => (Object.values(CONSEQUENCES) as string[]).includes(k)),
-      drapeauxDeLaCompagnie: compagnie.flags,
-      poursuitesDuGroupe: s.poursuites,
+      griefsDuGroupe: griefsDuMonde(s).filter((g) => g.compagnie === s.compagnieDuGroupe),
+      griefsDeLaCompagnie: griefsDuMonde(s).map((g) => [g.compagnie, g.objet.trappingId]),
       siteDuGroupe: s.site,
       horloge: s.gameTime - avant,
       expedition: compagnie.pilotage?.expedition,
     }).toEqual({
-      drapeauxDeLaPartie: [],
-      drapeauxDeLaCompagnie: { [CONSEQUENCES.or]: true, [CONSEQUENCES.stele]: true },
-      poursuitesDuGroupe: [],
+      griefsDuGroupe: [],
+      griefsDeLaCompagnie: [['c-ia', OBJETS.or], ['c-ia', OBJETS.stele], ['c-ia', OBJETS.plaque]],
       siteDuGroupe: null,
       horloge: 0,
       expedition: { site: RUINES, fait: 0, visitee: true },

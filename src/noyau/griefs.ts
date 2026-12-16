@@ -1,0 +1,99 @@
+/**
+ * LES GRIEFS DU MONDE (MyEdO/game#6501) : ce qu'on prend à un site porte son grief sur l'instance de l'objet
+ * (`ItemInstance.grief`), sans registre à côté ; ce module en est la seule lecture : qui le détient, la puissance qu'un
+ * site lèse, si le grief est dans sa portée, qui il fait réclamer, et ce qu'un changement de détenteur en dit au journal.
+ * Lustria 85 l.23-51.
+ */
+import type { GriefDeLObjet, ItemInstance } from '../engine/types';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { Jeu } from './etat';
+import type { IdDeCompagnie } from './designations';
+import { activityById } from '../engine/activities';
+import { tenantDe } from '../engine/factions';
+import { compagnieDeLaPlace, compagnieDeLaPossession, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
+import { dansLaRegion, ouSeTient, regionDe } from './worldMap';
+
+/** Ce que parcourt la lecture des griefs : les porteurs du monde et les compagnies de leurs places. */
+type EtatDesPorteurs = Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possessions' | 'compagnieDuGroupe'>;
+
+/** Un objet du monde : l'instance, l'id de son porteur (combattant ou possession) et la compagnie qui le détient. */
+interface ObjetDuMonde { objet: ItemInstance; porteur: string; compagnie?: IdDeCompagnie }
+
+/** Un grief détenu : l'objet qui le porte, son grief, son porteur et la compagnie qui le détient (absente : personne). */
+export type GriefDetenu = ObjetDuMonde & { grief: GriefDeLObjet };
+
+/** Chaque objet porté dans `s`, une fois par uid, dans l'ordre de priorité de `porteurDeLObjet` : les combattants de la
+ *  bataille, les héros placés (`herosPlaces`, morts compris), puis les possessions. La compagnie qui le DÉTIENT : celle de
+ *  la place du héros (`compagnieDeLaPlace`), ou celle du propriétaire d'une possession, où qu'elle se trouve
+ *  (`compagnieDeLaPossession`), charrette remisée comprise. Lustria 85 l.51 */
+function objetsDuMonde(s: EtatDesPorteurs): ObjetDuMonde[] {
+  const vus = new Set<string>();
+  const objets: ObjetDuMonde[] = [];
+  const parcourir = (porteur: string, items: readonly ItemInstance[] | undefined, compagnie: IdDeCompagnie | undefined) => {
+    for (const objet of items ?? []) {
+      if (vus.has(objet.uid)) continue;
+      vus.add(objet.uid);
+      objets.push({ objet, porteur, ...(compagnie === undefined ? {} : { compagnie }) });
+    }
+  };
+  for (const c of [...(s.battle?.combatants ?? []), ...herosPlaces(s)]) {
+    const place = placeDuHeros(s, c.id);
+    parcourir(c.id, c.items, place && compagnieDeLaPlace(s, place));
+  }
+  for (const p of s.possessions) parcourir(p.uid, p.items, compagnieDeLaPossession(s, p));
+  return objets;
+}
+
+/** Les griefs du monde `s` : chaque objet porté (`objetsDuMonde`) qui en a un. Un objet au sol n'en est pas : son grief
+ *  dort jusqu'à ce qu'on le ramasse. PUR. */
+export function griefsDuMonde(s: EtatDesPorteurs): GriefDetenu[] {
+  return objetsDuMonde(s).flatMap((o) => (o.objet.grief ? [{ ...o, grief: o.objet.grief }] : []));
+}
+
+/** La puissance lésée par une prise au lieu `lieu` : la première faction présente dans la région du lieu (`regionDe`,
+ *  `Region.presences`), sinon la faction qui tient le lieu (`tenantDe`) ; `undefined` sans l'une ni l'autre. PUR.
+ *  Lustria 85 l.5, l.27 */
+export function leseDuSite(s: Pick<Jeu, 'worldMap' | 'tenants'>, lieu: IdDeLieu): Id<'faction'> | undefined {
+  const tenant = tenantDe(s, { lieu });
+  return regionDe(s.worldMap, { lieu })?.presences?.[0] ?? (tenant && 'faction' in tenant ? tenant.faction.id : undefined);
+}
+
+/** Le grief détenu `g` est-il dans sa portée : son activité de poursuite ne s'arrête pas au territoire
+ *  (`poursuite.territoire`), ou la compagnie qui le détient se tient (`ouSeTient`) dans la région du site de la prise
+ *  (`regionDe`, `dansLaRegion`). Hors de sa portée, le grief dort. PUR. Lustria 85 l.27, l.33 */
+export function dansSaPortee(s: Pick<Jeu, 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, g: GriefDetenu): boolean {
+  if (!activityById(g.grief.poursuite)?.poursuite?.territoire) return true;
+  const territoire = g.grief.site === undefined ? undefined : regionDe(s.worldMap, { lieu: g.grief.site });
+  return territoire !== undefined && g.compagnie !== undefined && dansLaRegion(s.worldMap, territoire.id, regionDe(s.worldMap, ouSeTient(s, g.compagnie)));
+}
+
+/** La réclamation du monde `s` : la faction `faction` réclame-t-elle à la compagnie `compagnie` un objet qu'elle détient,
+ *  dont le grief, dans sa portée (`dansSaPortee`), la désigne lésée. Seule lecture de l'hostilité née d'un grief.
+ *  Étendue : toute la faction lésée contre la seule compagnie détentrice, valeur maison MyEdO/game#6501. PUR. */
+export function reclame(s: EtatDesPorteurs & Parameters<typeof dansSaPortee>[0]): (faction: Id<'faction'>, compagnie: IdDeCompagnie) => boolean {
+  const lesees = new Map<IdDeCompagnie, Set<Id<'faction'>>>();
+  for (const g of griefsDuMonde(s)) {
+    if (g.grief.lese === undefined || g.compagnie === undefined || !dansSaPortee(s, g)) continue;
+    lesees.set(g.compagnie, new Set([...(lesees.get(g.compagnie) ?? []), g.grief.lese]));
+  }
+  return (faction, compagnie) => lesees.get(compagnie)?.has(faction) ?? false;
+}
+
+/** Les faits du tour qu'un changement de `avant` à `apres` dit des griefs, sous un tour en cours seulement : `grief-deplace`
+ *  pour chaque objet dont le grief passe d'une compagnie qui le détient à une autre, `grief-eteint` pour chaque objet
+ *  dont le grief s'est effacé (rendu à sa puissance lésée) ; rien pour un objet qui arrive du sol ou y part. Lu par le
+ *  transfert (`patchDuTransfert`) et le passage d'un héros d'une compagnie à une autre (`transfererLeReserviste`). PUR. */
+export function faitsDesGriefs(avant: EtatDesPorteurs & Pick<Jeu, 'tourDeCampagne'>, apres: EtatDesPorteurs): EntreeDuJournal[] {
+  const numero = avant.tourDeCampagne?.numero;
+  if (numero === undefined) return [];
+  const ensuite = new Map(objetsDuMonde(apres).map((o) => [o.objet.uid, o]));
+  return griefsDuMonde(avant).flatMap(({ objet, compagnie: de }): EntreeDuJournal[] => {
+    const suite = ensuite.get(objet.uid);
+    if (de === undefined || suite?.compagnie === undefined) return [];
+    const designe = { id: objet.uid, nom: objet.label };
+    if (!suite.objet.grief) return [{ sorte: 'tour', fait: { genre: 'grief-eteint', numero, objet: designe, compagnie: designeLaCompagnie(apres, suite.compagnie) } }];
+    return suite.compagnie === de ? [] : [{ sorte: 'tour', fait: { genre: 'grief-deplace', numero, objet: designe, de: designeLaCompagnie(avant, de), a: designeLaCompagnie(apres, suite.compagnie) } }];
+  });
+}

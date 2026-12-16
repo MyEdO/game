@@ -298,29 +298,49 @@ const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compag
  *  au site déclaré sur la carte, même lorsque celui-ci n'imposait pas de rangée. Lustria 84 l.9-11, l.44 */
 const siteEnPartieSchema = z.strictObject({
   lieu: z.string().optional(), rangee: z.string(), surPiste: z.boolean(), closes: z.array(z.string()),
-  vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional(), differees: z.array(z.string()).optional(),
+  vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional(),
 });
 
 function sitesRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
-  if (!Array.isArray(data.poursuites) || new Set(data.poursuites).size !== data.poursuites.length
-    || data.poursuites.some((id) => !entreeDe('activities', id, cat)?.poursuite)) return true;
   const valide = (site: unknown, id?: string) => {
     const lecture = siteEnPartieSchema.safeParse(site);
     if (!lecture.success) return false;
     const { lieu, rangee, surPiste, closes } = lecture.data;
     const def = entreeDe('citesTemples', rangee, cat);
     if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return false;
-    const { voieLibre, vague, differees } = lecture.data;
-    if (id !== undefined && (lieu !== id || voieLibre || vague || differees)) return false;
+    const { voieLibre, vague } = lecture.data;
+    if (id !== undefined && (lieu !== id || voieLibre || vague)) return false;
     if (voieLibre && !def.fouilles.some((f) => vague !== undefined && entreeDe('activities', f, cat)?.defense === vague)) return false;
-    if (differees && (new Set(differees).size !== differees.length
-      || differees.some((f) => !def.fouilles.some((x) => x === f) || !entreeDe('activities', f, cat)?.poursuite?.expedition))) return false;
     if (lieu === undefined) return true;
     const pose = data.worldMap?.places.find((p) => p.id === lieu)?.site;
     return !!pose && (pose.rangee === undefined || pose.rangee === rangee) && (pose.surPiste ?? false) === surPiste;
   };
   return (data.site != null && !valide(data.site))
     || Object.entries(data.sitesVisites ?? {}).some(([id, site]) => !valide(site, id));
+}
+
+/** Le grief d'un objet (`ItemInstance.grief`) à la frontière de la save. MyEdO/game#6501 */
+const griefSchema = z.strictObject({
+  lese: z.string().optional(), poursuite: z.string(), site: z.string().optional(), depuis: z.number(), parti: z.literal(true).optional(),
+  levees: z.int().nonnegative().optional(),
+});
+
+/** Un grief que porte un objet d'un combattant ou d'une possession de `data` est-il refusé : par sa porte
+ *  (`griefSchema`), une puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de
+ *  l'état ? Lustria 85 l.23-51 ; MyEdO/game#6501 */
+function griefsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
+  const portes: Combatant[] = [];
+  combattantsReecrits(data, (c) => {
+    portes.push(c);
+    return c;
+  }, () => true);
+  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items)];
+  return objets.some(({ grief }) => {
+    if (grief === undefined) return false;
+    const lu = griefSchema.safeParse(grief);
+    return !lu.success || (lu.data.lese !== undefined && !entreeDe('factions', lu.data.lese, cat)) || !entreeDe('activities', lu.data.poursuite, cat)?.poursuite
+      || (lu.data.site !== undefined && !data.worldMap?.places.some((p) => p.id === lu.data.site));
+  });
 }
 
 /** Un lot du fret d'un lieu (`EtatDeJeu.fretDesLieux`) à la frontière de la save : sa marchandise, jugée sous le
@@ -448,15 +468,18 @@ const tourDeCampagneSchema = z.strictObject({
 }).nullable();
 
 /** L'archive des faits du tour (`EtatDeJeu.faitsDuTour`) à la frontière de la save : chaque fait à son rang entier, d'un genre
- *  de `FaitDuTour`, à son numéro de tour, et à une `origine` entière sur un départ, une arrivée, une issue et
- *  les trois faits d'une expédition, sur eux seuls. MyEdO/game#7008, MyEdO/game#7014 */
+ *  de `FaitDuTour`, à son numéro de tour, à une `origine` entière sur un départ, une arrivée, une issue et
+ *  les trois faits d'une expédition, sur eux seuls, et au grief qui cause une levée, sur elle seule. MyEdO/game#7008,
+ *  MyEdO/game#7014, MyEdO/game#6501 */
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
-  }).refine(({ genre, origine }) => (origine !== undefined) === ['depart', 'arrivee', 'issue', 'expedition-partie', 'expedition-rentree', 'expedition-perdue'].includes(genre)),
+    grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),
+  }).refine(({ genre, origine }) => (origine !== undefined) === ['depart', 'arrivee', 'issue', 'expedition-partie', 'expedition-rentree', 'expedition-perdue'].includes(genre))
+    .refine(({ genre, grief }) => grief === undefined || genre === 'levee'),
 }));
 
 /** Le tour de campagne de `data` est-il refusé : l'archive de ses faits (`faitsDuTourSchema`) à rangs non strictement
@@ -524,7 +547,8 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
  *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
- *  l'archive des faits du tour (MyEdO/game#7014), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  l'archive des faits du tour (MyEdO/game#7014), le grief d'un objet (`griefsRefuses`) ou celui qui a levé une compagnie
+ *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -542,7 +566,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat)
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || griefsRefuses(data, cat)
     || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
@@ -567,6 +591,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     const expedition = compagnie.pilotage?.expedition;
     if (expedition !== undefined && (!z.strictObject({ site: z.string(), fait: z.int().nonnegative(), visitee: z.literal(true).optional() }).safeParse(expedition).success
       || !resolu({ lieu: expedition.site }) || !data.faitsDuTour.some(({ rang }) => rang === expedition.fait))) return true;
+    const grief = compagnie.pilotage?.grief;
+    if (grief !== undefined && !z.strictObject({ objet: z.string().min(1) }).safeParse(grief).success) return true;
     for (const membre of compagnie.reserve) {
       const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
       if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)

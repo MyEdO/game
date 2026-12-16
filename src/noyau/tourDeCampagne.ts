@@ -28,6 +28,9 @@ import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
+import { activityById } from '../engine/activities';
+import { dansSaPortee, griefsDuMonde, reclame } from './griefs';
+import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
 import {
@@ -77,7 +80,7 @@ import { fateSaveOrDie } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
-import { entreeDe, entreeOfferteDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Scene } from './monde/scene';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, ou voyager par la route `route` vers le lieu `vers` au mode
@@ -121,16 +124,29 @@ export interface TourDeCampagne {
  *  en semaines du calendrier (`rythme`, `DureeEnJours`), et le plafond des compagnies de la faction (`plafond`). MyEdO/game#5959 */
 export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: DureeEnJours; plafond: number }
 
+/** La réponse à un grief : le profil (`profil`) et le libellé (`label`) de la compagnie que lève sa puissance lésée.
+ *  MyEdO/game#6501 */
+export interface ReponseAuGrief { profil: IdDeProfil; label: string }
+
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
- *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`), et la levée de
- *  chaque faction qui en a une (`levees`, MyEdO/game#5959). Une rencontre en chemin se joue au combat de sa
+ *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`), la levée de
+ *  chaque faction qui en a une (`levees`, MyEdO/game#5959) et la réponse que lève la puissance lésée par un grief, par
+ *  activité de poursuite (`reponses`, MyEdO/game#6501). Une rencontre en chemin se joue au combat de sa
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
  *  MyEdO/game#7010 */
-export interface ReglageDuTour { duree: number | { semaines: number }; rencontre: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>>; rencontres: 'jouees' | 'resumees' }
+export interface ReglageDuTour {
+  duree: number | { semaines: number };
+  rencontre: string;
+  levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>>;
+  reponses?: Partial<Record<Id<'activity'>, ReponseAuGrief>>;
+  rencontres: 'jouees' | 'resumees';
+}
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
 const leveesDu = (r: ReglageDuTour) => Object.entries(r.levees ?? {}) as [Id<'faction'>, LeveeDeFaction][];
+/** Les réponses du réglage `r`, activité de poursuite par activité, dans leur ordre de déclaration. */
+const reponsesDu = (r: ReglageDuTour) => Object.entries(r.reponses ?? {}) as [Id<'activity'>, ReponseAuGrief][];
 
 /** La durée du réglage `r` en minutes, la semaine à celle du catalogue `cat` (`minutesParSemaine`). */
 const dureeDuTour = (r: ReglageDuTour, cat: Catalogue): number =>
@@ -149,7 +165,8 @@ export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCamp
  *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082) ou qui porte un billet d'auteur à
  *  `suite` non vide, qu'une compagnie, partie route par route, ne tient pas (MyEdO/game#5894), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas, ou d'un rythme ou d'un plafond non entier ou nul
- *  (MyEdO/game#5959) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
+ *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
+ *  déclare pas (MyEdO/game#6501) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
 export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): string | null {
   const entier = (n: number) => Number.isInteger(n) && n > 0;
@@ -161,6 +178,10 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.leveeProfilInconnu', { faction, profil });
     if (!entier(rythme)) return t('tour.reglage.leveeRythme', { faction, rythme });
     if (!entier(plafond)) return t('tour.reglage.leveePlafond', { faction, plafond });
+  }
+  for (const [activite, { profil }] of reponsesDu(r)) {
+    if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return t('tour.reglage.reponseActiviteInconnue', { activite });
+    if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.reponseProfilInconnu', { activite, profil });
   }
   const porte = (doc: Scene, rencontre: string) => doc.encounters?.some((e) => e.id === rencontre && e.adversaire !== undefined);
   for (const route of s.worldMap?.routes ?? []) {
@@ -234,16 +255,27 @@ const tenuParSaFaction = (s: Jeu, faction: Id<'faction'> | undefined, lieu: IdDe
 const preneusesAuLieu = (s: Jeu, lieu: IdDeLieu): Compagnie[] =>
   s.compagnies.filter((c) => c.position?.lieu === lieu && enLice(s, c) && c.pilotage?.expedition?.site !== lieu);
 
-/** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou tenu par une faction qui lui
- *  est hostile (`factionsHostiles`), et aucune compagnie d'une autre faction qui ne lui est pas hostile ne s'y tient pour
- *  le prendre (`preneusesAuLieu`) ; sans faction, tout lieu l'est. Lu par le but `conquerir` (`CANDIDATS`) et la prise
- *  sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958, MyEdO/game#7014 */
+/** Le lieu `lieu` est-il hostile à la faction `faction` : tenu par une faction qui lui est hostile (`tenantDe`,
+ *  `factionsHostiles`), ou une compagnie s'y tient à qui elle réclame un objet (`reclame`). Seule lecture de l'hostilité
+ *  d'un lieu, avec `hostilite` pour deux compagnies. PUR. MyEdO/game#6501 */
+function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
+  const tenant = tenantDe(s, { lieu });
+  const reclamee = reclame(s);
+  return (tenant !== null && 'faction' in tenant && factionsHostiles({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id))
+    || s.compagnies.some((c) => c.position?.lieu === lieu && reclamee(faction, c.id));
+}
+
+/** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou hostile à elle
+ *  (`hostileAuLieu`), et aucune compagnie d'une autre faction qui ne lui est pas hostile (`factionsHostiles`) et à qui
+ *  elle ne réclame rien (`reclame`) ne s'y tient pour le prendre (`preneusesAuLieu`) ; sans faction, tout lieu l'est. Lu
+ *  par le but `conquerir` (`CANDIDATS`) et la prise sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958,
+ *  MyEdO/game#7014, MyEdO/game#6501 */
 function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean {
   if (faction === undefined) return true;
   const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
-  const tenant = tenantDe(s, { lieu });
-  return (tenant === null || ('faction' in tenant && factionsHostiles(monde, faction, tenant.faction.id)))
-    && preneusesAuLieu(s, lieu).every((c) => c.faction === undefined || c.faction === faction || factionsHostiles(monde, faction, c.faction));
+  const reclamee = reclame(s);
+  return (tenantDe(s, { lieu }) === null || hostileAuLieu(s, faction, lieu))
+    && preneusesAuLieu(s, lieu).every((c) => c.faction === undefined || c.faction === faction || factionsHostiles(monde, faction, c.faction) || reclamee(faction, c.id));
 }
 
 /** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : chaque
@@ -429,11 +461,20 @@ const VALEURS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, forces: ReadonlyMap<
   replier: () => 1,
 };
 
-/** Le lieu `lieu` est-il tenu par une faction hostile à la faction `faction` (`tenantDe`, `factionsHostiles`) ; sans
- *  faction, aucun ne l'est. Lu par l'abri du vaincu (`ordreDeLIA`). MyEdO/game#6081 */
-function tenuParUnHostile(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean {
-  const tenant = tenantDe(s, { lieu });
-  return faction !== undefined && tenant !== null && 'faction' in tenant && factionsHostiles({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id);
+/** Le lieu `lieu` est-il hostile à la faction `faction` (`hostileAuLieu`) ; sans faction, aucun ne l'est. Lu par l'abri
+ *  du vaincu (`ordreDeLIA`). MyEdO/game#6081, MyEdO/game#6501 */
+const tenuParUnHostile = (s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
+  faction !== undefined && hostileAuLieu(s, faction, lieu);
+
+/** Les lieux que vise la compagnie `c` levée pour un grief (`Compagnie.pilotage.grief`) : celui où se tient la compagnie
+ *  qui détient l'objet, ou le bout de son trajet (comme `forcesHostiles`), tant que le grief vit, détenu, dans sa portée
+ *  (`dansSaPortee`) et désigne lésée la faction de `c` ; `undefined` : aucun motif actif. PUR. Lustria 85 l.51 ;
+ *  MyEdO/game#6501 */
+function lieuxDuGrief(s: Jeu, c: Compagnie): IdDeLieu[] | undefined {
+  const uid = c.pilotage?.grief?.objet;
+  const g = uid === undefined ? undefined : griefsDuMonde(s).find((x) => x.objet.uid === uid);
+  if (g?.compagnie === undefined || g.grief.lese !== c.faction || !dansSaPortee(s, g)) return undefined;
+  return [compagnieParId(s, g.compagnie)?.position?.lieu, s.tourDeCampagne?.trajets[g.compagnie]?.vers.lieu].filter((x): x is IdDeLieu => x !== undefined);
 }
 
 /** Le mode où l'IA fait voyager la compagnie `id` par la route `route` depuis `depart`, à l'allure `heuresParJour` : parmi
@@ -462,8 +503,10 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
- *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Aucun dé. PUR.
- *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014 */
+ *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Levée pour un grief au
+ *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise. Aucun dé.
+ *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
+ *  MyEdO/game#6501 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -479,13 +522,16 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   type Chemins = ReturnType<typeof chemins>;
   const forces = forcesHostiles(s, c!);
   const garde = c!.pilotage!.motif;
+  const vises = lieuxDuGrief(s, c!);
+  const candidats = (but: ButDeCampagne, lieux: readonly IdDeLieu[]): IdDeLieu[] =>
+    CANDIDATS[but](s, c!, vises && (but === 'chasser' || but === 'conquerir') ? lieux.filter((l) => vises.includes(l)) : lieux, forces);
   const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>) => {
-    if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && CANDIDATS[garde.but](s, c!, lieux, forces).includes(garde.cible.lieu)) return { motif: garde };
+    if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux).includes(garde.cible.lieu)) return { motif: garde };
     let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
     for (const but of BUTS_DE_CAMPAGNE) {
       const poids = buts[but] ?? 0;
       if (poids <= 0) continue;
-      for (const lieu of CANDIDATS[but](s, c!, lieux, forces)) {
+      for (const lieu of candidats(but, lieux)) {
         const utilite = poids * VALEURS[but](s, c!, forces, lieu) / (1 + distance.get(lieu)! / ordres.portee);
         if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
       }
@@ -520,11 +566,13 @@ const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleD
 const factionsHostiles = (monde: Parameters<typeof attitudeEnvers>[0], a: Id<'faction'>, b: Id<'faction'>): boolean =>
   attitudeEnvers(monde, a, b) === 'hostile' || attitudeEnvers(monde, b, a) === 'hostile';
 
-/** Les compagnies `a` et `b` sont-elles hostiles dans le monde `s` : leurs factions le sont (`factionsHostiles`) ; sans
- *  faction : neutre. PUR. */
+/** Les compagnies `a` et `b` sont-elles hostiles dans le monde `s` : leurs factions le sont (`factionsHostiles`), ou la
+ *  faction de l'une réclame un objet à l'autre (`reclame`), même sans faction ; sinon neutre. PUR. MyEdO/game#6501 */
 function hostilite(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie, b: Compagnie) => boolean {
   const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
-  return (a, b) => a.faction !== undefined && b.faction !== undefined && factionsHostiles(monde, a.faction, b.faction);
+  const reclamee = reclame(s);
+  return (a, b) => (a.faction !== undefined && b.faction !== undefined && factionsHostiles(monde, a.faction, b.faction))
+    || (a.faction !== undefined && reclamee(a.faction, b.id)) || (b.faction !== undefined && reclamee(b.faction, a.id));
 }
 
 /** Les deux camps des compagnies `presentes`, dans leur ordre, parmi celles qui en ont une hostile (`hostiles`) : au
@@ -736,10 +784,15 @@ function deplacer(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu | null)
 const avecLeTour = (set: Set, changer: (tour: TourDeCampagne) => TourDeCampagne): void =>
   set((s: Jeu) => ({ tourDeCampagne: s.tourDeCampagne && changer(s.tourDeCampagne) }));
 
+/** L'objet d'uid `uid` porte-t-il encore son grief, chez un porteur (`griefsDuMonde`) ou au sol (`objetsAuSol`). */
+const griefEnVie = (s: Jeu, uid: string): boolean =>
+  griefsDuMonde(s).some((g) => g.objet.uid === uid) || Object.values(s.objetsAuSol).some((lot) => lot.some((i) => i.uid === uid && i.grief));
+
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet donne le sien par `jouerPourLIA` et le verbe
  *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`), et son motif (`ordreDeLIA`) devient le motif gardé de son
  *  pilotage (`Compagnie.pilotage.motif`), retiré sans motif ; son expédition non visitée dont le motif quitte le site
- *  (`Compagnie.pilotage.expedition`) est retirée, sans fait. MyEdO/game#7013, MyEdO/game#7014 */
+ *  (`Compagnie.pilotage.expedition`) est retirée, sans fait ; le grief qui l'a levée (`Compagnie.pilotage.grief`) est
+ *  retiré quand il s'éteint ou que son objet disparaît (`griefEnVie`). MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501 */
 function donnerLesOrdresDeLIA(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -748,9 +801,9 @@ function donnerLesOrdresDeLIA(get: Get, set: Set): void {
     if (refusDOrdonner(s, id, ordre) !== null) continue;
     jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
     set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
-      const { motif: _garde, expedition, ...pilotage } = c.pilotage!;
+      const { motif: _garde, expedition, grief, ...pilotage } = c.pilotage!;
       const gardee = expedition && (expedition.visitee || motif?.cible.lieu === expedition.site) ? { expedition } : {};
-      return { ...c, pilotage: { ...pilotage, ...gardee, ...(motif ? { motif } : {}) } };
+      return { ...c, pilotage: { ...pilotage, ...gardee, ...(grief && griefEnVie(etat, grief.objet) ? { grief } : {}), ...(motif ? { motif } : {}) } };
     }) }));
   }
 }
@@ -925,8 +978,9 @@ function dissoudreLesCompagniesVideesParLaMort(get: Get, set: Set): void {
 
 /** Le lieu où la faction `faction` lève une compagnie dans le monde `s` : parmi les lieux de la faction
  *  (`lieuDeLaFaction`) où ne se tient aucune compagnie en lice (`enLice`) d'une faction hostile (`factionsHostiles`), celui
- *  où elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places` ; `undefined` sans tel lieu. PUR.
- *  MyEdO/game#5959 */
+ *  où elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places` ; `undefined` sans tel lieu. La seule
+ *  hostilité des factions y compte : la réponse à un grief se lève au site de la prise (`leverLesReponses`). PUR.
+ *  MyEdO/game#5959, MyEdO/game#6501 */
 function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>): IdDeLieu | undefined {
   const monde = { worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) };
   const hostile = (c: Compagnie) => c.faction !== undefined && factionsHostiles(monde, faction, c.faction) && enLice(s, c);
@@ -961,12 +1015,44 @@ function leverLesCompagnies(get: Get, set: Set): void {
   }
 }
 
+/** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui désigne une puissance lésée
+ *  au site de sa prise, dans sa portée (`dansSaPortee`), mûr (`reponse-au-pillage-delai` jours après sa prise), dont
+ *  aucune compagnie en lice (`enLice`) ne porte l'objet pour grief (`Compagnie.pilotage.grief`) et dont les réponses
+ *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, fait lever à sa
+ *  puissance lésée, au site de la prise (`poserUneCompagnie`), la compagnie que le réglage associe à son activité de
+ *  poursuite (`ReglageDuTour.reponses`), qui porte l'objet pour grief ; une réponse de plus au grief, et le fait `levee`,
+ *  le grief pour cause, au journal. Sans réponse au réglage, aucune levée. Lustria 85 l.23-51 ; MyEdO/game#6501 */
+function leverLesReponses(get: Get, set: Set): void {
+  const cat = catalogueDu(get());
+  const delai = regleActive('reponse-au-pillage-delai', cat);
+  if (delai === undefined) return;
+  for (const { objet: { uid } } of griefsDuMonde(get())) {
+    const s = get();
+    const g = garanti(griefsDuMonde(s).find((x) => x.objet.uid === uid), uid, 'grief détenu');
+    const { lese, site, poursuite, depuis, levees = 0 } = g.grief;
+    const reponse = s.reglageDuTour!.reponses?.[poursuite];
+    const def = activityById(poursuite);
+    const releves = def?.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
+    if (!reponse || !def || lese === undefined || site === undefined || g.compagnie === undefined || !dansSaPortee(s, g)
+      || s.gameTime < depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY || levees >= 1 + releves
+      || s.compagnies.some((c) => c.pilotage?.grief?.objet === uid && enLice(s, c))) continue;
+    const id = poserUneCompagnie(get, set, reponse.label, reponse.profil, lese, site);
+    set(patchDesGriefs(get(), [g], (x) => ({ ...x, levees: levees + 1 }), cat));
+    set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, grief: { objet: uid } } })) }));
+    journaliser(get, {
+      genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu: site }),
+      grief: { objet: { id: uid, nom: g.objet.label }, poursuite: { id: poursuite, nom: def.label } },
+    });
+  }
+}
+
 /** Étape 6, la clôture du tour : les compagnies que la mort a vidées dissoutes
- *  (`dissoudreLesCompagniesVideesParLaMort`), puis les levées échues (`leverLesCompagnies`), numéro suivant, début à
- *  `gameTime`, ordres vidés, graine de reprise du tirage. */
+ *  (`dissoudreLesCompagniesVideesParLaMort`), puis les levées échues (`leverLesCompagnies`) et les réponses aux griefs
+ *  (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage. */
 function cloreLeTour(get: Get, set: Set): void {
   dissoudreLesCompagniesVideesParLaMort(get, set);
   leverLesCompagnies(get, set);
+  leverLesReponses(get, set);
   const numero = get().tourDeCampagne!.numero;
   avecLeTour(set, (tour) => ({ ...tour, numero: numero + 1, debut: get().gameTime, graine: battleRng().graine(), ordres: {} }));
   journaliser(get, { genre: 'cloture', numero });
@@ -1180,6 +1266,27 @@ function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour & { rou
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
 }
 
+/** La restitution, à l'issue `issue` de la rencontre `r` : chaque objet que détient une compagnie du camp vaincu, morts
+ *  compris (`griefsDuMonde`), et dont le grief désigne lésée la faction d'une compagnie du camp vainqueur, passe
+ *  (`patchDuTransfert`, qui éteint le grief) au premier membre debout (`membresDebout`) de la première compagnie de cette
+ *  faction qui en a un ; sans lui, rien. Lustria 85 l.51 ; MyEdO/game#6501 */
+function restituer(get: Get, set: Set, r: RencontreDuTour, issue: RapportDeRencontre['issue']): void {
+  const camps = vainqueurEtVaincu(r, issue);
+  if (!camps) return;
+  const [vainqueur, vaincu] = camps;
+  const s = get();
+  const receveur = (faction: Id<'faction'>) => vainqueur.flatMap((id) => (compagnieParId(s, id)?.faction === faction ? membresDebout(s, id) : []))[0];
+  const mouvements = griefsDuMonde(s).flatMap(({ objet, grief, porteur, compagnie }) => {
+    const vers = compagnie !== undefined && vaincu.includes(compagnie) && grief.lese !== undefined ? receveur(grief.lese) : undefined;
+    const de = vers && resolveCarrier(s, porteur);
+    return de ? [{ de: porteur, vers: vers.id, lot: lotDeLObjet(de.kind === 'heros' ? de.hero.items ?? [] : de.possession.items, objet.uid) }] : [];
+  });
+  if (!mouvements.length) return;
+  const { patch, faits } = patchDuTransfert(s, mouvements, catalogueDu(s));
+  set(patch);
+  get().ecrireAuJournal(faits);
+}
+
 /** La règle qui résume une rencontre aux dés du monde (`resumerLaRencontre`), cause de son issue au journal.
  *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
 const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const satisfies EffectSource;
@@ -1189,7 +1296,7 @@ const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'i
 
 /** La suite de l'issue `issue` de la première rencontre en attente de `get`, jouée (`rendreLaRencontre`) ou résumée
  *  (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `morts`
- *  (`journaliserLesMorts`), la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la
+ *  (`journaliserLesMorts`), la restitution des objets réclamés (`restituer`), avant toute dissolution, la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la
  *  prise du lieu d'une rencontre de lieu et le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une
  *  route), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune n'attend plus, la reprise
  *  du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une rencontre de lieu
@@ -1199,6 +1306,7 @@ function suivreLIssue(get: Get, set: Set, issue: RapportDeRencontre['issue'], mo
   const vainqueurs = issue === 'impasse' ? null : rencontre.camps[issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
   journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(cause ? { cause: { entite: cause } } : {}) });
   journaliserLesMorts(get, morts);
+  restituer(get, set, rencontre, issue);
   if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, issue);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) apresLaRencontreDeLieu(get, set, rencontre, issue);
