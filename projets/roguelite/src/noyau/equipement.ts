@@ -64,7 +64,7 @@ const piecesRevetues = (pieces: readonly GabaritDObjet[]): GabaritDObjet[] =>
   pieces.map((p) => ({ ...p, equipped: true }));
 
 /** Les DR qu'un lanceur de Magie des Arcanes perdrait à ses Tests d'Incantation s'il portait les pièces `pieces` à la
- *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 */
+ *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 ; CRB 070 l.143 */
 export function drPerdusSousLesPieces(c: Combatant, pieces: readonly GabaritDObjet[]): number {
   if (!effectiveTalents(c).some((t) => castingKindOf(t.talentId) === 'arcane')) return 0;
   return armourCastDRPenalty(c, piecesRevetues(pieces));

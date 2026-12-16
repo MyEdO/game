@@ -215,10 +215,14 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(membresDeLaCompagnieDuGroupe(apres).map((h) => h.id), 'le mort renvoyé de la compagnie').not.toContain(mort);
     expect(apres.party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
     const bourseDe = (etat: Partie, id: string) => toBrass(totalDesBourses(etat.party.filter((h) => h.id === id)));
+    const vivants = membresDeLaCompagnieDuGroupe(apres);
+    const morts = avant.party.filter((h) => !vivants.some((v) => v.id === h.id)).map((h) => h.id);
+    expect(morts, 'le mort parmi les renvoyés, avec ceux que la bataille a tués').toContain(mort);
     const [preneur, ...autres] = apres.party;
     const parts = autres.map((h) => bourseDe(apres, h.id) - bourseDe(avant, h.id));
-    expect(parts, `sa bourse partagée par tête aux vivants de la compagnie, le reste à ${preneur!.label} qui prend aussi le butin`)
-      .toEqual(autres.map(() => Math.floor(bourseDe(avant, mort) / apres.party.length)));
+    const legs = morts.reduce((n, id) => n + bourseDe(avant, id), 0);
+    expect(parts, `les bourses des morts partagées par tête aux vivants de la compagnie, le reste à ${preneur!.label} qui prend aussi le butin`)
+      .toEqual(autres.map(() => Math.floor(legs / vivants.length)));
     const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 

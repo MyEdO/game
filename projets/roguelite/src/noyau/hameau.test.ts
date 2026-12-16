@@ -13,10 +13,11 @@ import {
   type FlowDeScene,
   type Prix,
 } from './index';
-import { piloterLaPartie } from './partie';
+import { JEU_DU_ROGUELITE, piloterLaPartie } from './partie';
 import { auHameau, ouvrirLeBancDuHameau } from '../../recette/noyau.testkit';
 import { groupeDeTrois } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { humanizeRefus } from './';
 
 const groupe = () => groupeDeTrois(41);
@@ -55,7 +56,7 @@ describe('le comptoir du hameau (op `money` au groupe, `prix` du service)', () =
 
 describe('l’échoppe du hameau (le marchand du noyau à rayon)', () => {
   it('l’achat se paie par la cotisation, va au premier du groupe, et la partie se ferme sans rejouer la validation refusée', () => {
-    const prix = toBrass(prixDAchat('arme-simple', 10)!);
+    const prix = toBrass(prixDAchat('arme-simple', 10, composerLeJeu(JEU_DU_ROGUELITE.composition))!);
     const [acheteur, ...autres] = groupe();
     const riches = aCredit(autres, prix);
     const echoppe = achatALEchoppe({ archetype: 'armurier', rayon: ['arme-simple'], majoration: 10 }, 'arme-simple');

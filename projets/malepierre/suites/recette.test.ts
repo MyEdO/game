@@ -17,6 +17,7 @@ import { semaineCourante } from '../../../src/engine/gages';
 import { dayIndex } from '../../../src/engine/clock';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
+import { infectionsActives } from '../../../src/engine/disease';
 import { brouillonLeve, leverLaBande, leverLaBandeAdverse, ouvrir, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -72,9 +73,9 @@ interface ApresLaBataille {
 
 /** Les cas de l'après-bataille. */
 const APRES_LA_BATAILLE: readonly ApresLaBataille[] = [
-  { graine: 120, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
-  { graine: 138, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
-  { graine: 23, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
+  { graine: 103, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: false },
+  { graine: 159, chefTombe: true, pxDuSolde: [65, 32, 32, 32, 32], destinDepense: false, sequelle: true },
+  { graine: 16, chefTombe: false, pxDuSolde: [50, 25, 25, 25, 25], destinDepense: true, sequelle: true },
 ];
 /** Les effectifs des deux bandes de l'après-bataille. */
 const EFFECTIFS_DE_L_APRES_BATAILLE = [5, 4] as const;
@@ -375,7 +376,8 @@ describe('recette du projet malepierre', () => {
         const aGagesALaVeille = aGages();
         exiger(ouvrirLInterlude(o), 'interlude');
         drainer();
-        expect(bande().map((h) => h.wounds.current), 'CRB 044 l.19').toEqual(bande().map((h) => h.wounds.max));
+        const cat = o.partie.etat().catalogue;
+        expect(bande().map((h) => h.wounds.current), 'CRB 044 l.19 ; CRB 039 l.175').toEqual(bande().map((h) => h.wounds.max - infectionsActives(h, cat)));
         expect(o.partie.etat().interlude?.phase, 'les achats de l’interlude au bourg (CRB 044 l.23)').toBe('achats');
         envoyer({ type: 'fenetreValider', args: ['interlude'] }, 'fin des achats');
         envoyer({ type: 'fenetreValider', args: ['interlude'] }, 'clôture de l’interlude');
