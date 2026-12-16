@@ -14,8 +14,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  * Filets (Le Zoo Impérial p.29, issue #84) : « Si un gobelin réussit une attaque avec son filet, sa
  * cible gagne un État Empêtré. Pour s'en débarrasser, elle doit effectuer un Test de Force Intermédiaire
  * (+0) et obtenir un nombre de DR égal à l'Indice du filet » — Test NON opposé à SEUIL (`escapeThreshold`),
- * ≠ l'Immobilisante générique (LDB 62 l.258, Test OPPOSÉ contre la Force de l'attaquant). Filet lesté (Aux
- * Armes p.95) : même Atout Immobilisante, mais « le filet a une Force de 55 » FIGÉE (≠ Force du porteur).
+ * ≠ l'Immobilisante générique (LDB 62 l.258, Test OPPOSÉ contre la Force de l'attaquant).
  */
 
 const foe = (id: string, over: Partial<Combatant> = {}): Combatant =>
@@ -98,25 +97,6 @@ describe('Filets BARBELÉS (Zoo Impérial p.29) — Dégâts ignorant l’armure
     const w: Weapon = { label: 'Filet barbelé', type: 'distance', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'filet-barbele' }] };
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     expect(empetreOf(tgt)?.struggleDamage).toBe(1);
-  });
-});
-
-describe('Filet lesté (Aux Armes p.95) — Immobilisante à Force FIGÉE (55), ≠ Force du porteur', () => {
-  it('la donnée porte "immobilisante-fixe" (pas la "immobilisante" générique) — évite le double-calcul', () => {
-    const t = findTrappingById('filet-leste')!;
-    expect(t.qualities.map((q) => q.id)).toContain('immobilisante-fixe');
-    expect(t.qualities.map((q) => q.id)).not.toContain('immobilisante');
-  });
-
-  it('à la touche : escapeStrength = 55 FIGÉ, indépendant de la Force de l’attaquant (ici F=90)', () => {
-    const atk = foe('duelliste', { characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 90, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } });
-    const tgt = foe('cible');
-    const get = mountBattle([atk, tgt]);
-    const w: Weapon = { label: 'Filet lesté', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'immobilisante-fixe' }] };
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
-    const cond = empetreOf(tgt);
-    expect(cond?.escapeStrength).toBe(55); // PAS 90 (Force de l’attaquant)
-    expect(cond?.escapeThreshold).toBeUndefined();
   });
 });
 

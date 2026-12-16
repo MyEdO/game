@@ -23,6 +23,7 @@
  * délègue (appliquer une feuille, ouvrir une modale de Test, suspendre, reprendre) vit chez ses hôtes
  * du noyau (`runFlow`, `runCombatFlow`…).
  */
+import type { IndiceTemplate } from './indiceDeLInstance';
 import type { z } from 'zod';
 import type {
   ArbreDeFlow,
@@ -585,12 +586,6 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` oui/non + applier unique) — il n'invente pas de mécanisme.
  */
 export type Flow<E = EffectOp, T = FlowTest, C = number | IndiceTemplate, D = Condition> = ArbreDeFlow<E, T, C, D>;
-
-/** TEMPLATE d'instance du coût d'Avantage d'un `choix` : l'Indice de l'entité PORTEUSE (Taillade 1A/2A,
- *  `AA 08 l.87`), substitué par `withArg` (`noyau/triggeredEffects`) avant exécution. Resté tel quel, le
- *  nœud n'est PAS offert (`resolveFlowChoice`) — jamais un coût 0. */
-export const INDICE_TEMPLATE = '$indice';
-export type IndiceTemplate = typeof INDICE_TEMPLATE;
 
 /** TEMPLATE d'instance d'un champ d'op : l'ARGUMENT de l'entité PORTEUSE (trait Maladie « (peste) » →
  *  `exposeDisease{disease: ARG_TEMPLATE}`), substitué par `withArg` (`noyau/triggeredEffects`) avant

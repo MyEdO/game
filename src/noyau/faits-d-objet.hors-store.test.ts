@@ -100,7 +100,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
     const ulrich = mk('ennemi', 'ulrich', { weapons: [{ ...arme }], pos: { x: 1, y: 0 }, ...over });
     const hilda = mk('heros', 'hilda');
     setBattle([ulrich, hilda]);
-    applyBladeTrap(g, banc.setState, hilda, { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0 }, marge);
+    applyBladeTrap(g, banc.setState, hilda, { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, marge);
     return etapes().find((s) => s.kind === 'issueDuPiegeALame');
   }
   const sur = { cible: 'ulrich', camp: 'hostile' } as const;
@@ -125,7 +125,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
   it('gantelet verrouillé, second Piège-lame dans la retenue : la lame tombe, aucune retenue reposée', () => {
     pieger(5, epee, gantelet());
     advanceCascade(g, banc.setState);
-    applyBladeTrap(g, banc.setState, mk('heros', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0 }, 5);
+    applyBladeTrap(g, banc.setState, mk('heros', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 5);
     expect(etapes().find((s) => s.kind === 'issueDuPiegeALame')?.faits).toEqual([lachee]);
     expect(faitsDe(g().battle!.log.map((l) => l.entree))).toEqual([retenue, lachee]);
     expect(g().battle!.log[0].entree).toMatchObject({ source: { entite: { kind: 'objet', id: 'gantelet-verrouille' } } });

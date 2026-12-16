@@ -29,7 +29,8 @@ import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { membreParId } from './compagnies';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import { surLeDRDuJeteur } from './combat/triggeredTest';
 import { caracDuCombattant, type Referent } from '../engine/formule';
 import { profilNavalDe } from '../engine/coque';
 import { humanizeFormula } from './codex/humanize';
@@ -397,7 +398,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const { crewTestType, stake } = node.test;
   const type = garanti(crewTestType, label, 'type de Test d’équipage');
   const { difficulty } = resoudreFlowTest(node.test, { cc: condCtx(get) });
-  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty });
+  const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty, extraDR: sommeDesModificateursDR(surLeDRDuJeteur(node.test).surLeDR) });
   if (!st) return false;
   // MDG 13 l.651
   const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;

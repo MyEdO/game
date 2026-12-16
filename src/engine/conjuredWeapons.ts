@@ -10,7 +10,7 @@ import { Combatant, ItemInstance, type EffectSource } from './types';
 import type { GameOp } from './ops';
 import type { TrappingResolver, WeaponSpec } from './items';
 import { recomputeLoadout, gabaritDObjet, ensureDefaultLoadout, newLoadoutId, isUnarmed, isShieldItem } from './items';
-import { hasQuality } from './qualities/dispatch';
+import { weaponPassiveOps } from './qualities/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
@@ -108,7 +108,7 @@ function isConjurableWeapon(
   it: Pick<ItemInstance, 'qualities' | 'unarmed' | 'improvised' | 'shield'>, cat: Catalogue,
 ): boolean {
   if (isUnarmed(it) || it.improvised === true || isShieldItem(it)) return false;
-  if (hasQuality(it, 'inoffensive', cat)) return false;
+  if (weaponPassiveOps(it, cat).some((op) => op.op === 'weaponDamageMod' && op.sansMinimumDeBlessure)) return false;
   return true;
 }
 

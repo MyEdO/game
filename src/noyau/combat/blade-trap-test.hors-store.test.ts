@@ -19,9 +19,15 @@ import type { RecapLine } from '../recapLine';
 import { redigerLEntree } from '../../hote/journal';
 import { t } from '../../i18n';
 import { nomDe } from '../../engine/nom';
+import { catalogueAvec } from '../../data/catalogueAvec.testkit';
+import { qualiteDeFixture } from '../../engine/bouclierDuCrb.testkit';
+
+/** La Qualité Piège-lame de la fixture, au Test opposé de Force. LDB 62 l.280 */
+const PIEGE = 'piege-lame-de-fixture';
+const CAT = catalogueAvec({ 'qualities.json': [qualiteDeFixture(PIEGE, { piegeALame: 'opposeDeForce' })] as never });
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); });
 
 // Piège-lame en Test opposé cadencé : le héros défenseur peut influencer le Test (l'étape `testDeclenche`), la conséquence
 // suit le Test résolu (op `breakBlade`), dite par ses faits d'objet. LDB 62 l.278, l.280
@@ -49,9 +55,9 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
   /** Pousse l'étape de CHOIX « piège-lame » (créée en production au Critique défensif) puis tranche `trap`
    *  et avance → l'applier route le Test opposé cadence-aware (héros manuel → étape `testDeclenche`). */
   function openTrapChoice(H: Combatant, A: Combatant, weapon: Weapon, defSL: number) {
-    const parade = bladedWeapon('parry-uid');
+    const parade = bladedWeapon('parry-uid', [PIEGE]);
     const pbt: PendingBladeTrap = { defenderId: H.id, attackerId: A.id, weapon, parryWeaponUid: parade.uid!, defSL, roll: 33 };
-    proposerLePiegeALame(banc.setState, pbt, H, A, parade);
+    proposerLePiegeALame(banc.getState, banc.setState, pbt, H, A, parade);
     banc.getState().jetRegler('cascade', 'choix', 'piege', `cons-piege-a-lame-${H.id}`);
     banc.getState().jetValider('cascade'); // commit du choix → l'applier append l'étape `testDeclenche`
   }

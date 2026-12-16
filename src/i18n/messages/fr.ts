@@ -89,6 +89,7 @@ export const fr = {
   // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
   'roll.secondeLecture': '{label} · 2ᵉ lecture',
   'roll.memeDe': 'même dé',
+  'roll.bonusDeDR': 'Bonus de DR',
   // Localisations d'impact (LDB) — lu par `HIT_LOCATION_LABELS` (`engine/types.ts`) et par la table de classement d'un Trait (`engine/classementDeTrait.ts`).
   'hitloc.tete': 'Tête',
   'hitloc.brasG': 'Bras gauche',
@@ -772,6 +773,7 @@ export const fr = {
   'ecran.offre.attaque-zone': 'Zone',
   'ecran.offre.determination-etat': 'État',
   'ecran.offre.mise-en-selle': 'Monter',
+  'ecran.offre.liberation-de-l-arme': 'Relâcher',
   'ecran.offre.service-poste': 'Servir',
   'ecran.offre.poussee': 'Pousser',
   'ecran.offre.ramassage': 'Ramasser',
@@ -2450,6 +2452,7 @@ export const fr = {
   'cf.refusEngagePistolet': '{name} est Engagé : {arme} ne peut pas tirer (Atout Pistolet requis).',
   'cf.refusARecharger': '{name} doit recharger {arme}.',
   'cf.refusAttaqueInterdite': '{name} ne peut pas attaquer avec {arme} : un État le lui interdit.',
+  'cf.refusArmeQuiEntrave': '{name} ne peut pas frapper avec {arme} tant qu’elle entrave un adversaire.',
   'cf.refusSansSpecialisation': '{name} ne peut pas tirer avec {arme} : il n’a pas la Spécialisation de Projectiles de son Groupe.',
   'cf.incantationCritique': 'Incantation Critique : effet choisi.',
   'cf.surincantationPleinePuissance': 'Puissance totale : le sort est lancé quels que soient NI et DR (mais peut être Dissipé).',
@@ -3189,6 +3192,9 @@ export const fr = {
   'opt.devier': 'Dévier (−1 PA)',
   'opt.subir': 'Subir',
   'opt.piegerLame': 'Piéger la lame',
+  'opt.piegerEtBriserLaLame': 'Piéger la lame et tenter de la briser',
+  'opt.saisirLaLame': 'Piéger la lame et la saisir au vol',
+  'opt.saisirEtBriserLaLame': 'Piéger la lame, la saisir au vol et tenter de la briser',
   'opt.coupCritique': 'Coup Critique',
   'opt.tenterProlonger': 'Tenter le Test {de} pour prolonger {quoi}',
   'opt.abandonner': 'Abandonner {who}',
@@ -4953,6 +4959,7 @@ export const fr = {
   // ADE II 8 l.233 (seuil de la moitié de l'Équipe requise, `noyau/siegePush.pushCrewOk`).
   'agate.pushUndercrew': 'équipe trop réduite pour pousser l’engin',
   'agate.nothingToReload': 'aucune arme à recharger',
+  'agate.noEntanglingWeapon': 'aucune arme n’entrave un adversaire',
   'agate.alreadyAiming': 'déjà en joue',
   'agate.shantyQuartSung': 'ce quart a déjà eu sa chanson',
   'agate.noShantySinger': 'aucun chanteur libre à bord',

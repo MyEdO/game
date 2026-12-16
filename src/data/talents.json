@@ -2885,7 +2885,9 @@
       "page": 138
     },
     "combat": {
-      "ignoreCalledShotHead": true
+      "ignoreCalledShotHead": [
+        "assommante"
+      ]
     }
   },
   {
@@ -2918,7 +2920,9 @@
         },
         "combat": {
           "critExtraWounds": false,
-          "critRollTwice": true
+          "deuxJets": [
+            "critique"
+          ]
         }
       }
     ]

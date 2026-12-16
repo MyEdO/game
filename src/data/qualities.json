@@ -245,7 +245,79 @@
     "source": {
       "book": "livre-de-base",
       "page": 297
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pummel",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "00ce9d931581cea2"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.260-262 ; LDB 62 l.235"
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "location",
+                    "is": "tete"
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "blessuresRecues"
+                    },
+                    "op": ">=",
+                    "value": {
+                      "who": "target",
+                      "characteristic": "endurance",
+                      "bonus": true
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "sonne"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "defensive",
@@ -260,7 +332,33 @@
     },
     "capabilities": {
       "bonusDOpposition": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "defensive",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "9c76a0564b5fdf95"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.218-220 ; LDB 62 l.240"
+        }
+      }
+    ]
   },
   {
     "id": "devastatrice",
@@ -430,8 +528,44 @@
       "page": 298
     },
     "capabilities": {
-      "explosion": true
-    }
+      "explosion": "radius"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blast-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "81915280ce4afeb3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.210-212 ; LDB 62 l.254"
+        },
+        "capabilities": {
+          "explosion": "diameter",
+          "sansOpposition": true
+        },
+        "passive": [
+          {
+            "op": "weaponDamageMod",
+            "sansDR": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "immobilisante",
@@ -476,6 +610,62 @@
           ]
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "inflict-condition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5520bfc8844b332f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empetre"
+                        },
+                        "value": 1,
+                        "escapeStrength": {
+                          "charOf": "force"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -485,6 +675,9 @@
     "polarite": "atout",
     "subType": "arme",
     "desc": "Quand vous effectuez un Test pour savoir si un adversaire s'empêtre dans un filet lesté, le filet a une Force de 55.",
+    "indice": {
+      "label": "Force"
+    },
     "source": {
       "book": "aux-armes",
       "page": 96
@@ -518,13 +711,67 @@
                     "unlessCondition": {
                       "id": "empetre"
                     },
-                    "escapeStrength": 55
+                    "escapeStrength": "$indice"
                   }
                 ]
               }
             }
           ]
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "inflict-condition",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5520bfc8844b332f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 304,
+          "note": "CRB 086 l.236-238 ; LDB 62 l.256-258"
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empetre"
+                        },
+                        "value": 1,
+                        "escapeStrength": "$indice"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   },
@@ -670,6 +917,162 @@
     ]
   },
   {
+    "id": "inflige-a-terre",
+    "type": "qualities",
+    "label": "Inflige (À Terre)",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "086",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inflict-condition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5520bfc8844b332f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 304,
+      "note": "CRB 086 l.236-238"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "inflige-assourdi",
+    "type": "qualities",
+    "label": "Inflige (Assourdi)",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "086",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inflict-condition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5520bfc8844b332f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 304,
+      "note": "CRB 086 l.236-238"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "inflige-en-flammes",
+    "type": "qualities",
+    "label": "Inflige (En flammes)",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "086",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "inflict-condition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5520bfc8844b332f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 304,
+      "note": "CRB 086 l.236-238"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "en-flammes"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "incassable",
     "type": "qualities",
     "label": "Incassable",
@@ -739,7 +1142,42 @@
     ],
     "capabilities": {
       "withheldOnRestraint": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "penetrating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a2daf97c150d69a7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.248-250 ; CRB 038 l.59 ; LDB 62 l.270"
+        },
+        "passive": [
+          {
+            "op": "armourPierce",
+            "amount": 2
+          }
+        ],
+        "capabilities": {
+          "withheldOnRestraint": true
+        }
+      }
+    ]
   },
   {
     "id": "perturbante",
@@ -781,8 +1219,37 @@
       "page": 298
     },
     "capabilities": {
-      "piegeALame": true
-    }
+      "piegeALame": "opposeDeForce"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "trap-blade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "0a6bdf6d80bdc122"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.268-272 ; LDB 62 l.278-280"
+        },
+        "capabilities": {
+          "piegeALame": "arrachement"
+        }
+      }
+    ]
   },
   {
     "id": "parade",
@@ -826,7 +1293,37 @@
     },
     "capabilities": {
       "canFireWhileEngaged": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pistol",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "157a3b275f3cf600"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.252-254 ; LDB 62 l.284"
+        },
+        "capabilities": {
+          "canFireWhileEngaged": true,
+          "sansModificateurDePorteeAuContact": true
+        }
+      }
+    ]
   },
   {
     "id": "pointue",
@@ -970,9 +1467,14 @@
           "page": 304,
           "note": "CRB 086 l.224"
         },
-        "capabilities": {
-          "bonusDInitiative": 2
-        }
+        "passive": [
+          {
+            "op": "weaponRollMod",
+            "phase": "initiative",
+            "flatMod": 2
+          }
+        ],
+        "capabilities": {}
       }
     ]
   },
@@ -1316,7 +1818,38 @@
     "passive": [
       {
         "op": "weaponDamageMod",
-        "negateAtouts": true
+        "negateAtouts": true,
+        "armureDoublee": true,
+        "sansMinimumDeBlessure": true
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "undamaging",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "410b0d5e5bea8289"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.302-304 ; CRB 086 l.214 ; LDB 62 l.327"
+        },
+        "capabilities": {
+          "critiqueAuPlusBas": true
+        }
       }
     ]
   },

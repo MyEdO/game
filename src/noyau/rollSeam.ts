@@ -58,6 +58,7 @@ import {
   stepOpposedFreeze,
   pushStep,
   tableStepPosee,
+  tableStepResolved,
   clampStepAmount,
   porteursDeLEtape,
   compteurDeSequence,
@@ -1618,14 +1619,18 @@ export type PolitiqueDeGarde = (get: Get, etape: TableSpec, jets: DeuxJets) => 0
 /** La politique par défaut : le dé naturel le plus haut, le premier à égalité. */
 export const plusHaut = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll > a.roll ? 1 : 0);
 
+/** Le dé naturel le plus bas, le premier à égalité. CRB 086 l.304 */
+export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll < a.roll ? 1 : 0);
+
 /**
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
  * MONTAGE par le résolveur unique (`rollTableStep` ou `roulerDe`, RNG des dés de la cascade `battleRng`, celui des pilotes de
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
- * `plusHaut`). L'applicateur (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà
- * présent au montage : pas de garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141
+ * `plusHaut`). `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
+ * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
+ * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304
  */
-export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string): BuiltCascadeStep | undefined {
+export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, impose?: PolitiqueDeGarde): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
     const pose = dieStep(etape);
     if (!pose?.de || etape.forcedRoll != null) return pose;
@@ -1637,8 +1642,11 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const rng = battleRng();
   const jets: DeuxJets = [rollTableStep(etape.table, rng, { get }), rollTableStep(etape.table, rng, { get })];
-  const garde = (tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
-  return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id })), garde, { etape, jets });
+  const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
+  const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
+  const choix = etapeDeGarde(etape, choisit, options, garde, { etape, jets });
+  // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — la garde imposée naît tranchée (patron `monoStep` `issues`).
+  return impose && choix ? ({ ...choix, chosen: String(garde) } as BuiltCascadeStep) : choix;
 }
 
 /** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, la charge pour l'applicateur. */
@@ -1663,7 +1671,8 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé. MSRC 17 l.307 */
+    /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
+     *  unique de pose (`tableStepResolved`, pli post-dé compris). MSRC 17 l.307 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
@@ -1672,7 +1681,13 @@ export const TABLES = {
       const applique = charge.jets.map((j, i): EntreeDuJournal => ({
         sorte: 'de', nom, libelle: stepDetail(charge.etape.label, t(i === gardeAt ? 'step.jetGarde' : 'step.jetEcarte')), roll: j.roll, total: 'die' in j ? j.die : j.total,
       }));
-      const suivante = gardeADe(charge) ? deGarde(charge.etape, charge.jets[gardeAt]) : tableStepDone({ ...charge.etape, result: charge.jets[gardeAt] }, get().catalogue);
+      let suivante: BuiltCascadeStep | undefined;
+      if (gardeADe(charge)) suivante = deGarde(charge.etape, charge.jets[gardeAt]);
+      else {
+        const pose = tableStep(charge.etape);
+        // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — l'étape mintée par `tableStep` reçoit le jet gardé tiré par la porte.
+        suivante = pose && (tableStepResolved(pose, charge.etape.table, charge.jets[gardeAt], get) as BuiltCascadeStep);
+      }
       return { applique, ...(suivante ? { insert: [suivante] } : {}) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
@@ -1817,7 +1832,6 @@ export interface DieStepSpec {
   worldOwner?: boolean;
   mod?: number;
   modPerActor?: CascadeTableDecl['modPerActor'];
-  keepHighest?: number;
   /** Dé IMPOSÉ par le producteur (injection d'un résolveur moteur) — le tirage n'en est pas moins
    *  posé par la porte : l'étape naît NON RÉSOLUE, la fenêtre la joue. */
   forcedRoll?: number;
@@ -1861,7 +1875,6 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       spec: spec.spec,
       ...(spec.mod != null ? { mod: spec.mod } : {}),
       ...(spec.modPerActor ? { modPerActor: spec.modPerActor } : {}),
-      ...(spec.keepHighest != null ? { keepHighest: spec.keepHighest } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),

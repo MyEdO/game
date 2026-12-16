@@ -135,14 +135,9 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
     expect(WORLD_STEP_OWNER, 'le sentinel existe et route la fenêtre au siège du monde').toBeTruthy();
   });
 
-  it('`roulerDe` est PUR et honore `keepHighest` / `plus` / `mod` — un dé POSÉ prime sur tout', () => {
+  it('`roulerDe` est PUR et honore `plus` / `mod` — un dé POSÉ prime sur tout', () => {
     const spec: DiceSpec = { n: 1, sides: 10, plus: 5 };
     expect(roulerDe({ forcedRoll: 4, mod: 2 }, spec, makeRNG(1)), 'naturel + plus + mod').toEqual({ roll: 4, total: 11 });
-    // `keepHighest` rejoue le NATUREL : deux tirages, le meilleur retenu — mais jamais sous dé posé.
-    const rng = makeRNG(7);
-    const a = rollDes(1, 10, makeRNG(7));
-    const b = rollDes(1, 10, (() => { const r = makeRNG(7); r.int(1, 10); return r; })());
-    expect(roulerDe({ keepHighest: 2 }, { n: 1, sides: 10 }, rng)).toEqual({ roll: Math.max(a, b), total: Math.max(a, b) });
   });
 });
 
