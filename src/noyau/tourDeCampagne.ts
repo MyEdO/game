@@ -13,14 +13,14 @@ import type { Get, Set } from './flowTypes';
 import type { Compagnie, Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import type { FragmentDeTables } from './tablesPosees';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeProfil, IdDeRoute } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe, type EntreeDuJournal, type FaitDuTour, type OuDuFait } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Combatant } from '../engine/types';
+import type { Combatant, EffectSource } from '../engine/types';
 import type { SaveGame } from './persistance/save';
 import type { GameOp } from '../engine/ops';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -50,7 +50,7 @@ import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, refusDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
-import { openSequence } from './rollSeam';
+import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
 import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
 import { touchActors } from './combatOrParty';
@@ -64,11 +64,17 @@ import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings';
-import { t } from '../i18n';
+import { listeEt, t } from '../i18n';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG } from '../engine/dice';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
+import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type BattleOutcome } from '../engine/massBattle';
+import { buildActorView } from '../engine/actorView';
+import { fateSaveOrDie } from '../engine/fortune';
+import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { Applique } from '../engine/faits';
 import { entreeDe, entreeOfferteDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Scene } from './monde/scene';
 
@@ -116,8 +122,10 @@ export interface LeveeDeFaction { profil: IdDeProfil; label: string; rythme: Dur
 /** Ce que le jeu déclare du tour : sa durée, en minutes ou en semaines du calendrier (`dureeDuTour`), l'id de la
  *  rencontre, à ancre `adversaire`, que porte la scène de chaque lieu de la carte (`MapPlace.scene`), et la levée de
  *  chaque faction qui en a une (`levees`, MyEdO/game#5959). Une rencontre en chemin se joue au combat de sa
- *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). */
-export interface ReglageDuTour { duree: number | { semaines: number }; rencontre: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>> }
+ *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
+ *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
+ *  MyEdO/game#7010 */
+export interface ReglageDuTour { duree: number | { semaines: number }; rencontre: string; levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>>; rencontres: 'jouees' | 'resumees' }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
 const leveesDu = (r: ReglageDuTour) => Object.entries(r.levees ?? {}) as [Id<'faction'>, LeveeDeFaction][];
@@ -769,8 +777,8 @@ function revelerEtPartir(get: Get, set: Set): void {
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
  *  ni clore (MyEdO/game#5904) ; sinon, la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
  *  (`arriverALaMinute`) ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
- *  depuis `morts` (`journaliserLesMorts`), puis ses rencontres révélées (`poserLesRencontres`), dont le rendu de la
- *  dernière reprend le pas (`rendreLaRencontre`) ; avant la fin du tour, le temps avance au prochain pas
+ *  depuis `morts` (`journaliserLesMorts`), puis ses rencontres révélées (`poserLesRencontres`), la première résumée si
+ *  elle peut l'être (`resumerLaRencontre`), dont l'issue de la dernière reprend le pas (`suivreLIssue`) ; avant la fin du tour, le temps avance au prochain pas
  *  (`minuteDuProchainPas`), et si cette avance ouvre une suite, le pas suivant lui est confié (`confierLaSuite`, clôture
  *  `reprendreLeTour`, avec les morts d'avant son pas) ; à la fin du tour, les morts de son temps depuis `morts`, puis sa
  *  clôture (`cloreLeTempsDuTour`). plan § 3.13, § 3.17 */
@@ -783,7 +791,8 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
     const enChemin = rencontresEnChemin(get());
     if (enChemin.length) {
       journaliserLesMorts(get, morts);
-      return poserLesRencontres(get, set, enChemin);
+      poserLesRencontres(get, set, enChemin);
+      return resumerLaRencontre(get, set);
     }
     const pas = minuteDuProchainPas(get());
     if (get().gameTime >= pas) {
@@ -824,13 +833,14 @@ function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extra
 }
 
 /** Étapes 5 et 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) : les rencontres de lieu révélées
- *  (`rencontresDuMonde`, `poserLesRencontres`), la prise sans combat (`prendreLesLieuxSansCombat`), et sans rencontre,
- *  la clôture du tour (`cloreLeTour`). */
+ *  (`rencontresDuMonde`, `poserLesRencontres`), la prise sans combat (`prendreLesLieuxSansCombat`), puis la première
+ *  rencontre résumée si elle peut l'être (`resumerLaRencontre`), et sans rencontre, la clôture du tour (`cloreLeTour`). */
 function cloreLeTempsDuTour(get: Get, set: Set): void {
   const rencontres = rencontresDuMonde(get());
   poserLesRencontres(get, set, rencontres);
   prendreLesLieuxSansCombat(get, set);
-  if (!rencontres.length) cloreLeTour(get, set);
+  if (rencontres.length) resumerLaRencontre(get, set);
+  else cloreLeTour(get, set);
 }
 
 /** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), à un lieu
@@ -1108,19 +1118,64 @@ function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour & { rou
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
 }
 
+/** La règle qui résume une rencontre aux dés du monde (`resumerLaRencontre`), cause de son issue au journal.
+ *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
+const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const satisfies EffectSource;
+
+/** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
+const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<BattleOutcome, RapportDeRencontre['issue']>;
+
+/** La suite de l'issue `issue` de la première rencontre en attente de `get`, jouée (`rendreLaRencontre`) ou résumée
+ *  (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `morts`
+ *  (`journaliserLesMorts`), la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la
+ *  prise du lieu d'une rencontre de lieu et le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une
+ *  route), puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), et quand aucune n'attend plus, la reprise
+ *  du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une rencontre de lieu
+ *  (`cloreLeTour`). MyEdO/game#5221, MyEdO/game#7010 */
+function suivreLIssue(get: Get, set: Set, issue: RapportDeRencontre['issue'], morts: ReadonlySet<string>, cause?: typeof REGLE_DE_L_ESCARMOUCHE): void {
+  const { numero, rencontres: [rencontre] } = get().tourDeCampagne!;
+  const vainqueurs = issue === 'impasse' ? null : rencontre.camps[issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
+  journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait, ...(cause ? { cause: { entite: cause } } : {}) });
+  journaliserLesMorts(get, morts);
+  if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, issue);
+  avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
+  if ('lieu' in rencontre) apresLaRencontreDeLieu(get, set, rencontre, issue);
+  if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
+  else ('lieu' in rencontre ? cloreLeTour : reprendreLeTour)(get, set);
+}
+
+/** La première rencontre en attente de `get`, aux dés du monde (`rencontreAuxDesDuMonde`) sous un réglage qui les résume
+ *  (`ReglageDuTour.rencontres`), se résout sans combat : la Puissance de départ de ses deux camps, de la vue de leurs
+ *  membres debout (`puissancesDeDepart`), le camp 0 en allié ; l'issue déjà décidée, sans dé, à la plus haute
+ *  (`suivreLIssue`) ; sinon un Round, le Test spectaculaire de Puissance de chaque camp à sa Puissance de départ, par la
+ *  porte des jets (`openSequence`), que l'applier de l'escarmouche conclut à l'étape du camp 1. Rien sinon.
+ *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
+function resumerLaRencontre(get: Get, set: Set): void {
+  const s = get();
+  const rencontre = s.tourDeCampagne!.rencontres[0];
+  if (!rencontre || s.reglageDuTour!.rencontres !== 'resumees' || !rencontreAuxDesDuMonde(s)) return;
+  const cat = catalogueDu(s);
+  const [allies, ennemis] = rencontre.camps.map((camp) => camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!));
+  const puissances = puissancesDeDepart(allies, ennemis, cat);
+  if (puissances.decided) return suivreLIssue(get, set, ISSUE_DE_LA_BATAILLE[battleOutcome(puissances.allie, puissances.ennemi)], mortsDesCompagnies(s), REGLE_DE_L_ESCARMOUCHE);
+  const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
+  const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
+    id: `escarmouche-${rencontre.fait}-${camp}`, kind: 'escarmoucheDeRencontre',
+    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
+    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: camp === 0 ? puissances.allie : puissances.ennemi }, teste: { puissance: true },
+  }, cat), camp, 'Test de Puissance de l’escarmouche'));
+  openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
+}
+
 /** Rend au monde de `get` le rapport `rapport` de sa première rencontre en attente, jouée dans sa partie dérivée : la
  *  réserve de ses compagnies (jamais leur position ni leur faction), le groupe engagé (`party`) quand la compagnie du
- *  groupe en est, et les possessions de leurs membres (`membresDe`) remplacés, le
- *  compteur d'ids avancé au-delà des ids portés (`marquerLesIdsPortes`), son journal ajouté, son issue et ses morts
- *  journalisées (`journaliserLesMorts`), la suite d’une rencontre en chemin (`apresLaRencontreEnChemin`), la rencontre retirée, la prise du lieu d'une
- *  rencontre de lieu et le repli de son vaincu (`apresLaRencontreDeLieu` ; aucune prise sur une route), puis, quand aucune
- *  n'attend plus, la reprise du pas après une rencontre en chemin (`reprendreLeTour`), la clôture du tour après une
- *  rencontre de lieu (`cloreLeTour`).
+ *  groupe en est, et les possessions de leurs membres (`membresDe`) remplacés, le compteur d'ids avancé au-delà des ids
+ *  portés (`marquerLesIdsPortes`), son journal ajouté, puis la suite de son issue (`suivreLIssue`).
  *  Rend le refus (`refusDeRendreLaRencontre`), sans rien écrire ; `null` : le rapport est rendu. MyEdO/game#5221 */
 export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontre): string | null {
   const refus = refusDeRendreLaRencontre(get(), rapport);
   if (refus) return refus;
-  const { numero, rencontres: [rencontre] } = get().tourDeCampagne!;
+  const { rencontres: [rencontre] } = get().tourDeCampagne!;
   const ids = compagniesDe(rencontre);
   const rendues = new Map(rapport.compagnies.map((c) => [c.id, c.reserve]));
   const membres = membresDe({ ...rapport, compagnieDuGroupe: get().compagnieDuGroupe }, ids);
@@ -1132,13 +1187,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   }));
   get().marquerLesIdsPortes(rapport);
   if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
-  const vainqueurs = rapport.issue === 'impasse' ? null : rencontre.camps[rapport.issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
-  journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait });
-  journaliserLesMorts(get, morts);
-  if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, rapport.issue);
-  avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
-  if ('lieu' in rencontre) apresLaRencontreDeLieu(get, set, rencontre, rapport.issue);
-  if (!get().tourDeCampagne!.rencontres.length) ('lieu' in rencontre ? cloreLeTour : reprendreLeTour)(get, set);
+  suivreLIssue(get, set, rapport.issue, morts);
   return null;
 }
 
@@ -1160,8 +1209,42 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre'] as const;
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  appliers: {
+    /** Le Test de Puissance d'un camp de la première rencontre en attente, résumée (`resumerLaRencontre`) : à l'étape du
+     *  camp 1, avec sa paire, l'étape qui la précède, chaque camp perd 10 + le DR de l'autre, 5 au moins
+     *  (`mightReduction`), de la Puissance de son Test (`base`) ; la part perdue tue autant de ses membres debout, arrondie
+     *  au plus proche, du dernier au premier, par le Destin (`fateSaveOrDie`, l'op `kill`) ; la Puissance restante la
+     *  plus haute l'emporte (`battleOutcome`), puis la suite de l'issue (`suivreLIssue`). ADE II 08 l.120, l.124 ;
+     *  MyEdO/game#7010 */
+    escarmoucheDeRencontre: (get, set, step, _hero, ctx) => {
+      const rencontre = get().tourDeCampagne!.rencontres[0];
+      if (step.id !== `escarmouche-${rencontre.fait}-1`) return;
+      const paire = ctx.steps[ctx.index - 1];
+      const tests = [paire, step].map((etape) => ({
+        base: garanti(etape.base, etape.id, 'Puissance du Test de l’escarmouche'),
+        dr: garanti(etape.result, etape.id, 'Test de Puissance de l’escarmouche résolu').sl,
+      }));
+      const restantes = tests.map(({ base }, camp) => clampMight(base - mightReduction(tests[1 - camp].dr)));
+      const morts = mortsDesCompagnies(get());
+      const a: Applique = [];
+      const cat = catalogueDu(get());
+      rencontre.camps.forEach((camp, i) => {
+        const debout = camp.flatMap((id) => membresDebout(get(), id));
+        const { base } = tests[i];
+        const tues = base ? Math.round((debout.length * (base - restantes[i])) / base) : 0;
+        for (const h of debout.slice(debout.length - tues).reverse()) fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+      });
+      set(touchActors(get()));
+      if (a.length) get().ecrireAuJournal(a);
+      suivreLIssue(get, set, ISSUE_DE_LA_BATAILLE[battleOutcome(restantes[0], restantes[1])], morts, REGLE_DE_L_ESCARMOUCHE);
+      return a.length ? { applique: a, dejaDites: true } : undefined;
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),

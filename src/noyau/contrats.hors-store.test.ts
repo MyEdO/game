@@ -250,7 +250,7 @@ describe('le solde se dit au journal', () => {
   it('sous un tour de campagne ouvert : un fait du tour structuré par solde, sans ligne', () => {
     const { banc, bande, autre } = ouvrir();
     const entrees = solder(banc, bande, autre);
-    banc.setState((s) => ({ reglageDuTour: { duree: 480, rencontre: 'rencontre' }, tourDeCampagne: premierTour(s.gameTime, 1) }));
+    banc.setState((s) => ({ reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(s.gameTime, 1) }));
     relire(banc);
     expect(banc.getState().faitsDuTour.map((f) => f.fait)).toEqual([
       { genre: 'objectif-rempli', numero: 1, porteur: { id: bande, nom: 'Bande' }, objectif: { id: 'livraison', nom: 'Livrer' }, paye: MONTANT, enEntier: true },

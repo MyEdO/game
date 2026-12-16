@@ -52,6 +52,7 @@ import type * as riverVoyageFlow from './riverVoyageFlow';
 import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
 import type * as shipwreck from './shipwreck';
+import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as gages from './gages';
@@ -114,6 +115,7 @@ export type GenreDEtape =
   | (typeof seaActivities.GENRES_D_ETAPE)[number]
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
+  | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]

@@ -4464,6 +4464,7 @@ export const fr = {
   'tour.journal.rencontreEnRoute': 'Sur la route {de} à {a}, {le}{date}, {camp} rencontre {adverse}.',
   'tour.journal.victoireEnRoute': 'Sur la route {de} à {a}, {camp} l’emporte.',
   'tour.journal.impasseEnRoute': 'Sur la route {de} à {a}, la rencontre reste sans issue.',
+  'tour.journal.issueParLaRegle': '{issue} ({regle})',
   'tour.journal.prise': '{lieu} passe à {tenant}.',
   'tour.journal.mort': '{heros}, de {compagnie}, meurt.',
   'tour.journal.dissolution': 'À {lieu}, {compagnie} n’a plus de vivant et se dissout.',

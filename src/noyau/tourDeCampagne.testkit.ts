@@ -20,7 +20,7 @@ import type { Partie } from './partie';
 
 export const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 export const LIEUX = [A, B, C, D, E];
-export const REGLAGE = { duree: 480, rencontre: 'rencontre' } satisfies ReglageDuTour;
+export const REGLAGE = { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' } satisfies ReglageDuTour;
 /** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
 export const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
 export const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
