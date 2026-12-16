@@ -210,8 +210,8 @@ describe('Intermède — toutes les Blessures rendues à l’ouverture en 5e (CR
       const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed });
       return { ...h, wounds: { ...h.wounds, current: 1 } };
     };
-    const chef = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Chef', seed: 3 }), progression: '5e' as const };
-    const cinq = withBourseMoney({ ...blesse('Réserve cinq', 4), progression: '5e' as const }, { gold: 20, silver: 0, brass: 0 }, idsDeTest);
+    const chef = withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Chef', seed: 3 }), progression: '5e' as const }, { gold: 20, silver: 0, brass: 0 }, idsDeTest);
+    const cinq = { ...blesse('Réserve cinq', 4), progression: '5e' as const };
     const quatre = blesse('Réserve quatre', 5);
     banc.setState({ party: [chef] });
     banc.getState().lancerLaScene(testScene());

@@ -42,7 +42,7 @@ import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
-import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue } from './compagnies';
+import { membresDeLaCompagnieDuGroupe, premiereCompagnieTenante, refusDeLaTenue, sujetsDuTransfert } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
@@ -415,7 +415,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         return refus;
       }),
     transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
-      (s) => refusDeLaTenue(premiereCompagnieTenante(s, [id, compagnie])) ?? transfererLeReserviste(get, set, id, compagnie, true)),
+      (s) => refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, id, compagnie, {}))) ?? transfererLeReserviste(get, set, id, compagnie, true)),
     renvoyerLesHeros: (ids, portee) => {
       let refus: string | null = null;
       const resultat = appeler('renvoyerLesHeros', () => {

@@ -111,9 +111,11 @@ import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
 import {
+  cotisationQuiPaieLeHeros,
   creditBourse,
+  faitsDuMouvement,
   patchDuCredit,
-  payerLesGages,
+  payerUnHerosDeLaCompagnie,
   payWithAllocation,
   perHead,
   refusDeBourse,
@@ -133,7 +135,7 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { battleRng } from './battleRng';
 import { carriereDeLEngagement, herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
-import type { Compagnie, Jeu, MembreDeLaReserve, Objective } from './etat';
+import type { Jeu, MembreDeLaReserve, Objective } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
@@ -148,6 +150,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros, IdDeProfil } from './designations';
 import {
   avecLaCompagnie,
+  avecLaReserve,
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
@@ -1241,23 +1244,29 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie. MyEdO/game#5222 */
 export interface OptionsDeRecrutement { aGages?: true }
 
-/** La première semaine de gages d'un engagé : son montant, la cotisation qui la paie et son refus. */
-interface AvanceDesGages { montant: Money; cotisation: { compagnie: IdDeCompagnie }; refus: string | null }
+/** La première semaine de gages d'un engagé : son montant, la compagnie qui la paie et son refus. */
+interface AvanceDesGages { montant: Money; compagnie: IdDeCompagnie; refus: string | null }
 
-/** La première semaine de gages d'un engagé à gages au Statut de `porteur`, payée d'avance par la compagnie `compagnie`
- *  qu'il rejoint, refusée quand ses bourses ne la couvrent pas (`refusDuMontant`) ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
-function avanceDesGages(s: EtatDesCompagnies & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut, compagnie: IdDeCompagnie, options: OptionsDeRecrutement): AvanceDesGages | undefined {
-  if (!options.aGages) return undefined;
+/** La première semaine de gages d'un engagé à gages au Statut de `porteur` (son héros, s'il est déjà bâti), payée
+ *  d'avance par la compagnie `compagnie` qu'il rejoint, refusée quand la cotisation qui le paie
+ *  (`cotisationQuiPaieLeHeros`) ne la couvre pas (`refusDuMontant`) ; rien sans gages, ni pour une semaine qu'il a déjà
+ *  reçue (`Combatant.gages`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 */
+function avanceDesGages(
+  s: EtatDesCompagnies & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut & Partial<Pick<Combatant, 'id' | 'gages'>>,
+  compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
+): AvanceDesGages | undefined {
+  if (!options.aGages || (porteur.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
   const montant = gagesHebdo(porteur, catalogueDu(s));
-  const cotisation = { compagnie };
-  return { montant, cotisation, refus: refusDit(refusDuMontant(s, montant, cotisation)) };
+  return { montant, compagnie, refus: refusDit(refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, porteur.id))) };
 }
 
-/** Paie l'avance `avance` sans `heros`, qui la reçoit, et marque sa semaine payée. MyEdO/game#5222 */
+/** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerUnHerosDeLaCompagnie`), qui la reçoit, et marque
+ *  sa semaine payée. LDB 75 l.5 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
-  payerLesGages(get, set, avance.montant, { ...avance.cotisation, sauf: heros.id });
-  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat) } })));
-  get().ecrireAuJournal(entreeDeFait(heros, faitDeGages(heros, toBrass(avance.montant))));
+  const debits = garanti(payerUnHerosDeLaCompagnie(get, set, avance.compagnie, heros.id, avance.montant, 'gages'), heros.id, 'avance payable (`avanceDesGages`)');
+  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat), ...(h.gages?.detacheDe !== undefined && { detacheDe: h.gages.detacheDe }) } })));
+  const brass = toBrass(avance.montant);
+  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(heros, faitDArgent(heros, brass)), entreeDeFait(heros, faitDeGages(heros, brass))]);
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */
@@ -1376,10 +1385,6 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
 }
 
-/** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
-const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
-  avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
-
 /** Ce que la création d'une compagnie engage : levée sans richesse de départ (`Compagnie.richesseVersee`).
  *  MyEdO/game#5202 ; MyEdO/game#5236 */
 export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
@@ -1493,17 +1498,23 @@ export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie
   if (refus) compositionRefusee(get, set, refus);
 }
 
-/** Le transfert du héros `heroId` de sa réserve à la compagnie `compagnie` : sa place et, à gages, l'avance de sa
- *  première semaine (`avanceDesGages`), ou le refus de changer de compagnie (`refusDeChangerDeCompagnie`) puis celui de
- *  l'avance. La résolution que `refusDeTransfererLeReserviste` et `transfererLeReserviste` consomment. */
+/** Le transfert du héros `heroId` de sa réserve à la compagnie `compagnie` : sa place, le héros tel qu'il y entre et, à
+ *  gages, l'avance de sa première semaine (`avanceDesGages`), ou le refus de changer de compagnie
+ *  (`refusDeChangerDeCompagnie`) puis celui de l'avance. Le héros de la réserve de la compagnie du groupe qui n'était
+ *  pas à gages s'y détache sans avance, sa semaine tenue pour payée (`Combatant.gages`) ; rentré à la compagnie d'où
+ *  il est détaché, son contrat prend fin, et il n'y rentre pas à gages. La résolution que
+ *  `refusDeTransfererLeReserviste` et `transfererLeReserviste` consomment. LDB 75 l.5 ; MyEdO/game#7018 (maison) */
 function transfert(
-  s: Parameters<typeof refusDeChangerDeCompagnie>[0] & Partial<CatalogueDeLaPartie>, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
-): { place: { compagnie: IdDeCompagnie; membre: MembreDeLaReserve }; avance: AvanceDesGages | undefined } | { refus: string } {
+  s: Parameters<typeof refusDeChangerDeCompagnie>[0] & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
+): { place: { compagnie: IdDeCompagnie; membre: MembreDeLaReserve }; heros: Combatant; avance: AvanceDesGages | undefined } | { refus: string } {
   const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
   if (refus) return { refus };
   const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
+  const { gages, ...heros } = place.membre.heros;
+  if (compagnie === gages?.detacheDe) return options.aGages ? { refus: t('pf.retourAGages') } : { place, heros, avance: undefined };
+  if (options.aGages && !gages && place.compagnie === s.compagnieDuGroupe) return { place, heros: { ...heros, gages: { payeeJusqua: semaineCourante(s), detacheDe: place.compagnie } }, avance: undefined };
   const avance = avanceDesGages(s, place.membre.heros, compagnie, options);
-  return avance?.refus ? { refus: avance.refus } : { place, avance };
+  return avance?.refus ? { refus: avance.refus } : { place, heros: place.membre.heros, avance };
 }
 
 /** Raison du refus de passer le héros `heroId` de sa réserve à la compagnie `compagnie`, à gages selon `options`
@@ -1523,13 +1534,13 @@ export function transfererLeReserviste(get: Get, set: Set, heroId: string, compa
   const s = get();
   const resolu = transfert(s, heroId, compagnie, options);
   if ('refus' in resolu) return resolu.refus;
-  const { place, avance } = resolu;
-  const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
+  const { place, heros, avance } = resolu;
+  const membre = resterAuLieu ? { ...place.membre, heros } : { heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
   const griefs = faitsDesGriefs(s, get());
   if (griefs.length) get().ecrireAuJournal(griefs);
-  if (avance) payerLAvanceDesGages(get, set, place.membre.heros, avance);
+  if (avance) payerLAvanceDesGages(get, set, heros, avance);
   return null;
 }
 

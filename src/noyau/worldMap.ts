@@ -37,6 +37,7 @@ import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schema
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
+import type { Designe } from '../engine/journal';
 import type { regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -197,6 +198,9 @@ export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: Condition
     ? garanti(acces.refus, 'refus', 'accès réservé').texte
     : null;
 }
+
+/** Le lieu de `ref` désigné au journal : son id, et son nom sur la carte de `s` (son id hors de la carte). */
+export const designeLeLieu = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): Designe => ({ id: ref.lieu, nom: (s.worldMap && placeById(s.worldMap, ref.lieu)?.label) ?? ref.lieu });
 
 /** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
  *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */

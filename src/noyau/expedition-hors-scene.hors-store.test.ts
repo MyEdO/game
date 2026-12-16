@@ -30,6 +30,8 @@ import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { ordreDeLIA } from './tourDeCampagne';
+import { placesOffertes } from './creation/engagement';
+import { engage } from './creation/engagement.testkit';
 import { visiterLeSite } from './sites';
 import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -236,6 +238,25 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
       expect([explorateurs.pilotage?.motif, explorateurs.pilotage?.expedition], 'le motif quitte le site, l’expédition retirée').toEqual([undefined, undefined]);
       expect([...leFait(o, 'expedition-rentree'), ...leFait(o, 'expedition-perdue')], 'ni rentrée ni perte').toEqual([]);
       expect(leFait(o, 'expedition-partie').map(({ rang }) => rang), 'le départ reste au journal').toEqual([partie.rang]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('à quai au but `explorer`, elle offre ses places au héros de la réserve du groupe ; détaché chez elle par la voie de l’intention, il part avec elle (MyEdO/game#7018)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), { ...jeuDeLExpedition(), tientUneReserve: true } as JeuOuvert);
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+      o.partie.etat().recruterLeHeros(engage('r1'));
+      o.partie.etat().mettreEnReserve('r1');
+      expect(ordreDeLIA(o.partie.etat(), c).motif?.but, 'à quai, en partance').toBe('explorer');
+      const [place, ...autres] = placesOffertes(o.partie.etat());
+      expect([place?.id, place?.engagement.args[1], place?.refus, autres]).toEqual(['r1', c, null, []]);
+      expect(o.partie.envoyer(place!.engagement).issue).toBe('appliquee');
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => [h.id, h.gages?.detacheDe ?? null])).toEqual([['d1', null], ['r1', o.partie.etat().compagnieDuGroupe]]);
+      resoudreLeTour(o);
+      expect(compagnieParId(o.partie.etat(), c)?.position?.lieu, 'il marche avec elle').toBe(RUINES);
+      expect(effectifDeLaCompagnie(o.partie.etat(), c).map((h) => h.id)).toEqual(['d1', 'r1']);
     } finally {
       o.partie.fermer();
     }
