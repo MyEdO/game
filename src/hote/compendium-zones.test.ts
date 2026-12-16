@@ -58,7 +58,7 @@ describe('les zones du Compendium', () => {
 
   it('l’historique en gestes, refusé à ses bords ; les familles et les catégories comptées ; le total des entrées', () => {
     const s = jouer({ geste: 'suivre', categorie: 'skills', id: 'calibrage' }, { geste: 'suivre', categorie: 'skills', id: 'arrimage' });
-    expect(zonesDuCompendium(s)['compendium.gestes'].map((b) => [b.id, b.refus === null])).toEqual([['precedent', true], ['suivant', false]]);
+    expect(zonesDuCompendium(s)['compendium.historique'].map((b) => [b.id, b.refus === null])).toEqual([['precedent', true], ['suivant', false]]);
     const z = zonesDuCompendium(s);
     const familles = z['compendium.familles'].find((e): e is Choix => e.type === 'choix')!;
     expect(familles.valeurs.find((b) => b.id === 'competences')!.detail).toBe(String(z['compendium.categories'].flatMap((c) => c.valeurs).length));

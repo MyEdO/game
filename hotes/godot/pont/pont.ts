@@ -2306,9 +2306,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       }
       const attendu = codex!.source.chapitreEnAttente;
       const demande = attendu && (attendu.book !== avant?.source.chapitreEnAttente?.book || attendu.ch !== avant.source.chapitreEnAttente.ch) ? attendu : null;
-      const zones = zonesDuCompendium(codex!);
       return {
-        zones: { ...zones, 'compendium.gestes': [...zones['compendium.gestes'], ...fermetureDuCompendium('compendium/fermer')] },
+        zones: { ...zonesDuCompendium(codex!), 'compendium.gestes': fermetureDuCompendium('compendium/fermer') },
         ...(demande ? { chapitre: demande } : {}),
         ...(donnees ? { donnees } : {}),
       };

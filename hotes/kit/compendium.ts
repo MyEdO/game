@@ -21,7 +21,7 @@ import { etiquette, glose, rubrique, sousTitre, titre } from './textes';
 export const COMPENDIUM = {
   socle: [],
   cadres: [
-    { role: 'barre-du-compendium', ruban: '', fond: 'bois', zones: ['compendium.gestes', 'compendium.recherche'] },
+    { role: 'barre-du-compendium', ruban: '', fond: 'bois', zones: ['compendium.historique', 'compendium.gestes', 'compendium.recherche'] },
     { role: 'liste-du-compendium', ruban: '', fond: 'bois', zones: ['compendium.liste'] },
     { role: 'fiche-du-compendium', ruban: '', zones: ['compendium.fiche', 'compendium.etat'] },
     { role: 'index-du-compendium', ruban: '', fond: 'bois', zones: ['compendium.familles', 'compendium.categories'] },
@@ -205,9 +205,8 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
   const tete = entites.find((e) => e.id === 'tete');
   const ouvrir = 'data-a="index"';
   const saisie = recherche?.champs.find((c) => c.type === 'saisieTexte');
-  const gestes = z['compendium.gestes'] ?? [];
-  const fermer = gestes.find((b) => b.id === 'fermer');
-  const pas = gestes.filter((b) => b.icone !== undefined && b.id !== 'fermer');
+  const fermer = (z['compendium.gestes'] ?? []).find((b) => b.id === 'fermer');
+  const pas = z['compendium.historique'] ?? [];
   const champDuFormulaire = (f: Formulaire) => {
     const c = f.champs.find((x) => x.type === 'saisieTexte');
     return c?.type === 'saisieTexte' ? { champ: saisieALaPlace(c, champ('', '', { valeur: c.valeur, attente: `${esc(f.libelle)}…` })), attrs: `${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit"` } : undefined;

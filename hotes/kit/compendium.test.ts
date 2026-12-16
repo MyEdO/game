@@ -23,11 +23,11 @@ const FILTRE_DE_L_INDEX: Formulaire = {
 const CARRIERES = [suivre('careers/colporteur', 'Colporteur', 'careers', 'N2'), suivre('careers/capitaine', 'Capitaine Cavalier Léger', 'careers', 'N4 · AA')];
 const entree = (id: string, nom: string, livre: string, presse = false) => compte(bouton(id, nom, geste({ geste: 'montrer', id }), presse), livre);
 const ZONES = {
-  'compendium.gestes': [
+  'compendium.historique': [
     { ...bouton('precedent', 'Précédent', geste({ geste: 'precedent' }), false, 'Aucune entrée avant'), icone: 'interface/precedent' },
     { ...bouton('suivant', 'Suivant', geste({ geste: 'suivant' })), icone: 'interface/suivant' },
-    bouton('fermer', 'Fermer', { compendium: null }),
   ],
+  'compendium.gestes': [bouton('fermer', 'Fermer', { compendium: null })],
   'compendium.familles': [
     choix('familles', 'Familles', [compte(bouton('competences', 'Compétences', geste({ geste: 'famille', famille: 'competences' }), true), '3'), compte(bouton('tables', 'Tables', geste({ geste: 'famille', famille: 'tables' })), '63')]),
     FILTRE_DE_L_INDEX,
