@@ -165,8 +165,8 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
  *  par défaut le porteur du Flow, sinon le premier, chacune un objectif de la pile porté par lui. MyEdO/game#7019 */
 export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal('poserAmbition'), ambitionId: z.string(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
-/** Solde un objectif de la partie : celui d'`id`, ou tous ceux de la partie (`objectifsDeLaPartie`) si absent ; ceux d'un
- *  porteur restent. MyEdO/game#7017 */
+/** Solde un objectif du porteur du Flow (`porteurDuFlow`), la partie pour le groupe : celui d'`id`, ou tous les siens si
+ *  absent ; ceux d'un autre porteur restent. MyEdO/game#7017 ; MyEdO/game#7105 */
 export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
 
 /** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne

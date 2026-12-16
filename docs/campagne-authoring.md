@@ -339,8 +339,8 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (une compagnie)
   et `montantAuSolde` (formule sans tirage, résolue quand l’Effet s’applique) : ce que le porteur reçoit au solde
   atteint, débité du poseur à hauteur de ce qu’il a (CRB 101 l.5, maison) ; sans poseur, crédité sans débit.
-- `clearObjective { id? }` — solde l’objectif `id` de la partie, ou tous ceux de la partie si `id` absent ; ceux d’un
-  porteur restent.
+- `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
+  tous les siens si `id` absent ; ceux d’un autre porteur restent.
 
 La relecture (`relireLesConditionsDEtat`) suit chaque verbe : atteint, puis échéance passée ou porteur absent (échoué).
 La pile TRAVERSE les scènes (persistée hors `stateFields`, comme `flags`) et n'est vidée qu'en nouvelle partie

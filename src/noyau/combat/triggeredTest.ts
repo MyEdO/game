@@ -1051,7 +1051,7 @@ export const TABLES = {
       const noFlow = step.meta?.choiceNo;
       const fa = step.meta?.freeAttack;
       const freeAttack = fa && typeof fa === 'object' && 'targetId' in fa ? fa : undefined;
-      const prix = yes ? prixDeLEtape(step.meta, hero.id) : undefined;
+      const prix = yes ? prixDeLEtape(get(), step.meta, hero.id) : undefined;
       const prixRefuse = prix && choiceAffordable(get, hero, cost) ? payerLePrix(get, set, prix, { libelle: dataLabel(step.label) }) : null;
       const can = yes && !prixRefuse && choiceAffordable(get, hero, cost);
       if (yes && can && cost != null) { campSpend(get, hero, cost); set(touchActors(get())); } // débite la réserve du camp (mode groupe) / le combattant (LDB)

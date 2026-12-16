@@ -30,6 +30,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { availabilitySearchBonus } from '../engine/disponibilite';
 import { contexteDAchat, devisDeVente, lignesDAchat, selectionDuLieu } from './merchantFlow';
+import { refusDeLOffreDuService } from './lieuFlow';
+import { humanizeRefus } from './codex/humanize';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { porteurDeLObjet } from './monde/carrier';
 import { itemFromTrappingById } from '../engine/items';
@@ -44,11 +46,14 @@ import { t } from '../i18n';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
+const COMPTOIR = 'comptoir-de-test';
 const ARTICLE = 'article-de-test';
 const PAIN = 'pain-de-test';
 const RARE = 'rare-de-test';
 const LICENCE = 'licence-guilde-des-medecins';
 const source = { book: 'livre-de-base', page: 291 };
+const poser = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag } }) as const;
+const PRIX = { montant: { brass: 2400 }, payeur: 'groupe' } as const;
 const CATALOGUE = catalogueAvec({
   'trappings.json': [{
     type: 'trappings', id: ARTICLE, label: 'Article de test', accord: 'masculin', categorie: 'trapping', subType: null, qualities: [],
@@ -64,17 +69,36 @@ const CATALOGUE = catalogueAvec({
     id: ARCHETYPE, type: 'merchants', label: 'Marchand de test', category: { categories: ['trapping'] }, resaleRate: 0.5, curated: [ARTICLE, PAIN],
     licencesDeGuilde: [{ id: LICENCE }],
   }],
-  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }],
+  'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Échoppe de test', merchantArchetype: { id: ARCHETYPE }, offres: [{ id: 'entrer', label: 'Entrer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ouvrirLEtablissement', ecran: 'boutique' } } }] }, {
+    id: COMPTOIR, type: 'lieux-services', label: 'Comptoir de test', offres: [
+      { id: 'a-prix-groupe', label: 'À prix du groupe', temps: { minutes: 0 }, prix: PRIX, flow: poser('pris') },
+      { id: 'a-prix-heros', label: 'À prix du héros', temps: { minutes: 0 }, prix: { ...PRIX, payeur: 'heros' }, flow: poser('pris') },
+      { id: 'choix-a-prix', label: 'Choix à prix', temps: { minutes: 0 }, flow: { kind: 'choix', invite: 'Payer ?', prix: PRIX, oui: poser('paye') } },
+      { id: 'recette', label: 'Recette', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 120 }, groupe: true }] } } },
+      { id: 'recette-de-force', label: 'Recette de force', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: { charOf: 'force' } }, groupe: true }] } } },
+      { id: 'cadeau', label: 'Cadeau', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: ARTICLE } }] } } },
+      { id: 'px', label: 'PX', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] } } },
+      { id: 'par-chance', label: 'Par chance', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'parChance', chance: 99, ops: [{ op: 'px', amount: 5 }] }] } } },
+      { id: 'faim', label: 'Faim', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'inflictHunger', days: 1, target: 'groupe' } } },
+      { id: 'reservee', label: 'Réservée', temps: { minutes: 0 }, when: { kind: 'flag', expr: 'cle' }, refus: { texte: 'Réservée aux porteurs de la clé.' }, flow: poser('pris') },
+      { id: 'test-garde', label: 'Test gardé', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', gate: { kind: 'flag', expr: 'cle' } }, reussite: poser('joue'), echec: poser('joue') } },
+      { id: 'chacun', label: 'Chacun', temps: { minutes: 0 }, flow: { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'facile', chacun: true }, reussite: poser('joue'), echec: poser('joue') } },
+      { id: 'volontaires', label: 'Volontaires', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui donne ?' }, ops: [{ op: 'giveTrapping', objet: { id: ARTICLE } }] } } },
+      { id: 'effacer', label: 'Effacer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'clearObjective', id: 'x' } } },
+      { id: 'tout-effacer', label: 'Tout effacer', temps: { minutes: 0 }, flow: { kind: 'effet', effet: { type: 'clearObjective' } } },
+    ],
+  }],
 } as never); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const X = lieuDeTest('bourg');
 const Y = lieuDeTest('hameau');
 const ECHOPPE = etablissementDeTest('echoppe');
+const GUICHET = etablissementDeTest('guichet');
 const NORD = regionDeTest('nord');
 const SUD = regionDeTest('sud');
 const ETAL = placeServiceMerchantId({ lieu: X, etablissement: ECHOPPE });
 
 /** La carte de la suite : le Bourg au Nord, le Hameau au Sud ; l'échoppe du Bourg, `reservee`, n'ouvre qu'à qui se tient
- *  au Bourg. */
+ *  au Bourg ; le guichet du Bourg tient les offres du comptoir. */
 const carte = (reservee: boolean): WorldMap => {
   const echoppe = { id: ECHOPPE, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'L’échoppe' };
   return {
@@ -83,7 +107,10 @@ const carte = (reservee: boolean): WorldMap => {
     places: [
       {
         id: X, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' }, taille: 3, region: { id: NORD },
-        services: [reservee ? { ...echoppe, when: { kind: 'position', lieu: { lieu: { id: X } } }, refus: { texte: 'Réservée' } } : echoppe],
+        services: [
+          reservee ? { ...echoppe, when: { kind: 'position', lieu: { lieu: { id: X } } }, refus: { texte: 'Réservée' } } : echoppe,
+          { id: GUICHET, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', COMPTOIR, undefined, CATALOGUE) }, label: 'Le guichet' },
+        ],
       },
       { id: Y, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-hameau' }, region: { id: SUD } },
     ],
@@ -321,5 +348,110 @@ describe('pendant la visite d’une compagnie hors du groupe, l’étal lit le m
       }),
     }));
     expect(reglageDuChoixDeFenetre(g(), 'marchand', 'beneficiaireDuRabais').valeurs?.map((v) => v.valeur)).toEqual([null, 'b1']);
+  });
+});
+
+/** Les drapeaux de la compagnie `B`. */
+const drapeauxDe = (B: IdDeCompagnie) => garanti(g().compagnies.find((c) => c.id === B), B, 'compagnie').flags ?? {};
+/** Les bourses du groupe (`a1`) et de `b1`, en sous de cuivre. */
+const bourses = () => ({ a1: bourse('a1'), b1: bourse('b1') });
+/** `b1` prend pour `B`, sous le pilote IA, l'offre `offre` du guichet ; rend le refus. */
+const prendre = (B: IdDeCompagnie, offre: string) => jouerPourLIA(g, 'b1', (a) => a.prendreLOffre(GUICHET, offre, B));
+/** Les drapeaux d'une clé posée chez `B` seul, puis chez le groupe seul. */
+const cleChez = (B: IdDeCompagnie, chez: 'B' | 'groupe') => banc.setState((s) => ({
+  compagnies: s.compagnies.map((c) => (c.id === B ? { ...c, flags: chez === 'B' ? { cle: true } : {} } : c)),
+  flags: chez === 'groupe' ? { ...s.flags, cle: true } : {},
+}));
+
+describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se juge chez elle (MyEdO/game#7105)', () => {
+  let B: IdDeCompagnie;
+  beforeEach(() => { B = ouvrir(); });
+
+  it('un prix `groupe` ou `heros` d’une offre prise par la compagnie se paie de sa bourse, le groupe intact', () => {
+    for (const offre of ['a-prix-groupe', 'a-prix-heros']) {
+      B = ouvrir();
+      const avant = bourses();
+      expect(prendre(B, offre), offre).toBeNull();
+      expect([bourses().a1 - avant.a1, bourses().b1 - avant.b1, drapeauxDe(B).pris], offre).toEqual([0, -2400, true]);
+    }
+  });
+
+  it('le refus du prix se juge sur la bourse de la compagnie qui prend, non sur celle du groupe', () => {
+    banc.setState((s) => ecrireActeur(s, 'a1', (h) => withBourseMoney(h, fromBrass(0), idsDeTest)));
+    expect(refusDeLOffreDuService(g(), GUICHET, 'a-prix-groupe', B), 'groupe fauché, compagnie solvable').toBeNull();
+    banc.setState((s) => ecrireActeur(s, ['a1', 'b1'], (h) => withBourseMoney(h, fromBrass(h.id === 'a1' ? 100_000 : 0), idsDeTest)));
+    expect(refusDeLOffreDuService(g(), GUICHET, 'a-prix-groupe', B), 'compagnie fauchée, groupe solvable').toBe(humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(2400) }));
+  });
+
+  it('le prix d’un nœud `choix` du Flow de la compagnie se paie de sa bourse', () => {
+    const avant = bourses();
+    expect(prendre(B, 'choix-a-prix')).toBeNull();
+    expect([bourses().a1 - avant.a1, bourses().b1 - avant.b1, drapeauxDe(B).paye]).toEqual([0, -2400, true]);
+  });
+
+  it('l’op `money` à `groupe` du Flow de la compagnie crédite sa bourse, son montant lu sur son membre', () => {
+    const avant = bourses();
+    expect(prendre(B, 'recette')).toBeNull();
+    expect([bourses().a1 - avant.a1, bourses().b1 - avant.b1]).toEqual([0, 120]);
+    banc.setState((s) => ecrireActeur(s, ['a1', 'b1'], (h) => ({ ...h, characteristics: { ...h.characteristics, force: h.id === 'a1' ? 30 : 50 } })));
+    const avantForce = bourses();
+    expect(prendre(B, 'recette-de-force')).toBeNull();
+    expect([bourses().a1 - avantForce.a1, bourses().b1 - avantForce.b1], 'la Force de son membre, non du meneur du groupe').toEqual([0, 50]);
+  });
+
+  it('les ops de feuille, les PX et la Faim à `groupe` du Flow de la compagnie visent ses membres', () => {
+    expect(prendre(B, 'cadeau')).toBeNull();
+    expect([unites('a1', ARTICLE), unites('b1', ARTICLE)], 'objet').toEqual([0, 1]);
+    const px = { a1: heros('a1').xp ?? 0, b1: heros('b1').xp ?? 0 };
+    expect(prendre(B, 'px')).toBeNull();
+    expect([(heros('a1').xp ?? 0) - px.a1, (heros('b1').xp ?? 0) - px.b1], 'PX').toEqual([0, 10]);
+    const fiches = { a1: JSON.stringify(heros('a1')), b1: JSON.stringify(heros('b1')) };
+    expect(prendre(B, 'faim')).toBeNull();
+    expect([JSON.stringify(heros('a1')) === fiches.a1, JSON.stringify(heros('b1')) === fiches.b1], 'Faim').toEqual([true, false]);
+  });
+
+  it('les ops d’une op du monde à chance du Flow de la compagnie se jouent sur ses membres', () => {
+    const px = { a1: heros('a1').xp ?? 0, b1: heros('b1').xp ?? 0 };
+    expect(prendre(B, 'par-chance')).toBeNull();
+    const p = garanti(g().pendingCascade, 'par-chance', 'dé du monde');
+    g().jetImposerLeResultat('cascadeTirage', 1, p.participants[p.cursor].id);
+    g().jetValider('cascade');
+    expect([(heros('a1').xp ?? 0) - px.a1, (heros('b1').xp ?? 0) - px.b1]).toEqual([0, 5]);
+  });
+
+  it('l’accès `when` d’une offre se juge sur les drapeaux de la compagnie qui la prend', () => {
+    cleChez(B, 'B');
+    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez la compagnie').toBeNull();
+    cleChez(B, 'groupe');
+    expect(refusDeLOffreDuService(g(), GUICHET, 'reservee', B), 'clé chez le groupe').toBe('Réservée aux porteurs de la clé.');
+  });
+
+  it('la `gate` d’un Test du Flow de la compagnie se juge sur son porteur, et le Test se joue chez elle', () => {
+    cleChez(B, 'B');
+    expect(prendre(B, 'test-garde')).toBeNull();
+    expect([drapeauxDe(B).joue, g().flags.joue ?? null], 'clé chez la compagnie').toEqual([true, null]);
+    B = ouvrir();
+    cleChez(B, 'groupe');
+    expect(prendre(B, 'test-garde')).toBeNull();
+    expect([drapeauxDe(B).joue ?? null, g().flags.joue ?? null], 'clé chez le groupe').toEqual([null, null]);
+  });
+
+  it('le Test de chacun et les volontaires du Flow de la compagnie se décident chez ses membres, sans le siège du groupe', () => {
+    g().prendreLOffre(GUICHET, 'chacun', B);
+    expect([g().pendingCascade, drapeauxDe(B).joue, g().flags.joue ?? null], 'Test de chacun').toEqual([null, true, null]);
+    B = ouvrir();
+    g().prendreLOffre(GUICHET, 'volontaires', B);
+    expect([g().pendingCascade, g().journal[g().journal.length - 1]], 'volontaires : le membre de l’IA renonce').toEqual([null, expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'sansVolontaire' } })]);
+  });
+
+  it('`clearObjective` du Flow de la compagnie solde ses objectifs, jamais ceux de la partie', () => {
+    const pile = [{ id: 'x', text: 'de la partie' }, { id: 'x', text: 'de B', porteur: { compagnie: B } }, { id: 'y', text: 'de B', porteur: { compagnie: B } }];
+    const restants = () => g().objectives.map((o) => o.text);
+    banc.setState({ objectives: pile });
+    expect(prendre(B, 'effacer')).toBeNull();
+    expect(restants(), 'par id').toEqual(['de la partie', 'de B']);
+    banc.setState({ objectives: pile });
+    expect(prendre(B, 'tout-effacer')).toBeNull();
+    expect(restants(), 'sans id').toEqual(['de la partie']);
   });
 });
