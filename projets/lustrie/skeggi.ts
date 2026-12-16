@@ -18,12 +18,27 @@ type Recrue = ProfilsDeCompagnie[string]['recrues'][number];
 const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
 
+/** `n` recrues de la créature `ref` du bestiaire. */
+const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: { ref } }));
+
 /** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée de 30 km,
  *  huit heures de marche par jour, et un repli sous la moitié de son effectif. Valeur d'adaptation MyEdO/game#7011 */
 const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie[string] => ({
   effectif: liste.length, recrues: liste,
   periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2 },
 });
+
+/** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
+ *  (Lustria 85 l.27), l'équipe d'élite de six Caméléons (Lustria 85 l.39), la cohorte de douze Saurus (Lustria 85 l.45)
+ *  et l'armée de douze Saurus et douze Skinks (Lustria 85 l.51), les deux dernières à leur taille d'adaptation ; toutes
+ *  chassent, l'armée assiège d'abord. Valeur d'adaptation MyEdO/game#6501 */
+const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
+  'bande-de-la-cite': profil({ chasser: 1 }, [...creatures(6, 'saurus'), ...creatures(6, 'skinks')]),
+  'chasseurs-d-elite': profil({ chasser: 1 }, creatures(6, 'cameleons')),
+  'cohorte-de-la-cite': profil({ chasser: 1 }, creatures(12, 'saurus')),
+  'armee-de-la-cite': profil({ conquerir: 1, chasser: 0.5 }, [...creatures(12, 'saurus'), ...creatures(12, 'skinks')]),
+};
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; la maisonnée du négociant, le négociant, ses deux gardes
@@ -36,6 +51,7 @@ const PROFILS: ProfilsDeCompagnie = {
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand'), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, chasser: 0.6, conquerir: 0.2 }, recrues(4, 'defricheur')),
+  ...PROFILS_DES_LEZARDS,
 };
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
@@ -46,10 +62,21 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 3 },
 };
 
-/** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu et les levées (`LEVEES`) ; une rencontre de
- *  route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive du lac). Valeur d'adaptation
- *  MyEdO/game#7011 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, rencontres: 'resumees' };
+/** La réponse de la cité-temple à chaque poursuite du pillage (Lustria 85 l.27-51) : la bande pour l'or et les gemmes,
+ *  l'élite pour l'obsinite, la cohorte pour l'œuf, l'armée pour la stèle et la plaque. Valeur d'adaptation
+ *  MyEdO/game#6501 */
+const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
+  'fuir-la-patrouille': { profil: 'bande-de-la-cite', label: 'Bande de la cité-temple' },
+  'semer-les-cameleons': { profil: 'chasseurs-d-elite', label: 'Chasseurs caméléons' },
+  'distancer-la-cohorte': { profil: 'cohorte-de-la-cite', label: 'Cohorte de la cité-temple' },
+  'defendre-la-colonie': { profil: 'armee-de-la-cite', label: 'Armée de la cité-temple' },
+  'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'Armée de la cité-temple' },
+};
+
+/** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`) et les réponses aux
+ *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
+ *  du lac). Valeur d'adaptation MyEdO/game#7011, MyEdO/game#6501 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees' };
 
 /** Un héros, aucun contenu de projet, aucune succession de patron, aucune réserve, une richesse de départ de 20 couronnes
  *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par

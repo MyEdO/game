@@ -565,9 +565,10 @@ export interface Compagnie {
    *  posé et retiré par l'ordre de l'IA au tour de campagne (`donnerLesOrdresDeLIA`), lu par `ordreDeLIA` ; son expédition
    *  en cours (`expedition`) : le lieu du site qu'elle explore, le rang de son fait `expedition-partie`
    *  (`EtatDeJeu.faitsDuTour`), et `visitee` une fois sa visite finie, posée à son départ (`revelerEtPartir`), marquée par la
-   *  visite (`visiterLeSite`), retirée à sa rentrée (`arriverALaMinute`) ou à sa dissolution.
-   *  MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014 */
-  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true } };
+   *  visite (`visiterLeSite`), retirée à sa rentrée (`arriverALaMinute`) ou à sa dissolution ; le grief qui l'a levée
+   *  (`grief`, l'uid de l'objet), posé par sa levée (`leverLesReponses`), retiré par l'ordre de l'IA quand le grief s'éteint
+   *  ou que l'objet disparaît (`donnerLesOrdresDeLIA`). MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501 */
+  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string } };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par `payerLeTravail` ; `depuis` : la première
    *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail` ; `paie` : ce que chaque membre payé dans la
@@ -643,8 +644,6 @@ export interface EtatDeJeu {
   site: EtatDuSite | null;
   /** Les sites quittés, par lieu, avec leur rangée découverte et leurs fouilles épuisées. Lustria 84 l.9-11, l.44 */
   sitesVisites: Record<import('../lib/idDeLieu').IdDeLieu, EtatDuSite>;
-  /** Activités de poursuite encore à résoudre pour le butin emporté (Lustria 85 l.27-51). */
-  poursuites: string[];
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: Scene | null;
@@ -1117,7 +1116,6 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tourDeCampagne: null,
     site: null,
     sitesVisites: {},
-    poursuites: [],
     meneurChoisi: null,
     scene: null,
     campaignNarratif: null,

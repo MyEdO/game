@@ -179,7 +179,9 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  son id et son texte) de son porteur (absent : la partie) : rempli, ce qu'il a reçu en sous de cuivre (`paye`) et s'il
  *  a reçu son montant au solde en entier (`enEntier`) ; ou échoué. MyEdO/game#7017. Le départ d'une compagnie en
  *  expédition vers le site `site` (origine : l'ordre du tour), sa rentrée au lieu `lieu` et sa perte (origine : le
- *  départ de l'expédition). MyEdO/game#7014 */
+ *  départ de l'expédition). MyEdO/game#7014. La levée d'une réponse à un grief (`grief` : l'objet et l'activité de
+ *  poursuite qu'il appelle), le grief d'un objet passé d'une compagnie (`de`) à une autre (`a`), et le grief éteint, l'objet
+ *  rendu à une compagnie de sa puissance lésée. MyEdO/game#6501 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
@@ -189,13 +191,15 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'prise'; lieu: Designe; tenant: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe }
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)
-  | { genre: 'levee'; compagnie: Designe; lieu: Designe }
+  | { genre: 'levee'; compagnie: Designe; lieu: Designe; grief?: { objet: Designe; poursuite: Designe } }
   | { genre: 'cloture' }
   | { genre: 'objectif-rempli'; porteur?: Designe; objectif: Designe; paye: number; enEntier: boolean }
   | { genre: 'objectif-echoue'; porteur?: Designe; objectif: Designe }
   | { genre: 'expedition-partie'; compagnie: Designe; site: Designe; origine: number }
   | { genre: 'expedition-rentree'; compagnie: Designe; site: Designe; lieu: Designe; origine: number }
   | { genre: 'expedition-perdue'; compagnie: Designe; site: Designe; origine: number }
+  | { genre: 'grief-deplace'; objet: Designe; de: Designe; a: Designe }
+  | { genre: 'grief-eteint'; objet: Designe; compagnie: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

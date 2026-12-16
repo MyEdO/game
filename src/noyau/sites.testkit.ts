@@ -30,8 +30,8 @@ export const FOUILLES = {
   dePiste: 'fouille-fixture-de-piste',
 } as const;
 
-export const OBJETS = { or: 'objet-fixture-or', stele: 'objet-fixture-stele' };
-export const CONSEQUENCES = { or: 'regle-fixture-or', stele: 'regle-fixture-stele' } as const;
+export const OBJETS = { or: 'objet-fixture-or', stele: 'objet-fixture-stele', plaque: 'objet-fixture-plaque' };
+export const CONSEQUENCES = { or: 'regle-fixture-or', stele: 'regle-fixture-stele', plaque: 'regle-fixture-plaque' } as const;
 /** La règle des défenses et du butin que chaque fouille désigne. */
 export const REGLE_DU_SITE = 'regle-fixture-defenses';
 
@@ -48,9 +48,9 @@ const activite = (id: string, champs: Partial<ActivityDef>): ActivityDef => ({
 const ACTIVITES: ActivityDef[] = [
   activite(FOUILLES.defense, { ...ENJEU, tests: [...PERCEPTION], defense: 1, failExtenue: true } as Partial<ActivityDef>),
   activite(FOUILLES.poursuite, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.or] }, failExtenue: true } as Partial<ActivityDef>),
-  activite(FOUILLES.expedition, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.stele], expedition: true } } as Partial<ActivityDef>),
+  activite(FOUILLES.expedition, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.plaque], expedition: true } } as Partial<ActivityDef>),
   activite(FOUILLES.assaut, { ...ENJEU, tests: [...PERCEPTION], poursuite: { prises: [OBJETS.stele], croissance: { id: 'colonie' } } } as Partial<ActivityDef>),
-  activite(FOUILLES.sansTest, { onSuccess: [donne(OBJETS.or), donne(OBJETS.stele)] }),
+  activite(FOUILLES.sansTest, { onSuccess: [donne(OBJETS.or), donne(OBJETS.stele), donne(OBJETS.plaque)] }),
   activite(FOUILLES.aTest, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)], outcomes: [{ jet: 1, ops: [donne(OBJETS.stele)] }] } as Partial<ActivityDef>),
   activite(FOUILLES.aTestRepetable, { ...ENJEU, tests: [...PERCEPTION], jours: 1, onSuccess: [donne(OBJETS.or)] } as Partial<ActivityDef>),
   activite(FOUILLES.dePiste, { ...ENJEU, tests: [...PERCEPTION], onSuccess: [{ op: 'money', montant: { brass: 12 } }] } as Partial<ActivityDef>),
@@ -74,5 +74,5 @@ export function poserLaTableDesSites(gardes = false): void {
   ] as never);
   poserLeDataset('regles', (livre) => [...livre, ...[REGLE_DU_SITE, ...Object.values(CONSEQUENCES)].map((id) => ({ id, type: 'regles', label: id, descRef: ADRESSE, source: SOURCE }))] as typeof livre);
   poserLeDataset('activities', (livre) => [...livre, ...ACTIVITES]);
-  poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele)] as typeof livre);
+  poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele), objet(OBJETS.plaque, CONSEQUENCES.plaque)] as typeof livre);
 }

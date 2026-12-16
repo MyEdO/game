@@ -22,7 +22,8 @@ import { contenu, partie } from './skeggi';
  *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes, les octets de la sauvegarde écrite
  *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
- *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre. */
+ *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
+ *  compagnie à une autre et les réponses levées pour un grief (MyEdO/game#6501). */
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
@@ -34,6 +35,8 @@ export interface ReleveDeLaTranche {
   readonly expeditionsParties: number;
   readonly expeditionsRentrees: number;
   readonly faitsSansCause: number;
+  readonly griefsDeplaces: number;
+  readonly reponsesLevees: number;
 }
 
 /** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
@@ -41,8 +44,9 @@ const SKEGGI = idDeRegionSchema.parse('skeggi');
 /** Le lieu de Pahuax au paquet (`skeggi-projet.json`), site de l'expédition du critère. */
 const PAHUAX = idDeLieuSchema.parse('pahuax');
 
-/** Les lectures de l'archive des faits du tour `faits` (`EtatDeJeu.faitsDuTour`) que porte le relevé. MyEdO/game#7014 */
-function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pick<ReleveDeLaTranche, 'expeditionVersPahuax' | 'expeditionsParties' | 'expeditionsRentrees' | 'faitsSansCause'> {
+/** Les lectures de l'archive des faits du tour `faits` (`EtatDeJeu.faitsDuTour`) que porte le relevé. MyEdO/game#7014,
+ *  MyEdO/game#6501 */
+function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pick<ReleveDeLaTranche, 'expeditionVersPahuax' | 'expeditionsParties' | 'expeditionsRentrees' | 'faitsSansCause' | 'griefsDeplaces' | 'reponsesLevees'> {
   const parRang = new Map(faits.map(({ rang, fait }) => [rang, fait]));
   const cause = (fait: FaitDuTour | undefined): FaitDuTour | undefined => (fait && 'origine' in fait ? cause(parRang.get(fait.origine)) : fait);
   const genre = (g: FaitDuTour['genre']) => faits.filter(({ fait }) => fait.genre === g);
@@ -54,13 +58,15 @@ function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pi
     expeditionsParties: genre('expedition-partie').length,
     expeditionsRentrees: genre('expedition-rentree').length,
     faitsSansCause: expeditions.filter(({ fait }) => cause(fait)?.genre !== 'ordre').length,
+    griefsDeplaces: genre('grief-deplace').length,
+    reponsesLevees: genre('levee').filter(({ fait }) => fait.genre === 'levee' && fait.grief).length,
   };
 }
 
 /** Le jugement d'une ligne du critère sous des graines. */
 type EtatDeLaLigne = 'tenue' | 'hors-borne' | 'non-lue';
 
-/** Les dix lignes du critère, chacune avec la part des graines qui doit la tenir et, si la partie sait la lire, sa lecture :
+/** Les onze lignes du critère, chacune avec la part des graines qui doit la tenir et, si la partie sait la lire, sa lecture :
  *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
  *  porteur du 2026-12-15. */
 export const BORNES = [
@@ -69,7 +75,8 @@ export const BORNES = [
     lecture: { valeurs: (r: ReleveDeLaTranche) => [r.expeditionVersPahuax], tient: (v: number) => v === 1 },
   },
   { libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 4 / 5 },
-  { libelle: 'Grief déplacé', borne: 'vers l’acheteur, que la réponse atteint', part: 4 / 5 },
+  { libelle: 'Griefs déplacés', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.griefsDeplaces], tient: () => true } },
+  { libelle: 'Réponses levées', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.reponsesLevees], tient: () => true } },
   { libelle: 'Chaque fait a sa cause', borne: 'au journal', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.faitsSansCause], tient: (v: number) => v === 0 } },
   {
     libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,

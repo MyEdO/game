@@ -1806,6 +1806,34 @@
     "hint": "Les semaines de marche d’une Étape quand « Durée d’une Étape » est active. Par défaut : 1."
   },
   {
+    "id": "reponse-au-pillage-delai",
+    "type": "reglesOptionnelles",
+    "label": "Délai de la réponse au pillage (jours)",
+    "ref": "Lustria 85 l.23-51",
+    "maison": "Lustria 85 l.23-51 dit qui les Hommes-Lézards dépêchent après un pillage, sans dire quand : un mois impérial de 33 jours après la prise, valeur maison (MyEdO/game#6501).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 33,
+    "min": 1,
+    "max": 400,
+    "step": 1,
+    "hint": "Les jours qui séparent la prise d’un objet à un site de la compagnie que lève sa puissance lésée pour le reprendre. Par défaut : 33, un mois impérial."
+  },
+  {
+    "id": "reponse-au-pillage-releves",
+    "type": "reglesOptionnelles",
+    "label": "Relèves après une défaite",
+    "ref": "Lustria 85 l.51",
+    "maison": "Lustria 85 l.51 dit qu’une autre armée peut être dépêchée après une défaite (« another may be despatched »), sans dire combien de fois : une relève, valeur maison (MyEdO/game#6501).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 5,
+    "step": 1,
+    "hint": "Les compagnies qu’une puissance lésée lève encore pour une stèle ou une plaque sacrée quand la précédente ne la tient plus. À 0 : une seule réponse."
+  },
+  {
     "id": "voyage-allures",
     "type": "reglesOptionnelles",
     "label": "Montures et attelages (allures)",

@@ -96,11 +96,10 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     b.actions.entrerAuSite(RANGEES.profanee);
     const avant = b.getState().gameTime;
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
-    expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele]);
+    expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele, OBJETS.plaque]);
     expect(b.getState().site?.closes).toEqual([FOUILLES.sansTest]);
     expect(b.getState().gameTime).toBe(avant);
-    expect(b.getState().flags).toMatchObject({ [CONSEQUENCES.or]: true, [CONSEQUENCES.stele]: true });
-    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`]);
+    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`, `regles:${CONSEQUENCES.plaque}`]);
     b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
     expect(dernierRefus(b)).toBe(t('site.refus.close'));
   });
@@ -121,7 +120,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     expect(b.getState().gameTime).toBe(t0 + 2 * MINUTES_PER_DAY);
   });
 
-  it('à Test, répétable : chaque réussite rapporte, la fouille reste ouverte', () => {
+  it('à Test, répétable : chaque réussite rapporte et dit la conséquence de sa prise, la fouille reste ouverte', () => {
     const b = banc();
     b.actions.entrerAuSite(RANGEES.vivante);
     for (let i = 0; i < 2; i++) {
@@ -130,8 +129,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
     }
     expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.or]);
     expect(b.getState().site?.closes).toEqual([]);
-    expect(b.getState().flags[CONSEQUENCES.or]).toBe(true);
-    expect(donnees(b).filter((d) => d === `regles:${CONSEQUENCES.or}`)).toHaveLength(1);
+    expect(donnees(b).filter((d) => d === `regles:${CONSEQUENCES.or}`)).toHaveLength(2);
   });
 
   it('de piste : refusée hors piste, offerte au groupe entré sur la piste, sa trouvaille d’argent la close', () => {

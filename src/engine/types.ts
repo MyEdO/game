@@ -1,5 +1,6 @@
 /** Types partagés du moteur de règles WFRP v4. */
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
@@ -1155,6 +1156,19 @@ export interface Trauma {
 
 export type ItemKind = 'melee' | 'distance' | 'armor' | 'ammo' | 'misc';
 
+/** Le grief d'un objet pris à un site : la puissance lésée (`lese`, absente : aucune, le monde ne répond pas), l'activité de
+ *  poursuite qu'il appelle (`poursuite`), le lieu du site (`site`, absent pour un site sans lieu), la minute de la prise
+ *  (`depuis`), sa sortie du site pour une poursuite d'expédition (`parti`) et ses réponses déjà venues, Test de poursuite
+ *  ou levée (`levees`, absent : aucune). Lustria 85 l.23-51 ; MyEdO/game#6501 */
+export interface GriefDeLObjet {
+  lese?: Id<'faction'>;
+  poursuite: Id<'activity'>;
+  site?: IdDeLieu;
+  depuis: number;
+  parti?: true;
+  levees?: number;
+}
+
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
 export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   uid: string;
@@ -1225,6 +1239,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   apparence?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.113 */
   sortLie?: string;
+  /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
+   *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
+  grief?: GriefDeLObjet;
   /** Nombre de mains requises (1 ou 2), posé à la création par itemFromTrapping (marqueur `(2M)`). */
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */

@@ -7611,7 +7611,8 @@
         "or-plat-decoratif",
         "gemmes-douze-joyaux",
         "joyau"
-      ]
+      ],
+      "territoire": true
     }
   },
   {
@@ -7745,6 +7746,7 @@
       "prises": [
         "pierre-de-stele"
       ],
+      "releve": true,
       "croissance": {
         "id": "colonie"
       }
@@ -7792,6 +7794,7 @@
       "prises": [
         "plaque-sacree"
       ],
+      "releve": true,
       "expedition": true
     }
   },
