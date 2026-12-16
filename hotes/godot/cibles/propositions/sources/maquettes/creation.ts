@@ -386,18 +386,19 @@ const plagesDes = (noms: string[]) => noms.map((x) => PLAGES_DES_CARRIERES[x]);
 const CARRIERES = { Courtisans: ['Artiste', 'Conseiller', 'Duelliste', 'Émissaire', 'Espion', 'Intendant', 'Noble', 'Serviteur'], Riverains: ['Batelier', 'Contrebandier', 'Débardeur', 'Femme du fleuve', 'Marin', 'Naufrageur', 'Nautonier', 'Patrouilleur fluvial'] };
 const TEXTE_DE_L_ARTISTE = ['Vous possédez un talent artistique inné, un de ceux qui transcendent la vie de tous les jours et qui exaltent l\'âme d\'autrui.',
   'Les Artistes utilisent leurs talents – pour la peinture, la sculpture, l\'écriture ou autre – pour créer des œuvres d\'art raffinées. Souvent, ils débutent leur Carrière en tant qu\'Étudiants en Arts auprès d\'Artistes de renom, même si certains sont déjà de purs prodiges.'];
-/** La page d'une carrière : sa Classe et son premier niveau, son Statut et sa dotation, ses Augmentations, ses
- *  Compétences, ses Talents, sa description. */
-const pageDeLaCarriere = (nom: string, sous: string, statut: string, dotation: string, augmentations: string[], competences: string[], talentsDuNiveau: string[], textes: string[]) => entite('carriereChoisie', nom, [
-  ligne('sous', sous), puce('fait/statut', 'Statut', statut), puce('fait/dotation', 'Dotation', dotation),
+/** La page d'une carrière : sa Classe et son premier niveau, son Statut, les objets de sa dotation, ses Augmentations,
+ *  ses Compétences, ses Talents, sa description. */
+const pageDeLaCarriere = (nom: string, sous: string, statut: string, dotation: string[], augmentations: string[], competences: string[], talentsDuNiveau: string[], textes: string[]) => entite('carriereChoisie', nom, [
+  ligne('sous', sous), puce('fait/statut', 'Statut', statut),
+  entite('dotation', 'Dotation', dotation.map((x, k) => puce(`objet/${k}`, x, null))),
   entite('profil', 'Augmentations', augmentations.map((c) => puce(c, c, null))),
   entite('competences', 'Compétences', competences.map((x, k) => puce(`competence/${k}`, x, null))),
   entite('talents', 'Talents', talentsDuNiveau.map((x, k) => puce(`talent/${k}`, x, null))),
   ...textes.map((x, k) => ligne(`texte/${k}`, x)),
 ]);
-const DE_L_ARTISTE = pageDeLaCarriere('Artiste', 'Courtisans · Artiste Apprentie', 'Argent 1', 'Pinceau, Ciseau ou Plume d\'oie', ['F', 'I', 'Dex'],
+const DE_L_ARTISTE = pageDeLaCarriere('Artiste', 'Courtisans · Artiste Apprentie', 'Argent 1', ['Pinceau, Ciseau ou Plume d\'oie'], ['F', 'I', 'Dex'],
   ['Art', 'Calme', 'Discrétion (Urbaine)', 'Évaluation', 'Perception', 'Ragot', 'Résistance', 'Résistance à l\'alcool'], ['Artiste', 'Infatigable', 'Persévérant', 'Vivacité'], TEXTE_DE_L_ARTISTE);
-const DU_CONTREBANDIER = pageDeLaCarriere('Contrebandier', 'Riverains · Coureuse de rivières', 'Bronze 2', 'Cinq objets, dont un au choix', ['Ag', 'Dex', 'FM'],
+const DU_CONTREBANDIER = pageDeLaCarriere('Contrebandier', 'Riverains · Coureuse de rivières', 'Bronze 2', ['Grand sac', 'Masque ou Écharpe', 'Boîte à amadou', 'Lampe-tempête', 'Huile de lampe'], ['Ag', 'Dex', 'FM'],
   ['Athlétisme', 'Calme', 'Discrétion', 'Natation', 'Ramer', 'Résistance à l\'alcool', 'Subornation', 'Voile'], ['Bon marcheur (Marécages)', 'Criminel', 'Infatigable', 'Pêcheur'],
   ['Vous faites de la contrebande de cargaisons, cherchant à éviter les taxes et esquiver les patrouilleurs fluviaux afin d\'encaisser le maximum de bénéfice.']);
 /** Les éléments de la page de la carrière : le tirage, ou ses jets `jets`, leurs tirées (`tirees`, la `n`ᵉ choisie) et la
@@ -419,7 +420,7 @@ const GAINS_LONGS = { carriere: '2 dotations du niveau 2', garder: '+6 aux Carac
 const TEXTE_DE_L_AGITATEUR = ['*Charismatique et beau parleur, vous défendez votre cause face à l\'ordre établi.*',
   'Les Agitateurs font pression pour diverses causes politiques, en utilisant des affiches, en manifestant et en prenant la parole en public. Ils gagnent la sympathie et le soutien des populations les plus pauvres, mais doivent faire attention à ne pas attirer l\'attention des Sigmarites ou des nains, très conservateurs. Les Agitateurs les plus dangereux parviennent à mettre à mal l\'autorité de nobles, de villes, et même quelquefois de provinces entières. Les Pamphlétaires placardent des tracts sur les panneaux d\'affichage ou les distribuent sur les places de marché.',
   'Les Agitateurs religieux parviennent à gagner leur vie en étant prêcheurs de rue, recevant l\'aumône de la part des fidèles les plus pieux et attirent des disciples en la personne des flagellants et des fanatiques. Les Agitateurs qui survivent assez longtemps pour devenir Démagogues sont la plupart du temps soutenus par des alliés qui restent dans l\'ombre et qui cherchent à imposer un changement aux motivations, souvent connues d\'eux seuls.'];
-const DE_L_AGITATEUR = pageDeLaCarriere('Agitateur', 'Citadins · Pamphlétaire', 'Bronze 1', 'Nécessaire d\'écriture, Marteau, Clou et Tract (pile de prospectus)', ['CT', 'Int', 'Soc'],
+const DE_L_AGITATEUR = pageDeLaCarriere('Agitateur', 'Citadins · Pamphlétaire', 'Bronze 1', ['Nécessaire d\'écriture', 'Marteau', 'Clou', 'Tract (pile de prospectus)'], ['CT', 'Int', 'Soc'],
   ['Art (Écriture)', 'Charme', 'Marchandage', 'Métier (Imprimerie)', 'Ragot', 'Résistance à l\'alcool', 'Savoir (Politique)', 'Subornation'], ['Baratiner', 'Faire la manche', 'Lire/Écrire', 'Sociable'], TEXTE_DE_L_AGITATEUR);
 const CITADINS = ['Agitateur', 'Artisan', 'Bourgeois', 'Enquêteur', 'Marchand', 'Mendiant', 'Milicien', 'Ratier'];
 /** Les éléments de la page d'une carrière tirée dont la relance et le gain se disent en toutes lettres, et le choix des

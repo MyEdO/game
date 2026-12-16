@@ -143,7 +143,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect(detail.querySelector('.prose')!.textContent).toBe('Les natifs.');
   });
 
-  it('les Compétences de race : chaque palier en pastille (le pris au laiton, l’épuisé au fer), le geste en tête, ce qui n’en est pas une au kit ; au pied et au détail, chaque palier et ses cartes', () => {
+  it('les Compétences de race : chaque palier en pastille (le pris au laiton, l’épuisé au fer), le geste en tête, ce qui n’en est pas une au kit ; au pied et au détail, chaque palier et ses lignes', () => {
     const paliers = [jauge('palier/5', '+5', 1, 1), jauge('palier/3', '+3', 0, 2)];
     const competence = (i: number, nom: string, palier: number) => ({
       ...choix(`palier/${i}`, [0, 3, 5].map((n) => bouton(`palier/${i}/${n}`, n ? `+${n}` : '0', { presse: n === palier, refus: n === 5 && palier !== 5 ? 'Plus rien à répartir.' : null, page: entite(`palier/${n}`, n ? `+${n}` : '0', []) }))),
@@ -159,7 +159,8 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([...place(page, 'pied')!.querySelectorAll('.etiquette')].map((e) => [e.textContent, e.className.includes('fer')])).toEqual([['À +5 · 1 / 1', true], ['À +3 · 0 / 2', false]]);
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Humains', 'Compétences de race', '1 à +5 · 2 à +3']);
-    expect([...detail.querySelectorAll('.rangee')].map((r) => [...r.querySelectorAll('.competence')].map((c) => c.textContent))).toEqual([['Soc40CharmeSoc 35 +5'], ['À choisir', 'À choisir']]);
+    expect([...detail.querySelectorAll('.lignes')].map((r) => [...r.querySelectorAll('[data-primitive="ligneDeListe"]')].map((c) => [c.querySelector('[data-primitive="mention"]')?.textContent ?? null, c.querySelector('.n')!.textContent, c.querySelector('.val')?.textContent ?? null])))
+      .toEqual([[['Soc', 'CharmeSoc 35 +5', '40']], [[null, 'À choisir', null], [null, 'À choisir', null]]]);
   });
 
   it('les Compétences de carrière : chacune réglée, ses points d’espèce, chacune se presse, la pressée choisie et ouverte, la première sans pressée ; au pied, ce qu’il reste et le plafond', () => {

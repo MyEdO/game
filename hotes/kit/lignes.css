@@ -40,8 +40,13 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"Fell SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
 .etiquette.compte{height:21px;padding:0 9px;border-radius:11px;font-family:"Chiffres",sans-serif;font-weight:600;font-size:11.5px;line-height:15px;letter-spacing:.2px}
 .etiquette em{font-family:"Chiffres",sans-serif;font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:0;opacity:.75}
-/* la mention d'une chose de règle (`mention`) : une étiquette ; ce qui dessert au sang, sur le voile */
+/* la mention d'une chose de règle (`mention`) : une étiquette ; son rang à la taille de son nom ; ce qui dessert au sang,
+   sur le voile */
+.mention em{font-size:inherit;opacity:1}
 .mention.malus{border-color:var(--sang);color:var(--sang)}
+/* le renvoi vers une entrée (`renvoi`), sur parchemin ; la fiche du Compendium le tient devant ses propres textes
+   (`compendium.css`) */
+.renvoi-du-codex,#fiche-du-compendium .renvoi-du-codex{color:#5a130b;border-bottom:1px solid rgba(107,28,16,.55);cursor:pointer}
 /* la mesure des Blessures ne fait pas de boîte : sa ligne se pose dans le flux de son hôte */
 .mesure-des-blessures{display:contents}
 /* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
@@ -65,7 +70,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 /* une ligne qui porte une plaque : la plaque à 3 du filet, deux plaques voisines à 6 */
 .ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
 /* une ligne dont l'image distingue (un médaillon, un portrait) : 44, plaque ou non */
-.ligne-de-liste:has(>:is(.medaillon,.portrait)):not(.a-precision,.a-deux-lignes){height:44px}
+.ligne-de-liste:has(>:is(.medaillon,.portrait,.champ,.liste-a-choisir)):not(.a-precision,.a-deux-lignes){height:44px}
 .ligne-de-liste.a-deux-lignes>.n{white-space:normal;line-height:19px}
 .ligne-de-liste>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ligne-de-liste.a-precision>.n{display:flex;flex-direction:column;line-height:19px}

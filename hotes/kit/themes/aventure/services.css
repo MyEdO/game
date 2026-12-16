@@ -59,7 +59,6 @@
 .emplacement :is(.resume, .mesures) { grid-area: 2 / 2 / auto / -1; }
 .emplacement .resume { font-size: 12.5px; line-height: 16px; color: var(--encre-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .emplacement .traits { grid-area: 3 / 1 / auto / -1; margin-top: 2px; }
-.emplacement .etiquette.qualite { height: 19px; padding: 0 6px; font-size: 11.5px; letter-spacing: .3px; }
 .mesures { display: flex; flex-wrap: wrap; gap: 3px 12px; }
 .mesure { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; column-gap: 5px; }
 .mesure .sous-titre { grid-column: 1 / -1; font-size: 11px; line-height: 13px; }
@@ -73,10 +72,6 @@
 .article { align-items: stretch; gap: 5px; padding: 7px 9px; text-align: left; }
 .article .mesures { gap: 2px 10px; }
 .article > .plaque { height: 26px; min-height: 26px; }
-.article .etiquette.qualite { height: 19px; padding: 0 6px; font-size: 11.5px; letter-spacing: .3px; }
-.article .suite { display: none; }
-.etal.ample span.suite { display: inline; }
-.etal.ample .etiquette.suite { display: inline-flex; }
 .etal.ample .article > .plaque { height: 40px; min-height: 40px; }
 .article .mesure b { font-size: 18px; line-height: 21px; }
 .article .mesure.mot b { font-size: 13.5px; }
@@ -96,23 +91,18 @@
 .etal.ample .mesure.mot b { font-size: 19px; }
 .etal.ample .mesure i { font-size: 15px; }
 .etal.ample .mesure .sous-titre { font-size: 12.5px; line-height: 15px; }
-.etal.ample .etiquette.qualite { height: 25px; padding: 0 10px; font-size: 14px; letter-spacing: 1px; }
 
 /* la chapelle */
 .soin .sous-titre { font-size: 13.5px; line-height: 17px; }
 .chapelle .porteur .rang { flex-direction: column; align-items: stretch; }
 .etal:has(> .remedes) { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.7fr); }
 .remedes { align-items: stretch; text-align: left; }
-.provisions { display: grid; gap: 3px; }
 
 /* le départ */
-.emporte { align-items: stretch; text-align: left; gap: 8px; }
-.emporte .cases-sac { min-height: 62px; }
+.emporte { align-items: stretch; text-align: left; gap: 6px; }
 .au-combat { display: grid; gap: 6px; }
 .choix-au-combat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .choix-au-combat .rub { margin-right: auto; }
-.provision { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--sepia); }
-.provision .n { font: 16px/18px "Grenze Gotisch", serif; }
 .emporte.libre { align-items: center; justify-content: center; background: none; box-shadow: none; border: 1.5px dashed var(--trait-encre); }
 .emporte.libre .glose { font-size: 15px; }
 
@@ -153,7 +143,6 @@
   .emplacement { padding: 1px 8px; }
   .emplacement .boite-objet { width: 36px; height: 36px; }
   .emplacement .nom-objet { font-size: 16px; line-height: 19px; }
-  .emplacement .etiquette.qualite { height: 18px; font-size: 11px; }
   :is(.emplacement, .etal.ample) .traits { gap: 3px; }
   .etal.ample .article header { flex-direction: row; justify-content: center; }
   .etal.ample .article header .nom-propre { font-size: 22px; line-height: 26px; text-align: left; }
@@ -162,8 +151,5 @@
   .etal.ample .vignette-carte > .medaillon { transform: scale(.8); }
   .etal.ample .mesures { gap: 4px 10px; }
   .etal.ample .mesure b { font-size: 22px; line-height: 26px; }
-  .etal.ample .etiquette.qualite { height: 20px; padding: 0 6px; font-size: 11.5px; letter-spacing: .3px; }
-  .emporte .cases-sac { min-height: 0; }
-  .provision .n { font-size: 14px; line-height: 16px; }
   .au-combat, .choix-au-combat { gap: 3px; }
 }
