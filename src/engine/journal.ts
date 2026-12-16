@@ -3,7 +3,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
-import { palierDuJet, type VainqueurOppose, type VerdictDuJet } from './tests';
+import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
@@ -77,10 +77,11 @@ export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee
  *  n'est pas une entité (un évènement de scène, une ambition, un critique, une zone). */
 export type SourceDuFait = { entite: EffectSource; libelle?: PlayerText } | { entite?: undefined; libelle: PlayerText };
 
-/** Ce qu'un camp jette : un Test, sa Compétence ou sa Caractéristique à sa Difficulté, précisé de ce qui le déclenche ;
+/** Ce qu'un camp jette : un Test, sa Compétence, sa Caractéristique ou la Puissance d'une armée (`CeQueTeste`) à sa
+ *  Difficulté, précisé de ce qui le déclenche ;
  *  ou le libellé d'un dé qui n'est pas un Test (pourcentage pur, Disponibilité, attaquant authoré). */
 export type SujetDuCamp =
-  | { teste: TestDesigne; difficulte: Difficulty; precision?: SourceDuFait }
+  | { teste: CeQueTeste; difficulte: Difficulty; precision?: SourceDuFait }
   | { libelle: PlayerText };
 
 declare const parSaFabrique: unique symbol;
@@ -170,7 +171,7 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
  *  marche, `null` : elle tient ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
- *  tient (`OuDuFait`), sur une route à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
+ *  tient (`OuDuFait`), sur une route à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010), la prise d'un lieu (`tenant` : la faction
  *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance), la
  *  dissolution d'une compagnie sans membre vivant, où elle se tenait (`OuDuFait`), la levée d'une compagnie à son lieu, la
  *  clôture du tour. MyEdO/game#5959. `origine` : rang de l'entrée du fait antérieur (`EtatDeJeu.faitsDuTour`), l'ordre
@@ -180,7 +181,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
   | ({ genre: 'rencontre'; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { minute: number })))
-  | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number } & OuDuFait)
+  | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
   | { genre: 'prise'; lieu: Designe; tenant: Designe }
   | { genre: 'mort'; compagnie: Designe; heros: Designe }
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)

@@ -84,7 +84,7 @@ describe('les drapeaux d’une compagnie', () => {
   it('une route à when drapeau n’entre qu’à l’offre d’ordres de la compagnie qui porte le drapeau', () => {
     const { banc, bande, candidats } = bancADeuxCompagnies();
     banc.setState((s) => ({
-      worldMap: CARTE, reglageDuTour: { duree: 480, rencontre: 'rencontre' }, tourDeCampagne: premierTour(s.gameTime, 1),
+      worldMap: CARTE, reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(s.gameTime, 1),
       compagnies: [bande, candidats].reduce((compagnies, c) => avecLaPosition({ ...s, compagnies }, { lieu: A }, c).compagnies, s.compagnies),
     }));
     poserLeDrapeau(banc, SECRET, 'c1');

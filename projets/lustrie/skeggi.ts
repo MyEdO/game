@@ -48,7 +48,7 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu et les levées (`LEVEES`) ; une rencontre de
  *  route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive du lac). Valeur d'adaptation
  *  MyEdO/game#7011 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 7 * 24 * 60, rencontre: 'rencontre', levees: LEVEES };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 7 * 24 * 60, rencontre: 'rencontre', levees: LEVEES, rencontres: 'resumees' };
 
 /** Un héros, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse de départ de
  *  compagnie, les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par

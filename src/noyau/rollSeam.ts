@@ -1364,7 +1364,11 @@ export type MonoSpec = (MonoBase & (
     /** `teste` : ce que teste la ligne montée, qui ne le porte pas (#4848). */
     | { montee: LigneMontee; ligne?: never; teste: TestDesigne }
   ))
-  | { monde: true; actor?: never; ligne: LigneMonde; montee?: never; teste?: never }
+  | ({ monde: true; actor?: never; montee?: never } & (
+    | { ligne: LigneMonde; teste?: never }
+    /** `teste` : la Puissance d'une armée, qu'aucun sujet de donnée ne nomme, à sa valeur POSÉE (ADE II 08 l.120). */
+    | { ligne: Omit<LigneMonde, 'test'>; teste: { puissance: true } }
+  ))
 ))
   /** Test de GROUPE (#6561) : le porteur est le proposé de `candidatsDuTest`, et l'étape porte les candidats parmi
    *  lesquels les joueurs retiennent les participants (réglage `participants`), chacun à sa Difficulté quand elle dépend de lui. */
@@ -1397,7 +1401,8 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
 export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
   if ('groupe' in spec) return etapeDuGroupe(spec, cat);
   const actor = spec.monde ? undefined : spec.actor;
-  const teste = spec.teste ?? designeDuSujet(spec.ligne?.test);
+  const sujet = spec.ligne && 'test' in spec.ligne ? spec.ligne.test : undefined;
+  const teste = spec.teste ?? designeDuSujet(sujet);
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const parts = spec.montee
     ?? rollStep({ ...(spec.ligne ?? {}), actor, difficulty: spec.difficulty } as RollLineSpec, cat);
@@ -1417,7 +1422,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(actor ? { actorId: actor.id } : { worldOwner: true }),
     difficulty: spec.difficulty,
-    rollLabel: spec.rollLabel ?? testSkillLabel(spec.ligne?.test ?? {}, cat) ?? spec.label,
+    rollLabel: spec.rollLabel ?? testSkillLabel(sujet ?? {}, cat) ?? spec.label,
     teste,
     ...parts,
     result: parts.result ?? null,
