@@ -109,6 +109,7 @@ import {
   auContactEligible,
   refusDEmpoignade,
   maneuverAttackerDifficulty,
+  refusDeCibleADistance,
   type AttackOption,
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
@@ -417,6 +418,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (option.freeKind && !freeAttackTargetOk(s.scene, battle, active, option.freeKind, target, cat)) {
     return { reason: 'cible-gratuite', texte: t('cs.refusCibleGratuite', { name: nomDe(target), attaque: option.label }) };
   }
+  const horsDAtteinte = option.def && refusDeCibleADistance(s.scene, battle, active, option.def, target, cat);
+  if (horsDAtteinte) return { reason: horsDAtteinte, texte: t(horsDAtteinte === 'range' ? 'cf.horsDePortee' : 'attaque.sansLigneDeVue') };
   if (!plan) return null;
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
   if (depensee) return { reason: 'action-depensee', texte: depensee };
@@ -480,7 +483,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
-  if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple (portée/LdV au résolveur moteur)
+  if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
     return { kind: 'ok', line: 'dashed', title: option.label, skill: 'Capacité de Combat', base: 0, mod: 0, dmg: null };
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
     return auContactEligible(active, target)

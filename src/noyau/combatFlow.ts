@@ -187,6 +187,7 @@ import {
   setContact,
   clearContact,
   armePlusLongue,
+  setEngaged,
 } from '../engine/engagement';
 import { areGrappling, cleDeLaPriseResolue, clearGrapple, empoigner, grappleEnvMod, voieDEmpoignade, type IssueDEmpoignade } from '../engine/grapple';
 import {
@@ -928,6 +929,7 @@ import {
   resolveDistraire,
   resolveBattement,
   ligneDuSortSousLeNI,
+  refusDeCibleADistance,
   type AttackOption,
 } from './combatManeuvers';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
@@ -5915,10 +5917,12 @@ function freeAttackTarget(scene: Scene | null, battle: BattleState, c: Combatant
 }
 
 /** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTarget`) ;
- *  pour une manœuvre de zone, l'adversaire le plus proche, celui que vise `resolveManeuver` sans clic. */
+ *  pour une manœuvre de zone ou à distance, l'adversaire le plus proche qu'elle atteint (`refusDeCibleADistance`), celui que
+ *  vise `resolveManeuver` sans clic. */
 function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
   if (offre.targeting !== 'zone') return freeAttackTarget(scene, battle, c, offre.kind!, cat);
-  const foes = battle.combatants.filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat)));
+  const foes = battle.combatants.filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
+    && !(offre.def && refusDeCibleADistance(scene, battle, c, offre.def, t, cat)));
   return foes.reduce<Combatant | undefined>((p, t) => (!p || distanceDeContact(scene, c, t, cat) < distanceDeContact(scene, c, p, cat) ? t : p), undefined);
 }
 
@@ -5940,29 +5944,34 @@ export function applyAreaAttack(get: Get, set: SetFn, attacker: Combatant, a: Cr
  *  PETITE est tirée vers la créature (`pullToward` + traversées de zone), puis la créature choisit la suite
  *  (`offrirLaSuiteDeLaLangue`). LDB 85 l.213 ; CRB 115 l.328 */
 function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number): EntreeDuJournal[] {
-  if (def.kind !== 'langue' || !get().battle || !attacker.pos || !(stacks(tgt, COND.empetre, get().catalogue) > hadEmpetre)) return [];
-  const lignes = entrainerLaProie(get, set, attacker, tgt);
+  if (!def.entraine || !get().battle || !attacker.pos || !(stacks(tgt, COND.empetre, get().catalogue) > hadEmpetre)) return [];
+  const lignes = entrainerLaProie(get, set, attacker, tgt, def.entraine);
   return [...lignes, ...offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt)];
 }
 
-/** La proie plus petite que la créature, tirée vers elle ; la Taille est celle de la cible tirée, le chemin celui de son
- *  couple (`mountOf`). LDB 85 l.213 ; CRB 115 l.328 ; LDB 14 l.179 */
-function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combatant): EntreeDuJournal[] {
+/** La proie plus petite que la créature, tirée vers elle, puis Engagée avec elle au contact sous `proieEngagee` ; la
+ *  Taille est celle de la cible tirée, le chemin celui de son couple (`mountOf`).
+ *  LDB 85 l.213 ; CRB 115 l.328 ; LDB 14 l.179 */
+function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combatant, entraine: NonNullable<ManeuverDef['entraine']>): EntreeDuJournal[] {
   const b = get().battle!;
+  const cat = get().catalogue;
   const proie = mountOf(b, tgt) ?? tgt;
-  if (!proie.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, get().catalogue) <= 0) return [];
-  const r = pullToward(get().scene!, attacker.pos, proie.pos, chebyshev(attacker.pos, proie.pos), { blocked: occupied(b, proie, get().catalogue) }, get().catalogue);
-  if (r.pulled <= 0) return [];
+  if (!proie.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return [];
+  const r = pullToward(get().scene!, attacker.pos, proie.pos, chebyshev(attacker.pos, proie.pos), { blocked: occupied(b, proie, cat) }, cat);
+  const lignes: EntreeDuJournal[] = [];
   const from = { ...proie.pos };
-  if (!placerLeCouple(b, get().scene, tgt, r.dest, get().catalogue)) return [];
-  for (const id of porteursDuDeplacement(b, tgt)) bus.emit(EVT.ANIM_MOVE, { id, path: [{ ...r.dest }] });
-  applyZoneCrossings(get, set, tgt, [...tilesBetween(from, r.dest), { ...r.dest }]); // une traction TRAVERSE (Mur de feu, L11)
-  return [entreeDeGeste({ id: attacker.id, nom: nomDe(attacker) }, { verbe: 'entrainer', cible: { id: tgt.id, nom: nomDe(tgt) } })];
+  if (r.pulled > 0 && placerLeCouple(b, get().scene, tgt, r.dest, cat)) {
+    for (const id of porteursDuDeplacement(b, tgt)) bus.emit(EVT.ANIM_MOVE, { id, path: [{ ...r.dest }] });
+    applyZoneCrossings(get, set, tgt, [...tilesBetween(from, r.dest), { ...r.dest }]); // une traction TRAVERSE (Mur de feu, L11)
+    lignes.push(entreeDeGeste({ id: attacker.id, nom: nomDe(attacker) }, { verbe: 'entrainer', cible: { id: tgt.id, nom: nomDe(tgt) } }));
+  }
+  if (entraine === 'proieEngagee' && distanceDeContact(get().scene, attacker, tgt, cat) <= 1) setEngaged(attacker, tgt);
+  return lignes;
 }
 
 /** Les suites d'une touche de la Langue, dans l'ordre de préférence de l'IA : l'Attaque gratuite de l'arme du Trait Arme
- *  quand la créature atteint la cible au contact, conserver la cible enroulée, la laisser partir. LDB 85 l.213 ; LDB 85
- *  l.33 ; CRB 115 l.328 */
+ *  quand la créature atteint la cible au contact, conserver la cible enroulée, la laisser partir.
+ *  LDB 85 l.213 ; LDB 85 l.33 ; CRB 115 l.328 */
 const SUITES_DE_LA_LANGUE = ['frapper', 'garder', 'relacher'] as const;
 type SuiteDeLaLangue = typeof SUITES_DE_LA_LANGUE[number];
 
@@ -9874,7 +9883,8 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
 function gesteSpecialDuTour(get: Get, enemy: Combatant, cible: Combatant): { jouer: () => void; action: boolean } | null {
   const battle = get().battle!;
   const offres = availableAttacks(get().scene, enemy, battle, get().catalogue);
-  const manoeuvre = offres.find((o) => o.targeting === 'zone' && (o.kind === 'regard' || (o.kind === 'etreinte' && distanceDeContact(get().scene, enemy, cible, get().catalogue) <= 1)));
+  const manoeuvre = offres.find((o) => o.targeting === 'zone' && !(o.def && refusDeCibleADistance(get().scene, battle, enemy, o.def, cible, get().catalogue))
+    && (o.kind === 'regard' || (o.kind === 'etreinte' && distanceDeContact(get().scene, enemy, cible, get().catalogue) <= 1)));
   if (manoeuvre && cible.pos) return { action: true, jouer: () => jouerLOffre(get, manoeuvre, cible) };
   const battu = hasBattement(enemy, get().catalogue) ? battementFoes(enemy, battle, get().catalogue).find((c) => spendableAdvantage(battle, c) > 0) : undefined;
   if (battu) return { action: true, jouer: () => get().faireUnBattement(battu.id) };

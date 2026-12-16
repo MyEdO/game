@@ -1,6 +1,7 @@
 /**
- * Les suites d'une touche de la Langue préhensile : laisser partir la cible, l'Attaque gratuite de l'arme du Trait Arme
- * sur la cible encore Empêtrée, ou la garder enroulée en Empoignade ; la créature choisit, l'IA frappe si elle le peut.
+ * La Langue préhensile : sa Portée et sa Ligne de Vue, la proie entraînée (Engagée au 5e), puis les suites de la touche :
+ * laisser partir la cible, l'Attaque gratuite de l'arme du Trait Arme sur la cible encore Empêtrée, ou la garder enroulée
+ * en Empoignade ; la créature choisit, l'IA frappe si elle le peut.
  * LDB 85 l.213 ; LDB 85 l.33 ; LDB 16 l.66 ; CRB 115 l.328
  */
 import { describe, expect, it, beforeEach } from 'vitest';
@@ -15,20 +16,26 @@ import { armesDuProfil } from '../engine/creatureEquip';
 import { poserLEtat, projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
+import { isEngagedWith } from '../engine/engagement';
+import { creatureAttacks } from '../engine/creatureAttacks';
+import { availableAttacks, refusDeCibleADistance } from './combatManeuvers';
+import { refusDAttaque } from './targetingModes';
+import { distanceDeContact } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const LANGUE: ManeuverDef = {
   id: 'langue-de-test', type: 'maneuvers', label: 'Langue de test', kind: 'langue', activation: 'free', coutEnAvantage: 1, stat: 'capacite-de-tir',
-  defense: 'esquive', ciblage: 'distance', source: SOURCE, rendu: null,
+  defense: 'esquive', ciblage: 'distance', entraine: 'proie', source: SOURCE, rendu: null,
   effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empetre' }, escapeStrength: { charOf: 'force' } }] } } }],
 } as unknown as ManeuverDef;
 const ARME = 'arme-de-test';
 const TRAIT_ARME = { id: ARME, type: 'traits', label: 'Arme de test', desc: 'Texte.', source: SOURCE, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', specsOpen: true, attaque: true };
+const TRAIT_LANGUE = { id: 'trait-langue-de-test', type: 'traits', label: 'Langue de test', desc: 'Texte.', source: SOURCE, indice: { label: 'Indice' }, range: true, grantsManeuvers: [{ id: LANGUE.id }], attaque: true };
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [TRAIT_ARME] as never }) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [TRAIT_ARME, TRAIT_LANGUE] as never, 'maneuvers.json': [LANGUE] as never }) }); });
 
 const CARS = { 'capacite-de-combat': 95, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const combattant = (id: string, kind: 'heros' | 'ennemi', x: number, over: Partial<Combatant> = {}): Combatant =>
@@ -37,21 +44,30 @@ const combattant = (id: string, kind: 'heros' | 'ennemi', x: number, over: Parti
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], traits: [], fortune: 0, resilience: 0, movement: 4, ...over,
   }) as Combatant;
 
-/** `porteur` vient de toucher `cible` de sa Langue : le pion Empêtré est posé, la suite se joue. */
-function toucher(porteur: Combatant, cible: Combatant, avecArme: boolean): void {
-  if (avecArme) {
-    porteur.traits = [{ id: ARME, value: 5 }];
-    porteur.weapons = armesDuProfil(porteur.traits, banc.getState().catalogue);
-  }
+/** Pose `porteur` et `cible` en bataille sur une scène vide. */
+function poser(porteur: Combatant, cible: Combatant): void {
   const order = [porteur.id, cible.id];
   seedBattleRng(1);
   banc.setState({
     mode: 'battle', party: [porteur, cible].filter((c) => c.kind === 'heros'), scene: emptyScene('langue', 20, 10), pendingCascade: null,
     battle: { combatants: [porteur, cible], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], zones: [], over: null } as never,
   });
-  poserLEtat(vif(cible.id), 'empetre', 1, banc.getState().catalogue);
-  tablesPosees().apresToucheDeManoeuvre(banc.getState, banc.setState, vif(porteur.id), LANGUE, vif(cible.id), 0);
 }
+
+/** `porteur` vient de toucher `cible` de sa Langue `def` : le pion Empêtré est posé, la suite se joue. */
+function toucher(porteur: Combatant, cible: Combatant, avecArme: boolean, def: ManeuverDef = LANGUE): void {
+  if (avecArme) {
+    porteur.traits = [{ id: ARME, value: 5 }];
+    porteur.weapons = armesDuProfil(porteur.traits, banc.getState().catalogue);
+  }
+  poser(porteur, cible);
+  poserLEtat(vif(cible.id), 'empetre', 1, banc.getState().catalogue);
+  tablesPosees().apresToucheDeManoeuvre(banc.getState, banc.setState, vif(porteur.id), def, vif(cible.id), 0);
+}
+
+/** Ce qui écarte `cible` de la Langue `def` de `porteur`. */
+const refus = (porteur: string, cible: string, def: ManeuverDef) =>
+  refusDeCibleADistance(banc.getState().scene, banc.getState().battle!, vif(porteur), def, vif(cible), banc.getState().catalogue);
 
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const empetre = (id: string) => vif(id).conditions.find((c) => c.id === 'empetre')?.value ?? 0;
@@ -93,5 +109,43 @@ describe('Langue préhensile : la suite que la créature choisit après la touch
     toucher(combattant('e', 'ennemi', 4), cible, true);
     draineCascade(banc.getState);
     expect([vif('h').wounds.current < 30, empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual([true, 0, false]);
+  });
+});
+
+describe('Langue préhensile : Portée, Ligne de Vue et proie entraînée (LDB 85 l.213 ; CRB 115 l.328)', () => {
+  const contact = () => distanceDeContact(banc.getState().scene, vif('e'), vif('h'), banc.getState().catalogue);
+  const MESUREE = { ...LANGUE, range: { plus: 3, parTaille: { enorme: 12 } } } as ManeuverDef;
+
+  it('la Portée se mesure depuis le porteur, l’ajout pris à sa Taille', () => {
+    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 2));
+    expect(refus('e', 'h', MESUREE)).toBeNull();
+    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 3));
+    expect(refus('e', 'h', MESUREE)).toBe('range');
+    poser(combattant('e', 'ennemi', 1, { size: 'enorme' }), combattant('h', 'heros', 7));
+    expect(refus('e', 'h', MESUREE)).toBeNull();
+  });
+
+  it('la fumée qui coupe la Ligne de Vue écarte la cible', () => {
+    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 5));
+    banc.setState({ battle: { ...banc.getState().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 3, y: 4 }, { x: 3, y: 5 }, { x: 3, y: 6 }], rounds: 2, blocksLoS: true }] } as never });
+    expect(refus('e', 'h', LANGUE)).toBe('los');
+  });
+
+  it('le geste du joueur sur une cible hors de Portée est refusé', () => {
+    poser(combattant('h', 'heros', 1, { traits: [{ id: TRAIT_LANGUE.id, value: 3, range: 3 }], advantage: elanFixe(1) }), combattant('e', 'ennemi', 3));
+    const offre = availableAttacks(banc.getState().scene, vif('h'), banc.getState().battle!, banc.getState().catalogue).find((o) => o.def?.id === LANGUE.id);
+    expect(refusDAttaque(banc.getState, vif('h'), vif('e'), offre!, null, { approche: false })?.reason).toBe('range');
+  });
+
+  it('la Portée entre parenthèses de l’instance remplace la mesure de la manœuvre', () => {
+    const [attaque] = creatureAttacks([{ id: TRAIT_LANGUE.id, value: 3, range: 12 }], banc.getState().catalogue);
+    expect(attaque?.def.range).toEqual({ plus: 12 });
+  });
+
+  it('la proie plus petite est entraînée au contact ; Engagée sous `proieEngagee` seulement', () => {
+    toucher(combattant('e', 'ennemi', 1, { size: 'grande' }), combattant('h', 'heros', 6), false);
+    expect([contact(), isEngagedWith(vif('e'), vif('h'))]).toEqual([1, false]);
+    toucher(combattant('e', 'ennemi', 1, { size: 'grande' }), combattant('h', 'heros', 6), false, { ...LANGUE, entraine: 'proieEngagee' } as ManeuverDef);
+    expect([contact(), isEngagedWith(vif('e'), vif('h'))]).toEqual([1, true]);
   });
 });
