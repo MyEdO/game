@@ -5,7 +5,7 @@
 import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { dansLaRegion, effectifDeLaCompagnie, idDeRegionSchema, regionDe, toDate } from '../../src/noyau';
+import { dansLaRegion, effectifDeLaCompagnie, idDeLieuSchema, idDeRegionSchema, regionDe, toDate } from '../../src/noyau';
 import type { FaitDuTour } from '../../src/noyau';
 import { contenu, partie } from './skeggi';
 
@@ -29,7 +29,7 @@ export interface ReleveDeLaTranche {
 /** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
 const SKEGGI = idDeRegionSchema.parse('skeggi');
 /** Le lieu de Pahuax au paquet (`skeggi-projet.json`), site de l'expédition du critère. */
-const PAHUAX = 'pahuax';
+const PAHUAX = idDeLieuSchema.parse('pahuax');
 
 /** Les lectures de l'archive des faits du tour `faits` (`EtatDeJeu.faitsDuTour`) que porte le relevé. MyEdO/game#7014 */
 function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pick<ReleveDeLaTranche, 'expeditionVersPahuax' | 'expeditionsParties' | 'expeditionsRentrees' | 'faitsSansCause'> {
