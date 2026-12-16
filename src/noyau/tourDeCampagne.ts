@@ -1118,8 +1118,8 @@ function apresLaRencontreEnChemin(get: Get, set: Set, r: RencontreDuTour & { rou
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
 }
 
-/** La règle qui résume une rencontre aux dés du monde (`resumerLaRencontre`), cause de son issue au journal. ADE II 08
- *  l.120-124 ; MyEdO/game#7010 */
+/** La règle qui résume une rencontre aux dés du monde (`resumerLaRencontre`), cause de son issue au journal.
+ *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
 const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const satisfies EffectSource;
 
 /** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
@@ -1148,8 +1148,8 @@ function suivreLIssue(get: Get, set: Set, issue: RapportDeRencontre['issue'], mo
  *  (`ReglageDuTour.rencontres`), se résout sans combat : la Puissance de départ de ses deux camps, de la vue de leurs
  *  membres debout (`puissancesDeDepart`), le camp 0 en allié ; l'issue déjà décidée, sans dé, à la plus haute
  *  (`suivreLIssue`) ; sinon un Round, le Test spectaculaire de Puissance de chaque camp à sa Puissance de départ, par la
- *  porte des jets (`openSequence`), que l'applier de l'escarmouche conclut à l'étape du camp 1. Rien sinon. ADE II 08
- *  l.120-124 ; MyEdO/game#7010 */
+ *  porte des jets (`openSequence`), que l'applier de l'escarmouche conclut à l'étape du camp 1. Rien sinon.
+ *  ADE II 08 l.120-124 ; MyEdO/game#7010 */
 function resumerLaRencontre(get: Get, set: Set): void {
   const s = get();
   const rencontre = s.tourDeCampagne!.rencontres[0];
