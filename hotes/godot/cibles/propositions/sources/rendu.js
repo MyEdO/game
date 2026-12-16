@@ -555,70 +555,75 @@
   ];
 
   /* ───────── les outils ───────── */
-  /* la prose d'une donnée, son gras Markdown rendu ; au champ de l'atelier, telle qu'elle s'écrit */
-  const prose = (t) => echapper(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   /* le Compendium, plein écran de consultation (`../dispositions.md`, « Par type d'écran », 9) : la barre (retour et
      suivant, la recherche dans tout le Compendium, le fil, la bascule de l'atelier, la croix) ; la liste de la catégorie,
      ou les résultats de la recherche, qui défile, son rail de lettres ; la fiche de l'entrée lue, ses renvois en onglets
      comptés qui défilent, ou son atelier ; l'Index posé par-dessus la liste et la fiche */
   const sourceDe = (s) => `${echapper(s.livre)} p. ${s.page}`;
-  const lien = (t, classe = '') => `<span class="lien ${classe}">${t}</span>`;
-  const barreDuCompendium = (c) => `<div id="barre-du-compendium" class="bois" data-piece="barre-du-compendium">${Kit.medaillon(dessin('livre'), { taille: 'moyen', inerte: true })}
-    ${Kit.titre({ texte: echapper(c.titre), cle: 'titre', ecran: true })}${Kit.rond(dessin('gauche'), 'Précédent', '', 'petit')}${Kit.rond(dessin('droite'), 'Suivant', '', 'petit', { ferme: true })}
-    <div class="fond bois">${Kit.champ('', '', { valeur: c.recherche?.texte ?? '', attente: 'Rechercher dans tout le Compendium…', enSaisie: !!c.recherche })}</div>
-    <span class="fil rubrique" data-texte="fil">${c.recherche
-    ? `${pluriel(c.recherche.groupes.reduce((n, g) => n + g.entrees.length, 0), 'résultat')} dans ${pluriel(c.recherche.groupes.length, 'catégorie')}`
-    : `${lien(echapper(c.fil[0]))} › ${lien(echapper(c.fil[1]))} › <b>${echapper(c.entree.nom)}</b>`}</span>
-    ${Kit.plaque('Atelier', '', { icone: dessin('plume'), armee: !!c.atelier, taille: 'petite' })}${Kit.croix(dessin('croix'), '')}</div>`;
+  const lien = (t, survole = false) => Kit.renvoi(t, { survole });
+  const barreDuCompendium = (c) => ({
+    livre: dessin('livre'), titre: echapper(c.titre),
+    pas: `${Kit.rond(dessin('gauche'), 'Précédent', '', 'petit')}${Kit.rond(dessin('droite'), 'Suivant', '', 'petit', { ferme: true })}`,
+    recherche: { champ: Kit.champ('', '', { valeur: c.recherche?.texte ?? '', attente: 'Rechercher dans tout le Compendium…', enSaisie: !!c.recherche }) },
+    fil: c.recherche
+      ? `${pluriel(c.recherche.groupes.reduce((n, g) => n + g.entrees.length, 0), 'résultat')} dans ${pluriel(c.recherche.groupes.length, 'catégorie')}`
+      : `${lien(echapper(c.fil[0]))} › ${lien(echapper(c.fil[1]))} › <b>${echapper(c.entree.nom)}</b>`,
+    bascule: Kit.plaque('Atelier', '', { icone: dessin('plume'), armee: !!c.atelier, taille: 'petite' }), fermer: Kit.croix(dessin('croix'), ''),
+  });
   /* le filtre de livre : les deux livres les plus fournis, les autres derrière leur nombre */
   const filtreDeLivre = (livres) => {
     const tries = [...livres].sort((a, b) => b.entrees - a.entrees);
-    return `<div class="livres"><span class="rubrique">Livre</span><div class="facettes">${tries.slice(0, 2).map((l) => Kit.etiquette({ texte: echapper(l.sigle), valeur: l.entrees })).join('')}${tries.length > 2 ? Kit.etiquette({ texte: `+${tries.length - 2}` }) : ''}</div></div>`;
+    return Kit.filtreDeLivre({ libelle: 'Livre', valeurs: tries.slice(0, 2).map((l) => ({ texte: echapper(l.sigle), valeur: l.entrees })), ...(tries.length > 2 ? { reste: { texte: `+${tries.length - 2}` } } : {}) });
   };
-  const rangee = (e) => Kit.ligneDeListe({ nom: echapper(e.nom), fin: `<em class="chiffres">${echapper(e.livre)}</em>`, choisie: !!e.pointee });
-  const listeDuCompendium = (c) => {
-    const [tete, compte, corps] = c.recherche
-      ? ['Résultats', c.recherche.groupes.reduce((n, g) => n + g.entrees.length, 0), c.recherche.groupes.map((g) => `<div class="groupe">${Kit.rubrique({ texte: echapper(g.categorie) })}<em class="chiffres">${g.entrees.length}</em></div>${g.entrees.map(rangee).join('')}`).join('')]
-      : [c.categorie.nom, c.categorie.entrees, c.liste.entrees.map(rangee).join('')];
-    const lue = c.entree.nom.normalize('NFD')[0].toUpperCase();
-    return Kit.cadre(`<div class="tete-de-liste">${Kit.titre({ texte: echapper(tete), cle: 'catégorie' })}<em class="chiffres">${compte}</em></div>
-      ${filtreDeLivre(c.livres)}<div class="corps-de-liste">${Kit.defile(corps, { liste: true })}<div class="rail rubrique">${[...c.liste.lettres].map((l) => `<b class="${!c.recherche && l === lue ? 'la' : ''}">${l}</b>`).join('')}</div></div>`, { fond: 'bois', attrs: pose('liste-du-compendium') });
-  };
+  const rangee = (e) => ({ nom: echapper(e.nom), livre: echapper(e.livre), choisie: !!e.pointee });
+  const listeDuCompendium = (c) => ({
+    ...(c.recherche
+      ? { titre: 'Résultats', compte: c.recherche.groupes.reduce((n, g) => n + g.entrees.length, 0), groupes: c.recherche.groupes.map((g) => ({ nom: echapper(g.categorie), rangees: g.entrees.map(rangee) })) }
+      : { titre: echapper(c.categorie.nom), compte: c.categorie.entrees, rangees: c.liste.entrees.map(rangee) }),
+    filtres: filtreDeLivre(c.livres), rail: Kit.railDeLettres([...c.liste.lettres], c.recherche ? '' : c.entree.nom.normalize('NFD')[0].toUpperCase()),
+  });
   /* les renvois : un onglet par groupe et son compte, toutes ses entrées, qui défilent */
   const renvoisDe = (c, legende) => {
     const ouvert = c.renvois.groupes.find((g) => g.rubrique === c.renvois.onglet);
-    return `<div class="renvois"><div class="onglets-comptes">${c.renvois.groupes.map((g) => `<b class="${g === ouvert ? 'la' : ''}">${echapper(g.rubrique)}<em class="chiffres">${g.noms.length}</em></b>`).join('')}</div>
-      ${Kit.rubrique({ texte: legende ?? `${ouvert.note ? `${echapper(ouvert.note)}${Kit.separateur()}` : ''}toutes, la colonne défile` })}
-      ${Kit.defile(`<div class="noms">${ouvert.noms.map((n) => Kit.ligneDeListe({ nom: lien(echapper(n.nom), c.survol?.renvoi === n.nom ? 'survol' : ''), fin: n.note ? `<em class="chiffres">${echapper(n.note)}</em>` : '' })).join('')}</div>`, { liste: true })}</div>`;
+    return Kit.renvoisDeFiche({
+      groupes: c.renvois.groupes.map((g) => ({ cle: g.rubrique, rubrique: echapper(g.rubrique), compte: g.noms.length })), ouvert: ouvert.rubrique,
+      legende: legende ?? `${ouvert.note ? `${echapper(ouvert.note)}${Kit.separateur()}` : ''}toutes, la colonne défile`,
+      noms: ouvert.noms.map((n) => ({ nom: lien(echapper(n.nom), c.survol?.renvoi === n.nom), ...(n.note ? { note: echapper(n.note) } : {}) })),
+    });
   };
-  /* l'aperçu du renvoi survolé, à sa gauche, sa pointe sur sa ligne (rangées de 26 px, `outils.css`) */
+  /* l'aperçu du renvoi survolé, à sa gauche, sa pointe sur sa ligne (rangées de 28 px, `hotes/kit/compendium.css`) */
   const apercuDuRenvoi = (c) => {
     const k = c.renvois.groupes.find((g) => g.rubrique === c.renvois.onglet).noms.findIndex((n) => n.nom === c.survol.renvoi);
     return apercuSurvole({ nom: echapper(c.survol.nom), nature: echapper(c.survol.sous), vers: 'droite', style: `--rang:${k}`,
       corps: `<p><i>${echapper(c.survol.texte)}</i></p><div class="source-du-renvoi rubrique">${sourceDe(c.survol.source)}${Kit.separateur()}clic : ouvrir</div>` });
   };
-  const teteDeFiche = (c, genre) => `<div class="tete">${Kit.titre({ texte: echapper(c.entree.nom), cle: 'entrée' })}${Kit.sousTitre({ texte: genre })}<span class="source chiffres">${sourceDe(c.entree.source)}</span>
-    <span class="epingle rubrique">${Kit.picto(dessin('epingle'), 15, '', 1.8)}Épingler pour comparer</span></div>${Kit.filet()}`;
-  const corpsDeFiche = (c) => `<div class="puces">${c.fiche.puces.map((p) => `<div class="puce"><span class="rubrique">${echapper(p.rubrique)}</span>${p.lien ? lien(echapper(p.valeur)) : echapper(p.valeur)}</div>`).join('')}</div>
-    ${c.fiche.description.map((p, k) => `<p data-texte="description ${k + 1}">${c.fiche.liens.reduce((t, l) => t.replace(echapper(l), lien(echapper(l))), prose(p))}</p>`).join('')}`;
+  const corpsDeFiche = (c) => `${Kit.pucesDeFiche(c.fiche.puces.map((p) => ({ rubrique: echapper(p.rubrique), valeur: p.lien ? lien(echapper(p.valeur)) : echapper(p.valeur) })))}
+    ${Kit.proseARenvois(c.fiche.description.join('\n\n'), c.fiche.liens.map((l) => ({ texte: l })))}`;
   const champDe = (f) => `<div class="${f.long ? 'long' : ''}">${Kit.champ(echapper(f.libelle), '', { valeur: f.valeur, nature: f.long ? 'lignes' : 'texte', enSaisie: !!f.saisi })}${f.aide ? `${Kit.glose({ texte: `${echapper(f.aide.texte)}${f.aide.lien ? ` ${lien(echapper(f.aide.lien))}` : ''}` })}` : ''}</div>`;
   const atelierDe = (c) => `<div class="formulaire">${c.atelier.paires.map((p) => `<div class="${p.length > 1 ? 'deux' : 'un'}${p.some((f) => f.long) ? ' long' : ''}">${p.map(champDe).join('')}</div>`).join('')}
       ${Kit.rubrique({ texte: 'Champs que l’entrée ne porte pas' })}<div class="facettes">${c.atelier.absents.map((n) => Kit.etiquette({ texte: `+ ${echapper(n)}` })).join('')}</div></div>`;
-  const ficheDuCompendium = (c) => Kit.cadre(`${teteDeFiche(c, c.atelier ? `Atelier${Kit.separateur()}${echapper(c.categorie.nom)}` : echapper(c.entree.genre))}
-    <div class="corps-de-fiche${c.atelier ? ' atelier' : ''}"><div class="gauche">${c.atelier ? atelierDe(c) : corpsDeFiche(c)}</div>${renvoisDe(c, c.atelier ? 'Désignent cette entrée : « Supprimer » est fermé' : null)}</div>
-    ${c.atelier ? `<div class="pied">${Kit.plaque('Enregistrer', '', { icone: dessin('disque'), armee: true, taille: 'petite' })}${Kit.plaque('Abandonner', '', { taille: 'petite' })}${Kit.plaque('Supprimer', '', { fermee: true, taille: 'petite', bulle: raison(echapper(c.atelier.refus)) })}</div>` : ''}
-    ${c.survol ? apercuDuRenvoi(c) : ''}`, { fond: 'parchemin', attrs: pose('fiche-du-compendium') });
+  const ficheDuCompendium = (c) => ({
+    nom: echapper(c.entree.nom), genre: c.atelier ? `Atelier${Kit.separateur()}${echapper(c.categorie.nom)}` : echapper(c.entree.genre), source: sourceDe(c.entree.source),
+    epingle: `<span class="epingle rubrique">${Kit.picto(dessin('epingle'), 15, '', 1.8)}Épingler pour comparer</span>`,
+    gauche: c.atelier ? atelierDe(c) : corpsDeFiche(c), renvois: renvoisDe(c, c.atelier ? 'Désignent cette entrée : « Supprimer » est fermé' : null), atelier: !!c.atelier,
+    ...(c.atelier ? { pied: `${Kit.plaque('Enregistrer', '', { icone: dessin('disque'), armee: true, taille: 'petite' })}${Kit.plaque('Abandonner', '', { taille: 'petite' })}${Kit.plaque('Supprimer', '', { fermee: true, taille: 'petite', bulle: raison(echapper(c.atelier.refus)) })}` } : {}),
+    ...(c.survol ? { apercu: apercuDuRenvoi(c) } : {}),
+  });
   /* l'Index : les familles et leur nombre de catégories, l'ouverte ; ses catégories sur trois colonnes, ses sous-groupes
      en intertitres, le compte de chacune */
-  const ligneDIndex = (k) => `<div class="ligne-d-index"><span>${echapper(k.nom)}</span><em class="chiffres">${k.entrees}</em></div>`;
+  const ligneDIndex = (k) => ({ nom: echapper(k.nom), compte: k.entrees });
   const indexDuCompendium = (c) => {
     const i = c.index, total = i.familles.reduce((n, f) => n + f.categories, 0);
-    return Kit.cadre(`<div class="tete-d-index">${Kit.titre({ texte: 'Index' })}${Kit.champ('', '', { attente: `Filtrer les ${total} catégories…` })}<span class="rubrique">${pluriel(i.familles.length, 'famille')}${Kit.separateur()}${total} catégories${Kit.separateur()}${i.entrees.toLocaleString('fr')} entrées</span></div>
-      <div class="familles">${i.familles.map((f) => Kit.ligneDeListe({ nom: echapper(f.nom), fin: `<em class="chiffres">${f.categories}</em>`, choisie: f.nom === i.ouverte.nom })).join('')}</div>
-      <div class="categories">${i.ouverte.categories.map(ligneDIndex).join('')}${i.ouverte.groupes.map((g) => `${Kit.rubrique({ texte: echapper(g.nom) })}${g.categories.map(ligneDIndex).join('')}`).join('')}</div>`, { fond: 'bois', classe: 'surcouche', attrs: pose('index-du-compendium') })
-      .replace('data-piece="index-du-compendium"', 'data-piece="index-du-compendium" data-surcouche');
+    return {
+      titre: 'Index', filtre: Kit.champ('', '', { attente: `Filtrer les ${total} catégories…` }),
+      resume: `${pluriel(i.familles.length, 'famille')}${Kit.separateur()}${total} catégories${Kit.separateur()}${i.entrees.toLocaleString('fr')} entrées`,
+      familles: i.familles.map((f) => ({ nom: echapper(f.nom), compte: f.categories, choisie: f.nom === i.ouverte.nom })),
+      categories: [...i.ouverte.categories.map(ligneDIndex), ...i.ouverte.groupes.flatMap((g) => [{ rubrique: echapper(g.nom) }, ...g.categories.map(ligneDIndex)])],
+    };
   };
-  const compendium = (c) => [fondDeTable(), barreDuCompendium(c), listeDuCompendium(c), ficheDuCompendium(c), ...(c.index ? [indexDuCompendium(c)] : [])];
+  /* le Compendium du kit (`Kit.compendium`, `hotes/kit/compendium.ts`) sur les données de la maquette, l'Index en surcouche */
+  const compendium = (c) => [fondDeTable(), Kit.compendium({ barre: barreDuCompendium(c), liste: listeDuCompendium(c), fiche: ficheDuCompendium(c), ...(c.index ? { index: indexDuCompendium(c) } : {}) })
+    .replace('data-piece="index-du-compendium"', 'data-piece="index-du-compendium" data-surcouche')];
   /* la coop, sur la table : la tablée et ses quatre sièges, chacun son joueur et les héros qu'il tient ; sans partie,
      rejoindre par le code et héberger ; en salon, l'invitation et l'attribution des héros et du Maître du Jeu */
   const siegeDe = (s) => (s.joueur
@@ -1422,7 +1427,7 @@
   };
   GABARITS.gestion = GESTIONS[etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
-  GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js'], poser: compendium };
+  GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document
      ouvert, ses ronds du zoom (`Kit.rondsDuZoom`) au coin du plan : l'esquisse de la scène (`planDeScene`,
      `outils/editeur.js`), ou la carte du monde comme la surface de l'éditeur web (`hotes/pions/carteDEdition.ts`), le plan

@@ -79,6 +79,10 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste.choisie>em.chiffres{color:var(--encre-2)}
 .ligne-de-liste.choisie{border:2px solid var(--laiton);border-radius:3px;background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou);color:var(--encre)}
 .ligne-de-liste.choisie>.n small{color:var(--encre-2)}
+/* une ligne ou une étiquette qui se presse s'éclaire au survol */
+.ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--reflet)}
+:where(.parchemin) .ligne-de-liste:is([data-jeu],[data-a]):hover:not(.choisie,.refusee){background:var(--voile)}
+.etiquette:is([data-jeu],[data-a]):hover{filter:brightness(1.25)}
 .ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
 :where(.bois) .ligne-de-liste.refusee{color:rgba(243,230,198,.42)}
 .ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
