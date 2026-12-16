@@ -101,7 +101,7 @@ describe('le `quand` d’une étape se juge au héros seul ; l’étape échoue 
   it('héros mort : ses étapes échouent, le fait du tour le nomme', () => {
     const banc = ouvrir();
     poser(banc, 'a1');
-    banc.setState((s) => ({ reglageDuTour: { duree: 480, rencontre: 'rencontre' }, tourDeCampagne: premierTour(s.gameTime, 1) }));
+    banc.setState((s) => ({ reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(s.gameTime, 1) }));
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => ({ ...h, dead: true })));
     relire(banc);
     expect([pile(banc), archive(banc)]).toEqual([[], [['a1', 'second', 'echoue'], ['a1', 'premier', 'echoue']]]);
