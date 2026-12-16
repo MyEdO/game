@@ -215,7 +215,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const z = zones('skills.talents', [choix('talentDeCarriere', [
       bouton('talentDeCarriere/0', 'Infatigable', { presse: true, page: entite('talent', 'Infatigable', []) }),
       bouton('talentDeCarriere/1', 'Vivacité', { refus: 'Maxi atteint', page: entite('talent', 'Vivacité', []) }),
-      bouton('talentDeCarriere/2', 'Perspicace', { refus: 'Maxi atteint', page: entite('talent', 'Perspicace', []), apercu: { nom: 'Perspicace', nature: 'Talent', texte: 'Vous lisez les gens.', pied: 'LDB p.140' } }),
+      bouton('talentDeCarriere/2', 'Perspicace', { refus: 'Maxi atteint', page: entite('talent', 'Perspicace', []), apercu: { nom: 'Perspicace', nature: 'Talent', texte: 'Vous lisez les gens.', pied: 'pied de l’aperçu' } }),
     ])]);
     z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
     const page = poser(z, 'talentDeCarriere');
