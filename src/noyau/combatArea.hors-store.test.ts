@@ -49,7 +49,7 @@ const rangedWeapon = (qualities: { id: string; value?: number }[], range = 60, f
 /** Scène minimale VALIDE (grille 40×40 d'herbe) — `losClear`/LoS lus par `fireTriggers` exigent `dimensions`+`layers`. */
 const miniScene = (metresPerTile: number) =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, metresPerTile, ambiance: 'jour',
-    layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] });
+    layers: [{ z: 0, tiles: Array.from({ length: 40 * 40 }, () => 'herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] });
 
 /** Monte un battle minimal sur le banc et renvoie un `(get, set)` pointant dessus. */
 function mountBattle(combatants: Combatant[], metresPerTile = 2) {
@@ -147,6 +147,20 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     const extreme = run(28); // 56 m ≤ 60 (×3) → Extrême (Dégât 14 − 3 = 11)
     expect(moyenne).toBe(14);
     expect(extreme).toBe(11); // −Indice (3) aux Dégâts
+  });
+
+  it('Courte-Longue → seules les créatures VISIBLES du tireur sont prises (AA 08 l.93 ; MDG 12 l.471)', () => {
+    const atk = shooter('tireur', 0, 10);
+    const tgt = foe('cible', 10, 10);
+    const vu = foe('vu', 10, 8); // 2 cases de la cible, ligne dégagée
+    const cache = foe('cache', 10, 12); // 2 cases de la cible, derrière la fumée
+    const { get, set } = mountBattle([atk, tgt, vu, cache], 2);
+    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], rounds: 2, blocksLoS: true }] } as never });
+    const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 5 }], 60, 12); // Indice 5 : rayon 2 cases, jusqu'à 5 créatures
+    const wv = vu.wounds.current, wc = cache.wounds.current;
+    resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 10), areaTargets([atk, tgt, vu, cache], 2), battleRng());
+    expect(vu.wounds.current).toBeLessThan(wv);
+    expect(cache.wounds.current).toBe(wc);
   });
 });
 

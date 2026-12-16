@@ -245,7 +245,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
     scene();
     Object.assign(ici('E'), { size: 'grande' });
     poserLEtat(ici('C'), 'empetre', 1, catalogueDuProcessus());
-    tablesPosees().apresToucheDeManoeuvre(g, banc.setState, ici('E'), { kind: 'langue' } as never, ici('C'), 0);
+    tablesPosees().apresToucheDeManoeuvre(g, banc.setState, ici('E'), { kind: 'langue', entraine: 'proie' } as never, ici('C'), 0);
     expect([ici('C').pos, ici('coque').pos], 'traction').toEqual([{ x: 11, y: 10 }, { x: 20, y: 4 }]);
   });
 
@@ -266,7 +266,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
     Object.assign(ici('E'), { pos: { x: 18, y: 10 }, size: 'grande' });
     Object.assign(ici('H'), { size: 'moyenne' });
     poserLEtat(ici('H'), 'empetre', 1, catalogueDuProcessus());
-    tablesPosees().apresToucheDeManoeuvre(g, banc.setState, ici('E'), { kind: 'langue' } as never, ici('H'), 0);
+    tablesPosees().apresToucheDeManoeuvre(g, banc.setState, ici('E'), { kind: 'langue', entraine: 'proie' } as never, ici('H'), 0);
     expect(ici('H').pos!.x, 'tiré vers E').toBeGreaterThan(10);
     expect(ici('M').pos, 'la monture suit').toEqual(ici('H').pos);
   });

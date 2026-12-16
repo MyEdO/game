@@ -27,10 +27,11 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { porteeDeTir } from '../engine/items';
 import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { rayonDuDisque } from '../engine/grid';
+import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
 import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
-import { combatantsWithinRadius } from './monde/combatGeometry';
+import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { faitsDeLArmeAdverse } from './triggeredEffects';
 import { RNG } from '../engine/dice';
@@ -123,7 +124,7 @@ export function resolveWeaponArea(
 ): { lines: EntreeDuJournal[] } {
   const lines: EntreeDuJournal[] = [];
   const { primaryTarget: target, weapon } = hit;
-  const { catalogue: cat, campaignNarratif, scene } = get();
+  const { catalogue: cat, campaignNarratif, scene, battle } = get();
   const quals = resolveQualities(weapon, cat);
 
   // ── Tir de zone (Aux Armes p.89 / MDG 12) ──────────────────────────────────────────────────────────
@@ -140,9 +141,12 @@ export function resolveWeaponArea(
       const extra = woundsFromHit(weapon, target, hit.location, hit.damage + indice, 0, 0, hit.attacker.size, cat) - woundsFromHit(weapon, target, hit.location, hit.damage, 0, 0, hit.attacker.size, cat);
       if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: tz.id } });
     } else {
-      // Courte-Longue : cible + Indice plus proches. Extrême : idem mais −Indice aux Dégâts.
+      // Courte-Longue : cible + Indice plus proches VISIBLES du tireur. Extrême : idem mais −Indice aux Dégâts. AA 08 l.93 ; MDG 12 l.471
       const dmg = band === 'extreme' ? hit.damage - indice : hit.damage;
-      for (const sec of targetsFor(tz)(hit, cat).slice(0, indice))
+      const depuis = hit.attacker.pos;
+      const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear : undefined;
+      const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
+      for (const sec of visibles.slice(0, indice))
         lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id, rng));
     }
   }

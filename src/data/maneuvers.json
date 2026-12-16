@@ -198,8 +198,13 @@
     "defense": "esquive",
     "ciblage": "distance",
     "range": {
-      "bonusOf": "endurance"
+      "plus": 3,
+      "parTaille": {
+        "enorme": 12,
+        "monstrueuse": 12
+      }
     },
+    "entraine": "proie",
     "effects": [
       {
         "trigger": "onHit",
@@ -235,7 +240,6 @@
                     "id": {
                       "id": "empetre"
                     },
-                    "grapple": true,
                     "escapeStrength": {
                       "charOf": "force"
                     }
@@ -255,7 +259,68 @@
     "stakeForm": "descripteur",
     "rendu": {
       "id": "langue-prehensile"
-    }
+    },
+    "maison": "La Portée est celle que l’instance du Trait porte entre parenthèses (LDB 85 l.213). Sans parenthèse (Traits optionnels d’un profil), la Portée par défaut du CRB : 3 mètres jusqu’à la Taille Grande, 12 au-delà (CRB 115 l.328 ; une case vaut 2 yards, CRB 035 l.7, et 2 mètres).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.328"
+        },
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "bonusOf": "force"
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empetre"
+                        },
+                        "escapeStrength": {
+                          "charOf": "force"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "stake": "Esquive — réussie : la langue manque sa prise. Ratée : Dégâts égaux au Bonus de Force (Bonus d’Endurance et PA déduits), puis État Empêtré, dont la Force d’évasion est la Force de l’attaquant.",
+        "entraine": "proieEngagee"
+      }
+    ]
   },
   {
     "id": "etreinte-glaciale",
@@ -425,7 +490,76 @@
           "page": 360,
           "note": "CRB 115 l.198"
         },
-        "modeDAvantage": "fixe"
+        "modeDAvantage": "fixe",
+        "cibleVivante": true,
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 6
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "petrifie"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reduceToZero"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "value": 1,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "apresLePremier": true
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : État Pétrifié et Points de Blessure ramenés à 0 ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
       }
     ]
   },
@@ -660,6 +794,10 @@
     "activation": "free",
     "coutEnAvantage": 2,
     "ciblage": "toutAutour",
+    "range": {
+      "charOf": "initiative"
+    },
+    "cibleVivante": true,
     "defense": "resist",
     "modeDAvantage": "tout",
     "effects": [
@@ -757,6 +895,9 @@
           "note": "CRB 115 l.118"
         },
         "coutEnAvantage": 1,
+        "range": {
+          "charOf": "force"
+        },
         "effects": [
           {
             "trigger": "onHit",
@@ -843,6 +984,10 @@
     "activation": "free",
     "coutEnAvantage": 1,
     "ciblage": "adversairesAutour",
+    "range": {
+      "charOf": "initiative"
+    },
+    "cibleVivante": true,
     "defense": "auto",
     "effects": [
       {

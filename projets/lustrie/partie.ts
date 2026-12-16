@@ -4,9 +4,9 @@ import { jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { flowFromEffects, lancementDuProjet, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
+import { flowFromEffects, lancementDuProjet, paquetDuJeu, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
 import { colons } from './colons';
-import { carteDeLustrie, COLONIE, LIVRE_DE_LUSTRIE, scenesDeLustrie } from './cote';
+import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';
 
 /** La composition de Lustrie, valeur d'adaptation MyEdO/game#7006 : quatre héros, une réserve, la création du cœur
  *  5e (`creation-5e`, CRB 005), l'incantation de VDM (`magie-vdm-incantation`, VDM 02 l.5-7), les règles rapides
@@ -56,9 +56,8 @@ export function ouvrir(graine: number): PartieDeLHote {
   const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles), JEU, sansPersistance));
   try {
     const { catalogue, forgerUnId } = o.partie.etat();
-    const worldMap = carteDeLustrie(catalogue);
-    const scenes = scenesDeLustrie(worldMap, catalogue);
-    const lieu = worldMap.places.find((p) => p.id === COLONIE);
+    const { worldMap, scenes } = paquetDuJeu(COTE);
+    const lieu = worldMap?.places.find((p) => p.id === COLONIE);
     if (!lieu) throw new Error('La colonie manque sur la carte de Lustrie.');
     const groupe = colons(o.partie, forgerUnId, catalogue, graine);
     jouer(o, o.partie.lancer({
