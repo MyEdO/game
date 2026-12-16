@@ -632,9 +632,12 @@ function echoirLesPions(c: Combatant, echu: (p: PionLie) => boolean, journal: Ap
   }
 }
 
+/** Un pion lié dont l'échéance d'horloge est atteinte à la minute `a`. */
+export const pionLieEchu = (a: number) => (p: PionLie): boolean => p.jusquA != null && p.jusquA <= a;
+
 /** Retire les pions dont l’échéance individuelle est atteinte à la minute donnée. */
 export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  echoirLesPions(c, (p) => p.jusquA != null && p.jusquA <= a, journal, cat);
+  echoirLesPions(c, pionLieEchu(a), journal, cat);
 }
 
 /** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les natifs verrou compris, ou tous ceux
@@ -1583,12 +1586,16 @@ function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalo
   else constaterDeces(c, { genre: 'hemorragie' }, auteur, sortie, cat);
 }
 
+/** Un jet de perte de sang (`bleedDeathRoll`) attend `c` à la fin du Round. AA 07 l.7 ; LDB 16 l.105 ; #2915 */
+export function saigneAuRound(c: Readonly<Combatant>): boolean {
+  return !c.dead && !c.outOfRencontre && pionsPortes(c, COND.hemorragique) > 0 && porteEtat(c, COND.inconscient);
+}
+
 /** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55. */
 export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
   if (hemorragieImmediate(c, cat)) return { died: true, log: [] };
   const n = pionsPortes(c, COND.hemorragique);
-  const eligible = !c.dead && !c.outOfRencontre && n > 0 && porteEtat(c, COND.inconscient); // AA 07 l.7 ; LDB 16 l.105 ; #2915
-  if (!eligible) return { died: false, log: [] };
+  if (!saigneAuRound(c)) return { died: false, log: [] };
   const { regime } = regimeDesBlessures(cat);
   const crb = regime === 'crb';
   if (crb && c.wounds.current > 0) return { died: false, log: [] };
@@ -1761,21 +1768,29 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
   loseWounds(c, avant - w.current, null, a, null, cat);
 }
 
-/** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
-export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+/** Passer de `avant` à `apres` Rounds à 0 Blessure, au-delà de la `limite`, pose-t-il l'Inconscient de `c` : au
+ *  franchissement, ou quand il lui manque. LDB 18 l.15 ; LDB 16 l.115 */
+export function inconscientAuSeuil(c: Readonly<Combatant>, avant: number, apres: number, limite: number): boolean {
+  return apres > limite && (avant <= limite || !porteEtat(c, COND.inconscient));
+}
+
+/** Upkeep de mort à la fin de `rounds` Rounds, émis dans `a` : LDB 18 l.15 ; LDB 16 l.115 ; MDG 13 l.656, l.674. */
+export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus(), rounds = 1): void {
   if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     // CRB 038 l.9 et l.92
-    if (regime === 'crb' && c.roundsAvantMortParCritiques != null && c.roundsAvantMortParCritiques > 0) c.roundsAvantMortParCritiques--;
+    if (regime === 'crb' && c.roundsAvantMortParCritiques != null) c.roundsAvantMortParCritiques = Math.max(0, c.roundsAvantMortParCritiques - rounds);
     return;
   }
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     return;
   }
-  c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
-  if (c.roundsAtZero > limiteDeCritiques(c, cat)) {
-    a.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null })); // LDB 18 l.15
+  const avant = c.roundsAtZero ?? 0;
+  const limite = limiteDeCritiques(c, cat);
+  c.roundsAtZero = avant + rounds;
+  if (inconscientAuSeuil(c, avant, c.roundsAtZero, limite)) {
+    a.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null })); // LDB 18 l.15 ; LDB 16 l.115
   }
 }

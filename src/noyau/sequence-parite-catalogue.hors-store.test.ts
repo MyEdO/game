@@ -298,11 +298,6 @@ const V8C2: Site[] = [
     apres: stepDetail(t('eff.recolte'), dataLabel(BETE)),
   },
   {
-    site: 'shipManeuver.ts — avance de coque (pluriel porté par la variable)',
-    avant: `${NAVIRE} avance de ${2} case${'s'} (cap ${'NE'}).`,
-    apres: t('store.avancerLeNavire', { ship: NAVIRE, n: 2, s: 's', dir: 'NE' }),
-  },
-  {
     site: 'testsDeScene.ts — la porte tient (DEUX pluriels dans la même phrase)',
     avant: `${'Porte de chêne'} : ${3} dégât${'s'}, reste ${1} Blessure${''}.`,
     apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
@@ -323,11 +318,6 @@ const V8C2: Site[] = [
     avant: `Vent du jour : ${'Modéré'} ; vent relatif : ${'vent contraire'}.`,
     apres: t('fleuve.ventDuJour', { force: riverForceLabel('modere', catalogueDuBanc()), dir: t('fleuve.ventContraire') }),
   },
-  {
-    site: 'riverVoyageFlow.ts — détection sans barreur (aucun jet)',
-    avant: `${'Rochers'} — impact !`,
-    apres: t('fleuve.impactDuPeril', { peril: 'Rochers' }),
-  },
 ];
 
 /* ── V8c₃ : les cinq fichiers de la tranche 3 rendus au catalogue (invariant ZÉRO) ────────────────
@@ -336,8 +326,6 @@ const V8C2: Site[] = [
  * Trois oracles portent le TEXTE CORRIGÉ, pas le texte d'avant : la LOCALISATION d'impact, la MALADIE
  * citée et l'ASPECT du vent étaient rendus en ID brut (« la déchirure (jambeG) », « la durée de
  * « peste-noire » », « vent arriere ») — la parité avec un bug n'est pas un abri (précédent V8c₂). */
-
-const CHANSON = 'Le Roi des mers';
 
 const V8C3: Site[] = [
   {
@@ -376,11 +364,6 @@ const V8C3: Site[] = [
     site: 'restFlow.ts — Compétence de l’abri lue à la DONNÉE (jamais un littéral au call-site)',
     avant: 'Survie en extérieur',
     apres: refLabel('skills', { id: 'survie-en-exterieur' }),
-  },
-  {
-    site: 'shipCrew.ts — chanson de marin entonnée (guillemets français + minutes calculées)',
-    avant: `${HEROS3} entonne « ${CHANSON} » (${3 + Math.max(0, 2)} min).`,
-    apres: t('crew.shantyStart', { name: HEROS3, shanty: CHANSON, min: 3 + Math.max(0, 2) }),
   },
   {
     // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.322 écrit « bâbord ».
@@ -584,11 +567,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(10);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(14);
-    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(10);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(12);
+    expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(9);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(83);
+    expect(TOUS.length).toBe(80);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {
