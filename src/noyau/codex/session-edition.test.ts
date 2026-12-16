@@ -1,7 +1,7 @@
 /**
  * LA SESSION DU COMPENDIUM SOUS UNE ÉDITION (#7066) : sous celle de la partie, une entrée d'un autre cœur n'est offerte
  * nulle part (liste, comptes, recherche, renvois, suivi), l'atelier voit tout ; l'historique des entrées montrées ; le
- * filtre de l'Index. CRB 116 l.3-35
+ * filtre de l'Index. CRB 013 l.9-13 ; CRB 116 l.3-35
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -40,13 +40,39 @@ describe('le Compendium sous une édition', () => {
     expect(categorieOfferte(s, 'skills')!.entrees.length).toBe(2);
     expect(resultatsDeLaRecherche(jouer(s, { geste: 'recherche', terme: 'marchandage' })).map((r) => [r.categorie.key, ids(r.entrees)])).toEqual([['skills', ['marchandage-4e']]]);
     expect(renvoisDeLaForce(s)).toEqual(['calibrage', 'marchandage-4e']);
-    expect(jouer(s, { geste: 'suivre', categorie: 'skills', id: 'marchandage-5e' }).refus).toBe('L’entrée « marchandage-5e » n’est pas dans la catégorie « skills ».');
+    expect(jouer(s, { geste: 'suivre', categorie: 'skills', id: 'marchandage-5e' }).refus).toBe('« Marchandage (5e) » n’est pas de l’édition 4e de la partie.');
   });
 
   it('sous la 5e, la jumelle 5e seule ; à l’atelier, toutes', () => {
     expect(ids(entreesListees(jouer(ouvert('5e'), { geste: 'categorie', categorie: 'skills' })))).toEqual(['calibrage', 'marchandage-5e']);
     expect(ids(entreesListees(jouer(ouvert(null), { geste: 'categorie', categorie: 'skills' })))).toEqual(['calibrage', 'marchandage-4e', 'marchandage-5e']);
     expect(renvoisDeLaForce(ouvert(null))).toEqual(['calibrage', 'marchandage-4e', 'marchandage-5e']);
+  });
+});
+
+const livreDuCoeur = (id: string, abbr: string, coeur: Coeur) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, language: null, folder: null, coeur }) as const;
+const au4e = { book: 'livre-4e', page: 1 } as const;
+const au5e = { book: 'livre-5e', page: 1 } as const;
+const talent = (id: string, label: string, src: typeof au4e | typeof au5e, editionExclusive?: true) =>
+  ({ id, type: 'talents', label, max: 1, test: null, source: src, ...(editionExclusive ? { editionExclusive } : {}) }) as const;
+const carriere = { type: 'careers', class: { id: 'citadins' }, source: au4e } as const;
+const PAR_EDITION = catalogueDeTest({
+  'books.json': [livreDuCoeur('livre-4e', 'L4', '4e'), livreDuCoeur('livre-5e', 'L5', '5e')],
+  'talents.json': [talent('baratiner', 'Baratiner', au4e), talent('destinee-5e', 'Destinée (5e)', au5e, true)],
+  'classes.json': [{ id: 'citadins', type: 'classes', label: 'Citadins', desc: 'Classe de test.', source: au4e, trappings: [] }],
+  'careers.json': [{ ...carriere, id: 'agitateur', label: 'Agitateur' }, { ...carriere, id: 'agitateur-5e', label: 'Agitateur (5e)', coeur: '5e', aLaPlaceDe: { id: 'agitateur' } }],
+});
+
+describe('l’entrée de l’édition : partagée, sauf propre à une autre (son cœur, exclusive, ou remplacée)', () => {
+  const listees = (edition: Coeur, categorie: string) =>
+    ids(entreesListees(jouer(ouvrirLeCompendium(null, [], undefined, PAR_EDITION, edition), { geste: 'categorie', categorie })));
+  it('sous la 5e, Agitateur (5e) à la place d’Agitateur, Baratiner partagé, Destinée (5e) montrée', () => {
+    expect(listees('5e', 'careers')).toEqual(['agitateur-5e']);
+    expect(listees('5e', 'talents')).toEqual(['baratiner', 'destinee-5e']);
+  });
+  it('sous la 4e, Agitateur seul, Baratiner partagé, Destinée (5e) cachée', () => {
+    expect(listees('4e', 'careers')).toEqual(['agitateur']);
+    expect(listees('4e', 'talents')).toEqual(['baratiner']);
   });
 });
 

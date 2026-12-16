@@ -1262,6 +1262,7 @@ export const fr = {
   'ecran.compendium.refus.elementSansIdentite': 'Cet élément de liste ne porte pas d’identifiant.',
   'ecran.compendium.refus.enCours': 'Un enregistrement ou une suppression est en cours : attendez son issue.',
   'ecran.compendium.refus.entreeInconnue': 'L’entrée « {id} » n’est pas dans la catégorie « {categorie} ».',
+  'ecran.compendium.refus.horsEdition': '« {libelle} » n’est pas de l’édition {edition} de la partie.',
   'ecran.compendium.refus.facetteInconnue': 'Cette catégorie n’a pas de filtre « {cle} ».',
   'ecran.compendium.refus.familleInconnue': 'La famille « {famille} » n’existe pas au Compendium.',
   'ecran.compendium.refus.idDesigne': 'D’autres données désignent « {id} », son identifiant ne change pas : {designations}',

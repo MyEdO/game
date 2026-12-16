@@ -22,7 +22,14 @@ import {
   type EcritureDEnTete,
   type PaquetLu,
 } from '../../data/schemas/catalogue/atelier';
-import { bibliothequeDe, entreeDe, entreeDeLaCollection, offertASonEdition, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import {
+  bibliothequeDe,
+  entreeDe,
+  entreeDeLaCollection,
+  entreeDeLEdition,
+  type Catalogue,
+  type EntreeEditee,
+} from '../../data/schemas/catalogue/catalogue';
 import { DATASET_DE_LA_CATEGORIE } from '../../data/schemas/_cles-de-dataset.generated';
 import { suivreLeChemin } from '../../data/schemas/grammaire/cle-d-espace';
 import type { Coeur } from '../../engine/modeleDeProgression';
@@ -273,14 +280,16 @@ export function deDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): DiceSpec |
   return (saisi ? saisi.valeur : champDeLAncetre(a.categorie, ancetre, 'die', bib)) as DiceSpec;
 }
 
-/** L'entrée `id` de la catégorie `categorie` est-elle offerte à l'édition de `s` (`offertASonEdition`) : sans édition
- *  (l'atelier), sans entrée de dataset qui la porte, ou sans livre, elle l'est. CRB 116 l.3-35 ; #1816 */
+/** L'entrée `id` de la catégorie `categorie` est-elle offerte à l'édition de `s` (`entreeDeLEdition`) : sans édition
+ *  (l'atelier), sans entrée de dataset qui la porte, ou sans livre, elle l'est. CRB 116 l.3-35 ; #1816 ; #7066 */
 export function entreeOfferte(s: SessionDuCompendium, categorie: string, id: string): boolean {
   const dataset = DATASET_DE_LA_CATEGORIE[categorie];
   if (s.edition === null || !dataset) return true;
   const collection = suivreLeChemin(Reflect.get(s.catalogue, dataset.fichier), dataset.chemin);
-  const entree = Array.isArray(collection) ? entreeDeLaCollection(collection as readonly { id: string; source?: { book: string }; coeur?: Coeur | null }[], id, s.catalogue) : undefined;
-  return !entree?.source?.book || offertASonEdition(entree as { source: { book: string }; coeur?: Coeur | null }, s.edition, s.catalogue);
+  if (!Array.isArray(collection)) return true;
+  const entrees = collection as readonly EntreeEditee[];
+  const entree = entreeDeLaCollection(entrees, id, s.catalogue);
+  return !entree?.source?.book || entreeDeLEdition(entree, entrees, s.edition, s.catalogue);
 }
 
 const offertesRetenues = new WeakMap<readonly CodexItem[], Map<string, CodexItem[]>>();
@@ -338,11 +347,12 @@ export function entreesListees(s: SessionDuCompendium): CodexItem[] {
 }
 
 /** Les résultats de la recherche de `s` dans tout le Compendium : chaque catégorie montrée de chaque famille et ses
- *  entrées offertes qui portent le terme (`codexMatch`), celles qui en ont ; aucun sans terme. */
+ *  entrées offertes qui portent le terme et passent les facettes cochées qu'elle déclare (`filterItems`), celles qui en
+ *  ont ; aucun sans terme. */
 export function resultatsDeLaRecherche(s: SessionDuCompendium): CategorieOfferte[] {
   if (!s.recherche.trim()) return [];
   return CODEX_GROUPS.flatMap((famille) => categoriesOffertes(s, famille))
-    .map(({ categorie, entrees }) => ({ categorie, entrees: entrees.filter((i) => codexMatch(i, s.recherche)) }))
+    .map(({ categorie, entrees }) => ({ categorie, entrees: filterItems(entrees, s.recherche, categorie.facets ?? [], s.facettes) }))
     .filter((r) => r.entrees.length);
 }
 
@@ -385,8 +395,9 @@ export function entreeMontree(s: SessionDuCompendium): CodexItem | undefined {
  *  facettes gardées si l'entrée les passe, levées sinon ; refusée hors d'une entrée offerte de sa catégorie. */
 function surLaCible(s: SessionDuCompendium, cible: CibleDuCompendium): SessionDuCompendium {
   const o = categorieOfferte(s, cible.categorie);
-  const item = o && codexLookupById(o.categorie.key, cible.id, ...paireDuCompendium(s));
-  if (!o || !item || !entreeOfferte(s, o.categorie.key, cible.id)) return refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: cible.id, categorie: cible.categorie }));
+  const item = codexLookupById(cible.categorie, cible.id, ...paireDuCompendium(s));
+  if (!item) return refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: cible.id, categorie: cible.categorie }));
+  if (!o || !entreeOfferte(s, o.categorie.key, cible.id)) return refusee(s, tr('ecran.compendium.refus.horsEdition', { libelle: item.label, edition: s.edition ?? '' }));
   const c = o.categorie;
   const facettes = s.categorie === c.key ? s.facettes : {};
   const passe = codexMatch(item, s.recherche) && filterItems([item], '', c.facets ?? [], facettes).length > 0;

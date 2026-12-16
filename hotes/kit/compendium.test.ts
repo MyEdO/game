@@ -57,12 +57,14 @@ const piece = (p: HTMLElement, role: keyof typeof CADRES) => p.querySelector<HTM
 const textes = (p: ParentNode, s: string) => [...p.querySelectorAll(s)].map((e) => e.textContent);
 
 describe('le gabarit du Compendium', () => {
-  it('pose la barre, la liste et la fiche à leurs rects de la scène ; l’Index seulement ouvert, ou faute de catégorie consultée', () => {
+  it('pose la barre, la liste et la fiche à leurs rects de la scène ; l’Index seulement ouvert, ou faute de catégorie consultée et de refus à dire', () => {
     const p = monter();
     expect((['barre-du-compendium', 'liste-du-compendium', 'fiche-du-compendium'] as const).map((r) => piece(p, r).dataset.rect)).toEqual(['16 8 1248 44', '16 60 300 644', '328 60 936 644']);
     expect(piece(p, 'index-du-compendium')).toBeNull();
     expect(piece(monter(ZONES, { index: true }), 'index-du-compendium').dataset.rect).toBe('16 60 1248 644');
     expect(piece(monter({ ...ZONES, 'compendium.liste': [], 'compendium.fiche': [], 'compendium.recherche': [] }), 'index-du-compendium')).not.toBeNull();
+    const refusee = monter({ ...ZONES, 'compendium.liste': [], 'compendium.fiche': [], 'compendium.recherche': [], 'compendium.etat': [ligne('refus', 'Hors de l’édition', 'alerte')] });
+    expect([piece(refusee, 'index-du-compendium'), textes(piece(refusee, 'fiche-du-compendium'), '.glose')]).toEqual([null, ['Hors de l’édition']]);
   });
 
   it('la barre : « Précédent » et « Suivant » en ronds, fermés refusés ; le fil de la famille, de la catégorie et de l’entrée, ses liens ouvrant l’Index ; la recherche écrite ; « Fermer » en croix', () => {
@@ -137,7 +139,7 @@ describe('le gabarit du Compendium', () => {
     expect(jeuDuClic(index.querySelector('.categories .ligne-d-index'))).toEqual(geste({ geste: 'categorie', categorie: 'skills' }));
   });
 
-  it('une recherche : ses résultats par catégorie à la place de la liste, chacun son livre et son geste ; le fil dit leur compte', () => {
+  it('une recherche : ses résultats par catégorie à la place de la liste, chacun son livre et son geste, sous le filtre de livre ; le fil dit leur compte', () => {
     const resultats = [
       choix('resultats/skills', 'Compétences', [compte(bouton('marchandage', 'Marchandage', geste({ geste: 'suivre', categorie: 'skills', id: 'marchandage' })), 'LDB')], 'liste'),
       choix('resultats/creatures', 'Créatures', [compte(bouton('marchand', 'Marchand', geste({ geste: 'suivre', categorie: 'creatures', id: 'marchand' })), 'HCVM')], 'liste'),
@@ -145,6 +147,7 @@ describe('le gabarit du Compendium', () => {
     const p = monter({ ...ZONES, 'compendium.liste': resultats, 'compendium.fiche': [] });
     const liste = piece(p, 'liste-du-compendium');
     expect([liste.querySelector('.tete-de-liste')!.textContent, ...textes(liste, '.groupe'), ...textes(liste, '.ligne-de-liste')]).toEqual(['Résultats2', 'Compétences1', 'Créatures1', 'MarchandageLDB', 'MarchandHCVM']);
+    expect(textes(liste, '.livres .etiquette')).toEqual(['VDM8', 'LDB168', '+1']);
     expect(jeuDuClic(liste.querySelectorAll('.ligne-de-liste')[1])).toEqual(geste({ geste: 'suivre', categorie: 'creatures', id: 'marchand' }));
     expect(piece(p, 'barre-du-compendium').querySelector('.fil')!.textContent).toBe('2 résultats dans 2 catégories');
     expect(piece(p, 'index-du-compendium')).toBeNull();

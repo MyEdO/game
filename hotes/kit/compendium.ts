@@ -186,7 +186,8 @@ function corpsDeFiche(els: readonly Element[]): string {
  *  catégorie, sa tête qui ouvre l'Index, ses facettes en filtres comptés, le livre de chaque entrée, son rail aux
  *  initiales de ses entrées, ou les résultats d'une recherche par catégorie ; la fiche de l'entrée montrée (sa tête et
  *  son genre, ses sections, sa prose aux liens suivis, ses renvois par groupe, ce que leur titre tait en légende, la
- *  note de chacun au bout) ; l'Index, ouvert par l'hôte ou faute de catégorie consultée, ses comptes et son filtre. */
+ *  note de chacun au bout) ; l'Index, ouvert par l'hôte ou faute de catégorie consultée et de refus à dire, ses
+ *  comptes et son filtre. */
 export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: TenueDuCompendium = {}): string {
   const boutons = (cs: readonly Choix[]) => cs.flatMap((c) => c.valeurs);
   const zoneFamilles = z['compendium.familles'] ?? [];
@@ -237,7 +238,7 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
   const rangee = (b: Bouton): RangeeDuCompendium => ({ nom: esc(b.libelle), ...(b.detail ? { livre: esc(b.detail) } : {}), choisie: b.presse, attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}" data-initiale="${esc(initiale(b.libelle))}"` });
   const lettres = [...new Set((entrees?.valeurs ?? []).map((b) => initiale(b.libelle)))].sort((x, y) => x.localeCompare(y, 'fr'));
   const liste: ListeDuCompendium = resultats.length
-    ? { titre: MOTS.resultats, compte: trouves, groupes: resultats.map((c) => ({ nom: esc(c.libelle), rangees: c.valeurs.map(rangee) })) }
+    ? { titre: MOTS.resultats, compte: trouves, filtres: facettes.map(filtre).join(''), groupes: resultats.map((c) => ({ nom: esc(c.libelle), rangees: c.valeurs.map(rangee) })) }
     : {
         titre: esc(entrees?.libelle ?? famille?.libelle ?? ''), compte: entrees?.valeurs.length ?? '', attrs: ouvrir,
         filtres: facettes.map(filtre).join(''),
@@ -278,5 +279,5 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
     familles: familles.map((b) => ({ nom: esc(b.libelle), ...(b.detail === null ? {} : { compte: compte(b) }), choisie: b.presse, attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
     categories: groupes.flatMap((c) => [...(c.id === 'categories' ? [] : [{ rubrique: esc(c.libelle) }]), ...c.valeurs.map(categorieDe)]),
   };
-  return ecran({ nom: MOTS.titre, cadres: compendium({ barre, liste, fiche, ...(o.index || (!entrees && !resultats.length) ? { index } : {}) }) });
+  return ecran({ nom: MOTS.titre, cadres: compendium({ barre, liste, fiche, ...(o.index || (!entrees && !resultats.length && !refus) ? { index } : {}) }) });
 }

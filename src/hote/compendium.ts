@@ -85,9 +85,9 @@ export interface ZonesDuCompendium {
    */
   'compendium.categories': Choix[];
   /**
-   * le formulaire de recherche dans tout le Compendium, `{ type: 'recherche', args: [terme] }`, puis, sans recherche,
-   * chaque facette utile de la catégorie en liste de valeurs, la plus fournie d'abord, son compte en `detail`, une
-   * cochée pressée, jouant `{ geste: 'facette', cle, valeur }`
+   * le formulaire de recherche dans tout le Compendium, `{ type: 'recherche', args: [terme] }`, puis chaque facette
+   * utile de la catégorie en liste de valeurs, la plus fournie d'abord, son compte en `detail`, une cochée pressée,
+   * jouant `{ geste: 'facette', cle, valeur }` ; sous une recherche, ses cochées filtrent aussi les résultats
    */
   'compendium.recherche': (Formulaire | Choix)[];
   /**
@@ -309,8 +309,8 @@ export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branch
     'compendium.categories': categoriesDuCompendium(s),
     'compendium.recherche': [
       formulaireDeTexte('recherche', t('ecran.compendium.rechercher'), 'recherche', 'terme', s.recherche),
-      ...(s.recherche.trim() ? [] : facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, facet.label, [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'fr'))
-        .map((v) => ({ ...bouton(v.value, v.value, jeu({ geste: 'facette', cle: facet.key, valeur: v.value }), (s.facettes[facet.key] ?? []).includes(v.value)), detail: String(v.count) })), 'liste'))),
+      ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, facet.label, [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'fr'))
+        .map((v) => ({ ...bouton(v.value, v.value, jeu({ geste: 'facette', cle: facet.key, valeur: v.value }), (s.facettes[facet.key] ?? []).includes(v.value)), detail: String(v.count) })), 'liste')),
     ],
     'compendium.liste': listeDuCompendium(s),
     'compendium.fiche': montree && s.categorie !== null ? ficheDe(s, s.categorie, montree, s.montree?.instance) : [],
@@ -363,11 +363,14 @@ export function boutonDuCompendium(z: ZonesDuCompendium, geste: unknown): Bouton
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 
-/** La session du Compendium ouverte (`ouvrirLeCompendium`), sur l'entrée `cible` si elle est donnée ; lève en
- *  `validation` le refus de l'y ouvrir. */
+/** La session du Compendium ouverte (`ouvrirLeCompendium`), sur l'entrée `cible` si elle est donnée ; une entrée qu'il
+ *  porte hors de l'édition de la session l'ouvre sur son refus, que dit `compendium.etat` ; lève en `validation` une
+ *  cible qu'il ne porte pas, même à l'atelier (édition `null`). */
 export function compendiumOuvert(...ouverture: Parameters<typeof ouvrirLeCompendium>): SessionDuCompendium {
   const s = ouvrirLeCompendium(...ouverture);
-  valider(ouverture[2] === undefined || s.refus === null, `compendium : ${s.refus === null ? '' : refusDuCompendiumDit(s.refus)}`);
+  const [manifeste, paquets, cible, catalogue] = ouverture;
+  const portee = cible === undefined || s.refus === null || ouvrirLeCompendium(manifeste, paquets, cible, catalogue, null).refus === null;
+  valider(portee, `compendium : ${s.refus === null ? '' : refusDuCompendiumDit(s.refus)}`);
   return s;
 }
 

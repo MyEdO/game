@@ -1,13 +1,14 @@
 /**
  * LES ZONES DU COMPENDIUM (#7066) : l'historique en gestes, les familles et les catégories comptées, le filtre de
- * l'Index, la recherche dans tout le Compendium, les facettes et la liste à valeur et compte séparés, la fiche à son
- * genre et ses renvois à part, chacun son livre quand il n'est pas celui de l'entrée.
+ * l'Index, la recherche dans tout le Compendium et son filtre de livre, les facettes et la liste à valeur et compte
+ * séparés, la fiche à son genre et ses renvois à part, chacun son livre quand il n'est pas celui de l'entrée ; l'ouverture
+ * sur une entrée hors de l'édition, dite.
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesCompetences } from '../data/schemas/defs/skills';
 import { compendium, ouvrirLeCompendium, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/index';
-import { zonesDuCompendium } from './compendium';
+import { compendiumOuvert, zonesDuCompendium } from './compendium';
 import type { Bouton, Choix, Entite } from './elements';
 
 const livre = (id: string, abbr: string) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, language: null, folder: null }) as const;
@@ -32,11 +33,19 @@ describe('les zones du Compendium', () => {
     expect(valeurs(z['compendium.recherche'].find((e): e is Choix => e.id === 'facette/book'))).toEqual([['LDT', '2'], ['AL', '1']]);
   });
 
-  it('la recherche : ses résultats par catégorie, chacun suivi ; les facettes se taisent', () => {
-    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'march' }));
-    expect(z['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Marchandage', 'AL']]]]);
-    expect(z['compendium.liste'][0].valeurs[0].jeu).toEqual({ compendium: { geste: 'suivre', categorie: 'skills', id: 'marchandage' } });
-    expect(z['compendium.recherche'].map((e) => e.type)).toEqual(['formulaire']);
+  it('la recherche : ses résultats par catégorie, chacun suivi ; le filtre de livre reste, ses cochées filtrent les résultats', () => {
+    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }));
+    expect(z['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Arrimage', 'LDT'], ['Marchandage', 'AL']]]]);
+    expect(z['compendium.liste'][0].valeurs[1].jeu).toEqual({ compendium: { geste: 'suivre', categorie: 'skills', id: 'marchandage' } });
+    expect(z['compendium.recherche'].map((e) => e.id)).toEqual(['recherche', 'facette/book']);
+    const cochee = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }, { geste: 'facette', cle: 'book', valeur: 'AL' }));
+    expect(cochee['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Marchandage', 'AL']]]]);
+  });
+
+  it('ouvert sur une entrée hors de l’édition, il le dit ; une entrée qu’il ne porte pas lève', () => {
+    const s = compendiumOuvert(null, [], { categorie: 'skills', id: 'marchandage-5e' }, CAT, '4e');
+    expect(zonesDuCompendium(s)['compendium.etat'].map((l) => l.texte)).toEqual(['« Marchandage (5e) » n’est pas de l’édition 4e de la partie.']);
+    expect(() => compendiumOuvert(null, [], { categorie: 'skills', id: 'inconnue' }, CAT, '4e')).toThrow('L’entrée « inconnue » n’est pas dans la catégorie « skills ».');
   });
 
   it('la fiche : son genre ; ses renvois à part de ses sections, le livre d’un renvoi d’un autre livre en détail', () => {
