@@ -219,7 +219,7 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
     ...(recherche && saisie?.type === 'saisieTexte' ? { recherche: champDuFormulaire(recherche)! } : {}),
     fil: resultats.length
       ? `${MOTS.pluriel(trouves, 'résultat')} dans ${MOTS.pluriel(resultats.length, 'catégorie')}`
-      : [...[famille, categorie].flatMap((b) => (b ? [renvoi(esc(b.libelle), { attrs: ouvrir })] : [])), ...(tete ? [`<b>${esc(tete.nom)}</b>`] : [])].join(' › '),
+      : [...[famille?.libelle, entrees?.libelle ?? categorie?.libelle].flatMap((l) => (l ? [renvoi(esc(l), { attrs: ouvrir })] : [])), ...(tete ? [`<b>${esc(tete.nom)}</b>`] : [])].join(' › '),
     ...(fermer ? { fermer: croix(d.icone('interface/fermer'), gesteDuBouton(fermer)) } : {}),
   };
 
