@@ -181,7 +181,8 @@ import { t, t as msg, type MsgKey } from '../i18n'; // `msg` : alias local — `
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { choiceStep, idDansLaSequence, monoStep, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openSequence, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
+import type { BuiltCascadeStep } from './stepBrand';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -396,7 +397,7 @@ function etapesDesSuites(get: Get, set: Set, participants: readonly Combatant[])
   return etablissementsDEntreprise(get()).flatMap((ref) => {
     const suites = (entrepriseDe(get(), ref)?.suites ?? []).flatMap((x) => ('quand' in x ? [x] : []));
     if (!suites.length) return [];
-    const palier = participants.find((h) => h.id === porteurDuPalier(get(), ref));
+    const palier = participants.find((h) => h.id === porteurDuPalier(get(), ref, participants));
     ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (e) => entrepriseSansSuites(e, (x) => 'quand' in x)));
     return suites.flatMap((x) => {
       const porteur = participants.find((h) => h.id === x.heroId) ?? (x.duTireur ? undefined : palier);
@@ -1622,7 +1623,7 @@ function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJ
 }
 
 /** Le Test de gain des devoirs du rang de `h` (`testDeGain`). CRB 048 l.19, l.143 */
-function etapeDesChargesDuPouvoir(h: Combatant, cat: Catalogue): CascadeStep | undefined {
+function etapeDesChargesDuPouvoir(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
   const gain = testDeGain(h, cat);
   if (!gain) return undefined;
   return monoStep({
@@ -1636,11 +1637,12 @@ function etapeDesChargesDuPouvoir(h: Combatant, cat: Catalogue): CascadeStep | u
 function appliquerLesChargesDuPouvoir(get: Get, set: Set, step: CascadeStep, hero: Combatant | undefined): EntreeDuJournal[] {
   if (!hero || !step.result || step.result.success) return [];
   const cat = get().catalogue;
-  const niveau = perdreUnStanding(hero, refLabel('regles', { id: 'charges-du-pouvoir' }, undefined, cat), cat);
-  set({ party: [...get().party] });
+  const lu = { ...hero };
+  const niveau = perdreUnStanding(lu, refLabel('regles', { id: 'charges-du-pouvoir' }, undefined, cat), cat);
+  set((s: Jeu) => ecrireActeur(s, hero.id, (h) => ({ ...h, activeEffects: lu.activeEffects, careerLevel: lu.careerLevel })));
   return [niveau === null
-    ? entreeDeFait(hero, { genre: 'standing', cible: hero.id, camp: campOf(hero), valeur: -1, statut: actorStatus(hero, cat), raison: 'chargesDuPouvoir' })
-    : entreeDeFait(hero, { genre: 'niveauDeCarriere', cible: hero.id, camp: campOf(hero), valeur: -1, niveau, raison: 'chargesDuPouvoir' })];
+    ? entreeDeFait(lu, { genre: 'standing', cible: lu.id, camp: campOf(lu), valeur: -1, statut: actorStatus(lu, cat), raison: 'chargesDuPouvoir' })
+    : entreeDeFait(lu, { genre: 'niveauDeCarriere', cible: lu.id, camp: campOf(lu), valeur: -1, niveau, raison: 'chargesDuPouvoir' })];
 }
 
 /** Les investisseurs de l'Entreprise du héros `heroId` (`entrepriseDuHeros`) refusent son intérêt ou renient sa dette
@@ -1667,7 +1669,7 @@ function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeClotu
       : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 });
   });
   const impayes = regles.flatMap((i) => {
-    const heroId = i.debits ? undefined : porteurDuPalier(get(), i.entreprise);
+    const heroId = i.debits ? undefined : porteurDuPalier(get(), i.entreprise, membres);
     return heroId === undefined ? [] : [{ heroId, entreprise: cleDuNoeud(i.entreprise) }];
   });
   return { lignes, impayes };
@@ -1713,15 +1715,33 @@ function cloreLInterlude(get: Get, set: Set): void {
   const devis = devisDeCloture(get(), party, itl);
   const { lignes: lines, impayes } = appliquerLeDevis(get, set, devis, party);
   cloreLesEntreprises(get, set);
-  // Faveurs (LDB 23 l.149, #509) : la « consécutivité » se mesure à l'interlude — granularité posée
-  // par `Favor.progress` (`favorFlow.ts`), reset AVANT de refermer l'interlude, pendant qu'il est
-  // encore lisible.
+  // LDB 23 l.149 ; #509
   resetInterruptedFavorProgress(get, set);
   set({ interlude: null, screen: 'campaign', party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
   const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes });
   // LDB 23 l.15-17
   sleepParty(get, set, devis.jours, { fedDaily: true, travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
+}
+
+/** Les suites de la clôture d'un entre-deux, sur ses héros vivants (`membreParId`) : le palier de la table des impayés
+ *  (`TABLE_DES_IMPAYES`) de chaque intérêt manqué, puis les Tests de gain des devoirs du rang (`etapeDesChargesDuPouvoir`)
+ *  par la porte des jets (`openSequence`). Celles de l'interlude du groupe (`terminerLInterludeApresLeRepos`) et celles
+ *  de la période d'une compagnie à son poste (`payerLeTravail`). ADE3 07 l.27-29 ; CRB 048 l.19 */
+export function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDInterlude, 'impayes' | 'testsDeGain'>): void {
+  for (const { heroId, entreprise } of suites.impayes) {
+    const h = membreParId(get(), heroId);
+    const impayes = get().entreprises[entreprise]?.dette?.impayes;
+    if (!h || h.dead || impayes === undefined) continue;
+    const rangee = findTableEntry(findEffectTableById(TABLE_DES_IMPAYES, get().catalogue).entries, impayes);
+    for (const l of jouerLaRangee(get, set, rangee, [h], 'chaqueHeros')) get().ecrireAuJournal(l);
+  }
+  const etapes = suites.testsDeGain.flatMap((id) => {
+    const h = membreParId(get(), id);
+    const etape = h && !h.dead ? etapeDesChargesDuPouvoir(h, get().catalogue) : undefined;
+    return etape ? [etape] : [];
+  });
+  openSequence(get, set, { title: msg('if.chargesDuPouvoirTitre'), icon: 'caracteristique/soc', purpose: INTERLUDE_PURPOSE, steps: etapes });
 }
 
 /** ACE 12 l.15 ; CRB 048 l.19 ; ADE II 8 ; ADE3 07 l.27-29 */
@@ -1736,24 +1756,8 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     set({ party: [...get().party] });
     for (const l of after) get().ecrireAuJournal(l);
   }
-  // ADE3 07 l.27-29
-  for (const { heroId, entreprise } of suite.impayes) {
-    const h = get().party.find((x) => x.id === heroId);
-    const impayes = get().entreprises[entreprise]?.dette?.impayes;
-    if (!h || h.dead || impayes === undefined) continue;
-    const rangee = findTableEntry(findEffectTableById(TABLE_DES_IMPAYES, get().catalogue).entries, impayes);
-    for (const l of jouerLaRangee(get, set, rangee, [h], 'chaqueHeros')) get().ecrireAuJournal(l);
-  }
-  // Burdens of Power : le Test de gain de qui n'a pas pris les Revenus au dernier Niveau de sa carrière. CRB 048 l.19
-  const etapes = suite.testsDeGain.flatMap((id) => {
-    const h = get().party.find((acteur) => acteur.id === id);
-    const etape = h && !h.dead ? etapeDesChargesDuPouvoir(h, get().catalogue) : undefined;
-    return etape ? [etape] : [];
-  });
-  if (etapes.length) startCascade(get, set, { title: msg('if.chargesDuPouvoirTitre'), icon: 'caracteristique/soc', purpose: INTERLUDE_PURPOSE, steps: etapes });
-  // Bataille en attente de préparation à la clôture de l'interlude (ADE II 8) : la fin de l'interlude
-  // ENGAGE la bataille (transition vers les Rounds avec les bonus de prépa acquis). `engagerLaBataille`
-  // rebascule sur l'écran de bataille. Une bataille sans prépa faite démarre au Round 1 sans bonus.
+  jouerLesSuitesDeCloture(get, set, suite);
+  // ADE II 8
   if (get().massBattle?.phase === 'prep') {
     engagerLaBataille(get, set);
     set({ screen: 'massBattle' });
