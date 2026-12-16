@@ -19,9 +19,15 @@ import {
   signets,
   picto,
 } from './kit';
-import { ligneDeListe, mention, plierLesLignes, puce } from './listes';
+import {
+  ligneDeListe,
+  mention,
+  plierLesLignes,
+  puce,
+  montrerLesCochees,
+} from './listes';
 import { fondDeCarton } from './ecran';
-import { colonne } from './pages';
+import { colonne, defile } from './pages';
 import { rangDePas, reglette, reserves, sceau } from './marques';
 import { champ, segments } from './saisies';
 import { glose, ligne } from './textes';
@@ -183,6 +189,23 @@ describe('les primitives du kit', () => {
     noms.forEach((n, k) => { n.style.lineHeight = '19px'; Object.defineProperty(n, 'offsetHeight', { value: k === 1 ? 19 : 38 }); });
     plierLesLignes(racine);
     expect(noms.map((n) => n.parentElement!.classList.contains('a-deux-lignes'))).toEqual([true, false, false]);
+  });
+
+  it('montrerLesCochees amène au plus court la ligne cochée de chaque liste défilante en vue, à l’échelle de la scène ; une liste sans cochée ou qui la montre ne bouge pas', () => {
+    const lignes = (cochee: number) => Array.from({ length: 10 }, (_, k) => ligneDeListe({ nom: `L${k}`, choisie: k === cochee })).join('');
+    const racine = poser(`${defile(lignes(7), { liste: true })}${defile(lignes(1), { liste: true })}${defile(lignes(2), { liste: true })}${defile(lignes(-1), { liste: true })}`);
+    const echelle = 2;
+    const listes = [...racine.querySelectorAll<HTMLElement>('[data-defile="liste"]')];
+    listes.forEach((l, i) => {
+      l.scrollTop = [0, 80, 20, 0][i];
+      Object.defineProperties(l, { offsetHeight: { value: 100 }, clientHeight: { value: 100 } });
+      l.getBoundingClientRect = () => ({ top: 0, height: 100 * echelle }) as DOMRect;
+      l.querySelectorAll<HTMLElement>('.ligne-de-liste').forEach((x, k) => {
+        x.getBoundingClientRect = () => ({ top: (k * 20 - l.scrollTop) * echelle, height: 20 * echelle }) as DOMRect;
+      });
+    });
+    montrerLesCochees(racine);
+    expect(listes.map((l) => l.scrollTop)).toEqual([60, 20, 20, 0]);
   });
 
   it('les réserves disent le nom et la valeur de chaque jeton au survol, et marquent l’épuisée', () => {
