@@ -629,7 +629,7 @@
   const feuilletCoop = (id, piece, titre, corps) => Kit.cadre(corps, { fond: 'parchemin', ruban: titre, classe: 'feuillet-coop', attrs: pose(id, { piece }) });
   /* un joueur, nommé de ce qu'il est : vous, ou l'hôte ; connecté, ou en reconnexion */
   const nomDuJoueur = (j) => `${echapper(j.nom)}${j.vous ? ' (vous)' : j.hote ? `${Kit.separateur()}hôte` : ''}`;
-  const joueurDe = (j) => (j.absent ? Kit.ligneDeListe({ marque: Kit.sceau(dessin('reseau'), 'menu'), nom: `${nomDuJoueur(j)} — reconnexion…`, refusee: true }) : Kit.ligneDeListe({ marque: Kit.puce(), nom: nomDuJoueur(j) }));
+  const joueurDe = (j) => (j.absent ? Kit.ligneDeListe({ marque: Kit.sceau(dessin('reseau'), 'menu'), nom: `${nomDuJoueur(j)} — reconnexion…`, refus: 'Hors ligne' }) : Kit.ligneDeListe({ marque: Kit.puce(), nom: nomDuJoueur(j) }));
   const coop = (c) => [fondDeTable(),
     Kit.cartouche({ icone: dessin('reseau'), nom: echapper(c.titre.nom), sous: echapper(c.titre.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
     ...(c.rejoindre ? [feuilletCoop('rejoindre', 'colonne-gestion', 'Rejoindre une partie', `<label class="champ"><span class="rubrique">Code de la partie</span><div class="cases chiffres">${[...c.rejoindre.code].map((x) => `<b>${echapper(x)}</b>`).join('')}</div></label>
@@ -998,7 +998,7 @@
     service: (s, l) => hote({ id: s.id, classe: `service${s.accueil ? '' : ' enseigne'}`, x: 0, y: 0, l, icone: PICTO_DU_SERVICE[s.id], nom: echapper(s.nom), sous: echapper(s.sous), pointe: 40,
       corps: s.accueil ? `<p>${echapper(s.accueil.dit)}</p>` : '', pied: s.accueil ? `<div class="gestes">${s.accueil.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { icone: dessin(PICTO_DU_GESTE[g.id]), taille: 'petite' })).join('')}</div>` : '' }),
     constructeur: (c, l) => hote({ id: 'constructeur', classe: 'offre choisie', x: 0, y: 0, l, icone: 'marteau', nom: echapper(c.nom), sous: echapper(c.sous), pointe: 40, liste: true,
-      corps: c.ameliorations.map((a) => Kit.ligneDeListe({ nom: echapper(a.nom), fin: `<em class="chiffres">${a.enc ? `${a.enc} Enc${Kit.separateur()}` : ''}${prix(a.prix)}</em>`, choisie: !!a.prise, refusee: !!a.fermee })).join('') }),
+      corps: c.ameliorations.map((a) => Kit.ligneDeListe({ nom: echapper(a.nom), fin: `<em class="chiffres">${a.enc ? `${a.enc} Enc${Kit.separateur()}` : ''}${prix(a.prix)}</em>`, choisie: !!a.prise, refus: a.fermee ? 'Fermée' : null })).join('') }),
   };
   /* une ligne de compte : son libellé et son détail, sa valeur */
   const detailDu = (d) => ('enc' in d ? `${d.enc} Enc à ${prix(d.a)}` : 'nombre' in d ? `${d.nombre} à ${prix(d.a)}` : `${Kit.avecSigne(d.pourcent)} %`);
@@ -1249,7 +1249,7 @@
   const px = (n) => `${n} PX`;
   /* une ligne d'une liste à choisir : cochée, ou fermée et sa raison au survol */
   const optionDe = (o, fin = '') => Kit.ligneDeListe({ marque: Kit.puce(o.choisie ? dessin('coche') : ''), nom: nomDe(o.nom, o.precision), cle: `${echapper(o.nom)}${o.precision ? ` ${echapper(o.precision)}` : ''}`,
-    fin: `${fin}${o.refus && o.survol ? raison(echapper(o.refus)) : ''}`, choisie: !!o.choisie, refusee: !!o.refus });
+    fin: `${fin}${o.refus && o.survol ? raison(echapper(o.refus)) : ''}`, choisie: !!o.choisie, refus: o.refus ?? null });
   const pills = (noms, prise = null) => `<div class="pills">${noms.map((n) => Kit.etiquette({ texte: echapper(n), variante: 'pastille', teinte: n === prise ? 'or' : '' })).join('')}</div>`;
   /* un compteur nommé d'une possession, au pied de son identité */
   const compteurNomme = (r) => `<div class="reserve">${Kit.disque(r.valeur, { taille: 'grand' })}${Kit.rubrique({ texte: echapper(r.nom) })}</div>`;
@@ -1328,7 +1328,7 @@
       <div class="ouvre">${c.vise.ouvre.map((o) => `${Kit.rubrique({ texte: echapper(o.rubrique) })}${pills(o.noms)}`).join('')}</div>
       ${Kit.glose({ texte: echapper(c.vise.note), cle: 'note du niveau' })}${Kit.plaque(echapper(c.vise.geste), '', { armee: true, prix: px(c.vise.px) })}</div>`, { fond: 'parchemin', ruban: echapper(c.vise.ruban), classe: 'pan', attrs: pose('vise', { piece: 'progression-gauche' }) }),
     Kit.cadre(`<div class="plaques">${c.autre.arrivee ? c.autre.arrivee.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { armee: k === c.autre.arrivee.tenue, taille: 'petite' })).join('') : ''}</div><div class="deux">
-      <div>${Kit.rubrique({ texte: 'Classe' })}<div class="lignes">${c.autre.classes.map((x) => Kit.ligneDeListe({ marque: Kit.picto(dessin(x.id), 17, '', 1.5), nom: echapper(x.nom), cle: echapper(x.nom), choisie: !!x.choisie, refusee: !x.choisie && !!x.fermee, fin: `<span class="cout">${px(x.px)}</span>` })).join('')}</div></div>
+      <div>${Kit.rubrique({ texte: 'Classe' })}<div class="lignes">${c.autre.classes.map((x) => Kit.ligneDeListe({ marque: Kit.picto(dessin(x.id), 17, '', 1.5), nom: echapper(x.nom), cle: echapper(x.nom), choisie: !!x.choisie, refus: !x.choisie && x.fermee ? 'Fermée' : null, fin: `<span class="cout">${px(x.px)}</span>` })).join('')}</div></div>
       <div>${Kit.rubrique({ texte: 'Carrière', note: c.autre.arrivee ? '' : 'au premier niveau' })}<div class="lignes">${c.autre.carrieres.map((o) => optionDe(o)).join('')}</div></div></div>
       ${Kit.glose({ texte: echapper(c.autre.note) })}`, { fond: 'parchemin', ruban: 'Autre carrière', classe: 'pan', attrs: pose('autre', { piece: 'progression-droite' }) }),
     bandeauDu(c.groupe), Kit.croix(dessin('croix'), 'data-piece="fermer"'), coinsHorsCombat(),
