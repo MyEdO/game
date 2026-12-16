@@ -5,7 +5,15 @@
 import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { dansLaRegion, effectifDeLaCompagnie, idDeLieuSchema, idDeRegionSchema, orDeLaPartie, regionDe, toDate } from '../../src/noyau';
+import {
+  dansLaRegion,
+  effectifDeLaCompagnie,
+  idDeLieuSchema,
+  idDeRegionSchema,
+  orDeLaPartie,
+  regionDe,
+  toDate,
+} from '../../src/noyau';
 import type { FaitDuTour } from '../../src/noyau';
 import { contenu, partie } from './skeggi';
 
