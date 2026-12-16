@@ -41,6 +41,7 @@ import { prendreLeFret, refusDuFret, type EtatDuFret, type FretDuPrix } from './
 import { contenanceAFlot } from './carriers';
 import type { MondeEnLecture } from '../engine/factions';
 import { lignee, regionDe } from './worldMap';
+import { detenteursDuGrief } from './griefs';
 import { montantDeLEntreprise, niveauxEffectifs } from './entreprises';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
@@ -213,15 +214,16 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'interlude' | 'worldMap' | 'tenants' | 'attitudes' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu, du point de vue de la compagnie `compagnie` qui agit, par défaut celle du groupe : ses
  *  drapeaux (`Compagnie.flags`, ceux de la partie pour la compagnie du groupe), ses porteurs
  *  (`cotisationDeLaCompagnie`), son effectif et sa position, dont le lieu est le lieu évalué des Conditions de lieu
  *  (`MondeEnLecture.lieuEvalue`) et celui de la contenance à flot (`contenanceAFlot`) ; les Faveurs dues de la
  *  partie, le continent d'un lieu : la région racine de sa lignée (`regionDe`, `lignee`), pour le groupe en route, son
- *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, et les héros que leur devoir
- *  retient (`elfDuty`), et l'Étape ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`). Forme PURE,
+ *  trajet (`TravelPlan.routeId`), la lignée de sa région et les Savoirs qu'elle déclare, les compagnies qui détiennent un
+ *  objet grevé au profit d'une faction (`detenteursDuGrief`), et les héros que leur devoir retient (`elfDuty`), et l'Étape
+ *  ouverte de son voyage (`TravelPlan.stage`, `ConditionCtx.enRoute.etape`). Forme PURE,
  *  pour un verdict sur un état. MyEdO/game#5214 ; MyEdO/game#5480 ; Lustria 87 l.83 ; EDOC 08 l.27, l.50, l.163 ;
  *  LDB 23 l.54-56 */
 export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = s.compagnieDuGroupe): ConditionCtx {
@@ -245,6 +247,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     entreprises: s.entreprises ?? {},
     niveauxEffectifs: niveauxEffectifs({ ...s, entreprises: s.entreprises ?? {}, worldMap: s.worldMap ?? null }),
     continentDe: (lieu) => lignee(s.worldMap, regionDe(s.worldMap, { lieu })).reverse()[0]?.id,
+    detenteursDuGrief: (faction) => detenteursDuGrief({ ...s, battle: s.battle ?? null, possessions: s.possessions ?? [] }, faction),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {
       trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
     }),
