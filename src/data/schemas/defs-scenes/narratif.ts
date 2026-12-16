@@ -12,7 +12,7 @@ import { metaDesChamps, nommerChamps, nommerNoeud } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { maisonSchema, sourceRefSchema, entityAppearanceSchema } from '../grammaire/valeurs';
-import { clotureSchema, identiteSchema, ouvertureSchema } from '../grammaire/campagne';
+import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ouvertureSchema } from '../grammaire/campagne';
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
@@ -137,7 +137,8 @@ export const collisionneAvecLeGlobal = (id: string, cat: Catalogue): boolean =>
  * Sémantique du bloc narratif — unicité des ids INTER-registres (l'unicité DANS un registre est la
  * clé de sa liste, `listeCle`) et anti-collision avec la règle globale, pour chaque registre de
  * `REGISTRES_NARRATIFS`, sous le catalogue jugé (`catalogueLu`) ; `indice.affaireId` croisé, stades non vides, stade à prose OU document
- * (`documentId` croisé) et preset à `base` OU `profil` complet ; les spécialisations du profil sont
+ * (`documentId` croisé), preset à `base` OU `profil` complet, Ambition à étapes non vides, d'ids uniques parmi toutes
+ * les Ambitions (la clé de leur objectif, MyEdO/game#7019) ; les spécialisations du profil sont
  * jugées par les fabriques de `profil.skills` et `profil.talents` (`refusDeSpec`). Attachée à `narratifSchema`, elle porte donc le chemin complet (`narratif.indices.3.affaireId`) quand le projet la compose.
  */
 const raffineNarratif = (lire: LecturesDuRaffinement) => {
@@ -196,6 +197,16 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
       if (objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
       objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow, ['objets', i, 'effects', rang, 'flow']));
     });
+
+    const ambitionDeLEtape = new Map<string, string>();
+    nb.ambitions.forEach((ambition, i) => {
+      if (!ambition.etapes.length) faute(['ambitions', i, 'etapes'], 'aucune étape : une Ambition en porte au moins une.');
+      ambition.etapes.forEach((etape, j) => {
+        const autre = ambitionDeLEtape.get(etape.id);
+        if (autre !== undefined && autre !== ambition.id) faute(['ambitions', i, 'etapes', j, 'id'], `l'id d'étape « ${etape.id} » est déjà celui d'une étape de l'Ambition « ${autre} ».`);
+        ambitionDeLEtape.set(etape.id, ambition.id);
+      });
+    });
   };
 };
 
@@ -207,10 +218,11 @@ const formeNarratif = nommerChamps(z.strictObject({
   objets: listeCle(trappingEntree, 'id'),
   documents: listeCle(documentNarratifSchema, 'id'),
   etats: listeCle(etatNarratifSchema, 'id'),
+  ambitions: listeCle(ambitionSchema, 'id'),
   ouverture: ouvertureSchema.optional(),
   cloture: clotureSchema.optional(),
   ecartes: listeCle(ecartSchema, 'entree').optional(),
-}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ouverture: { label: "ouverture" }, cloture: { label: "clôture" }, ecartes: { label: "écarts" } });
+}), { affaires: { label: "affaires" }, indices: { label: "indices" }, presetsPnj: { label: "PNJ précomposés" }, objets: { label: "objets" , texte: { regime: "atelier",usage: "objets embarqués au profil fixe"} }, documents: { label: "documents" }, etats: { label: "états de campagne" }, ambitions: { label: "Ambitions" }, ouverture: { label: "ouverture" }, cloture: { label: "clôture" }, ecartes: { label: "écarts" } });
 
 export const metaNarratif = metaDesChamps(formeNarratif, { exigees: true });
 
@@ -230,6 +242,8 @@ nommerNoeud(presetPnjSchema, { element: 'PNJ' });
 nommerNoeud(documentNarratifSchema, { element: 'document' });
 nommerNoeud(etatNarratifSchema, { element: 'état' });
 nommerNoeud(valeurDEtatSchema, { element: 'valeur' });
+nommerNoeud(ambitionSchema, { element: 'Ambition' });
+nommerNoeud(etapeDAmbitionSchema, { element: 'étape' });
 
 export type IndiceStade = z.infer<typeof indiceStadeSchema>;
 export type DocumentNarratif = z.infer<typeof documentNarratifSchema>;
@@ -237,6 +251,7 @@ export type Indice = z.infer<typeof indiceSchema>;
 export type Affaire = z.infer<typeof affaireSchema>;
 export type PresetPnj = z.infer<typeof presetPnjSchema>;
 export type EtatNarratif = z.infer<typeof etatNarratifSchema>;
+export type Ambition = z.infer<typeof ambitionSchema>;
 /** Entrée de fiche de dossier de chapitre écartée par l'adaptation, avec son motif (#2290). */
 export type EcartDeFiche = z.infer<typeof ecartSchema>;
 export type OuvertureBlock = z.infer<typeof ouvertureSchema>;

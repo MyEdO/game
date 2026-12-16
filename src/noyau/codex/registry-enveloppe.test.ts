@@ -199,7 +199,7 @@ const CLES: Record<string, string> = {
   "crewMoraleFactors": 'd6999c398eb1da98',
   "crewMoraleBands": '97b338e5362dfa4e',
   "steamBreakdowns": '97b338e5362dfa4e',
-  "regles": '25fe3060daf41860',
+  "regles": 'fb9650833d1c7d2d',
 };
 
 /** Union des clés PRÉSENTES par catégorie (diagnostic lisible — un item isolé qui gagne une clé que
@@ -357,7 +357,7 @@ const FORME: Record<string, string> = {
   "crewMoraleFactors": 'desc id label source',
   "crewMoraleBands": 'desc id label meta source sub',
   "steamBreakdowns": 'desc id label meta source sub',
-  "regles": 'desc id label sections source',
+  "regles": 'desc id label maison sections source',
 };
 
 /** ANGLE MORT de la PROVENANCE : catégories dont la donnée échappe au mapping déduit — les Critiques

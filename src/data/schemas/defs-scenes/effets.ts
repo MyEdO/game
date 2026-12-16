@@ -161,6 +161,10 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   montantAuSolde: montantSansTirageSchema.optional(),
 }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" } }), 'setObjective.desc');
 
+/** Pose TOUTES les étapes de l'Ambition `ambitionId` du catalogue du paquet (`narratif.ambitions`) au héros `heroId`,
+ *  par défaut le porteur du Flow, sinon le premier, chacune un objectif de la pile porté par lui. MyEdO/game#7019 */
+export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal('poserAmbition'), ambitionId: z.string(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+
 /** Solde un objectif de la partie : celui d'`id`, ou tous ceux de la partie (`objectifsDeLaPartie`) si absent ; ceux d'un
  *  porteur restent. MyEdO/game#7017 */
 export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
@@ -697,6 +701,7 @@ export type Effect =
   | z.infer<typeof designerHerosSchema>
   | z.infer<typeof setObjectiveSchema>
   | z.infer<typeof clearObjectiveSchema>
+  | z.infer<typeof poserAmbitionSchema>
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
   | z.infer<typeof startCombatSchema>
@@ -770,6 +775,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     designerHerosSchema,
     setObjectiveSchema,
     clearObjectiveSchema,
+    poserAmbitionSchema,
     giveTrappingSchema,
     givePossessionSchema,
     startCombatSchema,
@@ -862,6 +868,7 @@ nommerEffet(poserEtatSchema, "Poser un état de campagne");
 nommerEffet(designerHerosSchema, "Désigner un héros");
 nommerEffet(setObjectiveSchema, "Objectif courant");
 nommerEffet(clearObjectiveSchema, "Retirer un objectif");
+nommerEffet(poserAmbitionSchema, "Poser une Ambition");
 nommerEffet(setLightSchema, "Lumière de scène");
 nommerEffet(setDoorSchema, "Porte");
 nommerEffet(moveEntitySchema, "Déplacer une entité");
