@@ -507,11 +507,11 @@ function premierBouton(s: SessionDEdition, prefixe: string): string {
 }
 
 /** Le narratif du projet de test, mis en place pour que les Effets qui le désignent offrent leurs
- *  valeurs : une affaire, un indice à deux stades et un second indice, un état énuméré à deux valeurs, un PNJ. */
+ *  valeurs : une affaire, un indice à deux stades et un second indice, un état énuméré à deux valeurs, un PNJ, une Ambition. */
 function narratifMisEnPlace(): SessionDEdition {
   const indices = ajouter(presser(ajouter(ajouter(presser(projetDeTest(), 'document/narratif'), 'affaires', []), 'indices', []), 'valeur/stades/ajouter'), 'indices', []);
   const etat = presser(ajouter(indices, 'etats', []), 'etat/forme/enum');
-  return ajouter(presser(etat, premierBouton(etat, 'valeur/forme/valeurs/ajouter')), 'presetsPnj', []);
+  return ajouter(ajouter(presser(etat, premierBouton(etat, 'valeur/forme/valeurs/ajouter')), 'presetsPnj', []), 'ambitions', []);
 }
 
 /** Les références que l'inspecteur d'une scène ne peut offrir qu'en présence de leurs cibles dans le projet ; le tenant
@@ -531,6 +531,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const references = [
     ['poserEtat', ['etat', 'valeur']],
     ['designerHeros', ['etat']],
+    ['poserAmbition', ['ambitionId']],
     ['startMassBattle', ['battle/sceneEncounters']],
     ['startDialogue', ['dialogue/id', 'speakerId']],
     ['castSpell', ['casterId', 'targetId']],
