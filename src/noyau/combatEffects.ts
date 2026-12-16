@@ -1926,8 +1926,6 @@ function choisirHeros(s: Jeu, heroId: string | undefined, pick?: (heros: Combata
 
 const idsDuGroupe = (s: Jeu): string[] => s.party.map((h) => h.id);
 
-/** Écrit l'entrée `cle` d'un registre clé → valeur de l'état : drapeaux de scénario (`setFlag`) de la compagnie du
- *  groupe, ceux d'une autre compagnie allant à `Compagnie.flags`, états de campagne (`poserEtat`). MyEdO/game#7012 */
 /** Écrit le drapeau `flag` à `valeur` chez le porteur d'une donnée écrite par le héros `porteurId` (`porteurDuFlow`) :
  *  la compagnie de sa place, sinon la partie (`EtatDeJeu.flags`). Écrivain UNIQUE de l'Effet `setFlag` et des
  *  conséquences d'une prise (`resoudreLaFouille`, `sites.ts`). MyEdO/game#7012, MyEdO/game#7014 */
