@@ -45,6 +45,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs';
 
+/** Les cœurs de règles qu'une partie admet (`coeurSchema`), pour l'hôte qui offre leur choix. MyEdO/game#7000 */
+export const COEURS_DE_REGLES = coeurSchema.options;
+
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
  *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, le critère de
  *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession, s'il tient une réserve

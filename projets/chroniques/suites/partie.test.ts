@@ -5,6 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { exporterLaSauvegarde, lireSave } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { jouerLeTour, ouvrir, projeterLaPartie, recharger, sauver } from '../partie';
+import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { contenu } from '../contenu';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -34,7 +35,8 @@ describe('la partie du projet chroniques sur sa carte', () => {
     const avantLeTemps = o.partie.etat().gameTime;
     const numero = o.partie.etat().tourDeCampagne!.numero;
     jouerLeTour(o);
-    expect(o.partie.etat().gameTime).toBe(avantLeTemps + contenu.reglageDuTour!.duree);
+    expect(contenu.reglageDuTour!.duree, 'le tour d’un jour').toBe(MINUTES_PER_DAY);
+    expect(o.partie.etat().gameTime).toBe(avantLeTemps + MINUTES_PER_DAY);
     expect(o.partie.etat().tourDeCampagne?.numero).toBe(numero + 1);
     const avant = sauver(o, DATE);
     const lue = lireSave(exporterLaSauvegarde(avant), null);

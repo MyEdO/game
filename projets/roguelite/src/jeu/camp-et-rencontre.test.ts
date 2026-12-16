@@ -1,6 +1,5 @@
 import { relireLaPartie } from './partie.testkit';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite } from '../noyau';
+import { describe, expect, it } from 'vitest';
 import {
   agirDansLaSalle,
   avancer,
@@ -17,8 +16,6 @@ import {
 import { devant, enRoute, recit } from './salles.testkit';
 import { couronnes, gagnerEnRoute, gainEnCouronnes } from './bourse.testkit';
 import { poserLeNiveau } from './hameau.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 describe('le camp, salle à choix', () => {
   it('entrer ouvre le camp sans repos d’office ; se reposer le lève', () => {

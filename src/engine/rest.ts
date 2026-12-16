@@ -209,7 +209,7 @@ function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean }
 
 /**
  * En 5e, `jour` applique les PB à la validation du Test de fin de journée (CRB 038 l.13). Sans `jour`, seule
- * la nuit fait son œuvre (CRB 042 l.93-95). En 4e, le sommeil comprend le Test de récupération — ou `null` si aucun
+ * la nuit fait son œuvre (CRB 042 l.93-95, l.135). En 4e, le sommeil comprend le Test de récupération — ou `null` si aucun
  * jet n'était requis (LDB 16 l.92 ; LDB 18 l.296, l.28 ; LDB 20 l.145). Mute `c` et émet les faits dans `a`.
  * Partagé par `restRecovery` (eager) et l'applicateur de cascade « recuperation » — zéro duplication.
  */
@@ -228,16 +228,15 @@ export function applyRecoveryDay(
   const fat = stacks(c, 'extenue', cat);
   const removable = starving ? 0 : Math.max(0, fat - derives);
   if (removable > 0) a.push(...retirerLEtat(c, 'extenue', removable, cat));
-  // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28
-  if (momentDeLaRecuperation(cat) === 'finDuJour') {
-    a.push(...syncDerivedConditions(c, cat));
-    return;
-  }
-  rendreLesBlessures(c, recoveryRoll, be, a, cat);
-  if (c.wounds.current > 0) {
-    c.roundsAtZero = 0;
-    reprendreConnaissance(c, a, undefined, cat);
-    a.push(...retirerLEtat(c, COND.aTerre, 'tous', cat));
+  // LDB 18 l.296 ; LDB 62 l.250 ; LDB 20 l.145 ; LDB 18 l.28 ; CRB 042 l.135
+  if (momentDeLaRecuperation(cat) === 'finDuJour') reprendreConnaissance(c, a, undefined, cat);
+  else {
+    rendreLesBlessures(c, recoveryRoll, be, a, cat);
+    if (c.wounds.current > 0) {
+      c.roundsAtZero = 0;
+      reprendreConnaissance(c, a, undefined, cat);
+      a.push(...retirerLEtat(c, COND.aTerre, 'tous', cat));
+    }
   }
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170 — « vous obligeant à rester alité ») revient par la réconciliation.

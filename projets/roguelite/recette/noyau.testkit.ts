@@ -1,7 +1,7 @@
 /** Parties jetables et stockage en mémoire pour les tests du roguelite. */
 import { vi } from 'vitest';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { arena, creerPartie, etatInitialDuJeu, gestesDExploration, TIME_COST, type Combatant, type Scene } from '../../../src/noyau';
+import { arena, creerPartie, etatInitialDuJeu, gestesDExploration, TIME_COST, type Catalogue, type Combatant, type Scene } from '../../../src/noyau';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ouvrirLeLancement } from '../../../src/hote/partie';
 import { conduireLEpreuve, type Epreuve, type IssueDEpreuve } from '../src/noyau/epreuve';
@@ -17,7 +17,7 @@ export function installerLeStockageDuBanc() {
 export function auHameau(groupe: readonly Combatant[], gestes: readonly Geste[], graine: number, place: Place = HAMEAU): IssueAuHameau {
   const scene = sceneDeLaPlace('hameau', place);
   const journal: string[] = [];
-  const pilote = ouvrirEnAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null }), releverLeHameau(journal));
+  const pilote = ouvrirEnAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null }), composerLeJeu(JEU_DU_ROGUELITE.composition), releverLeHameau(journal));
   try { return jouerAuHameau(pilote, gestes, journal); } finally { pilote.partie.fermer(); }
 }
 
@@ -41,14 +41,16 @@ function sceneDeLEpreuve(epreuve: Epreuve): Scene {
   return scene;
 }
 
-export function jouerLEpreuve(groupe: readonly Combatant[], epreuve: Epreuve, graine: number): IssueDEpreuve {
-  const scene = sceneDeLEpreuve(epreuve);
+/** L'épreuve `epreuve` tentée au geste d'exploration par le groupe `groupe`, sans Soutien comme au jeu
+ *  (`jouerLEpreuveDans`), sous le catalogue `cat`. EDOC 08 l.27 */
+export function jouerLEpreuve(groupe: readonly Combatant[], epreuve: Epreuve, graine: number, cat: Catalogue = composerLeJeu(JEU_DU_ROGUELITE.composition)): IssueDEpreuve {
+  const scene = sceneDeLEpreuve({ ...epreuve, flux: { ...epreuve.flux, test: { ...epreuve.flux.test, noSupport: true } } });
   let partie: PartieOuverte | undefined;
   try {
     return conduireLEpreuve(
       epreuve,
       (ecouter) => {
-        const pilote = ouvrirEnAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null }), ecouter);
+        const pilote = ouvrirEnAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null }), cat, ecouter);
         partie = pilote.partie;
         return pilote;
       },
@@ -61,9 +63,10 @@ export function jouerLEpreuve(groupe: readonly Combatant[], epreuve: Epreuve, gr
   } finally { partie?.fermer(); }
 }
 
-export function ouvrirLeBancDesRegles(): PartieOuverte {
+/** Une partie vide ouverte en cadence automatique sous le catalogue `cat` (`ouvrirEnAuto`). */
+export function ouvrirLeBancDesRegles(cat: Catalogue): PartieOuverte {
   const scene = arena({ id: 'regles', label: 'Règles', w: 4, h: 4 });
-  return ouvrirEnAuto(1, () => ({ party: [], scene, projet: null })).partie;
+  return ouvrirEnAuto(1, () => ({ party: [], scene, projet: null }), cat).partie;
 }
 
 export function ouvrirLeBancDesAchats(c: Combatant) {

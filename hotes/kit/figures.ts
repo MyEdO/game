@@ -1,8 +1,8 @@
 /**
- * Les figures du kit (#5220), une image et ses mots : le cartouche, la carte illustrée, le rang d'un personnage, la carte
+ * Les figures du kit (#5220), une image et ses mots : le cartouche, le choix des règles à son bout, la carte illustrée, le rang d'un personnage, la carte
  * de choix, la bourse et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
-import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type DessinDIcone, type Reglage } from './kit';
+import { apercuDe, cadre, medaillon, moinsPlus, plaque, type Apercu, type DessinDIcone, type Reglage } from './kit';
 import { disque } from './marques';
 import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
 
@@ -18,6 +18,12 @@ export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 
   const figure = `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
   return deTitre ? cadre(`${figure}${fin}`, { fond: 'bois', classe: 'de-titre', attrs }) : `${figure}${fin}`;
 };
+
+/** Le choix des règles de la nouvelle partie, au `fin` du cartouche de titre : sa rubrique (`libelle`), puis chacune de
+ *  ses `valeurs` en plaque petite, armée celle que la partie tient (`presse`), fermée celle que `refus` refuse, sa raison
+ *  en bulle ; `attrs`, son geste. #6167, #7000 */
+export const choixDesRegles = ({ libelle, valeurs }: { libelle: string; valeurs: readonly { libelle: string; presse: boolean; refus: string | null; attrs?: string }[] }) =>
+  `<div class="choix-des-regles" data-primitive="choixDesRegles"><span class="rubrique">${libelle}</span><div class="deux">${valeurs.map((v) => plaque(v.libelle, v.attrs ?? '', { armee: v.presse, taille: 'petite', fermee: v.refus !== null, titre: v.refus ?? '' })).join('')}</div></div>`;
 
 /** La carte illustrée d'une arme : sa `vignette` (HTML rendu), son nom ; la valeur de son `test` en disque sous son
  *  libellé, ses `mesures` titrées, ses `atouts` (HTML rendu, des pastilles), son `corps` (HTML rendu) ; `attrs`, son geste. */

@@ -32,13 +32,14 @@ import {
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
 import { bilanDesCombats } from '../../src/hote/combat';
-import { combattreEnAuto, nomDeCreature, porterAuNiveau, poserLesReglesDuRoguelite, refLabel, suivreLePlan, type Combatant } from './src/noyau';
+import { combattreEnAuto, JEU_DU_ROGUELITE, nomDeCreature, porterAuNiveau, refLabel, suivreLePlan, type Catalogue, type Combatant } from './src/noyau';
+import { composerLeJeu } from '../../src/hote/catalogue';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
-  const v = voieDe(h.c.career, h.c);
+  const v = voieDe(h.c.career, h.c, e.etat.catalogue);
   if (!v) return;
   acheter(e, h.c.id, { genre: 'talent', ref: { id: v.talent, spec: v.spec } });
-  for (const id of sortsProposes(e.heros(h.c.id)!)) acheter(e, h.c.id, { genre: 'sort', id });
+  for (const id of sortsProposes(e, e.heros(h.c.id)!)) acheter(e, h.c.id, { genre: 'sort', id });
 }
 
 /** Ce qu'un groupe complet a atteint quand il part vers la destination de palier `palier` : le niveau de carrière que
@@ -74,7 +75,7 @@ function balayer(N: number, destination: string | undefined, auPalier: boolean):
       for (const ennemis of liste) {
         const t0 = Date.now();
         const issues = groupes.map((g, i) => {
-          const r = combattreEnAuto(g, ennemis, 9000 + i, d);
+          const r = combattreEnAuto(g, ennemis, 9000 + i, composerLeJeu(JEU_DU_ROGUELITE.composition), d);
           if (r.groupe.length + r.morts.length < g.length) console.log('   groupe rendu incomplet', r.issue, r.groupe.length, r.morts.length);
           return r;
         });
@@ -106,10 +107,11 @@ function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string |
   return voie;
 }
 
-/** Les lancers du lanceur `id` sur un combat, par sort : un sort réussi porte un effet s'il inflige des Blessures, si
- *  sa cible gagne un État au même pas, ou s'il vise un membre du groupe (un soutien, que le noyau applique). */
-function compter(id: string, groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lieu: Destination, par: Map<string, Lancers>): void {
-  for (const pas of combattreEnAuto(groupe, ennemis, graine, lieu).pas) {
+/** Les lancers du lanceur `id` sur un combat joué sous le catalogue `cat`, par sort : un sort réussi porte un effet s'il
+ *  inflige des Blessures, si sa cible gagne un État au même pas, ou s'il vise un membre du groupe (un soutien, que le
+ *  noyau applique). */
+function compter(id: string, groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lieu: Destination, cat: Catalogue, par: Map<string, Lancers>): void {
+  for (const pas of combattreEnAuto(groupe, ennemis, graine, cat, lieu).pas) {
     for (const c of pas.coups) {
       if (c.genre !== 'spell' || c.de !== id) continue;
       const l = { ...(par.get(c.sort!) ?? AUCUN) };
@@ -134,7 +136,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
   for (const { p, dieu, spec } of voies) {
     for (let niveau = p.niveau; niveau <= 4; niveau++) {
       const cases = [true, false].map((vdm) => {
-        poserLesReglesDuRoguelite({ 'magie-vdm-incantation': vdm });
+        const cat = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, regles: { ...JEU_DU_ROGUELITE.composition.regles, 'magie-vdm-incantation': vdm } });
         const par = new Map<string, Lancers>();
         for (let i = 0; i < N; i++) {
           const e = nouvellePartie(7000 + i * 10);
@@ -142,7 +144,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const h = lanceur(e, p, niveau, dieu, essais);
           const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.etat.forgerUnId))];
           const { ennemis, lieu } = rencontres[i % rencontres.length];
-          compter(h.c.id, groupe, ennemis, 9000 + i, lieu, par);
+          compter(h.c.id, groupe, ennemis, 9000 + i, lieu, cat, par);
         }
         const cle = `${spec} ${vdm ? 'avec' : 'sans'}`;
         const cumul = parSort.get(cle) ?? new Map<string, Lancers>();
@@ -158,11 +160,9 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
     const [spec, regle] = cle.split(' ');
     for (const [s, l] of [...par].sort((a, b) => b[1].tentes - a[1].tentes)) console.log(`| ${spec} | ${regle} | ${refLabel('spells', { id: s })} | ${l.tentes} | ${l.reussis} | ${l.effet} |`);
   }
-  poserLesReglesDuRoguelite();
 }
 
 if (import.meta.main) {
-  poserLesReglesDuRoguelite();
   if (process.argv[2] === 'sorts') mesurerLesSorts(Number(process.argv[3] ?? 10), process.argv[4]?.split(',') ?? []);
   else if (process.argv[2] === 'paliers') balayer(Number(process.argv[3] ?? 10), process.argv[4], true);
   else balayer(Number(process.argv[2] ?? 10), process.argv[3], false);

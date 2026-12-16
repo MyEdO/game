@@ -1,9 +1,9 @@
 import { relireLaPartie } from './partie.testkit';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente, nouvellePartie,
   panoplie, partir, provisionsEnVente, provisionsPortees, recrue, utiliserUneProvision, voieDe,
-  ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type Heros, type PartieDuRoguelite,
+  ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type Coeur, type Heros, type PartieDuRoguelite,
 } from './index';
 import {
   articleDuCatalogue,
@@ -13,7 +13,6 @@ import {
   porterAuNiveau,
   prixDAchat,
   protection,
-  poserLesReglesDuRoguelite,
   toBrass,
   PA_PER_CO,
 } from '../noyau';
@@ -22,15 +21,14 @@ import { nomDe } from '../../../../src/engine/nom';
 import { t } from '../../../../src/i18n';
 import { humanizeRefus } from '../noyau';
 
-beforeAll(() => poserLesReglesDuRoguelite());
-
 /** Les Disponibilités qu'ouvre chaque palier de la forge et de l'hospice (arbitrage du 2026-11-23, MyEdO/game#4947). */
 const OUVERTES = [1, 2, 3, 4].map((n) => DISPONIBILITES.slice(0, n));
 const DISPONIBILITE = new Map(objetsEnRayon().map((o) => [o.id, o.disponibilite]));
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
-/** Une partie riche, la forge et l'hospice bâtis par le jeu (`ameliorer`) jusqu'aux paliers donnés. */
-function auHameau(graine: number, forge: number, hospice = 0): PartieDuRoguelite {
-  const e = nouvellePartie(graine);
+/** Une partie riche, sous le cœur `coeur` (absent : celui du jeu), la forge et l'hospice bâtis par le jeu (`ameliorer`)
+ *  jusqu'aux paliers donnés. */
+function auHameau(graine: number, forge: number, hospice = 0, coeur?: Coeur): PartieDuRoguelite {
+  const e = nouvellePartie(graine, coeur);
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   for (let i = 0; i < forge; i++) expect(ameliorer(e, 'forge')).toBeNull();
   for (let i = 0; i < hospice; i++) expect(ameliorer(e, 'hospice')).toBeNull();
@@ -64,24 +62,24 @@ describe('la sélection de la forge', () => {
 describe('la forge filtre par les Compétences du héros', () => {
   const groupesVendus = (e: PartieDuRoguelite, carriere: string) => [...new Set(armesEnVente(e, recrue(e, profilDe(carriere))).map((a) => a.groupe))].sort();
 
-  it('un Soldat humain voit les armes de Base, l’arbalète et l’arc de ses Projectiles (Arc) d’espèce, rien d’autre', () => {
-    const e = auHameau(2, 3);
+  it('sous la 4e, un Soldat humain voit les armes de Base, l’arbalète et l’arc de ses Projectiles (Arc) d’espèce, rien d’autre', () => {
+    const e = auHameau(2, 3, 0, '4e');
     const h = recrue(e, profilDe('soldat'));
     expect([h.c.species, h.c.skills.filter((s) => s.id === 'projectiles').map((s) => s.spec)]).toEqual(['humains-reiklander', ['arc']]);
     expect([...new Set(armesEnVente(e, h).map((a) => a.groupe))].sort()).toEqual(['arbalete', 'arc', 'base']);
     expect(acheterUneArme(e, h.c.id, 'arquebuse')).toBe('La forge ne la lui vend pas.');
   });
 
-  it('un Duelliste voit la Parade de sa carrière, et à distance, humain, la Poudre noire et l’arbalète de sa carrière avec l’arc de ses Compétences d’espèce', () => {
+  it('un Duelliste voit les Groupes de mêlée de son Corps à corps (Au choix) de carrière, et à distance, humain, la Poudre noire de sa carrière, l’arc de ses Compétences d’espèce et l’arbalète de tous (CRB 018 l.841 ; CRB 086 l.112-114)', () => {
     const e = auHameau(1, 3);
-    expect(groupesVendus(e, 'duelliste')).toEqual(expect.arrayContaining(['base', 'parade']));
+    expect(groupesVendus(e, 'duelliste')).toEqual(['arbalete', 'arc', 'armes-d-hast', 'base', 'deux-mains', 'escrime', 'fleau', 'poudre-noire']);
     const humain = (n = 0): Heros => { const h = recrue(e, profilDe('duelliste')); return h.c.species === 'humains-reiklander' || n > 40 ? h : humain(n + 1); };
     const aDistance = armesEnVente(e, humain()).filter((a) => a.categorie === 'distance');
     expect([...new Set(aDistance.map((a) => a.groupe))].sort()).toEqual(['arbalete', 'arc', 'poudre-noire']);
   });
 
-  it('un Chasseur de primes voit les Entraves et l’arbalète de sa carrière, l’arc de ses Compétences d’espèce', () => {
-    expect(groupesVendus(auHameau(2, 3), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
+  it('sous la 4e, un Chasseur de primes voit les Entraves et l’arbalète de sa carrière, l’arc de ses Compétences d’espèce', () => {
+    expect(groupesVendus(auHameau(2, 3, 0, '4e'), 'chasseur-de-primes')).toEqual(['arbalete', 'arc', 'base', 'entraves']);
   });
 });
 
@@ -174,18 +172,18 @@ describe('armures de la forge', () => {
     const h = recrue(e, profilDe(id));
     Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId));
     h.c.xp = 1000;
-    const voie = voieDe(id, h.c)!;
+    const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();
     return { e, h };
   };
 
-  it('la forge vend exactement les trois armures de l’option, chacune au palier de sa Disponibilité (LDB 63 l.101-103)', () => {
+  it('la forge vend exactement les trois armures de l’option, chacune au palier de sa Disponibilité (CRB 087 l.93-95)', () => {
     expect([0, 1, 2, 3].map((palier) => { const e = auHameau(1, palier); return armuresEnVente(e, sansArmure(e)).map((a) => a.id); })).toEqual([
       ['armure-legere'], ['armure-legere', 'armure-moyenne'], ['armure-legere', 'armure-moyenne', 'armure-lourde'], ['armure-legere', 'armure-moyenne', 'armure-lourde'],
     ]);
   });
 
-  it('la recrue porte sa dotation lue en armure d’une pièce ; l’achat la remplace et la revêt sur toutes les Localisations', () => {
+  it('la recrue porte sa dotation lue en armure d’une pièce ; l’armure Flexible achetée se revêt sous elle, sur toutes les Localisations (CRB 087 l.26, l.93-94)', () => {
     const e = auHameau(4, 1);
     const h = soldat(e);
     expect(armuresDe(h)).toEqual(['armure-legere']);
@@ -194,25 +192,25 @@ describe('armures de la forge', () => {
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBeNull();
     expect(couronnes(e.roster)).toBe(or - toBrass(moyenne.prix) / PA_PER_CO);
     const membre = e.heros(h.c.id)!;
-    expect(armuresDe(membre)).toEqual(['armure-moyenne']);
-    expect(membre.c.items!.find((i) => i.kind === 'armor')!.equipped).toBe(true);
-    expect(protection(membre.c)).toEqual(partout(2));
+    expect(armuresDe(membre)).toEqual(['armure-legere', 'armure-moyenne']);
+    expect(membre.c.items!.filter((i) => i.kind === 'armor').map((i) => i.equipped)).toEqual([true, true]);
+    expect(protection(membre.c)).toEqual(partout(4));
     expect(protection(membre.c)).toEqual(moyenne.pa);
-    expect(panoplie(membre).armure).toMatchObject({ label: 'Armure moyenne', enc: moyenne.enc });
+    expect(panoplie(membre).armure).toMatchObject({ label: 'Armure légère, Armure moyenne', enc: moyenne.enc });
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBe('Il la porte déjà.');
-    expect(armuresEnVente(e, membre).map((a) => a.id)).toEqual(['armure-legere']);
+    expect(armuresEnVente(e, membre).map((a) => a.id)).toEqual([]);
   });
 
-  it('une armure Flexible se garde sous la lourde ; deux Flexibles ne se superposent pas (LDB 63 l.74)', () => {
+  it('l’armure moyenne, Flexible, se garde sous la légère ou la lourde ; la légère et la lourde ne se superposent pas (CRB 087 l.26, l.93-95)', () => {
     const porte = (ids: string[]) => {
       const e = auHameau(2, 2), h = sansArmure(e);
       for (const id of ids) expect(acheterUneArmure(e, h.c.id, id)).toBeNull();
       const membre = e.heros(h.c.id)!;
       return { armures: armuresDe(membre), pa: protection(membre.c) };
     };
-    expect(porte(['armure-legere', 'armure-lourde'])).toEqual({ armures: ['armure-legere', 'armure-lourde'], pa: partout(4) });
-    expect(porte(['armure-lourde', 'armure-moyenne'])).toEqual({ armures: ['armure-lourde', 'armure-moyenne'], pa: partout(5) });
-    expect(porte(['armure-moyenne', 'armure-legere'])).toEqual({ armures: ['armure-legere'], pa: partout(1) });
+    expect(porte(['armure-legere', 'armure-lourde'])).toEqual({ armures: ['armure-lourde'], pa: partout(5) });
+    expect(porte(['armure-lourde', 'armure-moyenne'])).toEqual({ armures: ['armure-lourde', 'armure-moyenne'], pa: partout(8) });
+    expect(porte(['armure-moyenne', 'armure-legere'])).toEqual({ armures: ['armure-legere', 'armure-moyenne'], pa: partout(4) });
   });
 
   it('l’offre dit ce que le héros porterait : PA, Encombrement et Défauts de l’armure et de ce qu’il garde dessous', () => {
@@ -221,7 +219,7 @@ describe('armures de la forge', () => {
     const membre = e.heros(h.c.id)!;
     const lourde = armuresEnVente(e, membre).find((a) => a.id === 'armure-lourde')!;
     expect(lourde.prix).toEqual(prixDAchat('armure-lourde', ECHELLE_DES_PRIX));
-    expect(lourde.pa).toEqual(partout(5));
+    expect(lourde.pa).toEqual(partout(8));
     expect(lourde.enc).toBeGreaterThan(panoplie(membre).armure!.enc);
     expect(lourde.qualites.filter((q) => q.defaut).map((q) => q.nom)).toContain('Points faibles');
     expect(new Set(lourde.qualites.map((q) => q.nom)).size).toBe(lourde.qualites.length);
@@ -239,10 +237,10 @@ describe('armures de la forge', () => {
     expect(acheterUneArmure(relue, r.c.id, 'armure-moyenne')).toBe('Il la porte déjà.');
     expect(acheterUneArmure(relue, r.c.id, 'armure-lourde')).toBeNull();
     const membre = relue.heros(r.c.id)!;
-    expect([armuresDe(membre), protection(membre.c)]).toEqual([['armure-lourde', 'armure-moyenne'], partout(5)]);
+    expect([armuresDe(membre), protection(membre.c)]).toEqual([['armure-lourde', 'armure-moyenne'], partout(8)]);
   });
 
-  it('la forge refuse au Pyromancien toute armure, et vend à l’Alchimiste les armures de métal', () => {
+  it('la forge refuse au Pyromancien toute armure, et vend à l’Alchimiste les armures de métal (CRB 070 l.143)', () => {
     const refus = (id: string) => {
       const { e, h } = mage(id);
       return ['armure-legere', 'armure-moyenne', 'armure-lourde'].map((a) => {
@@ -254,7 +252,7 @@ describe('armures de la forge', () => {
         }
       });
     };
-    expect(refus('pyromancien')).toEqual(['−1 DR', '−2 DR', '−3 DR']);
+    expect(refus('pyromancien')).toEqual(['−1 DR', '−3 DR', '−5 DR']);
     expect(refus('alchimiste')).toEqual(['−1 DR', null, null]);
   });
 });

@@ -1,5 +1,5 @@
 /** CRB 038 l.13, #6164 c.7655114408. La borne, le porteur et le reliquat de temps. */
-import { projeterLesEtats } from '../engine/conditions';
+import { poserInconscientDeSaignement, projeterLesEtats } from '../engine/conditions';
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -44,6 +44,18 @@ describe('Résistance en fin de journée', () => {
       expect(h.conditions.map((c) => c.id)).toEqual(['extenue', 'a-terre']);
     },
   );
+
+  it('la nuit réveille l’Inconscient sans cause, pas celui d’un saignement qui dure (CRB 042 l.135, l.55)', () => {
+    const endormi = blesse();
+    projeterLesEtats(endormi, [{ id: 'inconscient', value: 1 }]);
+    applyRecoveryDay(endormi, null, [], cat);
+    expect(endormi.conditions.map((c) => c.id)).toEqual([]);
+    const saigne = blesse();
+    projeterLesEtats(saigne, [{ id: 'hemorragique', value: 1 }]);
+    poserInconscientDeSaignement(saigne, null, cat);
+    applyRecoveryDay(saigne, null, [], cat);
+    expect(saigne.conditions.map((c) => c.id).sort()).toEqual(['hemorragique', 'inconscient']);
+  });
 
   it('un saignement CRB cède au seul PB regagné, le régime AA exige un autre soin', () => {
     const h = blesse();

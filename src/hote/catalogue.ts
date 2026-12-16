@@ -21,7 +21,8 @@ export function remplacerLaBibliotheque(b: Readonly<Record<string, unknown>>): v
   bibliotheque = b;
 }
 
-const retenu = memoByDeps<Catalogue>();
+/** Un mémo par cœur (`coeurDeLaComposition`) : alterner les cœurs ne rebâtit pas le catalogue de l'autre. MyEdO/game#7000 */
+const retenus = new Map<ReturnType<typeof coeurDeLaComposition>, ReturnType<typeof memoByDeps<Catalogue>>>();
 
 /** L'empreinte d'un jeu de règles, indépendante de l'ordre de ses ids. */
 const empreinte = (regles: Composition['regles']): string => JSON.stringify(Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -31,11 +32,15 @@ const AUCUN_LIVRE: Livre = Object.freeze({});
 
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
  *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications, celle de son livre,
- *  l'empreinte de ses règles et son cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
+ *  l'empreinte de ses règles, un mémo par cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
  *  catalogue). Une composition refusée LÈVE en nommant ses refus. */
-export const composerLeJeu = (composition: CompositionAJuger): Catalogue =>
-  retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, composition.livre ?? AUCUN_LIVRE, empreinte(composition.regles), coeurDeLaComposition(composition)], () => {
+export function composerLeJeu(composition: CompositionAJuger): Catalogue {
+  const coeur = coeurDeLaComposition(composition);
+  let retenu = retenus.get(coeur);
+  if (!retenu) retenus.set(coeur, (retenu = memoByDeps<Catalogue>()));
+  return retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, composition.livre ?? AUCUN_LIVRE, empreinte(composition.regles)], () => {
     const composee = composerLaComposition(bibliotheque, composition);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
     return composee.catalogue;
   });
+}

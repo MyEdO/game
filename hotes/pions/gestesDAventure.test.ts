@@ -47,3 +47,9 @@ it('une clé hors catalogue, un ordre incomplet ou un indice invalide ne déclen
   for (const i of ['', 'NaN', '-1', '1.5', '99999999999999999999']) agir({ a: 'recruter', i });
   expect(jouer).not.toHaveBeenCalled();
 });
+
+it('« reset » reçoit le cœur de règles pressé, s’il est l’un de ceux que le schéma admet ; sans cœur ou hors du schéma, aucun (MyEdO/game#7000)', () => {
+  const { agir, jouer } = page();
+  for (const k of ['4e', '5e', undefined, '6e']) agir({ a: 'reset', k });
+  expect(jouer.mock.calls).toEqual([['4e'], ['5e'], [undefined], [undefined]]);
+});
