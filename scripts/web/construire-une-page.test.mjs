@@ -10,9 +10,10 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { construireUnePage, construireUnePlanche } from './construire-une-page.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
+import { auChemin } from '../../src/lib/objet.mjs'
 
-/** Le nœud de `racine` au `chemin` qu'`adressesDuDepot` rend (`a.b[0].c`). */
-const noeudDe = (racine, chemin) => chemin.split(/\.|\[(\d+)\]/).filter(Boolean).reduce((n, k) => n?.[k], racine)
+/** Les pas du `chemin` qu'`adressesDuDepot` rend (`a.b[0].c`). */
+const pasDuChemin = (chemin) => chemin.split(/\.|\[(\d+)\]/).filter(Boolean)
 
 test('la page et la façade lisent le même état d’un module qu’elles tirent toutes deux', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
@@ -62,7 +63,7 @@ test('la page sert la prose adressée de la donnée qu’elle tire, chaque adres
     const sortie = join(racine, 'dist')
     await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Prose', theme: 'gestion' })
     const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
-    const sansProse = adresses.filter(({ chemin }) => typeof noeudDe(donnee, chemin)?.desc !== 'string').map(({ id }) => id)
+    const sansProse = adresses.filter(({ chemin }) => typeof auChemin(donnee, [...pasDuChemin(chemin), 'desc']) !== 'string').map(({ id }) => id)
     assert.deepEqual(sansProse, [], `${fichier} : prose adressée absente de la page`)
   } finally {
     rmSync(racine, { recursive: true, force: true })

@@ -261,11 +261,8 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export type { Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
-  effacerLesSurcharges,
   memesRegles,
   refusDesSurcharges,
-  surchargerUneSaisie,
-  surchargesHorsPartie,
   type OptionalRule,
   type RegleOptionnelleId,
   type RuleValue,
