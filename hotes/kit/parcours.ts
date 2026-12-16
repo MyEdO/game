@@ -4,7 +4,7 @@
  * étape a retenu au porteur du parcours (`registreDesEtapes`), les gestes de pas au coin (`gestesDePas`) et le groupe en
  * bande (`bandeDuGroupe`). Un parcours est une donnée (`Parcours`) : ses zones, les places de chaque étape et la pièce
  * de chacune (`PIECES`, `DETAILS`) ; ce qu'aucune place ne prend, hors son gain, va à la place sans ids quand l'étape en déclare une,
- * sinon à la suite de sa dernière place, où il défile (`restes`). Chaînes HTML que dispose `parcours.css`.
+ * sinon à la suite de sa dernière place (`restes`), la page du choix défilant quand il la dépasse. Chaînes HTML que dispose `parcours.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
@@ -15,7 +15,6 @@ import { friseDesEtapes, gestesDePas, registreDesEtapes } from './etapes';
 import type { PlaceDuGabarit } from './gabarits';
 import { cadre, coins, esc } from './kit';
 import { filet } from './listes';
-import { defile } from './pages';
 import { DETAILS, PIECES } from './pieces';
 import { fenetreDeCombat } from './tour';
 
@@ -64,7 +63,7 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
 
 /** Le parcours `p` au gabarit (`GABARITS.parcours`) sur les zones `z` : la frise des étapes de son titre et la croix du
  *  bouton qui l'ouvre ; le choix de l'étape ouverte, chaque place de sa disposition sa pièce, et à la suite de la dernière
- *  ce que ni une place ni le détail ne prend, rendu par le kit (`dessinerLesElements`), qui y défile ; le détail de l'élément
+ *  ce que ni une place ni le détail ne prend, rendu par le kit (`dessinerLesElements`) ; le détail de l'élément
  *  pressé (`o.pressee`, le premier sinon) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
  *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande et, au coin
  *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; la fenêtre qui tient la main
@@ -88,7 +87,7 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const contenus = Object.fromEntries(places.map(([nom, x], k) => {
     const els = x.ids ? elementsDe(x) : zone('corps').filter((e) => !placees.includes(e));
     const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, x, d, pressee?.id, ouvrir?.page)}` : '';
-    return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${defile(dessinerLesElements(restes, d), { liste: true })}</div>` : piece];
+    return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${dessinerLesElements(restes, d)}</div>` : piece];
   }));
   const [prefixe, suite] = selon(detail.avec, pressee?.id) ?? [];
   const avec = suite === undefined ? undefined : zone('corps').find((e) => e.id === `${suite}${prefixe!.endsWith('/') ? pressee!.id.slice(prefixe!.length) : ''}`);
