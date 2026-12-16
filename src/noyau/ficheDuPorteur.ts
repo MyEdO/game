@@ -58,8 +58,9 @@ import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { PlayerText } from '../i18n/playerText';
 
-/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`). */
-export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number }
+/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`), son initiale et les points
+ *  d'Augmentation qui s'y ajoutent (`charAdvances`). LDB 07 l.45 ; CRB 045 l.15 */
+export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number; initiale: number; augmentations: number }
 
 /** Ce que la fiche nomme d'une entrée du Codex : son nom tel que le joueur le lit, et l'entrée qu'il désigne, instance
  *  comprise (`cibleDuCodex`), `null` sans entrée au Codex. */
@@ -69,9 +70,9 @@ export interface Renvoyable { libelle: string; renvoi: CibleDuCompendium | null 
  *  Test (`testValue`), la Caractéristique qui la porte (`effectiveSkillCharKey`) et ses Augmentations. */
 export interface CompetenceDeLaFiche extends Renvoyable, RefDesignee { valeur: number; caracteristique: CharKey; avances: number }
 
-/** Un Talent effectif (`effectiveTalents`) : son nom, son niveau, sa description sur l'entrée effective du catalogue
- *  (`composer`), `null` sans description. */
-export interface TalentDeLaFiche extends Renvoyable { fois: number; desc: string | null }
+/** Un Talent effectif (`effectiveTalents`) : son id et sa Spécialisation (`RefDesignee`), son nom, son niveau, sa
+ *  description sur l'entrée effective du catalogue (`composer`), `null` sans description. */
+export interface TalentDeLaFiche extends Renvoyable, RefDesignee { fois: number; desc: string | null }
 
 /** Une arme tenue, puis rangée dans un autre de ses sets (`armesDuCombattant`, MyEdO/game#5817) : son nom, la valeur du Test qui l'emploie (`attackTestOf`, à la
  *  même valeur que ses Compétences, `testValue`), son profil pour son porteur (`profilDArme`), ses Atouts et Défauts
@@ -276,7 +277,10 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     reserves: { progression: c.progression, fate: c.fate, fortune: c.fortune, resilience: c.resilience, resolve: c.resolve, fortuneDeBase: c.fortuneDeBase },
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c),
-    caracteristiques: CHAR_KEYS.map((cle) => ({ cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat) })),
+    caracteristiques: CHAR_KEYS.map((cle) => {
+      const augmentations = c.charAdvances?.[cle] ?? 0;
+      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: c.characteristics[cle] - augmentations, augmentations };
+    }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),
       qualites: resolveQualities(w, cat).map((q) => instance('qualities', q.id, qualityRefLabel(q.instance, cat), cat)),
@@ -294,7 +298,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     })),
     talents: effectiveTalents(c, cat).map((tt) => ({
       ...instance('talents', tt.talentId, refLabel('talents', { id: tt.talentId, spec: tt.spec }, undefined, cat), cat),
-      fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
+      id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
     })),
     sorts: sortsConnus(c, false, cat),
     prieres: sortsConnus(c, true, cat),

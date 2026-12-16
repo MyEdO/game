@@ -183,8 +183,9 @@ const valeursDu = (c: Choix, note: string, d: DessinsDeLHote) =>
 
 /** La chose ouverte (`fiche.objet`), une seule forme pour toute chose de la fiche (possession, Talent, Compétence,
  *  Sort, Trait, Atout, État, Caractéristique, espèce, carrière, localisation) : son cartouche (le dessin, le nom et
- *  ce qu'elle est, de sa `page`), ses faits (`fait/`), le texte du livre (`texte`) qui défile et sa `source`, ses
- *  listes à choisir (les Sorts auxquels la lier, `lier` ; ce qu'une localisation peut porter), son entraînement
+ *  ce qu'elle est, de sa `page`), ses faits (`fait/`), le texte du livre (`texte`) qui défile, sa `source` et ses
+ *  listes à choisir à sa suite (les carrières où passer), ses gestes restant en vue ; sans texte, ses listes sous ses
+ *  faits (les Sorts auxquels la lier, `lier` ; ce qu'une localisation peut porter) ; son entraînement
  *  (`entrainement`), la nature d'une Faveur, son solde et ce que coûte la rompre ; ses gestes, deux par rang, celui
  *  qui ouvre le Compendium sur elle (`renvoi`) le dernier. */
 function ouvertDu(o: Entite, d: DessinsDeLHote): string {
@@ -200,10 +201,10 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const rompre = puceDe(els, 'rompre');
   const coche = d.icone('interface/fait');
   const renvoi = boutonDe(o.elements, 'renvoi');
+  const choisir = listes.map((l) => valeursDu(l, l.id === 'lier' ? MOTS.lier : '', d)).join('');
   return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-    ${texte ? defile(`${texte.texte.split(/\n{2,}/).map((p) => `<p class="prose">${esc(p)}</p>`).join('')}${source ? glose({ texte: esc(source.texte) }) : ''}`, { classe: 'livre', cle: 'texte du livre' }) : ''}
-    ${listes.map((l) => valeursDu(l, l.id === 'lier' ? MOTS.lier : '', d)).join('')}
+    ${texte ? defile(`${texte.texte.split(/\n{2,}/).map((p) => `<p class="prose">${esc(p)}</p>`).join('')}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre' }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteDe(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
@@ -243,12 +244,13 @@ const pageDesAttaques = (page: Entite, d: DessinsDeLHote) =>
   ({ page: defile(page.elements.flatMap((e) => (e.type === 'entite' ? [armeDu(e, d)] : [])).join(''), { classe: 'attaques', liste: true }) });
 
 /** L'armure portée (`armure`) en table : une rangée par localisation, la pièce de chacune de ses couches (`couche/`,
- *  son nom, vide sans valeur, cernée quand elle est l'objet ouvert, ton `reussite`) qui ouvre l'objet à la presse, et
+ *  son nom, vide sans valeur, cernée quand elle est la chose ouverte, ton `reussite`, son aperçu au survol) qui ouvre
+ *  au volet la pièce, ou l'emplacement vide, à la presse, et
  *  ses Points d'Armure (`pa`) ; une rangée sans couche (la cape) tient sa pièce sur la largeur des couches. */
 const armureDu = (e: Entite) => {
   const rangees = e.elements.filter((x): x is Entite => x.type === 'entite');
   const couches = (r: Entite) => r.elements.filter((x): x is Puce => x.type === 'puce' && x.id.startsWith('couche/'));
-  const piece = (p: Puce, large = false) => `<span class="couche${large ? ' large' : ''}${p.valeur === null ? ' sans' : ''}${p.ton === 'reussite' ? ' choisie' : ''}" ${gesteDeLaPuce(p)}${p.valeur === null ? '' : ` data-bulle="${esc(p.valeur)}" data-texte="piece ${esc(p.valeur)}"`}>${esc(p.valeur ?? MOTS.sans)}</span>`;
+  const piece = (p: Puce, large = false) => `<span class="couche${large ? ' large' : ''}${p.valeur === null ? ' sans' : ''}${p.ton === 'reussite' ? ' choisie' : ''}" ${gesteDeLaPuce(p)}${p.valeur === null ? '' : ` data-texte="piece ${esc(p.valeur)}"`}>${esc(p.valeur ?? MOTS.sans)}</span>`;
   const modele = rangees.find((r) => couches(r).length);
   return `<div class="armure">${rubrique({ texte: esc(e.nom) })}<div class="table"><i></i>${modele ? `${couches(modele).map((c) => `<i>${esc(c.libelle)}</i>`).join('')}<i class="pa">${esc(puceDe(modele.elements, 'pa')?.libelle ?? '')}</i>` : ''}
     ${rangees.map((r) => `<b>${esc(r.nom)}</b>${couches(r).length ? couches(r).map((c) => piece(c)).join('') : r.elements.flatMap((x) => (x.type === 'puce' ? [piece(x, true)] : [])).join('')}<span class="val pa">${esc(puceDe(r.elements, 'pa')?.valeur ?? '')}</span>`).join('')}</div></div>`;

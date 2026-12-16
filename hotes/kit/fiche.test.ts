@@ -65,8 +65,8 @@ const ligne = (id: string, libelle: string): Bouton => ({
   type: 'bouton', id: `possession/${id}`, libelle, jeu: { fiche: { porteur: 'berta', objet: id } }, presse: false, focus: false, touche: null, refus: null, detail: null,
 });
 const localisation = (id: string, nom: string, [souple, flexible, rigide]: (readonly [string, string] | null)[], pa: number) => entite(`localisation/${id}`, nom, [
-  puce('couche/souple', 'Souple', souple?.[1] ?? null, souple?.[0]), puce('couche/flexible', 'Flexible', flexible?.[1] ?? null, flexible?.[0]),
-  puce('couche/rigide', 'Rigide', rigide?.[1] ?? null, rigide?.[0]), puce('pa', 'PA', String(pa)),
+  puce('couche/souple', 'Souple', souple?.[1] ?? null, souple?.[0] ?? `localisation/${id}/souple`), puce('couche/flexible', 'Flexible', flexible?.[1] ?? null, flexible?.[0] ?? `localisation/${id}/flexible`),
+  puce('couche/rigide', 'Rigide', rigide?.[1] ?? null, rigide?.[0] ?? `localisation/${id}/rigide`), puce('pa', 'PA', String(pa)),
 ]);
 
 function afficher(objet?: Entite) {
@@ -95,8 +95,9 @@ describe('les possessions de la fiche du héros (#6916)', () => {
     expect([...table.querySelectorAll('b')].map((b) => b.textContent)).toEqual(['Tête', 'Corps', 'Cape']);
     expect([...table.querySelectorAll('.couche')].map((c) => c.textContent)).toEqual(['—', '—', '—', 'Veste de cuir', 'Cotte de mailles', 'Plastron', 'Cape']);
     expect([...table.querySelectorAll('.pa')].map((c) => c.textContent)).toEqual(['PA', '0', '5', '']);
-    expect(table.querySelectorAll('.couche.sans[data-jeu]').length, 'une couche vide ne se presse pas').toBe(0);
-    expect(jeuDuClic(table.querySelector<HTMLElement>('.couche[data-bulle="Cotte de mailles"]')!), 'la pièce ouvre sa possession').toEqual({ fiche: { porteur: 'berta', objet: 'cotte' } });
+    expect(jeuDuClic(table.querySelector<HTMLElement>('.couche.sans')!), 'une couche vide ouvre son emplacement').toEqual({ fiche: { porteur: 'berta', objet: 'localisation/tete/souple' } });
+    expect(jeuDuClic(table.querySelector<HTMLElement>('.couche[data-texte="piece Cotte de mailles"]')!), 'la pièce ouvre sa possession').toEqual({ fiche: { porteur: 'berta', objet: 'cotte' } });
+    expect(table.querySelectorAll('.couche[data-bulle]').length, 'la bulle est au refus seul').toBe(0);
     expect(table.querySelector('.couche.large')?.textContent, 'la cape, hors des couches').toBe('Cape');
   });
 

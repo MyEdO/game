@@ -36,7 +36,6 @@ import {
   paquetDuJeu,
   cataloguesDeComposition,
   enTeteDuPorteur,
-  ficheDuPorteur,
   editer,
   compendium,
   transactionDemandee,
@@ -170,6 +169,7 @@ import {
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
+import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import {
   ameliorationsMontables,
   ameliorationsMontees,
@@ -1738,8 +1738,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
     /**
      * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un héros du groupe, d'un combattant
-     * de la bataille en vue ou d'un PNJ connu de la scène en exploration, hors coques et engins, et l'`uid` de la
-     * possession choisie), ou `null` pour la fermer. Le noyau donne le même statbloc (`ficheDuPorteur`).
+     * de la bataille en vue ou d'un PNJ connu de la scène en exploration, hors coques et engins, et la chose ouverte
+     * au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
+     * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière), ou `null` pour la fermer.
+     * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *
      * @returns une `Suite` : la vue, la fiche posée ; la partie n'est pas touchée
      */
@@ -1755,11 +1757,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(!estObjet(f) || !aFiche.includes(f.porteur as string) || porteurs.includes(f.porteur as string), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
       valider(f === null || (estObjet(f) && Object.keys(f).every((k) => k === 'porteur' || k === 'objet') && porteurs.includes(f.porteur as string)),
         `fiche : fiche, null ou { porteur, objet? } : l’id d’un combattant à fiche (${porteurs.join(', ')})`);
-      if (f && f.objet !== undefined) {
-        const objets = ficheDuPorteur(etat, f.porteur as string)!.possessions.map((p) => p.uid);
-        valider(objets.includes(f.objet as string), `fiche : objet, l’uid d’une possession de la fiche (${objets.join(', ') || 'aucune'})`);
-      }
       const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }) } : null;
+      valider(fiche?.objet === undefined || zonesDeLaFiche(etat, fiche)['fiche.objet'].length > 0, 'fiche : objet, une chose que la fiche ouvre (le jeu de sa puce ou de son bouton)');
       o.panneau = panneauApres(o, { fiche }, o.panneau, hoteDe(o));
       return suite(o);
     },
