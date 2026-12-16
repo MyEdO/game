@@ -15,7 +15,7 @@ import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
 import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
-import type { IdDeCompagnie, IdDeHeros, IdDeMembre, IdDeProfil, IdDIntention } from './designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDeMembre, IdDeProfil, IdDIntention } from './designations';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { MotifDeLIA, ReglageDuTour, TourDeCampagne } from './tourDeCampagne';
@@ -322,8 +322,9 @@ export interface BattleState {
 }
 
 /** Le porteur d'un objectif hors de la partie : une compagnie autre que celle du groupe, que l'Effet `setObjective` résout
- *  (`porteurDuFlow`) ; la compagnie du groupe n'y est jamais, elle est la partie. MyEdO/game#7017 */
-export type PorteurDObjectif = { compagnie: IdDeCompagnie };
+ *  (`porteurDuFlow`) ; la compagnie du groupe n'y est jamais, elle est la partie. Ou un héros placé, porteur d'une étape
+ *  d'Ambition que pose l'Effet `poserAmbition`. MyEdO/game#7017 ; MyEdO/game#7019 */
+export type PorteurDObjectif = { compagnie: IdDeCompagnie } | { heros: IdDeHerosPlace };
 
 /** Un objectif de la pile (#238), à sa clé (`porteur`, `id`) (`memeCleDObjectif`) : re-poser la même clé met à jour le
  *  `text`, la consigne du joueur. `porteur` absent : la partie. `poseur` et `montantAuSolde` : la compagnie qui paie et
@@ -341,10 +342,13 @@ export interface Objective {
   montantAuSolde?: number;
 }
 
-/** Les objectifs `a` et `b` ont-ils la même clé : même porteur, même `id`. Égalité UNIQUE de la pile et de son archive.
- *  MyEdO/game#7017 */
+/** Les objectifs `a` et `b` ont-ils la même clé : même porteur, de la même branche, même `id`. Égalité UNIQUE de la pile
+ *  et de son archive. MyEdO/game#7017 ; MyEdO/game#7019 */
 export const memeCleDObjectif = (a: Pick<Objective, 'id' | 'porteur'>, b: Pick<Objective, 'id' | 'porteur'>): boolean =>
-  a.id === b.id && a.porteur?.compagnie === b.porteur?.compagnie;
+  a.id === b.id && (a.porteur === undefined || b.porteur === undefined
+    ? a.porteur === b.porteur
+    : 'compagnie' in a.porteur ? 'compagnie' in b.porteur && a.porteur.compagnie === b.porteur.compagnie
+      : 'heros' in b.porteur && a.porteur.heros === b.porteur.heros);
 
 /** Les objectifs de la partie parmi `objectifs` : ceux sans porteur, dans leur ordre, leur échéance comprise. Vue UNIQUE de
  *  la partie sur la pile ou son archive. MyEdO/game#7017 */
@@ -695,8 +699,8 @@ export interface EtatDeJeu {
   objectives: Objective[];
   /** Objectifs SOLDÉS (#717) : le même `Objective`, déplacé ici par son solde, une fois par clé, son `issue` posée
    *  `echoue` quand il a échoué (absente : atteint). Le récap de chapitre lit et vide celle de la partie
-   *  (`objectifsDeLaPartie`). CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`).
-   *  MyEdO/game#7017 */
+   *  (`objectifsDeLaPartie`) ; la fin de séance lit et consomme les soldes atteints des héros à étapes (`terminerLaSeance`).
+   *  CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`). MyEdO/game#7017 ; MyEdO/game#7019 */
   objectifsSoldes: (Objective & { issue?: 'echoue' })[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */

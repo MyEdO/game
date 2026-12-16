@@ -51,6 +51,7 @@ describe('le scan suit les déclarations de prose du schéma de tout document, p
       narratif: {
         affaires: [], indices: [], presetsPnj: [], objets: [], documents: [],
         etats: [{ id: 'heros-sonde', label: 'Héros', maison: 'État de test.', forme: { kind: 'heros' } }],
+        ambitions: [],
         ouverture: { titre: 'Ouverture', pitch: 'Accroche.' },
       },
       scenes: [{

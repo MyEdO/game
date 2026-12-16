@@ -71,6 +71,26 @@ export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.stric
   raison: 'le remplacement d’une table d’intermède, que seul le document des tables compose', ticket: 5480,
 });
 
+/** Une étape d'une Ambition (`ambitionSchema`) : son id, unique parmi les étapes de toutes les Ambitions du narratif
+ *  (`raffineNarratif`), sa prose, et la Condition qui la solde, relue au contexte du héros qui la porte
+ *  (`solderLesObjectifsAtteints`). MyEdO/game#7019 */
+export const etapeDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+  id: z.string().min(1, 'id vide.'),
+  quand: conditionCondCtxSchema,
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, quand: { label: "condition de solde" } }), 'narratif.ambitions[].etapes[].desc'), {
+  raison: 'l’étape d’une Ambition personnelle, que seul le narratif du paquet compose', ticket: 7019,
+});
+
+/** Une Ambition personnelle du paquet : sa prose et la suite de ses étapes, que l'Effet `poserAmbition` pose toutes au
+ *  héros qu'il désigne. Le jeu en constate le progrès et l'accomplissement à la fin de séance (`casesConstatees`).
+ *  CRB 017 l.23, l.25 ; MyEdO/game#7019 */
+export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+  id: z.string().min(1, 'id vide.'),
+  etapes: listeCle(etapeDAmbitionSchema, 'id'),
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, etapes: { label: "étapes" } }), 'narratif.ambitions[].desc'), {
+  raison: 'l’Ambition personnelle en étapes, que seul le narratif du paquet compose', ticket: 7019,
+});
+
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */
 const METACARACTERES_MARKDOWN = /[\\`*_[\]<>#|~]/;
 const sansMarkdown = (sujet: string) => z.string().regex(/\S/, `${sujet} vide.`).refine((t) => !METACARACTERES_MARKDOWN.test(t), `${sujet} : métacaractère Markdown refusé (\\ \` * _ [ ] < > # | ~).`);

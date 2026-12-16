@@ -54,15 +54,21 @@ function sitesLocaux(projet: ProjetDesEcrivains, registre: RegistreCreable, cat:
 /** L'identité que porte l'état `etat`, s'il en porte une (forme `heros`). */
 export const identiteDe = (etat: EtatNarratif): Identite | undefined => ('identite' in etat.forme ? etat.forme.identite : undefined);
 
-/** La famille d'une sous-entrée : le stade d'un indice, la valeur déclarée d'un état, le repère de son identité. */
-type FamilleDeSousEntree = 'stade' | 'valeur' | 'repere';
+/** La famille d'une sous-entrée : le stade d'un indice, l'étape d'une Ambition, la valeur déclarée d'un état, le repère
+ *  de son identité. */
+type FamilleDeSousEntree = 'stade' | 'etape' | 'valeur' | 'repere';
 
-/** Les sous-entrées que `cible` (sans `sous`) déclare, et leur famille : les stades d'un indice ; d'un état, ses valeurs
+/** Les sous-entrées que `cible` (sans `sous`) déclare, et leur famille : les stades d'un indice ; les étapes d'une
+ *  Ambition ; d'un état, ses valeurs
  *  si sa forme en déclare, sinon les repères de son identité ; `undefined` si l'entrée n'existe pas ou n'en déclare pas. */
 function sousEntrees(narratif: NarratifBlock, cible: CibleNarrative): { famille: FamilleDeSousEntree; elements: readonly { id: string }[] } | undefined {
   if (cible.registre === 'indices') {
     const indice = narratif.indices.find((i) => i.id === cible.id);
     return indice && { famille: 'stade', elements: indice.stades };
+  }
+  if (cible.registre === 'ambitions') {
+    const ambition = narratif.ambitions.find((a) => a.id === cible.id);
+    return ambition && { famille: 'etape', elements: ambition.etapes };
   }
   if (cible.registre !== 'etats') return undefined;
   const etat = narratif.etats.find((e) => e.id === cible.id);
@@ -110,6 +116,8 @@ function renommeDansLeNarratif(n: NarratifBlock, cible: CibleNarrative, nouveau:
   }
   if (registre === 'indices')
     return { ...n, indices: n.indices.map((i) => (i.id === id ? { ...i, stades: i.stades.map((s) => (s.id === sous ? { ...s, id: nouveau } : s)) } : i)) };
+  if (registre === 'ambitions')
+    return { ...n, ambitions: n.ambitions.map((a) => (a.id === id ? { ...a, etapes: a.etapes.map((e) => (e.id === sous ? { ...e, id: nouveau } : e)) } : a)) };
   return { ...n, etats: n.etats.map((x) => (x.id === id ? sousEntreesEcrites(x, (vs) => vs.map((v) => (v.id === sous ? { ...v, id: nouveau } : v)), (i) => repereRenomme(i, sous, nouveau)) : x)) };
 }
 
@@ -182,6 +190,8 @@ export function retireDuProjet<P extends ProjetDesEcrivains>(projet: P, cible: C
     narratif = registre === 'indices' ? recoupementsSans(sans, id) : sans;
   } else if (registre === 'indices') {
     narratif = { ...n, indices: n.indices.map((i) => (i.id === id ? { ...i, stades: i.stades.filter((s) => s.id !== sous) } : i)) };
+  } else if (registre === 'ambitions') {
+    narratif = { ...n, ambitions: n.ambitions.map((a) => (a.id === id ? { ...a, etapes: a.etapes.filter((e) => e.id !== sous) } : a)) };
   } else {
     narratif = { ...n, etats: n.etats.map((x) => (x.id === id ? sousEntreesEcrites(x, (vs) => vs.filter((v) => v.id !== sous), (i) => repereRetire(i, sous)) : x)) };
   }

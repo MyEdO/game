@@ -29,11 +29,12 @@ const entreesDuNarratif = (narratif: NarratifBlock): readonly { id?: string }[] 
   REGISTRES_NARRATIFS.flatMap((r) => narratif[r.cle] as readonly { id?: string }[]);
 
 /** Les registres où l'auteur crée une entrée, et le préfixe de leur id frais. */
-const PREFIXE_D_ID = { affaires: 'affaire', indices: 'indice', presetsPnj: 'pnj', documents: 'document', etats: 'etat', objets: 'objet' } as const satisfies Partial<Record<CleDeRegistreNarratif, string>>;
+const PREFIXE_D_ID = { affaires: 'affaire', indices: 'indice', presetsPnj: 'pnj', documents: 'document', etats: 'etat', objets: 'objet', ambitions: 'ambition' } as const satisfies Partial<Record<CleDeRegistreNarratif, string>>;
 export type RegistreCreable = keyof typeof PREFIXE_D_ID;
 
-/** Les stades d'un indice ; d'un état, ses valeurs déclarées, son identité et ses repères. */
+/** Les stades d'un indice ; les étapes d'une Ambition ; d'un état, ses valeurs déclarées, son identité et ses repères. */
 export const STADES = ['stades'] as const;
+export const ETAPES = ['etapes'] as const;
 export const VALEURS_D_ETAT = ['forme', 'valeurs'] as const;
 export const IDENTITE = ['forme', 'identite'] as const;
 export const REPERES = [...IDENTITE, 'reperes'] as const;
@@ -41,8 +42,9 @@ export const REPERES = [...IDENTITE, 'reperes'] as const;
 /** Les registres du narratif dont une entrée déclare des sous-entrées à clé (`CibleNarrative.sous`), chacune de leurs
  *  familles, le chemin de sa sous-collection et son nom : les stades d'un indice ; les valeurs déclarées d'un état et les
  *  repères de son identité, que sa forme rend exclusifs (`renommeAuProjet`). #3606 B8 */
-export const SOUS_ENTREES: { readonly [R in RegistreCreable]?: readonly { readonly chemin: readonly string[]; readonly famille: 'stade' | 'valeur' | 'repere' }[] } = {
+export const SOUS_ENTREES: { readonly [R in RegistreCreable]?: readonly { readonly chemin: readonly string[]; readonly famille: 'stade' | 'etape' | 'valeur' | 'repere' }[] } = {
   indices: [{ chemin: STADES, famille: 'stade' }],
+  ambitions: [{ chemin: ETAPES, famille: 'etape' }],
   etats: [{ chemin: VALEURS_D_ETAT, famille: 'valeur' }, { chemin: REPERES, famille: 'repere' }],
 };
 
