@@ -9,8 +9,8 @@
  */
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import { lieuDuGroupe, otherEnd, placeById, placeServices, routesCliquables, serviceIcon, type ResolvedPlaceService } from './worldMap';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { lieuDuGroupe, otherEnd, placeById, placeServices, routesCliquables, serviceIcon, type MapPlace, type ResolvedPlaceService } from './worldMap';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { condCtx } from './bourseFlow';
 import { sceneDuRegistre } from './monde/registreDesScenes';
@@ -37,9 +37,16 @@ export interface ServiceEnVue { id: string; nom: string; icone: string; fond: st
 /** Un point d'intérêt du plan du lieu qui mène à une scène, et le geste d'y entrer. */
 export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuService }
 
-/** L'écran du lieu : son nom, sa description, quand il en a une, le plan de la carte vu d'ici et le geste qui ouvre
+/** L'écran du lieu : son nom, sa description (`descriptionDuLieu`), le plan de la carte vu d'ici et le geste qui ouvre
  *  la carte, ses services, ses points d'intérêt, ses trajets. */
 export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[] }
+
+/** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
+ *  nommée pour la partie `s`. MyEdO/game#7031 */
+function descriptionDuLieu(s: Jeu, ici: MapPlace, cat: Catalogue): string | null {
+  const prose = ici.prose ?? (ici.port?.ref && entreeDe('navalPorts', ici.port.ref, cat)?.dirigeant);
+  return prose ? nommer(prose, identitesResolues(s)) : null;
+}
 
 /** Aperçu du lieu pendant le récit, avant que ses commandes soient ouvertes (#4411).
  * La silhouette de la cour se lit sur les murs de la scène de destination. La pierre fortifiée
@@ -65,7 +72,7 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
     return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, route.sea) }] : [];
   });
   return {
-    enceinte, services, routes, prose: ici.prose ? nommer(ici.prose, identitesResolues(s)) : null,
+    enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),
     plan: planDepuis(s, map, ici, ECRAN_DU_PLAN_DU_LIEU, [r.depart, r.arrivee]),
   };
 }
@@ -99,6 +106,6 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   }));
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
   const trajets = trajetsDepuis(s, s.worldMap, ici);
-  const prose = ici.prose ? nommer(ici.prose, identitesResolues(s)) : null;
+  const prose = descriptionDuLieu(s, ici, catalogueDu(s));
   return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU), carte, services, pointsDInteret, trajets };
 }
