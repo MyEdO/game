@@ -1486,7 +1486,62 @@
       "kind": {
        "id": "place"
       },
-      "label": "Le tableau de la place"
+      "label": "Le tableau de la place",
+      "offres": [
+       {
+        "id": "chasse",
+        "label": "Rapporter du butin pris à la cité-temple",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "chasse-au-butin",
+          "desc": "Détenir un objet pris à la cité-temple de Pahuax, repris à d’autres ou pillé soi-même : la Bande du sterk paie 5 couronnes d’or.",
+          "afterDays": 32,
+          "quand": {
+           "kind": "grief",
+           "lese": {
+            "id": "reseau-skink-d-hexoatl"
+           },
+           "detenu": true
+          },
+          "poseur": {
+           "faction": {
+            "id": "bande-du-sterk"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 1200
+          }
+         }
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "grief",
+           "lese": {
+            "id": "reseau-skink-d-hexoatl"
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "grief",
+            "lese": {
+             "id": "reseau-skink-d-hexoatl"
+            },
+            "detenu": true
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Aucun butin pris à la cité-temple n’est signalé, ou vous en détenez déjà."
+        },
+        "exclusif": true
+       }
+      ]
      }
     ],
     "compagnies": [

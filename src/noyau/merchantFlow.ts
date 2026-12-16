@@ -134,6 +134,7 @@ import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { ecrireLesPorteurs, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import {
   avecLaPosition,
+  compagnieDeLaFactionAuLieu,
   compagnieDeLaPlace,
   compagnieParId,
   designeLaCompagnie,
@@ -1307,7 +1308,7 @@ export function contrepartieDeLEtal(s: Jeu, m: Pick<MerchantState, 'entityId' | 
   const compagnie = 'compagnie' in tenant ? tenant.compagnie.id
     : tenantHeros ? compagnieDeLaPlace(s, tenantHeros)
     : 'faction' in tenant && compagnieParId(s, m.compagnie)?.faction !== tenant.faction.id
-      ? s.compagnies.find((c) => c.faction === tenant.faction.id && c.position?.lieu === etal.lieu)?.id
+      ? compagnieDeLaFactionAuLieu(s, tenant.faction.id, etal.lieu)
       : undefined;
   if (compagnie === undefined || compagnie === m.compagnie) return undefined;
   const debout = membresDebout(s, compagnie);
