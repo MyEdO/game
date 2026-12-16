@@ -741,9 +741,9 @@ interface CodexCategorySpec {
   cluster?: MsgKey;
   /** Réf de source de la table (« LDB 18 ») — hors du libellé, cf. `CodexCategory.sourceRef`. */
   sourceRef?: string;
-  /** `livre` : ses entrées gardent l'ordre imprimé, celui d'une table au dé ou d'une échelle (critiques, paliers, mois) ;
-   *  absent, elles viennent dans l'ordre alphabétique de leur libellé, celui de la liste du Compendium et de son rail de
-   *  lettres. */
+  /** `livre` : la liste du Compendium garde l'ordre imprimé de ses entrées, celui d'une table au dé ou d'une échelle
+   *  (critiques, paliers, mois) ; absent, elle les range dans l'ordre alphabétique de leur libellé, celui de son rail de
+   *  lettres (`entreesListees`). */
   ordre?: 'livre';
   build: (bibliotheque: BibliothequeDuCodex, cat: Catalogue) => CodexItem[];
 }
@@ -761,9 +761,7 @@ function projectionDeCategorie(key: CleCodex, bibliotheque: BibliothequeDuCodex,
   const projections = projectionsDuCouple(bibliotheque, cat);
   let projection = projections.get(key);
   if (!projection) {
-    const spec = specsDuCodex[key];
-    const construits = spec.build(bibliotheque, cat);
-    const items = spec.ordre === 'livre' ? construits : [...construits].sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+    const items = specsDuCodex[key].build(bibliotheque, cat);
     projection = { items, facets: deriveFacets(key, items) };
     projections.set(key, projection);
   }

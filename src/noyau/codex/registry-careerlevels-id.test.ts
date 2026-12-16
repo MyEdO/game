@@ -10,9 +10,9 @@ import { careerLevels } from '../../data';
  * que `careerLevels.json` porte son `id`, le registre le LIT. Toute recomposition rougit ici.
  */
 describe('Codex registry — « Niveaux de carrière » : l’id vient de la donnée (#1467 L1b V-P1)', () => {
-  it('les ids de la rubrique sont EXACTEMENT ceux du dataset', () => {
+  it('les ids de la rubrique sont EXACTEMENT ceux du dataset, dans le même ordre', () => {
     const items = categoryByKey('careerLevels')!.items;
-    expect(items.map((i) => i.id).sort()).toEqual(careerLevels.map((lv) => lv.id).sort());
+    expect(items.map((i) => i.id)).toEqual(careerLevels.map((lv) => lv.id));
   });
 
   it('aucun id de la rubrique ne porte le séparateur `:` d’une identité recomposée', () => {

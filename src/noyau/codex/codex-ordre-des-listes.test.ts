@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { CODEX_GROUPS, categoriesIn } from './registry';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { CODEX_GROUPS } from './registry';
+import { categoriesOffertes, compendium, entreesListees, ouvrirLeCompendium } from './session';
 
 describe('l’ordre des listes du Compendium', () => {
-  it('chaque catégorie qui ne garde pas l’ordre du livre liste ses entrées dans l’ordre alphabétique de leur libellé, celui de son rail de lettres', () => {
+  it('la liste de chaque catégorie qui ne garde pas l’ordre du livre est dans l’ordre alphabétique de ses libellés, celui de son rail de lettres', () => {
+    const s = ouvrirLeCompendium(null, [], undefined, catalogueDuProcessus('bibliotheque'), null);
     let triees = 0;
-    for (const g of CODEX_GROUPS) for (const c of categoriesIn(g)) {
-      if (c.ordre === 'livre') continue;
-      const libelles = c.items.map((i) => i.label);
-      expect(libelles, c.key).toEqual([...libelles].sort((a, b) => a.localeCompare(b, 'fr')));
+    for (const f of CODEX_GROUPS) for (const { categorie } of categoriesOffertes(s, f)) {
+      if (categorie.ordre === 'livre') continue;
+      const libelles = entreesListees(compendium(s, { geste: 'categorie', categorie: categorie.key })).map((i) => i.label);
+      expect(libelles, categorie.key).toEqual([...libelles].sort((a, b) => a.localeCompare(b, 'fr')));
       triees++;
     }
     expect(triees).toBeGreaterThan(0);
