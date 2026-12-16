@@ -354,6 +354,12 @@ const gesteDe = (id: string, g: GesteDuBrouillon, donnees: DonneesDuGeste | null
 const jet = (id: string, j: JetDeCreation): RubriqueDeCreation => ({ genre: 'jet', id, jet: j });
 const choix = (id: string, sujet: SujetDuChoix | null, options: OptionDeCreation[], compteur?: ReglageDuCompteur, desc?: string): RubriqueDeCreation =>
   ({ genre: 'choix', id, sujet, options, ...(compteur ? { compteur } : {}), ...(desc ? { desc } : {}) });
+/** Les options d'une table au dé dans l'ordre de ses rangées, comme le livre la donne (LDB 04 l.91) ; celles qu'aucune
+ *  rangée ne tire viennent après, dans leur ordre. */
+const dansLOrdreDuJet = (options: OptionDeCreation[]): OptionDeCreation[] => {
+  const min = (o: OptionDeCreation): number => (o.genre === 'nom' && o.plage ? o.plage.min : Infinity);
+  return [...options].sort((a, b) => min(a) - min(b));
+};
 const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null, renvoi: CibleDuCompendium | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus, renvoi });
 const nombre = (n: number, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nombre', n, geste: g, choisie, refus });
 const valeur = (id: string, donnee: DonneeDeValeur, desc: string | null = null): Extract<RubriqueDeCreation, { genre: 'valeur' }> => ({ genre: 'valeur', id, donnee, desc });
@@ -468,11 +474,11 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
     d.speciesRoll
       ? jet('tirage', { tirage: 'espece', de, jet: d.speciesRoll.roll, especes: d.speciesRoll.ids.map((id) => ({ id, nom: dataLabel(offertes.find((s) => s.id === id)!.label) })) })
       : gesteDe('tirage', geste('tirerLEspece'), { genre: 'tirage', de, gain: procedureDe(d).especeAcceptee }),
-    choix('famille', null, familles.map((f) => {
+    choix('famille', null, dansLOrdreDuJet(familles.map((f) => {
       const id = sp && f === famille ? sp.id : f.especes[0].id;
       const g = geste('espece', id);
       return { ...nomme(dataLabel(f.famille), g, f === famille, null, renvoyable('especes', id, dataLabel(f.famille), cat).renvoi), ...gainDuChoix(g), ...plage(f) };
-    })),
+    }))),
     ...(contexte.choixComplets || lignees.length > 1 ? [choix('lignee', null, lignees.map((s) => {
       const g = geste('espece', s.id);
       return { ...nomme(dataLabel(s.variant ?? s.label), g, s === ligneeChoisie, null, renvoyable('especes', s.id, dataLabel(s.variant ?? s.label), cat).renvoi), ...gainDuChoix(g) };
@@ -534,7 +540,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
       const premiere = offertes.find((c) => c.class.id === cl.id);
       return premiere ? [nomme(libelleOuAbsence(cl, 'classe', cl.id), geste('carriere', cl.id === classe ? d.careerId : premiere.id), cl.id === classe)] : [];
     })),
-    ...(contexte.choixComplets || classe ? [choix('carriere', null, choixDeCarriere.map((c) => ({ ...nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi), ...plage(c.id) })))] : []),
+    ...(contexte.choixComplets || classe ? [choix('carriere', null, dansLOrdreDuJet(choixDeCarriere.map((c) => ({ ...nomme(libelleDeCarriere(d, c.id, cat), geste('carriere', c.id), c.id === d.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi), ...plage(c.id) }))))] : []),
     gesteDe('restrictions', geste('restrictions', !d.ignoreRestrictions), null, null, d.ignoreRestrictions),
     ...(coastalSwapAvailable(d, cat) ? [gesteDe('cotiers', geste('cotiers', !d.coastalSwap), null, d.careerRolls.length ? t('crea.vue.cotiersAvantLeJet') : null, d.coastalSwap)] : []),
     ...(carriere ? [valeur('carriereChoisie', { genre: 'carriere', id: carriere.id, nom: libelleDeCarriere(d, carriere.id, cat), carriere: carriereEnVue(d, cat), renvoi: renvoyable('careers', carriere.id, carriere.label, cat).renvoi }, carriere.desc ?? null)] : []),

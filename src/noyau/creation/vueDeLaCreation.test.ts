@@ -514,6 +514,16 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(avecPlage).toBeGreaterThan(0);
   });
 
+  it('les races et les carrières au dé viennent dans l’ordre des rangées de leur table, celles sans rangée après (LDB 04 l.91 ; LDB 05 l.214-299)', () => {
+    const ordre = (os: ReturnType<typeof options>) => os.map((o) => (o.genre === 'nom' && o.plage ? o.plage.min : Infinity));
+    const croissant = (xs: number[]) => xs.every((x, i) => i === 0 || xs[i - 1] <= x);
+    expect(croissant(ordre(options(rubrique(rubriquesDeLaPage(newDraft(1, cat), 'species', undefined, cat), 'famille'))))).toBe(true);
+    for (const sp of species) {
+      const d = withSpecies(newDraft(1, cat), sp.id);
+      expect(croissant(ordre(options(rubrique(rubriquesDeLaPage(d, 'career', { choixComplets: true }, cat), 'carriere')))), sp.id).toBe(true);
+    }
+  });
+
   it('chaque signe astral du choix porte sa plage au dé du Tableau des Signes astrologiques (ADE II 03 l.42-63)', () => {
     const signes = options(rubrique(rubriquesDeLaPage(newDraft(1, cat), 'star', undefined, cat), 'signe'));
     expect(signes.length).toBeGreaterThan(0);
