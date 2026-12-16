@@ -5,7 +5,7 @@
 import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { dansLaRegion, effectifDeLaCompagnie, regionDe, toDate } from '../../src/noyau';
+import { dansLaRegion, effectifDeLaCompagnie, idDeRegionSchema, regionDe, toDate } from '../../src/noyau';
 import { contenu, partie } from './skeggi';
 
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, le plus de PNJ vivants des compagnies posées à un
@@ -18,6 +18,9 @@ export interface ReleveDeLaTranche {
   readonly duree: number;
   readonly sauvegarde: number;
 }
+
+/** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
+const SKEGGI = idDeRegionSchema.parse('skeggi');
 
 /** Le jugement d'une ligne du critère sous des graines. */
 type EtatDeLaLigne = 'tenue' | 'hors-borne' | 'non-lue';
@@ -51,8 +54,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
   const o = partie.ouvrir(graine);
   try {
     const debut = o.partie.etat();
-    const skeggi = debut.worldMap?.regions?.find((r) => r.id === 'skeggi');
-    if (!skeggi) throw new Error('la carte n’a pas de région skeggi');
+    if (!debut.worldMap?.regions?.map((r) => r.id).includes(SKEGGI)) throw new Error(`la carte n’a pas de région ${SKEGGI}`);
     let moisCourant = toDate(debut.gameTime, debut.catalogue).mois?.index;
     const compagniesActives: number[] = [];
     let pnjASkeggi = 0;
@@ -62,7 +64,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
       partie.jouerLeTour(o);
       duree += performance.now() - t;
       const s = o.partie.etat();
-      const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, skeggi.id, regionDe(s.worldMap, c.position ?? undefined)));
+      const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, SKEGGI, regionDe(s.worldMap, c.position ?? undefined)));
       pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
       const m = toDate(s.gameTime, s.catalogue).mois?.index;
       if (m === undefined) continue;

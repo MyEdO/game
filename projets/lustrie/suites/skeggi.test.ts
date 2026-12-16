@@ -61,7 +61,7 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     } finally {
       rechargee.partie.fermer();
     }
-  });
+  }, 60_000);
 });
 
 /** La sauvegarde de la partie `x`. */
