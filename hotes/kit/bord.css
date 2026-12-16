@@ -29,7 +29,7 @@
 .le-bord .registre-du-bord form input { max-width:100%; }
 .le-bord .registre-du-bord [data-zone="fenetre.gestes"] { margin-top:auto; order:2; }
 .le-bord .registre-du-bord [data-zone="fenetre.gestes"] button { width:100%; }
-.le-bord .registre-du-bord summary { cursor:pointer; padding:6px 0; color:var(--or-eclat); }
+.le-bord .registre-du-bord summary { padding:6px 0; color:var(--or-eclat); }
 .le-bord p { margin:4px 0; line-height:1.28; }
 .le-bord .billet-du-bord { font-size:15px; }
 @media (max-width:899px) {

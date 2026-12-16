@@ -154,7 +154,6 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .physique{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:6px}
 .physique .mesure{display:flex;align-items:center;gap:11px}
 .physique .mesure>.libelle-valeur{flex:1;min-width:0}
-[data-a="presse"]{cursor:pointer}
 .ligne-ecrite{align-self:stretch;margin-top:9px}
 .ligne-ecrite>[data-saisie="saisieTexte"]{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
 .ligne-ecrite:is(.saisi,:focus-within)>[data-saisie="saisieTexte"]{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}

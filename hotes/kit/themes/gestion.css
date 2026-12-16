@@ -24,7 +24,7 @@ main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: 
 .vue > .compagnie { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 34px 22px; align-items: start; }
 .etapes { display: grid; gap: 34px; min-width: 0; }
 .preparation { display: grid; gap: 14px; }
-.preparation .formation summary { cursor: pointer; font: 17px "Fell SC", serif; color: var(--or); padding: 4px 0; }
+.preparation .formation summary { font: 17px "Fell SC", serif; color: var(--or); padding: 4px 0; }
 .preparation .formation > div {
   display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; align-items: center;
   padding: 6px 2px; border-bottom: 1px solid var(--filet-or); font: 16px/1.05 "Fell", serif; color: var(--creme); overflow-wrap: anywhere;

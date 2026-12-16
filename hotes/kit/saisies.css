@@ -24,7 +24,7 @@
 .liste-a-choisir { position: relative; }
 .liste-a-choisir > .tete { position: relative; }
 .liste-a-choisir > .tete > .champ > input { padding-right: 68px; }
-.liste-a-choisir > .tete > button { position: absolute; bottom: 0; width: 30px; height: 38px; padding: 0; border: 0; background: none; color: var(--encre-2); font: 20px/38px "Spectral", serif; cursor: pointer; }
+.liste-a-choisir > .tete > button { position: absolute; bottom: 0; width: 30px; height: 38px; padding: 0; border: 0; background: none; color: var(--encre-2); font: 20px/38px "Spectral", serif; }
 .liste-a-choisir > .tete > .vider { right: 30px; }
 .liste-a-choisir > .tete > .voir { right: 2px; }
 .liste-a-choisir > .tete > button:hover { color: var(--encre); }

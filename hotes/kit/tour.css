@@ -27,7 +27,7 @@
 .actions-du-tour .plaque { min-width: 0; height: auto; max-width: 100%; }
 .actions-du-tour .plaque > div { white-space: normal; padding: 5px; letter-spacing: .4px; }
 .gestes-du-tour { float: right; }
-.gestes-du-tour summary { cursor: pointer; color: var(--or); padding: 2px 12px; border: 1px solid var(--filet-or-vif); }
+.gestes-du-tour summary { color: var(--or); padding: 2px 12px; border: 1px solid var(--filet-or-vif); }
 .gestes-du-tour > .cadre { position: absolute; right: 0; bottom: calc(100% + 24px); width: min(430px, 85vw); }
 .gestes-du-tour > .cadre > .fond { max-height: 50vh; overflow-y: auto; }
 .gestes-du-tour .plaque { margin: 2px; }
@@ -117,9 +117,9 @@
 .barre-du-tour .duel [data-place="fenetre/droite"] .seuil-du-jet { order:1; }
 .barre-du-tour .duel [data-place="fenetre/droite"] .sceau { order:-1; }
 /* La silhouette d'une localisation à choisir : chaque partie se joue, au clavier comme au clic. */
-.barre-du-tour .silhouette [data-partie] { cursor:pointer; outline:none; }
+.barre-du-tour .silhouette [data-partie] { outline:none; }
 .barre-du-tour .silhouette [data-partie]:is(:hover,:focus-visible) { stroke:var(--sang); stroke-width:3; }
-.barre-du-tour .silhouette [aria-disabled=true] { opacity:.45; cursor:not-allowed; }
+.barre-du-tour .silhouette [aria-disabled=true] { opacity:.45; }
 @media (max-width:959px) {
   .barre-du-tour .reglage-du-jet .segments button { min-height:30px; }
 }

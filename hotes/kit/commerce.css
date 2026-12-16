@@ -42,13 +42,13 @@
 .commerce .etals { display:flex; flex-direction:column; gap:7px; overflow-y:auto; }
 .commerce .etals > * { flex:none; }
 .commerce .etal .fond { padding:8px 14px; }
-.commerce .ouvrir-offre { appearance:none; padding:4px; background:none; border:none; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+.commerce .ouvrir-offre { appearance:none; padding:4px; background:none; border:none; width:100%; text-align:left; font:inherit; color:inherit; }
 .commerce .ouvrir-offre:is([aria-pressed=true],:hover,:focus-visible) { color:var(--or-eclat); background:var(--ombre); }
 .commerce .cale .fond { display:grid; gap:10px; padding:16px; }
 .commerce .objet-du-devis { display:flex; align-items:baseline; justify-content:space-between; gap:8px; border-bottom:1px solid var(--trait-encre); padding-bottom:12px; margin-bottom:8px; }
 .commerce .compte [data-id="vendre"] { margin-top:8px; }
 .commerce .autres-gestes { border-top:1px solid var(--trait-encre); }
-.commerce .autres-gestes summary { cursor:pointer; padding:12px 0; }
+.commerce .autres-gestes summary { padding:12px 0; }
 .commerce .autres-gestes[open] { display:grid; gap:8px; }
 .commerce .autres-gestes .plaque { width:100%; }
 @media (max-width:899px) {

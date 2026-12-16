@@ -91,7 +91,6 @@
 .pion.gisant .socle { opacity: .5; }
 .pion.sorti .figurine { opacity: .45; }
 .combat-ecran .case.jouable { cursor: pointer; stroke: var(--or-eclat); stroke-width: 1.5; }
-.combat-ecran .pion[data-jeu] { cursor: pointer; }
 .combat-ecran > .main, .combat-ecran > .attente-du-tour {
   position: absolute; inset: auto var(--bord) max(10px, env(safe-area-inset-bottom, 0px)); z-index: 4;
   max-height: 100%; display: flex; flex-direction: column; align-items: center; pointer-events: none;
@@ -124,7 +123,7 @@
 @keyframes monte { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
 .panneau-journal { position: absolute; bottom: calc(var(--socle) + 112px); right: var(--bord); z-index: 3; width: min(330px, 26vw); text-align: right; pointer-events: none; }
 .agrandir-journal {
-  color: var(--or); font: 15px "Fell SC",serif; text-shadow: 0 1px 4px #000; cursor: pointer; pointer-events: auto;
+  color: var(--or); font: 15px "Fell SC",serif; text-shadow: 0 1px 4px #000; pointer-events: auto;
   display: inline-flex; gap: 9px; align-items: center; background: none; padding: 0; border: 0;
 }
 .agrandir-journal svg { background: var(--chene-nuit); border: 2px solid var(--or-moyen); padding: 6px; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 2px 6px #000; }
@@ -154,7 +153,7 @@
   .combat-ecran:has(.socle-du-tour) .initiative:not(.depliee) .ordre,
   .combat-ecran:has(.fenetre-du-tour) > .ronds-du-zoom { display: none; }
   .initiative.depliee { background: #130d09ed; border: 1px solid var(--or-moyen); }
-  .ouvrir-ordre { display: block; border: 1px solid var(--filet-or-vif); background: var(--chene-nuit); cursor: pointer; margin: 0 0 8px 12px; color: var(--or); font: 14px "Fell SC",serif; padding: 5px 12px; }
+  .ouvrir-ordre { display: block; border: 1px solid var(--filet-or-vif); background: var(--chene-nuit); margin: 0 0 8px 12px; color: var(--or); font: 14px "Fell SC",serif; padding: 5px 12px; }
   .ouvrir-ordre::after { content: " ▾"; }
   .ouvrir-ordre[aria-expanded=true]::after { content: " ▴"; }
   .panneau-journal:not(.ouvert) { bottom: auto; top: 70px; }

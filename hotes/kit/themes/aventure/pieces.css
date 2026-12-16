@@ -53,7 +53,7 @@
 .etiquette.qualite[data-apercu], .etiquette.qualite[data-bulle] { cursor: help; }
 .etiquette.qualite.defaut { color: var(--sang); background: rgba(124,31,20,.08); border-color: rgba(124,31,20,.5); }
 .etiquette.qualite.neutre { border-color: var(--filet-encre); color: var(--encre-2); }
-.sejour { display: block; min-width: 0; padding: 4px 6px; border: 0; border-radius: 3px; background: none; cursor: pointer; text-align: left; color: inherit; }
+.sejour { display: block; min-width: 0; padding: 4px 6px; border: 0; border-radius: 3px; background: none; text-align: left; color: inherit; }
 .sejour:hover { background: var(--voile); }
 .sejours { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 4px 10px; }
 /* le signe de la voie (Collège, dieu) au coin du portrait : un sceau à sa teinte, son emblème à l'encre ; sur une

@@ -17,9 +17,9 @@
 .halte-de-nuit .dormeur {
   display:flex; align-items:center; justify-content:space-between; gap:5px; text-align:left; overflow-wrap:anywhere;
   border:1px solid var(--filet-or); padding:4px 8px; background:var(--chene); color:var(--ivoire);
-  font:inherit; font-size:15px; min-height:32px; cursor:pointer;
+  font:inherit; font-size:15px; min-height:32px;
 }
-.halte-de-nuit .dormeur:disabled { opacity:.6; cursor:not-allowed; }
+.halte-de-nuit .dormeur:disabled { opacity:.6; }
 .halte-de-nuit .dormeur:is(:hover:enabled,:focus-visible) { outline:2px solid var(--or-eclat); }
 .halte-de-nuit .dormeur[aria-pressed=true] { color:var(--or-eclat); border-color:currentColor; }
 .halte-de-nuit .dormeur[aria-pressed=true]::after { content:"✓"; }
@@ -49,7 +49,7 @@
 .halte-de-nuit .moment-du-soir { color:var(--ivoire); font-size:17px; line-height:1.2; white-space:normal; }
 .halte-de-nuit .etape-de-nuit .trace-route { display:block; background:var(--parchemin); }
 .halte-de-nuit .etape-de-nuit .fond { min-height:0; overflow:auto; }
-.halte-de-nuit .table-de-jeu summary { font-size:17px; color:var(--or-eclat); cursor:pointer; padding:5px; border-bottom:1px solid var(--filet-or-vif); }
+.halte-de-nuit .table-de-jeu summary { font-size:17px; color:var(--or-eclat); padding:5px; border-bottom:1px solid var(--filet-or-vif); }
 .halte-de-nuit .table-de-jeu form,.halte-de-nuit .table-de-jeu [data-element="saisieObjet"] { display:grid; gap:7px; min-width:0; }
 .halte-de-nuit .table-de-jeu form { margin-block:10px; }
 .halte-de-nuit .table-de-jeu .segments { display:flex; height:auto; gap:2px; }

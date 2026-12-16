@@ -24,10 +24,9 @@
 :where(.plaque>div>span:not([class])){display:flex;align-items:center;gap:inherit}
 
 /* la plaque est un `<button>` */
-button.plaque{border:0;cursor:pointer;color:inherit;font:inherit;text-align:inherit}
+button.plaque{border:0;color:inherit;font:inherit;text-align:inherit}
 button.plaque>div{width:100%}
 button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(--encre);filter:brightness(1.06)}
-button.plaque:disabled{cursor:not-allowed}
 /* l'action de coin (`actionDeCoin`), qui concerne tout l'écran : une pile de plaques moyennes, 24 / 28 du coin bas-droit,
    la principale au-dessus */
 .action-de-coin{position:absolute;right:24px;bottom:28px;width:136px;display:flex;flex-direction:column;gap:9px}
