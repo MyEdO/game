@@ -10,7 +10,7 @@
 .parcours-par-etapes #choix .place>.filet:first-child{margin:4px 26px 5px}
 .parcours-par-etapes #choix .tete-l{flex:none;height:28px;margin:0 0 4px}
 .parcours-par-etapes #choix .tete-l>.plaques{margin-top:0}
-.parcours-par-etapes #choix .tirage{flex:none;height:72px}
+.parcours-par-etapes #choix .tirage{flex:none;min-height:72px}
 .parcours-par-etapes #choix .place>.defile{flex:1}
 .parcours-par-etapes #choix .defile>*{flex:none}
 .parcours-par-etapes #choix .comptes:first-child{margin-top:0}

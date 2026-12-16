@@ -207,7 +207,7 @@ describe('la création d’un héros au gabarit du kit', () => {
     const detail = page.querySelector<HTMLElement>('#detail')!;
     expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.titre')!.textContent, detail.querySelector('.sous-titre')!.textContent]).toEqual(['Talent de carrière', 'Infatigable', 'Apprentie']);
     expect(detail.querySelector('.medaillon')).not.toBeNull();
-    expect([...detail.querySelectorAll('.faits .libelle-valeur')].map((f) => f.textContent)).toEqual(['MaxiBonus de Force', 'TestsNatation']);
+    expect([...detail.querySelectorAll('.faits.tenu .libelle-valeur')].map((f) => f.textContent), 'Maxi en tête, tenu sur sa ligne').toEqual(['MaxiBonus de Force', 'TestsNatation']);
     expect([detail.querySelector('.prose')!.className, detail.querySelector('.filigrane') !== null]).toEqual(['prose', true]);
     expect(tires.map((t) => [t.getAttribute('data-a'), t.getAttribute('data-id'), t.getAttribute('aria-pressed'), t.querySelector('.etiquette')?.className.includes('cire') ?? null]), 'chaque tiré se presse, son utilisation à la cire tant qu’elle reste à préciser')
       .toEqual([['presse', 'tire/0', 'false', true], ['presse', 'tire/1', 'false', null]]);
@@ -278,6 +278,11 @@ describe('la création d’un héros au gabarit du kit', () => {
     const page = poser(z, 'bagage');
     const tirage = place(page, 'rangee-1')!;
     expect([tirage.querySelector('[data-primitive="d10"]')!.textContent, tirage.querySelector('.somme')!.textContent, [...tirage.querySelectorAll('.rub')].map((r) => r.textContent)]).toEqual(['7', '7/–', ['Bourse', 'Statut · Argent 1 1d10 pistoles × Standing']]);
+    const largeursDesDes = (de: string) => {
+      const tombee = { ...bourse, page: entite('bourse', 'Bourse', [puce('de', '2d10', de), puce('statut', 'Statut', 'Bronze 5')]) };
+      return [...place(poser({ ...z, 'creation.corps': [tombee] }), 'rangee-1')!.querySelectorAll('[data-primitive="d10"]')].map((d) => d.getAttribute('width'));
+    };
+    expect([largeursDesDes('7'), largeursDesDes('7 2'), largeursDesDes('7 2 9 4 1 10 3 8 6 5')], 'en grand jusqu’à deux dés, à leur taille au-delà').toEqual([['54'], ['54', '54'], Array(10).fill('36')]);
     expect([place(page, 'rangee-2')!.querySelector('.rub')!.textContent, place(page, 'rangee-2')!.querySelector('.choisie small')!.textContent]).toEqual(['Au choix · Apprentie un seul', '(brosse)']);
     expect([...place(page, 'rangee-3')!.querySelectorAll('[data-primitive="ligneDeListe"]')].map((d) => [d.querySelector('.n')!.textContent, d.querySelector('.raison')?.textContent ?? null]), 'chaque objet d’une dotation en ligne de liste, sa note au bout').toEqual([['Dague', null], ['Cure-oreille', '× 2']]);
     expect([place(page, 'rangee-4')!.querySelector('.rub')!.textContent, place(page, 'rangee-4')!.querySelector('[data-primitive="ligneDeListe"]')!.textContent]).toEqual(['Dotation de l’Apprentie', 'Pinceau (brosse)Choisi']);

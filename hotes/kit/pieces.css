@@ -33,7 +33,8 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .ligne-de-liste>.etiquette.rectangle{width:32px;justify-content:center}
 .panneau-de-pieces .ligne-de-liste>:is(.pas,.moins-plus){flex:none}
 .panneau-de-pieces .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
-/* la prose d'une page ; les faits, deux par rang, trois ou quatre à leur largeur, au pied ; les étiquettes en rangée (les
+/* la prose d'une page ; les faits, deux par rang (`tenu` : le premier, d'une seule chose, garde sa ligne et prend sur
+   le second quand la moitié ne lui suffit pas), trois ou quatre à leur largeur, au pied ; les étiquettes en rangée (les
    pastilles, les comptes, les attributs d'un fait, les paliers d'une ligne) ; une bulle de refus à droite de ce qu'elle
    refuse */
 .panneau-de-pieces .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
@@ -47,6 +48,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces table.prose td{border-top:1px solid var(--filet-encre)}
 .panneau-de-pieces table.prose :is(th,td)+:is(th,td){border-left:1px solid var(--filet-encre)}
 .panneau-de-pieces .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:6px 16px}
+.panneau-de-pieces .faits.tenu{grid-template-columns:minmax(max-content,1fr) minmax(0,1fr)}
 .panneau-de-pieces .faits:is(.trois,.quatre){justify-content:space-between}
 .panneau-de-pieces .faits.trois{grid-template-columns:repeat(3,auto)}
 .panneau-de-pieces .faits.quatre{grid-template-columns:repeat(4,auto)}
@@ -63,7 +65,8 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .bulles-a-droite .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
 .bulles-a-droite .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
 /* un tirage au dé : avant lui, son dé, sa rubrique et le geste qui tire ; tombé, ses dés (`d10`), un par nombre, et ce
-   qu'il donne, sa somme ; les tirées en pastilles et le geste qui relance ; un tiré d'une liste à son dé ; la table
+   qu'il donne, sa somme, qui garde la moitié de la rangée, les dés passant à la ligne dans l'autre et la note de son
+   Statut sous lui quand la place manque ; les tirées en pastilles et le geste qui relance ; un tiré d'une liste à son dé ; la table
    d'un dé, ses valeurs à leur plage */
 .des-tires{flex:none;display:flex;align-items:center;gap:3px}
 .tirage-c{flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
@@ -73,7 +76,10 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 :is(.tirage-c,.tirees)>.plaque{display:flex;height:auto}
 :is(.tirage-c,.tirees)>.plaque>div{flex:1;height:auto;white-space:normal;text-align:center}
 .panneau-de-pieces .tirage{display:flex;gap:18px;align-items:center}
-.panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.panneau-de-pieces .tirage>.des-tires{flex:0 1 auto;flex-wrap:wrap;min-width:0}
+.panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:50%}
+.panneau-de-pieces .tirage .col>.rub{white-space:normal}
+.panneau-de-pieces .tirage .col>.rub>.glose{display:inline-block}
 .panneau-de-pieces .tirage .col .somme{font-size:23px;line-height:26px;color:var(--encre)}
 .tirees{flex:none;height:52px;display:flex;align-items:flex-start;gap:10px;margin-top:6px}
 .tirees>.pills{flex:1;min-width:0}

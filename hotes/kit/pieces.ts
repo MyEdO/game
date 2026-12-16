@@ -77,8 +77,12 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
-/** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet. */
-const desDe = (valeur: string | null | undefined, taille?: 'grand') => `<span class="des-tires">${(valeur?.match(/\d+/g) ?? ['']).map((n) => d10(n, taille)).join('')}</span>`;
+/** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet ; `grand`,
+ *  jusqu'à deux dés. */
+const desDe = (valeur: string | null | undefined, taille?: 'grand') => {
+  const nombres = valeur?.match(/\d+/g) ?? [''];
+  return `<span class="des-tires">${nombres.map((n) => d10(n, nombres.length > 2 ? undefined : taille)).join('')}</span>`;
+};
 /** Un geste qui tire au dé, en petite plaque. */
 const plaqueAuDe = (b: Bouton, d: DessinsDeLHote) => plaque(esc(b.libelle), gesteDuBouton(b), { icone: d.icone('navigation/d20'), taille: 'petite', fermee: b.refus !== null, titre: esc(b.refus ?? '') });
 /** Les gains d'une page (`gain/<part>`), chacun un compte. */
@@ -216,7 +220,7 @@ export const PIECES = {
     };
     return `${rubrique({ texte: MOTS.tires(tires.length, esc(parId(pageDe(tires[0])?.elements, 'puce', 'de')?.libelle ?? '')) })}${tires.map(tire).join('')}`;
   },
-  /** La bourse tombée : ses dés, en grand, son libellé, la somme, le Statut et sa formule ; avant elle, le tirage. */
+  /** La bourse tombée : ses dés, son libellé, la somme, le Statut et sa formule ; avant elle, le tirage. */
   bourse: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const jet = els.find((e): e is Jet => e.type === 'jet');
     if (!jet) return PIECES.tirage(els, p, d);
@@ -375,7 +379,7 @@ export const DETAILS = {
         ${proseDeLaPage(textes, 'texte de la compétence', d)}`;
   },
   /** Un Talent, l'option choisie du pressé ou le pressé lui-même : son pictogramme au médaillon, son nom, la note de sa
-   *  page ; ses faits (Maxi, Tests) sous le filet ; le choix ouvert avec lui (`avec` : les sorts qu'il inclut, son
+   *  page ; ses faits (Maxi, tenu sur sa ligne, et Tests) sous le filet ; le choix ouvert avec lui (`avec` : les sorts qu'il inclut, son
    *  utilisation), ce qu'il en reste et chaque valeur en pastille, qui se joue ; sa description, au pied après ce choix,
    *  le filigrane sans lui. */
   talent: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec?: Element) => {
@@ -385,7 +389,7 @@ export const DETAILS = {
     const reparti = parId(pageDe(avec)?.elements, 'jauge', 'reste');
     const textes = (page?.elements ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
     return `${talent?.icone ? medaillon(d.icone(talent.icone), { taille: 'grand' }) : ''}${titre({ texte: esc(page?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page?.elements, 'ligne', 'note')?.texte ?? '') })}
-        ${faits.length ? `${filet({ fondu: true, losange: true })}<div class="faits">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
+        ${faits.length ? `${filet({ fondu: true, losange: true })}<div class="faits${faits[0].id === 'maxi' ? ' tenu' : ''}">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
         ${avec && 'libelle' in avec ? `${teteDeListe(rubrique({ texte: esc(avec.libelle) }), reparti ? reste(reparti, 'or') : '')}<div class="pills mineurs bulles-a-droite">${valeursDe(avec).map((b) => pastilleDe(b, 'pastille')).join('')}</div>` : ''}
         ${proseDeLaPage(textes, 'texte du talent', d, avec ? 'pied' : '')}${avec ? '' : FILIGRANE}`;
   },
