@@ -1,7 +1,7 @@
 /** Dés, journal, lecteur de héros et opérations de comptoir du roguelite. */
 import {
-  agirAuComptoir, agirAuHameau, argentAuGroupe, makeRNG, opsSurUnMembre, totalDesBourses, fromBrass, toBrass, HAMEAU, PA_PER_CO,
-  type FlowDeScene, type Geste, type IssueAuHameau, type Money, type Place, type Prix, type RNG,
+  agirAuComptoir, agirAuHameau, carriereSousLEdition, argentAuGroupe, makeRNG, opsSurUnMembre, totalDesBourses, fromBrass, toBrass, HAMEAU, PA_PER_CO,
+  type Catalogue, type FlowDeScene, type Geste, type IssueAuHameau, type Money, type Place, type Prix, type RNG,
 } from '../noyau';
 import { PROFILS, type Profil } from './valeurs';
 import type { PartieDuRoguelite, Heros } from './etat';
@@ -25,7 +25,8 @@ export function noter(e: PartieDuRoguelite, ligne: string): void {
 }
 
 export const heros = (e: PartieDuRoguelite, id: string): Heros | undefined => e.roster.find((h) => h.c.id === id);
-export const profil = (id: string | undefined): Profil | undefined => PROFILS.find((p) => p.id === id);
+/** Le profil dont la carrière, sous l'édition de `cat` (`carriereSousLEdition`), est `carriere`. */
+export const profil = (carriere: string | undefined, cat: Catalogue): Profil | undefined => PROFILS.find((p) => carriereSousLEdition(p.id, cat) === carriere);
 
 /** Joue des gestes dans la partie ouverte, dans la scène courante ou celle qu'auteur indique. */
 export const jouerDesGestes = (e: PartieDuRoguelite, gestes: readonly Geste[], place?: Place): IssueAuHameau => agirAuHameau(e.session, gestes, place);

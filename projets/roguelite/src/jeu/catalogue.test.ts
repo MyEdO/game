@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CHEMIN_DU_CATALOGUE, catalogue } from '../../catalogue';
 import {
   acheter,
@@ -23,16 +23,18 @@ import {
   VIVRES_DU_DEPART,
   voieDe,
 } from './index';
-import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, poserLesReglesDuRoguelite, refLabel, voiesDuTestDeScene, JEU_DU_ROGUELITE } from '../noyau';
-import { entreeDe, pasDuPlan, planDe, type Catalogue } from '../../../../src/noyau';
+import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, refLabel, voiesDuTestDeScene, JEU_DU_ROGUELITE } from '../noyau';
+import { carriereSousLEdition, entreeDe, pasDuPlan, planDe, type Catalogue } from '../../../../src/noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Chaque voie du roster avec sa carrière : la voie du profil, ou une par dieu tiré. */
 const VOIES = PROFILS.flatMap((p) => (p.voie ? [p.voie] : (p.dieux ?? []).map((spec) => ({ talent: 'invocation' as const, spec }))).map((v) => ({ carriere: p.id, ...v })));
+/** Le jeu du roguelite, sous son cœur par défaut. */
+const JEU = composerLeJeu(JEU_DU_ROGUELITE.composition);
+/** Les sorts de la voie `v` au plan de son profil, pour sa carrière sous l'édition du jeu (`sortsDuPlan`). */
+const sortsDeLaVoieAuPlan = (v: (typeof VOIES)[number]) => sortsDuPlan({ career: carriereSousLEdition(v.carriere, JEU), planDeCarriere: v.carriere }, v.talent, v.spec, JEU);
 /** Les sorts du plan de carrière de `carriere`, chacun avec le niveau où le plan le place (`pasDuPlan`). */
 const sortsDuPlanDe = (carriere: string) =>
   pasDuPlan(planDe({ career: carriere })!).flatMap(({ niveau, achat }) => (achat.genre === 'sort' ? [{ id: achat.id, niveau }] : []));
@@ -41,7 +43,7 @@ const sortsDuPlanDe = (carriere: string) =>
 const OFFRES: readonly (readonly [nom: string, cle: Parameters<typeof entreeDe>[0], ids: readonly string[]])[] = [
   ['PROFILS', 'careers', PROFILS.map((p) => p.id)],
   ['SORTS_MINEURS', 'spells', SORTS_MINEURS],
-  ['sorts des voies', 'spells', VOIES.flatMap((v) => sortsDuPlan(v.carriere, v.talent, v.spec).map((s) => s.id))],
+  ['sorts des voies', 'spells', VOIES.flatMap((v) => sortsDeLaVoieAuPlan(v).map((s) => s.id))],
   ['ARMES_DE_LA_FORGE', 'trappings', Object.values(ARMES_DE_LA_FORGE).flat()],
   ['ARMURES_DE_LA_FORGE', 'trappings', ARMURES_DE_LA_FORGE],
   ['REMEDES_DE_L_HOSPICE', 'trappings', REMEDES_DE_L_HOSPICE],
@@ -65,7 +67,7 @@ describe('le catalogue', () => {
 
   it('chaque voie du roster tire ses sorts du plan de sa carrière, au niveau où le plan les place, sinon tous ceux de la voie au niveau où le plan nomme son Talent ; chaque sort du plan appartient à une voie du roster', () => {
     for (const v of VOIES) {
-      const sorts = sortsDuPlan(v.carriere, v.talent, v.spec);
+      const sorts = sortsDeLaVoieAuPlan(v);
       expect(sorts.length, v.spec).toBeGreaterThan(0);
       if (v.talent === 'magie-des-arcanes') expect(sorts.length, v.spec).toBeLessThanOrEqual(6);
       const ouverts = sortsDeLaVoie(v.talent, v.spec);
@@ -80,7 +82,7 @@ describe('le catalogue', () => {
   });
 
   it('chaque offre de valeurs.ts résout sous la composition du roguelite', () => {
-    expect(offresAbsentes(composerLeJeu(JEU_DU_ROGUELITE.composition))).toEqual([]);
+    expect(offresAbsentes(JEU)).toEqual([]);
   });
 });
 
@@ -91,10 +93,10 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     const h = recrue(e, profilDe('pyromancien'));
     Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'magie-des-arcanes', spec: 'feu' } })).toBeNull();
-    const voie = voieDe('pyromancien', h.c)!.sorts;
+    const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!.sorts;
     const niveau2 = voie.filter((s) => s.niveau <= 2).map((s) => s.id);
     expect(niveau2.length).toBeGreaterThan(0);
-    expect(sortsProposes(e.heros(h.c.id)!)).toEqual(niveau2);
+    expect(sortsProposes(e, e.heros(h.c.id)!)).toEqual(niveau2);
     const horsSelection = sortsDeLaVoie('magie-des-arcanes', 'feu').find((id) => !voie.some((s) => s.id === id))!;
     expect(acheter(e, h.c.id, { genre: 'sort', id: horsSelection })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
     expect(acheter(e, h.c.id, { genre: 'sort', id: niveau2[0] })).toBeNull();
@@ -106,13 +108,13 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     poserLaBourse(e, 1e5); poserLesTrophees(e, 10); ameliorer(e, 'salle');
     const h = recrue(e, profilDe('nonne'));
     expect(h.c.careerLevel).toBe(1);
-    expect(voieDe('nonne', h.c)!.sorts.map((s) => s.id)).toContain('larmes-de-shallya');
-    expect(sortsProposes(h)).toEqual([]);
+    expect(voieDe(h.c.career, h.c, e.etat.catalogue)!.sorts.map((s) => s.id)).toContain('larmes-de-shallya');
+    expect(sortsProposes(e, h)).toEqual([]);
     expect(acheter(e, h.c.id, { genre: 'sort', id: 'larmes-de-shallya' })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
     Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'invocation', spec: 'shallya' } })).toBeNull();
-    const proposes = sortsProposes(e.heros(h.c.id)!);
-    expect(proposes).toEqual(voieDe('nonne', e.heros(h.c.id)!.c)!.sorts.map((s) => s.id));
+    const proposes = sortsProposes(e, e.heros(h.c.id)!);
+    expect(proposes).toEqual(voieDe(h.c.career, e.heros(h.c.id)!.c, e.etat.catalogue)!.sorts.map((s) => s.id));
     expect(proposes.length).toBeGreaterThan(1);
     expect(proposes).toContain('larmes-de-shallya');
   });
@@ -136,7 +138,7 @@ describe('les emplacements « (Au choix) » désignés à la recrue', () => {
     for (let i = 0; i < 2; i++) expect(ameliorer(e, 'forge')).toBeNull();
     const h = recrue(e, profilDe('repurgateur'));
     h.c.xp = 1000;
-    expect(offresDeCarriere(h).competences.map((k) => `${k.ref.id}:${k.ref.spec ?? ''}`)).toContain('projectiles:poudre-noire');
+    expect(offresDeCarriere(e, h).competences.map((k) => `${k.ref.id}:${k.ref.spec ?? ''}`)).toContain('projectiles:poudre-noire');
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'maniement-de-deux-armes' } })).toBeNull();
     const premier = panoplie(e.heros(h.c.id)!).tir!.id!;
     expect(acheterUneArme(e, h.c.id, 'pistolet')).toBeNull();

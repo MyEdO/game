@@ -17,10 +17,11 @@ import {
   type InitialisationDuRecrute,
   type Sejour,
 } from '../noyau';
-import type { SaveGame } from '../noyau';
+import type { Coeur, SaveGame } from '../noyau';
 import {
   candidatsAuPalier,
   estUtile,
+  identiteDuProfil,
   MUNITIONS,
   OR_INITIAL,
   PROFILS,
@@ -37,8 +38,10 @@ export type { Sejour };
 export type Heros = HerosEnVue;
 export type { PartieDuRoguelite } from '../noyau';
 
-export function nouvellePartie(graine: number): PartieDuRoguelite {
-  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR }), SEMAINE_DE_REPOS);
+/** La partie neuve à la graine `graine`, sous le cœur de règles `coeur` que le joueur a choisi (absent : celui du jeu) :
+ *  la compagnie de départ recrutée, le hameau, ses quêtes, ses candidats et ses résidents posés. MyEdO/game#7000 */
+export function nouvellePartie(graine: number, coeur?: Coeur): PartieDuRoguelite {
+  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR, coeur }), SEMAINE_DE_REPOS);
   try {
     e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Candidats du relais'] });
     e.envoyer({ type: NOM_DE_VERBE.poserLeContenuDuProjet, args: [nouveauContenu(graine)] });
@@ -75,7 +78,8 @@ function compagnieDeDepart(e: PartieDuRoguelite): Profil[] {
 function identiteDeLaRecrue(e: PartieDuRoguelite, p: Profil) {
   const espece = especeDeLaRecrue(e.session.partie, prendreUneGraine(e), p.id);
   const rng = tirer(e);
-  const identite = p.dieux ? { ...p.identite, talent: { ...p.identite.talent, spec: choisir(rng, p.dieux) } } : p.identite;
+  const { identite: propre } = identiteDuProfil(p, e.etat.catalogue);
+  const identite = p.dieux ? { ...propre, talent: { ...propre.talent, spec: choisir(rng, p.dieux) } } : propre;
   return { espece, identite };
 }
 
@@ -84,7 +88,7 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
   const { espece, identite } = identiteDeLaRecrue(e, p);
   const graine = prendreUneGraine(e);
   const brouillon = brouillonDeLaRecrue(e.session.partie, graine, p.id, espece, identite, estUtile);
-  const apercu = lireLaRecrue(brouillon, graine);
+  const apercu = lireLaRecrue(brouillon, graine, p.id);
   const dotations = dotationsDeCarriere(apercu, p.possessionsDeCarriere ?? [], prendreUneGraine(e), e.etat.catalogue);
   const munitions = new Set(dotations.flatMap(({ ref }) => MUNITIONS[ref.id] ?? []));
   for (const id of munitions) if (!apercu.items?.some((i) => i.trappingId === id) && !dotations.some((d) => d.ref.id === id)) {
@@ -98,7 +102,7 @@ function placerUneRecrue(e: PartieDuRoguelite, p: Profil, compagnie?: string): H
     designations: (identite.designations ?? []).filter(({ niveau }) => niveau > 1).map(({ niveau, ...ref }) => ({ niveau, ref })),
   };
   const id = e.etat.forgerUnId('hero');
-  const retour = e.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ id, brouillon, niveau: p.niveau, initialisation }, compagnie] });
+  const retour = e.envoyer({ type: NOM_DE_VERBE.recruterLeHeros, args: [{ id, brouillon, niveau: p.niveau, initialisation, plan: p.id }, compagnie] });
   if (retour.refus) throw new Error(retour.refus);
   const h = e.heros(id);
   if (!h) throw new Error(`La compagnie ne tient pas la recrue ${p.id}.`);

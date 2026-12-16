@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import { rendre } from '../../../../hotes/pions/renduDAventure';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite, toBrass } from '../noyau';
+import { describe, expect, it } from 'vitest';
+import { toBrass } from '../noyau';
 import * as J from '../jeu';
 import { poserLaBourse } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { panneauDeService } from './services';
 import { humanizeRefus } from '../noyau';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 it('le relais annonce une seule chambre, avec repas inclus et sans action, même sans héros à servir', () => {
   const e = J.nouvellePartie(3);

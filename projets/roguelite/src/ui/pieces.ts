@@ -36,21 +36,21 @@ export const busteDuHeros = (h: Porteur) => busteDuMembre(h.c);
 
 /** La voie de lanceur d'un héros, lisible d'un coup d'œil : son `nom` court (la spécialisation, entre parenthèses
  *  dans le libellé du Talent : « Feu », « Ulric »), son `signe`, et son `apercu` (les sorts que le noyau en joue). */
-export function voieLisible(h: Porteur): { nom: string; signe: Piece; apercu: Apercu } | undefined {
-  const voie = J.voieDe(h.c.career, h.c);
+export function voieLisible(h: Porteur, cat: J.Catalogue): { nom: string; signe: Piece; apercu: Apercu } | undefined {
+  const voie = J.voieDe(h.c.career, h.c, cat);
   if (!voie) return undefined;
   const nom = voie.nom.replace(/^[^(]*\(|\)$/g, '');
   const signe = signeDeVoie(voie.spec, nom);
   return { nom, signe, apercu: { nom: voie.nom, nature: voie.talent === 'magie-des-arcanes' ? 'Collège de magie' : 'Culte', ...(voie.sorts.length ? { texte: voie.sorts.map((s) => refLabel('spells', { id: s.id })).join(' · ') } : {}) } };
 }
 /** La carrière d'un héros et, pour un lanceur, son Collège ou son dieu : « Pyromancien · Feu », « Prêtre guerrier · Ulric ». */
-export function carriereDe(h: Porteur): string {
-  const carriere = nomDeCarriere(h.c), v = voieLisible(h);
+export function carriereDe(h: Porteur, cat: J.Catalogue): string {
+  const carriere = nomDeCarriere(h.c), v = voieLisible(h, cat);
   return v && !carriere.includes(v.nom) ? `${carriere} · ${v.nom}` : carriere;
 }
 /** Le portrait d'un héros, le signe de sa voie à son coin. */
-export function portraitDeHeros(h: Porteur, usage: UsageDuPortrait): Piece {
-  return portraitDuMembre(busteDuHeros(h), usage, voieLisible(h));
+export function portraitDeHeros(h: Porteur, cat: J.Catalogue, usage: UsageDuPortrait): Piece {
+  return portraitDuMembre(busteDuHeros(h), usage, voieLisible(h, cat));
 }
 export const ligneDeVie = (c: Combatant) => vieDuMembre(c.wounds);
 /** Ce qui fait porter un État au héros, tel que le noyau le dit (`causesDEtat`) ; son silence est dit. */
@@ -87,31 +87,31 @@ function ligneDEtat(h: J.Heros, visee: Visee | undefined, meilleur: boolean): Pi
  *  acheter un avancement. Un héros en séjour garde sa place et ses
  *  couleurs : sa carte, en retrait, porte la marque du bâtiment sur son portrait, et son séjour (jours restants, jauge)
  *  à la place de sa vie. */
-export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { refus?: string | null; progresse?: boolean; visee?: Visee; meilleur?: boolean; cle?: string } = {}) {
+export function carteDeHeros(h: J.Heros, cat: J.Catalogue, choisi: boolean, geste = 'heros', o: { refus?: string | null; progresse?: boolean; visee?: Visee; meilleur?: boolean; cle?: string } = {}) {
   const c = h.c;
-  const role = J.roleDe(h.c.career);
+  const role = J.roleDe(h.c.career, cat);
   const r = role && J.ROLES[role];
-  const voie = voieLisible(h);
+  const voie = voieLisible(h, cat);
   const s = h.sejour;
   const identite: Apercu = {
-    nom: c.label, nature: [carriereDe(h), r?.nom, h.espece].filter(Boolean).join(' · '),
-    texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
+    nom: c.label, nature: [carriereDe(h, cat), r?.nom, h.espece].filter(Boolean).join(' · '),
+    texte: [J.deviseDe(h.c.career, cat), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
   return carteDuMembre({
     id: c.id, identite, carriere: nomDeCarriere(c), role: r ? icone(r.icone) : undefined,
     geste, choisi, cle: o.cle, refus: o.refus, progresse: o.progresse,
-    portrait: portraitDeHeros(h, 'socle'), sejour: s ? icone(J.LIEUX_DE_SEJOUR[s.ou].icone) : undefined,
+    portrait: portraitDeHeros(h, cat, 'socle'), sejour: s ? icone(J.LIEUX_DE_SEJOUR[s.ou].icone) : undefined,
     mesure: s ? sejourDe(s) : ligneDeVie(c), etat: ligneDEtat(h, o.visee, !!o.meilleur), hors: !s && !J.valide(h),
   });
 }
 
 /** Le héros qu'un bâtiment sert, en tête de sa page, au rang du kit (`rang`) : portrait, nom, rôle et carrière, et sa
  *  `mesure` (sa vie, à défaut d'une autre). */
-export function herosEnTete(h: J.Heros, usage: 'service' | 'soins' = 'service', mesure = ligneDeVie(h.c)): Piece {
-  const role = J.roleDe(h.c.career);
+export function herosEnTete(h: J.Heros, cat: J.Catalogue, usage: 'service' | 'soins' = 'service', mesure = ligneDeVie(h.c)): Piece {
+  const role = J.roleDe(h.c.career, cat);
   const r = role && J.ROLES[role];
   return enteteDuMembre({
-    nom: h.c.label, portrait: portraitDeHeros(h, usage), carriere: carriereDe(h), mesure, hors: !J.valide(h),
+    nom: h.c.label, portrait: portraitDeHeros(h, cat, usage), carriere: carriereDe(h, cat), mesure, hors: !J.valide(h),
     role: r ? { nom: r.nom, icone: icone(r.icone) } : undefined,
   });
 }

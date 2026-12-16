@@ -24,7 +24,6 @@ import {
   characteristics,
   findCreatureById,
   findSpellById,
-  catalogueDu,
   entreeDe,
   levelsForCareer,
   refLabel,
@@ -153,7 +152,7 @@ function competencesDeCombat(c: Combatant): { id: string; spec?: string }[] {
  *  (`probabiliteDeReussite`) ; le Bonus de chaque Caractéristique (`bonusDe`) et les Blessures (`effectiveMaxWounds`).
  *  `null` si le noyau refuse l'achat. */
 export function effetEnCombat(
-  c: Combatant, achat: AchatDeCarriere, armes: readonly string[],
+  c: Combatant, achat: AchatDeCarriere, armes: readonly string[], cat: Catalogue,
 ): { tests: EcartDeTest[]; bonus: (AvantApres & { id: CharKey })[]; blessures: AvantApres } | null {
   const devis = budgetDeDevis(c);
   const vue = buildAdvancementView(HORS_COMBAT, devis);
@@ -167,12 +166,12 @@ export function effetEnCombat(
     ({
       label, attaque, avant, apres,
       chances: {
-        avant: Math.round(100 * probabiliteDeReussite(cibleDuTest(avant))),
-        apres: Math.round(100 * probabiliteDeReussite(cibleDuTest(apres))),
+        avant: Math.round(100 * probabiliteDeReussite(cibleDuTest(avant), undefined, cat)),
+        apres: Math.round(100 * probabiliteDeReussite(cibleDuTest(apres), undefined, cat)),
       },
     });
-  const tenues = armes.map((id) => ({ id, m: maniement(c, id) }));
-  const attaques = tenues.map(({ id, m }) => ecart(`${articleDuCatalogue(id).label} · ${m.test}`, true, m.attaque, maniement(copie, id).attaque));
+  const tenues = armes.map((id) => ({ id, m: maniement(c, id, cat) }));
+  const attaques = tenues.map(({ id, m }) => ecart(`${articleDuCatalogue(id).label} · ${m.test}`, true, m.attaque, maniement(copie, id, cat).attaque));
   const achetee = achat.genre === 'competence' && !tenues.some(({ m }) => m.designe.skill?.id === achat.ref.id && memeSpecialisation(m.designe.skill.spec, achat.ref.spec)) ? [achat.ref] : [];
   const competences = [...achetee, ...competencesDeCombat(copie).filter((r) => !achetee.some((a) => a.id === r.id && memeSpecialisation(a.spec, r.spec)))];
   return {
@@ -182,23 +181,20 @@ export function effetEnCombat(
   };
 }
 
-/** Le Talent `id` sous sa forme effective, celle du catalogue du processus (`catalogueDu`). */
-const talentEffectif = (id: string) => entreeDe('talents', id, catalogueDu({}));
-
 /** Les Compétences qu'un combat automatique teste. */
 export const COMPETENCES_DU_COMBAT = new Set(['corps-a-corps', 'projectiles', 'esquive', 'calme', 'resistance', 'focalisation', 'priere', 'athletisme', 'intimidation']);
-/** Le Talent agit-il dans un combat automatique : effet de combat, passif, effets, trait conféré, domaine ou voie de
- *  lanceur, ou bonus non manuel à un Test qu'un combat lance (`talents.json`) ? */
-export function talentDeCombat(id: string): boolean {
-  const t = talentEffectif(id);
+/** Le Talent agit-il dans un combat automatique, sous le catalogue de la partie `cat` : effet de combat, passif, effets,
+ *  trait conféré, domaine ou voie de lanceur, ou bonus non manuel à un Test qu'un combat lance (`talents.json`) ? */
+export function talentDeCombat(id: string, cat: Catalogue): boolean {
+  const t = entreeDe('talents', id, cat);
   if (!t) return false;
   if (t.combat || t.passive || t.effects || t.confereTrait || t.grantsArcaneDomain) return true;
   return (t.test?.matches ?? []).some((m) => !('manual' in m && m.manual) && 'skill' in m && !!m.skill && COMPETENCES_DU_COMBAT.has(m.skill.id));
 }
 
 /** Les Talents que porte le héros : id, libellé, nombre de fois, et s'il agit en combat automatique (`talentDeCombat`). */
-export const talentsAcquis = (c: Combatant): { id: string; label: string; fois: number; combat: boolean }[] =>
-  c.talents.map((t) => ({ id: t.talentId, label: refLabel('talents', { id: t.talentId, ...(t.spec ? { spec: t.spec } : {}) }), fois: t.times, combat: talentDeCombat(t.talentId) }));
+export const talentsAcquis = (c: Combatant, cat: Catalogue): { id: string; label: string; fois: number; combat: boolean }[] =>
+  c.talents.map((t) => ({ id: t.talentId, label: refLabel('talents', { id: t.talentId, ...(t.spec ? { spec: t.spec } : {}) }), fois: t.times, combat: talentDeCombat(t.talentId, cat) }));
 
 /** Libellé d'une Compétence, sa spécialisation comprise (`skills.json`). */
 export const nomDeCompetence = (ref: { id: string; spec?: string }): string => refLabel('skills', ref);
@@ -206,8 +202,8 @@ export const nomDeCompetence = (ref: { id: string; spec?: string }): string => r
 /** Libellé d'un Talent, sa spécialisation comprise (`talents.json`). */
 export const nomDeTalent = (ref: { id: string; spec?: string }): string => refLabel('talents', ref);
 
-/** Ce que le livre dit d'un Talent (`talents.json`) : son texte, verbatim. */
-export const texteDuTalent = (id: string): string => talentEffectif(id)?.desc ?? '';
+/** Ce que le livre dit d'un Talent (`talents.json`) sous le catalogue de la partie `cat` : son texte, verbatim. */
+export const texteDuTalent = (id: string, cat: Catalogue): string => entreeDe('talents', id, cat)?.desc ?? '';
 
 /** Ce que le livre dit d'un sort ou d'une prière (`spells.json`) : sa nature (école, dieu, NI) et son texte, verbatim. */
 export function ficheDuSort(id: string): { label: string; nature: string; texte: string } {
@@ -229,11 +225,11 @@ export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: 
   return spells.filter((s) => talentOuvre({ kind, spec }, s) && (s.family !== 'arcane' || !s.domainId || s.domainId.id === spec) && spellSupportOf(s) !== 'narratif').map((s) => s.id);
 };
 
-/** Les sorts de la voie du Talent `talent` spécialisé en `spec` (`sortsDeLaVoie`) au plan de carrière de `carriere`
- *  (`planDe`, `pasDuPlan`) : ceux que le plan fait apprendre, chacun au niveau où il le place ; si le plan n'en nomme
- *  aucun, tous ceux de la voie, au niveau où le plan nomme le Talent. MyEdO/game#6002 ; MyEdO/game#6622 */
-export function sortsDuPlan(carriere: string, talent: 'magie-des-arcanes' | 'invocation', spec: string): { id: string; niveau: number }[] {
-  const plan = planDe({ career: carriere });
+/** Les sorts de la voie du Talent `talent` spécialisé en `spec` (`sortsDeLaVoie`) au plan de carrière de `c` sous le
+ *  catalogue `cat` (`planDe`, `pasDuPlan`) : ceux que le plan fait apprendre, chacun au niveau où il le place ; si le
+ *  plan n'en nomme aucun, tous ceux de la voie, au niveau où le plan nomme le Talent. MyEdO/game#6002 ; MyEdO/game#6622 */
+export function sortsDuPlan(c: Pick<Combatant, 'career' | 'planDeCarriere'>, talent: 'magie-des-arcanes' | 'invocation', spec: string, cat: Catalogue): { id: string; niveau: number }[] {
+  const plan = planDe(c, cat);
   const pas = plan ? pasDuPlan(plan) : [];
   const ouverts = sortsDeLaVoie(talent, spec);
   const nommes = pas.flatMap(({ niveau, achat }) => (achat.genre === 'sort' && ouverts.includes(achat.id) ? [{ id: achat.id, niveau }] : []));

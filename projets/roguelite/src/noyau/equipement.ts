@@ -33,7 +33,6 @@ import {
   consommableDe,
   isConsumable,
   attackTestOf,
-  catalogueDu,
   combatBaseValue,
   hasWeaponGroupSkill,
   forceDuPorteur,
@@ -44,6 +43,7 @@ import {
   effectiveTalents,
   type ArmourPoints,
   type Availability,
+  type Catalogue,
   type Combatant,
   type GabaritDObjet,
   type ItemInstance,
@@ -64,7 +64,7 @@ const piecesRevetues = (pieces: readonly GabaritDObjet[]): GabaritDObjet[] =>
   pieces.map((p) => ({ ...p, equipped: true }));
 
 /** Les DR qu'un lanceur de Magie des Arcanes perdrait à ses Tests d'Incantation s'il portait les pièces `pieces` à la
- *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 */
+ *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 ; CRB 070 l.143 */
 export function drPerdusSousLesPieces(c: Combatant, pieces: readonly GabaritDObjet[]): number {
   if (!effectiveTalents(c).some((t) => castingKindOf(t.talentId) === 'arcane')) return 0;
   return armourCastDRPenalty(c, piecesRevetues(pieces));
@@ -129,12 +129,12 @@ export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qu
 /** `maitrise` : une Spécialisation couvre le Groupe de l'arme sans lui faire perdre de qualité ni peser sur le DR
  *  (`hasWeaponGroupSkill`). LDB 62 l.139 ; LDB 62 l.180-192 */
 export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: boolean; degats: number; rangDAllonge: number | null }
-/** L'arme `id` du catalogue entre les mains de `c` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
+/** L'arme `id` du catalogue entre les mains de `c`, sous le catalogue de la partie `cat` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
  *  couvre le Groupe de l'arme, ses Dégâts au Bonus de Force du porteur, le rang de son allonge. LDB 09 l.44 */
-export function maniement(c: Combatant, id: string): Maniement {
+export function maniement(c: Combatant, id: string, cat: Catalogue): Maniement {
   const arme = profilDArmeDuGabarit(gabaritDObjet(id)!);
   const genre = arme.type === 'distance' ? 'distance' : 'melee';
-  const ctx = { cat: catalogueDu({}) };
+  const ctx = { cat };
   const designe = attackTestOf(c, arme, genre, ctx);
   return {
     attaque: combatBaseValue(c, genre, arme, ctx), designe, test: testSkillLabel(designe), maitrise: hasWeaponGroupSkill(c, arme, genre, ctx.cat),
