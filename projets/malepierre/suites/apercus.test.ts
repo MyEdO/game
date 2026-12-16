@@ -102,7 +102,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
     const communs = f.talents.flatMap((x) => {
       const aLaCreation = vus.talent.find((a) => a.nom === x.libelle);
       const aLaFiche = apercusDe(fiche, '[data-apercu]').find((y) => y.apercu.nom === x.libelle)?.apercu;
-      const aLAtelier = x.renvoi && apercusDe(encadre, `.terme[data-renvoi="talents:${x.renvoi.id}"]`)[0]?.apercu;
+      const aLAtelier = x.renvoi && apercusDe(encadre, `[data-renvoi="talents:${x.renvoi.id}"]`)[0]?.apercu;
       return aLaCreation ? [[aLaCreation, aLaFiche, aLAtelier]] : [];
     });
     expect(communs.length, 'un Talent nommé à la création, à la fiche et à l’atelier').toBeGreaterThan(0);

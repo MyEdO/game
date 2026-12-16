@@ -5,7 +5,7 @@ import { CADRES, cadreA } from '../kit/ecran';
 import { caseDeCarac, fiche, type CaseDeCarac, type Identite } from '../kit/fiche';
 import { apercuDe, caseObjet, esc, medaillon, onglets, picto, plaque, portrait, type DessinDIcone } from '../kit/kit';
 import { ligneDeListe, mention, puce } from '../kit/listes';
-import { glose } from '../kit/textes';
+import { etiquette, glose } from '../kit/textes';
 import { attributsDAventure, confirmationDuRenvoi } from './piecesDAventure';
 
 /** L'achat en PX partage le prix et le refus des autres achats de la compagnie. */
@@ -46,7 +46,6 @@ export interface CompetenceDAventure {
   carac?: { abr: string; apercu?: Apercu } | null;
   valeur: number;
   pourLeNiveau: boolean;
-  faite: boolean;
   augmentations: Augmentations;
 }
 interface Acquisition { nom: string; apercu?: Apercu; acquis: boolean; fois?: number; precision?: string; achat?: string }
@@ -85,8 +84,10 @@ function marqueDesPoints({ points, objectif, pas }: Augmentations): string {
 const caseDuProfil = ({ augmentations, ...caseDuKit }: CaracDAventure): CaseDeCarac =>
   augmentations ? { ...caseDuKit, marquee: true, sous: marqueDesPoints(augmentations) + (augmentations.achat ?? '') } : caseDuKit;
 
-const competences = (liste: CompetenceDAventure[]) => liste.map((k) =>
-  `<div class="achat${k.faite ? ' faite' : ''}">${k.carac ? mention({ genre: 'caracteristique', nom: esc(k.carac.abr), apercu: k.carac.apercu }) : ''}<span class="n"${apercuDe(k.apercu)}>${esc(k.nom)}</span>${k.pourLeNiveau ? '<span class="etiquette pour-le-niveau">pour le niveau</span>' : ''}${marqueDesPoints(k.augmentations)}<span class="val chiffres" data-bulle="Valeur de son Test">${k.valeur}</span>${k.augmentations.achat ?? ''}</div>`).join('');
+const competences = (liste: CompetenceDAventure[]) => liste.map((k) => ligneDeListe({
+  marque: k.carac ? mention({ genre: 'caracteristique', nom: esc(k.carac.abr), apercu: k.carac.apercu }) : '', nom: esc(k.nom), apercu: k.apercu,
+  fin: `${k.pourLeNiveau ? etiquette({ texte: 'pour le niveau', variante: 'pastille' }) : ''}${marqueDesPoints(k.augmentations)}<span class="val chiffres" data-bulle="Valeur de son Test">${k.valeur}</span>${k.augmentations.achat ?? ''}`,
+})).join('');
 
 const acquisitions = (liste: Acquisition[]) => liste.map(({ nom, apercu, acquis, fois = 0, precision = '', achat = '' }) =>
   ligneDeListe({ marque: puce(acquis ? fait : undefined), nom: esc(nom), precision: esc(precision), fin: (fois > 1 ? quantite(fois) : '') + achat, apercu })).join('');

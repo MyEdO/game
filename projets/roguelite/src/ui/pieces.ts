@@ -138,7 +138,7 @@ export function encombrementDe(c: Combatant) {
 /** Les séquelles en étiquettes : une par nature (×N si plusieurs) et son issue (`sequellesDe`) ; le texte du livre au survol. */
 export function etiquettesDeSequelles(c: Combatant) {
   return marquesDuMembre('sequelles', sequellesDe(c).map((g) => ({
-    libelle: `${g.label}${g.n > 1 ? ` ×${g.n}` : ''} · ${g.issue}`, permanente: g.permanente,
+    libelle: `${g.label}${g.n > 1 ? ` ×${g.n}` : ''} · ${g.issue}`,
     apercu: { nom: g.label, nature: `Séquelle · ${g.issue}`, texte: g.desc },
   })));
 }
@@ -149,11 +149,11 @@ export function etiquettesDeSouillure(c: Combatant, cat: Catalogue) {
   const s = souillure(c);
   const points = `${s.points} / ${s.seuil}`;
   return marquesDuMembre('souillure', [
-    { libelle: `Corruption ${points}`, permanente: s.points > s.seuil, apercu: { nom: 'Corruption', nature: points } },
-    ...s.mutations.map((nom) => ({ libelle: nom, permanente: true, apercu: { nom, nature: 'Mutation' } })),
+    { libelle: `Corruption ${points}`, depasse: s.points > s.seuil, apercu: { nom: 'Corruption', nature: points } },
+    ...s.mutations.map((nom) => ({ libelle: nom, genre: 'mutation' as const, apercu: { nom, nature: 'Mutation' } })),
     ...maladies(c).map((d) => {
       const phase = `${d.declaree ? 'déclarée' : 'incubation'} · ${d.jours} j`;
-      return { libelle: `${d.label} · ${phase}`, apercu: apercuDuRenvoyable(renvoyable('maladies', d.id, d.label, cat), cat, `${phase} · ${d.symptomes.join(', ')}`) };
+      return { libelle: `${d.label} · ${phase}`, genre: 'maladie' as const, apercu: apercuDuRenvoyable(renvoyable('maladies', d.id, d.label, cat), cat, `${phase} · ${d.symptomes.join(', ')}`) };
     }),
   ]);
 }

@@ -347,18 +347,18 @@ const profilEnCases = (cases: string) => `<div class="profil-en-cases">${cases}<
 /** Les pièces du détail, chacune sur les éléments `els` qu'il ouvre, le pressé, le titre que la place nomme, le porteur
  *  de l'écran et l'élément ouvert avec le pressé (`avec`). */
 export const DETAILS = {
-  /** Les paliers de l'espèce : le titre de la page et chaque quota ; sous chaque palier, chaque Compétence prise en carte
-   *  (sa Caractéristique, son Test, son nom, ce qui le fait), chaque place encore libre ; le filigrane. */
+  /** Les paliers de l'espèce : le titre de la page et chaque quota ; sous chaque palier, chaque Compétence prise en ligne
+   *  (sa Caractéristique, son nom, ce qui fait son Test, son Test), chaque place encore libre ; le filigrane. */
   paliers: (els: readonly Element[], _pressee: Element | undefined, _d: DessinsDeLHote, titreDeLaPage = '') => {
     const jauges = jaugesDesPaliers(pageDe(els[0]));
-    const carte = (e: Element, palier: Jauge) => {
+    const prise = (e: Element, palier: Jauge) => {
       const page = pageDe(e);
       const [carac, test] = ['carac', 'test'].map((id) => parId(page?.elements, 'puce', id));
-      return `<div class="competence">${caracDe(carac)}${disque(Number(test?.valeur))}<div class="n" data-texte="carte ${esc(page?.nom ?? '')}">${nomPrecise(page)}</div><span class="calc chiffres"${apercuDe(carac?.apercu)}>${esc(carac?.libelle ?? '')} ${esc(carac?.valeur ?? '')} ${esc(palier.libelle)}</span></div>`;
+      return ligneDeListe({ marque: caracDe(carac), nom: nomPrecise(page), cle: `prise ${esc(page?.nom ?? '')}`, precision: `${esc(carac?.libelle ?? '')} ${esc(carac?.valeur ?? '')} ${esc(palier.libelle)}`, fin: `<span class="val">${esc(test?.valeur ?? '')}</span>` });
     };
     const groupe = (j: Jauge) => {
       const prises = els.filter((e) => valeursDe(e).some((b) => b.presse && b.page?.id === j.id));
-      return `${rubrique({ texte: `${MOTS.augmentationsA} ${esc(j.libelle)}` })}<div class="rangee">${prises.map((e) => carte(e, j)).join('')}${`<div class="competence vide"><span>${MOTS.aChoisir}</span></div>`.repeat(Math.max(0, j.max - prises.length))}</div>`;
+      return `${rubrique({ texte: `${MOTS.augmentationsA} ${esc(j.libelle)}` })}<div class="lignes">${prises.map((e) => prise(e, j)).join('')}${ligneDeListe({ marque: puceDeListe(), nom: MOTS.aChoisir }).repeat(Math.max(0, j.max - prises.length))}</div>`;
     };
     return `${titre({ texte: esc(titreDeLaPage), cle: 'titre de page' })}${sousTitre({ texte: jauges.map((j) => `${j.max} ${MOTS.aPalierCompte} ${esc(j.libelle)}`).join(separateur()) })}${filet({ fondu: true, losange: true })}${jauges.map(groupe).join('')}${FILIGRANE}`;
   },

@@ -49,7 +49,6 @@
 :where(#fiche-du-compendium) .corps-de-fiche .puce{display:flex;gap:6px;align-items:baseline;padding:3px 10px 4px;border:1px solid rgba(60,40,20,.55);border-radius:2px;background:rgba(255,245,215,.3);font-size:14.5px;color:#2a1d12;white-space:nowrap}
 :where(#fiche-du-compendium) .corps-de-fiche .puce span{font-size:12.5px;color:#6b1c10}
 :where(#fiche-du-compendium) .corps-de-fiche p{margin:0 0 10px;font-size:16px;line-height:22px;color:#2a1d12}
-#fiche-du-compendium .renvoi-du-codex{color:#5a130b;border-bottom:1px solid rgba(107,28,16,.55)}
 :where(#fiche-du-compendium) .renvois{position:absolute;right:22px;top:78px;width:300px;bottom:14px;padding-left:16px;box-sizing:border-box;border-left:1px solid rgba(60,40,20,.3);display:flex;flex-direction:column}
 :where(#fiche-du-compendium) .onglets-comptes{display:flex;gap:5px}
 :where(#fiche-du-compendium) .onglets-comptes b{display:flex;align-items:baseline;gap:5px;height:26px;line-height:26px;padding:0 8px;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.4px;color:#3a2a18;border-radius:2px;box-shadow:0 0 0 1px rgba(60,40,20,.55);white-space:nowrap}

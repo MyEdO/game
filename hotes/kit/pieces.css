@@ -30,7 +30,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
 .panneau-de-pieces .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
 .panneau-de-pieces .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
-.panneau-de-pieces :is(.ligne-de-liste,.competence)>.etiquette.rectangle{width:32px;justify-content:center}
+.panneau-de-pieces .ligne-de-liste>.etiquette.rectangle{width:32px;justify-content:center}
 .panneau-de-pieces .ligne-de-liste>:is(.pas,.moins-plus){flex:none}
 .panneau-de-pieces .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
 /* la prose d'une page ; les faits, deux par rang, trois ou quatre à leur largeur, au pied ; les étiquettes en rangée (les
@@ -89,7 +89,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .page-c>*{flex:none}
 .page-c>.titre{text-align:center;max-width:100%;overflow:hidden}
 .page-c>.sous-titre{white-space:nowrap}
-.page-c>:is(.pills,.tete-l){align-self:stretch}
+.page-c>:is(.pills,.tete-l,.lignes){align-self:stretch}
 .page-c>.glose{margin:6px 0 0;align-self:stretch;text-align:center}
 .page-c>.glose.consigne{margin-top:auto;margin-bottom:auto}
 /* la prose d'une page défile dans la hauteur que la page lui laisse, sa boîte débordant de 3 pour ne rogner aucun jambage */
@@ -126,15 +126,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .jet{display:flex;flex-direction:column;align-items:center;padding:2px 8px;border:2px solid transparent;border-radius:3px}
 .panneau-de-pieces .jet i{font-family:"Fell SC";font-style:normal;font-size:11px;line-height:13px;letter-spacing:.8px;color:var(--rouille)}
 .panneau-de-pieces .jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
-/* une Compétence en carte, trois par rang : sa Caractéristique, son Test, son nom, ce qui le fait ; la place libre ; le
-   Test d'une Compétence ouverte */
-.panneau-de-pieces .rangee{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.panneau-de-pieces .competence{position:relative;min-height:74px;padding:6px 8px 7px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.panneau-de-pieces .competence .disque{position:absolute;right:6px;top:6px}
-.panneau-de-pieces .competence .n{margin-top:5px;font-family:"Fell";font-size:14.5px;line-height:17px;color:var(--encre);overflow:hidden}
-.panneau-de-pieces .competence .calc{font-size:11px;color:var(--encre-2)}
-.panneau-de-pieces .competence.vide{border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;display:grid;place-items:center}
-.panneau-de-pieces .competence.vide span{font-family:"Fell SC";font-size:12px;letter-spacing:1px;color:var(--rouille)}
+/* le Test d'une Compétence ouverte */
 .panneau-de-pieces .test{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:2px}
 .panneau-de-pieces .test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
 /* un objet : en vignette, quatre par rang, le choisi au halo ; en ligne d'une dotation, sa note au bout ; l'objet pris,

@@ -115,7 +115,6 @@
 #ordre .rang .jauge,#ordre .rang.actif .jauge{flex:none;width:38px}
 #ordre .rang.actif{flex-direction:column;align-items:flex-start;gap:4px;height:100%}
 #ordre .rang.actif .jauge{width:74px}
-#ordre .rang:not(.actif) .etat-porte .rubrique{display:none}
 
 
 /* 5. Combat, le tour : la barre de l'actif au rect `socle` ; les valeurs à gauche, le portrait au

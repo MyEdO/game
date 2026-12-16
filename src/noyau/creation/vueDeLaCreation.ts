@@ -326,7 +326,7 @@ type CarriereEnVue = {
   classe: PlayerText | null;
   niveau: PlayerText | null;
   statut: Status;
-  dotations: PlayerText[];
+  dotations: Renvoyable[];
   augmentations: CharKey[];
   competences: Renvoyable[];
   talents: Renvoyable[];
@@ -489,7 +489,7 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
     classe: classeDeLaCarriere(d, cat),
     niveau: nomDuNiveau(d, cat),
     statut: draftStatus(d, 1, cat),
-    dotations: (niveau?.trappings ?? []).map((r) => trappingRefLabel(r, cat)),
+    dotations: (niveau?.trappings ?? []).map((r) => renvoyable('trappings', 'id' in r ? r.id : undefined, trappingRefLabel(r, cat), cat)),
     augmentations: careerCharKeys(d, cat),
     competences: (niveau?.skills ?? []).map((a) => avancementRenvoyable('skills', a, cat)),
     talents: (niveau?.talents ?? []).map((a) => avancementRenvoyable('talents', a, cat)),

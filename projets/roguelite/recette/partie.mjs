@@ -130,7 +130,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   constater((await pxDe()) < px, 'la salle d’armes augmente une Caractéristique d’un pas de +5 contre des PX');
   await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte');
   const pxDeLaFiche = await pxDe();
-  await p.click('.progression .achat [data-a="pas"]:not(:disabled)');
+  await p.click('.progression .ligne-de-liste [data-a="pas"]:not(:disabled)');
   constater((await pxDe()) < pxDeLaFiche, 'la fiche augmente une Compétence contre des PX, en deux clics depuis le hameau');
   await p.click('.scene-fixe > .croix button'); await geste(p, 'batiment', 'salle');
   // « Suivre le plan » : un clic dépense des PX et coche des cases de carrière (CRB 048 l.45).

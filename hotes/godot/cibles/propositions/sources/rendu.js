@@ -267,9 +267,11 @@
 
   /* 5. Combat : la borne du round, l'ordre du tour (l'actif en bas, le round suivant au-delà de sa borne), le journal,
      le système, la fin du tour, fermée tant qu'une fenêtre tient la main */
+  /* un État porté : sa mention ; au rang d'un combattant qui n'a pas la main, où son nom ne tient pas, son sceau et ses exemplaires */
   const PICTO_DE_L_ETAT = { aTerre: 'aTerre', hemorragique: 'goutte' };
-  const etatPorte = (e) => `<div class="etat-porte${e.presse ? ' presse' : ''}">${Kit.sceau(dessin(PICTO_DE_L_ETAT[e.etat]), 'menu')}<span class="rubrique">${echapper(e.nom)}</span>${e.n > 1 ? `<b>${e.n}</b>` : ''}</div>`;
-  const rangDe = (id, classe) => { const c = qui(id); return combattant(c.buste, c.ennemi ? 'ennemi' : 'heros', echapper(c.nom), c.blessures, c.max, classe, classe.includes('fantome') ? '' : c.etats.map(etatPorte).join('')); };
+  const etatPorte = (e) => Kit.mention({ genre: 'etat', nom: echapper(e.nom), rang: e.n > 1 ? e.n : null, choisie: e.presse });
+  const etatAuRang = (e) => `<div class="etat-porte${e.presse ? ' presse' : ''}">${Kit.sceau(dessin(PICTO_DE_L_ETAT[e.etat]), 'menu')}${e.n > 1 ? `<b>${e.n}</b>` : ''}</div>`;
+  const rangDe = (id, classe) => { const c = qui(id); return combattant(c.buste, c.ennemi ? 'ennemi' : 'heros', echapper(c.nom), c.blessures, c.max, classe, classe.includes('fantome') ? '' : c.etats.map(classe === 'actif' ? etatPorte : etatAuRang).join('')); };
   const entree = (e, k, toutes) => (typeof e === 'string' ? (k === toutes.length - 1 ? neuf : vieux)(echapper(e)) : borneJ(e.commence ? `Le combat commence ! (Round ${e.round})` : `Round ${e.round}`));
   /* `fin` : la fin du tour se presse ; `lu` : le combattant dont la fiche est lue ; `journal` : le journal entier est ouvert ;
      `cede` : un mobile (l'aperçu d'une cible, la fiche d'un combattant) prend le rect du journal, qui revient quand il

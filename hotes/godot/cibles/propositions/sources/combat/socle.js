@@ -8,7 +8,7 @@ const P = (i, j) => [OX + (i - j) * A, OY + (i + j) * B];
 const losange = (x, y, a = A, b = B) => `M${x},${y - b}L${x + a},${y}L${x},${y + b}L${x - a},${y}Z`;
 
 /* ───────── les gabarits de l'écran ───────── */
-/* `etats` : les États que porte le combattant (`etatPorte`), sous sa barre ; l'actif et le lu sont choisis */
+/* `etats` : les États que porte le combattant (leur mention, leur sceau hors de l'actif), sous sa barre ; l'actif et le lu sont choisis */
 const combattant = (genre, camp, nom, pv, max, classe = '', etats = '') => Kit.rang({
   portrait: portraitDuBuste(genre, { camp, choisi: /actif|lu/.test(classe), taille: classe.includes('actif') ? 'grand' : classe.includes('fantome') ? 'petit' : 'moyen' }),
   nom, cle: `rang ${nom}`, ennemi: camp === 'ennemi', classe, gothique: classe.includes('actif') ? 'petit' : '',

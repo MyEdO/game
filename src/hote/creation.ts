@@ -467,7 +467,7 @@ function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | nu
   return entite(id, v.nom, [
     ligne('sous', [c.classe, c.niveau].filter((x) => x !== null).join(t('crea.vue.separateur'))),
     puce('fait/statut', t('codex.fiche.statut'), libelleDuStatut(c.statut)),
-    puce('fait/dotation', t('crea.vue.dotation'), listeEt(c.dotations)),
+    nomsEnEntite('dotation', t('crea.vue.dotation'), 'objet', c.dotations, cat),
     entite('profil', t('ecran.progression.augmentations'), c.augmentations.map((k, i) => ({ ...puce(`augmentation/${i}`, charAbr(k, cat), null), apercu: apercuDuRenvoyable(renvoyable('characteristics', k, CHAR_LABELS[k], cat), cat) }))),
     nomsEnEntite('competences', t('codex.fiche.competences'), 'competence', c.competences, cat),
     nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', c.talents, cat),

@@ -558,7 +558,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
         genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat), renvoi: { categorie: 'careers', id: 'soldat' },
         carriere: {
           classe: dataLabel(entreeDe('classes', carriere.class.id, cat)!.label), niveau: displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF),
-          statut: niveau.status, dotations: niveau.trappings.map((r) => trappingRefLabel(r, cat)), augmentations: careerCharKeys(d, cat),
+          statut: niveau.status, dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
           competences: niveau.skills.map((a) => enVue('skills', a)), talents: niveau.talents.map((a) => enVue('talents', a)),
         },
       },
