@@ -27,9 +27,9 @@ const valeurs = (c: Choix | undefined) => (c?.valeurs ?? []).map((b) => [b.libel
 const boutons = (e: Entite | undefined) => (e?.elements ?? []).filter((x): x is Bouton => x.type === 'bouton');
 
 describe('les zones du Compendium', () => {
-  it('la liste et ses facettes : chaque entrée offerte et le sigle de son livre, chaque valeur et son compte, la plus fournie d’abord', () => {
+  it('la liste et ses facettes : chaque entrée offerte dans l’ordre alphabétique et le sigle de son livre, chaque valeur et son compte, la plus fournie d’abord', () => {
     const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }));
-    expect(valeurs(z['compendium.liste'][0])).toEqual([['Calibrage', 'LDT'], ['Arrimage', 'LDT'], ['Marchandage', 'AL']]);
+    expect(valeurs(z['compendium.liste'][0])).toEqual([['Arrimage', 'LDT'], ['Calibrage', 'LDT'], ['Marchandage', 'AL']]);
     expect(valeurs(z['compendium.recherche'].find((e): e is Choix => e.id === 'facette/book'))).toEqual([['LDT', '2'], ['AL', '1']]);
   });
 
