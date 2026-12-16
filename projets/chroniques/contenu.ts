@@ -125,10 +125,10 @@ const PROFILS: ProfilsDeCompagnie<typeof LIVRE> = {
   'cercle-de-la-couronne-rouge': profil(CULTE, [...recrues(1, 'guerrier-de-tzeentch'), ...recrues(1, 'eclaireur'), ...creatures(2, 'mutant')]),
 };
 
-/** Les rythmes de levée, en jours, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les
+/** Les rythmes de levée, en semaines du calendrier, par genre de profil : les pillards (`PILLARD`) chaque semaine, les gardiens et les
  *  traqueurs (`GARDIEN`, `TRAQUEUR`) chaque quinzaine, les cultes (`CULTE`) toutes les trois semaines. Valeur d'adaptation
  *  MyEdO/game#5959 */
-const RYTHME = { pillard: 7, gardien: 14, culte: 21 } as const;
+const RYTHME = { pillard: { semaines: 1 }, gardien: { semaines: 2 }, culte: { semaines: 3 } } as const;
 
 /** La levée de chaque faction qui a des compagnies de départ, sous le profil de celles-ci, au plafond de ses compagnies de
  *  départ plus une. Valeur d'adaptation MyEdO/game#5959 */

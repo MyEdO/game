@@ -4,7 +4,7 @@
  * (`heros4e`) et le jeu de leurs achats en Partie.
  */
 import { expect } from 'vitest';
-import { ameliorer, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
+import { ameliorer, identiteDuProfil, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
 import { JEU_DU_ROGUELITE, libelleDEspece, offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
@@ -24,10 +24,10 @@ export function recrue5e(xp: number): { e: PartieDuRoguelite; h: Heros } {
 }
 
 function optionsDuHeros4e(carriere: string, graine: number) {
-  const p = PROFILS.find((x) => x.id === carriere)!;
+  const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' }));
   return {
-    idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: p.identite.talent,
-    ...(p.identite.sortsMineurs ? { pettySpells: [...p.identite.sortsMineurs] } : {}),
+    idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: identite.talent,
+    ...(identite.sortsMineurs ? { pettySpells: [...identite.sortsMineurs] } : {}),
   };
 }
 

@@ -265,6 +265,15 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/canari"
           node scripts/ops/fermetures-non-citees.mjs 2>&1 | tee "$RUNNER_TEMP/canari/fermetures.md"
+      # Le critère d'acceptation de la tranche de Lustrie (`projets/lustrie/mesure.ts`), sous ses graines et son horizon par
+      # défaut : son tableau, ligne par ligne, est recollé au commentaire.
+      - name: Mesure de la tranche de Lustrie
+        id: lustrie-mesure
+        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/canari"
+          npm run lustrie:mesure 2>&1 | tee "$RUNNER_TEMP/canari/lustrie-mesure.md"
 
       # VERDICT AGRÉGÉ : la seule place où `continue-on-error` se paie — le rapport est posté et le
       # job rougit si une mesure est rouge. `RESULTATS` nomme CHAQUE step de mesure : un step sans
@@ -305,6 +314,7 @@ jobs:
             arbre-inchange=${{ steps.arbre-inchange.outcome }}
             audit-stock=${{ steps.audit-stock.outcome }}
             fermetures=${{ steps.fermetures.outcome }}
+            lustrie-mesure=${{ steps.lustrie-mesure.outcome }}
         run: |
           ROUGES="$(printf '%s\n' "$RESULTATS" | grep -E '=(failure|cancelled)$' || true)"
           SKIPPES="$(printf '%s\n' "$RESULTATS" | grep -E '=skipped$' || true)"

@@ -45,6 +45,7 @@
     "ubersreik:construire": "node projets/ubersreik/construire.mjs",
     "lustrie:construire": "node projets/lustrie/construire.mjs",
     "roguelite:recette": "node projets/roguelite/recette/lot.mjs",
+    "lustrie:mesure": "node scripts/lancer-local.mjs tsx -- tsx projets/lustrie/mesure.ts",
     "lustrie:recette": "node projets/lustrie/recette/lot.mjs",
     "jeu-de-role:construire": "node hotes/godot/construire.mjs --pont-seul --entree projets/jeu-de-role/godot.ts",
     "jeu-de-role:ouvrir": "node hotes/godot/construire.mjs --ouvrir --entree projets/jeu-de-role/godot.ts",

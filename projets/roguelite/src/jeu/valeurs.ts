@@ -6,6 +6,9 @@
 import {
   nomDeTalent,
   COMPETENCES_DU_COMBAT,
+  type Catalogue,
+  type Coeur,
+  coeurDeLaPartie,
   type Combatant,
   type Epreuve,
   type Identite,
@@ -150,6 +153,8 @@ export interface Profil {
   possessionsDeCarriere?: readonly number[];
   voie?: Pick<Voie, 'talent' | 'spec'>;
   dieux?: readonly string[];
+  /** MyEdO/game#4947 */
+  parCoeur?: Partial<Record<Coeur, { identite: Identite; devise?: string }>>;
 }
 
 /** Les emplacements « (Au choix) » de Corps à corps et de Projectiles désignés à la recrue, valeur d'adaptation par
@@ -162,41 +167,54 @@ const college = (id: string, relais: number, domaine: string, devise: string): P
 const MAGIE_MINEURE: Identite = { talent: { id: 'magie-mineure' }, sortsMineurs: SORTS_MINEURS };
 
 export const PROFILS: readonly Profil[] = [
-  { id: 'soldat', relais: 0, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'armes-d-hast'), tir(2, 'arc')] }, devise: 'Tient la ligne. Guerrier né.' },
+  { id: 'soldat', relais: 0, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'armes-d-hast'), tir(2, 'arc')] }, devise: 'Tient la ligne. Guerrier né.',
+    parCoeur: { '5e': { identite: { talent: { id: 'guerrier-ne' }, designations: [cac(1, 'armes-d-hast'), tir(1, 'arc')] } } } },
   { id: 'chasseur', relais: 0, niveau: 1, role: 'tireur', identite: { talent: { id: 'dur-a-cuire' } }, devise: 'Tire de loin, encaisse de près. Dur à cuire.' },
-  { id: 'ratier', relais: 0, niveau: 1, role: 'eclaireur', identite: { talent: { id: 'coup-puissant' }, designations: [{ niveau: 1, id: 'discretion', spec: 'souterrains' }] }, devise: 'Fouille les caves, frappe fort. Coup puissant.' },
+  { id: 'ratier', relais: 0, niveau: 1, role: 'eclaireur', identite: { talent: { id: 'coup-puissant' }, designations: [{ niveau: 1, id: 'discretion', spec: 'souterrains' }] }, devise: 'Fouille les caves, frappe fort. Coup puissant.',
+    parCoeur: { '5e': { identite: { talent: { id: 'combattant-en-espace-clos' } }, devise: 'Fouille les caves, frappe fort. Combattant en espace clos.' } } },
   { id: 'nonne', relais: 0, niveau: 1, role: 'soigneur', identite: { talent: { id: 'beni', spec: 'shallya' }, designations: [cac(2, 'base')] }, devise: 'Soigne et protège. Bénie de Shallya.',
     voie: { talent: 'invocation', spec: 'shallya' } },
   college('pyromancien', 0, 'feu', 'Le Collège Flamboyant. Magie mineure.'),
   college('hierophante', 0, 'lumiere', 'Le Collège Lumineux. Magie mineure.'),
   { id: 'tueur', relais: 1, niveau: 1, role: 'front', identite: { talent: { id: 'tueur' } }, devise: 'Cherche une mort glorieuse. Tueur.' },
-  { id: 'repurgateur', relais: 1, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'determine' }, designations: [tir(2, 'poudre-noire')] }, devise: 'Traque l’hérétique. Déterminé.' },
+  { id: 'repurgateur', relais: 1, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'determine' }, designations: [tir(2, 'poudre-noire')] }, devise: 'Traque l’hérétique. Déterminé.',
+    parCoeur: { '5e': { identite: { talent: { id: 'menacant' }, designations: [tir(2, 'poudre-noire')] }, devise: 'Traque l’hérétique. Menaçant.' } } },
   { id: 'medecin', relais: 1, niveau: 2, possessionsDeCarriere: [2], role: 'soigneur', identite: { talent: { id: 'pansement-de-fortune' } }, devise: 'Recoud les plaies, tranche le mal. Pansement de fortune.' },
   { id: 'voleur', relais: 1, niveau: 2, possessionsDeCarriere: [2], role: 'eclaireur', identite: { talent: { id: 'chat-de-gouttiere' } }, devise: 'Passe sans bruit par les toits. Chat de gouttière.' },
   college('druide', 1, 'vie', 'Le Collège de Jade. Magie mineure.'),
   college('chamane', 1, 'bete', 'Le Collège d’Ambre. Magie mineure.'),
-  { id: 'joueur-d-epee', relais: 2, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'parade')] }, devise: 'Le zweihänder des Carroburg. Guerrier né.' },
+  { id: 'joueur-d-epee', relais: 2, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'parade')] }, devise: 'Le zweihänder des Carroburg. Guerrier né.',
+    parCoeur: { '5e': { identite: { talent: { id: 'guerrier-ne' } } } } },
   { id: 'duelliste', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'battement' }, designations: [cac(1, 'escrime'), cac(4, 'deux-mains')] }, devise: 'Bat le fer adverse. Battement.' },
   { id: 'chasseur-de-primes', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'frappe-assommante' } }, devise: 'Vivant, de préférence. Frappe assommante.' },
   // careerLevels.json l.11637
-  { id: 'ingenieur', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'artilleur' } }, devise: 'La poudre et la mécanique. Artilleur.' },
+  { id: 'ingenieur', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'artilleur' } }, devise: 'La poudre et la mécanique. Artilleur.',
+    parCoeur: { '5e': { identite: { talent: { id: 'bricoleur' } }, devise: 'La poudre et la mécanique. Bricoleur.' } } },
   { id: 'pretre-guerrier', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'beni' }, designations: [cac(1, 'base'), cac(2, 'deux-mains'), tir(2, 'arbalete')] }, devise: 'L’arme et la foi. Béni.', dieux: ['sigmar', 'ulric', 'myrmidia'] },
   college('alchimiste', 2, 'metal', 'Le Collège Doré. Magie mineure.'),
   college('spirite', 2, 'mort', 'Le Collège d’Améthyste. Magie mineure.'),
 ];
 /** Le dieu d'un héros : son culte (`priestCult`). */
 export const dieuDe = (c: Combatant): string | undefined => priestCult(c);
-/** La voie de lanceur de la carrière `carriere` ; celle d'une carrière à dieu tiré suit le dieu du héros `c`. Ses sorts
- *  sont ceux que la voie ouvre au plan de carrière (`sortsDuPlan`). */
-export const voieDe = (carriere: string | undefined, c: Combatant): Voie | undefined => {
-  const p = profil(carriere);
+/** La voie de lanceur de la carrière `carriere` sous l'édition de `cat` (`profil`) ; celle d'une carrière à dieu tiré
+ *  suit le dieu du héros `c`. Ses sorts sont ceux que la voie ouvre au plan de carrière (`sortsDuPlan`). */
+export const voieDe = (carriere: string | undefined, c: Combatant, cat: Catalogue): Voie | undefined => {
+  const p = profil(carriere, cat);
   const dieu = p?.dieux ? dieuDe(c) : undefined;
   const v = dieu ? { talent: 'invocation' as const, spec: dieu } : p?.voie;
-  return p && v && { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }), sorts: sortsDuPlan(p.id, v.talent, v.spec) };
+  return p && v && carriere ? { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }), sorts: sortsDuPlan({ career: carriere, planDeCarriere: p.id }, v.talent, v.spec, cat) } : undefined;
 };
-export const deviseDe = (carriere: string | undefined): string => profil(carriere)?.devise ?? '';
+/** L'identité et la devise du profil `p` sous le cœur de `cat` (`Profil.parCoeur`). */
+export const identiteDuProfil = (p: Profil, cat: Catalogue): { identite: Identite; devise: string } => {
+  const propre = p.parCoeur?.[coeurDeLaPartie(cat)];
+  return { identite: propre?.identite ?? p.identite, devise: propre?.devise ?? p.devise };
+};
+export const deviseDe = (carriere: string | undefined, cat: Catalogue): string => {
+  const p = profil(carriere, cat);
+  return p ? identiteDuProfil(p, cat).devise : '';
+};
 /** Le rôle d'une carrière, s'il est au roster (`PROFILS`). */
-export const roleDe = (carriere: string | undefined): Role | undefined => profil(carriere)?.role;
+export const roleDe = (carriere: string | undefined, cat: Catalogue): Role | undefined => profil(carriere, cat)?.role;
 
 /** La prière utilitaire d'un Béni entre deux salles, une fois par expédition. */
 export const PRIERE_DE_SOIN = 'benediction-de-guerison';

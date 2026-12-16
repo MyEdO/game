@@ -493,6 +493,12 @@ describe('validation des étapes', () => {
 });
 
 describe('buildHero — bout en bout', () => {
+  it('des paliers d’espèce incomplets se lisent aux défauts de la liste, comme le remplissage (LDB 05 l.484)', () => {
+    const d = readyDraft();
+    const defauts = speciesSkillDefaults(draftSpecies(d, cat)!, undefined, undefined, cat);
+    const hero = buildHero({ ...d, speciesPlus5: defauts.plus3, speciesPlus3: [] }, idsDeTest, 'h-paliers', cat);
+    expect(hero.skills).toEqual(buildHero(d, idsDeTest, 'h-paliers', cat).skills);
+  });
   it('l’apparence du brouillon passe au héros d’un seul tenant, et (c) draftFromHero la restitue', () => {
     const d = readyDraft();
     const apparence = { sex: 'F' as const };

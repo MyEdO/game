@@ -20,7 +20,7 @@ export {
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
-export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
+export { etatInitialDuJeu, initialNet, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
   effectifDeLaCompagnie,
@@ -261,11 +261,8 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export type { Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
-  effacerLesSurcharges,
   memesRegles,
   refusDesSurcharges,
-  surchargerUneSaisie,
-  surchargesHorsPartie,
   type OptionalRule,
   type RegleOptionnelleId,
   type RuleValue,
@@ -819,7 +816,7 @@ export {
   type StepId,
 } from './creation/brouillon';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
-export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
+export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {
   acquisDuBrouillon,
@@ -898,6 +895,7 @@ export {
 } from './persistance/bibliotheque';
 export {
   CADRE,
+  dansLaRegion,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
@@ -909,11 +907,12 @@ export {
   parseSceneDeProjet,
   placeById,
   placeServices,
+  regionDe,
   type ProjectDoc,
   type ReposDAuberge,
   type WorldMap,
 } from './worldMap';
-export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export { niveauDe } from './developpement';
 export { refusDeConsommer } from './consumableFlow';

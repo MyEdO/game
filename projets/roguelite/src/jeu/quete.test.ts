@@ -1,5 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { drapeauDuBoss, poserLesReglesDuRoguelite } from '../noyau';
+import { describe, expect, it } from 'vitest';
+import { drapeauDuBoss } from '../noyau';
 import {
   acheterUneProvision,
   agirDansLaSalle,
@@ -22,8 +22,6 @@ import {
   type PartieDuRoguelite,
 } from './index';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 const quete = (e: PartieDuRoguelite) => etapeCourante(e)?.id ?? null;
 const groupe = (e: PartieDuRoguelite) => e.roster.filter(disponible).slice(0, TAILLE_DU_GROUPE).map((h) => h.c.id);

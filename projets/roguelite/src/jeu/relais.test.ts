@@ -1,13 +1,13 @@
 import { projeterLesEtats } from '../../../../src/engine/conditions';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice, enCouronnes, etablissementResolu,
   nouvellePartie, palierSuivant, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, refusDesLarmes, rentrer, SEMAINE_DE_REPOS,
-  TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type PartieDuRoguelite,
+  TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type Coeur, type PartieDuRoguelite,
 } from './index';
 import {
   articleDuCatalogue, aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
-  poserLesReglesDuRoguelite, saitSoigner, SORTES_DU_HAMEAU, toBrass, TROPHEE,
+  saitSoigner, SORTES_DU_HAMEAU, toBrass, TROPHEE,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
 import { jouerDesGestes } from './outils';
@@ -19,11 +19,9 @@ import { t } from '../../../../src/i18n';
 import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques, reserveDuHeros } from '../../../../src/noyau';
 import { humanizeRefus } from '../noyau';
 
-beforeAll(() => poserLesReglesDuRoguelite());
-
-/** Une partie riche dont le quatrième héros est blessé. */
-function avecUnBlesse(graine: number): { e: PartieDuRoguelite; id: string } {
-  const e = nouvellePartie(graine);
+/** Une partie riche, sous le cœur `coeur` (absent : celui du jeu), dont le quatrième héros est blessé. */
+function avecUnBlesse(graine: number, coeur?: Coeur): { e: PartieDuRoguelite; id: string } {
+  const e = nouvellePartie(graine, coeur);
   poserLaBourse(e, 1000);
   const h = e.roster[3];
   h.c.wounds.current = 1;
@@ -111,8 +109,8 @@ describe('l’Auberge relais', () => {
     } finally { e.session.partie.fermer(); }
   });
 
-  it('nourrit les candidats à minuit et les soigne à l’aube, même si l’un rejoint la compagnie entre les deux', () => {
-    const e = nouvellePartie(7);
+  it('sous la 4e, nourrit les candidats à minuit et les soigne à l’aube, même si l’un rejoint la compagnie entre les deux', () => {
+    const e = nouvellePartie(7, '4e');
     try {
       const candidats = e.candidats.slice(0, 2).map(({ c }) => {
         c.hunger = { days: 1, tests: 0, failures: 0 };
@@ -296,9 +294,9 @@ describe('le renvoi au relais', () => {
 });
 
 describe('le soin de l’hospice', () => {
-  /** Une partie riche, l'hospice au palier `palier`, le quatrième héros à `pb` Blessures. */
+  /** Une partie riche sous la 4e, l'hospice au palier `palier`, le quatrième héros à `pb` Blessures. LDB 18 l.34 */
   function aLHospice(palier: number, pb: number, graine = 4): { e: PartieDuRoguelite; id: string } {
-    const { e, id } = avecUnBlesse(graine);
+    const { e, id } = avecUnBlesse(graine, '4e');
     poserLesTrophees(e, 10);
     for (let p = 0; p < palier; p++) expect(ameliorer(e, 'hospice')).toBeNull();
     poserLaBourse(e, 1000);
@@ -368,7 +366,7 @@ describe('le soin de l’hospice', () => {
   }
 
   it('le chirurgien mène l’opération jusqu’à la plaie réparée, puis arrête l’Hémorragie qui reste', () => {
-    const { e, id, refus } = operer(2, 2);
+    const { e, id, refus } = operer(2, 1);
     try {
       expect(refus).toBeNull();
       const opere = e.heros(id)!.c;

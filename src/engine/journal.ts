@@ -175,7 +175,9 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance), la
  *  dissolution d'une compagnie sans membre vivant, où elle se tenait (`OuDuFait`), la levée d'une compagnie à son lieu, la
  *  clôture du tour. MyEdO/game#5959. `origine` : rang de l'entrée du fait antérieur (`EtatDeJeu.faitsDuTour`), l'ordre
- *  d'un départ, le départ d'une arrivée, la rencontre d'une issue. MyEdO/game#7008 */
+ *  d'un départ, le départ d'une arrivée, la rencontre d'une issue. MyEdO/game#7008. Le solde d'un objectif (`objectif`,
+ *  son id et son texte) de son porteur (absent : la partie) : rempli, ce qu'il a reçu en sous de cuivre (`paye`) et s'il
+ *  a reçu son montant au solde en entier (`enEntier`) ; ou échoué. MyEdO/game#7017 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
@@ -187,6 +189,8 @@ export type FaitDuTour = { numero: number } & (
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)
   | { genre: 'levee'; compagnie: Designe; lieu: Designe }
   | { genre: 'cloture' }
+  | { genre: 'objectif-rempli'; porteur?: Designe; objectif: Designe; paye: number; enEntier: boolean }
+  | { genre: 'objectif-echoue'; porteur?: Designe; objectif: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

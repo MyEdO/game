@@ -8,6 +8,7 @@ import {
   placeById,
   snapshotSave,
   type BuiltinCampaign,
+  type Coeur,
   type EntreeDuJournal,
   type FaitApplique,
   type SaveGame,
@@ -20,9 +21,9 @@ import { jouerLeTourDeCampagne, type RencontreJouee, type TourJoue } from './tou
 
 /** La partie d'un jeu de campagne, telle que sa page la joue. */
 export interface PartieDeCampagne {
-  /** Une partie neuve aux dés de la graine `graine`, sur la carte du paquet, ses scènes et ses compagnies de départ,
-   *  ouverte à l'écran de campagne au tour 1. */
-  ouvrir(graine: number): PartieAuGroupe;
+  /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
+   *  du paquet, ses scènes et ses compagnies de départ, ouverte à l'écran de campagne au tour 1. */
+  ouvrir(graine: number, coeur?: Coeur): PartieAuGroupe;
   /** La sauvegarde de la partie `o`, datée de `date`. */
   sauver(o: PartieAuGroupe, date: string): SaveGame;
   /** La partie de la sauvegarde `save`, rouverte aux dés et sur la carte que la sauvegarde a gardés. */
@@ -39,10 +40,10 @@ const sansPersistance = (): void => {};
 /** La partie du jeu `contenu` sur la carte de sa campagne `campagne`. */
 export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>): PartieDeCampagne {
   return {
-    ouvrir: (graine) => {
+    ouvrir: (graine, coeur) => {
       const { id, scenes, worldMap, narratif } = paquetDuJeu(campagne);
       const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif, projet: { id } };
-      return ouvrirAuGroupe(entreesDuJeu(graine, contenu.composition.regles), contenu, sansPersistance, 0, { campaignDoc, worldMap, screen: 'campaign' });
+      return ouvrirAuGroupe(entreesDuJeu(graine, contenu.composition.regles, coeur), contenu, sansPersistance, 0, { campaignDoc, worldMap, screen: 'campaign' });
     },
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
     recharger: (save) => rouvrirLaSauvegarde(save, contenu, sansPersistance),

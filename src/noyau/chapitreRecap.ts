@@ -11,7 +11,7 @@ import { evalCondition } from '../engine/flowCore';
 import type { RecapLine } from './recapLine';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { Objective } from './etat';
+import { objectifsDeLaPartie, type Objective } from './etat';
 import { condCtx } from './bourseFlow';
 import { visiblePlaces } from './worldMap';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -95,7 +95,7 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
     pendingChapterRecap: deriveChapterRecap({
       cloture,
       depuis: s.chapitreDepuis,
-      objectifsSoldes: s.objectifsSoldes,
+      objectifsSoldes: objectifsDeLaPartie(s.objectifsSoldes).filter((o) => o.issue === undefined),
       party: s.party,
       lieux,
     }),
@@ -104,13 +104,17 @@ export function armChapterRecapIfDue(get: Get, set: SetFn): void {
 
 /** Les validations du cadre de campagne, gestes de l'HÔTE (`validation: 'hote'`, #717) : « Prendre la route » ferme
  *  l'ouverture et BORNE le chapitre (instantané PX/vivants/date) ; « Terminer la séance » termine la séance que le récap
- *  a ouverte (`terminerLaSeance`), ferme le récap, consomme la clôture et re-borne le chapitre suivant. */
+ *  a ouverte (`terminerLaSeance`), ferme le récap, vide l'archive des soldes de la partie (`objectifsDeLaPartie`), ceux
+ *  d'un porteur restant, consomme la clôture et re-borne le chapitre suivant. MyEdO/game#7017 */
 export function validationsDuChapitre(get: Get, set: SetFn) {
   return {
     ouverture: () => set((s) => ({ pendingOuverture: null, chapitreDepuis: snapshotChapitre(s.party, s.gameTime) })),
     finDeChapitre: () => {
       terminerLaSeance(get, set);
-      set((s) => ({ pendingChapterRecap: null, objectifsSoldes: [], chapitreDepuis: snapshotChapitre(s.party, s.gameTime), clotureConsommee: true }));
+      set((s) => {
+        const montres = objectifsDeLaPartie(s.objectifsSoldes);
+        return { pendingChapterRecap: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !montres.includes(o)), chapitreDepuis: snapshotChapitre(s.party, s.gameTime), clotureConsommee: true };
+      });
     },
   } satisfies Partial<ValidationsDeFenetre>;
 }

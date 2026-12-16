@@ -29,6 +29,7 @@ import { coeurSchema } from '../data/schemas/grammaire/valeurs';
 import { avecCout, bouton, choix, jauge, ligne, puce, type Bouton, type Choix, type Entite, type Ligne, type Portrait, type Puce } from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
+import { valider } from './partie';
 
 /**
  * @contrat Vue
@@ -155,4 +156,14 @@ export function zonesDeLaPartie(
 export function boutonDuRoster(z: Pick<ZonesDeLaPartie, 'groupe.roster' | 'groupe.import'>, roster: unknown): Bouton | undefined {
   const joue = { roster };
   return [...z['groupe.import'], ...z['groupe.roster'].flatMap((e) => e.elements.filter((x): x is Bouton => x.type === 'bouton'))].find((b) => memeJsonCanonique(b.jeu, joue));
+}
+
+/** Ce que la valeur `coeur` de la zone `groupe.coeur` de la partie neuve `etat` demande : la graine des brouillons à
+ *  laquelle la rouvrir sous ce cœur, le refus de la valeur, ou `null` quand la partie l'a déjà ; erreur de validation
+ *  sur une valeur que la zone n'offre pas (la partie en cours ne l'offre plus). L'appelant ferme et rouvre. #7000 */
+export function coeurARouvrir(etat: Parameters<typeof zonesDeLaPartie>[0] & Pick<Partie, 'suiteDesBrouillons'>, coeur: unknown): { graine: number } | { refus: string } | null {
+  const b = zonesDeLaPartie(etat, null, [])['groupe.coeur'].flatMap((c) => c.valeurs).find((v) => 'coeur' in v.jeu && v.jeu.coeur === coeur);
+  valider(b, 'coeur : coeur, une valeur de la zone groupe.coeur que l’écran offre');
+  if (b!.refus) return { refus: b!.refus };
+  return b!.presse ? null : { graine: etat.suiteDesBrouillons.graine };
 }
