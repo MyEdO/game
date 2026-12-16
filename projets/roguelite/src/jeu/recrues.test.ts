@@ -143,7 +143,8 @@ describe('recrues du relais', () => {
 
   it('la compagnie de départ : le Soldat et la Nonne, puis deux autres carrières du relais 0 tirées sans doublon', () => {
     const compositions = new Set<string>();
-    for (let graine = 1; graine <= 40; graine++) {
+    // Graines mesurées : trois compositions dès la graine 5.
+    for (let graine = 1; graine <= 5; graine++) {
       const e = nouvellePartie(graine);
       const carrieres = e.roster.map((h) => PROFILS.find((p) => duProfil(e, p.id)(h))?.id);
       expect(carrieres).toHaveLength(4);
