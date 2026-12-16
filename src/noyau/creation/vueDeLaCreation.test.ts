@@ -472,6 +472,31 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     }
   });
 
+  it('chaque couleur des yeux du choix, la seconde comprise, porte sa plage au dé du tableau ; « une seule couleur » aucune (LDB 05 l.703, l.742-754)', () => {
+    const de = deDuTableauDeCouleur('eyes', cat);
+    let secondes = 0;
+    for (const sp of species) {
+      const rangees = documentDeRace(sp.refChar, cat).eyes.entries;
+      const plagesDe = (d: CreatorDraft, id: string) => options(rubrique(rubriquesDeLaPage(d, 'details', undefined, cat), id)).map((o) => {
+        if (o.geste.geste !== 'couleurDesYeux' || o.geste.args[1] === null) return [o.genre, null];
+        const r = rangees.find((x) => x.id === o.geste.args[1])!;
+        return [o.genre, o.genre === 'nom' ? o.plage : undefined, { de, min: r.min, max: r.max }];
+      });
+      const d = withSpecies(newDraft(7, cat), sp.id);
+      const premieres = plagesDe(d, 'choixYeux');
+      expect(premieres.length, sp.id).toBeGreaterThan(0);
+      for (const [, plage, attendue] of premieres) expect(plage, sp.id).toEqual(attendue);
+      const g = options(rubrique(rubriquesDeLaPage(d, 'details', undefined, cat), 'choixYeux'))[0].geste;
+      const avecLaPremiere = apresLeGeste(d, g, cat);
+      if (!rubriquesDeLaPage(avecLaPremiere, 'details', undefined, cat).some((r) => r.id === 'choixSecondeCouleur')) continue;
+      secondes++;
+      const [seule, ...couleurs] = plagesDe(avecLaPremiere, 'choixSecondeCouleur');
+      expect(seule, sp.id).toEqual(['uneSeuleCouleur', null]);
+      for (const [, plage, attendue] of couleurs) expect(plage, sp.id).toEqual(attendue);
+    }
+    expect(secondes, 'une race au moins tire deux couleurs').toBeGreaterThan(0);
+  });
+
   it('la race tirée porte le gain du tirage gardé, gardée ou non ; aucune autre, ni avant le jet (LDB 04 l.91 ; CRB 006 l.7)', () => {
     const avecGain = (x: CreatorDraft) => options(rubrique(rubriquesDeLaPage(x, 'species', undefined, cat), 'famille'))
       .flatMap((o) => (o.genre === 'nom' && o.gain ? [[o.choisie, o.gain]] : []));
