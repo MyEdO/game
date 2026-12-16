@@ -16,7 +16,7 @@ function article(b: Bouton, d: DessinsDeLHote, sens: 'achat' | 'vente' | 'retrai
   const libelle = esc([action + ' · ' + b.libelle, b.refus ?? b.detail].filter(Boolean).join(' · '));
   return ligneDeListe({
     marque: puce(b.presse ? d.icone('interface/fait') : undefined),
-    nom: esc(b.libelle), choisie: b.presse, refusee: !!b.refus,
+    nom: esc(b.libelle), choisie: b.presse, refus: b.refus,
     precision: esc(b.refus ?? b.detail ?? ''),
     fin: rond(d.icone(retirer ? 'interface/retirer' : 'interface/ajouter'), libelle,
       gesteDuBouton(b) + ' aria-pressed="' + b.presse + '"', 'petit', { ferme: b.refus !== null }),

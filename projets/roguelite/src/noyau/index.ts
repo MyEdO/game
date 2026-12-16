@@ -90,6 +90,8 @@ export * from './livre';
 export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
 export type { RencontreClose } from '../../../../src/hote/rencontre';
 export { redigerLEntree, texteDeLEtat } from '../../../../src/hote/journal';
+export { renvoyable } from '../../../../src/noyau';
+export { apercuDuRenvoyable } from '../../../../src/hote/ficheDePnj';
 export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 
 export { AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, retirerLaSauvegarde } from '../../../../src/hote/sauvegardes';

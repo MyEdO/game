@@ -8515,5 +8515,30 @@
       "page": 132,
       "note": "DSLF 124 l.28"
     }
+  },
+  {
+    "id": "ambition-en-etapes",
+    "type": "regles",
+    "label": "Accomplir son Ambition",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "017",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "achieving-your-ambitions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "53964d1aa7cd588b"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 41,
+      "note": "CRB 017 l.23, l.25"
+    },
+    "maison": "Le livre confie au MJ le jugement du progrès réel (CRB 017 l.23) ; sans MJ, le jeu le constate sur une Ambition découpée en étapes : une étape soldée dans la séance vaut progrès réel, la dernière étape soldée vaut accomplissement, et la séance qui solde la dernière paie les deux récompenses « additional », 50 + 250 PX (décision D7 de MyEdO/game#7019, 2026-12-16)."
   }
 ]

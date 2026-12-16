@@ -7,7 +7,7 @@ import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
 import { cibleDeFeuilleSchema, type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { memeCleDObjectif, objectifsDeLaPartie, type EtatDeJeu, type Jeu, type Objective } from './etat';
+import { memeCleDObjectif, objectifsDeLaPartie, type EtatDeJeu, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
@@ -90,7 +90,7 @@ import { ouvrirLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromGive, giveTrappingLabel, avecObjet, unitesDeLObjet, type TrappingResolver } from '../engine/items';
 import type { IdDeLigneDeButin } from './designations';
-import { documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { ambitionDuNarratif, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { revealClue, discreditClue } from './monde/clues';
 import { moraleBase } from '../engine/crewMorale';
 import {
@@ -282,8 +282,17 @@ import {
   refusAutreLieu,
   refusEnRoute,
   type CampsDeLaRencontre,
+  type PlaceDuHeros,
 } from './compagnies';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeNarration, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import {
+  campDuJet,
+  entreeDeConsequencePerdue,
+  entreeDeNarration,
+  entreeDeSansObjet,
+  ligneDeTexte,
+  type Designe,
+  type EntreeDuJournal,
+} from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -1678,7 +1687,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     conditions: () => {
       const s = get();
       const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
-      const cc = place ? ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, s.catalogue) : condCtx(get);
+      const cc = place ? ccDuHeros(s, place) : condCtx(get);
       return { ...cc, ...(sl !== undefined ? { sl } : {}), ...(maladresse ? { maladresse } : {}) };
     },
     avantDecision: vidange,
@@ -1804,6 +1813,13 @@ function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx, cat: Cata
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
 export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
+}
+
+/** Le contexte de Condition du héros de la place `place`, jugé sur lui seul (`ccDuTesteur`) sous le contexte de la
+ *  compagnie de sa place (`compagnieDeLaPlace`) : le Flow qu'il porte, l'étape d'Ambition qu'il porte. MyEdO/game#7012 ;
+ *  MyEdO/game#7019 */
+function ccDuHeros(s: EtatDeJeu & CatalogueDeLaPartie, place: PlaceDuHeros): ConditionCtx {
+  return ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, s.catalogue);
 }
 
 /**
@@ -2335,9 +2351,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(e.poseur ? { poseur: e.poseur.id } : {}),
         ...(e.montantAuSolde ? { montantAuSolde: Math.max(0, Math.round(valeurSansTirage(e.montantAuSolde.brass, referent(), catalogue))) } : {}),
       };
-      const objectif: Objective = { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie };
-      env.set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.objectifPose', { text: texte })));
+      poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie });
+    },
+  },
+  poserAmbition: {
+    group: 'Narration', label: libelleEffet('poserAmbition'), icon: 'outil-de-carte/depart',
+    make: () => ({ type: 'poserAmbition', ambitionId: '' }),
+    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    apply: (e, env) => {
+      // Toutes les étapes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`. MyEdO/game#7019
+      const heros = env.hero(e.heroId ?? env.porteurId);
+      const ambition = garanti(ambitionDuNarratif(env.get().campaignNarratif)(e.ambitionId), e.ambitionId, 'Ambition du narratif');
+      if (!heros) return;
+      for (const etape of [...ambition.etapes].reverse()) poserLObjectif(env, { id: etape.id, text: garanti(etape.desc, etape.id, 'texte de l’étape matérialisé'), quand: structuredClone(etape.quand), porteur: { heros: heros.id } });
     },
   },
   clearObjective: {
@@ -3320,9 +3346,24 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
   return differe;
 }
 
+/** ÉCRIVAIN UNIQUE de la pile des objectifs : pose `objectif` à sa clé (`memeCleDObjectif`), qu'il remplace et remonte en
+ *  fin de pile, et le dit au journal. Effets `setObjective` et `poserAmbition`. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 */
+function poserLObjectif(env: EffectEnv, objectif: Objective): void {
+  env.set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
+  env.get().ecrireAuJournal(ligneDeTexte(t('eff.objectifPose', { text: objectif.text })));
+}
+
+/** Le héros vivant qui porte l'objectif `o` porté par un héros placé (`placeDuHeros`) ; `undefined` mort, sans place ou
+ *  pour un autre porteur. MyEdO/game#7019 */
+const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
+  const heros = o.porteur && 'heros' in o.porteur ? placeDuHeros(s, o.porteur.heros)?.heros : undefined;
+  return heros && !heros.dead ? heros : undefined;
+};
+
 /** Solde `soldes`, atteints, ou échoués sous `echoue` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), une
  *  fois par clé (`memeCleDObjectif`), puis paie le `montantAuSolde` de chaque atteint : débité de la cotisation de son
- *  `poseur` (`cotisationDeLaCompagnie`) à hauteur de ce qu'elle a, crédité au premier membre vivant de son porteur ; sans
+ *  `poseur` (`cotisationDeLaCompagnie`) à hauteur de ce qu'elle a, crédité au héros porteur vivant (`herosVivantDuPorteur`), au
+ *  premier membre vivant de la compagnie porteuse ; sans
  *  poseur, crédité sans débit. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
  *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en ligne. Sans objectif soldé, l'état ne change pas.
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
@@ -3335,7 +3376,8 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
   }));
   for (const o of soldes) {
     const s = get();
-    const beneficiaire = echoue ? undefined : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
+    const beneficiaire = echoue ? undefined : o.porteur && 'heros' in o.porteur ? herosVivantDuPorteur(s, o)
+      : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
     const cotisation = o.poseur === undefined ? undefined : cotisationDeLaCompagnie(s, o.poseur);
     const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation))));
@@ -3345,19 +3387,37 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     }
     const tour = s.tourDeCampagne;
     const objectif = { id: o.id, nom: o.text };
-    const porteur = o.porteur ? { porteur: designeLaCompagnie(s, o.porteur.compagnie) } : {};
+    const porteur = o.porteur ? { porteur: 'compagnie' in o.porteur ? designeLaCompagnie(s, o.porteur.compagnie) : designeLeHerosPorteur(s, o.porteur.heros) } : {};
     if (!tour) get().ecrireAuJournal(ligneDeTexte(t(echoue ? 'eff.objectifEchoue' : 'eff.objectifAccompli', { text: o.text })));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }
       : { genre: 'objectif-rempli', numero: tour.numero, objectif, paye, enEntier: paye >= (o.montantAuSolde ?? 0), ...porteur } });
   }
 }
 
-/** Relit chaque objectif de la pile au contexte de son porteur (`conditionCtxDe`), dans l'ordre : son `quand` vrai, il est
- *  atteint ; son échéance passée, ou son porteur absent des compagnies, il échoue. #5213 ; MyEdO/game#7017 */
+/** Le héros `id` désigné au journal (`{ id, nom }`), son id pour nom s'il n'a plus de place. MyEdO/game#7019 */
+const designeLeHerosPorteur = (s: Jeu, id: string): Designe => {
+  const heros = placeDuHeros(s, id)?.heros;
+  return { id, nom: heros ? nomDe(heros) : id };
+};
+
+/** Relit chaque objectif de la pile au contexte de son porteur, dans l'ordre : son `quand` vrai, il est atteint ; son
+ *  échéance passée, ou son porteur absent, il échoue. Le contexte d'une compagnie est le sien (`conditionCtxDe`), celui
+ *  d'un héros le sien seul (`ccDuHeros`) ; une compagnie est absente hors des compagnies, un héros mort ou sans place.
+ *  #5213 ; MyEdO/game#7017 ; MyEdO/game#7019 */
 function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
   const etat = get();
-  const atteint = (o: Objective) => !!o.quand && evalCondition(o.quand, conditionCtxDe(etat, o.porteur?.compagnie), etat.catalogue);
-  const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || (o.porteur !== undefined && !compagnieParId(etat, o.porteur.compagnie));
+  const contexte = (p: PorteurDObjectif | undefined): ConditionCtx | undefined => {
+    if (p === undefined || 'compagnie' in p) return conditionCtxDe(etat, p?.compagnie);
+    const place = placeDuHeros(etat, p.heros);
+    return place && ccDuHeros(etat, place);
+  };
+  const present = (o: Objective) => o.porteur === undefined
+    || ('compagnie' in o.porteur ? !!compagnieParId(etat, o.porteur.compagnie) : !!herosVivantDuPorteur(etat, o));
+  const atteint = (o: Objective) => {
+    const cc = o.quand && contexte(o.porteur);
+    return !!o.quand && !!cc && evalCondition(o.quand, cc, etat.catalogue);
+  };
+  const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || !present(o);
   const atteints = etat.objectives.filter(atteint);
   solderLesObjectifs(get, set, atteints);
   solderLesObjectifs(get, set, etat.objectives.filter((o) => !atteints.includes(o) && echoue(o)), true);

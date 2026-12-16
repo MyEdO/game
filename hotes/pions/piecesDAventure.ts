@@ -80,7 +80,7 @@ export const chargeDuMembre = (porte: number, capacite: number, avertissement?: 
   mesure('Encombrement', `${porte} / ${capacite}`, Math.min(1, porte / Math.max(1, capacite)), avertissement);
 
 interface Provision {
-  icone: DessinDIcone; nom: string; apercu: ApercuDAventure; compte: number; cle: string; refus?: string | null;
+  icone: DessinDIcone; nom: string; apercu?: ApercuDAventure; compte: number; cle: string; refus?: string | null;
 }
 /** Les cases du sac sont consultables même quand elles ne proposent pas l'utilisation. */
 export function sacDuMembre(provisions: readonly Provision[], utilisateur?: string) {

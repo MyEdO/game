@@ -15,7 +15,7 @@ import { vignetteDeSalle, type Vignette } from './vignettesDAventure';
 export type { ApercuDAventure } from './renduDAventure';
 export type { Mesure } from './servicesDeCompagnie';
 export type { ConditionDuNiveau } from './ficheDAventure';
-export type ActionDuSac = Omit<ActionInterne, 'apercu'> & { apercu: ApercuDAventure };
+export type ActionDuSac = Omit<ActionInterne, 'apercu'> & { apercu?: ApercuDAventure };
 
 import { configurer, dessin, rendre, type ApercuDAventure, type Configuration, type Piece } from './renduDAventure';
 export type { Piece } from './renduDAventure';

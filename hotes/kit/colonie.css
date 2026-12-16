@@ -31,7 +31,7 @@
 .decision .plaque > div, .choix-du-groupe .plaque > div { min-height:32px; white-space:normal; }
 .choix-du-groupe { border:1px solid var(--trait-encre); margin:4px 0 10px; padding:10px; width:100%; min-width:0; display:grid; gap:6px; }
 .choix-du-groupe legend { font-weight:bold; padding-inline:5px; }
-.itineraire summary { cursor:pointer; padding:8px; text-align:center; color:var(--laiton); }
+.itineraire summary { padding:8px; text-align:center; color:var(--laiton); }
 
 @media (min-width:821px) {
   .escale .itineraire summary { display:none; }

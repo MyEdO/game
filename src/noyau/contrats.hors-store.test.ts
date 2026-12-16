@@ -27,6 +27,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { IdDeCompagnie } from './designations';
+import type { Objective } from './etat';
 import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -93,8 +94,9 @@ function ouvrir(): { banc: Banc; bande: IdDeCompagnie; autre: IdDeCompagnie } {
 }
 
 const bourse = (banc: Banc, id: string): number => toBrass(bourseOf(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros));
-const pile = (banc: Banc) => banc.getState().objectives.map((o) => [o.porteur?.compagnie ?? 'partie', o.id]);
-const archive = (banc: Banc) => banc.getState().objectifsSoldes.map((o) => [o.porteur?.compagnie ?? 'partie', o.id, o.issue ?? 'atteint']);
+const porteur = (o: Objective) => (o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : 'partie');
+const pile = (banc: Banc) => banc.getState().objectives.map((o) => [porteur(o), o.id]);
+const archive = (banc: Banc) => banc.getState().objectifsSoldes.map((o) => [porteur(o), o.id, o.issue ?? 'atteint']);
 const relire = (banc: Banc) => relireLesConditionsDEtat(banc.getState, banc.setState);
 const prendre = (banc: Banc, offre: string, compagnie?: IdDeCompagnie) => banc.getState().prendreLOffre(BUREAU, offre, compagnie);
 const refuse = (offre: string) => t('jouerAction.refus.offreAbsente', { action: offre });

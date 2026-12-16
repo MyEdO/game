@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Jeu, Ligne, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
+import { CADRES } from './ecran';
 import { brancherLesElements, type DessinsDeLHote } from './elements';
 import { parcoursParEtapes } from './parcours';
+import { installerLesSurvols } from './survols';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '', figurine: () => '',
@@ -208,6 +210,25 @@ describe('la création d’un héros au gabarit du kit', () => {
       .toEqual([['presse', 'tire/0', 'false', true], ['presse', 'tire/1', 'false', null]]);
   });
 
+  it('un Talent de carrière refusé dit son refus au survol : en bulle sans aperçu, au pied de son aperçu à la place de sa source (#7066)', () => {
+    installerLesSurvols((texte) => [document.createTextNode(texte)]);
+    const [bulle, apercu] = ['.bulle-du-jeu', '.apercu-du-jeu'].map((c) => [...document.querySelectorAll<HTMLElement>(c)].pop()!);
+    const z = zones('skills.talents', [choix('talentDeCarriere', [
+      bouton('talentDeCarriere/0', 'Infatigable', { presse: true, page: entite('talent', 'Infatigable', []) }),
+      bouton('talentDeCarriere/1', 'Vivacité', { refus: 'Maxi atteint', page: entite('talent', 'Vivacité', []) }),
+      bouton('talentDeCarriere/2', 'Perspicace', { refus: 'Maxi atteint', page: entite('talent', 'Perspicace', []), apercu: { nom: 'Perspicace', nature: 'Talent', texte: 'Vous lisez les gens.', pied: 'pied de l’aperçu' } }),
+    ])]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const page = poser(z, 'talentDeCarriere');
+    document.body.append(page);
+    const option = (id: string) => page.querySelector<HTMLElement>(`.ligne-de-liste[data-id="talentDeCarriere/${id}"]`)!;
+    option('1').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect([option('1').classList.contains('refusee'), bulle.hidden, bulle.textContent, apercu.hidden]).toEqual([true, false, 'Maxi atteint', true]);
+    option('2').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect([apercu.hidden, apercu.querySelector('.sous-titre')?.textContent, apercu.querySelector('.pied')?.textContent]).toEqual([false, 'Talent', 'Maxi atteint']);
+    page.remove();
+  });
+
   it('un Talent tiré pressé : sa ligne choisie ; au détail, sous son ruban, sa page et son utilisation, chaque valeur en pastille qui joue son geste, la retenue au laiton', () => {
     const tire = (i: number, nom: string): Puce => ({ ...puce(`tire/${i}`, nom), page: entite(`tire/${i}`, nom, [puce('de', 'd100', '15'), ligne('note', 'Humains'), ligne('texte/0', 'Un talent.')]) });
     const utilisation = { ...choix('utilisation/0', [bouton('utilisation/0/0', 'Peinture'), bouton('utilisation/0/1', 'Sculpture', { presse: true })]), libelle: 'Utilisation de Artiste' };
@@ -346,7 +367,9 @@ describe('la création d’un héros au gabarit du kit', () => {
     const jet: Jet = { type: 'jet', id: 'jets/0/0', ton: 'neutre', libelle: 'Race au d100', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null };
     const page = poser({ ...zones('chars', [METHODE]), 'fenetre.titre': [ligne('titre', 'Race')], 'fenetre.corps': [jet], 'fenetre.gestes': [lancer] });
     expect(page.querySelector('.parcours-par-etapes')!.hasAttribute('inert')).toBe(true);
-    const fenetre = page.querySelector<HTMLElement>('.scene-fixe > .epreuve-du-groupe [data-piece="fenetre"]')!;
+    const role = page.querySelector<HTMLElement>('.scene-fixe > .fenetre-au-role')!;
+    expect(role.dataset.rect).toBe(CADRES.fenetre.join(' '));
+    const fenetre = role.querySelector<HTMLElement>('[data-piece="fenetre"]')!;
     expect([fenetre.querySelector('.ruban')!.textContent, fenetre.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee')!.dataset.id]).toEqual(['Race', 'lancer']);
     expect(fenetre.closest('.parcours-par-etapes')).toBeNull();
     expect([page0().querySelector('.parcours-par-etapes')!.hasAttribute('inert'), page0().querySelector('[data-piece="fenetre"]')]).toEqual([false, null]);

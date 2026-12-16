@@ -7,8 +7,6 @@
 .volets-d-edition.avec-carte > .onglets .plaque > div { padding-inline: 7px; }
 .volets-d-edition [data-volet]:not([hidden]) { display: flex; flex-direction: column; gap: 6px; height: 100%; }
 .volets-d-edition [data-volet] > .defile { flex: 1; padding: 1px; }
-.volets-d-edition button:not(:disabled) { cursor: pointer; }
-.volets-d-edition button:disabled { cursor: not-allowed; }
 .volets-d-edition button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 .liste-du-volet { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
@@ -64,7 +62,7 @@
 .palette-d-edition > button:disabled { filter: grayscale(1); opacity: .63; }
 
 .calque-du-volet { margin-top: 6px; }
-.calque-du-volet > summary { cursor: pointer; color: var(--or); font: 13px/23px "Fell SC", serif; letter-spacing: .5px; }
+.calque-du-volet > summary { color: var(--or); font: 13px/23px "Fell SC", serif; letter-spacing: .5px; }
 @media (max-width: 899px) {
   .volets-d-edition > .fond, .volets-d-edition [data-volet]:not([hidden]) { height: auto; }
   .volets-d-edition [data-volet] > .defile { flex: auto; max-height: 330px; }

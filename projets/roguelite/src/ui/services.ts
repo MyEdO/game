@@ -7,7 +7,7 @@
  */
 import * as J from '../jeu';
 import {
-  deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
+  deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, toBrass, apercuDuRenvoyable, renvoyable,
   type IconId, type Money,
 } from '../noyau';
 import {
@@ -18,7 +18,7 @@ import {
 import { type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
-  achat, sejours, apercuDeProvision, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
+  achat, sejours, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
   iconeDArme, iconeDeProvision, portraitDeHeros, voieLisible,
 } from './pieces';
 
@@ -91,13 +91,16 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
   const candidats = e.candidats.map((c, i) => {
     const role = J.roleDe(c.c.career, e.etat.catalogue);
     const r = role && J.ROLES[role];
-    const p = J.profil(c.c.career, e.etat.catalogue);
-    const propre = p && J.identiteDuProfil(p, e.etat.catalogue).identite.talent.id;
-    const talent = talentsAcquis(c.c, e.etat.catalogue).find((t) => t.id === propre);
+    const cat = e.etat.catalogue;
+    const p = J.profil(c.c.career, cat);
+    const propre = p && J.identiteDuProfil(p, cat).identite.talent.id;
+    const talent = talentsAcquis(c.c, cat).find((t) => t.id === propre);
+    const v = voieLisible(c, cat);
     return carteDeRecrue({
-      portrait: portraitDeHeros(c, e.etat.catalogue, 'recrue'), nom: c.c.label, carriere: carriereDe(c, e.etat.catalogue), espece: c.espece,
-      role: r, devise: J.deviseDe(c.c.career, e.etat.catalogue), voie: voieLisible(c, e.etat.catalogue), blessures: c.c.wounds.max,
-      talent: talent && { nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id, e.etat.catalogue) },
+      portrait: portraitDeHeros(c, cat, 'recrue'), nom: c.c.label, carriere: carriereDe(c, cat), espece: c.espece, role: r, devise: J.deviseDe(c.c.career, cat),
+      voie: v && { signe: v.signe, nom: v.nom, apercu: apercuDuRenvoyable(renvoyable('talents', v.voie.talent, v.voie.nom, cat), cat, v.sorts || null) },
+      blessures: c.c.wounds.max,
+      talent: talent && { nom: talent.label, apercu: apercuDuRenvoyable(renvoyable('talents', talent.id, talent.label, cat), cat) },
       engager: achat({ verbe: 'Engager', prix: fromBrass(0), partie: e, ...gesteDuService({ action: 'recruter', rang: i }) }),
     });
   });
@@ -143,7 +146,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
   const tuile = (k: Emplacement, titre: string, porte: J.PieceDecrite | undefined, id: IconId, mesures: Mesure[], resume: string, vide: string) =>
     tuileDEquipement({
       cle: k, titre, ouvert: k === emplacement, nom: porte?.label ?? vide, icone: porte && id,
-      mesures, resume, qualites: porte && etiquettesDeQualites(porte.qualites), munitions: porte?.munitions,
+      mesures, resume, qualites: porte && etiquettesDeQualites(porte.qualites, e.etat.catalogue), munitions: porte?.munitions,
     });
   const tuileDArme = (k: J.Tenue, titre: string, vide: string) => {
     const x = p[k];
@@ -163,7 +166,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
   const offres = emplacement === 'armure'
     ? J.armuresEnVente(e, h).map((a) => carteDArticle({
       icone: 'objet/armure', nom: a.label, mesures: [...mesuresDArmure(a.pa), { nom: 'Enc.', valeur: a.enc }],
-      qualites: etiquettesDeQualites(a.qualites), surcharge: tropLourd(a.enc, p.armure?.enc),
+      qualites: etiquettesDeQualites(a.qualites, e.etat.catalogue), surcharge: tropLourd(a.enc, p.armure?.enc),
       acheter: achat({ verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'armure', id: h.c.id, cle: a.id }) }),
     }))
     : armes.map(({ a, m }) => {
@@ -171,7 +174,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
       return carteDArticle({
         icone: iconeDArme(a), nom: a.label, mesures: mesuresDArme(a, tenue), deuxMains: a.mains === 2 && emplacement !== 'tir',
         secondaire: p.secondaire?.label, maitrise: defaut && { mot: defaut.mot, bulle: `${defaut.bulle} : ${m.test}` },
-        qualites: etiquettesDeQualites(a.qualites), surcharge: tropLourd(a.enc, tenue?.enc),
+        qualites: etiquettesDeQualites(a.qualites, e.etat.catalogue), surcharge: tropLourd(a.enc, tenue?.enc),
         acheter: achat({
           verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'arme', id: h.c.id, cle: a.id }),
           refus: emplacement === 'secondaire' && deuxMains ? `${p.main!.label} prend les deux mains.` : undefined,
@@ -189,7 +192,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
 function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Article[]): Piece {
   const refus = J.sejourDit(h);
   return provisionsEnVente(vente.map((a) => ({
-    nom: a.label, icone: iconeDeProvision(a.id), apercu: apercuDeProvision(a.id),
+    nom: a.label, icone: iconeDeProvision(a.id), apercu: apercuDuRenvoyable(renvoyable('trappings', a.id, a.label, e.etat.catalogue), e.etat.catalogue),
     acheter: achat({ verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'provision', id: h.c.id, cle: a.id }), refus }),
   })));
 }
@@ -214,7 +217,7 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   });
   const test = `Test de Guérison des sœurs (${J.SOEUR_DE_L_HOSPICE.guerison})`;
   return {
-    type: 'soins', porteur: herosEnTete(h, e.etat.catalogue, 'soins'), etats: etats(h.c), sequelles: etiquettesDeSequelles(h.c),
+    type: 'soins', porteur: herosEnTete(h, e.etat.catalogue, 'soins'), etats: etats(h.c, e.etat.catalogue), sequelles: etiquettesDeSequelles(h.c),
     sejours: e.roster.some((x) => x.sejour) ? sejours(e) : undefined, remedes: provisions(e, h, J.provisionsEnVente(e)),
     soins: [
       soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragique', 'Hémorragie'), acte('munition-logee', 'Munition')] }),
