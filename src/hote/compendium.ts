@@ -58,6 +58,7 @@ import {
   type Formulaire,
   type Ligne,
   type Puce,
+  type ZoneDuKit,
 } from './elements';
 import { ErreurDeGeste, valider } from './partie';
 import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
@@ -71,7 +72,7 @@ import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire
  */
 export interface ZonesDuCompendium {
   /** « Précédent » et « Suivant » dans l'historique des entrées montrées, `{ geste: 'precedent' | 'suivant' }`, refusés à ses bords */
-  'compendium.historique': Bouton[];
+  'compendium.historique': ZoneDuKit<Bouton[]>;
   /**
    * chaque famille du Codex (`CODEX_GROUPS`) en choix, la consultée pressée, jouant `{ geste: 'famille', famille }`, son
    * nombre de catégories montrées en `detail` ; le formulaire du filtre de l'Index, `{ type: 'index', args: [terme] }` ;
