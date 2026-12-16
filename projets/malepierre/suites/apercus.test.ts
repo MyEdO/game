@@ -9,6 +9,7 @@ import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { SANS_COMPLEMENT, termeDuCodex } from '../../../src/hote/ficheDePnj';
 import type { Stockage } from '../../../src/lib/stockage';
 import { ficheDuHeros } from '../../../hotes/kit/fiche';
+import { MONTREE } from '../../../hotes/kit/survols';
 import { ficheEnHtml } from '../../../hotes/pions/ficheDePnj';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
@@ -75,12 +76,12 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
       if (etape === 'species' || etape === 'career') vus.option.push(...options.map((x) => x.apercu));
       if (etape.includes('talent')) vus.talent.push(...apercusDe(racine, '.ligne-de-liste[data-apercu]').map((x) => x.apercu));
       for (const c of racine.querySelectorAll<HTMLElement>('.carac')) vus.cases.push(c.dataset.apercu ? JSON.parse(c.dataset.apercu) as Apercu : null);
-      for (const x of apercusDe(racine, '.carac[data-apercu]').slice(0, 1)) survole(x.el, x.apercu);
+      for (const x of apercusDe(racine, '.carac[data-apercu]').filter((x) => !x.el.matches(MONTREE)).slice(0, 1)) survole(x.el, x.apercu);
       for (const x of apercusDe(racine, '.objet[data-apercu]')) {
         vus.bagage.push(x.apercu);
         survole(x.el, x.apercu);
       }
-      const option = options.find((x) => x.apercu.nature && x.apercu.pied);
+      const option = options.find((x) => x.apercu.nature && x.apercu.pied && !x.el.matches(MONTREE));
       if (option) survole(option.el, option.apercu);
     });
     const complet = (a: Apercu) => !!(a.nature && a.texte && a.pied);

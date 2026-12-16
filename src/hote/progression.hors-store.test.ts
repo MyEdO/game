@@ -1,6 +1,7 @@
 /**
- * La progression d'un membre du groupe à la fiche (`fiche.sections`, `section/progression`, #5205) : les offres de sa
- * vue d'avancement lues au noyau, chacune jouée par son bouton. CRB 045 ; CRB 048 l.21-25
+ * La fiche d'un membre du groupe dit ses Augmentations et achète sur la ligne ou au volet (#7066) : chaque chose
+ * pressée s'ouvre au volet (`fiche.objet`), son renvoi au Compendium dans le volet ; les offres de sa vue
+ * d'avancement lues au noyau, chacune jouée par son bouton. LDB 07 ; CRB 015 l.7 ; CRB 045 ; CRB 048 l.21-25
  */
 import { describe, it, expect } from 'vitest';
 import { buildAdvancementView, creerPartie, etatInitialDuJeu, offresDeCarac, offresDeCompetence, offresDeTalent, refKey, type Jeu } from '../noyau/index';
@@ -9,11 +10,11 @@ import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
 import { t } from '../i18n';
 import { composerLeJeu } from './catalogue';
 import { zonesDeLEtat } from './ecran.testkit';
-import type { Bouton, Choix, Element, Entite, Puce } from './elements';
+import type { Bouton, Choix, Element, Entite, FicheOuverte, Puce } from './elements';
 import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
 
@@ -21,7 +22,15 @@ const ID = 'heros';
 const CARRIERE = poserLaCarriereDeTest('progression').carriere;
 
 /** Un héros au modèle 5e, au niveau 1 de la carrière de fixture `CARRIERE`, à `xp` PX. */
-const heros = (xp: number): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 } });
+const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 }, items });
+
+/** Un sorcier tiré, ses deux premiers sorts connus, à 60 PX. */
+function sorcier(): Combatant {
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
+  h.spells = ['flechette', 'choc'];
+  h.characteristics['force-mentale'] = 25;
+  return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };
+}
 
 /** La partie du héros `h` seul dans une salle, hors combat. */
 function partie(h: Combatant, saut = false): PartieDeLHote {
@@ -30,44 +39,67 @@ function partie(h: Combatant, saut = false): PartieDeLHote {
   return { partie: p, jetons: tenueDesJetons(p), lignes: 0, jour: null };
 }
 
-const FICHE = { fiche: { porteur: ID } };
+/** Le panneau de la fiche du héros, ouverte sur la chose `objet`. */
+const fiche = (objet?: string): { fiche: FicheOuverte } => ({ fiche: { porteur: ID, ...(objet === undefined ? {} : { objet }) } });
+/** Les zones de la fiche du héros ouverte sur `objet`. */
+const zones = (etat: Jeu, objet?: string) => zonesDeLEtat(etat, fiche(objet));
+/** Les éléments de la section `id` de la fiche. */
+const section = (etat: Jeu, id: string): Element[] => zones(etat)['fiche.sections'].find((e) => e.id === `section/${id}`)?.elements ?? [];
+/** La puce `id` parmi `els`. */
+const puceDe = (els: readonly Element[], id: string) => els.find((e): e is Puce => e.type === 'puce' && e.id === id);
+/** Le bouton `id` parmi `els`. */
+const boutonDe = (els: readonly Element[], id: string) => els.find((e): e is Bouton => e.type === 'bouton' && e.id === id);
+/** La chose ouverte au volet de la fiche ouverte sur `objet`. */
+const volet = (etat: Jeu, objet: string): Entite => zones(etat, objet)['fiche.objet'][0];
 
-/** Les éléments de la section Progression de la fiche ouverte du héros. */
-const progression = (etat: Jeu): Element[] => zonesDeLEtat(etat, FICHE)['fiche.sections'].find((e) => e.id === 'section/progression')?.elements ?? [];
-
-/** L'offre `id` de la progression. */
-const offre = (etat: Jeu, id: string): Entite => progression(etat).find((e): e is Entite => e.type === 'entite' && e.id === id)!;
-const puceDe = (o: Entite, id: string) => o.elements.find((e): e is Puce => e.type === 'puce' && e.id === id)!;
-const boutonDe = (o: Entite) => o.elements.find((e): e is Bouton => e.type === 'bouton' && e.id === 'acheter')!;
-
-describe('la progression d’un membre du groupe à sa fiche (#5205)', () => {
-  it('chaque offre de Caractéristique, de Compétence et de Talent de carrière, son coût et son geste lus au noyau', () => {
-    const o = partie(heros(10_000));
-    const etat = o.partie.etat();
-    const vue = buildAdvancementView(etat, etat.party[0]);
-    const attendues = [
-      ...offresDeCarac(vue).map((x) => ({ id: `carac/${x.id}`, cout: x.cout, geste: x.geste, refus: x.refus })),
-      ...offresDeCompetence(vue).map((x) => ({ id: `competence/${refKey(x.ref.id, x.ref.spec)}`, cout: x.cout, geste: x.geste, refus: x.refus })),
-      ...offresDeTalent(vue).map((x) => ({ id: `talent/${refKey(x.ref.id, x.ref.spec)}`, cout: x.cout, geste: x.geste, refus: x.refus })),
-    ];
-    expect(attendues.some((a) => a.id.startsWith('carac/')) && attendues.some((a) => a.id.startsWith('competence/')) && attendues.some((a) => a.id.startsWith('talent/')), 'la carrière offre des trois').toBe(true);
-    const lues = progression(etat).filter((e): e is Entite => e.type === 'entite' && e.id !== 'niveau');
-    expect(lues.map((e) => ({ id: e.id, cout: puceDe(e, 'cout').valeur, jeu: boutonDe(e).jeu, refus: boutonDe(e).refus })))
-      .toEqual(attendues.map((a) => ({ id: a.id, cout: a.cout === null ? null : t('ecran.px', { px: a.cout }), jeu: { type: a.geste.verbe, args: a.geste.args }, refus: a.refus })));
-    expect(progression(etat).find((e) => e.id === 'experience'), 'ses PX').toMatchObject({ libelle: t('ecran.experience'), valeur: '10000' });
-    o.partie.fermer();
+describe('la fiche d’un membre du groupe ouvre toute chose au volet (#7066)', () => {
+  it('une Compétence pressée ouvre son volet, la page reste ; l’ouverte, pressée, le referme ; son renvoi au Compendium est dans le volet', () => {
+    const o = partie(sorcier());
+    try {
+      const etat = o.partie.etat();
+      const [competence] = etat.party[0].skills;
+      const id = `competence/${refKey(competence.id, competence.spec)}`;
+      const p = puceDe(section(etat, 'competences'), id)!;
+      expect(p.jeu, 'pressée, elle ouvre le volet').toEqual(fiche(id));
+      const ouverte = zonesDeLEtat(etat, p.jeu as { fiche: FicheOuverte });
+      expect(ouverte['fiche.objet'].map((e) => e.page?.nom), 'le volet la montre').toEqual([p.libelle]);
+      expect(boutonDe(ouverte['fiche.objet'][0].elements, 'renvoi')?.jeu, 'le Compendium se rejoint depuis le volet').toMatchObject({ compendium: { geste: 'suivre', categorie: 'skills', id: competence.id } });
+      const choisie = puceDe(ouverte['fiche.sections'].find((e) => e.id === 'section/competences')!.elements, id)!;
+      expect([choisie.ton, choisie.jeu], 'l’ouverte, cernée, referme le volet').toEqual(['reussite', fiche()]);
+    } finally { o.partie.fermer(); }
   });
 
-  it('le bouton d’une offre joué : les PX dépensés, la Caractéristique augmentée', () => {
+  it('une Caractéristique dit son initiale et ses Augmentations ; son volet l’augmente, les PX dépensés', () => {
     const o = partie(heros(10_000));
-    const [carac] = offresDeCarac(buildAdvancementView(o.partie.etat(), o.partie.etat().party[0]));
-    const avant = offre(o.partie.etat(), `carac/${carac.id}`);
-    jouerLeJeu(o, boutonDe(avant).jeu, FICHE);
-    const h = o.partie.etat().party[0];
-    expect(h.xp).toBe(10_000 - carac.cout!);
-    expect(h.charAdvances?.[carac.id] ?? 0).toBeGreaterThan(carac.points);
-    expect(puceDe(offre(o.partie.etat(), `carac/${carac.id}`), 'points').valeur, 'ses points relus').toBe(String(h.charAdvances?.[carac.id]));
-    o.partie.fermer();
+    try {
+      const [carac] = offresDeCarac(buildAdvancementView(o.partie.etat(), o.partie.etat().party[0]));
+      const id = `carac/${carac.id}`;
+      const augmenter = boutonDe(volet(o.partie.etat(), id).elements, 'augmenter')!;
+      expect([augmenter.jeu, augmenter.refus]).toEqual([{ type: carac.geste.verbe, args: carac.geste.args }, carac.refus]);
+      jouerLeJeu(o, augmenter.jeu, fiche(id));
+      const h = o.partie.etat().party[0];
+      expect(h.xp).toBe(10_000 - carac.cout!);
+      const p = puceDe(zones(o.partie.etat())['fiche.profil'], id)!;
+      expect([puceDe(p.page!.elements, 'initiale')?.valeur, puceDe(p.page!.elements, 'augmentations')?.valeur], 'ce qui la compose, relu')
+        .toEqual([String(h.characteristics[carac.id] - h.charAdvances![carac.id]!), `+${h.charAdvances![carac.id]}`]);
+    } finally { o.partie.fermer(); }
+  });
+
+  it('chaque Compétence et chaque Talent de carrière s’achète au bout de sa ligne, au coût et au refus du noyau ; ceux qu’il n’a pas sous « À apprendre »', () => {
+    const o = partie(heros(10_000));
+    try {
+      const etat = o.partie.etat();
+      const vue = buildAdvancementView(etat, etat.party[0]);
+      const lues = (cle: string) => section(etat, cle).flatMap((e) => {
+        const b = e.type === 'puce' && e.page ? boutonDe(e.page.elements, 'acheter') : undefined;
+        return b ? [{ id: e.id, jeu: b.jeu, refus: b.refus, detail: b.detail }] : [];
+      });
+      const attendues = (prefixe: string, offres: { ref: { id: string; spec?: string }; cout: number | null; geste: { verbe: string; args: unknown[] }; refus: string | null }[]) =>
+        offres.map((x) => ({ id: `${prefixe}/${refKey(x.ref.id, x.ref.spec)}`, jeu: { type: x.geste.verbe, args: x.geste.args }, refus: x.refus, detail: x.cout === null ? null : t('ecran.px', { px: x.cout }) }));
+      expect(lues('competences').sort((a, b) => a.id.localeCompare(b.id))).toEqual(attendues('competence', offresDeCompetence(vue)).sort((a, b) => a.id.localeCompare(b.id)));
+      expect(lues('talents')).toEqual(attendues('talent', offresDeTalent(vue)));
+      expect(section(etat, 'talents').find((e) => e.id === 'groupe/offerts'), 'les Talents à apprendre sous leur intertitre').toMatchObject({ type: 'ligne', texte: t('ecran.progression.offertes') });
+    } finally { o.partie.fermer(); }
   });
 
   it('une offre trop chère : son bouton fermé, avec la raison du noyau', () => {
@@ -75,32 +107,49 @@ describe('la progression d’un membre du groupe à sa fiche (#5205)', () => {
     const [carac] = offresDeCarac(buildAdvancementView(riche.partie.etat(), riche.partie.etat().party[0]));
     riche.partie.fermer();
     const o = partie(heros(carac.cout! - 1));
-    const refus = offresDeCarac(buildAdvancementView(o.partie.etat(), o.partie.etat().party[0])).find((x) => x.id === carac.id)!.refus;
-    expect(refus, 'le noyau la refuse').not.toBeNull();
-    expect(boutonDe(offre(o.partie.etat(), `carac/${carac.id}`)).refus).toBe(refus);
-    o.partie.fermer();
+    try {
+      const refus = offresDeCarac(buildAdvancementView(o.partie.etat(), o.partie.etat().party[0])).find((x) => x.id === carac.id)!.refus;
+      expect(refus, 'le noyau la refuse').not.toBeNull();
+      expect(boutonDe(volet(o.partie.etat(), `carac/${carac.id}`).elements, 'augmenter')?.refus).toBe(refus);
+    } finally { o.partie.fermer(); }
+  });
+
+  it('ses PX se lisent à côté de sa bourse', () => {
+    const o = partie(heros(240));
+    try {
+      expect(puceDe(zones(o.partie.etat())['fiche.porteur'][0].elements, 'experience')).toMatchObject({ libelle: t('ecran.experience'), valeur: '240' });
+    } finally { o.partie.fermer(); }
+  });
+
+  it('une couche d’armure vide ouvre son emplacement : ce qu’elle peut porter, chaque pièce et le geste qui la porte', () => {
+    const casque: ItemInstance = { uid: 'casque', label: 'Casque', kind: 'armor', pa: 2, locs: ['tete'], qualities: [], enc: 1, equipped: false } as ItemInstance;
+    const o = partie(heros(0, [casque]));
+    try {
+      const etat = o.partie.etat();
+      const armure = (zones(etat)['fiche.sections'].find((e) => e.id === 'section/possessions')!.page!.elements.find((e) => e.id === 'armure') as Entite);
+      const tete = armure.elements.find((e): e is Entite => e.type === 'entite' && e.id === 'localisation/tete')!;
+      const vide = puceDe(tete.elements, 'couche/rigide')!;
+      expect([vide.valeur, vide.jeu]).toEqual([null, fiche('localisation/tete/rigide')]);
+      const porter = volet(etat, 'localisation/tete/rigide').page!.elements.find((e): e is Choix => e.type === 'liste' && e.id === 'porter')!;
+      expect(porter.valeurs.map((b) => b.libelle)).toEqual(['Casque']);
+      jouerLeJeu(o, porter.valeurs[0].jeu, fiche('localisation/tete/rigide'));
+      expect(o.partie.etat().party[0].items?.find((i) => i.uid === 'casque')?.equipped, 'joué, le geste la porte').toBe(true);
+    } finally { o.partie.fermer(); }
   });
 });
 
-describe('les listes d’achat de la progression', () => {
-  function sorcier() {
-    const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' }, talentsRolled: false });
-    h.spells = ['flechette', 'choc'];
-    h.characteristics['force-mentale'] = 25;
-    return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };
-  }
-
+describe('le volet de la carrière : le niveau suivant et le changement de carrière', () => {
   it('chaque autre carrière dans sa Classe, au coût et au refus de la vue du noyau', () => {
     const o = partie(heros(0));
     try {
       const etat = o.partie.etat();
       const vue = buildAdvancementView(etat, etat.party[0]);
-      const classes = progression(etat).filter((e): e is Choix => e.type === 'liste' && e.id.startsWith('classe/'));
+      const classes = volet(etat, 'carriere').page!.elements.filter((e): e is Choix => e.type === 'liste' && e.id.startsWith('classe/'));
       expect(classes.length).toBeGreaterThan(1);
       const carrieres = classes.flatMap((c) => c.valeurs);
       expect(carrieres.some((b) => b.id === CARRIERE)).toBe(false);
       for (const b of carrieres) {
-        expect(b.libelle).toContain(t('ecran.px', { px: vue.changeCostFor(b.id) }));
+        expect(b.detail).toBe(t('ecran.px', { px: vue.changeCostFor(b.id) }));
         expect(b.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, b.id, 1] });
         expect(b.refus).toBe(vue.refusChangementVers(b.id));
       }
@@ -110,24 +159,23 @@ describe('les listes d’achat de la progression', () => {
   it.each([false, true])('les niveaux en plus du suivant respectent la règle de saut (%s)', (saut) => {
     const o = partie({ ...sorcier(), careerLevel: 2 }, saut);
     try {
-      const etat = o.partie.etat();
-      const niveaux = progression(etat).find((e): e is Choix => e.type === 'choix' && e.id === 'autresNiveaux');
+      const v = volet(o.partie.etat(), 'carriere');
+      const niveaux = v.page!.elements.find((e): e is Choix => e.type === 'liste' && e.id === 'autresNiveaux');
       expect(niveaux?.valeurs.map((b) => b.id)).toEqual(saut ? ['1', '4'] : ['1']);
-      expect(boutonDe(offre(etat, 'niveau')).jeu).toEqual({ type: 'changerDeCarriere', args: [ID, 'sorcier', 3] });
+      expect(boutonDe(v.elements, 'niveau')?.jeu).toEqual({ type: 'changerDeCarriere', args: [ID, 'sorcier', 3] });
     } finally { o.partie.fermer(); }
   });
 
-  it('un sort accessible se paie par son geste et disparaît de la liste des achats', () => {
+  it('un sort accessible s’apprend au bout de sa ligne et quitte « À apprendre »', () => {
     const o = partie(sorcier());
     try {
-      const sorts = () => progression(o.partie.etat()).find((e): e is Choix => e.type === 'liste' && e.id === 'sorts')?.valeurs ?? [];
-      const achat = sorts().find((b) => b.id === 'drain')!;
-      expect(achat.libelle).toContain(t('ecran.px', { px: 50 }));
-      expect(achat.refus).toBeNull();
-      jouerLeJeu(o, achat.jeu, FICHE);
+      const offert = () => puceDe(section(o.partie.etat(), 'sorts'), 'sort/offert/drain');
+      const achat = boutonDe(offert()!.page!.elements, 'acheter')!;
+      expect([achat.detail, achat.refus]).toEqual([t('ecran.px', { px: 50 }), null]);
+      jouerLeJeu(o, achat.jeu, fiche());
       expect(o.partie.etat().party[0].spells).toContain('drain');
       expect(o.partie.etat().party[0].xp).toBe(10);
-      expect(sorts().some((b) => b.id === 'drain')).toBe(false);
+      expect(offert()).toBeUndefined();
     } finally { o.partie.fermer(); }
   });
 });

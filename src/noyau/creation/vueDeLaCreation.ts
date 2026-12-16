@@ -40,6 +40,7 @@ import {
   deDuTableauDeCouleur,
   documentDeRace,
   libelleDeCouleur,
+  rangeeDeCouleur,
   starDie,
   tableDeTalents,
   type TableauDeCouleur,
@@ -894,16 +895,21 @@ function couleurEnVue(tableau: TableauDeCouleur, c: CouleurDePersonnage | undefi
   return c && nom ? { ref: 'id' in c ? c : null, nom } : null;
 }
 
+/** Le choix de la couleur des yeux et, quand la race en tire deux, de la seconde : chaque couleur à sa plage au dé du
+ *  tableau (`PlageAuDe`), la choisie ; la seconde peut n'être aucune. LDB 05 l.703, l.742-754 */
 function choixDeCouleurDesYeux(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
   if (!couleurs.length) return [];
+  const de = deDuTableauDeCouleur('eyes', cat);
   const optionsDeCouleur = (rang: 0 | 1): OptionDeCreation[] => {
     const actuelle = d.eyes?.[rang];
-    return couleurs.map((c) => nomme(
-      libelleDeCouleur('eyes', c, cat)!,
-      geste('couleurDesYeux', rang, c.id),
-      !!actuelle && 'id' in actuelle && actuelle.id === c.id && actuelle.colonne === c.colonne,
-    ));
+    return couleurs.map((c) => {
+      const { label, min, max } = garanti(rangeeDeCouleur('eyes', c, cat), c.id, 'rangée du tableau des yeux');
+      return {
+        ...nomme(dataLabel(label), geste('couleurDesYeux', rang, c.id), !!actuelle && 'id' in actuelle && actuelle.id === c.id && actuelle.colonne === c.colonne),
+        plage: { de, min, max },
+      };
+    });
   };
   return [
     choix('choixYeux', null, optionsDeCouleur(0)),

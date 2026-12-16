@@ -6,7 +6,8 @@
 // aussi les listes qu'une scène vérifie à son instanciation (`Zone`, `Liaison`, #3328) : `SOURCES`, `CHAMPS`, `TYPES`,
 // `TONS`, et `TypeDElement` pour les comparaisons de code ; `ZONES_DES_MEMBRES`, les zones des avant-bras et des
 // mains, sur lesquelles un objet rangé ne s'appuie pas (`MontageDeComposition._appuyer`, #4351) ; et `CHAMPS_DU_KIT`,
-// les champs qu'aucun écran Godot ne rend, dont la recette d'écran n'exige aucun texte (#6896).
+// les champs qu'aucun écran Godot ne rend, dont la recette d'écran n'exige aucun texte (#6896) ; une zone que le kit
+// rend et que Godot ne rend pas (`ZoneDuKit`) n'entre pas dans `SOURCES`.
 //
 //   node scripts/gen-noyau-godot.mjs            écrit la cible
 //   node scripts/gen-noyau-godot.mjs --check    compare sans écrire
@@ -72,7 +73,7 @@ function valeursDe({ checker, program }, racine, f) {
 }
 
 /** Les clés de zone de la vue : celles de chaque membre `zones` objet, à toute profondeur, des retours des méthodes du
- *  pont (l'initialiseur de `methodes`, `PONT`). */
+ *  pont (l'initialiseur de `methodes`, `PONT`), hors les zones du kit (`ZoneDuKit`, `ELEMENTS`). */
 function sourcesDe({ checker, program }, racine) {
   let methodes = null
   const chercher = (n) => { if (ts.isVariableDeclaration(n) && n.name.text === 'methodes') methodes = n.initializer; else if (!methodes) n.forEachChild(chercher) }
@@ -80,6 +81,20 @@ function sourcesDe({ checker, program }, racine) {
   if (!methodes) throw new Error(`gen-noyau-godot : \`methodes\` introuvable dans ${PONT}`)
   const cles = []
   const vus = new Set()
+  /** Les zones du kit déclarées dans chaque module lu, par chemin. */
+  const duKit = new Map()
+  const deGodot = (q) => !q.declarations.some((d) => {
+    if (!duKit.has(d.path)) {
+      const noms = new Set()
+      const lire = (n) => {
+        if (ts.isPropertySignatureDeclaration(n) && n.type && ts.isTypeReferenceNode(n.type) && n.type.typeName.text === 'ZoneDuKit') noms.add(n.name.text)
+        n.forEachChild(lire)
+      }
+      lire(program.getSourceFile(d.path))
+      duKit.set(d.path, noms)
+    }
+    return duKit.get(d.path).has(q.name)
+  })
   const marcher = (t) => {
     if (vus.has(t)) return
     vus.add(t)
@@ -87,7 +102,7 @@ function sourcesDe({ checker, program }, racine) {
     else if (membres(t).length > 1) membres(t).forEach(marcher)
     else if (t.flags & TypeFlags.Object) for (const p of checker.getPropertiesOfType(t)) {
       const pt = checker.getTypeOfSymbol(p)
-      if (p.name === 'zones') cles.push(...membres(pt).filter((z) => objet(checker, z)).flatMap((z) => checker.getPropertiesOfType(z).map((q) => q.name)))
+      if (p.name === 'zones') cles.push(...membres(pt).filter((z) => objet(checker, z)).flatMap((z) => checker.getPropertiesOfType(z).filter(deGodot).map((q) => q.name)))
       marcher(pt)
     }
   }

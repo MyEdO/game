@@ -65,8 +65,8 @@ const ligne = (id: string, libelle: string): Bouton => ({
   type: 'bouton', id: `possession/${id}`, libelle, jeu: { fiche: { porteur: 'berta', objet: id } }, presse: false, focus: false, touche: null, refus: null, detail: null,
 });
 const localisation = (id: string, nom: string, [souple, flexible, rigide]: (readonly [string, string] | null)[], pa: number) => entite(`localisation/${id}`, nom, [
-  puce('couche/souple', 'Souple', souple?.[1] ?? null, souple?.[0]), puce('couche/flexible', 'Flexible', flexible?.[1] ?? null, flexible?.[0]),
-  puce('couche/rigide', 'Rigide', rigide?.[1] ?? null, rigide?.[0]), puce('pa', 'PA', String(pa)),
+  puce('couche/souple', 'Souple', souple?.[1] ?? null, souple?.[0] ?? `localisation/${id}/souple`), puce('couche/flexible', 'Flexible', flexible?.[1] ?? null, flexible?.[0] ?? `localisation/${id}/flexible`),
+  puce('couche/rigide', 'Rigide', rigide?.[1] ?? null, rigide?.[0] ?? `localisation/${id}/rigide`), puce('pa', 'PA', String(pa)),
 ]);
 
 function afficher(objet?: Entite) {
@@ -95,8 +95,9 @@ describe('les possessions de la fiche du héros (#6916)', () => {
     expect([...table.querySelectorAll('b')].map((b) => b.textContent)).toEqual(['Tête', 'Corps', 'Cape']);
     expect([...table.querySelectorAll('.couche')].map((c) => c.textContent)).toEqual(['—', '—', '—', 'Veste de cuir', 'Cotte de mailles', 'Plastron', 'Cape']);
     expect([...table.querySelectorAll('.pa')].map((c) => c.textContent)).toEqual(['PA', '0', '5', '']);
-    expect(table.querySelectorAll('.couche.sans[data-jeu]').length, 'une couche vide ne se presse pas').toBe(0);
-    expect(jeuDuClic(table.querySelector<HTMLElement>('.couche[data-bulle="Cotte de mailles"]')!), 'la pièce ouvre sa possession').toEqual({ fiche: { porteur: 'berta', objet: 'cotte' } });
+    expect(jeuDuClic(table.querySelector<HTMLElement>('.couche.sans')!), 'une couche vide ouvre son emplacement').toEqual({ fiche: { porteur: 'berta', objet: 'localisation/tete/souple' } });
+    expect(jeuDuClic(table.querySelector<HTMLElement>('.couche[data-texte="piece Cotte de mailles"]')!), 'la pièce ouvre sa possession').toEqual({ fiche: { porteur: 'berta', objet: 'cotte' } });
+    expect(table.querySelectorAll('.couche[data-bulle]').length, 'la bulle est au refus seul').toBe(0);
     expect(table.querySelector('.couche.large')?.textContent, 'la cape, hors des couches').toBe('Cape');
   });
 
@@ -113,9 +114,56 @@ describe('les possessions de la fiche du héros (#6916)', () => {
     expect(onglets([armure, possessions, entite('section/traits', 'Traits', [puce('t', 'Rapide', null)])])).toContain('Traits');
   });
 
-  it('la liste tient ce qui est porté d’autre et le vrac, l’objet ouvert à côté d’elle', () => {
+  it('la liste tient ce qui est porté d’autre et le vrac ; le volet tient sa place à droite, ouvert comme fermé', () => {
     expect([...afficher().querySelectorAll('.inventaire > .liste [data-groupe]')].map((g) => (g as HTMLElement).dataset.groupe)).toEqual(['porte', 'vrac']);
-    expect(afficher().querySelector('.inventaire > .ouvert')).toBeNull();
-    expect(afficher({ ...entite('dague', 'Dague', []), page: entite('dague', 'Dague', []) }).querySelector('.inventaire > .ouvert')?.textContent).toContain('Dague');
+    expect(afficher().querySelector('.feuillet > .colonne-du-volet > .ouvert')?.classList.contains('sans')).toBe(true);
+    const ouvert = afficher({ ...entite('dague', 'Dague', []), page: entite('dague', 'Dague', []) }).querySelector('.feuillet > .colonne-du-volet > .ouvert');
+    expect([ouvert?.classList.contains('sans'), ouvert?.textContent]).toEqual([false, expect.stringContaining('Dague')]);
+  });
+});
+
+describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
+  const bouton = (id: string, libelle: string, refus: string | null, detail: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu: { type: id, args: [] }, presse: false, focus: false, touche: null, refus, detail });
+  const fiche = (z: Parameters<typeof ficheDuHeros>[0]) => poser(ficheDuHeros({ 'fiche.porteur': [entite('berta', 'Berta', [])], ...z }, dessins));
+
+  it('la puce du porteur ouverte au volet est choisie, les autres non', () => {
+    const page = poser(ficheDuHeros({ 'fiche.porteur': [entite('berta', 'Berta', [
+      { ...puce('carriere', 'Soldat', null, 'carriere'), ton: 'reussite' }, puce('espece', 'Humain', null, 'espece'), { ...puce('etat/sonne', 'Sonné', '1', 'etat/sonne'), ton: 'reussite' },
+    ])] }, dessins));
+    expect(['carriere', 'espece', 'etat/sonne'].map((id) => page.querySelector(`[data-id="${id}"]`)!.classList.contains('choisie'))).toEqual([true, false, true]);
+  });
+
+  it('une Compétence se lit en Caractéristique, Augmentations et total ; son achat sur la ligne, refusé en bulle', () => {
+    const competence = (k: number, nom: string, total: string, aug: string | null, achat: Bouton[], ton: Puce['ton'] = 'neutre'): Puce => ({
+      ...puce(`competence/${k}`, nom, total), ton, page: entite(`competence/${k}`, nom, [puce('caracteristique', 'FM', '34'), puce('augmentations', 'Augmentations', aug), ...achat]),
+    });
+    const page = fiche({ 'fiche.sections': [entite('section/competences', 'Compétences', [
+      competence(0, 'Calme', '39', '5', [bouton('acheter', '+1', null, '15 PX')], 'reussite'), competence(1, 'Focalisation', '34', null, [bouton('acheter', '+1', 'Il manque 10 PX.', '10 PX')]), competence(2, 'Intuition', '34', null, []),
+    ])] });
+    expect([...page.querySelectorAll('.termes.composes.achetes .ligne-de-liste')].map((l) => [l.classList.contains('choisie'), l.querySelector('.de')?.textContent, l.querySelector('.aug')?.textContent, l.querySelector('.val')?.textContent, l.querySelector('.plaque')?.textContent ?? null]))
+      .toEqual([[true, 'FM 34', '5', '39', '+115 PX'], [false, 'FM 34', '', '34', '+110 PX'], [false, 'FM 34', '', '34', null]]);
+    const refusee = page.querySelectorAll<HTMLButtonElement>('.termes .plaque')[1];
+    expect([refusee.disabled, refusee.dataset.bulle]).toEqual([true, 'Il manque 10 PX.']);
+    expect(page.querySelector('.tete-de-table')?.textContent).toBe('Carac.Aug.');
+  });
+
+  it('des termes sans composition gardent leur ligne nue, un intertitre par groupe', () => {
+    const page = fiche({ 'fiche.sections': [entite('section/talents', 'Talents', [puce('talent/0', 'Sang-froid', null), { type: 'ligne', id: 'groupe/offerts', ton: 'neutre', texte: 'À apprendre', detail: null, touche: null }, puce('talent/1', 'Costaud', null)])] });
+    expect([page.querySelector('.tete-de-table'), page.querySelector('.termes > .rub')?.textContent, page.querySelectorAll('.termes .ligne-de-liste').length]).toEqual([null, 'À apprendre', 2]);
+  });
+
+  it('le volet dit toute chose ouverte : ses faits, le texte du livre et sa source, le renvoi au Codex en dernier geste', () => {
+    const calme = { ...entite('competence/0', 'Calme', [bouton('renvoi', 'Ouvrir au Codex', null), bouton('augmenter', 'Augmenter · 15 PX', null)]),
+      page: entite('competence/0', 'Calme', [puce('fait/0', 'FM', '34'), { type: 'ligne' as const, id: 'texte', ton: 'neutre' as const, texte: 'Premier.\n\nSecond.', detail: null, touche: null }, { type: 'ligne' as const, id: 'source', ton: 'neutre' as const, texte: 'Livre de base, p. 119', detail: null, touche: null }]) };
+    const volet = fiche({ 'fiche.sections': [entite('section/talents', 'Talents', [puce('talent/0', 'Sang-froid', null)])], 'fiche.objet': [calme] }).querySelector('.feuillet > .colonne-du-volet > .ouvert')!;
+    expect([...volet.querySelectorAll('.livre .prose')].map((p) => p.textContent)).toEqual(['Premier.', 'Second.']);
+    expect(volet.querySelector('.livre .glose')?.textContent).toBe('Livre de base, p. 119');
+    expect([...volet.querySelectorAll('.gestes-o .plaque')].map((p) => p.textContent)).toEqual(['Augmenter · 15 PX', 'Ouvrir au Codex']);
+  });
+
+  it('une case du profil augmentée dit ce qui la compose, l’ouverte cernée', () => {
+    const carac = (abr: string, valeur: string, ton: Puce['ton'], page?: Entite): Puce => ({ ...puce(`carac/${abr}`, abr, valeur), ton, ...(page ? { page } : {}) });
+    const page = fiche({ 'fiche.profil': [carac('M', '4', 'neutre'), carac('Int', '80', 'reussite', entite('Int', 'Intelligence', [puce('initiale', 'Initiale', '65'), puce('augmentations', 'Augmentations', '+15')])), carac('F', '26', 'neutre', entite('F', 'Force', [puce('initiale', 'Initiale', '26'), puce('augmentations', 'Augmentations', null)]))] });
+    expect([...page.querySelectorAll('.profil-en-cases .carac')].map((c) => [c.classList.contains('marquee'), c.querySelector('.compose')?.textContent ?? null])).toEqual([[false, null], [true, '65 +15'], [false, null]]);
   });
 });

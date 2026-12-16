@@ -19,7 +19,10 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   disposition validée le 2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351) ;
 - `fiche-du-heros` : `fiche-possessions`, `fiche-possessions-composant`, `fiche-possessions-prothese`,
   `fiche-possessions-faveur`, `fiche-armure`, `fiche-armure-piece`, `fiche-longue-liste`, `fiche-attaques`,
-  `fiche-competences`, `fiche-sept-onglets`, validés avec la disposition du 2026-12-14 ;
+  `fiche-competences`, `fiche-sept-onglets`, validés avec la disposition du 2026-12-14 ; proposés le 2026-12-16 (#7066, section
+  `fiche-augmentations`) : `fiche-competences-augmentations`, `fiche-competences-augmentations-5e`,
+  `fiche-competence-ouverte`, `fiche-caracteristique-ouverte`, `fiche-talent-ouvert`, `fiche-sort-ouvert`,
+  `fiche-armure-vide-ouverte`, `fiche-carriere-ouverte`, `fiche-etat-ouvert` ;
 - `depense-d-experience` : `progression-depense-d-experience`, `progression-depense-d-experience-creneaux`,
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
@@ -223,6 +226,30 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
 - À valider : « Panoplies » à l'écran comme au code (le noyau dit encore « set d’armes », `src/i18n/messages/fr.ts`
   `pf.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,
   objets et prix d'exemple ; l'échoppe (troc, réparation) revient à la famille `commerce`.
+
+## fiche-augmentations
+Proposition du 2026-12-16 (#7066), à valider sur carte : les Augmentations dans la fiche et le détail de toute chose
+ouvert à droite, sans que la page bouge. Elle change la disposition validée le 2026-12-14.
+- Une page et son volet : toute section tient sa page à gauche et, à droite, une colonne de largeur fixe où s'ouvre la
+  chose pressée (`fiche.objet`) ; le volet tient sa place ouvert comme fermé (fermé, il dit « Presser une chose de la
+  fiche ouvre ici son détail. »). « Porté » et « En vrac et rangé » restent l'un sous l'autre, les Attaques l'une sous
+  l'autre, les termes en une colonne. États validés que cela change : `fiche-attaques`, `fiche-competences`,
+  `fiche-sept-onglets`, `fiche-longue-liste`, `fiche-armure`.
+- Une seule forme de chose ouverte, celle de l'objet : le cartouche, les faits, le texte du livre qui défile et sa
+  source, les listes à choisir, les gestes, « Ouvrir au Codex » le dernier. États `fiche-competence-ouverte`,
+  `fiche-talent-ouvert`, `fiche-sort-ouvert`, `fiche-caracteristique-ouverte`, `fiche-etat-ouvert`,
+  `fiche-carriere-ouverte` (le niveau suivant et le changement de carrière se jouent là), `fiche-armure-vide-ouverte`
+  (une couche vide ouvre la localisation et ce qu'elle peut porter). Trait, Atout d'arme et espèce prennent la même
+  forme, sans état à eux.
+- Les Augmentations (feuille de personnage, LDB ; `CRB 007`) : une case du profil augmentée dit sous sa valeur
+  l'initiale et ce que les Augmentations ajoutent ; une Compétence se lit en Caractéristique, Augmentations et total,
+  le geste qui en achète une au bout de sa ligne, son coût en PX, refusé en bulle. Les Talents et les Sorts offerts
+  suivent ceux acquis, sous « À apprendre ». Les PX se lisent à côté de la bourse. États
+  `fiche-competences-augmentations` et `fiche-competences-augmentations-5e` (une Augmentation y vaut +5, `CRB 015 l.7`).
+- L'onglet Progression sort : l'achat vit sur la ligne de la Compétence, du Talent ou du Sort, dans le volet de la
+  Caractéristique et dans celui de la carrière.
+- Les Panoplies disent à quoi elles servent au survol de leur titre.
+- À valider : noms, coûts et refus d'exemple ; la rééducation de la main secondaire n'a pas encore de place.
 
 ## Choix de la migration en maquettes JSON (#4411), à valider
 - Largeurs : `dispositions.md` garde au choix et au héros leur largeur, ce que 1280 ne tient pas ; le choix prend 484,

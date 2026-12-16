@@ -5,6 +5,7 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
 import { bouton, brancherLesElements, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
+import type { TenueDuCompendium } from '../kit/compendium';
 import { monterLeGabarit } from '../kit/gabarits';
 import { bulle, cadre, esc, onglets } from '../kit/kit';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
@@ -62,6 +63,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let fiche: { vue: Vue; porteur: string; pressee: string } | undefined;
   // Le parcours montré, son étape ouverte et l'élément pressé, que le clic d'un élément qui se presse change.
   let parcours: { vue: Vue; etape: string; pressee: string } | undefined;
+  // Le Compendium montré, ce que la page en tient (l'Index ouvert, l'onglet de renvois, la facette dépliée) et l'id de l'entrée lue.
+  let codex: { vue: Vue; tenue: TenueDuCompendium; lue: string } | undefined;
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
@@ -72,6 +75,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       afficher(fiche.vue);
       return;
     }
+    const local = codex && (ev.target as Element).closest<HTMLElement>('[data-piece$="-du-compendium"] :is([data-a="index"], [data-a="renvois"], [data-a="facettes"], [data-a="lettre"])');
+    if (codex && local) {
+      ev.stopPropagation();
+      const { a, k = '' } = local.dataset;
+      if (a === 'lettre') return vue.querySelector(`[data-piece="liste-du-compendium"] [data-initiale="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'start' });
+      if (a === 'index') codex.tenue.index = !codex.tenue.index;
+      if (a === 'renvois') codex.tenue.onglet = k;
+      if (a === 'facettes') codex.tenue.deplie = codex.tenue.deplie === k ? '' : k;
+      return afficher(codex.vue);
+    }
+    // Une catégorie choisie à l'Index le referme ; son geste se joue ensuite, et sa vue le redessine.
+    if (codex && (ev.target as Element).closest('[data-piece="index-du-compendium"] .categories [data-jeu]')) codex.tenue.index = false;
     const presse = (ev.target as Element).closest<HTMLElement>('.parcours-par-etapes [data-a="presse"]');
     if (presse && parcours) {
       parcours.pressee = presse.dataset.id ?? '';
@@ -144,6 +159,20 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '' } : undefined;
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
     parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
+    const lue = zones?.['compendium.liste']?.[0]?.valeurs.find((b) => b.presse)?.id ?? '';
+    const relue = codex?.lue === lue;
+    codex = zones?.['compendium.familles'] ? { vue: v, tenue: codex?.tenue ?? {}, lue } : undefined;
+    if (zones && codex) {
+      // La liste garde son défilement d'une vue à l'autre, le corps de la fiche tant que la même entrée est lue.
+      const defiles = () => ['[data-piece="liste-du-compendium"] [data-defile]', ...(relue ? ['[data-piece="fiche-du-compendium"] .gauche > [data-defile]'] : [])].map((s) => vue.querySelector<HTMLElement>(s));
+      const hauts = defiles().map((e) => e?.scrollTop ?? 0);
+      vue.innerHTML = monterLeGabarit('compendium', zones, dessins, codex.tenue);
+      defiles().forEach((e, k) => { if (e) e.scrollTop = hauts[k]; });
+      vue.querySelector('[data-piece="liste-du-compendium"] .choisie')?.scrollIntoView({ block: 'nearest' });
+      vue.querySelectorAll('[data-piece="index-du-compendium"], [data-piece="fiche-du-compendium"]').forEach(plierLesLignes);
+      taille?.observe(vue.querySelector('.ecran-plein')!);
+      return poserLaVue(vue, 720);
+    }
     if (zones && (fiche || parcours)) {
       vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message, coin })
         : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));

@@ -18,6 +18,7 @@ import {
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { compendiumOuvert, gesteDesZones, gesteDuCompendium, jouerAuCompendium, zonesDeConsultation } from './compendium';
 import { lignesDuJournal } from './ecran';
 import type { Appel, CompendiumOuvert, CreationOuverte, Jeu, Ligne, PanneauDeLHote } from './elements';
@@ -86,7 +87,8 @@ function panneauDuCompendium(o: PartieDeLHote, jeu: { compendium: Parameters<typ
   if (g.geste === 'suivre') {
     if (ouvert) return compendiumApres(ouvert, g);
     const { geste: _, ...cible } = g;
-    return { compendium: { session: compendiumOuvert(null, [], cible, o.partie.etat().catalogue), fiche: panneau && 'fiche' in panneau ? panneau.fiche : null } };
+    const catalogue = o.partie.etat().catalogue;
+    return { compendium: { session: compendiumOuvert(null, [], cible, catalogue, coeurDeLaPartie(catalogue)), fiche: panneau && 'fiche' in panneau ? panneau.fiche : null } };
   }
   valider(ouvert, `compendium : ${g.geste}, sans Compendium ouvert`);
   return compendiumApres(ouvert!, gesteDesZones(zonesDeConsultation(ouvert!.session), ouvert!.session, jeu));
