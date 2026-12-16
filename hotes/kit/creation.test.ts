@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Formulaire, Jauge, Jet, Jeu, Ligne, Puce } from '../../src/hote/elements';
 import { CREATION } from './creation';
+import { CADRES } from './ecran';
 import { brancherLesElements, type DessinsDeLHote } from './elements';
 import { parcoursParEtapes } from './parcours';
 import { installerLesSurvols } from './survols';
@@ -366,7 +367,9 @@ describe('la création d’un héros au gabarit du kit', () => {
     const jet: Jet = { type: 'jet', id: 'jets/0/0', ton: 'neutre', libelle: 'Race au d100', qui: null, combattant: null, cible: null, resultat: null, dr: null, verdict: null, modificateurs: [], detail: null };
     const page = poser({ ...zones('chars', [METHODE]), 'fenetre.titre': [ligne('titre', 'Race')], 'fenetre.corps': [jet], 'fenetre.gestes': [lancer] });
     expect(page.querySelector('.parcours-par-etapes')!.hasAttribute('inert')).toBe(true);
-    const fenetre = page.querySelector<HTMLElement>('.scene-fixe > .epreuve-du-groupe [data-piece="fenetre"]')!;
+    const role = page.querySelector<HTMLElement>('.scene-fixe > .fenetre-au-role')!;
+    expect(role.dataset.rect).toBe(CADRES.fenetre.join(' '));
+    const fenetre = role.querySelector<HTMLElement>('[data-piece="fenetre"]')!;
     expect([fenetre.querySelector('.ruban')!.textContent, fenetre.querySelector<HTMLElement>('[data-zone="fenetre.gestes"] .plaque.armee')!.dataset.id]).toEqual(['Race', 'lancer']);
     expect(fenetre.closest('.parcours-par-etapes')).toBeNull();
     expect([page0().querySelector('.parcours-par-etapes')!.hasAttribute('inert'), page0().querySelector('[data-piece="fenetre"]')]).toEqual([false, null]);

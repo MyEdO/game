@@ -1,11 +1,11 @@
 /* L’arrivée du voyage et la cour de l’auberge-relais. MyEdO/game#4411. */
 .arrivee .ecran-plein.lieu { pointer-events:auto; background:var(--chene-nuit); }
-.arrivee .recit-arrivee { position:absolute; color:var(--ivoire); overflow:auto; scrollbar-width:thin; }
+.arrivee .recit-arrivee { position:absolute; color:var(--ivoire); overflow:auto; }
 .arrivee .recit-arrivee .glose { color:inherit; font-size:17px; font-style:italic; line-height:1.35; }
 .arrivee .recit-arrivee .rub { color:var(--creme-2); margin-bottom:5px; white-space:normal; }
 .arrivee .cadre.de-titre .n { font-size:25px; }
 .arrivee .trace-route text { font-size:10px; }
-.arrivee .sortie-arrivee { position:absolute; display:grid; align-items:center; overflow:auto; scrollbar-width:thin; }
+.arrivee .sortie-arrivee { position:absolute; display:grid; align-items:center; overflow:auto; }
 .arrivee .sortie-arrivee .plaque { max-width:100%; height:auto; }
 .arrivee .sortie-arrivee .plaque > div { white-space:normal; padding:9px 5px; }
 .arrivee .place-cadre:has(.accueil-arrivee) { align-items:flex-start; }

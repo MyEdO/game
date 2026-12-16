@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5205, MyEdO/game#5236, MyEdO/game#5742
 import { describe, expect, it } from 'vitest';
-import type { Formulaire, Saisie } from '../../src/hote/elements';
+import type { Bouton, Choix, Formulaire, Saisie } from '../../src/hote/elements';
 import { appelDuFormulaire, dessinerLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 
 /** Les dessins de l'hôte de test : chaque dessin vide, un plan sans motif. */
@@ -57,5 +57,16 @@ describe('un formulaire attend chaque saisie à choix requise', () => {
     presser('heros', 0);
     expect([plaque.disabled, plaque.dataset.bulle]).toEqual([false, undefined]);
     expect(jeuDuClic(plaque)).toEqual({ type: 'verbe', args: ['b', 'x'] });
+  });
+});
+
+describe('la valeur tenue d’un choix se distingue d’une valeur libre', () => {
+  it('sa plaque se dit pressée (`aria-pressed`, que `plaques.css` tient armée) ; une libre, non', () => {
+    const valeur = (id: string, presse: boolean): Bouton => ({ type: 'bouton', id, libelle: id, jeu: { type: 'verbe', args: [id] }, focus: false, presse, refus: null, detail: null, touche: null });
+    const choix: Choix = { type: 'choix', id: 'dotations', ton: 'neutre', libelle: 'Dotations (2 au choix)', focus: false, refus: null, valeurs: [valeur('arc', true), valeur('tente', false)] };
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLesElements([choix], DESSINS);
+    const plaques = [...racine.querySelectorAll<HTMLElement>('.plaque')];
+    expect(plaques.map((b) => [b.dataset.id, b.getAttribute('aria-pressed')])).toEqual([['arc', 'true'], ['tente', 'false']]);
   });
 });

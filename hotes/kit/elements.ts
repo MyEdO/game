@@ -87,7 +87,8 @@ export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): R
 /** Le geste local à une page, sans commande du noyau à sérialiser. */
 export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
 
-/** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
+/** Le bouton joue une commande de l'hôte ou signale un geste local à la page ; pressé (la valeur tenue d'un choix), il le
+ *  dit (`aria-pressed`, la tenue armée de `plaques.css`). */
 export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' | 'geste' = 'moyenne'): string {
   const jeu = 'jeu' in b ? b : null;
   const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;

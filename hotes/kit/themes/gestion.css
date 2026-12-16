@@ -14,7 +14,7 @@ main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: 
 .fondation .de-titre { grid-column: 1 / -1; }
 .fondation .recrutement { grid-row: span 2; }
 .fondation .action-de-coin { position: static; width: auto; justify-self: end; align-self: end; }
-.fondation :is(.recrutement, .effectif) > .fond { overflow-y: auto; max-height: max(300px, calc(100dvh - 230px)); scrollbar-width: thin; }
+.fondation :is(.recrutement, .effectif) > .fond { overflow-y: auto; max-height: max(300px, calc(100dvh - 230px)); }
 .fondation .effectif > .fond { max-height: max(210px, calc(100dvh - 320px)); }
 .cartes-du-groupe, .vue .ecran-de-la-bande .bande { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
 .cartes-du-groupe .plaque.carte { min-width: 0; max-width: none; width: 100%; }
@@ -24,7 +24,7 @@ main[data-theme="gestion"] .vue:has(> .coin-de-partie) { grid-template-columns: 
 .vue > .compagnie { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 34px 22px; align-items: start; }
 .etapes { display: grid; gap: 34px; min-width: 0; }
 .preparation { display: grid; gap: 14px; }
-.preparation .formation summary { cursor: pointer; font: 17px "Fell SC", serif; color: var(--or); padding: 4px 0; }
+.preparation .formation summary { font: 17px "Fell SC", serif; color: var(--or); padding: 4px 0; }
 .preparation .formation > div {
   display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; align-items: center;
   padding: 6px 2px; border-bottom: 1px solid var(--filet-or); font: 16px/1.05 "Fell", serif; color: var(--creme); overflow-wrap: anywhere;

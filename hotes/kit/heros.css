@@ -13,7 +13,6 @@
 .scene-fixe:has(#identite) .identite-du-heros [data-place$="/reserves"]{display:flex;align-items:center;justify-content:center}
 .scene-fixe:has(#identite) .identite-du-heros .en-reserve{display:grid;grid-template-columns:66px;align-content:space-evenly;justify-content:center;height:100%;gap:0}
 .scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:5px 6px}
-.scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]>[data-jeu]{cursor:pointer}
 .scene-fixe:has(#identite) .identite-du-heros [data-place$="/etats"]>[data-id="bourse"]{flex:0 0 100%}
 .scene-fixe:has(#identite) .identite-du-heros [data-place$="/profil"]{display:flex;flex-direction:column;gap:3px}
 .scene-fixe:has(#identite) .identite-du-heros .profil-en-cases{flex:1;grid-auto-rows:1fr}
@@ -59,7 +58,6 @@
 .scene-fixe:has(#identite) .armure .table>i{height:17px;line-height:17px;font-family:"Fell SC";font-style:normal;font-size:10px;letter-spacing:.9px;color:var(--rouille)}
 .scene-fixe:has(#identite) .armure .table>b{font-family:"Fell SC";font-weight:400;font-size:11px;letter-spacing:.5px;color:var(--rouille)}
 .scene-fixe:has(#identite) .armure .couche{font-family:"Fell";font-size:12.5px;color:var(--encre)}
-.scene-fixe:has(#identite) .armure .couche[data-jeu]{cursor:pointer}
 .scene-fixe:has(#identite) .armure .couche.sans{color:rgba(42,29,18,.4)}
 .scene-fixe:has(#identite) .armure .couche.large{grid-column:span 3}
 .scene-fixe:has(#identite) .armure .couche.choisie{background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:inset 0 0 0 2px var(--laiton)}
