@@ -8,7 +8,7 @@
  */
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
-import type { Jeu } from './etat';
+import { memeCleDObjectif, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -17,6 +17,7 @@ import {
   compagnieDeLOp,
   compagnieParId,
   compagnieTenante,
+  porteurDuFlow,
   positionDuGroupe,
   refusDeLaCompagnieDeLOp,
   refusDeLaTenue,
@@ -243,7 +244,9 @@ export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
- *  l'offre absente de ses offres, puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. Le refus de
+ *  l'offre absente de ses offres ou tenue : un objectif que pose son Flow dans la pile, à tout porteur pour l'offre
+ *  `exclusif`, sinon au porteur de la prise (`porteurDuFlow` de son premier membre vivant, le référent de
+ *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
 export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): string | null {
@@ -252,7 +255,12 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  if (!offre) return t('jouerAction.refus.offreAbsente', { action: offreId });
+  const ids = new Set<string>();
+  if (offre) walkFlow(offre.flow, (n) => void (n.kind === 'effet' && n.effet.type === 'setObjective' && ids.add(n.effet.id)));
+  const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
+  const porteur = porteurDuFlow(s, preneur?.id);
+  const tenue = s.objectives.some((o) => ids.has(o.id) && (offre?.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
+  if (!offre || tenue) return t('jouerAction.refus.offreAbsente', { action: offreId });
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
   return refusDeLOffre(s, prise.offre, prise.flow);
 }

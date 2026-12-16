@@ -220,9 +220,9 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
  *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
  *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de son preneur (sinon du premier membre vivant de sa
- *  compagnie, sinon du groupe), le Flow joué (`runFlow`), porté par le `preneur` quand il
- *  est donné, puis l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de
- *  `jouerAction`, de `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 */
+ *  compagnie, sinon du groupe), le Flow joué (`runFlow`), porté par le `preneur`, sinon par ce membre, puis
+ *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
+ *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 ; MyEdO/game#7017 */
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
@@ -236,9 +236,11 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));
   const minutes = minutesDeLOffre(get(), offre, compagnie);
+  const porteur = preneur ?? (acteur ? { heroId: acteur.id } : undefined);
+  const signal = runFlow(get, set, flow, nom ?? libelle, undefined, porteur);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
-  cloturer(get, set, runFlow(get, set, flow, nom ?? libelle, undefined, preneur), [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
+  cloturer(get, set, signal, [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
 }
 
 /** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon

@@ -7,7 +7,7 @@ import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
 import { cibleDeFeuilleSchema, type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import type { EtatDeJeu, Jeu, Objective } from './etat';
+import { memeCleDObjectif, objectifsDeLaPartie, type EtatDeJeu, type Jeu, type Objective } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
@@ -43,7 +43,7 @@ import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
 import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets, seJoueSurLesHerosVises, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
-import { referentDuLancer, valeurAuxDes, type Referent } from '../engine/formule';
+import { referentDuLancer, valeurAuxDes, valeurSansTirage, type Referent } from '../engine/formule';
 import {
   entreeDeFait,
   faitDAcquis,
@@ -161,6 +161,9 @@ import {
   conditionCtxDe,
   totalDesBourses,
   porteursDeLaCotisation,
+  cotisationDeLaCompagnie,
+  creditBourse,
+  payFromGroup,
 } from './bourseFlow';
 import { exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
@@ -271,8 +274,10 @@ import {
   avecLaCompagnie,
   compagnieDeLaPlace,
   compagnieParId,
+  designeLaCompagnie,
   effectifDeLaCompagnie,
   placeDuHeros,
+  porteurDuFlow,
   positionDuGroupe,
   refusAutreLieu,
   refusEnRoute,
@@ -1571,7 +1576,7 @@ export function openSkillTest(
   const capricieux = isSocialTest(spec, cat) && spec.vsCapricieux ? tirerLeCapricieux(battleRng(), cat) : undefined;
   const capriciousRoll = capricieux?.roll;
   const capDR = capricieux?.dr ?? 0;
-  const impose = opts?.actorId ? actorIn(get(), opts.actorId) : undefined;
+  const impose = opts?.actorId ? porteurParId(get(), opts.actorId) : undefined;
   if (opts?.actorId && !impose) return false;
   const preparation = preparerLeTestDeScene(get(), spec, cc, opts?.parmi, cat, { impose, reaction });
   if (!preparation) return false;
@@ -2294,11 +2299,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'setFlag', flag: '', value: true }),
     refusDOuverture: sansRefus,
     apply: (e, env) => {
-      const s = env.get();
-      const place = env.porteurId === undefined ? undefined : placeDuHeros(s, env.porteurId);
-      const compagnie = place ? compagnieDeLaPlace(s, place) : s.compagnieDuGroupe;
-      if (compagnie === s.compagnieDuGroupe) return ecrireEntree(env, 'flags', e.flag, e.value ?? true);
-      env.set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, compagnie, (c) => ({ ...c, flags: { ...c.flags, [e.flag]: e.value ?? true } })) }));
+      const porteur = porteurDuFlow(env.get(), env.porteurId);
+      if (!porteur) return ecrireEntree(env, 'flags', e.flag, e.value ?? true);
+      env.set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, porteur.compagnie, (c) => ({ ...c, flags: { ...c.flags, [e.flag]: e.value ?? true } })) }));
     },
   },
   // États de campagne (#2539, registre `narratif.etats`) : forme et valeur contrôlées au chargement.
@@ -2322,15 +2325,18 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     refusDOuverture: sansRefus,
     apply: (e, env) => {
       const texte = garanti(e.desc, e.id, 'texte de l’objectif matérialisé');
-      // Pile keyée par id STABLE : re-poser le même id MET À JOUR le texte (et le remonte en tête), sinon
-      // AJOUTE en fin (le plus récent = surface HUD). #238 « personne ne lit le journal » → archivé aussi.
+      // Re-poser la même clé remplace l'objectif et le remonte en fin de pile. #238 ; MyEdO/game#7017
       const hasSched = e.afterMinutes != null || e.afterDays != null || e.atDate != null || e.atHour != null || e.atMinute != null;
       const { gameTime, catalogue } = env.get();
       const deadline = hasSched ? scheduleAt(gameTime, e, catalogue) : undefined;
-      env.set((s: Jeu) => {
-        const rest = s.objectives.filter((o) => o.id !== e.id);
-        return { objectives: [...rest, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}) }] };
-      });
+      const porteur = porteurDuFlow(env.get(), env.porteurId);
+      const referent = () => garanti((env.porteurId === undefined ? undefined : placeDuHeros(env.get(), env.porteurId)?.heros) ?? referentDeScene(env.get()), e.id, 'référent du montant au solde');
+      const paie = {
+        ...(e.poseur ? { poseur: e.poseur.id } : {}),
+        ...(e.montantAuSolde ? { montantAuSolde: Math.max(0, Math.round(valeurSansTirage(e.montantAuSolde.brass, referent(), catalogue))) } : {}),
+      };
+      const objectif: Objective = { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie };
+      env.set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
       env.get().ecrireAuJournal(ligneDeTexte(t('eff.objectifPose', { text: texte })));
     },
   },
@@ -2338,7 +2344,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('clearObjective'), icon: 'interface/fermer',
     make: () => ({ type: 'clearObjective' }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => { solderLesObjectifs(env.get, env.set, e.id ? env.get().objectives.filter((o) => o.id === e.id) : env.get().objectives); },
+    apply: (e, env) => {
+      const { id } = e;
+      const pile = env.get().objectives;
+      solderLesObjectifs(env.get, env.set, id ? pile.filter((o) => memeCleDObjectif(o, { id })) : objectifsDeLaPartie(pile));
+    },
   },
   setLight: {
     group: 'Narration', label: libelleEffet('setLight'), icon: 'scene/lumiere',
@@ -3310,26 +3320,47 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
   return differe;
 }
 
-/** Solde `soldes` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), keyés par id STABLE (re-solder
- *  le même id ne le compte pas deux fois) ; cette archive est la SEULE dont le récap de fin de chapitre dérive sa
- *  chronique. Sans objectif soldé, l'état ne change pas. */
-function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[]): void {
+/** Solde `soldes`, atteints, ou échoués sous `echoue` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), une
+ *  fois par clé (`memeCleDObjectif`), puis paie le `montantAuSolde` de chaque atteint : débité de la cotisation de son
+ *  `poseur` (`cotisationDeLaCompagnie`) à hauteur de ce qu'elle a, crédité au premier membre vivant de son porteur ; sans
+ *  poseur, crédité sans débit. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
+ *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en ligne. Sans objectif soldé, l'état ne change pas.
+ *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
+function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], echoue?: true): void {
   if (!soldes.length) return;
-  const ids = new Set(soldes.map((o) => o.id));
-  set((s: Jeu) => {
-    const dejaLa = new Set(s.objectifsSoldes.map((o) => o.id));
-    return {
-      objectives: s.objectives.filter((o) => !ids.has(o.id)),
-      objectifsSoldes: [...s.objectifsSoldes, ...soldes.filter((o) => !dejaLa.has(o.id))],
-    };
-  });
-  for (const o of soldes) get().ecrireAuJournal(ligneDeTexte(t('eff.objectifAccompli', { text: o.text })));
+  set((s: Jeu) => ({
+    objectives: s.objectives.filter((o) => !soldes.some((solde) => memeCleDObjectif(o, solde))),
+    objectifsSoldes: [...s.objectifsSoldes, ...soldes.filter((o) => !s.objectifsSoldes.some((archive) => memeCleDObjectif(archive, o)))
+      .map((o) => (echoue ? { ...o, issue: 'echoue' as const } : o))],
+  }));
+  for (const o of soldes) {
+    const s = get();
+    const beneficiaire = echoue ? undefined : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
+    const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
+    const cotisation = o.poseur === undefined ? undefined : cotisationDeLaCompagnie(s, o.poseur);
+    const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisation))));
+    if (beneficiaire && paye > 0) {
+      if (o.poseur !== undefined) payFromGroup(get, set, fromBrass(paye), { motif: 'gages' }, cotisation);
+      creditBourse(get, set, beneficiaire.id, fromBrass(paye));
+    }
+    const tour = s.tourDeCampagne;
+    const objectif = { id: o.id, nom: o.text };
+    const porteur = o.porteur ? { porteur: designeLaCompagnie(s, o.porteur.compagnie) } : {};
+    if (!tour) get().ecrireAuJournal(ligneDeTexte(t(echoue ? 'eff.objectifEchoue' : 'eff.objectifAccompli', { text: o.text })));
+    else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }
+      : { genre: 'objectif-rempli', numero: tour.numero, objectif, paye, enEntier: paye >= (o.montantAuSolde ?? 0), ...porteur } });
+  }
 }
 
-/** Solde chaque objectif dont le `quand` est vrai (#5213). */
+/** Relit chaque objectif de la pile au contexte de son porteur (`conditionCtxDe`), dans l'ordre : son `quand` vrai, il est
+ *  atteint ; son échéance passée, ou son porteur absent des compagnies, il échoue. #5213 ; MyEdO/game#7017 */
 function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
   const etat = get();
-  solderLesObjectifs(get, set, etat.objectives.filter((o) => o.quand && evalCondition(o.quand, conditionCtxDe(etat), etat.catalogue)));
+  const atteint = (o: Objective) => !!o.quand && evalCondition(o.quand, conditionCtxDe(etat, o.porteur?.compagnie), etat.catalogue);
+  const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || (o.porteur !== undefined && !compagnieParId(etat, o.porteur.compagnie));
+  const atteints = etat.objectives.filter(atteint);
+  solderLesObjectifs(get, set, atteints);
+  solderLesObjectifs(get, set, etat.objectives.filter((o) => !atteints.includes(o) && echoue(o)), true);
 }
 
 /** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : le `quand` d'un objectif puis la CLÔTURE du

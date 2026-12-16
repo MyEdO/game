@@ -242,7 +242,7 @@ export interface BattleState {
   /** Le set d'armes a-t-il déjà été changé ce Tour ? Plafond MAISON 1×/tour (dégainer = Action gratuite,
    *  cadence laissée au MJ, LDB 13 l.106). Reset au tour. */
   loadoutSwapped?: boolean;
-  /** POSTURES DE TIR PRÉ-ARMÉES, par id de combattant (spec HUD §1a G5). La posture se choisit AVANT
+  /** POSTURES DE TIR PRÉ-ARMÉES, par id de combattant. La posture se choisit AVANT
    *  qu'une cible existe (case de console) : la construction du `PendingAttack` la consomme
    *  (`openAttackCascade`), le tir et le changement de Tour la vident. Les champs sont ceux du
    *  `PendingAttack` qu'elle pré-remplit — aucune sémantique parallèle. */
@@ -280,7 +280,7 @@ export interface BattleState {
   /** Option « Vents Tourbillonnants » (LDB 46 l.179-190) : force des Vents tirée pour LE combat (ou
    *  re-tirée à chaque Round en grain `round`, `noyau/combat/roundHooks.ts`) — `mod` s'ajoute aux
    *  Tests d'Incantation ET de Focalisation (`windsMagicModOf`). `revealed` = un porteur de Seconde
-   *  vue a réussi le Test de Perception Facile (+40, l.181) : le HUD peut afficher la force. Le `mod`
+   *  vue a réussi le Test de Perception Facile (+40, l.181) : sa ligne se dit à tout jet (`combatOrParty.ts`). Le `mod`
    *  reste appliqué (visible au breakdown du jet) même non révélé. Absent = règle inactive. */
   windsOfMagic?: { roll: number; mod: number; revealed: boolean } | null;
   /** Réserves d'Avantage par CAMP (Aux Armes, Annexe I — mode « Avantage de groupe ») : présentes
@@ -321,17 +321,34 @@ export interface BattleState {
     | null;
 }
 
-/** Un objectif courant de la pile (#238) — `id` STABLE (re-poser le même = mise à jour du `text`),
- *  `text` = la consigne joueur affichée au HUD (« je fais quoi maintenant ? »). */
+/** Le porteur d'un objectif hors de la partie : une compagnie autre que celle du groupe, que l'Effet `setObjective` résout
+ *  (`porteurDuFlow`) ; la compagnie du groupe n'y est jamais, elle est la partie. MyEdO/game#7017 */
+export type PorteurDObjectif = { compagnie: IdDeCompagnie };
+
+/** Un objectif de la pile (#238), à sa clé (`porteur`, `id`) (`memeCleDObjectif`) : re-poser la même clé met à jour le
+ *  `text`, la consigne du joueur. `porteur` absent : la partie. `poseur` et `montantAuSolde` : la compagnie qui paie et
+ *  ce qu'elle paie en sous de cuivre au solde atteint, figés par l'Effet `setObjective` qui le pose. MyEdO/game#7017 */
 export interface Objective {
   id: string;
   text: string;
-  /** Échéance absolue `gameTime` — affichée en compte à rebours par le bandeau ; posée par
-   *  `setObjective` avec une `ScheduleSpec` (#668). */
+  /** Échéance absolue `gameTime`, posée par `setObjective` avec une `ScheduleSpec` (#668) ; passée, l'objectif échoue
+   *  (`relireLesConditionsDEtat`). MyEdO/game#7017 */
   deadline?: number;
-  /** Soldé dès que vraie (`solderLesObjectifsAtteints`, #5213). */
+  /** Soldé dès que vraie, relue au contexte de son porteur (`solderLesObjectifsAtteints`, #5213). */
   quand?: ConditionCondCtx;
+  porteur?: PorteurDObjectif;
+  poseur?: IdDeCompagnie;
+  montantAuSolde?: number;
 }
+
+/** Les objectifs `a` et `b` ont-ils la même clé : même porteur, même `id`. Égalité UNIQUE de la pile et de son archive.
+ *  MyEdO/game#7017 */
+export const memeCleDObjectif = (a: Pick<Objective, 'id' | 'porteur'>, b: Pick<Objective, 'id' | 'porteur'>): boolean =>
+  a.id === b.id && a.porteur?.compagnie === b.porteur?.compagnie;
+
+/** Les objectifs de la partie parmi `objectifs` : ceux sans porteur, dans leur ordre, leur échéance comprise. Vue UNIQUE de
+ *  la partie sur la pile ou son archive. MyEdO/game#7017 */
+export const objectifsDeLaPartie = <O extends Objective>(objectifs: readonly O[]): O[] => objectifs.filter((o) => o.porteur === undefined);
 
 /** DOCUMENT SOURCE de la partie en cours (#766) — snapshot AUTO-SUFFISANT du paquet de campagne chargé
  *  par `chargerLeProjet` (scènes + carte + narratif + scène d'entrée). Embarqué au save (via `stateFields`)
@@ -630,11 +647,11 @@ export interface EtatDeJeu {
   /** Orientation MONDE vivante par entité/combattant (Dir8) — projetée au rendu (camRot). */
   facing: Record<string, Dir8>;
   /** INTENTION LOCALE armée depuis l'interface (case de console) : le geste que le prochain clic du
-   *  champ commettra, avec SA portée peinte d'avance (`localIntent.ts`, spec HUD zone 4). LOCAL au
+   *  champ commettra, avec SA portée peinte d'avance (`localIntent.ts`). LOCAL au
    *  client : hors `battle`, hors allowlist d'intents, préservé par `appliquerLInstantane` — seul le
    *  COMMIT du geste part en réseau. null = aucune intention (gestes par défaut du grid, inchangés). */
   localIntent: LocalIntent | null;
-  /** PORTEUR élu du mode Dissiper (`DISPEL_MODE`, spec HUD §1d) : le clic-token l'a choisi, il reste
+  /** PORTEUR élu du mode Dissiper (`DISPEL_MODE`) : le clic-token l'a choisi, il reste
    *  à choisir LEQUEL de ses Sorts permanents dissiper — c'est le paramètre que le panneau borné de
    *  la console demande. LOCAL au client au même titre que `localIntent` (aucune ressource engagée,
    *  hors `battle`, hors snapshot). L'élection se joue donc chez l'ÉMETTEUR du clic
@@ -643,8 +660,7 @@ export interface EtatDeJeu {
    *  l'invité n'en verrait aucun (le snapshot efface ce champ).
    *  null = aucun porteur élu — avant le clic-token, ou après la fermeture du panneau. */
   dispelCarrierId: string | null;
-  /** REFUS de geste à DIRE au joueur (`refusVisible.ts`, spec HUD § ARBITRAGE 2026-08-19 « refus
-   *  VISIBLE par construction ») — retour d'IHM strictement LOCAL, comme `localIntent` : hors
+  /** REFUS de geste à DIRE au joueur (`refusVisible.ts`, arbitrage du 2026-08-19) — retour d'IHM strictement LOCAL, comme `localIntent` : hors
    *  `battle` (il ne persiste pas au journal de combat), hors snapshot (le refus opposé au geste de
    *  l'hôte ne s'affiche pas chez ses invités). Lu par `jouerLAppel` (`hote/geste.ts`) et la vue de l'hôte texte
    *  (`hotes/texte/vue.ts`). */
@@ -672,15 +688,16 @@ export interface EtatDeJeu {
   /** Espèce (`refChar`) et sexe du héros désigné par un état `heros`, FIGÉS au choix (`designationHeros.heros`,
    *  EDO 02 l.114) : la ligne d'identité qu'on lit (`identitesResolues`). Traversent les scènes ; vidés en nouvelle partie. */
   identitesFigees: Record<string, { espece: string; sexe: Sexe }>;
-  /** PILE d'objectifs courants (« je fais quoi maintenant ? »), keyés par id STABLE — posés/mis à jour/
-   *  retirés par les Effets `setObjective`/`clearObjective` ou par leur `quand` (#5213). Le HUD affiche le plus récent (dernier de
-   *  la pile). PERSISTE entre transitions de scène (hors `stateFields`, comme `flags`) — un objectif
-   *  traverse les scènes ; vidé en nouvelle partie (`lancerLaScene`). #238. */
+  /** PILE d'objectifs courants, à leur clé (`memeCleDObjectif`) : posés, mis à jour et retirés par les Effets
+   *  `setObjective`/`clearObjective`, ou soldés à la relecture (`relireLesConditionsDEtat`, #5213). Persiste entre
+   *  transitions de scène (hors `stateFields`, comme `flags`) ; vidée en nouvelle partie (`lancerLaScene`). #238 ;
+   *  MyEdO/game#7017 */
   objectives: Objective[];
-  /** Objectifs SOLDÉS de la partie (#717) — MÊME objet `Objective`, DÉPLACÉ ici par son solde
-   *  (`clearObjective`, `quand`) au lieu d'être perdu : c'est la seule archive dont le récap de chapitre
-   *  dérive. CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`). */
-  objectifsSoldes: Objective[];
+  /** Objectifs SOLDÉS (#717) : le même `Objective`, déplacé ici par son solde, une fois par clé, son `issue` posée
+   *  `echoue` quand il a échoué (absente : atteint). Le récap de chapitre lit et vide celle de la partie
+   *  (`objectifsDeLaPartie`). CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`).
+   *  MyEdO/game#7017 */
+  objectifsSoldes: (Objective & { issue?: 'echoue' })[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
   chapitreDepuis: ChapitreDepuis | null;
@@ -691,10 +708,10 @@ export interface EtatDeJeu {
    *  (`lancerLaScene` remet l'état à l'init, `chargerLeProjet` y repasse pour tout paquet chargé). */
   clotureConsommee: boolean;
   /** Ouverture cérémonielle EN ATTENTE (#717) — posée par `chargerLeProjet` APRÈS `lancerLaScene` (qui remet
-   *  l'état à l'init), rendue par `CampaignOpeningScreen` AVANT tout HUD. */
+   *  l'état à l'init), tenue par la fenêtre `ouverture` (`modalArbiter.ts`). */
   pendingOuverture: OuvertureBlock | null;
   /** Récap de fin de chapitre EN ATTENTE (#717) — armé par `armChapterRecapIfDue` quand la CLÔTURE
-   *  authorée devient vraie, rendu par `ChapterRecapScreen`. */
+   *  authorée devient vraie, tenu par la fenêtre `finDeChapitre` (`modalArbiter.ts`). */
   pendingChapterRecap: ChapterRecap | null;
   /** État runtime du carnet d'enquête (#670, mécanique MAISON) — keyé par id d'`Indice`
    *  (`indiceDuNarratif`), absent = indice CACHÉ. CAMPAGNE-scopée : survit aux transitions
@@ -904,9 +921,9 @@ export interface EtatDeJeu {
   /** Scène d'où l'on vient (pour `transitionBack` : sortie d'intérieur). */
   previousScene: { id: string; pos: Pt } | null;
 
-  /** Campagne publiée choisie au menu — jouée après constitution du groupe (PartyScreen).
+  /** Campagne publiée choisie au menu — jouée après constitution du groupe (`hote/groupe.ts`).
    *  null = « Nouvelle partie » standard (campagne par défaut). `id` (#608) : plombé à la sélection
-   *  (builtin/publié) pour que `PartyScreen` surligne par id, jamais par `label`. `projet` : l'id du
+   *  (builtin/publié) pour que l'hôte la désigne par id, jamais par `label`. `projet` : l'id du
    *  DOCUMENT lancé (`CampaignDoc.projet`), distinct de `id` pour une entrée de bibliothèque (#2206). */
   pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap'> & {
     id: string; label: string; activeAxes?: string[]; narratif?: NarratifBlock; projet: { id: string };
