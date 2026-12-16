@@ -262,7 +262,7 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const tenue = s.objectives.some((o) => ids.has(o.id) && (offre?.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
   if (!offre || tenue) return t('jouerAction.refus.offreAbsente', { action: offreId });
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
-  return refusDeLOffre(s, prise.offre, prise.flow);
+  return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
 /** L'offre `offreId` de l'établissement `etablissement` est-elle un achat d'interlude : la phase des achats tient la main

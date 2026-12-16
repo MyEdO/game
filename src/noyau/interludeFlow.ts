@@ -1085,7 +1085,7 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       const talentLabel = refLabel('talents', { id: talentId }, undefined, cat);
       // Tuteur payé dans TOUS les cas — débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit
       // sur l'acteur écrit (`actorIn`).
-      const tuteur = garanti(prixDeLEtape(pa, h.id), talentId, 'prix du tuteur');
+      const tuteur = garanti(prixDeLEtape(get(), pa, h.id), talentId, 'prix du tuteur');
       const activite = activitySource(pa);
       const sourceDuTuteur = activite ? { entite: activite } : undefined;
       if (pa.success) {
