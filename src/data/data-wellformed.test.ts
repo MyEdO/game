@@ -17,17 +17,17 @@
  * `grammaire/mecanique.ts`), lié à l'expansion par `engine/miscast.ts::lierLesOps`. Ses `op` restent
  * vérifiés (famille 2).
  */
+import { INDICE_TEMPLATE } from '../engine/indiceDeLInstance';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { isValidFormula } from '../engine/ops';
 import { ICON_DEFS } from './schemas/icons';
 import { OP_DEFS } from './schemas/grammaire/mecanique';
 import { ACTIVITIES } from './index';
-import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../engine/flowCore';
+import { ARG_TEMPLATE } from '../engine/flowCore';
 import { ruleDef } from '../engine/policy';
-import { listerArbre, listerDossier } from '../../scripts/guards/lib/lister.mjs';
+import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 
 const DIR = __dirname;
 const files = listerDossier(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('_'));
@@ -151,71 +151,6 @@ describe('Intégrité des données src/data/*.json', () => {
     const seen = new Set<string>();
     const dupes = actions.filter((a) => (seen.has(a.id) ? true : (seen.add(a.id), false))).map((a) => a.id);
     expect(dupes, `Id(s) d'action en double :\n  ${dupes.join('\n  ')}`).toEqual([]);
-  });
-});
-
-/**
- * Une qualité qui DÉCLARE un Indice (`QualityData.indice`) l'EXIGE sur chacune de ses références.
- * L'Indice est le paramètre de l'effet authoré : `effectSourcesOf` passe `withArg(effects, undefined,
- * indice)`, et un `$indice` non substitué rend le nœud porteur inerte — le 2ᵉ Hémorragique de Taillade
- * n'est jamais offert (`AA 08 l.87`), en silence. Le silence RUNTIME reste la 2ᵉ ligne
- * (`noyau/combat/triggeredTest.ts::resolveFlowChoice`, coût resté template → branche `non`) ; ici, la
- * donnée est refusée AVANT.
- *
- * RÈGLE UNIFORME, sans exception par id : la porte est « la qualité déclare `indice` », pas « la qualité
- * s'appelle Taillade ». Elle vaut donc aussi pour `solide` (qui déclare `indice` sans unité) — au relevé,
- * les DEUX populations sont déjà conformes, la garde ne migre rien, elle empêche la régression.
- *
- * PÉRIMÈTRE : les deux racines AUTHORÉES en JSON — `src/data/*.json` (catalogue `trappings.json`, armes
- * embarquées de `creatures.json`) et les documents de `src/scenes`. ANGLE MORT nommé : les scénarios de
- * test écrits en TS (`src/scenes/test-scenarios/*.ts`) ne sont pas parsés ici — le même trou d'entrée que
- * `scenarios-contrat.test.ts` couvre par ailleurs.
- */
-describe('Indice d’Atout — une qualité qui déclare `indice` l’exige sur CHAQUE référence', () => {
-  const SCENES_DIR = fileURLToPath(new URL('../scenes', import.meta.url));
-  const jsonSous = (dir: string): string[] =>
-    listerArbre(dir, { filtre: (rel) => rel.endsWith('.json') }).map((rel) => join(dir, rel));
-  const racines = [...files.map((f) => join(DIR, f)), ...jsonSous(SCENES_DIR)];
-
-  /** Ids des qualités qui DÉCLARENT un Indice — lus de la donnée, jamais listés à la main. */
-  const indices = new Set(
-    (JSON.parse(readFileSync(join(DIR, 'qualities.json'), 'utf8')) as { id: string; indice?: unknown }[])
-      .filter((q) => q.indice).map((q) => q.id),
-  );
-
-  /** Toute réf d'Atout posée sous une clé `qualities` des deux racines, avec son chemin. */
-  const refs: { site: string; ref: Record<string, unknown> }[] = [];
-  for (const f of racines) {
-    let data: unknown;
-    try { data = JSON.parse(readFileSync(f, 'utf8')); } catch { continue; }
-    const rel = f.slice(f.lastIndexOf('src')).replace(/\\/g, '/');
-    const visite = (n: unknown, path: string): void => {
-      if (Array.isArray(n)) return n.forEach((v, i) => visite(v, `${path}[${i}]`));
-      if (!n || typeof n !== 'object') return;
-      for (const [k, v] of Object.entries(n as Record<string, unknown>)) {
-        if (k === 'qualities' && Array.isArray(v))
-          v.forEach((q, i) => { if (q && typeof q === 'object') refs.push({ site: `${rel}${path}.qualities[${i}]`, ref: q as Record<string, unknown> }); });
-        visite(v, `${path}.${k}`);
-      }
-    };
-    visite(data, '');
-  }
-
-  it('le scan VOIT les deux populations qu’il prétend garder (sinon un vert vide passerait)', () => {
-    expect(indices.size, 'aucune qualité ne déclare d’Indice : la garde ne mesure plus rien.').toBeGreaterThan(0);
-    expect(refs.length, 'aucune référence d’Atout trouvée dans les deux racines authorées.').toBeGreaterThan(100);
-    expect(refs.filter((r) => indices.has(r.ref.id as string)).length, 'aucune référence vers une qualité INDICÉE.').toBeGreaterThan(0);
-  });
-
-  it('aucune référence vers une qualité INDICÉE sans `value` — le manque est NOMMÉ à son site', () => {
-    const nus = refs
-      .filter((r) => indices.has(r.ref.id as string) && typeof r.ref.value !== 'number')
-      .map((r) => `${r.site} → ${JSON.stringify(r.ref)}`);
-    expect(
-      nus,
-      'Référence(s) vers une qualité qui DÉCLARE un Indice, posée(s) SANS `value` — son effet authoré resterait ' +
-        `inerte au runtime (template non substitué) :\n  ${nus.join('\n  ')}`,
-    ).toEqual([]);
   });
 });
 

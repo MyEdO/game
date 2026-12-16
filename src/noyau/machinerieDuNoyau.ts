@@ -167,8 +167,9 @@ export interface MachinerieDuNoyau {
   ensemencerLeTirage: (seed: number) => void;
   // ── Journal ──
   /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre, un texte en
-   *  entrée `ligne`, et plafonne à 40 lignes) — ticket #319 : tout site de `journal: [...journal.slice(-40), …]` route ICI. */
-  ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[]) => void;
+   *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`) — ticket #319 : tout site de
+   *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
+  ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[]) => number;
   // ── Réseau (`reseau.ts`) ──
   /** Pose la session coop `net` ; rien si c'est déjà elle. */
   poserLeReseau: (net: NetState) => void;

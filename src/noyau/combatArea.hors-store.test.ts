@@ -6,7 +6,8 @@ import { hasCondition } from '../engine/conditions';
 import { battleAreaTargets } from './combatFlow';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
+import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaHit } from './combatArea';
+import { resolveQualities } from '../engine/qualities/dispatch';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
@@ -18,10 +19,11 @@ import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/
 const EXPLOSION = 'explosion-de-test';
 const TIR_DE_ZONE = 'tir-de-zone-de-test';
 const qualites = [
-  qualiteDeFixture(EXPLOSION, { explosion: true }),
+  qualiteDeFixture(EXPLOSION, { explosion: 'radius' }, { capabilities: { explosion: 'diameter', sansOpposition: true }, passive: [{ op: 'weaponDamageMod', sansDR: true }] }),
   qualiteDeFixture(TIR_DE_ZONE, { areaFire: true }),
 ];
 const cat4e = catalogueDuDuel({ coeur: '4e', regles: {} }, { qualities: qualites });
+const cat5e = catalogueDuDuel({ coeur: '5e', regles: {} }, { qualities: qualites });
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat4e }); });
 
@@ -47,7 +49,7 @@ const rangedWeapon = (qualities: { id: string; value?: number }[], range = 60, f
 /** Scène minimale VALIDE (grille 40×40 d'herbe) — `losClear`/LoS lus par `fireTriggers` exigent `dimensions`+`layers`. */
 const miniScene = (metresPerTile: number) =>
   ({ id: 's', name: 's', dimensions: { w: 40, h: 40 }, metresPerTile, ambiance: 'jour',
-    layers: [{ z: 0, tiles: new Array(40 * 40).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] });
+    layers: [{ z: 0, tiles: Array.from({ length: 40 * 40 }, () => 'herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] });
 
 /** Monte un battle minimal sur le banc et renvoie un `(get, set)` pointant dessus. */
 function mountBattle(combatants: Combatant[], metresPerTile = 2) {
@@ -69,7 +71,7 @@ describe('le catalogue de la partie sur un banc 4e (LDB 62 l.254 ; CRB 038 l.96-
   it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, décès choisi %s', (deces) => {
     const explosion = 'explosion-du-crb-de-test';
     const catalogue = catalogueDuDuel({ coeur: '5e', regles: { 'combat-mort-subite-deces': deces } },
-      { qualities: [qualiteDeFixture(explosion, { explosion: true })] });
+      { qualities: [qualiteDeFixture(explosion, { explosion: 'radius' })] });
     const atk = shooter();
     const cible = foe('cible', 4, 0);
     const proche = foe('voisin', 5, 0, 3);
@@ -95,7 +97,7 @@ describe('le catalogue de la partie sur un banc 4e (LDB 62 l.254 ; CRB 038 l.96-
     const { get } = mountBattle([atk, cible, sorti, actif]);
     const partie = () => ({ ...get(), catalogue });
     const hit = mkHit(atk, cible, rangedWeapon([{ id: EXPLOSION, value: 2 }]), 6, 4);
-    expect(battleAreaTargets(partie)(2)(hit, catalogue).map((c) => c.id)).toEqual([actif.id]);
+    expect(battleAreaTargets(partie)(resolveQualities(hit.weapon, catalogue)[0]!)(hit, catalogue).map((c) => c.id)).toEqual([actif.id]);
   });
 });
 
@@ -119,8 +121,8 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
   it('Courte-Longue → cible + Indice plus proches, dans Indice mètres (échelle 2 m/case)', () => {
     const atk = shooter('tireur', 0, 0);
     const tgt = foe('cible', 10, 0); // 10 cases → Moyenne (20 m ≤ 60)
-    const a = foe('a', 11, 0); // 1 case de la cible (rayon Indice 3 m → ceil(3/2)=2 cases) → DANS la gerbe
-    const b = foe('b', 13, 0); // 3 cases > 2 cases de rayon → HORS de la gerbe
+    const a = foe('a', 11, 0); // 1 case de la cible (rayon Indice 3 m → 1 case) → DANS la gerbe
+    const b = foe('b', 13, 0); // 3 cases > 1 case de rayon → HORS de la gerbe
     const { get, set } = mountBattle([atk, tgt, a, b], 2);
     const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 3 }], 60, 12);
     const wa = a.wounds.current, wb = b.wounds.current;
@@ -145,6 +147,20 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     const extreme = run(28); // 56 m ≤ 60 (×3) → Extrême (Dégât 14 − 3 = 11)
     expect(moyenne).toBe(14);
     expect(extreme).toBe(11); // −Indice (3) aux Dégâts
+  });
+
+  it('Courte-Longue → seules les créatures VISIBLES du tireur sont prises (AA 08 l.93 ; MDG 12 l.471)', () => {
+    const atk = shooter('tireur', 0, 10);
+    const tgt = foe('cible', 10, 10);
+    const vu = foe('vu', 10, 8); // 2 cases de la cible, ligne dégagée
+    const cache = foe('cache', 10, 12); // 2 cases de la cible, derrière la fumée
+    const { get, set } = mountBattle([atk, tgt, vu, cache], 2);
+    banc.setState({ battle: { ...get().battle!, zones: [{ label: 'Fumée', tiles: [{ x: 4, y: 11 }, { x: 5, y: 11 }, { x: 6, y: 11 }, { x: 4, y: 12 }, { x: 5, y: 12 }, { x: 6, y: 12 }], rounds: 2, blocksLoS: true }] } as never });
+    const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 5 }], 60, 12); // Indice 5 : rayon 2 cases, jusqu'à 5 créatures
+    const wv = vu.wounds.current, wc = cache.wounds.current;
+    resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 10), areaTargets([atk, tgt, vu, cache], 2), battleRng());
+    expect(vu.wounds.current).toBeLessThan(wv);
+    expect(cache.wounds.current).toBe(wc);
   });
 });
 
@@ -178,15 +194,47 @@ describe('resolveWeaponArea — Explosion (rayon Indice m, États propagés)', (
     expect((near.conditions ?? []).some((c) => c.id === 'en-flammes')).toBe(true); // État propagé au secondaire
   });
 
-  it('échelle 10 m/case : à l’échelle Mer, un rayon Indice 4 m couvre toujours ≥ 1 case (cible adjacente prise)', () => {
+  it('échelle 10 m/case : un rayon Indice 4 m ne couvre que la case de la cible, la case adjacente (10 m) est épargnée', () => {
     const atk = shooter('tireur', 0, 0);
     const tgt = foe('cible', 5, 0);
-    const adj = foe('adj', 6, 0, 50, 0); // 1 case = 10 m > 4 m, MAIS le rayon est plancher 1 case
-    const { get, set } = mountBattle([atk, tgt, adj], 10);
+    const meme = foe('meme', 5, 0, 50, 0);
+    const adj = foe('adj', 6, 0, 50, 0);
+    const { get, set } = mountBattle([atk, tgt, meme, adj], 10);
     const w = rangedWeapon([{ id: EXPLOSION, value: 4 }], 200, 14);
-    const before = adj.wounds.current;
-    resolveWeaponArea(get, set, mkHit(atk, tgt, w, 14, 5), areaTargets([atk, tgt, adj], 10), battleRng());
-    expect(adj.wounds.current).toBe(before - 14); // plancher 1 case → la case adjacente est dans le souffle
+    const avant = { meme: meme.wounds.current, adj: adj.wounds.current };
+    resolveWeaponArea(get, set, mkHit(atk, tgt, w, 14, 5), areaTargets([atk, tgt, meme, adj], 10), battleRng());
+    expect({ meme: avant.meme - meme.wounds.current, adj: avant.adj - adj.wounds.current }).toEqual({ meme: 14, adj: 0 });
+  });
+});
+
+// ── L'aire touche tout individu, la primaire hors des secondaires (LDB 62 l.254 ; CRB 086 l.212 ; AA 08 l.93) ──
+describe('resolveWeaponArea — l’aire de l’Explosion et du Tir de zone, sous chaque cœur', () => {
+  /** Rayon en cases de la qualité d'aire seule de `w` sous `catalogue`, à 2 m/case. */
+  const rayon = (w: Weapon, catalogue: typeof cat4e): number => blastRadiusTiles(resolveQualities(w, catalogue)[0]!, 2);
+  it('4e : l’Indice est un rayon (3, 5, 15 m → 1, 2, 7 cases) ; 5e : la cote est un diamètre (3, 4, 5 yards → 0, 1, 1 case)', () => {
+    const par = (coeur: typeof cat4e, indices: number[]) => indices.map((value) => rayon(rangedWeapon([{ id: EXPLOSION, value }]), coeur));
+    expect({ '4e': par(cat4e, [3, 5, 15]), '5e': par(cat5e, [3, 4, 5]) }).toEqual({ '4e': [1, 2, 7], '5e': [0, 1, 1] });
+  });
+  for (const [coeur, catalogue] of [['4e', cat4e], ['5e', cat5e]] as const) {
+    it(`${coeur} : l’Explosion touche l’allié de l’attaquant dans l’aire ; la primaire n’est pas frappée une seconde fois`, () => {
+      const atk = shooter('tireur', 0, 0);
+      const tgt = foe('cible', 10, 0, 50, 0);
+      const allie = { ...foe('allie', 11, 0, 50, 0), kind: 'heros' } as Combatant;
+      const { get, set } = mountBattle([atk, tgt, allie], 2);
+      const partie = () => ({ ...get(), catalogue });
+      const avant = { cible: tgt.wounds.current, allie: allie.wounds.current };
+      resolveWeaponArea(partie, set, mkHit(atk, tgt, rangedWeapon([{ id: EXPLOSION, value: 4 }], 60, 9), 9, 10), areaTargets([atk, tgt, allie], 2), battleRng());
+      expect({ cible: avant.cible - tgt.wounds.current, allie: avant.allie - allie.wounds.current }).toEqual({ cible: 0, allie: 9 });
+    });
+  }
+  it('le Tir de zone prend les plus proches, de tout camp', () => {
+    const atk = shooter('tireur', 0, 0);
+    const tgt = foe('cible', 10, 0);
+    const allie = { ...foe('allie', 11, 0, 50, 0), kind: 'heros' } as Combatant;
+    const { get, set } = mountBattle([atk, tgt, allie], 2);
+    const avant = allie.wounds.current;
+    resolveWeaponArea(get, set, mkHit(atk, tgt, rangedWeapon([{ id: TIR_DE_ZONE, value: 3 }], 60, 12), 12, 10), areaTargets([atk, tgt, allie], 2), battleRng());
+    expect(avant - allie.wounds.current).toBe(12);
   });
 });
 

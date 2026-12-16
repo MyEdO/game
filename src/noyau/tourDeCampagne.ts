@@ -80,16 +80,18 @@ export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: I
  *  (`depart`), ses heures de marche pour la route entière (`heures`) et ses heures de route par jour (`H`), lues au devis
  *  du départ, et la minute d'où ses croisements restent à confronter (`aConfronterDepuis`) : son départ, ou la minute de
  *  la dernière rencontre en chemin qui l'a engagé (plan § 3.13) ; le
- *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; sa position reste `Compagnie.position`, `null`
- *  en route. */
-export interface TrajetDuTour { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number }
+ *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; le rang de son fait `depart`
+ *  (`faitDuDepart`, `EtatDeJeu.faitsDuTour`), origine de son arrivée (MyEdO/game#7008) ; sa position reste
+ *  `Compagnie.position`, `null` en route. */
+export interface TrajetDuTour { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number }
 
 /** Où se tient une rencontre du tour : à un lieu, ou sur une route (plan § 3.13). */
 export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
 
-/** Une rencontre révélée : où elle se tient, à un lieu, ou sur une route à la minute de son croisement (`minute`), et
- *  les deux camps de compagnies qui s'y affrontent (plan § 3.13). */
-export type RencontreDuTour = ({ lieu: RefDeLieu } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]] };
+/** Une rencontre révélée : où elle se tient, à un lieu, ou sur une route à la minute de son croisement (`minute`), les
+ *  deux camps de compagnies qui s'y affrontent (plan § 3.13), et le rang de son fait `rencontre` (`fait`,
+ *  `EtatDeJeu.faitsDuTour`), origine de son issue (MyEdO/game#7008). */
+export type RencontreDuTour = ({ lieu: RefDeLieu } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]]; fait: number };
 
 /** Ce qui a fait choisir à l'IA l'ordre d'une compagnie : son but et le lieu qu'il vise. MyEdO/game#5956 */
 export interface MotifDeLIA { but: ButDeCampagne; cible: RefDeLieu }
@@ -508,9 +510,9 @@ function campsDe(s: Jeu, presentes: readonly Compagnie[], hostiles: (a: Compagni
 
 /** Les rencontres de lieu du monde `s`, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en
  *  lice (`enLice`) partagées en deux camps (`campsDe`). PUR. */
-export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): RencontreDuTour[] {
+export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Omit<Extract<RencontreDuTour, { lieu: RefDeLieu }>, 'fait'>[] {
   const hostiles = hostilite(s);
-  return (s.worldMap?.places ?? []).flatMap((p): RencontreDuTour[] => {
+  return (s.worldMap?.places ?? []).flatMap((p) => {
     const camps = campsDe(s, s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), hostiles);
     return camps ? [{ lieu: { lieu: p.id }, camps }] : [];
   });
@@ -634,10 +636,10 @@ function minuteDuProchainPas(s: Jeu): number {
 /** Les rencontres en chemin du tour de `s` à sa minute (`gameTime`), route par route dans l'ordre de `worldMap.routes` :
  *  les compagnies en marche sur la route dont un croisement à confronter avec une compagnie hostile (`croisementsEntre`)
  *  tombe au plus à `gameTime`, partagées en deux camps (`campsDe`), datées de `gameTime`. PUR. plan § 3.13 */
-function rencontresEnChemin(s: Jeu): RencontreDuTour[] {
+function rencontresEnChemin(s: Jeu): Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>[] {
   const { trajets } = s.tourDeCampagne!;
   const hostiles = hostilite(s);
-  return (s.worldMap?.routes ?? []).flatMap((r): RencontreDuTour[] => {
+  return (s.worldMap?.routes ?? []).flatMap((r) => {
     const enChemin = s.compagnies.filter((c) => trajets[c.id]?.route === r.id && enLice(s, c));
     const croisent = enChemin.filter((c) => enChemin.some((d) => croisementsEntre(s, [c.id, d.id]).some((m) => m <= s.gameTime)));
     const camps = campsDe(s, croisent, hostiles);
@@ -663,8 +665,8 @@ function nomDuLieuDe(s: Pick<Jeu, 'worldMap'>, r: OuDeLaRencontre): string {
 /** Où se tient la rencontre `r`, sans ses camps ni rien d'autre : la rencontre du tour, son rapport (`RapportDeRencontre`). */
 export const ouDeLaRencontre = (r: OuDeLaRencontre): OuDeLaRencontre => ('lieu' in r ? { lieu: r.lieu } : { route: r.route });
 
-/** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`. */
-const journaliser = (get: Get, fait: FaitDuTour): void => get().ecrireAuJournal({ sorte: 'tour', fait });
+/** Écrit le fait du tour `fait` au journal du noyau, en entrée de sorte `tour`, et rend son rang (`EtatDeJeu.faitsDuTour`). */
+const journaliser = (get: Get, fait: FaitDuTour): number => get().ecrireAuJournal({ sorte: 'tour', fait });
 
 /** Les ids des membres morts de l'effectif des compagnies de `s` (`effectifDeLaCompagnie`). */
 const mortsDesCompagnies = (s: EtatDesCompagnies): ReadonlySet<string> =>
@@ -735,7 +737,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     const ordre = ordres[id];
     if (!ordre) continue;
     const motif = compagnieParId(s, id)?.pilotage?.motif;
-    journaliser(get, {
+    const faitDeLOrdre = journaliser(get, {
       genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers),
       ...(motif ? { but: motif.but, cible: designeLeLieu(s, motif.cible) } : {}),
     });
@@ -747,11 +749,11 @@ function revelerEtPartir(get: Get, set: Set): void {
     const heures = route.km / kmh;
     const arrivee = debut + minuteDeMarche(heures, H);
     const { mode } = ordre;
-    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0 } } }));
     quitterLeLogement(get, set, id);
     deplacer(get, set, id, null);
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
-    journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee });
+    const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
+    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart } } }));
   }
 }
 
@@ -796,20 +798,21 @@ function arriverALaMinute(get: Get, set: Set): void {
     deplacer(get, set, id, trajet.vers);
     logerLaCompagnieASonLieu(get, set, id);
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
-    journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers) });
+    journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers), origine: trajet.faitDuDepart });
   }
 }
 
 /** Révèle les rencontres `rencontres` du tour : chacune au journal, où elle se tient, à sa minute sur une route, et ses
- *  camps, puis toutes en attente (`TourDeCampagne.rencontres`). Révélation UNIQUE du pas et de la clôture. */
-function poserLesRencontres(get: Get, set: Set, rencontres: RencontreDuTour[]): void {
+ *  camps, puis toutes en attente (`TourDeCampagne.rencontres`), chacune au rang de son fait (`RencontreDuTour.fait`).
+ *  Révélation UNIQUE du pas et de la clôture. */
+function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extract<RencontreDuTour, { lieu: RefDeLieu }>, 'fait'> | Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>)[]): void {
   const s = get();
   const { numero } = s.tourDeCampagne!;
-  for (const r of rencontres) {
+  const revelees = rencontres.map((r) => {
     const ou = 'lieu' in r ? { lieu: designeLeLieu(s, r.lieu) } : { route: designeLaRoute(s, r.route), minute: r.minute };
-    journaliser(get, { genre: 'rencontre', numero, ...ou, camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] });
-  }
-  avecLeTour(set, (tour) => ({ ...tour, rencontres }));
+    return { ...r, fait: journaliser(get, { genre: 'rencontre', numero, ...ou, camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] }) };
+  });
+  avecLeTour(set, (tour) => ({ ...tour, rencontres: revelees }));
 }
 
 /** Étapes 5 et 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) : les rencontres de lieu révélées
@@ -858,20 +861,23 @@ function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'facti
 }
 
 /** Les levées, à la clôture du tour : la levée de chaque faction du réglage (`ReglageDuTour.levees`), dans leur ordre,
- *  échue quand la fenêtre du tour, de son début à `gameTime`, franchit un multiple de son rythme, lève sous son plafond
- *  (les compagnies de la faction) une compagnie à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), fait `levee` au
- *  journal ; sans lieu, aucune. Ses seuls dés sont les tirages de création de ses recrues, par la porte
- *  (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 */
+ *  lève autant de compagnies que la fenêtre du tour, de son début à `gameTime`, franchit de multiples de son rythme,
+ *  chacune sous son plafond (les compagnies de la faction) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), chacune
+ *  son fait `levee` au journal ; sans lieu, aucune de plus. Ses seuls dés sont les tirages de création de ses recrues, par
+ *  la porte (`engagerLEffectifDeDepart`). MyEdO/game#5959 ; #6118 ; #7009 */
 function leverLesCompagnies(get: Get, set: Set): void {
   for (const [faction, { profil, label, rythme, plafond }] of leveesDu(get().reglageDuTour!)) {
-    const s = get();
     const periode = rythme * MINUTES_PER_DAY;
-    if (Math.floor(s.gameTime / periode) === Math.floor(s.tourDeCampagne!.debut / periode)) continue;
-    if (s.compagnies.filter((c) => c.faction === faction).length >= plafond) continue;
-    const lieu = lieuDeLaLevee(s, faction);
-    if (lieu === undefined) continue;
-    const id = poserUneCompagnie(get, set, label, profil, faction, lieu);
-    journaliser(get, { genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu }) });
+    const { gameTime, tourDeCampagne } = get();
+    const echues = Math.floor(gameTime / periode) - Math.floor(tourDeCampagne!.debut / periode);
+    for (let n = 0; n < echues; n++) {
+      const s = get();
+      if (s.compagnies.filter((c) => c.faction === faction).length >= plafond) break;
+      const lieu = lieuDeLaLevee(s, faction);
+      if (lieu === undefined) break;
+      const id = poserUneCompagnie(get, set, label, profil, faction, lieu);
+      journaliser(get, { genre: 'levee', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu }) });
+    }
   }
 }
 
@@ -1119,7 +1125,7 @@ export function rendreLaRencontre(get: Get, set: Set, rapport: RapportDeRencontr
   get().marquerLesIdsPortes(rapport);
   if (rapport.journal.length) get().ecrireAuJournal(rapport.journal);
   const vainqueurs = rapport.issue === 'impasse' ? null : rencontre.camps[rapport.issue === 'victoire' ? 0 : 1].map((c) => designeLaCompagnie(get(), c));
-  journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs });
+  journaliser(get, { genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs, origine: rencontre.fait });
   journaliserLesMorts(get, morts);
   if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, rapport.issue);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));

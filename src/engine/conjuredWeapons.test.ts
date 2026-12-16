@@ -61,7 +61,8 @@ describe('Formes d’arme invoquée', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     const inoffensive = {
       id: 'inoffensive', type: 'qualities', label: 'Inoffensive', polarite: 'defaut', subType: 'arme', source,
-    } as const;
+      passive: [{ op: 'weaponDamageMod', armureDoublee: true, sansMinimumDeBlessure: true }],
+    } satisfies NonNullable<LivreDeTest['qualities.json']>[number];
     const atout = {
       id: 'qualite-d-invocation-du-banc', type: 'qualities', label: 'Atout du banc',
       polarite: 'atout', subType: 'arme', source,

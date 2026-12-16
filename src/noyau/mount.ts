@@ -8,7 +8,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { Combatant, Weapon } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { armeTientUnPion, isOutOfAction } from '../engine/conditions';
 import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { sizeGap, type SizeCategory } from '../engine/size';
 import { fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
@@ -141,7 +141,7 @@ export const ARME_INTROUVABLE = { vues: 0, dites: new Set<string>() };
 
 /** Choix d'arme d'ATTAQUE PAR-ARME (#BUG-A) : l'arme EXPLICITE `weaponUid` si posée (pièce servie
  *  épinglée par l'option « Servir », ou choix de l'IA), sinon la mêlée PERSONNELLE la plus UTILE à
- *  portée (`meleeWeaponInRangeList` sur `personalWeaponsOf` — géométrie propre + `structureImmune` ; la
+ *  portée, hors l'arme qui tient un pion (`armeTientUnPion`, LDB 62 l.258) (`meleeWeaponInRangeList` sur `personalWeaponsOf` — géométrie propre + `structureImmune` ; la
  *  pièce de siège servie n'est JAMAIS auto-choisie, cf. `personalWeaponsOf`), sinon le fallback générique
  *  `assertAttackWeapon` (préfère une arme à distance). Remplace tout `assertAttackWeapon(weapons, adj)`
  *  où `adj` était calculé PAR-ACTEUR (bug vécu : une arme personnelle héritait de l'allonge de la coque
@@ -166,7 +166,7 @@ export function pickAttackWeaponList(scene: Scene | null, combatants: Combatant[
   }
   const personal = personalWeaponsOf(attacker);
   if (!combatants) return assertAttackWeapon(personal, distanceDeContact(scene, attacker, target) <= meleeReachTiles(personal, sceneMetresPerTile(scene)));
-  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal) ?? assertAttackWeapon(personal, false);
+  return meleeWeaponInRangeList(scene, combatants, attacker, target, personal.filter((w) => !w.uid || !armeTientUnPion(combatants, w.uid))) ?? assertAttackWeapon(personal, false);
 }
 export function pickAttackWeapon(scene: Scene | null, battle: BattleState, attacker: Combatant, target: Combatant, weaponUid?: string): Weapon {
   return pickAttackWeaponList(scene, battle.combatants, attacker, target, weaponUid);

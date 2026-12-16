@@ -31,7 +31,7 @@ import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
 import type { CombatEvent, ActorAim } from './combatLog';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { t } from '../i18n';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
@@ -546,9 +546,11 @@ export interface Compagnie {
   readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par `payerLeTravail` ; `depuis` : la première
-   *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `avecLaPosition`.
-   *  LDB 08 l.105-112 ; MyEdO/game#5906 */
-  readonly travail?: { semaine: number; depuis: Record<IdDeMembre, number> };
+   *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail` ; `paie` : ce que chaque membre payé dans la
+   *  période d'entre-deux en cours y a gagné, en sous de cuivre, accru par l'applier `revenusDuTravail` même d'un gain nul,
+   *  retiré à la clôture de la période (`payerLeTravail`). Retiré par `avecLaPosition`.
+   *  LDB 08 l.105-112 ; CRB 044 l.25 ; MyEdO/game#5906, MyEdO/game#7009 */
+  readonly travail?: { semaine: number; depuis: Record<IdDeMembre, number>; paie?: Record<IdDeMembre, number> };
   /** Absent : la compagnie n'est pas vaincue à sa position. Posé par l'après d'une rencontre de lieu à son camp vaincu
    *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
    *  départ. MyEdO/game#6081 */
@@ -705,12 +707,17 @@ export interface EtatDeJeu {
   personnesVues: Record<string, Record<string, PlayerText>>;
   /** Journal d'événements RÉCENTS (fenêtre glissante de 40, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
    *  transitions de scène (comme `clues`/`explored`), vidé en nouvelle partie (`lancerLaScene`). Verbatim
-   *  des dialogues (non borné à 40) : `dialogueHistory`, slot séparé (ne pas greffer ici). */
+   *  des dialogues (non borné à 40) : `dialogueHistory` ; faits du tour de campagne, au-delà de la fenêtre :
+   *  `faitsDuTour`. */
   journal: EntreeDuJournal[];
   /** Lignes écrites au `journal` depuis l'ouverture de la partie : clé réservée, augmentée par `ecrireAuJournal`
    *  (`journal.ts`) et par `lancerLaScene` (`entreeEnScene.ts`), jamais remise. Un invité compte par elle ce qu'un
-   *  instantané lui apporte (`Partie.recevoir`). #3009 */
+   *  instantané lui apporte (`Partie.recevoir`). Le rang d'une entrée est la valeur de ce compte à son écriture. #3009 */
   lignesAuJournal: number;
+  /** Archive des faits du tour de campagne (`FaitDuTour`), chacun au rang de son entrée au journal (`lignesAuJournal`), dans
+   *  l'ordre des rangs, sans plafond : clé réservée, écrite par le seul `ecrireAuJournal` (`journal.ts`), gardée par
+   *  `lancerLaScene` (`entreeEnScene.ts`). Elle vit autant que le tour de campagne ; une `origine` y résout. MyEdO/game#7008 */
+  faitsDuTour: { rang: number; fait: FaitDuTour }[];
   /** Combats ouverts depuis l'ouverture de la partie : clé réservée, augmentée par `marquerUnCombatOuvert`
    *  (`idsDuMonde.ts`) et gardée par `lancerLaScene`. L'identité du `battle` courant (`Partie.recevoir`). #3009 */
   combatsOuverts: number;
@@ -1114,6 +1121,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     personnesVues: {},
     journal: [],
     lignesAuJournal: 0,
+    faitsDuTour: [],
     combatsOuverts: 0,
     dialogue: null,
     dialogueHistory: [],

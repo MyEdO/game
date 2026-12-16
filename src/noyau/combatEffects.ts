@@ -130,6 +130,7 @@ import { reporterALaProchaineAventure } from './opsDIntermede';
 import { leverAuLieu } from './etatsDesLieux';
 import { apresLaPrise, choixDeRecolte, herbesARecolter, RECOLTE, TERMINER, zonesDeRecolte, type EtatDeRecolte } from './recolte';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
+import { surLeDRDuJeteur } from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -1495,7 +1496,7 @@ function preparerLeTestDeScene(
   }, voies, {
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources],
-    surLeDR: (acteur: Combatant) => sociauxPsy(acteur).modsDR,
+    surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
     sense: spec.sense, modificateurs: spec.modificateurs, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
   }, cat);
   if (!groupe) return undefined;
@@ -1773,7 +1774,7 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
   const pont = activeSeaPrecipitation(get);
   const porteurs = groupeEnJeu(s).filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
-    return decision.joue ? [{ actor, difficulty: decision.difficulty, ligne: { test: { ...decision.sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, pont } }] : [];
+    return decision.joue ? [{ actor, difficulty: decision.difficulty, ligne: { test: { ...decision.sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, pont, ...surLeDRDuJeteur(node.test) } }] : [];
   });
   if (!porteurs.length) return false;
   openBand(get, set, {

@@ -2677,6 +2677,12 @@
           "page": 303,
           "note": "CRB 086 l.182 ; CRB 086 l.198"
         },
+        "qualities": [
+          {
+            "id": "immobilisante-fixe",
+            "value": 45
+          }
+        ],
         "reglesIgnorees": [
           "portee-d-une-arme"
         ],
@@ -2731,6 +2737,12 @@
           "page": 303,
           "note": "CRB 086 l.183"
         },
+        "qualities": [
+          {
+            "id": "immobilisante-fixe",
+            "value": 50
+          }
+        ],
         "damage": {
           "aucun": true
         },
@@ -2805,7 +2817,19 @@
           "book": "core-rulebook-5e",
           "page": 303,
           "note": "CRB 086 l.185, l.196"
-        }
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 5
+          },
+          {
+            "id": "inflige-assourdi"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ]
       }
     ]
   },
@@ -2944,6 +2968,18 @@
           "page": 303,
           "note": "CRB 086 l.186, l.196"
         },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 4
+          },
+          {
+            "id": "inflige-en-flammes"
+          },
+          {
+            "id": "dangereuse"
+          }
+        ],
         "damage": {
           "plusBF": false,
           "flat": 8
@@ -3103,6 +3139,56 @@
           "page": 303,
           "note": "CRB 086 l.181"
         },
+        "qualities": [
+          {
+            "id": "inoffensive"
+          }
+        ],
+        "onHitEffects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "location",
+                    "is": "jambeG"
+                  },
+                  {
+                    "kind": "location",
+                    "is": "jambeD"
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empetre"
+                      },
+                      "value": 1,
+                      "escapeStrength": 35
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "a-terre"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
         "subType": {
           "id": "entraves"
         }
@@ -13803,7 +13889,8 @@
         "id": "a-enroulement"
       },
       {
-        "id": "immobilisante-fixe"
+        "id": "immobilisante-fixe",
+        "value": 55
       },
       {
         "id": "inoffensive"
@@ -14208,7 +14295,15 @@
           "book": "core-rulebook-5e",
           "page": 301,
           "note": "CRB 086 l.67"
-        }
+        },
+        "qualities": [
+          {
+            "id": "immobilisante"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ]
       }
     ]
   },

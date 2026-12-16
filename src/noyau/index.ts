@@ -903,8 +903,6 @@ export {
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
-  carteEcrite,
-  resolvePortRef,
   lieuDuGroupe,
   nomDeLaRoute,
   nomDuPoi,

@@ -41,7 +41,7 @@ const EXPLOSION = 'explosion-du-test';
 const ENTRAVE = 'entrave-du-test';
 const catalogue = catalogueAvec({
   'qualities.json': [
-    qualiteDeFixture(EXPLOSION, { explosion: true }),
+    qualiteDeFixture(EXPLOSION, { explosion: 'radius' }),
     { ...qualiteDeFixture(ENTRAVE, {}), effects: [
       { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
         { op: 'condition', id: { id: 'empetre' }, value: 1, unlessCondition: { id: 'empetre' }, escapeStrength: { charOf: 'force' } },

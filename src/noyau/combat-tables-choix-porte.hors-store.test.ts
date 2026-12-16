@@ -110,7 +110,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     expect(ownsLocal(banc.getState(), hero.id), 'chez l’hôte, la décision n’est pas à lui').toBe(false);
   });
 
-  it('PIÈGE-LAME (Critique en parant) : options + charge `piegeALame` + enjeu des deux voies, défaut « Critique »', () => {
+  it('PIÈGE-LAME (Critique en parant) : options + charge `piegeALame` + enjeu des deux voies, défaut « Piéger »', () => {
     const { H, E } = combat(1, 7, [0]);
     const defenseur = H[0];
     const attaquant = E[0];
@@ -132,7 +132,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     expect(st, 'le choix Piéger/Critique est une étape de la séquence').toBeTruthy();
     expect(stepInteraction(st)).toBe('choix');
     expect(st.options!.map((o) => o.key)).toEqual(['piege', 'critique']);
-    expect(st.defaultChoice, 'la résolution immédiate retient le Coup Critique').toBe('critique');
+    expect(st.defaultChoice, 'la résolution immédiate retient le choix de l’IA : piéger').toBe('piege');
     expect(st.actorId).toBe(defenseur.id);
     expect(st.piegeLame, 'sans sa charge, l’applier n’a plus de Test opposé à router').toBeTruthy();
     expect(st.piegeLame!.defenderId).toBe(defenseur.id);
@@ -221,7 +221,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     const attaquant = E[0];
     attaquant.weapons = [{ ...hache, uid: 'lame-visee' } as Weapon];
     applyBladeTrap(banc.getState, banc.setState, defenseur,
-      { attackerId: attaquant.id, weaponUid: 'lame-visee', defSL: 0, attackerSL: 0 }, 2);
+      { attackerId: attaquant.id, weaponUid: 'lame-visee', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 2);
 
     const st = parKind('issueDuPiegeALame')!;
     expect(st, 'la conséquence est EMPILÉE comme étape propre').toBeTruthy();

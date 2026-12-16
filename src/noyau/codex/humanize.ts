@@ -15,6 +15,7 @@
  * Il rend aussi la raison pour laquelle une op est restée sans objet (`humanizeSansObjet`) et celle d'un refus
  * (`humanizeRefus`) : une phrase nommée, sujet compris, et non un fragment de logique authorée.
  */
+import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
 import { avecSigne } from '../../lib/avecSigne';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
@@ -40,7 +41,7 @@ import {
   tablesDeCiblesSchema,
   zoneShapeSchema,
 } from '../../data/schemas/grammaire/mecanique';
-import { INDICE_TEMPLATE, type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
+import { type ActorRef, type CompareOp, type CompareSubject } from '../../engine/flowCore';
 import {
   DIFFICULTE_DE_LA_GARDE_PAR_FM,
   type GameOp,

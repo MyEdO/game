@@ -159,9 +159,9 @@ describe('Protectrice — Indice PA partout en opposant (LDB 62 l.294-296)', () 
 describe('Perturbante / Piège-lame — prédicats', () => {
   it('canPushback / hasBladeTrap', () => {
     expect(canPushback(w(['perturbante']), cat)).toBe(true);
-    expect(hasBladeTrap(w(['piege-lame']), cat)).toBe(true);
+    expect(hasBladeTrap(w(['piege-lame']), cat)).toBe('opposeDeForce');
     expect(canPushback(w([]), cat)).toBe(false);
-    expect(hasBladeTrap(w([]), cat)).toBe(false);
+    expect(hasBladeTrap(w([]), cat)).toBeUndefined();
   });
 });
 

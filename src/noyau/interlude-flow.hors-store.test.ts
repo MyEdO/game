@@ -226,7 +226,7 @@ describe('Intermède — toutes les Blessures rendues à l’ouverture en 5e (CR
     expect(reserve().find((h) => h.id === main.id)?.gages, 'les gages de la semaine réglés dès l’ouverture').toEqual({ payeeJusqua: main.gages.payeeJusqua + 1 });
 
     draineCascade(banc.getState);
-    const devis = devisDeCloture(banc.getState())!;
+    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
     expect(devis.jours, 'une semaine d’interlude, huit jours (CRB 038 l.214)').toBe(8);
     banc.getState().fenetreValider('interlude');
     draineCascade(banc.getState);
@@ -260,7 +260,7 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
     const hebdo = toBrass(gagesHebdo(placeDuHeros(banc.getState(), 'm')!.heros));
     expect(placeDuHeros(banc.getState(), 'm')?.heros.gages, 'réglé dès l’ouverture jusqu’à la semaine de la reprise').toEqual({ payeeJusqua: semaine + 1 });
     expect(gages(), 'la paie à l’ouverture').toEqual([expect.objectContaining({ cible: 'm', valeur: hebdo })]);
-    const devis = devisDeCloture(banc.getState())!;
+    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
     banc.getState().fenetreValider('interlude');
     draineCascade(banc.getState);
     const s = banc.getState();
