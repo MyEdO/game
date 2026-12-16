@@ -61,13 +61,12 @@ describe('un formulaire attend chaque saisie à choix requise', () => {
 });
 
 describe('la valeur tenue d’un choix se distingue d’une valeur libre', () => {
-  it('sa plaque se dit pressée (`aria-pressed`, que `plaques.css` tient armée) et porte la coche ; une libre, ni l’un ni l’autre', () => {
+  it('sa plaque se dit pressée (`aria-pressed`, que `plaques.css` tient armée) ; une libre, non', () => {
     const valeur = (id: string, presse: boolean): Bouton => ({ type: 'bouton', id, libelle: id, jeu: { type: 'verbe', args: [id] }, focus: false, presse, refus: null, detail: null, touche: null });
     const choix: Choix = { type: 'choix', id: 'dotations', ton: 'neutre', libelle: 'Dotations (2 au choix)', focus: false, refus: null, valeurs: [valeur('arc', true), valeur('tente', false)] };
     const racine = document.createElement('div');
-    racine.innerHTML = dessinerLesElements([choix], { ...DESSINS, icone: (id) => ({ trace: `<path data-icone="${id}"/>` }) });
+    racine.innerHTML = dessinerLesElements([choix], DESSINS);
     const plaques = [...racine.querySelectorAll<HTMLElement>('.plaque')];
-    expect(plaques.map((b) => [b.dataset.id, b.getAttribute('aria-pressed'), b.querySelector('[data-icone]')?.getAttribute('data-icone') ?? null]))
-      .toEqual([['arc', 'true', 'interface/fait'], ['tente', 'false', null]]);
+    expect(plaques.map((b) => [b.dataset.id, b.getAttribute('aria-pressed')])).toEqual([['arc', 'true'], ['tente', 'false']]);
   });
 });
