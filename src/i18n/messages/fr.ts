@@ -2221,6 +2221,9 @@ export const fr = {
   'carnet.detacher': 'Détacher',
   'carnet.lire': 'Marquer comme lu',
   'carnet.nouveau': 'Nouveau',
+  'carnet.lieu': 'Lieu',
+  'carnet.biens': 'Biens',
+  'carnet.entendue': 'Entendue le',
   // Refus d'un `learnSpell` sans héros désigné : aucun héros au verdict `eligible` (`verdictApprentissage`) ;
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
@@ -3486,6 +3489,7 @@ export const fr = {
   'tf.refusEnCombat': 'Pas de départ en voyage pendant un combat.',
   'tf.refusRouteAbsente': 'Cette route ne part pas d’ici.',
   'tf.refusSensUnique': 'Cette route ne se prend pas dans ce sens.',
+  'tf.refusBoutInconnu': 'Le groupe ne sait pas où mène cette route.',
   'tf.refusMode': 'Ce mode de voyage ne dessert pas cette route.',
   'tf.refusMonture': 'Chaque héros doit être en selle pour voyager monté.',
   'tf.refusSansTarif': 'Aucun passage n’est proposé pour ce mode sur cette route.',

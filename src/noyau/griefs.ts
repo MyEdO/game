@@ -60,23 +60,31 @@ export function leseDuSite(s: Pick<Jeu, 'worldMap' | 'tenants'>, lieu: IdDeLieu)
   return regionDe(s.worldMap, { lieu })?.presences?.[0] ?? (tenant && 'faction' in tenant ? tenant.faction.id : undefined);
 }
 
-/** Le grief détenu `g` est-il dans sa portée : son activité de poursuite ne s'arrête pas au territoire
- *  (`poursuite.territoire`), ou la compagnie qui le détient se tient (`ouSeTient`) dans la région du site de la prise
- *  (`regionDe`, `dansLaRegion`). Hors de sa portée, le grief dort. PUR. Lustria 85 l.27, l.33 */
-export function dansSaPortee(s: Pick<Jeu, 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, g: GriefDetenu): boolean {
-  if (!activityById(g.grief.poursuite)?.poursuite?.territoire) return true;
-  const territoire = g.grief.site === undefined ? undefined : regionDe(s.worldMap, { lieu: g.grief.site });
-  return territoire !== undefined && g.compagnie !== undefined && dansLaRegion(s.worldMap, territoire.id, regionDe(s.worldMap, ouSeTient(s, g.compagnie)));
+/** Le grief `grief` est-il dans sa portée pour la compagnie `compagnie` : son activité de poursuite ne s'arrête pas au
+ *  territoire (`poursuite.territoire`), ou `compagnie` se tient (`ouSeTient`) dans la région du site de la prise
+ *  (`regionDe`, `dansLaRegion`). Hors de sa portée, le grief dort pour elle. PUR. Lustria 85 l.27, l.33 ; MyEdO/game#7023 */
+export function dansSaPortee(s: Pick<Jeu, 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, grief: GriefDeLObjet, compagnie: IdDeCompagnie): boolean {
+  if (!activityById(grief.poursuite)?.poursuite?.territoire) return true;
+  const territoire = grief.site === undefined ? undefined : regionDe(s.worldMap, { lieu: grief.site });
+  return territoire !== undefined && dansLaRegion(s.worldMap, territoire.id, regionDe(s.worldMap, ouSeTient(s, compagnie)));
 }
 
-/** La réclamation du monde `s` : la faction `faction` réclame-t-elle à la compagnie `compagnie` un objet qu'elle détient,
- *  dont le grief, dans sa portée (`dansSaPortee`), la désigne lésée. Seule lecture de l'hostilité née d'un grief.
- *  Étendue : toute la faction lésée contre la seule compagnie détentrice, valeur maison MyEdO/game#6501. PUR. */
+/** Les compagnies que poursuit le grief détenu `g` : celle qui le détient et celle qui l'a pris (`GriefDeLObjet.auteur`),
+ *  chacune dans sa portée (`dansSaPortee`). Une compagnie dissoute ne se tient nulle part : elle n'est réclamée en aucun
+ *  lieu. PUR. Lustria 85 l.27, l.39, l.45, l.51 ; MyEdO/game#7023 */
+export function ciblesDuGrief(s: Parameters<typeof dansSaPortee>[0], g: GriefDetenu): IdDeCompagnie[] {
+  return [...new Set([g.compagnie, g.grief.auteur])].filter((c): c is IdDeCompagnie => c !== undefined && dansSaPortee(s, g.grief, c));
+}
+
+/** La réclamation du monde `s` : la faction `faction` réclame-t-elle à la compagnie `compagnie` un objet dont le grief la
+ *  désigne lésée et la poursuit (`ciblesDuGrief`). Seule lecture de l'hostilité née d'un grief. Étendue : toute la
+ *  faction lésée, valeur maison MyEdO/game#6501. PUR. */
 export function reclame(s: EtatDesPorteurs & Parameters<typeof dansSaPortee>[0]): (faction: Id<'faction'>, compagnie: IdDeCompagnie) => boolean {
   const lesees = new Map<IdDeCompagnie, Set<Id<'faction'>>>();
   for (const g of griefsDuMonde(s)) {
-    if (g.grief.lese === undefined || g.compagnie === undefined || !dansSaPortee(s, g)) continue;
-    lesees.set(g.compagnie, new Set([...(lesees.get(g.compagnie) ?? []), g.grief.lese]));
+    const { lese } = g.grief;
+    if (lese === undefined) continue;
+    for (const c of ciblesDuGrief(s, g)) lesees.set(c, new Set([...(lesees.get(c) ?? []), lese]));
   }
   return (faction, compagnie) => lesees.get(compagnie)?.has(faction) ?? false;
 }

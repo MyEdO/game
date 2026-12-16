@@ -344,12 +344,21 @@ function lieuDeLaCondition(lieu: RefDeLieuEcrite | undefined, monde: MondeEnLect
   return id === undefined ? undefined : monde?.worldMap?.places.find((p) => p.id === id);
 }
 
-/** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) est la route du trajet `trajet` ou une
- *  région de sa lignée ; aucun hors trajet. EDOC 08 l.163 ; MDG 15 l.290 */
-function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
-  if (!trajet) return [];
-  const sujets = [trajet.route, ...trajet.regions];
+/** Les `porteurs`, chacun réduit aux objets dont le sujet (`ItemInstance.spec`) couvre l'endroit `endroit` : l'une de ses
+ *  routes ou l'une des régions de sa lignée. Seule relation entre un sujet et la carte, lue pour le trajet en cours
+ *  (`objetsDuTrajet`) et pour un lieu du brouillard (`visiblePlaces`, `noyau/worldMap.ts`). EDOC 08 l.163 ; MDG 15 l.290 ;
+ *  MyEdO/game#7023 */
+export function objetsQuiCouvrent<I extends { spec?: string }>(
+  porteurs: readonly { items?: readonly I[] }[], endroit: { routes: readonly string[]; regions: readonly string[] },
+): { items: I[] }[] {
+  const sujets = [...endroit.routes, ...endroit.regions];
   return porteurs.map((p) => ({ items: (p.items ?? []).filter((i) => i.spec !== undefined && sujets.includes(i.spec)) }));
+}
+
+/** Les `porteurs`, chacun réduit aux objets qui couvrent le trajet `trajet` (`objetsQuiCouvrent`) ; aucun hors trajet.
+ *  EDOC 08 l.163 ; MDG 15 l.290 */
+function objetsDuTrajet<I extends { spec?: string }>(porteurs: readonly { items?: readonly I[] }[], trajet: TrajetEnLecture | undefined): { items: I[] }[] {
+  return trajet ? objetsQuiCouvrent(porteurs, { routes: [trajet.route], regions: trajet.regions }) : [];
 }
 
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {

@@ -21,7 +21,7 @@ import { battleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { ouvrirEtal } from './etalLotFlow';
-import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, type MapPlace } from './worldMap';
+import { estBateauFluvial, lieuDuGroupe, placeById, portDuLieu, visiblePlaces, type MapPlace } from './worldMap';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import { entreeDeFait, faitDEquipage, type Applique } from '../engine/faits';
@@ -138,12 +138,12 @@ export function currentPort(get: Get): { placeId: IdDeLieu; label: string; ref?:
   return { placeId: place.id, label: place.label, ref: duLieu.ref, port, cosmopolite: !!duLieu.cosmopolite };
 }
 
-/** Un port en fonction de la carte (`portDuLieu`) tiré au hasard, hors le lieu de l'escale (`vessel.escale`) ;
- *  `undefined` sans autre port. MDG 15 l.259, l.261 ; Lustria 86 l.30 */
+/** Un port en fonction de la carte (`portDuLieu`) que le groupe connaît (`visiblePlaces`) tiré au hasard, hors le lieu de
+ *  l'escale (`vessel.escale`) ; `undefined` sans autre port. MDG 15 l.259, l.261 ; Lustria 86 l.30 ; MyEdO/game#7023 */
 export function autrePortAuHasard(get: Get, rng: RNG): MapPlace | undefined {
-  const escale = get().vessel?.escale;
+  const { vessel, worldMap } = get();
   const ctx = conditionCtxDe(get());
-  const ports = (get().worldMap?.places ?? []).filter((p) => p.id !== escale && portDuLieu(p, ctx));
+  const ports = (worldMap ? visiblePlaces(worldMap, ctx) : []).filter((p) => p.id !== vessel?.escale && portDuLieu(p, ctx));
   return ports.length ? ports[rng.int(0, ports.length - 1)] : undefined;
 }
 
