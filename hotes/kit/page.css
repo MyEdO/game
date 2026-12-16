@@ -3,7 +3,7 @@
    d'objet, le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
 .cadre { position: relative; padding: 9px; }
 .cadre > .fond { height: auto; padding: 22px 18px 18px; }
-.cadre > .fond:not(.parchemin) { background: radial-gradient(130% 120% at 50% 0%, rgba(59,39,24,.75), rgba(13,8,6,.94)); }
+.cadre:where(:not(.scene-fixe > [data-piece])) > .fond:not(.parchemin) { background: radial-gradient(130% 120% at 50% 0%, rgba(59,39,24,.75), rgba(13,8,6,.94)); }
 button.plaque { flex: none; }
 .plaque .prix { margin-left: 10px; }
 .parchemin { color: var(--encre); }

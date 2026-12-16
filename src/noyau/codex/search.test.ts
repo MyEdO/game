@@ -77,12 +77,8 @@ describe('Codex search', () => {
     expect(codexMatch({ id: 'x', label: 'X' }, '   ')).toBe(true);
   });
 
-  it('match insensible casse/accents sur label, sub et desc', () => {
+  it('cherche dans le nom seul, insensible casse/accents', () => {
     const it = { id: 'benediction-de-chance', label: 'Bénédiction de Chance', sub: 'Béni', desc: 'relancer un Test' };
-    expect(codexMatch(it, 'benediction')).toBe(true);
-    expect(codexMatch(it, 'CHANCE')).toBe(true);
-    expect(codexMatch(it, 'beni')).toBe(true);
-    expect(codexMatch(it, 'relancer')).toBe(true);
-    expect(codexMatch(it, 'dragon')).toBe(false);
+    expect(['benediction', 'CHANCE', 'relancer', 'dragon'].map((terme) => codexMatch(it, terme))).toEqual([true, true, false, false]);
   });
 });

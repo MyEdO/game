@@ -1,18 +1,13 @@
-/** Recherche du Codex — filtre substring sur le repli des libellés (`replier` : casse, accents, ligatures), + FACETTES
+/** Recherche du Codex — filtre substring sur le repli des noms (`replier` : casse, accents, ligatures), + FACETTES
  *  (chips multi-sélection par catégorie : livre source, classe/famille/dossier…). Pur, testé. */
 import type { CodexItem, CodexFacet } from './registry';
 import { replier } from '../../lib/ordre.mjs';
 
 
-/** Vrai si `term` (vide = tout) apparaît dans le libellé, le sous-titre ou le corps. */
+/** Vrai si `term` (vide = tout) apparaît dans le nom de l'entrée. */
 export function codexMatch(item: CodexItem, term: string): boolean {
   const t = replier(term.trim());
-  if (!t) return true;
-  return (
-    replier(item.label).includes(t) ||
-    (item.sub != null && replier(item.sub).includes(t)) ||
-    (item.desc != null && replier(item.desc).includes(t))
-  );
+  return !t || replier(item.label).includes(t);
 }
 
 /** Sélection de facettes : clé de facette → valeurs cochées (vide/absente = facette inactive). */

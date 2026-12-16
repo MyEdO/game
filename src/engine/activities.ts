@@ -22,7 +22,7 @@ import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_S
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -802,7 +802,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
   return (t) => {
-    if (t.editionExclusive && !offertASonEdition(t, edition, cat)) return undefined;
+    if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (specCatalogOf(t, cat).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined, undefined, cat) != null) return undefined; // de carrière → Avancement
     if (talentMaxReached(hero, t.id, undefined, cat)) return undefined;

@@ -2,6 +2,7 @@
 // `globalThis.Kit` (`construireLePaquetDuKit`, `scripts/web/construire-une-page.mjs`), le catalogue d'icônes dont les
 // maquettes tirent leurs pictogrammes (`ICON_DEFS`) et les dessins des symboles des plans (`DESSINS_DES_MOTIFS`). #5236
 export * from '../../../../kit/bustes';
+export { compendium, filtreDeLivre, proseARenvois, pucesDeFiche, railDeLettres, renvoi, renvoisDeFiche } from '../../../../kit/compendium';
 export { CADRES, PLACES, fenetreDuBas, issueAuxPlaces, rondDeFin } from '../../../../kit/ecran';
 export { tracerLaFrise } from '../../../../kit/etapes';
 export { annoterLePlan, dessinerLesElements, ROSE } from '../../../../kit/elements';

@@ -102,7 +102,7 @@ function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompe
 
 /** Les zones du Compendium hors de son atelier, que le jeu de ses offres ne lit pas. */
 const ZONES_SANS_ATELIER: Omit<ZonesDuCompendium, 'compendium.atelier'> = {
-  'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.etat': [],
+  'compendium.gestes': [], 'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.etat': [],
 };
 
 /** La zone `compendium.atelier` de chaque session (`zonesDuCompendium`), retenue par préfixes d'id rendus (`zonesRetenues`). */
@@ -183,8 +183,8 @@ const PAQUETS = [{ fichier: campagneDeTest.fichier, projet: paquetDisqueDuJeu(ca
  *  `id` d'un dataset-liste, « Nouvelle entrée ». */
 function atelier(categorie: string, id?: string): SessionDuCompendium {
   const s = id === undefined
-    ? [{ geste: 'famille', famille: categoryByKey(categorie)!.group }, { geste: 'categorie', categorie }].reduce((x, g) => jouerLeJeu(x, { compendium: g as GesteDuCompendium }), ouvrirLeCompendium(MANIFESTE, PAQUETS, undefined, catalogueDuProcessus()))
-    : ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id }, catalogueDuProcessus());
+    ? [{ geste: 'famille', famille: categoryByKey(categorie)!.group }, { geste: 'categorie', categorie }].reduce((x, g) => jouerLeJeu(x, { compendium: g as GesteDuCompendium }), ouvrirLeCompendium(MANIFESTE, PAQUETS, undefined, catalogueDuProcessus(), null))
+    : ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id }, catalogueDuProcessus(), null);
   const geste: GesteDuCompendium = { geste: id === undefined && CATEGORY_DATASET_DERIVE[categorie] !== undefined ? 'creer' : 'modifier' };
   return jouerLeJeu(s, { compendium: geste });
 }
@@ -388,7 +388,7 @@ interface EntreeAJouer { id: string; noeud: unknown; formes: Set<string>; champs
 const entreesDe = (categorie: string, ds: string): EntreeAJouer[] =>
   entreesDeLaCategorie(categorie, bibliothequeDe(catalogueDuProcessus())).filter((x) => codexLookupById(categorie, x.id as string)).map((e) => {
     const noeud = noeudDeLEntree(ds, e, catalogueDuProcessus());
-    const s = () => compendium(ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id: e.id as string }, catalogueDuProcessus()), { geste: 'modifier' });
+    const s = () => compendium(ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id: e.id as string }, catalogueDuProcessus(), null), { geste: 'modifier' });
     return { id: e.id as string, noeud, ...casDe(noeud, e, s), taille: JSON.stringify(e).length };
   });
 

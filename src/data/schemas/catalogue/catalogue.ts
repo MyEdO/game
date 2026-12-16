@@ -181,6 +181,48 @@ export const offertASonEdition = (
   return coeur == null || coeur === edition;
 };
 
+/** Une entrée datée par son édition (`coeurDeLEntree`), qui peut nommer celle qu'elle remplace (`aLaPlaceDe`) ou se
+ *  dire propre à son édition (`editionExclusive`). */
+export type EntreeEditee = {
+  readonly id: string;
+  readonly source: { readonly book: string };
+  readonly coeur?: Coeur | null;
+  readonly editionExclusive?: true;
+  readonly aLaPlaceDe?: { readonly id: string };
+};
+
+/** Par catalogue puis par collection : les ids que remplace une entrée de la collection, avec l'édition de chacune
+ *  de leurs remplaçantes (`aLaPlaceDe`, `coeurDeLEntree`). */
+const remplacantesRetenues = new WeakMap<Catalogue, WeakMap<readonly EntreeEditee[], ReadonlyMap<string, ReadonlySet<string | null | undefined>>>>();
+function editionsDesRemplacantes(collection: readonly EntreeEditee[], cat: Catalogue): ReadonlyMap<string, ReadonlySet<string | null | undefined>> {
+  const parCollection = remplacantesRetenues.get(cat) ?? new WeakMap();
+  remplacantesRetenues.set(cat, parCollection);
+  let index = parCollection.get(collection);
+  if (!index) {
+    const bati = new Map<string, Set<string | null | undefined>>();
+    for (const x of collection) {
+      if (x.aLaPlaceDe) bati.set(x.aLaPlaceDe.id, (bati.get(x.aLaPlaceDe.id) ?? new Set()).add(coeurDeLEntree(x, cat)));
+    }
+    index = bati;
+    parCollection.set(collection, index);
+  }
+  return index;
+}
+
+/** Entrée de l'édition `edition` sous `cat`, dans sa `collection` : partagée, sauf si son édition (`coeurDeLEntree`)
+ *  en est une autre ET qu'elle est propre à la sienne — son `coeur` à elle, `editionExclusive`, ou une entrée de
+ *  `edition` qui prend sa place (`aLaPlaceDe`). CRB 013 l.9-13 ; CRB 116 l.3-35 ; #1816 ; #7066 */
+export const entreeDeLEdition = (
+  entree: EntreeEditee,
+  collection: readonly EntreeEditee[],
+  edition: string,
+  cat: Catalogue,
+): boolean => {
+  const coeur = coeurDeLEntree(entree, cat);
+  if (coeur == null || coeur === edition) return true;
+  return !(entree.coeur != null || entree.editionExclusive || editionsDesRemplacantes(collection, cat).get(entree.id)?.has(edition));
+};
+
 /** L'entrée `id` du dataset `cle` de `cat`, effective et offerte à l'édition de la partie (`offertASonEdition`), `undefined`
  *  si aucune ou si son livre est d'un autre cœur. `cle` ne nomme qu'un dataset dont toute entrée porte sa `source`.
  *  CRB 116 l.3-35 ; #1816 */

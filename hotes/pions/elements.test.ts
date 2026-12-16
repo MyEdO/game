@@ -68,7 +68,8 @@ function ecran(o: PartieDeLHote) {
   let pressee = '';
   const rendre = () => {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
-    racine.innerHTML = z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
+    racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendium', z, DESSINS)
+      : z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
       : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS) : dessinerLesZones(z, DESSINS);
   };
   brancherLesElements(racine, (jeu) => {
@@ -178,7 +179,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     /** Ce que la possession ouverte est, ses faits, son nom au Compendium. */
     const sous = () => e.racine.querySelector('.ouvert .sous-titre')?.textContent;
     const faits = () => [...e.racine.querySelectorAll('.ouvert .faits .rub')].map((x) => x.textContent);
-    const renvoiAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert .gestes-o [data-id="renvoi"]');
+    const renvoiAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert [data-id="renvoi"]');
     /** Où la ligne de la possession `uid` la dit. */
     const ou = (uid: string) => e.racine.querySelector(`[data-id="possession/${uid}"] .raison`)?.textContent;
     /** La première possession de la fiche dont le geste `gid` se joue, choisie. */
@@ -249,7 +250,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       const suivant = (dans: string, id: string) => e.jouant((j) => 'compendium' in j && j.compendium?.geste === 'suivre' && j.compendium.id === id)
         .find((el) => el.closest(dans));
       const montree = () => (e.panneau() as { compendium: CompendiumOuvert }).compendium.session.montree?.id;
-      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="compendium.gestes"] [data-id="fermer"]'));
+      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-piece="barre-du-compendium"] [data-id="fermer"]'));
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
 
       e.cliquer(e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]'));
@@ -259,15 +260,16 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       e.cliquer(auCodex);
       expect(e.panneau()).toMatchObject({ compendium: { fiche: ouverte.fiche } });
       expect(montree(), 'l’entrée de la puce').toBe(renvoi(auCodex).id);
+      expect((e.panneau() as { compendium: CompendiumOuvert }).compendium.session.edition, 'sous l’édition de la partie, sans cœur déclaré la 4e').toBe('4e');
       expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche cède la place').toBeNull();
-      expect(e.racine.querySelector('[data-zone="compendium.fiche"] [data-id="tete"]'), 'la fiche de l’entrée').not.toBeNull();
+      expect(e.racine.querySelector('[data-piece="fiche-du-compendium"] .tete'), 'la fiche de l’entrée').not.toBeNull();
       fermer();
       expect(e.panneau()).toEqual(ouverte);
 
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.objet === 'carriere')[0]);
       e.cliquer(suivant('.colonne-du-volet', carriere));
       expect(montree(), 'la carrière').toBe(carriere);
-      e.cliquer(suivant('[data-zone="compendium.fiche"]', talent));
+      e.cliquer(suivant('[data-piece="fiche-du-compendium"]', talent));
       expect(montree(), 'son Talent, renvoi suivi').toBe(talent);
       fermer();
       expect(e.panneau()).toEqual({ fiche: { ...fiche.fiche, objet: 'carriere' } });

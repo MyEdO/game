@@ -64,11 +64,12 @@ import { encadreImprime } from './encadreImprime';
 import { fiche, figure } from './fiche';
 import * as jet from './jet';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
+import { compendium, filtreDeLivre, proseARenvois, pucesDeFiche, railDeLettres, renvoi, renvoisDeFiche } from './compendium';
 
 /** Les icônes du catalogue que la planche passe à ses pièces, par le nom de leur rôle sur la planche. */
 const ICONES = {
   fermer: 'interface/fermer', fait: 'interface/fait', ajouter: 'interface/ajouter', precedent: 'interface/precedent',
-  suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages',
+  suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages', compendium: 'navigation/compendium',
   arme: 'objet/arme', carte: 'expedition/cartographie', bourse: 'ressource/bourse', voyage: 'scenario/voyage', chope: 'repos/chope',
   destin: 'ressource/destin', blessures: 'ressource/blessures', zoomAvant: 'interface/zoom-avant', zoomArriere: 'interface/zoom-arriere',
 } as const;
@@ -265,6 +266,29 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
     cadres: issueAuxPlaces('Victoire', { suite: '20 PX pour chaque membre' })
       + fenetreDuBas('Butin', { 'pleine-gauche': ligneDeListe({ marque: puce(), nom: 'Berta' }), 'pleine-centre': ligneDeListe({ marque: puce(), nom: 'Orc ×1' }) }, [plaque('Dépecer', '', { taille: 'geste' })])
       + rondDeFin(D.suivant, 'Reprendre'),
+  })}</div></div>`, 640)),
+  suite(piece('ecran({ nom, cadres: compendium({ barre, liste, fiche, index }) })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Compendium',
+    cadres: compendium({
+      barre: { livre: D.compendium, titre: 'Compendium', recherche: { champ: champ('', '', { attente: 'Rechercher…' }) }, fil: `${renvoi('Compétences')} › ${renvoi('Talents')} › <b>Négociateur</b>`, fermer: croix(D.fermer, '') },
+      liste: {
+        titre: 'Talents', compte: 187, filtres: filtreDeLivre({ libelle: 'Livre', valeurs: [{ texte: 'LDB', valeur: 168, tenue: true }, { texte: 'VDM', valeur: 8 }], reste: { texte: '+6' } }),
+        rangees: [{ nom: 'Nanti', livre: 'LDB' }, { nom: 'Négociateur', livre: 'LDB', choisie: true }, { nom: 'Noblesse', livre: 'LDB' }], rail: railDeLettres(['M', 'N', 'O'], 'N'),
+      },
+      fiche: {
+        nom: 'Négociateur', genre: 'Talent', source: 'LDB p. 142',
+        gauche: `${pucesDeFiche([{ rubrique: 'Max', valeur: 'Bonus de Sociabilité' }, { rubrique: 'Test', valeur: renvoi('Marchandage') }])}${proseARenvois('Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires.', [{ texte: 'Marchandage' }])}`,
+        renvois: renvoisDeFiche({ groupes: [{ cle: 'carrieres', rubrique: 'Carrières', compte: 2 }, { cle: 'creatures', rubrique: 'Créatures', compte: 19 }], ouvert: 'carrieres', legende: 'toutes, la colonne défile', noms: [{ nom: renvoi('Apothicaire'), note: 'N2' }, { nom: renvoi('Colporteur', { survole: true }), note: 'N2' }] }),
+      },
+    }),
+  })}</div></div>`, 640),
+  piece('compendium({ …, index })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Index',
+    cadres: compendium({
+      barre: { livre: D.compendium, titre: 'Compendium', fil: renvoi('Tables'), fermer: croix(D.fermer, '') },
+      liste: { titre: 'Tables', compte: '' }, fiche: { gauche: '' },
+      index: { titre: 'Index', resume: '7 familles', familles: [{ nom: 'Monde', compte: 20 }, { nom: 'Tables', compte: 63, choisie: true }], categories: [{ nom: 'Oups !', compte: 8 }, { rubrique: 'Calendrier' }, { nom: 'Calendrier — Mois', compte: 12, tenue: true }] },
+    }),
   })}</div></div>`, 640)));
 
 /** Une scène d'écran réduite de moitié, la fenêtre du bas `fenetre` au bas. */
