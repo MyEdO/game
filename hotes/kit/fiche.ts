@@ -37,7 +37,7 @@ export const mesureDesBlessures = (pv: number, max: number): string =>
 export interface CaseDeCarac { abr: string; valeur: number | string; sur?: string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu; attrs?: string }
 export const caseDeCarac = ({ abr, valeur, sur = '', sous = '', marquee = false, reglage, apercu, attrs = '' }: CaseDeCarac): string => {
   const v = `<span class="v chiffres">${valeur}</span>`;
-  return `<div class="carac${marquee ? ' marquee' : ''}" ${attrs}${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
+  return `<div class="carac${marquee ? ' marquee' : ''}" ${attrs}${apercuDe(apercu)} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
 };
 
 /** L'identité : le `portrait` rendu, le `nom`, ses `lignes` (ce qu'il est), une `precision` en note, ses Blessures, le
@@ -190,7 +190,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const nom = esc(o.page?.nom ?? o.nom);
   return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: renvoi ? `<span ${gesteDuBouton(renvoi)}>${nom}</span>` : nom, sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-    ${lier ? `${rubrique({ texte: esc(lier.libelle), note: MOTS.lier })}<div class="deux">${lier.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? coche : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refusee: s.refus !== null, attrs: gesteDuBouton(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>` : ''}
+    ${lier ? `${rubrique({ texte: esc(lier.libelle), note: MOTS.lier })}<div class="deux">${lier.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? coche : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refus: s.refus, attrs: gesteDuBouton(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>` : ''}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteDe(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
@@ -255,9 +255,10 @@ function pageDesPossessions(page: Entite, objet: Entite | undefined, d: DessinsD
 }
 
 /** Une section dont chaque élément est un terme (une puce : Compétence, Talent, Sort, Trait, Points d'Armure) : chacun
- *  en ligne, sa valeur au bout, son détail au survol, le Compendium à la presse ; en colonnes, qui défilent. */
+ *  en ligne, sa valeur au bout, son aperçu au survol, son détail à son pied, le Compendium à la presse ; en colonnes,
+ *  qui défilent. */
 const pageDesTermes = (termes: readonly Puce[]) => defile(`<div class="termes">${termes.map((p) => ligneDeListe({
-  nom: esc(p.libelle), cle: esc(p.libelle), attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.libelle), texte: esc(p.detail) } } : {}),
+  nom: esc(p.libelle), cle: esc(p.libelle), attrs: `${gesteDeLaPuce(p)}${p.detail && !p.apercu ? ` data-bulle="${esc(p.detail)}"` : ''}`,
   fin: p.valeur === null ? '' : `<span class="val">${esc(p.valeur)}</span>`,
 })).join('')}</div>`, { liste: true });
 
@@ -285,7 +286,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...(z['fiche.source'] ?? [])];
-  const cases = (z['fiche.profil'] ?? []).map((p) => caseDeCarac({ abr: p.libelle, valeur: esc(p.valeur ?? ''), attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.detail) } } : {}) })).join('');
+  const cases = (z['fiche.profil'] ?? []).map((p) => caseDeCarac({ abr: p.libelle, valeur: esc(p.valeur ?? ''), attrs: gesteDeLaPuce(p) })).join('');
   const tete = auxPlaces('identite-du-heros', {
     portrait: d.portrait(porteur.id, 'affiche'),
     reserves: reserves(jetonsDesReserves(jetons, d), 'grand'),

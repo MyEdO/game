@@ -7,6 +7,7 @@ import { CREATION } from './creation';
 import { CADRES } from './ecran';
 import { brancherLesElements, type DessinsDeLHote } from './elements';
 import { parcoursParEtapes } from './parcours';
+import { installerLesSurvols } from './survols';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '', figurine: () => '',
@@ -207,6 +208,25 @@ describe('la création d’un héros au gabarit du kit', () => {
     expect([detail.querySelector('.prose')!.className, detail.querySelector('.filigrane') !== null]).toEqual(['prose', true]);
     expect(tires.map((t) => [t.getAttribute('data-a'), t.getAttribute('data-id'), t.getAttribute('aria-pressed'), t.querySelector('.etiquette')?.className.includes('cire') ?? null]), 'chaque tiré se presse, son utilisation à la cire tant qu’elle reste à préciser')
       .toEqual([['presse', 'tire/0', 'false', true], ['presse', 'tire/1', 'false', null]]);
+  });
+
+  it('un Talent de carrière refusé dit son refus au survol : en bulle sans aperçu, au pied de son aperçu à la place de sa source (#7066)', () => {
+    installerLesSurvols((texte) => [document.createTextNode(texte)]);
+    const [bulle, apercu] = ['.bulle-du-jeu', '.apercu-du-jeu'].map((c) => [...document.querySelectorAll<HTMLElement>(c)].pop()!);
+    const z = zones('skills.talents', [choix('talentDeCarriere', [
+      bouton('talentDeCarriere/0', 'Infatigable', { presse: true, page: entite('talent', 'Infatigable', []) }),
+      bouton('talentDeCarriere/1', 'Vivacité', { refus: 'Maxi atteint', page: entite('talent', 'Vivacité', []) }),
+      bouton('talentDeCarriere/2', 'Perspicace', { refus: 'Maxi atteint', page: entite('talent', 'Perspicace', []), apercu: { nom: 'Perspicace', nature: 'Talent', texte: 'Vous lisez les gens.', pied: 'pied de l’aperçu' } }),
+    ])]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const page = poser(z, 'talentDeCarriere');
+    document.body.append(page);
+    const option = (id: string) => page.querySelector<HTMLElement>(`.ligne-de-liste[data-id="talentDeCarriere/${id}"]`)!;
+    option('1').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect([option('1').classList.contains('refusee'), bulle.hidden, bulle.textContent, apercu.hidden]).toEqual([true, false, 'Maxi atteint', true]);
+    option('2').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect([apercu.hidden, apercu.querySelector('.sous-titre')?.textContent, apercu.querySelector('.pied')?.textContent]).toEqual([false, 'Talent', 'Maxi atteint']);
+    page.remove();
   });
 
   it('un Talent tiré pressé : sa ligne choisie ; au détail, sous son ruban, sa page et son utilisation, chaque valeur en pastille qui joue son geste, la retenue au laiton', () => {

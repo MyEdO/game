@@ -7,7 +7,6 @@ import {
   autresCarrieres,
   buildAdvancementView,
   catalogueDu,
-  cibleDuCodex,
   COUCHES_D_ARMURE,
   codexLookupById,
   conditionLabel,
@@ -34,6 +33,7 @@ import {
   offresDeTalent,
   placeDuHeros,
   porteurDeLaFiche,
+  renvoyable,
   porteurEnVue,
   possessionsEnVue,
   rangeSpecLabel,
@@ -57,6 +57,7 @@ import {
 } from '../noyau/index';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { NOM_DE_VERBE } from './verbes.generated';
+import { apercuDuRenvoyable } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { t, type MsgKey } from '../i18n';
 import { RESERVES } from './journal';
@@ -70,7 +71,6 @@ import {
   jauge,
   ligne,
   puce,
-  resume,
   type Bouton,
   type Choix,
   type Element,
@@ -150,8 +150,10 @@ export const boutonDeFiche = (id: string, libelle: string, fiche: FicheOuverte |
  *  suivi), `null` sans entrée au Codex. */
 const renvoiDe = (r: Renvoyable): JeuDeLHote | null => (r.renvoi ? { compendium: { geste: 'suivre', ...r.renvoi } } : null);
 
-/** La puce `p` d'un terme `r` de la fiche, pressée : elle ouvre le Compendium sur l'entrée qu'il désigne (`renvoiDe`). */
-const terme = (p: Puce, r: Renvoyable): Puce => ({ ...p, jeu: renvoiDe(r) });
+/** La puce `p` d'un terme `r` de la fiche sous le catalogue `cat` : pressée, elle ouvre le Compendium sur l'entrée qu'il
+ *  désigne (`renvoiDe`) ; survolée, elle en montre l'aperçu (`apercuDuTerme`). */
+const terme = (p: Puce, r: Renvoyable, cat: Catalogue): Puce =>
+  ({ ...p, jeu: renvoiDe(r), apercu: apercuDuRenvoyable(r, cat, p.detail === r.libelle ? null : p.detail) });
 
 /** Le bouton qui ouvre le Compendium sur l'entrée que désigne `r`, s'il en désigne une : celui d'une entité (une arme,
  *  une possession), qui la nomme déjà. */
@@ -163,10 +165,10 @@ const boutonDuRenvoi = (r: Renvoyable): Bouton[] => {
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
 const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
 
-/** Chaque État en puce, en `alerte`, qui ouvre le Compendium sur lui (`terme`). */
-export const etatsEnPuces = (etats: FicheDuPorteur['etats']): Puce[] => etats.map((e) => {
+/** Chaque État en puce, en `alerte`, qui ouvre le Compendium sur lui sous le catalogue `cat` (`terme`). */
+export const etatsEnPuces = (etats: FicheDuPorteur['etats'], cat: Catalogue): Puce[] => etats.map((e) => {
   const libelle = conditionLabel(e.id);
-  return terme(puce(`etat/${e.id}`, libelle, String(e.valeur), null, 'alerte'), { libelle, renvoi: cibleDuCodex('etats', e.id) });
+  return terme(puce(`etat/${e.id}`, libelle, String(e.valeur), null, 'alerte'), renvoyable('etats', e.id, libelle, cat), cat);
 });
 
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
@@ -186,16 +188,17 @@ export function reservesDuPorteur(c: Pick<Combatant, 'progression' | ChampDeRese
  *  Compendium sur elle (`terme`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ; sa bourse,
  *  s'il est un héros du groupe ; chacun de ses États en puce ; le bouton qui ouvre le Compendium sur la créature du
  *  bestiaire qu'il désigne. */
-function teteDeLaFiche(etat: Jeu, f: FicheDuPorteur): Entite {
+function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): Entite {
+  const cat = catalogueDu(etat);
   return {
     type: 'entite', id: f.id, ton: 'neutre', nom: f.nom,
     elements: [
-      ...(f.espece === null ? [] : [terme(puce('espece', f.espece.libelle, null), f.espece)]),
-      ...(f.carriere === null ? [] : [terme(puce('carriere', f.carriere.libelle, null), f.carriere)]),
+      ...(f.espece === null ? [] : [terme(puce('espece', f.espece.libelle, null), f.espece, cat)]),
+      ...(f.carriere === null ? [] : [terme(puce('carriere', f.carriere.libelle, null), f.carriere, cat)]),
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche'),
       ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
-      ...etatsEnPuces(f.etats),
+      ...etatsEnPuces(f.etats, cat),
       ...(f.profil === null ? [] : boutonDuRenvoi(f.profil)),
     ],
   };
@@ -204,7 +207,7 @@ function teteDeLaFiche(etat: Jeu, f: FicheDuPorteur): Entite {
 /** La colonne `id` du profil, d'abréviation `abrege`, de valeur `valeur`, de nom `nom` au détail : elle ouvre le
  *  Compendium sur sa règle, l'entrée `regle` des Caractéristiques du catalogue `cat` (`terme`). */
 const colonne = (id: string, abrege: string, valeur: number, nom: string, regle: string, cat: Catalogue): Puce =>
-  terme(puce(id, abrege, String(valeur), nom), { libelle: nom, renvoi: cibleDuCodex('characteristics', regle, undefined, bibliothequeDe(cat), cat) });
+  terme(puce(id, abrege, String(valeur), nom), renvoyable('characteristics', regle, nom, cat), cat);
 
 /** Le profil du statbloc de `f` sous le catalogue `cat`, une puce par colonne, son nom au détail : le Mouvement, chaque
  *  Caractéristique par son abréviation, les Blessures à leur maximum. */
@@ -231,11 +234,11 @@ const SECTIONS_DU_STATBLOC = {
   progression: 'ecran.statbloc.progression',
 } as const;
 
-/** Les Talents de `f`, chacun en puce (`terme`), son nombre et le premier paragraphe de sa description au détail. */
-export const talentsDeLaFiche = (f: FicheDuPorteur): Puce[] => f.talents.map((x, i) => terme(puce(`talent/${i}`, x.libelle, nombre(x.fois), resume(x.desc)), x));
+/** Les Talents de `f` sous le catalogue `cat`, chacun en puce (`terme`) et son nombre. */
+export const talentsDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] => f.talents.map((x, i) => terme(puce(`talent/${i}`, x.libelle, nombre(x.fois)), x, cat));
 
-/** Une entrée nommée du profil en puce (`terme`), le premier paragraphe de sa description au détail. */
-const entrees = (id: string, liste: readonly EntreeDeLaFiche[]): Puce[] => liste.map((x, i) => terme(puce(`${id}/${i}`, x.libelle, null, resume(x.desc)), x));
+/** Une entrée nommée du profil en puce sous le catalogue `cat` (`terme`). */
+const entrees = (id: string, liste: readonly EntreeDeLaFiche[], cat: Catalogue): Puce[] => liste.map((x, i) => terme(puce(`${id}/${i}`, x.libelle, null), x, cat));
 
 /** Chaque section du statbloc de `f`, ses termes en éléments, chacun qui désigne une entrée du Codex pressé qui ouvre le
  *  Compendium sur elle (`terme`, `boutonDuRenvoi`) : chaque arme en entité, la valeur de son Test, ses Dégâts et son
@@ -245,7 +248,8 @@ const entrees = (id: string, liste: readonly EntreeDeLaFiche[]): Puce[] => liste
  *  possessions en bouton qui la nomme, les équipées d'abord : il la choisit (`ouverte.objet`) ; la choisie, pressée,
  *  se laisse ; puis ses mentions, une puce par nature ; la progression d'un membre du groupe (`progressionDeLaFiche`).
  *  Le premier paragraphe d'une description au détail. */
-function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
+function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
+  const cat = catalogueDu(etat);
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
   return {
     attaques: f.armes.map((a, i) => ({
@@ -253,25 +257,25 @@ function sectionsDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte):
       elements: [
         puce('test', t('ecran.statbloc.test'), String(a.valeur)),
         ...weaponStatParts(a.profil).map((x, j) => puce(`stat/${j}`, x, null)),
-        ...a.qualites.map((x, j) => terme(puce(`qualite/${j}`, x.libelle, null), x)),
+        ...a.qualites.map((x, j) => terme(puce(`qualite/${j}`, x.libelle, null), x, cat)),
         ...boutonDuRenvoi(a),
       ],
     })),
     armure: f.armure.map((a, i) => puce(`armure/${i}`, a.localisation.nom, String(a.pa))),
-    traits: entrees('trait', f.traits),
-    mutations: entrees('mutation', f.mutations),
+    traits: entrees('trait', f.traits, cat),
+    mutations: entrees('mutation', f.mutations, cat),
     competences: f.competences
       .map((c, i) => {
         const k = carac.get(c.caracteristique)!;
-        return terme(puce(`competence/${i}`, c.libelle, String(c.valeur), t('ecran.fiche.competence', { carac: k.abrege, base: k.valeur, avances: c.avances })), c);
+        return terme(puce(`competence/${i}`, c.libelle, String(c.valeur), t('ecran.fiche.competence', { carac: k.abrege, base: k.valeur, avances: c.avances })), c, cat);
       })
       .sort((a, b) => parLibelle(a.libelle, b.libelle)),
-    talents: talentsDeLaFiche(f),
+    talents: talentsDeLaFiche(f, cat),
     destinee: elementsDeLaDestinee(f.destinee),
-    sorts: entrees('sort', f.sorts),
-    prieres: entrees('priere', f.prieres),
+    sorts: entrees('sort', f.sorts, cat),
+    prieres: entrees('priere', f.prieres, cat),
     possessions: [
-      ...boutonsDesPossessions(f, ouverte),
+      ...boutonsDesPossessions(f, ouverte, cat),
       ...possessionsEnVue(etat, f.id).map((b): Entite => ({
         type: 'entite', id: `bien/${b.uid}`, ton: 'neutre', nom: b.nom,
         elements: [
@@ -313,13 +317,14 @@ const iconeDe = (icone: string): Icone => ({ type: 'icone', id: 'icone', icone }
 
 /** Chaque possession de `f` en bouton qui la nomme, les équipées d'abord : il la choisit (`ouverte.objet`), la choisie,
  *  pressée, se laisse ; sa `page`, son nom nu, son dessin, où elle est (`ouEst`) et son nombre. */
-const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte): Bouton[] => [...f.possessions]
+const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte, cat: Catalogue): Bouton[] => [...f.possessions]
   .sort((a, b) => Number(estEquipee(b)) - Number(estEquipee(a)))
   .map((p) => {
     const choisie = ouverte.objet === p.uid;
     const libelle = p.nombre > 1 ? t('ecran.fiche.possession', { libelle: p.libelle, nombre: p.nombre }) : p.libelle;
     return {
       ...boutonDeFiche(`possession/${p.uid}`, libelle, { porteur: f.id, ...(choisie ? {} : { objet: p.uid }) }, choisie),
+      apercu: apercuDuRenvoyable(p, cat),
       page: entite(p.uid, p.libelle, [
         iconeDe(p.icone),
         ...[ouEst(p)].flatMap((ou) => (ou === null ? [] : [puce('ou', ou, null)])),
@@ -331,7 +336,7 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte): Bouton
 /** La page des Attaques de `f` : chaque arme en entité, son dessin, la valeur de son Test, ses Dégâts (`degats`, sa
  *  formule ; `degats/total`, leur total), son Allonge ou sa Portée, la note de ses Dégâts conditionnels, ses Atouts et
  *  Défauts, chacun en puce, et le bouton qui ouvre le Compendium sur elle. */
-const pageDesAttaques = (f: FicheDuPorteur): Entite => entite('attaques', t('ecran.statbloc.attaques'), f.armes.map((a, i) => {
+const pageDesAttaques = (f: FicheDuPorteur, cat: Catalogue): Entite => entite('attaques', t('ecran.statbloc.attaques'), f.armes.map((a, i) => {
   const { degats, portee, allonge, conditionnels } = a.profil;
   const note = noteDesConditionnels(conditionnels);
   return entite(`arme/${i}`, a.libelle, [
@@ -340,7 +345,7 @@ const pageDesAttaques = (f: FicheDuPorteur): Entite => entite('attaques', t('ecr
     ...(degats ? [puce('degats', t('codex.fiche.degats'), damageString(degats.formule)), puce('degats/total', t('codex.fiche.degats'), String(degats.total))] : []),
     ...(portee !== null ? [puce('portee', t('codex.fiche.portee'), rangeSpecLabel(portee))] : allonge ? [puce('allonge', t('codex.fiche.allonge'), allonge)] : []),
     ...(note ? [puce('conditionnels', note, null)] : []),
-    ...a.qualites.map((x, j) => terme(puce(`qualite/${j}`, x.libelle, null), x)),
+    ...a.qualites.map((x, j) => terme(puce(`qualite/${j}`, x.libelle, null), x, cat)),
     ...boutonDuRenvoi(a),
   ]);
 }));
@@ -384,7 +389,11 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     if (!it) return puce(id, libelle, null);
     enArmure.add(it.uid);
     const choisie = ouverte.objet === it.uid;
-    return { ...puce(id, libelle, itemLabel(it, cat), null, choisie ? 'reussite' : 'neutre'), jeu: { fiche: { porteur: f.id, ...(choisie ? {} : { objet: it.uid }) } } };
+    const nom = itemLabel(it, cat);
+    return {
+      ...puce(id, libelle, nom, null, choisie ? 'reussite' : 'neutre'), jeu: { fiche: { porteur: f.id, ...(choisie ? {} : { objet: it.uid }) } },
+      apercu: apercuDuRenvoyable(renvoyable('trappings', it.trappingId, nom, cat), cat),
+    };
   };
   const pa = wornArmourPoints(items, undefined, cat);
   const armure = entite('armure', t('ecran.fiche.armure'), [
@@ -608,7 +617,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
  *  de sa fiche au Compendium (`codexLookupById`) ; puis chacun de ses gestes
  *  (`gestesDeLObjet`), refusé avec sa raison : la porter ou l'ôter, la tenir dans une main, l'utiliser, la ranger dans un
  *  contenant ou l'en sortir, la donner à un porteur à ses côtés, la poser au sol, l'évaluer, la détecter. */
-function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): Entite[] {
+function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, ouverte: FicheOuverte): Entite[] {
   if (ouverte.objet?.startsWith('bien/')) return dossierDeLaFiche(etat, f, ouverte.objet);
   if (ouverte.objet?.startsWith('faveur/')) return faveurDeLaFiche(etat, f, ouverte.objet);
   const p = f.possessions.find((x) => x.uid === ouverte.objet);
@@ -633,7 +642,8 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
     simple('evaluer'),
     simple('detecter'),
   ];
-  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id) : undefined;
+  const cat = catalogueDu(etat);
+  const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, bibliothequeDe(cat), cat) : undefined;
   return [{
     ...entite(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),
     page: entite(p.uid, p.libelle, [
@@ -650,18 +660,19 @@ function objetDeLaFiche(etat: Jeu, f: FicheDuPorteur, ouverte: FicheOuverte): En
 export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte: FicheOuverte | null): ZonesDeLaFiche {
   const f = ouverte && porteurEnVue(etat, ouverte.porteur) && ficheDuPorteur(etat, ouverte.porteur);
   if (!ouverte || !f) return { 'fiche.porteur': [], 'fiche.gestes': [], 'fiche.profil': [], 'fiche.sections': [], 'fiche.source': [], 'fiche.objet': [] };
+  const cat = catalogueDu(etat);
   const sections = sectionsDeLaFiche(etat, f, ouverte);
   const pages: { [K in keyof typeof SECTIONS_DU_STATBLOC]?: Entite } = {
-    attaques: pageDesAttaques(f),
+    attaques: pageDesAttaques(f, cat),
     possessions: pageDesPossessions(etat, f, sections.possessions.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('possession/')), ouverte),
   };
   return {
     'fiche.porteur': [teteDeLaFiche(etat, f)],
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
-    'fiche.profil': profilDeLaFiche(f, catalogueDu(etat)),
+    'fiche.profil': profilDeLaFiche(f, cat),
     'fiche.sections': (Object.keys(SECTIONS_DU_STATBLOC) as (keyof typeof SECTIONS_DU_STATBLOC)[]).flatMap((k): Entite[] =>
       sections[k].length ? [{ ...entite(`section/${k}`, t(SECTIONS_DU_STATBLOC[k]), sections[k]), ...(pages[k] ? { page: pages[k] } : {}) }] : []),
-    'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source)],
+    'fiche.source': f.source === null ? [] : [terme(puce('source', t('ecran.statbloc.source', { source: f.source.libelle }), null), f.source, cat)],
     'fiche.objet': objetDeLaFiche(etat, f, ouverte),
   };
 }

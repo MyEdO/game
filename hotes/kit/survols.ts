@@ -1,7 +1,7 @@
 /**
  * Les survols du kit, posés par délégation sur tout le document : la bulle (`bulle` de `./kit`) pour un mot
  * (`data-bulle`), l'aperçu (`apercu` de `./kit`) pour une chose qu'on possède ou qu'on achète (`data-apercu`, posé par
- * `apercuDe`) : son nom, sa nature, son texte et, au pied, ce qui la refuse. La bulle se pose au-dessus de
+ * `apercuDe`) : son nom, sa nature, son texte et, au pied, sa source, ou ce qui la refuse à sa place. La bulle se pose au-dessus de
  * ce qu'elle qualifie, dessous s'il manque la place ; l'aperçu à sa droite, à gauche s'il manque la place ; tous deux
  * restent dans l'écran, et leur pointe, dans leur bord, montre ce qu'ils qualifient.
  */
@@ -93,7 +93,7 @@ function montrer(survols: Survols, cible: EventTarget | null) {
   if (!porteur) return;
   if (porteur.dataset.apercu) {
     const a = JSON.parse(porteur.dataset.apercu) as Apercu;
-    poserLApercu(survols, porteur, porteur.dataset.bulle && !a.pied ? { ...a, pied: porteur.dataset.bulle } : a);
+    poserLApercu(survols, porteur, porteur.dataset.bulle ? { ...a, pied: porteur.dataset.bulle } : a);
   }
   else if (porteur.dataset.bulle) poserLaBulle(survols.bulle, porteur, porteur.dataset.bulle);
 }

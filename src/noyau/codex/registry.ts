@@ -1580,7 +1580,7 @@ const CODEX_SPECS = {
   characteristics: {
     label: 'codex.fiche.caracteristiques', group: 'personnage',
     build: (bibliotheque, cat) => collectionDuCatalogue('characteristics', cat).map((c) => depuisEnveloppe(c, {
-      sub: c.abr,
+      sub: c.nature === 'roll' || c.nature === 'mv' ? tr('codex.fiche.caracteristique') : undefined,
       // LDB 05 l.406
       meta: c.nature === 'roll' ? facts(fact(tr('codex.fiche.bonus'), tr('codex.fiche.chiffreDesDizaines'))) : undefined,
       sections: sections(

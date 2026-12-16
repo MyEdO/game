@@ -546,7 +546,6 @@ export {
 export {
   CODEX_GROUPS,
   categoryByKey,
-  cibleDuCodex,
   codexGroupLabel,
   codexLookupById,
   type CodexItem,
@@ -640,6 +639,7 @@ export {
   ficheDuCombattant,
   ficheDuPorteur,
   porteurDeLaFiche,
+  renvoyable,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type PossessionDeLaFiche,
@@ -765,7 +765,7 @@ export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
 export { facesDuDe, fourchette, type DeDeTable } from '../engine/tables';
-export { charAbr } from '../data';
+export { charAbr } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
 export {
@@ -895,6 +895,7 @@ export {
 } from './persistance/bibliotheque';
 export {
   CADRE,
+  dansLaRegion,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
@@ -906,11 +907,12 @@ export {
   parseSceneDeProjet,
   placeById,
   placeServices,
+  regionDe,
   type ProjectDoc,
   type ReposDAuberge,
   type WorldMap,
 } from './worldMap';
-export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export { niveauDe } from './developpement';
 export { refusDeConsommer } from './consumableFlow';

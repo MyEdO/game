@@ -41,7 +41,8 @@ import { devisDeTrajet } from './travelFlow';
 import { redigerLEntree } from '../hote/journal';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { dawnMinute, dayIndex, joursParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
+import { dawnMinute, dayIndex, joursParSemaine, minutesParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
+import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import { semaineCourante } from '../engine/gages';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { sansLeSou } from './travailDesCompagnies';
@@ -1854,7 +1855,7 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
 const SEDENTAIRES: ProfilDeCompagnie = (({ ordres: _ordres, ...p }) => p)(CONQUERANTS);
 /** Le jeu des sédentaires dont le réglage `reglage` lève la ligue sous les sédentaires, au rythme `rythme` et au plafond
  *  `plafond`. */
-const jeuDeLevee = (reglage: ReglageDuTour, rythme: number, plafond: number): JeuOuvert => ({
+const jeuDeLevee = (reglage: ReglageDuTour, rythme: DureeEnJours, plafond: number): JeuOuvert => ({
   ...jeuAuxProfils({ sedentaires: SEDENTAIRES }),
   reglageDuTour: { ...reglage, levees: { [LIGUE]: { profil: 'sedentaires', label: 'Levée de la ligue', rythme, plafond } } },
 });
@@ -1873,6 +1874,25 @@ describe('les levées (MyEdO/game#5959)', () => {
       }
       expect(fenetres.map((f) => f.levees), 'une levée au seul tour qui franchit minuit').toEqual(fenetres.map((f) => (f.franchit ? 1 : 0)));
       expect(new Set(fenetres.map((f) => f.franchit)), 'quatre tours de 8 h : des fenêtres qui franchissent minuit et d’autres non').toEqual(new Set([true, false]));
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('un rythme d’une semaine compte la semaine du calendrier : sur `joursParSemaine` tours d’un jour, la levée tombe au seul tour qui franchit un multiple de `minutesParSemaine` (MyEdO/game#7091)', () => {
+    const o = lancerSur(carteDesRefuges(), jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, { semaines: 1 }, 100));
+    try {
+      const { catalogue } = o.partie.etat();
+      const semaine = minutesParSemaine(catalogue);
+      const fenetres: { franchit: boolean; levees: number }[] = [];
+      for (let numero = 1; numero <= joursParSemaine(catalogue); numero++) {
+        const debut = o.partie.etat().tourDeCampagne!.debut;
+        auSiege(o, 'resoudreLeTour');
+        const fin = o.partie.etat().gameTime;
+        fenetres.push({ franchit: Math.floor(fin / semaine) > Math.floor(debut / semaine), levees: leveesDuTour(o, numero).length });
+      }
+      expect(fenetres.map((f) => f.levees), 'une levée au seul tour qui franchit une semaine').toEqual(fenetres.map((f) => (f.franchit ? 1 : 0)));
+      expect(fenetres.filter((f) => f.franchit), 'une semaine de tours d’un jour en franchit une').toHaveLength(1);
     } finally {
       o.partie.fermer();
     }
@@ -1948,7 +1968,7 @@ describe('les levées (MyEdO/game#5959)', () => {
 
   it('l’ouverture et le lancement d’un projet refusent une levée d’une faction hors catalogue, d’un profil non déclaré, d’un rythme ou d’un plafond non entier ou nul', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-    const levee = { profil: 'conquerants', label: 'Levée', rythme: 7, plafond: 2 };
+    const levee = { profil: 'conquerants', label: 'Levée', rythme: { semaines: 1 }, plafond: 2 };
     const ouvrir = (levees: ReglageDuTour['levees']) => ouvrirAuGroupe(ENTREES, jeu({ ...REGLAGE, levees }), () => {}, 0, {
       campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap: carte(), screen: 'campaign',
     });
