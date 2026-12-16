@@ -90,8 +90,7 @@ export const tuileDEquipement = configurer((o: Places<Options<typeof services.tu
   services.tuileDEquipement({ ...o, qualites: rendre(o.qualites) }));
 export const carteDArticle = configurer((o: Places<Options<typeof services.carteDArticle>, 'qualites' | 'acheter'>) =>
   services.carteDArticle({ ...o, qualites: rendre(o.qualites), acheter: rendre(o.acheter) }));
-export const provisionsEnVente = configurer((vente: Places<Options<typeof services.provisionsEnVente>[number], 'acheter'>[]) =>
-  services.provisionsEnVente(vente.map((p) => ({ ...p, acheter: rendre(p.acheter) }))));
+export const provisionsEnVente = configurer(services.provisionsEnVente);
 
 type Depart = Extract<services.PageDeService, { type: 'depart' }>;
 export type PageDeService =

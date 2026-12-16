@@ -133,6 +133,20 @@ describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
     expect(['carriere', 'espece', 'etat/sonne'].map((id) => page.querySelector(`[data-id="${id}"]`)!.classList.contains('choisie'))).toEqual([true, false, true]);
   });
 
+  it('un État du porteur et un Atout d’une arme sont des mentions : l’État à la cire et son niveau, l’ouvert choisi, chacun son geste et son aperçu', () => {
+    const terme = (p: Puce, nom: string): Puce => ({ ...p, apercu: { nom } });
+    const page = fiche({
+      'fiche.porteur': [entite('berta', 'Berta', [{ ...terme(puce('etat/sonne', 'Sonné', '1', 'etat/sonne'), 'Sonné'), ton: 'alerte' }, { ...puce('etat/a-terre', 'À Terre', '1', 'etat/a-terre'), ton: 'reussite' }, puce('bourse', 'Bourse', '3 CO')])],
+      'fiche.sections': [{ ...entite('section/attaques', 'Attaques', []), page: entite('attaques', 'Attaques', [entite('arme/0', 'Bouclier', [puce('test', 'Test', '46'), terme(puce('qualite/0', 'Protectrice 2', null, 'qualite/0'), 'Protectrice')])]) }],
+    });
+    const mentions = [...page.querySelectorAll<HTMLElement>('[data-primitive="mention"]')];
+    expect(mentions.map((m) => [m.dataset.id, m.dataset.genre, m.className, m.dataset.jeu !== undefined, m.dataset.apercu ? JSON.parse(m.dataset.apercu).nom : null])).toEqual([
+      ['etat/sonne', 'etat', 'etiquette pastille mention cire', true, 'Sonné'], ['etat/a-terre', 'etat', 'etiquette pastille mention or choisie', true, null],
+      ['qualite/0', 'trait', 'etiquette pastille mention', true, 'Protectrice'],
+    ]);
+    expect(page.querySelector('[data-id="bourse"] .etiquette')!.matches('.mention'), 'la bourse n’est pas une chose de règle').toBe(false);
+  });
+
   it('une Compétence se lit en Caractéristique, Augmentations et total ; son achat sur la ligne, refusé en bulle', () => {
     const competence = (k: number, nom: string, total: string, aug: string | null, achat: Bouton[], ton: Puce['ton'] = 'neutre'): Puce => ({
       ...puce(`competence/${k}`, nom, total), ton, page: entite(`competence/${k}`, nom, [puce('caracteristique', 'FM', '34'), puce('augmentations', 'Augmentations', aug), ...achat]),

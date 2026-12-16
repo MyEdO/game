@@ -40,6 +40,7 @@ import {
   type Gain,
   type GesteDuBrouillon,
   type PageDeCreation,
+  type Renvoyable,
   type RubriqueDeCreation,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
@@ -438,8 +439,9 @@ function pucesDesCaracteristiques(cs: Caracteristiques, cat: Catalogue): Puce[] 
   ];
 }
 
-/** Des noms en puces d'une entité `id` nommée `nom`, chacun `<prefixe>/<k>`. */
-const nomsEnEntite = (id: string, nom: string, prefixe: string, noms: readonly string[]): Entite => entite(id, nom, noms.map((x, k) => puce(`${prefixe}/${k}`, x, null)));
+/** Des choses en puces d'une entité `id` nommée `nom`, chacune `<prefixe>/<k>` à l'aperçu de son entrée. */
+const nomsEnEntite = (id: string, nom: string, prefixe: string, choses: readonly Renvoyable[], cat: Catalogue): Entite =>
+  entite(id, nom, choses.map((x, k) => ({ ...puce(`${prefixe}/${k}`, x.libelle, null), apercu: apercuDuRenvoyable(x, cat) })));
 
 /** La page de l'espèce choisie `v` : le nombre de ses Compétences de race, son Mouvement, ses Points supplémentaires,
  *  son Destin et sa Résilience, ses Caractéristiques (`pucesDesCaracteristiques`), ses Talents de race, sa description
@@ -453,7 +455,7 @@ function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, c
     puce('fait/destin', t('codex.fiche.destin'), String(e.reserves.destin)),
     puce('fait/resilience', t('codex.fiche.resilience'), String(e.reserves.resilience)),
     entite('profil', t('codex.fiche.caracteristiques'), pucesDesCaracteristiques(e.caracteristiques, cat)),
-    nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', e.talents),
+    nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', e.talents, cat),
     ...paragraphes(desc),
   ]);
 }
@@ -465,10 +467,10 @@ function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | nu
   return entite(id, v.nom, [
     ligne('sous', [c.classe, c.niveau].filter((x) => x !== null).join(t('crea.vue.separateur'))),
     puce('fait/statut', t('codex.fiche.statut'), libelleDuStatut(c.statut)),
-    puce('fait/dotation', t('crea.vue.dotation'), listeEt(c.dotations)),
+    nomsEnEntite('dotation', t('crea.vue.dotation'), 'objet', c.dotations, cat),
     entite('profil', t('ecran.progression.augmentations'), c.augmentations.map((k, i) => ({ ...puce(`augmentation/${i}`, charAbr(k, cat), null), apercu: apercuDuRenvoyable(renvoyable('characteristics', k, CHAR_LABELS[k], cat), cat) }))),
-    nomsEnEntite('competences', t('codex.fiche.competences'), 'competence', c.competences),
-    nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', c.talents),
+    nomsEnEntite('competences', t('codex.fiche.competences'), 'competence', c.competences, cat),
+    nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', c.talents, cat),
     ...paragraphes(desc),
   ]);
 }

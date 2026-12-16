@@ -66,7 +66,7 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     const cible = ev.target as HTMLElement;
     if (cible.closest('.editeur-de-la-rencontre, .plateaux-a-choisir')) return;
     if (cible.classList.contains('voile-du-dialogue')) return g.saisir('fermerDialogue', lire(cible));
-    const terme = cible.closest<HTMLElement>('.terme[data-renvoi]');
+    const terme = cible.closest<HTMLElement>('[data-renvoi]');
     if (terme) return consulter(terme);
     const el = cible.closest<HTMLElement>('button[data-a]');
     el?.closest('details')?.removeAttribute('open');
@@ -91,7 +91,7 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
     if (ev.key === 'Escape' && g.dialogueOuvert() && !cible.matches('[data-filtre][aria-expanded="true"]')) g.saisir('fermerDialogue', lire(cible));
-    else if (ev.key === 'Enter' && cible.matches('.terme[data-renvoi]')) consulter(cible);
+    else if (ev.key === 'Enter' && cible.matches('[data-renvoi]')) consulter(cible);
   });
   racine.addEventListener('toggle', (ev) => {
     const d = ev.target as HTMLDetailsElement;

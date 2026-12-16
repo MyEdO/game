@@ -147,7 +147,7 @@ function caracteristiques(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, toutes:
 /** Les Compétences que la salle d'armes montre (`J.competencesMontrees`), une ligne chacune : la marque de ses
  *  Augmentations, la valeur de son Test et, à la progression (`achats`), le geste de son pas. */
 const competences = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres, achats: boolean): CompetenceDAventure[] => J.competencesMontrees(e, h).map((k) => ({
-  faite: tient(k.points, o.exigence), nom: k.label,
+  nom: k.label,
   carac: { abr: libelleDeCarac(k.caracteristique).abr, apercu: apercuDuRenvoyable(renvoyable('characteristics', k.caracteristique, libelleDeCarac(k.caracteristique).label, e.etat.catalogue), e.etat.catalogue) },
   apercu: apercuDuRenvoyable(renvoyable('skills', k.ref.id, k.label, e.etat.catalogue), e.etat.catalogue, `Test ${k.valeur} · +${k.points}`), pourLeNiveau: k.pourLeNiveau, valeur: k.valeur,
   augmentations: augmentations(k.points, o.exigence, achats ? pasAAcheter(e, h, { genre: 'competence', ref: k.ref }, k.label) : undefined),

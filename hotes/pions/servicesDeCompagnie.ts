@@ -4,6 +4,7 @@ import { avecSigne } from '../../src/lib/avecSigne';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
 import { apercuDe, croix, esc, medaillon, picto, plaque, type Apercu } from '../kit/kit';
 import { cartouche } from '../kit/figures';
+import { ligneDeListe, mention } from '../kit/listes';
 import { rangDePas } from '../kit/marques';
 import { glose } from '../kit/textes';
 import { CADRES, cadreA } from '../kit/ecran';
@@ -98,7 +99,7 @@ export function carteDeRecrue(c: Recrue) {
       <div class="nom-propre grand gothique">${esc(c.nom)}</div>
       <div class="sous-titre">${esc(c.carriere)} · ${esc(c.espece)}</div>
       ${role ? `<div class="role">${picto(icone(role.icone), 18)}${esc(role.nom)}</div>` : ''}<p class="effet">${esc(c.devise)}</p>
-      <div class="traits">${voie ? `<span class="etiquette rectangle qualite voie"${apercuDe(voie.apercu)}>${voie.signe}${esc(voie.nom)}</span>` : ''}${talent ? `<span class="etiquette rectangle qualite"${apercuDe(talent.apercu)}>${esc(talent.nom)}</span>` : ''}<span class="etiquette rectangle qualite neutre">${c.blessures} Blessures</span></div>
+      <div class="traits">${voie ? mention({ genre: 'talent', nom: `${voie.signe}${esc(voie.nom)}`, apercu: voie.apercu }) : ''}${talent ? mention({ genre: 'talent', nom: esc(talent.nom), apercu: talent.apercu }) : ''}${mention({ genre: 'caracteristique', nom: 'Blessures', rang: c.blessures })}</div>
       ${c.engager}</article>`;
 }
 
@@ -117,7 +118,7 @@ interface Emplacement {
 }
 export function tuileDEquipement(o: Emplacement): string {
   const { ouvert, munitions: reste } = o;
-  const traits = o.qualites || reste ? `<span class="traits">${o.qualites ?? ''}${reste ? `<span class="etiquette rectangle qualite ${reste.nombre ? 'neutre' : 'defaut'}">${esc(reste.label)} × ${reste.nombre}</span>` : ''}</span>` : '';
+  const traits = o.qualites || reste ? `<span class="traits">${o.qualites ?? ''}${reste ? mention({ genre: 'objet', nom: esc(reste.label), rang: `× ${reste.nombre}`, malus: !reste.nombre }) : ''}</span>` : '';
   return `<button type="button" class="emplacement${ouvert ? ' choisi' : ''}" ${attributsDAventure('emplacement', { k: o.cle })}><span class="boite-objet${o.icone ? '' : ' sans-objet'}">${o.icone ? picto(icone(o.icone), ouvert ? 26 : 22) : ''}</span>
       <span class="t"><span class="sous-titre">${esc(o.titre)}</span><span class="nom-objet">${esc(o.nom)}</span>${ouvert ? `${o.mesures.length ? `<span class="mesures">${mesuresDesObjets(o.mesures)}</span>` : ''}${traits}` : o.resume ? `<span class="resume chiffres">${esc(o.resume)}</span>` : ''}</span></button>`;
 }
@@ -128,15 +129,20 @@ interface Article {
 }
 export function carteDArticle(o: Article) {
   const { secondaire, maitrise } = o;
-  const mains = o.deuxMains ? `<span class="etiquette rectangle qualite defaut"${secondaire ? ` data-bulle="${esc(secondaire)} quitte sa main."` : ''}>Deux mains${secondaire ? `<span class="suite"> · sans ${esc(secondaire.toLowerCase())}</span>` : ''}</span>` : '';
-  const defaut = maitrise ? `<span class="etiquette rectangle qualite defaut suite" data-bulle="${esc(maitrise.bulle)}">${esc(maitrise.mot)}</span>` : '';
-  const poids = o.surcharge ? `<span class="etiquette rectangle qualite defaut" data-bulle="${esc(o.surcharge)}">Trop lourd</span>` : '';
+  const mains = o.deuxMains ? mention({ genre: 'trait', nom: 'Deux mains', malus: true, apercu: secondaire ? { nom: 'Deux mains', texte: `${secondaire} quitte sa main.` } : undefined }) : '';
+  const defaut = maitrise ? mention({ genre: 'trait', nom: esc(maitrise.mot), malus: true, apercu: { nom: maitrise.mot, texte: maitrise.bulle } }) : '';
+  const poids = o.surcharge ? mention({ genre: 'trait', nom: 'Trop lourd', malus: true, apercu: { nom: 'Trop lourd', texte: o.surcharge } }) : '';
   return `<article class="carte-service article"><header><span class="boite-objet">${picto(icone(o.icone), 26)}</span><span class="nom-propre petit gothique">${esc(o.nom)}</span></header><div class="mesures">${mesuresDesObjets(o.mesures)}</div><div class="traits">${mains}${defaut}${o.qualites}${poids}</div>${o.acheter}</article>`;
 }
 
-interface Provision { nom: string; icone: string; apercu?: ApercuDAventure; acheter: string }
+interface Provision { nom: string; icone: string; apercu?: ApercuDAventure; prix: string; porteur: string; cle: string; refus?: string | null }
+/** Le comptoir : la ligne s'achète d'un clic, son prix au bout ; refusée, elle dit pourquoi au survol et ne se presse pas. */
 export function provisionsEnVente(vente: Provision[]) {
-  return vente.length ? `<div class="provisions">${vente.map((a) => `<div class="provision"${apercuDe(a.apercu)}>${picto(icone(a.icone), 20)}<span class="n">${esc(a.nom)}</span>${a.acheter}</div>`).join('')}</div>` : '';
+  return vente.length ? `<div class="provisions defile">${vente.map((a) => ligneDeListe({
+    marque: picto(icone(a.icone), 20), nom: esc(a.nom), apercu: a.apercu, refus: a.refus ?? undefined,
+    attrs: a.refus ? '' : gesteDuService({ action: 'provision', id: a.porteur, cle: a.cle }).attrs,
+    fin: `<em class="chiffres">${esc(a.prix)}</em>`,
+  })).join('')}</div>` : '';
 }
 
 export const offreFermee = (verbe: string, refus: string, nombre: number) =>

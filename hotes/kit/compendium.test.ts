@@ -38,7 +38,7 @@ const ZONES = {
     choix('groupe/axes', 'Axes', [compte(bouton('axes', 'Axes de forces', geste({ geste: 'categorie', categorie: 'axes' })), '9')], 'liste'),
   ],
   'compendium.recherche': [RECHERCHE, choix('facette/book', 'Livre', [['LDB', '168'], ['VDM', '8'], ['AA', '1']].map(([l, n]) => compte(bouton(l, l, geste({ geste: 'facette', cle: 'book', valeur: l }), l === 'VDM'), n)), 'liste')],
-  'compendium.liste': [choix('entrees', 'Talents', [entree('obstine', 'Obstiné', 'LDB'), entree('negociateur', 'Négociateur', 'LDB', true), entree('ame-pure', 'Âme pure', 'VDM')], 'liste')],
+  'compendium.liste': [choix('entrees', 'Talents', [entree('ame-pure', 'Âme pure', 'VDM'), entree('negociateur', 'Négociateur', 'LDB', true), entree('obstine', 'Obstiné', 'LDB')], 'liste')],
   'compendium.fiche': [
     entite('tete', 'Négociateur', [ligne('genre', 'Talent'), puce('meta/0', 'Max', 'Bonus de Sociabilité'), suivre('meta/1', 'Test : Marchandage', 'skills'), ligne('source', 'LDB p. 142')]),
     entite('section/1/0', 'Notes', [ligne('1/0/0', 'Une note <b>.')]),
@@ -85,9 +85,16 @@ describe('le gabarit du Compendium', () => {
     expect(liste.querySelector('.tete-de-liste')!.textContent).toBe('Talents3');
     expect(liste.querySelector<HTMLElement>('.tete-de-liste')!.dataset.a).toBe('index');
     const rangees = [...liste.querySelectorAll<HTMLElement>('.corps-de-liste .ligne-de-liste')];
-    expect(rangees.map((r) => [r.textContent, r.classList.contains('choisie'), r.dataset.initiale])).toEqual([['ObstinéLDB', false, 'O'], ['NégociateurLDB', true, 'N'], ['Âme pureVDM', false, 'A']]);
-    expect(jeuDuClic(rangees[0])).toEqual(geste({ geste: 'montrer', id: 'obstine' }));
+    expect(rangees.map((r) => [r.textContent, r.classList.contains('choisie'), r.dataset.initiale])).toEqual([['Âme pureVDM', false, 'A'], ['NégociateurLDB', true, 'N'], ['ObstinéLDB', false, 'O']]);
+    expect(jeuDuClic(rangees[2])).toEqual(geste({ geste: 'montrer', id: 'obstine' }));
     expect([...liste.querySelectorAll<HTMLElement>('.rail b')].map((b) => [b.textContent, b.classList.contains('la'), b.dataset.k])).toEqual([['A', false, 'A'], ['N', true, 'N'], ['O', false, 'O']]);
+  });
+
+  it('une liste dans l’ordre imprimé (une table au dé, une échelle) n’a pas de rail de lettres', () => {
+    const imprimee = { ...ZONES, 'compendium.liste': [choix('entrees', 'Critiques', [entree('coupure', 'Coupure mineure', 'LDB'), entree('choc', 'Choc au bras', 'LDB', true)], 'liste')] };
+    const liste = piece(monter(imprimee), 'liste-du-compendium');
+    expect(liste.querySelectorAll('.corps-de-liste .ligne-de-liste')).toHaveLength(2);
+    expect(liste.querySelector('.rail')).toBeNull();
   });
 
   it('une facette : chaque valeur et son compte, la tenue d’abord, dorée, deux valeurs montrées et le reste derrière son nombre ; dépliée, toutes, dans l’ordre de l’hôte', () => {

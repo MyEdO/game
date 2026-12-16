@@ -13,8 +13,10 @@ import {
   dessinerLesElements,
   elementsDeLaPlace,
   gesteDeLaPuce,
+  genreDe,
   gesteDuBouton,
   jetonsDesReserves,
+  mentionDe,
   TEINTE,
   type DessinsDeLHote,
 } from './elements';
@@ -233,7 +235,7 @@ const armeDu = (a: Entite, d: DessinsDeLHote) => {
     vignette: picto(d.icone(iconeDe(a) ?? 'objet/divers'), 100, '', 1.3), nom: esc(a.nom),
     ...(test ? { test: { libelle: esc(test.libelle), valeur: test.valeur ?? '' } } : {}),
     mesures: [...(degats ? [mesure(degats, `${esc(degats.valeur ?? '')}${total ? ` (${esc(total.valeur ?? '')})` : ''}`)] : []), ...(portee ? [mesure(portee)] : [])],
-    atouts: els.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('qualite/')).map((q) => `<span ${gesteDeLaPuce(q)}>${etiquette({ texte: esc(q.libelle), variante: 'pastille' })}</span>`),
+    atouts: els.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('qualite/')).map((q) => mentionDe(q, 'trait')),
     corps: conditionnels ? glose({ texte: esc(conditionnels.libelle) }) : '',
     attrs: renvoi ? gesteDuBouton(renvoi) : '',
   });
@@ -327,7 +329,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...(z['fiche.source'] ?? [])];
-  const reste = (e: Element) => (e.type === 'puce' ? `<span${choisieSiOuverte(e)} ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d));
+  const reste = (e: Element) => (e.type === 'puce' && !genreDe(e.id) ? `<span${choisieSiOuverte(e)} ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d));
   const avoirs = restes.filter((e) => e.id === 'bourse' || e.id === 'experience');
   const cases = (z['fiche.profil'] ?? []).map((p) => {
     const [initiale, augmentations] = [p.page && puceDe(p.page.elements, 'initiale'), p.page && puceDe(p.page.elements, 'augmentations')];

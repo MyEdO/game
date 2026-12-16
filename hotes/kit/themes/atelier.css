@@ -41,14 +41,19 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .atelier .grille-des-caracteristiques th[title] { cursor: help; }
 .atelier .grille-des-caracteristiques td { padding: 1px; border-top: 1px solid var(--filet-encre); }
 .atelier .grille-des-caracteristiques .champ input { width: 100%; padding: 2px; text-align: center; }
-.atelier .competence { display: grid; grid-template-columns: minmax(0, 1fr) 44px 64px 40px 82px; gap: 6px; align-items: center; padding: 1px 0; }
-.atelier :is(.competence, .talent) > :first-child { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
-.atelier :is(.competence, .talent) > :first-child > .liste-a-choisir { flex: 1 1 140px; min-width: 0; }
-.atelier .competence.entete { font-family: "Fell SC", serif; color: var(--rouille); }
-.atelier .competence .total { text-align: center; }
-.atelier .talent { display: grid; grid-template-columns: minmax(0, 1fr) 64px 44px 82px; gap: 6px; align-items: center; padding: 1px 0; }
-.atelier .trait { display: grid; grid-template-columns: minmax(0, 1fr) 120px 64px 82px; gap: 6px; align-items: center; padding: 1px 0; }
-.atelier .talent .max.depasse { color: var(--sang); font-weight: 700; }
+/* les lignes des Compétences, des Talents et des Traits : la largeur de chaque bout, et la tête de leurs colonnes */
+.atelier .ligne-de-liste > .champ { flex: none; width: 64px; }
+.atelier .traits-du-pnj .ligne-de-liste > .champ:first-of-type { width: 120px; }
+.atelier .ligne-de-liste > .champ input { padding: 2px; text-align: center; }
+.atelier .ligne-de-liste:has(> .liste-a-choisir) > .n { flex: 1 0 auto; }
+.atelier .ligne-de-liste > .liste-a-choisir { flex: 0 1 220px; min-width: 0; }
+.atelier .ligne-de-liste > em.chiffres { width: 40px; text-align: center; }
+.atelier .ligne-de-liste > em.max.depasse { color: var(--sang); font-weight: 700; }
+.atelier .ligne-de-liste > :is(.plaque, .sans-retrait) { flex: none; width: 82px; }
+.atelier .bloc > :is(.ligne-de-liste, .tete-de-lignes) + .ligne-de-liste { margin-top: 0; }
+.atelier .tete-de-lignes { display: flex; justify-content: flex-end; gap: 8px; padding: 0 100px 0 10px; }
+.atelier .tete-de-lignes > .rubrique { flex: none; display: block; width: 40px; margin: 0; text-align: center; }
+.atelier .tete-de-lignes > .rubrique:first-child { width: 64px; }
 .atelier .niveau-de-carriere .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 /* Possessions et sorts en tableaux, bourse, réserves de sorts. MyEdO/game#5816 */
 .atelier :is(table.possessions, table.sorts) { width: 100%; border-collapse: collapse; color: var(--encre); margin-bottom: 8px; }
@@ -70,8 +75,7 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) { --bandeau: 0
 .atelier .cadenas { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--encre); opacity: .35; cursor: pointer; }
 .atelier .cadenas.fige { opacity: 1; color: var(--rouille); box-shadow: inset 0 0 0 1px var(--trait-encre); }
 .atelier .cadenas-de-carriere { display: inline-flex; gap: 2px; align-self: end; }
-/* l'encadré : ses termes, leurs groupes, leurs descriptions, et ses options */
-.atelier .terme, .dialogues .terme { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* l'encadré : les groupes de ses termes, leurs descriptions, et ses options */
 .atelier .fiche .groupe-de-termes { margin: 4px 0; color: var(--encre); }
 .atelier .fiche .groupe-de-termes .description { margin: 2px 0 2px 14px; font-size: 14px; }
 .atelier .fiche .precision .description { font-style: normal; }
@@ -138,14 +142,11 @@ main:is([data-theme="atelier"], [data-theme="atelier-classique"]) > .impression.
   .atelier .encadre { position: static; }
   .atelier .encadre { max-height: none; overflow: visible; }
   .atelier .entree-du-statbloc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .atelier .competence { grid-template-columns: minmax(0, 1fr) 40px 56px 36px auto; }
   .atelier .grille-des-caracteristiques { font-size: 13px; }
 }
 @media (max-width: 560px) {
   .atelier .grilles { flex-direction: column; gap: 6px; }
   .atelier .grilles > table + table th:first-child { display: table-cell; }
-  .atelier :is(.competence, .talent) > :first-child { grid-column: 1 / -1; }
-  .atelier :is(.competence, .talent) > :nth-child(2) { grid-column: 2; }
 }
 @media (min-width: 901px) {
   .atelier .saisie > .onglets > [data-k="encadre"] { display: none; }
