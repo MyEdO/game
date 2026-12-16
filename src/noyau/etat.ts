@@ -562,9 +562,12 @@ export interface Compagnie {
   readonly richesseVersee?: true;
   /** Absent : aucun pilotage. Le profil que la compagnie suit (`EtatDeJeu.profilsDeCompagnie`) et le moment de jeu de son
    *  dernier tour, posés par `creerLaCompagnie` ; son motif gardé (`motif`), absent tant que l'IA n'en a donné aucun,
-   *  posé et retiré par l'ordre de l'IA au tour de campagne (`donnerLesOrdresDeLIA`), lu par `ordreDeLIA`.
-   *  MyEdO/game#5214, MyEdO/game#7013 */
-  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA };
+   *  posé et retiré par l'ordre de l'IA au tour de campagne (`donnerLesOrdresDeLIA`), lu par `ordreDeLIA` ; son expédition
+   *  en cours (`expedition`) : le lieu du site qu'elle explore, le rang de son fait `expedition-partie`
+   *  (`EtatDeJeu.faitsDuTour`), et `visitee` une fois sa visite finie, posée à son départ (`revelerEtPartir`), marquée par la
+   *  visite (`visiterLeSite`), retirée à sa rentrée (`arriverALaMinute`) ou à sa dissolution.
+   *  MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014 */
+  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true } };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par `payerLeTravail` ; `depuis` : la première
    *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail` ; `paie` : ce que chaque membre payé dans la

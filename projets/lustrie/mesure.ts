@@ -5,22 +5,47 @@
 import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { dansLaRegion, effectifDeLaCompagnie, idDeRegionSchema, regionDe, toDate } from '../../src/noyau';
+import { dansLaRegion, effectifDeLaCompagnie, idDeLieuSchema, idDeRegionSchema, regionDe, toDate } from '../../src/noyau';
+import type { FaitDuTour } from '../../src/noyau';
 import { contenu, partie } from './skeggi';
 
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, le plus de PNJ vivants des compagnies posées à un
- *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes, et les octets de la sauvegarde écrite
- *  au dernier tour (`ecrireLaSauvegarde`). */
+ *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes, les octets de la sauvegarde écrite
+ *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
+ *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
+ *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre. */
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
   readonly pnjASkeggi: number;
   readonly duree: number;
   readonly sauvegarde: number;
+  readonly expeditionVersPahuax: number;
+  readonly expeditionsParties: number;
+  readonly expeditionsRentrees: number;
+  readonly faitsSansCause: number;
 }
 
 /** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
 const SKEGGI = idDeRegionSchema.parse('skeggi');
+/** Le lieu de Pahuax au paquet (`skeggi-projet.json`), site de l'expédition du critère. */
+const PAHUAX = idDeLieuSchema.parse('pahuax');
+
+/** Les lectures de l'archive des faits du tour `faits` (`EtatDeJeu.faitsDuTour`) que porte le relevé. MyEdO/game#7014 */
+function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pick<ReleveDeLaTranche, 'expeditionVersPahuax' | 'expeditionsParties' | 'expeditionsRentrees' | 'faitsSansCause'> {
+  const parRang = new Map(faits.map(({ rang, fait }) => [rang, fait]));
+  const cause = (fait: FaitDuTour | undefined): FaitDuTour | undefined => (fait && 'origine' in fait ? cause(parRang.get(fait.origine)) : fait);
+  const genre = (g: FaitDuTour['genre']) => faits.filter(({ fait }) => fait.genre === g);
+  const finies = new Set([...genre('expedition-rentree'), ...genre('expedition-perdue')].map(({ fait }) => 'origine' in fait && fait.origine));
+  const versPahuax = genre('expedition-partie').some(({ rang, fait }) => fait.genre === 'expedition-partie' && fait.site.id === PAHUAX && finies.has(rang));
+  const expeditions = faits.filter(({ fait }) => fait.genre.startsWith('expedition-'));
+  return {
+    expeditionVersPahuax: versPahuax ? 1 : 0,
+    expeditionsParties: genre('expedition-partie').length,
+    expeditionsRentrees: genre('expedition-rentree').length,
+    faitsSansCause: expeditions.filter(({ fait }) => cause(fait)?.genre !== 'ordre').length,
+  };
+}
 
 /** Le jugement d'une ligne du critère sous des graines. */
 type EtatDeLaLigne = 'tenue' | 'hors-borne' | 'non-lue';
@@ -29,17 +54,23 @@ type EtatDeLaLigne = 'tenue' | 'hors-borne' | 'non-lue';
  *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
  *  porteur du 2026-12-15. */
 export const BORNES = [
-  { libelle: 'Expédition vers Pahuax', borne: 'partie, rentrée ou morte', part: 4 / 5 },
+  {
+    libelle: 'Expédition vers Pahuax', borne: 'partie, rentrée ou morte', part: 4 / 5,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [r.expeditionVersPahuax], tient: (v: number) => v === 1 },
+  },
   { libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 4 / 5 },
   { libelle: 'Grief déplacé', borne: 'vers l’acheteur, que la réponse atteint', part: 4 / 5 },
-  { libelle: 'Chaque fait a sa cause', borne: 'au journal', part: 4 / 5 },
+  { libelle: 'Chaque fait a sa cause', borne: 'au journal', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.faitsSansCause], tient: (v: number) => v === 0 } },
   {
     libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,
     lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },
   },
   { libelle: 'PNJ à Skeggi', borne: '40 au plus', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.pnjASkeggi], tient: (v: number) => v <= 40 } },
   { libelle: 'Or total', borne: 'de la moitié au double du départ', part: 1 },
-  { libelle: 'Expéditions', borne: '3 parties et 1 rentrée au moins', part: 1 },
+  {
+    libelle: 'Expéditions', borne: '3 parties et 1 rentrée au moins', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [Math.min(r.expeditionsParties / 3, r.expeditionsRentrees)], tient: (v: number) => v >= 1 },
+  },
   { libelle: 'Durée (s)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
   { libelle: 'Sauvegarde (o)', borne: 'moins de 2 000 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 2_000_000 } },
 ];
@@ -75,7 +106,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     const stockage: Stockage = { getItem: (k) => ecrites.get(k) ?? null, setItem: (k, v) => void ecrites.set(k, v), removeItem: (k) => void ecrites.delete(k) };
     if (!ecrireLaSauvegarde(stockage, contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
     const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
-    return { graine, compagniesActives, pnjASkeggi, duree: duree / 1000, sauvegarde };
+    return { graine, compagniesActives, pnjASkeggi, duree: duree / 1000, sauvegarde, ...expeditionsDe(o.partie.etat().faitsDuTour) };
   } finally {
     o.partie.fermer();
   }

@@ -1,0 +1,329 @@
+/**
+ * L'EXPÉDITION D'UNE COMPAGNIE DE L'IA (MyEdO/game#7014) : au but `explorer`, une compagnie pilotée part vers un lieu à
+ * site (fait `expedition-partie`, origine son ordre), le visite par la machinerie du site du groupe (`visiterLeSite` :
+ * découverte, défense, fouille), son butin chez un membre et ses conséquences dans ses propres drapeaux, sans rien
+ * écrire au groupe (drapeaux de la partie, poursuites, horloge, site ouvert), puis rentre à un lieu de sa faction (fait
+ * `expedition-rentree`), ou se perd à sa dissolution (fait `expedition-perdue`). La durée d'une Étape est la règle maison
+ * `voyage-etapes-duree`, lue par le devis commun (`devisDeTrajet`). Lustria 83 l.9-11 ; Lustria 84 l.9-51 ;
+ * Lustria 85 l.27 ; EDOC 08 l.9.
+ *
+ * Carte et scènes CONSTRUITES, table des sites de fixture (`sites.testkit.ts`) : la rangée profanée sans défense, dont la
+ * fouille sans Test dure un jour et donne deux objets à conséquence, que des poursuites suivent.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
+import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
+import { tenantDe } from '../engine/factions';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import type { FaitDuTour } from '../engine/journal';
+import type { Combatant } from '../engine/types';
+import { lancementDuProjet } from './lancementDeScenario';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { draineCascade } from './cascade.testkit';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { ordreDeLIA } from './tourDeCampagne';
+import { visiterLeSite } from './sites';
+import { ouvrirLeBanc } from './banc.testkit';
+import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, poserLaTableDesSites } from './sites.testkit';
+import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import type { ProfilDeCompagnie } from './profilsDeCompagnie';
+import type { ReglageDuTour } from './tourDeCampagne';
+import type { WorldMap } from './worldMap';
+import type { GameOp } from '../engine/ops';
+
+poserLaTableDesSites(true);
+poserLeDataset('citesTemples', (livre) => livre.map((r) => {
+  if (r.id === RANGEES.profanee) return { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) };
+  return r.id === RANGEES.ensevelie ? { ...r, fouilles: [FOUILLES.defense, ...r.fouilles] } : r;
+}) as typeof livre);
+poserLeDataset('activities', (livre) => livre.map((a) => ((a.id as string) === FOUILLES.sansTest ? { ...a, jours: 1 } : a)));
+
+const source = { book: 'archives-de-l-empire-2', page: 82 };
+/** ADE II 08 l.28-34 : la force égale, et la supérieure à deux contre un, que le Round ne décide pas d'avance (l.47). */
+const BATAILLE = {
+  id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
+  puissanceDeBase: 50, provenanceDeLaBase: { source },
+  powerEstimate: [
+    { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source },
+    { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
+  ],
+  mightModifiers: [], warMachines: [], structures: [],
+  hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
+};
+
+let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
+beforeAll(() => {
+  bibliotheque = bibliothequeDeLHote();
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE } as never);
+});
+afterAll(() => remplacerLaBibliotheque(bibliotheque));
+
+/** Le comptoir de la guilde et les ruines à site, à 4 km à pied. */
+const [COMPTOIR, RUINES] = ['comptoir', 'ruines'].map((id) => lieuDeTest(`expedition-${id}`));
+const ROUTE = 'route-des-ruines';
+
+/** La carte du comptoir et des ruines, au site `site`, la route fixant `etapes` Étapes si elles sont données. */
+const carteAuSite = (site: { rangee?: string }, etapes?: number): WorldMap => ({
+  id: 'carte-de-l-expedition', label: 'Carte de l’expédition',
+  places: [
+    { id: COMPTOIR, label: 'Comptoir', pos: { x: 0, y: 0 }, scene: { id: `scene-${COMPTOIR}` }, tenant: { faction: { id: GUILDE } } },
+    { id: RUINES, label: 'Ruines', pos: { x: 10, y: 0 }, scene: { id: `scene-${RUINES}` }, site },
+  ],
+  routes: [{ id: ROUTE, a: { id: COMPTOIR }, b: { id: RUINES }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE, ...(etapes === undefined ? {} : { etapes, provenances: { etapes: { maison: 'Route de fixture.' } } }) }],
+});
+
+/** Les explorateurs : les conquérants au seul but `explorer`. */
+const EXPLORATEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { explorer: 1 }, portee: 10 } };
+/** Le jeu du tour sous le réglage `reglage`, ses explorateurs. */
+const jeuDeLExpedition = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeu(reglage), profilsDeCompagnie: { explorateurs: EXPLORATEURS } } as JeuOuvert);
+
+/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide. */
+function lancer(carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {}): PartieAuGroupe {
+  const scenes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
+  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+}
+
+/** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
+function resoudreLeTour(o: PartieAuGroupe): void {
+  const etat = o.partie.etat();
+  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
+  draineCascade(() => o.partie.etat());
+}
+
+/** Les faits du tour archivés, à leur rang (`EtatDeJeu.faitsDuTour`). */
+const archive = (o: PartieAuGroupe) => o.partie.etat().faitsDuTour;
+const leFait = (o: PartieAuGroupe, genre: FaitDuTour['genre']) => archive(o).filter(({ fait }) => fait.genre === genre);
+/** La chaîne des genres de la cause du fait de rang `rang`, en remontant ses origines. */
+function chaine(o: PartieAuGroupe, rang: number): FaitDuTour['genre'][] {
+  const fait = archive(o).find((f) => f.rang === rang)!.fait;
+  return [fait.genre, ...('origine' in fait ? chaine(o, fait.origine) : [])];
+}
+const objets = (h: Combatant) => (h.items ?? []).map((i) => i.trappingId);
+
+describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
+  it('part au but `explorer`, visite le site par sa machinerie sans rien écrire au groupe, ne le prend pas, rentre à son comptoir ; le groupe trouve ensuite les mêmes fouilles closes', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuDeLExpedition());
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+      const debut = o.partie.etat().tourDeCampagne!.debut;
+      resoudreLeTour(o);
+      const [ordre] = leFait(o, 'ordre');
+      expect(ordre.fait, 'l’ordre porte le but').toMatchObject({ but: 'explorer', cible: { id: RUINES } });
+      const [partie] = leFait(o, 'expedition-partie');
+      expect(partie?.fait, 'la partie, à l’origine de son ordre').toMatchObject({ compagnie: { id: c }, site: { id: RUINES }, origine: ordre.rang });
+      let s = o.partie.etat();
+      const explorateurs = compagnieParId(s, c)!;
+      expect(explorateurs.pilotage?.expedition, 'l’expédition posée, visitée').toEqual({ site: RUINES, fait: partie.rang, visitee: true });
+      expect(explorateurs.position?.lieu).toBe(RUINES);
+      expect(objets(effectifDeLaCompagnie(s, c)[0]), 'le butin chez le membre').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele]));
+      expect(explorateurs.flags, 'les conséquences dans les drapeaux de la compagnie').toEqual({ [CONSEQUENCES.or]: true, [CONSEQUENCES.stele]: true });
+      expect(Object.keys(s.flags).filter((k) => (Object.values(CONSEQUENCES) as string[]).includes(k)), 'ni les drapeaux de la partie').toEqual([]);
+      expect(s.poursuites, 'ni les poursuites du groupe').toEqual([]);
+      expect(s.gameTime, 'ni l’horloge du monde : le tour finit à sa durée').toBe(debut + REGLAGE.duree);
+      expect(s.site, 'ni le site ouvert du groupe').toBeNull();
+      expect(s.sitesVisites[RUINES], 'la rangée gardée au lieu').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+      expect(tenantDe(s, { lieu: RUINES }), 'le site n’est pas pris sans combat').toBeNull();
+
+      resoudreLeTour(o);
+      s = o.partie.etat();
+      const [rentree] = leFait(o, 'expedition-rentree');
+      expect(rentree?.fait, 'la rentrée au comptoir, à l’origine de la partie').toMatchObject({ compagnie: { id: c }, site: { id: RUINES }, lieu: { id: COMPTOIR }, origine: partie.rang });
+      expect(chaine(o, rentree.rang), 'chaque fait remonte à l’ordre').toEqual(['expedition-rentree', 'expedition-partie', 'ordre']);
+      expect(compagnieParId(s, c)?.pilotage?.expedition, 'l’expédition retirée').toBeUndefined();
+      expect(compagnieParId(s, c)?.position?.lieu).toBe(COMPTOIR);
+      expect(ordreDeLIA(s, c), 'le site épuisé n’est plus à explorer').toEqual({ ordre: { verbe: 'tenir' } });
+
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: s.compagnieDuGroupe }, vers: { lieu: { id: RUINES } } } as GameOp);
+      o.partie.etat().entrerAuSite();
+      expect(o.partie.etat().site, 'le groupe trouve la même rangée, ses fouilles closes').toEqual(s.sitesVisites[RUINES]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('un site de rangée inconnue : la compagnie la tire au dé de la table, le groupe trouve ensuite la même', () => {
+    const o = lancer(carteAuSite({}), jeuDeLExpedition());
+    try {
+      poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+      resoudreLeTour(o);
+      const tiree = o.partie.etat().sitesVisites[RUINES];
+      expect(Object.values(RANGEES), 'la rangée tirée, gardée au lieu').toContain(tiree?.rangee);
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: o.partie.etat().compagnieDuGroupe }, vers: { lieu: { id: RUINES } } } as GameOp);
+      o.partie.etat().entrerAuSite();
+      expect(o.partie.etat().site).toEqual(o.partie.etat().sitesVisites[RUINES]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('les Étapes de la route se comptent au devis commun : sous `voyage-etapes-duree`, chacune dure ses semaines de marche ; la règle éteinte, la route dure sa distance', () => {
+    const marche = (regles: Record<string, unknown>) => {
+      const o = lancer(carteAuSite({ rangee: RANGEES.profanee }, 2), jeuDeLExpedition(), { 'voyage-etapes': true, ...regles });
+      try {
+        const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+        const { debut } = o.partie.etat().tourDeCampagne!;
+        resoudreLeTour(o);
+        const s = o.partie.etat();
+        const [depart] = leFait(o, 'depart');
+        const fait = depart.fait as Extract<FaitDuTour, { genre: 'depart' }>;
+        return { trajet: s.tourDeCampagne!.trajets[c], duree: fait.arrivee - debut, jours: joursParSemaine(s.catalogue) };
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    const eteinte = marche({});
+    expect(eteinte.trajet, 'la règle éteinte, arrivé dans le tour').toBeUndefined();
+    expect(eteinte.duree, 'sa distance à sa vitesse : moins d’un jour').toBeLessThan(MINUTES_PER_DAY);
+    const allumee = marche({ 'voyage-etapes-duree': true });
+    const { H } = allumee.trajet!;
+    expect(allumee.trajet!.heures, 'deux Étapes d’une semaine de marche').toBe(2 * allumee.jours * H);
+    expect(allumee.duree).toBe((2 * allumee.jours - 1) * MINUTES_PER_DAY + H * 60);
+    const longue = marche({ 'voyage-etapes-duree': true, 'voyage-etapes-duree-semaines': 2 });
+    expect(longue.trajet!.heures, 'la durée lue de la règle').toBe(4 * longue.jours * H);
+  }, 60_000);
+
+  it('la save en expédition se rouvre à l’identique ; une expédition au site inconnu ou au fait absent de l’archive est refusée', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }, 1), jeuDeLExpedition(), { 'voyage-etapes': true, 'voyage-etapes-duree': true });
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+      resoudreLeTour(o);
+      const expedition = compagnieParId(o.partie.etat(), c)?.pilotage?.expedition;
+      expect(expedition, 'en route vers le site').toEqual({ site: RUINES, fait: leFait(o, 'expedition-partie')[0].rang });
+      expect(o.partie.etat().tourDeCampagne!.trajets[c]?.vers.lieu).toBe(RUINES);
+      const save = snapshotSave(o.partie.etat(), '2026-12-16T00:00:00.000Z');
+      const avec = (changer: object) => JSON.stringify({ ...save, data: { ...save.data, compagnies: save.data.compagnies!.map((x) => (x.id === c ? { ...x, pilotage: { ...x.pilotage!, expedition: { ...expedition!, ...changer } } } : x)) } });
+      expect(lireSave(avec({}), null), 'la même expédition').toEqual(JSON.parse(avec({})));
+      expect(lireSave(avec({ site: 'lieu-inconnu' }), null), 'site inconnu').toBe('sceneInvalide');
+      expect(lireSave(avec({ fait: save.data.lignesAuJournal + 10 }), null), 'fait absent de l’archive').toBe('sceneInvalide');
+      const lue = lireSave(JSON.stringify(save), null);
+      if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+      const rouverte = rouvrirLaSauvegarde(lue, jeuDeLExpedition(), () => {});
+      try {
+        expect(compagnieParId(rouverte.partie.etat(), c)?.pilotage?.expedition).toEqual(expedition);
+      } finally {
+        rouverte.partie.fermer();
+      }
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('son motif quitte le site avant la visite : l’expédition est retirée, sans fait de rentrée ni de perte', () => {
+    const GUE = lieuDeTest('expedition-gue');
+    const deux = carteAuSite({ rangee: RANGEES.profanee });
+    const carteDuGue: WorldMap = {
+      ...deux,
+      places: [...deux.places.map((p) => (p.id === RUINES ? { ...p, pos: { x: 20, y: 0 } } : p)), { id: GUE, label: 'Gué', pos: { x: 10, y: 0 }, scene: { id: `scene-${GUE}` } }],
+      routes: [{ ...deux.routes[0], id: 'route-du-gue', b: { id: GUE } }, { ...deux.routes[0], a: { id: GUE } }],
+    };
+    let o = lancer(carteDuGue, jeuDeLExpedition());
+    const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+    resoudreLeTour(o);
+    const [partie] = leFait(o, 'expedition-partie');
+    expect([compagnieParId(o.partie.etat(), c)?.position?.lieu, compagnieParId(o.partie.etat(), c)?.pilotage?.expedition], 'prémisse : au gué, en expédition').toEqual([GUE, { site: RUINES, fait: partie.rang }]);
+    o = rouverte(o, jeuDeLExpedition(), (data) => ({ ...data, sitesVisites: { ...data.sitesVisites, [RUINES]: { lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] } } }));
+    try {
+      resoudreLeTour(o);
+      const explorateurs = compagnieParId(o.partie.etat(), c)!;
+      expect([explorateurs.pilotage?.motif, explorateurs.pilotage?.expedition], 'le motif quitte le site, l’expédition retirée').toEqual([undefined, undefined]);
+      expect([...leFait(o, 'expedition-rentree'), ...leFait(o, 'expedition-perdue')], 'ni rentrée ni perte').toEqual([]);
+      expect(leFait(o, 'expedition-partie').map(({ rang }) => rang), 'le départ reste au journal').toEqual([partie.rang]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('morte au site dans une rencontre résumée : `mort`, `dissolution`, puis `expedition-perdue` qui remonte à la partie', () => {
+    let o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuDeLExpedition({ ...REGLAGE, rencontres: 'resumees' }));
+    const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+    const l = poserSous(o, 'Ligue', ['l1', 'l2'], RUINES, LIGUE, undefined);
+    o = sansDestin(o, c, jeuDeLExpedition({ ...REGLAGE, rencontres: 'resumees' }));
+    try {
+      expect(o.partie.envoyer({ type: 'ordonner', args: [l, { verbe: 'tenir' }], siege: o.partie.etat().net.mySeat } as never).issue).toBe('appliquee');
+      resoudreLeTour(o);
+      const [partie] = leFait(o, 'expedition-partie');
+      const [perdue] = leFait(o, 'expedition-perdue');
+      expect(leFait(o, 'mort').map(({ fait }) => fait.genre === 'mort' && fait.compagnie.id), 'le défricheur meurt').toEqual([c]);
+      expect(leFait(o, 'dissolution').map(({ fait }) => fait.genre === 'dissolution' && fait.compagnie.id)).toEqual([c]);
+      expect(perdue?.fait, 'la perte, à l’origine de la partie').toMatchObject({ compagnie: { id: c }, site: { id: RUINES }, origine: partie.rang });
+      expect(chaine(o, perdue.rang)).toEqual(['expedition-perdue', 'expedition-partie', 'ordre']);
+      expect(compagnieParId(o.partie.etat(), c), 'dissoute, son expédition avec elle').toBeUndefined();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+});
+
+/** La partie `o` rouverte par sa sauvegarde, ses données changées par `changer` ; `o` fermée. */
+function rouverte(o: PartieAuGroupe, jeuOuvert: JeuOuvert, changer: (data: SaveGame['data']) => SaveGame['data']): PartieAuGroupe {
+  let lue: ReturnType<typeof lireSave>;
+  try {
+    const save = snapshotSave(o.partie.etat(), '2026-12-16T00:00:00.000Z');
+    lue = lireSave(JSON.stringify({ ...save, data: changer(save.data) }), null);
+  } finally {
+    o.partie.fermer();
+  }
+  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+  return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
+}
+
+/** La partie `o` rouverte, les membres de la compagnie `c` sans Destin ni Résilience ; `o` fermée. */
+const sansDestin = (o: PartieAuGroupe, c: string, jeuOuvert: JeuOuvert): PartieAuGroupe => rouverte(o, jeuOuvert, (data) => ({
+  ...data, compagnies: data.compagnies!.map((x) => (x.id === c ? { ...x, reserve: x.reserve.map((m) => ({ ...m, heros: { ...m.heros, fate: 0, resilience: 0 } })) } : x)),
+}));
+
+describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', () => {
+  it('la fouille d’un membre de compagnie de l’IA écrit chez sa compagnie et chez lui, jamais chez le groupe', () => {
+    const membre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 }), id: 'r1' };
+    const b = ouvrirLeBanc({
+      etat: {
+        flags: {},
+        worldMap: carteAuSite({ rangee: RANGEES.profanee }),
+        compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
+      },
+    });
+    const avant = b.getState().gameTime;
+    visiterLeSite(b.getState, b.setState as never, 'c-ia');
+    const s = b.getState();
+    const compagnie = compagnieParId(s, 'c-ia')!;
+    expect({
+      drapeauxDeLaPartie: Object.keys(s.flags).filter((k) => (Object.values(CONSEQUENCES) as string[]).includes(k)),
+      drapeauxDeLaCompagnie: compagnie.flags,
+      poursuitesDuGroupe: s.poursuites,
+      siteDuGroupe: s.site,
+      horloge: s.gameTime - avant,
+      expedition: compagnie.pilotage?.expedition,
+    }).toEqual({
+      drapeauxDeLaPartie: [],
+      drapeauxDeLaCompagnie: { [CONSEQUENCES.or]: true, [CONSEQUENCES.stele]: true },
+      poursuitesDuGroupe: [],
+      siteDuGroupe: null,
+      horloge: 0,
+      expedition: { site: RUINES, fait: 0, visitee: true },
+    });
+    expect(objets(compagnie.reserve[0].heros), 'le butin chez le membre').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele]));
+  });
+
+  it('le maître d’un site vaincu par le groupe ne lève pas la défense devant une compagnie de l’IA', () => {
+    const membre = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'r1', seed: 5 }), id: 'r1' };
+    const b = ouvrirLeBanc({
+      etat: {
+        flags: { __maitreDuSiteVaincu: true },
+        worldMap: carteAuSite({ rangee: RANGEES.ensevelie }),
+        compagnies: [{ id: 'c-ia', label: 'Défricheurs', reserve: [{ heros: membre, lieu: null }], position: { lieu: RUINES }, pilotage: { profil: 'explorateurs', dernierTour: 0, expedition: { site: RUINES, fait: 0 } } }],
+      },
+    });
+    visiterLeSite(b.getState, b.setState as never, 'c-ia');
+    const s = b.getState();
+    expect(s.compagnies[0].reserve[0].heros.conditions, 'la défense manquée épuise le membre').toContainEqual({ id: 'extenue', value: 1 });
+    expect(s.sitesVisites[RUINES]?.closes, 'aucune fouille au-delà de la défense').toEqual([]);
+  });
+});
