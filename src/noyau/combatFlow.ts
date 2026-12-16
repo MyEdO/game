@@ -5944,7 +5944,9 @@ export function applyAreaAttack(get: Get, set: SetFn, attacker: Combatant, a: Cr
  *  PETITE est tirée vers la créature (`pullToward` + traversées de zone), puis la créature choisit la suite
  *  (`offrirLaSuiteDeLaLangue`). LDB 85 l.213 ; CRB 115 l.328 */
 function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number): EntreeDuJournal[] {
-  if (!def.entraine || !get().battle || !attacker.pos || !(stacks(tgt, COND.empetre, get().catalogue) > hadEmpetre)) return [];
+  const cat = get().catalogue;
+  const empetre = stacks(tgt, COND.empetre, cat);
+  if (!def.entraine || !get().battle || !attacker.pos || empetre <= hadEmpetre) return [];
   const lignes = entrainerLaProie(get, set, attacker, tgt, def.entraine);
   return [...lignes, ...offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt)];
 }
