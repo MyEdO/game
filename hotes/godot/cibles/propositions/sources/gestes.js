@@ -175,8 +175,9 @@ grad('bas', [[0, '#000', 0], [1, '#000', .85]]);
     folio.querySelector('b').textContent = `Page 1 sur ${n}`;
     folio.hidden = n < 2;
   });
-  /* une ligne de liste dont le nom ne tient pas sur une ligne le passe sur deux (`Kit.plierLesLignes`) */
-  const plier = () => Kit.plierLesLignes(document);
+  /* une ligne de liste dont le nom ne tient pas sur une ligne le passe sur deux (`Kit.plierLesLignes`), puis la ligne
+     cochée de chaque liste défilante vient en vue (`Kit.montrerLesCochees`) */
+  const plier = () => { Kit.plierLesLignes(document); Kit.montrerLesCochees(document); };
   /* pose les pièces ; une fois les polices chargées, range les cartes, dégage les rubans de leurs clous, plie les lignes
      trop longues, pose les bulles, annonce les suites et les pages ; passe le grain */
   const monter = (pieces) => {

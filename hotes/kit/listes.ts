@@ -27,6 +27,22 @@ export function plierLesLignes(racine: ParentNode): void {
   }
 }
 
+/** Amène en vue, dans chaque liste défilante posée sous `racine` (`defile`, `data-defile="liste"`), sa première ligne
+ *  cochée (`choisie`) : la liste défile au plus court pour la montrer entière, à l'échelle où la scène est posée. */
+export function montrerLesCochees(racine: ParentNode): void {
+  for (const liste of racine.querySelectorAll<HTMLElement>('[data-defile="liste"]')) {
+    const cochee = liste.querySelector<HTMLElement>('.ligne-de-liste.choisie');
+    if (!cochee) continue;
+    const cadre = liste.getBoundingClientRect();
+    const echelle = cadre.height / liste.offsetHeight || 1;
+    const ligne = cochee.getBoundingClientRect();
+    const haut = (ligne.top - cadre.top) / echelle + liste.scrollTop;
+    const bas = haut + ligne.height / echelle;
+    if (haut < liste.scrollTop) liste.scrollTop = haut;
+    else if (bas > liste.scrollTop + liste.clientHeight) liste.scrollTop = bas - liste.clientHeight;
+  }
+}
+
 /** Entre deux textes d'une même ligne : le point médian entre deux espaces, où la ligne peut se couper. */
 export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';
 
