@@ -57,7 +57,7 @@ import {
 } from '../noyau/index';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { apercuDuTerme, termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { t, type MsgKey } from '../i18n';
 import { RESERVES } from './journal';
@@ -152,10 +152,8 @@ const renvoiDe = (r: Renvoyable): JeuDeLHote | null => (r.renvoi ? { compendium:
 
 /** La puce `p` d'un terme `r` de la fiche sous le catalogue `cat` : pressée, elle ouvre le Compendium sur l'entrée qu'il
  *  désigne (`renvoiDe`) ; survolée, elle en montre l'aperçu (`apercuDuTerme`). */
-const terme = (p: Puce, r: Renvoyable, cat: Catalogue): Puce => {
-  const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat));
-  return { ...p, jeu: renvoiDe(r), apercu: a && p.detail && p.detail !== a.nom ? { ...a, texte: a.texte ? `${p.detail}\n\n${a.texte}` : p.detail } : a };
-};
+const terme = (p: Puce, r: Renvoyable, cat: Catalogue): Puce =>
+  ({ ...p, jeu: renvoiDe(r), apercu: apercuDuRenvoyable(r, cat, p.detail === r.libelle ? null : p.detail) });
 
 /** Le bouton qui ouvre le Compendium sur l'entrée que désigne `r`, s'il en désigne une : celui d'une entité (une arme,
  *  une possession), qui la nomme déjà. */
@@ -326,7 +324,7 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte, cat: Ca
     const libelle = p.nombre > 1 ? t('ecran.fiche.possession', { libelle: p.libelle, nombre: p.nombre }) : p.libelle;
     return {
       ...boutonDeFiche(`possession/${p.uid}`, libelle, { porteur: f.id, ...(choisie ? {} : { objet: p.uid }) }, choisie),
-      apercu: apercuDuTerme(p.libelle, termeDuCodex(p.renvoi, cat)),
+      apercu: apercuDuRenvoyable(p, cat),
       page: entite(p.uid, p.libelle, [
         iconeDe(p.icone),
         ...[ouEst(p)].flatMap((ou) => (ou === null ? [] : [puce('ou', ou, null)])),
@@ -394,7 +392,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     const nom = itemLabel(it, cat);
     return {
       ...puce(id, libelle, nom, null, choisie ? 'reussite' : 'neutre'), jeu: { fiche: { porteur: f.id, ...(choisie ? {} : { objet: it.uid }) } },
-      apercu: apercuDuTerme(nom, termeDuCodex(renvoyable('trappings', it.trappingId, nom, cat).renvoi, cat)),
+      apercu: apercuDuRenvoyable(renvoyable('trappings', it.trappingId, nom, cat), cat),
     };
   };
   const pa = wornArmourPoints(items, undefined, cat);

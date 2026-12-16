@@ -170,7 +170,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
-    <div class="lecture-du-jet">${qui}${rubrique({ texte: esc(j.libelle) })}
+    <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
     <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
   </div>`;
@@ -286,7 +286,7 @@ function element(e: Element, d: DessinsDeLHote): string {
       return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
-      : `<span ${designe('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
+      : `<span ${designe('puce', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${designe('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
     case 'jet': return campDuJet(e, d);
     case 'entite': return `<div ${designe('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom), taille: 'petit' })}${dessinerLesElements(e.elements, d)}</div>`;

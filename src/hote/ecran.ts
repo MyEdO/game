@@ -147,7 +147,7 @@ import { bord } from './bord';
 import { textesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
-import { apercuDuTerme, termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, reservesDuPorteur, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
@@ -334,11 +334,17 @@ type Combat = NonNullable<Projection['combat']>;
 
 /** Les modificateurs de la cible et de DR, chacun une puce, puis chaque source d'Avantage ou de Désavantage que porte la
  *  cible, son libellé et son sens. CRB 024 l.50-54 */
-const puces = (id: string, mods: readonly ModLine[] | undefined, modsDR?: readonly LigneDeDR[], sources?: readonly LigneDeSource[]): Puce[] => [
-  ...(mods ?? []).map((m, i) => puce(`${id}/m${i}`, m.label, montantAffiche(m))),
-  ...(modsDR ?? []).map((m, i) => puce(`${id}/mDR${i}`, m.label, montantAffiche(m))),
-  ...(sources ?? []).map((s) => puce(`${id}/${s.cause}`, s.label, montantAffiche(s))),
-];
+const puces = (id: string, cat: Catalogue, mods: readonly ModLine[] | undefined, modsDR?: readonly LigneDeDR[], sources?: readonly LigneDeSource[]): Puce[] => {
+  const nommee = (p: Puce, m: Pick<ModLine, 'label' | 'ref'>): Puce => {
+    const apercu = m.ref && apercuDuRenvoyable(renvoyable(m.ref.category, m.ref.id, m.label, cat), cat);
+    return apercu ? { ...p, apercu } : p;
+  };
+  return [
+    ...(mods ?? []).map((m, i) => nommee(puce(`${id}/m${i}`, m.label, montantAffiche(m)), m)),
+    ...(modsDR ?? []).map((m, i) => nommee(puce(`${id}/mDR${i}`, m.label, montantAffiche(m)), m)),
+    ...(sources ?? []).map((s) => nommee(puce(`${id}/${s.cause}`, s.label, montantAffiche(s)), s)),
+  ];
+};
 
 type LigneDeTest = Extract<LigneDeJet, { genre: 'test' }>;
 
@@ -437,7 +443,7 @@ function texteDuLancer(i: IssueDuLancer): string {
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
  *  Zone d'Effet, la ligne du lanceur (à jeter ou tombée), les pas de Surincantation qui restent, les cibles
  *  supplémentaires à désigner sur la carte, l'issue. */
-function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest | undefined): Element[] {
+function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: FenetreDIncantation, l: LigneDeTest | undefined): Element[] {
   const cible = f.surSoi ? t('ecran.incantation.surSoi') : garanti(nomEnVue(etat, f.cibleId), f.cibleId, 'cible de l’incantation');
   const avantLeJet = l?.etat === 'aJouer';
   const revele = l?.etat === 'revele';
@@ -449,7 +455,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
     l ? {
       ...jetDeLaLigne(etat, 'jet', l),
       libelle: f.priere ? l.test : refLabel('skills', { id: 'langue', spec: 'magick' }),
-      modificateurs: puces('jet', l.mods, l.modsDR, l.sources),
+      modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
@@ -460,13 +466,19 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
 
 /** Une ligne de jet d'une fenêtre (`jetsEnVue`) : qui jette, le Test, la table ou le dé, et ce qui est tombé : le dé
  *  et son verdict, ou ce que la table ou le dé lit. */
-function jetDeLaLigne(etat: Jeu, id: string, l: LigneDeJet): Jet {
+function jetDeLaLigne(etat: Jeu & { readonly catalogue?: Catalogue }, id: string, l: LigneDeJet): Jet {
   const qui = l.porteurHorsDeVue ? { qui: t('vision.horsDeVue'), combattant: null } : jeteur(etat, l.qui);
+  const cat = catalogueDu(etat);
+  const r = l.reference;
+  const teste = l.genre === 'test' && (r?.genre === 'competence' || r?.genre === 'caracteristique')
+    ? renvoyable(r.genre === 'competence' ? 'skills' : 'characteristics', r.id, l.test, cat) : null;
+  const apercu = teste && apercuDuRenvoyable(teste, cat);
+  const nomme = apercu ? { apercu } : {};
   switch (l.genre) {
     case 'test':
       if (l.etat === 'masque') return jet(id, { ...qui, libelle: l.test, resultat: t('ecran.jet.cache') });
       return jet(id, {
-        ...qui, ...(l.poste ? { poste: l.poste } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: l.porteurHorsDeVue ? [] : puces(id, l.mods, l.modsDR, l.sources),
+        ...qui, ...nomme, ...(l.poste ? { poste: l.poste } : {}), libelle: l.test, cible: l.cible === null ? null : t('ecran.jet.cible', { cible: l.cible }), modificateurs: l.porteurHorsDeVue ? [] : puces(id, cat, l.mods, l.modsDR, l.sources),
         ...(l.jet ? {
           resultat: String(l.jet.d100),
           dr: l.jet.dr === null || l.seuil ? null : t('ecran.jet.dr', { dr: avecSigne(l.jet.dr) }),
@@ -511,7 +523,7 @@ function termesDuJet(id: string, j: JetEnVue): Ligne[] {
 
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
-function elementsDuJet(etat: Jeu, j: JetEnVue, i: number): Element[] {
+function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
   const id = `jets/${i}`;
   const duel = j.flux === 'cascade' && j.sorte === 'oppose' && j.lignes.length === 2;
   const heros = (l: LigneDeJet) => l.qui !== null && porteurParId(etat, l.qui)?.kind === 'heros';
@@ -520,7 +532,7 @@ function elementsDuJet(etat: Jeu, j: JetEnVue, i: number): Element[] {
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;
-  const elements: Element[] = [...puces(id, undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
+  const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
   if (j.oppose) {
     if (duel) {
       const gagne = j.oppose.gagnante === gauche;
@@ -1075,7 +1087,7 @@ function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection):
   const m = p.marchand;
   if (!m) return [];
   const cat = catalogueDu(etat);
-  const apercu = (nom: string, id: string | null) => apercuDuTerme(nom, termeDuCodex(renvoyable('trappings', id ?? undefined, nom, cat).renvoi, cat));
+  const apercu = (nom: string, id: string | null) => apercuDuRenvoyable(renvoyable('trappings', id ?? undefined, nom, cat), cat);
   return [
     puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
     ...m.etal.map((f): Entite => ({

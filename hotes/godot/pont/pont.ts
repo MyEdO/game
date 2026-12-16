@@ -187,7 +187,7 @@ import { composerSurLaBase, type CompositionSurLaBase } from './composition';
 import { estListeDeChaines } from '../asset/attache';
 import { SAISONS, type Saison } from '../asset/element';
 import type { TableDeClips } from '../asset/clips';
-import { type Appel, type GesteDuRoster, type PanneauDeLHote } from '../../../src/hote/elements';
+import { resume, type Apercu, type Appel, type GesteDuRoster, type PanneauDeLHote } from '../../../src/hote/elements';
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
@@ -687,6 +687,14 @@ export interface MarqueServie extends MarqueDEtat {
 
 /** La marque `m` telle que le pont la sert (`MarqueServie`). */
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
+
+/** Le remplaçant de la réponse en JSON : un élément qui porte un aperçu sans détail reçoit pour détail, que Godot montre
+ *  au survol (`projet/scripts/bulle.gd`), le résumé du texte de son aperçu (`resume`), sa seule source. */
+export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
+  if (!v || typeof v !== 'object' || !('apercu' in v) || ('detail' in v && v.detail)) return v;
+  const detail = resume((v.apercu as Apercu | undefined)?.texte ?? null);
+  return detail ? { ...v, detail } : v;
+};
 
 /** L'effet `e` tel que le pont le sert (`EffetServi`). */
 const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLEntite(e.entite) } : e);
@@ -2401,7 +2409,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** Appelle la méthode `methode` sur l'entrée `json` : la réponse en JSON, jamais une levée. */
   function appeler(methode: string, json?: string | null): string {
-    return JSON.stringify(repondre(methode, json));
+    return JSON.stringify(repondre(methode, json), bulleDeLApercu);
   }
 
   /** Les octets de la dernière réponse d'`appelerEnOctets`, `null` sans octets. */
@@ -2411,7 +2419,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   function appelerEnOctets(methode: string, json?: string | null): string {
     const reponse = repondre(methode, json);
     tenus = null;
-    if (methode !== 'morceaux' || !reponse.ok) return JSON.stringify(reponse);
+    if (methode !== 'morceaux' || !reponse.ok) return JSON.stringify(reponse, bulleDeLApercu);
     const { entete, octets } = enOctets(reponse as unknown as MorceauxDuPont);
     tenus = octets;
     return JSON.stringify({ ok: true, ...entete } satisfies Reponse);

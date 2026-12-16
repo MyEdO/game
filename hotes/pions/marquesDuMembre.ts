@@ -32,7 +32,7 @@ export const portraitMarque = (portrait: string, sejour?: DessinDIcone, progress
 export const sejourDuMembre = (id: string, contenu: string) =>
   `<button type="button" class="sejour" data-a="heros" data-id="${esc(id)}">${contenu}</button>`;
 
-type Marque = { libelle: string; apercu: Apercu; permanente?: boolean; defaut?: boolean };
+type Marque = { libelle: string; apercu?: Apercu; permanente?: boolean; defaut?: boolean };
 /** Les étiquettes d'une même nature. Un groupe vide ne prend aucune place dans la fiche. */
 export function marquesDuMembre(nature: 'etat' | 'qualite' | 'sequelles' | 'souillure', marques: readonly Marque[]): string {
   if (!marques.length) return '';

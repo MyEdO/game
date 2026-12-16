@@ -104,11 +104,11 @@ export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id
 /** Ce que le catalogue dit d'un objet : libellé, catégorie, Groupe, Encombrement, et pour une arme ses Dégâts, ses
  *  mains, son allonge ou sa portée et si c'est un Bouclier (LDB 62 l.33-35), pour une armure ses PA et les zones qu'elle
  *  couvre, et ses qualités. Son prix se lit au marchand (`prixDAchat`). */
-export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; desc?: string; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
+export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
 export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   const t = findTrappingById(id);
   return {
-    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0), desc: t?.desc,
+    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0),
     ...(t?.damage ? { degats: damageString(t.damage) } : {}),
     ...(t?.hands ? { mains: Number(t.hands) } : {}), ...(t?.reach ? { allonge: String(t.reach) } : {}), ...(typeof t?.range === 'number' ? { portee: t.range } : {}),
     ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),
@@ -116,14 +116,14 @@ export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   };
 }
 
-/** Une qualité d'objet telle que le livre la dit (`qualities.json`) : son nom, Indice compris, son texte verbatim,
- *  et si c'est un Défaut. */
-export interface Qualite { nom: string; texte: string; defaut: boolean }
+/** Une qualité d'objet telle que le livre la dit (`qualities.json`) : son id, son nom, Indice compris, et si c'est un
+ *  Défaut. */
+export interface Qualite { id: string; nom: string; defaut: boolean }
 export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qualite[] =>
   qs.map((q) => {
     const d = findQualityById(q.id);
     const nom = refLabel('qualities', { id: q.id });
-    return { nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, texte: d?.desc ?? '', defaut: d?.polarite === 'defaut' };
+    return { id: q.id, nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, defaut: d?.polarite === 'defaut' };
   });
 
 /** `maitrise` : une Spécialisation couvre le Groupe de l'arme sans lui faire perdre de qualité ni peser sur le DR

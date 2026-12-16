@@ -48,7 +48,7 @@ import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
 import { profilDeLaFiche, reservesDuPorteur, talentsDeLaFiche } from './fiche';
-import { apercuDuTerme, termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable } from './ficheDePnj';
 import {
   entite,
   jauge,
@@ -218,14 +218,14 @@ const LIBELLE_DU_CHOIX: Readonly<Record<string, MsgKey>> = {
 /** Le libellé d'un choix : ce qu'il règle (une Caractéristique, le jet écarté, son Augmentation, une Compétence, sa spécialisation,
  *  un Talent, son utilisation, les sorts et leur quota, une branche, un emplacement de dotation), sinon son id
  *  (`LIBELLE_DU_CHOIX`). */
-function libelleDuChoixDeCreation(r: Rubrique<'choix'>): string {
+function libelleDuChoixDeCreation(r: Rubrique<'choix'>, cat: Catalogue): string {
   const s = r.sujet;
   if (!s) return t(LIBELLE_DU_CHOIX[r.id]);
   switch (s.genre) {
-    case 'carac': return charAbr(s.cle);
+    case 'carac': return charAbr(s.cle, cat);
     case 'jetEcarte': return t('crea.vue.jetEcarte');
     case 'reserves': return t(RESERVES[s.champ].libelle);
-    case 'augmentation': return t('crea.vue.augmentation', { carac: charAbr(s.cle) });
+    case 'augmentation': return t('crea.vue.augmentation', { carac: charAbr(s.cle, cat) });
     case 'competence': case 'talent': case 'dotation': return s.nom;
     case 'specialite': return t('crea.vue.specialite', { nom: deElide(s.competence.nom) });
     case 'utilisation': return t('crea.vue.utilisation', { nom: s.talent.nom });
@@ -253,10 +253,6 @@ function pageDuTalent(id: string, v: TalentEnVue, jet: { de: Parameters<typeof f
   ]);
 }
 
-/** L'aperçu de la colonne `regle` du profil, nommée `nom`, sous le catalogue `cat` : l'entrée des Caractéristiques qui
- *  la décrit (`termeDuCodex`). */
-const apercuDeLaColonne = (nom: string, regle: string, cat: Catalogue) => apercuDuTerme(nom, termeDuCodex(renvoyable('characteristics', regle, nom, cat).renvoi, cat));
-
 /** Le libellé d'une option et sa page : son nom ; ses Atouts, joints par une virgule ; son nombre ; un jet des dix 2d10,
  *  la Caractéristique qui le tient à sa page ; un palier de Compétence de race, signé, sa page d'id `palier/<n>` ; une méthode et son gain, son nom
  *  et son gain à sa page ; un Talent, sa page (`pageDuTalent`) ; la couleur unique des yeux. Un nom porte à sa page son
@@ -264,12 +260,12 @@ const apercuDeLaColonne = (nom: string, regle: string, cat: Catalogue) => apercu
 function libelleDOption(o: Rubrique<'choix'>['options'][number], cat: Catalogue): Pick<Bouton, 'libelle' | 'page' | 'apercu'> {
   switch (o.genre) {
     case 'nom': return {
-      libelle: o.nom, apercu: apercuDuTerme(o.nom, termeDuCodex(o.renvoi, cat)),
+      libelle: o.nom, apercu: apercuDuRenvoyable({ libelle: o.nom, renvoi: o.renvoi }, cat),
       ...(o.gain || o.plage ? { page: entite('option', o.nom, [...pucesDuGain(o.gain ?? {}), ...(o.plage ? [puce('plage', formatDice(o.plage.de), plage(o.plage.de, o.plage))] : [])]) } : {}),
     };
     case 'atouts': return { libelle: o.atouts.map((a) => a.nom).join(', ') };
     case 'nombre': return { libelle: String(o.n) };
-    case 'jet': return { libelle: String(o.n), apercu: apercuDeLaColonne(CHAR_LABELS[o.tenuPar], o.tenuPar, cat), page: entite('jet', String(o.n), [puce('carac', charAbr(o.tenuPar), null, CHAR_LABELS[o.tenuPar])]) };
+    case 'jet': return { libelle: String(o.n), apercu: apercuDuRenvoyable(renvoyable('characteristics', o.tenuPar, CHAR_LABELS[o.tenuPar], cat), cat), page: entite('jet', String(o.n), [puce('carac', charAbr(o.tenuPar, cat), null, CHAR_LABELS[o.tenuPar])]) };
     case 'palier': {
       const libelle = o.n ? avecSigne(o.n) : '0';
       return { libelle, page: entite(`palier/${o.n}`, libelle, []) };
@@ -279,7 +275,7 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number], cat: Catalogue)
       const gain = libelleDuGain(o.gain);
       return { libelle: gain ? t('crea.vue.etSonGain', { nom: methode, gain }) : methode, page: entite('methode', methode, pucesDuGain(o.gain)) };
     }
-    case 'talent': return { libelle: o.nom, page: pageDuTalent('talent', o.talent), apercu: apercuDuTerme(o.nom, termeDuCodex(o.talent.renvoi, cat)) };
+    case 'talent': return { libelle: o.nom, page: pageDuTalent('talent', o.talent), apercu: apercuDuRenvoyable({ libelle: o.nom, renvoi: o.talent.renvoi }, cat) };
     case 'uneSeuleCouleur': return { libelle: t('crea.vue.uneSeuleCouleurDesYeux') };
   }
 }
@@ -288,16 +284,16 @@ type FaitsDuProfil = ReturnType<typeof faitsDuProfil>;
 
 /** Un terme des Blessures en mots : le Bonus de sa Caractéristique, par son abréviation, fois son nombre ; son nombre
  *  seul. */
-const termeDesBlessures = ({ n, bonus }: FaitsDuProfil['blessures']['termes'][number]): string => {
+const termeDesBlessures = ({ n, bonus }: FaitsDuProfil['blessures']['termes'][number], cat: Catalogue): string => {
   if (!bonus) return String(n);
-  const b = t('crea.vue.bonusDe', { abr: charAbr(bonus) });
+  const b = t('crea.vue.bonusDe', { abr: charAbr(bonus, cat) });
   return n > 1 ? t('crea.vue.termeMultiple', { n, terme: b }) : b;
 };
 
 /** Les faits du profil `f` en puces : les Blessures et leur formule à la Taille du héros (`fait/blessures`), les
  *  réserves regagnées et celles qui portent leur base (`fait/reserves`), par leurs libellés (`RESERVES`). */
-function pucesDuProfil(f: FaitsDuProfil): Puce[] {
-  const somme = f.blessures.termes.map(termeDesBlessures).join(t('crea.vue.plus'));
+function pucesDuProfil(f: FaitsDuProfil, cat: Catalogue): Puce[] {
+  const somme = f.blessures.termes.map((x) => termeDesBlessures(x, cat)).join(t('crea.vue.plus'));
   const reserves = (cle: 'champ' | 'base') => listeEt(f.reserves.map((r) => t(RESERVES[r[cle]].libelle)));
   return [
     puce('fait/blessures', t('ecran.jauge.blessures'), f.blessures.facteur > 1 ? t('crea.vue.sommeParFacteur', { somme, facteur: f.blessures.facteur }) : somme),
@@ -314,7 +310,7 @@ function pageDeLaCarac(cle: CharKey, c: Composition, desc: string | null | undef
   const porte = 'de' in c.porte ? t('crea.vue.auxDes', { n: c.porte.de }) : t('crea.vue.enPoints', { n: c.porte.points });
   return entite(`carac/${cle}`, CHAR_LABELS[cle], [
     puce('de' in c.porte ? 'de' : 'points', porte, String('de' in c.porte ? c.porte.de : c.porte.points)),
-    { ...puce('valeur', charAbr(cle), String(c.valeur)), apercu: apercuDeLaColonne(CHAR_LABELS[cle], cle, cat) },
+    { ...puce('valeur', charAbr(cle, cat), String(c.valeur)), apercu: apercuDuRenvoyable(renvoyable('characteristics', cle, CHAR_LABELS[cle], cat), cat) },
     ligne('sous', t('crea.vue.sousDeLaCarac', { porte, fixe: c.fixe, espece: c.espece, n: c.augmentations, s: pluriel(c.augmentations) })),
     ...('points' in c.porte ? [ligne('bornes', t('crea.vue.bornesDesPoints', { ...c.porte.bornes }))] : []),
     ...(compteur ? [jauge('reste', t('crea.vue.aRepartir'), [compteur.reste, compteur.quota])] : []),
@@ -347,7 +343,7 @@ function pageDuCompteur(r: Rubrique<'choix'>, libelle: string, cat: Catalogue): 
   const augmentee = r.sujet?.genre === 'augmentation' ? r.sujet.cle : null;
   const note = noteDuCompteur(r.sujet);
   return entite(r.id, augmentee ? CHAR_LABELS[augmentee] : libelle, [
-    ...(augmentee ? [{ ...puce('carac', charAbr(augmentee), null), apercu: apercuDeLaColonne(CHAR_LABELS[augmentee], augmentee, cat) }] : []),
+    ...(augmentee ? [{ ...puce('carac', charAbr(augmentee, cat), null), apercu: apercuDuRenvoyable(renvoyable('characteristics', augmentee, CHAR_LABELS[augmentee], cat), cat) }] : []),
     ...(c.valeur === null ? [] : [puce('valeur', libelle, String(c.valeur))]),
     jauge('reste', t('crea.vue.aRepartir'), [c.reste, c.quota]),
     ...(note ? [ligne('note', note)] : []),
@@ -367,7 +363,7 @@ function pageDeLaCompetence(r: Rubrique<'choix'>, c: CompetenceEnVue, cat: Catal
   const plafond = n(r.options[r.options.length - 1]);
   const k = r.compteur;
   return entite(r.id, c.nom, [
-    { ...puce('carac', charAbr(c.carac), String(c.base), CHAR_LABELS[c.carac]), apercu: apercuDeLaColonne(CHAR_LABELS[c.carac], c.carac, cat) },
+    { ...puce('carac', charAbr(c.carac, cat), String(c.base), CHAR_LABELS[c.carac]), apercu: apercuDuRenvoyable(renvoyable('characteristics', c.carac, CHAR_LABELS[c.carac], cat), cat) },
     ...(c.precision ? [puce('specialisation', c.precision, null)] : []),
     puce('test', t('jet.test'), String(c.test)),
     ...(c.espece ? [puce('espece', avecSigne(c.espece), null)] : []),
@@ -406,7 +402,7 @@ function pageDuSigne(v: Extract<Rubrique<'valeur'>['donnee'], { genre: 'signe' }
     ...fait('dates', 'codex.fiche.dates', v.dates),
     ...fait('apparence', 'crea.vue.dansLeCiel', v.apparence),
     ...(v.attributs.length
-      ? [entite('attributs', t('crea.vue.attributsDeDepart'), v.attributs.map((a) => ({ ...puce(`attribut/${a.cle}`, charAbr(a.cle), avecSigne(a.mod), null, a.mod < 0 ? 'alerte' : 'neutre'), apercu: apercuDeLaColonne(CHAR_LABELS[a.cle], a.cle, cat) })))]
+      ? [entite('attributs', t('crea.vue.attributsDeDepart'), v.attributs.map((a) => ({ ...puce(`attribut/${a.cle}`, charAbr(a.cle, cat), avecSigne(a.mod), null, a.mod < 0 ? 'alerte' : 'neutre'), apercu: apercuDuRenvoyable(renvoyable('characteristics', a.cle, CHAR_LABELS[a.cle], cat), cat) })))]
       : []),
     ...(desc ? [ligne('texte', desc)] : []),
   ]);
@@ -437,7 +433,7 @@ function pucesDesCaracteristiques(cs: Caracteristiques, cat: Catalogue): Puce[] 
   const commune = groupes.reduce((a, b) => (b.cles.length > a.cles.length ? b : a));
   const seules = commune.cles.length > 1 ? cs.filter((c) => !commune.cles.includes(c.cle)) : cs;
   return [
-    ...seules.map((c) => ({ ...puce(c.cle, charAbr(c.cle), enMots(c.variation), CHAR_LABELS[c.cle]), apercu: apercuDeLaColonne(CHAR_LABELS[c.cle], c.cle, cat) })),
+    ...seules.map((c) => ({ ...puce(c.cle, charAbr(c.cle, cat), enMots(c.variation), CHAR_LABELS[c.cle]), apercu: apercuDuRenvoyable(renvoyable('characteristics', c.cle, CHAR_LABELS[c.cle], cat), cat) })),
     ...(commune.cles.length > 1 ? [puce('autres', t('crea.vue.lesAutres'), enMots(commune.variation))] : []),
   ];
 }
@@ -470,7 +466,7 @@ function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | nu
     ligne('sous', [c.classe, c.niveau].filter((x) => x !== null).join(t('crea.vue.separateur'))),
     puce('fait/statut', t('codex.fiche.statut'), libelleDuStatut(c.statut)),
     puce('fait/dotation', t('crea.vue.dotation'), listeEt(c.dotations)),
-    entite('profil', t('ecran.progression.augmentations'), c.augmentations.map((k, i) => ({ ...puce(`augmentation/${i}`, charAbr(k), null), apercu: apercuDeLaColonne(CHAR_LABELS[k], k, cat) }))),
+    entite('profil', t('ecran.progression.augmentations'), c.augmentations.map((k, i) => ({ ...puce(`augmentation/${i}`, charAbr(k, cat), null), apercu: apercuDuRenvoyable(renvoyable('characteristics', k, CHAR_LABELS[k], cat), cat) }))),
     nomsEnEntite('competences', t('codex.fiche.competences'), 'competence', c.competences),
     nomsEnEntite('talents', t('codex.fiche.talents'), 'talent', c.talents),
     ...paragraphes(desc),
@@ -485,7 +481,7 @@ const pageDeLaVariante = (id: string, v: ValeurDe<'variante'>, desc: string | nu
  *  son aperçu ; sa page, son nom et son icône. */
 const pageDuBagage = (libelle: string, objets: ValeurDe<'bagage'>['objets'], cat: Catalogue): Entite => entite('bagage', libelle, objets.map((o, k) => ({
   ...puce(`objet/${k}`, o.libelle, o.nombre > 1 ? t('ecran.fiche.nombre', { nombre: o.nombre }) : null),
-  apercu: apercuDuTerme(o.libelle, termeDuCodex(o.renvoi, cat)),
+  apercu: apercuDuRenvoyable(o, cat),
   page: entite(o.uid, o.libelle, [{ type: 'icone', id: 'icone', icone: o.icone }]),
 })));
 
@@ -504,7 +500,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
       case 'pxTotal': return [t('crea.vue.px'), String(v.px), null];
       case 'ohFickleFate': return [t('crea.vue.ohFickleFate'), t('crea.vue.gainDeDestin', { n: v.destin }), null];
       case 'langue': return [v.nom, t('crea.vue.langueCourante', { n: v.points }), null];
-      case 'carac': return [charAbr(v.cle), v.valeur === null ? null : String(v.valeur), CHAR_LABELS[v.cle]];
+      case 'carac': return [charAbr(v.cle, cat), v.valeur === null ? null : String(v.valeur), CHAR_LABELS[v.cle]];
       case 'mouvement': return [t('ecran.statbloc.m'), String(v.n), t('ecran.jauge.mouvement')];
       case 'blessures': return [t('ecran.statbloc.b'), v.n === null ? null : String(v.n), t('ecran.jauge.blessures')];
       case 'entite': case 'signe': case 'espece': case 'carriere': case 'variante': return [v.nom, null, null];
@@ -526,15 +522,15 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
     : v.genre === 'variante' ? pageDeLaVariante(r.id, v, r.desc)
     : jet ? entite(r.id, libelle, [puce('de', formatDice(jet.de), jet.n.join(t('crea.vue.separateur')))])
     : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, v.jet)
-    : v.genre === 'dotations' ? entite(r.id, libelle, v.objets.map((o, k) => ({ ...puce(`objet/${k}`, o.libelle, null), apercu: apercuDuTerme(o.libelle, termeDuCodex(o.renvoi, cat)), page: entite(`objet/${k}`, o.libelle, []) })))
+    : v.genre === 'dotations' ? entite(r.id, libelle, v.objets.map((o, k) => ({ ...puce(`objet/${k}`, o.libelle, null), apercu: apercuDuRenvoyable(o, cat), page: entite(`objet/${k}`, o.libelle, []) })))
     : v.genre === 'bagage' ? pageDuBagage(libelle, v.objets, cat)
     : v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc, faits, cat)
     : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc, faits)
       : v.genre === 'blessures' ? pageDeLaColonne(r.id, detail!, t('crea.vue.calcule'), libelle, valeur, r.desc, faits) : undefined;
   const renvoi = v.genre === 'talent' ? v.talent.renvoi : 'renvoi' in v ? v.renvoi : null;
-  const apercu = v.genre === 'carac' ? apercuDeLaColonne(CHAR_LABELS[v.cle], v.cle, cat)
-    : v.genre === 'mouvement' ? apercuDeLaColonne(detail!, 'mouvement', cat)
-      : v.genre === 'blessures' ? apercuDeLaColonne(detail!, 'blessure', cat) : apercuDuTerme(libelle, termeDuCodex(renvoi, cat));
+  const apercu = v.genre === 'carac' ? apercuDuRenvoyable(renvoyable('characteristics', v.cle, CHAR_LABELS[v.cle], cat), cat)
+    : v.genre === 'mouvement' ? apercuDuRenvoyable(renvoyable('characteristics', 'mouvement', detail!, cat), cat)
+      : v.genre === 'blessures' ? apercuDuRenvoyable(renvoyable('characteristics', 'blessure', detail!, cat), cat) : apercuDuRenvoyable({ libelle, renvoi }, cat);
   return { type: 'puce', id: r.id, ton: 'neutre', libelle, valeur, detail, jeu: null, apercu, ...(page ? { page } : {}) };
 }
 
@@ -622,7 +618,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
     }
     case 'jet': return jetTombe(r);
     case 'choix': {
-      const libelle = libelleDuChoixDeCreation(r);
+      const libelle = libelleDuChoixDeCreation(r, cat);
       const page = pageDuChoix(r, libelle, faits, cat);
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null,
@@ -685,7 +681,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const atteignables = pagesAtteignables(brouillon, cat);
   const bloquante = atteignables[atteignables.length - 1];
   let profil: Puce[] | undefined;
-  const faits = () => (profil ??= pucesDuProfil(faitsDuProfil(brouillon, cat)));
+  const faits = () => (profil ??= pucesDuProfil(faitsDuProfil(brouillon, cat), cat));
   const etapes = pages.map((p) => bouton(p, t(`crea.page.${p}`), { geste: 'page', args: [p] }, atteignables.includes(p) ? null : refusDeLaPage(brouillon, bloquante, cat), p === page));
   return {
     'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, cat) }],

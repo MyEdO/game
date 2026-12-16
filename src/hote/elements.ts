@@ -119,6 +119,8 @@ export interface Jet {
   reserves?: ChampDuKit<Puce[]>;
   /** ce qu'il a tiré, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue que son Test nomme (une Compétence, une Caractéristique), montrée au survol (`Puce.apercu`). */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */

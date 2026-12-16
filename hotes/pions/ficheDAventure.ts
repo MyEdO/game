@@ -41,14 +41,15 @@ export function gesteEnPX(id: string, { geste, apercu }: Pick<OffreEnPX, 'geste'
 export interface Augmentations { points: number; objectif?: number; pas: number; achat?: string }
 export interface CaracDAventure extends Pick<CaseDeCarac, 'abr' | 'valeur'> { apercu?: Apercu; augmentations?: Augmentations }
 export interface CompetenceDAventure {
-  apercu: Apercu;
-  carac?: string | null;
+  nom: string;
+  apercu?: Apercu;
+  carac?: { abr: string; apercu?: Apercu } | null;
   valeur: number;
   pourLeNiveau: boolean;
   faite: boolean;
   augmentations: Augmentations;
 }
-interface Acquisition { apercu: Apercu; acquis: boolean; fois?: number; precision?: string; achat?: string }
+interface Acquisition { nom: string; apercu?: Apercu; acquis: boolean; fois?: number; precision?: string; achat?: string }
 export interface ConditionDuNiveau { fait: boolean; texte: string; compte?: string }
 interface Progression {
   porteur: string;
@@ -85,10 +86,10 @@ const caseDuProfil = ({ augmentations, ...caseDuKit }: CaracDAventure): CaseDeCa
   augmentations ? { ...caseDuKit, marquee: true, sous: marqueDesPoints(augmentations) + (augmentations.achat ?? '') } : caseDuKit;
 
 const competences = (liste: CompetenceDAventure[]) => liste.map((k) =>
-  `<div class="achat${k.faite ? ' faite' : ''}">${k.carac ? `<span class="etiquette rectangle">${esc(k.carac)}</span>` : ''}<span class="n"${apercuDe(k.apercu)}>${esc(k.apercu.nom)}</span>${k.pourLeNiveau ? '<span class="etiquette pour-le-niveau">pour le niveau</span>' : ''}${marqueDesPoints(k.augmentations)}<span class="val chiffres" data-bulle="Valeur de son Test">${k.valeur}</span>${k.augmentations.achat ?? ''}</div>`).join('');
+  `<div class="achat${k.faite ? ' faite' : ''}">${k.carac ? `<span class="etiquette rectangle"${apercuDe(k.carac.apercu)}>${esc(k.carac.abr)}</span>` : ''}<span class="n"${apercuDe(k.apercu)}>${esc(k.nom)}</span>${k.pourLeNiveau ? '<span class="etiquette pour-le-niveau">pour le niveau</span>' : ''}${marqueDesPoints(k.augmentations)}<span class="val chiffres" data-bulle="Valeur de son Test">${k.valeur}</span>${k.augmentations.achat ?? ''}</div>`).join('');
 
-const acquisitions = (liste: Acquisition[]) => liste.map(({ apercu, acquis, fois = 0, precision = '', achat = '' }) =>
-  ligneDeListe({ marque: puce(acquis ? fait : undefined), nom: esc(apercu.nom), precision: esc(precision), fin: (fois > 1 ? quantite(fois) : '') + achat, apercu })).join('');
+const acquisitions = (liste: Acquisition[]) => liste.map(({ nom, apercu, acquis, fois = 0, precision = '', achat = '' }) =>
+  ligneDeListe({ marque: puce(acquis ? fait : undefined), nom: esc(nom), precision: esc(precision), fin: (fois > 1 ? quantite(fois) : '') + achat, apercu })).join('');
 
 /** L'onglet et la salle de formation partagent ce panneau. */
 export function progressionDAventure(p: Progression): string {
@@ -111,8 +112,8 @@ interface IdentiteDAventure extends Omit<Identite, 'pied' | 'corps'> {
   renvoi?: { confirmer: boolean; refus: string | null };
 }
 interface Halte {
-  provisions: { icone: DessinDIcone; nom: string; apercu: Apercu; nombre: number; refus?: string | null; cle: string }[];
-  priere?: { apercu: Apercu; refus: string; blesses: { id: string; buste: string; nom: string; precision: string }[] };
+  provisions: { icone: DessinDIcone; nom: string; apercu?: Apercu; nombre: number; refus?: string | null; cle: string }[];
+  priere?: { nom: string; apercu?: Apercu; refus: string; blesses: { id: string; buste: string; nom: string; precision: string }[] };
   vide: string;
 }
 
@@ -148,10 +149,10 @@ function identiteDuMembre(id: string, { renvoi, marques, conseil, ...identite }:
 
 function halte(id: string, { provisions, priere, vide }: Halte): string {
   const reserve = provisions.map((q) => ligneDeListe({
-    marque: medaillon(q.icone, { taille: 'petit', ferme: !!q.refus }), nom: esc(q.nom), refus: q.refus, apercu: q.apercu,
+    marque: medaillon(q.icone, { taille: 'petit', ferme: !!q.refus }), nom: esc(q.nom), apercu: q.apercu,
     fin: quantite(q.nombre) + plaque('Utiliser', attributsDAventure('utiliser', { id, k: q.cle }), { taille: 'petite', fermee: !!q.refus, armee: !q.refus, titre: esc(q.refus ?? '') }),
   })).join('');
-  const soins = !priere ? '' : `<div class="rub">${esc(priere.apercu.nom)} ${note('une fois par expédition')}</div>${priere.refus ? note(priere.refus) : priere.blesses.map((x) => ligneDeListe({
+  const soins = !priere ? '' : `<div class="rub">${esc(priere.nom)} ${note('une fois par expédition')}</div>${priere.refus ? note(priere.refus) : priere.blesses.map((x) => ligneDeListe({
     marque: portrait(x.buste, 'heros', { taille: 'menu' }), nom: esc(x.nom), precision: esc(x.precision), apercu: priere.apercu,
     fin: plaque('Prier', attributsDAventure('prier', { id, k: x.id }), { taille: 'petite', armee: true }),
   })).join('')}`;

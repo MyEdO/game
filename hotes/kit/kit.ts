@@ -160,7 +160,7 @@ export const bulle = (texte: string, attrs = ''): string => `<span class="bulle-
 
 /** Une case d'objet : son pictogramme (`picto`), son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`
  *  le ferme et se dit au survol. Sans icône, la case est vide. */
-export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
+export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu?: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
   const vide = !o.icone;
   const corps = `${vide ? '' : picto(o.icone!, o.taille === 'grande' ? 30 : 22)}${o.compte && o.compte > 1 ? `<em class="chiffres">${o.compte}</em>` : ''}`;
   const porte = apercuDe(o.apercu);

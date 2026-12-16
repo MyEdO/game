@@ -14,9 +14,7 @@ import {
   type PageDeCreation,
   type RubriqueDeCreation,
   careerLabelFor,
-  characteristics,
   refLabel,
-  skills,
   type PorteurDeSexe,
   type RefDesignee,
   buildHero,
@@ -173,14 +171,6 @@ export const carac = (c: Combatant, k: CharKey): number => ficheDuCombattant(c, 
 
 /** Libellé de la carrière d'un porteur (`careers.json`), à la forme de son sexe. */
 export const nomDeCarriere = (c: { career?: string } & PorteurDeSexe): string => careerLabelFor(c);
-
-/** Ce que le livre dit d'une Caractéristique (`characteristics.json`), verbatim. */
-export const texteDeCarac = (k: CharKey): string => characteristics.find((x) => x.id === k)?.desc ?? '';
-/** Ce que le livre dit d'une Compétence (`skills.json`) : son texte verbatim, et la Caractéristique qui la porte. */
-export function ficheDeCompetence(id: string): { texte: string; carac?: CharKey } {
-  const d = skills.find((x) => x.id === id);
-  return { texte: d?.desc ?? '', ...(d?.characteristic ? { carac: d.characteristic as CharKey } : {}) };
-}
 
 /** D'où vient l'État porté `e`, tel que le noyau le dit sur le héros : le fait qui le porte (`derivedFrom`, symptôme,
  *  mutation, trait…), le verrou qui le retient (`raisonVerrouEtat`), sa durée en Rounds, l'effet actif qui le repose

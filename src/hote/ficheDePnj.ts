@@ -1,6 +1,6 @@
 /** Le contenu de l'encadré d'un PNJ et ses exports texte et Markdown, issus de la fiche du noyau. MyEdO/game#5236 */
 import { t, type MsgKey } from '../i18n';
-import { codexLookupById, formatMoney, weaponStatParts, type Catalogue, type FicheDuPorteur } from '../noyau';
+import { codexLookupById, formatMoney, weaponStatParts, type Catalogue, type FicheDuPorteur, type Renvoyable } from '../noyau';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import type { Apercu } from './elements';
 
@@ -24,6 +24,14 @@ export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefine
 export const apercuDuTerme = (nom: string, lu: Terme | undefined): Apercu | undefined => lu && {
   nom, ...(lu.nature ? { nature: lu.nature } : {}), ...(lu.texte ? { texte: coupe(lu.texte, 'paragraphe') } : {}), ...(lu.source ? { pied: lu.source } : {}),
 };
+
+/** L'aperçu de la chose `r` (`renvoyable`) sous le catalogue `cat` : celui du terme du Compendium qu'elle désigne
+ *  (`termeDuCodex`), sous son libellé (`apercuDuTerme`), `tete` en tête de son texte (ce que l'écran en dit : un calcul,
+ *  une cause, un prix) ; rien sans entrée. MyEdO/game#7066 */
+export function apercuDuRenvoyable(r: Renvoyable, cat: Catalogue, tete: string | null = null): Apercu | undefined {
+  const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat));
+  return a && tete ? { ...a, texte: a.texte ? `${tete}\n\n${a.texte}` : tete } : a;
+}
 
 /** Les sortes de termes dont l'encadré peut imprimer la description, et leur titre. MyEdO/game#5817 */
 export const SORTES_DE_DESCRIPTIONS = [['talents', 'Talents'], ['traits', 'Traits'], ['qualites', 'Qualités d’armes et d’armures'], ['sorts', 'Sorts'], ['mutations', 'Mutations'], ['possessions', 'Possessions']] as const;

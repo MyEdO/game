@@ -2,6 +2,7 @@
 import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
+  apercuDuRenvoyable,
   deElide,
   ficheDuSort,
   formatMoney,
@@ -9,6 +10,7 @@ import {
   nomDeMaladie,
   partiesDuTest,
   refusDuMontant,
+  renvoyable,
   saitSoigner,
   voiesTentables,
   type Epreuve,
@@ -108,7 +110,7 @@ function sacsDuGroupe(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeS
   return groupe.map((h) => {
     const actions: ActionDuSac[] = [];
     if ((h.c.spells ?? []).includes('benediction-de-guerison')) actions.push({
-      icone: 'journal/soin', nom: f.label, apercu: { nom: f.label, nature: f.nature, texte: f.texte },
+      icone: 'journal/soin', nom: f.label, apercu: apercuDuRenvoyable(renvoyable('spells', 'benediction-de-guerison', f.label, e.etat.catalogue), e.etat.catalogue),
       geste: plusBlesse ? { action: 'prier', id: h.c.id, cible: plusBlesse.c.id } : undefined,
       refus: !J.peutPrier(e, h) ? 'Déjà priée pendant cette expédition, ou le Béni est hors de combat.' : !plusBlesse || plusBlesse.c.wounds.current >= plusBlesse.c.wounds.max ? 'Personne n’est blessé.' : null,
     });
