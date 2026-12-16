@@ -40,6 +40,20 @@ describe('les survols du kit', () => {
     expect(apercu.querySelector('.pied')?.textContent).toBe('Trop cher');
   });
 
+  it('ne posent pas l’aperçu d’une chose dont le détail est déjà montré (choisie, pressée, marquée), mais sa bulle de refus', () => {
+    const a = apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4' });
+    survoler(`<div class="ligne-de-liste choisie"${a}>Épée</div>`);
+    const choisie = [apercu.hidden, bulle.hidden];
+    survoler(`<button aria-pressed="true"${a}>Épée</button>`);
+    const pressee = [apercu.hidden, bulle.hidden];
+    survoler(`<div class="carac marquee"${a}>CC</div>`);
+    const marquee = [apercu.hidden, bulle.hidden];
+    survoler(`<div class="ligne-de-liste choisie refusee" data-bulle="Trop cher"${a}>Épée</div>`);
+    expect([choisie, pressee, marquee, [apercu.hidden, bulle.hidden, bulle.textContent]]).toEqual([[true, true], [true, true], [true, true], [true, false, 'Trop cher']]);
+    survoler(`<button aria-pressed="false"${a}>Épée</button>`);
+    expect(apercu.hidden, 'non pressée, l’aperçu se pose').toBe(false);
+  });
+
   it('près d’un bord, la bulle reste dans l’écran et sa pointe montre le porteur sans quitter la bulle', () => {
     const rect = (left: number, top: number, width: number, height: number) => DOMRect.fromRect({ x: left, y: top, width, height });
     const hote = document.createElement('div');

@@ -126,6 +126,13 @@ describe('les Augmentations et le volet de la fiche du héros (#7066)', () => {
   const bouton = (id: string, libelle: string, refus: string | null, detail: string | null = null): Bouton => ({ type: 'bouton', id, libelle, jeu: { type: id, args: [] }, presse: false, focus: false, touche: null, refus, detail });
   const fiche = (z: Parameters<typeof ficheDuHeros>[0]) => poser(ficheDuHeros({ 'fiche.porteur': [entite('berta', 'Berta', [])], ...z }, dessins));
 
+  it('la puce du porteur ouverte au volet est choisie, les autres non', () => {
+    const page = poser(ficheDuHeros({ 'fiche.porteur': [entite('berta', 'Berta', [
+      { ...puce('carriere', 'Soldat', null, 'carriere'), ton: 'reussite' }, puce('espece', 'Humain', null, 'espece'), { ...puce('etat/sonne', 'Sonné', '1', 'etat/sonne'), ton: 'reussite' },
+    ])] }, dessins));
+    expect(['carriere', 'espece', 'etat/sonne'].map((id) => page.querySelector(`[data-id="${id}"]`)!.classList.contains('choisie'))).toEqual([true, false, true]);
+  });
+
   it('une Compétence se lit en Caractéristique, Augmentations et total ; son achat sur la ligne, refusé en bulle', () => {
     const competence = (k: number, nom: string, total: string, aug: string | null, achat: Bouton[], ton: Puce['ton'] = 'neutre'): Puce => ({
       ...puce(`competence/${k}`, nom, total), ton, page: entite(`competence/${k}`, nom, [puce('caracteristique', 'FM', '34'), puce('augmentations', 'Augmentations', aug), ...achat]),

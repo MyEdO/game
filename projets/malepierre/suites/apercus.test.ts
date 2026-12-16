@@ -75,7 +75,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
       if (etape === 'species' || etape === 'career') vus.option.push(...options.map((x) => x.apercu));
       if (etape.includes('talent')) vus.talent.push(...apercusDe(racine, '.ligne-de-liste[data-apercu]').map((x) => x.apercu));
       for (const c of racine.querySelectorAll<HTMLElement>('.carac')) vus.cases.push(c.dataset.apercu ? JSON.parse(c.dataset.apercu) as Apercu : null);
-      for (const x of apercusDe(racine, '.carac[data-apercu]').slice(0, 1)) survole(x.el, x.apercu);
+      for (const x of apercusDe(racine, '.carac[data-apercu]:not(.marquee)').slice(0, 1)) survole(x.el, x.apercu);
       for (const x of apercusDe(racine, '.objet[data-apercu]')) {
         vus.bagage.push(x.apercu);
         survole(x.el, x.apercu);

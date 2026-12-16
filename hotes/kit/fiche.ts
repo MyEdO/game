@@ -304,6 +304,9 @@ const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (p
   'onglet-5': pageDesPossessions,
 };
 
+/** La classe de la puce du porteur ouverte au volet (ton `reussite`) : choisie, comme la ligne et la couche ouvertes. */
+const choisieSiOuverte = (p: Puce) => (p.ton === 'reussite' ? ' class="choisie"' : '');
+
 /** La fiche du héros (`FICHE`) sur les zones `z` : l'identité (le portrait de son porteur par son id, `d.portrait`, ses
  *  réserves en jetons à côté de lui, son nom, ses lignes, ses mesures, sa bourse et ses PX sur un rang, ses États, son
  *  profil en cases) ;
@@ -319,12 +322,12 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const porteur = z['fiche.porteur']?.[0];
   if (!porteur) return '';
   const lues = { 'fiche.porteur': porteur.elements };
-  const lignes = elementsDeLaPlace(identite.places.nom, lues).flatMap((e) => (e.type === 'puce' ? [`<div class="l"><span ${gesteDeLaPuce(e)}>${esc(e.libelle)}</span></div>`] : []));
+  const lignes = elementsDeLaPlace(identite.places.nom, lues).flatMap((e) => (e.type === 'puce' ? [`<div class="l"><span${choisieSiOuverte(e)} ${gesteDeLaPuce(e)}>${esc(e.libelle)}</span></div>`] : []));
   const mesures = elementsDeLaPlace(identite.places.mesures, lues).flatMap((e) => (e.type === 'jauge' ? [mesureDe(e)] : []));
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...(z['fiche.source'] ?? [])];
-  const reste = (e: Element) => (e.type === 'puce' ? `<span ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d));
+  const reste = (e: Element) => (e.type === 'puce' ? `<span${choisieSiOuverte(e)} ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d));
   const avoirs = restes.filter((e) => e.id === 'bourse' || e.id === 'experience');
   const cases = (z['fiche.profil'] ?? []).map((p) => {
     const [initiale, augmentations] = [p.page && puceDe(p.page.elements, 'initiale'), p.page && puceDe(p.page.elements, 'augmentations')];
