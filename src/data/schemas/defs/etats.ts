@@ -11,13 +11,12 @@ import { POLITIQUES_DU_COEUR } from '../../../engine/politiqueDuCoeur';
 import { difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
-  conditionSchema,
+  conditionSurLaVue,
   executeesDe,
   jetSchema,
   passifsDe,
   perSLSchema,
   retireParSoinsSchema,
-  sujetsNonGarantis,
   triggeredEffectSchema,
 } from '../grammaire/mecanique';
 import { ref, refs } from '../grammaire/ref';
@@ -46,18 +45,6 @@ const recoverSchema = nommerChamps(z.strictObject({
   perSL: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
 });
 
-/** `EtatData.lockedUntil` : même contexte d'évaluation que le verrou d'instance (`conditionLockCtx`),
- *  donc même refus — un sujet que cette vue ne porte pas serait évalué FAUX en silence. */
-const verrouDEtatSchema = conditionSchema.superRefine((v, ctx) => {
-  for (const kind of sujetsNonGarantis(v)) {
-    ctx.addIssue({
-      code: 'custom',
-      message: `Verrou d'État : la Condition « ${kind} » lit un état que le contexte de verrou ne porte pas `
-        + '(`conditionLockCtx`, engine/actorView.ts — la vue du seul PORTEUR).',
-    });
-  }
-});
-
 const doc = document(
   'etats',
   famille,
@@ -77,7 +64,7 @@ const doc = document(
     nonCumulable: z.boolean().optional(),
     recover: recoverSchema.optional(),
     /** LDB 18 l.15. */
-    lockedUntil: verrouDEtatSchema.optional(),
+    lockedUntil: conditionSurLaVue('Verrou d’État').optional(),
     lockedReason: z.string().optional(),
     /** LDB 17 l.61. */
     resolveHeals: z.number().int().min(1).optional(),

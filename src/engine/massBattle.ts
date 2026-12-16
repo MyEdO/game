@@ -20,7 +20,8 @@ import { rollTest, difficultyFromModifier, type JetDeTest, type TestResult } fro
 import { getTestPolicy } from './testPolicy';
 import { type Difficulty } from './types';
 import { RNG } from './dice';
-import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
+import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
+import { evalCondition, type ActorView } from './flowCore';
 
 /** ADE II 08 l.311-322 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
@@ -51,6 +52,34 @@ export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equip
   let b = rawEnemy;
   while (a > MIGHT_MAX || b > MIGHT_MAX) { a -= 10; b -= 10; }
   return { allie: clampMight(a), ennemi: clampMight(b), decided };
+}
+
+/** Puissance de départ de deux camps, de la vue de leurs membres debout (l.24-34) : la base de l.34, plus l'écart de la
+ *  rangée de force relative à la rangée de force égale, plus chaque aspect (`mightModifiers`) qui tient, puis
+ *  `normalizeMights`. La rangée se lit au palier du rapport des effectifs du camp fort sur le faible, en pourcentage ;
+ *  le camp faible la lit en miroir. Un aspect se juge sur chaque membre, vue en cible et en lanceur
+ *  (`conditionLockCtx`), quantifié par `who`, et compte une fois par camp. */
+export function puissancesDeDepart(
+  allies: readonly ActorView[],
+  ennemis: readonly ActorView[],
+  cat: Catalogue = catalogueDuProcessus(),
+): Record<Equipe, number> & { decided: boolean } {
+  const base = garanti(cat['mass-battle.json'], 'mass-battle.json', 'document mass-battle.json').puissanceDeBase;
+  const lignes = collectionDuCatalogue('massBattlePowerEstimate', cat);
+  const egale = garanti(lignes.find((l) => l.allie === l.ennemi), 'allie = ennemi', 'rangée de force égale');
+  const paliers = lignes.flatMap((l) => (l.seuil === undefined ? [] : [{ ...l, seuil: l.seuil }]));
+  const [fort, faible] = allies.length >= ennemis.length ? [allies, ennemis] : [ennemis, allies];
+  const rapport = Math.floor((100 * fort.length) / faible.length);
+  const ligne = garanti(findTierEntry(paliers, rapport), rapport, 'palier de force relative');
+  const aspects = (membres: readonly ActorView[]): number => collectionDuCatalogue('massBattleMightModifiers', cat)
+    .filter((m) => {
+      const tient = (v: ActorView) => evalCondition(m.when, { flags: {}, gameTime: 0, target: v, caster: v }, cat);
+      return m.who === 'all' ? membres.every(tient) : membres.some(tient);
+    })
+    .reduce((n, m) => n + m.mod, 0);
+  const puissanceFort = base + ligne.allie - egale.allie + aspects(fort);
+  const puissanceFaible = base + ligne.ennemi - egale.ennemi + aspects(faible);
+  return fort === allies ? normalizeMights(puissanceFort, puissanceFaible) : normalizeMights(puissanceFaible, puissanceFort);
 }
 
 // ── Test spectaculaire de Puissance (l.120) ──────────────────────────────────────────────────────
