@@ -202,14 +202,18 @@ const dit = (prix: number | Money): string => (typeof prix === 'number' ? (prix 
 /** Un prix dit au joueur (`dit`), « gratuit » s'il est nul. */
 export const ditLePrix = (prix: number | Money): string => dit(prix) || t('prix.gratuit');
 
-/** Le geste d'achat, seule forme d'un prix : une plaque « verbe · prix », le prix en PX (un nombre, contre les PX
+/** Le geste d'achat : une plaque « verbe · prix », le prix en PX (un nombre, contre les PX
  *  `avoir`) ou en monnaie (contre les bourses de la compagnie de la `partie`, `refusDuMontant`, écrit par
  *  `formatMoney`). Faute de quoi payer, ou sur un `refus`,
  *  elle est fermée et dit pourquoi au survol ; un prix nul sans `suite` se dit « gratuit ». `suite` : ce qui s'ajoute au
  *  prix (des trophées, la monnaie d'un plan). */
-export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & Achat) {
+export function achat(o: Marche & Achat) {
+  return offreDAchat({ verbe: o.verbe, ...marche(o), commande: o.commande, icone: o.icone });
+}
+type Marche = ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & Pick<Achat, 'suite' | 'refus'>;
+/** Le prix dit et le refus d'un achat, pour sa plaque (`achat`) ou pour la ligne qui s'achète d'un clic. */
+export function marche(o: Marche) {
   const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDit(refusDuMontant(o.partie.etat, o.prix, 'compagnie')));
-  const prix = [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit');
-  return offreDAchat({ verbe: o.verbe, prix, commande: o.commande, refus, icone: o.icone });
+  return { refus, prix: [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit') };
 }
 

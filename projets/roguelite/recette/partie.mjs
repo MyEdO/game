@@ -163,7 +163,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   constater(!!auSacVide, 'la colonne d’un héros emmené au sac vide offre ses provisions');
   if (auSacVide) {
     const provision = `.emporte [data-a="provision"][data-id="${auSacVide}"]`;
-    const prix = enSous((await p.textContent(provision)).split('·')[1]);
+    const prix = enSous(await p.textContent(`${provision} > em.chiffres`));
     const orAvantProvision = await or();
     await p.click(provision);
     const sac = await p.$eval(provision, (x) => x.closest('.emporte').querySelectorAll('.cases-sac .case-objet').length);

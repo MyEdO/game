@@ -97,11 +97,9 @@
 .chapelle .porteur .rang { flex-direction: column; align-items: stretch; }
 .etal:has(> .remedes) { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.7fr); }
 .remedes { align-items: stretch; text-align: left; }
-.provisions { display: grid; gap: 3px; }
 
 /* le départ */
-.emporte { align-items: stretch; text-align: left; gap: 8px; }
-.emporte .cases-sac { min-height: 62px; }
+.emporte { align-items: stretch; text-align: left; gap: 6px; }
 .au-combat { display: grid; gap: 6px; }
 .choix-au-combat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .choix-au-combat .rub { margin-right: auto; }
@@ -153,6 +151,5 @@
   .etal.ample .vignette-carte > .medaillon { transform: scale(.8); }
   .etal.ample .mesures { gap: 4px 10px; }
   .etal.ample .mesure b { font-size: 22px; line-height: 26px; }
-  .emporte .cases-sac { min-height: 0; }
   .au-combat, .choix-au-combat { gap: 3px; }
 }

@@ -18,7 +18,7 @@ import {
 import { type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
-  achat, sejours, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
+  achat, marche, sejours, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
   iconeDArme, iconeDeProvision, portraitDeHeros, voieLisible,
 } from './pieces';
 
@@ -193,7 +193,7 @@ function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Articl
   const refus = J.sejourDit(h);
   return provisionsEnVente(vente.map((a) => ({
     nom: a.label, icone: iconeDeProvision(a.id), apercu: apercuDuRenvoyable(renvoyable('trappings', a.id, a.label, e.etat.catalogue), e.etat.catalogue),
-    acheter: achat({ verbe: 'Acheter', prix: a.prix, partie: e, ...gesteDuService({ action: 'provision', id: h.c.id, cle: a.id }), refus }),
+    porteur: h.c.id, cle: a.id, ...marche({ prix: a.prix, partie: e, refus }),
   })));
 }
 

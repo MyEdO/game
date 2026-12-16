@@ -135,9 +135,14 @@ export function carteDArticle(o: Article) {
   return `<article class="carte-service article"><header><span class="boite-objet">${picto(icone(o.icone), 26)}</span><span class="nom-propre petit gothique">${esc(o.nom)}</span></header><div class="mesures">${mesuresDesObjets(o.mesures)}</div><div class="traits">${mains}${defaut}${o.qualites}${poids}</div>${o.acheter}</article>`;
 }
 
-interface Provision { nom: string; icone: string; apercu?: ApercuDAventure; acheter: string }
+interface Provision { nom: string; icone: string; apercu?: ApercuDAventure; prix: string; porteur: string; cle: string; refus?: string | null }
+/** Le comptoir : la ligne s'achète d'un clic, son prix au bout ; refusée, elle dit pourquoi au survol et ne se presse pas. */
 export function provisionsEnVente(vente: Provision[]) {
-  return vente.length ? `<div class="provisions defile">${vente.map((a) => ligneDeListe({ marque: picto(icone(a.icone), 20), nom: esc(a.nom), apercu: a.apercu, fin: a.acheter })).join('')}</div>` : '';
+  return vente.length ? `<div class="provisions defile">${vente.map((a) => ligneDeListe({
+    marque: picto(icone(a.icone), 20), nom: esc(a.nom), apercu: a.apercu, refus: a.refus ?? undefined,
+    attrs: a.refus ? '' : gesteDuService({ action: 'provision', id: a.porteur, cle: a.cle }).attrs,
+    fin: `<em class="chiffres">${esc(a.prix)}</em>`,
+  })).join('')}</div>` : '';
 }
 
 export const offreFermee = (verbe: string, refus: string, nombre: number) =>
