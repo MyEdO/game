@@ -23,6 +23,7 @@ import {
   membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
+  porteurDuFlow,
   type EtatDesCompagnies,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
@@ -94,10 +95,11 @@ export const refusDesPorteurs = (porteurs: readonly Combatant[], montant: Money)
   bourseCouvre(porteurs, montant) ? null : { motif: 'bourseInsuffisante', cout: montant };
 
 /** La cotisation que le `payeur` d'un prix sollicite (`porteursDeLaCotisation`) ; `payeurId` : le héros qui paie un prix
- *  `heros`. MyEdO/game#5468 */
-function cotisationDuPrix(payeur: Prix['payeur'], payeurId: string | undefined): Cotisation | undefined {
+ *  `heros`, et dont la compagnie (`porteurDuFlow`) paie un prix `groupe` ou `compagnie`. MyEdO/game#5468 ;
+ *  MyEdO/game#7105 */
+function cotisationDuPrix(s: EtatDesCompagnies, payeur: Prix['payeur'], payeurId: string | undefined): Cotisation | undefined {
   if (payeur === 'heros') return { heros: payeurId };
-  return payeur === 'compagnie' ? payeur : undefined;
+  return porteurDuFlow(s, payeurId) ?? (payeur === 'compagnie' ? payeur : undefined);
 }
 
 /** Pourquoi `montant` ne se paie pas : aucun héros ne porte la cotisation d'un seul héros, ou les bourses de ses
@@ -132,7 +134,7 @@ export interface PrixResolu { montant: Money; objets: readonly ObjetsDuPrix[]; f
  *  (`refusDuPrix`) ; un montant de l'Entreprise du héros qui paie se lit sur elle (`montantDeLEntreprise`).
  *  MyEdO/game#5468 ; ADE3 09 l.39 ; ADE3 10 l.31 */
 export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | undefined): PrixResolu {
-  const cotisation = cotisationDuPrix(prix.payeur, payeurId);
+  const cotisation = cotisationDuPrix(s, prix.payeur, payeurId);
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation)[0]
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
@@ -178,10 +180,10 @@ export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: Source
 export type MetaDuPrix = { prixDuChoix?: number; objetsDuChoix?: readonly ObjetsDuPrix[]; fretDuChoix?: readonly FretDuPrix[]; payeurDuChoix?: Prix['payeur'] };
 export const metaDuPrix = (prix: PrixResolu): MetaDuPrix =>
   ({ prixDuChoix: toBrass(prix.montant), ...(prix.objets.length ? { objetsDuChoix: prix.objets } : {}), ...(prix.fret.length ? { fretDuChoix: prix.fret } : {}), payeurDuChoix: prix.payeur });
-/** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` pour un payeur `heros`. */
-export const prixDeLEtape = (meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
+/** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` (`cotisationDuPrix`). */
+export const prixDeLEtape = (s: EtatDesCompagnies, meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
   meta?.prixDuChoix !== undefined && meta.payeurDuChoix
-    ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], fret: meta.fretDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(meta.payeurDuChoix, deciseurId) }
+    ? { montant: fromBrass(meta.prixDuChoix), objets: meta.objetsDuChoix ?? [], fret: meta.fretDuChoix ?? [], payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(s, meta.payeurDuChoix, deciseurId) }
     : undefined;
 
 /** La bourse de la compagnie `id` : la somme des bourses de son effectif (`effectifDeLaCompagnie`), une vue, jamais une
@@ -370,8 +372,8 @@ export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: numb
  *  inventaires des héros, dans l'ORDRE du groupe, chacun jusqu'à son stock, TOUT ou RIEN : un stock court refuse, sans
  *  AUCUNE mutation. Rend ce que le journal en dit : le refus, l'objet nommé par la campagne (`objetDuNarratif`), ou le
  *  fait de possession de chaque payeur, sous `source`. */
-export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, source: SourceDuFait | undefined, portee?: PorteeDeCotisation): (string | EntreeDuJournal)[] {
-  const porteurs = porteursDeLaCotisation(get(), portee);
+export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number, source: SourceDuFait | undefined, cotisation?: Cotisation): (string | EntreeDuJournal)[] {
+  const porteurs = porteursDeLaCotisation(get(), cotisation);
   const refus = refusDesObjets(get(), porteurs, objet, nombre);
   return refus ? [refus] : prendreLesObjets(get, set, porteurs, objet, nombre, source);
 }
@@ -407,19 +409,19 @@ function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], ob
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (op `money` à `groupe`, négative) — GLOUTON PLAFONNÉ, miroir de
  *  `payFromGroup` mais jamais tout-ou-rien : une perte supérieure au total du groupe vide TOUTES les
  *  bourses (jusqu'à 0) au lieu d'être esquivée. Prend `min(cost, total)`, dans l'ORDRE du groupe. */
-export function drainGroup(get: Get, set: Set, cost: Money, portee?: PorteeDeCotisation): Record<string, Money> {
-  const debits = debitsDesPorteurs(porteursDeLaCotisation(get(), portee), toBrass(cost));
+export function drainGroup(get: Get, set: Set, cost: Money, cotisation?: Cotisation): Record<string, Money> {
+  const debits = debitsDesPorteurs(porteursDeLaCotisation(get(), cotisation), toBrass(cost));
   return Object.keys(debits).length && payWithAllocation(get, set, { debits, motif: 'perte' }) ? debits : {};
 }
 
 /** MOUVEMENT de la BOURSE DU GROUPE de `brass` sous de cuivre, sans bénéficiaire unique : un gain se répartit
  *  par tête (`distributeCredit`), une perte se draine (`drainGroup`, plafonnée). Couture unique de l'op `money` à
  *  `groupe`. */
-export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, portee?: PorteeDeCotisation): Record<string, Money> {
-  if (brass < 0) return drainGroup(get, set, fromBrass(-brass), portee);
+export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, cotisation?: Cotisation): Record<string, Money> {
+  if (brass < 0) return drainGroup(get, set, fromBrass(-brass), cotisation);
   if (!(brass > 0)) return {};
   const montant = fromBrass(brass);
-  const parts = perHead(porteursDeLaCotisation(get(), portee), montant);
+  const parts = perHead(porteursDeLaCotisation(get(), cotisation), montant);
   const credits = Object.fromEntries(Object.entries(parts).filter(([, part]) => toBrass(part) > 0));
   distributeCredit(get, set, montant, credits);
   return credits;

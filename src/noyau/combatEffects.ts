@@ -7,7 +7,7 @@ import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
 import { cibleDeFeuilleSchema, type PorteeDeCotisation, type SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { memeCleDObjectif, objectifsDeLaPartie, type EtatDeJeu, type Jeu, type Objective, type PorteurDObjectif } from './etat';
+import { memeCleDObjectif, type EtatDeJeu, type Jeu, type Objective, type PorteurDObjectif } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { crochetDuSol } from './objetsAuSol';
 import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
@@ -1298,10 +1298,12 @@ const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
 /** MDG 15 l.245-247 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
 function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
+  const cotisation = porteurDuFlow(env.get(), env.porteurId);
   const { reste, lignes } = jouerLesOpsDuMonde(env.get, env.set, e.ops, {
     label: e.label ?? env.label, rng,
-    referent: (o) => referentDeScene(env.get(), porteeDeLOpDuMonde(o)),
+    referent: (o) => (cotisation && porteursDeLaCotisation(env.get(), cotisation).find((h) => !h.dead)) ?? referentDeScene(env.get(), porteeDeLOpDuMonde(o)),
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
+    ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
   });
   for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
@@ -1548,7 +1550,7 @@ export function previsualiserLeTest(
   const cat = catalogueDu(s);
   if (test.crewTestType || reactionAuStatutActive(statutDuTest(test), cat)) return undefined;
   const cc = conditionCtxDe(s);
-  const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s, test, cc, cat), cat);
+  const candidats = preparerLeTestDeScene(s, test, cc, testeursAdmis(s.party, test, cc, cat), cat);
   if (!candidats) return undefined;
   const candidat = composerLeJet(candidats.candidats, participants, (id) => groupeEnJeu(s).find((c) => c.id === id));
   if ('refus' in candidat) return undefined;
@@ -1681,16 +1683,19 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   };
   const lie = lierLaSuite(get, set, { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuTest }); // #2097
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
+  // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences, sous le
+  // contexte de la compagnie de sa place (`conditionCtxDe`), ses drapeaux compris ; ses Tests aussi. MyEdO/game#7012 ;
+  // MyEdO/game#7105
+  const ccDuFlow = (): ConditionCtx => {
+    const s = get();
+    const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
+    return place ? ccDuHeros(s, place) : condCtx(get);
+  };
+  /** Le groupe du Flow (`EffectEnv.targets`) : celui de la compagnie de son porteur. MyEdO/game#7105 */
+  const groupeDuFlow = () => makeEffectEnv(get, set, sl, label, porteur).targets('groupe');
   return executerFlow<Effect, SignalDeSuite>(lie.flow, {
     // Le DR et la Maladresse du Test dont ce Flow est la branche se lisent aux Conditions (`slThreshold`, `maladresse`).
-    // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences, sous le
-    // contexte de la compagnie de sa place (`conditionCtxDe`), ses drapeaux compris. MyEdO/game#7012
-    conditions: () => {
-      const s = get();
-      const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
-      const cc = place ? ccDuHeros(s, place) : condCtx(get);
-      return { ...cc, ...(sl !== undefined ? { sl } : {}), ...(maladresse ? { maladresse } : {}) };
-    },
+    conditions: () => ({ ...ccDuFlow(), ...(sl !== undefined ? { sl } : {}), ...(maladresse ? { maladresse } : {}) }),
     avantDecision: vidange,
     feuille: (node, reste) => {
       // Les VOLONTAIRES décident avant la feuille : même patron que le `choix` ci-dessous.
@@ -1699,7 +1704,10 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const differe = vidange(node, reste);
         if (differe) return differe;
         const after = reste();
-        return ouvrir(() => demanderLesVolontaires(get, set, effectTargets(get(), 'groupe'), volontaires, { choiceYes: { kind: 'effet', effet: node.effet } }, label, undefined, sl, maladresse), after, after);
+        return ouvrir(() => demanderLesVolontaires(get, set, groupeDuFlow(), volontaires, {
+          choiceYes: { kind: 'effet', effet: node.effet },
+          ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+        }, label, undefined, sl, maladresse), after, after);
       }
       batch.push(node.effet);
       return undefined;
@@ -1711,10 +1719,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         return ouvrir(() => ouvrirLeTestDEquipage(get, set, node, label, sl), after, { kind: 'sequence', etapes: [node.echec, after] });
       }
       // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
-      if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, sl), after, after);
-      // Test non joué ou personne ne peut tenter → on reprend directement la continuation.
-      const cc = condCtx(get);
-      const parmi = testeursAdmis(get(), node.test, cc, get().catalogue);
+      if (node.test.chacun) return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, ccDuFlow(), groupeDuFlow(), sl, porteur), after, after);
+      // Test non joué ou personne ne peut tenter → on reprend directement la continuation. La `gate` et le `testeur`
+      // d'un Flow porté se jugent sur son porteur seul.
+      const cc = ccDuFlow();
+      const porteurEnJeu = porteur !== undefined ? membreParId(get(), porteur.heroId) : undefined;
+      const parmi = testeursAdmis(porteur === undefined ? get().party : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
       if (porteur !== undefined && parmi && !parmi.includes(porteur.heroId)) return after;
       const qui = porteur !== undefined ? { actorId: porteur.heroId, porteur } : parmi ? { parmi } : undefined;
       return ouvrir(() => openSkillTest(get, set, node.test, cc, node.reussite, node.echec, qui), after, after);
@@ -1776,18 +1786,16 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
 }
 
 /**
- * Ouvre le Test d'un nœud `test` que chaque héros fait (`chacun`) : une bande (`openBand`) d'une rangée par héros du groupe
- * engagé (`groupeEnJeu`) qu'admet la `gate`, chacune à la Difficulté que sa décision lui donne, d'agrégat `tous` ; son
- * applier `testDeChacun` joue la branche du verdict, porteuse de la suite (`differeLaSuite`). `false` : personne ne
- * peut tenter. EDOC 08 l.227
+ * Ouvre le Test d'un nœud `test` que chaque héros fait (`chacun`) : une bande (`openBand`) d'une rangée par héros du
+ * `groupe` du Flow qu'admet la `gate`, sous le contexte `cc` du Flow, chacune à la Difficulté que sa décision lui donne,
+ * d'agrégat `tous` ; son applier `testDeChacun` joue la branche du verdict sous le `porteur` du Flow, porteuse de la
+ * suite (`differeLaSuite`). `false` : personne ne peut tenter. EDOC 08 l.227 ; MyEdO/game#7105
  */
-function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, sl?: number): boolean {
-  const s = get();
-  const cat = s.catalogue;
-  const cc = condCtx(get);
-  const parmi = testeursAdmis(s, node.test, cc, cat);
+function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], sl?: number, porteur?: PorteurDuFlow): boolean {
+  const cat = get().catalogue;
+  const parmi = testeursAdmis(groupe, node.test, cc, cat);
   const pont = activeSeaPrecipitation(get);
-  const porteurs = groupeEnJeu(s).filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
+  const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, catalogue: cat });
     return decision.joue ? [{ actor, difficulty: decision.difficulty, ligne: { test: { ...decision.sujet, sense: node.test.sense, modificateurs: node.test.modificateurs }, pont, ...surLeDRDuJeteur(node.test) } }] : [];
   });
@@ -1797,17 +1805,20 @@ function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 
     aggregate: 'tous', difficulty: resoudreFlowTest(node.test, { cc, catalogue: cat }).difficulty, porteurs,
     ...(node.test.stake ? { stake: node.test.stake } : {}),
     ...(node.test.requireSL ? { requireSL: node.test.requireSL } : {}),
-    meta: { differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}) },
+    meta: {
+      differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}),
+      ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
+    },
     title: label, purpose: 'test',
   });
   return true;
 }
 
-/** Les héros vivants qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
-function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx, cat: Catalogue): string[] | undefined {
+/** Les héros vivants de `heros` qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
+function testeursAdmis(heros: readonly Combatant[], test: FlowTest, cc: ConditionCtx, cat: Catalogue): string[] | undefined {
   // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
   if (!test.gate && !test.testeur) return undefined;
-  return s.party.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
+  return heros.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
     && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h, cat), catalogue: cat }).joue).map((h) => h.id);
 }
 
@@ -1817,10 +1828,10 @@ export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): Con
 }
 
 /** Le contexte de Condition du héros de la place `place`, jugé sur lui seul (`ccDuTesteur`) sous le contexte de la
- *  compagnie de sa place (`compagnieDeLaPlace`) : le Flow qu'il porte, l'étape d'Ambition qu'il porte. MyEdO/game#7012 ;
- *  MyEdO/game#7019 */
-function ccDuHeros(s: EtatDeJeu & CatalogueDeLaPartie, place: PlaceDuHeros): ConditionCtx {
-  return ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, s.catalogue);
+ *  compagnie de sa place (`compagnieDeLaPlace`) : le Flow qu'il porte, l'étape d'Ambition qu'il porte, l'offre qu'il
+ *  prend. MyEdO/game#7012 ; MyEdO/game#7019 ; MyEdO/game#7105 */
+export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: PlaceDuHeros): ConditionCtx {
+  return ccDuTesteur(conditionCtxDe(s, compagnieDeLaPlace(s, place)), place.heros, catalogueDu(s));
 }
 
 /**
@@ -1898,7 +1909,11 @@ function makeEffectEnv(get: Get, set: SetFn, sl?: number, label?: string, porteu
     ...(porteur?.source !== undefined ? { source: porteur.source } : {}),
     ...(porteur !== undefined ? { porteurId: porteur.heroId } : {}),
     pushReveal: (entry) => pushReveal(set, entry),
-    targets: (on, heroId) => effectTargets(get(), on, heroId ?? porteur?.heroId),
+    // Le groupe d'un Flow porté par une compagnie de l'IA est son effectif vivant. MyEdO/game#7105
+    targets: (on, heroId) => {
+      const cotisation = on === 'groupe' ? porteurDuFlow(get(), porteur?.heroId) : undefined;
+      return cotisation ? porteursDeLaCotisation(get(), cotisation).filter((h) => !h.dead) : effectTargets(get(), on, heroId ?? porteur?.heroId);
+    },
     hero: (heroId, pick) => choisirHeros(get(), heroId, pick),
     mutateHero: (heroId, mutate, pick) => {
       const chosen = choisirHeros(get(), heroId, pick);
@@ -2023,11 +2038,12 @@ const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.
 /** Un effet sur le héros `heroId` (`choisirHeros`, celui que lit son `apply`) ne fait rien sans lui : son refus. PUR. */
 const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
 
-/** Les cibles des ops `e`, le héros `heroId` pour `heros` ; la compagnie se choisit explicitement pour un effet hors
- *  scène ; `porteurs`, hors rencontre, les porteurs du groupe (`porteursDuGroupe`). MyEdO/game#5251 ; Lustria 87 l.51 */
-function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: EffectOp, heroId = e.heroId): Combatant[] {
+/** Les cibles des ops `e`, le héros `heroId` pour `heros`, sinon celles du Flow (`cibles`, `EffectEnv.targets`) ; la
+ *  compagnie se choisit explicitement pour un effet hors scène ; `porteurs`, hors rencontre, les porteurs du groupe
+ *  (`porteursDuGroupe`). MyEdO/game#5251 ; Lustria 87 l.51 ; MyEdO/game#7105 */
+function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: EffectOp, heroId: string | undefined, cibles: EffectEnv['targets']): Combatant[] {
   if (on === 'porteurs') return porteursDuGroupe(s).filter((c) => !c.dead);
-  if (e.portee === undefined || s.battle) return effectTargets(s, on, heroId);
+  if (e.portee === undefined || s.battle) return cibles(on, heroId);
   const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
   if (on === 'groupe') return vivants;
   const id = heroId ?? vivants[0]?.id;
@@ -2045,7 +2061,7 @@ function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp): string
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role, undefined, catalogueDu(s)) });
-  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e)) : null;
+  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => effectTargets(s, o, h))) : null;
 }
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
@@ -2370,9 +2386,9 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'clearObjective' }),
     refusDOuverture: sansRefus,
     apply: (e, env) => {
-      const { id } = e;
-      const pile = env.get().objectives;
-      solderLesObjectifs(env.get, env.set, id ? pile.filter((o) => memeCleDObjectif(o, { id })) : objectifsDeLaPartie(pile));
+      // Les objectifs du porteur du Flow (`porteurDuFlow`), comme `setObjective`. MyEdO/game#7105
+      const porteur = porteurDuFlow(env.get(), env.porteurId);
+      solderLesObjectifs(env.get, env.set, env.get().objectives.filter((o) => memeCleDObjectif(o, { id: e.id ?? o.id, porteur })));
     },
   },
   setLight: {
@@ -2611,7 +2627,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           return;
         }
         targets = [tire.heros];
-      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId);
+      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId, env.targets);
       if (!targets.length) {
         if (typeof on === 'object') env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'roleSansTitulaire', role: on.role.id }));
         return;
@@ -3551,7 +3567,7 @@ export const TABLES = {
     choixDeFlux: (get, set, step) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
       const porteur = step.meta?.flowPorteur;
-      const prix = step.chosen === 'oui' ? prixDeLEtape(step.meta, porteur ?? step.actorId) : undefined;
+      const prix = step.chosen === 'oui' ? prixDeLEtape(get(), step.meta, porteur ?? step.actorId) : undefined;
       const refus = prix ? payerLePrix(get, set, prix, { libelle: dataLabel(step.meta?.flowLabel ?? step.label) }) : null;
       if (refus) refuserGeste(get, set, refus);
       const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
@@ -3563,7 +3579,8 @@ export const TABLES = {
     testDeChacun: (get, set, step) => {
       if (!step.result) return;
       const branche = (auDRRequis(step.result, step.requireSL ?? 0) ? step.meta?.onSuccess : step.meta?.onFail) ?? EMPTY_FLOW;
-      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl));
+      const porteur = step.meta?.flowPorteur;
+      jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined));
       return { applique: [] };
     },
     /** Réponse d'un votant à la question de `demanderLesVolontaires` : la dernière étape de la série joue la feuille
