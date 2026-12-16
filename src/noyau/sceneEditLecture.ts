@@ -54,7 +54,7 @@ import {
 } from '../data/schemas/grammaire/decor';
 import { NATURE_DES_MOTIFS } from '../data/schemas/motifs';
 import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
-import { repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
+import { ambitionSchema, etapeDAmbitionSchema, repereDIdentiteSchema, valeurDIdentiteSchema } from '../data/schemas/grammaire/campagne';
 import {
   affaireSchema,
   CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE,
@@ -69,6 +69,7 @@ import {
   valeurDEtatSchema,
   type EcartDeFiche,
   type EtatNarratif,
+  type Ambition,
   type Indice,
   type NarratifBlock,
   type PresetPnj,
@@ -77,6 +78,7 @@ import { identiteDe, libelleDeLigne } from './narratifEdit';
 import {
   IDENTITE,
   REPERES,
+  ETAPES,
   STADES,
   VALEURS_D_ETAT,
   idFrais,
@@ -1266,6 +1268,19 @@ function choixDeLIndice(indice: Indice, chemin: readonly Segment[], { projet: { 
     .map((i) => ({ valeur: i.id, libelle: i.titre || i.id, refus: null }));
 }
 
+/** Les champs qu'offre le formulaire d'une Ambition : chacun de son schéma hors de son identifiant et de ses étapes, et
+ *  ceux de ses étapes (`champsDesElements`). MyEdO/game#7019 */
+const champsDeLAmbition = (ambition: Ambition): CheminsOfferts =>
+  [...champsSauf(ambitionSchema, ['id', 'etapes']), ...champsDesElements(ETAPES, etapeDAmbitionSchema, ambition.etapes)];
+
+/** Le choix que le contexte de l'Ambition `ambition`, dans le cadre `cadre`, pose au rang qui suit sa dernière étape :
+ *  l'étape neuve, d'identifiant frais parmi les étapes de toutes les Ambitions du narratif (`idFrais`), soldée toujours.
+ *  MyEdO/game#7019 */
+function choixDeLAmbition(ambition: Ambition, chemin: readonly Segment[], { projet: { narratif } }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  if (!auRangNeuf(chemin, ETAPES, ambition.etapes.length)) return undefined;
+  return poseNeuf({ id: idFrais('etape', ambition.etapes, narratif.ambitions.flatMap((a) => a.etapes)), desc: t('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } });
+}
+
 /** Les champs d'une valeur d'une ligne d'identité, hors de son repère, que posent la couverture de l'identité
  *  (`etatCouvert`) et le renommage du repère (`renommeAuProjet`). */
 const CHAMPS_DE_LA_VALEUR_D_IDENTITE = champsSauf(valeurDIdentiteSchema, ['repere']);
@@ -1349,6 +1364,7 @@ const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<Formula
   presetsPnj: { schema: presetPnjSchema, champs: () => champsSauf(presetPnjSchema, ['id']), choix: choixDuPreset },
   documents: { schema: documentNarratifSchema, champs: () => champsSauf(documentNarratifSchema, ['id']) },
   etats: { schema: etatNarratifSchema, champs: champsDeLEtat, retraits: retraitsDeLEtat, choix: choixDeLEtat },
+  ambitions: { schema: ambitionSchema, champs: champsDeLAmbition, choix: choixDeLAmbition },
   objets: {
     schema: trappingEntree,
     champs: () => champsSauf(trappingEntree, ['id', 'type', ...CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE]),

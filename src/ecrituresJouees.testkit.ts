@@ -818,7 +818,7 @@ function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionD
 }
 
 /** Les registres du narratif, chacun ajouté à la zone Logique et joué à son inspecteur. */
-const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats'] as const;
+const REGISTRES = ['affaires', 'documents', 'presetsPnj', 'indices', 'etats', 'ambitions'] as const;
 
 /** Les choix d'union d'un PNJ et d'un objet du narratif, chacun joué variante par variante (`jouerLesVariantes`) après
  *  les boutons qui l'offrent : l'option d'un profil (« swap »), la forme d'une dotation de lot, la portée d'une arme et

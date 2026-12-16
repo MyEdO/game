@@ -33,6 +33,7 @@ const ENTREE_DE: { readonly [K in CleDeRegistreNarratif]: (id: string) => Jouet 
   objets: (id) => objetDeCampagne({ id }, CAT),
   documents: (id) => ({ id, titre: 'Un document', prose: 'Un texte.' }),
   etats: (id) => ({ id, label: 'Un état', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' }, forme: { kind: 'heros' } }),
+  ambitions: (id) => ({ id, desc: 'Une Ambition.', etapes: [{ id: `${id}-etape`, desc: 'Une étape.', quand: { kind: 'flag', expr: 'fait' } }] }),
 };
 
 /** Narratif portant l'affaire socle (à laquelle un indice se rattache) et `over`. */
