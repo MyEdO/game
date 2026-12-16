@@ -47,9 +47,6 @@
 .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
 .faits.quatre{grid-template-columns:repeat(4,auto);justify-content:space-between}
 .faits.pied{margin-top:auto}
-.attributs{display:flex;gap:5px;margin-top:2px}
-.pills{display:flex;flex-wrap:wrap;gap:5px}
-.pills>.etiquette{position:relative}
 
 /* ───────── l'identité : création achevée, fiche, progression ───────── */
 .ident .tete{display:flex;gap:14px}

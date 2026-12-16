@@ -14,7 +14,6 @@ import { routeDeVoyage } from '../kit/route';
 import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { tracerLaFrise } from '../kit/etapes';
-import { plierLesLignes } from '../kit/listes';
 import { segments } from '../kit/saisies';
 import { menuDePartie } from '../kit/menuDePartie';
 import { glose, rubrique } from '../kit/textes';
@@ -169,7 +168,6 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       vue.innerHTML = monterLeGabarit('compendium', zones, dessins, codex.tenue);
       defiles().forEach((e, k) => { if (e) e.scrollTop = hauts[k]; });
       vue.querySelector('[data-piece="liste-du-compendium"] .choisie')?.scrollIntoView({ block: 'nearest' });
-      vue.querySelectorAll('[data-piece="index-du-compendium"], [data-piece="fiche-du-compendium"]').forEach(plierLesLignes);
       taille?.observe(vue.querySelector('.ecran-plein')!);
       return poserLaVue(vue, 720);
     }
@@ -178,7 +176,6 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);
-      plierLesLignes(vue);
       return tracerLaFrise(vue);
     }
     if (v.type !== 'onglets') {

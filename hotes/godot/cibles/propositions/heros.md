@@ -83,7 +83,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `sources/heros/heros.js`, par l'id de donnée). La figure se pose au rang de la page (0,4) : accord de Clément du
   2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133).
 - Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 03 l.36, `src/engine/creation.ts:53`), les vingt signes
-  en deux colonnes, la page du signe sous un ciel nocturne (`src/data/stars.json`).
+  sur une colonne qui défile, chacun à sa plage au d100, la page du signe sous un ciel nocturne (`src/data/stars.json`).
 - L'Étoile du Sorcier est le vingtième signe ; ses quatre variantes (Sixième sens, Seconde vue, Magie mineure,
   Sorcier !) sont en pastilles au pied avec leur rang au d10, et un second sceau « Variante au d10 » reste vide tant
   qu'un autre signe est tiré (`src/data/stars.json`, ids `l-etoile-du-sorcier-*`, champ `sub`).

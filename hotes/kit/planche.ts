@@ -53,7 +53,7 @@ import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from 
 import { lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
 import { bourse, carte, carteIllustree, cartouche, choixDesRegles, rang, rangeeDeBourses } from './figures';
-import { filet, ligneDeListe, puce, separateur } from './listes';
+import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue, prose } from './pages';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
@@ -221,6 +221,9 @@ const titres = (fond: 'bois' | 'parchemin') => feuille(`Titres et textes · ${fo
 const listes = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Listes · ${fond}`, fond,
   suite(piece('etiquette({ texte })', etiquette({ texte: 'Orc a peur' })), ...(['or', 'cire', 'fer'] as const).map((t) => piece(`{ teinte: '${t}' }`, etiquette({ texte: 'Hôte', teinte: t }))),
     piece("{ variante: 'pastille' }", etiquette({ texte: 'Initiative', variante: 'pastille' })), piece("{ variante: 'compte', teinte: 'or' }", etiquette({ texte: '100 PX', variante: 'compte', teinte: 'or' })), piece('{ texte, valeur }', etiquette({ texte: 'Hache', variante: 'compte', valeur: 2 }))),
+  suite(piece("mention({ genre: 'talent', nom, apercu })", mention({ genre: 'talent', nom: 'Sixième sens', apercu: { nom: 'Sixième sens', nature: 'Talent', texte: 'Le texte du livre, au survol.' } })),
+    piece('{ rang }', mention({ genre: 'trait', nom: 'Protectrice', rang: 2 })), piece("{ genre: 'caracteristique', rang }", mention({ genre: 'caracteristique', nom: 'CC', rang: '+5' })), piece('{ malus }', mention({ genre: 'caracteristique', nom: 'CC', rang: '−3', malus: true })),
+    piece("{ genre: 'etat', rang }", mention({ genre: 'etat', nom: 'À Terre', rang: 1 })), piece('{ choisie }', mention({ genre: 'talent', nom: 'Seconde vue', choisie: true })), piece('{ refus }', mention({ genre: 'sort', nom: 'Dard', refus: 'Déjà connu' }))),
   suite(piece('ligneDeListe({ marque: puce(), nom, fin })', large(260, ligneDeListe({ marque: puce(), nom: 'Apothicaire', fin: etiquette({ texte: '100 PX', variante: 'compte' }) }))),
     piece('{ precision, apercu }', large(260, ligneDeListe({ marque: puce(), nom: 'Garder les jets', precision: 'Intelligence · Ténacité', apercu: { nom: 'Garder les jets', nature: 'Talent', texte: 'Le texte du livre, au survol.' } })))),
   suite(piece('{ marque: puce(fait), choisie }', large(260, ligneDeListe({ marque: puce(D.fait), nom: 'Lettrés', choisie: true }))),

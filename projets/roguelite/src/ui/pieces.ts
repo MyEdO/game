@@ -138,7 +138,7 @@ export function encombrementDe(c: Combatant) {
 /** Les séquelles en étiquettes : une par nature (×N si plusieurs) et son issue (`sequellesDe`) ; le texte du livre au survol. */
 export function etiquettesDeSequelles(c: Combatant) {
   return marquesDuMembre('sequelles', sequellesDe(c).map((g) => ({
-    libelle: `${g.label}${g.n > 1 ? ` ×${g.n}` : ''} · ${g.issue}`, permanente: g.permanente,
+    libelle: `${g.label}${g.n > 1 ? ` ×${g.n}` : ''} · ${g.issue}`,
     apercu: { nom: g.label, nature: `Séquelle · ${g.issue}`, texte: g.desc },
   })));
 }
@@ -149,11 +149,11 @@ export function etiquettesDeSouillure(c: Combatant, cat: Catalogue) {
   const s = souillure(c);
   const points = `${s.points} / ${s.seuil}`;
   return marquesDuMembre('souillure', [
-    { libelle: `Corruption ${points}`, permanente: s.points > s.seuil, apercu: { nom: 'Corruption', nature: points } },
-    ...s.mutations.map((nom) => ({ libelle: nom, permanente: true, apercu: { nom, nature: 'Mutation' } })),
+    { libelle: `Corruption ${points}`, depasse: s.points > s.seuil, apercu: { nom: 'Corruption', nature: points } },
+    ...s.mutations.map((nom) => ({ libelle: nom, genre: 'mutation' as const, apercu: { nom, nature: 'Mutation' } })),
     ...maladies(c).map((d) => {
       const phase = `${d.declaree ? 'déclarée' : 'incubation'} · ${d.jours} j`;
-      return { libelle: `${d.label} · ${phase}`, apercu: apercuDuRenvoyable(renvoyable('maladies', d.id, d.label, cat), cat, `${phase} · ${d.symptomes.join(', ')}`) };
+      return { libelle: `${d.label} · ${phase}`, genre: 'maladie' as const, apercu: apercuDuRenvoyable(renvoyable('maladies', d.id, d.label, cat), cat, `${phase} · ${d.symptomes.join(', ')}`) };
     }),
   ]);
 }
@@ -202,14 +202,18 @@ const dit = (prix: number | Money): string => (typeof prix === 'number' ? (prix 
 /** Un prix dit au joueur (`dit`), « gratuit » s'il est nul. */
 export const ditLePrix = (prix: number | Money): string => dit(prix) || t('prix.gratuit');
 
-/** Le geste d'achat, seule forme d'un prix : une plaque « verbe · prix », le prix en PX (un nombre, contre les PX
+/** Le geste d'achat : une plaque « verbe · prix », le prix en PX (un nombre, contre les PX
  *  `avoir`) ou en monnaie (contre les bourses de la compagnie de la `partie`, `refusDuMontant`, écrit par
  *  `formatMoney`). Faute de quoi payer, ou sur un `refus`,
  *  elle est fermée et dit pourquoi au survol ; un prix nul sans `suite` se dit « gratuit ». `suite` : ce qui s'ajoute au
  *  prix (des trophées, la monnaie d'un plan). */
-export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & Achat) {
+export function achat(o: Marche & Achat) {
+  return offreDAchat({ verbe: o.verbe, ...marche(o), commande: o.commande, icone: o.icone });
+}
+type Marche = ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & Pick<Achat, 'suite' | 'refus'>;
+/** Le prix dit et le refus d'un achat, pour sa plaque (`achat`) ou pour la ligne qui s'achète d'un clic. */
+export function marche(o: Marche) {
   const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDit(refusDuMontant(o.partie.etat, o.prix, 'compagnie')));
-  const prix = [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit');
-  return offreDAchat({ verbe: o.verbe, prix, commande: o.commande, refus, icone: o.icone });
+  return { refus, prix: [dit(o.prix), o.suite].filter(Boolean).join(' · ') || t('prix.gratuit') };
 }
 

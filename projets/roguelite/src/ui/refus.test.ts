@@ -70,6 +70,9 @@ function ecransDeLExpedition(type: J.TypeDeSalle | null): [string, string][] {
   ];
 }
 
+/** Un geste fermé : un contrôle désactivé, ou une ligne refusée, qui ne se presse pas. */
+const FERMES = ':disabled, .ligne-de-liste.refusee';
+
 /** Ce que le survol de `el` montre : la bulle, sinon le pied de l'aperçu. */
 function ditAuSurvol(el: HTMLElement): string {
   el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
@@ -79,7 +82,7 @@ function ditAuSurvol(el: HTMLElement): string {
 
 /** Tout ce qu'un écran dit hors de la raison de ses gestes fermés : son texte, ses bulles et ses aperçus. */
 function ditAilleurs(hote: HTMLElement): string[] {
-  const bulles = [...hote.querySelectorAll<HTMLElement>('[data-bulle]:not(:disabled)')].map((el) => el.dataset.bulle!);
+  const bulles = [...hote.querySelectorAll<HTMLElement>(`[data-bulle]:not(${FERMES})`)].map((el) => el.dataset.bulle!);
   const apercus = [...hote.querySelectorAll<HTMLElement>('[data-apercu]')].map((el) => {
     return texteDeLApercu(el);
   });
@@ -94,16 +97,16 @@ describe('chaque geste fermé dit sa raison une fois, au survol', () => {
     const fermes = new Set<string>();
     for (const [, html] of ecrans) {
       hote.innerHTML = html;
-      for (const el of hote.querySelectorAll<HTMLElement>(':disabled')) fermes.add(el.dataset.primitive ?? el.classList[0]);
+      for (const el of hote.querySelectorAll<HTMLElement>(FERMES)) fermes.add(el.dataset.primitive ?? el.classList[0]);
     }
-    expect([...fermes].sort()).toEqual(['boite-objet', 'carte', 'lien', 'piece-epreuve', 'plaque']);
+    expect([...fermes].sort()).toEqual(['boite-objet', 'carte', 'lien', 'ligneDeListe', 'piece-epreuve', 'plaque']);
   });
 
   it.each(ecrans)('%s', (_, html) => {
     const hote = document.createElement('div');
     document.body.append(hote);
     hote.innerHTML = html;
-    for (const el of hote.querySelectorAll<HTMLElement>(':disabled')) {
+    for (const el of hote.querySelectorAll<HTMLElement>(FERMES)) {
       const raison = el.dataset.bulle;
       const geste = `${el.className} « ${el.textContent?.trim().slice(0, 40)} »`;
       expect(raison, geste).toBeTruthy();

@@ -140,7 +140,8 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(table(avecLeJetDuSigne(soldat(), aVariantes.min, variantes[0].min)).valeurs.map((b) => [b.presse, b.refus])).toEqual(variantes.map((_, k) => [k === 0, null]));
 
     const signe = de<Choix>(d, 'star', 'signe');
-    expect(signe.valeurs.filter((b) => b.page!.elements.length).map((b) => [b.presse, (b.page!.elements[0] as Puce).valeur])).toEqual([[true, `+${XP_STAR_ROLLED} PX`]]);
+    expect(signe.valeurs.flatMap((b) => b.page!.elements.filter((e) => e.id !== 'plage').map((e) => [b.presse, (e as Puce).valeur]))).toEqual([[true, `+${XP_STAR_ROLLED} PX`]]);
+    expect(signe.valeurs.every((b) => b.page!.elements.some((e) => e.id === 'plage'))).toBe(true);
 
     const page = de<Puce>(d, 'star', 'signeChoisi').page!;
     const parId = (id: string) => page.elements.find((e) => e.id === id);
@@ -486,12 +487,13 @@ describe('l’hôte compose la création depuis ses données', () => {
     const niveau = draftLevel(d, 1)!;
     const carriere = entreeDe('careers', 'soldat', catalogueDuProcessus())!;
     const page = de<Puce>(d, 'career', 'carriereChoisie').page!;
-    expect(page.elements.map((e) => e.id)).toEqual(['sous', 'fait/statut', 'fait/dotation', 'profil', 'competences', 'talents',
+    expect(page.elements.map((e) => e.id)).toEqual(['sous', 'fait/statut', 'dotation', 'profil', 'competences', 'talents',
       ...(carriere.desc ?? '').split('\n\n').filter(Boolean).map((_x, k) => `texte/${k}`)]);
     const classe = dataLabel(entreeDe('classes', carriere.class.id, catalogueDuProcessus())!.label);
     expect((page.elements[0] as Ligne).texte).toBe(`${classe} · ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`);
     expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(niveau.status) });
     expect((page.elements[4] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(niveau.skills.map((a) => advancementLabel('skills', a)));
+    expect((page.elements[2] as Entite).elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).apercu?.nom])).toEqual(niveau.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r), 'id' in r ? trappingRefLabel(r) : undefined]));
   });
 
   it('la variante : son tirage dit son verbe ; la choisie ouvre sa page, le Trait facultatif de l’espèce et sa description (LDB 76 l.45)', () => {
