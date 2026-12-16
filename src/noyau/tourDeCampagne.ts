@@ -50,7 +50,7 @@ import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, refusDuTrajet, type DevisDeTrajet } from './travelFlow';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
-import { monoStep, openSequence } from './rollSeam';
+import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
 import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
 import { touchActors } from './combatOrParty';
@@ -1161,7 +1161,7 @@ function resumerLaRencontre(get: Get, set: Set): void {
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
   const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${camp}`, kind: 'escarmoucheDeRencontre',
-    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: t('ecran.bataille.puissance'),
+    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
     difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: camp === 0 ? puissances.allie : puissances.ennemi }, teste: { puissance: true },
   }, cat), camp, 'Test de Puissance de l’escarmouche'));
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });

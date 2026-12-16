@@ -1442,8 +1442,9 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
   } as BuiltCascadeStep;
 }
 
-/** Le libellé de la ligne de jet d'un Test de groupe : ce que teste son testeur. */
-export const libelleDuTeste = (teste: TestDesigne, cat: Catalogue): string => garanti(testSkillLabel(teste, cat), teste.skill?.id ?? teste.characteristic, 'libellé du Test');
+/** Le libellé de la ligne de jet d'un Test : ce qu'il teste, Compétence, Caractéristique ou Puissance (ADE II 08 l.120). */
+export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
+  'puissance' in teste ? t('ecran.bataille.puissance') : garanti(testSkillLabel(teste, cat), teste.skill?.id ?? teste.characteristic, 'libellé du Test');
 
 /** L'étape d'un Test de groupe : le proposé jette, par la porte mono (`monoStep`), et les candidats suivent l'étape.
  *  `undefined` : personne ne peut tenter. */
