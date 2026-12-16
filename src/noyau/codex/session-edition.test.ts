@@ -1,0 +1,74 @@
+/**
+ * LA SESSION DU COMPENDIUM SOUS UNE ÉDITION (#7066) : sous celle de la partie, une entrée d'un autre cœur n'est offerte
+ * nulle part (liste, comptes, recherche, renvois, suivi), l'atelier voit tout ; l'historique des entrées montrées ; le
+ * filtre de l'Index. CRB 116 l.3-35
+ */
+import { describe, expect, it } from 'vitest';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesCompetences } from '../../data/schemas/defs/skills';
+import type { Coeur } from '../../engine/modeleDeProgression';
+import {
+  categorieOfferte,
+  categoriesFiltrees,
+  compendium,
+  entreeMontree,
+  entreesListees,
+  ouvrirLeCompendium,
+  resultatsDeLaRecherche,
+  type GesteDuCompendium,
+  type SessionDuCompendium,
+} from './session';
+
+const source = { book: 'livre-de-test', page: 1 } as const;
+const competence = (id: string, label: string, coeur?: Coeur) =>
+  ({ id, type: 'skills', label, source, acces: 'base', characteristic: 'force', desc: 'Compétence de test.', ...(coeur ? { coeur } : {}) }) as const;
+const CAT = catalogueDeTest({
+  'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source }],
+  [fichierDesCompetences]: [competence('marchandage-4e', 'Marchandage', '4e'), competence('marchandage-5e', 'Marchandage (5e)', '5e'), competence('calibrage', 'Calibrage')],
+});
+
+const jouer = (s: SessionDuCompendium, ...gestes: GesteDuCompendium[]): SessionDuCompendium => gestes.reduce(compendium, s);
+const ouvert = (edition: Coeur | null) => ouvrirLeCompendium(null, [], undefined, CAT, edition);
+const ids = (items: readonly { id: string }[]) => items.map((i) => i.id).sort();
+const renvoisDeLaForce = (s: SessionDuCompendium) =>
+  entreeMontree(jouer(s, { geste: 'suivre', categorie: 'characteristics', id: 'force' }))!.sections!.flatMap((sec) => (sec.inverse ? sec.rows.flatMap((r) => (r.t === 'ref' ? [r.id] : [])) : [])).sort();
+
+describe('le Compendium sous une édition', () => {
+  it('sous la 4e, l’entrée 5e n’est ni listée, ni comptée, ni trouvée, ni renvoyée, ni suivie', () => {
+    const s = ouvert('4e');
+    expect(ids(entreesListees(jouer(s, { geste: 'categorie', categorie: 'skills' })))).toEqual(['calibrage', 'marchandage-4e']);
+    expect(categorieOfferte(s, 'skills')!.entrees.length).toBe(2);
+    expect(resultatsDeLaRecherche(jouer(s, { geste: 'recherche', terme: 'marchandage' })).map((r) => [r.categorie.key, ids(r.entrees)])).toEqual([['skills', ['marchandage-4e']]]);
+    expect(renvoisDeLaForce(s)).toEqual(['calibrage', 'marchandage-4e']);
+    expect(jouer(s, { geste: 'suivre', categorie: 'skills', id: 'marchandage-5e' }).refus).toBe('L’entrée « marchandage-5e » n’est pas dans la catégorie « skills ».');
+  });
+
+  it('sous la 5e, la jumelle 5e seule ; à l’atelier, toutes', () => {
+    expect(ids(entreesListees(jouer(ouvert('5e'), { geste: 'categorie', categorie: 'skills' })))).toEqual(['calibrage', 'marchandage-5e']);
+    expect(ids(entreesListees(jouer(ouvert(null), { geste: 'categorie', categorie: 'skills' })))).toEqual(['calibrage', 'marchandage-4e', 'marchandage-5e']);
+    expect(renvoisDeLaForce(ouvert(null))).toEqual(['calibrage', 'marchandage-4e', 'marchandage-5e']);
+  });
+});
+
+describe('l’historique des entrées montrées', () => {
+  it('Précédent et Suivant reviennent sur les entrées montrées ; une entrée montrée après un retour oublie la suite ; ses bords refusent', () => {
+    const lue = (s: SessionDuCompendium) => [s.categorie, s.montree?.id];
+    const deux = jouer(ouvert(null), { geste: 'suivre', categorie: 'skills', id: 'calibrage' }, { geste: 'suivre', categorie: 'characteristics', id: 'force' });
+    const avant = jouer(deux, { geste: 'precedent' });
+    expect(lue(avant)).toEqual(['skills', 'calibrage']);
+    expect(lue(jouer(avant, { geste: 'suivant' }))).toEqual(['characteristics', 'force']);
+    expect(jouer(avant, { geste: 'precedent' }).refus).toBe('Aucune entrée n’a été montrée avant celle-ci.');
+    expect(jouer(deux, { geste: 'suivant' }).refus).toBe('Aucune entrée n’a été montrée après celle-ci.');
+    const bifurque = jouer(avant, { geste: 'montrer', id: 'marchandage-4e' });
+    expect(bifurque.historique.entrees.map((e) => e.id)).toEqual(['calibrage', 'marchandage-4e']);
+    expect(jouer(bifurque, { geste: 'suivant' }).refus).toBe('Aucune entrée n’a été montrée après celle-ci.');
+  });
+});
+
+describe('le filtre de l’Index', () => {
+  it('filtre les catégories de toutes les familles par leur libellé, par famille ; vide, rien', () => {
+    const filtre = categoriesFiltrees(jouer(ouvert(null), { geste: 'index', terme: 'competen' }));
+    expect(filtre.map((f) => [f.famille, f.categories.map((c) => c.categorie.key)])).toEqual([['competences', ['skills']]]);
+    expect(categoriesFiltrees(ouvert(null))).toEqual([]);
+  });
+});

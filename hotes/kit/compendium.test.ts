@@ -10,27 +10,40 @@ import { compendium, proseARenvois } from './compendium';
 
 const DESSINS: DessinsDeLHote = { icone: () => ({ trace: '<path/>' }), portrait: () => '', fond: () => '', paysage: () => '', motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 } };
 const geste = (g: object) => ({ compendium: g }) as Jeu;
-const suivre = (id: string, libelle: string, categorie: string) => bouton(id, libelle, geste({ geste: 'suivre', categorie, id }));
+const suivre = (id: string, libelle: string, categorie: string, detail: string | null = null) => ({ ...bouton(id, libelle, geste({ geste: 'suivre', categorie, id })), detail });
+const compte = (b: ReturnType<typeof bouton>, detail: string) => ({ ...b, detail });
 const RECHERCHE: Formulaire = {
   type: 'formulaire', id: 'recherche', libelle: 'Rechercher', verbe: 'recherche', focus: false, refus: null,
   champs: [{ type: 'saisieTexte', id: 'terme', ton: 'neutre', nom: 'terme', optionnel: true, libelle: 'Rechercher', valeur: 'march' }],
 };
-const CARRIERES = [suivre('careers/colporteur', 'Colporteur (N2)', 'careers'), suivre('careers/negociant', 'Négociant (N1)', 'careers')];
+const FILTRE_DE_L_INDEX: Formulaire = {
+  type: 'formulaire', id: 'index', libelle: 'Filtrer les catégories', verbe: 'index', focus: false, refus: null,
+  champs: [{ type: 'saisieTexte', id: 'terme', ton: 'neutre', nom: 'terme', optionnel: true, libelle: 'Filtrer les catégories', valeur: 'tab' }],
+};
+const CARRIERES = [suivre('careers/colporteur', 'Colporteur', 'careers', 'N2'), suivre('careers/capitaine', 'Capitaine Cavalier Léger', 'careers', 'N4 · AA')];
+const entree = (id: string, nom: string, livre: string, presse = false) => compte(bouton(id, nom, geste({ geste: 'montrer', id }), presse), livre);
 const ZONES = {
-  'compendium.gestes': [bouton('fermer', 'Fermer', { compendium: null })],
-  'compendium.familles': [choix('familles', 'Familles', [bouton('competences', 'Compétences', geste({ geste: 'famille', famille: 'competences' }), true), bouton('tables', 'Tables', geste({ geste: 'famille', famille: 'tables' }))])],
-  'compendium.categories': [
-    choix('categories', 'Catégories', [bouton('skills', 'Compétences', geste({ geste: 'categorie', categorie: 'skills' })), bouton('talents', 'Talents', geste({ geste: 'categorie', categorie: 'talents' }), true)], 'liste'),
-    choix('groupe/axes', 'Axes', [bouton('axes', 'Axes de forces', geste({ geste: 'categorie', categorie: 'axes' }))], 'liste'),
+  'compendium.gestes': [
+    { ...bouton('precedent', 'Précédent', geste({ geste: 'precedent' }), false, 'Aucune entrée avant'), icone: 'interface/precedent' },
+    { ...bouton('suivant', 'Suivant', geste({ geste: 'suivant' })), icone: 'interface/suivant' },
+    bouton('fermer', 'Fermer', { compendium: null }),
   ],
-  'compendium.recherche': [RECHERCHE, choix('facette/book', 'Livre', ['AA', 'LDB', 'VDM'].map((l) => bouton(l, `${l} (1)`, geste({ geste: 'facette', cle: 'book', valeur: l }), l === 'VDM')), 'liste')],
-  'compendium.liste': [choix('entrees', 'Talents', [bouton('obstine', 'Obstiné', geste({ geste: 'montrer', id: 'obstine' })), bouton('negociateur', 'Négociateur', geste({ geste: 'montrer', id: 'negociateur' }), true), bouton('ame-pure', 'Âme pure', geste({ geste: 'montrer', id: 'ame-pure' }))], 'liste')],
+  'compendium.familles': [
+    choix('familles', 'Familles', [compte(bouton('competences', 'Compétences', geste({ geste: 'famille', famille: 'competences' }), true), '3'), compte(bouton('tables', 'Tables', geste({ geste: 'famille', famille: 'tables' })), '63')]),
+    FILTRE_DE_L_INDEX,
+    puce('entrees', 'entrées', '4774'),
+  ],
+  'compendium.categories': [
+    choix('categories', 'Catégories', [compte(bouton('skills', 'Compétences', geste({ geste: 'categorie', categorie: 'skills' })), '48'), compte(bouton('talents', 'Talents', geste({ geste: 'categorie', categorie: 'talents' }), true), '187')], 'liste'),
+    choix('groupe/axes', 'Axes', [compte(bouton('axes', 'Axes de forces', geste({ geste: 'categorie', categorie: 'axes' })), '9')], 'liste'),
+  ],
+  'compendium.recherche': [RECHERCHE, choix('facette/book', 'Livre', [['LDB', '168'], ['VDM', '8'], ['AA', '1']].map(([l, n]) => compte(bouton(l, l, geste({ geste: 'facette', cle: 'book', valeur: l }), l === 'VDM'), n)), 'liste')],
+  'compendium.liste': [choix('entrees', 'Talents', [entree('obstine', 'Obstiné', 'LDB'), entree('negociateur', 'Négociateur', 'LDB', true), entree('ame-pure', 'Âme pure', 'VDM')], 'liste')],
   'compendium.fiche': [
-    entite('tete', 'Négociateur', [puce('meta/0', 'Max', 'Bonus de Sociabilité'), suivre('meta/1', 'Test : Marchandage', 'skills'), ligne('source', 'LDB p. 142')]),
-    entite('section/0/0', 'Carrières', CARRIERES),
+    entite('tete', 'Négociateur', [ligne('genre', 'Talent'), puce('meta/0', 'Max', 'Bonus de Sociabilité'), suivre('meta/1', 'Test : Marchandage', 'skills'), ligne('source', 'LDB p. 142')]),
     entite('section/1/0', 'Notes', [ligne('1/0/0', 'Une note <b>.')]),
     entite('prose', 'Description', [ligne('texte', 'Quand vous utilisez la Compétence Marchandage, vous réduisez le prix.\n\n**Remarque:** le Marchandage a ses limites.'), suivre('lien/0', 'Marchandage', 'skills')]),
-    entite('renvoi/careers', 'Carrières', CARRIERES),
+    entite('renvoi/careers', 'Carrières', [ligne('note', 'par rang'), ...CARRIERES]),
     entite('renvoi/creatures', 'Créatures', [suivre('creatures/marchand', 'Marchand', 'creatures')]),
   ],
   'compendium.etat': [],
@@ -52,8 +65,11 @@ describe('le gabarit du Compendium', () => {
     expect(piece(monter({ ...ZONES, 'compendium.liste': [], 'compendium.fiche': [], 'compendium.recherche': [] }), 'index-du-compendium')).not.toBeNull();
   });
 
-  it('la barre : le fil de la famille, de la catégorie et de l’entrée, ses liens ouvrant l’Index ; la recherche écrite ; « Fermer » en croix', () => {
+  it('la barre : « Précédent » et « Suivant » en ronds, fermés refusés ; le fil de la famille, de la catégorie et de l’entrée, ses liens ouvrant l’Index ; la recherche écrite ; « Fermer » en croix', () => {
     const barre = piece(monter(), 'barre-du-compendium');
+    const pas = [...barre.querySelectorAll<HTMLButtonElement>('.bouton-rond')].filter((b) => !b.closest('.croix'));
+    expect(pas.map((b) => [b.getAttribute('aria-label'), b.disabled])).toEqual([['Précédent', true], ['Suivant', false]]);
+    expect(jeuDuClic(pas[1])).toEqual(geste({ geste: 'suivant' }));
     expect(barre.querySelector('.fil')!.textContent).toBe('Compétences › Talents › Négociateur');
     expect(textes(barre, '.fil [data-a="index"]')).toEqual(['Compétences', 'Talents']);
     const form = barre.querySelector<HTMLElement>('form[data-a="ecrit"]')!;
@@ -62,28 +78,28 @@ describe('le gabarit du Compendium', () => {
     expect(jeuDuClic(barre.querySelector('.croix button'))).toEqual({ compendium: null });
   });
 
-  it('la liste : sa tête comptée qui ouvre l’Index, chaque entrée son geste, la montrée choisie, le rail aux initiales triées, la lue dorée', () => {
+  it('la liste : sa tête comptée qui ouvre l’Index, chaque entrée son geste et son livre, la montrée choisie, le rail aux initiales triées, la lue dorée', () => {
     const liste = piece(monter(), 'liste-du-compendium');
     expect(liste.querySelector('.tete-de-liste')!.textContent).toBe('Talents3');
     expect(liste.querySelector<HTMLElement>('.tete-de-liste')!.dataset.a).toBe('index');
     const rangees = [...liste.querySelectorAll<HTMLElement>('.corps-de-liste .ligne-de-liste')];
-    expect(rangees.map((r) => [r.textContent, r.classList.contains('choisie'), r.dataset.initiale])).toEqual([['Obstiné', false, 'O'], ['Négociateur', true, 'N'], ['Âme pure', false, 'A']]);
+    expect(rangees.map((r) => [r.textContent, r.classList.contains('choisie'), r.dataset.initiale])).toEqual([['ObstinéLDB', false, 'O'], ['NégociateurLDB', true, 'N'], ['Âme pureVDM', false, 'A']]);
     expect(jeuDuClic(rangees[0])).toEqual(geste({ geste: 'montrer', id: 'obstine' }));
     expect([...liste.querySelectorAll<HTMLElement>('.rail b')].map((b) => [b.textContent, b.classList.contains('la'), b.dataset.k])).toEqual([['A', false, 'A'], ['N', true, 'N'], ['O', false, 'O']]);
   });
 
-  it('une facette : la valeur tenue d’abord, dorée, deux valeurs montrées et le reste derrière son nombre ; dépliée, toutes', () => {
+  it('une facette : chaque valeur et son compte, la tenue d’abord, dorée, deux valeurs montrées et le reste derrière son nombre ; dépliée, toutes, dans l’ordre de l’hôte', () => {
     const facettes = (p: HTMLElement) => [...piece(p, 'liste-du-compendium').querySelectorAll<HTMLElement>('.livres .etiquette')];
     const pliee = facettes(monter());
-    expect(pliee.map((e) => [e.textContent, e.classList.contains('or'), e.dataset.a ?? null])).toEqual([['VDM (1)', true, null], ['AA (1)', false, null], ['+1', false, 'facettes']]);
+    expect(pliee.map((e) => [e.textContent, e.classList.contains('or'), e.dataset.a ?? null])).toEqual([['VDM8', true, null], ['LDB168', false, null], ['+1', false, 'facettes']]);
     expect(pliee[2].dataset.k).toBe('facette/book');
-    expect(jeuDuClic(pliee[1])).toEqual(geste({ geste: 'facette', cle: 'book', valeur: 'AA' }));
-    expect(facettes(monter(ZONES, { deplie: 'facette/book' })).map((e) => e.textContent)).toEqual(['AA (1)', 'LDB (1)', 'VDM (1)', 'moins']);
+    expect(jeuDuClic(pliee[1])).toEqual(geste({ geste: 'facette', cle: 'book', valeur: 'LDB' }));
+    expect(facettes(monter(ZONES, { deplie: 'facette/book' })).map((e) => e.textContent)).toEqual(['LDB168', 'VDM8', 'AA1', 'moins']);
   });
 
-  it('la fiche : son nom, son genre, sa source ; ses faits en puces, un fait lié en renvoi ; sa prose, ses liens suivis ; une section qui redit un groupe de renvois ne se pose pas', () => {
+  it('la fiche : son nom, son genre, sa source ; ses faits en puces, un fait lié en renvoi ; ses sections ; sa prose, ses liens suivis', () => {
     const fiche = piece(monter(), 'fiche-du-compendium');
-    expect([fiche.querySelector('.tete .titre')!.textContent, fiche.querySelector('.tete .sous-titre')!.textContent, fiche.querySelector('.tete .source')!.textContent]).toEqual(['Négociateur', 'Talents', 'LDB p. 142']);
+    expect([fiche.querySelector('.tete .titre')!.textContent, fiche.querySelector('.tete .sous-titre')!.textContent, fiche.querySelector('.tete .source')!.textContent]).toEqual(['Négociateur', 'Talent', 'LDB p. 142']);
     expect(textes(fiche, '.gauche .puce')).toEqual(['MaxBonus de Sociabilité', 'Test : Marchandage']);
     expect(jeuDuClic(fiche.querySelector('.gauche .puce .renvoi-du-codex'))).toEqual(geste({ geste: 'suivre', categorie: 'skills', id: 'meta/1' }));
     expect(textes(fiche, '.gauche .rub')).toEqual(['Notes']);
@@ -94,11 +110,12 @@ describe('le gabarit du Compendium', () => {
     expect([...fiche.querySelectorAll('.gauche p .renvoi-du-codex')].map((l) => [l.textContent, jeuDuClic(l)])).toEqual([['Marchandage', geste({ geste: 'suivre', categorie: 'skills', id: 'lien/0' })]]);
   });
 
-  it('les renvois : un onglet compté par groupe, le premier ouvert, ou celui que l’hôte tient ; chaque nom suit son entrée', () => {
+  it('les renvois : un onglet compté par groupe, le premier ouvert, ou celui que l’hôte tient, ce que son titre tait en légende ; chaque nom suit son entrée, sa note au bout', () => {
     const onglets = (p: HTMLElement) => [...piece(p, 'fiche-du-compendium').querySelectorAll<HTMLElement>('.onglets-comptes b')].map((b) => [b.textContent, b.classList.contains('la'), b.dataset.k]);
     const p = monter();
     expect(onglets(p)).toEqual([['Carrières2', true, 'renvoi/careers'], ['Créatures1', false, 'renvoi/creatures']]);
-    expect(textes(piece(p, 'fiche-du-compendium'), '.renvois .noms .ligne-de-liste')).toEqual(['Colporteur (N2)', 'Négociant (N1)']);
+    expect(textes(piece(p, 'fiche-du-compendium'), '.renvois .noms .ligne-de-liste')).toEqual(['ColporteurN2', 'Capitaine Cavalier LégerN4 · AA']);
+    expect(piece(p, 'fiche-du-compendium').querySelector('.renvois > .rub')!.textContent).toBe('par rang · toutes, la colonne défile');
     const tenu = monter(ZONES, { onglet: 'renvoi/creatures' });
     expect(onglets(tenu).map((o) => o[1])).toEqual([false, true]);
     expect(jeuDuClic(piece(tenu, 'fiche-du-compendium').querySelector('.renvois .noms .renvoi-du-codex'))).toEqual(geste({ geste: 'suivre', categorie: 'creatures', id: 'creatures/marchand' }));
@@ -110,12 +127,27 @@ describe('le gabarit du Compendium', () => {
     expect(textes(fiche, '.glose')).toEqual(['Entrée inconnue', 'Choisir une entrée de la liste.']);
   });
 
-  it('l’Index : chaque famille son geste, l’ouverte choisie ; les catégories de l’ouverte, ses sous-groupes en intertitres, la consultée tenue', () => {
+  it('l’Index : ses totaux, son filtre écrit ; chaque famille son geste et son compte, l’ouverte choisie ; les catégories de l’ouverte comptées, ses sous-groupes en intertitres, la consultée tenue', () => {
     const index = piece(monter(ZONES, { index: true }), 'index-du-compendium');
-    expect([...index.querySelectorAll<HTMLElement>('.familles .ligne-de-liste')].map((l) => [l.textContent, l.classList.contains('choisie')])).toEqual([['Compétences', true], ['Tables', false]]);
+    expect(index.querySelector('.tete-d-index > .rubrique')!.textContent).toBe(`2 familles · 66 catégories · ${(4774).toLocaleString('fr')} entrées`);
+    expect(appelDuFormulaire(index.querySelector<HTMLElement>('form[data-a="ecrit"]')!)).toEqual({ type: 'index', args: ['tab'] });
+    expect([...index.querySelectorAll<HTMLElement>('.familles .ligne-de-liste')].map((l) => [l.textContent, l.classList.contains('choisie')])).toEqual([['Compétences3', true], ['Tables63', false]]);
     expect(jeuDuClic(index.querySelector('.familles .ligne-de-liste:last-child'))).toEqual(geste({ geste: 'famille', famille: 'tables' }));
-    expect([...index.querySelectorAll<HTMLElement>('.categories > *')].map((l) => [l.textContent, l.getAttribute('aria-pressed')])).toEqual([['Compétences', 'false'], ['Talents', 'true'], ['Axes', null], ['Axes de forces', 'false']]);
+    expect([...index.querySelectorAll<HTMLElement>('.categories > *')].map((l) => [l.textContent, l.getAttribute('aria-pressed')])).toEqual([['Compétences48', 'false'], ['Talents187', 'true'], ['Axes', null], ['Axes de forces9', 'false']]);
     expect(jeuDuClic(index.querySelector('.categories .ligne-d-index'))).toEqual(geste({ geste: 'categorie', categorie: 'skills' }));
+  });
+
+  it('une recherche : ses résultats par catégorie à la place de la liste, chacun son livre et son geste ; le fil dit leur compte', () => {
+    const resultats = [
+      choix('resultats/skills', 'Compétences', [compte(bouton('marchandage', 'Marchandage', geste({ geste: 'suivre', categorie: 'skills', id: 'marchandage' })), 'LDB')], 'liste'),
+      choix('resultats/creatures', 'Créatures', [compte(bouton('marchand', 'Marchand', geste({ geste: 'suivre', categorie: 'creatures', id: 'marchand' })), 'HCVM')], 'liste'),
+    ];
+    const p = monter({ ...ZONES, 'compendium.liste': resultats, 'compendium.fiche': [] });
+    const liste = piece(p, 'liste-du-compendium');
+    expect([liste.querySelector('.tete-de-liste')!.textContent, ...textes(liste, '.groupe'), ...textes(liste, '.ligne-de-liste')]).toEqual(['Résultats2', 'Compétences1', 'Créatures1', 'MarchandageLDB', 'MarchandHCVM']);
+    expect(jeuDuClic(liste.querySelectorAll('.ligne-de-liste')[1])).toEqual(geste({ geste: 'suivre', categorie: 'creatures', id: 'marchand' }));
+    expect(piece(p, 'barre-du-compendium').querySelector('.fil')!.textContent).toBe('2 résultats dans 2 catégories');
+    expect(piece(p, 'index-du-compendium')).toBeNull();
   });
 });
 

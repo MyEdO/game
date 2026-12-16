@@ -2,7 +2,8 @@
  * LA SESSION DU COMPENDIUM (#4020), PURE : la consultation du Codex (famille, catégorie, recherche, facettes, entrée
  * montrée et son instance, renvoi suivi) et l'atelier d'une entrée d'une catégorie éditable (modifier, créer, écrire une
  * valeur, monter un élément de liste, resceller une adresse de prose, identifier, écrire le dé d'en-tête, abandonner, enregistrer, supprimer). Elle
- * lit le registre et les entrées BRUTES de la bibliothèque de son catalogue (`catalogue`, que l'hôte lui remet), et
+ * lit le registre et les entrées BRUTES de la bibliothèque de son catalogue (`catalogue`, que l'hôte lui remet), n'en
+ * montre que ce qui est offert à son édition (`edition`, `entreeOfferte`), et
  * DÉCRIT la transaction demandée (`transactionDemandee`) ; l'hôte la joue (`jouerLaTransaction`, `src/hote/compendium.ts`)
  * et en rapporte l'issue (`enregistrement`). Le formulaire de l'atelier est
  * celui de l'éditeur de carte (`src/noyau/edition/formulaire.ts`), le `Source/` servi aussi (`SourceServie`).
@@ -21,7 +22,11 @@ import {
   type EcritureDEnTete,
   type PaquetLu,
 } from '../../data/schemas/catalogue/atelier';
-import { bibliothequeDe, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, entreeDeLaCollection, offertASonEdition, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { DATASET_DE_LA_CATEGORIE } from '../../data/schemas/_cles-de-dataset.generated';
+import { suivreLeChemin } from '../../data/schemas/grammaire/cle-d-espace';
+import type { Coeur } from '../../engine/modeleDeProgression';
+import { replier } from '../../lib/ordre.mjs';
 import type { DiceSpec } from '../../engine/dice';
 import { DATASET_FICHIER_DERIVE } from '../../data/schemas/exposition-derivee';
 import { champDeProvenanceEcarte, noeudDeLEntree, noeudsDesEntrees, schemaForFile } from '../../data/schemas/validate';
@@ -29,9 +34,22 @@ import { lecteurDesPoints, noeudsAuChemin, type PointDuChemin } from '../../data
 import { apparencesDObjetsSchema, deDeTirageSchema } from '../../data/schemas/grammaire/valeurs';
 import type { Manifeste } from '../../data/schemas/source/chapitres';
 import { t as tr } from '../../i18n';
-import { CODEX_GROUPS, categoryByKey, clustersIn, codexLookupById, type CibleDuCompendium, type CodexGroup, type CodexItem } from './registry';
-import { facetRows, filterItems, type FacetSelection } from './search';
-import { reverseGroups, type PaireDuCodex, type ReverseGroup } from './relations';
+import {
+  CODEX_GROUPS,
+  categoriesIn,
+  categoryByKey,
+  clustersIn,
+  codexLookupById,
+  type CibleDuCompendium,
+  type CodexCategory,
+  type CodexCluster,
+  type CodexGroup,
+  type CodexItem,
+  type CodexRow,
+  type CodexSection,
+} from './registry';
+import { codexMatch, facetRows, filterItems, type FacetSelection } from './search';
+import type { PaireDuCodex } from './relations';
 import { champsOfferts, identiteFigee, identiteTenue, type FieldDesc } from './editFields';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { choixDeLaReferenceLocale, choixDesApparencesDObjets } from '../sceneEditLecture';
@@ -79,12 +97,23 @@ export interface AtelierDuCompendium {
  *  que l'hôte dit (`refusDeValeurDit`). */
 export type RefusDuCompendium = string | { chemin: readonly Segment[]; refus: RefusDeValeur };
 
+/** L'historique des entrées montrées d'une session, comme celui d'un navigateur : chacune, et le rang de la montrée,
+ *  `-1` avant la première. */
+export interface HistoriqueDuCompendium { entrees: readonly CibleDuCompendium[]; rang: number }
+
 /** La session du Compendium. `refus` vaut pour le dernier geste seul : tout geste le lève. */
 export interface SessionDuCompendium {
+  /** L'édition sous laquelle elle consulte : celle de la partie, qui n'en montre que les entrées offertes
+   *  (`entreeOfferte`) ; `null` à l'atelier de la donnée, qui montre tout. CRB 116 l.3-35 ; #1816 */
+  edition: Coeur | null;
   famille: CodexGroup;
   /** La clé de la catégorie consultée (`CODEX`), `null` avant tout choix. */
   categorie: string | null;
+  /** Le terme cherché dans tout le Compendium (`resultatsDeLaRecherche`), vide sans recherche. */
   recherche: string;
+  /** Le terme qui filtre les catégories de l'Index sur toutes les familles, vide sans filtre. */
+  filtreDeLIndex: string;
+  historique: HistoriqueDuCompendium;
   facettes: FacetSelection;
   /** L'entrée montrée, et son instance : le libellé qui porte ses Indices (« 8 Tentacules +8 », `CodexRow` `ref`). */
   montree: { id: string; instance?: string } | null;
@@ -98,8 +127,9 @@ export interface SessionDuCompendium {
   catalogue: Catalogue;
 }
 
-/** Un geste du Compendium. Consultation : choisir la famille, la catégorie, le terme de recherche, basculer une valeur
- *  de facette, montrer une entrée, suivre un renvoi vers une entrée d'une autre catégorie. Atelier : modifier l'entrée
+/** Un geste du Compendium. Consultation : choisir la famille, la catégorie, le terme de recherche, celui du filtre de
+ *  l'Index, revenir à l'entrée montrée avant ou après dans l'historique, basculer une valeur de facette, montrer une
+ *  entrée, suivre un renvoi vers une entrée d'une autre catégorie. Atelier : modifier l'entrée
  *  montrée, en créer une, écrire une valeur au chemin `chemin` du brouillon (`valeur` absente : le champ se retire), y
  *  monter l'élément d'une liste avant le précédent, y resceller une adresse de prose, donner son identifiant ou, au chemin `chemin`, celui
  *  de l'élément d'une liste à clé, écrire le dé d'en-tête de sa table, abandonner, demander son
@@ -108,6 +138,9 @@ export type GesteDuCompendium =
   | { geste: 'famille'; famille: CodexGroup }
   | { geste: 'categorie'; categorie: string }
   | { geste: 'recherche'; terme: string }
+  | { geste: 'index'; terme: string }
+  | { geste: 'precedent' }
+  | { geste: 'suivant' }
   | { geste: 'facette'; cle: string; valeur: string }
   | { geste: 'montrer'; id: string; instance?: string }
   | { geste: 'suivre'; categorie: string; id: string; instance?: string }
@@ -126,12 +159,16 @@ export type GesteDuCompendium =
 
 
 /** Le Compendium ouvert sur la première famille, le `Source/` d'index `manifeste` servi, les paquets `paquets` lus, sous
- *  le catalogue `catalogue` ; sur l'entrée `cible`, si elle est donnée, comme un renvoi suivi (`suivre`). */
-export function ouvrirLeCompendium(manifeste: Manifeste | null, paquets: readonly PaquetLu[], cible: CibleDuCompendium | undefined, catalogue: Catalogue): SessionDuCompendium {
+ *  le catalogue `catalogue` et l'édition `edition` (`SessionDuCompendium.edition`) ; sur l'entrée `cible`, si elle est
+ *  donnée, comme un renvoi suivi (`suivre`). */
+export function ouvrirLeCompendium(manifeste: Manifeste | null, paquets: readonly PaquetLu[], cible: CibleDuCompendium | undefined, catalogue: Catalogue, edition: Coeur | null): SessionDuCompendium {
   const ouverte: SessionDuCompendium = {
+    edition,
     famille: CODEX_GROUPS[0],
     categorie: null,
     recherche: '',
+    filtreDeLIndex: '',
+    historique: { entrees: [], rang: -1 },
     facettes: {},
     montree: null,
     atelier: null,
@@ -236,28 +273,147 @@ export function deDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): DiceSpec |
   return (saisi ? saisi.valeur : champDeLAncetre(a.categorie, ancetre, 'die', bib)) as DiceSpec;
 }
 
-/** Les catégories de la famille de `s`, à plat et par sous-groupe (`clustersIn`). */
-export const categoriesDeLaFamille = (s: SessionDuCompendium): ReturnType<typeof clustersIn> => clustersIn(s.famille, ...paireDuCompendium(s));
+/** L'entrée `id` de la catégorie `categorie` est-elle offerte à l'édition de `s` (`offertASonEdition`) : sans édition
+ *  (l'atelier), sans entrée de dataset qui la porte, ou sans livre, elle l'est. CRB 116 l.3-35 ; #1816 */
+export function entreeOfferte(s: SessionDuCompendium, categorie: string, id: string): boolean {
+  const dataset = DATASET_DE_LA_CATEGORIE[categorie];
+  if (s.edition === null || !dataset) return true;
+  const collection = suivreLeChemin(Reflect.get(s.catalogue, dataset.fichier), dataset.chemin);
+  const entree = Array.isArray(collection) ? entreeDeLaCollection(collection as readonly { id: string; source?: { book: string }; coeur?: Coeur | null }[], id, s.catalogue) : undefined;
+  return !entree?.source?.book || offertASonEdition(entree as { source: { book: string }; coeur?: Coeur | null }, s.edition, s.catalogue);
+}
 
-/** Les entrées de la catégorie de `s` qui passent sa recherche et ses facettes (`filterItems`) ; aucune sans catégorie. */
+const offertesRetenues = new WeakMap<readonly CodexItem[], Map<string, CodexItem[]>>();
+
+/** Les entrées de la catégorie `c` offertes à l'édition de `s` (`entreeOfferte`), retenues par entrées et édition. */
+function entreesOffertes(s: SessionDuCompendium, c: CodexCategory): CodexItem[] {
+  const items = c.items;
+  if (s.edition === null) return items;
+  const parEdition = offertesRetenues.get(items) ?? new Map<string, CodexItem[]>();
+  offertesRetenues.set(items, parEdition);
+  let offertes = parEdition.get(s.edition);
+  if (!offertes) {
+    offertes = items.filter((i) => entreeOfferte(s, c.key, i.id));
+    parEdition.set(s.edition, offertes);
+  }
+  return offertes;
+}
+
+/** La catégorie `c` est-elle montrée sous l'édition de `s` : vide, ou l'une de ses entrées offerte. */
+const categorieMontree = (s: SessionDuCompendium, c: CodexCategory): boolean => !c.items.length || entreesOffertes(s, c).length > 0;
+
+/** Une catégorie montrée de `s` (`categorieMontree`), et ses entrées offertes. */
+export interface CategorieOfferte { categorie: CodexCategory; entrees: CodexItem[] }
+
+/** La catégorie `cle` de `s`, montrée sous son édition, et ses entrées offertes ; `undefined` sans elle. */
+export function categorieOfferte(s: SessionDuCompendium, cle: string | null): CategorieOfferte | undefined {
+  const c = cle === null ? undefined : categoryByKey(cle, ...paireDuCompendium(s));
+  return c && categorieMontree(s, c) ? { categorie: c, entrees: entreesOffertes(s, c) } : undefined;
+}
+
+/** Les catégories montrées de la famille `famille` de `s` (`categorieMontree`). */
+export const categoriesOffertes = (s: SessionDuCompendium, famille: CodexGroup = s.famille): CategorieOfferte[] =>
+  categoriesIn(famille, ...paireDuCompendium(s)).filter((c) => categorieMontree(s, c)).map((c) => ({ categorie: c, entrees: entreesOffertes(s, c) }));
+
+/** Les catégories montrées de la famille de `s`, à plat et par sous-groupe (`clustersIn`). */
+export function categoriesDeLaFamille(s: SessionDuCompendium): { flat: CodexCategory[]; clusters: CodexCluster[] } {
+  const { flat, clusters } = clustersIn(s.famille, ...paireDuCompendium(s));
+  const montree = (c: CodexCategory) => categorieMontree(s, c);
+  return { flat: flat.filter(montree), clusters: clusters.map((k) => ({ ...k, cats: k.cats.filter(montree) })).filter((k) => k.cats.length) };
+}
+
+/** Les catégories montrées de toutes les familles de `s` dont le libellé porte le filtre de son Index (`replier`), par
+ *  famille ; aucune sans filtre. */
+export function categoriesFiltrees(s: SessionDuCompendium): { famille: CodexGroup; categories: CategorieOfferte[] }[] {
+  const terme = replier(s.filtreDeLIndex.trim());
+  if (!terme) return [];
+  return CODEX_GROUPS.map((famille) => ({ famille, categories: categoriesOffertes(s, famille).filter(({ categorie }) => replier(categorie.label).includes(terme)) }))
+    .filter((f) => f.categories.length);
+}
+
+/** Les entrées offertes de la catégorie de `s` qui passent ses facettes (`filterItems`) ; aucune sans catégorie. */
 export function entreesListees(s: SessionDuCompendium): CodexItem[] {
-  const c = s.categorie === null ? undefined : categoryByKey(s.categorie, ...paireDuCompendium(s));
-  return c ? filterItems(c.items, s.recherche, c.facets ?? [], s.facettes) : [];
+  const o = categorieOfferte(s, s.categorie);
+  return o ? filterItems(o.entrees, '', o.categorie.facets ?? [], s.facettes) : [];
+}
+
+/** Les résultats de la recherche de `s` dans tout le Compendium : chaque catégorie montrée de chaque famille et ses
+ *  entrées offertes qui portent le terme (`codexMatch`), celles qui en ont ; aucun sans terme. */
+export function resultatsDeLaRecherche(s: SessionDuCompendium): CategorieOfferte[] {
+  if (!s.recherche.trim()) return [];
+  return CODEX_GROUPS.flatMap((famille) => categoriesOffertes(s, famille))
+    .map(({ categorie, entrees }) => ({ categorie, entrees: entrees.filter((i) => codexMatch(i, s.recherche)) }))
+    .filter((r) => r.entrees.length);
 }
 
 /** Les facettes utiles de la catégorie de `s`, chacune avec ses valeurs comptées (`facetRows`) ; aucune sans catégorie. */
 export function facettesOffertes(s: SessionDuCompendium): ReturnType<typeof facetRows> {
-  const c = s.categorie === null ? undefined : categoryByKey(s.categorie, ...paireDuCompendium(s));
-  return c ? facetRows(c.items, s.recherche, c.facets ?? [], s.facettes) : [];
+  const o = categorieOfferte(s, s.categorie);
+  return o ? facetRows(o.entrees, '', o.categorie.facets ?? [], s.facettes) : [];
 }
 
-/** La fiche de l'entrée montrée de `s` (`codexLookupById`), `undefined` sans elle. */
-export const entreeMontree = (s: SessionDuCompendium): CodexItem | undefined =>
-  s.montree && s.categorie !== null ? codexLookupById(s.categorie, s.montree.id, ...paireDuCompendium(s)) : undefined;
+/** La rangée `r` sous l'édition de `s` : une référence à une entrée non offerte (`entreeOfferte`) tombe, un couple
+ *  clé/valeur qui en lie une perd son lien. */
+function rangeeOfferte(s: SessionDuCompendium, r: CodexRow): CodexRow[] {
+  if (r.t === 'ref') return entreeOfferte(s, r.category, r.id) ? [r] : [];
+  if (r.t === 'kv' && r.kref && !entreeOfferte(s, r.kref.category, r.kref.id)) {
+    const { kref: _, ...nue } = r;
+    return [nue];
+  }
+  return [r];
+}
 
-/** Les renvois inverses vers l'entrée montrée de `s` (`reverseGroups`) ; aucun sans elle. */
-export const renvoisDeLEntree = (s: SessionDuCompendium): ReverseGroup[] =>
-  s.montree && s.categorie !== null ? reverseGroups(s.categorie, s.montree.id, ...paireDuCompendium(s)) : [];
+/** Les sections `sections` sous l'édition de `s` (`rangeeOfferte`), une section vidée tombe. */
+const sectionsOffertes = (s: SessionDuCompendium, sections: readonly CodexSection[]): CodexSection[] =>
+  sections.map((sec) => ({ ...sec, rows: sec.rows.flatMap((r) => rangeeOfferte(s, r)) })).filter((sec) => sec.rows.length);
+
+/** La fiche de l'entrée montrée de `s` (`codexLookupById`) sous son édition : ses références à une entrée non offerte
+ *  retirées (`rangeeOfferte`), sections, onglets, faits et statbloc ; `undefined` sans elle. */
+export function entreeMontree(s: SessionDuCompendium): CodexItem | undefined {
+  const item = s.montree && s.categorie !== null ? codexLookupById(s.categorie, s.montree.id, ...paireDuCompendium(s)) : undefined;
+  if (!item || s.edition === null) return item;
+  return {
+    ...item,
+    ...(item.meta ? { meta: item.meta.map((f) => (f.kref && !entreeOfferte(s, f.kref.category, f.kref.id) ? { label: f.label, value: f.value } : f)) } : {}),
+    ...(item.sections ? { sections: sectionsOffertes(s, item.sections) } : {}),
+    ...(item.tabs ? { tabs: item.tabs.map((o) => ({ ...o, sections: sectionsOffertes(s, o.sections) })).filter((o) => o.sections.length) } : {}),
+    ...(item.statblock ? { statblock: { ...item.statblock, traits: item.statblock.traits.flatMap((r) => rangeeOfferte(s, r)) } } : {}),
+  };
+}
+
+/** L'entrée montrée de `s` après l'avoir montrée sur la cible `cible` : sa famille, sa catégorie ; sa recherche et ses
+ *  facettes gardées si l'entrée les passe, levées sinon ; refusée hors d'une entrée offerte de sa catégorie. */
+function surLaCible(s: SessionDuCompendium, cible: CibleDuCompendium): SessionDuCompendium {
+  const o = categorieOfferte(s, cible.categorie);
+  const item = o && codexLookupById(o.categorie.key, cible.id, ...paireDuCompendium(s));
+  if (!o || !item || !entreeOfferte(s, o.categorie.key, cible.id)) return refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: cible.id, categorie: cible.categorie }));
+  const c = o.categorie;
+  const facettes = s.categorie === c.key ? s.facettes : {};
+  const passe = codexMatch(item, s.recherche) && filterItems([item], '', c.facets ?? [], facettes).length > 0;
+  const montree = { id: cible.id, ...(cible.instance === undefined ? {} : { instance: cible.instance }) };
+  return { ...s, famille: c.group, categorie: c.key, recherche: passe ? s.recherche : '', facettes: passe ? facettes : {}, montree };
+}
+
+/** La session `s` montrant la cible `cible` (`surLaCible`), inscrite à son historique après la montrée, ce qui suivait
+ *  la montrée oublié ; une cible déjà montrée ne s'y redit pas. */
+function montrerLaCible(s: SessionDuCompendium, cible: CibleDuCompendium): SessionDuCompendium {
+  const suite = surLaCible(s, cible);
+  if (suite.refus !== null) return suite;
+  const { entrees, rang } = s.historique;
+  const courante = entrees[rang];
+  const inscrite = { categorie: suite.categorie!, ...suite.montree! };
+  if (courante && courante.categorie === inscrite.categorie && courante.id === inscrite.id && courante.instance === inscrite.instance) return suite;
+  return { ...suite, historique: { entrees: [...entrees.slice(0, rang + 1), inscrite], rang: rang + 1 } };
+}
+
+/** La session `s` revenue de `pas` rangs dans son historique (`surLaCible`) ; refusée au-delà de ses bords. */
+function dansLHistorique(s: SessionDuCompendium, pas: -1 | 1): SessionDuCompendium {
+  const rang = s.historique.rang + pas;
+  const cible = s.historique.entrees[rang];
+  if (!cible) return refusee(s, tr(pas < 0 ? 'ecran.compendium.refus.sansPrecedent' : 'ecran.compendium.refus.sansSuivant'));
+  const suite = surLaCible(s, cible);
+  return suite.refus === null ? { ...suite, historique: { ...s.historique, rang } } : suite;
+}
 
 /** La session `s` où le geste n'a rien changé, pour `refus`. */
 const refusee = (s: SessionDuCompendium, refus: RefusDuCompendium): SessionDuCompendium => ({ ...s, refus });
@@ -269,35 +425,34 @@ function designee(s: SessionDuCompendium, a: AtelierDuCompendium): string | unde
 }
 
 /** La session `s` où le geste de consultation `g` est joué : refusé tant qu'un atelier est ouvert. */
-function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste: 'famille' | 'categorie' | 'recherche' | 'facette' | 'montrer' | 'suivre' }>): SessionDuCompendium {
+function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste: 'famille' | 'categorie' | 'recherche' | 'index' | 'precedent' | 'suivant' | 'facette' | 'montrer' | 'suivre' }>): SessionDuCompendium {
   if (s.atelier) return refusee(s, tr('ecran.compendium.refus.atelierOuvert'));
   switch (g.geste) {
     case 'famille':
       return CODEX_GROUPS.includes(g.famille) ? { ...s, famille: g.famille, categorie: null, facettes: {}, montree: null } : refusee(s, tr('ecran.compendium.refus.familleInconnue', { famille: g.famille }));
     case 'categorie': {
-      const c = categoryByKey(g.categorie, ...paireDuCompendium(s));
-      return c ? { ...s, famille: c.group, categorie: c.key, facettes: {}, montree: null } : refusee(s, tr('ecran.compendium.refus.categorieInconnue', { categorie: g.categorie }));
+      const c = categorieOfferte(s, g.categorie)?.categorie;
+      return c ? { ...s, famille: c.group, categorie: c.key, recherche: '', facettes: {}, montree: null } : refusee(s, tr('ecran.compendium.refus.categorieInconnue', { categorie: g.categorie }));
     }
     case 'recherche':
       return { ...s, recherche: g.terme };
+    case 'index':
+      return { ...s, filtreDeLIndex: g.terme };
+    case 'precedent':
+      return dansLHistorique(s, -1);
+    case 'suivant':
+      return dansLHistorique(s, 1);
     case 'facette': {
-      const c = s.categorie === null ? undefined : categoryByKey(s.categorie, ...paireDuCompendium(s));
+      const c = categorieOfferte(s, s.categorie)?.categorie;
       if (!c?.facets?.some((f) => f.key === g.cle)) return refusee(s, tr('ecran.compendium.refus.facetteInconnue', { cle: g.cle }));
       const cochees = s.facettes[g.cle] ?? [];
       return { ...s, facettes: { ...s.facettes, [g.cle]: cochees.includes(g.valeur) ? cochees.filter((v) => v !== g.valeur) : [...cochees, g.valeur] } };
     }
     case 'montrer':
       if (s.categorie === null) return refusee(s, tr('ecran.compendium.refus.sansCategorie'));
-      return codexLookupById(s.categorie, g.id, ...paireDuCompendium(s)) ? { ...s, montree: { id: g.id, ...(g.instance === undefined ? {} : { instance: g.instance }) } } : refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: g.id, categorie: s.categorie }));
-    case 'suivre': {
-      const c = categoryByKey(g.categorie, ...paireDuCompendium(s));
-      const item = c && codexLookupById(c.key, g.id, ...paireDuCompendium(s));
-      if (!c || !item) return refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: g.id, categorie: g.categorie }));
-      const facettes = s.categorie === c.key ? s.facettes : {};
-      const passe = filterItems([item], s.recherche, c.facets ?? [], facettes).length > 0;
-      const montree = { id: g.id, ...(g.instance === undefined ? {} : { instance: g.instance }) };
-      return { ...s, famille: c.group, categorie: c.key, recherche: passe ? s.recherche : '', facettes: passe ? facettes : {}, montree };
-    }
+      return montrerLaCible(s, { categorie: s.categorie, id: g.id, ...(g.instance === undefined ? {} : { instance: g.instance }) });
+    case 'suivre':
+      return montrerLaCible(s, { categorie: g.categorie, id: g.id, ...(g.instance === undefined ? {} : { instance: g.instance }) });
   }
 }
 
@@ -419,6 +574,9 @@ function jouer(s: SessionDuCompendium, g: GesteDuCompendium): SessionDuCompendiu
     case 'famille':
     case 'categorie':
     case 'recherche':
+    case 'index':
+    case 'precedent':
+    case 'suivant':
     case 'facette':
     case 'montrer':
     case 'suivre':

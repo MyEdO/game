@@ -2263,7 +2263,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, catalogueDuPont());
+        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, catalogueDuPont(), null);
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');
         const s = codex!;
@@ -2301,8 +2301,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       }
       const attendu = codex!.source.chapitreEnAttente;
       const demande = attendu && (attendu.book !== avant?.source.chapitreEnAttente?.book || attendu.ch !== avant.source.chapitreEnAttente.ch) ? attendu : null;
+      const zones = zonesDuCompendium(codex!);
       return {
-        zones: { ...zonesDuCompendium(codex!), 'compendium.gestes': fermetureDuCompendium('compendium/fermer') },
+        zones: { ...zones, 'compendium.gestes': [...zones['compendium.gestes'], ...fermetureDuCompendium('compendium/fermer')] },
         ...(demande ? { chapitre: demande } : {}),
         ...(donnees ? { donnees } : {}),
       };

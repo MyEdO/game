@@ -255,6 +255,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       e.cliquer(puce);
       expect(e.panneau()).toMatchObject({ compendium: { fiche: fiche.fiche } });
       expect(montree(), 'l’entrée de la puce').toBe(renvoi(puce).id);
+      expect((e.panneau() as { compendium: CompendiumOuvert }).compendium.session.edition, 'sous l’édition de la partie, sans cœur déclaré la 4e').toBe('4e');
       expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche cède la place').toBeNull();
       expect(e.racine.querySelector('[data-piece="fiche-du-compendium"] .tete'), 'la fiche de l’entrée').not.toBeNull();
       fermer();
