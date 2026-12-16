@@ -99,7 +99,8 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .vignette{align-self:stretch;flex:none;height:96px;padding:3px;border-radius:2px;box-shadow:0 3px 8px var(--brou),0 0 0 1px var(--contour)}
 .panneau-de-pieces .vignette>svg{display:block;width:100%;height:100%;box-shadow:inset 0 0 0 1px var(--noir)}
 .filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
-/* le profil en cases (`caseDeCarac`), six par rang : l'abréviation, ce qui porte la valeur, la valeur, son réglage ; la
+/* le profil en cases (`caseDeCarac`), six par rang : l'abréviation, ce qui porte la valeur, la valeur, son réglage, ce
+   qui la compose (l'initiale et ses Augmentations) ; la
    pressée cernée de laiton ; les jets qu'une Caractéristique échange, le pris cerné */
 .profil-en-cases{align-self:stretch;flex:none;display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.25)}
 .profil-en-cases .carac{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0}
@@ -110,6 +111,11 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .profil-en-cases .carac>*{position:relative}
 .profil-en-cases .carac .ab{font-family:"Fell SC";font-size:12px;line-height:14px;letter-spacing:1px;color:var(--rouille)}
 .profil-en-cases .carac .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
+.profil-en-cases .carac .compose{font-size:9.5px;line-height:10px;font-weight:600;color:var(--encre-2);white-space:nowrap}
+.profil-en-cases .carac:has(>.compose){gap:0;padding:2px 0}
+.profil-en-cases .carac:has(>.compose) .ab{line-height:12px}
+.profil-en-cases .carac:has(>.compose) .v{line-height:19px}
+.profil-en-cases .carac .compose b{font-weight:600;color:var(--rouille)}
 .profil-en-cases .carac .pts{box-sizing:border-box;max-width:100%;padding:0 3px;height:22px;display:grid;place-items:center;font-family:"Fell SC";font-size:10px;letter-spacing:.6px;color:var(--rouille)}
 .profil-en-cases .carac .pts>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profil-en-cases .carac .pts.de{height:40px}

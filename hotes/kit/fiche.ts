@@ -83,7 +83,8 @@ export const figure = (pose: number): string => {
  *  `PLACES`), chacune les éléments du porteur qu'elle prend par leur id, les autres et la source du profil à la place
  *  des États, le profil à la sienne ; les sections, l'onglet de chacune à sa place (`sections-du-heros/onglet-<k>`), une
  *  place tenant l'onglet de son premier id et absorbant les autres sections qu'elle prend (l'armure portée, que la page
- *  des possessions montre), la possession ouverte (`fiche.objet`) ; la croix de `fiche.gestes`, le groupe au socle. */
+ *  des possessions montre), la chose ouverte (`fiche.objet`) dans le volet, à droite de toute page ; la croix de
+ *  `fiche.gestes`, le groupe au socle. */
 export const FICHE = {
   cadres: [
     {
@@ -109,10 +110,13 @@ export const FICHE = {
   geste: 'fiche.gestes',
 } as const satisfies Gabarit;
 
-/** Les mots de la fiche que les éléments ne portent pas : la rubrique du profil, la note des panoplies, la main vide ou
- *  prise par l'autre, la couche d'armure sans pièce, la note des Sorts à lier, ce qu'un palier d'entraînement acquis dit. */
+/** Les mots de la fiche que les éléments ne portent pas : la rubrique du profil, la note des panoplies et ce à quoi
+ *  elles servent, la main vide ou prise par l'autre, la couche d'armure sans pièce, la note des Sorts à lier, ce qu'un
+ *  palier d'entraînement acquis dit, le volet sans chose ouverte, les colonnes d'une table de termes. */
 const MOTS = {
   profil: 'Caractéristiques', panoplies: 'celle que le héros tient est cernée de laiton', vide: 'Vide', prise: 'Prise', sans: '—', lier: 'd’Arcane ou de Domaine, connu', acquis: 'acquis',
+  aide: 'Une panoplie dit ce que le héros tient dans chaque main. Presser une panoplie la prend en main ; le héros change ainsi d’armes d’un seul geste.',
+  rien: 'Presser une chose de la fiche ouvre ici son détail.', caracteristique: 'Carac.', augmentations: 'Aug.',
 };
 
 /** Les attributs d'un bouton sur la pièce qui le porte, sa raison de refus en bulle. */
@@ -165,39 +169,53 @@ const faveurDu = (b: Bouton, d: DessinsDeLHote) => {
   return ligneDeListe({ marque: icone ? sceau(d.icone(icone), 'menu') : '', nom: n, cle: n, choisie: b.presse, attrs: gesteDuBouton(b),
     fin: `<span class="raison">${esc(puceDe(els, 'niveau')?.libelle ?? '')}${solde ? `${separateur()}${solde.courant} / ${solde.max}` : ''}</span>` });
 };
-/** Un geste de l'objet ouvert en plaque : un bouton, armé quand il a le focus ; une liste, vers sa première valeur. */
+/** Un geste de la chose ouverte en plaque : un bouton, armé quand il a le focus ; une liste, vers sa première valeur. */
 const gesteDObjet = (e: Element) => {
   if (e.type === 'bouton') return plaque(esc(e.libelle), gesteDe(e), { armee: e.focus, fermee: e.refus !== null, taille: 'petite' });
   if (e.type !== 'choix' && e.type !== 'liste') return '';
   const [vers] = e.valeurs;
   return plaque(esc(e.libelle), vers ? gesteDe(vers) : '', { fermee: e.refus !== null || !vers, prix: vers ? esc(vers.libelle) : '', taille: 'petite' });
 };
-/** L'objet ouvert (`fiche.objet`) : son cartouche (le dessin, le nom et ce qu'il est, de sa `page`), son nom qui ouvre
- *  le Compendium sur lui (`renvoi`), ses faits
- *  (`fait/`), les Sorts auxquels le lier (`lier`), son entraînement (`entrainement`), la nature d'une Faveur, son solde
- *  et ce que coûte la rompre ; ses gestes, deux par rang. */
+/** Une liste de valeurs à choisir dans la chose ouverte : son intertitre, `note` à sa suite, chaque valeur en ligne,
+ *  la pressée cochée, la refusée pâlie, ce qu'elle tait au bout ; les Sorts à lier, deux par rang. */
+const valeursDu = (c: Choix, note: string, d: DessinsDeLHote) =>
+  `${rubrique({ texte: esc(c.libelle), note })}<div${c.id === 'lier' ? ' class="deux"' : ''}>${c.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? d.icone('interface/fait') : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refusee: s.refus !== null, attrs: gesteDe(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>`;
+
+/** La chose ouverte (`fiche.objet`), une seule forme pour toute chose de la fiche (possession, Talent, Compétence,
+ *  Sort, Trait, Atout, État, Caractéristique, espèce, carrière, localisation) : son cartouche (le dessin, le nom et
+ *  ce qu'elle est, de sa `page`), ses faits (`fait/`), le texte du livre (`texte`) qui défile et sa `source`, ses
+ *  listes à choisir (les Sorts auxquels la lier, `lier` ; ce qu'une localisation peut porter), son entraînement
+ *  (`entrainement`), la nature d'une Faveur, son solde et ce que coûte la rompre ; ses gestes, deux par rang, celui
+ *  qui ouvre le Compendium sur elle (`renvoi`) le dernier. */
 function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const els = o.page?.elements ?? [];
   const icone = iconeDe(o.page);
   const faits = els.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('fait/'));
-  const lier = els.find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && e.id === 'lier');
+  const listes = els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste');
   const entrainement = entiteDe(els, 'entrainement');
+  const texte = ligneDe(els, 'texte');
+  const source = ligneDe(els, 'source');
   const nature = ligneDe(els, 'nature');
   const solde = jaugeDe(els, 'solde');
   const rompre = puceDe(els, 'rompre');
   const coche = d.icone('interface/fait');
   const renvoi = boutonDe(o.elements, 'renvoi');
-  const nom = esc(o.page?.nom ?? o.nom);
-  return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: renvoi ? `<span ${gesteDuBouton(renvoi)}>${nom}</span>` : nom, sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
+  return `<div class="ouvert">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-    ${lier ? `${rubrique({ texte: esc(lier.libelle), note: MOTS.lier })}<div class="deux">${lier.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? coche : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refusee: s.refus !== null, attrs: gesteDuBouton(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>` : ''}
+    ${texte ? defile(`${texte.texte.split(/\n{2,}/).map((p) => `<p class="prose">${esc(p)}</p>`).join('')}${source ? glose({ texte: esc(source.texte) }) : ''}`, { classe: 'livre', cle: 'texte du livre' }) : ''}
+    ${listes.map((l) => valeursDu(l, l.id === 'lier' ? MOTS.lier : '', d)).join('')}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteDe(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
     ${nature ? `<p class="prose nature" data-texte="nature de la Faveur">${esc(nature.texte)}</p>${solde ? ligneDeListe({ nom: esc(solde.libelle), fin: `<span class="val">${solde.courant} / ${solde.max}</span>` }) : ''}
       ${rompre ? glose({ texte: esc(rompre.libelle), variante: 'avertissement' }) : ''}` : ''}
-    <div class="gestes-o">${o.elements.filter((e) => e !== renvoi).map(gesteDObjet).join('')}</div></div>`;
+    <div class="gestes-o">${[...o.elements.filter((e) => e !== renvoi), ...(renvoi ? [renvoi] : [])].map(gesteDObjet).join('')}</div></div>`;
 }
+/** Le volet, à droite de toute page : la chose ouverte, ou l'invite à en ouvrir une ; il tient sa place ouvert comme
+ *  fermé. */
+const voletDu = (objet: Entite | undefined, d: DessinsDeLHote) => (objet ? ouvertDu(objet, d) : `<div class="ouvert sans">${glose({ texte: MOTS.rien, variante: 'consigne' })}</div>`);
+/** Une page et son volet : la page à gauche, à droite ce que la page pose en `tete` de colonne puis le volet. */
+const feuillet = (page: string, objet: Entite | undefined, d: DessinsDeLHote, tete = '') => `<div class="feuillet"><div class="page-de-fiche">${page}</div><div class="colonne-du-volet">${tete}${voletDu(objet, d)}</div></div>`;
 
 /** Une arme de la page des Attaques en carte illustrée : son dessin, son nom, son Test, ses Dégâts (`degats`, leur
  *  total entre parenthèses), son Allonge ou sa Portée, ses Atouts et Défauts en pastilles qui ouvrent le Compendium, la
@@ -220,9 +238,9 @@ const armeDu = (a: Entite, d: DessinsDeLHote) => {
   });
 };
 
-/** La page des Attaques ouverte : chaque arme en carte illustrée (`armeDu`), deux par rang, qui défilent. */
-const pageDesAttaques = (page: Entite, _objet: Entite | undefined, d: DessinsDeLHote) =>
-  defile(page.elements.flatMap((e) => (e.type === 'entite' ? [armeDu(e, d)] : [])).join(''), { classe: 'attaques', liste: true });
+/** La page des Attaques ouverte : chaque arme en carte illustrée (`armeDu`), l'une sous l'autre, qui défilent. */
+const pageDesAttaques = (page: Entite, d: DessinsDeLHote) =>
+  ({ page: defile(page.elements.flatMap((e) => (e.type === 'entite' ? [armeDu(e, d)] : [])).join(''), { classe: 'attaques', liste: true }) });
 
 /** L'armure portée (`armure`) en table : une rangée par localisation, la pièce de chacune de ses couches (`couche/`,
  *  son nom, vide sans valeur, cernée quand elle est l'objet ouvert, ton `reussite`) qui ouvre l'objet à la presse, et
@@ -236,44 +254,63 @@ const armureDu = (e: Entite) => {
     ${rangees.map((r) => `<b>${esc(r.nom)}</b>${couches(r).length ? couches(r).map((c) => piece(c)).join('') : r.elements.flatMap((x) => (x.type === 'puce' ? [piece(x, true)] : [])).join('')}<span class="val pa">${esc(puceDe(r.elements, 'pa')?.valeur ?? '')}</span>`).join('')}</div></div>`;
 };
 
-/** La page des possessions ouverte : l'armure portée par localisation (`armure`) et, à côté d'elle, les panoplies
- *  (`panoplies`) l'une sous l'autre et le geste qui en crée une ; sous elles la liste qui défile, ce qui est porté
- *  (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`), et l'objet ouvert sous les panoplies. */
-function pageDesPossessions(page: Entite, objet: Entite | undefined, d: DessinsDeLHote): string {
+/** La page des possessions ouverte : l'armure portée par localisation (`armure`), sous elle la liste qui défile, ce
+ *  qui est porté (`porte`), en vrac ou rangé (`vrac`), les Faveurs dues (`faveurs`) ; en tête de la colonne du volet,
+ *  les panoplies (`panoplies`) l'une sous l'autre, ce à quoi elles servent au survol de leur titre, et le geste qui en
+ *  crée une. */
+function pageDesPossessions(page: Entite, d: DessinsDeLHote): { page: string; tete: string } {
   const armure = entiteDe(page.elements, 'armure');
   const panoplies = entiteDe(page.elements, 'panoplies');
   const creer = panoplies && boutonDe(panoplies.elements, 'creer');
   const lignes = (e: Entite | undefined, piece: (b: Bouton, d: DessinsDeLHote) => string) => (e ? `<div class="groupe" data-groupe="${e.id}">${rubrique({ texte: esc(e.nom) })}<div class="lignes">${e.elements.filter((x): x is Bouton => x.type === 'bouton').map((b) => piece(b, d)).join('')}</div></div>` : '');
   const sets = panoplies?.elements.filter((e): e is Entite => e.type === 'entite') ?? [];
-  return `<div class="inventaire">${armure ? armureDu(armure) : ''}
-        ${panoplies ? `<div class="tenue">${rubrique({ texte: esc(panoplies.nom), note: MOTS.panoplies })}
-          <div class="sets">${sets.map((s) => setDu(s, d)).join('')}<div class="set neuf"${creer ? ` ${gesteDuBouton(creer)} data-bulle="${esc(creer.libelle)}"` : ''}>${picto(d.icone('interface/ajouter'), 16, '', 1.8)}</div></div></div>` : ''}
+  return {
+    page: `<div class="inventaire">${armure ? armureDu(armure) : ''}
         ${defile(`${lignes(entiteDe(page.elements, 'porte'), objetDu)}
           ${lignes(entiteDe(page.elements, 'vrac'), objetDu)}
-          ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}`, { classe: 'liste', liste: true })}
-        ${objet ? ouvertDu(objet, d) : ''}</div>`;
+          ${lignes(entiteDe(page.elements, 'faveurs'), faveurDu)}`, { classe: 'liste', liste: true })}</div>`,
+    tete: panoplies ? `<div class="tenue"><div class="aide"${apercuDe({ nom: esc(panoplies.nom), texte: MOTS.aide })}>${rubrique({ texte: esc(panoplies.nom), note: MOTS.panoplies })}</div>
+          <div class="sets">${sets.map((s) => setDu(s, d)).join('')}<div class="set neuf"${creer ? ` ${gesteDuBouton(creer)} data-bulle="${esc(creer.libelle)}"` : ''}>${picto(d.icone('interface/ajouter'), 16, '', 1.8)}</div></div></div>` : '',
+  };
 }
 
-/** Une section dont chaque élément est un terme (une puce : Compétence, Talent, Sort, Trait, Points d'Armure) : chacun
- *  en ligne, sa valeur au bout, son détail au survol, le Compendium à la presse ; en colonnes, qui défilent. */
-const pageDesTermes = (termes: readonly Puce[]) => defile(`<div class="termes">${termes.map((p) => ligneDeListe({
-  nom: esc(p.libelle), cle: esc(p.libelle), attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.libelle), texte: esc(p.detail) } } : {}),
-  fin: p.valeur === null ? '' : `<span class="val">${esc(p.valeur)}</span>`,
-})).join('')}</div>`, { liste: true });
+/** Un terme d'une section : une puce (Compétence, Talent, Sort, Trait), ou l'intertitre d'un groupe de termes
+ *  (une ligne `groupe/`). */
+const estUnTerme = (e: Element): e is Puce | Ligne => e.type === 'puce' || (e.type === 'ligne' && e.id.startsWith('groupe/'));
+/** Une section de termes : chacun en ligne, l'ouvert (ton `reussite`) choisi, son détail au survol, le volet à la
+ *  presse ; au bout de sa ligne, ce qui le compose (sa `page` : sa `caracteristique`, ses `augmentations`), sa
+ *  valeur, et le geste qui l'achète (`acheter`, ce qu'il coûte, refusé en bulle) ; dès qu'un terme dit ce qui le
+ *  compose, la table en titre les colonnes ; un intertitre par groupe ; la liste défile. */
+const pageDesTermes = (termes: readonly (Puce | Ligne)[]) => {
+  const part = (p: Puce, id: string) => p.page && puceDe(p.page.elements, id);
+  const compose = termes.some((t) => t.type === 'puce' && part(t, 'augmentations'));
+  const achete = termes.some((t) => t.type === 'puce' && t.page && boutonDe(t.page.elements, 'acheter'));
+  const colonnes = (carac: string, aug: string, valeur: string) => `${compose ? `<span class="de">${carac}</span><span class="aug">${aug}</span>` : ''}<span class="val">${valeur}</span>`;
+  return defile(`<div class="termes${compose ? ' composes' : ''}${achete ? ' achetes' : ''}">${compose ? `<div class="tete-de-table">${colonnes(MOTS.caracteristique, MOTS.augmentations, '')}</div>` : ''}${termes.map((t) => {
+    if (t.type === 'ligne') return rubrique({ texte: esc(t.texte) });
+    const [carac, aug, acheter] = [part(t, 'caracteristique'), part(t, 'augmentations'), t.page && boutonDe(t.page.elements, 'acheter')];
+    return ligneDeListe({
+      nom: esc(t.libelle), cle: esc(t.libelle), choisie: t.ton === 'reussite', attrs: gesteDeLaPuce(t), ...(t.detail ? { apercu: { nom: esc(t.libelle), texte: esc(t.detail) } } : {}),
+      fin: `${colonnes(carac ? `${esc(carac.libelle)} ${esc(carac.valeur ?? '')}` : '', esc(aug?.valeur ?? ''), esc(t.valeur ?? ''))}${acheter ? plaque(esc(acheter.libelle), gesteDe(acheter), { prix: esc(acheter.detail ?? ''), taille: 'petite', fermee: acheter.refus !== null }) : achete ? '<i class="sans-achat"></i>' : ''}`,
+    });
+  }).join('')}</div>`, { liste: true });
+};
 
 /** Le rendu de la page d'une section, par la place de la table `FICHE` qui la tient. */
-const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (page: Entite, objet: Entite | undefined, d: DessinsDeLHote) => string>> = {
+const PAGES_PAR_PLACE: Partial<Record<keyof typeof FICHE.cadres[1]['places'], (page: Entite, d: DessinsDeLHote) => { page: string; tete?: string }>> = {
   'onglet-1': pageDesAttaques,
   'onglet-5': pageDesPossessions,
 };
 
 /** La fiche du héros (`FICHE`) sur les zones `z` : l'identité (le portrait de son porteur par son id, `d.portrait`, ses
- *  réserves en jetons à côté de lui, son nom, ses lignes, ses mesures, sa bourse et ses États, son profil en cases) ;
+ *  réserves en jetons à côté de lui, son nom, ses lignes, ses mesures, sa bourse et ses PX sur un rang, ses États, son
+ *  profil en cases) ;
  *  les sections, l'onglet de chacune à sa place tant que la table les prend toutes (celles qu'une place absorbe sans
  *  onglet), tous se partageant la largeur du
  *  cadre dès qu'une section est hors de la table ; l'ouverte (`o.pressee`, la première sinon) en page quand elle en a
- *  une, par la place qui la tient (`PAGES_PAR_PLACE`), en termes quand elle n'a que des puces (`pageDesTermes`), ses
- *  éléments sinon ; la croix ; `o.avis`, le refus que l'hôte dit ; `o.coin`, ce qu'il pose au coin bas-droit de l'écran
+ *  une, par la place qui la tient (`PAGES_PAR_PLACE`), en termes quand elle n'a que des termes (`pageDesTermes`), ses
+ *  éléments sinon, et le volet à sa droite (`feuillet`) ; le profil, chaque case sous sa valeur ce qui la compose
+ *  (sa `page` : l'`initiale`, ses `augmentations`), l'ouverte cernée ; la croix ; `o.avis`, le refus que l'hôte dit ; `o.coin`, ce qu'il pose au coin bas-droit de l'écran
  *  (`coins`) ; le groupe au socle. */
 export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; avis?: string; coin?: string } = {}): string {
   const [identite, sections] = FICHE.cadres;
@@ -285,13 +322,21 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const jetons = elementsDeLaPlace(identite.places.reserves, lues).filter((e): e is Puce => e.type === 'puce');
   const placesDuPorteur = Object.values(identite.places).flatMap((p) => elementsDeLaPlace(p, lues));
   const restes = [...porteur.elements.filter((e) => !placesDuPorteur.includes(e)), ...(z['fiche.source'] ?? [])];
-  const cases = (z['fiche.profil'] ?? []).map((p) => caseDeCarac({ abr: p.libelle, valeur: esc(p.valeur ?? ''), attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.detail) } } : {}) })).join('');
+  const reste = (e: Element) => (e.type === 'puce' ? `<span ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d));
+  const avoirs = restes.filter((e) => e.id === 'bourse' || e.id === 'experience');
+  const cases = (z['fiche.profil'] ?? []).map((p) => {
+    const [initiale, augmentations] = [p.page && puceDe(p.page.elements, 'initiale'), p.page && puceDe(p.page.elements, 'augmentations')];
+    return caseDeCarac({
+      abr: p.libelle, valeur: esc(p.valeur ?? ''), marquee: p.ton === 'reussite', attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.detail) } } : {}),
+      ...(initiale && augmentations?.valeur ? { sous: `<span class="compose chiffres">${esc(initiale.valeur ?? '')} <b>${esc(augmentations.valeur)}</b></span>` } : {}),
+    });
+  }).join('');
   const tete = auxPlaces('identite-du-heros', {
     portrait: d.portrait(porteur.id, 'affiche'),
     reserves: reserves(jetonsDesReserves(jetons, d), 'grand'),
     nom: `${nomme({ texte: esc(porteur.nom), taille: 'grand', cle: 'nom' })}${lignes.join('')}`,
     mesures: mesures.join(''),
-    etats: restes.map((e) => (e.type === 'puce' ? `<span ${gesteDeLaPuce(e)}>${etiquette({ texte: esc(e.libelle), variante: e.jeu ? 'pastille' : 'rectangle', teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>` : dessinerLesElements([e], d))).join(''),
+    etats: `${avoirs.length ? `<div class="avoirs">${avoirs.map(reste).join('')}</div>` : ''}${restes.filter((e) => !avoirs.includes(e)).map(reste).join('')}`,
     profil: cases && `${rubrique({ texte: MOTS.profil })}<div class="profil-en-cases">${cases}</div>`,
   }, 'ficheDuHeros');
   const toutes = z['fiche.sections'] ?? [];
@@ -304,9 +349,9 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const objet = z['fiche.objet']?.[0];
   const rendu = PAGES_PAR_PLACE[placees.find(([, e]) => e === ouverte)?.[0] as keyof typeof PAGES_PAR_PLACE];
   const elements = ouverte?.elements ?? [];
-  const contenu = ouverte?.page && rendu ? rendu(ouverte.page, objet, d)
-    : elements.length && elements.every((e) => e.type === 'puce') ? pageDesTermes(elements)
-      : defile(dessinerLesElements(elements, d), { liste: true });
+  const { page, tete: enTete = '' } = ouverte?.page && rendu ? rendu(ouverte.page, d)
+    : { page: elements.length && elements.every(estUnTerme) ? pageDesTermes(elements) : defile(dessinerLesElements(elements, d), { liste: true }) };
+  const contenu = feuillet(page, objet, d, enTete);
   const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
   const cadres = [
     '<div id="mur" class="bois"></div>',
