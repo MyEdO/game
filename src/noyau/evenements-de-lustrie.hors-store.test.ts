@@ -272,6 +272,18 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
       .toEqual([{ [ICI]: true }, undefined, undefined, null, {}, false]);
   });
 
+  it('un détaché de la compagnie chassée rentre, son contrat fini, à la réserve de la compagnie d’où il est détaché, sans logement (MyEdO/game#7018)', () => {
+    const banc = monter({ services: etablissements(FERME, 1) });
+    const groupe = banc.getState().compagnieDuGroupe;
+    const rentre = combattantDeTest({ id: 'detache', label: 'Détaché', kind: 'heros' });
+    banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'bande', label: 'La bande', reserve: [{ heros: { ...rentre, gages: { payeeJusqua: 0, detacheDe: groupe } }, lieu: null }], position: { lieu: ICI } }] }));
+    jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
+    banc.setState((s) => avecLaPosition(s, { lieu: AILLEURS }));
+    ouvrir(banc);
+    const reserveDe = (id: string) => banc.getState().compagnies.find((c) => c.id === id)!.reserve;
+    expect([reserveDe('bande'), reserveDe(groupe).filter((m) => m.heros.id === 'detache')]).toEqual([[], [{ heros: rentre, lieu: null }]]);
+  });
+
   it('l’Effet de scène `leverLaRuine` la lève', () => {
     const banc = monter({ services: etablissements(FERME, 1) });
     jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));

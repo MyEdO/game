@@ -1522,9 +1522,11 @@ export interface Combatant {
   /** L'id du héros dont CE héros est l'Homme de main, son patron (`affecterAuPatron`, `src/noyau/partyFlow.ts`) : le siège du
    *  patron le tient (`siegeDuHeros`). LDB 75 l.11, CRB 101 l.17 */
   patron?: string;
-  /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), et la marque de la semaine
-   *  en cours devenue dangereuse, dont la paie double. LDB 75 l.5, l.7 ; CRB 101 l.13 */
-  gages?: { payeeJusqua: number; dangereuse?: true };
+  /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), la marque de la semaine
+   *  en cours devenue dangereuse, dont la paie double, et, pour un héros qui l'a pris en quittant la réserve de la
+   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`). LDB 75 l.5, l.7 ; CRB 101 l.13 ;
+   *  MyEdO/game#7018 */
+  gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string };
   species?: string;
   career?: string;
   /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène

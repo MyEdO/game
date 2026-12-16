@@ -398,7 +398,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(q.$('.preparation [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
   }, 60_000);
 
-  it('le chef créé puis quatre candidats engagés : la bourse payée de leurs gages, chacun lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {
+  it('le chef créé puis quatre candidats engagés : leurs gages versés par la bande à chacun, lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {
     const p = page(stockageEnMemoire());
     p.creer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
     const avant = p.gardee();
@@ -411,8 +411,9 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(apres.party.map((h) => h.id), 'tous au groupe').toEqual([chef!.id, ...offerts.map((c) => c.id)]);
     expect(bande.slice(1).map((h) => [!!h.gages, h.patron]), 'à gages et liés au chef').toEqual(offerts.map(() => [true, chef!.id]));
     const engages = avant.compagnies.flatMap((c) => c.reserve).map((m) => m.heros).filter((h) => offerts.some((c) => c.id === h.id));
-    expect(toBrass(totalDesBourses([...avant.party, ...engages])) - toBrass(totalDesBourses(bande)), 'la première semaine payée de la bourse')
-      .toBe(offerts.reduce((n, c) => n + toBrass(c.gages), 0));
+    expect(toBrass(totalDesBourses(bande)), 'la première semaine versée à chaque engagé : l’or reste à la bande').toBe(toBrass(totalDesBourses([...avant.party, ...engages])));
+    expect(toBrass(totalDesBourses([chef!])) - toBrass(totalDesBourses([bande[0]!])), 'le chef, seul au groupe au premier engagement, paie au moins sa semaine')
+      .toBeGreaterThanOrEqual(toBrass(offerts[0]!.gages));
     expect(livrer(p)?.disabled, '« Livrer la bataille » jouable').toBe(false);
     p.bataille();
     expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.vue [data-a="onglet"]')], 'la page quitte la fondation').toEqual([null, true]);

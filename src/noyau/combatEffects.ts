@@ -124,7 +124,13 @@ import {
 } from './combatFlow';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
-import { ouSeTient, placeById, quaiDuGroupe } from './worldMap';
+import {
+  designeLeLieu,
+  placeById,
+  quaiDuGroupe,
+  ouSeTient,
+} from './worldMap';
+import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import { reporterALaProchaineAventure } from './opsDIntermede';
@@ -163,6 +169,7 @@ import {
   totalDesBourses,
   porteursDeLaCotisation,
   cotisationDeLaCompagnie,
+  cotisationQuiPaieLeHeros,
   creditBourse,
   payerUnHerosDeLaCompagnie,
 } from './bourseFlow';
@@ -263,7 +270,7 @@ import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
 import { t } from '../i18n';
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { actionsAuthorees, objetDuSol, type Drapeaux } from './monde/usable';
+import { actionsAuthorees, libelleDAction, objetDuSol, type Drapeaux } from './monde/usable';
 import type { SceneEntity } from './monde/scene';
 import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantagePool';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -3398,7 +3405,7 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
 
 /** Solde `soldes`, atteints, ou échoués sous `echoue` : les retire de la pile et les ARCHIVE (`objectifsSoldes`, #717), une
  *  fois par clé (`memeCleDObjectif`), puis paie le `montantAuSolde` de chaque atteint : débité de la cotisation de son
- *  `poseur` à hauteur de ce qu'elle a (`payerUnHerosDeLaCompagnie`), crédité au héros porteur vivant (`herosVivantDuPorteur`), au
+ *  `poseur` qui le paie (`cotisationQuiPaieLeHeros`) à hauteur de ce qu'elle a (`payerUnHerosDeLaCompagnie`), crédité au héros porteur vivant (`herosVivantDuPorteur`), au
  *  premier membre vivant de la compagnie porteuse ; sans
  *  poseur, crédité sans débit. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
  *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en ligne. Sans objectif soldé, l'état ne change pas.
@@ -3415,7 +3422,7 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     const beneficiaire = echoue ? undefined : o.porteur && 'heros' in o.porteur ? herosVivantDuPorteur(s, o)
       : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe)).find((h) => !h.dead);
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
-    const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.poseur)))));
+    const paye = o.poseur === undefined ? du : Math.min(du, toBrass(totalDesBourses(porteursDeLaCotisation(s, cotisationQuiPaieLeHeros(s, o.poseur, beneficiaire?.id)))));
     if (beneficiaire && paye > 0) {
       if (o.poseur !== undefined) payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages');
       else creditBourse(get, set, beneficiaire.id, fromBrass(paye));
@@ -3458,13 +3465,35 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
   solderLesObjectifs(get, set, etat.objectives.filter((o) => !atteints.includes(o) && echoue(o)), true);
 }
 
-/** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : le `quand` d'un objectif puis la CLÔTURE du
- *  chapitre se relisent à la fin de CHAQUE verbe de premier niveau (`partie.ts`, `appeler`), jamais par un
- *  branchement chez un écrivain de fait (un `when` peut porter sur l'horloge, la bourse, le groupe autant que sur un
- *  drapeau). L'invité n'a pas l'autorité du jeu. */
+/** Relit les contrats ouverts au groupe à chaque lieu de la carte où un contrat peut s'ouvrir (`lieuxDesContrats`,
+ *  `contratsOuverts`) contre ceux de la dernière relecture (`Jeu.contratsOffertsAuGroupe`) : sous un tour de campagne ouvert, chaque contrat qui s'ouvre se dit en fait du tour
+ *  (`contrat-offert`) ; hors d'un tour, seule la mémoire le suit. Un contrat refermé sort de la mémoire. Sans
+ *  changement, l'état ne change pas. MyEdO/game#7018 */
+function annoncerLesContrats(get: Get, set: SetFn): void {
+  const s = get();
+  const ouverts = lieuxDesContrats(s).flatMap((lieu) => contratsOuverts(s, lieu));
+  const cles = ouverts.map((c) => ({ lieu: c.lieu, etablissement: c.etablissement.id, offre: c.offre.id }));
+  const memeContrat = (a: Jeu['contratsOffertsAuGroupe'][number], b: Jeu['contratsOffertsAuGroupe'][number]) =>
+    a.lieu === b.lieu && a.etablissement === b.etablissement && a.offre === b.offre;
+  const neufs = ouverts.filter((_, i) => !s.contratsOffertsAuGroupe.some((m) => memeContrat(m, cles[i]!)));
+  if (!neufs.length && cles.length === s.contratsOffertsAuGroupe.length) return;
+  set({ contratsOffertsAuGroupe: cles });
+  const tour = get().tourDeCampagne;
+  if (!tour || !neufs.length) return;
+  get().ecrireAuJournal(neufs.map((c) => ({ sorte: 'tour' as const, fait: {
+    genre: 'contrat-offert' as const, numero: tour.numero, contrat: { id: c.offre.id, nom: libelleDAction(c.offre) },
+    etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s, { lieu: c.lieu }),
+  } })));
+}
+
+/** Couture UNIQUE des Conditions d'état authorées (#717, #5213) : le `quand` d'un objectif, les contrats ouverts au groupe
+ *  (`annoncerLesContrats`) puis la CLÔTURE du chapitre se relisent à la fin de CHAQUE verbe de premier niveau
+ *  (`partie.ts`, `appeler`), jamais par un branchement chez un écrivain de fait (un `when` peut porter sur l'horloge, la
+ *  bourse, le groupe autant que sur un drapeau). L'invité n'a pas l'autorité du jeu. MyEdO/game#7018 */
 export function relireLesConditionsDEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   solderLesObjectifsAtteints(get, set);
+  annoncerLesContrats(get, set);
   armChapterRecapIfDue(get, set);
 }
 

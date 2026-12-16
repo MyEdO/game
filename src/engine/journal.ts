@@ -164,8 +164,8 @@ export interface Designe { id: string; nom: string }
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
 
 /** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage ; `replier`, celui qu'elle prend
- *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016 */
-export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'replier'] as const;
+ *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018 */
+export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'replier'] as const;
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
@@ -181,7 +181,8 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  expédition vers le site `site` (origine : l'ordre du tour), sa rentrée au lieu `lieu` et sa perte (origine : le
  *  départ de l'expédition). MyEdO/game#7014. La levée d'une réponse à un grief (`grief` : l'objet et l'activité de
  *  poursuite qu'il appelle), le grief d'un objet passé d'une compagnie (`de`) à une autre (`a`), et le grief éteint, l'objet
- *  rendu à une compagnie de sa puissance lésée. MyEdO/game#6501 */
+ *  rendu à une compagnie de sa puissance lésée. MyEdO/game#6501. Le contrat (`contrat`, l'offre) que l'établissement
+ *  `etablissement` du lieu `lieu` ouvre au groupe. MyEdO/game#7018 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
@@ -200,6 +201,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'expedition-perdue'; compagnie: Designe; site: Designe; origine: number }
   | { genre: 'grief-deplace'; objet: Designe; de: Designe; a: Designe }
   | { genre: 'grief-eteint'; objet: Designe; compagnie: Designe }
+  | { genre: 'contrat-offert'; contrat: Designe; etablissement: Designe; lieu: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

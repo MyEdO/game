@@ -20,7 +20,7 @@ import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
 import { porteurDeLaCreation, nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, worldSeat } from './sieges';
 import { t } from '../i18n';
-import { compagnieTenante, premiereCompagnieTenante } from './compagnies';
+import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
 import { CADENCE_DEFAULT, cadence } from '../engine/cadence';
 import { desFixes } from '../engine/fixedDie';
@@ -687,7 +687,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   entrerAuSite: null,
   quitterLeSite: null,
   creerLaCompagnie: null,
-  changerDeCompagnie: (_s, args) => [idArg(args[0]), idArg(args[1])],
+  changerDeCompagnie: (s, args) => sujetsDuTransfert(s, idArg(args[0]), idArg(args[1]), (args[2] ?? {}) as { aGages?: true }),
   installerLeMembre: PAR_ARG0.sujets,
   ouvrirLeMedecin: PAR_ARG0.sujets,
   ouvrirLaBoutique: (_s, args) => [idArg(args[1])],
