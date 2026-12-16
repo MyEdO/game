@@ -38,8 +38,9 @@ interface CompagniePosee { readonly id: string; readonly position: RefDeLieu | n
  *  le lieu évalué, que lisent les Conditions de lieu sans `lieu` (`etablissements`, `croissance`) : celui de la position
  *  du groupe (`conditionCtxDe`), ou le lieu dont se lit la valeur en jeu (`tailleDuLieu`) ; l'échange de ravitaillement
  *  les mécènes, les blocus et la jungle de chaque lieu, l'interlude ouvert, l'Encombrement libre des coques au lieu du groupe
- *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), le trajet du groupe en route, et
- *  les investisseurs des Entreprises par clé de nœud (`entreprises`). MyEdO/game#5480 ; MyEdO/game#5481 */
+ *  (`contenanceAFlot`), les Faveurs dues avec le continent d'un lieu (`VueDesFaveurs`), le trajet du groupe en route,
+ *  les investisseurs des Entreprises par clé de nœud (`entreprises`), et les compagnies qui détiennent un objet grevé au
+ *  profit d'une faction (`detenteursDuGrief`). MyEdO/game#5480 ; MyEdO/game#5481 ; MyEdO/game#7115 */
 export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly worldMap: CarteTenue | null;
   readonly compagnies: readonly CompagniePosee[];
@@ -54,6 +55,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly enInterlude: boolean;
   readonly contenanceAFlot: number;
   readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
+  readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
 }

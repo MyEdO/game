@@ -65,6 +65,7 @@ import {
 } from './communs';
 import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
+import { tenantDeFactionSchema } from '../grammaire/faction';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
@@ -148,16 +149,17 @@ export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setF
 /** Pose ou met à jour un OBJECTIF de la pile (`EtatDeJeu.objectives`, #238), porté par la compagnie du porteur du Flow
  *  (`porteurDuFlow`), par la partie pour le groupe : re-poser la même clé (porteur, `id`) met à jour sa prose (`desc`).
  *  Dit au journal. Échéance optionnelle (même `ScheduleSpec` que `delayedEffect`) : `Objective.deadline`, minute
- *  absolue, passée l'objectif échoue (`relireLesConditionsDEtat`). `poseur`, la compagnie qui paie, et `montantAuSolde`, ce
- *  qu'elle paie au solde atteint, résolu et figé sur l'objectif quand l'Effet s'applique. CRB 101 l.5 (maison) ;
- *  MyEdO/game#7017 */
+ *  absolue, passée l'objectif échoue (`relireLesConditionsDEtat`). `poseur`, la faction dont la compagnie paie, résolue en
+ *  celle qui se tient au lieu de la compagnie du porteur (`compagnieDeLaFactionAuLieu`), l'Effet refusé sans elle, et
+ *  `montantAuSolde`, ce qu'elle paie au solde atteint, résolus et figés sur l'objectif quand l'Effet s'applique.
+ *  CRB 101 l.5 (maison) ; MyEdO/game#7017 ; MyEdO/game#7115 */
 export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
   id: z.string(),
   ...scheduleShape,
   /** Soldé dès que vraie, relue à la fin de chaque verbe (`relireLesConditionsDEtat`, #5213). */
   quand: conditionCondCtxSchema.optional(),
-  poseur: compagnieDeLaPartieSchema.optional(),
+  poseur: tenantDeFactionSchema.optional(),
   montantAuSolde: montantSansTirageSchema.optional(),
 }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" } }), 'setObjective.desc');
 

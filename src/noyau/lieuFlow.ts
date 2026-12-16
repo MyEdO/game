@@ -36,6 +36,7 @@ import {
   type PlacePoi,
   type ResolvedPlaceService,
   type ServiceDHebergement,
+  type WorldMap,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { conditionCtxDe, porteursDeLaCotisation } from './bourseFlow';
@@ -80,6 +81,8 @@ import type { Combatant } from '../engine/types';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
@@ -250,6 +253,19 @@ export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): Rea
   return ids;
 }
 
+/** L'offre `offre` est-elle un contrat : à `when`, son Flow pose un objectif (`objectifsDeLOffre`). MyEdO/game#7018 */
+const estUnContrat = (offre: OffreDEtablissement): boolean => offre.when !== undefined && objectifsDeLOffre(offre).size > 0;
+
+/** Les lieux de la carte dont un établissement déclaré (`placeServices`, sous le catalogue) offre un contrat
+ *  (`estUnContrat`) : lecture statique, une fois par carte et par catalogue. MyEdO/game#7018 */
+const lieuxAContrats = memoParIdentite((carte: WorldMap) => memoParIdentite((cat: Catalogue) =>
+  carte.places.filter((p) => placeServices(p, undefined, cat).some((e) => e.offres.some(estUnContrat))).map((p) => p.id)));
+
+/** Les lieux de la carte de `s` où un contrat peut s'ouvrir (`lieuxAContrats`) ; aucun sans carte. Les seuls que jugent
+ *  le fait `contrat-offert` et le but `servir`. MyEdO/game#7018 */
+export const lieuxDesContrats = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>): readonly IdDeLieu[] =>
+  (s.worldMap ? lieuxAContrats(s.worldMap)(catalogueDu(s)) : []);
+
 /** Les contrats ouverts au lieu `lieu` à la compagnie `compagnie` (par défaut celle du groupe), chacun à son lieu, son
  *  établissement et son offre, jugés comme si elle s'y tenait (`avecLaPosition`) : chaque offre à `when` d'un
  *  établissement du lieu dont le Flow pose un objectif (`objectifsDeLOffre`) et que le refus de l'offre
@@ -258,7 +274,7 @@ export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): Rea
 export function contratsOuverts(s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }[] {
   const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
   return servicesDuLieu(la, compagnie).flatMap((etablissement) => etablissement.offres
-    .filter((offre) => offre.when !== undefined && objectifsDeLOffre(offre).size > 0 && refusDeLOffreDuService(la, etablissement.id, offre.id, compagnie) === null)
+    .filter((offre) => estUnContrat(offre) && refusDeLOffreDuService(la, etablissement.id, offre.id, compagnie) === null)
     .map((offre) => ({ lieu, etablissement, offre })));
 }
 

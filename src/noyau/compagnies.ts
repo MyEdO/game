@@ -222,6 +222,12 @@ export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?
   return place ? compagnieParId(s, compagnieDeLaPlace(s, place))?.faction : c.faction;
 }
 
+/** La compagnie de la faction `faction` qui se tient au lieu `lieu` : la première dans l'ordre des compagnies ; `undefined`
+ *  sans elle. Lue par la contrepartie d'un étal (`contrepartieDeLEtal`) et le poseur d'un objectif (`setObjective`). PUR.
+ *  MyEdO/game#7016 ; MyEdO/game#7115 */
+export const compagnieDeLaFactionAuLieu = (s: Pick<Jeu, 'compagnies'>, faction: Id<'faction'>, lieu: IdDeLieu): IdDeCompagnie | undefined =>
+  s.compagnies.find((c) => c.faction === faction && c.position?.lieu === lieu)?.id;
+
 /** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`) ; sans faction, aucun ne l'est. Lu
  *  par le but `replier` (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`).
  *  MyEdO/game#5959 */

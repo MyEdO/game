@@ -29,7 +29,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { activityById } from '../engine/activities';
-import { dansSaPortee, griefsDuMonde, reclame } from './griefs';
+import { dansSaPortee, griefEnVie, griefsDuMonde, reclame } from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
@@ -62,7 +62,7 @@ import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
 import { jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
-import { contratsOuverts } from './lieuFlow';
+import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { creerLaCompagnie, poserLOffrande } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { siteAFouiller, visiterLeSite } from './sites';
@@ -425,7 +425,7 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
  *  (`forcesHostiles`) : `conquerir`, ceux qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux que sa faction tient où
  *  se trouve, ou vers lesquels marche, une compagnie hostile ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
  *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
- *  étal prend toutes ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`contratsOuverts`) ;
+ *  étal prend toutes ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`lieuxDesContrats`, `contratsOuverts`) ;
  *  `replier`, les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
  *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
@@ -436,7 +436,10 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   chasser: (_s, _c, lieux, forces) => lieux.filter((l) => forces.has(l)),
   explorer: (s, _c, lieux) => lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
   commercer: (s, c, lieux) => lieux.filter((l) => acheteurDesPrises(s, c.id, l) !== undefined),
-  servir: (s, c, lieux) => lieux.filter((l) => contratsOuverts(s, l, c.id).length > 0),
+  servir: (s, c, lieux) => {
+    const aContrats = lieuxDesContrats(s);
+    return lieux.filter((l) => aContrats.includes(l) && contratsOuverts(s, l, c.id).length > 0);
+  },
   replier: (s, c, lieux) => {
     const aRefaire = membresARefaire(s, c.id).length > 0;
     return lieux.filter((l) => estUnLieuDeSaFaction(s, c, l)
@@ -786,10 +789,6 @@ function deplacer(get: Get, set: Set, id: IdDeCompagnie, vers: RefDeLieu | null)
 
 const avecLeTour = (set: Set, changer: (tour: TourDeCampagne) => TourDeCampagne): void =>
   set((s: Jeu) => ({ tourDeCampagne: s.tourDeCampagne && changer(s.tourDeCampagne) }));
-
-/** L'objet d'uid `uid` porte-t-il encore son grief, chez un porteur (`griefsDuMonde`) ou au sol (`objetsAuSol`). */
-const griefEnVie = (s: Jeu, uid: string): boolean =>
-  griefsDuMonde(s).some((g) => g.objet.uid === uid) || Object.values(s.objetsAuSol).some((lot) => lot.some((i) => i.uid === uid && i.grief));
 
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet donne le sien par `jouerPourLIA` et le verbe
  *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`), et son motif (`ordreDeLIA`) devient le motif gardé de son

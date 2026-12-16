@@ -35,8 +35,8 @@ const aGagesEngages = (party: readonly Combatant[]): Combatant[] => party.filter
  *  qui le paie (`payerUnHerosDeLaCompagnie`), chaque bourse débitée et la sienne créditée dites au journal, ou il part,
  *  impayé, sans succession. Le détaché impayé (`Combatant.gages`) ne part pas : il rentre à la compagnie d'où il est
  *  détaché (`transfererLeReserviste`), et si elle le refuse, il reste, ses semaines dues. Hors combat seulement : les
- *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du journal. LDB 75 l.5, l.7 ; CRB 101
- *  l.13 ; MyEdO/game#7018 (maison) */
+ *  semaines franchies en combat se règlent à l'entretien suivant. Rend les faits du journal.
+ *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 (maison) */
 export function reglerLesGages(get: Get, set: Set, jour: number): EntreeDuJournal[] {
   if (get().battle) return [];
   const semaine = semainesCompletes(jour, get().catalogue);

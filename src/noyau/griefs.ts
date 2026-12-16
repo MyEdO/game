@@ -1,8 +1,8 @@
 /**
  * LES GRIEFS DU MONDE (MyEdO/game#6501) : ce qu'on prend à un site porte son grief sur l'instance de l'objet
- * (`ItemInstance.grief`), sans registre à côté ; ce module en est la seule lecture : qui le détient, la puissance qu'un
- * site lèse, si le grief est dans sa portée, qui il fait réclamer, et ce qu'un changement de détenteur en dit au journal.
- * Lustria 85 l.23-51.
+ * (`ItemInstance.grief`), sans registre à côté ; ce module en est la seule lecture : qui le détient, s'il est encore en vie,
+ * la puissance qu'un site lèse, si le grief est dans sa portée, qui il fait réclamer, et ce qu'un changement de détenteur
+ * en dit au journal. Lustria 85 l.23-51.
  */
 import type { GriefDeLObjet, ItemInstance } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -51,6 +51,16 @@ function objetsDuMonde(s: EtatDesPorteurs): ObjetDuMonde[] {
 export function griefsDuMonde(s: EtatDesPorteurs): GriefDetenu[] {
   return objetsDuMonde(s).flatMap((o) => (o.objet.grief ? [{ ...o, grief: o.objet.grief }] : []));
 }
+
+/** Les compagnies qui détiennent un objet dont le grief lèse la faction `faction` (`griefsDuMonde`), portée non lue ; lu
+ *  par la Condition `grief` (`MondeEnLecture.detenteursDuGrief`). PUR. Lustria 84 l.29 ; MyEdO/game#7115 */
+export function detenteursDuGrief(s: EtatDesPorteurs, faction: Id<'faction'>): IdDeCompagnie[] {
+  return griefsDuMonde(s).flatMap((g) => (g.grief.lese === faction && g.compagnie !== undefined ? [g.compagnie] : []));
+}
+
+/** L'objet d'uid `uid` porte-t-il encore son grief, chez un porteur (`griefsDuMonde`) ou au sol (`objetsAuSol`). */
+export const griefEnVie = (s: EtatDesPorteurs & Pick<Jeu, 'objetsAuSol'>, uid: string): boolean =>
+  griefsDuMonde(s).some((g) => g.objet.uid === uid) || Object.values(s.objetsAuSol).some((lot) => lot.some((i) => i.uid === uid && i.grief));
 
 /** La puissance lésée par une prise au lieu `lieu` : la première faction présente dans la région du lieu (`regionDe`,
  *  `Region.presences`), sinon la faction qui tient le lieu (`tenantDe`) ; `undefined` sans l'une ni l'autre. PUR.
