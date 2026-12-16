@@ -116,6 +116,7 @@ import {
   traitsDuCatalogue,
   varie,
   statblocDe,
+  catalogue,
   sceneEditee,
   survivantsDeLaRencontre,
   type AidesChoisies,
@@ -141,6 +142,7 @@ import {
   LONGUEURS,
   SORTES_DE_DESCRIPTIONS,
   SORTES_DE_PIECES,
+  termeDuCodex,
   type Complements,
   type Descriptions,
   type Habillage,
@@ -157,7 +159,6 @@ import {
   parGroupe,
   parSousTitre,
   piecesDArmure,
-  termeDuCodex,
   type CleDuCodex,
 } from './listes';
 import {
@@ -334,7 +335,7 @@ function ficheDeLaListe({ carriere, aide: estAide, codex }: SourceDeListe, cle: 
 }
 
 /** L'abréviation de la clé `k` du profil. */
-const abrege = (k: CleDuProfil): string => (k === 'M' ? t('ecran.statbloc.m') : k === 'B' ? t('ecran.statbloc.b') : charAbr(k));
+const abrege = (k: CleDuProfil): string => (k === 'M' ? t('ecran.statbloc.m') : k === 'B' ? t('ecran.statbloc.b') : charAbr(k, catalogue()));
 /** Le début de la ligne de notes qu'écrit un modèle de carrière appliqué. */
 const PREFIXE_DU_MODELE = 'Modèle de carrière ';
 /** La ligne de notes du modèle de carrière `m` : sa bourse, en dés à tirer à la table, et ses possessions hors du
@@ -469,7 +470,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     const b = bonusDEndurance(p.entite);
     const valeur = valeurDuPersonnage(p.entite);
     return {
-      lire: termeDuCodex, ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
+      lire: (r) => termeDuCodex(r, catalogue()), ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
       listesDeSorts: sortsDuPersonnage(p.entite).listes.map((l) => ({ libelle: l.libelle, ids: l.connus })),
     };
   };
@@ -590,7 +591,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
   }
 
   function competences(): DonneesDuCatalogue<'competences'> {
-    const lignes = competencesDuPersonnage(e.ent).map((x) => ({ ...x, ...designation('skills', x), abrege: charAbr(x.caracteristique) }));
+    const lignes = competencesDuPersonnage(e.ent).map((x) => ({ ...x, ...designation('skills', x), abrege: charAbr(x.caracteristique, catalogue()) }));
     return [lignes, ajout('skills', competencesDuCatalogue())];
   }
 

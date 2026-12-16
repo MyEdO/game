@@ -63,5 +63,5 @@ export function registreDesEtapes(porteur: Entite | undefined, etapes: readonly 
 export function gestesDePas(gestes: readonly Bouton[], d: DessinsDeLHote, avis = ''): string {
   const avance = gestes[gestes.length - 1];
   return `<div class="gestes-de-pas">${gestes.slice(0, -1).map((b) => plaque(`${picto(d.icone('interface/chevron-gauche'), 15, '', 2)} ${esc(b.libelle)}`, gesteDuBouton(b), { taille: 'petite' })).join('')}
-    ${avance ? plaque(`${esc(avance.libelle)} ${picto(d.icone('interface/chevron-droit'), 16, '', 2)}`, gesteDuBouton(avance), { armee: avance.refus === null, fermee: avance.refus !== null, bulle: avis }) : ''}</div>`;
+    ${avance ? plaque(`${esc(avance.libelle)} ${picto(d.icone('interface/chevron-droit'), 16, '', 2)}`, gesteDuBouton(avance), { armee: avance.refus === null, fermee: avance.refus !== null, titre: esc(avance.refus ?? ''), bulle: avis }) : ''}</div>`;
 }

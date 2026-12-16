@@ -1,7 +1,7 @@
 /** La compagnie de Grisefosse projetée vers les pièces d'aventure. MyEdO/game#5236 */
 import * as J from '../jeu';
 import {
-  articleDuCatalogue,
+  apercuDuRenvoyable,
   encombrement,
   gabaritDObjet,
   maladies,
@@ -16,8 +16,10 @@ import {
   refusDit,
   refusDuMontant,
   refLabel,
+  renvoyable,
   t,
   texteDeLEtat,
+  type Catalogue,
   toBrass,
   type IconId,
   type Money,
@@ -35,14 +37,15 @@ export { icone };
 export const busteDuHeros = (h: Porteur) => busteDuMembre(h.c);
 
 /** La voie de lanceur d'un héros, lisible d'un coup d'œil : son `nom` court (la spécialisation, entre parenthèses
- *  dans le libellé du Talent : « Feu », « Ulric »), son `signe`, et son `apercu` (les sorts que le noyau en joue). */
-export function voieLisible(h: Porteur): { nom: string; signe: Piece; apercu: Apercu } | undefined {
+ *  dans le libellé du Talent : « Feu », « Ulric »), son `signe`, la `voie` du noyau et les `sorts` qu'il en joue. */
+export function voieLisible(h: Porteur): { nom: string; signe: Piece; voie: J.Voie; sorts: string } | undefined {
   const voie = J.voieDe(h.c.career, h.c);
   if (!voie) return undefined;
   const nom = voie.nom.replace(/^[^(]*\(|\)$/g, '');
   const signe = signeDeVoie(voie.spec, nom);
-  return { nom, signe, apercu: { nom: voie.nom, nature: voie.talent === 'magie-des-arcanes' ? 'Collège de magie' : 'Culte', ...(voie.sorts.length ? { texte: voie.sorts.map((s) => refLabel('spells', { id: s.id })).join(' · ') } : {}) } };
+  return { nom, signe, voie, sorts: voie.sorts.map((s) => refLabel('spells', { id: s.id })).join(' · ') };
 }
+
 /** La carrière d'un héros et, pour un lanceur, son Collège ou son dieu : « Pyromancien · Feu », « Prêtre guerrier · Ulric ». */
 export function carriereDe(h: Porteur): string {
   const carriere = nomDeCarriere(h.c), v = voieLisible(h);
@@ -55,9 +58,9 @@ export function portraitDeHeros(h: Porteur, usage: UsageDuPortrait): Piece {
 export const ligneDeVie = (c: Combatant) => vieDuMembre(c.wounds);
 /** Ce qui fait porter un État au héros, tel que le noyau le dit (`causesDEtat`) ; son silence est dit. */
 export const causeDEtat = (c: Combatant, e: Combatant['conditions'][number]): string => causesDEtat(c, e).join(' ') || 'Cause non précisée.';
-export const etats = (c: Combatant) => marquesDuMembre('etat', c.conditions.map((e) => {
+export const etats = (c: Combatant, cat: Catalogue) => marquesDuMembre('etat', c.conditions.map((e) => {
   const nom = texteDeLEtat(e.id, e.value);
-  return { libelle: nom, apercu: { nom, nature: 'État', texte: causeDEtat(c, e) } };
+  return { libelle: nom, apercu: apercuDuRenvoyable(renvoyable('etats', e.id, nom, cat), cat, causeDEtat(c, e)) };
 }));
 
 /** Le séjour d'un héros, à la place de sa vie : son bâtiment, les jours qui restent, et la jauge du séjour écoulé. */
@@ -95,7 +98,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
   const s = h.sejour;
   const identite: Apercu = {
     nom: c.label, nature: [carriereDe(h), r?.nom, h.espece].filter(Boolean).join(' · '),
-    texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
+    texte: [J.deviseDe(h.c.career), voie && [`**${voie.voie.nom}**`, voie.sorts].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${texteDeLEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
   return carteDuMembre({
     id: c.id, identite, carriere: nomDeCarriere(c), role: r ? icone(r.icone) : undefined,
@@ -142,7 +145,7 @@ export function etiquettesDeSequelles(c: Combatant) {
 
 /** La Corruption face à son seuil, les mutations et les maladies en étiquettes, à la manière des séquelles : la maladie
  *  dit sa phase et ses jours, ses symptômes au survol. LDB 19 l.80 ; LDB 20 */
-export function etiquettesDeSouillure(c: Combatant) {
+export function etiquettesDeSouillure(c: Combatant, cat: Catalogue) {
   const s = souillure(c);
   const points = `${s.points} / ${s.seuil}`;
   return marquesDuMembre('souillure', [
@@ -150,7 +153,7 @@ export function etiquettesDeSouillure(c: Combatant) {
     ...s.mutations.map((nom) => ({ libelle: nom, permanente: true, apercu: { nom, nature: 'Mutation' } })),
     ...maladies(c).map((d) => {
       const phase = `${d.declaree ? 'déclarée' : 'incubation'} · ${d.jours} j`;
-      return { libelle: `${d.label} · ${phase}`, apercu: { nom: d.label, nature: `Maladie · ${phase}`, texte: d.symptomes.join(', ') } };
+      return { libelle: `${d.label} · ${phase}`, apercu: apercuDuRenvoyable(renvoyable('maladies', d.id, d.label, cat), cat, `${phase} · ${d.symptomes.join(', ')}`) };
     }),
   ]);
 }
@@ -177,19 +180,21 @@ export const iconeDeProvision = (id: string): IconId => (id.startsWith('potion')
 
 /** L'essentiel d'une pièce portée, en une ligne de chiffres. */
 export const essentielDe = (x: J.PieceDecrite) => [x.degats && `Dégâts ${x.degats}`, x.mains === 2 && 'deux mains', x.allonge && `allonge ${x.allonge.toLowerCase()}`, x.portee && `portée ${x.portee} m`].filter(Boolean).join(' · ');
-/** L'aperçu d'une pièce portée : son nom, ce qu'elle est, ses chiffres et ses qualités. */
-export const apercuDePiece = (titre: string, x: J.PieceDecrite): Apercu => ({ nom: x.label, nature: titre, texte: [essentielDe(x), x.qualites.map((q) => q.nom).join(' · ')].filter(Boolean).join('\n') });
-/** Les qualités d'un objet en étiquettes, à leur nom du livre ; son texte au survol. */
-export const etiquettesDeQualites = (qs: readonly Qualite[]) => marquesDuMembre('qualite', qs.map((q) => ({
-  libelle: q.nom, defaut: !!q.defaut, apercu: { nom: q.nom, nature: q.defaut ? 'Défaut' : 'Atout', texte: q.texte },
+/** L'aperçu d'une pièce portée sous le catalogue `cat` : celui de son entrée (`apercuDuRenvoyable`), ses chiffres et ses
+ *  qualités en tête ; sans entrée (un objet d'auteur), son nom, ce qu'elle est, ses chiffres et ses qualités. */
+export function apercuDePiece(titre: string, x: J.PieceDecrite, cat: Catalogue): Apercu {
+  const tete = [essentielDe(x), x.qualites.map((q) => q.nom).join(' · ')].filter(Boolean).join('\n');
+  return apercuDuRenvoyable(renvoyable('trappings', x.id, x.label, cat), cat, tete || null) ?? { nom: x.label, nature: titre, texte: tete };
+}
+/** Les qualités d'un objet en étiquettes, à leur nom du livre ; l'aperçu de leur entrée au survol. */
+export const etiquettesDeQualites = (qs: readonly Qualite[], cat: Catalogue) => marquesDuMembre('qualite', qs.map((q) => ({
+  libelle: q.nom, defaut: !!q.defaut, apercu: apercuDuRenvoyable(renvoyable('qualities', q.id, q.nom, cat), cat),
 })));
-/** L'aperçu d'une provision : son nom et le texte du catalogue. */
-export const apercuDeProvision = (id: string): Apercu => { const a = articleDuCatalogue(id); return { nom: a.label, nature: 'Provision', texte: a.desc }; };
 
 /** Le sac d'un héros en cases ; `utilisable` : un clic utilise l'objet (en expédition). */
 export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boolean) =>
   sacDuMembre(J.provisionsPortees(e, h).map((q) => ({
-    icone: icone(iconeDeProvision(q.id)), nom: q.label, apercu: apercuDeProvision(q.id), compte: q.nombre, cle: q.uid, refus: q.refus,
+    icone: icone(iconeDeProvision(q.id)), nom: q.label, apercu: apercuDuRenvoyable(renvoyable('trappings', q.id, q.label, e.etat.catalogue), e.etat.catalogue), compte: q.nombre, cle: q.uid, refus: q.refus,
   })), utilisable ? h.c.id : undefined);
 
 /** Un prix en PX (un nombre) ou en monnaie (`formatMoney`), vide s'il est nul. */

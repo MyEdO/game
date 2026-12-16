@@ -85,7 +85,7 @@ export interface OffreDeCompetence extends OffreDAchat<VueDAvancement['skills'][
   ref: RefDesignee;
   points: number;
   cout: number | null;
-  carac: string;
+  caracteristique: CharKey;
   valeur: number;
 }
 
@@ -109,7 +109,7 @@ export function progression(c: Combatant): Progression {
     talentDuNiveauAcquis: vue.talentDuNiveauAcquis,
     caracs: offresDeCarac(vue),
     competences: offresDeCompetence(vue).map(({ ref, label, points, cout, caracteristique, geste }) => ({
-      ref, label, points, cout, carac: libelleDeCarac(caracteristique).abr, valeur: testValue(c, { skill: ref }), geste,
+      ref, label, points, cout, caracteristique, valeur: testValue(c, { skill: ref }), geste,
     })),
     talents: offresDeTalent(vue),
   };
@@ -206,14 +206,11 @@ export const nomDeCompetence = (ref: { id: string; spec?: string }): string => r
 /** Libellé d'un Talent, sa spécialisation comprise (`talents.json`). */
 export const nomDeTalent = (ref: { id: string; spec?: string }): string => refLabel('talents', ref);
 
-/** Ce que le livre dit d'un Talent (`talents.json`) : son texte, verbatim. */
-export const texteDuTalent = (id: string): string => talentEffectif(id)?.desc ?? '';
-
-/** Ce que le livre dit d'un sort ou d'une prière (`spells.json`) : sa nature (école, dieu, NI) et son texte, verbatim. */
-export function ficheDuSort(id: string): { label: string; nature: string; texte: string } {
+/** Ce qu'un sort ou une prière est (`spells.json`) : son libellé, sa nature (école, dieu, NI). */
+export function ficheDuSort(id: string): { label: string; nature: string } {
   const s = findSpellById(id);
   const nature = s ? [`${s.ecole}${s.subType ? ` (${s.subType})` : ''}`, s.cn != null ? `NI ${s.cn}` : ''].filter(Boolean).join(' · ') : '';
-  return { label: s?.label ?? id, nature, texte: s?.desc ?? '' };
+  return { label: s?.label ?? id, nature };
 }
 
 /** Ce que le sort `id` coûte à `c` en PX, `null` s'il ne peut pas l'apprendre. */

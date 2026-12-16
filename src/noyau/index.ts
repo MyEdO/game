@@ -643,6 +643,7 @@ export {
   ficheDuCombattant,
   ficheDuPorteur,
   porteurDeLaFiche,
+  renvoyable,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type PossessionDeLaFiche,
@@ -768,7 +769,7 @@ export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
 export { facesDuDe, fourchette, type DeDeTable } from '../engine/tables';
-export { charAbr } from '../data';
+export { charAbr } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
 export {
@@ -902,8 +903,6 @@ export {
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
-  carteEcrite,
-  resolvePortRef,
   lieuDuGroupe,
   nomDeLaRoute,
   nomDuPoi,

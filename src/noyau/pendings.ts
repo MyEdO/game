@@ -870,6 +870,9 @@ export interface SuiteDeCoup {
    *  maillon de son enchaînement la porte, et seule la fin de la chaîne la joue — une fenêtre qui
    *  suspend un maillon l'emporte avec lui. */
   restitution?: { prevActed: boolean };
+  /** L'attaquant lâche la cible une fois le coup appliqué : la Langue préhensile relâche après l'Attaque gratuite du Trait
+   *  Arme. LDB 85 l.213 ; CRB 115 l.328 */
+  lacherLaCible?: true;
   /** La NATURE de la gratuite (clé de `maneuverEffectsOf`) dont les effets attendent la touche — propre
    *  au coup principal, jamais portée par un maillon. */
   manoeuvre?: { kind: string };
@@ -1496,6 +1499,9 @@ export interface FreeAttackFreeze {
   key: string;
   /** Le coup qui ouvre l'attaque de l'autre main : l'arme qui l'a porté et sa touche. CRB 036 l.214 ; CRB 086 l.246 */
   apresLeCoup?: { armeUid: string; touche: boolean };
+  /** La prise que l'attaquant lâche sur la cible une fois la frappe appliquée (`SuiteDeCoup.lacherLaCible`). LDB 85 l.213 ;
+   *  CRB 115 l.328 */
+  lacherLaCible?: true;
 }
 /** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
  *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le bonus de DR de la

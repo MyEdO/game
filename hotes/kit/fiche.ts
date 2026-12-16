@@ -37,7 +37,7 @@ export const mesureDesBlessures = (pv: number, max: number): string =>
 export interface CaseDeCarac { abr: string; valeur: number | string; sur?: string; sous?: string; marquee?: boolean; reglage?: Reglage; apercu?: Apercu; attrs?: string }
 export const caseDeCarac = ({ abr, valeur, sur = '', sous = '', marquee = false, reglage, apercu, attrs = '' }: CaseDeCarac): string => {
   const v = `<span class="v chiffres">${valeur}</span>`;
-  return `<div class="carac${marquee ? ' marquee' : ''}" ${attrs}${apercu ? apercuDe(apercu) : ''} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
+  return `<div class="carac${marquee ? ' marquee' : ''}" ${attrs}${apercuDe(apercu)} data-primitive="caseDeCarac"><span class="ab">${esc(abr)}</span>${sur}${reglage ? moinsPlus(v, reglage) : v}${sous}</div>`;
 };
 
 /** L'identité : le `portrait` rendu, le `nom`, ses `lignes` (ce qu'il est), une `precision` en note, ses Blessures, le
@@ -179,7 +179,7 @@ const gesteDObjet = (e: Element) => {
 /** Une liste de valeurs à choisir dans la chose ouverte : son intertitre, `note` à sa suite, chaque valeur en ligne,
  *  la pressée cochée, la refusée pâlie, ce qu'elle tait au bout ; les Sorts à lier, deux par rang. */
 const valeursDu = (c: Choix, note: string, d: DessinsDeLHote) =>
-  `${rubrique({ texte: esc(c.libelle), note })}<div${c.id === 'lier' ? ' class="deux"' : ''}>${c.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? d.icone('interface/fait') : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refusee: s.refus !== null, attrs: gesteDe(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>`;
+  `${rubrique({ texte: esc(c.libelle), note })}<div${c.id === 'lier' ? ' class="deux"' : ''}>${c.valeurs.map((s) => ligneDeListe({ marque: puceDeListe(s.presse ? d.icone('interface/fait') : undefined), nom: esc(s.libelle), cle: esc(s.libelle), choisie: s.presse, refus: s.refus, attrs: gesteDuBouton(s), fin: `<span class="cout">${esc(s.detail ?? '')}</span>` })).join('')}</div>`;
 
 /** La chose ouverte (`fiche.objet`), une seule forme pour toute chose de la fiche (possession, Talent, Compétence,
  *  Sort, Trait, Atout, État, Caractéristique, espèce, carrière, localisation) : son cartouche (le dessin, le nom et
@@ -277,7 +277,7 @@ function pageDesPossessions(page: Entite, d: DessinsDeLHote): { page: string; te
 /** Un terme d'une section : une puce (Compétence, Talent, Sort, Trait), ou l'intertitre d'un groupe de termes
  *  (une ligne `groupe/`). */
 const estUnTerme = (e: Element): e is Puce | Ligne => e.type === 'puce' || (e.type === 'ligne' && e.id.startsWith('groupe/'));
-/** Une section de termes : chacun en ligne, l'ouvert (ton `reussite`) choisi, son détail au survol, le volet à la
+/** Une section de termes : chacun en ligne, l'ouvert (ton `reussite`) choisi, son aperçu au survol, le volet à la
  *  presse ; au bout de sa ligne, ce qui le compose (sa `page` : sa `caracteristique`, ses `augmentations`), sa
  *  valeur, et le geste qui l'achète (`acheter`, ce qu'il coûte, refusé en bulle) ; dès qu'un terme dit ce qui le
  *  compose, la table en titre les colonnes ; un intertitre par groupe ; la liste défile. */
@@ -290,7 +290,7 @@ const pageDesTermes = (termes: readonly (Puce | Ligne)[]) => {
     if (t.type === 'ligne') return rubrique({ texte: esc(t.texte) });
     const [carac, aug, acheter] = [part(t, 'caracteristique'), part(t, 'augmentations'), t.page && boutonDe(t.page.elements, 'acheter')];
     return ligneDeListe({
-      nom: esc(t.libelle), cle: esc(t.libelle), choisie: t.ton === 'reussite', attrs: gesteDeLaPuce(t), ...(t.detail ? { apercu: { nom: esc(t.libelle), texte: esc(t.detail) } } : {}),
+      nom: esc(t.libelle), cle: esc(t.libelle), choisie: t.ton === 'reussite', attrs: gesteDeLaPuce(t),
       fin: `${colonnes(carac ? `${esc(carac.libelle)} ${esc(carac.valeur ?? '')}` : '', esc(aug?.valeur ?? ''), esc(t.valeur ?? ''))}${acheter ? plaque(esc(acheter.libelle), gesteDe(acheter), { prix: esc(acheter.detail ?? ''), taille: 'petite', fermee: acheter.refus !== null }) : achete ? '<i class="sans-achat"></i>' : ''}`,
     });
   }).join('')}</div>`, { liste: true });
@@ -327,7 +327,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const cases = (z['fiche.profil'] ?? []).map((p) => {
     const [initiale, augmentations] = [p.page && puceDe(p.page.elements, 'initiale'), p.page && puceDe(p.page.elements, 'augmentations')];
     return caseDeCarac({
-      abr: p.libelle, valeur: esc(p.valeur ?? ''), marquee: p.ton === 'reussite', attrs: gesteDeLaPuce(p), ...(p.detail ? { apercu: { nom: esc(p.detail) } } : {}),
+      abr: p.libelle, valeur: esc(p.valeur ?? ''), marquee: p.ton === 'reussite', attrs: gesteDeLaPuce(p),
       ...(initiale && augmentations?.valeur ? { sous: `<span class="compose chiffres">${esc(initiale.valeur ?? '')} <b>${esc(augmentations.valeur)}</b></span>` } : {}),
     });
   }).join('');
