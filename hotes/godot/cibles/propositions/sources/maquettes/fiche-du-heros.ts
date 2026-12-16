@@ -368,7 +368,7 @@ export default {
     },
     {
       nom: 'fiche-etat-ouvert', gabarit: 'fiche', kit: 'fiche', pressee: 'section/attaques', groupe: groupe('berta'),
-      zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], SUITE_DE_BERTA), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),
+      zones: zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [9, 12], [2, 2, 2, 2], SUITE_DE_BERTA.map((p) => (p.id === 'etat/hemorragique' ? ouvrable(p, p.id) : p))), PROFIL_DE_BERTA, sections(SECTIONS_DE_BERTA, possessionsDeBerta(), { attaques: ARMES_DE_BERTA }),
         chose('etat/hemorragique', 'medical/dechirure', 'Hémorragique', 'État · 2', [],
           'Vous saignez abondamment. Perdez 1 Blessure à la fin de chaque Round, en ignorant tous les modificateurs. De plus, vous subissez une pénalité de -10 lorsqu\'il s\'agit de faire un Test pour résister à une Blessure Purulente, Infection Mineure ou Infection du Sang (voir page 187). Si vous atteignez 0 Blessure, vous ne perdez plus de Points de Blessure supplémentaires et tombez immédiatement inconscient (et vous gagnez l\'État Inconscient) à cause de la perte de sang.',
           'Livre de base, p. 169')),

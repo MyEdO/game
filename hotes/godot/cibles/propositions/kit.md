@@ -69,6 +69,19 @@ Signature : `etiquette({ texte, variante, teinte, valeur, attrs })`, `etiquette`
 
 Variantes : **3** et **3 teintes**, celles du kit ; les surcharges de famille de l'étiquette sont parties, sa marge reste du placement. La case de caractéristique `.carac` et la case de la bourse `.case-bourse` restent hors des natures.
 
+#### Mention d'une chose de règle : `mention`
+
+Signature : `mention({ genre, nom, rang, malus, choisie, refus, apercu, attrs })`, `mention` de `hotes/kit/listes.ts`, une étiquette (`.etiquette.mention` de `hotes/kit/lignes.css`) ; les maquettes la lisent sous `Kit`. Une chose de règle (Talent, Compétence, Trait, Sort, objet, État, Caractéristique) n'a que deux formes, les mêmes sur tout écran (#7066) : citée dans une rangée ou sous une rubrique, sa mention ; possédée, offerte ou achetée, sa `ligneDeListe`. `rang` : son niveau, son nombre ou sa variation, en Chiffres 10,5 à sa suite. `apercu` : son détail au survol ; `attrs` : ceux du geste qui ouvre son détail. Une puce de l'hôte dont l'id nomme un genre (`talent/`, `competence/`, `trait/`, `qualite/`, `sort/`, `objet/`, `etat/`, `augmentation/`, `attribut/`) se rend en mention (`mentionDe`, `genreDe` de `hotes/kit/elements.ts`).
+
+| Variante | Forme | Portée |
+|---|---|---|
+| `genre` Talent, Compétence, Trait, Sort, objet | pastille au repos | C |
+| `genre: 'caracteristique'` | rectangle, son abréviation | C |
+| `genre: 'etat'` | pastille à la cire | C |
+| `malus` | ce qui dessert (un Défaut, une variation négative) : liseré et texte au sang | C |
+| `choisie` | son détail est montré : au laiton, sans aperçu au survol | C |
+| `refus` | au fer, son refus en bulle, ou au pied de son aperçu | C |
+
 #### Puce et liste : `ligneDeListe`, `puce`, `separateur`
 
 Signature : `ligneDeListe({ marque, nom, precision, fin, choisie, refus, apercu, cle })`, `ligneDeListe` de `hotes/kit/listes.ts`, `.ligne-de-liste` de `hotes/kit/lignes.css` ; les maquettes la lisent sous `Kit`. La ligne a 28 de haut, 34 quand elle porte une plaque, en Fell 15, marge 0 8, filet dessous (`--filet-creme` sur bois). `marque` et `fin` sont des emplacements (une `puce(coche)` de `hotes/kit/listes.ts` : le losange, ou la coche au dessin `interface/fait` passé ; pictogramme, portrait, sceau avant le nom ; prix, plaque, étiquette, compte en chiffres après). `precision` passe dessous en Spectral italique 12,5 / 16, et la ligne prend 44. Un nom qui ne tient pas sur une ligne passe sur deux, à 44 aussi (`plier` de `S/gestes.js`) : aucun nom ne se coupe. `choisie` : bordure de laiton de 2 px sur un fond clair ; `refus` : pâlie, et sa raison en bulle au survol. Dans la fenêtre du bas, les plaques du bout se rangent dans `.options`, centrées à 8 l'une de l'autre, chacune de 104 au moins (`#jet .options` de `hotes/kit/lignes.css`). La classe émise est `.ligne-de-liste`.

@@ -23,11 +23,12 @@
 .parcours-par-etapes #choix .restes :is([data-element="choix"],[data-element="liste"])>.rub{flex:0 0 100%}
 /* la page du détail : ses pièces en colonne, centrées, le filet et les rubriques sur sa largeur */
 .parcours-par-etapes .page-c>.filet{align-self:stretch;margin:7px 40px}
-.parcours-par-etapes .page-c>.rub{align-self:stretch;margin:10px 0 5px}
+.parcours-par-etapes .page-c>.rub{align-self:stretch}
+.parcours-par-etapes .page-c>.rub,.parcours-par-etapes .page-c>.acquis>.rub{margin:10px 0 5px}
 /* les panneaux d'une étape dense (`serre`) : leurs filets, leurs rubriques et leurs listes resserrés */
 .parcours-par-etapes .serre .filet{margin:6px 26px}
-.parcours-par-etapes .serre .page-c>.rub{margin:8px 0 3px}
-.parcours-par-etapes .serre .competences{row-gap:0;column-gap:12px}
+.parcours-par-etapes .serre .page-c>.rub,.parcours-par-etapes .serre .page-c>.acquis>.rub{margin:8px 0 3px}
+.parcours-par-etapes .serre :is(.competences,.talents){row-gap:0;column-gap:12px}
 /* le médaillon en tête d'une page de détail */
 .parcours-par-etapes .page-c>.medaillon{margin-top:6px}
 /* le registre : sa tête, son filet, ses étapes sur la hauteur laissée */

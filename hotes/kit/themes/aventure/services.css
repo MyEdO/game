@@ -139,8 +139,6 @@
 .tete-service .effet-actuel { margin: 0; font-size: 17px; line-height: 23px; color: var(--encre); }
 .enseigne-service[data-apercu], .effet-actuel[data-apercu] { cursor: help; }
 .tete-service .effet-actuel { justify-self: start; }
-.etiquette.qualite.voie { gap: 5px; height: 23px; padding-left: 3px; }
-.etiquette.qualite.voie .signe-de-voie { font-size: 11.5px; box-shadow: 0 0 0 1px var(--contour); }
 /* une page plus basse que celle de la taille d'interface par défaut (la vue de référence, à la taille « grande ») :
    cartes, porteur, étal et colonnes du départ se resserrent pour tenir sans défiler */
 @container (max-height: 400px) {

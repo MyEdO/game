@@ -94,6 +94,8 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .page-c>.glose.consigne{margin-top:auto;margin-bottom:auto}
 /* la prose d'une page défile dans la hauteur que la page lui laisse, sa boîte débordant de 3 pour ne rogner aucun jambage */
 .page-c>.proses{flex:0 1 auto;align-self:stretch;min-height:0;margin:0 -3px -3px;padding:0 3px 3px}
+/* ce que le héros présenté a acquis défile de même, sous son profil */
+.page-c>.acquis{flex:0 1 auto;align-self:stretch;min-height:0}
 .page-c>.proses.pied{margin-top:auto}
 .page-c>.proses:not(:last-child){margin-bottom:6px}
 .panneau-de-pieces .vignette{align-self:stretch;flex:none;height:96px;padding:3px;border-radius:2px;box-shadow:0 3px 8px var(--brou),0 0 0 1px var(--contour)}
@@ -145,11 +147,6 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .objet.choisi .img{box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
 .panneau-de-pieces .objet b{font-family:"Fell";font-weight:400;font-size:13px;line-height:15px;color:var(--encre);text-align:center}
 .panneau-de-pieces .objet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;line-height:13px;color:var(--rouille);white-space:nowrap}
-.dots{row-gap:0}
-.dot{display:flex;align-items:baseline;gap:8px;height:28px;padding-top:5px;font-family:"Fell";font-size:15px;color:var(--encre);border-bottom:1px solid var(--filet-encre);white-space:nowrap;min-width:0}
-.dot>span{min-width:0;overflow:hidden}
-.dot small{font-family:"Fell SC";font-size:11px;letter-spacing:.8px;color:var(--rouille)}
-.dot>span small{font-family:"Fell";font-size:13px;letter-spacing:0;color:var(--encre-2)}
 .objet-pris{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:auto;padding:8px 12px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
 .objet-pris .chiffres{flex:none;margin-left:auto;font-size:15px;color:var(--encre)}
 .objet-pris .sous-titre{white-space:normal}

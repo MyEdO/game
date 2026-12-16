@@ -4,6 +4,7 @@ import { avecSigne } from '../../src/lib/avecSigne';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
 import { apercuDe, croix, esc, medaillon, picto, plaque, type Apercu } from '../kit/kit';
 import { cartouche } from '../kit/figures';
+import { mention } from '../kit/listes';
 import { rangDePas } from '../kit/marques';
 import { glose } from '../kit/textes';
 import { CADRES, cadreA } from '../kit/ecran';
@@ -98,7 +99,7 @@ export function carteDeRecrue(c: Recrue) {
       <div class="nom-propre grand gothique">${esc(c.nom)}</div>
       <div class="sous-titre">${esc(c.carriere)} · ${esc(c.espece)}</div>
       ${role ? `<div class="role">${picto(icone(role.icone), 18)}${esc(role.nom)}</div>` : ''}<p class="effet">${esc(c.devise)}</p>
-      <div class="traits">${voie ? `<span class="etiquette rectangle qualite voie"${apercuDe(voie.apercu)}>${voie.signe}${esc(voie.nom)}</span>` : ''}${talent ? `<span class="etiquette rectangle qualite"${apercuDe(talent.apercu)}>${esc(talent.nom)}</span>` : ''}<span class="etiquette rectangle qualite neutre">${c.blessures} Blessures</span></div>
+      <div class="traits">${voie ? mention({ genre: 'talent', nom: `${voie.signe}${esc(voie.nom)}`, apercu: voie.apercu }) : ''}${talent ? mention({ genre: 'talent', nom: esc(talent.nom), apercu: talent.apercu }) : ''}<span class="etiquette rectangle qualite neutre">${c.blessures} Blessures</span></div>
       ${c.engager}</article>`;
 }
 

@@ -4,7 +4,7 @@ import { dessinDeLIcone as icone } from '../../src/hote/icones';
 import { CADRES, cadreA } from '../kit/ecran';
 import { caseDeCarac, fiche, type CaseDeCarac, type Identite } from '../kit/fiche';
 import { apercuDe, caseObjet, esc, medaillon, onglets, picto, plaque, portrait, type DessinDIcone } from '../kit/kit';
-import { ligneDeListe, puce } from '../kit/listes';
+import { ligneDeListe, mention, puce } from '../kit/listes';
 import { glose } from '../kit/textes';
 import { attributsDAventure, confirmationDuRenvoi } from './piecesDAventure';
 
@@ -86,7 +86,7 @@ const caseDuProfil = ({ augmentations, ...caseDuKit }: CaracDAventure): CaseDeCa
   augmentations ? { ...caseDuKit, marquee: true, sous: marqueDesPoints(augmentations) + (augmentations.achat ?? '') } : caseDuKit;
 
 const competences = (liste: CompetenceDAventure[]) => liste.map((k) =>
-  `<div class="achat${k.faite ? ' faite' : ''}">${k.carac ? `<span class="etiquette rectangle"${apercuDe(k.carac.apercu)}>${esc(k.carac.abr)}</span>` : ''}<span class="n"${apercuDe(k.apercu)}>${esc(k.nom)}</span>${k.pourLeNiveau ? '<span class="etiquette pour-le-niveau">pour le niveau</span>' : ''}${marqueDesPoints(k.augmentations)}<span class="val chiffres" data-bulle="Valeur de son Test">${k.valeur}</span>${k.augmentations.achat ?? ''}</div>`).join('');
+  `<div class="achat${k.faite ? ' faite' : ''}">${k.carac ? mention({ genre: 'caracteristique', nom: esc(k.carac.abr), apercu: k.carac.apercu }) : ''}<span class="n"${apercuDe(k.apercu)}>${esc(k.nom)}</span>${k.pourLeNiveau ? '<span class="etiquette pour-le-niveau">pour le niveau</span>' : ''}${marqueDesPoints(k.augmentations)}<span class="val chiffres" data-bulle="Valeur de son Test">${k.valeur}</span>${k.augmentations.achat ?? ''}</div>`).join('');
 
 const acquisitions = (liste: Acquisition[]) => liste.map(({ nom, apercu, acquis, fois = 0, precision = '', achat = '' }) =>
   ligneDeListe({ marque: puce(acquis ? fait : undefined), nom: esc(nom), precision: esc(precision), fin: (fois > 1 ? quantite(fois) : '') + achat, apercu })).join('');

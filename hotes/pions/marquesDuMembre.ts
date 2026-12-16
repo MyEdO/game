@@ -2,6 +2,7 @@
 import type { ApercuDAventure as Apercu } from './renduDAventure';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
 import { apercuDe, esc, medaillon, type DessinDIcone } from '../kit/kit';
+import { mention } from '../kit/listes';
 
 /** Le signe d'une voie de lanceur, par spécialisation (un Collège, un dieu) : sa teinte et son emblème, dessin 24 × 24
  *  qu'il peint au trait 2 quand c'est un tracé nu. */
@@ -36,11 +37,9 @@ type Marque = { libelle: string; apercu?: Apercu; permanente?: boolean; defaut?:
 /** Les étiquettes d'une même nature. Un groupe vide ne prend aucune place dans la fiche. */
 export function marquesDuMembre(nature: 'etat' | 'qualite' | 'sequelles' | 'souillure', marques: readonly Marque[]): string {
   if (!marques.length) return '';
-  const liste = marques.map((m) => {
-    const classe = nature === 'etat' ? 'rectangle cire' : nature === 'qualite' ? `rectangle qualite${m.defaut ? ' defaut' : ''}`
-      : `sequelle${m.permanente ? ' permanente' : ''}`;
-    return `<span class="etiquette ${classe}"${apercuDe(m.apercu)}>${esc(m.libelle)}</span>`;
-  }).join('');
+  const liste = marques.map((m) => (nature === 'etat' ? mention({ genre: 'etat', nom: esc(m.libelle), apercu: m.apercu })
+    : nature === 'qualite' ? mention({ genre: 'trait', nom: esc(m.libelle), malus: m.defaut, apercu: m.apercu })
+      : `<span class="etiquette sequelle${m.permanente ? ' permanente' : ''}"${apercuDe(m.apercu)}>${esc(m.libelle)}</span>`)).join('');
   if (nature === 'qualite') return liste;
   if (nature === 'etat') return `<div class="etats">${liste}</div>`;
   return `<div class="etiquettes-sequelles" aria-label="${nature === 'sequelles' ? 'Séquelles' : 'Corruption et maladies'}">${liste}</div>`;

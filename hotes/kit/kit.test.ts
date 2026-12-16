@@ -19,7 +19,7 @@ import {
   signets,
   picto,
 } from './kit';
-import { ligneDeListe, plierLesLignes, puce } from './listes';
+import { ligneDeListe, mention, plierLesLignes, puce } from './listes';
 import { fondDeCarton } from './ecran';
 import { colonne } from './pages';
 import { rangDePas, reglette, reserves, sceau } from './marques';
@@ -155,6 +155,25 @@ describe('les primitives du kit', () => {
   it('la ligne de liste dit son choix, son refus en bulle, et porte son aperçu', () => {
     const l = poser(ligneDeListe({ nom: 'Lettrés', choisie: true, refus: 'Maxi atteint', apercu: { nom: 'Lettrés' } })).querySelector<HTMLElement>('.ligne-de-liste')!;
     expect([l.classList.contains('choisie'), l.classList.contains('refusee'), l.dataset.bulle, JSON.parse(l.dataset.apercu!).nom]).toEqual([true, true, 'Maxi atteint', 'Lettrés']);
+  });
+
+  it('la mention d’une chose de règle : une pastille à son genre, une Caractéristique en rectangle, un État à la cire, son rang à sa suite', () => {
+    const m = (html: string) => poser(html).querySelector<HTMLElement>('[data-primitive="mention"]')!;
+    const formes = ([['talent', 'Sixième sens', null], ['trait', 'Protectrice', 2], ['caracteristique', 'CC', '+5'], ['etat', 'À Terre', 1]] as const).map(([genre, nom, rang]) => m(mention({ genre, nom, rang })));
+    expect(formes.map((e) => [e.dataset.genre, e.className, e.firstChild!.textContent, e.querySelector('em')?.textContent ?? null])).toEqual([
+      ['talent', 'etiquette pastille mention', 'Sixième sens', null], ['trait', 'etiquette pastille mention', 'Protectrice', '2'],
+      ['caracteristique', 'etiquette rectangle mention', 'CC', '+5'], ['etat', 'etiquette pastille mention cire', 'À Terre', '1'],
+    ]);
+  });
+
+  it('la mention dit ses états : choisie au laiton, refusée au fer et son refus en bulle, ce qui dessert au sang ; elle porte son aperçu et son geste', () => {
+    const m = (html: string) => poser(html).querySelector<HTMLElement>('[data-primitive="mention"]')!;
+    const etats = [m(mention({ genre: 'etat', nom: 'À Terre', choisie: true })), m(mention({ genre: 'sort', nom: 'Dard', refus: 'Déjà connu' })), m(mention({ genre: 'trait', nom: 'Lente', malus: true }))];
+    expect(etats.map((e) => [e.className, e.dataset.bulle ?? null])).toEqual([
+      ['etiquette pastille mention or choisie', null], ['etiquette pastille mention fer refusee', 'Déjà connu'], ['etiquette pastille mention malus', null],
+    ]);
+    const ouvrable = m(mention({ genre: 'talent', nom: 'Seconde vue', apercu: { nom: 'Seconde vue', nature: 'Talent' }, attrs: 'data-jeu="{}"' }));
+    expect([JSON.parse(ouvrable.dataset.apercu!), ouvrable.dataset.jeu]).toEqual([{ nom: 'Seconde vue', nature: 'Talent' }, '{}']);
   });
 
   it('plierLesLignes passe sur deux lignes le nom qui en prend deux une fois libre de se couper, pas celui qui tient ni la ligne à précision', () => {
