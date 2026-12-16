@@ -168,7 +168,6 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       vue.innerHTML = monterLeGabarit('compendium', zones, dessins, codex.tenue);
       defiles().forEach((e, k) => { if (e) e.scrollTop = hauts[k]; });
       vue.querySelector('[data-piece="liste-du-compendium"] .choisie')?.scrollIntoView({ block: 'nearest' });
-      vue.querySelectorAll('[data-piece="index-du-compendium"], [data-piece="fiche-du-compendium"]').forEach(plierLesLignes);
       taille?.observe(vue.querySelector('.ecran-plein')!);
       return poserLaVue(vue, 720);
     }

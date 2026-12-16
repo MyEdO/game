@@ -317,7 +317,7 @@ type EspeceEnVue = {
   mouvement: number;
   reserves: { destin: number; resilience: number; supplementaires: number };
   caracteristiques: { cle: CharKey; variation: VariationDeCaracteristique }[];
-  talents: PlayerText[];
+  talents: Renvoyable[];
 };
 
 /** La carrière choisie en vue : sa classe et son Niveau 1, son Statut, ses dotations, ses Caractéristiques, Compétences
@@ -328,8 +328,8 @@ type CarriereEnVue = {
   statut: Status;
   dotations: PlayerText[];
   augmentations: CharKey[];
-  competences: PlayerText[];
-  talents: PlayerText[];
+  competences: Renvoyable[];
+  talents: Renvoyable[];
 };
 
 /** Le tirage d'un trait du physique : le dé de sa table, le total naturel de chaque jet (`jetsDuPhysique`).
@@ -435,9 +435,14 @@ function especeEnVue(d: CreatorDraft, sp: SpeciesData, cat: Catalogue): EspeceEn
     mouvement: sp.movement,
     reserves: { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra },
     caracteristiques: caracteristiquesDeLEspece(sp).map((cle) => ({ cle, variation: variationDEspece(baseDEspece(sp, cle)!, d.procedure) })),
-    talents: sp.talents.map((a) => advancementLabel('talents', a, cat)),
+    talents: sp.talents.map((a) => avancementRenvoyable('talents', a, cat)),
   };
 }
+
+/** L'emplacement d'avancement `a` de `categorie` sous son libellé (`advancementLabel`), qui renvoie à son entrée quand
+ *  il en désigne une seule. */
+const avancementRenvoyable = (categorie: 'skills' | 'talents', a: AdvancementRef, cat: Catalogue): Renvoyable =>
+  renvoyable(categorie, 'id' in a ? a.id : undefined, advancementLabel(categorie, a, cat), cat);
 
 /** 1) La race (LDB 04 l.87-101) : le tirage, puis la famille à sa plage du Tableau des Races aléatoires et sa lignée,
  *  chacune le gain du tirage gardé qu'elle vaut (CRB 006 l.7), l'espèce choisie en vue (`especeEnVue`). */
@@ -486,8 +491,8 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
     statut: draftStatus(d, 1, cat),
     dotations: (niveau?.trappings ?? []).map((r) => trappingRefLabel(r, cat)),
     augmentations: careerCharKeys(d, cat),
-    competences: (niveau?.skills ?? []).map((a) => advancementLabel('skills', a, cat)),
-    talents: (niveau?.talents ?? []).map((a) => advancementLabel('talents', a, cat)),
+    competences: (niveau?.skills ?? []).map((a) => avancementRenvoyable('skills', a, cat)),
+    talents: (niveau?.talents ?? []).map((a) => avancementRenvoyable('talents', a, cat)),
   };
 }
 
@@ -814,7 +819,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
     ...speciesTalentChoiceEntries(d, cat).map((e) => {
       const retenue = d.speciesTalentChoices[e.adresse];
       return choix(`option/${e.adresse}`, { genre: 'talent', nom: advancementLabel('talents', e.ref, cat) },
-        e.options.map((o) => nomme(advancementLabel('talents', o, cat), geste('talentDEspece', e.adresse, o), !!retenue && cleDOption(retenue) === cleDOption(o), null, renvoyable('talents', 'id' in o ? o.id : undefined, advancementLabel('talents', o, cat), cat).renvoi)));
+        e.options.map((o) => nomme(advancementLabel('talents', o, cat), geste('talentDEspece', e.adresse, o), !!retenue && cleDOption(retenue) === cleDOption(o), null, avancementRenvoyable('talents', o, cat).renvoi)));
     }),
     ...(tirages.length && !d.talentsRolled
       ? [gesteDe('tirage', geste('tirerLesTalents'), { genre: 'talents', n: tirages.reduce((n, a) => n + a.pick, 0), des: tirages.map((a): DiceSpec => tableDeTalents(a.table, cat).die) })]

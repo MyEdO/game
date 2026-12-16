@@ -140,7 +140,8 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(table(avecLeJetDuSigne(soldat(), aVariantes.min, variantes[0].min)).valeurs.map((b) => [b.presse, b.refus])).toEqual(variantes.map((_, k) => [k === 0, null]));
 
     const signe = de<Choix>(d, 'star', 'signe');
-    expect(signe.valeurs.filter((b) => b.page!.elements.length).map((b) => [b.presse, (b.page!.elements[0] as Puce).valeur])).toEqual([[true, `+${XP_STAR_ROLLED} PX`]]);
+    expect(signe.valeurs.flatMap((b) => b.page!.elements.filter((e) => e.id !== 'plage').map((e) => [b.presse, (e as Puce).valeur]))).toEqual([[true, `+${XP_STAR_ROLLED} PX`]]);
+    expect(signe.valeurs.every((b) => b.page!.elements.some((e) => e.id === 'plage'))).toBe(true);
 
     const page = de<Puce>(d, 'star', 'signeChoisi').page!;
     const parId = (id: string) => page.elements.find((e) => e.id === id);

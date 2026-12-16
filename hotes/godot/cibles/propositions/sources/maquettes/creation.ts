@@ -152,6 +152,8 @@ const pageDesCaracteristiques = (nom: string, methode: Methode, porte: number[],
 const SIGNES = ['Wymund l\'Anachorète', 'La Grande Croix', 'Le Trait du Peintre', 'Gnuthus le Buffle', 'Dragomas le Dragon', 'Le Crépuscule', 'Le Fourreau de Grungni', 'Mammit le Sage', 'Mummit le Fou', 'Les Deux Bœufs',
   'Le Danseur', 'Le Tambour', 'Le Flûtiste', 'Vobist le Pâle', 'La Charrette Brisée', 'La Chèvre Sauvage', 'Le Chaudron de Rhya', 'Cackelfax le Coq', 'La Scie à Os', 'L\'Étoile du Sorcier'];
 const TENU = 'Le Trait du Peintre';
+/** La plage de chaque signe au d100 du Tableau des Signes astrologiques. ADE II 03 l.42-63 */
+const PLAGE_DU_SIGNE = (k: number) => `${String(5 * k + 1).padStart(2, '0')}–${k === 19 ? '00' : String(5 * k + 5).padStart(2, '0')}`;
 const VARIANTES = [['1-3', 'Sixième sens'], ['4-6', 'Seconde vue'], ['7-9', 'Magie mineure'], ['10', 'Sorcier !']];
 /** Les éléments de la page du signe astral : le signe tiré au d100 et la table du d10 de l'Étoile du Sorcier, refusée hors
  *  d'elle ; la liste des signes, le gardé et ses PX ; le signe ouvert (sa constellation, son ciel, ses faits, ses attributs
@@ -162,7 +164,7 @@ const signe = (): Element[] => [
     { ...choix('variantes', 'Variante au d10', VARIANTES.map(([d10, nom]) => ({ ...geste(`variantes/${nom}`, nom, 'Le dé n’a pas tiré l’Étoile du Sorcier.'), page: entite('variante', nom, [puce('plage', 'd10', d10)]) }))),
       page: entite('variantes', 'L’Étoile du Sorcier', [ligne('note', 'l’Étoile du Sorcier seule')]) },
   ]) },
-  choix('signe', 'Signe astral', SIGNES.map((x) => ({ ...geste(`signe/${x}`, x, null, x === TENU), page: entite('option', x, x === TENU ? [gainDePx('+25 PX')] : []) })), 'liste'),
+  choix('signe', 'Signe astral', SIGNES.map((x, k) => ({ ...geste(`signe/${x}`, x, null, x === TENU), page: entite('option', x, [...(x === TENU ? [gainDePx('+25 PX')] : []), puce('plage', 'd100', PLAGE_DU_SIGNE(k))]) })), 'liste'),
   { ...puce('signeChoisi', TENU, null), page: entite('signe', TENU, [
     ligne('constellation', 'Signe de la Précision'), { type: 'fond', id: 'ciel', fond: 'le-trait-du-peintre' },
     puce('classique', 'Nom classique', 'Verros'), puce('dates', 'Dates', '9 nachhexen – 28 nachhexen'), puce('apparence', 'Dans le ciel', 'un archer bandant son arc'),
@@ -373,6 +375,14 @@ const variante = (n: number): Element[] => [
 ];
 
 const CLASSES = ['Citadins', 'Courtisans', 'Guerriers', 'Itinérants', 'Lettrés', 'Riverains', 'Roublards', 'Ruraux'];
+/** La plage de chaque carrière au d100 de la table des humains. LDB 05 l.214-299 */
+const PLAGES_DES_CARRIERES: Record<string, string> = {
+  Agitateur: '01', Artisan: '02–03', Bourgeois: '04–06', Enquêteur: '07', Marchand: '08', Mendiant: '09–10', Milicien: '11', Ratier: '12–13',
+  Artiste: '14', Conseiller: '15', Duelliste: '16', Émissaire: '17', Espion: '18', Intendant: '19', Noble: '20', Serviteur: '21–23',
+  Soldat: '31–34',
+  Batelier: '60–61', Contrebandier: '62', Débardeur: '63–64', 'Femme du fleuve': '65–67', Marin: '68–69', Naufrageur: '70', Nautonier: '71', 'Patrouilleur fluvial': '72–73',
+};
+const plagesDes = (noms: string[]) => noms.map((x) => PLAGES_DES_CARRIERES[x]);
 const CARRIERES = { Courtisans: ['Artiste', 'Conseiller', 'Duelliste', 'Émissaire', 'Espion', 'Intendant', 'Noble', 'Serviteur'], Riverains: ['Batelier', 'Contrebandier', 'Débardeur', 'Femme du fleuve', 'Marin', 'Naufrageur', 'Nautonier', 'Patrouilleur fluvial'] };
 const TEXTE_DE_L_ARTISTE = ['Vous possédez un talent artistique inné, un de ceux qui transcendent la vie de tous les jours et qui exaltent l\'âme d\'autrui.',
   'Les Artistes utilisent leurs talents – pour la peinture, la sculpture, l\'écriture ou autre – pour créer des œuvres d\'art raffinées. Souvent, ils débutent leur Carrière en tant qu\'Étudiants en Arts auprès d\'Artistes de renom, même si certains sont déjà de purs prodiges.'];
@@ -394,10 +404,10 @@ const DU_CONTREBANDIER = pageDeLaCarriere('Contrebandier', 'Riverains · Coureus
  *  relance `relance` ; les classes, les carrières de celle de la choisie ; ce qui ouvre le choix ; la page de la choisie. */
 const carriere = (jets?: { resultat: string; tirees: string[]; relance: string }, classe?: keyof typeof CARRIERES, n = 0, page?: Entite): Element[] => [
   ...(jets
-    ? [jet('tirage', { libelle: 'Carrière au d100', resultat: jets.resultat }), geste('relance', jets.relance), options('tirees', 'Tirées', jets.tirees, classe ? jets.tirees.indexOf(CARRIERES[classe][n]) : -1)]
+    ? [jet('tirage', { libelle: 'Carrière au d100', resultat: jets.resultat }), geste('relance', jets.relance), options('tirees', 'Tirées', jets.tirees, classe ? jets.tirees.indexOf(CARRIERES[classe][n]) : -1, plagesDes(jets.tirees))]
     : [{ ...geste('tirage', 'Carrière au d100 (+50 PX)'), page: entite('tirage', 'Carrière au d100', [gainDePx('+50 PX')]) }]),
   options('classe', 'Classe', CLASSES, classe ? CLASSES.indexOf(classe) : -1),
-  ...(classe ? [options('carriere', 'Carrière', CARRIERES[classe], n)] : []),
+  ...(classe ? [options('carriere', 'Carrière', CARRIERES[classe], n, plagesDes(CARRIERES[classe]))] : []),
   geste('restrictions', 'Ignorer les restrictions de race'), geste('cotiers', 'Côtiers à la place des Riverains', jets ? 'Avant le premier jet de carrière.' : null),
   ...(page ? [{ ...puce('carriereChoisie', page.nom, null), page }] : []),
 ];
@@ -415,8 +425,8 @@ const CITADINS = ['Agitateur', 'Artisan', 'Bourgeois', 'Enquêteur', 'Marchand',
 /** Les éléments de la page d'une carrière tirée dont la relance et le gain se disent en toutes lettres, et le choix des
  *  dotations du niveau suivant, qu'aucune place ne nomme. */
 const carriereAuxDotations = (): Element[] => [
-  jet('tirage', { libelle: 'Carrière au d100', resultat: '1' }), geste('relance', 'Deux jets de plus (1 dotation du niveau 2)'), options('tirees', 'Tirées', ['Agitateur'], 0),
-  options('classe', 'Classe', ['Citadins', ...CLASSES.filter((c) => c !== 'Citadins')], 0), options('carriere', 'Carrière', CITADINS, 0),
+  jet('tirage', { libelle: 'Carrière au d100', resultat: '1' }), geste('relance', 'Deux jets de plus (1 dotation du niveau 2)'), options('tirees', 'Tirées', ['Agitateur'], 0, plagesDes(['Agitateur'])),
+  options('classe', 'Classe', ['Citadins', ...CLASSES.filter((c) => c !== 'Citadins')], 0), options('carriere', 'Carrière', CITADINS, 0, plagesDes(CITADINS)),
   geste('restrictions', 'Ignorer les restrictions de race'), geste('cotiers', 'Côtiers à la place des Riverains', 'Avant le premier jet de carrière.'),
   choix('dotationsDuNiveauSuivant', 'Dotations du niveau 2 (2 au choix)', ['Veste de cuir', 'Porte-voix', 'Pinceau', 'Pot de colle'].map((x, k) => geste(`dotationsDuNiveauSuivant/${k}`, x, null, k === 0))),
   { ...puce('carriereChoisie', DE_L_AGITATEUR.nom, null), page: DE_L_AGITATEUR },
