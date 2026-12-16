@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
   apresLeGeste,
   buildAdvancementView,
+  carriereSousLEdition,
   entreeDe,
   especesOffertes,
   newDraft,
@@ -41,11 +42,14 @@ const CATALOGUE: Catalogue = (() => {
 /** Les ids des espèces du livre, lues au catalogue composé. */
 const ESPECES_DU_LIVRE = CATALOGUE['species.json'].filter((e) => e.source.book === LIVRE).map((e): string => e.id);
 
-/** Les carrières de la colonne de l'espèce `espece` (`refCareer`), lues au catalogue composé. */
-const colonneDe = (espece: string): string[] => {
+/** Les carrières de la colonne de l'espèce `espece` (`refCareer`), telles que sa table les nomme, lues au catalogue composé. */
+const colonneNommee = (espece: string): string[] => {
   const colonne = entreeDe('species', espece, CATALOGUE)!.refCareer;
   return entreeDe('carrieresAleatoires', colonne, CATALOGUE)!.entries.map((r) => r.id);
 };
+/** Les carrières de la colonne de l'espèce `espece`, chacune sous l'édition de la partie (`carriereSousLEdition`).
+ *  CRB 013 l.9-13 */
+const colonneDe = (espece: string): string[] => colonneNommee(espece).flatMap((id) => carriereSousLEdition(id, CATALOGUE) ?? []);
 
 /** Les ids, parmi les espèces du livre, que la création offre sous le catalogue `cat`. */
 const offertesDuLivre = (cat: Catalogue): string[] =>
@@ -99,9 +103,10 @@ describe('les espèces du livre Peuples du bestiaire', () => {
     try {
       const cat = o.partie.etat().catalogue;
       const race = entreeDe('species', espece, cat)!.refChar;
-      for (const carriere of colonneDe(espece)) {
+      for (const carriere of colonneNommee(espece)) {
         const races = entreeDe('careers', carriere, cat)?.races;
         expect(races === undefined || races.includes(race), `${carriere} fermée à la race ${race}`).toBe(true);
+        expect(carriereSousLEdition(carriere, cat), `${carriere} sans carrière sous l’édition de la partie`).toBeDefined();
       }
       for (let i = 0; i < 3; i++) leverLeMembre(o, brouillonLeve(o, withSpecies(o.partie.tirerUnBrouillon(), espece)));
       const [chef, ...hommesDeMain] = o.partie.etat().party;
@@ -124,7 +129,7 @@ describe('les espèces du livre Peuples du bestiaire', () => {
     expect(ESPECES_DU_LIVRE.length, 'le catalogue composé ne porte aucune espèce du livre').toBeGreaterThan(0);
     expect(newDraft(0, CATALOGUE).procedure).toBe('5e');
     expect(offertesDuLivre(CATALOGUE)).toEqual(ESPECES_DU_LIVRE);
-    const sansLaRegle5e = composerLeJeu({ regles: { 'creation-5e': true } });
+    const sansLaRegle5e = composerLeJeu({ coeur: '5e', regles: {} });
     expect(newDraft(0, sansLaRegle5e).procedure).toBe('5e');
     expect(offertesDuLivre(sansLaRegle5e)).toEqual([]);
     const sansLaRegle4e = composerLeJeu({ regles: {} });

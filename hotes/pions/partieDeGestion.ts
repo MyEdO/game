@@ -6,6 +6,7 @@ import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
+import { coeurARouvrir } from '../../src/hote/groupe';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { zonesDesSauvegardes, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
@@ -30,7 +31,7 @@ interface Rencontre {
 }
 
 export interface GestionDeCompagnie {
-  ouvrir: (graine: number) => Partie;
+  ouvrir: (graine: number, coeur?: Extract<Jeu, { coeur: unknown }>['coeur']) => Partie;
   reprendre: (stockage: Stockage | null, slot?: AnySlot) => Partie | null;
   garder: (o: Partie, stockage: Stockage | null, date: string, slot?: AnySlot) => boolean;
   jeu: JeuQuiRelitSesSauvegardes;
@@ -157,6 +158,16 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     }
     rendre();
   };
+  /** La partie `suivante` à la place de `o`, l'écran à son départ, le journal à `depart`. */
+  const remplacer = (suivante: Partie, depart: Ligne[]): void => {
+    o.partie.fermer();
+    o = suivante;
+    panneau = null;
+    lignes = depart;
+    onglet = 'partie';
+    sauvegardes = false;
+    fonder = config.fondation(o.partie.etat());
+  };
   const livrer = (): void => {
     const raison = config.bataille.refus(o.partie.etat());
     if (raison) throw new Error(raison);
@@ -180,13 +191,14 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if ('charger' in jeu) return tenter(() => {
       const chargee = config.reprendre(stockage, jeu.charger);
       if (!chargee) throw new Error(t('ecran.accueil.reprendre.aucune'));
-      o.partie.fermer();
-      o = chargee;
-      panneau = null;
-      lignes = [];
-      onglet = 'partie';
-      sauvegardes = false;
-      fonder = config.fondation(o.partie.etat());
+      remplacer(chargee, []);
+    });
+    if ('coeur' in jeu) return tenter(() => {
+      const demande = coeurARouvrir(o.partie.etat(), jeu.coeur);
+      if (!demande) return;
+      if ('refus' in demande) throw new Error(demande.refus);
+      const rouverte = config.ouvrir(demande.graine, jeu.coeur);
+      remplacer(rouverte, config.candidats(rouverte));
     });
     tenter(() => {
       const raison = config.refusDuJeu(o.partie.etat(), jeu);

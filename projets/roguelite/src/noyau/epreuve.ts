@@ -7,8 +7,8 @@ import {
   EVT,
   type TestJete,
   libelleDeDifficulte,
-  catalogueDu,
   coeurDeLaPartie,
+  type Catalogue,
   peutTenter,
   TIME_COST,
   type Combatant,
@@ -81,12 +81,12 @@ export function conduireLEpreuve(
 }
 
 /** Le Test d'une épreuve en clair : ses Compétences liées par « ou » (`testSkillLabel`), chacune de ses `voies`, et la
- *  Difficulté (`libelleDeDifficulte`). */
-export function partiesDuTest(flux: FluxDEpreuve): { competence: string; voies: string[]; difficulte: string } {
+ *  Difficulté (`libelleDeDifficulte`) sous le cœur du catalogue de la partie `cat`. */
+export function partiesDuTest(flux: FluxDEpreuve, cat: Catalogue): { competence: string; voies: string[]; difficulte: string } {
   const { difficulty } = flux.test;
   return {
     competence: testSkillLabel(flux.test) ?? '', voies: voiesDuTestDeScene(flux.test, []).map((v) => testSkillLabel(v) ?? ''),
-    difficulte: difficulty ? libelleDeDifficulte(difficulty, coeurDeLaPartie(catalogueDu({}))) : '',
+    difficulte: difficulty ? libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)) : '',
   };
 }
 

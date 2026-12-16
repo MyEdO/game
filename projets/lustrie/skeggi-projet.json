@@ -1,0 +1,1718 @@
+{
+ "type": "projet",
+ "id": "skeggi",
+ "label": "Skeggi et Pahuax",
+ "icon": "scenario/voyage",
+ "versionContenu": 1,
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011",
+ "narratif": {
+  "affaires": [],
+  "indices": [],
+  "presetsPnj": [],
+  "objets": [],
+  "etats": [],
+  "documents": []
+ },
+ "scenes": [
+  {
+   "type": "scene",
+   "id": "skeggi-playa",
+   "label": "La Playa",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "eau",
+      "sable",
+      "planches",
+      "planches",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "planches",
+      "planches",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "planches",
+      "planches",
+      "planches",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "sable",
+      "planches",
+      "planches",
+      "planches",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "sable",
+      "sable",
+      "sable"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 8
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "La plage semi-marécageuse des quais, où débarque chaque arrivant.",
+   "entryPoints": {
+    "adverse": {
+     "x": 7,
+     "y": 3
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-stockade",
+   "label": "Le Stockade",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "mur",
+      "mur",
+      "mur",
+      "planches",
+      "planches",
+      "mur",
+      "mur",
+      "mur",
+      "eau",
+      "eau",
+      "mur",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "mur",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "mur",
+      "planches",
+      "planches",
+      "mur",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "mur",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "mur",
+      "eau",
+      "eau",
+      "mur",
+      "mur",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "mur",
+      "mur",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "sable",
+      "sable",
+      "sable"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Le pied de la palissade du port, sur ses pontons au-dessus de la baie.",
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-tour-d-eriksson",
+   "label": "La tour d’Eriksson",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "route",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "route",
+      "route",
+      "route",
+      "route",
+      "route",
+      "route",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "route",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Le carrefour au pied du tas de pierres, place de la ville.",
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-cast-away",
+   "label": "Le Cast Away",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "planches",
+      "planches",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "planches",
+      "planches",
+      "tourbe",
+      "boue",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "mur",
+      "plancher",
+      "plancher",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "mur",
+      "plancher",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Le débarcadère du lac et la taverne qui le surveille, au bord du marais.",
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 2
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-pahuax",
+   "label": "Pahuax",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "terre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "terre",
+      "terre",
+      "terre",
+      "dalle",
+      "dalle",
+      "roche",
+      "roche",
+      "dalle",
+      "dalle",
+      "terre",
+      "terre",
+      "herbe",
+      "terre",
+      "terre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "dalle",
+      "dalle",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "dalle",
+      "dalle",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Le parvis des pyramides usées de la cité en ruine.",
+   "entryPoints": {
+    "adverse": {
+     "x": 4,
+     "y": 3
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-plateau-rue",
+   "label": "Une rue de Skeggi",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "plancher",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "plancher",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "boue",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "plancher",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "plancher",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une rue de terre battue entre des cabanes, dans la ville.",
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-plateau-jungle",
+   "label": "La piste de la jungle",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "boue",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "Une piste qui serpente dans la jungle.",
+   "entryPoints": {
+    "adverse": {
+     "x": 4,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-plateau-lac",
+   "label": "La rive du lac",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "eau",
+      "boue",
+      "boue",
+      "eau",
+      "boue",
+      "boue",
+      "boue",
+      "tourbe",
+      "boue",
+      "boue",
+      "boue",
+      "tourbe",
+      "boue",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "boue",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "desc": "La rive marécageuse du lac, où les canots accostent.",
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 4
+    }
+   }
+  }
+ ],
+ "worldMap": {
+  "id": "skeggi",
+  "label": "Skeggi et Pahuax",
+  "places": [
+   {
+    "id": "playa",
+    "label": "La Playa",
+    "pos": {
+     "x": 62,
+     "y": 22
+    },
+    "scene": {
+     "id": "skeggi-playa"
+    },
+    "port": {
+     "ref": "skeggi"
+    },
+    "presences": [
+     "defricheurs-du-cap",
+     "defricheurs-de-la-baie"
+    ],
+    "compagnies": [
+     {
+      "label": "Maisonnée du négociant",
+      "profil": "maisonnee-du-negociant",
+      "faction": {
+       "id": "maisonnee-du-negociant"
+      }
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "stockade",
+    "label": "Le Stockade",
+    "pos": {
+     "x": 68,
+     "y": 15
+    },
+    "scene": {
+     "id": "skeggi-stockade"
+    },
+    "services": [
+     {
+      "id": "stockade-de-la-dodvakt",
+      "kind": {
+       "id": "fortification"
+      },
+      "label": "Le Stockade de la Dodvakt",
+      "niveau": 1
+     },
+     {
+      "id": "port-de-la-dodvakt",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "label": "Le port de la Dodvakt",
+      "niveau": 1
+     },
+     {
+      "id": "eureka",
+      "kind": {
+       "id": "lieu-de-divertissement"
+      },
+      "label": "L’Eureka",
+      "niveau": 1
+     }
+    ],
+    "tenant": {
+     "faction": {
+      "id": "dodvakt"
+     }
+    },
+    "compagnies": [
+     {
+      "label": "Garnison de la Dodvakt",
+      "profil": "garnison-de-la-dodvakt",
+      "faction": {
+       "id": "dodvakt"
+      }
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "tour-d-eriksson",
+    "label": "La tour d’Eriksson",
+    "pos": {
+     "x": 56,
+     "y": 28
+    },
+    "scene": {
+     "id": "skeggi-tour-d-eriksson"
+    },
+    "services": [
+     {
+      "id": "tableau-de-la-place",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Le tableau de la place"
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Bande du sterk",
+      "profil": "bande-du-sterk",
+      "faction": {
+       "id": "bande-du-sterk"
+      }
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "cast-away",
+    "label": "Le Cast Away",
+    "pos": {
+     "x": 40,
+     "y": 32
+    },
+    "scene": {
+     "id": "skeggi-cast-away"
+    },
+    "services": [
+     {
+      "id": "cast-away",
+      "kind": {
+       "id": "auberge"
+      },
+      "label": "Le Cast Away"
+     }
+    ],
+    "compagnies": [
+     {
+      "label": "Défricheurs du Cap",
+      "profil": "compagnie-de-defricheurs",
+      "faction": {
+       "id": "defricheurs-du-cap"
+      }
+     },
+     {
+      "label": "Défricheurs de la Baie",
+      "profil": "compagnie-de-defricheurs",
+      "faction": {
+       "id": "defricheurs-de-la-baie"
+      }
+     }
+    ],
+    "region": {
+     "id": "territoire-de-pahuax"
+    }
+   },
+   {
+    "id": "pahuax",
+    "label": "Pahuax",
+    "pos": {
+     "x": 18,
+     "y": 64
+    },
+    "scene": {
+     "id": "skeggi-pahuax"
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "territoire-de-pahuax"
+    },
+    "site": {
+     "rangee": "cite-en-ruine"
+    }
+   }
+  ],
+  "routes": [
+   {
+    "id": "rue-playa-stockade",
+    "a": {
+     "id": "playa"
+    },
+    "b": {
+     "id": "stockade"
+    },
+    "km": 1,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
+     },
+     "etapes": {
+      "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "rue-stockade-tour-d-eriksson",
+    "a": {
+     "id": "stockade"
+    },
+    "b": {
+     "id": "tour-d-eriksson"
+    },
+    "km": 1,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
+     },
+     "etapes": {
+      "maison": "Trajet dans Skeggi, au plus court ; valeur d’adaptation MyEdO/game#7011."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-playa-cast-away",
+    "a": {
+     "id": "playa"
+    },
+    "b": {
+     "id": "cast-away"
+    },
+    "km": 25,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Une journée de marche à l’ouest de Skeggi (Lustria 22 l.13) ; valeur d’adaptation MyEdO/game#7011."
+     },
+     "etapes": {
+      "source": {
+       "book": "lustria",
+       "page": 202,
+       "note": "Lustria 83 l.11 ; 22 l.13"
+      }
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-jungle"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "lac-cast-away-pahuax",
+    "a": {
+     "id": "cast-away"
+    },
+    "b": {
+     "id": "pahuax"
+    },
+    "km": 100,
+    "etapes": 4,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Du Cast Away à Pahuax par le lac ; valeur d’adaptation MyEdO/game#7011."
+     },
+     "etapes": {
+      "source": {
+       "book": "lustria",
+       "page": 202,
+       "note": "Lustria 83 l.11 ; 22 l.13"
+      }
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-lac"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "territoire-de-pahuax"
+    }
+   }
+  ],
+  "regions": [
+   {
+    "id": "lustrie",
+    "label": "Lustrie",
+    "nouveauMonde": true,
+    "merChaude": true,
+    "savoir": "lustrie",
+    "provenanceDuSavoir": {
+     "maison": "La jungle de la côte lustrienne, MyEdO/game#6502."
+    },
+    "profilDeVoyage": {
+     "id": "lustrie"
+    },
+    "provenanceDuProfilDeVoyage": {
+     "source": {
+      "book": "lustria",
+      "page": 202,
+      "note": "Lignes 9 à 17"
+     }
+    }
+   },
+   {
+    "id": "territoire-de-pahuax",
+    "label": "Territoire de Pahuax",
+    "parent": {
+     "id": "lustrie"
+    },
+    "presences": [
+     "reseau-skink-d-hexoatl"
+    ]
+   }
+  ],
+  "depart": {
+   "id": "playa"
+  }
+ }
+}

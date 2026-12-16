@@ -16,7 +16,7 @@ export function pillage(o: PartieDeLHote) {
   const site = siteEnVue(s);
   // MyEdO/game#6505 : l'affrontement emprunte la partie ouverte. Seul le clic consomme un id de scène.
   const victoire = site?.victoire;
-  const maitre = site && victoire && rencontreDuSite(site.rangee.id, s.party.length, s.catalogue);
+  const maitre = site && victoire && s.campaignDoc && rencontreDuSite(site.rangee.id, s.campaignDoc, s.catalogue);
   return [
     ...(poursuites.length ? poursuites : site?.fouilles ?? []).flatMap((f) => f.gestes.map((g) => {
       const heros = nomEnVue(s, g.heros) ?? g.heros;

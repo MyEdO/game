@@ -89,14 +89,15 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
     effet: 'Les personnes restées au hameau sont nourries et logées gratuitement.',
   });
   const candidats = e.candidats.map((c, i) => {
-    const role = J.roleDe(c.c.career);
+    const role = J.roleDe(c.c.career, e.etat.catalogue);
     const r = role && J.ROLES[role];
-    const propre = J.PROFILS.find((p) => p.id === c.c.career)?.identite.talent.id;
-    const talent = talentsAcquis(c.c).find((t) => t.id === propre);
+    const p = J.profil(c.c.career, e.etat.catalogue);
+    const propre = p && J.identiteDuProfil(p, e.etat.catalogue).identite.talent.id;
+    const talent = talentsAcquis(c.c, e.etat.catalogue).find((t) => t.id === propre);
     return carteDeRecrue({
-      portrait: portraitDeHeros(c, 'recrue'), nom: c.c.label, carriere: carriereDe(c), espece: c.espece,
-      role: r, devise: J.deviseDe(c.c.career), voie: voieLisible(c), blessures: c.c.wounds.max,
-      talent: talent && { nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id) },
+      portrait: portraitDeHeros(c, e.etat.catalogue, 'recrue'), nom: c.c.label, carriere: carriereDe(c, e.etat.catalogue), espece: c.espece,
+      role: r, devise: J.deviseDe(c.c.career, e.etat.catalogue), voie: voieLisible(c, e.etat.catalogue), blessures: c.c.wounds.max,
+      talent: talent && { nom: talent.label, nature: 'Talent', texte: texteDuTalent(talent.id, e.etat.catalogue) },
       engager: achat({ verbe: 'Engager', prix: fromBrass(0), partie: e, ...gesteDuService({ action: 'recruter', rang: i }) }),
     });
   });
@@ -124,8 +125,8 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
   /** Les mesures d'une arme du catalogue entre les mains du héros ; `tenue` : celle qu'elle remplacerait. */
   const mesuresDArme = (a: { id?: string; allonge?: string; portee?: number }, tenue?: J.PieceDecrite): Mesure[] => {
     if (!a.id) return [];
-    const m = maniement(h.c, a.id);
-    const t = tenue?.id ? maniement(h.c, tenue.id) : undefined;
+    const m = maniement(h.c, a.id, e.etat.catalogue);
+    const t = tenue?.id ? maniement(h.c, tenue.id, e.etat.catalogue) : undefined;
     const mesures: Mesure[] = [
       { nom: 'Attaque', valeur: m.attaque, ecart: t && m.attaque - t.attaque, chiffre: true,
         bulle: `Test ${deElide(m.test)}${m.maitrise ? '' : ` — ${NON_MAITRISEE.bulle}`}` },
@@ -146,7 +147,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
     });
   const tuileDArme = (k: J.Tenue, titre: string, vide: string) => {
     const x = p[k];
-    const m = x?.id ? maniement(h.c, x.id) : undefined;
+    const m = x?.id ? maniement(h.c, x.id, e.etat.catalogue) : undefined;
     return tuile(k, titre, x, iconeDArme(x), x ? mesuresDArme(x) : [], m ? `Attaque ${m.attaque} · Dégâts ${m.degats}${x?.portee ? ` · ${x.portee} m` : ''}` : '', vide);
   };
   const deuxMains = p.main?.mains === 2;
@@ -158,7 +159,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
   ];
   const tenue = emplacement === 'armure' ? undefined : p[emplacement];
   const armes = emplacement === 'armure' ? [] : J.armesEnVente(e, h).filter((a) => a.tenue === emplacement && a.id !== tenue?.id && (emplacement !== 'secondaire' || a.bouclier || J.manieDeuxArmes(h)))
-    .map((a) => ({ a, m: maniement(h.c, a.id) })).sort((x, y) => y.m.attaque - x.m.attaque || y.m.degats - x.m.degats);
+    .map((a) => ({ a, m: maniement(h.c, a.id, e.etat.catalogue) })).sort((x, y) => y.m.attaque - x.m.attaque || y.m.degats - x.m.degats);
   const offres = emplacement === 'armure'
     ? J.armuresEnVente(e, h).map((a) => carteDArticle({
       icone: 'objet/armure', nom: a.label, mesures: [...mesuresDArmure(a.pa), { nom: 'Enc.', valeur: a.enc }],
@@ -178,7 +179,7 @@ function pageDeLaForge({ e, servi: h, emplacement }: Lecture): Page {
       });
     });
   return {
-    type: 'equipement', porteur: herosEnTete(h, 'service', encombrementDe(h.c)), emplacements, offres,
+    type: 'equipement', porteur: herosEnTete(h, e.etat.catalogue, 'service', encombrementDe(h.c)), emplacements, offres,
     vide: placard('navigation/atelier', 'Rien d’autre ici', 'La forge agrandie en proposera davantage.'),
   };
 }
@@ -213,7 +214,7 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   });
   const test = `Test de Guérison des sœurs (${J.SOEUR_DE_L_HOSPICE.guerison})`;
   return {
-    type: 'soins', porteur: herosEnTete(h, 'soins'), etats: etats(h.c), sequelles: etiquettesDeSequelles(h.c),
+    type: 'soins', porteur: herosEnTete(h, e.etat.catalogue, 'soins'), etats: etats(h.c), sequelles: etiquettesDeSequelles(h.c),
     sejours: e.roster.some((x) => x.sejour) ? sejours(e) : undefined, remedes: provisions(e, h, J.provisionsEnVente(e)),
     soins: [
       soin({ icone: 'journal/soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragique', 'Hémorragie'), acte('munition-logee', 'Munition')] }),
@@ -246,10 +247,10 @@ const pageDeLaChronique = ({ e }: Lecture): Page => ({ type: 'chronique', journa
 
 function pageDuDepart({ e, choix }: Lecture): Page {
   const groupe = e.roster.filter((h) => choix.has(h.c.id)).map((h) => {
-    const rang = J.rangDe(h);
+    const rang = J.rangDe(e, h);
     const consigne = J.consigneDe(h);
     return {
-      id: h.c.id, tete: herosEnTete(h), sac: casesDuSac(e, h, false),
+      id: h.c.id, tete: herosEnTete(h, e.etat.catalogue), sac: casesDuSac(e, h, false),
       rangs: (Object.keys(J.RANGS) as J.Rang[]).map((r) => ({ cle: r, nom: J.RANGS[r].nom, actif: r === rang, bulle: J.RANGS[r].bulle })),
       consignes: J.CONSIGNES.map((c) => ({ cle: c.doctrine ?? '', nom: c.nom, actif: c === consigne, bulle: c.bulle })),
       provisions: provisions(e, h, [...J.vivresEnVente(), ...J.provisionsEnVente(e)]),

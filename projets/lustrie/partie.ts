@@ -4,12 +4,12 @@ import { jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import { flowFromEffects, lancementDuProjet, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
+import { flowFromEffects, lancementDuProjet, paquetDuJeu, refusDeSauvegarde, snapshotSave, type ResultatDeLAppel } from '../../src/noyau';
 import { colons } from './colons';
-import { carteDeLustrie, COLONIE, LIVRE_DE_LUSTRIE, scenesDeLustrie } from './cote';
+import { COLONIE, COTE, LIVRE_DE_LUSTRIE } from './cote';
 
-/** La composition de Lustrie, valeur d'adaptation MyEdO/game#7006 : quatre héros, une réserve, la création du cœur
- *  5e (`creation-5e`, CRB 005), l'incantation de VDM (`magie-vdm-incantation`, VDM 02 l.5-7), les règles rapides
+/** La composition de Lustrie, valeur d'adaptation MyEdO/game#7006 : quatre héros, une réserve, le cœur 5e par défaut,
+ *  que le joueur change à l'accueil (MyEdO/game#7000), l'incantation de VDM (`magie-vdm-incantation`, VDM 02 l.5-7), les règles rapides
  *  d'armure (`armure-regles-rapides`, LDB 63 l.95-103), sans privation de sommeil (`voyage-privation-de-sommeil`,
  *  MyEdO/game#5121), les Étapes de la jungle (`voyage-etapes`, Lustria 83) et l'avancement pendant l'interlude
  *  (`interlude-avancement-par-endeavour`, CRB 048 l.45, l.72) ; les libellés d'espèce (MyEdO/game#5232) et le livre de
@@ -17,8 +17,9 @@ import { carteDeLustrie, COLONIE, LIVRE_DE_LUSTRIE, scenesDeLustrie } from './co
 export const JEU = {
   id: 'lustrie', tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: true, richesseDeDepartDeCompagnie: null, profilsDeCompagnie: {}, reglageDuTour: null,
   composition: {
+    coeur: '5e',
     regles: {
-      'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
+      'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
       'interlude-avancement-par-endeavour': true, 'voyage-etapes': true,
     },
     modifications: {
@@ -50,15 +51,15 @@ function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
   for (const r of jouerLeResultat(o, resultat, null).resultats) if (r.refus) throw new Error(r.refus);
 }
 
-/** Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
+/** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` que le joueur a choisi (absent : celui du jeu),
+ * MyEdO/game#7000. Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
  * colons avec vingt tonneaux d'eau et sept semaines de biscuits pour son équipage. MDG 14 l.242, l.250. */
-export function ouvrir(graine: number): PartieDeLHote {
-  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles), JEU, sansPersistance));
+export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
+  const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance));
   try {
     const { catalogue, forgerUnId } = o.partie.etat();
-    const worldMap = carteDeLustrie(catalogue);
-    const scenes = scenesDeLustrie(worldMap, catalogue);
-    const lieu = worldMap.places.find((p) => p.id === COLONIE);
+    const { worldMap, scenes } = paquetDuJeu(COTE);
+    const lieu = worldMap?.places.find((p) => p.id === COLONIE);
     if (!lieu) throw new Error('La colonie manque sur la carte de Lustrie.');
     const groupe = colons(o.partie, forgerUnId, catalogue, graine);
     jouer(o, o.partie.lancer({

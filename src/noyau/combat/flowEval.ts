@@ -34,9 +34,14 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps):
   };
 }
 
-/** La vue de la cible, avec les Blessures qu'elle reçoit de la touche courante. LDB 51 l.17 */
-const vueDeLaCible = (vue: ActorView | undefined, blessuresRecues: number | undefined): ActorView | undefined =>
-  vue && blessuresRecues !== undefined ? { ...vue, blessuresRecues } : vue;
+/** La vue de la cible, avec les Blessures qu'elle reçoit de la touche courante. LDB 51 l.17
+ *  La copie reprend les DESCRIPTEURS de la vue : ses champs paresseux (`buildActorView`) ne se calculent pas à la copie. */
+function vueDeLaCible(vue: ActorView | undefined, blessuresRecues: number | undefined): ActorView | undefined {
+  if (!vue || blessuresRecues === undefined) return vue;
+  const copie = Object.defineProperties({} as ActorView, Object.getOwnPropertyDescriptors(vue));
+  copie.blessuresRecues = blessuresRecues;
+  return copie;
+}
 
 /**
  * Hôte PUR (`executerFlow`) d'un Flow d'EFFET DÉCLENCHÉ (traits/talents/atouts/États/psychologie/manœuvres/Attributs de

@@ -34,21 +34,21 @@ export const niveauMaximal = (e: PartieDuRoguelite): number => (e.niveaux.salle 
 /** Les achats de progression que la salle d'armes fait jouer au héros : les Compétences utiles (`estUtile`), le Talent
  *  de sa voie à sa spécialisation, sinon les Talents de combat hors `TALENTS_HORS_DU_COMBAT`, toutes les
  *  Caractéristiques. */
-function retenuALaSalle(h: Heros): (achat: Exclude<Parameters<SelectionDuJeu>[0], { genre: 'objet' }>) => boolean {
-  const voie = voieDe(h.c.career, h.c);
+function retenuALaSalle(e: PartieDuRoguelite, h: Heros): (achat: Exclude<Parameters<SelectionDuJeu>[0], { genre: 'objet' }>) => boolean {
+  const voie = voieDe(h.c.career, h.c, e.etat.catalogue);
   return (achat) => {
     if (achat.genre === 'carac') return true;
     if (achat.genre === 'competence') return estUtile(achat.ref);
-    if (achat.genre === 'sort') return sortsProposes(h).includes(achat.id);
+    if (achat.genre === 'sort') return sortsProposes(e, h).includes(achat.id);
     if (voie && achat.ref.id === voie.talent) return memeSpecialisation(achat.ref.spec, voie.spec);
-    return talentDeCombat(achat.ref.id) && !TALENTS_HORS_DU_COMBAT.has(achat.ref.id);
+    return talentDeCombat(achat.ref.id, e.etat.catalogue) && !TALENTS_HORS_DU_COMBAT.has(achat.ref.id);
   };
 }
 
 /** Ce que le roguelite fait jouer au héros `h` (`SelectionDuJeu`) : ce que la salle d'armes retient (`retenuALaSalle`),
  *  et l'objet que le hameau lui remet, traduit, à son palier (`refusDeLObjet`), relu au héros de la partie. */
 export function selectionDuRoguelite(e: PartieDuRoguelite, h: Heros): SelectionDuJeu {
-  const retenu = retenuALaSalle(h);
+  const retenu = retenuALaSalle(e, h);
   return (achat) => (achat.genre === 'objet' ? !refusDeLObjet(e, e.heros(h.c.id)!, achat.ref.id) : retenu(achat));
 }
 
@@ -69,10 +69,10 @@ export function objetsDuPlanAuHameau(e: PartieDuRoguelite, h: Heros): { id: stri
 
 /** Les offres de carrière avec leurs usages dans le roguelite : les Talents que sa sélection retient, celui de la voie
  *  sous le nom de la voie. */
-export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & { competences: (OffreDeCompetence & { utile: boolean })[] } {
+export function offresDeCarriere(e: PartieDuRoguelite, h: Heros): Omit<Progression, 'competences'> & { competences: (OffreDeCompetence & { utile: boolean })[] } {
   const p = progression(h.c);
-  const retenu = retenuALaSalle(h);
-  const voie = voieDe(h.c.career, h.c);
+  const retenu = retenuALaSalle(e, h);
+  const voie = voieDe(h.c.career, h.c, e.etat.catalogue);
   return {
     ...p,
     competences: p.competences.map((k) => ({ ...k, utile: estUtile(k.ref) })),
@@ -83,9 +83,9 @@ export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & {
 /** Les sorts de sa voie que la Salle d'armes propose au héros : ceux de son niveau de carrière ou en dessous
  *  (`voieDe`, `sortsDuPlan`) que le noyau le laisse apprendre (`prixDuSort`) ; ceux d'un prêtre, les Miracles de son
  *  dieu (`dieuDe`). MyEdO/game#6622 */
-export function sortsProposes(h: Heros): string[] {
+export function sortsProposes(e: PartieDuRoguelite, h: Heros): string[] {
   const niveau = h.c.careerLevel ?? 1;
-  return (voieDe(h.c.career, h.c)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id) !== null).map((s) => s.id);
+  return (voieDe(h.c.career, h.c, e.etat.catalogue)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id) !== null).map((s) => s.id);
 }
 
 /** Le héros peut-il acheter un avancement maintenant (au hameau, salle d'armes ouverte, assez de PX pour la moins
@@ -113,7 +113,7 @@ export function acheter(e: PartieDuRoguelite, id: string, a: Achat): string | nu
   if (e.expedition && e.etat.party.some((c) => c.id === id)) return 'Ce héros est en expédition.';
   const achat = a.genre === 'niveau' ? niveauEnseigne(e, h) : a;
   if (typeof achat === 'string') return achat;
-  if (achat.genre === 'sort' && !sortsProposes(h).includes(achat.id)) return 'La salle d’armes n’enseigne pas ce sort à ce héros.';
+  if (achat.genre === 'sort' && !sortsProposes(e, h).includes(achat.id)) return 'La salle d’armes n’enseigne pas ce sort à ce héros.';
   const lu: { offre?: ReturnType<typeof offreDAchat> } = {};
   auNoyau(e, h, [(s) => (lu.offre = offreDAchat(s, h.c.id, achat))]);
   if (!lu.offre) return 'Sa carrière ne l’offre pas.';
@@ -160,10 +160,10 @@ export type Avancement = CibleDuPas | { genre: 'talent'; ref: { id: string; spec
 /** Ce qu'un avancement change au héros en combat, lu par le noyau (`effetEnCombat`) : le Test d'attaque de son arme
  *  principale et de son arme à distance (`panoplie`), ses Compétences de combat, son Bonus et ses Blessures ; un pas
  *  va jusqu’au prochain palier. `null` si sa carrière ne l’offre pas ou si le noyau le refuse. */
-export function effetDeLAvancement(h: Heros, a: Avancement) {
+export function effetDeLAvancement(e: PartieDuRoguelite, h: Heros, a: Avancement) {
   const { main, tir } = panoplie(h);
   const armes = [main?.id, tir?.id].filter((id) => id !== undefined);
-  return effetEnCombat(h.c, a, armes);
+  return effetEnCombat(h.c, a, armes, e.etat.catalogue);
 }
 
 /** Les Compétences que la Salle d'armes montre : les utiles de la carrière, puis les autres que le plan conseillé
@@ -171,7 +171,7 @@ export function effetDeLAvancement(h: Heros, a: Avancement) {
 export function competencesMontrees(e: PartieDuRoguelite, h: Heros): (ReturnType<typeof offresDeCarriere>['competences'][number] & { pourLeNiveau: boolean })[] {
   const plan = planDuNiveau(h.c, selectionDuRoguelite(e, h));
   const prise = (ref: { id: string; spec?: string }) => plan.some((x) => x.genre === 'competence' && x.ref.id === ref.id && memeSpecialisation(x.ref.spec, ref.spec));
-  return offresDeCarriere(h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
+  return offresDeCarriere(e, h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
 }
 
 /** Le canal d'achat du héros `heroId` que suit l'exécuteur du plan du noyau (`suivreLePlan`) : l'état de la partie, et

@@ -3,9 +3,15 @@ import { projeterLesEtats } from '../../../src/engine/conditions';
 import { describe, expect, it } from 'vitest';
 import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
-import { lancementDuProjet, parserSousCatalogue, placeServiceSchema } from '../../../src/noyau';
+import {
+  carriereSousLEdition,
+  lancementDuProjet,
+  parserSousCatalogue,
+  placeServiceSchema,
+  paquetDuJeu,
+} from '../../../src/noyau';
 import { colons, recrues } from '../colons';
-import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, scenesDeLustrie } from '../cote';
+import { COLONIE, COTE, RELAIS_DU_COMPTOIR } from '../cote';
 import { cycle } from '../cycle';
 import { JEU } from '../partie';
 
@@ -13,8 +19,8 @@ function auComptoir(etat: 'complet' | 'vacant' | 'mort' | 'sans-relais' | 'derou
   const o = { ...ouvrirAuGroupe(entreesDuJeu(7, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
   const { catalogue, forgerUnId } = o.partie.etat();
   const groupe = colons(o.partie, forgerUnId, catalogue, 7);
-  const worldMap = carteDeLustrie(catalogue);
-  const lieu = worldMap.places.find((l) => l.id === COLONIE)!;
+  const { worldMap, scenes } = paquetDuJeu(COTE);
+  const lieu = worldMap!.places.find((l) => l.id === COLONIE)!;
   if (etat !== 'sans-relais' && etat !== 'deroute') {
     const lu = parserSousCatalogue(placeServiceSchema, { id: 'relais', kind: { id: RELAIS_DU_COMPTOIR }, niveau: 1 }, catalogue);
     if (!lu.success) throw lu.error;
@@ -25,7 +31,6 @@ function auComptoir(etat: 'complet' | 'vacant' | 'mort' | 'sans-relais' | 'derou
   if (etat === 'deroute') for (const h of groupe) h.dead = true;
   if (etat === 'mort') groupe[1].dead = true;
   if (etat === 'vacant' || etat === 'sans-relais') groupe.splice(1, 1);
-  const scenes = scenesDeLustrie(worldMap, catalogue);
   const lancement = lancementDuProjet({ worldMap, scenes }, groupe, lieu.scene.id, null);
   const r = jouerLeResultat(o, o.partie.lancer(lancement), null);
   expect(r.resultats.filter((x) => x.refus)).toEqual([]);
@@ -37,7 +42,7 @@ describe('les colons en Lustrie', () => {
     const o = auComptoir('complet');
     try {
       const groupe = o.partie.etat().party;
-      expect(groupe.map((h) => h.career)).toEqual(['garde', 'chasseur-de-primes', 'herboriste', 'voleur']);
+      expect(groupe.map((h) => h.career)).toEqual(['garde', 'chasseur-de-primes', 'herboriste', 'voleur'].map((id) => carriereSousLEdition(id, o.partie.etat().catalogue)));
       expect(new Set(groupe.map((h) => h.id)).size).toBe(4);
       for (const h of groupe) expect(h.items!.filter((i) => i.trappingId === 'ration').length).toBeGreaterThanOrEqual(4);
       expect(groupe[1].items!.map((i) => i.trappingId)).toEqual(expect.arrayContaining(['arbalete', 'carreau']));
@@ -91,7 +96,7 @@ describe('les colons en Lustrie', () => {
       expect(apres.filter((h) => !h.dead)).toHaveLength(4);
       expect(apres.map((h) => h.id)).toEqual(expect.arrayContaining(vivants));
       const nouveau = apres.find((h) => !avant.party.some((x) => x.id === h.id))!;
-      expect(['chasseur', 'chasseur-de-primes']).toContain(nouveau.career);
+      expect(['chasseur', 'chasseur-de-primes'].map((id) => carriereSousLEdition(id, o.partie.etat().catalogue))).toContain(nouveau.career);
       expect(recrues(o)).toEqual([]);
     } finally { o.partie.fermer(); }
   });
