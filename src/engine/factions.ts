@@ -118,14 +118,16 @@ export function attitudeEnvers(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>,
     ?? 'neutre';
 }
 
-/** Le lieu `lieu` est-il un lieu de la faction `faction` sur la carte du monde `monde` : elle le tient (`tenantDe`), une
- *  faction qui la tient pour alliée le tient (`attitudeEnvers`, `allie`), ou il la déclare présente (`presences`, le lieu
- *  seul). Les compagnies posées n'y entrent pas : une compagnie ne fait pas un lieu de sa faction en s'y tenant.
- *  MyEdO/game#5959 */
+/** Le lieu `lieu` est-il un lieu de la faction `faction` sur la carte du monde `monde` : elle tient le lieu ou l'un de
+ *  ses établissements (`tenantDe`, tenant posé ou d'auteur), une faction qui la tient pour alliée (`attitudeEnvers`,
+ *  `allie`) les tient, ou le lieu la déclare présente (`presences`, le lieu seul). Les compagnies posées n'y entrent pas :
+ *  une compagnie ne fait pas un lieu de sa faction en s'y tenant. MyEdO/game#5959 ; MyEdO/game#7016 */
 export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'attitudes' | 'cat'>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
-  const tenant = tenantDe(monde, { lieu });
-  if (tenant !== null && 'faction' in tenant && (tenant.faction.id === faction || attitudeEnvers(monde, tenant.faction.id, faction) === 'allie')) return true;
-  return noeudDe(monde.worldMap, { lieu })?.presences?.includes(faction) ?? false;
+  const noeud = monde.worldMap?.places.find((p) => p.id === lieu);
+  const noeuds: RefDeLieu[] = [{ lieu }, ...(noeud?.services ?? []).map((sv) => ({ lieu, etablissement: sv.id }))];
+  const tenuParElle = (tenant: Tenant | null) => tenant !== null && 'faction' in tenant
+    && (tenant.faction.id === faction || attitudeEnvers(monde, tenant.faction.id, faction) === 'allie');
+  return noeuds.some((ref) => tenuParElle(tenantDe(monde, ref))) || (noeud?.presences?.includes(faction) ?? false);
 }
 
 /** Le tenant `tenant` est-il le groupe : la compagnie du groupe (`compagnieDuGroupe`), sa faction, ou une faction qui la

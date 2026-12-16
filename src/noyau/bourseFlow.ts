@@ -6,8 +6,8 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { giveTrappingLabel, prisesDuTrapping, retirerLesUnites, unitesDuTrapping } from '../engine/items';
-import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, fromBrass, formatMoney, type Money } from '../engine/money';
-import { bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
+import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, formatMoney, type Money } from '../engine/money';
+import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
@@ -16,7 +16,15 @@ import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
-import { compagnieParId, effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, placeDuHeros, type EtatDesCompagnies } from './compagnies';
+import {
+  compagnieParId,
+  effectifDeLaCompagnie,
+  herosPlaces,
+  membreParId,
+  membresDeLaCompagnieDuGroupe,
+  placeDuHeros,
+  type EtatDesCompagnies,
+} from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
 import { valeurLiee } from '../engine/formule';
@@ -180,6 +188,19 @@ export const prixDeLEtape = (meta: MetaDuPrix | undefined, deciseurId: string | 
  *  monnaie de la compagnie. MyEdO/game#5251 */
 export const bourseDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Money => totalDesBourses(effectifDeLaCompagnie(s, id));
 
+/** L'or de la partie, en sous de cuivre : les bourses des héros placés (`herosPlaces`), les Bourses portées par une
+ *  possession et posées au sol (`objetsAuSol`), les dépôts (`bank`), les mises des expéditions financées (`pendingOrders`,
+ *  en couronnes d'or) et ce que les héros ont investi dans les Entreprises (`investi`), leur dette exclue. PUR.
+ *  MyEdO/game#7016 */
+export function orDeLaPartie(s: Pick<Jeu, 'party' | 'compagnies' | 'possessions' | 'objetsAuSol' | 'bank' | 'pendingOrders' | 'entreprises'>): number {
+  const bourses = [...s.possessions.flatMap((p) => p.items), ...Object.values(s.objetsAuSol).flat()].filter((i) => i.trappingId === BOURSE_TRAPPING_ID);
+  return toBrass(totalDesBourses(herosPlaces(s)))
+    + bourses.reduce((n, i) => n + (i.money ? toBrass(i.money) : 0), 0)
+    + s.bank.reduce((n, d) => n + d.brass, 0)
+    + s.pendingOrders.reduce((n, o) => n + (o.genre === 'expedition' ? toBrass(toMoney({ gold: o.mise })) : 0), 0)
+    + Object.values(s.entreprises).reduce((n, e) => n + Object.values(e.investi).reduce((m, v) => m + v, 0), 0);
+}
+
 /** `ConditionCtx` de SCÈNE depuis l'état vivant — SOURCE UNIQUE (remplace le `Jeu.money`
  *  disparu) : injecte le total des bourses du groupe (`totalDesBourses`) dans la Condition `money`,
  *  au lieu du `s.money` inexistant que `conditionCtx` attend en toute généralité. Tout appelant lisant
@@ -311,6 +332,16 @@ export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, 
   const debits = debitsDesPorteurs(porteurs, toBrass(cost));
   return payWithAllocation(get, set, { debits, motif: depense.motif,
     beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) }) ? debits : null;
+}
+
+/** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` (`cotisationDeLaCompagnie`) au motif
+ *  `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) ; rend l'allocation débitée,
+ *  `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal. MyEdO/game#7017 ;
+ *  MyEdO/game#7016 */
+export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense): Record<string, Money> | null {
+  const debits = payFromGroup(get, set, montant, { motif }, cotisationDeLaCompagnie(get(), compagnie));
+  if (debits) creditBourse(get, set, heroId, montant);
+  return debits;
 }
 
 /** Le fait d'argent de chaque héros de l'allocation `mouvement` (`payFromGroup`, `mouvementDeLaBourseDuGroupe`…), débitée

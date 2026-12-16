@@ -58,6 +58,7 @@ import { garanti } from '../lib/garanti';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
 import { jouerPourLIA } from './cascade';
+import { acheteurDesPrises } from './merchantFlow';
 import { creerLaCompagnie, poserLOffrande } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { siteAFouiller, visiterLeSite } from './sites';
@@ -390,15 +391,17 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux`, sous les forces hostiles `forces`
  *  (`forcesHostiles`) : `conquerir`, ceux qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux que sa faction tient où
  *  se trouve, ou vers lesquels marche, une compagnie hostile ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
- *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `replier`, les lieux de
+ *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
+ *  étal prend toutes ses prises (`acheteurDesPrises`) ; `replier`, les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
  *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
- *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014 */
+ *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016 */
 const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux, forces) => lieux.filter((l) => forces.has(l) && tenuParSaFaction(s, c.faction, l)),
   chasser: (_s, _c, lieux, forces) => lieux.filter((l) => forces.has(l)),
   explorer: (s, _c, lieux) => lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
+  commercer: (s, c, lieux) => lieux.filter((l) => acheteurDesPrises(s, c.id, l) !== undefined),
   replier: (s, c, lieux) => {
     const aRefaire = membresARefaire(s, c.id).length > 0;
     return lieux.filter((l) => estUnLieuDeSaFaction(s, c, l)
@@ -415,13 +418,14 @@ const rapportDeForces = (s: Jeu, c: Compagnie, forces: ReadonlyMap<IdDeLieu, num
 };
 
 /** La valeur d'un lieu candidat pour chaque but, dans [0, 1] : `conquerir` et `chasser`, le rapport de forces
- *  (`rapportDeForces`) ; `defendre`, `explorer` et `replier`, 1, valeur maison du tour. MyEdO/game#5956,
- *  MyEdO/game#7014 */
+ *  (`rapportDeForces`) ; `defendre`, `explorer`, `commercer` et `replier`, 1, valeur maison du tour. MyEdO/game#5956,
+ *  MyEdO/game#7014, MyEdO/game#7016 */
 const VALEURS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, forces: ReadonlyMap<IdDeLieu, number>, lieu: IdDeLieu) => number> = {
   conquerir: rapportDeForces,
   defendre: () => 1,
   chasser: rapportDeForces,
   explorer: () => 1,
+  commercer: () => 1,
   replier: () => 1,
 };
 
@@ -758,14 +762,30 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
   get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
 }
 
-/** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ; chaque compagnie qui tient se met au travail si elle est sans le
- *  sou (`seMettreAuTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
+/** La compagnie `id` vend ses prises à l'étal de son lieu qui les prend toutes (`acheteurDesPrises`), sous un seul geste
+ *  de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chaque prise en vente, vend et ferme
+ *  l'étal ; sans étal qui les prenne, rien. MyEdO/game#7016 */
+function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
+  const lieu = compagnieParId(get(), id)?.position?.lieu;
+  const vente = lieu === undefined ? undefined : acheteurDesPrises(get(), id, lieu);
+  if (!vente) return;
+  jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => {
+    actions.ouvrirLaBoutique(vente.etal.id, id);
+    for (const { uid } of vente.lots) actions.fenetreChoisir('marchand', 'ajouterALaVente', uid);
+    actions.fenetreChoisir('marchand', 'vendre', true);
+    if (get().merchant) actions.fenetreFermer('marchand');
+  });
+}
+
+/** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
+ *  chaque compagnie qui tient au lieu de son motif `commercer` y vend ses prises (`vendreSesPrises`), puis se met au
+ *  travail si elle est sans le sou (`seMettreAuTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
  *  `refusDeResoudreLeTour` et `refusDOrdonner` garantissent le plan et le paiement) par sa cotisation (`payFromGroup`), un
  *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
  *  vers sa cible (`Compagnie.pilotage.expedition`), fait `expedition-partie` à l'origine de son ordre.
- *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014 */
+ *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016 */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -777,7 +797,10 @@ function revelerEtPartir(get: Get, set: Set): void {
       genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers),
       ...(motif ? { but: motif.but, cible: designeLeLieu(s, motif.cible) } : {}),
     });
-    if (ordre.verbe === 'tenir') seMettreAuTravail(get, set, id);
+    if (ordre.verbe === 'tenir') {
+      if (motif?.but === 'commercer' && motif.cible.lieu === compagnieParId(s, id)?.position?.lieu) vendreSesPrises(get, id);
+      seMettreAuTravail(get, set, id);
+    }
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
     const { route, depuis, devis: { plan, hours: H, passage } } = marche;

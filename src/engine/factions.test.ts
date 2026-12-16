@@ -3,7 +3,7 @@
  * `tenant`, `presente`, `attitude` et `position` (#5474) qui les lisent (`evalCondition`). Factions de fixture (`factionsDeTest.testkit.ts`).
  */
 import { describe, expect, it } from 'vitest';
-import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
+import { attitudeEnvers, factionsPresentes, lieuDeLaFaction, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
@@ -76,6 +76,32 @@ describe('`tenantDe` — le tenant posé par l’état, sinon le tenant d’aute
   it('personne posé (`null`) prime sur le tenant d’auteur ; un nœud sans tenant n’a personne', () => {
     expect(tenantDe({ ...MONDE, tenants: { [cleDuNoeud({ lieu: BOURG })]: null } }, { lieu: BOURG })).toBeNull();
     expect(tenantDe({ ...MONDE, tenants: {} }, { lieu: BOURG, etablissement: AUBERGE })).toBeNull();
+  });
+});
+
+describe('`lieuDeLaFaction` — un établissement que tient la faction, ou une faction qui la tient pour alliée, fait du lieu le sien (MyEdO/game#7016)', () => {
+  const HAMEAU = lieuDeTest('hameau');
+  const COMPTOIR = etablissementDeTest('comptoir');
+  const hameau = (tenant?: { faction: { id: typeof GUILDE } }): MondeEnLecture => ({
+    ...MONDE,
+    tenants: {},
+    worldMap: { places: [{ id: HAMEAU, services: [{ id: AUBERGE, kind: { id: 'sorte-de-test' } }, { id: COMPTOIR, kind: { id: 'sorte-de-test' }, ...(tenant ? { tenant } : {}) }] }] },
+  });
+
+  it('le tenant d’auteur d’un établissement', () => {
+    expect(lieuDeLaFaction(hameau({ faction: { id: GUILDE } }), GUILDE, HAMEAU)).toBe(true);
+    expect(lieuDeLaFaction(hameau(), GUILDE, HAMEAU)).toBe(false);
+  });
+
+  it('le tenant posé d’un établissement', () => {
+    const monde = { ...hameau(), tenants: { [cleDuNoeud({ lieu: HAMEAU, etablissement: COMPTOIR })]: { faction: { id: LIGUE } } } };
+    expect(lieuDeLaFaction(monde, LIGUE, HAMEAU)).toBe(true);
+    expect(lieuDeLaFaction(monde, GUILDE, HAMEAU)).toBe(false);
+  });
+
+  it('une faction qui la tient pour alliée tient l’établissement', () => {
+    const monde = { ...hameau({ faction: { id: GUILDE } }), attitudes: { [GUILDE]: { [LIGUE]: 'allie' as const } } };
+    expect(lieuDeLaFaction(monde, LIGUE, HAMEAU)).toBe(true);
   });
 });
 

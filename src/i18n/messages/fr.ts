@@ -2854,6 +2854,7 @@ export const fr = {
   'mf.repartitionSansMembre': 'Aucun membre de la compagnie ne peut recevoir vos achats.',
   'mf.bourseDuPayeurInsuffisante': 'La bourse de {name} ne couvre pas le panier ({cost}).',
   'mf.rienAVendre': 'Rien à vendre : aucun objet du panier ne trouve preneur ici.',
+  'mf.contrepartieInsolvable': '{compagnie} ne peut pas conclure ce marché de {montant}.',
   'mf.panierVide': 'Le panier est vide.',
   // La ligne d'une qualité jugée (entrée `qualiteJugee`, `redigerLEntree`, `hote/journal.ts`). MSRC 13 l.95.
   'lm.evaluationDuVin': '{name} — Évaluation du {offre} : qualité jugée « {qualite} ».',
@@ -4463,6 +4464,7 @@ export const fr = {
   'tour.journal.but.defendre': 'Tour {numero} : {compagnie} entend défendre {cible}.',
   'tour.journal.but.chasser': 'Tour {numero} : {compagnie} donne la chasse à l’ennemi jusqu’à {cible}.',
   'tour.journal.but.explorer': 'Tour {numero} : {compagnie} entend explorer {cible}.',
+  'tour.journal.but.commercer': 'Tour {numero} : {compagnie} entend vendre ses prises à {cible}.',
   'tour.journal.but.replier': 'Tour {numero} : {compagnie} se replie sur {cible}.',
   'tour.journal.depart': '{compagnie} se met en route ({mode}) ; arrivée attendue {le}{date}.',
   'tour.journal.arrivee': '{compagnie} arrive à {lieu}.',
