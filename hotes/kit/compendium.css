@@ -1,14 +1,15 @@
 /* Le Compendium du kit (`compendium.ts`, MyEdO/game#7066) : ses pièces aux rôles `barre-du-compendium`,
    `liste-du-compendium`, `fiche-du-compendium` et `index-du-compendium` de la scène fixe (`CADRES`, `ecran.ts`). */
 :where(#liste-du-compendium,#fiche-du-compendium) .facettes{display:flex;flex-wrap:wrap;gap:6px}
-/* la barre : le titre, retour et suivant, la recherche, le fil, la bascule de l'atelier, la croix au bout */
+/* la barre : le titre, retour et suivant, la recherche, le fil, sur deux lignes quand il est long, la bascule de
+   l'atelier, la croix au bout */
 #barre-du-compendium{position:absolute;display:flex;align-items:center;gap:10px;padding:0 25px 0 6px;box-sizing:border-box;border-radius:3px;box-shadow:0 6px 16px rgba(0,0,0,.6),0 0 0 1px #0c0705,inset 0 0 0 1px rgba(226,192,106,.3)}
 #barre-du-compendium .medaillon{flex:none}
 #barre-du-compendium .titre{margin-right:6px}
 #barre-du-compendium>.fond{width:440px;flex:none;background:none}
 #barre-du-compendium .champ{font-size:15px}
 #barre-du-compendium .champ>input{height:32px}
-#barre-du-compendium .fil{flex:1;min-width:0;font-size:13.5px;color:var(--creme-2);white-space:nowrap}
+#barre-du-compendium .fil{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-block:2px;font-size:13.5px;color:var(--creme-2)}
 #barre-du-compendium .fil .renvoi-du-codex{color:#f0d48a;border-bottom:1px solid rgba(240,212,138,.5)}
 #barre-du-compendium .fil b{font-weight:400;color:#f4e8ca}
 #barre-du-compendium .plaque{flex:none;width:110px}
@@ -32,7 +33,8 @@
 :where(#liste-du-compendium) .rail{flex:none;width:18px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4px 0 8px;font-size:10.5px;color:var(--creme-2)}
 :where(#liste-du-compendium) .rail b{font-weight:400;line-height:12px}
 :where(#liste-du-compendium) .rail b.la{color:#f3dc93}
-/* la fiche : la tête sur toute la largeur ; le corps à gauche, les renvois à droite ; le pied de l'atelier sous le corps */
+/* la fiche : la tête sur toute la largeur ; le corps à gauche, les renvois à droite, leurs onglets à la ligne quand un
+   rang ne les tient pas ; le pied de l'atelier sous le corps */
 #fiche-du-compendium .fond{box-sizing:border-box}
 #fiche-du-compendium>.fond>.tete{position:absolute;left:22px;right:22px;top:14px;display:flex;align-items:baseline;gap:14px;white-space:nowrap}
 #fiche-du-compendium>.fond>.tete .source{font-size:13px;padding:1px 8px 2px;border:1px solid rgba(60,40,20,.55);border-radius:2px;color:#2a1d12}
@@ -49,9 +51,8 @@
 :where(#fiche-du-compendium) .corps-de-fiche .puce{display:flex;gap:6px;align-items:baseline;padding:3px 10px 4px;border:1px solid rgba(60,40,20,.55);border-radius:2px;background:rgba(255,245,215,.3);font-size:14.5px;color:#2a1d12;white-space:nowrap}
 :where(#fiche-du-compendium) .corps-de-fiche .puce span{font-size:12.5px;color:#6b1c10}
 :where(#fiche-du-compendium) .corps-de-fiche p{margin:0 0 10px;font-size:16px;line-height:22px;color:#2a1d12}
-#fiche-du-compendium .renvoi-du-codex{color:#5a130b;border-bottom:1px solid rgba(107,28,16,.55)}
 :where(#fiche-du-compendium) .renvois{position:absolute;right:22px;top:78px;width:300px;bottom:14px;padding-left:16px;box-sizing:border-box;border-left:1px solid rgba(60,40,20,.3);display:flex;flex-direction:column}
-:where(#fiche-du-compendium) .onglets-comptes{display:flex;gap:5px}
+:where(#fiche-du-compendium) .onglets-comptes{display:flex;flex-wrap:wrap;gap:5px}
 :where(#fiche-du-compendium) .onglets-comptes b{display:flex;align-items:baseline;gap:5px;height:26px;line-height:26px;padding:0 8px;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.4px;color:#3a2a18;border-radius:2px;box-shadow:0 0 0 1px rgba(60,40,20,.55);white-space:nowrap}
 :where(#fiche-du-compendium) .onglets-comptes b em{font-family:"Chiffres";font-style:normal;font-size:11px}
 :where(#fiche-du-compendium) .onglets-comptes b.la{color:var(--ivoire);background:linear-gradient(180deg,var(--lie),var(--lie-sombre))}

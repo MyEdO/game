@@ -8,7 +8,7 @@
 import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone } from './kit';
-import { separateur } from './listes';
+import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
 import { champ, segments } from './saisies';
@@ -79,6 +79,17 @@ export const presse = (e: Element, pressee: boolean) => `${designe(e.type, e.id)
 /** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton, son jeu quand elle en a un et son
  *  aperçu. */
 export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}${apercuDe(p.apercu)}`;
+
+/** Le genre de la chose de règle que nomme un id d'élément (`talent/3`, `etat/a-terre`, `qualite/0`), par ce qui
+ *  précède sa barre. */
+const GENRES: Record<string, GenreDeChose> = {
+  talent: 'talent', competence: 'competence', trait: 'trait', qualite: 'trait', sort: 'sort', objet: 'objet', etat: 'etat', augmentation: 'caracteristique', attribut: 'caracteristique',
+};
+export const genreDe = (id: string): GenreDeChose | undefined => (id.includes('/') ? GENRES[id.split('/')[0]] : undefined);
+/** La mention (`mention`) de la chose de règle que nomme la puce `p` : son libellé, sa valeur en rang, au sang ce qui
+ *  dessert (ton d'alerte ou d'échec), choisie quand son détail est montré (ton `reussite`), son geste et son aperçu. */
+export const mentionDe = (p: Puce, genre: GenreDeChose) =>
+  mention({ genre, nom: esc(p.libelle), rang: p.valeur === null ? null : esc(p.valeur), malus: p.ton === 'alerte' || p.ton === 'echec', choisie: p.ton === 'reussite', attrs: gesteDeLaPuce(p).trim() });
 
 /** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
 export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>
@@ -285,7 +296,7 @@ function element(e: Element, d: DessinsDeLHote): string {
       if (e.enjeu) return `<span ${designe('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
       if (e.prix) return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
       return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
-    case 'puce': return e.jeu
+    case 'puce': return genreDe(e.id) ? mentionDe(e, genreDe(e.id)!) : e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${designe('puce', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${designe('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;

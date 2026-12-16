@@ -19,9 +19,15 @@ import {
   signets,
   picto,
 } from './kit';
-import { ligneDeListe, plierLesLignes, puce } from './listes';
+import {
+  ligneDeListe,
+  mention,
+  plierLesLignes,
+  puce,
+  montrerLesCochees,
+} from './listes';
 import { fondDeCarton } from './ecran';
-import { colonne } from './pages';
+import { colonne, defile } from './pages';
 import { rangDePas, reglette, reserves, sceau } from './marques';
 import { champ, segments } from './saisies';
 import { glose, ligne } from './textes';
@@ -157,6 +163,25 @@ describe('les primitives du kit', () => {
     expect([l.classList.contains('choisie'), l.classList.contains('refusee'), l.dataset.bulle, JSON.parse(l.dataset.apercu!).nom]).toEqual([true, true, 'Maxi atteint', 'Lettrés']);
   });
 
+  it('la mention d’une chose de règle : une pastille à son genre, une Caractéristique en rectangle, un État à la cire, son rang à sa suite', () => {
+    const m = (html: string) => poser(html).querySelector<HTMLElement>('[data-primitive="mention"]')!;
+    const formes = ([['talent', 'Sixième sens', null], ['trait', 'Protectrice', 2], ['caracteristique', 'CC', '+5'], ['etat', 'À Terre', 1]] as const).map(([genre, nom, rang]) => m(mention({ genre, nom, rang })));
+    expect(formes.map((e) => [e.dataset.genre, e.className, e.firstChild!.textContent, e.querySelector('em')?.textContent ?? null])).toEqual([
+      ['talent', 'etiquette pastille mention', 'Sixième sens', null], ['trait', 'etiquette pastille mention', 'Protectrice', '2'],
+      ['caracteristique', 'etiquette rectangle mention', 'CC', '+5'], ['etat', 'etiquette pastille mention cire', 'À Terre', '1'],
+    ]);
+  });
+
+  it('la mention dit ses états : choisie au laiton, refusée au fer et son refus en bulle, ce qui dessert au sang ; elle porte son aperçu et son geste', () => {
+    const m = (html: string) => poser(html).querySelector<HTMLElement>('[data-primitive="mention"]')!;
+    const etats = [m(mention({ genre: 'etat', nom: 'À Terre', choisie: true })), m(mention({ genre: 'sort', nom: 'Dard', refus: 'Déjà connu' })), m(mention({ genre: 'trait', nom: 'Lente', malus: true }))];
+    expect(etats.map((e) => [e.className, e.dataset.bulle ?? null])).toEqual([
+      ['etiquette pastille mention or choisie', null], ['etiquette pastille mention fer refusee', 'Déjà connu'], ['etiquette pastille mention malus', null],
+    ]);
+    const ouvrable = m(mention({ genre: 'talent', nom: 'Seconde vue', apercu: { nom: 'Seconde vue', nature: 'Talent' }, attrs: 'data-jeu="{}"' }));
+    expect([JSON.parse(ouvrable.dataset.apercu!), ouvrable.dataset.jeu]).toEqual([{ nom: 'Seconde vue', nature: 'Talent' }, '{}']);
+  });
+
   it('plierLesLignes passe sur deux lignes le nom qui en prend deux une fois libre de se couper, pas celui qui tient ni la ligne à précision', () => {
     const racine = poser(`<div>${ligneDeListe({ nom: 'Métier (Imprimerie)' })}${ligneDeListe({ nom: 'Calme' })}${ligneDeListe({ nom: 'Art', precision: 'Peinture' })}</div>`);
     const noms = [...racine.querySelectorAll<HTMLElement>('.ligne-de-liste > .n')];
@@ -164,6 +189,23 @@ describe('les primitives du kit', () => {
     noms.forEach((n, k) => { n.style.lineHeight = '19px'; Object.defineProperty(n, 'offsetHeight', { value: k === 1 ? 19 : 38 }); });
     plierLesLignes(racine);
     expect(noms.map((n) => n.parentElement!.classList.contains('a-deux-lignes'))).toEqual([true, false, false]);
+  });
+
+  it('montrerLesCochees amène au plus court la ligne cochée de chaque liste défilante en vue, à l’échelle de la scène ; une liste sans cochée ou qui la montre ne bouge pas', () => {
+    const lignes = (cochee: number) => Array.from({ length: 10 }, (_, k) => ligneDeListe({ nom: `L${k}`, choisie: k === cochee })).join('');
+    const racine = poser(`${defile(lignes(7), { liste: true })}${defile(lignes(1), { liste: true })}${defile(lignes(2), { liste: true })}${defile(lignes(-1), { liste: true })}`);
+    const echelle = 2;
+    const listes = [...racine.querySelectorAll<HTMLElement>('[data-defile="liste"]')];
+    listes.forEach((l, i) => {
+      l.scrollTop = [0, 80, 20, 0][i];
+      Object.defineProperties(l, { offsetHeight: { value: 100 }, clientHeight: { value: 100 } });
+      l.getBoundingClientRect = () => ({ top: 0, height: 100 * echelle }) as DOMRect;
+      l.querySelectorAll<HTMLElement>('.ligne-de-liste').forEach((x, k) => {
+        x.getBoundingClientRect = () => ({ top: (k * 20 - l.scrollTop) * echelle, height: 20 * echelle }) as DOMRect;
+      });
+    });
+    montrerLesCochees(racine);
+    expect(listes.map((l) => l.scrollTop)).toEqual([60, 20, 20, 0]);
   });
 
   it('les réserves disent le nom et la valeur de chaque jeton au survol, et marquent l’épuisée', () => {

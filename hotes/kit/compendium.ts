@@ -235,14 +235,17 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
     });
   };
   const rangee = (b: Bouton): RangeeDuCompendium => ({ nom: esc(b.libelle), ...(b.detail ? { livre: esc(b.detail) } : {}), choisie: b.presse, attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}" data-initiale="${esc(initiale(b.libelle))}"` });
-  const lettres = [...new Set((entrees?.valeurs ?? []).map((b) => initiale(b.libelle)))].sort((x, y) => x.localeCompare(y, 'fr'));
+  const libelles = (entrees?.valeurs ?? []).map((b) => b.libelle);
+  /** Une liste dans l'ordre alphabétique porte son rail ; une table au dé ou une échelle, dans l'ordre imprimé, n'en a pas. */
+  const alphabetique = libelles.every((l, i) => i === 0 || libelles[i - 1].localeCompare(l, 'fr') <= 0);
+  const lettres = [...new Set(libelles.map(initiale))].sort((x, y) => x.localeCompare(y, 'fr'));
   const liste: ListeDuCompendium = resultats.length
     ? { titre: MOTS.resultats, compte: trouves, filtres: facettes.map(filtre).join(''), groupes: resultats.map((c) => ({ nom: esc(c.libelle), rangees: c.valeurs.map(rangee) })) }
     : {
         titre: esc(entrees?.libelle ?? famille?.libelle ?? ''), compte: entrees?.valeurs.length ?? '', attrs: ouvrir,
         filtres: facettes.map(filtre).join(''),
         rangees: (entrees?.valeurs ?? []).map(rangee),
-        rail: railDeLettres(lettres.map(esc), esc(initiale(tete?.nom ?? '')), (l) => `data-a="lettre" data-k="${l}"`),
+        ...(alphabetique ? { rail: railDeLettres(lettres.map(esc), esc(initiale(tete?.nom ?? '')), (l) => `data-a="lettre" data-k="${l}"`) } : {}),
       };
 
   const refus = (z['compendium.etat'] ?? []).map((l) => glose({ texte: esc(l.texte), variante: 'avertissement' })).join('');

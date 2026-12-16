@@ -26,14 +26,14 @@ export const CREATION: Parcours<PageDeCreation> = {
     species: {
       choix: {
         'rangee-1': { zone: CORPS, ids: ['tirage', ...GAINS], piece: 'jet', rubrique: 'Au dé' },
-        'colonne-1': { zone: CORPS, ids: ['famille'], piece: 'liste', rubrique: 'Race', classe: 'lignes' },
-        'colonne-2': { zone: CORPS, ids: ['lignee'], piece: 'liste', rubrique: 'Lignée', classe: 'lignes' },
+        'colonne-1': { zone: CORPS, ids: ['famille'], piece: 'liste', rubrique: 'Race' },
+        'colonne-2': { zone: CORPS, ids: ['lignee'], piece: 'liste', rubrique: 'Lignée' },
       },
       detail: { ruban: 'Race', ids: ['espece'], piece: 'entite' },
     },
     variante: {
       choix: {
-        corps: { zone: CORPS, ids: ['variante'], piece: 'liste', rubrique: 'Variante', classe: 'lignes' },
+        corps: { zone: CORPS, ids: ['variante'], piece: 'liste', rubrique: 'Variante' },
         pied: { zone: CORPS, ids: ['tirage'], piece: 'tirage', rubrique: 'Au dé' },
       },
       detail: { ruban: 'Variante', ids: ['varianteChoisie'], piece: 'entite' },
@@ -41,8 +41,8 @@ export const CREATION: Parcours<PageDeCreation> = {
     career: {
       choix: {
         'rangee-1': { zone: CORPS, ids: ['tirage', 'relance', 'variante/', 'tirees'], piece: 'tirees', rubrique: 'Au dé', classe: 'deux' },
-        'colonne-1': { zone: CORPS, ids: ['classe'], piece: 'liste', rubrique: 'Classe', classe: 'lignes' },
-        'colonne-2': { zone: CORPS, ids: ['carriere'], piece: 'liste', rubrique: 'Carrière', classe: 'lignes' },
+        'colonne-1': { zone: CORPS, ids: ['classe'], piece: 'liste', rubrique: 'Classe' },
+        'colonne-2': { zone: CORPS, ids: ['carriere'], piece: 'liste', rubrique: 'Carrière' },
         'rangee-4': { zone: CORPS, ids: ['restrictions', 'cotiers'], piece: 'bascules', filet: true },
       },
       detail: { ruban: 'Carrière', ids: ['carriereChoisie'], piece: 'entite' },
@@ -60,7 +60,7 @@ export const CREATION: Parcours<PageDeCreation> = {
       classe: 'serre',
       choix: {
         'rangee-1': { zone: CORPS, ids: ['tirage', 'signe'], piece: 'jet', note: 'tiré' },
-        'rangees-2-3': { zone: CORPS, ids: ['signe'], piece: 'liste', rubrique: 'Signe astral', classe: 'deux signes' },
+        'rangees-2-3': { zone: CORPS, ids: ['signe'], piece: 'liste', rubrique: 'Signe astral' },
         'rangee-4': { zone: CORPS, ids: ['tirage'], piece: 'tables' },
       },
       detail: { ruban: { ligne: 'constellation' }, ids: ['signeChoisi'], piece: 'entite' },
@@ -101,7 +101,7 @@ export const CREATION: Parcours<PageDeCreation> = {
       choix: {
         'rangee-1': { zone: CORPS, ids: ['sexe', 'nom', 'nom-d-emprunt', 'nomDuHeros'], piece: 'nom', rubrique: 'Nom', note: 'tiré ou écrit' },
         'rangee-3': { zone: CORPS, ids: ['physique', 'age', 'taille', 'yeux', 'cheveux'], piece: 'physique', rubrique: 'Physique', note: 'un seul tirage', filet: true },
-        'rangee-4': { zone: CORPS, ids: ['choixYeux', 'choixSecondeCouleur'], piece: 'liste', classe: 'lignes' },
+        'rangee-4': { zone: CORPS, ids: ['choixYeux', 'choixSecondeCouleur'], piece: 'liste' },
       },
       detail: { ruban: 'Identité', ids: ['age', 'taille', 'yeux', 'cheveux', 'motivation', 'ambition/'], piece: 'identite' },
     },

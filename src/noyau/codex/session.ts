@@ -340,19 +340,25 @@ export function categoriesFiltrees(s: SessionDuCompendium): { famille: CodexGrou
     .filter((f) => f.categories.length);
 }
 
-/** Les entrées offertes de la catégorie de `s` qui passent ses facettes (`filterItems`) ; aucune sans catégorie. */
+/** Les entrées `items` de la catégorie `c` dans l'ordre de sa liste : l'ordre imprimé d'une catégorie `ordre: 'livre'`,
+ *  sinon l'ordre alphabétique de leur libellé. */
+const dansLOrdreDeLaListe = (c: CodexCategory, items: CodexItem[]): CodexItem[] =>
+  c.ordre === 'livre' ? items : [...items].sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+
+/** Les entrées offertes de la catégorie de `s` qui passent ses facettes (`filterItems`), dans l'ordre de sa liste
+ *  (`dansLOrdreDeLaListe`) ; aucune sans catégorie. */
 export function entreesListees(s: SessionDuCompendium): CodexItem[] {
   const o = categorieOfferte(s, s.categorie);
-  return o ? filterItems(o.entrees, '', o.categorie.facets ?? [], s.facettes) : [];
+  return o ? dansLOrdreDeLaListe(o.categorie, filterItems(o.entrees, '', o.categorie.facets ?? [], s.facettes)) : [];
 }
 
 /** Les résultats de la recherche de `s` dans tout le Compendium : chaque catégorie montrée de chaque famille et ses
- *  entrées offertes qui portent le terme et passent les facettes cochées qu'elle déclare (`filterItems`), celles qui en
- *  ont ; aucun sans terme. */
+ *  entrées offertes qui portent le terme et passent les facettes cochées qu'elle déclare (`filterItems`), dans l'ordre
+ *  de sa liste (`dansLOrdreDeLaListe`), celles qui en ont ; aucun sans terme. */
 export function resultatsDeLaRecherche(s: SessionDuCompendium): CategorieOfferte[] {
   if (!s.recherche.trim()) return [];
   return CODEX_GROUPS.flatMap((famille) => categoriesOffertes(s, famille))
-    .map(({ categorie, entrees }) => ({ categorie, entrees: filterItems(entrees, s.recherche, categorie.facets ?? [], s.facettes) }))
+    .map(({ categorie, entrees }) => ({ categorie, entrees: dansLOrdreDeLaListe(categorie, filterItems(entrees, s.recherche, categorie.facets ?? [], s.facettes)) }))
     .filter((r) => r.entrees.length);
 }
 

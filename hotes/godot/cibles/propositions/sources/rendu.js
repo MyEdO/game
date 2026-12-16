@@ -267,9 +267,11 @@
 
   /* 5. Combat : la borne du round, l'ordre du tour (l'actif en bas, le round suivant au-delà de sa borne), le journal,
      le système, la fin du tour, fermée tant qu'une fenêtre tient la main */
+  /* un État porté : sa mention ; au rang d'un combattant qui n'a pas la main, où son nom ne tient pas, son sceau et ses exemplaires */
   const PICTO_DE_L_ETAT = { aTerre: 'aTerre', hemorragique: 'goutte' };
-  const etatPorte = (e) => `<div class="etat-porte${e.presse ? ' presse' : ''}">${Kit.sceau(dessin(PICTO_DE_L_ETAT[e.etat]), 'menu')}<span class="rubrique">${echapper(e.nom)}</span>${e.n > 1 ? `<b>${e.n}</b>` : ''}</div>`;
-  const rangDe = (id, classe) => { const c = qui(id); return combattant(c.buste, c.ennemi ? 'ennemi' : 'heros', echapper(c.nom), c.blessures, c.max, classe, classe.includes('fantome') ? '' : c.etats.map(etatPorte).join('')); };
+  const etatPorte = (e) => Kit.mention({ genre: 'etat', nom: echapper(e.nom), rang: e.n > 1 ? e.n : null, choisie: e.presse });
+  const etatAuRang = (e) => `<div class="etat-porte${e.presse ? ' presse' : ''}">${Kit.sceau(dessin(PICTO_DE_L_ETAT[e.etat]), 'menu')}${e.n > 1 ? `<b>${e.n}</b>` : ''}</div>`;
+  const rangDe = (id, classe) => { const c = qui(id); return combattant(c.buste, c.ennemi ? 'ennemi' : 'heros', echapper(c.nom), c.blessures, c.max, classe, classe.includes('fantome') ? '' : c.etats.map(classe === 'actif' ? etatPorte : etatAuRang).join('')); };
   const entree = (e, k, toutes) => (typeof e === 'string' ? (k === toutes.length - 1 ? neuf : vieux)(echapper(e)) : borneJ(e.commence ? `Le combat commence ! (Round ${e.round})` : `Round ${e.round}`));
   /* `fin` : la fin du tour se presse ; `lu` : le combattant dont la fiche est lue ; `journal` : le journal entier est ouvert ;
      `cede` : un mobile (l'aperçu d'une cible, la fiche d'un combattant) prend le rect du journal, qui revient quand il
@@ -343,7 +345,7 @@
       <div class="texte">${Kit.nom({ texte: echapper(a.nom), taille: 'grand' })}
         <div class="mesures">${Kit.disque(a.test, { taille: 'grand' })}${Kit.rubrique({ texte: 'Test' })}
           <div class="m"><span class="rubrique">Dégâts</span><b>+BF+${a.degats.bonus} (${a.degats.total})</b></div><div class="m"><span class="rubrique">Allonge</span><b>${echapper(a.allonge)}</b></div></div>
-        ${a.atouts.length ? `<div class="atouts">${a.atouts.map((t) => Kit.etiquette({ texte: echapper(t), variante: 'pastille' })).join('')}</div>` : ''}</div>
+        ${a.atouts.length ? `<div class="atouts">${a.atouts.map((t) => Kit.mention({ genre: 'trait', nom: echapper(t) })).join('')}</div>` : ''}</div>
     </div>`;
   const ficheDuCombattant = (f) => {
     const c = qui(f.qui);
@@ -1247,7 +1249,7 @@
 
   /* ───────── le héros : sa création, sa fiche, sa progression ───────── */
   /* la Caractéristique d'une ligne ; le nom d'une Compétence et sa précision */
-  const car = (c) => Kit.etiquette({ texte: c });
+  const car = (c) => Kit.mention({ genre: 'caracteristique', nom: c });
   const nomDe = (n, precision) => `${echapper(n)}${precision ? ` <small>(${echapper(precision)})</small>` : ''}`;
   /* un compte : `or` à tenir, `cire` à corriger, `fer` épuisé */
   const compte = (texte, teinte = '') => Kit.etiquette({ texte, variante: 'compte', teinte });
@@ -1330,7 +1332,7 @@
     '<div id="mur" class="bois"></div>', identiteQuiProgresse(c.identite),
     Kit.cadre(`<div class="suite"><i class="rail"></i><i class="rail fait"></i>${c.chemin.stations.map(station).join('')}</div>`, { fond: 'parchemin', ruban: `${echapper(c.chemin.carriere)}${Kit.separateur()}${echapper(c.chemin.classe)}`, classe: 'chemin', attrs: pose('chemin', { piece: 'profil' }) }),
     Kit.cadre(`<div class="page-c">${nomDuDetail(c.vise.nom, `${echapper(c.vise.carriere)}${Kit.separateur()}niveau ${c.vise.niveau}${Kit.separateur()}Statut ${echapper(c.vise.statut)}`)}${Kit.filet({ fondu: true, losange: true })}
-      <div class="ouvre">${c.vise.ouvre.map((o) => `${Kit.rubrique({ texte: echapper(o.rubrique) })}${pills(o.noms)}`).join('')}</div>
+      <div class="ouvre">${c.vise.ouvre.map((o) => `${Kit.rubrique({ texte: echapper(o.rubrique) })}<div class="pills">${o.noms.map((n) => Kit.mention({ genre: o.genre, nom: echapper(n) })).join('')}</div>`).join('')}</div>
       ${Kit.glose({ texte: echapper(c.vise.note), cle: 'note du niveau' })}${Kit.plaque(echapper(c.vise.geste), '', { armee: true, prix: px(c.vise.px) })}</div>`, { fond: 'parchemin', ruban: echapper(c.vise.ruban), classe: 'pan', attrs: pose('vise', { piece: 'progression-gauche' }) }),
     Kit.cadre(`<div class="plaques">${c.autre.arrivee ? c.autre.arrivee.valeurs.map((v, k) => Kit.plaque(echapper(v), '', { armee: k === c.autre.arrivee.tenue, taille: 'petite' })).join('') : ''}</div><div class="deux">
       <div>${Kit.rubrique({ texte: 'Classe' })}<div class="lignes">${c.autre.classes.map((x) => Kit.ligneDeListe({ marque: Kit.picto(dessin(x.id), 17, '', 1.5), nom: echapper(x.nom), cle: echapper(x.nom), choisie: !!x.choisie, refus: !x.choisie && x.fermee ? 'Fermée' : null, fin: `<span class="cout">${px(x.px)}</span>` })).join('')}</div></div>

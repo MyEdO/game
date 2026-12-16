@@ -1,5 +1,6 @@
 /** L'encadré d'un PNJ dans une page et à l'impression. MyEdO/game#5236 */
 import { encadreImprime } from '../kit/encadreImprime';
+import { renvoi } from '../kit/compendium';
 import { apercuDe, esc } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { etiquette, ligne, nom, rubrique, sousTitre } from '../kit/textes';
@@ -19,7 +20,7 @@ const prose = (md: string): string => md.split(/\n{2,}/).map((p) => `<p>${esc(p.
 function terme(libelle: string, r: Renvoi | null | undefined, c: Complements): string {
   if (!r) return esc(libelle);
   const apercu = apercuDe(apercuDuTerme(libelle, c.lire(r)));
-  return `<span class="terme" tabindex="0" role="button" data-renvoi="${esc(`${r.categorie}:${r.id}`)}"${apercu}>${esc(libelle)}</span>`;
+  return renvoi(esc(libelle), { attrs: `tabindex="0" role="button" data-renvoi="${esc(`${r.categorie}:${r.id}`)}"${apercu}` });
 }
 
 /** Une pièce colorée de la sorte `sorte`, qui porte `texte`. MyEdO/game#5816 */

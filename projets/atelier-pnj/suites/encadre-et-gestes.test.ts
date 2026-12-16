@@ -25,7 +25,7 @@ const talentAuxTroisLongueurs = (racine: HTMLElement): { id: string; texte: stri
 };
 /** La ligne du Talent `id` dans l'encadré. */
 const ligneDuTalent = (racine: HTMLElement, id: string) =>
-  racine.querySelector(`.atelier-corps .fiche [data-section="talents"] .terme[data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
+  racine.querySelector(`.atelier-corps .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
 
 describe('l’encadré', () => {
   it('ses Attaques : l’arme au contact tenue, puis l’arme à distance rangée dans l’autre set', () => {
@@ -57,7 +57,7 @@ describe('l’encadré', () => {
     const racine = page();
     const { id, texte } = talentAuxTroisLongueurs(racine);
     choisir(racine, 'ajouterTalent', id);
-    const terme = ligneDuTalent(racine, id).querySelector<HTMLElement>('.terme')!;
+    const terme = ligneDuTalent(racine, id).querySelector<HTMLElement>('[data-renvoi]')!;
     expect(JSON.parse(terme.dataset.apercu!)).toMatchObject({ nom: terme.textContent, texte: coupe(texte, 'paragraphe') });
     terme.click();
     const dialogue = racine.querySelector('[role="dialog"]')!;

@@ -178,7 +178,7 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   expect([...fiche.querySelectorAll<HTMLElement>('section[data-section]')].map((s) => s.dataset.section)).toEqual(['attaques', 'armure', 'traits', 'mutations', 'competences', 'talents', 'sorts', 'prieres', 'possessions']
     .filter((k) => (k in groupees ? groupees[k as keyof typeof groupees].length : sections[k].noms.length)));
   for (const [cle, liste] of Object.entries(groupees)) {
-    expect([...fiche.querySelectorAll(`[data-section="${cle}"] .groupe-de-termes .terme`)].map((x) => x.textContent).sort(), cle).toEqual(liste.map((x) => x.libelle).sort());
+    expect([...fiche.querySelectorAll(`[data-section="${cle}"] .groupe-de-termes [data-renvoi]`)].map((x) => x.textContent).sort(), cle).toEqual(liste.map((x) => x.libelle).sort());
   }
   for (const [cle, { noms, valeurs }] of Object.entries(sections)) {
     const lignes = [...fiche.querySelectorAll(`[data-section="${cle}"] [data-primitive="ligneDeListe"]`)];

@@ -68,7 +68,7 @@ describe('le départ vend les vivres de la route et les potions de l’hospice �
     poserLeNiveau(e, 'hospice', palier);
     const [servi, emmene] = e.roster;
     const cadre = rendre(panneauDeService({ e, client: servi.c.id, emplacement: 'main', dest: J.DESTINATIONS[0].id, choix: new Set([emmene.c.id]), congediement: null }, 'depart').cadre);
-    const achats = [...cadre.matchAll(/<button[^>]*data-a="provision" data-id="([^"]+)" data-k="([^"]+)"/g)].map((m) => `${m[1]}:${m[2]}`);
+    const achats = [...cadre.matchAll(/<div class="ligne-de-liste"[^>]*data-a="provision" data-id="([^"]+)" data-k="([^"]+)"/g)].map((m) => `${m[1]}:${m[2]}`);
     return { e, servi, emmene, achats };
   }
 

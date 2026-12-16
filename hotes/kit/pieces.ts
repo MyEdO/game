@@ -6,12 +6,23 @@
  * des éléments, par leurs ids.
  */
 import type { Bouton, Choix, Element, Entite, Fond, Formulaire, Icone, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
-import { designe, dessinerLesElements, gesteDuBouton, jetonsDesReserves, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
+import {
+  designe,
+  dessinerLesElements,
+  genreDe,
+  gesteDuBouton,
+  jetonsDesReserves,
+  mentionDe,
+  presse,
+  saisie,
+  saisieALaPlace,
+  type DessinsDeLHote,
+} from './elements';
 import { caseDeCarac, mesureDesBlessures } from './fiche';
 import { cartouche } from './figures';
 import { bascule } from './jet';
 import { apercuDe, esc, medaillon, moinsPlus, picto, plaque, rond, type Reglage } from './kit';
-import { filet, ligneDeListe, puce as puceDeListe, separateur } from './listes';
+import { filet, ligneDeListe, mention, puce as puceDeListe, separateur, type GenreDeChose } from './listes';
 import { champ } from './saisies';
 import { d10, disque, rangDePas, reserves, sceau } from './marques';
 import { defile, prose } from './pages';
@@ -50,9 +61,11 @@ const valeursDe = (e: Element | undefined): Bouton[] => (e && (e.type === 'choix
 /** La page d'un élément qui en porte une. */
 const pageDe = (e: Element | undefined): Entite | undefined => (e && 'page' in e ? e.page : undefined);
 /** Un compte du kit (`etiquette`) : `or` à tenir, `cire` à corriger, `fer` épuisé. */
-const compte = (texte: string, teinte: '' | 'or' | 'cire' | 'fer' = '', attrs = '') => etiquette({ texte, variante: 'compte', teinte, attrs });
+const compte = (texte: string, teinte: '' | 'or' | 'cire' | 'fer' = '') => etiquette({ texte, variante: 'compte', teinte });
 /** Une valeur d'un choix en étiquette `variante` qui joue son geste : la pressée au laiton, une refusée au fer. */
 const pastilleDe = (b: Bouton, variante: 'compte' | 'pastille') => etiquette({ texte: esc(b.libelle), variante, teinte: b.presse ? 'or' : b.refus !== null ? 'fer' : '', attrs: `${gesteDuBouton(b)}${b.refus === null ? '' : ` data-bulle="${esc(b.refus)}"`}` });
+/** La Caractéristique d'une Compétence, en mention : son abréviation, son aperçu. */
+const caracDe = (carac: Puce | undefined) => mention({ genre: 'caracteristique', nom: esc(carac?.libelle ?? ''), apercu: carac?.apercu });
 /** Ce qu'il reste à répartir d'une jauge, en compte. */
 const reste = (j: Jauge, teinte: 'or' | 'cire') => compte(`${esc(j.libelle)}${separateur()}${j.courant} / ${j.max}`, teinte);
 /** La tête d'une liste : sa rubrique à gauche, ce qui se règle à droite. */
@@ -64,8 +77,12 @@ const ligneEcrite = (f: Formulaire, tete: string, d: DessinsDeLHote) =>
   `<form class="ligne-ecrite${f.focus ? ' saisi' : ''}" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${tete}${f.champs.map((c) => (c.type === 'saisieTexte'
     ? saisieALaPlace(c, `${champ('', `aria-label="${esc(f.libelle)}" data-texte="${esc(f.libelle)}"`, { valeur: c.valeur, enSaisie: f.focus })}${picto(d.icone('interface/editer'), 16, '', 1.5)}`)
     : saisie(c))).join('')}</form>`;
-/** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet. */
-const desDe = (valeur: string | null | undefined, taille?: 'grand') => `<span class="des-tires">${(valeur?.match(/\d+/g) ?? ['']).map((n) => d10(n, taille)).join('')}</span>`;
+/** Les dés d'un tirage : un dé par nombre de `valeur`, son chiffre dessus ; sans nombre, le dé d'avant le jet ; `grand`,
+ *  jusqu'à deux dés. */
+const desDe = (valeur: string | null | undefined, taille?: 'grand') => {
+  const nombres = valeur?.match(/\d+/g) ?? [''];
+  return `<span class="des-tires">${nombres.map((n) => d10(n, nombres.length > 2 ? undefined : taille)).join('')}</span>`;
+};
 /** Un geste qui tire au dé, en petite plaque. */
 const plaqueAuDe = (b: Bouton, d: DessinsDeLHote) => plaque(esc(b.libelle), gesteDuBouton(b), { icone: d.icone('navigation/d20'), taille: 'petite', fermee: b.refus !== null, titre: esc(b.refus ?? '') });
 /** Les gains d'une page (`gain/<part>`), chacun un compte. */
@@ -107,7 +124,7 @@ const ligneDuCompteur = (c: Element, d: DessinsDeLHote) => {
   const carac = parId(page?.elements, 'puce', 'carac');
   const valeur = parId(page?.elements, 'puce', 'valeur');
   const n = esc(page?.nom ?? '');
-  return ligneDeListe({ marque: carac ? etiquette({ texte: esc(carac.libelle), attrs: apercuDe(carac.apercu) }) : '', nom: n, cle: n,
+  return ligneDeListe({ marque: carac ? caracDe(carac) : '', nom: n, cle: n,
     fin: `${pasDuCompteur(valeurs)}${moinsPlus('', reglageDe(valeurs, d))}<span class="val">${valeur ? esc(texteDe(valeur)) : ''}</span>` });
 };
 
@@ -129,7 +146,7 @@ const ligneDuPalier = (c: Element, _d: DessinsDeLHote, _pressee: string | undefi
   const page = pageDe(c);
   const carac = parId(page?.elements, 'puce', 'carac');
   const precision = parId(page?.elements, 'puce', 'specialisation');
-  return ligneDeListe({ marque: etiquette({ texte: esc(carac?.libelle ?? ''), attrs: apercuDe(carac?.apercu) }), nom: nomPrecise(page), cle: `${esc(page?.nom ?? '')} ${esc(precision?.libelle ?? '')}`,
+  return ligneDeListe({ marque: caracDe(carac), nom: nomPrecise(page), cle: `${esc(page?.nom ?? '')} ${esc(precision?.libelle ?? '')}`,
     fin: `<div class="paliers">${valeursDe(c).map((b) => pastilleDe(b, 'compte')).join('')}</div>` });
 };
 
@@ -139,7 +156,7 @@ const ligneDeLaCompetence = (c: Element, d: DessinsDeLHote, pressee: string | un
   const page = pageDe(c);
   const valeurs = valeursDe(c);
   const [carac, espece, test] = ['carac', 'espece', 'test'].map((id) => parId(page?.elements, 'puce', id));
-  return ligneDeListe({ marque: etiquette({ texte: esc(carac?.libelle ?? ''), attrs: apercuDe(carac?.apercu) }), nom: nomPrecise(page), cle: esc(page?.nom ?? ''), choisie: c.id === pressee, attrs: presse(c, c.id === pressee),
+  return ligneDeListe({ marque: caracDe(carac), nom: nomPrecise(page), cle: esc(page?.nom ?? ''), choisie: c.id === pressee, attrs: presse(c, c.id === pressee),
     fin: `${pointsDEspece(espece)}${pasDuCompteur(valeurs)}${moinsPlus('', reglageDe(valeurs, d))}<span class="val">${esc(test?.valeur ?? '')}</span>` });
 };
 
@@ -203,7 +220,7 @@ export const PIECES = {
     };
     return `${rubrique({ texte: MOTS.tires(tires.length, esc(parId(pageDe(tires[0])?.elements, 'puce', 'de')?.libelle ?? '')) })}${tires.map(tire).join('')}`;
   },
-  /** La bourse tombée : ses dés, en grand, son libellé, la somme, le Statut et sa formule ; avant elle, le tirage. */
+  /** La bourse tombée : ses dés, son libellé, la somme, le Statut et sa formule ; avant elle, le tirage. */
   bourse: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const jet = els.find((e): e is Jet => e.type === 'jet');
     if (!jet) return PIECES.tirage(els, p, d);
@@ -214,8 +231,8 @@ export const PIECES = {
   /** Chaque dotation de la place : son origine, chaque objet en ligne (son nom, sa spécialisation, sa note ; l'option choisie d'un choix,
    *  « Choisi »). */
   dotations: (els: readonly Element[]) => {
-    const dot = (o: Element) => `<div class="dot"><span data-texte="dotation ${esc(pageDe(o)?.nom ?? '')}"${apercuDe(o.type === 'puce' || o.type === 'bouton' ? o.apercu : undefined)}>${nomPrecise(pageDe(o))}</span>${noteDeLObjet(o, MOTS.choisi) ? `<small>${noteDeLObjet(o, MOTS.choisi)}</small>` : ''}</div>`;
-    return els.map(pageDe).map((page) => `${rubrique({ texte: esc(page?.nom ?? '') })}${defile((page?.elements ?? []).map(dot).join(''), { classe: 'lignes dots', liste: true })}`).join('');
+    const dot = (o: Element) => ligneDeListe({ nom: nomPrecise(pageDe(o)), cle: `dotation ${esc(pageDe(o)?.nom ?? '')}`, apercu: o.type === 'puce' || o.type === 'bouton' ? o.apercu : undefined, fin: noteDeLObjet(o, MOTS.choisi) ? `<span class="raison">${noteDeLObjet(o, MOTS.choisi)}</span>` : '' });
+    return els.map(pageDe).map((page) => `${rubrique({ texte: esc(page?.nom ?? '') })}${defile((page?.elements ?? []).map(dot).join(''), { classe: 'lignes', liste: true })}`).join('');
   },
   /** Le sexe, chaque valeur en plaque, la tenue armée ; sous la rubrique et la note de la place, les gestes qui tirent le
    *  nom et sa ligne écrite. */
@@ -280,11 +297,11 @@ export const PIECES = {
   /** Chaque geste qui s'allume ou s'éteint, en bascule. */
   bascules: (els: readonly Element[]) =>
     `<div class="bascules">${els.filter((e): e is Bouton => e.type === 'bouton').map((b) => bascule(esc(b.libelle), b.presse, gesteDuBouton(b))).join('')}</div>`,
-  /** Chaque choix en liste défilante de ses options, sans leurs gains, sous la tête que fait la rubrique de la place,
-   *  sinon le libellé du choix. */
+  /** Chaque choix en liste défilante de ses options, sur une colonne, sans leurs gains, chacune à sa plage, sous la
+   *  tête que fait la rubrique de la place, sinon le libellé du choix. */
   liste: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) =>
     els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste').map((c) =>
-      `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? c.libelle) }), '')}${defile(c.valeurs.map((b) => optionDe(b, d, false)).join(''), { classe: p.classe ?? '', liste: true })}`).join(''),
+      `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? c.libelle) }), '')}${defile(c.valeurs.map((b) => optionDe(b, d, false)).join(''), { classe: 'lignes', liste: true })}`).join(''),
   /** Les Compétences de race en ligne, leurs paliers en pastilles. */
   paliers: listeDesCompetences(ligneDuPalier),
   /** Les Compétences de carrière en ligne, chacune réglée. */
@@ -307,6 +324,9 @@ export const PIECES = {
     return `${filet({ fondu: true, losange: true })}<div class="variante">${desDe(null)}${rubrique({ texte: esc(c.libelle), note: note ? esc(note.texte) : '' })}<div class="pills">${c.valeurs.map(pastille).join('')}</div></div>`;
   }).join(''),
 };
+
+/** Le genre des choses que cite une part de la page d'une entité, par son id, quand leurs ids ne le disent pas. */
+const GENRE_DE_LA_PART: Record<string, GenreDeChose> = { profil: 'caracteristique', competences: 'competence', talents: 'talent' };
 
 /** La note d'un objet d'une dotation ou du bagage : sa valeur, ou `choisi` pour l'option pressée d'un choix. */
 const noteDeLObjet = (o: Element, choisi: string) => (o.type === 'bouton' ? (o.presse ? choisi : '') : o.type === 'puce' ? esc(o.valeur ?? '') : '');
@@ -331,18 +351,18 @@ const profilEnCases = (cases: string) => `<div class="profil-en-cases">${cases}<
 /** Les pièces du détail, chacune sur les éléments `els` qu'il ouvre, le pressé, le titre que la place nomme, le porteur
  *  de l'écran et l'élément ouvert avec le pressé (`avec`). */
 export const DETAILS = {
-  /** Les paliers de l'espèce : le titre de la page et chaque quota ; sous chaque palier, chaque Compétence prise en carte
-   *  (sa Caractéristique, son Test, son nom, ce qui le fait), chaque place encore libre ; le filigrane. */
+  /** Les paliers de l'espèce : le titre de la page et chaque quota ; sous chaque palier, chaque Compétence prise en ligne
+   *  (sa Caractéristique, son nom, ce qui fait son Test, son Test), chaque place encore libre ; le filigrane. */
   paliers: (els: readonly Element[], _pressee: Element | undefined, _d: DessinsDeLHote, titreDeLaPage = '') => {
     const jauges = jaugesDesPaliers(pageDe(els[0]));
-    const carte = (e: Element, palier: Jauge) => {
+    const prise = (e: Element, palier: Jauge) => {
       const page = pageDe(e);
       const [carac, test] = ['carac', 'test'].map((id) => parId(page?.elements, 'puce', id));
-      return `<div class="competence">${etiquette({ texte: esc(carac?.libelle ?? ''), attrs: apercuDe(carac?.apercu) })}${disque(Number(test?.valeur))}<div class="n" data-texte="carte ${esc(page?.nom ?? '')}">${nomPrecise(page)}</div><span class="calc chiffres"${apercuDe(carac?.apercu)}>${esc(carac?.libelle ?? '')} ${esc(carac?.valeur ?? '')} ${esc(palier.libelle)}</span></div>`;
+      return ligneDeListe({ marque: caracDe(carac), nom: nomPrecise(page), cle: `prise ${esc(page?.nom ?? '')}`, precision: `${esc(carac?.libelle ?? '')} ${esc(carac?.valeur ?? '')} ${esc(palier.libelle)}`, fin: `<span class="val">${esc(test?.valeur ?? '')}</span>` });
     };
     const groupe = (j: Jauge) => {
       const prises = els.filter((e) => valeursDe(e).some((b) => b.presse && b.page?.id === j.id));
-      return `${rubrique({ texte: `${MOTS.augmentationsA} ${esc(j.libelle)}` })}<div class="rangee">${prises.map((e) => carte(e, j)).join('')}${`<div class="competence vide"><span>${MOTS.aChoisir}</span></div>`.repeat(Math.max(0, j.max - prises.length))}</div>`;
+      return `${rubrique({ texte: `${MOTS.augmentationsA} ${esc(j.libelle)}` })}<div class="lignes">${prises.map((e) => prise(e, j)).join('')}${ligneDeListe({ marque: puceDeListe(), nom: MOTS.aChoisir }).repeat(Math.max(0, j.max - prises.length))}</div>`;
     };
     return `${titre({ texte: esc(titreDeLaPage), cle: 'titre de page' })}${sousTitre({ texte: jauges.map((j) => `${j.max} ${MOTS.aPalierCompte} ${esc(j.libelle)}`).join(separateur()) })}${filet({ fondu: true, losange: true })}${jauges.map(groupe).join('')}${FILIGRANE}`;
   },
@@ -359,7 +379,7 @@ export const DETAILS = {
         ${proseDeLaPage(textes, 'texte de la compétence', d)}`;
   },
   /** Un Talent, l'option choisie du pressé ou le pressé lui-même : son pictogramme au médaillon, son nom, la note de sa
-   *  page ; ses faits (Maxi, Tests) sous le filet ; le choix ouvert avec lui (`avec` : les sorts qu'il inclut, son
+   *  page ; ses faits (Maxi, tenu sur sa ligne, et Tests) sous le filet ; le choix ouvert avec lui (`avec` : les sorts qu'il inclut, son
    *  utilisation), ce qu'il en reste et chaque valeur en pastille, qui se joue ; sa description, au pied après ce choix,
    *  le filigrane sans lui. */
   talent: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec?: Element) => {
@@ -369,7 +389,7 @@ export const DETAILS = {
     const reparti = parId(pageDe(avec)?.elements, 'jauge', 'reste');
     const textes = (page?.elements ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
     return `${talent?.icone ? medaillon(d.icone(talent.icone), { taille: 'grand' }) : ''}${titre({ texte: esc(page?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page?.elements, 'ligne', 'note')?.texte ?? '') })}
-        ${faits.length ? `${filet({ fondu: true, losange: true })}<div class="faits">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
+        ${faits.length ? `${filet({ fondu: true, losange: true })}<div class="faits${faits[0].id === 'maxi' ? ' tenu' : ''}">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
         ${avec && 'libelle' in avec ? `${teteDeListe(rubrique({ texte: esc(avec.libelle) }), reparti ? reste(reparti, 'or') : '')}<div class="pills mineurs bulles-a-droite">${valeursDe(avec).map((b) => pastilleDe(b, 'pastille')).join('')}</div>` : ''}
         ${proseDeLaPage(textes, 'texte du talent', d, avec ? 'pied' : '')}${avec ? '' : FILIGRANE}`;
   },
@@ -413,13 +433,13 @@ export const DETAILS = {
         <div class="faits pied">${pucesDe(page?.elements, 'fait/').map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>`;
   },
   /** Le profil du porteur présenté, chaque colonne en case ; ses Compétences, chacune son
-   *  nom et la valeur de son Test ; ses Talents. */
+   *  nom et la valeur de son Test, et ses Talents, en lignes qui défilent dans la hauteur que la page leur laisse. */
   presentation: (_els: readonly Element[], _pressee: Element | undefined, d: DessinsDeLHote, _titre = '', porteur?: Entite) => {
     const h = porteur?.elements;
     const profil = (h ?? []).filter((e): e is Puce => e.type === 'puce' && (e.id.startsWith('profil/') || e.id.startsWith('carac/')));
     return `${profilEnCases(profil.map((e) => caseDe(e, undefined, d)).join(''))}
-      ${rubrique({ texte: MOTS.competences })}<div class="deux competences">${pucesDe(h, 'competence/').map((c) => ligneDeListe({ nom: nomPrecise(c.page), cle: esc(c.page?.nom ?? ''), apercu: c.apercu, fin: `<span class="val">${esc(c.valeur ?? '')}</span>` })).join('')}</div>
-      ${rubrique({ texte: MOTS.talents })}<div class="pills">${pucesDe(h, 'talent/').map((t) => etiquette({ texte: esc(t.libelle), variante: 'pastille', teinte: '', attrs: apercuDe(t.apercu) })).join('')}</div>`;
+      ${defile(`${rubrique({ texte: MOTS.competences })}<div class="deux competences">${pucesDe(h, 'competence/').map((c) => ligneDeListe({ nom: nomPrecise(c.page), cle: esc(c.page?.nom ?? ''), apercu: c.apercu, fin: `<span class="val">${esc(c.valeur ?? '')}</span>` })).join('')}</div>
+      ${rubrique({ texte: MOTS.talents })}<div class="deux talents">${pucesDe(h, 'talent/').map((t) => ligneDeListe({ nom: esc(t.libelle), cle: esc(t.libelle), apercu: t.apercu, fin: t.valeur ? `<span class="val">${esc(t.valeur)}</span>` : '' })).join('')}</div>`, { classe: 'acquis', liste: true, cle: 'acquis du héros' })}`;
   },
   /** Une entité nommée : son fond en vignette quand elle en a un, son nom, ce qu'elle est (`sous`), ses faits empilés et,
    *  en comptes, ceux de chaque entité qu'elle porte (au laiton, à la cire ceux d'un autre ton) ; sa prose, un paragraphe
@@ -430,7 +450,7 @@ export const DETAILS = {
     const fond = page.elements.find((e): e is Fond => e.type === 'fond');
     const fait = (libelle: string, valeur: string, cle = '') => ligne({ libelle: esc(libelle), valeur, variante: 'empilee', cle });
     const comptes = page.elements.filter((e): e is Entite => e.type === 'entite')
-      .map((e) => fait(e.nom, `<div class="attributs">${pucesDe(e.elements, '').map((a) => compte(`${esc(a.libelle)} ${esc(a.valeur ?? '')}`, a.ton === 'neutre' ? 'or' : 'cire', apercuDe(a.apercu))).join('')}</div>`)).join('');
+      .map((e) => fait(e.nom, `<div class="attributs">${pucesDe(e.elements, '').map((a) => mentionDe(a, genreDe(a.id) ?? GENRE_DE_LA_PART[e.id])).join('')}</div>`)).join('');
     const textes = page.elements.filter((e): e is Ligne => e.type === 'ligne' && (e.id === 'texte' || e.id.startsWith('texte/')));
     return `${fond ? `<div class="vignette laiton">${d.fond(fond.fond)}</div>` : ''}${titre({ texte: esc(page.nom), cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page.elements, 'ligne', 'sous')?.texte ?? '') })}${filet({ fondu: true, losange: true })}
       <div class="faits">${page.elements.filter((e): e is Puce => e.type === 'puce').map((f) => fait(f.libelle, esc(f.valeur ?? ''), esc(f.libelle))).join('')}

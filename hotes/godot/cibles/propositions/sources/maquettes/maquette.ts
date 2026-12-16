@@ -1443,7 +1443,7 @@ export interface ChangementDeCarriere {
   gabarit: 'fiche';
   identite: IdentiteQuiProgresse;
   chemin: { carriere: string; classe: string; stations: Station[] };
-  vise: { ruban: string; nom: string; carriere: string; niveau: number; statut: string; ouvre: { rubrique: string; noms: string[] }[]; note: string; geste: string; px: number };
+  vise: { ruban: string; nom: string; carriere: string; niveau: number; statut: string; ouvre: { rubrique: string; genre: 'caracteristique' | 'competence' | 'talent' | 'objet'; noms: string[] }[]; note: string; geste: string; px: number };
   autre: { classes: { id: string; nom: string; px: number; choisie?: true; fermee?: true }[]; carrieres: Option[]; arrivee?: { valeurs: string[]; tenue: number }; note: string };
   groupe: HerosDuGroupe[];
 }

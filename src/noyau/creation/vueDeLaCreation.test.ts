@@ -60,10 +60,10 @@ import { catalogueAVariantes, ESPECE, ORDINAIRE } from '../../hote/varianteDEspe
 import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
 import { cleDuTrait } from '../../engine/statEntry';
 import { caracteristiquesDeLEspece, variationDEspece } from '../../engine/character';
-import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
+import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
-import { deDAge, deDeTaille, deDuTableauDeCouleur, documentDeRace, libelleDeCouleur } from '../../data/schemas/catalogue/creation';
+import { deDAge, deDeTaille, deDuTableauDeCouleur, documentDeRace, libelleDeCouleur, starDie } from '../../data/schemas/catalogue/creation';
 import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -93,6 +93,8 @@ const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
 const findQualityById = (id: string) => entreeDe('qualities', id, cat);
 const findSpellById = (id: string) => entreeDe('spells', id, cat);
 const findTrappingById = (id: string) => entreeDe('trappings', id, cat);
+/** Un emplacement d'avancement en vue : son libellé, renvoyé à son entrée quand il en désigne une seule. */
+const enVue = (categorie: 'skills' | 'talents', a: AdvancementRef) => ({ libelle: advancementLabel(categorie, a, cat), renvoi: 'id' in a ? { categorie, id: a.id } : null });
 
 const rubrique = (r: RubriqueDeCreation[], id: string): RubriqueDeCreation => {
   const x = r.find((e) => e.id === id);
@@ -454,7 +456,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
         competences: speciesSkillRefs(tire, cat).length, mouvement: sp.movement,
         reserves: { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra },
         caracteristiques: caracteristiquesDeLEspece(sp).map((cle) => ({ cle, variation: variationDEspece(sp.baseChar[cle]!, tire.procedure) })),
-        talents: sp.talents.map((a) => advancementLabel('talents', a, cat)),
+        talents: sp.talents.map((a) => enVue('talents', a)),
       },
     });
     expect(du(page, 'espece', 'valeur').desc).toBe(sp.desc);
@@ -497,6 +499,40 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(secondes, 'une race au moins tire deux couleurs').toBeGreaterThan(0);
   });
 
+  it('chaque carrière du choix qui a sa rangée dans la table de son espèce porte sa plage au dé de la table (LDB 05 l.214-299)', () => {
+    let avecPlage = 0;
+    for (const sp of species) {
+      const d = withSpecies(newDraft(1, cat), sp.id);
+      const table = tableDeCarrieres(sp.refCareer, false, cat);
+      for (const o of options(rubrique(rubriquesDeLaPage(d, 'career', { choixComplets: true }, cat), 'carriere'))) {
+        const r = table.entries.find((x) => x.id === o.geste.args[0]);
+        if (!r) continue;
+        avecPlage++;
+        expect(o, `${sp.id} › ${r.id}`).toMatchObject({ genre: 'nom', plage: { de: table.die, min: r.min, max: r.max } });
+      }
+    }
+    expect(avecPlage).toBeGreaterThan(0);
+  });
+
+  it('les races et les carrières au dé viennent dans l’ordre des rangées de leur table, celles sans rangée après (LDB 04 l.91 ; LDB 05 l.214-299)', () => {
+    const ordre = (os: ReturnType<typeof options>) => os.map((o) => (o.genre === 'nom' && o.plage ? o.plage.min : Infinity));
+    const croissant = (xs: number[]) => xs.every((x, i) => i === 0 || xs[i - 1] <= x);
+    expect(croissant(ordre(options(rubrique(rubriquesDeLaPage(newDraft(1, cat), 'species', undefined, cat), 'famille'))))).toBe(true);
+    for (const sp of species) {
+      const d = withSpecies(newDraft(1, cat), sp.id);
+      expect(croissant(ordre(options(rubrique(rubriquesDeLaPage(d, 'career', { choixComplets: true }, cat), 'carriere')))), sp.id).toBe(true);
+    }
+  });
+
+  it('chaque signe astral du choix porte sa plage au dé du Tableau des Signes astrologiques (ADE II 03 l.42-63)', () => {
+    const signes = options(rubrique(rubriquesDeLaPage(newDraft(1, cat), 'star', undefined, cat), 'signe'));
+    expect(signes.length).toBeGreaterThan(0);
+    for (const o of signes) {
+      const s = entreeDe('stars', o.geste.args[0] as string, cat)!;
+      expect(o, s.id).toMatchObject({ genre: 'nom', plage: { de: starDie(cat), min: s.min, max: s.max } });
+    }
+  });
+
   it('la race tirée porte le gain du tirage gardé, gardée ou non ; aucune autre, ni avant le jet (LDB 04 l.91 ; CRB 006 l.7)', () => {
     const avecGain = (x: CreatorDraft) => options(rubrique(rubriquesDeLaPage(x, 'species', undefined, cat), 'famille'))
       .flatMap((o) => (o.genre === 'nom' && o.gain ? [[o.choisie, o.gain]] : []));
@@ -532,8 +568,8 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
         genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat), renvoi: { categorie: 'careers', id: 'soldat' },
         carriere: {
           classe: dataLabel(entreeDe('classes', carriere.class.id, cat)!.label), niveau: displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF),
-          statut: niveau.status, dotations: niveau.trappings.map((r) => trappingRefLabel(r, cat)), augmentations: careerCharKeys(d, cat),
-          competences: niveau.skills.map((a) => advancementLabel('skills', a, cat)), talents: niveau.talents.map((a) => advancementLabel('talents', a, cat)),
+          statut: niveau.status, dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
+          competences: niveau.skills.map((a) => enVue('skills', a)), talents: niveau.talents.map((a) => enVue('talents', a)),
         },
       },
     });

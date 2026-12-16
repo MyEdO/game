@@ -1,5 +1,7 @@
 /**
- * Les listes du kit (#5220) : la puce, la ligne de liste, le séparateur et le filet. Chaînes HTML que dessine `lignes.css`.
+ * Les listes du kit (#5220) : la puce, la ligne de liste, la mention, le séparateur et le filet. Chaînes HTML que dessine
+ * `lignes.css`. Une chose de règle (Talent, Compétence, Trait, Sort, objet, État, séquelle, Mutation, maladie, Caractéristique) n'a que deux formes,
+ * les mêmes sur tout écran (#7066) : citée, sa `mention` ; possédée, offerte ou achetée, sa `ligneDeListe`.
  */
 import { apercuDe, esc, picto, type Apercu, type DessinDIcone } from './kit';
 import { releve } from './textes';
@@ -17,6 +19,20 @@ export interface LigneDeListe { marque?: string; nom: string; precision?: string
 export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refus, apercu, cle = '', attrs = '' }: LigneDeListe) =>
   `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refus ? ' refusee' : ''}"${refus ? ` data-bulle="${esc(refus)}"` : ''}${apercuDe(apercu)}${attrs ? ` ${attrs}` : ''} data-primitive="ligneDeListe">${marque}<span class="n"${releve(cle)}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
 
+/** Le genre d'une chose de règle. */
+export type GenreDeChose = 'talent' | 'competence' | 'trait' | 'sort' | 'objet' | 'etat' | 'sequelle' | 'mutation' | 'maladie' | 'caracteristique';
+/** Les genres de ce qui frappe son porteur, à la cire. */
+const A_LA_CIRE: ReadonlySet<GenreDeChose> = new Set(['etat', 'sequelle', 'mutation', 'maladie']);
+
+/** La mention d'une chose de règle, citée dans une rangée ou sous une rubrique : son `nom` et son `rang` (un niveau, un
+ *  nombre, une variation) à sa suite ; en pastille, une Caractéristique en rectangle (son abréviation), un État, une
+ *  séquelle, une Mutation et une maladie à la cire ;
+ *  `malus` : ce qui dessert (un Défaut, une variation négative), au sang ; `choisie` : son détail est montré, au laiton ;
+ *  `refus` la ferme et se dit au survol ; `apercu` : son détail au survol ; `attrs`, ceux du geste qui l'ouvre. */
+export interface Mention { genre: GenreDeChose; nom: string; rang?: string | number | null; malus?: boolean; choisie?: boolean; refus?: string | null; apercu?: Apercu; attrs?: string }
+export const mention = ({ genre, nom, rang, malus = false, choisie = false, refus, apercu, attrs = '' }: Mention) =>
+  `<span class="etiquette ${genre === 'caracteristique' ? 'rectangle' : 'pastille'} mention${choisie ? ' or choisie' : refus ? ' fer refusee' : A_LA_CIRE.has(genre) ? ' cire' : malus ? ' malus' : ''}" data-genre="${genre}"${refus ? ` data-bulle="${esc(refus)}"` : ''}${apercuDe(apercu)}${attrs ? ` ${attrs}` : ''} data-primitive="mention">${nom}${rang == null ? '' : `<em>${rang}</em>`}</span>`;
+
 /** Plie chaque ligne de liste posée sous `racine` dont le nom ne tient pas sur une ligne : libre de se couper, il en
  *  prend deux, et la ligne passe à 44 de haut (`a-deux-lignes`). */
 export function plierLesLignes(racine: ParentNode): void {
@@ -24,6 +40,22 @@ export function plierLesLignes(racine: ParentNode): void {
     const n = l.querySelector<HTMLElement>(':scope>.n')!;
     l.classList.add('a-deux-lignes');
     l.classList.toggle('a-deux-lignes', n.offsetHeight > 1.5 * parseFloat(getComputedStyle(n).lineHeight));
+  }
+}
+
+/** Amène en vue, dans chaque liste défilante posée sous `racine` (`defile`, `data-defile="liste"`), sa première ligne
+ *  cochée (`choisie`) : la liste défile au plus court pour la montrer entière, à l'échelle où la scène est posée. */
+export function montrerLesCochees(racine: ParentNode): void {
+  for (const liste of racine.querySelectorAll<HTMLElement>('[data-defile="liste"]')) {
+    const cochee = liste.querySelector<HTMLElement>('.ligne-de-liste.choisie');
+    if (!cochee) continue;
+    const cadre = liste.getBoundingClientRect();
+    const echelle = cadre.height / liste.offsetHeight || 1;
+    const ligne = cochee.getBoundingClientRect();
+    const haut = (ligne.top - cadre.top) / echelle + liste.scrollTop;
+    const bas = haut + ligne.height / echelle;
+    if (haut < liste.scrollTop) liste.scrollTop = haut;
+    else if (bas > liste.scrollTop + liste.clientHeight) liste.scrollTop = bas - liste.clientHeight;
   }
 }
 
