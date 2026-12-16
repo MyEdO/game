@@ -27,4 +27,23 @@ describe('l’accueil de la colonie de Lustrie', () => {
       } finally { fondee.partie.fermer(); }
     },
   );
+
+  it('le titre est le cartouche du kit : le nom, la fondation en sous-titre, le choix des règles à son bout, puis l’objectif', () => {
+    document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
+    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 7);
+    const titre = () => document.querySelector('.navigation-colonie > .cadre.de-titre')!;
+    const textes = () => [titre().querySelector('.cartouche .n')!.textContent, titre().querySelector('.cartouche .sous-titre')!.textContent];
+    expect(document.querySelector('.navigation-colonie h1'), 'aucun titre nu').toBeNull();
+    expect(textes()).toEqual(['Lustrie', 'Fondation de la colonie']);
+    expect(titre().querySelector('.cartouche .medaillon'), 'son médaillon').not.toBeNull();
+    expect(titre().querySelectorAll('.fond > [data-primitive="choixDesRegles"] [data-colonie="coeur"]')).toHaveLength(2);
+    expect(document.querySelector('.tableau-colonie [data-primitive="choixDesRegles"]'), 'plus au parchemin').toBeNull();
+    expect(document.querySelector('.tableau-colonie [data-graine]'), 'la graine y reste').not.toBeNull();
+    presser('[data-colonie="fonder"]');
+    expect(textes()[0]).toBe('Lustrie');
+    expect(textes()[1], 'l’objectif de la semaine').not.toBe('Fondation de la colonie');
+    expect(textes()[1]).not.toBe('');
+    expect(titre().querySelector('[data-primitive="choixDesRegles"]'), 'le choix ne vaut qu’à la fondation').toBeNull();
+    expect(document.querySelector('.navigation-colonie .coin-de-partie [popover]'), 'le menu de la partie').not.toBeNull();
+  });
 });

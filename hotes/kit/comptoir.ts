@@ -5,7 +5,7 @@ import { carteDeLaCote, panoramaDeLaColonie } from './cote';
 import { menuDePartie } from './menuDePartie';
 import { champ } from './saisies';
 import { type DessinsDeLHote, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
-import { choixDesRegles } from './figures';
+import { cartouche, choixDesRegles } from './figures';
 import { cadre, esc, plaque } from './kit';
 import { glose, ligne, rubrique } from './textes';
 
@@ -22,12 +22,18 @@ interface Entete {
   objectif: string;
   vueDuJeu: boolean;
   aide: string;
+  /** Les cœurs de règles offerts à la partie neuve, le choisi pressé (`choixDesRegles`). MyEdO/game#7000 */
+  regles: readonly { valeur: string; presse: boolean }[];
 }
 
-export function enTeteDuComptoir({ titre, menu, fondee, accueil, journal, objectif, vueDuJeu, aide }: Entete, dessins: DessinsDeLHote) {
+/** L'en-tête du comptoir : le menu de la partie, puis le cartouche de titre du kit, son nom, ce que l'écran sert en
+ *  sous-titre (la fondation, le journal ou l'objectif) et, pendant la fondation, le choix des règles à son bout ; l'aide
+ *  dessous en vue du jeu. */
+export function enTeteDuComptoir({ titre, menu, fondee, accueil, journal, objectif, vueDuJeu, aide, regles }: Entete, dessins: DessinsDeLHote) {
   const options = fondee && !accueil ? menu + lien('nouvelle', 'Recommencer…') : '';
+  const fin = accueil ? choixDesRegles({ libelle: 'Règles', valeurs: regles.map((r) => ({ libelle: esc(r.valeur), presse: r.presse, refus: null, attrs: `data-colonie="coeur" data-coeur="${esc(r.valeur)}" aria-pressed="${r.presse}"` })) }) : '';
   return menuDePartie(options, dessins)
-    + `<h1>${esc(accueil ? titre : journal ? 'Journal' : objectif)}</h1>`
+    + cartouche({ icone: dessins.icone('scenario/port'), nom: esc(titre), sous: esc(accueil ? 'Fondation de la colonie' : journal ? 'Journal' : objectif), taille: 'titre', cle: 'titre', fin })
     + (vueDuJeu ? glose({ texte: esc(aide) }) : '');
 }
 
@@ -44,8 +50,6 @@ interface Tableau {
   jouer: boolean;
   page: string;
   depart: number;
-  /** Les cœurs de règles offerts à la partie neuve, le choisi pressé (`choixDesRegles`). MyEdO/game#7000 */
-  regles: readonly { valeur: string; presse: boolean }[];
   plan?: Parameters<typeof carteDeLaCote>[0];
   domaines: DomaineEnVue[];
   base?: DomaineEnVue;
@@ -60,7 +64,7 @@ interface Tableau {
 }
 
 export function tableauDuComptoir({
-  nom, introduction, aide, accueil, fondee, fin, jouer, page, depart, regles, plan, domaines, base, ici, lieu, carte,
+  nom, introduction, aide, accueil, fondee, fin, jouer, page, depart, plan, domaines, base, ici, lieu, carte,
   batiment, commandes, lignes, heros, refus,
 }: Tableau, dessins: DessinsDeLHote) {
   const service = !carte && lieu?.etablissements.find((e) => e.id === batiment);
@@ -84,8 +88,7 @@ export function tableauDuComptoir({
       : actions + route + (!carte ? lien('carte', 'Choisir une destination', true) : retour);
   const note = accueil ? (fondee ? 'La sauvegarde automatique sera remplacée. Les sauvegardes manuelles sont conservées.'
     : introduction) : aide;
-  const graineDuDepart = accueil ? champ('Graine de la partie', 'data-graine min="0" max="65535" step="1" required', { nature: 'nombre', valeur: String(depart) })
-    + choixDesRegles({ libelle: 'Règles', valeurs: regles.map((r) => ({ libelle: esc(r.valeur), presse: r.presse, refus: null, attrs: `data-colonie="coeur" data-coeur="${esc(r.valeur)}"` })) }) : '';
+  const graineDuDepart = accueil ? champ('Graine de la partie', 'data-graine min="0" max="65535" step="1" required', { nature: 'nombre', valeur: String(depart) }) : '';
   const titre = accueil ? 'Fondation de la colonie' : lieu?.ici ? 'Sur place' : 'Destination';
   const texte = `<div class="but-colonie">${rubrique({ texte: esc(titre) })}${glose({ texte: esc(note) })}</div>`;
   const detail = service ? rubrique({ texte: esc(service.nom), fin: lien('retour', 'Retour') }) + faits(service.faits) : faits(lieu?.faits ?? []);

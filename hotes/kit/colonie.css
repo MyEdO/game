@@ -1,6 +1,6 @@
 /* Tableau de gestion partagé par les campagnes à comptoir. MyEdO/game#6497 */
-.navigation-colonie { text-align:center; position:relative; padding:0 70px; }
-.navigation-colonie h1 { font-size:clamp(22px,3vw,34px); font-variant:small-caps; color:var(--laiton); margin:0 0 8px; }
+.navigation-colonie { position:relative; display:grid; gap:8px; padding-top:28px; }
+.navigation-colonie > .glose { text-align:center; }
 .outils-colonie { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:8px; }
 .tableau-colonie { display:grid; gap:36px; margin:34px 0 0; grid-template-columns:minmax(0,1fr); }
 .tableau-colonie[hidden], .tableau-colonie:not([hidden]) ~ .vue:empty { display:none; }
@@ -43,9 +43,5 @@
   .escale > .cadre:last-child { grid-row:1; }
   .etape-comptoir + .cadre .cartes-du-groupe { grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr)); gap:6px; }
 }
-.navigation-colonie .coin-de-partie { right:0; top:-6px; }
+.navigation-colonie .coin-de-partie { right:0; top:-16px; }
 .etape-comptoir + .cadre .carte { width:100%; min-width:0; }
-@media (max-width:480px) {
-  .navigation-colonie { padding-left:0; text-align:left; }
-  .navigation-colonie h1 { min-height:44px; display:flex; align-items:center; }
-}

@@ -70,6 +70,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const accueil = !fondee || page === 'nouvelle';
     barre.innerHTML = sauve ? '' : enTeteDuComptoir({
       titre: config.titre, menu, fondee, accueil, journal: page === 'journal', objectif, vueDuJeu, aide,
+      regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
     }, dessins);
     if (sauve || vueDuJeu) tableau.replaceChildren();
     tableau.hidden = sauve || vueDuJeu;
@@ -92,7 +93,6 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const lieu = carte ? domaines.find((d) => d.id === destination) ?? ici : base;
     tableau.innerHTML = tableauDuComptoir({
       nom: config.titre, introduction: config.introduction, aide, accueil, fondee, fin, jouer, page, depart,
-      regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
       plan: plan || undefined, domaines, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
     }, dessins);
   }
