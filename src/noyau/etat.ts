@@ -6,6 +6,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
+import type { IssueDuGroupe } from '../engine/combat';
 import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { Formula } from '../engine/ops';
@@ -248,7 +249,7 @@ export interface BattleState {
    *  `PendingAttack` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
   log: CombatEvent[];
-  over: null | 'victoire' | 'defaite';
+  over: null | IssueDuGroupe;
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;

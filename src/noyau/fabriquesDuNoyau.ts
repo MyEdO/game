@@ -6,7 +6,7 @@
 import type { Camp, Equipe, Relation } from '../engine/relations';
 import type { MsgKey } from '../i18n';
 import type { Flow } from '../engine/flowCore';
-import type { BattleOutcome } from '../engine/massBattle';
+import type { IssueDeLaBataille } from '../engine/massBattle';
 import type { IssueDEmpoignade } from '../engine/grapple';
 import type { PendingBase, RollFlowSpec } from './rollFlowFactory';
 import type { Station } from './stations';
@@ -329,7 +329,7 @@ const verrousDuLexique: [
   Verrou<Mots<MovementResolution['status'] | Extract<MovementResolution, { status: 'possible' }>['kind'] | Extract<MovementResolution, { status: 'bloque' }>['reason']>, MotDuLexique>,
   Verrou<Mots<AttackPlan['kind'] | NonNullable<BattleState['preview']>['kind']>, MotDuLexique>,
   Verrou<Mots<NonNullable<Extract<Effect, { type: 'castSpell' }>['mode']>>, MotDuLexique>,
-  Verrou<Mots<Equipe | BattleOutcome | Station['faction']>, MotDuLexique>,
+  Verrou<Mots<Equipe | IssueDeLaBataille | Station['faction']>, MotDuLexique>,
   Verrou<Mots<Flow['kind'] | Exclude<ClesDeLUnion<Flow>, 'kind' | 'icon'>>, MotDuLexique>, // #3977
   Verrou<Mots<keyof NonNullable<RollFlowSpec<PendingBase>['caps']>>, MotDuLexique>,
   Verrou<Mots<Segments<Extract<MsgKey, `codex.op.${string}`>>>, MotDuLexique>,

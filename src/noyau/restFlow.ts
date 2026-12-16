@@ -30,7 +30,7 @@ import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { cibleMesuree } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
-import { entreeDeGeste, ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -397,9 +397,8 @@ function dormirDOffice(get: Get, set: Set, n: number, entries: NightEntry[]): vo
     journal.push(...log);
   }
 
-  const title = n > 1 ? t('rf.titleDays', { n }) : t('rf.titleNight');
   set(touchActors(get()));
-  get().ecrireAuJournal([ligneDeTexte(title), ...journal]);
+  get().ecrireAuJournal([entreeDeJalon({ flux: 'repos', moment: 'ouverture', jours: n }), ...journal]);
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -718,7 +717,7 @@ function construireLesEtapesDeLaNuitReglee(
   // Journal : le titre de nuit + tout ce qui s'est ajouté APRÈS l'entretien (tente, récupération sans
   // jet…) — l'entretien lui-même est déjà dans le journal (`runDailyUpkeep`, écriture unique, #216).
   set(touchActors(get()));
-  get().ecrireAuJournal([ligneDeTexte(t('rf.titleNight')), ...log]);
+  get().ecrireAuJournal([entreeDeJalon({ flux: 'repos', moment: 'ouverture', jours: 1 }), ...log]);
   bus.emit(EVT.SCENE_DIRTY);
   return banded;
 }

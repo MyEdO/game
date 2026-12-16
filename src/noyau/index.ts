@@ -88,6 +88,7 @@ export {
   type FaitDuGrappin,
   type FaitDuTour,
   type GesteJoue,
+  type JalonDeFlux,
   type RecapTone,
   type SourceDuFait,
   type SujetDuCamp,
@@ -97,7 +98,7 @@ export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/crit
 export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
-export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
+export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
@@ -116,6 +117,7 @@ export {
   type ImperialDate,
 } from '../engine/clock';
 export { libelleDeDistance, travelModeLabels } from '../engine/travel';
+export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres } from '../engine/seaWeather';

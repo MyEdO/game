@@ -24,8 +24,15 @@ import type { PlayerText } from '../i18n/playerText';
 /** Seuil d'évasion terrestre RAW : « Si la Distance atteint 10+, les poursuivants ont perdu leur proie » (l.94). */
 export const PURSUIT_ESCAPE_DISTANCE = 10;
 
+/** Les rôles du groupe dans une poursuite. LDB 15 l.90 */
+export const ROLES_DANS_LA_POURSUITE = ['fleeing', 'pursuing'] as const;
+/** Un rôle du groupe dans une poursuite (`ROLES_DANS_LA_POURSUITE`). */
+export type RoleDansLaPoursuite = (typeof ROLES_DANS_LA_POURSUITE)[number];
+/** LDB 15 l.94 ; MDG 13 l.362, l.420 */
+export type IssueDePoursuite = 'caught' | 'escaped' | 'abandon';
+
 /** Issue d'un Round de poursuite selon la Distance courante — SOURCE UNIQUE partagée terrestre/navale. */
-export function pursuitOutcome(distance: number, escapeAt: number = PURSUIT_ESCAPE_DISTANCE): 'caught' | 'escaped' | 'ongoing' {
+export function pursuitOutcome(distance: number, escapeAt: number = PURSUIT_ESCAPE_DISTANCE): Exclude<IssueDePoursuite, 'abandon'> | 'ongoing' {
   if (distance <= 0) return 'caught';
   if (distance >= escapeAt) return 'escaped';
   return 'ongoing';

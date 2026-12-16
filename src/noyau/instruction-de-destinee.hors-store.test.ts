@@ -9,7 +9,6 @@ import { createHero } from '../engine/character';
 import { aubeApresNuits, dayIndex, joursParSemaine } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
-import { t } from '../i18n';
 import { testScene } from '../scenes/test-fixture';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
 import { runCascadeImmediate, toutResoudre } from './cascade';
@@ -179,7 +178,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     expect(lotsPoses()).toBe(1);
     expect(getState().pendingCascade?.participants.map((e) => e.kind)).toContain('chargesDuPouvoir');
     expect(getState().massBattle?.phase).toBe('round');
-    expect(getState().journal.filter((e) => e.sorte === 'ligne' && e.texte === t('rf.titleDays', { n: 3 }))).toHaveLength(1);
+    expect(getState().journal.filter((e) => e.sorte === 'jalon' && e.jalon.flux === 'repos')).toEqual([{ sorte: 'jalon', jalon: { flux: 'repos', moment: 'ouverture', jours: 3 } }]);
   });
 
   it.each([true, false])('un décès à l’auberge garde la nuit réglée après rechargement (allié : %s)', (avecAllie) => {

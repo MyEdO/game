@@ -203,11 +203,11 @@ export function rallyHealAmount(sl: number, enduranceBonus: number): number {
 
 // ── Issue de la bataille (l.124) ─────────────────────────────────────────────────────────────────
 
-export type BattleOutcome = Equipe | 'egalite';
+/** L'issue d'une bataille de masse : le camp qui l'emporte, ou l'égalité. */
+export type IssueDeLaBataille = Equipe | 'egalite';
 
-/** « À la fin des Rounds de bataille prévus, l'armée avec la Puissance la plus élevée gagne. Le côté
- *  adverse doit fuir, sous peine d'être détruit. » (l.124). Égalité → indécis. */
-export function battleOutcome(puissanceAlliee: number, puissanceEnnemie: number): BattleOutcome {
+/** ADE II 08 l.124 */
+export function battleOutcome(puissanceAlliee: number, puissanceEnnemie: number): IssueDeLaBataille {
   if (puissanceAlliee === puissanceEnnemie) return 'egalite';
   return puissanceAlliee > puissanceEnnemie ? 'allie' : 'ennemi';
 }

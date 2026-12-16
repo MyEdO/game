@@ -23,7 +23,7 @@
  * (`findTableEntry`, `engine/tables.ts`) et les effets par manche (`applyOps`, `engine/ops.ts`). Elles
  * s'ajoutent à `SequenceParams` avec le système qui les exerce — le socle ne porte que du vocabulaire vivant.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { openSequence } from './rollSeam';
@@ -486,7 +486,7 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
     openSequenceRound(get, set);
     return;
   }
-  if (outcome === SEQUENCE_BORNE) get().ecrireAuJournal(ligneDeTexte(t('seq.borne', { max: borneOf(apres.parametres) })));
+  if (outcome === SEQUENCE_BORNE) get().ecrireAuJournal(entreeDeJalon({ flux: 'sequence', moment: 'borne', tours: borneOf(apres.parametres) }));
   clearSequence(set);
   def.denouer?.(get, set, apres, outcome);
 }

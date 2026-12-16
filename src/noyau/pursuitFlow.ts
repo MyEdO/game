@@ -46,7 +46,7 @@ import { bandStep, bandRowOfStep, choiceStep, makeBandFactory, rollStep } from '
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
-  PURSUIT_ESCAPE_DISTANCE, type PursuitFoe, type PursuitPolicy, type PursuitRunner,
+  PURSUIT_ESCAPE_DISTANCE, type PursuitFoe, type PursuitPolicy, type PursuitRunner, type RoleDansLaPoursuite,
 } from '../engine/pursuit';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_BORNE, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
@@ -63,7 +63,7 @@ import { campDuJet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
 export interface PursuitSpec {
   /** Le GROUPE fuit (défaut) ou poursuit. */
-  partyRole?: 'fleeing' | 'pursuing';
+  partyRole?: RoleDansLaPoursuite;
   /** Distance de départ (LDB 15 l.90 : 1 = presque à portée … 8 = presque hors de portée). */
   distance: number;
   /** Seuil d'évasion (défaut `PURSUIT_ESCAPE_DISTANCE` = 10, l.94). */
@@ -110,7 +110,7 @@ interface PursuitPris {
 
 /** CHARGE UTILE de la séquence de poursuite (le socle la transporte sans jamais la lire). */
 export interface PursuitPayload {
-  partyRole: 'fleeing' | 'pursuing';
+  partyRole: RoleDansLaPoursuite;
   distance: number;
   escapeAt: number;
   skill: string;
@@ -162,7 +162,7 @@ function runners(s: Pick<Jeu, 'party'>, retires: readonly string[] = []): Combat
  *  d'une Poursuite quand une capacité le confère (Fuite ! variante AA 13 l.68 — `pursuitTargetBonus`,
  *  active en mode « Avantage de groupe »). Le groupe est la Cible quand il FUIT. SOURCE UNIQUE du M de
  *  poursuite : le plus lent de la course et le DR de vitesse en découlent tous deux. */
-export function pursuedMovement(h: Combatant, partyRole: 'fleeing' | 'pursuing', cat: Catalogue): number {
+export function pursuedMovement(h: Combatant, partyRole: RoleDansLaPoursuite, cat: Catalogue): number {
   return effectiveMovement(h, cat) + (partyRole === 'fleeing' ? pursuitTargetMovementBonus(h, cat) : 0);
 }
 
@@ -500,7 +500,7 @@ function pursuitSettle(get: Get, _set: Set, seq: PursuitSequence, outcome: strin
     get().ecrireAuJournal(ligneDeTexte(t(p.partyRole === 'fleeing' ? 'pursuit.escaped' : 'pursuit.preyEscaped')));
     return;
   }
-  if (outcome === SEQUENCE_BORNE) { get().ecrireAuJournal(ligneDeTexte(t('pursuit.exhausted'))); return; }
+  if (outcome === SEQUENCE_BORNE) return;
   if (outcome === 'abandon') {
     if (p.partyRole === 'pursuing') { get().ecrireAuJournal(ligneDeTexte(t('pursuit.giveUpChase'))); return; }
     // Fuite abandonnée : combat si une rencontre est fournie.

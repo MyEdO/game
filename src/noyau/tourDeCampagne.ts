@@ -18,6 +18,7 @@ import type { IdDeCompagnie, IdDeModeDeVoyage, IdDeProfil, IdDeRoute } from './d
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe, type EntreeDuJournal, type FaitDuTour, type OuDuFait } from '../engine/journal';
+import type { IssueDuGroupe } from '../engine/combat';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import type { SaveGame } from './persistance/save';
@@ -891,7 +892,7 @@ function cloreLeTour(get: Get, set: Set): void {
  *  membres, le groupe engagé (`party`) quand la compagnie du groupe en est, vide sinon, et son journal. MyEdO/game#5221 */
 export type RapportDeRencontre = OuDeLaRencontre & {
   numero: number;
-  issue: 'victoire' | 'defaite' | 'impasse';
+  issue: IssueDuGroupe | 'impasse';
   compagnies: Compagnie[];
   party: Combatant[];
   possessions: Possession[];

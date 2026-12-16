@@ -75,10 +75,10 @@ import {
   removeActiveEffects,
   syncDerivedConditions,
 } from '../engine/conditions';
-import { nomDe } from '../engine/nom';
 import { type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep } from './rollSeam';
 import type { LigneDeDR, ModLine } from '../engine/types';
@@ -123,7 +123,7 @@ import type { Get, Set } from './flowTypes';
 import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
 import { fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -676,15 +676,16 @@ export function runDailyUpkeep(
     }
   }
   // LDB 16 l.92
-  if (regle('voyage-privation-de-sommeil', cat) === true) {
+  const privation = 'voyage-privation-de-sommeil';
+  if (regle(privation, cat) === true) {
     const missed = Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
+      const label = refLabel('reglesOptionnelles', { id: privation }, undefined, cat);
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
         if (h.dead) continue;
-        lines.push({ entree: ligneDeTexte(t('upkeep.sleepDeprived', { name: nomDe(h), n: missed, s: missed > 1 ? 's' : '' })), actorId: h.id });
         const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
-          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat,
+          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, label,
         });
         lines.push(...lignesDEntretien(applique, h.id));
       }

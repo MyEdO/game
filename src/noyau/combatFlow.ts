@@ -150,6 +150,7 @@ import {
   canFireWhileEngaged,
   coupApplique,
   type IncidentDuCoup,
+  type IssueDuGroupe,
   freeAttackWeapon,
   defaultParryWeapon,
   defenseTestOf,
@@ -1002,7 +1003,7 @@ import type { Cloture, PendingCascade } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -9053,10 +9054,15 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (!heroesAlive) {
     openCombatEndCascade(get, set);
     finalizeBattle(get, set);
-    set({ battle: { ...get().battle!, over: 'defaite', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.defaite')))] } });
+    poserLIssueDuCombat(get, set, 'defaite');
     return true;
   }
   return false;
+}
+
+/** Pose l'issue `issue` du combat, et son jalon au journal. */
+function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe): void {
+  set({ battle: { ...get().battle!, over: issue, log: [...get().battle!.log, ev('information', entreeDeJalon({ flux: 'combat', moment: 'cloture', issue }))] } });
 }
 
 /**
@@ -9071,7 +9077,7 @@ export function finishVictory(get: Get, set: SetFn): void {
   const avant = avantLesPertes(herosPlaces(get()));
   finalizeBattle(get, set);
   const pertes = pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
-  set({ battle: { ...get().battle!, over: 'victoire', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.victoire')))] } });
+  poserLIssueDuCombat(get, set, 'victoire');
   bus.emit(EVT.BATTLE_OVER, { victory: true }); // gong audio + hooks futurs
   // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
   // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom), que l'écran de victoire lit dans `pendingVictory`.
@@ -9126,7 +9132,7 @@ export function finishCombatEnd(get: Get, set: SetFn): void {
   if (heroesAlive) { finishVictory(get, set); return; }
   // Aucun héros en action à la fermeture de la cascade → défaite.
   finalizeBattle(get, set);
-  set({ battle: { ...get().battle!, over: 'defaite', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.defaite')))] } });
+  poserLIssueDuCombat(get, set, 'defaite');
 }
 
 /** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
@@ -9331,7 +9337,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       get().avancerLeTemps(TIME_COST.combatRound); // « tout est horodaté » : 1 Round franchi = +combatRound min
       battle = get().battle;
       if (!battle || battle.over) return;
-      battle.log.push(ev('round', ligneDeTexte(tr('cf.enTeteDuRound', { round }))));
+      battle.log.push(ev('round', entreeDeJalon({ flux: 'combat', moment: 'round', round })));
       // Ordre du Round (`ordreDuRoundSuivant`) ; sous `combat-relancer-initiative` (LDB 13 l.43), chaque Initiative se
       // re-tire par `rollInitiative` (même méthode `combat-methode-initiative` qu'à l'ouverture) et l'ordre recalculé
       // devient la base canonique de CE Round.

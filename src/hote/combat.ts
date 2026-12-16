@@ -47,7 +47,7 @@ export interface EtatGagne { porteur: string; etat: string }
  *  (`ordreEnVue`), l'actif `null` hors de sa vue. */
 export interface Pas { journal: EntreeDuJournal[]; plateau: CombattantProjete[]; marques: Record<string, MarqueDEtat[]>; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; effets: Effet[]; actif: string | null; ordre: string[] }
 export interface IssueDuCombat {
-  issue: 'victoire' | 'defaite' | 'impasse';
+  issue: IssueDeRencontre['issue'];
   pas: Pas[];
   /** Le groupe tel que le noyau le rend après le combat (Blessures, États, morts) ; en impasse, tel qu'il est parti. */
   groupe: Combatant[];

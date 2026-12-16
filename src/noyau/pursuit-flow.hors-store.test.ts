@@ -18,7 +18,7 @@ import {
   startGroundPursuit, pursuitBands, pursuitOf, PURSUIT_POLICY_DEFAUT,
   type PursuitPayload, type PursuitSpec,
 } from './pursuitFlow';
-import type { PursuitFoe } from '../engine/pursuit';
+import type { PursuitFoe, RoleDansLaPoursuite } from '../engine/pursuit';
 import { closeSequenceRound, sequenceAbandonOf } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { startCascade } from './cascade';
@@ -325,7 +325,7 @@ describe('Poursuite terrestre (#95)', () => {
 
   it('abandon : libellé et titre suivent le rôle du groupe et la rencontre', () => {
     heroes();
-    const libelles = (p: { partyRole: 'fleeing' | 'pursuing'; encounter?: string }) => {
+    const libelles = (p: { partyRole: RoleDansLaPoursuite; encounter?: string }) => {
       banc.setState({ sequence: null, pendingCascade: null });
       startGroundPursuit(banc.getState, banc.setState, { distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }], ...p });
       const a = sequenceAbandonOf(banc.getState)!;

@@ -191,7 +191,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
-import { entreeDeDonnee, entreeDeNarration, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeNarration, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 
 export interface InterludeHeroState {
@@ -437,7 +437,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const motif = motifDeLInterludeClos(etat);
   if (motif) return void (motif === 'if.inCombat' && get().ecrireAuJournal(ligneDeTexte(msg(motif))));
   const w = Math.max(1, Math.floor(weeks));
-  const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.openBanner', { n: w, s: w > 1 ? 's' : '' }))];
+  const lines: EntreeDuJournal[] = [entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: w })];
   lines.push(...reglerLesGages(get, set, dayIndex(periodeDeLInterlude(etat.gameTime, w, cat).reprise))); // CRB 044 l.25 ; CRB 101 l.13
   const party = get().party.filter((h) => !h.dead);
   // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure »

@@ -404,7 +404,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -1765,7 +1765,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const deja = b.handRaisedBy ?? [];
       if (deja.includes(seat) === levee) return;
       const handRaisedBy = levee ? [...deja, seat] : deja.filter((s) => s !== seat);
-      set({ battle: { ...b, handRaisedBy, log: [...b.log, ev('information', ligneDeTexte(t(levee ? 'store.handRaised' : 'store.handLowered')))] } });
+      set({ battle: { ...b, handRaisedBy, log: [...b.log, ev('information', entreeDeJalon({ flux: 'combat', moment: 'pause', demandee: levee }))] } });
     },
 
     /** Reprise après un CHANGEMENT DE CADENCE en plein combat. Le passage en Auto/Rapide ne traverse NI la boucle de tours NI la
@@ -2188,7 +2188,7 @@ export function createCombatSlice(get: Get, set: Set) {
         movementUsed: 0,
         movedPreAction: false,
         acted: false,
-        log: [ev('round', ligneDeTexte(t('cs.combatStart'))), ...evLines(sortieALEntree, 'etat')],
+        log: [ev('round', entreeDeJalon({ flux: 'combat', moment: 'ouverture' })), ...evLines(sortieALEntree, 'etat')],
         over: null,
         onVictory: victoire ?? enc.onVictory,
         victoryCondition: enc.victoryCondition,

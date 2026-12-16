@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon } from '../engine/journal';
 import {
   entreeDeFait,
   faitDeChargement,
@@ -51,6 +51,7 @@ import type {
   EntreeDuJournal,
   IssueDeLaFocalisation,
   IssueDeLIncantation,
+  JalonDeFlux,
   SourceDuFait,
   SujetDuCamp,
 } from '../engine/journal';
@@ -59,7 +60,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
+import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, texteDuJalon, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -1201,5 +1202,77 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
 
   it('une donnée que le Codex ne connaît pas se dit par son libellé, sans lever', () => {
     expect(redigerLEntree(entreeDeDonnee({ category: 'seaPortEvents', id: 'evenement-supprime' }, { nature: 'prose' }))).toBe(refLabel('seaPortEvents', { id: 'evenement-supprime' }));
+  });
+});
+
+describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
+  const lieu = (nom: string) => ({ id: `lieu-${nom}`, nom: fixtureText(nom) });
+  const navire = { id: 'navire', nom: fixtureText('La Mouette') };
+  const scene = { category: 'activities', id: 'scene-de-fixture' } as const;
+  const allie = { id: 'allie', nom: fixtureText('L’Ost') }, ennemi = { id: 'ennemi', nom: fixtureText('La Horde') };
+  it.each<[string, JalonDeFlux, string]>([
+    ['combat, ouverture', { flux: 'combat', moment: 'ouverture' }, 'Le combat commence ! (Round 1)'],
+    ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
+    ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
+    ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
+    ['pause demandée', { flux: 'combat', moment: 'pause', demandee: true }, 'Un joueur demande la pause au prochain Round.'],
+    ['pause retirée', { flux: 'combat', moment: 'pause', demandee: false }, 'La demande de pause au prochain Round est retirée.'],
+    ['interlude, une semaine', { flux: 'interlude', moment: 'ouverture', semaines: 1 }, '— Entre deux aventures : 1 semaine —'],
+    ['interlude, trois semaines', { flux: 'interlude', moment: 'ouverture', semaines: 3 }, '— Entre deux aventures : 3 semaines —'],
+    ['repos, une nuit', { flux: 'repos', moment: 'ouverture', jours: 1 }, '— Le groupe dort jusqu’à l’aube —'],
+    ['repos, trois jours', { flux: 'repos', moment: 'ouverture', jours: 3 }, '— Le groupe se repose 3 jours —'],
+    ['départ à pied', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), km: 12, moyen: { mode: 'pied' } }, '— En route vers Altdorf (12 km, à pied) —'],
+    ['départ en selle, au trot', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), km: 12, moyen: { mode: 'monture', allure: 'trot' } }, '— En route vers Altdorf (12 km, en selle, trot) —'],
+    ['départ par le fleuve', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), km: 30, moyen: { navire, eaux: 'fluvial' } }, '— La Mouette descend le fleuve vers Altdorf (30 km, navigation fluviale) —'],
+    ['départ en mer', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), km: 80, moyen: { navire, eaux: 'maritime' } }, '— La Mouette appareille vers Marienburg (80 milles) —'],
+    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), km: 80, moyen: { navire, eaux: 'maritime', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jour(s), 80 milles) —'],
+    ['reprise', { flux: 'voyage', moment: 'reprise' }, '— Le voyage reprend —'],
+    ['interruption', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf') }, '(Voyage vers Altdorf interrompu — il pourra reprendre depuis la carte.)'],
+    ['interruption de la traversée rapide', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf'), rapide: true }, "La traversée rapide est rompue : une voile hostile surgit sans que la vigie l'ait vue venir (Surprise) !"],
+    ['arrivée', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf') }, '— Arrivée à Altdorf —'],
+    ['arrivée par le fleuve', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'fluvial' }, '— Altdorf : la barge accoste —'],
+    ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'maritime' }, '— Accostage à Marienburg —'],
+    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'maritime', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
+    ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
+    ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],
+    ['naufrage, rescapés', { flux: 'naufrage', moment: 'cloture', rescapes: [lieu('Anna'), lieu('Berthold')], rivage: lieu('la grève') }, "Les rescapés (Anna, Berthold) s'échouent à la grève."],
+    ['naufrage, nul rescapé', { flux: 'naufrage', moment: 'cloture', rescapes: [], rivage: lieu('la grève') }, 'Nul rescapé ne touche terre.'],
+    ['poursuite, le groupe fuit', { flux: 'poursuite', moment: 'ouverture', role: 'fleeing', distance: 4, evasion: 10 }, 'Poursuite — le groupe prend la fuite (Distance 4, évasion à 10).'],
+    ['poursuite, le groupe poursuit', { flux: 'poursuite', moment: 'ouverture', role: 'pursuing', distance: 4, evasion: 10 }, 'Poursuite — le groupe se lance à la poursuite (Distance 4, évasion à 10).'],
+    ['poursuite en mer', { flux: 'poursuite', moment: 'ouverture', enMer: true, distance: 4, evasion: 10 }, 'Le navire prend la fuite — Poursuite (Distance de départ 4, évasion à 10).'],
+    ['semés', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'escaped' }, 'Le groupe a semé ses poursuivants — fuite réussie.'],
+    ['proie échappée', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'escaped' }, 'La proie s’est échappée — la poursuite est perdue.'],
+    ['rattrapés', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'caught' }, 'Rattrapés ! Les poursuivants fondent sur le groupe.'],
+    ['proie rejointe', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'caught' }, 'Le groupe rejoint sa proie.'],
+    ['fuite abandonnée', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'abandon' }, 'Le groupe cesse de fuir et fait face.'],
+    ['poursuite abandonnée', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'abandon' }, 'Le groupe abandonne la poursuite.'],
+    ['navire échappé', { flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'escaped' }, "Le poursuivant abandonne : le navire s'est échappé."],
+    ['navire rattrapé', { flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'caught' }, "Rattrapés ! Le poursuivant vient à l'abordage."],
+    ['borne de séquence', { flux: 'sequence', moment: 'borne', tours: 50 }, '— Borne atteinte : 50 tours, sans issue —'],
+    ['joueur sous la table', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: lieu('Anna') }, 'Anna roule sous la table : la partie s’arrête là.'],
+    ['plus de miseur', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }, 'Il ne reste personne pour miser : la partie s’arrête.'],
+    ['pot vide', { flux: 'jeuDeTaverne', moment: 'potVide' }, 'Le pot est vide : la manche s’arrête.'],
+    ['tourbillon', { flux: 'tourbillon', moment: 'ouverture', tourbillon: lieu('Le Maelström'), cible: 6 }, 'Le Maelström : Évasion = Test étendu de Manœuvre pour 6 DR.'],
+    ['Scène de bataille, ouverture', { flux: 'sceneDeBataille', moment: 'ouverture', scene }, "Scène « Duel de fixture » : les Personnages s'engagent dans la mêlée."],
+    ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touche(s), 3 ennemi(s) neutralisé(s).'],
+    ['Scène de bataille perdue', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'defaite', touches: 1 }, 'Combat « Duel de fixture » perdu : les Personnages sont repoussés (1 touche(s) portée(s)).'],
+    ['bataille sans vainqueur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'egalite', allie, ennemi, detruite: false }, "La bataille s'achève sans vainqueur clair."],
+    ['ennemi anéanti', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: true }, "La Horde est anéantie ! L’Ost l'emporte."],
+    ['allié supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: false }, "L’Ost l'emporte (Puissance supérieure). La Horde doit fuir sous peine d'être détruite."],
+    ['ennemi supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'ennemi', allie, ennemi, detruite: false }, "La Horde l'emporte (Puissance supérieure). L’Ost doit fuir sous peine d'être détruite."],
+  ])('%s', (_cas, jalon, texte) => {
+    const source = { book: 'livre-de-base', page: 1 };
+    const cat = catalogueDeTest({
+      'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+    });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect({ texte: texteDuJalon(jalon), entree: redigerLEntree(entreeDeJalon(jalon)), ton: tonDeLEntree(entreeDeJalon(jalon)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
   });
 });

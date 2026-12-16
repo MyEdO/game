@@ -155,7 +155,7 @@ describe('partirEnVoyage — à pied', () => {
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     // Jour 1 : 6 h de marche (24 km) + nuit jusqu'à l'aube ; jour 2 : 1 h 30 (6 km) → > 17 h au total.
     expect(st.gameTime - t0).toBeGreaterThan(17 * 60);
-    expect(st.journal.some((l) => /dort jusqu|aube/i.test(texteDe(l)))).toBe(true);
+    expect(st.journal.filter((l) => l.sorte === 'jalon' && l.jalon.flux === 'repos')).toEqual([{ sorte: 'jalon', jalon: { flux: 'repos', moment: 'ouverture', jours: 1 } }]);
     // L'entretien quotidien a consommé une ration au franchissement de jour.
     expect(rationCount(st.party[0])).toBe(2);
   });

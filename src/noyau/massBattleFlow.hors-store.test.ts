@@ -38,6 +38,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import * as tests from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
@@ -1445,5 +1446,65 @@ describe('Aléa & fermeture', () => {
     expect(banc.getState().massBattle, 'l’étape lit la bataille jusqu’à son issue').not.toBeNull();
     expect(etape()).toEqual(e);
     expect(derniereLigne()).toBe(t('jet.ferme.etapesDues'));
+  });
+});
+
+describe('C18 — les jalons d’une bataille de masse (#7051)', () => {
+  const jalons = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
+  const scene = (id: string) => ({ category: 'activities', id }) as const;
+
+  it('la Scène de combat s’ouvre sur son jalon, avant la rencontre', () => {
+    const party = groupeDeBataille();
+    banc.getState().fixerLeGroupe(party);
+    banc.getState().lancerLaScene(buildScene({
+      id: 'champ-de-bataille', label: 'Champ de bataille', size: [12, 8], heroStart: [1, 2],
+      encounters: [{ id: 'enc-champion', enemies: [{ creature: { id: 'troll' }, pos: { x: 8, y: 4 } }] }],
+    }, banc.getState().catalogue));
+    start({ situations: [['duel']], sceneEncounters: { duel: { id: 'enc-champion' } } }, party);
+    auRound();
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'duel');
+    expect(jalons(entrees)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'ouverture', scene: scene('duel') })]);
+  });
+
+  it('la Scène de combat remportée se clôt sur ses touches et ses ennemis neutralisés', () => {
+    start({ situations: [['percee']], sceneEncounters: { percee: { id: 'enc-x' } } });
+    auRound();
+    banc.setState({
+      massBattle: { ...mbState(), combatScene: { sceneId: 'percee', hits: 4, hitters: ['h1'] } },
+      pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [{ nom: fixtureText('Garde'), count: 3, enVue: true }] } as any,
+      battle: null,
+    });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('victoire');
+    expect(jalons(entrees)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: scene('percee'), issue: 'victoire', touches: 4, neutralises: 3 })]);
+  });
+
+  it('la Scène de combat perdue se clôt sur ses touches', () => {
+    start({ situations: [['percee'], ['motivation']], sceneEncounters: { percee: { id: 'enc-x' } } });
+    auRound();
+    banc.setState({
+      massBattle: { ...mbState(), combatScene: { sceneId: 'percee', hits: 1, hitters: ['h1'] } },
+      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+    });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('repli');
+    expect(jalons(entrees)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: scene('percee'), issue: 'defaite', touches: 1 })]);
+  });
+
+  it.each([
+    { cas: 'une armée détruite', spec: { plannedRounds: 5, puissanceEnnemie: 5 }, graine: 9, issue: 'allie', detruite: true },
+    { cas: 'le dernier Round prévu', spec: { plannedRounds: 1 }, graine: 7, issue: undefined, detruite: false },
+  ] as const)('$cas clôt la bataille sur son issue et ses deux armées', ({ spec, graine, issue, detruite }) => {
+    start(spec);
+    auRound();
+    seedBattleRng(graine);
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    const { allie, ennemi, outcome } = mbState();
+    expect(jalons(entrees)).toEqual([entreeDeJalon({
+      flux: 'batailleDeMasse', moment: 'cloture', issue: issue ?? garanti(outcome, 'bataille', 'issue de la bataille'),
+      allie: { id: allie.combatant.id, nom: allie.label }, ennemi: { id: ennemi.combatant.id, nom: ennemi.label }, detruite,
+    })]);
   });
 });
