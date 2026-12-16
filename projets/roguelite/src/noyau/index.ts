@@ -31,6 +31,7 @@ export {
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
+  objectifsDeLaPartie,
   refusDeMettreEnReserve,
   reserveDuGroupe,
   refusEmplacementDeMain,

@@ -33,6 +33,7 @@ import {
   avecLaCompagnie,
   compagnieParId,
   compagnieTenante,
+  designeLaCompagnie,
   effectifDeLaCompagnie,
   estUnLieuDeSaFaction,
   membresDebout,
@@ -647,7 +648,6 @@ function rencontresEnChemin(s: Jeu): Omit<Extract<RencontreDuTour, { route: IdDe
   });
 }
 
-const designeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Designe => ({ id, nom: compagnieParId(s, id)?.label ?? id });
 const designeLeLieu = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): Designe => ({ id: ref.lieu, nom: (s.worldMap && placeById(s.worldMap, ref.lieu)?.label) ?? ref.lieu });
 /** La route `id` désignée au journal : ses deux lieux. */
 function designeLaRoute(s: Pick<Jeu, 'worldMap'>, id: IdDeRoute): readonly [Designe, Designe] {
