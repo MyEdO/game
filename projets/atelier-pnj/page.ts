@@ -116,6 +116,7 @@ import {
   traitsDuCatalogue,
   varie,
   statblocDe,
+  catalogue,
   sceneEditee,
   survivantsDeLaRencontre,
   type AidesChoisies,
@@ -141,6 +142,7 @@ import {
   LONGUEURS,
   SORTES_DE_DESCRIPTIONS,
   SORTES_DE_PIECES,
+  termeDuCodex,
   type Complements,
   type Descriptions,
   type Habillage,
@@ -157,7 +159,6 @@ import {
   parGroupe,
   parSousTitre,
   piecesDArmure,
-  termeDuCodex,
   type CleDuCodex,
 } from './listes';
 import {
@@ -469,7 +470,7 @@ export const demarrer = pageDAtelier((tirerUneGraine): ProjetDAtelier => {
     const b = bonusDEndurance(p.entite);
     const valeur = valeurDuPersonnage(p.entite);
     return {
-      lire: termeDuCodex, ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
+      lire: (r) => termeDuCodex(r, catalogue()), ...(b === undefined ? {} : { bonusDEndurance: b }), ...(valeur === undefined ? {} : { valeur }), armures: piecesDArmure(f.possessions),
       listesDeSorts: sortsDuPersonnage(p.entite).listes.map((l) => ({ libelle: l.libelle, ids: l.connus })),
     };
   };

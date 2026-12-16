@@ -289,6 +289,10 @@ it('rend et joue les tirages de création sous le catalogue de la même partie',
       refCareer: colonne, movement: 4, fate: { fate: 2, resilience: 1, extra: 0 },
       baseChar: combattantDeTest().characteristics, skills: [], talents: [], grantGroups: [], source: SOURCE,
     }],
+    'carrieres-aleatoires.json': [{
+      id: colonne, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de test', die: { n: 1, sides: 100 }, source: SOURCE,
+      entries: [{ id: CARRIERE, min: 1, max: 100 }],
+    }],
     'especes-aleatoires.json': [{
       id: 'races-ldb', type: 'especes-aleatoires', label: 'Table des races de test', source: SOURCE,
       die: { n: 1, sides: faces }, entries: [{ min: 1, max: faces, id: espece }],

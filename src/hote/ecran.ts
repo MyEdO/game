@@ -78,6 +78,7 @@ import {
   nomEnVue,
   porteurEnVue,
   refusDuSiege,
+  renvoyable,
   type CombatEvent,
   type FaitApplique,
   type Equipe,
@@ -146,6 +147,7 @@ import { bord } from './bord';
 import { textesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
+import { apercuDuTerme, termeDuCodex } from './ficheDePnj';
 import { boutonDeFiche, etatsEnPuces, reservesDuPorteur, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
@@ -610,7 +612,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...patientDuSoin(etat),
     ...trajetsDeLaCarte(p),
     ...ecranDuLieu(etat, p),
-    ...echoppe(p),
+    ...echoppe(etat, p),
     ...marche(p),
     ...(cle === 'port' ? escale(etat) : []),
     ...voyage(p),
@@ -1068,29 +1070,31 @@ function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
 /** L'échoppe ouverte (`Projection.marchand`) : la bourse du groupe ; chaque famille de l'étal en entité, chaque article en
  *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient ; le panier, chaque ligne
  *  en bouton qui en ôte une unité, et le paiement de son total ; chaque héros et ses possessions, chacune en bouton qui la
- *  met au lot ou l'en retire, son gain au libellé ; puis la vente du lot. */
-function echoppe(p: Projection): Element[] {
+ *  met au lot ou l'en retire, son gain au libellé ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
+function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
   const m = p.marchand;
   if (!m) return [];
+  const cat = catalogueDu(etat);
+  const apercu = (nom: string, id: string | null) => apercuDuTerme(nom, termeDuCodex(renvoyable('trappings', id ?? undefined, nom, cat).renvoi, cat));
   return [
     puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
     ...m.etal.map((f): Entite => ({
       type: 'entite', id: `etal/${f.id}`, ton: 'neutre', nom: f.nom,
       elements: f.articles.map((a) => {
         const nom = a.recoursDeGuilde ? t('mf.guildeArticleARechercher', { article: a.nom }) : a.nom;
-        return boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, a.ajouter.refus, a.auPanier > 0);
+        return { ...boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, a.ajouter.refus, a.auPanier > 0), apercu: apercu(a.nom, a.id) };
       }),
     })),
     {
       type: 'entite', id: 'panier', ton: 'neutre', nom: t('ecran.echoppe.panier'),
       elements: [
-        ...m.panier.lignes.map((l) => boutonDeGeste(l.id, avecCout(t('ecran.echoppe.ligne', { nom: l.nom, qty: l.qty }), l.sousTotal && { prix: l.sousTotal }), l.oter, null)),
+        ...m.panier.lignes.map((l) => ({ ...boutonDeGeste(l.id, avecCout(t('ecran.echoppe.ligne', { nom: l.nom, qty: l.qty }), l.sousTotal && { prix: l.sousTotal }), l.oter, null), apercu: apercu(l.nom, l.id) })),
         boutonDeGeste('payer', t('ecran.echoppe.payer', { total: formatMoney(m.panier.total) }), m.panier.payer.geste, m.panier.payer.refus),
       ],
     },
     ...m.vente.heros.map((h): Entite => ({
       type: 'entite', id: `vente/${h.id}`, ton: 'neutre', nom: h.nom,
-      elements: h.possessions.map((o) => boutonDeGeste(o.uid, avecCout(o.nom, { prix: o.gain }), o.basculer, o.refus, o.auLot)),
+      elements: h.possessions.map((o) => ({ ...boutonDeGeste(o.uid, avecCout(o.nom, { prix: o.gain }), o.basculer, o.refus, o.auLot), apercu: apercu(o.nom, o.objet) })),
     })),
     boutonDeGeste('vendre', t('ecran.echoppe.vendre', { total: formatMoney(m.vente.total) }), m.vente.vendre.geste, m.vente.vendre.refus),
   ];
@@ -1568,7 +1572,7 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number]): Entite 
 /** L'actif du combat : son nom, son portrait, ses Blessures en jauge tant qu'il n'a pas ses emplacements rapides
  *  (`avecRapides` : ses Blessures se lisent alors sous son portrait dans l'ordre du tour, #6296), son Mouvement en
  *  jetons (`mouvementEnJetons`), puis son Avantage, son Action et chacun de ses États en puces. */
-const actifDuCombat = (actif: NonNullable<Combat['actif']>, avecRapides: boolean): Entite => ({
+const actifDuCombat = (actif: NonNullable<Combat['actif']>, avecRapides: boolean, cat: Catalogue): Entite => ({
   type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
   elements: [
     { type: 'portrait', id: 'portrait', combattant: actif.id },
@@ -1576,7 +1580,7 @@ const actifDuCombat = (actif: NonNullable<Combat['actif']>, avecRapides: boolean
     mouvementEnJetons(actif.mouvement),
     puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
     puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
-    ...etatsEnPuces(actif.etats),
+    ...etatsEnPuces(actif.etats, cat),
   ],
 });
 
@@ -1754,7 +1758,7 @@ function gestesDesCartes(etat: Jeu, p: Projection, gestes: (Bouton | Choix | For
  *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), le bouton qui le renvoie,
  *  refusé par `refusDeRenvoyer`. */
-function herosDuGroupe(etat: Jeu, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>): Entite[] {
+function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>): Entite[] {
   return etat.party.map((h): Entite => {
     const f = garanti(enTeteDuPorteur(etat, h.id), h.id, 'héros du groupe');
     const presse = ouverte?.porteur === h.id;
@@ -1765,7 +1769,7 @@ function herosDuGroupe(etat: Jeu, ouverte: FicheOuverte | null, gestes: Map<stri
         ...(f.carriere === null ? [] : [ligne('carriere', f.carriere.libelle)]),
         jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
         boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: h.id }, presse),
-        ...etatsEnPuces(f.etats),
+        ...etatsEnPuces(f.etats, catalogueDu(etat)),
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),
         ...(partieEnCours(etat) ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: refusDeRenvoyer(etat, h.id) } satisfies Bouton]),
@@ -1824,7 +1828,7 @@ function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.
 }
 
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
-function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
+function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const fiche = panneau && 'fiche' in panneau ? panneau.fiche : null;
   const c = p.combat;
   const rapides = c ? rapidesDuCombat(etat) : [];
@@ -1854,7 +1858,7 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
     'combat.tour': c ? [ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours }))] : [],
     'combat.ordre': c ? ordreDuTour(etat, c, fiche) : [],
-    'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(c.actif, rapides.length > 0)] : [],
+    'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(c.actif, rapides.length > 0, catalogueDu(etat))] : [],
     'combat.avis': c ? avisDuCombat(c, fenetre !== null) : [],
     'combat.apercu': c ? [apercuDe(etat, c)].flatMap((a) => (a === null ? [] : [ligne('apercu', a)])) : [],
     'combat.offres': c ? offresDuCombat(c) : [],

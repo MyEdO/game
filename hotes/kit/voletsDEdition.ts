@@ -56,7 +56,7 @@ function liste(c: Choix, d: DessinsDeLHote, plan?: Plan, distances?: Distances):
     const marque = cible?.sorte === 'lieu' ? picto(d.icone('outil-de-carte/epingle'), 15) : '';
     const trajet = cible?.sorte === 'route' ? distances?.find((r) => r.id === cible.id) : undefined;
     const precision = trajet ? [`${trajet.km} km`, ...trajet.modes].join(', ') : b.detail ?? '';
-    return ligneDeListe({ marque, nom: esc(nom || b.libelle), precision: esc(precision), choisie: b.presse, refusee: b.refus !== null });
+    return ligneDeListe({ marque, nom: esc(nom || b.libelle), precision: esc(precision), choisie: b.presse, refus: b.refus });
   });
 }
 

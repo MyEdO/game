@@ -1,7 +1,7 @@
 /**
  * Les listes du kit (#5220) : la puce, la ligne de liste, le séparateur et le filet. Chaînes HTML que dessine `lignes.css`.
  */
-import { apercuDe, picto, type Apercu, type DessinDIcone } from './kit';
+import { apercuDe, esc, picto, type Apercu, type DessinDIcone } from './kit';
 import { releve } from './textes';
 
 /** La puce d'une ligne, de la teinte de son texte : le losange, ou la coche de la ligne choisie, son dessin
@@ -11,11 +11,11 @@ export const puce = (coche?: DessinDIcone) =>
 
 /** La ligne d'une liste, 28 de haut : sa `marque` devant le nom (une `puce`, un pictogramme, un portrait, un sceau) ; sa
  *  `precision`, sous le nom, la porte à 44 ; `fin` au bout (chiffres, étiquette, plaques) ; `choisie` : bordure de laiton ;
- *  `refusee` : pâlie ; `apercu` : son détail au survol ; `cle` : le rôle du nom au relevé ; `attrs`, ceux du geste
+ *  `refus` la pâlit et se dit au survol (`caseObjet`) ; `apercu` : son détail au survol ; `cle` : le rôle du nom au relevé ; `attrs`, ceux du geste
  *  qu'elle joue. */
-export interface LigneDeListe { marque?: string; nom: string; precision?: string; fin?: string; choisie?: boolean; refusee?: boolean; apercu?: Apercu; cle?: string; attrs?: string }
-export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, apercu, cle = '', attrs = '' }: LigneDeListe) =>
-  `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}"${apercu ? apercuDe(apercu) : ''}${attrs ? ` ${attrs}` : ''} data-primitive="ligneDeListe">${marque}<span class="n"${releve(cle)}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
+export interface LigneDeListe { marque?: string; nom: string; precision?: string; fin?: string; choisie?: boolean; refus?: string | null; apercu?: Apercu; cle?: string; attrs?: string }
+export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refus, apercu, cle = '', attrs = '' }: LigneDeListe) =>
+  `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refus ? ' refusee' : ''}"${refus ? ` data-bulle="${esc(refus)}"` : ''}${apercuDe(apercu)}${attrs ? ` ${attrs}` : ''} data-primitive="ligneDeListe">${marque}<span class="n"${releve(cle)}>${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
 
 /** Plie chaque ligne de liste posée sous `racine` dont le nom ne tient pas sur une ligne : libre de se couper, il en
  *  prend deux, et la ligne passe à 44 de haut (`a-deux-lignes`). */

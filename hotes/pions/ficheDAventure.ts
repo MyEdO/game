@@ -148,7 +148,7 @@ function identiteDuMembre(id: string, { renvoi, marques, conseil, ...identite }:
 
 function halte(id: string, { provisions, priere, vide }: Halte): string {
   const reserve = provisions.map((q) => ligneDeListe({
-    marque: medaillon(q.icone, { taille: 'petit', ferme: !!q.refus }), nom: esc(q.nom), refusee: !!q.refus, apercu: q.apercu,
+    marque: medaillon(q.icone, { taille: 'petit', ferme: !!q.refus }), nom: esc(q.nom), refus: q.refus, apercu: q.apercu,
     fin: quantite(q.nombre) + plaque('Utiliser', attributsDAventure('utiliser', { id, k: q.cle }), { taille: 'petite', fermee: !!q.refus, armee: !q.refus, titre: esc(q.refus ?? '') }),
   })).join('');
   const soins = !priere ? '' : `<div class="rub">${esc(priere.apercu.nom)} ${note('une fois par expédition')}</div>${priere.refus ? note(priere.refus) : priere.blesses.map((x) => ligneDeListe({

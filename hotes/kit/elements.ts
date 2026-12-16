@@ -7,7 +7,7 @@
  */
 import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
-import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
+import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone } from './kit';
 import { separateur } from './listes';
 import { d10, sceau, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
@@ -71,13 +71,14 @@ export const designe = (type: string, id: string, ton: Ton | null = null, detail
 /** Les attributs d'un geste : son jeu en JSON. */
 const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
-/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
-export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}`;
+/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`) et son aperçu. */
+export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}${apercuDe(b.apercu)}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
  *  le rend au gabarit, qui ouvre son détail. */
 export const presse = (e: Element, pressee: boolean) => `${designe(e.type, e.id)} data-a="presse" aria-pressed="${pressee}"`;
-/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton et son jeu quand elle en a un. */
-export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}`;
+/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton, son jeu quand elle en a un et son
+ *  aperçu. */
+export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}${apercuDe(p.apercu)}`;
 
 /** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
 export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>

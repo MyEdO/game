@@ -449,7 +449,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(donnee(page, 'px')).toEqual({ genre: 'gain', part: 'px', n: XP_SPECIES_ACCEPTED });
     const sp = draftSpecies(tire, cat)!;
     expect(donnee(page, 'espece')).toEqual({
-      genre: 'espece', id: tire.speciesId, nom: dataLabel(sp.label),
+      genre: 'espece', id: tire.speciesId, nom: dataLabel(sp.label), renvoi: { categorie: 'especes', id: tire.speciesId },
       espece: {
         competences: speciesSkillRefs(tire, cat).length, mouvement: sp.movement,
         reserves: { destin: sp.fate.fate, resilience: sp.fate.resilience, supplementaires: sp.fate.extra },
@@ -488,8 +488,8 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const { carriere } = donnee(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie') as Extract<ReturnType<typeof donnee>, { genre: 'carriere' }>;
     const [classe, niveau] = dotationsParSource(d, cat);
     expect(page.filter((r) => r.id.startsWith('dotations/')).map((r) => [r.id, r.genre === 'valeur' && r.donnee])).toEqual([
-      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => trappingRefLabel(r, cat)) }],
-      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => trappingRefLabel(r, cat)) }],
+      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })) }],
+      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })) }],
     ]);
     const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)!;
     expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
@@ -504,7 +504,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(du(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie', 'valeur')).toEqual({
       genre: 'valeur', id: 'carriereChoisie', desc: carriere.desc,
       donnee: {
-        genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat),
+        genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat), renvoi: { categorie: 'careers', id: 'soldat' },
         carriere: {
           classe: dataLabel(entreeDe('classes', carriere.class.id, cat)!.label), niveau: displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF),
           statut: niveau.status, dotations: niveau.trappings.map((r) => trappingRefLabel(r, cat)), augmentations: careerCharKeys(d, cat),
@@ -605,7 +605,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const d = avecLesFaces(soldat());
     const page = rubriquesDeLaPage(d, 'presentation', undefined, cat);
     expect(donnee(page, 'px')).toMatchObject({ genre: 'pxTotal' });
-    expect(donnee(page, 'carriere')).toEqual({ genre: 'entite', id: d.careerId, nom: careerLabelFor({ career: d.careerId, appearance: { sex: d.apparence.sex } }, cat) });
+    expect(donnee(page, 'carriere')).toEqual({ genre: 'entite', id: d.careerId, nom: careerLabelFor({ career: d.careerId, appearance: { sex: d.apparence.sex } }, cat), renvoi: { categorie: 'careers', id: d.careerId } });
     expect(page.filter((r) => r.id.startsWith('carac/')).every((r) => r.genre === 'valeur' && r.donnee.genre === 'carac' && Number.isInteger(r.donnee.valeur))).toBe(true);
   });
 });
@@ -737,7 +737,7 @@ describe('la variante choisie : son Trait en vue, ce que la page retient (LDB 76
     const d = withVariante(brouillon, ordinaire, aVariantes);
     expect(du(page(d), 'varianteChoisie', 'valeur')).toEqual({
       genre: 'valeur', id: 'varianteChoisie', desc: entreeDe('traits', ORDINAIRE, aVariantes)!.desc,
-      donnee: { genre: 'variante', id: ORDINAIRE, nom: dataLabel(entreeDe('traits', ORDINAIRE, aVariantes)!.label), espece: dataLabel(draftSpecies(d, aVariantes)!.label) },
+      donnee: { genre: 'variante', id: ORDINAIRE, nom: dataLabel(entreeDe('traits', ORDINAIRE, aVariantes)!.label), espece: dataLabel(draftSpecies(d, aVariantes)!.label), renvoi: { categorie: 'traits', id: ORDINAIRE } },
     });
     expect(retenu(d)).toEqual({ genre: 'entite', id: ORDINAIRE, nom: dataLabel(entreeDe('traits', ORDINAIRE, aVariantes)!.label) });
   });

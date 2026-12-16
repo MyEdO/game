@@ -56,6 +56,10 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 /** Le nom d'une action d'entrée de l'hôte (son `InputMap`), qui dit la touche qu'il y lie. */
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
+/** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, le premier paragraphe de son texte au livre
+ *  (Markdown) et sa source au pied (`apercuDuTerme`, `src/hote/ficheDePnj.ts`). */
+export interface Apercu { nom: string; nature?: string; texte?: string; pied?: string }
+
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur
  *  l'entrée qu'il désigne), `null` si elle ne se presse pas. */
@@ -65,6 +69,8 @@ export interface Puce {
   icone?: string;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'elle nomme, montrée au survol ; absent : elle n'en nomme aucune. */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
@@ -193,6 +199,8 @@ export interface Bouton {
   /** ce qu'il désigne, ouvert : son nom nu, ses parts et ses faits en éléments placés par leur id ; le libellé dit le
    *  même en mots, composé dans le même appel. Absent : rien à ouvrir. */
   page?: Entite;
+  /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /**

@@ -643,6 +643,7 @@ export {
   ficheDuCombattant,
   ficheDuPorteur,
   porteurDeLaFiche,
+  renvoyable,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type PossessionDeLaFiche,
