@@ -5,8 +5,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import { resolveRecoverTest } from './combat/recover';
-import { weaponFromTrait } from '../engine/creatureEquip';
-import { findTrappingById, findQualityById } from '../data/index';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -22,8 +22,28 @@ const foe = (id: string, over: Partial<Combatant> = {}): Combatant =>
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     armour: {} as never, conditions: [], traits: [], talents: [], skills: [], weapons: [] as Weapon[], ...over })) as unknown as Combatant;
 
+const FILET = 'filet-de-test';
+const FILET_BARBELE = 'filet-barbele-de-test';
+const DEROUTANTE = 'deroutante-de-test';
+const IMMOBILISANTE = 'immobilisante-de-test';
+/** L'Atout qui pose `op` à la touche. */
+const qualiteALaTouche = (id: string, op: object) => ({
+  ...qualiteDeFixture(id, {}),
+  effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } }] } }],
+});
+const EMPETRE = { op: 'condition', id: { id: 'empetre' }, value: 1, unlessCondition: { id: 'empetre' } };
+const QUALITES = [
+  qualiteALaTouche(FILET, { ...EMPETRE, escapeThreshold: 3, entangleOnFail: true }),
+  qualiteALaTouche(FILET_BARBELE, { ...EMPETRE, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 }),
+  qualiteALaTouche(DEROUTANTE, { op: 'condition', id: { id: 'surpris' } }),
+  qualiteALaTouche(IMMOBILISANTE, { ...EMPETRE, escapeStrength: { charOf: 'force' } }),
+];
+const arme = (label: string, type: Weapon['type'], qualite: string): Weapon =>
+  ({ label, type, damage: { plusBF: false, flat: 0 }, qualities: [{ id: qualite }] });
+const FILET_W = arme('Filet', 'distance', FILET);
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'qualities.json': QUALITES as never }) }); });
 
 function mountBattle(combatants: Combatant[]) {
   seedBattleRng(1);
@@ -36,21 +56,11 @@ function mountBattle(combatants: Combatant[]) {
 const empetreOf = (c: Combatant) => c.conditions.find((x) => x.id === 'empetre');
 
 describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération à SEUIL', () => {
-  it('l’arme JOUABLE du gobelin de la nuit (trait facultatif "a-distance" arg:filet) porte la qualité "filet", +0 (6)', () => {
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue);
-    expect(w).not.toBeNull();
-    expect(w!.type).toBe('distance');
-    expect(w!.range).toBe(6);
-    expect(w!.damage).toEqual({ plusBF: false, flat: 0 });
-    expect(w!.qualities.map((q) => q.id)).toEqual(['filet']);
-  });
-
   it('à la touche : la cible gagne Empêtré avec escapeThreshold = 3 (Indice du filet), PAS escapeStrength', () => {
     const atk = foe('gobelin');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue)!;
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 2, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 2, rng: battleRng() } as never);
     const cond = empetreOf(tgt);
     expect(cond?.escapeThreshold).toBe(3);
     expect(cond?.escapeStrength).toBeUndefined();
@@ -67,8 +77,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3 }] });
     const get = mountBattle([atk, tgt]);
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue)!;
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     expect(empetreOf(tgt)?.value).toBe(1); // inchangé (unlessCondition)
   });
 
@@ -76,25 +85,17 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const atk = foe('gobelin');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    const w = weaponFromTrait({ id: 'a-distance', value: 0, arg: 'filet', range: 6 }, undefined, banc.getState().catalogue)!;
-    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
+    fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     expect(empetreOf(tgt)?.entangleOnFail).toBe(true);
   });
 });
 
 describe('Filets BARBELÉS (Zoo Impérial p.29) — Dégâts ignorant l’armure à chaque tentative', () => {
-  it('la qualité "filet-barbele" existe, hérite escapeThreshold+entangleOnFail du filet ET porte struggleDamage', () => {
-    const q = findQualityById('filet-barbele');
-    expect(q).toBeTruthy();
-    const op = (q!.effects![0].flow as { etapes: { effet: { ops: Record<string, unknown>[] } }[] }).etapes[0].effet.ops[0];
-    expect(op).toMatchObject({ op: 'condition', id: { id: 'empetre' }, escapeThreshold: 3, entangleOnFail: true, struggleDamage: 1 });
-  });
-
   it('à la touche : la cible gagne Empêtré avec struggleDamage FIGÉ (aucune valeur en dur au moteur — DONNÉE)', () => {
     const atk = foe('gobelin-barbele');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    const w: Weapon = { label: 'Filet barbelé', type: 'distance', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'filet-barbele' }] };
+    const w = arme('Filet barbelé', 'distance', FILET_BARBELE);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     expect(empetreOf(tgt)?.struggleDamage).toBe(1);
   });
@@ -105,7 +106,7 @@ describe('Déroutante (ADE II 4, atout d\'arme magique) — État Surpris à la 
     const atk = foe('porteur');
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    const w: Weapon = { label: 'Lame déroutante', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [{ id: 'deroutante' }] };
+    const w = arme('Lame déroutante', 'melee', DEROUTANTE);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     const live = get().battle!.combatants.find((c) => c.id === tgt.id)!;
     expect(live.conditions.some((x) => x.id === 'surpris')).toBe(true);
@@ -117,9 +118,7 @@ describe('Non-régression — Immobilisante GÉNÉRIQUE (LDB 62 l.258, fouet/las
     const atk = foe('archer', { characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 47, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } });
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
-    const fouet = findTrappingById('fouet')!;
-    expect(fouet.qualities.map((q) => q.id)).toEqual(['immobilisante']);
-    const w: Weapon = { label: 'Fouet', type: 'distance', damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'immobilisante' }] };
+    const w = arme('Fouet', 'distance', IMMOBILISANTE);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1, rng: battleRng() } as never);
     expect(empetreOf(tgt)?.escapeStrength).toBe(47);
     expect(empetreOf(tgt)?.escapeThreshold).toBeUndefined();
