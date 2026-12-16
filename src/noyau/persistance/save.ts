@@ -448,15 +448,15 @@ const tourDeCampagneSchema = z.strictObject({
 }).nullable();
 
 /** L'archive des faits du tour (`EtatDeJeu.faitsDuTour`) à la frontière de la save : chaque fait à son rang entier, d'un genre
- *  de `FaitDuTour`, à son numéro de tour, et à une `origine` entière sur un départ, une arrivée et une issue, sur eux
- *  seuls. MyEdO/game#7008 */
+ *  de `FaitDuTour`, à son numéro de tour, et à une `origine` entière sur un départ, une arrivée, une issue et
+ *  les trois faits d'une expédition, sur eux seuls. MyEdO/game#7008, MyEdO/game#7014 */
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
-  }).refine(({ genre, origine }) => (origine !== undefined) === (genre === 'depart' || genre === 'arrivee' || genre === 'issue')),
+  }).refine(({ genre, origine }) => (origine !== undefined) === ['depart', 'arrivee', 'issue', 'expedition-partie', 'expedition-rentree', 'expedition-perdue'].includes(genre)),
 }));
 
 /** Le tour de campagne de `data` est-il refusé : l'archive de ses faits (`faitsDuTourSchema`) à rangs non strictement
@@ -522,7 +522,9 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  (`tourRefuse`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
  *  (`evenementsDInterludeRefuses`), les Entreprises (`entreprisesRefusees`), l'Entreprise de départ d'un combattant
  *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
- *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), une
+ *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
+ *  l'archive des faits du tour (MyEdO/game#7014), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -562,6 +564,9 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
+    const expedition = compagnie.pilotage?.expedition;
+    if (expedition !== undefined && (!z.strictObject({ site: z.string(), fait: z.int().nonnegative(), visitee: z.literal(true).optional() }).safeParse(expedition).success
+      || !resolu({ lieu: expedition.site }) || !data.faitsDuTour.some(({ rang }) => rang === expedition.fait))) return true;
     for (const membre of compagnie.reserve) {
       const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
       if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)

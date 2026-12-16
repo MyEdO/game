@@ -83,7 +83,7 @@ import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bours
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
-import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import { saisonDuProfil, weatherDie, weatherFromRoll, weatherCondition, weatherRef, type SaisonDeMeteo, type Weather } from '../engine/travelStages';
 import { stageAssignmentFromRoles, type StagePosting } from '../engine/activities';
 import {
@@ -286,11 +286,18 @@ export function baseHoursPerDay(map: WorldMap | null): number {
 }
 
 /** Vitesse terrestre (km/h) du groupe sur `route` : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
- *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). MyEdO/game#5702 */
+ *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Sous la règle `voyage-etapes-duree`, sur une route qui
+ *  fixe ses Étapes (`MapRoute.etapes`), un trajet aux Étapes `etapes` à `heures` de marche par jour va à la vitesse qui
+ *  couvre ses km en `etapes` × `voyage-etapes-duree-semaines` semaines ; une marche impossible le reste. EDOC 08 l.9 ;
+ *  Lustria 83 l.11 ; MyEdO/game#5702, MyEdO/game#7014 */
 function vitesseSurLaRoute(
   map: WorldMap | null, route: MapRoute, party: Combatant[], possessions: Possession[], mode: TravelMode, allure: Allure | undefined, cat: Catalogue,
+  etapes?: { nombre: number; heures: number },
 ): number {
   const kmh = travelSpeed(party, possessions, mode, route.speed?.[mode], allure, cat);
+  if (kmh > 0 && etapes && etapes.nombre > 0 && route.etapes !== undefined && regle('voyage-etapes-duree', cat)) {
+    return route.km / (etapes.nombre * dureeEnJours({ semaines: regle('voyage-etapes-duree-semaines', cat) }, cat) * etapes.heures);
+  }
   return route.horsPiste ? kmh * (map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor) : kmh;
 }
 
@@ -438,7 +445,8 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
  *  marchandages, ses bourses. Une compagnie du tour de campagne : ses membres debout (`marcheursDe`), partie au début de
  *  son jour, sans coque, sans billet ni marchandage, les vivants de son effectif pour passagers et pour payeurs sa
  *  cotisation (plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.18). Le passage se paie par passager, à sa part
- *  (`partsDuPassage`). SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
+ *  (`partsDuPassage`). Son plan : la route à sa vitesse (`travelPlanCalc`, `vitesseSurLaRoute`), aux Étapes de ses
+ *  marcheurs (`etapesDuTrajet`) sous le voyage par Étapes. MyEdO/game#7014. SOURCE UNIQUE de `refusDuTrajet`, de `partirEnVoyage`, de l'estimation de la carte du monde (#3059)
  *  et du départ d'une compagnie au tour de campagne (`tourDeCampagne.ts`, MyEdO/game#5753, #5585, #5894). PUR. */
 export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
   const groupe = voyageurs === 'groupe';
@@ -457,7 +465,9 @@ export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: 
     : opts.allure === 'galop' && regle('voyage-allures', cat) && vehicleTravel(mode, cat)?.draft ? 'galop' : undefined;
   const coqueFluviale = groupe ? coqueDeDescente(s, route, mode, cat) : null;
   const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
-    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat);
+    : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, regle('voyage-etapes', cat)
+      ? { nombre: etapesDuTrajet({ worldMap: map, possessions: s.possessions, catalogue: cat }, { routeId: route.id, km: route.km, mode }, marcheurs), heures: hours }
+      : undefined);
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
   const passagers = (groupe ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
@@ -630,7 +640,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     // Postes initialisés depuis les rôles PERSISTANTS (`travelRole`) — réutilisés chaque Étape (EDOC 8).
     postes: regle('voyage-etapes', catalogue) ? stageAssignmentFromRoles(party) : undefined,
     // Le nombre d'Étapes, fixé au départ. EDOC 8 l.23, l.25
-    ...(regle('voyage-etapes', catalogue) ? { etapes: etapesDuTrajet(get(), { routeId, km: route.km, mode }), etapesOuvertes: 0 } : {}),
+    ...(regle('voyage-etapes', catalogue) ? { etapes: etapesDuTrajet(get(), { routeId, km: route.km, mode }, party), etapesOuvertes: 0 } : {}),
     ...(vehicle ? { vehicle } : {}),
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
@@ -716,7 +726,8 @@ function runTravelDays(get: Get, set: Set): void {
     // Vitesse du jour (à pied, l'Encombrement/les États du moment comptent ; en selle, l'allure et les
     // Incidents de monte de la veille — recalculée chaque jour). EDOC 07 l.280
     const auPas = vehiculeAuPas(plan, get().catalogue);
-    const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, auPas ? undefined : plan.allure, get().catalogue);
+    const kmh = vitesseSurLaRoute(worldMap, route, party, get().possessions, plan.mode, auPas ? undefined : plan.allure, get().catalogue,
+      plan.etapes === undefined ? undefined : { nombre: plan.etapes, heures: plan.hoursPerDay });
     if (kmh <= 0) {
       set({ travelPlan: { ...plan, interrupted: true } });
       log(get, set, [entreeDeRefus({ motif: 'surcharge' })]);

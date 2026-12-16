@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { BORNES, jugerLaTranche, mesurerLaTranche, type ReleveDeLaTranche } from '../mesure';
 
 /** Un relevé fabriqué de `pnj` PNJ à Skeggi, les autres lectures dans leurs bornes. */
-const releve = (pnj: number): ReleveDeLaTranche => ({ graine: pnj, compagniesActives: [5], pnjASkeggi: pnj, duree: 1, sauvegarde: 1 });
+const releve = (pnj: number): ReleveDeLaTranche => ({
+  graine: pnj, compagniesActives: [5], pnjASkeggi: pnj, duree: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0,
+});
 
 describe('le banc de la tranche', () => {
   it('relève une graine jusqu’à sa première fin de mois : les compagnies pilotées, les PNJ de la région skeggi, la durée et les octets écrits', () => {
@@ -24,7 +26,7 @@ describe('le banc de la tranche', () => {
     expect(jugerLaTranche([10, 10, 10, 99, 99].map(releve), aQuatreCinquiemes)[0]).toMatchObject({ etat: 'hors-borne', tenues: 3 });
     const jugement = jugerLaTranche([10, 10, 10, 10, 10].map(releve), BORNES);
     expect(jugement.map((l) => l.etat)).toEqual(BORNES.map((l) => (l.lecture ? 'tenue' : 'non-lue')));
-    expect(jugement.filter((l) => l.etat === 'non-lue').map((l) => l.libelle)).toEqual(['Expédition vers Pahuax', 'Contrat né d’un besoin', 'Grief déplacé', 'Chaque fait a sa cause', 'Or total', 'Expéditions']);
+    expect(jugement.filter((l) => l.etat === 'non-lue').map((l) => l.libelle)).toEqual(['Contrat né d’un besoin', 'Grief déplacé', 'Or total']);
     expect(() => jugerLaTranche([10, 10, 10, 10].map(releve), BORNES)).toThrow('multiple de cinq');
   });
 });

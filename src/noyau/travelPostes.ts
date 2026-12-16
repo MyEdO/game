@@ -162,12 +162,13 @@ function groupeEnRoute(party: Combatant[], possessions: Possession[], mode: Trav
   return mouvementMin ? { mouvementMin, enSelle: false } : undefined;
 }
 
-/** Le nombre d'Étapes du `trajet` (`stageCount`), sur la base de sa route (`MapRoute.etapes`) et le profil de voyage de
- *  sa région (`profilDeVoyageDeLaRoute`), lu au départ. EDOC 8 l.23, l.25 */
-export function etapesDuTrajet(s: Jeu & { catalogue: Catalogue }, trajet: Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'mode'>): number {
+/** Le nombre d'Étapes du `trajet` (`stageCount`) pour les `marcheurs` que l'appelant résout (le groupe, ou les membres
+ *  debout d'une compagnie), sur la base de sa route (`MapRoute.etapes`) et le profil de voyage de sa région
+ *  (`profilDeVoyageDeLaRoute`), lu au départ. EDOC 8 l.23, l.25 ; MyEdO/game#7014 */
+export function etapesDuTrajet(s: Pick<Jeu, 'worldMap' | 'possessions'> & { catalogue: Catalogue }, trajet: Pick<NonNullable<Jeu['travelPlan']>, 'routeId' | 'km' | 'mode'>, marcheurs: Combatant[]): number {
   const route = s.worldMap?.routes.find((r) => r.id === trajet.routeId);
   const profil = profilDeVoyageDeLaRoute(s.worldMap, trajet.routeId, s.catalogue);
-  return stageCount({ km: trajet.km, etapes: route?.etapes }, groupeEnRoute(s.party, s.possessions, trajet.mode, s.catalogue), profil, s.catalogue);
+  return stageCount({ km: trajet.km, etapes: route?.etapes }, groupeEnRoute(marcheurs, s.possessions, trajet.mode, s.catalogue), profil, s.catalogue);
 }
 
 /** Le suffixe des ids des étapes de l'Étape de rang `index` : deux Étapes ouvertes le même jour partagent une séquence

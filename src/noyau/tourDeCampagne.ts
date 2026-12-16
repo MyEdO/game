@@ -60,6 +60,7 @@ import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
 import { jouerPourLIA } from './cascade';
 import { creerLaCompagnie, poserLOffrande } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
+import { siteAFouiller, visiterLeSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
 import { battleRng } from './battleRng';
@@ -227,13 +228,21 @@ const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && aUnMembreDebout(
 const tenuParSaFaction = (s: Jeu, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
   faction !== undefined && memeTenant(tenantDe(s, { lieu }), { faction: { id: faction } });
 
+/** Les compagnies qui se tiennent au lieu `lieu` pour le prendre : en lice (`enLice`), hors celle qui y mène une
+ *  expédition (`Compagnie.pilotage.expedition`). MyEdO/game#7014 */
+const preneusesAuLieu = (s: Jeu, lieu: IdDeLieu): Compagnie[] =>
+  s.compagnies.filter((c) => c.position?.lieu === lieu && enLice(s, c) && c.pilotage?.expedition?.site !== lieu);
+
 /** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou tenu par une faction qui lui
- *  est hostile (`factionsHostiles`) ; sans faction, tout lieu l'est. Lu par le but `conquerir` (`CANDIDATS`) et la prise
- *  sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958 */
+ *  est hostile (`factionsHostiles`), et aucune compagnie d'une autre faction qui ne lui est pas hostile ne s'y tient pour
+ *  le prendre (`preneusesAuLieu`) ; sans faction, tout lieu l'est. Lu par le but `conquerir` (`CANDIDATS`) et la prise
+ *  sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958, MyEdO/game#7014 */
 function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean {
   if (faction === undefined) return true;
+  const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
   const tenant = tenantDe(s, { lieu });
-  return tenant === null || ('faction' in tenant && factionsHostiles({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id));
+  return (tenant === null || ('faction' in tenant && factionsHostiles(monde, faction, tenant.faction.id)))
+    && preneusesAuLieu(s, lieu).every((c) => c.faction === undefined || c.faction === faction || factionsHostiles(monde, faction, c.faction));
 }
 
 /** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : chaque
@@ -381,13 +390,15 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux`, sous les forces hostiles `forces`
  *  (`forcesHostiles`) : `conquerir`, ceux qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux que sa faction tient où
  *  se trouve, ou vers lesquels marche, une compagnie hostile ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
- *  compagnie hostile ; `replier`, les lieux de sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire
- *  (`membresARefaire`), ceux où elle sera nourrie (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
- *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112 */
+ *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `replier`, les lieux de
+ *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
+ *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
+ *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014 */
 const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
   defendre: (s, c, lieux, forces) => lieux.filter((l) => forces.has(l) && tenuParSaFaction(s, c.faction, l)),
   chasser: (_s, _c, lieux, forces) => lieux.filter((l) => forces.has(l)),
+  explorer: (s, _c, lieux) => lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
   replier: (s, c, lieux) => {
     const aRefaire = membresARefaire(s, c.id).length > 0;
     return lieux.filter((l) => estUnLieuDeSaFaction(s, c, l)
@@ -404,11 +415,13 @@ const rapportDeForces = (s: Jeu, c: Compagnie, forces: ReadonlyMap<IdDeLieu, num
 };
 
 /** La valeur d'un lieu candidat pour chaque but, dans [0, 1] : `conquerir` et `chasser`, le rapport de forces
- *  (`rapportDeForces`) ; `defendre` et `replier`, 1. MyEdO/game#5956 */
+ *  (`rapportDeForces`) ; `defendre`, `explorer` et `replier`, 1, valeur maison du tour. MyEdO/game#5956,
+ *  MyEdO/game#7014 */
 const VALEURS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, forces: ReadonlyMap<IdDeLieu, number>, lieu: IdDeLieu) => number> = {
   conquerir: rapportDeForces,
   defendre: () => 1,
   chasser: rapportDeForces,
+  explorer: () => 1,
   replier: () => 1,
 };
 
@@ -420,12 +433,12 @@ function tenuParUnHostile(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'fa
 }
 
 /** Le mode où l'IA fait voyager la compagnie `id` par la route `route` depuis `depart`, à l'allure `heuresParJour` : parmi
- *  ses modes (`modesDeLaCompagnie`), l'arrivée la plus tôt (`minuteDeMarche` au devis, `devisDeMarche`), puis le passage
+ *  ses modes (`modesDeLaCompagnie`), l'arrivée la plus tôt (`minuteDeMarche` au plan du devis, `devisDeMarche`), puis le passage
  *  le moins cher, puis l'ordre des modes. Plan § 3.18 ; aucun dé. PUR. */
 function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu, heuresParJour: number | undefined): TravelMode {
   const cles = modesDeLaCompagnie(s, id, route, depart, heuresParJour).map((mode) => {
-    const { kmh, hours, passage } = devisDeMarche(s, id, route, depart, mode, heuresParJour);
-    return { mode, arrivee: minuteDeMarche(route.km / kmh, hours), prix: passage?.cost ? toBrass(passage.cost) : 0 };
+    const { plan, hours, passage } = devisDeMarche(s, id, route, depart, mode, heuresParJour);
+    return { mode, arrivee: minuteDeMarche(garanti(plan, route.id, 'plan du mode ouvert').travelMinutes / 60, hours), prix: passage?.cost ? toBrass(passage.cost) : 0 };
   });
   const [meilleur] = cles.sort((a, b) => a.arrivee - b.arrivee || a.prix - b.prix);
   return garanti(meilleur, route.id, 'mode de la route ouverte').mode;
@@ -444,17 +457,20 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
- *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Aucun dé. PUR. MyEdO/game#5956,
- *  MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013 */
+ *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
+ *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Aucun dé. PUR.
+ *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
   const ordres = profil?.ordres;
   const depart = c?.position?.lieu;
   if (!ordres || depart === undefined || !aUnMembreDebout(s, id) || (!c!.vaincue && retenueAuTravail(s, id))) return { ordre: TENIR };
+  const expedition = c!.pilotage!.expedition;
+  const visitee = expedition?.visitee === true;
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
     const { distance, premierPas } = distancesDepuis(depart, (l) => routesOuvertes(s, id, l), (r) => r.km, evites);
-    return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(c!.vaincue && l === depart)).sort() };
+    return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(c!.vaincue && l === depart) && !(visitee && l === expedition!.site)).sort() };
   };
   type Chemins = ReturnType<typeof chemins>;
   const forces = forcesHostiles(s, c!);
@@ -481,7 +497,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const aRefaire = membresARefaire(s, id).length > 0;
   const aLAbri = chemins(new Set(forces.keys()));
   const partout = chemins();
-  const repli = (sousLeSeuil || c!.vaincue || aRefaire ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
+  const repli = (sousLeSeuil || c!.vaincue || aRefaire || visitee ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
   const [meilleur, par] = repli ? [repli, aLAbri] : [choisir(partout, ordres.buts), partout];
   if (!meilleur) return { ordre: TENIR };
   const { motif } = meilleur;
@@ -718,7 +734,8 @@ const avecLeTour = (set: Set, changer: (tour: TourDeCampagne) => TourDeCampagne)
 
 /** Étape 1 : chaque compagnie pilotée sans ordre que l'offre admet donne le sien par `jouerPourLIA` et le verbe
  *  `ordonner`, au siège du monde (`WORLD_STEP_OWNER`), et son motif (`ordreDeLIA`) devient le motif gardé de son
- *  pilotage (`Compagnie.pilotage.motif`), retiré sans motif. MyEdO/game#7013 */
+ *  pilotage (`Compagnie.pilotage.motif`), retiré sans motif ; son expédition non visitée dont le motif quitte le site
+ *  (`Compagnie.pilotage.expedition`) est retirée, sans fait. MyEdO/game#7013, MyEdO/game#7014 */
 function donnerLesOrdresDeLIA(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -727,8 +744,9 @@ function donnerLesOrdresDeLIA(get: Get, set: Set): void {
     if (refusDOrdonner(s, id, ordre) !== null) continue;
     jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.ordonner(id, ordre));
     set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => {
-      const { motif: _garde, ...pilotage } = c.pilotage!;
-      return { ...c, pilotage: motif ? { ...pilotage, motif } : pilotage };
+      const { motif: _garde, expedition, ...pilotage } = c.pilotage!;
+      const gardee = expedition && (expedition.visitee || motif?.cible.lieu === expedition.site) ? { expedition } : {};
+      return { ...c, pilotage: { ...pilotage, ...gardee, ...(motif ? { motif } : {}) } };
     }) }));
   }
 }
@@ -744,8 +762,10 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
  *  sou (`seMettreAuTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
  *  `refusDeResoudreLeTour` et `refusDOrdonner` garantissent le plan et le paiement) par sa cotisation (`payFromGroup`), un
  *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
- *  arrivée à la minute où elle les a marchées (`minuteDeMarche`), quitte son logement (`quitterLeLogement`) et prend la
- *  route. LDB 51 l.172, l.178 ; plan § 3.18 */
+ *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
+ *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
+ *  vers sa cible (`Compagnie.pilotage.expedition`), fait `expedition-partie` à l'origine de son ordre.
+ *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014 */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -760,9 +780,9 @@ function revelerEtPartir(get: Get, set: Set): void {
     if (ordre.verbe === 'tenir') seMettreAuTravail(get, set, id);
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
-    const { route, depuis, devis: { kmh, hours: H, passage } } = marche;
+    const { route, depuis, devis: { plan, hours: H, passage } } = marche;
     if (passage?.cost) payerLePassage(get, set, id, passage.cost);
-    const heures = route.km / kmh;
+    const heures = garanti(plan, route.id, 'plan du trajet ordonné').travelMinutes / 60;
     const arrivee = debut + minuteDeMarche(heures, H);
     const { mode } = ordre;
     quitterLeLogement(get, set, id);
@@ -770,13 +790,16 @@ function revelerEtPartir(get: Get, set: Set): void {
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
     const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart } } }));
+    if (motif?.but !== 'explorer' || compagnieParId(get(), id)?.pilotage?.expedition) continue;
+    const fait = journaliser(get, { genre: 'expedition-partie', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(s, motif.cible), origine: faitDeLOrdre });
+    set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, expedition: { site: motif.cible.lieu, fait } } })) }));
   }
 }
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
  *  ni clore (MyEdO/game#5904) ; sinon, la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
- *  (`arriverALaMinute`) ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
+ *  (`arriverALaMinute`), dont la visite qui ouvre une séquence lui confie aussi sa suite ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
  *  depuis `morts` (`journaliserLesMorts`), puis ses rencontres révélées (`poserLesRencontres`), la première résumée si
  *  elle peut l'être (`resumerLaRencontre`), dont l'issue de la dernière reprend le pas (`suivreLIssue`) ; avant la fin du tour, le temps avance au prochain pas
  *  (`minuteDuProchainPas`), et si cette avance ouvre une suite, le pas suivant lui est confié (`confierLaSuite`, clôture
@@ -788,6 +811,7 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
     for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
     arriverALaMinute(get, set);
+    if (get().pendingCascade || get().suspendedCascades.length) return suite();
     const enChemin = rencontresEnChemin(get());
     if (enChemin.length) {
       journaliserLesMorts(get, morts);
@@ -806,7 +830,9 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
 }
 
 /** Les arrivées échues à la minute du temps du tour : chacune à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette
- *  minute. MyEdO/game#6083 */
+ *  minute ; une compagnie en expédition (`Compagnie.pilotage.expedition`) qui arrive à son site non visité le visite
+ *  (`visiterLeSite`), et, visitée, rentre à un lieu de sa faction autre que son site (`estUnLieuDeSaFaction`) : fait
+ *  `expedition-rentree` à l'origine de son départ, expédition retirée. MyEdO/game#6083, MyEdO/game#7014 */
 function arriverALaMinute(get: Get, set: Set): void {
   const numero = get().tourDeCampagne!.numero;
   for (const { id } of get().compagnies) {
@@ -816,6 +842,16 @@ function arriverALaMinute(get: Get, set: Set): void {
     logerLaCompagnieASonLieu(get, set, id);
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
     journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers), origine: trajet.faitDuDepart });
+    const c = compagnieParId(get(), id)!;
+    const expedition = c.pilotage?.expedition;
+    if (!expedition) continue;
+    if (!expedition.visitee && trajet.vers.lieu === expedition.site) visiterLeSite(get, set, id);
+    if (!expedition.visitee || trajet.vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, trajet.vers.lieu)) continue;
+    journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), { lieu: expedition.site }), lieu: designeLeLieu(get(), trajet.vers), origine: expedition.fait });
+    set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
+      const { expedition: _rentree, ...pilotage } = x.pilotage!;
+      return { ...x, pilotage };
+    }) }));
   }
 }
 
@@ -845,7 +881,8 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
 
 /** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), à un lieu
  *  ou en marche, clôt son logement (`quitterLeLogement`), fait `dissolution` au journal, où elle se tenait (son lieu, ou la
- *  route de son trajet), puis sort de l'état, son trajet et les possessions de ses membres avec elle. MyEdO/game#5959 */
+ *  route de son trajet), et, en expédition, fait `expedition-perdue` à l'origine de son départ, puis sort de l'état, son
+ *  trajet, son expédition et les possessions de ses membres avec elle. MyEdO/game#5959, MyEdO/game#7014 */
 function dissoudreLesCompagniesVideesParLaMort(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -855,6 +892,8 @@ function dissoudreLesCompagniesVideesParLaMort(get: Get, set: Set): void {
     if (!c.pilotage || !ou || !videeParLaMort(s, id)) continue;
     quitterLeLogement(get, set, id);
     journaliser(get, { genre: 'dissolution', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), ...designeOu(s, ou) });
+    const expedition = c.pilotage.expedition;
+    if (expedition) journaliser(get, { genre: 'expedition-perdue', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), site: designeLeLieu(s, { lieu: expedition.site }), origine: expedition.fait });
     const membres = new Set(idsDesMembres(c));
     set((etat: Jeu) => ({ compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)) }));
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([x]) => x !== id)) }));
@@ -1052,13 +1091,13 @@ function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'facti
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 
-/** La prise sans combat, valeur maison du tour, plan § 3.12 : chaque lieu, dans l'ordre de `worldMap.places`, où ne se
- *  tiennent que des compagnies en lice (`enLice`) d'une seule faction, et que cette faction peut prendre (`aPrendre`),
- *  passe à elle (`passerALaFaction`). */
+/** La prise sans combat, valeur maison du tour, plan § 3.12 : chaque lieu, dans l'ordre de `worldMap.places`, dont les
+ *  compagnies qui s'y tiennent pour le prendre (`preneusesAuLieu`) sont d'une seule faction, aucun combat en suspens, et
+ *  que cette faction peut prendre (`aPrendre`), passe à elle (`passerALaFaction`). MyEdO/game#7014 */
 function prendreLesLieuxSansCombat(get: Get, set: Set): void {
   for (const p of get().worldMap?.places ?? []) {
     const s = get();
-    const presentes = s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c));
+    const presentes = preneusesAuLieu(s, p.id);
     const factions = new Set(presentes.map((c) => c.faction));
     const [faction] = factions;
     if (factions.size === 1 && faction !== undefined && aPrendre(s, faction, p.id)) passerALaFaction(get, set, { lieu: p.id }, faction, presentes.map((c) => c.id));

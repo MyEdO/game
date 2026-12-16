@@ -19,13 +19,13 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
-import { campaignStart, fromDate, toDate } from '../engine/clock';
+import { campaignStart, fromDate, joursParSemaine, toDate } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { currentSeason, type Weather } from '../engine/travelStages';
-import type { TravelRecapDay } from './travelFlow';
+import { devisDeTrajet, type TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -76,6 +76,8 @@ interface Variante {
   meteos?: readonly { min: number; max: number | null; weather: { id: Weather } }[];
   consequence?: RangeeDEtape['consequence'];
   sansActivite?: boolean;
+  /** La règle `voyage-etapes-duree` allumée. */
+  dureeDEtape?: boolean;
 }
 
 /** Le catalogue du banc des Étapes : la règle `voyage-etapes` et ses réglages posés ; la bête de fixture à Mouvement 8 ;
@@ -88,7 +90,7 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     ...LIVRE_DES_PROFILS,
     'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
-    regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true },
+    regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true, 'voyage-etapes-duree': variante.dureeDEtape ?? false },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
     'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
     'montures.json': [...fond['montures.json'], ...LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 }))],
@@ -297,6 +299,15 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
       ['etape-meteo', 3], ['etapePosteEnBande', 0], ['etapeFinDEtape', 3], ['etapeExposition', 3],
     ]);
   });
+
+  for (const duree of [true, false]) {
+    it(`règle « Durée d’une Étape » ${duree ? 'allumée' : 'éteinte'} : le groupe arrive au jour que le devis annonçait ; EDOC 08 l.9 ; Lustria 83 l.11 ; MyEdO/game#7014`, () => {
+      poser({ ...enEtapes(1), km: 40 }, true, { dureeDEtape: duree });
+      const devis = devisDeTrajet(get(), 'groupe', get().worldMap!.routes[0], lieuDeTest('pa'), 'pied');
+      if (duree) expect(devis.plan?.days, 'une Étape d’une semaine').toBe(joursParSemaine(get().catalogue));
+      expect(voyagerJusquALArrivee()).toBe(devis.plan?.days);
+    });
+  }
 
   it('règle « Voyage par Étapes » éteinte : aucune Étape, une péripétie tirée par jour de route', () => {
     poser({ perilDie: 8 }, false);

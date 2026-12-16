@@ -1781,6 +1781,31 @@
     "hint": "Quand la carte ne fixe pas le nombre d’Étapes d’une route, le trajet compte une Étape par tranche de cette distance, au moins 1 et au plus 4. Sans effet si « Voyage par Étapes » est éteint."
   },
   {
+    "id": "voyage-etapes-duree",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une Étape",
+    "ref": "EDOC 08 l.9 ; Lustria 83 l.11",
+    "maison": "EDOC 08 l.9 laisse au MJ le temps passé sur la route et Lustria 83 l.11 ne mesure l’Étape qu’en péril, sans durée : une Étape dure le nombre de semaines réglé, valeur maison (MyEdO/game#7014).",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "Sur une route qui fixe son nombre d’Étapes, le trajet dure ce nombre d’Étapes, chacune le nombre de semaines réglé de marche, au lieu de sa distance à sa vitesse. Sans effet si « Voyage par Étapes » est éteint."
+  },
+  {
+    "id": "voyage-etapes-duree-semaines",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une Étape (semaines)",
+    "ref": "EDOC 08 l.9 ; Lustria 83 l.11",
+    "maison": "EDOC 08 l.9 laisse au MJ le temps passé sur la route : une semaine de marche par Étape, valeur maison (MyEdO/game#7014).",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 1,
+    "min": 1,
+    "max": 4,
+    "step": 1,
+    "hint": "Les semaines de marche d’une Étape quand « Durée d’une Étape » est active. Par défaut : 1."
+  },
+  {
     "id": "voyage-allures",
     "type": "reglesOptionnelles",
     "label": "Montures et attelages (allures)",

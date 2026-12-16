@@ -164,8 +164,8 @@ export interface Designe { id: string; nom: string }
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
 
 /** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage ; `replier`, celui qu'elle prend
- *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959 */
-export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'replier'] as const;
+ *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014 */
+export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'replier'] as const;
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
@@ -177,7 +177,9 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  clôture du tour. MyEdO/game#5959. `origine` : rang de l'entrée du fait antérieur (`EtatDeJeu.faitsDuTour`), l'ordre
  *  d'un départ, le départ d'une arrivée, la rencontre d'une issue. MyEdO/game#7008. Le solde d'un objectif (`objectif`,
  *  son id et son texte) de son porteur (absent : la partie) : rempli, ce qu'il a reçu en sous de cuivre (`paye`) et s'il
- *  a reçu son montant au solde en entier (`enEntier`) ; ou échoué. MyEdO/game#7017 */
+ *  a reçu son montant au solde en entier (`enEntier`) ; ou échoué. MyEdO/game#7017. Le départ d'une compagnie en
+ *  expédition vers le site `site` (origine : l'ordre du tour), sa rentrée au lieu `lieu` et sa perte (origine : le
+ *  départ de l'expédition). MyEdO/game#7014 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
@@ -191,6 +193,9 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'cloture' }
   | { genre: 'objectif-rempli'; porteur?: Designe; objectif: Designe; paye: number; enEntier: boolean }
   | { genre: 'objectif-echoue'; porteur?: Designe; objectif: Designe }
+  | { genre: 'expedition-partie'; compagnie: Designe; site: Designe; origine: number }
+  | { genre: 'expedition-rentree'; compagnie: Designe; site: Designe; lieu: Designe; origine: number }
+  | { genre: 'expedition-perdue'; compagnie: Designe; site: Designe; origine: number }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

@@ -1928,11 +1928,13 @@ const idsDuGroupe = (s: Jeu): string[] => s.party.map((h) => h.id);
 
 /** Écrit l'entrée `cle` d'un registre clé → valeur de l'état : drapeaux de scénario (`setFlag`) de la compagnie du
  *  groupe, ceux d'une autre compagnie allant à `Compagnie.flags`, états de campagne (`poserEtat`). MyEdO/game#7012 */
-function ecrireEntree<K extends 'flags' | 'etats'>(env: EffectEnv, champ: K, cle: string, valeur: Jeu[K][string]): void {
-  env.set((s: Jeu) => {
-    const registre: Jeu[K] = { ...s[champ], [cle]: valeur };
-    return { [champ]: registre } as PatchDeFlux;
-  });
+/** Écrit le drapeau `flag` à `valeur` chez le porteur d'une donnée écrite par le héros `porteurId` (`porteurDuFlow`) :
+ *  la compagnie de sa place, sinon la partie (`EtatDeJeu.flags`). Écrivain UNIQUE de l'Effet `setFlag` et des
+ *  conséquences d'une prise (`resoudreLaFouille`, `sites.ts`). MyEdO/game#7012, MyEdO/game#7014 */
+export function ecrireLeDrapeau(get: Get, set: SetFn, porteurId: string | undefined, flag: string, valeur: boolean): void {
+  const porteur = porteurDuFlow(get(), porteurId);
+  if (!porteur) return set((s: Jeu) => ({ flags: { ...s.flags, [flag]: valeur } }));
+  set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, porteur.compagnie, (c) => ({ ...c, flags: { ...c.flags, [flag]: valeur } })) }));
 }
 
 /** Contexte de validation des réfs d'un effet (id-sets de la scène/projet + bornes de la carte). Fourni
@@ -2314,18 +2316,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Narration', label: libelleEffet('setFlag'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'setFlag', flag: '', value: true }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      const porteur = porteurDuFlow(env.get(), env.porteurId);
-      if (!porteur) return ecrireEntree(env, 'flags', e.flag, e.value ?? true);
-      env.set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, porteur.compagnie, (c) => ({ ...c, flags: { ...c.flags, [e.flag]: e.value ?? true } })) }));
-    },
+    apply: (e, env) => ecrireLeDrapeau(env.get, env.set, env.porteurId, e.flag, e.value ?? true),
   },
   // États de campagne (#2539, registre `narratif.etats`) : forme et valeur contrôlées au chargement.
   poserEtat: {
     group: 'Narration', label: libelleEffet('poserEtat'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'poserEtat', etat: '', valeur: '' }),
     refusDOuverture: sansRefus,
-    apply: (e, env) => ecrireEntree(env, 'etats', e.etat, e.valeur),
+    apply: (e, env) => env.set((s: Jeu) => ({ etats: { ...s.etats, [e.etat]: e.valeur } })),
   },
   designerHeros: {
     group: 'Narration', label: libelleEffet('designerHeros'), icon: 'navigation/point-d-entree',
