@@ -377,6 +377,13 @@ function rangeeOfferte(s: SessionDuCompendium, r: CodexRow): CodexRow[] {
 const sectionsOffertes = (s: SessionDuCompendium, sections: readonly CodexSection[]): CodexSection[] =>
   sections.map((sec) => ({ ...sec, rows: sec.rows.flatMap((r) => rangeeOfferte(s, r)) })).filter((sec) => sec.rows.length);
 
+/** Le fait `f` d'une fiche sous l'édition de `s` : un fait qui lie une entrée non offerte (`entreeOfferte`) perd son lien. */
+const faitOffert = (s: SessionDuCompendium) => (f: NonNullable<CodexItem['meta']>[number]): NonNullable<CodexItem['meta']>[number] => {
+  if (!f.kref || entreeOfferte(s, f.kref.category, f.kref.id)) return f;
+  const { kref: _, ...nu } = f;
+  return nu;
+};
+
 /** La fiche de l'entrée montrée de `s` (`codexLookupById`) sous son édition : ses références à une entrée non offerte
  *  retirées (`rangeeOfferte`), sections, onglets, faits et statbloc ; `undefined` sans elle. */
 export function entreeMontree(s: SessionDuCompendium): CodexItem | undefined {
@@ -384,7 +391,7 @@ export function entreeMontree(s: SessionDuCompendium): CodexItem | undefined {
   if (!item || s.edition === null) return item;
   return {
     ...item,
-    ...(item.meta ? { meta: item.meta.map((f) => (f.kref && !entreeOfferte(s, f.kref.category, f.kref.id) ? { label: f.label, value: f.value } : f)) } : {}),
+    ...(item.meta ? { meta: item.meta.map(faitOffert(s)) } : {}),
     ...(item.sections ? { sections: sectionsOffertes(s, item.sections) } : {}),
     ...(item.tabs ? { tabs: item.tabs.map((o) => ({ ...o, sections: sectionsOffertes(s, o.sections) })).filter((o) => o.sections.length) } : {}),
     ...(item.statblock ? { statblock: { ...item.statblock, traits: item.statblock.traits.flatMap((r) => rangeeOfferte(s, r)) } } : {}),

@@ -26,7 +26,7 @@ import {
 import type { NomDIndividu } from '../engine/psych/ciblage';
 import type { ChampDeReserve } from '../engine/faits';
 import { CHAR_KEYS, CHAR_LABELS, LOCALISATIONS_DE_COUP, locationLabel, type CharKey, type Combatant, type Destinee, type HitLocation } from '../engine/types';
-import { effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
+import { caracInitiale, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import { isVehicle } from '../engine/coque';
 import { isEngin } from '../engine/structures';
@@ -278,8 +278,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     bourse: bourseOf(c),
     mouvement: effectiveMovement(c),
     caracteristiques: CHAR_KEYS.map((cle) => {
-      const augmentations = c.charAdvances?.[cle] ?? 0;
-      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: c.characteristics[cle] - augmentations, augmentations };
+      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0 };
     }),
     armes: [...armes.tenues.map((x) => x.arme), ...armes.rangees].map((w) => ({
       ...renvoyable('trappings', w.trappingId ?? w.builtinId, w.label, cat), valeur: testValue(c, attackTestOf(c, w, w.type, { cat }), undefined, cat), profil: profilDArme(w, force, cat),

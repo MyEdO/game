@@ -71,7 +71,7 @@ import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire
  */
 export interface ZonesDuCompendium {
   /** « Précédent » et « Suivant » dans l'historique des entrées montrées, `{ geste: 'precedent' | 'suivant' }`, refusés à ses bords */
-  'compendium.gestes': Bouton[];
+  'compendium.historique': Bouton[];
   /**
    * chaque famille du Codex (`CODEX_GROUPS`) en choix, la consultée pressée, jouant `{ geste: 'famille', famille }`, son
    * nombre de catégories montrées en `detail` ; le formulaire du filtre de l'Index, `{ type: 'index', args: [terme] }` ;
@@ -297,7 +297,7 @@ export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branch
   const parFamille = CODEX_GROUPS.map((f) => categoriesOffertes(s, f));
   const entrees = parFamille.flat().reduce((n, o) => n + o.entrees.length, 0);
   return {
-    'compendium.gestes': [
+    'compendium.historique': [
       { ...boutonDuGeste(s, 'precedent', t('ecran.compendium.precedent'), { geste: 'precedent' }), icone: 'interface/precedent' },
       { ...boutonDuGeste(s, 'suivant', t('ecran.compendium.suivant'), { geste: 'suivant' }), icone: 'interface/suivant' },
     ],

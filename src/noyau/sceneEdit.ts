@@ -143,7 +143,15 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { REGIONS_DE_LA_CARTE } from '../data/schemas/grammaire/route';
 import { idDeRegionSchema } from '../data/schemas/grammaire/lieu';
-import { SOUS_ENTREES, ajouteEntree, etatCouvert, indiceCouple, type CorpsNeuf, type RegistreCreable } from '../data/schemas/defs-scenes/ecritures-du-narratif';
+import {
+  SOUS_ENTREES,
+  ajouteEntree,
+  etatCouvert,
+  idFrais,
+  indiceCouple,
+  type CorpsNeuf,
+  type RegistreCreable,
+} from '../data/schemas/defs-scenes/ecritures-du-narratif';
 import { ecritAuChemin, type CibleNarrative, type SiteLocal } from '../data/schemas/defs-scenes/refs-narratives';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
@@ -1586,6 +1594,7 @@ const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, 
   documents: () => ({ titre: tr('ecran.editeur.narratif.documentNeuf'), prose: '' }),
   etats: () => ({ label: tr('ecran.editeur.narratif.etatNeuf'), forme: { kind: 'heros' } }),
   objets: () => ({ type: 'trappings', label: tr('ecran.editeur.narratif.objetNeuf'), accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }),
+  ambitions: ({ ambitions }) => ({ desc: tr('ecran.editeur.narratif.ambitionNeuve'), etapes: [{ id: idFrais('etape', [], ambitions.flatMap((a) => a.etapes)), desc: tr('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } }] }),
 };
 
 /** Ce que l'écriture d'une entrée d'un registre du narratif lui fait porter, la règle de son écrivain web : chaque stade

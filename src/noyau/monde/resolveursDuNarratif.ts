@@ -7,7 +7,7 @@
 import { memoByRef } from './sceneMemo';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
-import type { DocumentNarratif, Indice, NarratifBlock, PresetPnj, ProfilDePreset } from '../../data/schemas/defs-scenes/narratif';
+import type { Ambition, DocumentNarratif, Indice, NarratifBlock, PresetPnj, ProfilDePreset } from '../../data/schemas/defs-scenes/narratif';
 import { REGISTRES_NARRATIFS, type CleDeRegistreNarratif } from '../../data/schemas/defs-scenes/registres-narratifs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
@@ -47,6 +47,9 @@ export const indiceDuNarratif = (n: Narratif) => (id: string): Indice | undefine
 
 /** Le résolveur de document remis au joueur (#679) d'un narratif donné. */
 export const documentDuNarratif = (n: Narratif) => (id: string): DocumentNarratif | undefined => tablesDuNarratif(n).documents.get(id);
+
+/** Le résolveur d'Ambition d'un narratif donné. MyEdO/game#7019 */
+export const ambitionDuNarratif = (n: Narratif) => (id: string): Ambition | undefined => tablesDuNarratif(n).ambitions.get(id);
 
 const memoDuResolveurDObjets = memoParIdentiteEtDeps<TablesDuNarratif['objets'], TrappingResolver>();
 

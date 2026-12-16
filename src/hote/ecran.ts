@@ -194,7 +194,7 @@ import { fermetureDuCompendium, zonesDeConsultation, type ZonesDuCompendium } fr
  * fenêtre, les zones `fenetre.*` ; sans conversation, ou sous une fenêtre, les zones `dialogue.*` ; sans fiche, les
  * zones `fiche.*` ; sans création, les zones `creation.*` ; sans possession choisie, `fiche.objet`. Le Compendium que
  * l'hôte tient en panneau (`PanneauDeLHote`) ajoute ses zones (`ZonesDuCompendium`, sans atelier :
- * `zonesDeConsultation`), « Fermer » à la suite de ses `compendium.gestes` ; sans lui, elles sont absentes.
+ * `zonesDeConsultation`) et `compendium.gestes` ; sans lui, elles sont absentes.
  *
  * Chaque élément porte son `type` (sa forme de donnée, jamais une fenêtre), son `id`, stable dans sa zone, son `ton`
  * quand il dit un texte (`neutre`, `reussite`, `echec`, `alerte` : une variation du thème de l'hôte) et ses textes,
@@ -319,6 +319,9 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
    *  en route et les gestes qui le désignent, sa nuit à la halte ; avant le lancement, « Renvoyer », dont le `jeu` est
    *  l'intention du noyau qui le renvoie (`intentionDeRenvoi`), refusé avec sa raison (`refusDeRenvoyer`). */
   'groupe.heros': Entite[];
+  /** « Fermer », qui ferme le Compendium tenu en panneau (`{ compendium: null }`) et rouvre la fiche d'où il s'est
+   *  ouvert. */
+  'compendium.gestes'?: Bouton[];
   /** Le carnet d'enquête, sa pastille, ses affaires visibles et les documents des stades révélés. */
   'carnet.titre': Entite[];
   /** Les affaires connues avec leurs indices, rumeurs et boutons de lecture et d’épinglage. */
@@ -1839,7 +1842,6 @@ function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
 function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const fiche = panneau && 'fiche' in panneau ? panneau.fiche : null;
-  const consultation = panneau && 'compendium' in panneau ? zonesDeConsultation(panneau.compendium.session) : null;
   const c = p.combat;
   const rapides = c ? rapidesDuCombat(etat) : [];
   const clesDesGestes = new Set(p.fenetre?.gestes.map(cleDuGeste));
@@ -1882,9 +1884,9 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
-    ...(consultation ? {
-      ...consultation,
-      'compendium.gestes': [...consultation['compendium.gestes'], ...fermetureDuCompendium('fermer')],
+    ...(panneau && 'compendium' in panneau ? {
+      ...zonesDeConsultation(panneau.compendium.session),
+      'compendium.gestes': fermetureDuCompendium('fermer'),
     } : {}),
     ...zonesDeLaPartie(etat, roster, campagnes),
   };

@@ -102,7 +102,7 @@ function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompe
 
 /** Les zones du Compendium hors de son atelier, que le jeu de ses offres ne lit pas. */
 const ZONES_SANS_ATELIER: Omit<ZonesDuCompendium, 'compendium.atelier'> = {
-  'compendium.gestes': [], 'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.etat': [],
+  'compendium.historique': [], 'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.etat': [],
 };
 
 /** La zone `compendium.atelier` de chaque session (`zonesDuCompendium`), retenue par préfixes d'id rendus (`zonesRetenues`). */

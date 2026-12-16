@@ -39,6 +39,7 @@ const TABLE: { readonly [K in CleDeRegistreNarratif]: Omit<RegistreNarratif, 'cl
   presetsPnj: { de: 'de preset PNJ', nom: 'le PNJ', inconnu: 'preset de PNJ inconnu', aucun: 'aucun preset de PNJ choisi' },
   objets: { de: 'd\'objet', nom: 'l\'objet', inconnu: 'objet inconnu', aucun: 'aucun objet choisi' },
   etats: { de: 'd\'état de campagne', nom: 'l\'état de campagne', inconnu: 'état de campagne non déclaré', aucun: 'aucun état de campagne choisi' },
+  ambitions: { de: 'd\'Ambition', nom: 'l\'Ambition', inconnu: 'Ambition inconnue', aucun: 'aucune Ambition choisie' },
   documents: { de: 'de document', nom: 'le document', inconnu: 'document inconnu', aucun: 'aucun document choisi' },
 };
 
@@ -55,6 +56,7 @@ export const REFERENCES_NARRATIVES = {
   presetId: 'presetsPnj',
   documentId: 'documents',
   etat: 'etats',
+  ambitionId: 'ambitions',
 } as const satisfies Readonly<Record<string, CleDeRegistreNarratif>>;
 
 /** Registre désigné par une référence narrative. */
