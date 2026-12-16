@@ -21,13 +21,15 @@
 .tableau-colonie .colons .carte { width:100%; min-width:0; }
 .tableau-colonie .champ { display:block; margin-top:12px; }
 .tableau-colonie .champ input { max-width:110px; }
-.etape-comptoir { display:grid; grid-template-columns:minmax(0, 760px); justify-content:center; gap:30px 16px; }
-/* la décision à la largeur de la fenêtre du tour (660), le décor dans le reste */
-.etape-comptoir.au-comptoir { grid-template-columns:minmax(0,1fr) minmax(340px,660px); align-items:start; }
-.decision { display:grid; gap:34px; min-width:0; margin-bottom:24px; }
+/* l'étape : ses décisions d'abord, sur la largeur de la page (la fenêtre du tour y tient ses 960), le décor du comptoir dessous */
+.etape-comptoir { display:grid; grid-template-columns:minmax(0,1fr); gap:30px; margin-bottom:24px; }
+.etape-comptoir > .cadre { grid-row:2; width:100%; max-width:760px; justify-self:center; }
+.decision { display:grid; gap:34px; min-width:0; }
 .decision > .cadre > .fond { min-width:0; overflow-wrap:anywhere; }
-/* l'aide de l'étape en tête de ses décisions, au ras du ruban qui la suit */
-.decision > .glose { margin-bottom:-16px; }
+/* l'aide de l'étape en tête de ses décisions, à un interligne du ruban qui la suit (la fenêtre du tour porte déjà la
+   marge de son ruban) */
+.decision > .glose + .cadre { margin-top:-12px; }
+.decision > .glose + .epreuve-du-groupe { margin-top:-34px; }
 .decision [data-zone="fenetre.gestes"] { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .decision .plaque, .choix-du-groupe .plaque { height:auto; max-width:100%; }
 .decision .plaque > div, .choix-du-groupe .plaque > div { min-height:32px; white-space:normal; }
@@ -38,10 +40,6 @@
 @media (min-width:821px) {
   .escale .itineraire summary { display:none; }
   .escale .itineraire::details-content { content-visibility:visible; }
-}
-@media (max-width:1023px) {
-  .etape-comptoir.au-comptoir { grid-template-columns:minmax(0,1fr); }
-  .etape-comptoir.au-comptoir .decision { grid-row:1; margin:0; }
 }
 @media (max-width:820px) {
   .escale > .cadre:last-child { grid-row:1; }

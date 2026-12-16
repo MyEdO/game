@@ -10,7 +10,7 @@ import { zonesDesSauvegardes, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { bouton } from '../kit/elements';
-import { enTeteDuComptoir, outilsDuComptoir, tableauDuComptoir } from '../kit/comptoir';
+import { enTeteDuComptoir, optionsDuComptoir, tableauDuComptoir } from '../kit/comptoir';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { dessinsDeLaPage } from './page';
 import { monterLaGestion } from './pageDeGestion';
@@ -56,10 +56,10 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   const tableau = document.createElement('section');
   tableau.className = 'tableau-colonie';
   racine.prepend(barre, tableau);
-  const menu = bouton(commande('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), dessins, 'petite');
+  const sauvegardes = commande('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true });
+  const racineDeLaVue = racine.querySelector<HTMLElement>('.vue')!;
 
   function rendre() {
-    racine.querySelector(':scope > .outils-colonie')?.remove();
     const etat = o.partie.etat();
     const { objectif, aide, issue, commandes } = config.cycle(o);
     const fin = issue === 'defaite';
@@ -68,20 +68,25 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const vueDuJeu = jouer && page === 'jeu' && fondee && !fin;
     const sauve = page === 'sauvegardes';
     const accueil = !fondee || page === 'nouvelle';
-    barre.innerHTML = sauve ? '' : enTeteDuComptoir({
-      titre: config.titre, menu, fondee, accueil, journal: page === 'journal', objectif,
-      regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
-    }, dessins);
+    // Un écran plein couvre l'en-tête : son menu de la partie porte alors les pages du comptoir.
+    const enTete = (etape: boolean) => {
+      barre.innerHTML = sauve || (etape && racineDeLaVue.querySelector('.ecran-plein')) ? '' : enTeteDuComptoir({
+        titre: config.titre, menu: bouton(sauvegardes, dessins), fondee, accueil, journal: page === 'journal', objectif, etape,
+        regles: COEURS_DE_REGLES.map((valeur) => ({ valeur, presse: valeur === coeur })),
+      }, dessins);
+    };
     if (sauve || vueDuJeu) tableau.replaceChildren();
     tableau.hidden = sauve || vueDuJeu;
+    if (!vueDuJeu) enTete(false);
     if (sauve) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
     if (vueDuJeu) {
       const { lieu, zones, disposition } = vue(o, panneau, () => null);
-      racine.querySelector('.vue')!.insertAdjacentHTML('afterend', outilsDuComptoir());
       const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [] };
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
-      return lieu ? afficher({ type: 'lieu', zones: contenu, colonie: fond, consigne: { objectif, aide }, refus })
-        : afficher({ type: 'panneau', disposition, zones: contenu, refus, etape: { fond, aide } });
+      const menu = { menu: sauvegardes, options: optionsDuComptoir(true) };
+      if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus });
+      else afficher({ type: 'panneau', ...menu, disposition, zones: contenu, refus, etape: { fond, aide } });
+      return enTete(true);
     }
     const { zones } = vue(o, panneau, () => null, true);
     afficher({ type: 'repos', refus: null });
@@ -156,11 +161,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   }
 
   racine.addEventListener('click', (e) => {
-    const el = (e.target as Element).closest<HTMLElement>('[data-colonie],[data-commande],[data-batiment],[data-lieu-cotier]');
+    const el = (e.target as Element).closest<HTMLElement>('[data-colonie],.navigation-colonie [data-a="onglet"],[data-commande],[data-batiment],[data-lieu-cotier]');
     if (!el || el.matches(':disabled')) return;
     const saisie = tableau.querySelector<HTMLInputElement>('[data-graine]');
     if (saisie?.validity.valid) depart = saisie.valueAsNumber;
-    const { colonie, commande, lieuCotier, batiment: id } = el.dataset;
+    const { colonie = el.dataset.k, commande, lieuCotier, batiment: id } = el.dataset;
     tenter(() => {
       if (commande) {
         const c = config.cycle(o).commandes.find((x) => x.id === commande);

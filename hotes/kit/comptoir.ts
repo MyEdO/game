@@ -6,7 +6,7 @@ import { menuDePartie } from './menuDePartie';
 import { champ } from './saisies';
 import { type DessinsDeLHote, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
 import { cartouche, choixDesRegles } from './figures';
-import { cadre, esc, plaque } from './kit';
+import { cadre, esc, onglets, plaque } from './kit';
 import { glose, ligne, rubrique } from './textes';
 
 const lien = (id: string, nom: string, actif = false) => plaque(esc(nom), `data-colonie="${esc(id)}" aria-pressed="${actif}"`, { taille: 'petite', armee: actif });
@@ -20,20 +20,28 @@ interface Entete {
   accueil: boolean;
   journal: boolean;
   objectif: string;
+  /** L'écran sert une étape du jeu : les pages du comptoir à consulter, en onglets au-dessus du cartouche. */
+  etape: boolean;
   /** Les cœurs de règles offerts à la partie neuve, le choisi pressé (`choixDesRegles`). MyEdO/game#7000 */
   regles: readonly { valeur: string; presse: boolean }[];
 }
 
-/** L'en-tête du comptoir : le menu de la partie, puis le cartouche de titre du kit, son nom, ce que l'écran sert en
- *  sous-titre (la fondation, le journal ou l'objectif) et, pendant la fondation, le choix des règles à son bout. */
-export function enTeteDuComptoir({ titre, menu, fondee, accueil, journal, objectif, regles }: Entete, dessins: DessinsDeLHote) {
-  const options = fondee && !accueil ? menu + lien('nouvelle', 'Recommencer…') : '';
+/** Les pages du comptoir que le joueur consulte. */
+const PAGES: [string, string][] = [['colonie', 'Colonie'], ['carte', 'Carte'], ['journal', 'Journal']];
+
+/** Ce que le menu de la partie offre au comptoir après ses sauvegardes : recommencer et, sur un écran plein qui couvre
+ *  l'en-tête (`pages`), les pages à consulter. */
+export const optionsDuComptoir = (pages: boolean) => lien('nouvelle', 'Recommencer…') + (pages ? PAGES.map(([id, nom]) => lien(id, nom)).join('') : '');
+
+/** L'en-tête du comptoir : le menu de la partie, les pages à consulter pendant une étape (`onglets`), puis le cartouche
+ *  de titre du kit, son nom, ce que l'écran sert en sous-titre (la fondation, le journal ou l'objectif) et, pendant la
+ *  fondation, le choix des règles à son bout. */
+export function enTeteDuComptoir({ titre, menu, fondee, accueil, journal, objectif, etape, regles }: Entete, dessins: DessinsDeLHote) {
+  const options = fondee && !accueil ? menu + optionsDuComptoir(false) : '';
   const fin = accueil ? choixDesRegles({ libelle: 'Règles', valeurs: regles.map((r) => ({ libelle: esc(r.valeur), presse: r.presse, refus: null, attrs: `data-colonie="coeur" data-coeur="${esc(r.valeur)}" aria-pressed="${r.presse}"` })) }) : '';
-  return menuDePartie(options, dessins)
+  return menuDePartie(options, dessins) + (etape ? onglets(PAGES, '') : '')
     + cartouche({ icone: dessins.icone('scenario/port'), nom: esc(titre), sous: esc(accueil ? 'Fondation de la colonie' : journal ? 'Journal' : objectif), taille: 'titre', cle: 'titre', fin });
 }
-
-export const outilsDuComptoir = () => `<div class="outils-colonie">${lien('colonie', 'Colonie')}${lien('carte', 'Carte')}${lien('journal', 'Journal')}</div>`;
 
 interface Action { choix?: { activite: string; membre: string }; id: string; titre: string; destination?: string; refus: string | null }
 interface Tableau {
@@ -93,7 +101,7 @@ export function tableauDuComptoir({
   const paysage = surPlace
     ? `<details class="itineraire"><summary>Consulter la carte</summary>${dessin}</details>`
     : dessin + glose({ texte: legende });
-  const contenu = page === 'journal' ? cadre(lien('jeu', 'Retour à la partie') + (dessinerLesElements(lignes, dessins) || glose({ texte: 'Aucun événement consigné.' })), { ruban: 'Journal', fond: 'parchemin' })
+  const contenu = page === 'journal' ? cadre('<div class="gestes">' + lien('jeu', 'Retour à la partie') + '</div>' + (dessinerLesElements(lignes, dessins) || glose({ texte: 'Aucun événement consigné.' })), { ruban: 'Journal', fond: 'parchemin' })
     : `<div class="paysage-colonie${surPlace ? ' escale' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte de la côte' : 'La colonie', fond: 'bois' })}
       ${cadre(texte + graineDuDepart + '<div class="gestes">' + boutons + '</div>' + detail, { ruban: esc(lieu?.nom ?? nom), fond: 'parchemin' })}</div>`;
   const cartes = heros.map((h) => carteDeLEntite({
@@ -111,5 +119,5 @@ export function etapeDuComptoir(panneaux: string, heros: Entite[], dessins: Dess
   }) : '';
   const main = heros.length ? cadre(`<div data-zone="groupe.heros" class="cartes-du-groupe">${heros.map((h) =>
     carteDeLEntite(h, dessins)).join('')}</div>`, { ruban: 'La compagnie', fond: 'bois' }) : '';
-  return `<div class="etape-comptoir${fond ? ' au-comptoir' : ''}">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${panneaux}</div></div>${main}`;
+  return `<div class="etape-comptoir">${decor}<div class="decision">${aide ? glose({ texte: esc(aide) }) : ''}${panneaux}</div></div>${main}`;
 }
