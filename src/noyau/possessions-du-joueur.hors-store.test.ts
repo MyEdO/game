@@ -64,7 +64,7 @@ const VERBES = Object.keys(CIBLE_DE_BRUNA) as VerbeDuProprietaire[];
 const surAldo = (verbe: VerbeDuProprietaire): string | undefined => (CIBLE_DE_BRUNA[verbe] === BRUNA.id ? ALDO.id : undefined);
 
 /** L'état sans journal ni bannière de refus : ce qu'un geste refusé ne doit pas changer. */
-const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, refus: undefined });
+const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined, faitsDuTour: undefined, refus: undefined });
 const intention = (verbe: string, args: unknown[], siege?: number): Intention => ({ type: verbe, args, ...(siege === undefined ? {} : { siege }) }) as unknown as Intention;
 
 /** Chaque régime : la session et le siège de Bruna. */

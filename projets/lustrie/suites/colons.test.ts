@@ -3,9 +3,15 @@ import { projeterLesEtats } from '../../../src/engine/conditions';
 import { describe, expect, it } from 'vitest';
 import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
-import { carriereSousLEdition, lancementDuProjet, parserSousCatalogue, placeServiceSchema } from '../../../src/noyau';
+import {
+  carriereSousLEdition,
+  lancementDuProjet,
+  parserSousCatalogue,
+  placeServiceSchema,
+  paquetDuJeu,
+} from '../../../src/noyau';
 import { colons, recrues } from '../colons';
-import { carteDeLustrie, COLONIE, RELAIS_DU_COMPTOIR, scenesDeLustrie } from '../cote';
+import { COLONIE, COTE, RELAIS_DU_COMPTOIR } from '../cote';
 import { cycle } from '../cycle';
 import { JEU } from '../partie';
 
@@ -13,8 +19,8 @@ function auComptoir(etat: 'complet' | 'vacant' | 'mort' | 'sans-relais' | 'derou
   const o = { ...ouvrirAuGroupe(entreesDuJeu(7, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
   const { catalogue, forgerUnId } = o.partie.etat();
   const groupe = colons(o.partie, forgerUnId, catalogue, 7);
-  const worldMap = carteDeLustrie(catalogue);
-  const lieu = worldMap.places.find((l) => l.id === COLONIE)!;
+  const { worldMap, scenes } = paquetDuJeu(COTE);
+  const lieu = worldMap!.places.find((l) => l.id === COLONIE)!;
   if (etat !== 'sans-relais' && etat !== 'deroute') {
     const lu = parserSousCatalogue(placeServiceSchema, { id: 'relais', kind: { id: RELAIS_DU_COMPTOIR }, niveau: 1 }, catalogue);
     if (!lu.success) throw lu.error;
@@ -25,7 +31,6 @@ function auComptoir(etat: 'complet' | 'vacant' | 'mort' | 'sans-relais' | 'derou
   if (etat === 'deroute') for (const h of groupe) h.dead = true;
   if (etat === 'mort') groupe[1].dead = true;
   if (etat === 'vacant' || etat === 'sans-relais') groupe.splice(1, 1);
-  const scenes = scenesDeLustrie(worldMap, catalogue);
   const lancement = lancementDuProjet({ worldMap, scenes }, groupe, lieu.scene.id, null);
   const r = jouerLeResultat(o, o.partie.lancer(lancement), null);
   expect(r.resultats.filter((x) => x.refus)).toEqual([]);

@@ -279,6 +279,7 @@ import { nomDe } from '../engine/nom';
 import {
   entreeDeConsequencePerdue,
   entreeDeDonnee,
+  entreeDeGeste,
   entreeDeRefus,
   entreeDeSansObjet,
   ligneDeTexte,
@@ -3147,9 +3148,7 @@ export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undef
 function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
   const p = garanti(get().pendingShoreLeave, String(allow), 'relâche à terre');
   set({ pendingShoreLeave: null });
-  log(get, set, [ligneDeTexte(allow
-    ? t('sv.shoreLeaveGranted')
-    : t('sv.shoreLeaveDenied'))]);
+  log(get, set, [entreeDeGeste(null, { verbe: 'accorderLaRelache', accordee: allow })]);
   // Désertion à la relâche ACCORDÉE (MDG 14 l.192-202) : dé de MONDE par `openWorldTest`, cible = le
   // seuil de la bande de Moral. Il ne décide pas des départs : l'applier `merDesertion` les tire, un
   // d100 par marin (#1508). Son verdict ne dit donc que la comparaison du dé au seuil.
@@ -3680,7 +3679,7 @@ export const TABLES = {
     'merPiratesTribut': (get, set, step) => {
       const j: EntreeDuJournal[] = [];
       if (step.chosen === 'refuser') {
-        j.push(ligneDeTexte(t('sv.tributeRefused')));
+        j.push(entreeDeGeste(null, { verbe: 'refuserLeTribut' }));
         startChaseBoarding(get, set);
       } else {
         j.push(...applyVesselCrewLoss(get, set, 1, (postes) => indiceDeMembreDuBord(battleRng(), postes), 'tribut').applique);

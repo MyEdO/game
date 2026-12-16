@@ -6,9 +6,9 @@ import { fenetreADessiner } from '../../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
 import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
-import { escaleEnVue, fenetreDuJeu, lancementDuProjet } from '../../../src/noyau';
+import { escaleEnVue, fenetreDuJeu, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
 import { colons } from '../colons';
-import { carteDeLustrie, scenesDeLustrie } from '../cote';
+import { COTE } from '../cote';
 import { JEU } from '../partie';
 
 it('à Swamp Town les devis du port suivent la pose, les salariés et les réserves de la cogue', () => {
@@ -19,9 +19,8 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
   const service = (id: string) => zones()['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === 'escale/' + id)!;
   try {
     const { catalogue, forgerUnId } = etat();
-    const worldMap = carteDeLustrie(catalogue);
-    const scenes = scenesDeLustrie(worldMap, catalogue);
-    const lieu = worldMap.places.find((x) => x.id === 'swamp-town')!;
+    const { worldMap, scenes } = paquetDuJeu(COTE);
+    const lieu = worldMap!.places.find((x) => x.id === 'swamp-town')!;
     const depart = lancementDuProjet({ worldMap, scenes }, colons(o.partie, forgerUnId, catalogue, 3), lieu.scene.id, null);
     jouerLeResultat(o, o.partie.lancer({
       ...depart, bourse: { gold: 100, silver: 0, brass: 0 },

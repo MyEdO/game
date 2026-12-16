@@ -771,7 +771,7 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
 
   it('le départ nomme son mode et dit le jour d’arrivée attendu par le formateur de date de l’en-tête, sans redire l’ordre (MyEdO/game#5894)', () => {
     const arrivee = 4 * 1440 + 480;
-    const phrase = redigerLEntree(tour({ numero: 10, genre: 'depart', compagnie: camp, vers: { id: 'k', nom: 'Kemperbad' }, mode: { id: 'barge-fluviale', nom: 'Barge fluviale' }, arrivee }));
+    const phrase = redigerLEntree(tour({ numero: 10, genre: 'depart', compagnie: camp, vers: { id: 'k', nom: 'Kemperbad' }, mode: { id: 'barge-fluviale', nom: 'Barge fluviale' }, arrivee, origine: 0 }));
     expect(phrase).toBe(`Couronne rouge de Grünburg se met en route (barge fluviale) ; arrivée attendue le ${jourImperial(toDate(arrivee))}.`);
     expect(phrase).toMatch(/attendue le \d+ \S+ \d+ CI\.$/);
   });
@@ -794,8 +794,8 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const camps = [[{ id: 'l', nom: 'Les Loups' }], [{ id: 'u', nom: 'Les Ours' }]] as const;
     const minute = 2 * 1440 + 300;
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps }))).toBe(`Sur la route d’Altdorf à Onling, le ${jourImperial(toDate(minute))}, Les Loups rencontre Les Ours.`);
-    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0] }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0], origine: 0 }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
   });
 });
 

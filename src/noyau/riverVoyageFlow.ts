@@ -51,12 +51,11 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
 import { partyCargoTotalEnc, nomDuNavire } from './carriers';
-import { possesses, refusPersonneNePeutTenter } from '../engine/skills';
+import { possesses, refusPersonneNePeutTenter, testValue, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { rollTest, ECHEC_SANS_JET } from '../engine/tests';
 import { hasCondition, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
-import { testValue, type TestDesigne, type VoieDuTest } from '../engine/skills';
 import { deMonde, tirer, type RNG } from '../engine/dice';
 import { strandingPenaltyLine } from '../engine/seaPerils';
 import { effectiveChar } from '../engine/characteristics';
@@ -90,7 +89,7 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
-import { campDuJet, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { campDuJet, entreeDeGeste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (l.107-117) — ids STABLES de
@@ -448,7 +447,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
  *  reste possiblement INFLUENÇABLE (#270, `applyBoatCritical`) même sans barreur (l'esquive porte sur la
  *  victime exposée, pas sur le pilote). */
 function applyBoatCriticalNoPilot(get: Get, set: Set, coque: Combatant, tell: (l: EntreeDuJournal[]) => void): BuiltCascadeStep[] {
-  tell([ligneDeTexte(t('fleuve.greementSansBarreur'))]);
+  tell([entreeDeRefus(refusPersonneNePeutTenter(barreDuJour(get).test))]);
   const insert = applyBoatCritical(get, set, coque, 'greement', tell, battleRng(), 'river-rigging-nopilot');
   tell(perdreLeControle(get, set));
   return insert;
@@ -691,7 +690,7 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, 
       const detect = pilot ? rollTest({ porteur: pilot.id, teste: AGILITE }, testValue(pilot, AGILITE, undefined, catalogue), difficulte, rng) : null;
       j.push(pilot && detect
         ? { sorte: 'jet', camp: campDuJet(nomDe(pilot), { teste: AGILITE, difficulte, precision: { libelle: dataLabel(peril.label) } }, detect), reussi: detect.success, contexte: { id: 'detection' } }
-        : ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label })));
+        : entreeDeRefus(refusPersonneNePeutTenter(AGILITE)));
       if (!detect?.success) {
         const impact = resolveRiverImpact(peril.onHit, rng);
         damageHull(impact.hullDamage);
@@ -887,7 +886,7 @@ const APPLIERS = {
   fleuveGreement: (get, set, step) => {
     if (!step.result) return;
     if (step.result.success) return;
-    const j: EntreeDuJournal[] = [ligneDeTexte(t('fleuve.critiqueAuGreement'), { ton: 'echec' })];
+    const j: EntreeDuJournal[] = [];
     const insert = applyBoatCritical(get, set, get().travelPlan!.vehicle!, 'greement', (l) => j.push(...l), battleRng(), step.id);
     j.push(...perdreLeControle(get, set));
     patchDay(get, set, { forceDrift: true });
@@ -962,7 +961,7 @@ const APPLIERS = {
     if (step.chosen === 'forcer') {
       return { applique: damageVesselHull(get, set, coque, peril.obstacle.ramDamage, { label: peril.label }) };
     }
-    if (!peril.clear) return { applique: [ligneDeTexte(t('fleuve.deblaySimple', { peril: peril.label }))] };
+    if (!peril.clear) return { applique: [entreeDeGeste(null, { verbe: 'deblayer', obstacle: { category: 'riverPerils', id: peril.id } })] };
     const c = rollBarrageClearing(peril.clear, battleRng());
     const workDay = baseHoursPerDay(get().worldMap as WorldMap);
     const factor = workDay > 0 ? Math.max(0, 1 - c.hours / workDay) : 1;
@@ -999,7 +998,7 @@ const APPLIERS = {
     const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!step.result || !peril?.onHit) return;
     if (step.result.success) return;
-    const j: EntreeDuJournal[] = [ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label }), { ton: 'echec' })];
+    const j: EntreeDuJournal[] = [];
     const rng = battleRng();
     const impact = resolveRiverImpact(peril.onHit, rng);
     const plan = get().travelPlan!;

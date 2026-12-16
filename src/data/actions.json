@@ -128,6 +128,22 @@
     "rendu": null
   },
   {
+    "id": "liberation-de-l-arme",
+    "type": "actions",
+    "label": "Relâcher l’entrave",
+    "icon": "action/se-liberer",
+    "surface": "deduite-du-set",
+    "gate": "arme-qui-entrave",
+    "run": "mettreFinALEntrave",
+    "candidates": "armes-qui-entravent",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "immobilisante",
+      "type": "quality"
+    },
+    "rendu": null
+  },
+  {
     "id": "munition",
     "type": "actions",
     "label": "Choisir la munition",

@@ -68,9 +68,13 @@ describe('l’embuscade d’une route fluviale (MyEdO/game#6461)', () => {
     const save = sauver(monde, DATE);
     monde.partie.fermer();
     const tour = save.data.tourDeCampagne!;
+    const designe = (id: string) => ({ id, nom: id });
+    const fait = save.data.lignesAuJournal;
     const enRoute = { ...save, data: { ...save.data,
       compagnies: save.data.compagnies.map((c) => (c.id === patrouille || c.id === pirates ? { ...c, position: null } : c)),
-      tourDeCampagne: { ...tour, rencontres: [{ route: route.id, minute: 60, camps: [[patrouille], [pirates]] as [string[], string[]] }] } } };
+      lignesAuJournal: fait + 1,
+      faitsDuTour: [...save.data.faitsDuTour, { rang: fait, fait: { numero: tour.numero, genre: 'rencontre' as const, route: [designe(route.a.id), designe(route.b.id)] as const, minute: 60, camps: [[designe(patrouille)], [designe(pirates)]] as const } }],
+      tourDeCampagne: { ...tour, rencontres: [{ route: route.id, minute: 60, camps: [[patrouille], [pirates]] as [string[], string[]], fait }] } } };
     const o = recharger(enRoute);
     const d = ouvrirLaRencontre(o, contenu);
     try {

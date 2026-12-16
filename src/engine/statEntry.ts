@@ -18,6 +18,8 @@ import { lirePlage, type ParLocalisation, type Plage } from './classementDeTrait
 import type { WeaponLoadState } from './weaponLoad';
 import type { FormuleSansTirage } from './ops';
 import { estObjet } from '../lib/objet.mjs';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export interface StatEntry {
   /** Nom canonique (base), sans compte/bonus/indice/parenthèse : « Tentacules », « Arme »,
@@ -219,13 +221,16 @@ export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeT
 
 /**
  * Résolution d'une pose tirée en instance de jeu : la provenance de livre (`source`, `alsoIn`, `maison`)
- * reste à la donnée, aux Traits conférés comme au Trait ; `src` est la provenance d'un Trait ACCORDÉ. PURE.
+ * reste à la donnée, aux Traits conférés comme au Trait ; `src` est la provenance d'un Trait ACCORDÉ ; un Indice absent
+ * prend le défaut de la def sous `cat` (`indice.defaut`). MDG 16 l.9-13
  */
-export function resoudreTrait(pose: PoseTiree, { src }: { src?: EffectSource } = {}): TraitInstance {
+export function resoudreTrait(pose: PoseTiree, { src }: { src?: EffectSource } = {}, cat: Catalogue = catalogueDuProcessus()): TraitInstance {
   const { source: _source, alsoIn: _alsoIn, maison: _maison, confere, ...jeu } = pose;
+  const defaut = jeu.value === undefined && !jeu.parLocalisation ? entreeDe('traits', jeu.id, cat)?.indice?.defaut : undefined;
   return {
     ...jeu,
-    ...(confere ? { confere: confere.map((c) => resoudreTrait(c)) } : {}),
+    ...(defaut === undefined ? {} : { value: defaut }), // MDG 16 l.11
+    ...(confere ? { confere: confere.map((c) => resoudreTrait(c, {}, cat)) } : {}),
     ...(src ? { src } : {}),
   };
 }

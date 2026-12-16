@@ -1,6 +1,7 @@
 /**
  * `OP_DEFS` (`grammaire/mecanique.ts`) — payload strict par op, refus au site.
  */
+import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { elanFixe } from '../../../engine/elan.testkit';
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -20,7 +21,7 @@ import {
   SELF_REF,
   type GameOp,
 } from '../../../engine/ops';
-import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../engine/flowCore';
+import { ARG_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
 import { desDuTest } from '../../../engine/dice.testkit';
@@ -30,6 +31,10 @@ import type { Catalogue } from '../catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueAvec, sourceDuCoeur } from '../../catalogueAvec.testkit';
+import type { LivreDeTest } from '../catalogue/catalogueDeTest.testkit';
+import { qualityRefSchema, traitInstanceSchema } from './reference';
+import { resoudreTrait } from '../../../engine/statEntry';
 
 /** Une op que seule la famille de scène admet (#5663). */
 const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op);
@@ -238,25 +243,28 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(JSON.stringify(res.error!.issues)).toMatch(/die/);
   });
 
-  /** `withArg` (`noyau/triggeredEffects`) écarte l'op dont l'instance n'a pas le paramètre : seul un champ
-   *  REQUIS peut porter un gabarit, faute de quoi l'op entière tomberait pour un champ facultatif (#3060). */
-  it('un champ d’op qui admet un gabarit d’instance (`$arg`, `$indice`) est requis', () => {
+  /** `withArg` (`noyau/triggeredEffects`) écarte l'op dont l'instance n'a pas le paramètre (#3060) : un champ qui admet
+   *  `$arg` est requis ; un champ qui admet `$indice` peut être facultatif, parce que le chargement refuse l'instance d'une
+   *  def à `$indice` sans Indice (bloc « Une instance d’une def à Indice »). Angle mort : un scénario de test écrit en TS
+   *  (`src/scenes/test-scenarios/*.ts`) ne passe pas par ce chargement. MyEdO/game#6968 */
+  it('un champ d’op qui admet `$arg` est requis ; un champ qui admet `$indice` peut être facultatif', () => {
     const porteurs: string[] = [];
     for (const [op, def] of Object.entries(OP_DEFS)) {
       const shape = (def as { shape?: Record<string, z.ZodType> }).shape ?? {};
       for (const [champ, schema] of Object.entries(shape)) {
-        const formeReservee = [
+        const admet = (gabarit: string) => [
           (id: string) => id,
           (id: string) => ({ id }),
         ].some((forme) =>
-          [ARG_TEMPLATE, INDICE_TEMPLATE].some((g) => parserSousCatalogue(schema, forme(g), catalogueDuProcessus()).success) &&
+          parserSousCatalogue(schema, forme(gabarit), catalogueDuProcessus()).success &&
           !parserSousCatalogue(schema, forme('$non-reserve'), catalogueDuProcessus()).success);
-        if (!formeReservee) continue;
+        const arg = admet(ARG_TEMPLATE);
+        if (!arg && !admet(INDICE_TEMPLATE)) continue;
         porteurs.push(`${op}.${champ}`);
-        expect(schema.safeParse(undefined).success, `${op}.${champ}`).toBe(false);
+        if (arg) expect(schema.safeParse(undefined).success, `${op}.${champ}`).toBe(false);
       }
     }
-    expect(porteurs).toEqual(expect.arrayContaining(['exposeDisease.disease', 'topUpAdvantage.amount']));
+    expect(porteurs).toEqual(expect.arrayContaining(['exposeDisease.disease', 'topUpAdvantage.amount', 'condition.escapeStrength']));
   });
 
   it('valeur RÉSERVÉE au même nœud que la feuille : acceptée sur SON champ seul, et le refus garde le message nommé d’`idDe`', () => {
@@ -345,5 +353,48 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
         expect(defDe(horsForme?.noeud)?.type, op).toBe('never');
       }
     }
+  });
+});
+
+describe('Une instance d’une def à Indice porte sa valeur, ou le défaut de la def (MDG 16 l.9-13 ; MyEdO/game#6968)', () => {
+  const QUALITE = 'qualite-a-indice-de-fixture';
+  const TRAIT = 'trait-a-indice-de-fixture';
+  const TRAIT_A_DEFAUT = 'trait-a-indice-par-defaut-de-fixture';
+  const source = sourceDuCoeur('4e');
+  const empetrer = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength: INDICE_TEMPLATE }] } } }];
+  const relever = [{ trigger: 'onTurnStart', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'topUpAdvantage', amount: INDICE_TEMPLATE }] } } }];
+  const qualite = (id: string, champs: object) => ({ id, type: 'qualities', label: id, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source, effects: empetrer, ...champs });
+  const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, desc: 'Trait de fixture.', source, effects: relever, rendu: null, ...champs });
+  const CAT = catalogueAvec({
+    'qualities.json': [qualite(QUALITE, { indice: { label: 'Force' } })],
+    'traits.json': [trait(TRAIT, { indice: { label: 'Indice' } }), trait(TRAIT_A_DEFAUT, { indice: { label: 'Indice', defaut: 1 } })],
+  } as unknown as Omit<LivreDeTest, 'regles'>);
+  const refus = (schema: z.ZodType, v: unknown) => parserSousCatalogue(schema, v, CAT).error?.issues.map((i) => i.message) ?? [];
+
+  it('la def dont un effet lit `$indice` déclare son Indice', () => {
+    expect({
+      qualite: validateDataset('qualities.json', [qualite('qualite-sans-indice-de-fixture', {})], CAT),
+      trait: validateDataset('traits.json', [trait('trait-sans-indice-de-fixture', {})], CAT),
+    }).toEqual({
+      qualite: expect.stringContaining('un effet lit l’Indice de l’instance ($indice) ; la Qualité déclare son « indice »'),
+      trait: expect.stringContaining('un effet lit l’Indice de l’instance ($indice) ; le Trait déclare son « indice »'),
+    });
+  });
+  it('l’instance d’une def à Indice sans défaut porte sa valeur ; celle d’une def à défaut le reçoit à la résolution', () => {
+    expect({
+      qualiteNue: refus(qualityRefSchema, { id: QUALITE }),
+      qualite: refus(qualityRefSchema, { id: QUALITE, value: 40 }),
+      traitNu: refus(traitInstanceSchema, { id: TRAIT }),
+      trait: refus(traitInstanceSchema, { id: TRAIT, value: 2 }),
+      defautNu: refus(traitInstanceSchema, { id: TRAIT_A_DEFAUT }),
+      resolu: [resoudreTrait({ id: TRAIT_A_DEFAUT }, {}, CAT).value, resoudreTrait({ id: TRAIT_A_DEFAUT, value: 3 }, {}, CAT).value],
+    }).toEqual({
+      qualiteNue: [`Qualité « ${QUALITE} » : elle déclare un Indice ; sa référence porte sa valeur.`],
+      qualite: [],
+      traitNu: [`Trait « ${TRAIT} » : un effet lit son Indice, sans valeur par défaut ; la pose porte sa valeur.`],
+      trait: [],
+      defautNu: [],
+      resolu: [1, 3],
+    });
   });
 });

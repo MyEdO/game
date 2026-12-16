@@ -33,7 +33,7 @@ const RAPIDE = 'qualite-rapide-de-fixture';
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat });
 const CAT = catalogueAvec({
   'talents.json': [talent(REFLEXES, { deuxJets: ['initiative'] }), talent(RIPOSTE, { counterOnDefenseWin: true })],
-  'qualities.json': [{ id: RAPIDE, type: 'qualities', label: RAPIDE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('5e'), capabilities: { bonusDInitiative: 2 } }],
+  'qualities.json': [{ id: RAPIDE, type: 'qualities', label: RAPIDE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('5e'), passive: [{ op: 'weaponRollMod', phase: 'initiative', flatMod: 2 }] }],
 } as never, { regles: SANS_DEROUTE, coeur: '5e' }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 
 let banc: Banc;

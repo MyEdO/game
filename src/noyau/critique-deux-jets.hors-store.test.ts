@@ -1,0 +1,123 @@
+/**
+ * La sévérité d'une Blessure critique tirée deux fois passe par la porte de garde (`gardeDeDeuxJets`) : au choix du
+ * porteur (Frappe blessante variante AA, Bénédiction de Sauvagerie), imposée au plus bas (Inoffensive 5e), un seul jet
+ * quand les deux se cumulent. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 ; CRB 024 l.54 ; #6968
+ *
+ * Talent et qualité DÉCLARÉS par la suite ; la fidélité des entrées du catalogue se sonde au rendu.
+ */
+import { describe, it, expect, afterEach } from 'vitest';
+import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { draineEtapes, draineEtLit } from './cascade.testkit';
+import { battleRng, poserBattleRng } from './battleRng';
+import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
+import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/scene';
+import { applyAttackResult } from './combatFlow';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { DEUX_JETS, stepDetail, type TableSpec } from './rollSeam';
+import { t } from '../i18n';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import type { BattleState } from './etat';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { AttackResult } from '../engine/combat';
+import type { Combatant, Weapon } from '../engine/types';
+
+const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
+const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
+const livre = {
+  'talents.json': [{ id: AU_CHOIX, type: 'talents', label: AU_CHOIX, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat: { deuxJets: ['critique'] } }],
+  'qualities.json': [{
+    id: AU_PLUS_BAS, type: 'qualities', label: AU_PLUS_BAS, polarite: 'defaut', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('4e'),
+    variants: [{ when: { coeur: '5e' }, source: sourceDuCoeur('5e'), capabilities: { critiqueAuPlusBas: true } }],
+  }],
+} as never; // ids de fixture hors de l'index des ids (`catalogueAvec`)
+const CAT_5E = catalogueAvec(livre, { regles: SANS_DEROUTE, coeur: '5e' });
+const CAT_4E = catalogueAvec(livre, { regles: SANS_DEROUTE, coeur: '4e' });
+const CAT_AA = catalogueAvec(livre, { regles: { ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }, coeur: '5e' });
+
+const rngAvant = battleRng();
+afterEach(() => poserBattleRng(rngAvant));
+
+const arme = (qualites: string[]): Weapon =>
+  ({ uid: 'lame', label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: qualites.map((id) => ({ id })), hands: 1 }) as Weapon;
+
+/** Une touche critique au Corps, Localisation figée. */
+const coupCritique: AttackResult = {
+  hit: true, attackerRoll: 44, netSL: 4, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 2,
+  critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+};
+
+/** L'attaquant `a` (ses `talents`) frappe la cible sans armure `c` de l'arme `qualites`, sous les d100 `faces` puis 50. */
+function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]; benit?: boolean }, faces: readonly number[]): Banc {
+  const banc = ouvrirLeBanc({ catalogue: cat });
+  const a = combattantDeTest({ id: 'a', kind: 'ennemi', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
+  const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
+  if (opts.benit) applyOps(a, [{ op: 'critTwice' }], { auteurId: a.id, idNeuf: idsDeTest, rng: battleRng(), caster: a, label: 'Bénédiction', defaultDurationRounds: 6, catalogue: cat });
+  const battle = {
+    combatants: [a, c], order: ['a', 'c'], baseOrder: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+    movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  } as unknown as BattleState;
+  banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [], pendingCascade: null, suspendedCascades: [] });
+  poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
+  applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), coupCritique);
+  return banc;
+}
+
+const etapes = (banc: Banc) => banc.getState().pendingCascade?.participants ?? [];
+const genres = (banc: Banc) => etapes(banc).map((e) => e.kind);
+
+describe('Sévérité au choix du porteur : une étape de garde, le meilleur par défaut (LDB 41 l.170 ; AA 13 l.57)', () => {
+  it('le talent `deuxJets: [critique]` : deux jets tirés par la porte, offerts à l’attaquant, le plus haut par défaut, rien de tranché', () => {
+    const banc = frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]);
+    const [garde] = etapes(banc);
+    expect({ genre: garde.kind, porteur: garde.actorId, jets: garde.deuxJets?.jets.map((j) => j.roll), options: garde.options?.map((o) => o.key), defaut: garde.defaultChoice, tranche: garde.chosen })
+      .toEqual({ genre: DEUX_JETS, porteur: 'a', jets: [30, 70], options: ['0', '1'], defaut: '1', tranche: undefined });
+  });
+
+  it('l’attaquant qui garde le plus bas : l’étape de Blessure critique arrive tirée à ce jet', () => {
+    const banc = frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]);
+    const jouees = draineEtapes(banc.getState, 50, undefined, (e) => (e.kind === DEUX_JETS ? '0' : undefined));
+    expect(jouees.slice(0, 2).map((e) => [e.kind, e.table?.result?.roll])).toEqual([[DEUX_JETS, undefined], ['deviation', 30]]);
+  });
+
+  it('l’op `critTwice` (Bénédiction de Sauvagerie) double la sévérité au choix, comme le talent', () => {
+    const banc = frapper(CAT_4E, { benit: true }, [30, 70]);
+    const [garde] = etapes(banc);
+    expect({ genre: garde.kind, porteur: garde.actorId, defaut: garde.defaultChoice, tranche: garde.chosen })
+      .toEqual({ genre: DEUX_JETS, porteur: 'a', defaut: '1', tranche: undefined });
+  });
+});
+
+describe('Sévérité imposée au plus bas : Inoffensive sous le cœur 5e (CRB 086 l.304)', () => {
+  it('l’étape de garde naît tranchée au plus bas, ses deux dés au journal, l’étape de Blessure critique tirée au plus bas', () => {
+    const banc = frapper(CAT_5E, { qualites: [AU_PLUS_BAS] }, [70, 30]);
+    const [garde] = etapes(banc);
+    expect({ genre: garde.kind, jets: garde.deuxJets?.jets.map((j) => j.roll), tranche: garde.chosen }).toEqual({ genre: DEUX_JETS, jets: [70, 30], tranche: '1' });
+    const lus = draineEtLit(banc.getState, (e) => (e.sorte === 'de' ? `${e.libelle} = ${e.roll}` : ''));
+    const libelle = (cle: 'step.jetGarde' | 'step.jetEcarte') => stepDetail(garde.deuxJets!.etape.label, t(cle));
+    expect([...new Set(lus.filter((l) => l.includes(t('step.jetGarde')) || l.includes(t('step.jetEcarte'))))])
+      .toEqual([`${libelle('step.jetEcarte')} = 70`, `${libelle('step.jetGarde')} = 30`]);
+    const jouees = draineEtapes(frapper(CAT_5E, { qualites: [AU_PLUS_BAS] }, [70, 30]).getState, 50);
+    expect(jouees.slice(0, 2).map((e) => [e.kind, e.table?.result?.roll])).toEqual([[DEUX_JETS, undefined], ['deviation', 30]]);
+  });
+
+  it('la même qualité sous le cœur 4e : un seul jet, sans garde', () => {
+    expect(genres(frapper(CAT_4E, { qualites: [AU_PLUS_BAS] }, [70, 30]))).toEqual(['deviation']);
+  });
+
+  it('au choix et au plus bas se cumulent : ils s’annulent, un seul jet (CRB 024 l.54)', () => {
+    expect(genres(frapper(CAT_5E, { talents: [AU_CHOIX], qualites: [AU_PLUS_BAS] }, [70, 30]))).toEqual(['deviation']);
+  });
+});
+
+describe('Sous les Blessures d’Aux Armes, la sévérité doublée passe aussi par la porte (AA 06 l.556 ; LDB 41 l.170)', () => {
+  it('le porteur au choix : l’étape de garde double la table du cœur ; sans lui, le Critique AA se résout sans étape', () => {
+    const [garde] = etapes(frapper(CAT_AA, { talents: [AU_CHOIX] }, [30, 70]));
+    const [duCoeur] = etapes(frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]));
+    expect({ genre: garde.kind, table: (garde.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: garde.deuxJets?.jets.map((j) => j.roll) })
+      .toEqual({ genre: DEUX_JETS, table: (duCoeur.deuxJets?.etape as TableSpec | undefined)?.table.tableId, jets: [30, 70] });
+    expect(genres(frapper(CAT_AA, {}, [30, 70]))).toEqual([]);
+  });
+});

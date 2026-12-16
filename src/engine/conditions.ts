@@ -271,7 +271,7 @@ function durcirDifficulte(existing: ConditionInstance, difficulte: Difficulty | 
   else delete existing.difficulte;
 }
 
-export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & ConditionLocks & {
+export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThreshold' | 'entangleOnFail' | 'struggleDamage' | 'difficulte' | 'derivedFrom'> & Pick<PionLie, 'armeQuiEntrave'> & ConditionLocks & {
   critiqueId?: string;
   pionDistinct?: true;
   deverrouillerSeulement?: true;
@@ -352,7 +352,7 @@ function poserLesPions(
   c: Combatant, id: string, value: number, sourceId: string | null, pose: PoseDEtat, dureeDeLaPose: DureeDeLaPose | undefined, cat: Catalogue, suites: Applique,
 ): void {
   let duree = dureeDeLInstance(dureeDeLaPose);
-  const { escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom } = pose;
+  const { armeQuiEntrave, escapeStrength, escapeThreshold, entangleOnFail, struggleDamage, difficulte, derivedFrom } = pose;
   // CRB 038 l.111+114+117+155. Un verrou ou une échéance peut n'appartenir qu'aux nouveaux pions.
   const etats = inscriptible(c).conditions;
   const existing = etats.find((x) => x.id === id);
@@ -413,13 +413,13 @@ function poserLesPions(
     const inst = existing ?? etats[etats.length - 1];
     if (!inst.critiquesLies?.includes(pose.critiqueId)) (inst.critiquesLies ??= []).push(pose.critiqueId);
   }
-  if (distinct || (pose.critiqueId && !derivedFrom && !etatNonCumulable(id, cat))) {
+  if (distinct || ((pose.critiqueId || armeQuiEntrave != null) && !derivedFrom && !etatNonCumulable(id, cat))) {
     const inst = existing ?? etats[etats.length - 1];
     const fin = natifs(inst);
     for (let rang = fin - value + 1; rang <= fin; rang++) {
       (inst.pionsLies ??= []).push({ rang, ...(pose.critiqueId && { critiqueId: pose.critiqueId }),
         ...(distinct && pose.lockedUntil && { lockedUntil: pose.lockedUntil }), ...(distinct && pose.unlockBy && { unlockBy: pose.unlockBy, ...(pose.deverrouillerSeulement && { deverrouillerSeulement: true as const }) }), ...(echeance != null && { jusquA: echeance }),
-        ...(rounds != null && { roundsLeft: rounds }) });
+        ...(rounds != null && { roundsLeft: rounds }), ...(armeQuiEntrave != null && { armeQuiEntrave }) });
     }
   }
   if (id === COND.hemorragique || id === COND.inconscient) {
@@ -573,7 +573,7 @@ type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
 
 function protege(p: PionLie, c: Combatant, cat: Catalogue): boolean {
-  return p.jusquA != null || p.roundsLeft != null || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
+  return p.jusquA != null || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
 }
 
 function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue): number {
@@ -622,19 +622,28 @@ function retirerPionsCibles(c: Combatant, inst: ConditionInstance, cible: (p: Pi
   else solderLesCritiques(c, cat);
 }
 
-/** Échéance d'un pion sans raccourcir la durée de ses voisins. CRB 038 l.117+155 */
-function echoirLesPions(c: Combatant, echu: (p: PionLie) => boolean, journal: Applique, cat: Catalogue): void {
+/** Retire de `c` les pions liés que `vise` désigne, sans toucher leurs voisins, chaque retrait dit par son fait.
+ *  CRB 038 l.117+155 ; LDB 62 l.258 ; CRB 086 l.238 */
+export function retirerLesPions(c: Combatant, vise: (p: PionLie) => boolean, journal: Applique, cat: Catalogue): void {
   for (const inst of [...c.conditions]) {
-    const n = inst.pionsLies?.filter(echu).length;
+    const n = inst.pionsLies?.filter(vise).length;
     if (!n) continue;
     journal.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: -n }));
-    retirerPionsCibles(c, inst, echu, journal, cat);
+    retirerPionsCibles(c, inst, vise, journal, cat);
   }
 }
 
+/** L'arme d'uid `uid` tient-elle un pion d'un des `combattants` ? LDB 62 l.258 ; CRB 086 l.238 */
+export function armeTientUnPion(combattants: readonly Combatant[], uid: string): boolean {
+  return combattants.some((c) => c.conditions.some((x) => x.pionsLies?.some((p) => p.armeQuiEntrave === uid)));
+}
+
+/** Un pion lié dont l'échéance d'horloge est atteinte à la minute `a`. */
+export const pionLieEchu = (a: number) => (p: PionLie): boolean => p.jusquA != null && p.jusquA <= a;
+
 /** Retire les pions dont l’échéance individuelle est atteinte à la minute donnée. */
 export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat: Catalogue = catalogueDuProcessus()): void {
-  echoirLesPions(c, (p) => p.jusquA != null && p.jusquA <= a, journal, cat);
+  retirerLesPions(c, pionLieEchu(a), journal, cat);
 }
 
 /** Les pions qu'un retrait peut ôter : les natifs libres (`pionsRetirables`), les natifs verrou compris, ou tous ceux
@@ -828,7 +837,7 @@ export function refusDeReserveDeDetermination(resolve: number): string | undefin
 export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
   const reserve = refusDeReserveDeDetermination(determinationDe(c));
   if (reserve || !conditionId) return reserve;
-  if (!c.conditions.some((x) => x.id === conditionId)) return t('agate.stateNotCarried');
+  if (!c.conditions.some((x) => x.id === conditionId) || !entreeDe('etats', conditionId, cat)) return t('agate.stateNotCarried');
   return raisonRefusDetermination(c, conditionId, cat);
 }
 
@@ -1521,7 +1530,7 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
     for (const p of x.pionsLies ?? []) if (p.roundsLeft != null) p.roundsLeft--;
     if (x.roundsDepuisLaPose != null) x.roundsDepuisLaPose++; // CRB 042 l.73
   }
-  echoirLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
+  retirerLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
   if (c.conditions.some((x) => x.roundsLeft != null)) {
     for (const x of inscriptible(c).conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
@@ -1583,12 +1592,16 @@ function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalo
   else constaterDeces(c, { genre: 'hemorragie' }, auteur, sortie, cat);
 }
 
+/** Un jet de perte de sang (`bleedDeathRoll`) attend `c` à la fin du Round. AA 07 l.7 ; LDB 16 l.105 ; #2915 */
+export function saigneAuRound(c: Readonly<Combatant>): boolean {
+  return !c.dead && !c.outOfRencontre && pionsPortes(c, COND.hemorragique) > 0 && porteEtat(c, COND.inconscient);
+}
+
 /** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55. */
 export function bleedDeathRoll(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { died: boolean; log: EntreeDuJournal[] } {
   if (hemorragieImmediate(c, cat)) return { died: true, log: [] };
   const n = pionsPortes(c, COND.hemorragique);
-  const eligible = !c.dead && !c.outOfRencontre && n > 0 && porteEtat(c, COND.inconscient); // AA 07 l.7 ; LDB 16 l.105 ; #2915
-  if (!eligible) return { died: false, log: [] };
+  if (!saigneAuRound(c)) return { died: false, log: [] };
   const { regime } = regimeDesBlessures(cat);
   const crb = regime === 'crb';
   if (crb && c.wounds.current > 0) return { died: false, log: [] };
@@ -1761,21 +1774,29 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
   loseWounds(c, avant - w.current, null, a, null, cat);
 }
 
-/** Upkeep de mort en fin de Round, émis dans `a` : LDB 18 l.15 ; MDG 13 l.656, l.674. */
-export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+/** Passer de `avant` à `apres` Rounds à 0 Blessure, au-delà de la `limite`, pose-t-il l'Inconscient de `c` : au
+ *  franchissement, ou quand il lui manque. LDB 18 l.15 ; LDB 16 l.115 */
+export function inconscientAuSeuil(c: Readonly<Combatant>, avant: number, apres: number, limite: number): boolean {
+  return apres > limite && (avant <= limite || !porteEtat(c, COND.inconscient));
+}
+
+/** Upkeep de mort à la fin de `rounds` Rounds, émis dans `a` : LDB 18 l.15 ; LDB 16 l.115 ; MDG 13 l.656, l.674. */
+export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus(), rounds = 1): void {
   if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     // CRB 038 l.9 et l.92
-    if (regime === 'crb' && c.roundsAvantMortParCritiques != null && c.roundsAvantMortParCritiques > 0) c.roundsAvantMortParCritiques--;
+    if (regime === 'crb' && c.roundsAvantMortParCritiques != null) c.roundsAvantMortParCritiques = Math.max(0, c.roundsAvantMortParCritiques - rounds);
     return;
   }
   if (c.wounds.current > 0) {
     c.roundsAtZero = 0;
     return;
   }
-  c.roundsAtZero = (c.roundsAtZero ?? 0) + 1;
-  if (c.roundsAtZero > limiteDeCritiques(c, cat)) {
-    a.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null })); // LDB 18 l.15
+  const avant = c.roundsAtZero ?? 0;
+  const limite = limiteDeCritiques(c, cat);
+  c.roundsAtZero = avant + rounds;
+  if (inconscientAuSeuil(c, avant, c.roundsAtZero, limite)) {
+    a.push(...poserLEtat(c, COND.inconscient, 1, cat, { auteur: null })); // LDB 18 l.15 ; LDB 16 l.115
   }
 }
