@@ -3,7 +3,7 @@ import type { RNG } from './dice';
 import * as tests from './tests';
 import { verdictFixe } from './tests.testkit';
 import {
-  mightFromRelation, normalizeMights,
+  mightFromRelation, normalizeMights, puissancesDeDepart,
   mightReduction, rollMightTest, resolveClash,
   battleOutcome, isDestroyed, gapDifficulty, roundToStep,
   battleHazard, clampMight, deDAleaDeBataille,
@@ -12,17 +12,43 @@ import {
 import { desEnSuite } from './dice.testkit';
 import { facesDuDe } from './tables';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { CORPS_A_CORPS } from './armesDeTest.testkit';
+import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
+import { buildActorView } from './actorView';
+import { schema as schemaDeBataille } from '../data/schemas/defs/mass-battle';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import type { ItemInstance } from './types';
 
 const source = { book: 'archives-de-l-empire-2', page: 82 };
+type Aspect = NonNullable<LivreDeTest['mass-battle.json']>['mightModifiers'][number];
+type Habilete = 'corps-a-corps' | 'projectiles';
+const bande = (skill: Habilete): Aspect['when'] => ({ kind: 'all', of: [
+  { kind: 'compare', subject: { who: 'target', skill: { id: skill } }, op: '>=', value: 45 },
+  { kind: 'compare', subject: { who: 'target', skill: { id: skill } }, op: '<', value: 60 },
+] });
+const auMoins = (skill: Habilete, value: number): Aspect['when'] => ({ kind: 'compare', subject: { who: 'target', skill: { id: skill } }, op: '>=', value });
+const aspect = (id: string, mod: number, who: Aspect['who'], when: Aspect['when']): Aspect => ({ id, label: id, mod, when, who, example: '', source });
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'skills.json': [
+    CORPS_A_CORPS,
+    { id: 'projectiles', type: 'skills', label: 'Projectiles', characteristic: 'capacite-de-tir', acces: 'avancee', source: { book: 'livre-de-base', page: 129 } },
+  ],
   'mass-battle.json': {
     id: 'mass-battle', type: 'mass-battle', label: 'Puissances et aléas du test',
+    puissanceDeBase: 30, provenanceDeLaBase: { source },
     powerEstimate: ['insignifiante', 'desavantagee', 'egale', 'avantagee', 'ecrasante'].map((id, i) => ({
-      id, label: id, allie: 30 + 10 * i, ennemi: 70 - 10 * i, example: '', source,
+      id, label: id, allie: 30 + 10 * i, ennemi: 70 - 10 * i, ...(i >= 2 ? { seuil: [100, 125, 200][i - 2] } : {}), example: '', source,
     })),
-    mightModifiers: [],
+    mightModifiers: [
+      aspect('mal-equipee', -10, 'all', { kind: 'compare', subject: { who: 'target', field: 'armureDuCorps' }, op: '<=', value: 1 }),
+      aspect('bien-equipee', 10, 'any', { kind: 'compare', subject: { who: 'target', field: 'armureDuCorps' }, op: '>=', value: 3 }),
+      aspect('veterans', 10, 'any', { kind: 'any', of: [bande('corps-a-corps'), bande('projectiles')] }),
+      aspect('elites', 20, 'any', { kind: 'any', of: [auMoins('corps-a-corps', 60), auMoins('projectiles', 60)] }),
+      aspect('taille-petite', -10, 'any', { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '==', value: 2 }),
+      aspect('taille-monstrueuse', 30, 'any', { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '==', value: 6 }),
+    ],
     warMachines: [],
     structures: [{ id: 'mur-en-pierre', label: 'Mur en pierre', be: 12, wounds: 40, traits: '', source }],
     hazards: {
@@ -64,6 +90,71 @@ describe('Puissance de Bataille — estimation (ADE II 08 l.24-47)', () => {
     expect(r.decided).toBe(true); // écart brut 120 > 100
     expect(r.allie).toBe(100);
     expect(r.ennemi).toBe(0);
+  });
+});
+
+/** Une pièce d'armure portée au corps, de `pa` points. */
+const armure = (pa: number): ItemInstance => ({ uid: `armure-${pa}`, label: 'Armure', kind: 'armor', equipped: true, pa, locs: ['corps'], qualities: [], enc: 0 } as ItemInstance);
+/** Un membre d'armée : CC 30, armure 2 (ni Mal ni Bien équipé), Moyen, sauf surcharge. */
+const membre = (over: SurchargeDeCombattant = {}, catalogue = cat) => buildActorView(combattantDeTest({ items: [armure(2)], ...over }), catalogue)!;
+const membres = (n: number, over: SurchargeDeCombattant = {}) => Array.from({ length: n }, () => membre(over));
+const cc = (v: number) => ({ characteristics: { 'capacite-de-combat': v } });
+
+describe('Puissance de départ de deux camps (ADE II 08 l.24-48)', () => {
+  it('l.48 : Chevaliers (Bien équipés, Vétérans) et paysans contre orcs (Vétérans) et gobelins, de taille similaire : 50 contre 40', () => {
+    const chevalier = membre({ ...cc(50), items: [armure(3)] });
+    const paysan = membre({ items: [armure(0)] });
+    const orc = membre(cc(50));
+    const gobelin = membre({ items: [armure(1)] });
+    expect(puissancesDeDepart([chevalier, paysan], [orc, gobelin], cat)).toEqual({ allie: 50, ennemi: 40, decided: false });
+  });
+
+  it('permuter les camps permute la Puissance ; le camp faible lit la rangée du fort en miroir', () => {
+    const miroir = (p: { allie: number; ennemi: number; decided: boolean }) => ({ allie: p.ennemi, ennemi: p.allie, decided: p.decided });
+    expect(puissancesDeDepart(membres(4), membres(5), cat)).toEqual({ allie: 20, ennemi: 40, decided: false });
+    expect(puissancesDeDepart(membres(5), membres(4), cat)).toEqual(miroir(puissancesDeDepart(membres(4), membres(5), cat)));
+    expect(puissancesDeDepart(membres(1), membres(3), cat)).toEqual({ allie: 10, ennemi: 50, decided: false });
+    expect(puissancesDeDepart(membres(3), membres(1), cat)).toEqual({ allie: 50, ennemi: 10, decided: false });
+  });
+
+  it('un aspect « Comprend des » compte une fois, quel que soit le nombre de membres qui le remplissent', () => {
+    expect(puissancesDeDepart(membres(3, cc(50)), [membre(cc(50)), ...membres(2)], cat)).toEqual({ allie: 40, ennemi: 40, decided: false });
+  });
+
+  it('Mal équipée (`all`) tombe dès qu’un membre ne la remplit pas', () => {
+    const sansArmure = { items: [armure(0)] };
+    expect(puissancesDeDepart(membres(2, sansArmure), [membre(sansArmure), membre()], cat)).toEqual({ allie: 20, ennemi: 30, decided: false });
+  });
+
+  it('une Compétence de Base sans instance vaut sa Caractéristique ; une Avancée non possédée vaut 0', () => {
+    expect(puissancesDeDepart([membre(cc(65))], [membre()], cat).allie, 'Corps à corps de Base, CC 65 : Élite').toBe(50);
+    const tireur = (advances: number) => membre({ characteristics: { 'capacite-de-tir': 70 }, skills: [{ id: 'projectiles', characteristic: 'capacite-de-tir', advances }] });
+    expect(puissancesDeDepart([tireur(0)], [membre()], cat).allie, 'Projectiles sans Augmentation : non possédée').toBe(30);
+    expect(puissancesDeDepart([tireur(1)], [membre()], cat).allie, 'Projectiles 71 : Élite').toBe(50);
+  });
+
+  it('sous le cœur 5e, où Petite et Moyenne partagent un cran, un membre Moyen ne déclenche pas « Taille Petite »', () => {
+    const parTaille = { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
+    const cinquieme = catalogueDeTest({ ...livreDe(cat), coeur: '5e', 'sizes.json': {
+      id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du 5e',
+      cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille,
+    } } as LivreDeTest);
+    expect(puissancesDeDepart([membre({ size: 'moyenne' }, cinquieme)], [membre({ size: 'petite' }, cinquieme)], cinquieme))
+      .toEqual({ allie: 30, ennemi: 20, decided: false });
+  });
+
+  it('un écart brut de plus de 100 décide l’issue (l.34)', () => {
+    const geants = [membre({ ...cc(65), size: 'monstrueuse', items: [armure(3)] }), membre(cc(50)), membre()];
+    expect(puissancesDeDepart([membre({ items: [armure(0)] })], geants, cat)).toEqual({ allie: 0, ennemi: 100, decided: true });
+  });
+
+  it('refuse au parse un aspect dont la Condition lit un sujet que la vue d’un membre ne porte pas', () => {
+    const document = livreDe(cat)['mass-battle.json']!;
+    const issuesDuWhen = (when: unknown) => (parserSousCatalogue(schemaDeBataille, { ...document, mightModifiers: [{ ...document.mightModifiers[0], when }] }, cat).error?.issues ?? [])
+      .filter((i) => i.path.join('.').startsWith('mightModifiers.0.when')).map((i) => i.message);
+    expect(issuesDuWhen({ kind: 'compare', subject: { who: 'target', field: 'armureDuCorps' }, op: '<=', value: 1 })).toEqual([]);
+    expect(issuesDuWhen({ kind: 'any', of: [{ kind: 'immunitePsychologique', who: 'target' }, { kind: 'horsDeSonTerrain' }] }), 'deux familles que la vue porte').toEqual([]);
+    expect(issuesDuWhen({ kind: 'skill', id: 'corps-a-corps' }).join()).toMatch(/Modificateur de Puissance : la Condition « skill » lit un état que la vue d'un acteur ne porte pas/);
   });
 });
 
