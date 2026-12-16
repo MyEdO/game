@@ -490,7 +490,76 @@
           "page": 360,
           "note": "CRB 115 l.198"
         },
-        "modeDAvantage": "fixe"
+        "modeDAvantage": "fixe",
+        "cibleVivante": true,
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": ">=",
+                "value": 6
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "petrifie"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "reduceToZero"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "value": 1,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "apresLePremier": true
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "stake": "Test opposé d’Initiative — vous l’emportez : le regard glisse. L’attaquant l’emporte de 6 DR ou plus : État Pétrifié et Points de Blessure ramenés à 0 ; sinon : 1 État Sonné, plus 1 par DR au-delà du premier."
       }
     ]
   },
@@ -725,6 +794,10 @@
     "activation": "free",
     "coutEnAvantage": 2,
     "ciblage": "toutAutour",
+    "range": {
+      "charOf": "initiative"
+    },
+    "cibleVivante": true,
     "defense": "resist",
     "modeDAvantage": "tout",
     "effects": [
@@ -822,6 +895,9 @@
           "note": "CRB 115 l.118"
         },
         "coutEnAvantage": 1,
+        "range": {
+          "charOf": "force"
+        },
         "effects": [
           {
             "trigger": "onHit",
@@ -908,6 +984,10 @@
     "activation": "free",
     "coutEnAvantage": 1,
     "ciblage": "adversairesAutour",
+    "range": {
+      "charOf": "initiative"
+    },
+    "cibleVivante": true,
     "defense": "auto",
     "effects": [
       {

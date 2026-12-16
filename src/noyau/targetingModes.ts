@@ -109,7 +109,7 @@ import {
   auContactEligible,
   refusDEmpoignade,
   maneuverAttackerDifficulty,
-  refusDeCibleADistance,
+  refusDeCibleDeManoeuvre,
   type AttackOption,
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
@@ -418,8 +418,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (option.freeKind && !freeAttackTargetOk(s.scene, battle, active, option.freeKind, target, cat)) {
     return { reason: 'cible-gratuite', texte: t('cs.refusCibleGratuite', { name: nomDe(target), attaque: option.label }) };
   }
-  const horsDAtteinte = option.def && refusDeCibleADistance(s.scene, battle, active, option.def, target, cat);
-  if (horsDAtteinte) return { reason: horsDAtteinte, texte: t(horsDAtteinte === 'range' ? 'cf.horsDePortee' : 'attaque.sansLigneDeVue') };
+  const horsDAtteinte = option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
+  if (horsDAtteinte) return { reason: horsDAtteinte, texte: horsDAtteinte === 'interdite' ? t('cs.refusCibleNonVivante', { name: nomDe(target), attaque: option.label }) : t(horsDAtteinte === 'range' ? 'cf.horsDePortee' : 'attaque.sansLigneDeVue') };
   if (!plan) return null;
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
   if (depensee) return { reason: 'action-depensee', texte: depensee };

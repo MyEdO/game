@@ -2254,6 +2254,7 @@ export const fr = {
   'cs.refusApprocheNonArmee': '{name} est hors de portée — armez la Charge pour l’atteindre.',
   'cs.refusEngageAilleurs': '{name} est Engagé ailleurs : se désengager avant de frapper {foe}.',
   'cs.refusCibleGratuite': '{attaque} : {name} n’est pas une cible valide.',
+  'cs.refusCibleNonVivante': '{attaque} : {name} n’est pas une créature vivante.',
   'cs.refusFrappeEnAttente': 'Une frappe est déjà en attente.',
   'cs.refusSansSortDissipable': 'Aucun Sort à dissiper sur cette cible.',
   'cs.refus.sansPartenaire': 'Aucun lanceur du même Domaine à portée.',

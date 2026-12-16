@@ -1240,8 +1240,8 @@ La source emploie indifféremment **« lose »** (`CRB 035 l.47`, `CRB 035 l.57`
 | *War Wizard* (tenter en Free Action un Spell de Casting Number 5 ou moins) | `talents` | `CRB 021 l.728` |
 | *Bite* (Free Attack) | `bestiaire` | `CRB 115 l.27` |
 | *Chill Grasp* (attaque en Action) | `bestiaire` | `CRB 115 l.58` |
-| *Ghostly Howl* (Free Attack, une fois par Turn) | `bestiaire` | `CRB 115 l.118` |
-| *Petrifying Gaze* (en Action) | `bestiaire` | `CRB 115 l.198` |
+| *Ghostly Howl* (Free Attack, une fois par Turn : cibles vivantes dans un rayon en yards égal à la Force) | `bestiaire` | `CRB 115 l.118` |
+| *Petrifying Gaze* (en Action : une cible vivante en vue, 1 *Stunned* plus 1 par SL au-delà du premier, pierre à 6+ SL) | `bestiaire` | `CRB 115 l.198` |
 | *Stomp* (Free Attack) | `bestiaire` | `CRB 115 l.260` |
 | *Tail* (Free Attack) | `bestiaire` | `CRB 115 l.312` |
 | *Tongue* (Free Attack à distance : Dégâts SB +0, la proie plus petite entraînée est Engagée ; Portée au MJ, défaut 3 yards de Small à Large, 12 au-delà) | `bestiaire` | `CRB 115 l.328` |

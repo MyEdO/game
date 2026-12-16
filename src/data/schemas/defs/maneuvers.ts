@@ -9,21 +9,23 @@ import { effetDeclencheHorsSourcesSchema } from '../grammaire/mecanique';
 export const file = 'maneuvers.json';
 export const famille = 'entite';
 
-/** Portée/Souffle en mètres (`ManeuverMeasure` en dérive, `src/data/index.ts`) = `bonus(ref) + plus`, l'ajout pris à
- *  `parTaille` pour un référent de cette Taille. CRB 115 l.328 */
+/** Portée/Souffle en mètres (`ManeuverMeasure` en dérive, `src/data/index.ts`) = `bonus(ref) + valeur(ref) + plus`,
+ *  l'ajout pris à `parTaille` pour un référent de cette Taille. LDB 85 l.170 ; CRB 115 l.118 ; CRB 115 l.328 */
 const maneuverMeasure = nommerChamps(z.strictObject({
   bonusOf: charKeySchema.optional(),
+  charOf: charKeySchema.optional(),
   plus: z.number().optional(),
   parTaille: z.partialRecord(sizeCategorySchema, z.number().positive()).optional(),
 }), {
   bonusOf: { label: 'bonus de caractéristique' },
+  charOf: { label: 'valeur de caractéristique' },
   plus: { label: 'ajout' },
   parTaille: { label: 'ajout par Taille', hint: 'Remplace l’ajout pour un référent de cette Taille' },
 });
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante'] as const;
 
 const doc = document(
   'maneuvers',
@@ -40,6 +42,8 @@ const doc = document(
     blast: maneuverMeasure.optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
+    /** LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.198 */
+    cibleVivante: z.literal(true).optional(),
     magic: z.boolean().optional(),
     /** LDB 85 l.329 */
     fumee: z.boolean().optional(),
@@ -65,6 +69,7 @@ const doc = document(
     range: { label: 'Portée' },
     blast: { label: 'Zone d’effet' },
     entraine: { label: 'Entraîne', hint: 'La touche qui pose l’État Empêtré entraîne vers l’attaquant une proie de Taille inférieure, Engagée avec lui ou non' },
+    cibleVivante: { label: 'Cibles vivantes', hint: 'Ne vise que des créatures vivantes : ni Mort-vivant, ni objet inanimé' },
     magic: { label: 'Magique' },
     fumee: { label: 'Fumée', hint: 'La zone se remplit de fumée qui bloque les Lignes de vue pendant Bonus d’Endurance Rounds' },
     ecartDeTailleMin: { label: 'Écart de Taille minimal', hint: 'Ouverte à tout combattant plus grand que sa cible d’au moins ce nombre de catégories de Taille' },

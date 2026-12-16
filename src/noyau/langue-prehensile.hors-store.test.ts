@@ -18,7 +18,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { elanFixe } from '../engine/elan.testkit';
 import { isEngagedWith } from '../engine/engagement';
 import { creatureAttacks } from '../engine/creatureAttacks';
-import { availableAttacks, refusDeCibleADistance } from './combatManeuvers';
+import { availableAttacks, refusDeCibleDeManoeuvre, resolveManeuver } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
 import { distanceDeContact } from './monde/footprint';
 import type { Combatant } from '../engine/types';
@@ -32,10 +32,11 @@ const LANGUE: ManeuverDef = {
 } as unknown as ManeuverDef;
 const ARME = 'arme-de-test';
 const TRAIT_ARME = { id: ARME, type: 'traits', label: 'Arme de test', desc: 'Texte.', source: SOURCE, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', specsOpen: true, attaque: true };
+const MORT = { id: 'mort-de-test', type: 'traits', label: 'Mort de test', desc: 'Texte.', source: SOURCE, capabilities: { undead: true } };
 const TRAIT_LANGUE = { id: 'trait-langue-de-test', type: 'traits', label: 'Langue de test', desc: 'Texte.', source: SOURCE, indice: { label: 'Indice' }, range: true, grantsManeuvers: [{ id: LANGUE.id }], attaque: true };
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [TRAIT_ARME, TRAIT_LANGUE] as never, 'maneuvers.json': [LANGUE] as never }) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueAvec({ 'traits.json': [TRAIT_ARME, TRAIT_LANGUE, MORT] as never, 'maneuvers.json': [LANGUE] as never }) }); });
 
 const CARS = { 'capacite-de-combat': 95, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const combattant = (id: string, kind: 'heros' | 'ennemi', x: number, over: Partial<Combatant> = {}): Combatant =>
@@ -67,7 +68,7 @@ function toucher(porteur: Combatant, cible: Combatant, avecArme: boolean, def: M
 
 /** Ce qui écarte `cible` de la Langue `def` de `porteur`. */
 const refus = (porteur: string, cible: string, def: ManeuverDef) =>
-  refusDeCibleADistance(banc.getState().scene, banc.getState().battle!, vif(porteur), def, vif(cible), banc.getState().catalogue);
+  refusDeCibleDeManoeuvre(banc.getState().scene, banc.getState().battle!, vif(porteur), def, vif(cible), banc.getState().catalogue);
 
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 const empetre = (id: string) => vif(id).conditions.find((c) => c.id === 'empetre')?.value ?? 0;
@@ -147,5 +148,30 @@ describe('Langue préhensile : Portée, Ligne de Vue et proie entraînée (LDB 8
     expect([contact(), isEngagedWith(vif('e'), vif('h'))]).toEqual([1, false]);
     toucher(combattant('e', 'ennemi', 1, { size: 'grande' }), combattant('h', 'heros', 6), false, { ...LANGUE, entraine: 'proieEngagee' } as ManeuverDef);
     expect([contact(), isEngagedWith(vif('e'), vif('h'))]).toEqual([1, true]);
+  });
+});
+
+describe('Cibles d’une manœuvre : vivantes seulement, rayon mesuré sur une caractéristique (LDB 85 l.170 ; CRB 115 l.118 ; CRB 115 l.198)', () => {
+  const HURLEMENT = {
+    ...LANGUE, id: 'hurlement-de-test', kind: 'hurlement', ciblage: 'toutAutour', range: { charOf: 'initiative' }, cibleVivante: true, stat: undefined, defense: undefined, entraine: undefined,
+    effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'assourdi' } }] } } }],
+  } as unknown as ManeuverDef;
+  const assourdi = (id: string) => vif(id).conditions.some((c) => c.id === 'assourdi');
+
+  it('une manœuvre qui ne vise que des vivantes écarte le Mort-vivant', () => {
+    poser(combattant('e', 'ennemi', 1), combattant('h', 'heros', 2, { traits: [{ id: MORT.id }] }));
+    expect([refus('e', 'h', { ...LANGUE, cibleVivante: true } as ManeuverDef), refus('e', 'h', LANGUE)]).toEqual(['interdite', null]);
+  });
+
+  it('le rayon est la valeur de la caractéristique du porteur, en mètres ; le Mort-vivant n’est pas touché', () => {
+    const porteur = combattant('e', 'ennemi', 1, { characteristics: { ...CARS, initiative: 10 } });
+    const dedans = combattant('h', 'heros', 6), dehors = combattant('l', 'heros', 9), mort = combattant('m', 'heros', 3, { traits: [{ id: MORT.id }] });
+    const order = [porteur.id, dedans.id, dehors.id, mort.id];
+    banc.setState({
+      mode: 'battle', party: [dedans, dehors, mort], scene: emptyScene('hurlement', 20, 10), pendingCascade: null,
+      battle: { combatants: [porteur, dedans, dehors, mort], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], zones: [], over: null } as never,
+    });
+    resolveManeuver(banc.getState, banc.setState, vif('e'), HURLEMENT, 0, null, 0);
+    expect([assourdi('h'), assourdi('l'), assourdi('m')]).toEqual([true, false, false]);
   });
 });
