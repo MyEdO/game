@@ -1,7 +1,6 @@
 /** La page d'aventure en plein écran, son panorama, ses messages et les gestes de son carton. MyEdO/game#5236 */
 import { dessin, rendre as renduDe, type Configuration, type Piece } from './renduDAventure';
 import { ajusterLaScene } from '../kit/ecran';
-import { texteDuLivre } from './bulles';
 import { appartient, gestesDAventure, type Catalogue, type Gestes } from './gestesDAventure';
 import { HAUTEURS_DE_VUE, type reglageDeTaille } from './ecranDAventure';
 import { combatOuvert, fermerLeCombat, mettreALEchelle, ouvrirLeCombat, type CombatDuProjet, type SourceFigee, type SourceVivante } from './ecranDeCombat';
@@ -68,7 +67,7 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
     const pano = panorama();
     if (pano) pano.scrollLeft = centrer(pano);
   });
-  const poserLaVue = installerLaPage(texteDuLivre);
+  const poserLaVue = installerLaPage();
   brancherLeSon(jeu, STOCKAGE_DE_LA_PAGE, rendre);
   return rendre;
   function rendre() {

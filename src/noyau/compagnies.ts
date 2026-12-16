@@ -185,7 +185,7 @@ export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: Pla
 /** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : la compagnie de sa place, absent (la partie)
  *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag` et `setObjective`
  *  et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 */
-export function porteurDuFlow(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, porteurId: string | undefined): PorteurDObjectif | undefined {
+export function porteurDuFlow(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, porteurId: string | undefined): Extract<PorteurDObjectif, { compagnie: IdDeCompagnie }> | undefined {
   const place = porteurId === undefined ? undefined : placeDuHeros(s, porteurId);
   const compagnie = place && compagnieDeLaPlace(s, place);
   return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };

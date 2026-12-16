@@ -152,9 +152,9 @@ describe('les primitives du kit', () => {
       .toEqual(['Bjorn <le Roux>', 'Bjorn <le Roux>', 'curseur-texte', 'true']);
   });
 
-  it('la ligne de liste dit son choix, son refus, et porte son aperçu', () => {
-    const l = poser(ligneDeListe({ nom: 'Lettrés', choisie: true, refusee: true, apercu: { nom: 'Lettrés' } })).querySelector<HTMLElement>('.ligne-de-liste')!;
-    expect([l.classList.contains('choisie'), l.classList.contains('refusee'), JSON.parse(l.dataset.apercu!).nom]).toEqual([true, true, 'Lettrés']);
+  it('la ligne de liste dit son choix, son refus en bulle, et porte son aperçu', () => {
+    const l = poser(ligneDeListe({ nom: 'Lettrés', choisie: true, refus: 'Maxi atteint', apercu: { nom: 'Lettrés' } })).querySelector<HTMLElement>('.ligne-de-liste')!;
+    expect([l.classList.contains('choisie'), l.classList.contains('refusee'), l.dataset.bulle, JSON.parse(l.dataset.apercu!).nom]).toEqual([true, true, 'Maxi atteint', 'Lettrés']);
   });
 
   it('plierLesLignes passe sur deux lignes le nom qui en prend deux une fois libre de se couper, pas celui qui tient ni la ligne à précision', () => {

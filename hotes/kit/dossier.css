@@ -3,7 +3,7 @@
 .dossier .place-cadre > .cadre.bande > .fond { grid-template-columns: repeat(12, minmax(0,1fr)); }
 .dossier .figure-du-bien > .fond { justify-content:center; }
 .dossier .silhouette > svg { display:block; width:100%; max-height:100%; }
-.dossier .sections-du-dossier > .fond { overflow-y:auto; gap:10px; scrollbar-width:thin; }
+.dossier .sections-du-dossier > .fond { overflow-y:auto; gap:10px; }
 .dossier .sections-du-dossier > .fond > * { flex:none; }
 .dossier .sections-du-bien, .dossier form { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .dossier .sections-du-bien .ruban { position:relative; inset:auto; transform:none; flex:1; }

@@ -181,6 +181,27 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
   });
 });
 
+describe('la fenêtre de jet nomme les choses du catalogue par leur aperçu (MyEdO/game#7066)', () => {
+  it('le Test d’attaque porte l’aperçu de sa Compétence, et le modificateur d’une qualité celui de la qualité', () => {
+    const banc = ouvrirLeBanc();
+    const jouer = banc.getState;
+    banc.setState({ party: [heroDuDuel()] });
+    jouer().lancerLaScene(testScene());
+    jouer().lancerLeCombat('enc-mutants');
+    jouer().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const { H, E, patch } = auContact(jouer());
+    H.weapons = [{ label: 'Épée précise', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'precise' }] }];
+    banc.setState(patch);
+    jouer().cliquerLaCase(E.pos!, E.id, { confirm: true });
+    const ecran = zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
+    const jet = ecran['fenetre.corps'].find((e) => e.type === 'jet' && e.id === 'jet');
+    expect(jet?.type === 'jet' && jet.apercu).toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', nature: expect.any(String), texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
+    const precise = jet?.type === 'jet' ? jet.modificateurs.find((m) => m.libelle === 'Précise') : undefined;
+    expect(precise?.apercu).toMatchObject({ nom: 'Précise', texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
+  });
+});
+
 describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
   it('ce qui emporte le héros et ses Points de Destin ; le coup ne s’évite que s’il porte', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});

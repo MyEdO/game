@@ -7,7 +7,7 @@ import { estEquipee, type PossessionDeLaFiche } from '../../src/noyau';
 import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import { entreesDuCodex, libelleDe, prixDeLaPossession, type CodexItem } from './atelier';
 import type { ListeDAtelier as Branche, FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/pageDAtelier';
-import type { PieceDArmure, Terme } from '../../src/hote/ficheDePnj';
+import { folioDe, type PieceDArmure } from '../../src/hote/ficheDePnj';
 
 /** Les catégories du Compendium dont une liste de la page montre les fiches. */
 export type CleDuCodex = 'creatures' | 'careers' | 'especes' | 'skills' | 'talents' | 'traits' | 'mutations' | 'spells' | 'trappings' | 'qualities';
@@ -59,9 +59,6 @@ export const arbreDesProfils = (): Branche => {
   });
   return { ...branche, entrees: [{ cle: AUCUN_PROFIL, nom: 'Aucun (à partir de rien)' }, ...(branche.entrees ?? [])] };
 };
-
-/** Le folio d'une source du Compendium, à la suite de son livre ; rien sous un livre sans folio. */
-const folioDe = ({ page }: { page?: number }): string => (page === undefined ? '' : ` p.${page}`);
 
 function ficheDe(x: CodexItem, faits: FaitDuCatalogue[], sections?: SectionsDuCatalogue): FicheDuCatalogue {
   return {
@@ -124,12 +121,6 @@ export function ficheDeLAide(a: Aide): FicheDuCatalogue {
   return {
     titre: a.label, faits: faits.filter(([, v]) => v), source: `${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`,
   };
-}
-
-/** Le terme du Compendium que désigne le renvoi `r` : sa nature (son sous-titre), son texte, sa source. MyEdO/game#5817 */
-export function termeDuCodex(r: { categorie: string; id: string }): Terme | undefined {
-  const x = entreeDuCodex(r.categorie, r.id);
-  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${livre(x.source.book)}${folioDe(x.source)}` } : {}) };
 }
 
 /** Les pièces d'armure parmi les possessions `possessions` équipées de la fiche : chacune ses PA, son Emplacement et ses

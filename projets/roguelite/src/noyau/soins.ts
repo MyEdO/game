@@ -48,9 +48,9 @@ export type { QualiteDeRepos };
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
 /** Les maladies portées : libellé, phase (incubation ou déclarée), jours restants dans la phase, symptômes. LDB 20 */
-export const maladies = (c: Combatant): { label: string; declaree: boolean; jours: number; symptomes: string[] }[] =>
+export const maladies = (c: Combatant): { id: string; label: string; declaree: boolean; jours: number; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
-    label: diseaseLabel(d.id), declaree: maladieDeclaree(d), jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY),
+    id: d.id, label: diseaseLabel(d.id), declaree: maladieDeclaree(d), jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY),
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
   }));
 

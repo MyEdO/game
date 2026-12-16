@@ -122,16 +122,14 @@ describe('les rencontres et le seuil de Corruption du noyau', () => {
 });
 
 describe('les rencontres neuves et le roster', () => {
-  it('toute carrière du roster tente chaque action d’une rencontre neuve sans lever, ou se la voit refuser', () => {
-    for (const { salle, action } of CAS) {
-      for (const p of PROFILS) {
-        const e = devant(salle, 6);
-        const h = recrue(e, p);
-        e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
-        e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });
-        const r = agirDansLaSalle(e, action, h.c.id);
-        expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(e, h, action) ?? h.c.id);
-      }
+  it.each(CAS)('$salle · $action : toute carrière du roster la tente sans lever, ou se la voit refuser', ({ salle, action }) => {
+    for (const p of PROFILS) {
+      const e = devant(salle, 6);
+      const h = recrue(e, p);
+      e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
+      e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });
+      const r = agirDansLaSalle(e, action, h.c.id);
+      expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(e, h, action) ?? h.c.id);
     }
   }, 60_000);
 });
