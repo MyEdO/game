@@ -203,7 +203,6 @@ import {
   type TableStepDef,
   pushStep,
   sequenceDuPiloteAContexteHorsCombat,
-  startCascade,
   idDeLaDernierePoussee,
   etapesDeLaFenetre,
   annoterEtapeDeLaFenetre,
@@ -276,6 +275,8 @@ import {
   compagnieParId,
   designeLaCompagnie,
   effectifDeLaCompagnie,
+  herosPlaces,
+  membreParId,
   placeDuHeros,
   porteurDuFlow,
   positionDuGroupe,
@@ -1192,14 +1193,14 @@ export function cloturer(get: Get, set: SetFn, applique: SignalDeSuite, suite: S
   jouerLesClotures(get, set, suite);
 }
 
-/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros), lues dans le bon ensemble (`acteursEnJeu`). `groupe` : le
- *  groupe engagé (`groupeEnJeu`). `heros` : celui désigné par `heroId`, dans tout l'ensemble ; défaut, le premier du
- *  `groupe`. SOURCE UNIQUE. */
+/** Cibles d'un EffectOp de scène (`ops` on=groupe/heros). `groupe` : le groupe engagé (`groupeEnJeu`). `heros` : celui
+ *  désigné par `heroId`, sa copie en jeu ou sa place (`membreParId`) ; défaut, le premier du `groupe`. SOURCE UNIQUE. */
 export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
   const groupe = groupeEnJeu(s);
   if (target === 'groupe') return groupe;
-  const id = heroId || groupe[0]?.id;
-  return acteursEnJeu(s).filter((c) => c.id === id);
+  if (!heroId) return groupe.slice(0, 1);
+  const designe = membreParId(s, heroId);
+  return designe ? [designe] : [];
 }
 
 /**
@@ -1728,27 +1729,27 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
 
 /**
  * Ouvre la DÉCISION d'un nœud `choix` d'un Flow de scène (`runFlow`) : une étape de choix `choixDeFlux`
- * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient), sinon au MENEUR du groupe, oui / renoncer,
+ * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient, résolu par `membreParId`), sinon au MENEUR du groupe, oui / renoncer,
  * porteuse de la suite (`differeLaSuite`), dont l'applier joue la branche. Un porteur qu'aucun siège ne tient
  * (`tenuParUnHumain`) se résout d'office et prend « oui » (`defaultChoice`), comme la décision automatique d'un choix de
  * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), un
  * `prix` que ses payeurs ne couvrent pas (`refusDuPrix` ; le décideur paie un prix `heros`), ou personne pour décider —
  * la branche « non » se joue alors. Un nœud `unanime` se vote (`demanderLesVolontaires`, `flowUnanime`) : la question va
- * à chaque investisseur vivant de l'Entreprise du porteur qui participe à l'interlude ouvert (`perHero`), dans l'ordre
- * du groupe. ADE3 09 l.139
+ * à chaque investisseur vivant de l'Entreprise du porteur, héros placé (`herosPlaces`), qui participe à l'interlude
+ * ouvert (`perHero`), dans l'ordre des héros placés. ADE3 09 l.139
  */
 function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow, maladresse?: true): boolean {
   if (node.unanime) {
     const s = get();
     const ref = porteur && entrepriseDuHeros(s, porteur.heroId);
     const investi = (ref && entrepriseDe(s, ref)?.investi) ?? {};
-    const votants = s.party.filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
+    const votants = herosPlaces(s).filter((h) => !h.dead && investi[h.id] !== undefined && (!s.interlude || s.interlude.perHero[h.id]));
     return demanderLesVolontaires(get, set, votants, node.invite, {
       choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowUnanime: true,
       ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}),
     }, label, node.icon, sl, maladresse);
   }
-  const decideur = porteur !== undefined ? actorIn(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
+  const decideur = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
   if (node.coutEnAvantage != null || !decideur) return false;
   const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
   if (prix && refusDuPrix(get(), prix)) return false;
@@ -1826,7 +1827,7 @@ function demanderLesVolontaires(
     defaultChoice: 'non',
     ...(i === votants.length - 1 ? { meta } : {}),
   }));
-  startCascade(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
+  openSequence(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
   return true;
 }
 
@@ -1902,10 +1903,12 @@ export function adjacentAuMeneur(s: Pick<EtatDeJeu, 'battle' | 'scene'>, meneur:
   };
 }
 
+/** Le héros d'un Effet : celui que désigne `heroId` (`membreParId`) ; sans lui, celui du groupe que `pick` choisit,
+ *  le premier par défaut. */
 function choisirHeros(s: Jeu, heroId: string | undefined, pick?: (heros: Combatant[]) => number): Combatant | null {
+  if (heroId) return membreParId(s, heroId) ?? null;
   const heros = s.party.map((h) => actorIn(s, h.id) ?? h);
-  const idx = heroId ? heros.findIndex((h) => h.id === heroId) : pick ? pick(heros) : 0;
-  return heros[idx] ?? null;
+  return heros[pick ? pick(heros) : 0] ?? null;
 }
 
 const idsDuGroupe = (s: Jeu): string[] => s.party.map((h) => h.id);

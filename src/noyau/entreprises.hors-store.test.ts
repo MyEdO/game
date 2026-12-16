@@ -359,6 +359,24 @@ describe('fonder une Entreprise (ADE3 06 l.22-24 ; ADE3 07 l.13)', () => {
   });
 });
 
+/** Les héros `ids` passent en réserve d'une compagnie à l'IA au travail depuis une période d'entre-deux entière, puis
+ *  la période se clôt (`payerLeTravail`) ; rend l'id de la compagnie. MyEdO/game#7009 ; MyEdO/game#7060 */
+function cloreAuPoste(banc: Banc, ...ids: string[]) {
+  const g = banc.getState;
+  banc.setState({ tientUneReserve: true, profilsDeCompagnie: { poste: { effectif: ids.length, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } } });
+  g().creerLaCompagnie('Poste', 'poste');
+  const ia = g().compagnies[g().compagnies.length - 1].id;
+  for (const id of ids) {
+    g().mettreEnReserve(id);
+    g().changerDeCompagnie(id, ia);
+  }
+  const debut = semaineCourante(g()) - regle('entre-deux-a-poste-semaines', g().catalogue);
+  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: debut, depuis: Object.fromEntries(ids.map((id) => [id, debut])) } })) }));
+  payerLeTravail(g, banc.setState);
+  expect(compagnieParId(g(), ia)?.travail?.paie, 'témoin : la période close, sa paie retirée').toBeUndefined();
+  return ia;
+}
+
 describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; ADE3 12 l.19)', () => {
   it('se paie avant le gaspillage, par la bourse de l’investisseur, et s’investit', () => {
     const banc = monter({ meneur: 2400 });
@@ -379,16 +397,7 @@ describe('l’intérêt à la clôture de l’interlude (ADE3 07 l.19, l.23 ; AD
     const banc = monter({ meneur: 2400 });
     fonder(banc, [[MENEUR, N1.minimum]]);
     const avant = { entreprise: entreprise(banc), bourse: bourse(banc, MENEUR) };
-    const g = banc.getState;
-    banc.setState({ tientUneReserve: true, profilsDeCompagnie: { poste: { effectif: 1, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } } });
-    g().creerLaCompagnie('Poste', 'poste');
-    const ia = g().compagnies[g().compagnies.length - 1].id;
-    g().mettreEnReserve(ASSOCIE);
-    g().changerDeCompagnie(ASSOCIE, ia);
-    const periode = regle('entre-deux-a-poste-semaines', g().catalogue);
-    banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: semaineCourante(s) - periode, depuis: { [ASSOCIE]: semaineCourante(s) - periode } } })) }));
-    payerLeTravail(g, banc.setState);
-    expect(compagnieParId(g(), ia)?.travail?.paie, 'témoin : la période close, sa paie retirée').toBeUndefined();
+    cloreAuPoste(banc, ASSOCIE);
     expect([entreprise(banc), bourse(banc, MENEUR), interetsAuJournal(banc)]).toEqual([avant.entreprise, avant.bourse, []]);
   });
 
@@ -540,6 +549,35 @@ describe('les intérêts manqués et leur créancier (ADE3 07 l.23, l.27-29)', (
     pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, 120], [ASSOCIE, 300]], creancier: PRETEUR });
     clore(banc, auPalier('non'));
     expect(faveurs(banc)).toEqual([[ASSOCIE, 'mineure', PRETEUR]]);
+  });
+});
+
+describe('les intérêts manqués à la clôture d’une compagnie à son poste (ADE3 07 l.19, l.27-29 ; MyEdO/game#7060)', () => {
+  it('sous la règle « faveur », le membre investisseur à bourse vide doit la Faveur Mineure, sans fenêtre', () => {
+    const banc = monter({ meneur: N1.minimum }, [], { mode: 'faveur' });
+    fonder(banc, [[MENEUR, N1.minimum]]);
+    cloreAuPoste(banc, MENEUR);
+    expect([interetsAuJournal(banc), faveurs(banc), banc.getState().pendingCascade]).toEqual([
+      [{ nature: 'interetManque', montant: N1.interet, creancier: PRETEUR, impayes: 1 }], [[MENEUR, 'mineure', PRETEUR]], null,
+    ]);
+  });
+
+  it('au choix du joueur, le choix d’un membre que tient l’IA se résout d’office au « oui » : l’intérêt suivant triplé, sans fenêtre', () => {
+    const banc = monter({ meneur: N1.minimum });
+    fonder(banc, [[MENEUR, N1.minimum]]);
+    cloreAuPoste(banc, MENEUR);
+    expect([entreprise(banc)?.dette, faveurs(banc), banc.getState().pendingCascade]).toEqual([
+      { montant: N1.cout - N1.minimum, creancier: PRETEUR, impayes: 1, majoration: 3 }, [], null,
+    ]);
+  });
+
+  it('une Entreprise partagée : le palier vise l’investisseur parmi ceux qui clôturent, le membre à son poste, puis le héros du groupe à son interlude', () => {
+    const banc = monter({ meneur: 120, associe: 300 }, [], { mode: 'faveur' });
+    pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, 120], [ASSOCIE, 300]], creancier: PRETEUR });
+    cloreAuPoste(banc, MENEUR);
+    expect(faveurs(banc), 'à la clôture de la compagnie').toEqual([[MENEUR, 'mineure', PRETEUR]]);
+    clore(banc);
+    expect(faveurs(banc), 'à la clôture de l’interlude du groupe').toEqual([[MENEUR, 'mineure', PRETEUR], [ASSOCIE, 'majeure', PRETEUR]]);
   });
 });
 

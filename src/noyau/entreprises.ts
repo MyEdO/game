@@ -295,10 +295,11 @@ export function coutDeReference(s: EtatDesEntreprises, ref: RefDeLieu): number {
 }
 
 /** Le héros qui reçoit le palier d'un intérêt manqué de l'Entreprise de l'établissement `ref` : l'investisseur vivant
- *  du groupe au plus grand `investi`, à égalité le premier investi ; `undefined` : aucun. PUR. ADE3 07 l.27-29 */
-export function porteurDuPalier(s: Pick<Jeu, 'entreprises' | 'party'>, ref: RefDeLieu): IdDeHeros | undefined {
+ *  parmi les `membres` dont l'entre-deux se clôt, au plus grand `investi`, à égalité le premier investi ; `undefined` :
+ *  aucun. PUR. ADE3 07 l.27-29 */
+export function porteurDuPalier(s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu, membres: readonly Combatant[]): IdDeHeros | undefined {
   const investi = entrepriseDe(s, ref)?.investi ?? {};
-  const vivants = Object.keys(investi).filter((id) => s.party.some((h) => h.id === id && !h.dead));
+  const vivants = Object.keys(investi).filter((id) => membres.some((h) => h.id === id && !h.dead));
   return vivants.reduce<IdDeHeros | undefined>((meilleur, id) => (meilleur === undefined || investi[id] > investi[meilleur] ? id : meilleur), undefined);
 }
 

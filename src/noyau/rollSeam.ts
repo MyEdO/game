@@ -909,8 +909,8 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
 
 /** LA QUEUE UNIQUE d'une étape ouverte SEULE : sa surface se dérive des porteurs de l'ÉTAPE
  *  (`porteursDeLEtape`) — I : pilote immédiat, dont le retour est rendu tel quel (contrat de
- *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. Une étape de CHOIX ouverte seule sous la surface de son
- *  porteur y passe aussi (`negoceDeCargaison.etapeDeConclusion`), là où `openChoice` ouvre toujours sa fenêtre. */
+ *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. Cette surface porte la cadence ; celle d'un choix
+ *  (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
 export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
   if (surfaceDeLEtape(get, step) === 'I') return runCascadeImmediate(get, set, [step]);
   startCascade(get, set, { title, purpose: 'test', steps: [step] });
@@ -1177,9 +1177,9 @@ export interface ChoiceSpec {
  * `groupOwner`, pas de `test: {}` de convenance (un choix ne lance aucun dé).
  *
  * DEV : une déclaration fautive THROW. PROD : elle se journalise et la décision se DÉGRADE au lieu de
- * disparaître — un porteur manquant laisse la fenêtre échoir au siège du monde (visible, jouable), un
- * `defaultChoice` étranger aux options est écarté (seule la résolution immédiate y perd son
- * raccourci). `undefined` dans le SEUL cas où il n'y a aucune décision à préserver : zéro option —
+ * disparaître — un porteur manquant ne tient aucun siège, la décision se résout sur place à son
+ * `defaultChoice` (`openChoice`), un `defaultChoice` étranger aux options est écarté (la résolution immédiate
+ * s'y arrête). `undefined` dans le SEUL cas où il n'y a aucune décision à préserver : zéro option —
  * la fenêtre serait alors une impasse (`stepReady` attend un `chosen` qu'aucun bouton ne pose).
  */
 export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
@@ -1188,7 +1188,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     return undefined;
   }
   if (!spec.actorId) {
-    refusePorte(`choix « ${spec.id} » (${spec.kind}) sans PORTEUR — la fenêtre échoit au siège du monde, qui tranche pour autrui.`);
+    refusePorte(`choix « ${spec.id} » (${spec.kind}) sans PORTEUR — aucun siège ne le tient, il se résout à son défaut.`);
   }
   const defaut = spec.defaultChoice != null && spec.options.some((o) => o.key === spec.defaultChoice) ? spec.defaultChoice : undefined;
   if (spec.defaultChoice != null && defaut == null) {
@@ -1216,11 +1216,12 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
   } as BuiltCascadeStep;
 }
 
-/** PORTE DE CHOIX (#1262) — `choiceStep` + sa fenêtre. */
+/** PORTE DE CHOIX (#1262) — `choiceStep` ouvert par `openSequence`, dont la surface se dérive de son porteur, hors
+ *  cadence : la fenêtre au siège qui le tient, sinon la décision sur place à son `defaultChoice`. MyEdO/game#7060 */
 export function openChoice(get: Get, set: Set, spec: ChoiceSpec & { title: string; purpose: PendingCascade['purpose'] }): void {
   const step = choiceStep(spec);
   if (!step) return;
-  startCascade(get, set, {
+  openSequence(get, set, {
     title: spec.title,
     purpose: spec.purpose,
     ...(spec.icon ? { icon: spec.icon } : {}),
