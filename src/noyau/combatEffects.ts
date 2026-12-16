@@ -89,7 +89,8 @@ import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psy
 import { ouvrirLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromGive, giveTrappingLabel, avecObjet, unitesDeLObjet, type TrappingResolver } from '../engine/items';
-import type { IdDeLigneDeButin } from './designations';
+import type { IdDeCompagnie, IdDeLigneDeButin } from './designations';
+import type { TenantDAuteur } from '../data/schemas/grammaire/faction';
 import { ambitionDuNarratif, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { revealClue, discreditClue } from './monde/clues';
 import { moraleBase } from '../engine/crewMorale';
@@ -123,7 +124,7 @@ import {
 } from './combatFlow';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
-import { placeById, quaiDuGroupe } from './worldMap';
+import { ouSeTient, placeById, quaiDuGroupe } from './worldMap';
 import { LIEU_NEUF, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from './developpement';
 import { reporterALaProchaineAventure } from './opsDIntermede';
@@ -271,6 +272,7 @@ import { nomDe } from '../engine/nom';
 import { hasActiveFlag } from '../engine/activeFlags';
 import {
   avecLaCompagnie,
+  compagnieDeLaFactionAuLieu,
   compagnieDeLaPlace,
   compagnieParId,
   designeLaCompagnie,
@@ -1995,10 +1997,10 @@ export interface EffectHandler<T extends Effect = Effect> {
   apply(e: T, env: EffectEnv): void;
   /** Réfs cassées / valeurs invalides. Absent = rien à valider. */
   refs?(e: T, ctx: EffectRefCtx): EffectRefIssue[];
-  /** Pourquoi cet effet ne s'ouvrirait pas sur l'état `s`, `null` s'il s'ouvre : le verdict que son application lit
-   *  aussi, et que l'offre d'un Flow lit avant de le jouer (`refusDOuvrirLeFlow`). `sansRefus` : l'effet s'ouvre
-   *  toujours, ou n'ouvre rien. PUR. */
-  refusDOuverture(e: T, s: Jeu & Partial<CatalogueDeLaPartie>): string | null;
+  /** Pourquoi cet effet ne s'ouvrirait pas sur l'état `s`, porté par le héros `porteurId` (`EffectEnv.porteurId`), `null`
+   *  s'il s'ouvre : le verdict que son application lit aussi, et que l'offre d'un Flow lit avant de le jouer
+   *  (`refusDOuvrirLeFlow`). `sansRefus` : l'effet s'ouvre toujours, ou n'ouvre rien. PUR. */
+  refusDOuverture(e: T, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId?: string): string | null;
   /** Le dialogue de la scène que cet effet OUVRE — `validateScene` avertit d'un dialogue qu'aucun
    *  ouvreur ne cite. Absent = l'effet n'en ouvre aucun. */
   ouvreDialogue?(e: T): string;
@@ -2095,17 +2097,33 @@ function ciblesDuSouffle(s: Jeu, e: Extract<Effect, { type: 'zoneBlast' }>): Com
 /** Le héros de l'effet `inflictDisease` porte-t-il déjà la maladie ? */
 const porteLaMaladie = (h: Combatant, disease: string): boolean => (h.diseases ?? []).some((d) => d.id === disease);
 
-/** Le refus d'ouverture du Flow `flow` sur l'état `s` : celui de son effet (`refusDOuverture`) ; une `sequence` n'est
+/** Le refus d'ouverture du Flow `flow` sur l'état `s`, porté par le héros `porteurId` : celui de son effet
+ *  (`refusDOuverture`) ; une `sequence` n'est
  *  refusée que si CHACUNE de ses étapes l'est, et dit le refus de la première ; `null` quand il s'ouvre, ou pour une
  *  décision (`si`, `choix`, `test`) qui se tranche au jeu. Une étape refusée ne change pas l'état : aucune ne rend
  *  jouable la suivante. PUR. */
-export function refusDOuvrirLeFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): string | null {
+export function refusDOuvrirLeFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow, porteurId?: string): string | null {
   if (flow.kind === 'sequence') {
-    const refus = flow.etapes.map((etape) => refusDOuvrirLeFlow(s, etape));
+    const refus = flow.etapes.map((etape) => refusDOuvrirLeFlow(s, etape, porteurId));
     return refus.length && refus.every((r) => r !== null) ? refus[0] : null;
   }
-  return flow.kind === 'effet' ? (EFFECT_HANDLERS[flow.effet.type] as EffectHandler).refusDOuverture(flow.effet, s) : null;
+  return flow.kind === 'effet' ? (EFFECT_HANDLERS[flow.effet.type] as EffectHandler).refusDOuverture(flow.effet, s, porteurId) : null;
 }
+
+/** La compagnie qui pose l'objectif de l'Effet `setObjective` à poseur `poseur`, porté par le héros `porteurId` : celle de
+ *  la faction du poseur qui se tient au lieu où se tient la compagnie du porteur (`porteurDuFlow`, celle du groupe sinon ;
+ *  `ouSeTient`, `compagnieDeLaFactionAuLieu`) ; `undefined` sans elle, ou la compagnie du porteur en route. PUR.
+ *  MyEdO/game#7115 */
+function poseurDeLObjectif(s: Jeu, poseur: TenantDAuteur, porteurId: string | undefined): IdDeCompagnie | undefined {
+  const ou = ouSeTient(s, porteurDuFlow(s, porteurId)?.compagnie ?? s.compagnieDuGroupe);
+  return ou && 'lieu' in ou ? compagnieDeLaFactionAuLieu(s, poseur.faction.id, ou.lieu) : undefined;
+}
+
+/** Le refus de l'Effet `setObjective` à poseur `poseur`, porté par le héros `porteurId` : aucune compagnie de sa faction
+ *  au lieu du porteur (`poseurDeLObjectif`) ; `null` sans poseur ou quand elle s'y tient. PUR. MyEdO/game#7115 */
+const refusDuPoseur = (s: Jeu & Partial<CatalogueDeLaPartie>, poseur: TenantDAuteur | undefined, porteurId: string | undefined): string | null =>
+  !poseur || poseurDeLObjectif(s, poseur, porteurId) !== undefined ? null
+    : t('eff.poseurAbsent', { faction: garanti(entreeDe('factions', poseur.faction.id, catalogueDu(s)), poseur.faction.id, 'faction du poseur').label });
 
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
@@ -2353,8 +2371,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   setObjective: {
     group: 'Narration', label: libelleEffet('setObjective'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'setObjective', id: '', desc: '' }),
-    refusDOuverture: sansRefus,
+    refusDOuverture: (e, s, porteurId) => refusDuPoseur(s, e.poseur, porteurId),
     apply: (e, env) => {
+      // Le patron de `document` : la même résolution que le refus, rien de posé sans elle. MyEdO/game#7115
+      const poseur = e.poseur && poseurDeLObjectif(env.get(), e.poseur, env.porteurId);
+      if (e.poseur && poseur === undefined) { console.warn(`setObjective : aucun poseur de la faction « ${e.poseur.faction.id} » au lieu du porteur.`); return; }
       const texte = garanti(e.desc, e.id, 'texte de l’objectif matérialisé');
       // Re-poser la même clé remplace l'objectif et le remonte en fin de pile. #238 ; MyEdO/game#7017
       const hasSched = e.afterMinutes != null || e.afterDays != null || e.atDate != null || e.atHour != null || e.atMinute != null;
@@ -2363,7 +2384,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const porteur = porteurDuFlow(env.get(), env.porteurId);
       const referent = () => garanti((env.porteurId === undefined ? undefined : placeDuHeros(env.get(), env.porteurId)?.heros) ?? referentDeScene(env.get()), e.id, 'référent du montant au solde');
       const paie = {
-        ...(e.poseur ? { poseur: e.poseur.id } : {}),
+        ...(poseur ? { poseur } : {}),
         ...(e.montantAuSolde ? { montantAuSolde: Math.max(0, Math.round(valeurSansTirage(e.montantAuSolde.brass, referent(), catalogue))) } : {}),
       };
       poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie });

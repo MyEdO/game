@@ -336,9 +336,11 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
 - `setObjective { id, desc, quand?, poseur?, montantAuSolde? } & ScheduleSpec` — pose OU met à jour (re-poser la même
   clé remplace l’objectif et le remonte en fin de pile). `desc` = consigne joueur verbatim (`Prose`-safe : pas d'id de
   code ni de réf RAW brute). `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
-  optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (une compagnie)
-  et `montantAuSolde` (formule sans tirage, résolue quand l’Effet s’applique) : ce que le porteur reçoit au solde
-  atteint, débité du poseur à hauteur de ce qu’il a (CRB 101 l.5, maison) ; sans poseur, crédité sans débit.
+  optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (`{ faction }`,
+  résolu quand l’Effet s’applique en la compagnie de cette faction qui se tient au lieu de la compagnie du porteur,
+  `compagnieDeLaFactionAuLieu` ; sans elle, l’Effet se refuse et ne pose rien) et `montantAuSolde` (formule sans tirage,
+  résolue au même moment) : ce que le porteur reçoit au solde atteint, débité du poseur à hauteur de ce qu’il a
+  (CRB 101 l.5, maison) ; sans poseur, crédité sans débit.
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
 

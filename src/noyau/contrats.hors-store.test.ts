@@ -4,9 +4,10 @@
  * (`relireLesConditionsDEtat`) solde chaque objectif au contexte de son porteur : atteint, il paie au porteur le montant
  * au solde que son Effet `setObjective` a figé, débité du poseur à hauteur de ce qu'il a ; échoué à son échéance ou sans porteur, il ne
  * paie rien ; le solde se dit en fait du tour sous un tour ouvert, en ligne sinon ; l'offre exclusive se refuse tant qu'un porteur la tient, l'offre ouverte au seul porteur qui la tient.
+ * Le poseur est une faction, résolue en sa compagnie au lieu du porteur ; sans elle, rien n'est posé (MyEdO/game#7115).
  *
- * Carte, établissement et offres DÉCLARÉS ; compagnies et membres posés par leurs verbes (`creerLaCompagnie`,
- * `recruterLeHeros`).
+ * Carte, établissement, offres et factions DÉCLARÉS ; compagnies et membres posés par leurs verbes (`creerLaCompagnie`,
+ * `recruterLeHeros`), la faction du groupe et les positions par leurs ops (`changerDeFaction`, `deplacerCompagnie`).
  */
 import { describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -31,16 +32,19 @@ import type { Objective } from './etat';
 import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { GameOp } from '../engine/ops';
+import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 
 const SORTE = 'bureau-de-test';
-const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Bureau de test' }] });
+const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Bureau de test' }], ...LIVRE_DES_FACTIONS });
 const BOURG = lieuDeTest('bourg');
+const HAMEAU = lieuDeTest('hameau');
 const BUREAU = etablissementDeTest('bureau');
 const MONTANT = 30;
 const BOURSE = 100;
 
-/** Ce que paie un contrat au solde atteint : `MONTANT`, payé par le groupe. */
-const PAIE = { poseur: { id: ID_DE_LA_COMPAGNIE_DU_GROUPE }, montantAuSolde: { brass: MONTANT } };
+/** Ce que paie un contrat au solde atteint : `MONTANT`, payé par la compagnie de la guilde au lieu du porteur. */
+const PAIE = { poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } };
 /** L'objectif `livraison` du contrat, atteint au drapeau `livre`. */
 const LIVRAISON: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, ...PAIE } };
 /** Le contrat ouvert : pose le drapeau `pris` et l'objectif `livraison`. */
@@ -68,11 +72,11 @@ const CARTE: WorldMap = {
   places: [{
     id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' },
     services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER] }],
-  }],
+  }, { id: HAMEAU, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-bourg' } }],
 };
 
-/** Le banc au Bourg : le groupe `a1`, la compagnie `bande` avec `b1`, la compagnie `autre` avec `c1`, chacun à `BOURSE`
- *  sous de cuivre. */
+/** Le banc au Bourg : le groupe `a1`, de la guilde, la compagnie `bande` avec `b1`, la compagnie `autre` avec `c1`, chacun
+ *  à `BOURSE` sous de cuivre. */
 function ouvrir(): { banc: Banc; bande: IdDeCompagnie; autre: IdDeCompagnie } {
   resetSceneRegistry();
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
@@ -90,8 +94,12 @@ function ouvrir(): { banc: Banc; bande: IdDeCompagnie; autre: IdDeCompagnie } {
   const bande = compagnie('Bande', 'b1');
   const autre = compagnie('Autre', 'c1');
   banc.setState((s) => ecrireActeur(s, ['a1', 'b1', 'c1'], (h) => withBourseMoney(h, fromBrass(BOURSE), idsDeTest)));
+  jouerLesOps(banc, { op: 'changerDeFaction', faction: { id: GUILDE } } as GameOp);
   return { banc, bande, autre };
 }
+
+/** Joue les ops du monde `ops` au groupe. */
+const jouerLesOps = (banc: Banc, ...ops: GameOp[]) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'groupe', ops }]);
 
 const bourse = (banc: Banc, id: string): number => toBrass(bourseOf(garanti(placeDuHeros(banc.getState(), id), id, 'héros placé').heros));
 const porteur = (o: Objective) => (o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : 'partie');
@@ -188,6 +196,29 @@ describe('le paiement au solde', () => {
     relire(banc);
     expect(archive(banc)).toEqual([[bande, 'livraison', 'echoue']]);
     expect(bourse(banc, 'a1')).toBe(BOURSE);
+  });
+});
+
+describe('le poseur, une faction résolue au lieu du porteur', () => {
+  it('la guilde ailleurs que la bande : l’offre réduite à son objectif se refuse, celle qui le précède d’un drapeau ne le pose pas', () => {
+    const { banc, bande } = ouvrir();
+    jouerLesOps(banc, { op: 'deplacerCompagnie', vers: { lieu: { id: HAMEAU } } } as GameOp);
+    expect(compagnieParId(banc.getState(), bande)?.position, 'prémisse : la bande reste au Bourg').toEqual({ lieu: BOURG });
+    prendre(banc, 'exclusif', bande);
+    expect(banc.getState().refus?.texte).toBe(t('eff.poseurAbsent', { faction: 'La guilde' }));
+    prendre(banc, 'contrat', bande);
+    expect(compagnieParId(banc.getState(), bande)?.flags, 'le drapeau du contrat posé').toEqual({ pris: true });
+    expect(pile(banc), 'aucun objectif sans poseur résolu').toEqual([]);
+  });
+
+  it('la compagnie de la guilde au lieu de la bande paie, et non une autre de la même faction ailleurs', () => {
+    const { banc, bande, autre } = ouvrir();
+    jouerLesOps(banc, { op: 'changerDeFaction', compagnie: { id: autre }, faction: { id: GUILDE } } as GameOp, { op: 'deplacerCompagnie', vers: { lieu: { id: HAMEAU } } } as GameOp);
+    prendre(banc, 'contrat', bande);
+    expect(banc.getState().objectives[0], 'la guilde du Bourg, l’autre, pose').toMatchObject({ poseur: autre, montantAuSolde: MONTANT });
+    prendre(banc, 'livrer', bande);
+    relire(banc);
+    expect([bourse(banc, 'a1'), bourse(banc, 'b1'), bourse(banc, 'c1')]).toEqual([BOURSE, BOURSE + MONTANT, BOURSE - MONTANT]);
   });
 });
 

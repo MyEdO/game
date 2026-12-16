@@ -2,8 +2,21 @@
  *  compagnies de départ, le tour d'une semaine et ses levées, la sauvegarde et le rechargement, qui rejoue le tour
  *  suivant à l'identique. MyEdO/game#7011 */
 import { afterAll, describe, expect, it } from 'vitest';
-import { exporterLaSauvegarde, lireSave, paquetDuJeu, type SaveGame } from '../../../src/noyau';
+import {
+  bourseDeLaCompagnie,
+  entreeDe,
+  exporterLaSauvegarde,
+  idDeLieuSchema,
+  lireSave,
+  orDeLaPartie,
+  PA_PER_CO,
+  paquetDuJeu,
+  toBrass,
+  type ItemInstance,
+  type SaveGame,
+} from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
+import { t } from '../../../src/i18n';
 import { contenu, partie } from '../skeggi';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -70,3 +83,141 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
 function sauver(x: typeof o): SaveGame {
   return partie.sauver(x, DATE);
 }
+
+/** La faction lésée par un pillage de Pahuax, au paquet (`leseDuSite`). */
+const LESEE = 'reseau-skink-d-hexoatl';
+const TABLEAU = 'tableau-de-la-place';
+const CHASSE = 'chasse';
+/** Le grief de l'or de Pahuax (`fuir-la-patrouille`, qui s'arrête au territoire), pris à la minute `depuis`. */
+const griefDeLOr = (depuis: number) => ({ lese: LESEE, poursuite: 'fuir-la-patrouille', site: idDeLieuSchema.parse('pahuax'), depuis }) as NonNullable<ItemInstance['grief']>;
+
+/** Les données d'une sauvegarde, et la compagnie de la faction `faction`. */
+type Donnees = SaveGame['data'];
+type CompagnieSauvee = NonNullable<Donnees['compagnies']>[number];
+const deLaFaction = (data: Donnees, faction: string): CompagnieSauvee => data.compagnies!.find((c) => c.faction === faction)!;
+
+/** La partie `x` sauvée, changée par `changer` à la frontière de la sauvegarde (`lireSave`), puis rechargée ; `x` fermée. */
+function rechargerAvec(x: typeof o, changer: (data: Donnees) => Donnees): typeof o {
+  const save = sauver(x);
+  x.partie.fermer();
+  const lue = lireSave(JSON.stringify({ ...save, data: changer(save.data) }), null);
+  if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+  return partie.recharger(lue);
+}
+
+/** Les compagnies de `data`, celle d'id `id` changée par `changer`. */
+const avecLaCompagnieSauvee = (data: Donnees, id: string, changer: (c: CompagnieSauvee) => CompagnieSauvee): Donnees =>
+  ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === id ? changer(c) : c)) });
+
+/** La compagnie `c`, son premier membre portant en premier objet le grief de l'or pris à la minute `depuis`. */
+const greverLePremierObjet = (c: CompagnieSauvee, depuis: number): CompagnieSauvee => ({
+  ...c, reserve: c.reserve.map((m, k) => (k ? m : { ...m, heros: { ...m.heros, items: m.heros.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(depuis) })) } })),
+});
+
+/** La partie de Skeggi où les Défricheurs du Cap, menés par le joueur, se tiennent à la tour d'Eriksson, et les Défricheurs
+ *  de la Baie, à la tour aussi, portent l'or de Pahuax quand `butin` ; la Bande du sterk à la tour quand `bande`. */
+function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
+  const ids = { preneur: '', autre: '', bande: '' };
+  const x = rechargerAvec(partie.ouvrir(1), (data) => {
+    ids.preneur = deLaFaction(data, 'defricheurs-du-cap').id;
+    ids.autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
+    ids.bande = deLaFaction(data, 'bande-du-sterk').id;
+    const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
+    let d = avecLaCompagnieSauvee(data, ids.preneur, ({ pilotage: _ia, ...c }) => ({ ...c, position: tour }));
+    d = avecLaCompagnieSauvee(d, ids.autre, (c) => ({ ...(butin ? greverLePremierObjet(c, data.gameTime) : c), position: tour }));
+    return bande ? d : avecLaCompagnieSauvee(d, ids.bande, (c) => ({ ...c, position: { lieu: idDeLieuSchema.parse('stockade') } }));
+  });
+  return { x, ...ids };
+}
+
+/** Le preneur `compagnie` prend la chasse au tableau, par le verbe ; le refus qu'il reçoit, `null` quand il la prend. */
+function prendreLaChasse(x: typeof o, compagnie: string): string | null {
+  x.partie.envoyer({ type: 'prendreLOffre', args: [TABLEAU, CHASSE, compagnie] } as never);
+  return x.partie.etat().refus?.texte ?? null;
+}
+
+/** L'offre de la chasse au paquet. */
+const OFFRE = paquetDuJeu(contenu.campagnes[0]).worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.services!.find((s) => s.id === TABLEAU)!.offres!.find((x) => x.id === CHASSE)!;
+
+/** La chasse de la tour d'Eriksson (MyEdO/game#7115) : qui rapporte du butin pris à la cité-temple est payé par la Bande
+ *  du sterk. Valeurs d'adaptation du paquet : le poseur, la Bande, seule compagnie de la tour (Lustria 18 l.13 ; 17 l.31) ;
+ *  le tableau d'annonces de la tour (Lustria 21 l.79) ; le sens « rapporter », la poursuite des pillards (Lustria 84 l.29,
+ *  l.48) ; 5 CO, la valeur d'une stèle (Lustria 85 l.20) ; quatre semaines de huit jours. */
+describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () => {
+  it('fermée sans grief : son refus', () => {
+    const { x, preneur } = aLaTour({ butin: false });
+    try {
+      expect(prendreLaChasse(x, preneur)).toBe(OFFRE.refus!.texte);
+      expect(x.partie.etat().objectives).toEqual([]);
+    } finally {
+      x.partie.fermer();
+    }
+  });
+
+  it('ouverte quand une autre compagnie a porté l’or de Pahuax à Skeggi, hors du territoire de sa poursuite : l’objectif posé, payé par la Bande, à 32 jours', () => {
+    const { x, preneur, bande } = aLaTour({ butin: true });
+    try {
+      const debut = x.partie.etat().gameTime;
+      expect(prendreLaChasse(x, preneur)).toBeNull();
+      expect(x.partie.etat().objectives).toMatchObject([{
+        id: 'chasse-au-butin', porteur: { compagnie: preneur }, poseur: bande, montantAuSolde: 5 * PA_PER_CO,
+        deadline: (Math.floor(debut / MINUTES_PER_DAY) + 32) * MINUTES_PER_DAY,
+      }]);
+    } finally {
+      x.partie.fermer();
+    }
+  });
+
+  it('sans compagnie de la Bande à la tour : refusée, rien de posé', () => {
+    const { x, preneur } = aLaTour({ butin: true, bande: false });
+    try {
+      const faction = entreeDe('factions', 'bande-du-sterk', x.partie.etat().catalogue)!.label;
+      expect(prendreLaChasse(x, preneur)).toBe(t('eff.poseurAbsent', { faction }));
+      expect(x.partie.etat().objectives).toEqual([]);
+    } finally {
+      x.partie.fermer();
+    }
+  });
+
+  it('fermée pour la compagnie qui détient déjà du butin, passée au verbe', () => {
+    const { x, preneur } = aLaTour({ butin: true });
+    const y = rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, preneur, (c) => greverLePremierObjet(c, data.gameTime)));
+    try {
+      expect(prendreLaChasse(y, preneur)).toBe(OFFRE.refus!.texte);
+    } finally {
+      y.partie.fermer();
+    }
+  });
+
+  it('remplie quand le porteur détient du butin, fût-ce de son propre pillage après la prise : la Bande paie 5 CO, l’or de la partie conservé', () => {
+    const { x, preneur, bande } = aLaTour({ butin: true });
+    prendreLaChasse(x, preneur);
+    const y = rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, preneur, (c) => greverLePremierObjet(c, data.gameTime)));
+    try {
+      const avant = y.partie.etat();
+      const bourses = (s: typeof avant) => [toBrass(bourseDeLaCompagnie(s, preneur)), toBrass(bourseDeLaCompagnie(s, bande)), orDeLaPartie(s)];
+      const [preneurAvant, bandeAvant, orAvant] = bourses(avant);
+      expect(avant.objectives.map((x) => x.id), 'rechargée, la chasse attend sa relecture').toEqual(['chasse-au-butin']);
+      expect(prendreLaChasse(y, preneur), 'le preneur repasse au tableau : l’offre exclusive tenue, le verbe relit les objectifs').not.toBeNull();
+      const s = y.partie.etat();
+      expect(s.objectifsSoldes.map((x) => [x.id, x.issue ?? 'atteint'])).toEqual([['chasse-au-butin', 'atteint']]);
+      expect(bourses(s)).toEqual([preneurAvant + 5 * PA_PER_CO, bandeAvant - 5 * PA_PER_CO, orAvant]);
+    } finally {
+      y.partie.fermer();
+    }
+  });
+
+  it('échoue à son échéance, quatre tours d’une semaine de huit jours, sans butin repris', () => {
+    const { x, preneur } = aLaTour({ butin: true });
+    try {
+      expect(prendreLaChasse(x, preneur)).toBeNull();
+      for (let i = 0; i < 3; i++) partie.jouerLeTour(x);
+      expect(x.partie.etat().objectives.map((x) => x.id), 'au troisième tour').toEqual(['chasse-au-butin']);
+      partie.jouerLeTour(x);
+      expect(x.partie.etat().compagnies.some((c) => c.id === preneur), 'le porteur est là : l’échéance fait l’échec').toBe(true);
+      expect(x.partie.etat().objectifsSoldes.map((x) => [x.id, x.issue])).toEqual([['chasse-au-butin', 'echoue']]);
+    } finally {
+      x.partie.fermer();
+    }
+  }, 60_000);
+});
