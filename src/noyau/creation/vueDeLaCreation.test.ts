@@ -63,7 +63,7 @@ import { caracteristiquesDeLEspece, variationDEspece } from '../../engine/charac
 import { advancementLabel, careerLabelFor, displayLabelForSex, refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { offreDuJet, tableDeCarrieres, varianteDe } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle } from '../../data/schemas/catalogue/catalogue';
-import { deDAge, deDeTaille, deDuTableauDeCouleur, documentDeRace, libelleDeCouleur } from '../../data/schemas/catalogue/creation';
+import { deDAge, deDeTaille, deDuTableauDeCouleur, documentDeRace, libelleDeCouleur, starDie } from '../../data/schemas/catalogue/creation';
 import { fabricationAtouts } from '../../data/schemas/catalogue/objets';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -495,6 +495,30 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
       for (const [, plage, attendue] of couleurs) expect(plage, sp.id).toEqual(attendue);
     }
     expect(secondes, 'une race au moins tire deux couleurs').toBeGreaterThan(0);
+  });
+
+  it('chaque carrière du choix qui a sa rangée dans la table de son espèce porte sa plage au dé de la table (LDB 05 l.214-299)', () => {
+    let avecPlage = 0;
+    for (const sp of species) {
+      const d = withSpecies(newDraft(1, cat), sp.id);
+      const table = tableDeCarrieres(sp.refCareer, false, cat);
+      for (const o of options(rubrique(rubriquesDeLaPage(d, 'career', { choixComplets: true }, cat), 'carriere'))) {
+        const r = table.entries.find((x) => x.id === o.geste.args[0]);
+        if (!r) continue;
+        avecPlage++;
+        expect(o, `${sp.id} › ${r.id}`).toMatchObject({ genre: 'nom', plage: { de: table.die, min: r.min, max: r.max } });
+      }
+    }
+    expect(avecPlage).toBeGreaterThan(0);
+  });
+
+  it('chaque signe astral du choix porte sa plage au dé du Tableau des Signes astrologiques (ADE II 03 l.42-63)', () => {
+    const signes = options(rubrique(rubriquesDeLaPage(newDraft(1, cat), 'star', undefined, cat), 'signe'));
+    expect(signes.length).toBeGreaterThan(0);
+    for (const o of signes) {
+      const s = entreeDe('stars', o.geste.args[0] as string, cat)!;
+      expect(o, s.id).toMatchObject({ genre: 'nom', plage: { de: starDie(cat), min: s.min, max: s.max } });
+    }
   });
 
   it('la race tirée porte le gain du tirage gardé, gardée ou non ; aucune autre, ni avant le jet (LDB 04 l.91 ; CRB 006 l.7)', () => {
