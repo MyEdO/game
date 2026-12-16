@@ -199,7 +199,7 @@ const catalogueDeBataille = catalogueDeTest({
   ],
   'mass-battle.json': {
     id: 'mass-battle', type: 'mass-battle', label: 'Aléas de bataille',
-    powerEstimate: [], mightModifiers: [], warMachines: [], structures: [],
+    puissanceDeBase: 30, provenanceDeLaBase: { source }, powerEstimate: [], mightModifiers: [], warMachines: [], structures: [],
     hazards: {
       die: { n: 1, sides: 10 },
       entries: [

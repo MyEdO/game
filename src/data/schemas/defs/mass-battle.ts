@@ -2,42 +2,59 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 /** ADE II 8. */
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
-import { plageSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { maisonSchema, palierSchema, plageSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { conditionSurLaVue, partyWhoSchema } from '../grammaire/mecanique';
 import { refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 
 export const file = 'mass-battle.json';
 export const famille = 'config';
 
+/** `seuil` : rapport des effectifs du camp FORT sur le FAIBLE, en pourcentage, porté par les rangées où `allie ≥ ennemi` ;
+ *  le camp faible lit la même rangée en miroir (`puissancesDeDepart`, `engine/massBattle.ts`). */
 const powerEstimateRowSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   allie: z.number(),
   ennemi: z.number(),
+  ...palierSchema.partial().shape,
   example: z.string(),
   source: sourceRefSchema,
+  maison: maisonSchema.optional(),
 }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   allie: { label: 'alliés' },
   ennemi: { label: 'ennemis' },
+  ...metaDesChamps(palierSchema, { exigees: true }),
   example: { label: 'exemple' },
   source: { label: 'source' },
+  maison: { label: 'arbitrage maison' },
 });
 
+/** `when` se juge sur la vue de CHAQUE membre (`target = caster = vue`, comme `conditionLockCtx`) : un sujet que cette
+ *  vue ne porte pas serait évalué FAUX en silence, il est refusé au parse. `who` quantifie sur les membres. */
 const mightModifierRowSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   mod: z.number(),
+  when: conditionSurLaVue('Modificateur de Puissance'),
+  who: partyWhoSchema,
   example: z.string(),
   source: sourceRefSchema,
+  maison: maisonSchema.optional(),
 }), {
   id: { label: 'identifiant' },
   label: { label: 'libellé' },
   mod: { label: 'modificateur' },
+  when: { label: 'condition', hint: 'Jugée sur chaque membre du camp' },
+  who: { label: 'quantificateur', hint: 'Un membre au moins, ou tous les membres' },
   example: { label: 'exemple' },
   source: { label: 'source' },
+  maison: { label: 'arbitrage maison' },
 });
+
 
 const structureRowSchema = nommerChamps(z.strictObject({
   id: z.string(),
@@ -73,6 +90,9 @@ const doc = document(
   'mass-battle',
   famille,
   {
+    /** ADE II 08 l.34 */
+    puissanceDeBase: z.number(),
+    provenanceDeLaBase: provenanceDeValeurSchema,
     powerEstimate: listeCle(powerEstimateRowSchema, 'id'),
     mightModifiers: listeCle(mightModifierRowSchema, 'id'),
     warMachines: refs('engin'),
@@ -81,6 +101,8 @@ const doc = document(
     hazards: tableTiree(hazardRowSchema),
   },
   {
+    puissanceDeBase: { label: 'Puissance de base', hint: 'Puissance de départ de chaque armée, avant sa force relative et ses aspects' },
+    provenanceDeLaBase: { label: 'Provenance de la Puissance de base' },
     powerEstimate: { label: 'Estimation de Puissance', hint: "Table d'exemples de composition d'armée par valeur de Puissance" },
     mightModifiers: { label: 'Modificateurs de Force', hint: 'Modificateurs de Force militaire par facteur tactique' },
     warMachines: { label: 'Machines de guerre', hint: 'Engins utilisables en bataille de masse, dans l’ordre du tableau' },

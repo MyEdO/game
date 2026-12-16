@@ -4,8 +4,9 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party` ou une réserve (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
+import type { Designe } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
+import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -44,6 +45,9 @@ export interface CampsDeLaRencontre {
 /** La compagnie d'id `id` de `s`. */
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Compagnie | undefined =>
   s.compagnies.find((c) => c.id === id);
+
+/** La compagnie `id` désignée au journal : son id, son libellé (son id, absente de `s`). */
+export const designeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Designe => ({ id, nom: compagnieParId(s, id)?.label ?? id });
 
 /** Les héros de la réserve de la compagnie `c`. */
 export const herosDeLaReserve = (c: Compagnie): Combatant[] => c.reserve.map((m) => m.heros);
@@ -177,6 +181,15 @@ export const hommesDeMainDe = (s: Pick<Jeu, 'party' | 'compagnies'>, patron: str
 /** La compagnie d'une place : celle de la réserve, celle du groupe pour un engagé. */
 export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   (place.ou === 'reserve' ? place.compagnie : s.compagnieDuGroupe);
+
+/** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : la compagnie de sa place, absent (la partie)
+ *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag` et `setObjective`
+ *  et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 */
+export function porteurDuFlow(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, porteurId: string | undefined): PorteurDObjectif | undefined {
+  const place = porteurId === undefined ? undefined : placeDuHeros(s, porteurId);
+  const compagnie = place && compagnieDeLaPlace(s, place);
+  return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };
+}
 
 /** La compagnie avec laquelle voyage la possession `p` qui suit son propriétaire (`avec-son-proprietaire`) : celle de la
  *  place de son propriétaire (`placeDuHeros`), `undefined` s'il n'en a pas. MyEdO/game#5474 */

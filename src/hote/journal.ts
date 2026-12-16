@@ -306,6 +306,12 @@ function texteDuTour(f: FaitDuTour): string {
         : t('tour.journal.dissolutionEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom });
     case 'levee': return t('tour.journal.levee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'cloture': return t('tour.journal.cloture', { numero: f.numero });
+    case 'objectif-rempli': {
+      const sujet = { porteur: f.porteur?.nom ?? t('compagnie.duGroupe'), objectif: f.objectif.nom, montant: formatMoney(fromBrass(f.paye)) };
+      if (!f.enEntier) return t('tour.journal.objectifRempliEnPartie', sujet);
+      return f.paye > 0 ? t('tour.journal.objectifRempliPaye', sujet) : t('tour.journal.objectifRempli', sujet);
+    }
+    case 'objectif-echoue': return t('tour.journal.objectifEchoue', { porteur: f.porteur?.nom ?? t('compagnie.duGroupe'), objectif: f.objectif.nom });
   }
 }
 
