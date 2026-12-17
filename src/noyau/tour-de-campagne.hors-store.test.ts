@@ -19,6 +19,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
+import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { jouerLeTourDeCampagne } from '../hote/tour';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
@@ -353,16 +354,9 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
   });
   it('une compagnie sans membre vivant ne prend pas le lieu où elle se tient seule', () => {
     const { o: posee } = partieDuTour();
-    let lue: ReturnType<typeof lireSave>;
-    try {
-      const save = snapshotSave(posee.partie.etat(), '2026-12-03T00:00:00.000Z');
-      const mort = { ...save.data, compagnies: save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'l1' ? { ...m, heros: { ...m.heros, dead: true } } : m)) })) };
-      lue = lireSave(JSON.stringify({ ...save, data: mort }), null);
-    } finally {
-      posee.partie.fermer();
-    }
-    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const o = rouvrirLaSauvegarde(lue, JEU, () => {});
+    const o = rouverteChangee(posee, (data) => ({
+      ...data, compagnies: data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (m.heros.id === 'l1' ? { ...m, heros: { ...m.heros, dead: true } } : m)) })),
+    }), JEU);
     try {
       auSiege(o, 'resoudreLeTour');
       expect(o.partie.etat().tourDeCampagne?.numero, 'le tour est clos').toBe(2);
@@ -505,16 +499,7 @@ function avecLesMouvements(o: PartieOuverte, mouvements: Record<string, number>,
 /** La partie `o` du jeu `jeuOuvert`, lancée ou rouverte, rouverte par sa sauvegarde, chaque membre de compagnie changé par
  *  `changer` ; `o` fermée. */
 function rouvertAvec(o: Pick<PartieAuGroupe, 'partie'>, changer: (h: Combatant) => Combatant, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
-  let lue: ReturnType<typeof lireSave>;
-  try {
-    const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
-    const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) }));
-    lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null);
-  } finally {
-    o.partie.fermer();
-  }
-  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-  return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
+  return rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) })) }), jeuOuvert);
 }
 
 /** L'ordre de voyager par `XY` vers `vers` au mode `mode`, à l'allure `heuresParJour` si elle est donnée. */
@@ -770,7 +755,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       const trajet = tour.trajets[a]!;
       const avecLeTrajet = (change: Partial<typeof trajet>) => lire({ ...tour, trajets: { ...tour.trajets, [a]: { ...trajet, ...change } } });
       expect(lire({ ...tour, rencontres: [{ ...tour.rencontres[0], route: 'route-fantome' }] }), 'route inconnue').toBe('sceneInvalide');
-      expect(lire({ ...tour, rencontres: [{ route: XY, camps: tour.rencontres[0].camps, fait: tour.rencontres[0].fait }] }), 'rencontre de route sans sa minute').toBe('sceneInvalide');
+      expect(lire({ ...tour, rencontres: [{ route: XY, camps: 'camps' in tour.rencontres[0] && tour.rencontres[0].camps, fait: tour.rencontres[0].fait }] }), 'rencontre de route sans sa minute').toBe('sceneInvalide');
       expect(avecLeTrajet({ arrivee: trajet.depart }), 'arrivée au départ').toBe('sceneInvalide');
       expect(avecLeTrajet({ depart: tour.debut + 1 }), 'parti après le début du tour').toBe('sceneInvalide');
       expect(avecLeTrajet({ aConfronterDepuis: trajet.depart - 1 }), 'à confronter d’avant son départ').toBe('sceneInvalide');
@@ -828,7 +813,7 @@ const carteDeBase = (km: number): WorldMap => ({ ...carteDuChemin(km), params: {
 
 /** Le rapport `rapport` d'une rencontre qui n'écrit rien au journal : `rapportDeLaRencontre` lit la partie du monde
  *  comme si elle était la dérivée, dont il recopierait le journal. */
-const sansJournal = (rapport: RapportDeRencontre): RapportDeRencontre => ({ ...rapport, journal: [] });
+const sansJournal = <R extends RapportDeRencontre>(rapport: R): R => ({ ...rapport, journal: [] });
 /** Un fait d'Exténué posé au héros `h`, ou à quiconque sans `h` : sa valeur, sinon `null`. */
 const extenuePose = (e: EntreeDuJournal, h?: Combatant): number | null =>
   (e.sorte === 'fait' && e.fait.genre === 'etat' && (!h || e.fait.cible === h.id) && e.fait.id === 'extenue' ? e.fait.valeur : null);
@@ -1836,16 +1821,7 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
 
   it('vaincue, elle quitte son lieu même s’il la nourrit (MyEdO/game#6112)', () => {
     const { r: posee, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
-    let lue: ReturnType<typeof lireSave>;
-    try {
-      const save = snapshotSave(posee.partie.etat(), '2026-12-06T00:00:00.000Z');
-      const compagnies = save.data.compagnies!.map((c) => (c.id === ligue ? { ...c, vaincue: true as const } : c));
-      lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null);
-    } finally {
-      posee.partie.fermer();
-    }
-    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-    const r = rouvrirLaSauvegarde(lue, JEU, () => {});
+    const r = rouverteChangee(posee, (data) => ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === ligue ? { ...c, vaincue: true as const } : c)) }), JEU);
     try {
       expect(choixDeLIA(r, ligue), 'N exclu : N2, à 6 km').toEqual({ ordre: versParRoute('n-n2', N2), motif: vise('replier', N2) });
     } finally {
@@ -2297,16 +2273,8 @@ const modesOfferts = (o: PartieAuGroupe, c: string): string[] => {
 /** La partie `o` du jeu `jeuOuvert` rouverte par sa sauvegarde, une bête de selle de la fixture (`DESTRIER`) avec chaque
  *  membre de `cavaliers` ; `o` fermée. */
 function rouvertAvecLesBetes(o: PartieOuverte, cavaliers: readonly string[], jeuOuvert: JeuOuvert): PartieAuGroupe {
-  let lue: ReturnType<typeof lireSave>;
-  try {
-    const save = snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z');
-    const betes = cavaliers.map((id) => ({ uid: `bete-${id}`, ownerId: id, nature: 'bete', ref: { id: DESTRIER }, location: { kind: 'avec-son-proprietaire' }, items: [] }));
-    lue = lireSave(JSON.stringify({ ...save, data: { ...save.data, possessions: [...save.data.possessions ?? [], ...betes] } }), null);
-  } finally {
-    o.partie.fermer();
-  }
-  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-  return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
+  const betes = cavaliers.map((id) => ({ uid: `bete-${id}`, ownerId: id, nature: 'bete', ref: { id: DESTRIER }, location: { kind: 'avec-son-proprietaire' }, items: [] }));
+  return rouverteChangee(o, (data) => ({ ...data, possessions: [...data.possessions ?? [], ...betes] as NonNullable<typeof data.possessions> }), jeuOuvert);
 }
 /** Le prix en sous de cuivre du passage de la compagnie `c` en bateau par `XY` depuis X (`devisDeTrajet`). */
 const passageDe = (o: PartieAuGroupe, c: string): number | null => {

@@ -139,13 +139,13 @@ export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingR
   return !!objet && itemCapability(objet, 'disarmImmune');
 }
 
-/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce et la classe du destinataire, et la route du trajet
- *  où il naît, sujet d'un objet dont le trapping déclare une source de lieux (`SourceDeLieux`). EDOC 08 l.161 ;
- *  MDG 15 l.290 */
+/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce et la classe du destinataire, et le trajet où il naît,
+ *  sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une source
+ *  de lieux (`SourceDeLieux`). EDOC 08 l.161 ; MDG 15 l.290 ; MyEdO/game#7023 */
 export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
-  trajet?: string;
+  trajet?: { route: string; jour: number };
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global. */
@@ -170,10 +170,12 @@ function deciderALaNaissance<T extends GabaritDObjet>(
 }
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
- *  quand son trapping déclare une source de lieux. EDOC 08 l.161 ; MDG 15 l.290 */
+ *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux. EDOC 08 l.161 ;
+ *  MDG 15 l.290 ; MyEdO/game#7023 */
 function sujetALaNaissance<T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet | undefined, resoudre: TrappingResolver): T {
-  if (objet.spec !== undefined || !contexte?.trajet || !objet.trappingId) return objet;
-  return sourceDeLieux(resoudre(objet.trappingId)?.specsSource) ? { ...objet, spec: contexte.trajet } : objet;
+  const trajet = contexte?.trajet;
+  if (objet.spec !== undefined || !trajet || !objet.trappingId) return objet;
+  return sourceDeLieux(resoudre(objet.trappingId)?.specsSource) ? { ...objet, spec: trajet.route, jourDuSujet: trajet.jour } : objet;
 }
 
 function deciderApparenceALaNaissance<T extends GabaritDObjet>(

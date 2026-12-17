@@ -57,8 +57,8 @@ export function pagesDeLEchoppe(z: Zones, d: DessinsDeLHote, selection: string) 
   const centre = service ? dessinerLesElements([service], d)
     : sujet ? titre({ texte: esc(sujet.nom) })
       + (articles(sujet).map((b) => article(b, d, vente ? 'vente' : 'achat')).join('')
-        || glose({ texte: 'Aucun objet à proposer.' }))
-      : glose({ texte: 'Aucun article disponible.' });
+        || glose({ texte: 'Aucun objet à proposer.', variante: 'vide' }))
+      : glose({ texte: 'Aucun article disponible.', variante: 'vide' });
 
   const conclure = (b: typeof payer) => b?.type === 'bouton'
     ? bouton(b, d) + (b.refus ? glose({ texte: esc(b.refus), variante: 'avertissement' }) : '') : '';

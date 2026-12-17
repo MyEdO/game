@@ -10,7 +10,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { buildScene } from './mapSpec';
-import { snapshotSave } from './persistance/save';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { carnetEnVue } from './campagne';
 import { toBrass } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -19,6 +20,7 @@ import type { LandMarketProfile, TradeRumour } from '../engine/landCargo';
 import type { CargoLot } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,7 +85,7 @@ function launchAtA(): void {
 }
 
 const lot: CargoLot = { uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 40, basePriceGold: 10 };
-const rumourB: TradeRumour = { placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, text: 'Le vin manque à Altdorf.', heardDay: 0 };
+const rumourB: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, text: 'Le vin manque à Altdorf.', heardDay: 0 };
 
 it('le devis et la projection lisent le véhicule du catalogue de la halle', () => {
   const sansVehicule = get().catalogue;
@@ -160,8 +162,12 @@ describe('#99 — rumeur CROSS-LIEU appliquée à la vente au Lieu désigné (l.
   });
 
   it('une rumeur visant un AUTRE Lieu ne double PAS la vente ici', () => {
-    const other: TradeRumour = { placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, text: 'x', heardDay: 0 };
+    const other: TradeRumour = { porteur: ID_DE_LA_COMPAGNIE_DU_GROUPE, placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, text: 'x', heardDay: 0 };
     expect(sellAtB([other])).toBe(sellAtB([]));
+  });
+
+  it('une rumeur qu’une AUTRE compagnie a entendue ne double PAS la vente du groupe (MyEdO/game#7023)', () => {
+    expect(sellAtB([{ ...rumourB, porteur: 'compagnie-rivale' }])).toBe(sellAtB([]));
   });
 });
 
@@ -179,6 +185,7 @@ describe('#99 — génération au marché : la rumeur vise un AUTRE Lieu de la c
     const board = get().tradeRumours;
     expect(board.length).toBe(1);
     expect(board[0].placeId).toBe('B'); // AUTRE Lieu à market (jamais le Lieu courant)
+    expect(board[0].porteur).toBe(get().compagnieDuGroupe);
     expect(board[0].placeId).not.toBe('A');
     expect(board[0].mult).toBe(2);
     expect(board[0].biens.length).toBeGreaterThan(0);
@@ -203,5 +210,22 @@ describe('#99 — persistance : le board survit à un round-trip de sauvegarde',
     set({ tradeRumours: [rumourB] });
     const save = snapshotSave(get(), '2512-01-01');
     expect(save.data.tradeRumours).toEqual([rumourB]);
+  });
+
+  it('les rumeurs de la compagnie du groupe se relisent au carnet avec leur jour, après rechargement ; celle d’une autre compagnie non (MyEdO/game#7023)', () => {
+    launchAtA();
+    const duGroupe: TradeRumour = { ...rumourB, heardDay: 2 };
+    set({ tradeRumours: [duGroupe, { ...rumourB, porteur: 'compagnie-rivale', placeId: lieuDeTest('A'), heardDay: 1 }] });
+    const carnet = () => carnetEnVue(get()).rumeurs;
+    const [{ biens }] = carnet();
+    const attendu = [{ lieu: { id: 'B', nom: 'Altdorf' }, biens, texte: duGroupe.text, jour: 2 }];
+    expect([carnet(), biens.map((b) => b.id)]).toEqual([attendu, duGroupe.biens]);
+    const save = snapshotSave(get(), '2026-12-16');
+    const lue = lireSave(JSON.stringify(save), null, get().catalogue);
+    if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
+    banc.setState(chargerLaSave(lue, get().catalogue).etat);
+    expect(carnet(), 'relues après rechargement').toEqual(attendu);
+    const sansPorteur = { ...save, data: { ...save.data, tradeRumours: [{ ...duGroupe, porteur: undefined }] } };
+    expect(typeof lireSave(JSON.stringify(sansPorteur), null, get().catalogue), 'une rumeur sans porteur est refusée').toBe('string');
   });
 });

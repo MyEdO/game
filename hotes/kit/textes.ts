@@ -23,9 +23,9 @@ export const sousTitre = ({ texte, cle = '' }: { texte: string; cle?: string }) 
   `<div class="sous-titre" data-primitive="sousTitre"${releve(cle)}>${texte}</div>`;
 
 /** La note : une précision, une aide (`courante`), ce que le joueur a à faire (`consigne`), ou un coût, un refus
- *  (`avertissement`) ; `cle` : son rôle au relevé ; `secondaire` : une raison de refus peut prendre sa place
+ *  (`avertissement`), ou ce que dit une place sans rien à montrer (`vide`, à sa marge) ; `cle` : son rôle au relevé ; `secondaire` : une raison de refus peut prendre sa place
  *  (`poserLesBulles` de `hotes/godot/cibles/propositions/sources/gestes.js`). */
-export const glose = ({ texte, variante = 'courante', cle = '', secondaire = false }: { texte: string; variante?: 'courante' | 'consigne' | 'avertissement'; cle?: string; secondaire?: boolean }) =>
+export const glose = ({ texte, variante = 'courante', cle = '', secondaire = false }: { texte: string; variante?: 'courante' | 'consigne' | 'avertissement' | 'vide'; cle?: string; secondaire?: boolean }) =>
   `<span class="glose ${variante}" data-primitive="glose"${releve(cle)}${secondaire ? ' data-secondaire' : ''}>${texte}</span>`;
 
 /** L'intertitre d'un bloc, sa note et ce qui se pose à sa fin ; un trait voulu est un `filet()` posé au-dessus. */

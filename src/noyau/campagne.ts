@@ -16,6 +16,11 @@ import { refuserGesteDuSiege } from './refusVisible';
 import { t } from '../i18n';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import type { DocumentDeNaufrage } from './shipwreck';
+import type { Designe } from '../engine/journal';
+import { findCargoById } from '../engine/cargo';
+import { placeById } from './worldMap';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 /** Le document d'auteur remis (Effet `document`) : `text` = Markdown, un paragraphe par bloc séparé d'une ligne vide ;
  *  `documentId` = l'entrée de `narratif.documents` remise, dont le texte est la prose du paquet. */
@@ -106,10 +111,26 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
 }
 
 /**
- * Carnet d'enquête (#4411). Seules les étapes effectivement franchies donnent accès à leur prose et au document
- * qu'elles croisent. Une lecture ne rejoue jamais la suite du document. La nouveauté appartient au siège.
+ * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`) et les rumeurs commerciales que la compagnie du groupe a
+ * entendues (`TradeRumour.porteur`), chacune son Lieu et ses biens désignés, son texte et le jour où elle l'a entendue.
+ * MSRC 13 l.180 ; MyEdO/game#7023
  */
-export function carnetEnVue(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net'>) {
+export function carnetEnVue(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net' | 'tradeRumours' | 'compagnieDuGroupe' | 'worldMap'> & Partial<CatalogueDeLaPartie>) {
+  const cat = catalogueDu(s);
+  const rumeurs = s.tradeRumours.filter((r) => r.porteur === s.compagnieDuGroupe).map((r) => ({
+    lieu: { id: r.placeId, nom: (s.worldMap && placeById(s.worldMap, r.placeId)?.label) ?? r.placeId } satisfies Designe,
+    biens: r.biens.map((id): Designe => ({ id, nom: findCargoById(id, cat)?.label ?? id })),
+    texte: r.text,
+    jour: r.heardDay,
+  }));
+  return { affaires: affairesDuCarnet(s), rumeurs };
+}
+
+/**
+ * Les affaires du carnet d'enquête (#4411). Seules les étapes effectivement franchies donnent accès à leur prose et au
+ * document qu'elles croisent. Une lecture ne rejoue jamais la suite du document. La nouveauté appartient au siège.
+ */
+function affairesDuCarnet(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net'>) {
   const n = s.campaignNarratif;
   if (!n || !Object.keys(s.clues).length) return [];
   const document = documentDuNarratif(n);

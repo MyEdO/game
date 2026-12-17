@@ -186,6 +186,12 @@ export const hommesDeMainDe = (s: Pick<Jeu, 'party' | 'compagnies'>, patron: str
 export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   (place.ou === 'reserve' ? place.compagnie : s.compagnieDuGroupe);
 
+/** La compagnie qui tient le héros d'une place : celle d'où il est détaché (`Combatant.gages`), sinon celle de sa place
+ *  (`compagnieDeLaPlace`). Lue par la tenue de l'IA (`compagnieTenante`), le siège (`siegeDe`) et le surfaçage
+ *  (`jetSurfaced`). MyEdO/game#7015 */
+export const compagnieDeTenue = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
+  place.heros.gages?.detacheDe ?? compagnieDeLaPlace(s, place);
+
 /** Le porteur d'une donnée qu'écrit un Flow porté par le héros `porteurId` : la compagnie de sa place, absent (la partie)
  *  pour la compagnie du groupe, sans porteur ou pour un héros sans place. Lu par les Effets `setFlag` et `setObjective`
  *  et par la prise d'une offre. MyEdO/game#7012 ; MyEdO/game#7017 */
@@ -234,12 +240,12 @@ export const compagnieDeLaFactionAuLieu = (s: Pick<Jeu, 'compagnies'>, faction: 
 export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'faction'>, lieu: IdDeLieu): boolean =>
   c.faction !== undefined && lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) }, c.faction, lieu);
 
-/** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon celle de la place
- *  (`placeDuHeros`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 */
+/** La compagnie tenue par l'IA (`Compagnie.pilotage`) qui tient `id` : la compagnie `id` elle-même, sinon la compagnie de
+ *  tenue (`compagnieDeTenue`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 ; MyEdO/game#7015 */
 export function compagnieTenante(s: EtatDesCompagnies & Pick<Jeu, 'possessions'>, id: string): Compagnie | undefined {
   const tenante = (c: Compagnie | undefined) => (c?.pilotage ? c : undefined);
   const place = placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
-  return tenante(compagnieParId(s, id)) ?? (place && tenante(compagnieParId(s, compagnieDeLaPlace(s, place))));
+  return tenante(compagnieParId(s, id)) ?? (place && tenante(compagnieParId(s, compagnieDeTenue(s, place))));
 }
 
 /** La première compagnie tenue par l'IA (`compagnieTenante`) qui tient l'un des `ids`. MyEdO/game#5214 */
@@ -252,16 +258,20 @@ export function premiereCompagnieTenante(s: EtatDesCompagnies & Pick<Jeu, 'posse
 }
 
 /** Les sujets dont la tenue (`premiereCompagnieTenante`) juge le transfert du héros `heroId` à la compagnie `compagnie`
- *  (`changerDeCompagnie`) : le héros, sauf s'il rentre à la compagnie d'où il est détaché (`Combatant.gages`), et la
+ *  (`changerDeCompagnie`) : le héros, sauf s'il rentre à la compagnie d'où il est détaché (`Combatant.gages`), la
  *  compagnie, sauf pour l'engagement à gages d'un membre de la réserve de la compagnie du groupe, la place que toute
- *  compagnie au même lieu lui offre (`placesOffertes`). Source unique de l'intention, du geste sur place et de l'offre.
- *  MyEdO/game#7018 */
+ *  compagnie au même lieu lui offre (`placesOffertes`), et la compagnie qui emploie un détaché, sauf s'il rentre à celle
+ *  d'où il est détaché. Source unique de l'intention, du geste sur place et de l'offre. MyEdO/game#7018 ; MyEdO/game#7015 */
 export function sujetsDuTransfert(
   s: EtatDesCompagnies, heroId: string | undefined, compagnie: IdDeCompagnie | undefined, options: { aGages?: true },
 ): (string | undefined)[] {
   const place = heroId === undefined ? undefined : placeDuHeros(s, heroId);
   const offerte = options.aGages && place?.ou === 'reserve' && place.compagnie === s.compagnieDuGroupe;
-  return [compagnie !== undefined && place?.heros.gages?.detacheDe === compagnie ? undefined : heroId, offerte ? undefined : compagnie];
+  return [
+    compagnie !== undefined && place?.heros.gages?.detacheDe === compagnie ? undefined : heroId,
+    offerte ? undefined : compagnie,
+    place?.ou === 'reserve' && place.heros.gages?.detacheDe !== undefined && compagnie !== place.heros.gages.detacheDe ? place.compagnie : undefined,
+  ];
 }
 
 /** Le refus d'un geste humain sur ce que tient la compagnie `tenante` de l'IA ; `null` sans elle. MyEdO/game#5214 */

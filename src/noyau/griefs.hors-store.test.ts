@@ -8,6 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
+import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -21,7 +22,7 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId } from './compagnies';
-import { dansSaPortee, griefsDuMonde } from './griefs';
+import { ciblesDuGrief, dansSaPortee, griefsDuMonde } from './griefs';
 import { conditionCtxDe } from './bourseFlow';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
@@ -31,7 +32,7 @@ import type { GameOp } from '../engine/ops';
 import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites } from './sites.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { ReglageDuTour } from './tourDeCampagne';
+import { ordreDeLIA, type ReglageDuTour } from './tourDeCampagne';
 import type { WorldMap } from './worldMap';
 
 poserLaTableDesSites(true);
@@ -173,7 +174,7 @@ describe('les griefs (MyEdO/game#6501)', () => {
       resoudreLeTour(o);
       const [rencontre] = leFait(o, 'rencontre');
       const camps = rencontre?.genre === 'rencontre' ? rencontre.camps.map((camp) => camp.map(({ id }) => compagnieParId(o.partie.etat(), id)?.label ?? id)) : [];
-      expect([rencontre && 'lieu' in rencontre && rencontre.lieu.id, camps], 'la ligue trouve les receleurs aux ruines, les défricheurs les mains vides laissés').toEqual([RUINES, [['Vengeurs', 'Vengeurs'], ['Receleurs']]]);
+      expect([rencontre && 'lieu' in rencontre && rencontre.lieu.id, camps], 'la ligue trouve les receleurs aux ruines ; les défricheurs, sans membre, hors de lice').toEqual([RUINES, [['Vengeurs', 'Vengeurs'], ['Receleurs']]]);
     } finally {
       o.partie.fermer();
     }
@@ -186,9 +187,41 @@ describe('les griefs (MyEdO/game#6501)', () => {
       resoudreLeTour(o);
       resoudreLeTour(o);
       const or = () => griefsDuMonde(o.partie.etat()).find((g) => g.objet.trappingId === OBJETS.or)!;
-      expect([compagnieParId(o.partie.etat(), c)?.position?.lieu, dansSaPortee(o.partie.etat(), or()), or().grief.levees], 'au comptoir, hors de la jungle').toEqual([COMPTOIR, false, undefined]);
+      expect([compagnieParId(o.partie.etat(), c)?.position?.lieu, dansSaPortee(o.partie.etat(), or().grief, c), or().grief.levees], 'au comptoir, hors de la jungle').toEqual([COMPTOIR, false, undefined]);
       jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: RUINES } } } as GameOp);
-      expect(dansSaPortee(o.partie.etat(), or()), 'aux ruines, dans la jungle').toBe(true);
+      expect(dansSaPortee(o.partie.etat(), or().grief, c), 'aux ruines, dans la jungle').toBe(true);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('l’auteur qui ne détient plus l’objet est poursuivi dans sa portée, pas hors d’elle ; dissous, il n’est réclamé en aucun lieu (MyEdO/game#7023)', () => {
+    let o = lancer();
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1', 'd2'], COMPTOIR, CONFRERIE, 'explorateurs');
+      resoudreLeTour(o);
+      const r = poserSous(o, 'Receleurs', ['r1'], compagnieParId(o.partie.etat(), c)!.position!.lieu, CONFRERIE, undefined);
+      for (const porteur of new Set(griefsDuMonde(o.partie.etat()).map((g) => g.porteur))) o.partie.etat().changerDeCompagnie(porteur, r);
+      const grief = (objet: string) => griefsDuMonde(o.partie.etat()).find((g) => g.objet.trappingId === objet)!;
+      expect([OBJETS.or, OBJETS.stele].map((objet) => [grief(objet).compagnie, grief(objet).grief.auteur]), 'détenus par les receleurs, pris par les défricheurs').toEqual([[r, c], [r, c]]);
+      const placer = (compagnie: string, lieu: string) => jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: compagnie }, vers: { lieu: { id: lieu } } } as GameOp);
+      placer(r, COMPTOIR);
+      placer(c, RUINES);
+      o = rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.map((x) => (x.id === c ? { ...x, pilotage: undefined } : x)) }), JEU);
+      resoudreLeTour(o);
+      expect(grief(OBJETS.or).grief.levees, 'les receleurs hors de la jungle, l’auteur dedans : la réponse à l’or se lève').toBe(1);
+      const vengeur = (objet: string) => o.partie.etat().compagnies.find((x) => x.pilotage?.grief?.objet === grief(objet).objet.uid)!.id;
+      expect([ciblesDuGrief(o.partie.etat(), grief(OBJETS.or)), ciblesDuGrief(o.partie.etat(), grief(OBJETS.stele))], 'l’or ne poursuit que l’auteur, resté dans la jungle ; la stèle, sans territoire, les deux').toEqual([[c], [r, c]]);
+      expect(ordreDeLIA(o.partie.etat(), vengeur(OBJETS.or)).motif, 'la réponse à l’or chasse l’auteur aux ruines').toEqual({ but: 'chasser', cible: { lieu: RUINES } });
+      placer(c, COMPTOIR);
+      expect(ciblesDuGrief(o.partie.etat(), grief(OBJETS.or)), 'hors de la jungle, l’auteur n’est plus poursuivi pour l’or').toEqual([]);
+      placer(c, RUINES);
+      expect(ordreDeLIA(o.partie.etat(), vengeur(OBJETS.stele)).motif, 'la réponse à la stèle chasse l’auteur où elle se tient').toEqual({ but: 'chasser', cible: { lieu: RUINES } });
+
+      const steleVengeur = vengeur(OBJETS.stele);
+      o = rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.filter((x) => x.id !== c) }), JEU);
+      expect(grief(OBJETS.stele).grief.auteur, 'l’auteur dissous reste nommé').toBe(c);
+      expect(ordreDeLIA(o.partie.etat(), steleVengeur).motif, 'dissous, il ne donne aucun lieu : la réponse chasse les receleurs').toEqual({ but: 'chasser', cible: { lieu: COMPTOIR } });
     } finally {
       o.partie.fermer();
     }

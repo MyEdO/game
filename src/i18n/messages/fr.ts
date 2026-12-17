@@ -3488,6 +3488,7 @@ export const fr = {
   'tf.refusEnCombat': 'Pas de départ en voyage pendant un combat.',
   'tf.refusRouteAbsente': 'Cette route ne part pas d’ici.',
   'tf.refusSensUnique': 'Cette route ne se prend pas dans ce sens.',
+  'tf.refusBoutInconnu': 'Le groupe ne sait pas où mène cette route.',
   'tf.refusMode': 'Ce mode de voyage ne dessert pas cette route.',
   'tf.refusMonture': 'Chaque héros doit être en selle pour voyager monté.',
   'tf.refusSansTarif': 'Aucun passage n’est proposé pour ce mode sur cette route.',

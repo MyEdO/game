@@ -417,7 +417,7 @@ describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyE
       expect(tenantDe(o.partie.etat(), { lieu: E }), 'la ligue, seule en E, le prend').toEqual({ faction: { id: LIGUE } });
       expect(offrandes(), 'la prise de E').toEqual([null, true]);
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
-      expect(o.partie.etat().tourDeCampagne?.rencontres.map((r) => ['lieu' in r && r.lieu, r.camps]), 'la rencontre de D').toEqual([[{ lieu: D }, [[g1], [l1]]]]);
+      expect(o.partie.etat().tourDeCampagne?.rencontres.map((r) => ['lieu' in r && r.lieu, 'camps' in r && r.camps]), 'la rencontre de D').toEqual([[{ lieu: D }, [[g1], [l1]]]]);
       expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
       expect(tenantDe(o.partie.etat(), { lieu: D }), 'la guilde victorieuse prend D').toEqual({ faction: { id: GUILDE } });
       expect(offrandes(), 'la prise de D').toEqual([true, true]);

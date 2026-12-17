@@ -748,57 +748,42 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
 ### 0.15 — La connaissance par compagnie, la rumeur datée et la carte objet (N)
 
 - **But** : la ligne « Rumeurs, cartes, brouillard » de la table du jalon 0 (vision l.919 ; M6, l.566-572) : chaque
-  compagnie sait ce qu'elle sait, une rumeur est un fait daté qui voyage, **une carte est un objet qui révèle un lieu
-  à son porteur, avec sa date**.
-- **Existe** : `MapPlace.when` (`worldmap.ts:245`) ; le site connu ou à découvrir (`MapPlace.site`, `surPiste`) ; les
-  drapeaux par compagnie au contexte des Conditions (0.16) ; **la rumeur commerciale, qui porte déjà sa date**
-  (`TradeRumour.heardDay`, `landCargo.ts:218-226`), stockée en état sauvegardé (`tradeRumours`, `etat.ts:1009`), « non
-  consommée, sans expiration » (MSRC 13 l.180) ; **la carte, objet à sujet** : `carte` et `carte-marine`
-  (`specsSource: lieuxDeLaCarte`, une route ou une région de la carte du projet, `sourcesDeSpecs.ts:29-33`), sujet
-  posé à la naissance (`ItemInstance.spec`, `ContexteDeNaissanceDObjet`, `deciderALaNaissance`, `items.ts:141-159`),
-  née en jeu par `etablir-cartes`, lue par `hasItem.duTrajet` (`objetsDuTrajet`, `flowCore.ts:338`), transmise d'un
-  porteur à l'autre par `patchDuTransfert` ; l'archive des faits (0.2).
-- **Construit** :
-  - **la connaissance d'une compagnie** : ce qu'elle sait des lieux, des sites, et de qui détient ou a pris un objet à
-    grief, sur ses drapeaux (0.16). `MapPlace.when` et les candidats de `explorer` (0.6a) lisent ceux de la compagnie
-    qui regarde ; le groupe lit ceux de la sienne ;
-  - **la rumeur datée** (audit 29) : elle **se stocke comme `tradeRumours`**, un état sauvegardé qui gagne un porteur
-    (une compagnie), pas comme une entrée du journal, que sa fenêtre de quarante perdrait. Sa date existe déjà
-    (`heardDay`) ; elle gagne un lieu d'origine et un sujet (un prix, un site, un détenteur). Elle passe aux
-    compagnies croisées à un lieu, à la clôture du tour, et peut être fausse dès le départ. Le vieillissement est une
-    durée par sujet : la rumeur commerciale n'en a aucune, au RAW ; les sujets neufs ont la leur, maison. Une rumeur
-    de prix en est un cas, pas un tableau parallèle. Son passage laisse une trace, un fait archivé avec sa cause ;
-  - **la carte objet** (correction 1 du juge, bloquante) :
-    - **elle révèle** : une compagnie connaît les lieux que couvrent les cartes que portent ses membres, c'est-à-dire
-      les deux bouts de la route sujet, ou les lieux de la région sujet. C'est une **lecture des sacs**, au même
-      point que les drapeaux, jamais un drapeau recopié : la carte donnée, vendue ou volée emporte la connaissance
-      avec elle, « à son porteur ». Un lieu ainsi couvert est connu même si son `when` ne l'est pas encore ;
-    - **avec sa date** : `ItemInstance` n'en porte aucune. L'objet à sujet de lieu reçoit sa date à la naissance, par
-      le contexte de naissance existant. Elle se lit à l'écran de l'objet et au fait `carte dressée`, et c'est la
-      date de la connaissance qu'elle donne, la même notion que celle d'une rumeur. Elle ne fait rien expirer : le
-      livre ne donne aucune péremption à une carte (EDOC 08 l.163) ;
-    - **ce que #6581 apporte ou non** : il n'apporte ni « révèle un lieu », ni la date. Il apporte le sujet écrit en
-      donnée d'une carte vendue par un marchand ou trouvée dans un butin, et la carte de région du Gardechamps. La
-      tranche s'en passe : ses cartes naissent en jeu (l'Éclaireur, 0.12) et changent de mains par le transfert
-      existant. Une carte de Pahuax posée d'avance dans une boutique du paquet attendrait #6581 : le paquet 0.5 n'en
-      pose pas ;
-  - **la branche « à celui qui l'a pris si on le sait »** du grief (§ 2) : la réponse de 0.8 vise aussi l'auteur quand
-    le lésé le connaît, c'est-à-dire quand une rumeur le lui a porté. La réponse au détenteur, elle, ne l'attend pas.
-- **Audit rejoué au début du lot** : la carte qui révèle et la date de naissance d'un objet à sujet de lieu, le
-  porteur d'une rumeur (section 8, ligne 39). C'est l'un des trois symboles que le juge a demandé de réauditer.
-- **Tests** : `src/noyau/connaissance.hors-store.test.ts` : deux compagnies, deux brouillards ; une rumeur passe à un
-  lieu partagé, avec sa date, et se relit après cent entrées de journal et un rechargement ; une rumeur fausse envoie
-  une compagnie vers un site vide ; une rumeur de prix ne vieillit pas ; l'auteur connu reçoit la réponse, l'auteur
-  inconnu non. **La carte** : la compagnie dont un membre porte la carte d'une route connaît le lieu au bout, une
-  autre non ; la carte transmise, la connaissance suit le porteur et quitte le premier ; la carte porte la date de sa
-  naissance, relue après sauvegarde ; preuve par mutation (sans la lecture des sacs, le lieu reste dans le
-  brouillard) ; une carte sans date ne compile pas.
-- **Dépendances** : bloqué par 0.2, 0.6a, 0.8, 0.16. Hors du chemin critique de la mesure. Débloque 0.14.
+  compagnie sait ce qu'elle sait, une rumeur de prix est un fait daté à son porteur, **une carte est un objet qui révèle
+  un lieu à son porteur, avec sa date**.
+- **Existe** : `MapPlace.when` ; le site connu ou à découvrir (`MapPlace.site`, `surPiste`) ; les drapeaux par
+  compagnie au contexte des Conditions (0.16) ; la rumeur commerciale datée (`TradeRumour.heardDay`, état sauvegardé
+  `tradeRumours`), « non consommée, sans expiration » (MSRC 13 l.180) ; la carte, objet à sujet (`carte`,
+  `carte-marine`, `specsSource: lieuxDeLaCarte`), née en jeu par `etablir-cartes`, lue par `hasItem.duTrajet`,
+  transmise par `patchDuTransfert` ; l'archive des faits (0.2).
+- **Construit** (livré par #7023, design jugé) :
+  - **une seule porte des routes connues** (`routesConnues`) : une route n'est offerte que si son autre bout est dans
+    le brouillard de l'acteur. Elle est lue par l'offre d'ordres et le chemin de l'IA pour tous ses buts, le refus
+    d'ordonner, le départ du groupe et la carte cliquable ; les tirages d'un lieu (rumeur de marché, port au hasard) ne
+    tirent que dans le brouillard ;
+  - **le savoir d'un site reste un fait du monde** (`sitesVisites`) : une fouille close l'est pour tous (maison) ;
+  - **la carte révèle** : une compagnie connaît les lieux que couvrent les cartes que portent ses membres (les deux
+    bouts de la route sujet, ou les lieux de la région sujet), par la lecture des sacs, jamais un drapeau recopié ;
+    **avec sa date** : `ItemInstance.jourDuSujet`, posé à la naissance avec le sujet (un trajet sans jour ne compile
+    pas), validé à la save. Elle ne fait rien expirer (EDOC 08 l.163). #6581 apportera le sujet écrit en donnée d'une
+    carte vendue ou trouvée, par la même naissance datée ;
+  - **l'auteur d'une prise est poursuivi** (`GriefDeLObjet.auteur`) : la réponse vise le détenteur et l'auteur, chacun
+    dans sa portée, sans condition de savoir (Lustria 85 l.27, l.39, l.45) ;
+  - **la rumeur de prix a un porteur** (`TradeRumour.porteur`), n'agit que pour sa compagnie et se relit au carnet ;
+    elle ne vieillit pas et n'est jamais fausse (MSRC 13 l.180). La Demande accrue d'un port (MDG 15 l.259) reste un
+    fait du monde (`alterationsDuMarche`).
+- **Reporté au jalon 1** (laurent, 2026-12-17, sur carte : « Reporter au jalon 1 ») : les rumeurs de site et de
+  détenteur, leur passage aux compagnies co-présentes, leur vieillissement et leur fausseté (EDOC 08 l.149, l.151),
+  avec la vente d'une rumeur et son paiement en Faveur : #7128.
+- **Tests** : `src/noyau/connaissance.hors-store.test.ts` (deux compagnies, deux brouillards ; l'IA ne vise ni
+  n'atteint un lieu caché ; un départ caché se quitte ; les tirages ignorent un lieu caché ; la carte révèle, suit son
+  porteur, porte son jour relu après sauvegarde ; un trajet sans jour ne compile pas) ; `griefs.hors-store.test.ts`
+  (l'auteur poursuivi dans sa portée, pas hors d'elle ; la réponse levée quand seul l'auteur est dans la portée ; un
+  auteur dissous ne donne aucun lieu) ; la rumeur de prix à porteur au marché et au carnet, après rechargement.
+- **Dépendances** : bloqué par 0.2, 0.6a, 0.8, 0.16. Hors du chemin critique de la mesure. Débloque 0.14 et #7128.
   **En relation avec #6581**, qu'il n'attend pas.
-- **Ticket** : T18, à ouvrir.
-- **Valeurs maison** : la durée de vie d'une rumeur par sujet ; la part de rumeurs fausses ; ce qui se transmet à un
-  lieu partagé ; une carte ne se périme pas. La vente d'une rumeur et son paiement en Faveur attendent le jalon 1,
-  avec le deuxième port.
+- **Ticket** : #7023 ; suites #7122 (jouer une autre compagnie garde les drapeaux de l'ancienne) et #7128.
+- **Valeurs maison** : le savoir d'un site reste global ; une carte ne se périme pas et ne révèle que portée (les
+  possessions ne révèlent pas).
 
 ### 0.16 — Les drapeaux par compagnie au contexte des Conditions (N)
 
@@ -846,7 +831,8 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
   son but en cours naît avec ce même pas mensuel complet.
 - **L'oubli** (l.483-485) retire la compagnie et garde son nom (0.13) ; la faire ressortir « si on le cherche » n'est
   pas une ligne de la table du jalon 0 et attend le jalon 1.
-- **La rumeur** voyage, vieillit et peut être fausse (0.15) ; elle se vend et se paie d'une Faveur au jalon 1.
+- **La rumeur** de prix est datée et à porteur (0.15) ; les rumeurs de site et de détenteur voyagent, vieillissent,
+  peuvent mentir, se vendent et se paient d'une Faveur au jalon 1 (#7128).
 
 ## 4. Le lot de mesure (0.1)
 
@@ -917,7 +903,7 @@ qu'on desserre pour passer est un défaut : le relevé des vingt graines est joi
 
 **Jalon 1, l'isthme.**
 - L'ordre complet des choix mensuels d'une puissance (M3), Hexoatl, Elfes noirs et Orques en puissances actives.
-- La rumeur qui se vend et se paie d'une Faveur (M6).
+- La rumeur de site et de détenteur qui voyage, vieillit, peut mentir, se vend et se paie d'une Faveur (M6, #7128).
 - Skeggi entier et le Cast Away en scènes ; Port Reaver et Swamp Town (#6499) ; les ruines voisines.
 - La dette, le défaut et le thrall (#5481 lots E et F, M5) ; la loi des Vakts et le Guet (DSLF 083-096).
 - Le gang du jakker (#5482, #5361) ; le négoce de cargaison entre ports et l'acheteur préféré (#5399).
@@ -1027,7 +1013,7 @@ Labels : `N` = `projet:noyau` + `type:système` (comme #6500, #6501, #5274) ; `L
 | T12 | Noyau : l'Ambition de groupe d'une compagnie de l'IA fixe son but | #5580 | `N`, `projet:chroniques` | Lot 0.10b. L'étape en cours donne but et cible à `ordreDeLIA`, les poids du profil décident sans elle. Bloqué par T19, T8, T9, T11. Prérequis partagé avec **#5595**. |
 | T14 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire | `<E>` | `L` | Lot 0.12. Places, annonces écrites, Ambitions de Lustria 81 l.17-79 ; la carte de l'Éclaireur par `etablir-cartes` ; sonde de création d'un Défricheur en 5e collée. Bloqué par T7, T10, T11, T17, T19. En relation avec #5358, #6581. |
 | T15 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule | #5580 | `N`, `domaine:campagne` | Lot 0.13. Oubli réglé, jugé à la clôture du mois ; exemptions : lieu, contrat, grief, dette, lien avec un personnage ; nom gardé par le fait archivé. Bloqué par T4, T7, #6501, T11. |
-| T18 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu | #5580 | `N`, `domaine:campagne` | Lot 0.15. Brouillard par compagnie ; rumeur à porteur stockée comme `tradeRumours` ; la carte révèle les lieux de son sujet à qui la porte, avec sa date ; l'auteur connu d'un grief. Bloqué par T4, T8, #6501, T22 ; en relation avec #6581. |
+| T18 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu | #5580 | `N`, `domaine:campagne` | Lot 0.15. Brouillard par compagnie ; rumeur de prix à porteur ; la carte révèle les lieux de son sujet à qui la porte, avec sa date ; l'auteur d'une prise poursuivi. Ouvert : #7023 ; rumeurs de site au jalon 1, #7128. Bloqué par T4, T8, #6501, T22 ; en relation avec #6581. |
 | T16 | Lustrie : la tranche jouée à l'hôte texte, puis dans Godot (carnet, tableau d'annonces) | `<E>` | `L` | Lot 0.14. Partie rejouée `aventurier.jsonl` ; entrée Godot et deux écrans. Bloqué par T10, T12, T14, T17, T18 ; **la part Godot est bloquée par T20**. |
 | T20 | Maquettes : le tableau d'annonces, et le carnet qui montre contrats et Ambition | `<E>` | `domaine:UX`, `domaine:primitives-UI` | Deux maquettes à valider sur carte par le fil de la maquette commune. Constat : `validees.json` n'a que `carnet-carnet`, sans contrat ni Ambition. **Débloque T16 (b).** |
 | T21 | Lustrie : la colonie passe à la partie de campagne (un seul calendrier) | `<E>` | `L`, `domaine:campagne` | Dette de A : après la séparation, le projet porte le cycle d'interludes de la colonie et le tour de la tranche, contre M1. Bloqué par T5 ; porté au jalon 2. |
