@@ -41,6 +41,7 @@ import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { ReglageDuTour } from './tourDeCampagne';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
 poserLaTableDesSites(true);
 poserLeDataset('citesTemples', (livre) => livre.map((r) => {
@@ -88,10 +89,11 @@ const EXPLORATEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { expl
 /** Le jeu du tour sous le réglage `reglage`, ses explorateurs. */
 const jeuDeLExpedition = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeu(reglage), profilsDeCompagnie: { explorateurs: EXPLORATEURS } } as JeuOuvert);
 
-/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide. */
-function lancer(carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {}): PartieAuGroupe {
+/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide, son narratif
+ *  portant les Ambitions `ambitions`. */
+function lancer(carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {}, ambitions: readonly Ambition[] = []): PartieAuGroupe {
   const scenes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions] } }, [], scenes[0].id, null), () => {});
 }
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
@@ -345,4 +347,73 @@ describe('la visite d’une compagnie, sur le banc du noyau (MyEdO/game#7014)', 
     expect(s.compagnies[0].reserve[0].heros.conditions, 'la défense manquée épuise le membre').toContainEqual({ id: 'extenue', value: 1 });
     expect(s.sitesVisites[RUINES]?.closes, 'aucune fouille au-delà de la défense').toEqual([]);
   });
+});
+
+/** La carte au site profané, les Défricheurs de départ de la guilde au comptoir sous le profil `profil`, à l'Ambition
+ *  `ambitionId`. MyEdO/game#7020 */
+const carteDesDefricheurs = (profil: string, ambitionId: string): WorldMap => {
+  const base = carteAuSite({ rangee: RANGEES.profanee });
+  return { ...base, places: base.places.map((p) => (p.id === COMPTOIR ? { ...p, compagnies: [{ label: 'Défricheurs', profil, faction: { id: GUILDE as never }, ambitionId }] } : p)) };
+};
+/** L'Ambition de groupe `id`, à court terme, à ses étapes `etapes`. */
+const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, desc: `Ambition ${id}.`, groupe: 'ambitionCourte', etapes });
+/** L'étape « une carte en main » : la plaque des fouilles chez un membre, le but `explorer`. */
+const CARTE_EN_MAIN: Ambition['etapes'][number] = { id: 'carte-en-main', desc: 'Tenir la carte.', quand: { kind: 'hasItem', objet: { id: OBJETS.plaque } }, conduite: { but: 'explorer' } };
+/** Le jeu du tour, ses conquérants et ses explorateurs. */
+const jeuDeLAmbition = (): JeuOuvert => ({ ...jeu(REGLAGE), profilsDeCompagnie: { ...jeu(REGLAGE).profilsDeCompagnie, explorateurs: EXPLORATEURS } } as JeuOuvert);
+const lesDefricheurs = (o: PartieAuGroupe): string => o.partie.etat().compagnies.find((c) => c.label === 'Défricheurs')!.id;
+const porteesPar = (o: PartieAuGroupe, c: string) => o.partie.etat().objectives.filter((x) => x.porteur && 'compagnie' in x.porteur && x.porteur.compagnie === c).map(({ id }) => id);
+const solderPar = (o: PartieAuGroupe, c: string) => o.partie.etat().objectifsSoldes.filter((x) => x.porteur && 'compagnie' in x.porteur && x.porteur.compagnie === c).map(({ id }) => id);
+
+describe('l’étape en cours d’une Ambition de groupe donne son but à la compagnie (MyEdO/game#7020)', () => {
+  it('aux poids `{ conquerir: 1 }`, l’étape `explorer` la fait partir au site ; la carte prise, l’étape se solde dans le tour, et sans autre étape elle revient à conquérir', () => {
+    const o = lancer(carteDesDefricheurs('conquerants', 'huatl'), jeuDeLAmbition(), {}, [deGroupe('huatl', [CARTE_EN_MAIN])]);
+    try {
+      const c = lesDefricheurs(o);
+      resoudreLeTour(o);
+      const [ordre] = leFait(o, 'ordre');
+      expect(ordre?.fait, 'l’ordre porte le but de l’étape').toMatchObject({ compagnie: { id: c }, but: 'explorer', cible: { id: RUINES } });
+      expect(leFait(o, 'expedition-partie').map(({ fait }) => fait.genre === 'expedition-partie' && fait.compagnie.id)).toEqual([c]);
+      expect([porteesPar(o, c), solderPar(o, c)], 'l’étape soldée dans le tour de la prise').toEqual([[], ['carte-en-main']]);
+      resoudreLeTour(o);
+      expect(compagnieParId(o.partie.etat(), c)?.position?.lieu, 'rentrée au comptoir').toBe(COMPTOIR);
+      expect(ordreDeLIA(o.partie.etat(), c).motif, 'sans étape, les poids du profil').toEqual({ but: 'conquerir', cible: { lieu: RUINES } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('l’étape soldée dans le tour où la compagnie prend l’objet : l’ordre suivant lit l’étape suivante', () => {
+    const conquerirLeSite = { id: 'prendre-le-site', desc: 'Prendre le site.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'conquerir', lieu: { id: RUINES } } } as const;
+    const o = lancer(carteDesDefricheurs('explorateurs', 'huatl'), jeuDeLAmbition(), {}, [deGroupe('huatl', [CARTE_EN_MAIN, conquerirLeSite])]);
+    try {
+      const c = lesDefricheurs(o);
+      resoudreLeTour(o);
+      expect([porteesPar(o, c), solderPar(o, c)], 'la première soldée dans le tour de la prise').toEqual([['prendre-le-site'], ['carte-en-main']]);
+      resoudreLeTour(o);
+      resoudreLeTour(o);
+      expect(leFait(o, 'ordre').filter(({ fait }) => fait.numero === 3).map(({ fait }) => fait), 'le troisième ordre suit la seconde étape').toEqual([
+        { genre: 'ordre', numero: 3, compagnie: { id: c, nom: 'Défricheurs' }, vers: { id: RUINES, nom: 'Ruines' }, but: 'conquerir', cible: { id: RUINES, nom: 'Ruines' } },
+      ]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('deux Ambitions en cours : leurs buts s’unissent, l’une par la compagnie de départ, l’autre par le Flow d’un membre', () => {
+    const o = lancer(carteDesDefricheurs('conquerants', 'garde'), jeuDeLAmbition(), {}, [
+      deGroupe('garde', [{ id: 'tenir-le-comptoir', desc: 'Tenir le comptoir.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre' } }]),
+      deGroupe('huatl', [CARTE_EN_MAIN]),
+    ]);
+    try {
+      const c = lesDefricheurs(o);
+      const [membre] = effectifDeLaCompagnie(o.partie.etat(), c);
+      expect(ordreDeLIA(o.partie.etat(), c).motif, 'prémisse : `defendre` sans candidat, les poids du profil').toEqual({ but: 'conquerir', cible: { lieu: RUINES } });
+      expect(o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'poserAmbition', ambitionId: 'huatl', heroId: membre!.id } } }).issue).toBe('appliquee');
+      expect(porteesPar(o, c)).toEqual(['tenir-le-comptoir', 'carte-en-main']);
+      expect(ordreDeLIA(o.partie.etat(), c).motif).toEqual({ but: 'explorer', cible: { lieu: RUINES } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
 });

@@ -2207,6 +2207,7 @@ export const fr = {
   'eff.commissionSansPort': '{label} : aucun autre port sur la carte, la commission tombe.',
   'eff.constructeurDEscale': '{label} : jusqu’à l’appareillage, la réparation au port se teste à Métier (Constructeur de navires) {competence}, et chaque réparation ou Amélioration prend {duree} jour(s).',
   'eff.objectifPose': 'Objectif : {text}',
+  'eff.objectifPoseAuPorteur': 'Objectif de {porteur} : {text}',
   'eff.objectifAccompli': 'Objectif accompli : {text}',
   'eff.objectifEchoue': 'Objectif manqué : {text}',
   // ── Carnet d'enquête (#670, mécanique maison) ──
@@ -4450,6 +4451,9 @@ export const fr = {
   'tour.journal.passage': 'Passage',
   'tour.reglage.duree': 'durée du tour non entière ou nulle : {duree}',
   'tour.depart.profilInconnu': 'le lieu « {lieu} » déclare la compagnie « {compagnie} » sous le profil « {profil} », que le jeu ne déclare pas',
+  'tour.depart.ambitionInconnue': 'le lieu « {lieu} » donne à la compagnie « {compagnie} » l’Ambition « {ambition} », que le narratif ne déclare pas',
+  'tour.depart.ambitionPersonnelle': 'le lieu « {lieu} » donne à la compagnie « {compagnie} » l’Ambition personnelle « {ambition} » : une compagnie ne porte qu’une Ambition de groupe',
+  'tour.depart.ambitionSansOrdres': 'le lieu « {lieu} » donne à la compagnie « {compagnie} » l’Ambition « {ambition} » sous le profil « {profil} », qui ne donne aucun ordre',
   'tour.reglage.sceneAbsente': 'le lieu « {lieu} » mène à la scène « {scene} », absente de la partie',
   'tour.reglage.sansRencontre': 'la scène « {scene} » du lieu « {lieu} » ne porte pas la rencontre « {rencontre} » à ancre d’adversaire',
   'tour.reglage.routeSansPlateau': 'la route « {route} » ne nomme aucune scène de combat (`ambush`)',

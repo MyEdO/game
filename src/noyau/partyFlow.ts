@@ -87,7 +87,15 @@ import {
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
 import { champDHistoriqueOuvert, recompenseDeLaSeance, regainDetermination } from '../engine/session';
-import { CASE_DU_CHAMP_D_HISTORIQUE, pxDuBareme, type AxeDuGroupe, type AxeDuHerosDeLaSeance, type ChampDHistorique } from '../engine/modeleDeProgression';
+import {
+  CASE_DU_CHAMP_D_HISTORIQUE,
+  modeleDe,
+  pxDuBareme,
+  type AxeDuGroupe,
+  type AxeDuHerosDeLaSeance,
+  type ChampDHistorique,
+  type ModeleDeProgression,
+} from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
@@ -135,7 +143,7 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { battleRng } from './battleRng';
 import { carriereDeLEngagement, herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
-import type { Jeu, MembreDeLaReserve, Objective } from './etat';
+import { memeCleDObjectif, type Jeu, type MembreDeLaReserve, type Objective, type PorteurDObjectif } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
@@ -916,28 +924,55 @@ export interface FinDeSeance {
 /** Les héros dont la fin de séance coche les cases. */
 export const herosDeLaSeance = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => h.kind === 'heros');
 
-/** La lecture qui fait constater au jeu les cases d'Ambition personnelle d'un héros à étapes (`casesConstatees`),
- *  `maison`. CRB 017 l.23, l.25 ; MyEdO/game#7019 */
+/** La lecture qui fait constater au jeu les cases d'Ambition d'un porteur à étapes (`casesConstatees`), `maison`.
+ *  CRB 017 l.23, l.25 ; MyEdO/game#7019 */
 const AMBITION_EN_ETAPES: EffectSource = { kind: 'regle', id: 'ambition-en-etapes' };
 
-/** Les cases d'Ambition personnelle de la fin de séance que le jeu constate au héros `id` (`AMBITION_EN_ETAPES`) : le
- *  progrès, une étape qu'il porte soldée atteinte depuis la dernière fin de séance (`terminerLaSeance` consomme ces
- *  soldes) ; l'accomplissement, une Ambition du narratif dont une étape est parmi ces soldes et dont aucune étape ne reste
- *  à sa pile. `undefined` sans étape portée, pile ni solde : ses cases se cochent. SOURCE UNIQUE des cases constatées,
- *  lue par la valeur et le refus de la case (`OUVERTS_DU_CHOIX.finDeSeance`) et par `terminerLaSeance`.
- *  CRB 017 l.23, l.25 ; MyEdO/game#7019 */
+type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'campaignNarratif'>;
+
+/** Les Ambitions du narratif que porte `porteur` (absent : la partie), chacune avec ses étapes encore à sa pile
+ *  (`enPile`) et ses étapes soldées atteintes depuis la dernière fin de séance (`soldees`), dans l'ordre de l'Ambition ;
+ *  seules celles dont une étape est à l'une ou l'autre. Pile et archive lues à la clé du porteur (`memeCleDObjectif`).
+ *  MyEdO/game#7019 ; MyEdO/game#7020 */
+function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
+  const sien = (o: Objective) => memeCleDObjectif(o, { id: o.id, porteur });
+  const pile = s.objectives.filter(sien);
+  const soldes = s.objectifsSoldes.filter((o) => o.issue === undefined && sien(o));
+  return (s.campaignNarratif?.ambitions ?? []).map((ambition) => ({
+    ambition,
+    enPile: ambition.etapes.filter((e) => pile.some((o) => o.id === e.id)),
+    soldees: ambition.etapes.filter((e) => soldes.some((o) => o.id === e.id)),
+  })).filter(({ enPile, soldees }) => enPile.length > 0 || soldees.length > 0);
+}
+
+/** Les étapes en cours du porteur `porteur` : de chaque Ambition qu'il porte (`ambitionsDuPorteur`), la première étape
+ *  encore à sa pile, dans l'ordre de l'Ambition. Lu par l'ordre de l'IA (`ordreDeLIA`). MyEdO/game#7020 */
+export const etapesEnCours = (s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) =>
+  ambitionsDuPorteur(s, porteur).flatMap(({ enPile: [enCours] }) => (enCours ? [enCours] : []));
+
+/** Les cases de la fin de séance que le jeu constate au porteur `porteur` (`AMBITION_EN_ETAPES`) : d'une Ambition
+ *  personnelle, le progrès, une de ses étapes soldée depuis la dernière fin de séance, et l'accomplissement,
+ *  `ambitionPersonnelleLongue` ; d'une Ambition de groupe, l'accomplissement seul, à la case du groupe que son terme remplit
+ *  sous le modèle `modele` (`caseDuTermeDeGroupe`). Accomplie : une étape soldée, aucune à la pile. `undefined` sans
+ *  Ambition portée (`ambitionsDuPorteur`) : ses cases se cochent. SOURCE UNIQUE des cases constatées, lue par la valeur et
+ *  le refus de la case (`OUVERTS_DU_CHOIX.finDeSeance`) et par `terminerLaSeance`.
+ *  CRB 017 l.23, l.25, l.68, l.70 ; LDB 05 l.837, l.841 ; MyEdO/game#7019 ; MyEdO/game#7020 */
 export function casesConstatees(
-  s: Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'campaignNarratif'>, id: IdDeHeros,
-): Record<'ambitionPersonnelleProgres' | 'ambitionPersonnelleLongue', boolean> | undefined {
-  const sienne = (o: Objective) => !!o.porteur && 'heros' in o.porteur && o.porteur.heros === id;
-  const pile = s.objectives.filter(sienne);
-  const soldes = s.objectifsSoldes.filter((o) => sienne(o) && o.issue === undefined);
-  if (!pile.length && !soldes.length) return undefined;
-  const parmi = (objectifs: readonly Objective[], etapes: readonly { id: string }[]) => objectifs.some((o) => etapes.some((e) => e.id === o.id));
-  return {
-    ambitionPersonnelleProgres: soldes.length > 0,
-    ambitionPersonnelleLongue: (s.campaignNarratif?.ambitions ?? []).some((a) => parmi(soldes, a.etapes) && !parmi(pile, a.etapes)),
-  };
+  s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined, modele: Pick<ModeleDeProgression, 'caseDuTermeDeGroupe'>,
+): Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> | undefined {
+  const portees = ambitionsDuPorteur(s, porteur);
+  if (!portees.length) return undefined;
+  const cases: Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> = {};
+  const cocher = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, oui: boolean) => { cases[axe] = (cases[axe] ?? false) || oui; };
+  for (const { ambition, enPile, soldees } of portees) {
+    const accomplie = soldees.length > 0 && enPile.length === 0;
+    if (ambition.groupe !== undefined) cocher(modele.caseDuTermeDeGroupe[ambition.groupe], accomplie);
+    else {
+      cocher('ambitionPersonnelleProgres', soldees.length > 0);
+      cocher('ambitionPersonnelleLongue', accomplie);
+    }
+  }
+  return cases;
 }
 
 /** Ouvre la fin de séance, aucune case cochée : l'Effet `sessionEnd` (#83), le récap de chapitre (#5295). */
@@ -946,30 +981,28 @@ export function ouvrirLaFinDeSeance(set: Set): void {
 }
 
 /**
- * Fin de séance de jeu : chaque case cochée, du héros ou du groupe, ou constatée par le jeu chez un héros à étapes
- * (`casesConstatees`), rapporte à chaque héros qui la porte ce que son modèle lui donne (`recompenseDeLaSeance`) : des PX
- * par `crediterLesPx`, des Points de Destin aux mêmes héros, ou des Points de Détermination regagnés, une ligne au
- * journal par case sous son libellé, une case constatée sous sa règle (`AMBITION_EN_ETAPES`) ; consomme les soldes
- * atteints des héros à étapes, ferme la fin de séance, puis restaure la Chance du groupe (`restaurerLaFortune`). SOURCE
- * UNIQUE de la validation de la fin de séance et du récap de chapitre.
- * LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#7019
+ * Fin de séance de jeu : chaque case cochée, du héros ou du groupe, ou constatée par le jeu, à la partie ou chez le héros,
+ * sous son modèle (`casesConstatees`), rapporte à chaque héros qui la porte ce que son modèle lui donne
+ * (`recompenseDeLaSeance`) : des PX par `crediterLesPx`, des Points de Destin aux mêmes héros, ou des Points de
+ * Détermination regagnés, une ligne au journal par case sous son libellé, une case constatée sous sa règle
+ * (`AMBITION_EN_ETAPES`) ; consomme les étapes soldées que ces cases ont lues, ferme la fin de séance, puis restaure la
+ * Chance du groupe (`restaurerLaFortune`). SOURCE UNIQUE de la validation de la fin de séance et du récap de chapitre.
+ * LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#7019 ; MyEdO/game#7020
  */
 export function terminerLaSeance(get: Get, set: Set): void {
   const { heros, groupe } = garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
-  const ids = herosDeLaSeance(get()).map((h) => h.id);
+  const seance = herosDeLaSeance(get());
+  const ids = seance.map((h) => h.id);
   const porteurs: { axe: AxeDuGroupe | AxeDuHerosDeLaSeance; constatee: boolean; qui: string[] }[] = [];
   const porter = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, constatee: boolean, qui: readonly string[]) => {
     const deja = porteurs.find((p) => p.axe === axe && p.constatee === constatee);
     if (deja) deja.qui.push(...qui);
     else porteurs.push({ axe, constatee, qui: [...qui] });
   };
-  for (const [axe, oui] of Object.entries(groupe) as [AxeDuGroupe, boolean][]) if (oui) porter(axe, false, ids);
-  const aEtapes: string[] = [];
-  for (const id of ids) {
-    const constatees = casesConstatees(get(), id);
-    if (constatees) aEtapes.push(id);
-    for (const [axe, oui] of Object.entries({ ...heros[id], ...constatees }) as [AxeDuHerosDeLaSeance, boolean][]) {
-      if (oui) porter(axe, !!constatees && axe in constatees, [id]);
+  for (const h of seance) {
+    const constatees = { ...casesConstatees(get(), undefined, modeleDe(h)), ...casesConstatees(get(), { heros: h.id }, modeleDe(h)) };
+    for (const [axe, oui] of Object.entries({ ...groupe, ...heros[h.id], ...constatees }) as [AxeDuGroupe | AxeDuHerosDeLaSeance, boolean][]) {
+      if (oui) porter(axe, axe in constatees, [h.id]);
     }
   }
   const lignes: EntreeDuJournal[] = [];
@@ -992,7 +1025,9 @@ export function terminerLaSeance(get: Get, set: Set): void {
     }));
   }
   for (const l of lignes) get().ecrireAuJournal(l);
-  set((s) => ({ finDeSeance: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && o.porteur && 'heros' in o.porteur && aEtapes.includes(o.porteur.heros))) }));
+  const consommes = [undefined, ...ids.map((id) => ({ heros: id }))].flatMap((porteur) =>
+    ambitionsDuPorteur(get(), porteur).flatMap(({ soldees }) => soldees.map(({ id }) => ({ id, porteur }))));
+  set((s) => ({ finDeSeance: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && consommes.some((c) => memeCleDObjectif(o, c)))) }));
   get().restaurerLaFortune();
 }
 

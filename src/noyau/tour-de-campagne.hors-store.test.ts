@@ -62,6 +62,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
 import {
   ordreDeLIA,
@@ -2627,5 +2628,86 @@ describe('les causes du tour (MyEdO/game#7008)', () => {
     // @ts-expect-error -- `origine` requise sur une issue
     const issue: FaitDuTour = { numero: 1, genre: 'issue', lieu, vainqueurs: null };
     expect([depart, arrivee, issue].map((f) => f.genre)).toEqual(['depart', 'arrivee', 'issue']);
+  });
+});
+
+/** La chaîne de `carte`, tenue par les tenants `tenants` s'ils sont donnés, la ligue de départ en E sous le profil `profil`,
+ *  à l'Ambition `ambitionId`. MyEdO/game#7020 */
+const carteDeLAmbition = (ambitionId: string, profil = 'conquerants', tenants: Record<string, string> = {}): WorldMap => ({
+  ...carte(),
+  places: carte().places.map((p) => ({
+    ...p,
+    ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
+    ...(p.id === E ? { compagnies: [{ label: 'Ligue 1', profil, faction: { id: LIGUE as never }, ambitionId }] } : {}),
+  })),
+});
+/** L'Ambition de groupe `id`, à long terme, à ses étapes `etapes`. */
+const deGroupe = (id: string, etapes: Ambition['etapes']): Ambition => ({ id, desc: `Ambition ${id}.`, groupe: 'ambitionLongue', etapes });
+/** Une étape `id` qui ne se solde pas, à la conduite `conduite`. */
+const etape = (id: string, conduite?: Ambition['etapes'][number]['conduite']): Ambition['etapes'][number] =>
+  ({ id, desc: `Étape ${id}.`, quand: { kind: 'flag', expr: 'jamais' }, ...(conduite ? { conduite } : {}) });
+/** La partie lancée sur la carte `worldMap` sous le jeu `jeuOuvert`, son narratif portant les Ambitions `ambitions`. */
+function lancerAuNarratif(worldMap: WorldMap, ambitions: readonly Ambition[], jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
+  const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap, narratif: { ...emptyNarratif(), ambitions: [...ambitions] } }, [], scenes[0].id, null), () => {});
+}
+const laLigue = (o: PartieAuGroupe): string => garanti(o.partie.etat().compagnies.find((c) => c.label === 'Ligue 1'), 'Ligue 1', 'ligue de départ').id;
+
+describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO/game#7020)', () => {
+  it('la compagnie de départ reçoit son Ambition au lancement : ses étapes à sa pile, son ordre vers la cible de l’étape', () => {
+    const o = lancerAuNarratif(carteDeLAmbition('prendre-c'), [deGroupe('prendre-c', [etape('c-pris', { but: 'conquerir', lieu: { id: C } })])]);
+    try {
+      const ligue = laLigue(o);
+      expect(o.partie.etat().objectives.map(({ id, porteur }) => [id, porteur])).toEqual([['c-pris', { compagnie: ligue }]]);
+      expect(choixDeLIA(o, ligue), 'C plutôt que E, son lieu').toEqual({ ordre: marche(3, D), motif: vise('conquerir', C) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('l’ouverture refuse une Ambition de départ inconnue, personnelle, ou donnée sous un profil sans ordres', () => {
+    const { ordres: _ordres, ...sansOrdres } = CONQUERANTS;
+    const personnelle: Ambition = { id: 'perso', desc: 'Ambition perso.', etapes: [etape('perso-1')] };
+    const groupe = deGroupe('groupe', [etape('groupe-1', { but: 'explorer' })]);
+    const refus = (ambition: string, cle: Parameters<typeof t>[0], profil = 'conquerants') => t(cle, { lieu: 'Lieu 4', compagnie: 'Ligue 1', ambition, profil });
+    for (const [carteDuCas, attendu, jeuOuvert] of [
+      [carteDeLAmbition('inconnue'), refus('inconnue', 'tour.depart.ambitionInconnue'), JEU],
+      [carteDeLAmbition('perso'), refus('perso', 'tour.depart.ambitionPersonnelle'), JEU],
+      [carteDeLAmbition('groupe', 'sans-ordres'), refus('groupe', 'tour.depart.ambitionSansOrdres', 'sans-ordres'), jeuAuxProfils({ 'sans-ordres': sansOrdres })],
+    ] as const) {
+      expect(() => lancerAuNarratif(carteDuCas, [personnelle, groupe], jeuOuvert)).toThrow(attendu);
+      expect(jeuBranche(), 'la partie refusée est fermée').toBeNull();
+    }
+  });
+
+  it('deux étapes de même but, à cibles C puis B : la première soldée en marche, le motif gardé suit B', () => {
+    const o = lancerAuNarratif(carteDeLAmbition('deux-lieux'), [deGroupe('deux-lieux', [
+      { ...etape('vers-c', { but: 'conquerir', lieu: { id: C } }), quand: { kind: 'position', lieu: { lieu: { id: D } } } },
+      etape('vers-b', { but: 'conquerir', lieu: { id: B } }),
+    ])]);
+    try {
+      const ligue = laLigue(o);
+      auSiege(o, 'resoudreLeTour');
+      const s = o.partie.etat();
+      expect([ou(o, ligue), compagnieParId(s, ligue)?.pilotage?.motif], 'prémisse : en D, son motif gardé vers C').toEqual([D, vise('conquerir', C)]);
+      expect([s.objectives.map(({ id }) => id), s.objectifsSoldes.map(({ id }) => id)], 'la première étape soldée en D').toEqual([['vers-b'], ['vers-c']]);
+      auSiege(o, 'resoudreLeTour');
+      expect(faitsDuTour(o).filter((f) => f.genre === 'ordre' && f.numero === 2 && f.compagnie.id === ligue)).toEqual([
+        { genre: 'ordre', numero: 2, compagnie: { id: ligue, nom: 'Ligue 1' }, vers: { id: C, nom: 'Lieu 2' }, but: 'conquerir', cible: { id: B, nom: 'Lieu 1' } },
+      ]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('l’étape qui ne rend aucun motif, sa cible non candidate ou son but sans candidat, rend l’ordre aux poids du profil', () => {
+    for (const conduite of [{ but: 'conquerir', lieu: { id: C } }, { but: 'explorer' }] as const) {
+      const o = lancerAuNarratif(carteDeLAmbition('vaine', 'conquerants', { [C]: LIGUE }), [deGroupe('vaine', [etape('vaine-1', conduite)])]);
+      try {
+        expect(choixDeLIA(o, laLigue(o)), `${conduite.but} : conquérir E, son lieu`).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', E) });
+      } finally {
+        o.partie.fermer();
+      }
+    }
   });
 });

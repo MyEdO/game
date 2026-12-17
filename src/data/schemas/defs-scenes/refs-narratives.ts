@@ -8,7 +8,8 @@
  *  - chaque site de Condition et d'Effet du paquet, par l'énumérateur unique `./sites-de-paquet.ts` —
  *    l'Effet lui-même et les ops de son `ops`, chaque nœud de Condition, et leurs sélecteurs de héros (`who: {etat}`, `tenant: { heros: {etat} }`) ;
  *  - scènes : entités (`presetId`) ;
- *  - carte du monde : vendeur du billet marchandé (`worldMap.routes[].billets[mode].marchandage.presetId`) ;
+ *  - carte du monde : vendeur du billet marchandé (`worldMap.routes[].billets[mode].marchandage.presetId`), Ambition d'une
+ *    compagnie de départ (`worldMap.places[].compagnies[].ambitionId`) ;
  *  - narratif : `indices[].affaireId` et `indices[].stades[].documentId`.
  * Une référence `etat` est en outre confrontée à la FORME de l'état qu'elle désigne
  * (`fautesDUsageDEtat`, table `./formes-d-etat.ts`) ; ses valeurs, aux valeurs que la forme déclare.
@@ -146,6 +147,8 @@ export function sitesDeScene(scene: unknown, chemin: Chemin = []): SiteDeRef[] {
 export function sitesDeCarte(worldMap: unknown, chemin: Chemin = []): SiteDeRef[] {
   const out: SiteDeRef[] = [];
   sitesDesPorteurs(sitesDeLaCarte(worldMap, chemin), out);
+  liste(objet(worldMap).places).forEach((lieu, i) =>
+    liste(objet(lieu).compagnies).forEach((c, j) => sitesDuPorteur(objet(c), [...chemin, 'places', i, 'compagnies', j], out)));
   liste(objet(worldMap).routes).forEach((route, i) => {
     for (const [mode, billet] of Object.entries(objet(objet(route).billets)))
       if (objet(billet).marchandage !== undefined)

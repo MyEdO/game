@@ -2400,13 +2400,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   poserAmbition: {
     group: 'Narration', label: libelleEffet('poserAmbition'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'poserAmbition', ambitionId: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    // Une Ambition de groupe va au porteur du Flow, la partie sans héros. LDB 05 l.816 ; MyEdO/game#7020
+    refusDOuverture: (e, s) => (ambitionDuNarratif(s.campaignNarratif)(e.ambitionId)?.groupe === undefined ? refusSansHeros(s, e.heroId) : null),
     apply: (e, env) => {
       // Toutes les étapes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`. MyEdO/game#7019
-      const heros = env.hero(e.heroId ?? env.porteurId);
       const ambition = garanti(ambitionDuNarratif(env.get().campaignNarratif)(e.ambitionId), e.ambitionId, 'Ambition du narratif');
-      if (!heros) return;
-      for (const etape of [...ambition.etapes].reverse()) poserLObjectif(env, { id: etape.id, text: garanti(etape.desc, etape.id, 'texte de l’étape matérialisé'), quand: structuredClone(etape.quand), porteur: { heros: heros.id } });
+      const designe = e.heroId ?? env.porteurId;
+      const heros = ambition.groupe === undefined ? env.hero(designe) : undefined;
+      if (ambition.groupe === undefined && !heros) return;
+      const porteur = heros ? { heros: heros.id } : porteurDuFlow(env.get(), designe);
+      for (const etape of [...ambition.etapes].reverse()) poserLObjectif(env, { id: etape.id, text: garanti(etape.desc, etape.id, 'texte de l’étape matérialisé'), quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
     },
   },
   clearObjective: {
@@ -3390,10 +3393,14 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
 }
 
 /** ÉCRIVAIN UNIQUE de la pile des objectifs : pose `objectif` à sa clé (`memeCleDObjectif`), qu'il remplace et remonte en
- *  fin de pile, et le dit au journal. Effets `setObjective` et `poserAmbition`. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 */
+ *  fin de pile, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective` et
+ *  `poserAmbition`. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
 function poserLObjectif(env: EffectEnv, objectif: Objective): void {
   env.set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
-  env.get().ecrireAuJournal(ligneDeTexte(t('eff.objectifPose', { text: objectif.text })));
+  const s = env.get();
+  s.ecrireAuJournal(ligneDeTexte(objectif.porteur
+    ? t('eff.objectifPoseAuPorteur', { porteur: designeLePorteur(s, objectif.porteur).nom, text: objectif.text })
+    : t('eff.objectifPose', { text: objectif.text })));
 }
 
 /** Le héros vivant qui porte l'objectif `o` porté par un héros placé (`placeDuHeros`) ; `undefined` mort, sans place ou
@@ -3429,7 +3436,7 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     }
     const tour = s.tourDeCampagne;
     const objectif = { id: o.id, nom: o.text };
-    const porteur = o.porteur ? { porteur: 'compagnie' in o.porteur ? designeLaCompagnie(s, o.porteur.compagnie) : designeLeHerosPorteur(s, o.porteur.heros) } : {};
+    const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
     if (!tour) get().ecrireAuJournal(ligneDeTexte(t(echoue ? 'eff.objectifEchoue' : 'eff.objectifAccompli', { text: o.text })));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }
       : { genre: 'objectif-rempli', numero: tour.numero, objectif, paye, enEntier: paye >= (o.montantAuSolde ?? 0), ...porteur } });
@@ -3441,6 +3448,11 @@ const designeLeHerosPorteur = (s: Jeu, id: string): Designe => {
   const heros = placeDuHeros(s, id)?.heros;
   return { id, nom: heros ? nomDe(heros) : id };
 };
+
+/** Le porteur `p` d'un objectif désigné au journal : sa compagnie (`designeLaCompagnie`), ou son héros
+ *  (`designeLeHerosPorteur`). MyEdO/game#7019 ; MyEdO/game#7020 */
+const designeLePorteur = (s: Jeu, p: PorteurDObjectif): Designe =>
+  ('compagnie' in p ? designeLaCompagnie(s, p.compagnie) : designeLeHerosPorteur(s, p.heros));
 
 /** Relit chaque objectif de la pile au contexte de son porteur, dans l'ordre : son `quand` vrai, il est atteint ; son
  *  échéance passée, ou son porteur absent, il échoue. Le contexte d'une compagnie est le sien (`conditionCtxDe`), celui

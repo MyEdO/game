@@ -163,8 +163,9 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   montantAuSolde: montantSansTirageSchema.optional(),
 }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" } }), 'setObjective.desc');
 
-/** Pose TOUTES les étapes de l'Ambition `ambitionId` du catalogue du paquet (`narratif.ambitions`) au héros `heroId`,
- *  par défaut le porteur du Flow, sinon le premier, chacune un objectif de la pile porté par lui. MyEdO/game#7019 */
+/** Pose TOUTES les étapes de l'Ambition `ambitionId` du catalogue du paquet (`narratif.ambitions`), chacune un objectif
+ *  de la pile : une Ambition personnelle au héros `heroId`, par défaut le porteur du Flow, sinon le premier ; une Ambition
+ *  de groupe au porteur du Flow de ce héros (`porteurDuFlow`), la partie pour le groupe. MyEdO/game#7019 ; MyEdO/game#7020 */
 export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal('poserAmbition'), ambitionId: z.string(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Solde un objectif du porteur du Flow (`porteurDuFlow`), la partie pour le groupe : celui d'`id`, ou tous les siens si

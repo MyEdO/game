@@ -23,13 +23,15 @@ export type Relation = z.output<typeof relationSchema>;
 export const tenantDeFactionSchema = nommerChamps(z.strictObject({ faction: ref('faction') }), { faction: { label: 'faction' } });
 export type TenantDAuteur = z.output<typeof tenantDeFactionSchema>;
 
-/** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare et la faction qui la
- *  rallie (`poserLesCompagniesDeDepart`, `noyau/tourDeCampagne.ts`). MyEdO/game#5585 */
+/** Une compagnie de départ d'un lieu : son libellé, l'id du profil de compagnie que le jeu déclare, la faction qui la
+ *  rallie et l'Ambition de groupe du narratif qu'elle porte (`ambitionId`) (`poserLesCompagniesDeDepart`,
+ *  `noyau/tourDeCampagne.ts`). MyEdO/game#5585 ; MyEdO/game#7020 */
 export const compagnieDeDepartSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: z.string(),
   profil: z.string(),
   faction: ref('faction'),
-}), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' } }), { raison: 'la compagnie qu’une partie neuve pose à un lieu : seul le lieu de la carte la déclare', ticket: 5585 });
+  ambitionId: z.string().optional(),
+}), { label: { label: 'libellé', texte: { regime: 'designation' } }, profil: { label: 'profil', texte: { regime: 'technique' } }, faction: { label: 'faction' }, ambitionId: { label: 'Ambition de groupe', texte: { regime: 'technique' } } }), { raison: 'la compagnie qu’une partie neuve pose à un lieu : seul le lieu de la carte la déclare', ticket: 5585 });
 
 /** Le tenant JOUÉ d'un lieu ou d'un établissement : une faction, une compagnie, un PNJ ou un héros. */
 export type Tenant =
