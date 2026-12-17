@@ -1356,7 +1356,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       const S = semaineCourante(r.partie.etat());
       auSiege(r, 'resoudreLeTour');
       expect(faitsDuTour(r).filter((f) => f.genre === 'ordre'), 'sans cible, elle tient').toMatchObject([{ numero: 1, vers: null }]);
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, debut: S, depuis: { [m]: S } });
       const avant = logementDe(r, m).bourse;
       while (jourDe(r) < (S + 1) * J - 1) auSiege(r, 'resoudreLeTour');
       expect(logementDe(r, m), 'la semaine au travail ne paie aucune nuit ni pitance, et loge').toEqual({ lieu: { lieu: X, etablissement: AUBERGE_PAYANTE }, bourse: avant });
@@ -1366,11 +1366,11 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       expect(revenus, 'un Revenus de la semaine').toHaveLength(1);
       expect(revenus[0]).toBeGreaterThan(0);
       expect(logementDe(r, m).bourse, 'crédité à sa bourse').toBe(avant + revenus[0]);
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée, sa paie gardée').toEqual({ semaine: S + 1, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée, sa paie gardée').toEqual({ semaine: S + 1, debut: S, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
       r = rouvertAvec(r, (h) => h, sansCible(JEU_D_UN_JOUR));
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, debut: S, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
       const save = snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z');
-      const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, depuis: { [m]: -1 } } } : x));
+      const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, debut: S, depuis: { [m]: -1 } } } : x));
       expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null), 'une semaine de travail de membre négative refusée').toBe('sceneInvalide');
     } finally {
       r.partie.fermer();
@@ -1414,7 +1414,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     auSiege(fauchee, 'resoudreLeTour');
     const r = rouvertAvec(fauchee, (h) => h, JEU_D_UN_JOUR);
     try {
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, debut: S, depuis: { [m]: S } });
       const tours: { jour: number; bourse: number; travail: boolean }[] = [];
       for (let n = 0; n < 60 && ou(r, c) === X; n++) {
         tours.push({ jour: jourDe(r), bourse: logementDe(r, m).bourse, travail: compagnieParId(r.partie.etat(), c)?.travail !== undefined });
@@ -1423,10 +1423,10 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       const depart = tours.length - 1;
       expect(tours[depart].jour, 'elle part au premier jour de la semaine qui suit sa semaine travaillée').toBe((S + 1) * J);
       expect(tours.every((x) => x.travail), 'au travail jusqu’à son départ, retenue malgré sa cible').toBe(true);
-      const revenus = revenusAuJournal(r, m);
-      expect(revenus, 'les Revenus de sa semaine travaillée').toHaveLength(1);
-      expect(revenus[0]).toBeGreaterThan(0);
-      expect(tours[depart].bourse, 'crédités à sa bourse').toBe(tours[depart - 1].bourse + revenus[0]);
+      const [gain, ...cloture] = revenusAuJournal(r, m);
+      expect(gain, 'les Revenus de sa semaine travaillée').toBeGreaterThan(0);
+      expect(tours[depart].bourse, 'crédités à sa bourse').toBe(tours[depart - 1].bourse + gain);
+      expect(cloture, 'à son départ, la période se clôt : sa bourse dépensée, sa paie gardée (CRB 047 l.93 ; MyEdO/game#7147)').toEqual([-tours[depart].bourse, gain]);
       expect(faitsDuTour(r).find((f) => f.genre === 'depart'), 'partie conquérir Y au tour de la borne, le tour 1 joué fauchée').toMatchObject({ numero: depart + 2, vers: { id: Y } });
       expect(compagnieParId(r.partie.etat(), c)?.travail, 'partie, elle ne travaille plus').toBeUndefined();
     } finally {
@@ -1517,7 +1517,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       const S = semaineCourante(r.partie.etat());
       expect(sansLeSou(r.partie.etat(), c), 'sans le sou au lieu habité').toBe(true);
       auSiege(r, 'resoudreLeTour');
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, debut: S, depuis: { [m]: S } });
       expect(logementDe(r, m).lieu, 'logée au lieu').toEqual({ lieu: X });
     } finally {
       r.partie.fermer();
@@ -1919,10 +1919,10 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
-  it('au-dessus de son seuil, la compagnie dont un membre hors de combat est privé tient sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112)', () => {
+  it('au-dessus de son seuil, la compagnie sans le sou dont un membre hors de combat est privé travaille sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112, MyEdO/game#7147)', () => {
     const { r, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
     try {
-      expect(choixDeLIA(r, ligue)).toEqual({ ordre: { verbe: 'tenir' }, motif: vise('replier', N) });
+      expect(choixDeLIA(r, ligue)).toEqual({ ordre: { verbe: 'travailler' }, motif: vise('replier', N) });
     } finally {
       r.partie.fermer();
     }
@@ -1937,10 +1937,10 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
-  it('nourri, le membre hors de combat ne la retient pas : elle reprend ses buts (MyEdO/game#6112)', () => {
+  it('nourri, le membre hors de combat ne la retient pas : elle reprend ses buts, et sans le sou travaille où elle se tient (MyEdO/game#6112, MyEdO/game#7147)', () => {
     const { r, ligue } = ligueAuxVivres(N, aTerre);
     try {
-      expect(choixDeLIA(r, ligue), 'elle conquiert N, libre, où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('conquerir', N) });
+      expect(choixDeLIA(r, ligue), 'elle conquiert N, libre, où elle se tient').toEqual({ ordre: { verbe: 'travailler' }, motif: vise('conquerir', N) });
     } finally {
       r.partie.fermer();
     }
@@ -2324,7 +2324,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([auSiegeN(o, 1, 'ordonner', [h, { verbe: 'tenir' }]).issue, auSiegeN(o, 0, 'ordonner', [anna, { verbe: 'tenir' }]).issue]).toEqual(['refusee', 'refusee']);
       expect(auSiegeN(o, 1, 'ordonner', [anna, marche(1, B)]).issue).toBe('appliquee');
       const [{ compagnie, offre, ordre }] = ordresDuSiege(o.partie.etat(), 1);
-      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'tenir' ? null : x.vers.lieu))]).toEqual([anna, marche(1, B), [null, B, D]]);
+      expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : null))]).toEqual([anna, marche(1, B), [null, B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
       expect(ou(o, anna)).toBe(B);

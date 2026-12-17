@@ -346,6 +346,7 @@ import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import { capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
+import { quitterLeTravail } from './travailDesCompagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -2022,6 +2023,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const { scene, party, partyPos, catalogue: cat } = get();
       const camps = opts?.camps;
       if (!scene || refusDeLancerLeCombat(get(), encounterId, camps)) return;
+      quitterLeTravail(get, set, get().compagnieDuGroupe);
       const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
       const { enc, victoire } = structuredClone({ enc: rencontre, victoire: onVictory }); // #2097
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : un combat qui s'ouvre PENDANT une

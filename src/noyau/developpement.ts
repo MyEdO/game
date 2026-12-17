@@ -34,6 +34,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
 import { refusDesSejoursDus } from './lieuDeLaReserve';
 import { avecLaPosition, avecLaReserve } from './compagnies';
+import { quitterLeTravail } from './travailDesCompagnies';
 import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
@@ -213,7 +214,9 @@ export function detruireLesEtablissements(get: Get, set: Set, lieu: IdDeLieu, id
 export function tomberLesRuines(get: Get, set: Set): EntreeDuJournal[] {
   return (get().worldMap?.places ?? []).filter((place) => get().ruinesAnnoncees[place.id]).flatMap(({ id: lieu, services = [] }) => {
     const lignes = detruireLesEtablissements(get, set, lieu, services.map((sv) => sv.id));
-    const chassees = get().compagnies.filter((c) => c.id !== get().compagnieDuGroupe && c.position?.lieu === lieu);
+    const aChasser = () => get().compagnies.filter((c) => c.id !== get().compagnieDuGroupe && c.position?.lieu === lieu);
+    for (const { id } of aChasser()) quitterLeTravail(get, set, id);
+    const chassees = aChasser();
     const { compagnies } = chassees.reduce((s, c) => avecLaPosition({ ...s, compagnieDuGroupe: get().compagnieDuGroupe }, null, c.id), { compagnies: get().compagnies });
     const rentres = chassees.flatMap((c) => c.reserve.flatMap(({ heros: { gages, ...heros } }) => (gages?.detacheDe === undefined ? [] : [{ de: c.id, vers: gages.detacheDe, heros }])));
     const finales = rentres.reduce((cs, { de, vers, heros }) => avecLaReserve(avecLaReserve(cs, de, (r) => r.filter((m) => m.heros.id !== heros.id)), vers, (r) => [...r, { heros, lieu: null }]), compagnies);

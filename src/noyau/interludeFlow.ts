@@ -125,7 +125,7 @@ import {
   modificateursDeLActivite,
   periodeDeLInterlude,
   prixDuTuteurALaPeriode,
-  standingDesRevenus,
+  gainDesRevenus,
   evenementDuJet,
   enjeuDuTirage,
   tableDIntermede,
@@ -142,12 +142,12 @@ import {
 import { resetInterruptedFavorProgress } from './favorFlow';
 import { engagerLaBataille, battlePrepEntries } from './massBattleFlow';
 import {
-  craftTarget, craftSpecOf, metierOf, qualitesDArtisanat, statusIncome, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
+  craftTarget, craftSpecOf, metierOf, qualitesDArtisanat, statusIncomeMax, bankWithdrawOutcome, seuilDePerteBancaire, bankPayout,
   activitiesFor, activityById, activityRolls, learnOptionOf, matchOutcomes, activityAvailableAt,
   RESOLVER_OWNER,
   type ActivityDef, type ActivityResolver, type GenreDeDepot, type OutcomeBand, type ResolverOf,
 } from '../engine/activities';
-import { actorStatus, statutDesGains } from '../engine/social';
+import { actorStatus } from '../engine/social';
 import { campOf } from '../engine/relations';
 import { applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { isFumble } from '../engine/oups';
@@ -296,6 +296,18 @@ export interface BankDeposit {
 
 /** Les Activités d'un héros par semaine d'interlude, et leur plafond. LDB 23 l.5 ; CRB 048 l.5 */
 export const RYTHME_DES_ACTIVITES = { parSemaine: 1, plafond: 3 } as const;
+
+/** Le budget d'Activités du héros `h` pour une période de `semaines` semaines : une par semaine, au plus le plafond
+ *  (`RYTHME_DES_ACTIVITES`), une de moins quand il doit le devoir elfique (`devoirElfique`), elfe sous le modèle de
+ *  progression qui l'y oblige toujours, ou sous la règle `interlude-devoir-elfique` dès trois semaines. Lu par
+ *  l'interlude du groupe et par la paie d'une compagnie au travail (`payerLeTravail`). PUR. LDB 23 l.5, l.54-56 ;
+ *  CRB 048 l.5, l.35 */
+export function budgetDActivites(h: Combatant, semaines: number, cat: Catalogue): { budget: number; devoirElfique: boolean } {
+  const devoir = modeleDe(h).intermede.devoirElfique;
+  const devoirElfique = groupsFor({ speciesId: h.species }, cat).includes('elfe')
+    && (devoir === 'toujours' || (regle('interlude-devoir-elfique', cat) === true && semaines >= 3));
+  return { budget: Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * semaines) - (devoirElfique ? 1 : 0), devoirElfique };
+}
 
 /** La séquence des tirages est SA propre séquence (`purpose:'interlude'`, doctrine du slot #942 L1) :
  *  l'interlude ne s'ouvre jamais en combat, et aucun autre `purpose` hors-combat ne doit y fusionner. */
@@ -468,14 +480,9 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
       lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it), unitesDeLObjet(it)), commande ? { entite: { kind: 'activite', id: commande.id } } : { libelle: msg('interlude.commande') }));
     }
   }
-  const baseLeft = Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * w);
   const perHero: Record<string, InterludeHeroState> = {};
   for (const h of party) {
-    // LDB 23 l.54-56 ; CRB 048 l.35
-    const devoir = modeleDe(h).intermede.devoirElfique;
-    const elfDuty = groupsFor({ speciesId: h.species }, cat).includes('elfe')
-      && (devoir === 'toujours' || (regle('interlude-devoir-elfique', cat) && w >= 3));
-    const left = baseLeft - (elfDuty ? 1 : 0);
+    const { budget: left, devoirElfique: elfDuty } = budgetDActivites(h, w, cat);
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(elfDuty && { elfDuty }) };
   }
   const regional = regionalDe(party, get());
@@ -931,14 +938,8 @@ interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHe
  *  ajusté des modificateurs de la période, crédité après le gaspillage (`revenueBrass`). LDB 08 l.110-118 ; LDB 22 ;
  *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
 function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status, sourceId?: IdDeSource): ResolverResult {
-  const { tier, standing } = statutDesGains(actorStatus(h, get().catalogue), statut);
-  let brass = toBrass(statusIncome(tier, standing + standingDesRevenus(get(), h, sourceId), battleRng(), pct));
-  const lines: EntreeDuJournal[] = [];
-  const parEvenement = revenusDeLaPeriode(get(), h, sourceId);
-  if (parEvenement.effets.length) {
-    brass = Math.max(0, Math.floor((brass * (100 + parEvenement.pct)) / 100));
-    for (const m of parEvenement.effets) if (m.pct !== undefined) lines.push(ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), pct: avecSigne(m.pct) })));
-  }
+  const { brass, effets } = gainDesRevenus(get(), h, pct, battleRng(), statut, sourceId);
+  const lines: EntreeDuJournal[] = effets.flatMap((m) => (m.pct === undefined ? [] : [ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), pct: avecSigne(m.pct) }))]));
   lines.push({ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) });
   return { lines, patch: { revenueBrass: st.revenueBrass + brass } };
 }
