@@ -61,7 +61,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .losange{flex:none;width:7px;height:7px;transform:rotate(45deg);background:currentColor}
 .coche{flex:none;display:flex}
 /* la ligne de liste : 28 de haut, 34 avec une plaque, 44 avec sa précision dessous ou son nom sur deux lignes
-   (`plierLesLignes`) ; le nom trop long tronqué ; Fell 15, marge 0 8, filet dessous ; choisie, bordure de laiton sur un fond
+   (`plierLesLignes`) ; le nom trop long tronqué, sur deux lignes au plus ; Fell 15, marge 0 8, filet dessous ; choisie, bordure de laiton sur un fond
    clair ; refusée, pâlie */
 .ligne-de-liste{position:relative;display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:2px solid transparent;border-bottom:1px solid var(--filet-encre);font-family:"Fell",serif;font-size:15px;color:var(--encre);white-space:nowrap;min-width:0}
 :where(.bois) .ligne-de-liste{border-bottom-color:var(--filet-creme);color:var(--ivoire)}
@@ -71,7 +71,7 @@ tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight
 .ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
 /* une ligne dont l'image distingue (un médaillon, un portrait) : 44, plaque ou non */
 .ligne-de-liste:has(>:is(.medaillon,.portrait,.champ,.liste-a-choisir)):not(.a-precision,.a-deux-lignes){height:44px}
-.ligne-de-liste.a-deux-lignes>.n{white-space:normal;line-height:19px}
+.ligne-de-liste.a-deux-lignes>.n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:19px}
 .ligne-de-liste>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ligne-de-liste.a-precision>.n{display:flex;flex-direction:column;line-height:19px}
 .ligne-de-liste>.n small{font-size:13px;color:var(--encre-2)}

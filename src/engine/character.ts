@@ -353,12 +353,13 @@ export function resolveSpeciesTalents(sp: SpeciesData, opts: OptionsDeResolution
  *  'talents', adresse, rang)` ; le rang `r` d'un tirage ne s'applique que si le rang `r - 1` est un doublon. */
 type OptionsDeResolution = Pick<ChoixDeCreation, 'seed' | 'speciesTalentChoices' | 'specChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled'>;
 
-/** Un Talent d'espèce résolu ; `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse
+/** Un Talent d'espèce résolu : `entree`, le rang de l'entrée des Talents de l'espèce qui le donne ; `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse
  *  (`adresseDeCreation.especeTirage`), son rang de relance effectif, le dé de sa table et le jet qui l'a tiré,
  *  `doublon` au regard des Talents résolus avant lui, et les utilisations que le joueur choisit (vide quand la table
  *  fixe la spécialisation). */
 export interface TalentDEspece {
   ref: RefDesignee;
+  entree: number;
   tirage?: { adresse: AdresseDeCreation; rang: number; de: ReturnType<typeof tableDeTalents>['die']; jet: number; doublon: boolean; utilisations: string[] };
 }
 
@@ -366,13 +367,13 @@ export interface TalentDEspece {
 export function resolveSpeciesTalentsDetail(sp: SpeciesData, opts: OptionsDeResolution, cat: Catalogue = catalogueDuProcessus()): TalentDEspece[] {
   const result: TalentDEspece[] = [];
   const possedes = () => result.map((t) => t.ref);
-  const tirer = (table: ReturnType<typeof tableDeTalents>, adresse: AdresseDeCreation) => {
+  const tirer = (table: ReturnType<typeof tableDeTalents>, adresse: AdresseDeCreation, entree: number) => {
     const aRang = (rang: number) => rollRandomTalent(table, fluxDeCreation(opts.seed, 'talents', adresse, rang), possedes(), opts.randomSpecPicks?.[adresse], cat);
     const relances = opts.talentRerolls?.[adresse] ?? 0;
     let rang = 0;
     let t = aRang(rang);
     while (t.doublon && rang < relances) t = aRang(++rang);
-    result.push({ ref: t.ref, tirage: { adresse, rang, de: table.die, jet: t.jet, doublon: t.doublon, utilisations: t.utilisations } });
+    result.push({ ref: t.ref, entree, tirage: { adresse, rang, de: table.die, jet: t.jet, doublon: t.doublon, utilisations: t.utilisations } });
   };
   optionsDesTalentsDEspece(sp, opts.speciesTalentChoices).forEach((choisie, i) => {
     const adresse = adresseDeCreation.especeTalent(i);
@@ -381,9 +382,9 @@ export function resolveSpeciesTalentsDetail(sp: SpeciesData, opts: OptionsDeReso
     const option = choisie ?? optionTiree(sp.talents[i], adresse, opts.seed);
     if ('table' in option) {
       const table = tableDeTalents(option.table, cat);
-      for (let j = 0; j < option.pick; j++) tirer(table, adresseDeCreation.especeTirage(i, j));
+      for (let j = 0; j < option.pick; j++) tirer(table, adresseDeCreation.especeTirage(i, j), i);
     } else if ('id' in option) {
-      result.push({ ref: designer('talent', option, opts.specChoices?.[adresse], (s) => !possedes().some((p) => p.id === option.id && p.spec === s), auDe(fluxDeCreation(opts.seed, 'specialisations', adresse)), cat) });
+      result.push({ entree: i, ref: designer('talent', option, opts.specChoices?.[adresse], (s) => !possedes().some((p) => p.id === option.id && p.spec === s), auDe(fluxDeCreation(opts.seed, 'specialisations', adresse)), cat) });
     }
   });
   return opts.talentsRolled ?? true ? result : result.filter((t) => !t.tirage);

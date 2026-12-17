@@ -54,6 +54,7 @@ import {
   type Jeu,
   type PossessionDeLaFiche,
   type Renvoyable,
+  type OffreDeTalent,
 } from '../noyau/index';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -250,6 +251,8 @@ type AchatsDuHeros = NonNullable<ReturnType<typeof achatsDuHeros>>;
 
 /** Une offre de la vue d'avancement : son geste, son coût en PX (`null` : non chiffré), son refus. */
 type Offre = GesteFermable & { cout: number | null };
+/** Une offre à apprendre : d'un Talent, les niveaux que le héros en possède (`possede`) et son Maxi atteint (`auMaxi`). */
+type OffreDApprendre = Offre & Partial<Pick<OffreDeTalent, 'possede' | 'auMaxi'>>;
 /** Le geste `id` qui achète l'offre `o` au bout de sa ligne : `libelle`, ce qu'elle coûte au détail, refusé avec sa
  *  raison. */
 const achatSurLaLigne = (libelle: string, o: Offre): Bouton =>
@@ -405,7 +408,10 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
   const entrees = (id: string, liste: readonly EntreeDeLaFiche[], icone: string): Puce[] =>
     liste.map((x, i) => ouvrir(terme(puce(`${id}/${i}`, x.libelle, null), x, cat), () => voletDuTerme(`${id}/${i}`, x, icone, cat)));
   const augmenter = (o: Offre | undefined) => (o ? [achatAuVolet('augmenter', t('ecran.progression.augmenter'), o)] : []);
-  const apprendre = (o: Offre | undefined) => (o ? [achatAuVolet('apprendre', t('ecran.progression.apprendre'), o)] : []);
+  /** Ce qu'achète l'offre `o` : le niveau suivant d'un Talent que le héros possède (`possede`) sous son Maxi (`auMaxi`),
+   *  sinon la chose. LDB 10 l.9, l.18 */
+  const libelleDApprendre = (o: OffreDApprendre) => (o.possede && !o.auMaxi ? t('ecran.progression.apprendreLeNiveau', { niveau: o.possede + 1 }) : t('ecran.progression.apprendre'));
+  const apprendre = (o: OffreDApprendre | undefined) => (o ? [achatAuVolet('apprendre', libelleDApprendre(o), o)] : []);
   const competence = (id: string, r: Renvoyable, k: CharKey, avances: number, valeur: number | null, offre: Offre | undefined): Puce => {
     const c = carac.get(k)!;
     const aug = augmentationsEcrites(avances, pas);
@@ -448,13 +454,13 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
         const offre = achats?.talents.get(talents[i]);
         return {
           ...ouvrir(p, () => voletDuTerme(p.id, f.talents[i], ICONE_DE_REGLE, cat, { gestes: apprendre(offre) })),
-          ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(t('ecran.progression.apprendre'), offre)]) } : {}),
+          ...(offre ? { page: entite(p.id, p.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre)]) } : {}),
         };
       }),
       ...aApprendre([...achats?.talents ?? []].filter(([cle]) => !talents.includes(cle)).map(([, o]) => {
         const id = idDuTalent(o.ref);
         const r = renvoyable('talents', o.ref.id, o.label, cat);
-        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(t('ecran.progression.apprendre'), o)]) };
+        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o)]) };
       })),
     ],
     destinee: elementsDeLaDestinee(f.destinee),
@@ -463,7 +469,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       ...aApprendre((achats?.sorts ?? []).map((o) => {
         const id = `sort/offert/${o.id}`;
         const r = renvoyable('spells', o.id, o.label, cat);
-        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(t('ecran.progression.apprendre'), o)]) };
+        return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o)]) };
       })),
     ],
     prieres: entrees('priere', f.prieres, ICONE_DE_SORT),

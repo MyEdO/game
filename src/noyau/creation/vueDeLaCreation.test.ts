@@ -31,6 +31,7 @@ import {
   rollDraftTalents,
   rollDraftWealth,
   speciesSkillRefs,
+  speciesTalentChoiceEntries,
   speciesTalentFixedEntries,
   speciesTalentRandomDrawn,
   especesQuiOffrent,
@@ -40,6 +41,7 @@ import {
   withCareerTalent,
   withCoastalSwap,
   withSpecies,
+  withSpeciesTalentChoice,
   type CreatorDraft,
 } from './brouillon';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
@@ -314,6 +316,10 @@ describe('la race puis la lignée : les espèces se groupent par race (`refChar`
     expect(options(rubrique(page, 'famille')).map(nomDe).filter((l) => l === 'Groupe renommé')).toEqual(['Groupe renommé']);
     expect(options(rubrique(page, 'lignee')).map(nomDe)).toEqual(species.filter((s) => s.refChar === 'nain').map((s) => s.variant ?? s.label));
   });
+  it('la lignée de l’espèce choisie est cochée (#7066)', () => {
+    const page = rubriquesDeLaPage(withSpecies(newDraft(1), 'nains'), 'species', undefined, catDeBase);
+    expect(options(rubrique(page, 'lignee')).filter((o) => o.choisie).map((o) => o.geste.args[0])).toEqual(['nains']);
+  });
 });
 
 describe('les carrières offertes au choix : celles de la table de l’espèce et celles que leurs `races` lui ouvrent (LDB 05 l.208, l.310-312 ; MDG 09 l.9)', () => {
@@ -556,6 +562,15 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
     expect(donnee(page, 'bagage')).toEqual({ genre: 'bagage', objets: possessions });
     expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });
+  });
+
+  it('les Talents : le registre ne compte pas acquise une entrée « A ou B » que le joueur n’a pas tranchée (LDB 05 l.484 ; #7066)', () => {
+    const d = withSpecies(newDraft(7, cat), 'nains');
+    const entree = speciesTalentChoiceEntries(d, cat).find((e) => e.options.every((o) => 'id' in o))!;
+    const acquis = (x: CreatorDraft) => acquisDuBrouillon(x, 'skills.talents', cat).find((a) => a.page === 'skills.talents')!.retenu;
+    const avant = acquis(d);
+    const n = avant?.genre === 'talents' ? avant.n : 0;
+    expect(acquis(withSpeciesTalentChoice(d, entree.adresse, entree.options[0]))).toEqual({ genre: 'talents', n: n + 1 });
   });
 
   it('la carrière choisie : sa classe, son Niveau 1, son Statut, ses dotations, Augmentations, Compétences et Talents (LDB 05 l.204-212, l.535)', () => {
