@@ -78,7 +78,8 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
  *  du lac). Valeur d'adaptation MyEdO/game#7011, MyEdO/game#6501 */
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees' };
 
-/** Un héros, aucun contenu de projet, aucune succession de patron, aucune réserve, une richesse de départ de 20 couronnes
+/** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
+ *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
  *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par
  *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), chaque Étape d'une durée de marche (`voyage-etapes-duree`,
  *  MyEdO/game#7014) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
@@ -87,7 +88,7 @@ export const contenu: ContenuDUnJeu = {
   formatDuContenu: null,
   successionDuPatron: null,
   offreLesPretires: true,
-  tientUneReserve: false,
+  tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: { regles: { 'voyage-etapes': true, 'voyage-etapes-duree': true }, coeur: '5e' },

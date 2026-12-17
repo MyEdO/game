@@ -486,6 +486,7 @@ const tourDeCampagneSchema = z.strictObject({
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
     z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
+    z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, fait: z.int().nonnegative() }),
   ])),
 }).nullable();
 
@@ -508,12 +509,12 @@ const faitsDuTourSchema = z.array(z.strictObject({
  *  croissants ou atteignant `lignesAuJournal`, une origine d'un fait archivé, le fait du départ d'un trajet
  *  (`TrajetDuTour.faitDuDepart`) ou le fait d'une rencontre (`RencontreDuTour.fait`) qui ne résout dans cette archive à aucun
  *  rang (MyEdO/game#7008), sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
- *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre) absente de la save, un
- *  lieu qu'il nomme (ordre, trajet, rencontre) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
+ *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre, visite) absente de la save,
+ *  un lieu qu'il nomme (ordre, trajet, rencontre, visite) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
  *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti après le début du tour ou
  *  dont les lieux ne sont pas les deux bouts de sa route, un ordre ou un trajet à un mode que sa route ne dessert pas
  *  (`modeDesservi`, qui juge aussi le mode lui-même), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
- *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894 */
+ *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894, MyEdO/game#7015 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
   const archive = faitsDuTourSchema.safeParse(data.faitsDuTour);
   if (!archive.success) return true;
@@ -526,7 +527,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
   const { debut, ordres, trajets, rencontres } = lu.data;
   if (![...Object.values(trajets).flatMap((t) => (t ? [t.faitDuDepart] : [])), ...rencontres.map((r) => r.fait)].every((rang) => rangs.has(rang))) return true;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
-  const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
+  const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]))];
   const lieux = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),

@@ -754,7 +754,7 @@ describe('les compagnies en chemin (MyEdO/game#5585 ; plan § 3.13, § 3.14)', (
       const trajet = tour.trajets[a]!;
       const avecLeTrajet = (change: Partial<typeof trajet>) => lire({ ...tour, trajets: { ...tour.trajets, [a]: { ...trajet, ...change } } });
       expect(lire({ ...tour, rencontres: [{ ...tour.rencontres[0], route: 'route-fantome' }] }), 'route inconnue').toBe('sceneInvalide');
-      expect(lire({ ...tour, rencontres: [{ route: XY, camps: tour.rencontres[0].camps, fait: tour.rencontres[0].fait }] }), 'rencontre de route sans sa minute').toBe('sceneInvalide');
+      expect(lire({ ...tour, rencontres: [{ route: XY, camps: 'camps' in tour.rencontres[0] && tour.rencontres[0].camps, fait: tour.rencontres[0].fait }] }), 'rencontre de route sans sa minute').toBe('sceneInvalide');
       expect(avecLeTrajet({ arrivee: trajet.depart }), 'arrivée au départ').toBe('sceneInvalide');
       expect(avecLeTrajet({ depart: tour.debut + 1 }), 'parti après le début du tour').toBe('sceneInvalide');
       expect(avecLeTrajet({ aConfronterDepuis: trajet.depart - 1 }), 'à confronter d’avant son départ').toBe('sceneInvalide');
@@ -812,7 +812,7 @@ const carteDeBase = (km: number): WorldMap => ({ ...carteDuChemin(km), params: {
 
 /** Le rapport `rapport` d'une rencontre qui n'écrit rien au journal : `rapportDeLaRencontre` lit la partie du monde
  *  comme si elle était la dérivée, dont il recopierait le journal. */
-const sansJournal = (rapport: RapportDeRencontre): RapportDeRencontre => ({ ...rapport, journal: [] });
+const sansJournal = <R extends RapportDeRencontre>(rapport: R): R => ({ ...rapport, journal: [] });
 /** Un fait d'Exténué posé au héros `h`, ou à quiconque sans `h` : sa valeur, sinon `null`. */
 const extenuePose = (e: EntreeDuJournal, h?: Combatant): number | null =>
   (e.sorte === 'fait' && e.fait.genre === 'etat' && (!h || e.fait.cible === h.id) && e.fait.id === 'extenue' ? e.fait.valeur : null);

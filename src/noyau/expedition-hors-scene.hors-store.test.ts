@@ -7,27 +7,19 @@
  * `voyage-etapes-duree`, lue par le devis commun (`devisDeTrajet`). Lustria 83 l.9-11 ; Lustria 84 l.9-51 ;
  * Lustria 85 l.27 ; EDOC 08 l.9.
  *
- * Carte et scènes CONSTRUITES, table des sites de fixture (`sites.testkit.ts`) : la rangée profanée sans défense, dont la
+ * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) : la rangée profanée sans défense, dont la
  * fouille sans Test dure un jour et donne trois objets à conséquence, que des poursuites suivent.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
-import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
-import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { describe, expect, it } from 'vitest';
+import { rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
+import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { tenantDe } from '../engine/factions';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { FaitDuTour } from '../engine/journal';
-import type { Combatant } from '../engine/types';
-import { lancementDuProjet } from './lancementDeScenario';
-import { emptyNarratif } from './monde/campaignNarratif';
-import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
-import { draineCascade } from './cascade.testkit';
+import { lireSave, snapshotSave } from './persistance/save';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { ordreDeLIA } from './tourDeCampagne';
 import { placesOffertes } from './creation/engagement';
@@ -35,81 +27,21 @@ import { engage } from './creation/engagement.testkit';
 import { visiterLeSite } from './sites';
 import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
-import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites } from './sites.testkit';
-import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
-import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { ReglageDuTour } from './tourDeCampagne';
+import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
+import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
+import { REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
 
-poserLaTableDesSites(true);
-poserLeDataset('citesTemples', (livre) => livre.map((r) => {
-  if (r.id === RANGEES.profanee) return { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) };
-  return r.id === RANGEES.ensevelie ? { ...r, fouilles: [FOUILLES.defense, ...r.fouilles] } : r;
-}) as typeof livre);
-poserLeDataset('activities', (livre) => livre.map((a) => ((a.id as string) === FOUILLES.sansTest ? { ...a, jours: 1 } : a)));
-
-const source = { book: 'archives-de-l-empire-2', page: 82 };
-/** ADE II 08 l.28-34 : la force égale, et la supérieure à deux contre un, que le Round ne décide pas d'avance (l.47). */
-const BATAILLE = {
-  id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
-  puissanceDeBase: 50, provenanceDeLaBase: { source },
-  powerEstimate: [
-    { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source },
-    { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
-  ],
-  mightModifiers: [], warMachines: [], structures: [],
-  hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
-};
-
-let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
-beforeAll(() => {
-  bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE } as never);
-});
-afterAll(() => remplacerLaBibliotheque(bibliotheque));
-
-/** Le comptoir de la guilde et les ruines à site, à 4 km à pied. */
-const [COMPTOIR, RUINES] = ['comptoir', 'ruines'].map((id) => lieuDeTest(`expedition-${id}`));
-const ROUTE = 'route-des-ruines';
-
-/** La carte du comptoir et des ruines, au site `site`, la route fixant `etapes` Étapes si elles sont données. */
-const carteAuSite = (site: { rangee?: string }, etapes?: number): WorldMap => ({
-  id: 'carte-de-l-expedition', label: 'Carte de l’expédition',
-  places: [
-    { id: COMPTOIR, label: 'Comptoir', pos: { x: 0, y: 0 }, scene: { id: `scene-${COMPTOIR}` }, tenant: { faction: { id: GUILDE } } },
-    { id: RUINES, label: 'Ruines', pos: { x: 10, y: 0 }, scene: { id: `scene-${RUINES}` }, site },
-  ],
-  routes: [{ id: ROUTE, a: { id: COMPTOIR }, b: { id: RUINES }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE, ...(etapes === undefined ? {} : { etapes, provenances: { etapes: { maison: 'Route de fixture.' } } }) }],
-});
-
-/** Les explorateurs : les conquérants au seul but `explorer`. */
-const EXPLORATEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { explorer: 1 }, portee: 10 } };
-/** Le jeu du tour sous le réglage `reglage`, ses explorateurs. */
-const jeuDeLExpedition = (reglage: ReglageDuTour = REGLAGE): JeuOuvert => ({ ...jeu(reglage), profilsDeCompagnie: { explorateurs: EXPLORATEURS } } as JeuOuvert);
-
-/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide. */
-function lancer(carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {}): PartieAuGroupe {
-  const scenes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-}
-
-/** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
-function resoudreLeTour(o: PartieAuGroupe): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
-  draineCascade(() => o.partie.etat());
-}
+poserLeBancDeLExpedition();
 
 /** Les faits du tour archivés, à leur rang (`EtatDeJeu.faitsDuTour`). */
 const archive = (o: PartieAuGroupe) => o.partie.etat().faitsDuTour;
-const leFait = (o: PartieAuGroupe, genre: FaitDuTour['genre']) => archive(o).filter(({ fait }) => fait.genre === genre);
 /** La chaîne des genres de la cause du fait de rang `rang`, en remontant ses origines. */
 function chaine(o: PartieAuGroupe, rang: number): FaitDuTour['genre'][] {
   const fait = archive(o).find((f) => f.rang === rang)!.fait;
   return [fait.genre, ...('origine' in fait ? chaine(o, fait.origine) : [])];
 }
-const objets = (h: Combatant) => (h.items ?? []).map((i) => i.trappingId);
 
 describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   it('part au but `explorer`, visite le site par sa machinerie sans rien écrire au groupe, ne le prend pas, rentre à son comptoir ; le groupe trouve ensuite les mêmes fouilles closes', () => {
@@ -244,7 +176,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
   }, 60_000);
 
   it('à quai au but `explorer`, elle offre ses places au héros de la réserve du groupe ; détaché chez elle par la voie de l’intention, il part avec elle (MyEdO/game#7018)', () => {
-    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), { ...jeuDeLExpedition(), tientUneReserve: true } as JeuOuvert);
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuAccompagne());
     try {
       const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
       o.partie.etat().recruterLeHeros(engage('r1'));
@@ -282,19 +214,6 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     }
   }, 60_000);
 });
-
-/** La partie `o` rouverte par sa sauvegarde, ses données changées par `changer` ; `o` fermée. */
-function rouverte(o: PartieAuGroupe, jeuOuvert: JeuOuvert, changer: (data: SaveGame['data']) => SaveGame['data']): PartieAuGroupe {
-  let lue: ReturnType<typeof lireSave>;
-  try {
-    const save = snapshotSave(o.partie.etat(), '2026-12-16T00:00:00.000Z');
-    lue = lireSave(JSON.stringify({ ...save, data: changer(save.data) }), null);
-  } finally {
-    o.partie.fermer();
-  }
-  if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-  return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
-}
 
 /** La partie `o` rouverte, les membres de la compagnie `c` sans Destin ni Résilience ; `o` fermée. */
 const sansDestin = (o: PartieAuGroupe, c: string, jeuOuvert: JeuOuvert): PartieAuGroupe => rouverte(o, jeuOuvert, (data) => ({
