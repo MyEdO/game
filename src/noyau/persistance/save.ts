@@ -339,7 +339,7 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   combattantsReecrits(data, (c) => {
     portes.push(c);
     return c;
-  }, () => true);
+  });
   const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items)];
   return objets.some(({ grief, spec, jourDuSujet }) => {
     if (jourDuSujet !== undefined && (!jourSchema.safeParse(jourDuSujet).success || spec === undefined || jourDuSujet > dayIndex(data.gameTime))) return true;
@@ -452,7 +452,7 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
   combattantsReecrits(data, (c) => {
     portes.push(c);
     return c;
-  }, () => true);
+  });
   return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!entrepriseDeDepartSchema.safeParse(e).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
 }
 
@@ -687,10 +687,10 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
   combattantsReecrits(save.data, (c) => {
     portes.push(c);
     return c;
-  }, () => true);
+  });
   const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
   let rang = 0;
-  const elagues = combattantsReecrits(save.data, () => porteurs[rang++], () => true);
+  const elagues = combattantsReecrits(save.data, () => porteurs[rang++]);
   return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 
