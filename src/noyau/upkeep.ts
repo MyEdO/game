@@ -100,8 +100,8 @@ import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
 import { compagnieAuMonde, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
-import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
-import { payFromGroup, refusDuMontant } from './bourseFlow';
+import { couvreSaNote, lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
+import { payFromGroup } from './bourseFlow';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
@@ -561,7 +561,7 @@ export function runDailyUpkeep(
     const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
     if (prix === 0) return true;
     const note = (notes.get(h.id) ?? 0) + prix;
-    if (!refusDuMontant(get(), fromBrass(note), { heros: h.id })) {
+    if (couvreSaNote(get(), h, fromBrass(note))) {
       notes.set(h.id, note);
       lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
       return true;

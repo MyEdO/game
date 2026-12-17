@@ -1,11 +1,13 @@
 /** Le banc de la tranche (`mesure.ts`) : le relevé d'une graine sur la partie de Skeggi, et le jugement des lignes du critère
  *  sous des graines. */
 import { describe, expect, it } from 'vitest';
-import { BORNES, jugerLaTranche, mesurerLaTranche, type ReleveDeLaTranche } from '../mesure';
+import { BORNES, jugerLaTranche, mesurerLaTranche, puissancesEnPlace, type ReleveDeLaTranche } from '../mesure';
+import { partie } from '../skeggi';
 
 /** Un relevé fabriqué de `pnj` PNJ à Skeggi, les autres lectures dans leurs bornes. */
 const releve = (pnj: number): ReleveDeLaTranche => ({
   graine: pnj, compagniesActives: [5], orTotal: [100, 150], pnjASkeggi: pnj, duree: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0, griefsDeplaces: 0, reponsesLevees: 0,
+  puissancesEnPlace: 1, ventesAContrepartie: 1,
 });
 
 describe('le banc de la tranche', () => {
@@ -19,6 +21,21 @@ describe('le banc de la tranche', () => {
     expect(r.pnjASkeggi).toBeGreaterThan(0);
     expect(r.duree).toBeGreaterThan(0);
     expect(r.sauvegarde).toBeGreaterThan(0);
+  });
+
+  it('compte les puissances en place par faction : la compagnie relevée tient pour sa faction ; une faction sans compagnie n’y est pas (MyEdO/game#7129)', () => {
+    const o = partie.ouvrir(1);
+    try {
+      const debut = o.partie.etat();
+      const negociant = 'maisonnee-du-negociant';
+      const depart = puissancesEnPlace(debut, debut);
+      const relevee = { ...debut, compagnies: debut.compagnies.map((c) => (c.faction === negociant ? { ...c, id: `${c.id}-relevee` } : c)) };
+      expect(puissancesEnPlace(debut, relevee), 'sa compagnie de départ remplacée par sa levée, il tient pour sa faction').toBe(depart);
+      const eteinte = { ...debut, compagnies: debut.compagnies.filter((c) => c.faction !== negociant) };
+      expect(puissancesEnPlace(debut, eteinte), 'sans compagnie de sa faction, elle n’est plus en place').toBeLessThan(depart);
+    } finally {
+      o.partie.fermer();
+    }
   });
 
   it('juge chaque ligne : tenue à sa part des graines, hors borne en deçà, non lue sans lecture ; refuse un nombre de graines hors pas de cinq', () => {

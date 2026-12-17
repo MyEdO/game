@@ -63,14 +63,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
 /** L'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ; `undefined` : aucun ne gère
  *  d'Entreprise. Un héros n'en gère qu'une. ADE3 06 l.22 ; ADE3 12 l.53 */
 export function entrepriseGeree(monde: Pick<MondeEnLecture, 'worldMap' | 'entreprises'>, heroIds: readonly string[]): RefDeLieu | undefined {
-  for (const p of monde.worldMap?.places ?? []) {
-    for (const sv of p.services ?? []) {
-      const ref = { lieu: p.id, etablissement: sv.id };
-      const e = monde.entreprises[cleDuNoeud(ref)];
-      if (e && heroIds.some((id) => e.investi[id] !== undefined)) return ref;
-    }
-  }
-  return undefined;
+  return (monde.worldMap?.places ?? []).flatMap(noeudsDuLieu)
+    .find((ref) => ref.etablissement !== undefined && heroIds.some((id) => monde.entreprises[cleDuNoeud(ref)]?.investi[id] !== undefined));
 }
 
 /** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
@@ -88,6 +82,11 @@ export interface MeceneDuLieu { readonly faveur: string }
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
 export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | undefined {
   return ref.etablissement === undefined ? carte?.places.find((p) => p.id === ref.lieu) : etablissementDe(carte, ref);
+}
+
+/** Les nœuds du lieu `lieu` : le lieu, puis chacun de ses établissements. MyEdO/game#7129 */
+export function noeudsDuLieu(lieu: { readonly id: IdDeLieu; readonly services?: readonly { readonly id: IdDEtablissement }[] }): RefDeLieu[] {
+  return [{ lieu: lieu.id }, ...(lieu.services ?? []).map((sv) => ({ lieu: lieu.id, etablissement: sv.id }))];
 }
 
 /** L'établissement que désigne `ref` sur la carte `carte` ; `undefined` : `ref` ne désigne aucun établissement. */
@@ -123,10 +122,12 @@ export function attitudeEnvers(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>,
 /** Le lieu `lieu` est-il un lieu de la faction `faction` sur la carte du monde `monde` : elle tient le lieu ou l'un de
  *  ses établissements (`tenantDe`, tenant posé ou d'auteur), une faction qui la tient pour alliée (`attitudeEnvers`,
  *  `allie`) les tient, ou le lieu la déclare présente (`presences`, le lieu seul). Les compagnies posées n'y entrent pas :
- *  une compagnie ne fait pas un lieu de sa faction en s'y tenant. MyEdO/game#5959 ; MyEdO/game#7016 */
+ *  une compagnie ne fait pas un lieu de sa faction en s'y tenant. Répond au repli et à la levée, alliées comprises ; la
+ *  place d'une compagnie, sans alliée, est `estUnePlaceDeLaCompagnie` (`src/noyau/compagnies.ts`). MyEdO/game#5959 ;
+ *  MyEdO/game#7016 ; MyEdO/game#7129 */
 export function lieuDeLaFaction(monde: Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'attitudes' | 'cat'>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
   const noeud = monde.worldMap?.places.find((p) => p.id === lieu);
-  const noeuds: RefDeLieu[] = [{ lieu }, ...(noeud?.services ?? []).map((sv) => ({ lieu, etablissement: sv.id }))];
+  const noeuds = noeud ? noeudsDuLieu(noeud) : [];
   const tenuParElle = (tenant: Tenant | null) => tenant !== null && 'faction' in tenant
     && (tenant.faction.id === faction || attitudeEnvers(monde, tenant.faction.id, faction) === 'allie');
   return noeuds.some((ref) => tenuParElle(tenantDe(monde, ref))) || (noeud?.presences?.includes(faction) ?? false);

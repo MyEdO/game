@@ -4421,6 +4421,7 @@ export const fr = {
   'lieu.sansMarche': 'Ce lieu n’a pas de marché.',
   'lieu.sansCommerce': '{lieu} ne commerce pas avec l’extérieur.',
   'lieu.serviceVacant': '{service} est vacant : le ravitaillement du lieu ne le soutient plus.',
+  'lieu.echoppeFermee': '{service} est fermée : ceux qui la tiennent ne sont pas au lieu.',
   'lieu.sansPort': 'Ce lieu n’a pas de port.',
   'repos.refus.enCombat': 'Pas de repos en combat.',
   'repos.refus.nuitARegler': 'Une nuit de repos attend déjà son règlement.',

@@ -12,7 +12,8 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { lieuDeLaFaction, tenantDe } from '../engine/factions';
+import { lieuDeLaFaction, noeudDe, tenantDe } from '../engine/factions';
+import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -248,28 +249,51 @@ export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?
 }
 
 /** La compagnie de la faction `faction` qui se tient au lieu `lieu` : la première dans l'ordre des compagnies ; `undefined`
- *  sans elle. Lue par la compagnie qui tient un nœud (`compagnieQuiTientLeNoeud`) et le poseur d'un objectif (`setObjective`). PUR.
- *  MyEdO/game#7016 ; MyEdO/game#7115 */
+ *  sans elle. Lue par le poseur d'un objectif (`setObjective`). PUR. MyEdO/game#7016 ; MyEdO/game#7115 */
 export const compagnieDeLaFactionAuLieu = (s: Pick<Jeu, 'compagnies'>, faction: Id<'faction'>, lieu: IdDeLieu): IdDeCompagnie | undefined =>
   s.compagnies.find((c) => c.faction === faction && c.position?.lieu === lieu)?.id;
 
-/** La compagnie qui tient le nœud `ref`, lieu ou établissement : celle que nomme son tenant (`tenantDe`) ; d'un héros, celle
- *  de sa place (`compagnieDeLaPlace`) ; d'une faction, sa compagnie qui se tient au lieu du nœud
- *  (`compagnieDeLaFactionAuLieu`) ; `undefined` d'un PNJ, d'un héros sans place ou sans tenant. Lue par la contrepartie
- *  d'un étal (`contrepartieDeLEtal`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR. MyEdO/game#7016 ;
- *  MyEdO/game#7022 */
-export function compagnieQuiTientLeNoeud(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, ref: RefDeLieu): IdDeCompagnie | undefined {
-  const tenant = tenantDe(s, ref);
-  if (tenant === null) return undefined;
-  if ('compagnie' in tenant) return tenant.compagnie.id;
-  if ('faction' in tenant) return compagnieDeLaFactionAuLieu(s, tenant.faction.id, ref.lieu);
+/** Le tenant `tenant` désigne-t-il la compagnie `c` : elle (`{compagnie}`), sa faction (`{faction}`), ou un héros de sa
+ *  place (`placeDuHeros`, `compagnieDeLaPlace`) ; jamais une alliée. Lu par la place d'une compagnie
+ *  (`estUnePlaceDeLaCompagnie`) et la libération des lieux à la dissolution (`dissoudreLesCompagnies`). PUR. MyEdO/game#7129 */
+export function tenantDeLaCompagnie(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, tenant: Tenant | null, c: Pick<Compagnie, 'id' | 'faction'>): boolean {
+  if (tenant === null) return false;
+  if ('compagnie' in tenant) return tenant.compagnie.id === c.id;
+  if ('faction' in tenant) return tenant.faction.id === c.faction;
   const place = 'heros' in tenant ? placeDuHeros(s, tenant.heros.id) : undefined;
-  return place && compagnieDeLaPlace(s, place);
+  return !!place && compagnieDeLaPlace(s, place) === c.id;
 }
 
-/** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`) ; sans faction, aucun ne l'est. Lu
- *  par le but `replier` (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`).
- *  MyEdO/game#5959 */
+/** Le nœud `ref`, lieu ou établissement, est-il une place de la compagnie `c` : son tenant (`tenantDe`) la désigne
+ *  (`tenantDeLaCompagnie`), ou, lieu, il déclare sa faction présente (`presences`). Seule lecture de la place d'une
+ *  compagnie : le but `defendre` (`CANDIDATS`, `tourDeCampagne.ts`) et la compagnie qui tient un nœud
+ *  (`compagnieQuiTientLeNoeud`). PUR. MyEdO/game#7129 */
+export function estUnePlaceDeLaCompagnie(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, c: Pick<Compagnie, 'id' | 'faction'>, ref: RefDeLieu): boolean {
+  return tenantDeLaCompagnie(s, tenantDe(s, ref), c)
+    || (ref.etablissement === undefined && c.faction !== undefined && (noeudDe(s.worldMap, ref)?.presences ?? []).includes(c.faction));
+}
+
+/** La compagnie qui tient le nœud `ref`, lieu ou établissement : celle que nomme son tenant (`tenantDe`), présente ou non ;
+ *  sinon la première dont il est une place (`estUnePlaceDeLaCompagnie`), d'un héros présente ou non, autrement qui se
+ *  tient au lieu du nœud ; `undefined` sans elle. Lue par la contrepartie d'un étal (`contrepartieDeLEtal`), sa fermeture
+ *  (`refusDuService`) et les compagnies qui tiennent un nœud (`compagniesQuiTiennent`). PUR. MyEdO/game#7016 ;
+ *  MyEdO/game#7022 ; MyEdO/game#7129 */
+export function compagnieQuiTientLeNoeud(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, ref: RefDeLieu): IdDeCompagnie | undefined {
+  const tenant = tenantDe(s, ref);
+  if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id;
+  const sansPresence = tenant !== null && 'heros' in tenant;
+  return s.compagnies.find((c) => estUnePlaceDeLaCompagnie(s, c, ref) && (sansPresence || c.position?.lieu === ref.lieu))?.id;
+}
+
+/** Les compagnies de `s` qui tiennent l'un des nœuds `noeuds` (`compagnieQuiTientLeNoeud`). Lu par la tenue d'une
+ *  compagnie de l'IA (`tientAuMonde`) et par le banc de la tranche de Lustrie. PUR. MyEdO/game#7129 */
+export const compagniesQuiTiennent = (s: Parameters<typeof compagnieQuiTientLeNoeud>[0], noeuds: readonly RefDeLieu[]): ReadonlySet<IdDeCompagnie> =>
+  new Set(noeuds.flatMap((ref) => compagnieQuiTientLeNoeud(s, ref) ?? []));
+
+/** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`, alliées comprises) : où elle se
+ *  replie et recrute, non sa place (`estUnePlaceDeLaCompagnie`) ; sans faction, aucun ne l'est. Lu par le but `replier`
+ *  (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`). MyEdO/game#5959 ;
+ *  MyEdO/game#7129 */
 export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'attitudes'> & { readonly catalogue?: Catalogue }, c: Pick<Compagnie, 'faction'>, lieu: IdDeLieu): boolean =>
   c.faction !== undefined && lieuDeLaFaction({ worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) }, c.faction, lieu);
 

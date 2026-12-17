@@ -43,23 +43,26 @@ const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; la maisonnée du négociant, le négociant, ses deux gardes
  *  du corps et son guide (Lustria 18 l.19) ; la compagnie de quatre Défricheurs (Lustria 82 l.386). La garnison défend et
- *  chasse, la bande conquiert et chasse, la maisonnée défend, les Défricheurs explorent d'abord les sites, vendent leurs
- *  prises (Lustria 85 l.7), puis chassent et conquièrent (Lustria 82 l.390). Valeur d'adaptation MyEdO/game#7011,
- *  MyEdO/game#7014, MyEdO/game#7016 */
+ *  chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), la maisonnée défend, les Défricheurs
+ *  explorent d'abord les sites, vendent leurs prises (Lustria 85 l.7), puis chassent et conquièrent (Lustria 82 l.390).
+ *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129 */
 const PROFILS: ProfilsDeCompagnie = {
   'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
-  'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6 }, recrues(6, 'ranconneur')),
+  'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand'), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, chasser: 0.6, conquerir: 0.2 }, recrues(4, 'defricheur')),
   ...PROFILS_DES_LEZARDS,
 };
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
- *  à la Playa, où pose le pied chaque arrivant (Lustria 21 l.59), au plafond de trois compagnies par faction. Valeur
- *  d'adaptation MyEdO/game#7011 */
+ *  à la Playa, où pose le pied chaque arrivant (Lustria 21 l.59), au plafond de trois compagnies par faction ; la
+ *  maisonnée du négociant et la bande du sterk relevées à leur lieu, au plafond d'une compagnie (Lustria 04 l.7 ;
+ *  Lustria 18 l.19). Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 3 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 3 },
+  'maisonnee-du-negociant': { profil: 'maisonnee-du-negociant', label: 'Maisonnée du négociant', rythme: { semaines: 1 }, plafond: 1 },
+  'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 1 },
 };
 
 /** La réponse de la cité-temple à chaque poursuite du pillage (Lustria 85 l.27-51) : la bande pour l'or et les gemmes,
@@ -75,8 +78,9 @@ const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
 
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`) et les réponses aux
  *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
- *  du lac). Valeur d'adaptation MyEdO/game#7011, MyEdO/game#6501 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees' };
+ *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
+ *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99 };
 
 /** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
