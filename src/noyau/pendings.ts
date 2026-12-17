@@ -1553,6 +1553,9 @@ export type Cloture =
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne.ts`).
    *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus de sa semaine `semaine`
+   *  (`travailDesCompagnies.ts`). CRB 047 l.93 ; CRB 048 l.5 ; MyEdO/game#7147 */
+  | { verbe: 'poursuivreLaPaie'; compagnie: string; semaine: number }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */

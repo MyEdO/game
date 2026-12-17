@@ -124,11 +124,11 @@ export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompag
 export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
-/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, son travail
- *  (`Compagnie.travail`) et sa défaite (`Compagnie.vaincue`) retirés : l'écriture unique de la position d'une compagnie. MyEdO/game#5474 ; MyEdO/game#5753 ;
- *  MyEdO/game#5906 */
+/** Le patch qui pose `position` à la compagnie `compagnie`, par défaut celle du groupe, seule changée, sa défaite
+ *  (`Compagnie.vaincue`) retirée : l'écriture unique de la position d'une compagnie ; son travail se quitte avant
+ *  (`quitterLeTravail`). MyEdO/game#5474 ; MyEdO/game#5753 ; MyEdO/game#5906 ; MyEdO/game#7147 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null, compagnie: IdDeCompagnie = s.compagnieDuGroupe): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ travail: _travail, vaincue: _vaincue, ...c }) => ({ ...c, position })) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, ({ vaincue: _vaincue, ...c }) => ({ ...c, position })) });
 
 /** La compagnie que désigne une op du monde (`deplacerCompagnie`, `changerDeFaction`) : la sienne, ou celle du groupe.
  *  MyEdO/game#5753 */
