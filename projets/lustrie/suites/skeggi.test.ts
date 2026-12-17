@@ -143,12 +143,15 @@ const OFFRE = paquetDuJeu(contenu.campagnes[0]).worldMap!.places.find((p) => p.i
  *  du sterk. Valeurs d'adaptation du paquet : le poseur, la Bande, seule compagnie de la tour (Lustria 18 l.13 ; 17 l.31) ;
  *  le tableau d'annonces de la tour (Lustria 21 l.79) ; le sens « rapporter », la poursuite des pillards (Lustria 84 l.29,
  *  l.48) ; 5 CO, la valeur d'une stèle (Lustria 85 l.20) ; quatre semaines de huit jours. */
+/** Les contrats de la pile de `s` : les objectifs qu'un poseur paie, sans les étapes d'Ambition des compagnies de départ. */
+const contrats = <O extends { poseur?: unknown }>(s: { objectives: readonly O[] }): O[] => s.objectives.filter((o) => o.poseur !== undefined);
+
 describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () => {
   it('fermée sans grief : son refus', () => {
     const { x, preneur } = aLaTour({ butin: false });
     try {
       expect(prendreLaChasse(x, preneur)).toBe(OFFRE.refus!.texte);
-      expect(x.partie.etat().objectives).toEqual([]);
+      expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
     }
@@ -159,7 +162,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     try {
       const debut = x.partie.etat().gameTime;
       expect(prendreLaChasse(x, preneur)).toBeNull();
-      expect(x.partie.etat().objectives).toMatchObject([{
+      expect(contrats(x.partie.etat())).toMatchObject([{
         id: 'chasse-au-butin', porteur: { compagnie: preneur }, poseur: bande, montantAuSolde: 5 * PA_PER_CO,
         deadline: (Math.floor(debut / MINUTES_PER_DAY) + 32) * MINUTES_PER_DAY,
       }]);
@@ -173,7 +176,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     try {
       const faction = entreeDe('factions', 'bande-du-sterk', x.partie.etat().catalogue)!.label;
       expect(prendreLaChasse(x, preneur)).toBe(t('eff.poseurAbsent', { faction }));
-      expect(x.partie.etat().objectives).toEqual([]);
+      expect(contrats(x.partie.etat())).toEqual([]);
     } finally {
       x.partie.fermer();
     }
@@ -197,7 +200,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
       const avant = y.partie.etat();
       const bourses = (s: typeof avant) => [toBrass(bourseDeLaCompagnie(s, preneur)), toBrass(bourseDeLaCompagnie(s, bande)), orDeLaPartie(s)];
       const [preneurAvant, bandeAvant, orAvant] = bourses(avant);
-      expect(avant.objectives.map((x) => x.id), 'rechargée, la chasse attend sa relecture').toEqual(['chasse-au-butin']);
+      expect(contrats(avant).map((x) => x.id), 'rechargée, la chasse attend sa relecture').toEqual(['chasse-au-butin']);
       expect(prendreLaChasse(y, preneur), 'le preneur repasse au tableau : l’offre exclusive tenue, le verbe relit les objectifs').not.toBeNull();
       const s = y.partie.etat();
       expect(s.objectifsSoldes.map((x) => [x.id, x.issue ?? 'atteint'])).toEqual([['chasse-au-butin', 'atteint']]);
@@ -212,7 +215,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     try {
       expect(prendreLaChasse(x, preneur)).toBeNull();
       for (let i = 0; i < 3; i++) partie.jouerLeTour(x);
-      expect(x.partie.etat().objectives.map((x) => x.id), 'au troisième tour').toEqual(['chasse-au-butin']);
+      expect(contrats(x.partie.etat()).map((x) => x.id), 'au troisième tour').toEqual(['chasse-au-butin']);
       partie.jouerLeTour(x);
       expect(x.partie.etat().compagnies.some((c) => c.id === preneur), 'le porteur est là : l’échéance fait l’échec').toBe(true);
       expect(x.partie.etat().objectifsSoldes.map((x) => [x.id, x.issue])).toEqual([['chasse-au-butin', 'echoue']]);

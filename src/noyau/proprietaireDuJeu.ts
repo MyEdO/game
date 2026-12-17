@@ -30,7 +30,7 @@ import { cadence, setCadence, type Cadence } from '../engine/cadence';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
 import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
-import { poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre, type SceneDuRegistre } from './monde/registreDesScenes';
+import { narratifDuPaquet, poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre, type SceneDuRegistre } from './monde/registreDesScenes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Un écrit de zustand : un objet, ou une fonction de l'état, fusionné au premier niveau. */
@@ -64,8 +64,8 @@ interface Garde {
   scenes: Record<string, SceneDuRegistre>;
 }
 
-/** Ouvre le propriétaire sur `etatInitial` et les entrées `entrees` ; chaque jeton programmé est signalé à
- *  `surProgramme`. */
+/** Ouvre le propriétaire sur `etatInitial`, sa couche narrative re-dérivée de son paquet (`narratifDuPaquet`), et les
+ *  entrées `entrees` ; chaque jeton programmé est signalé à `surProgramme`. MyEdO/game#7020 */
 export function ouvrirLeProprietaire(
   etatInitial: EtatDeJeu,
   entrees: EntreesDeLaPartie,
@@ -107,7 +107,7 @@ export function ouvrirLeProprietaire(
   };
   const set = ecrire as SetDesClesReservees;
   const actions = creerActionsDuNoyau(get, set);
-  let etat: JeuDuNoyau = { ...etatInitial, ...actions, catalogue: entrees.catalogue };
+  let etat: JeuDuNoyau = { ...etatInitial, ...narratifDuPaquet(etatInitial.campaignDoc), ...actions, catalogue: entrees.catalogue };
   /** Branche au moteur le lecteur du catalogue de la partie et en signale les règles. */
   const brancherSonCatalogue = (): void => {
     brancherLeCatalogue(() => etat.catalogue);
