@@ -17,7 +17,7 @@ import {
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
   withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
-  withEntrepriseDeDepart, withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante, resolvedSpeciesTalents,
+  withEntrepriseDeDepart, withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante, speciesTalentsAcquis,
   type Compteur, type CreatorDraft, type SkillsSub, type StepId,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
@@ -458,7 +458,6 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
   const familles = famillesDEspeces(d, cat);
   const famille = sp && familles.find((f) => f.race === sp.refChar);
   const lignees = contexte.choixComplets ? offertes : famille?.especes ?? [];
-  const ligneeChoisie = contexte.choixComplets ? lignees.find((s) => s.id === sp?.id) : sp;
   const table = randomSpeciesTable(offertes, cat);
   const de = table.die;
   const plage = (f: (typeof familles)[number]): { plage?: PlageAuDe } => {
@@ -481,7 +480,7 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
     }))),
     ...(contexte.choixComplets || lignees.length > 1 ? [choix('lignee', null, lignees.map((s) => {
       const g = geste('espece', s.id);
-      return { ...nomme(dataLabel(s.variant ?? s.label), g, s === ligneeChoisie, null, renvoyable('especes', s.id, dataLabel(s.variant ?? s.label), cat).renvoi), ...gainDuChoix(g) };
+      return { ...nomme(dataLabel(s.variant ?? s.label), g, s.id === sp?.id, null, renvoyable('especes', s.id, dataLabel(s.variant ?? s.label), cat).renvoi), ...gainDuChoix(g) };
     }))] : []),
     ...(sp ? [valeur('espece', { genre: 'espece', id: sp.id, nom: dataLabel(sp.label), espece: especeEnVue(d, sp, cat), renvoi: renvoyable('especes', sp.id, sp.label, cat).renvoi }, sp.desc ?? null)] : []),
     ...gains(gainDEspece(d)),
@@ -1023,7 +1022,7 @@ const compte = (genre: 'augmentees' | 'talents', n: number): RetenuDeLaPage | nu
 /** Ce que chaque page retient et le gain qu'elle vaut : l'espèce (`gainDEspece`), sa variante, la carrière
  *  (`gainDeCarriere`), la méthode des Caractéristiques une fois les dix 2d10 tombés ou les Points choisis
  *  (`gainDesCaracteristiques`), le signe (`starXp`), les Compétences augmentées de race et de carrière, les Talents
- *  acquis (`resolvedSpeciesTalents` et celui de carrière), les possessions (`bagageDuBrouillon`) et la bourse tirée,
+ *  acquis (`speciesTalentsAcquis` et celui de carrière), les possessions (`bagageDuBrouillon`) et la bourse tirée,
  *  le nom ; la présentation ne retient rien. LDB 04 l.91 ; LDB 05 l.210-212, l.337-341, l.484, l.535, l.542-583 ;
  *  ADE II 03 l.36 */
 const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<AcquisDeLaPage, 'page'>> = {
@@ -1046,7 +1045,7 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
   },
   'skills.race': (d) => sansGain(compte('augmentees', d.speciesPlus5.length + d.speciesPlus3.length)),
   'skills.career': (d) => sansGain(compte('augmentees', Object.values(d.skillAdvances).filter((n) => n > 0).length)),
-  'skills.talents': (d, cat) => sansGain(compte('talents', resolvedSpeciesTalents(d, cat).length + (d.careerTalent ? 1 : 0))),
+  'skills.talents': (d, cat) => sansGain(compte('talents', speciesTalentsAcquis(d, cat).length + (d.careerTalent ? 1 : 0))),
   trappings: (d, cat) => sansGain(d.careerId ? { genre: 'possessions', n: bagageDuBrouillon(d, cat).length, bourse: d.wealthRoll ? draftWealth(d, undefined, cat).montant : null } : null),
   details: (d) => sansGain(d.label ? { genre: 'nom', nom: d.label } : null),
   presentation: () => sansGain(null),
