@@ -726,7 +726,8 @@ export interface CastResult extends CibleMesuree {
   sl: DR;
   /** DR du Test d'incantation avant la résolution du Contre-sort (LDB 46 l.156). */
   slPropre?: number;
-  /** Incantation Critique (double réussi). */
+  /** Double réussi au Test de lancement, d'un Sort comme d'une Prière ; l'Incantation Critique se lit par
+   *  `incantationCritique`. LDB 46 l.26-32 */
   isCritical: boolean;
   /** Maladresse (double raté) → Incantation Imparfaite / Colère des dieux. */
   isFumble: boolean;
