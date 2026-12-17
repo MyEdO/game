@@ -459,6 +459,9 @@ const NOMMES = [
   'ouvert',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
+  // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
+  'conquerir|defendre|chasser|explorer|commercer|servir',
+  'ambitionCourte|ambitionLongue',
 ].sort();
 
 /**

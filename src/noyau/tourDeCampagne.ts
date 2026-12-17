@@ -60,7 +60,7 @@ import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { applyEffects, comptePorteursDeSuite, confierLaSuite } from './combatEffects';
+import { applyEffects, comptePorteursDeSuite, confierLaSuite, nePeutPasDifferer } from './combatEffects';
 import { jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
@@ -250,7 +250,10 @@ function poserLesCompagniesDeDepart(get: Get, set: Set): void {
       const id = poserUneCompagnie(get, set, label, profil, faction.id, lieu.id);
       if (ambitionId === undefined) continue;
       const [membre] = effectifDeLaCompagnie(get(), id);
-      applyEffects(get, set, [{ type: 'poserAmbition', ambitionId }], undefined, undefined, { heroId: garanti(membre, id, 'membre de la compagnie de départ').id });
+      nePeutPasDifferer(
+        applyEffects(get, set, [{ type: 'poserAmbition', ambitionId }], undefined, undefined, { heroId: garanti(membre, id, 'membre de la compagnie de départ').id }),
+        'Ambition de la compagnie de départ',
+      );
     }
   }
 }
