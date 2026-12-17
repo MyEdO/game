@@ -3089,7 +3089,8 @@ export const effectTargetingSchema = z.union([
  *  Cycle de l'HORLOGE de campagne (émis par `noyau/clockHooks`, au franchissement de jour de
  *  `runDailyUpkeep`) : `onDayStart` — une fois par JOUR calendaire franchi, rattrapage compris (trois
  *  jours sautés = trois émissions) ; `onWake` — au RÉVEIL, c'est-à-dire le jour d'une nuit JOUÉE
- *  (`lastNightDay`) seulement : une avance d'horloge de 24 h sans sommeil ne l'émet pas.
+ *  (`lastNightDay`) seulement, ou à l'aube d'un dormeur d'une compagnie au monde, le groupe engagé compris sous un
+ *  tour de campagne : une avance d'horloge de 24 h sans sommeil ne l'émet pas.
  *  La taxonomie du recensement d'événements de combat (`src/combat-event-emission-coverage.test.ts`) en dérive. */
 export const effectTriggerSchema = enumNomme({
   onHit: 'À la touche',
