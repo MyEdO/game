@@ -6,6 +6,7 @@
  */
 import { applyTravelActivityResult, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/activities';
 import { applyOps, type GameOp } from '../engine/ops';
+import { dayIndex } from '../engine/clock';
 import { type Applique } from '../engine/faits';
 import { entreeDeRefus, ligneDeTexte } from '../engine/journal';
 import type { EchecSansJet } from '../engine/tests';
@@ -45,14 +46,14 @@ export function appliquerIssueActivite(
 }
 
 /** Applique à `hero` les ops `ops` que l'Activité `def` lui donne, sous le contexte de l'Activité : sa source et son
- *  libellé, l'horloge, et la route du trajet en cours, où naissent les objets qu'elle donne (`OpsCtx.trajet`).
- *  EDOC 08 l.161 */
+ *  libellé, l'horloge, et le trajet en cours, sa route et le jour de cette horloge (`dayIndex`), où naissent les objets
+ *  qu'elle donne (`OpsCtx.trajet`). EDOC 08 l.161 ; MyEdO/game#7023 */
 export function appliquerLesOpsDeLActivite(get: Get, hero: Combatant, def: ActivityDef, ops: readonly GameOp[]): Applique {
   if (!ops.length) return [];
   const { catalogue, forgerUnId, gameTime, travelPlan } = get();
-  const trajet = travelPlan?.routeId;
+  const route = travelPlan?.routeId;
   return applyOps(hero, [...ops], {
     catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: gameTime,
-    source: { kind: 'activite', id: def.id }, ...(trajet === undefined ? {} : { trajet }),
+    source: { kind: 'activite', id: def.id }, ...(route === undefined ? {} : { trajet: { route, jour: dayIndex(gameTime) } }),
   });
 }

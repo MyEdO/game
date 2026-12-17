@@ -24,7 +24,7 @@ describe('clues — câblage noyau (#670)', () => {
     dossier.indices[0].stades[1].documentId = 'pli';
     banc.setState({ party: [hero()] });
     banc.getState().chargerLeProjet({ scenes: [fixtureScene('scene-a')], entryId: 'scene-a', narratif: dossier, projet: null });
-    const vue = () => carnetEnVue(banc.getState());
+    const vue = () => carnetEnVue(banc.getState()).affaires;
     expect(vue()).toEqual([]);
     applyEffects(banc.getState, banc.setState, [{ type: 'revealClue', indiceId: 'ind-lettre' }]);
     expect(vue()[0].indices.map((i) => i.lectures)).toEqual([[{ stade: 's1', texte: dossier.indices[0].stades[0].prose, document: null }]]);

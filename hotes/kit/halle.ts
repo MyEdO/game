@@ -48,7 +48,8 @@ export function halle(z: ZonesDeLEcran, d: DessinsDeLHote, selection: string) {
   const porteurs = corps.filter((e) => e.id.startsWith('marche/porteur/'));
   const cale = porteurs.length || fret ? cadre(cartouche({ nom: 'Transport', sous: 'Porteurs du groupe',
     icone: d.icone('voyage/charrette') }) + compte(porteurs) + fret, { fond: 'bois', classe: 'cale' }) : '';
-  const centre = lot ? cale : vendeurs + compte(corps.filter((e) => e.id === 'marche/vide')) + cale;
+  const vide = corps.filter((e) => e.id === 'marche/vide');
+  const centre = lot ? cale : vendeurs + (vide.length ? cadre(compte(vide), { fond: 'bois', classe: 'etal' }) : '') + cale;
   const entete = sujet ? `<div class="objet-du-devis">${nom({ texte: esc(sujet.nom), taille: 'grand' })}
     <span>${esc(donnee(sujet, lot ? 'quantite' : 'dispo'))}</span></div>` : '';
   const secondaires = ['braderie', 'brader', 'deplacer'];
@@ -56,7 +57,7 @@ export function halle(z: ZonesDeLEcran, d: DessinsDeLHote, selection: string) {
     + '<details class="autres-gestes"><summary>Brader ou déplacer le lot</summary>'
     + compte(lot.elements.filter((e) => secondaires.includes(e.id))) + '</details>'
     : offre ? compte(offre.elements.filter((e) => !['acheter', 'dispo'].includes(e.id)))
-    : glose({ texte: 'Aucun lot à traiter ici.' }))
+    : glose({ texte: 'Aucun lot à traiter ici.', variante: 'vide' }))
     + (lot ? '' : dessiner(z['fenetre.reglages'])) + dessiner(z['fenetre.gestes']);
   return { titre: 'La halle', sous: lieu, rail, modes, centre, detail, ruban: lot ? 'Le lot' : 'Le chargement' };
 }

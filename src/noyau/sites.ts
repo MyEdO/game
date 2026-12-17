@@ -25,7 +25,7 @@ import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
 import type { VoyageursDuTrajet } from './travelFlow';
-import { avecLaCompagnie, membresDebout, placeDuHeros, porteurDuFlow } from './compagnies';
+import { avecLaCompagnie, compagnieDeLaPlace, membresDebout, placeDuHeros, porteurDuFlow } from './compagnies';
 import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
 import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -211,18 +211,21 @@ function poserLeSite(get: Get, set: Set, rangee: string, surPiste: boolean): App
 
 /** Chaque objet reçu par le héros `heros` depuis les uids `avant` (patron de `ecrireLesPorteurs`), dont le trapping est
  *  une prise d'une activité de poursuite de la rangée `rangee`, reçoit son grief : sa puissance lésée (`leseDuSite`), la
- *  première de ces activités, le lieu du site `lieu` et la minute `depuis`. Lustria 85 l.23-51 ; MyEdO/game#6501 */
+ *  première de ces activités, le lieu du site `lieu`, la minute `depuis` et la compagnie du héros, son auteur
+ *  (`compagnieDeLaPlace`). Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
 function poserLesGriefs(get: Get, set: Set, heros: string, avant: ReadonlySet<string>, rangee: RangeeDeSite, lieu: IdDeLieu | undefined, depuis: number): void {
   const poursuites = rangee.fouilles.flatMap((id) => {
     const def = activityById(id);
     return def?.poursuite ? [{ id, prises: def.poursuite.prises }] : [];
   });
   const lese = lieu === undefined ? undefined : leseDuSite(get(), lieu);
+  const place = placeDuHeros(get(), heros);
+  const auteur = place && compagnieDeLaPlace(get(), place);
   const griefDe = (trapping: string | undefined): GriefDeLObjet | undefined => {
     const poursuite = poursuites.find((p) => p.prises.some((objet) => objet === trapping));
-    return poursuite && { ...(lese ? { lese } : {}), poursuite: poursuite.id, ...(lieu ? { site: lieu } : {}), depuis };
+    return poursuite && { ...(lese ? { lese } : {}), poursuite: poursuite.id, ...(lieu ? { site: lieu } : {}), depuis, ...(auteur === undefined ? {} : { auteur }) };
   };
-  const recus = (placeDuHeros(get(), heros)?.heros.items ?? []).filter((i) => !avant.has(i.uid) && griefDe(i.trappingId));
+  const recus = (place?.heros.items ?? []).filter((i) => !avant.has(i.uid) && griefDe(i.trappingId));
   if (!recus.length) return;
   const uids = new Set(recus.map((i) => i.uid));
   set(ecrireLesPorteurs(get(), { [heros]: (items) => items.map((i) => (uids.has(i.uid) ? { ...i, grief: griefDe(i.trappingId)! } : i)) }, get().catalogue));
