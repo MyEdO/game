@@ -91,7 +91,7 @@ try {
     await clic('[data-id=pratiquer]:enabled');
     await avancer(activites);
   };
-  const objectif = () => p.locator('h1').first().textContent();
+  const objectif = () => p.locator('.navigation-colonie .de-titre .sous-titre, .interlude .services .glose strong').first().textContent();
   try {
     await fonder(7);
     await avancer('.interlude');
