@@ -15,7 +15,7 @@ const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.
 const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
-  'enTeteDuComptoir', 'outilsDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
+  'enTeteDuComptoir', 'optionsDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
   'halle', 'marchandage', 'menuDePartie', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
   'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'pionDuDecor',
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',

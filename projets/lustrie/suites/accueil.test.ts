@@ -49,4 +49,29 @@ describe('l’accueil de la colonie de Lustrie', () => {
     expect(document.querySelector('.etape-comptoir .decision > .glose:first-child')!.textContent, 'l’aide en tête des décisions').not.toBe('');
     expect(document.querySelector('.navigation-colonie .coin-de-partie [popover]'), 'le menu de la partie').not.toBeNull();
   });
+
+  it('pendant une étape, les pages du comptoir sont les onglets de l’en-tête ; sur l’écran plein du lieu, le menu de la partie descend au coin de la scène et les porte', () => {
+    document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
+    demarrer(document.querySelector<HTMLElement>('#jeu')!, stockageEnMemoire(), 7);
+    presser('[data-colonie="fonder"]');
+    const onglets = () => [...document.querySelectorAll<HTMLElement>('.navigation-colonie > [data-primitive="onglets"] [data-a="onglet"]')].map((b) => b.dataset.k);
+    const sousTitre = () => document.querySelector('.navigation-colonie .de-titre .sous-titre')!.textContent;
+    expect(onglets()).toEqual(['colonie', 'carte', 'journal']);
+    expect(document.querySelector('.outils-colonie'), 'plus de liens flottants sous la page').toBeNull();
+    const objectif = sousTitre();
+    presser('.navigation-colonie [data-k="journal"]');
+    expect(sousTitre()).toBe('Journal');
+    expect(document.querySelector('.tableau-colonie .gestes [data-colonie="jeu"]'), 'le retour dans ses gestes, au-dessus du journal').not.toBeNull();
+    presser('[data-colonie="jeu"]');
+    expect(sousTitre()).toBe(objectif);
+    for (let i = 0; i < 40 && !document.querySelector('.interlude'); i++) presser('.etape-comptoir .decision button:not(:disabled)');
+    expect(document.querySelector('.interlude .ecran-plein'), 'le lieu de l’interlude, en écran plein').not.toBeNull();
+    expect(document.querySelector('.navigation-colonie')!.children, 'l’en-tête couvert ne se dessine pas').toHaveLength(0);
+    expect(document.querySelectorAll('#menu-de-partie'), 'un seul menu de la partie').toHaveLength(1);
+    const menu = document.querySelector('.interlude .scene-fixe > [data-primitive="coins"] > .coin-de-partie #menu-de-partie')!;
+    expect(menu.querySelector('[data-id="sauvegardes"]'), 'les sauvegardes').not.toBeNull();
+    expect([...menu.querySelectorAll<HTMLElement>('[data-colonie]')].map((b) => b.dataset.colonie)).toEqual(['nouvelle', 'colonie', 'carte', 'journal']);
+    presser('#menu-de-partie [data-colonie="carte"]');
+    expect(document.querySelector('.tableau-colonie .cote-dessinee, .tableau-colonie [data-lieu-cotier]'), 'la carte s’ouvre depuis le menu').not.toBeNull();
+  });
 });

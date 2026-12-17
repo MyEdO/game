@@ -7,7 +7,7 @@ import { ajusterLaScene } from '../kit/ecran';
 import { bouton, brancherLesElements, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import type { TenueDuCompendium } from '../kit/compendium';
 import { monterLeGabarit } from '../kit/gabarits';
-import { bulle, cadre, esc, onglets } from '../kit/kit';
+import { bulle, cadre, coins, esc, onglets } from '../kit/kit';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
 import { halteDeNuit } from '../kit/nuit';
 import { routeDeVoyage } from '../kit/route';
@@ -29,8 +29,8 @@ type Vue = { refus: string | null } & (
   | { type: 'repos' }
   | { type: 'gestion'; menu?: Bouton; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes; confirmation: string }
-  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; menu?: Bouton; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
+  | { type: 'lieu'; menu?: Bouton; options?: string; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
+  | { type: 'panneau'; menu?: Bouton; options?: string; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
@@ -136,7 +136,16 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (v.type === 'onglets' || v.type === 'gestion') selection = {};
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
-    const coin = 'menu' in v && v.menu ? menuDePartie(bouton(v.menu, dessins), dessins) : '';
+    const coin = 'menu' in v && v.menu ? menuDePartie(bouton(v.menu, dessins) + ('options' in v ? v.options ?? '' : ''), dessins) : '';
+    // Un écran plein couvre la page : le menu de la partie se pose au coin bas-droit de sa scène, sous le journal s'il y est.
+    const poserLEcranPlein = (): void => {
+      const scene = vue.querySelector('.ecran-plein > .scene-fixe');
+      const pile = scene?.querySelector(':scope > [data-primitive="coins"]');
+      if (coin && pile) pile.insertAdjacentHTML('beforeend', coin);
+      else if (coin) scene?.insertAdjacentHTML('beforeend', coins(coin, 'data-piece="coins"'));
+      taille?.observe(vue.querySelector('.ecran-plein')!);
+      poserLaVue(vue, 720);
+    };
     if (v.type === 'panneau') {
       const type = commerce(v.disposition);
       const bas = type ? '' : suiteDuCommerce(v.zones, dessins, v.disposition, negoce?.page.zones, negoce?.selection);
@@ -148,8 +157,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           vue.querySelectorAll<HTMLElement>('.commerce .scene-fixe > :not(.marchandage)').forEach((el) => { el.inert = true; });
           (vue.querySelector<HTMLElement>('.marchandage [data-jeu].armee:enabled') ?? vue.querySelector<HTMLElement>('.marchandage [data-jeu]:enabled'))?.focus();
         }
-        taille?.observe(vue.querySelector('.ecran-plein')!);
-        return poserLaVue(vue, 720);
+        return poserLEcranPlein();
       }
     }
     negoce = undefined;
@@ -192,8 +200,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (v.type === 'lieu') {
         const consigne = v.consigne ? glose({ texte: '<strong>' + esc(v.consigne.objectif) + '</strong> · ' + esc(v.consigne.aide) }) : '';
         vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: (v.retour ?? '') + avis + consigne });
-        taille?.observe(vue.querySelector('.ecran-plein')!);
-        return poserLaVue(vue, 720);
+        return poserLEcranPlein();
       }
       if (v.type === 'panneau') {
         const disposition = postes ? 'postesDeBord' : v.disposition ?? '';
@@ -202,11 +209,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
         if (trajet) {
           vue.innerHTML = trajet;
-          taille?.observe(vue.querySelector('.ecran-plein')!);
-          return poserLaVue(vue, 720);
+          return poserLEcranPlein();
         }
         const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);
-        vue.innerHTML = coin + message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond, v.etape.aide) : panneaux);
+        vue.innerHTML = (v.etape ? '' : coin) + message + (v.etape ? etapeDuComptoir(panneaux, v.zones['groupe.heros'], dessins, v.etape.fond, v.etape.aide) : panneaux);
         return poserLaVue(vue);
       }
       const compagnie = {
