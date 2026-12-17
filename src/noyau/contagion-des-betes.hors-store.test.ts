@@ -19,6 +19,7 @@ import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { projeterLaBete } from './monde/spawn';
 import { betesHorsRencontre } from './monde/combatants';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -48,10 +49,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
   const base = livreDe(catalogueDuBanc());
   return {
     ...base,
-    ...LIVRE_DE_LA_BETE,
-    'creatures.json': [...(base['creatures.json'] ?? []), ...(LIVRE_DE_LA_BETE['creatures.json'] ?? [])],
-    'planDeBestiaire.json': [...(base['planDeBestiaire.json'] ?? []), ...(LIVRE_DE_LA_BETE['planDeBestiaire.json'] ?? [])],
-    'montures.json': [...(base['montures.json'] ?? []), ...(LIVRE_DE_LA_BETE['montures.json'] ?? [])],
+    ...livreAugmente(base, LIVRE_DE_LA_BETE),
     regles: { ...base.regles, 'maladie-mode': 'full', ...regles },
     'symptoms.json': [...(base['symptoms.json'] ?? []), { type: 'symptoms', id: CONTAGION, label: 'Contagion de test', source: LDB, capabilities: { contagious: true } }],
     'maladies.json': [

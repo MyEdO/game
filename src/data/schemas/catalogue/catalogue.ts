@@ -253,14 +253,19 @@ const enCatalogue = (documents: Readonly<Record<string, unknown>>, composition: 
 
 type Champs = Readonly<Record<string, unknown>>;
 
-/** `bibliotheque` augmentée de `livre` : chaque document du livre s'ajoute, à la suite, à la liste de même fichier, ou
- *  la pose si la bibliothèque n'en porte aucune. */
+/** Les documents de `livre`, chacun à la suite de la liste de même fichier de `bibliotheque`, seul si elle n'en porte
+ *  aucune. MyEdO/game#7131 */
+export function livreAugmente<L extends Livre>(bibliotheque: { readonly [F in keyof L]?: unknown }, livre: L): L {
+  const augmente: Livre = Object.fromEntries(Object.entries(livre).map(([fichier, ajout]) =>
+    [fichier, [...((bibliotheque[fichier as keyof L] as readonly unknown[] | undefined) ?? []), ...ajout]]));
+  return augmente as L;
+}
+
+/** `bibliotheque` augmentée de `livre` (`livreAugmente`). */
 export const avecLeLivre = (
   bibliotheque: Readonly<Record<string, unknown>>, livre: Livre | undefined,
 ): Readonly<Record<string, unknown>> =>
-  livre
-    ? { ...bibliotheque, ...Object.fromEntries(Object.entries(livre).map(([fichier, ajout]) => [fichier, [...((bibliotheque[fichier] as readonly unknown[] | undefined) ?? []), ...ajout]])) }
-    : bibliotheque;
+  livre ? { ...bibliotheque, ...livreAugmente(bibliotheque, livre) } : bibliotheque;
 
 /** Les modifications de `modifications`, par fichier puis par id d'entrée. */
 const modificationsParFichier = (modifications: ModificationsJugees | undefined): ReadonlyMap<string, ReadonlyMap<string, Champs>> =>

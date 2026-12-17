@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, expect } from 'vitest';
 import { poserLeDataset } from './data/datasetDeTest.testkit';
 import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
+import { livreAugmente } from './data/schemas/catalogue/catalogue';
 import type { FaitDuTour } from './engine/journal';
 import type { Combatant } from './engine/types';
 import { LIVRE_DES_FACTIONS, GUILDE } from './engine/factionsDeTest.testkit';
@@ -55,9 +56,7 @@ export function poserLeBancDeLExpedition(livre: Readonly<Record<string, readonly
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    const documents: Record<string, unknown> = { ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE };
-    for (const [fichier, ajout] of Object.entries(livre)) documents[fichier] = [...(BIBLIOTHEQUE[fichier] as readonly unknown[]), ...ajout];
-    remplacerLaBibliotheque(documents);
+    remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) });
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }
