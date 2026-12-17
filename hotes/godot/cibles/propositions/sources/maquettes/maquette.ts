@@ -71,64 +71,35 @@ export interface MerDuCombat {
   batterie: Case[];
 }
 
-/** Ce qui s'ajoute au nom d'un testeur : un modificateur et sa valeur, un DR qui compte plusieurs fois. */
-export type Modificateur = { nom: string; valeur?: number };
-
 /** Les deux d10 : la dizaine, l'unité. */
 export type Des = [number, number];
 
-/** Un jet tombé : ses dés, son DR, réussi ou non ; `critique`, le double réussi ; `reglable`, les dés que la Résilience
- *  laisse choisir (LDB 17 l.68). */
+/** Un jet tombé : ses dés, son DR, réussi ou non ; `critique`, le double réussi. */
 export interface JetTombe {
   des: Des;
   dr: number;
   reussite: boolean;
   critique?: true;
-  reglable?: true;
 }
 
-/** Celui qui teste : le combattant, le poste qu'il tient, son Test et son seuil (`null`, masqué au joueur), ses
- *  modificateurs ; tombé, son jet ; les dés déjà posés d'un jet que l'on reprend ; `parmi`, les héros qui peuvent porter le
- *  Test, à désigner ; `survol`, ce qui est sous le curseur : le seuil, qui montre ses modificateurs dans la bulle, ou le
- *  sceau, qui montre le verdict. */
+/** Celui qui teste : le combattant, le poste qu'il tient, son Test et son seuil (`null`, masqué au joueur) ; tombé, son
+ *  jet ; les dés déjà posés d'un jet que l'on reprend ; `parmi`, les héros qui peuvent porter le Test, à désigner. */
 export interface Testeur {
   role: 'testeur';
   qui: string;
   poste?: string;
   test: string;
   seuil: number | null;
-  modificateurs?: Modificateur[];
   jet?: JetTombe;
   des?: Des;
   parmi?: string[];
-  survol?: 'seuil';
 }
 
-/** Le héros d'une fenêtre sans dé : ce qui le met en jeu (une réserve, sa compétence et son seuil, le Critique qu'il
- *  porte, l'arme qu'il tient, son engagement : son Avantage contre celui de l'adversaire, ce qui le menace, ses Points de
- *  Corruption sur son seuil, le rôle qu'il tient pour le groupe, le Test que sa réponse portera), ce que son choix coûte,
- *  la marque de son mode. */
+/** Le héros d'une fenêtre sans dé : ce qui le met en jeu (celui pour qui il décide, le Test que sa réponse portera). */
 export interface HerosSansDe {
   role: 'heros';
   qui: string;
-  mise:
-    | { reserve: string; valeur: number }
-    | { test: string; seuil: number }
-    | { arme: string }
-    | { engagement: { avantage: number; contre: string; adverse: number } }
-    | { menace: string }
-    | { corruption: { points: number; seuil: number } }
-    | { decidePour: string }
-    | { testeur: true };
-  cout?: string;
-}
-
-/** Celle qu'une Influence corruptrice expose : la combattante, l'exposition, ses Points de Corruption sur son seuil. */
-export interface Expose {
-  role: 'expose';
-  qui: string;
-  exposition: string;
-  corruption: { points: number; seuil: number };
+  mise: { decidePour: string } | { testeur: true };
 }
 
 /** Celui à qui le héros parle : le combattant, ce qu'il est, ce qu'il dit. */
@@ -148,16 +119,8 @@ export interface Reponse {
   survol?: true;
 }
 
-/** Celui qu'un jet vise sans dé : le combattant, son rôle. */
-export interface Vise {
-  role: 'vise';
-  qui: string;
-  comme: string;
-}
-
-/** Une ligne du détail d'une carte : des mots, un Test et son seuil (contre un autre), un Niveau d'incantation, les DR
- *  d'un Test étendu, la distance d'un combattant et la portée, un prix, une mesure sur son maximum. */
-export type LigneDeCarte = string | { test: string; seuil: number; contre?: number } | { ni: number } | { aCumuler: number } | { qui: string; distance: number; portee: number } | { prix: Sous } | { mesure: string; valeur: number; sur: number };
+/** Une ligne du détail d'une carte : des mots, un Test et son seuil, un prix, une mesure sur son maximum. */
+export type LigneDeCarte = string | { test: string; seuil: number } | { prix: Sous } | { mesure: string; valeur: number; sur: number };
 
 /** Une carte de choix : son nom, ou le combattant qu'elle nomme ; son détail ligne à ligne et sa marque ; choisie ou
  *  non, sa raison de refus, lue au survol ; `funeste`, celle qui condamne. */
@@ -165,16 +128,15 @@ export interface Carte {
   nom?: string;
   qui?: string;
   detail: LigneDeCarte[];
-  marque?: { nom: string; valeur?: number };
+  marque?: { nom: string };
   choisie?: true;
   refus?: string;
   funeste?: true;
   survol?: true;
 }
 
-/** Un groupe de cartes, sous son libellé quand le choix en a plusieurs. */
+/** Un groupe de cartes. */
 export interface GroupeDeCartes {
-  libelle?: string;
   cartes: Carte[];
 }
 
@@ -191,19 +153,14 @@ export type Verdict = 'reussite' | 'echec' | 'critique';
 /** La sorte d'un Test : simple (LDB 12 l.5-7), opposé (LDB 12 l.152-169), étendu (LDB 12 l.171-180). */
 export type SorteDeTest = 'simple' | 'oppose' | 'etendu';
 
-/** Ce qu'une conséquence change : la Localisation touchée, des Blessures, de l'Avantage, un prix en pourcent, des Points
- *  de Corruption, un État, un Sort lancé ou dissipé, un retard en jours, un objet (arme ou armure) entamé, brisé ou
- *  lâché. */
-export type GenreDeConsequence = 'localisation' | 'blessures' | 'avantage' | 'prix' | 'corruption' | 'etat' | 'sort' | 'dissipation' | 'retard' | 'objet';
+/** Ce qu'une conséquence change : un prix en pourcent, un État, un retard en jours. */
+export type GenreDeConsequence = 'prix' | 'etat' | 'retard';
 
-/** Une conséquence d'un jet tombé, la forme que le noyau projette (#4574) : son genre, sa valeur (un nombre signé, ou
- *  l'id de ce qu'elle désigne), le combattant qu'elle vise, l'icône que la donnée lui donne, son ton pour celui qui
- *  agit, son détail lu au survol. */
+/** Une conséquence d'un jet tombé, la forme que le noyau projette (#4574) : son genre, sa valeur signée, son ton pour
+ *  celui qui agit, son détail (le nom de l'État qu'elle pose), lu au survol. */
 export interface Consequence {
   genre: GenreDeConsequence;
-  valeur?: number | string;
-  cible?: string;
-  icone?: string;
+  valeur: number;
   ton?: 'gain' | 'perte';
   detail?: string;
   /** Le prix qu'un prix en pourcent change, l'ancien barré, le nouveau visible : le chiffre qui décide de conclure. L'hôte
@@ -212,15 +169,13 @@ export interface Consequence {
   prix?: { de: Sous; vers: Sous };
 }
 
-/** Un jet tombé au centre : la sorte du Test, sur quoi il porte, sa cible, le jet relancé ; le verdict de celui qui
- *  agit, son DR, le DR net d'un Test opposé de son point de vue, le cumul d'un Test étendu sur le DR visé ; ses
- *  conséquences, la phrase d'issue ; ce que le Test décide ; `survol`, le rang de la conséquence sous le curseur. */
+/** Un jet tombé au centre : la sorte du Test, sur quoi il porte ; le verdict de celui qui agit, son DR, le DR net d'un
+ *  Test opposé de son point de vue, le cumul d'un Test étendu sur le DR visé ; ses conséquences, la phrase d'issue ; ce
+ *  que le Test décide ; `survol`, le rang de la conséquence sous le curseur. */
 export interface IssueDuJet {
   role: 'issue';
   sorte: SorteDeTest;
   sur: string;
-  cible?: string;
-  relance?: number;
   verdict: Verdict;
   dr: number;
   drNet?: number;
@@ -235,20 +190,17 @@ export interface IssueDuJet {
 export type Centre =
   /** Un jet tombé, quelle que soit la situation qui l'ouvre. */
   | IssueDuJet
-  /** Un choix en cartes, sous l'annonce de ce qui l'ouvre : le round qui débute, le Sort qu'un lanceur incante. */
-  | { role: 'choix'; annonce?: { round: number; sous: string } | { sort: string; lanceur: string; cible: string }; groupes: GroupeDeCartes[] }
+  /** Un choix en cartes. */
+  | { role: 'choix'; groupes: GroupeDeCartes[] }
   /** La consigne d'un geste à poser sur le champ. */
   | { role: 'consigne'; consigne: string }
-  /** La nature d'une Influence corruptrice, à choisir avant le dé, et ce que le Test décide. */
-  | { role: 'nature'; libelle: string; cartes: Carte[]; enjeu: Enjeu }
   /** Les Tests de plusieurs testeurs, ligne à ligne : leur nom, leur Test commun, chaque ligne, la règle qui les départage ;
    *  `somme`, le cumul de leurs DR. */
   | { role: 'tests'; nom: string; test: string; lignes: LigneDeTest[]; regle?: { texte: string; effet: string }; somme?: true }
   /** Le Marchandage avant le dé : le lot, son estimation, ce que chaque issue du Test opposé fait au prix. */
   | { role: 'marchandage'; lot: LotMarchande; estimation: Sous; enjeux: EnjeuDuMarchandage[] }
-  /** Un Test simple avant le dé : ce qui le pose, sa difficulté, les cartes du choix qu'il porte, la phrase de ce qu'il
-   *  décide. */
-  | { role: 'simple'; sur: string; difficulte?: { nom: string; valeur: number }; cartes?: Carte[]; phrase: string }
+  /** Un Test simple avant le dé : ce qui le pose, la phrase de ce qu'il décide. */
+  | { role: 'simple'; sur: string; phrase: string }
   /** Les réponses d'un dialogue, la première en tête. */
   | { role: 'dialogue'; reponses: Reponse[] };
 
@@ -291,13 +243,12 @@ export interface Geste {
   survol?: true;
 }
 
-/** Une réserve que les gestes dépensent : son id, son nom, sa valeur ; `porteur`, le combattant qui la porte quand elle
- *  est seule ; `survol`, son jeton sous le curseur, qui montre son nom et sa valeur dans la bulle. */
+/** Une réserve que les gestes dépensent : son id, son nom, sa valeur ; `survol`, son jeton sous le curseur, qui montre
+ *  son nom et sa valeur dans la bulle. */
 export interface Reserve {
   id: 'destin' | 'chance' | 'resilience' | 'determination';
   nom: string;
   valeur: number;
-  porteur?: string;
   survol?: true;
 }
 
@@ -305,8 +256,8 @@ export interface Reserve {
  *  dépensent. */
 export interface Fenetre {
   titre: string;
-  heros?: Testeur | HerosSansDe | Expose;
-  autre?: Testeur | Vise | Interlocuteur;
+  heros?: Testeur | HerosSansDe;
+  autre?: Testeur | Interlocuteur;
   centre: Centre;
   gestes: Geste[];
   reserves: Reserve[];
@@ -322,15 +273,17 @@ export interface EtatDeCombat {
   fenetre: Fenetre;
 }
 
-/** Un état du combat sous la fenêtre de combat du kit, posée sur la cour et le tour qui se joue : les zones de l'écran
- *  que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`, `hotes/kit/gabarits.ts`). */
+/** Un état sous la fenêtre de combat du kit, posée sur la cour et, en combat, sur le tour qui se joue : les zones de
+ *  l'écran que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`, `hotes/kit/gabarits.ts`) ; `survol`, l'id
+ *  du bouton dont la raison de refus se lit en bulle ouverte. */
 export interface EtatDeLaFenetre {
   nom: string;
   gabarit: 'fenetreDeCombat';
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
-  combat: Combat;
+  combat: Combat | null;
   zones: ZonesDeLaFenetre;
+  survol?: string;
 }
 
 /** Une action de la barre : son id (`src/data/actions.json` quand le jeu la nomme), son libellé ; armée, sa liste

@@ -17,7 +17,7 @@ const ERINTANT: Arret = {
 };
 const SINON = 'Sinon tout le monde arrive un jour plus tard avec un État Exténué.';
 /** Bjorn au Test de Survie en extérieur. */
-const BJORN: Testeur = { role: 'testeur', qui: 'bjorn', test: 'Survie en extérieur', seuil: 61, modificateurs: [{ nom: 'Accessible', valeur: 20 }] };
+const BJORN: Testeur = { role: 'testeur', qui: 'bjorn', test: 'Survie en extérieur', seuil: 61 };
 /** La route arrêtée devant le pont effondré, le Test ouvert au bandeau du jet. */
 const arrete = (nom: string, heros: Testeur, centre: Centre, gestes: Geste[]): Voyage => ({
   nom, gabarit: 'lieu-et-voyage', decor: 'route', titre: JOUR, trajet: TRAJET, arret: ERINTANT, combattants: combattants(),

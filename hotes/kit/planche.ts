@@ -310,7 +310,7 @@ const jets = (D: Dessins) => {
       ...jet.verdict({ sous: 'Corps à corps', mot: 'Réussite', sens: 'reussite', consequences: jet.consequences(touches), dr: 'DR net +5', phrase: 'Bjorn touche Kurt.' }),
     }, [plaque('Appliquer', '', { taille: 'geste', armee: true })])), 640),
     piece("…reglage({ figure: silhouette(86, …), lignes: [options(…), bascule(…)] }) · camp({ cote: 'droite', rangee: silhouette(50, …) }) · testeurs(…)", reduite('Avant le dé', fenetreDuBas('Jet d’attaque', {
-      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglage: reglage(D) }),
+      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglages: [reglage(D), reglage(D)] }),
       droite: jet.camp({ cote: 'droite', classe: 'touche', portrait: heros, nom: 'Kurt', ligne: 'Touché', rangee: `<div class="des">${jet.silhouette(50, { brasG: 'touchee' })}</div>` }),
       ...jet.reglage({ sous: 'Épée', mot: 'Test opposé', figure: jet.silhouette(86, { tete: 'choisie' }),
         lignes: [jet.options([plaque('Prudente', '', { taille: 'petite', armee: true }), plaque('Normale', '', { taille: 'petite' })]), jet.bascule('Charge', true)], phrase: 'Bjorn vise la tête.' }),
