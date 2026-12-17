@@ -598,7 +598,7 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
 }
 
 /** Une rubrique de la page en élément : un geste en bouton, un jet tombé, un choix en rangée ou en liste (chaque option
- *  un bouton, la choisie pressée, l'aperçu de l'entrée qu'elle nomme), une valeur en puce, sous le catalogue `cat` ; la
+ *  un bouton, la choisie pressée, l'aperçu de l'entrée qu'elle nomme ; l'aperçu de la Compétence qu'il règle), une valeur en puce, sous le catalogue `cat` ; la
  *  page d'une colonne du profil porte les faits du profil `faits`. */
 function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): Element {
   switch (r.genre) {
@@ -622,10 +622,12 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
     case 'choix': {
       const libelle = libelleDuChoixDeCreation(r, cat);
       const page = pageDuChoix(r, libelle, faits, cat);
+      const apercu = r.sujet?.genre === 'competence' ? apercuDuRenvoyable(renvoyable('skills', r.sujet.id, r.sujet.nom, cat), cat) : undefined;
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null,
         valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, o.refus, o.choisie), ...libelleDOption(o, cat) })),
         ...(page ? { page } : {}),
+        ...(apercu ? { apercu } : {}),
       } satisfies Choix;
     }
     case 'valeur': return puceDeValeur(r, faits, cat);

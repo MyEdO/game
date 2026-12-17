@@ -231,6 +231,8 @@ export interface Choix {
   icone?: string;
   /** ce qu'il règle, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
