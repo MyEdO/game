@@ -12,6 +12,7 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { t } from '../i18n';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { composerLeJeu } from './catalogue';
 import { zonesDeLEtat } from './ecran.testkit';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Puce } from './elements';
@@ -19,7 +20,7 @@ import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
 
 const ID = 'heros';
-const CARRIERE = poserLaCarriereDeTest('progression').carriere;
+const { carriere: CARRIERE, talent: TALENT } = poserLaCarriereDeTest('progression');
 
 /** Un héros au modèle 5e, au niveau 1 de la carrière de fixture `CARRIERE`, à `xp` PX. */
 const heros = (xp: number, items: ItemInstance[] = []): Combatant => combattantDeTest({ id: ID, label: 'Héros', kind: 'heros', career: CARRIERE, careerLevel: 1, xp, progression: '5e', pos: { x: 1, y: 1 }, items });
@@ -177,5 +178,30 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(o.partie.etat().party[0].xp).toBe(10);
       expect(offert()).toBeUndefined();
     } finally { o.partie.fermer(); }
+  });
+});
+
+describe('un Talent déjà possédé s’apprend à son niveau suivant, jusqu’à son Maxi (LDB 10 l.9, l.18 ; #7066)', () => {
+  poserLeDataset('talents', (livre) => livre.map((x) => (x.id === TALENT ? { ...x, max: 3 } : x)));
+  /** Le libellé du geste qui apprend le Talent de carrière, au bout de sa ligne et au volet, et le refus du volet,
+   *  pour un héros qui le possède `times` fois. */
+  const lire = (times: number) => {
+    const o = partie({ ...heros(10_000), talents: times ? [{ talentId: TALENT, times }] : [] });
+    try {
+      const etat = o.partie.etat();
+      const ligne = section(etat, 'talents').find((e): e is Puce => e.type === 'puce' && e.page !== undefined)!;
+      const surLaLigne = boutonDe(ligne.page!.elements, 'acheter')!;
+      const auVolet = boutonDe(volet(etat, ligne.id).elements, 'apprendre')!;
+      return { ligne: surLaLigne.libelle, volet: auVolet.libelle === `${surLaLigne.libelle} · ${surLaLigne.detail}`, refuse: auVolet.refus !== null };
+    } finally { o.partie.fermer(); }
+  };
+
+  it('« Apprendre » le premier niveau, « Apprendre le niveau N » les suivants, « Apprendre » refusé au Maxi', () => {
+    expect([0, 1, 2, 3].map(lire)).toEqual([
+      { ligne: t('ecran.progression.apprendre'), volet: true, refuse: false },
+      { ligne: t('ecran.progression.apprendreLeNiveau', { niveau: 2 }), volet: true, refuse: false },
+      { ligne: t('ecran.progression.apprendreLeNiveau', { niveau: 3 }), volet: true, refuse: false },
+      { ligne: t('ecran.progression.apprendre'), volet: true, refuse: true },
+    ]);
   });
 });
