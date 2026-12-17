@@ -1071,6 +1071,11 @@ export function isDispellableSpell(spell: SpellLike): boolean {
   return !castInfoIsPrayer(spell);
 }
 
+/** Le jet `res` du lancement de `sort` est-il une Incantation Critique ? Jamais pour une Prière. LDB 40 l.13 ; LDB 46 l.26-32 */
+export function incantationCritique(res: Pick<CastResult, 'isCritical'>, sort: SpellLike): boolean {
+  return res.isCritical && !castInfoIsPrayer(sort);
+}
+
 /** Le Test du Contre-sort et sa Difficulté. LDB 46 l.156 */
 export const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
 export const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';

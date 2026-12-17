@@ -5,6 +5,7 @@
  * vient de l'appelant, chaque portrait et chaque bulle arrivent déjà dessinés. Le verdict et le réglage se rendent en
  * contenu des places de la fenêtre (`PLACES`). Chaînes HTML que dessine `jet.css`.
  */
+import type { Jet } from '../../src/hote/elements';
 import { auxPlaces, PLACES, type AuxPlaces } from './ecran';
 import { moinsPlus, type Reglage } from './kit';
 import { d10, sceau } from './marques';
@@ -30,6 +31,9 @@ export const camp = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issu
 
 /** Le sens d'un jet tombé : sa couleur et l'état de son sceau. */
 export type SensDuJet = 'reussite' | 'echec' | 'critique';
+
+/** Le sens du jet `j` : critique quand il l'est, sinon celui de son ton. */
+export const sensDuJet = (j: Pick<Jet, 'ton' | 'critique'>): SensDuJet => (j.critique ? 'critique' : j.ton === 'reussite' ? 'reussite' : 'echec');
 
 /** Le camp d'un testeur (`camp`) : la rangée de son `seuil`, de ses deux `des` et du
  *  sceau `grand` de son `total` (vide avant le dé), l'état du sceau suivant le `sens` ; des dés qui se règlent portent

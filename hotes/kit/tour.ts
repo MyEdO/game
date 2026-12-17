@@ -15,7 +15,20 @@ import {
   type DessinsDeLHote,
 } from './elements';
 import type { Gabarit } from './gabarits';
-import { bascule, camp, campDuTesteur, consequences, LOCALISATIONS, options, reglage, silhouette, verdict, type CoteDuCamp, type Localisation } from './jet';
+import {
+  bascule,
+  camp,
+  campDuTesteur,
+  consequences,
+  LOCALISATIONS,
+  options,
+  reglage,
+  sensDuJet,
+  silhouette,
+  verdict,
+  type CoteDuCamp,
+  type Localisation,
+} from './jet';
 import { cadre, caseObjet, esc, jauge, moinsPlus, picto, plaque, rond, type DessinDIcone, type Reglage } from './kit';
 import { carte } from './figures';
 import { d10, rangDePas, reserves, sceau } from './marques';
@@ -93,13 +106,13 @@ const REGLAGE = (flux: 'attaque' | 'corruption' | 'defense' | 'incantation' | 'm
 const REGLAGE_D_ATTAQUE = REGLAGE('attaque');
 const REGLAGE_DE_DEFENSE = REGLAGE('defense');
 
-/** Les choix sans dé d'une fenêtre, chacun en cartes : l'issue du Destin, renier une mutation, la cible d'un cavalier,
+/** Les choix d'une fenêtre, chacun en cartes : l'issue du Destin, renier une mutation, la cible d'un cavalier,
  *  qui agit en premier et la visée préemptée au début du round, l'usage de la Détermination, la voie du désengagement, du
- *  Contre-sort, le Sort à dissiper. */
+ *  Contre-sort, le Sort à dissiper, l'effet d'une Incantation Critique. */
 const CHOIX_EN_CARTES = [
   'fenetreChoisir@destin#issue', 'fenetreChoisir@renier#renier', 'fenetreChoisir@cibleDeMonture#cible', 'fenetreChoisir@debutDuRound#promouvoir',
   'fenetreChoisir@debutDuRound#viser', 'fenetreChoisir@determination#usage', 'fenetreChoisir@desengagement#voie', 'fenetreChoisir@contreSort#voie',
-  'fenetreChoisir@dissipation#sort',
+  'fenetreChoisir@dissipation#sort', REGLAGE('incantation')('effetCritique'),
 ];
 
 /** La fenêtre qui interrompt le tour, et les offres du tour pendant la décision ; puis la fenêtre place par place
@@ -186,7 +199,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
     cote, portrait: j.combattant ? d.portrait(j.combattant) : '', nom: esc(j.qui ?? ''),
     ligne: [j.poste?.nom, j.libelle].flatMap((t) => (t ? [esc(t)] : [])).join(separateur()), seuil: esc(j.cible ?? ''),
     des: cote ? des.reverse() : des, reglages: impose?.type === 'curseur' ? reglagesDuD100(impose, d) : undefined, total: j.verdict === null ? null : esc(j.resultat ?? ''),
-    sens: j.ton === 'reussite' ? 'reussite' : 'echec', mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id),
+    sens: sensDuJet(j), mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id),
   });
 };
 
@@ -442,7 +455,7 @@ function issueDuJet(j: Element | undefined, { sous, consequences: suites, drNet,
   const tombe = j?.type === 'jet' ? j : null;
   const cumule = c?.type === 'jauge' ? `${separateur()}${rangDePas({ pleins: c.courant, total: c.max, taille: 'petit' })}<b data-texte="cumul">${esc(c.texte)}</b>` : '';
   return verdict({
-    sous, mot: esc(tombe?.verdict ?? ''), sens: tombe?.ton === 'reussite' ? 'reussite' : 'echec', consequences: suites,
+    sous, mot: esc(tombe?.verdict ?? ''), sens: tombe ? sensDuJet(tombe) : 'echec', consequences: suites,
     dr: `${drNet || esc(tombe?.dr ?? '')}${cumule}`, phrase,
   });
 }
