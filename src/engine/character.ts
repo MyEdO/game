@@ -123,9 +123,9 @@ export function optionsDesTalentsDEspece(sp: SpeciesData, choix: ChoixDeCreation
   });
 }
 
-/** L'option d'une entrée « A ou B » des Talents d'espèce sans choix : tirée au dé sur le flux de son adresse. LDB 05 l.484 */
-function optionTiree(ref: AdvancementRef, adresse: AdresseDeCreation, seed: number): AdvancementRef {
-  return 'of' in ref ? tirerUn(ref.of, fluxDeCreation(seed, 'talents', adresse))! : ref;
+/** L'option d'une entrée « A ou B » `of` des Talents d'espèce sans choix : tirée au dé sur le flux de son adresse. LDB 05 l.484 */
+function optionTiree(of: readonly AdvancementRef[], adresse: AdresseDeCreation, seed: number): AdvancementRef {
+  return tirerUn(of, fluxDeCreation(seed, 'talents', adresse))!;
 }
 
 /**
@@ -141,7 +141,7 @@ export interface ChoixDeCreation {
   /** Spécialisation choisie (id) par ADRESSE d'emplacement (`adresseDeCreation`). */
   specChoices?: Record<AdresseDeCreation, string>;
   /** Option retenue, une option de `of`, par adresse d'une entrée « A ou B » des Talents d'espèce ; comparée par
-   *  `cleDOption` ; absente : tirée au dé (`optionTiree`). */
+   *  `cleDOption` ; absente : l'entrée ne donne rien (`resolveSpeciesTalents`), `createHero` la tire au dé (`optionTiree`). */
   speciesTalentChoices?: Record<AdresseDeCreation, AdvancementRef>;
   /** Spécialisation (id) d'un Talent aléatoire tiré, par adresse de tirage (`adresseDeCreation.especeTirage`). */
   randomSpecPicks?: Record<AdresseDeCreation, string>;
@@ -341,7 +341,7 @@ function rollRandomTalent(table: ReturnType<typeof tableDeTalents>, rng: RNG, po
 
 /**
  * Résout les Talents d'espèce (LDB 05 l.484) : une entrée « A ou B » (`pick`) → l'option retenue
- * (`speciesTalentChoices`, par adresse ; absente : tirée au dé ; hors de ses options : refusée) ; un Talent fixe tel
+ * (`speciesTalentChoices`, par adresse ; absente : aucun Talent ; hors de ses options : refusée) ; un Talent fixe tel
  * quel ; `{pick, table}` → tirages sur la table désignée, y compris comme option d'un choix. Un joker prend la
  * spécialisation choisie (`specChoices`, par adresse), sinon une non possédée tirée au dé.
  */
@@ -353,13 +353,12 @@ export function resolveSpeciesTalents(sp: SpeciesData, opts: OptionsDeResolution
  *  'talents', adresse, rang)` ; le rang `r` d'un tirage ne s'applique que si le rang `r - 1` est un doublon. */
 type OptionsDeResolution = Pick<ChoixDeCreation, 'seed' | 'speciesTalentChoices' | 'specChoices' | 'randomSpecPicks' | 'talentRerolls' | 'talentsRolled'>;
 
-/** Un Talent d'espèce résolu : `entree`, le rang de l'entrée des Talents de l'espèce qui le donne ; `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse
+/** Un Talent d'espèce résolu : `tirage` pour un Talent tiré (LDB 05 l.484) : son adresse
  *  (`adresseDeCreation.especeTirage`), son rang de relance effectif, le dé de sa table et le jet qui l'a tiré,
  *  `doublon` au regard des Talents résolus avant lui, et les utilisations que le joueur choisit (vide quand la table
  *  fixe la spécialisation). */
 export interface TalentDEspece {
   ref: RefDesignee;
-  entree: number;
   tirage?: { adresse: AdresseDeCreation; rang: number; de: ReturnType<typeof tableDeTalents>['die']; jet: number; doublon: boolean; utilisations: string[] };
 }
 
@@ -367,24 +366,24 @@ export interface TalentDEspece {
 export function resolveSpeciesTalentsDetail(sp: SpeciesData, opts: OptionsDeResolution, cat: Catalogue = catalogueDuProcessus()): TalentDEspece[] {
   const result: TalentDEspece[] = [];
   const possedes = () => result.map((t) => t.ref);
-  const tirer = (table: ReturnType<typeof tableDeTalents>, adresse: AdresseDeCreation, entree: number) => {
+  const tirer = (table: ReturnType<typeof tableDeTalents>, adresse: AdresseDeCreation) => {
     const aRang = (rang: number) => rollRandomTalent(table, fluxDeCreation(opts.seed, 'talents', adresse, rang), possedes(), opts.randomSpecPicks?.[adresse], cat);
     const relances = opts.talentRerolls?.[adresse] ?? 0;
     let rang = 0;
     let t = aRang(rang);
     while (t.doublon && rang < relances) t = aRang(++rang);
-    result.push({ ref: t.ref, entree, tirage: { adresse, rang, de: table.die, jet: t.jet, doublon: t.doublon, utilisations: t.utilisations } });
+    result.push({ ref: t.ref, tirage: { adresse, rang, de: table.die, jet: t.jet, doublon: t.doublon, utilisations: t.utilisations } });
   };
-  optionsDesTalentsDEspece(sp, opts.speciesTalentChoices).forEach((choisie, i) => {
+  optionsDesTalentsDEspece(sp, opts.speciesTalentChoices).forEach((option, i) => {
     const adresse = adresseDeCreation.especeTalent(i);
     const demandee = opts.speciesTalentChoices?.[adresse];
-    if (demandee != null && choisie == null) throw new Error(`Talent d'espèce « ${cleDOption(demandee)} » : hors des options de « ${cleDOption(sp.talents[i])} » (LDB 05 l.484).`);
-    const option = choisie ?? optionTiree(sp.talents[i], adresse, opts.seed);
+    if (demandee != null && option == null) throw new Error(`Talent d'espèce « ${cleDOption(demandee)} » : hors des options de « ${cleDOption(sp.talents[i])} » (LDB 05 l.484).`);
+    if (option == null) return;
     if ('table' in option) {
       const table = tableDeTalents(option.table, cat);
-      for (let j = 0; j < option.pick; j++) tirer(table, adresseDeCreation.especeTirage(i, j), i);
+      for (let j = 0; j < option.pick; j++) tirer(table, adresseDeCreation.especeTirage(i, j));
     } else if ('id' in option) {
-      result.push({ entree: i, ref: designer('talent', option, opts.specChoices?.[adresse], (s) => !possedes().some((p) => p.id === option.id && p.spec === s), auDe(fluxDeCreation(opts.seed, 'specialisations', adresse)), cat) });
+      result.push({ ref: designer('talent', option, opts.specChoices?.[adresse], (s) => !possedes().some((p) => p.id === option.id && p.spec === s), auDe(fluxDeCreation(opts.seed, 'specialisations', adresse)), cat) });
     }
   });
   return opts.talentsRolled ?? true ? result : result.filter((t) => !t.tirage);
@@ -562,7 +561,12 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   }
 
   // 4a) Talents : Talents d'espèce + 1 Talent de carrière (LDB 05 l.535, LDB 10 l.9, Maxi respecté).
-  const speciesTalents = resolveSpeciesTalents(sp, opts, cat);
+  const speciesTalentChoices = { ...opts.speciesTalentChoices };
+  sp.talents.forEach((ref, i) => {
+    const adresse = adresseDeCreation.especeTalent(i);
+    if ('of' in ref) speciesTalentChoices[adresse] ??= optionTiree(ref.of, adresse, opts.seed);
+  });
+  const speciesTalents = resolveSpeciesTalents(sp, { ...opts, speciesTalentChoices }, cat);
   const acquis: PorteurDeTalents = { characteristics: chars, talents: [] };
   const addTalentRef = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);

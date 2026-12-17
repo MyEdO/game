@@ -555,8 +555,8 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const { carriere } = donnee(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie') as Extract<ReturnType<typeof donnee>, { genre: 'carriere' }>;
     const [classe, niveau] = dotationsParSource(d, cat);
     expect(page.filter((r) => r.id.startsWith('dotations/')).map((r) => [r.id, r.genre === 'valeur' && r.donnee])).toEqual([
-      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })) }],
-      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })) }],
+      ['dotations/0', { genre: 'dotations', source: carriere.classe, objets: classe.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
+      ['dotations/1', { genre: 'dotations', source: carriere.niveau, objets: niveau.refs.map((r) => ({ libelle: trappingRefLabel(r, cat), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null, icone: expect.any(String) })) }],
     ]);
     const { possessions } = ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)!;
     expect(possessions.length, 'témoin : le bagage ne compte pas les dotations une à une').not.toBe(classe.refs.length + niveau.refs.length);
@@ -648,6 +648,29 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     const talent = { id: double.ref.id, nom: refLabel('talents', { id: double.ref.id }, undefined, cat) };
     expect(donnee(page, `tire/${double.adresse}`)).toEqual({ genre: 'talent', ...talent, etat: double.auMaxi ? 'auMaxi' : 'dejaPossede', talent: expect.objectContaining({ nom: talent.nom }), jet: { de: double.de, n: double.jet } });
     expect(du(page, `relance/${double.adresse}`, 'geste').donnees).toEqual({ genre: 'relanceDeTalent', talent });
+  });
+
+  it('une entrée « A ou B » non tranchée n’est pas possédée : le Talent tiré égal à l’une de ses options n’est pas en double, sans relance (LDB 05 l.484)', () => {
+    for (const graine of [8, 11]) {
+      const d = rollDraftTalents(withCareer(withSpecies(newDraft(graine, cat), 'humains-reiklander'), 'erudit'));
+      const { adresse, options } = speciesTalentChoiceEntries(d, cat)[0];
+      const tires = speciesTalentRandomDrawn(d, cat);
+      const option = tires.find((t) => options.some((o) => 'id' in o && o.id === t.ref.id));
+      if (!option) throw new Error(`la graine ${graine} doit tirer une option de l’entrée « A ou B »`);
+      expect(speciesTalentRandomDrawn(withSpeciesTalentChoice(d, adresse, option.ref), cat).find((t) => t.adresse === option.adresse)!.doublon, `témoin : tranchée sur ${option.ref.id}, la graine ${graine} le tire en double`).toBe(true);
+      expect([graine, option.doublon, rubriquesDeLaPage(d, 'skills.talents', undefined, cat).filter((r) => r.id.startsWith('relance/')).map((r) => r.id)]).toEqual([graine, false, []]);
+    }
+  });
+
+  it('une entrée « A ou B » non tranchée dont une option est une table ne montre aucun tirage (LDB 05 l.484)', () => {
+    // Humains du Middenland : « Destinée ou 1 Talent aléatoire » (entrée 1).
+    const d = rollDraftTalents(withCareer(withSpecies(newDraft(1, cat), 'humains-middenland'), 'erudit'));
+    const { adresse, options } = speciesTalentChoiceEntries(d, cat).find((e) => e.adresse === adresseDeCreation.especeTalent(1))!;
+    const table = options.find((o) => 'table' in o);
+    if (!table) throw new Error('l’entrée 1 du Middenland doit offrir un Talent aléatoire');
+    const tires = (x: CreatorDraft) => rubriquesDeLaPage(x, 'skills.talents', undefined, cat).map((r) => r.id).filter((id) => id.startsWith(`tire/${adresse}:`));
+    expect(tires(withSpeciesTalentChoice(d, adresse, table)), 'témoin : tranchée sur la table, l’entrée montre son tirage').toEqual([`tire/${adresseDeCreation.especeTirage(1, 0)}`]);
+    expect(tires(d)).toEqual([]);
   });
 
   it('le Talent de carrière : chaque option identifiée par son geste, sa spécialisation comprise', () => {

@@ -129,18 +129,28 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
 });
 
 describe('resolveSpeciesTalents — fixes / choix / aléatoires', () => {
+  const affable = { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } };
+  const perspicaceChoisi = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
+
   it('Reiklander : Destinée (fixe), un choix résolu, et 3 tirages à leur adresse', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 7 }, cat);
-    expect(out.map((t) => t.ref)).toContainEqual({ id: 'destinee' });
+    const out = resolveSpeciesTalentsDetail(sp(), { seed: 7, speciesTalentChoices: affable }, cat);
     expect(out).toHaveLength(5);
+    expect(out.map((t) => t.ref)).toEqual([{ id: 'affable' }, { id: 'destinee' }, ...out.slice(2).map((t) => t.ref)]);
     expect(out.flatMap((t) => (t.tirage ? [t.tirage.adresse] : []))).toEqual([0, 1, 2].map((j) => adresseDeCreation.especeTirage(2, j)));
   });
 
-  it('LDB 05 l.484 : sans choix, l\'option « A ou B » est tirée au dé de la création, la même pour la même graine', () => {
-    const option = (seed: number) => resolveSpeciesTalents(sp(), { seed, talentsRolled: false }, cat)[0];
+  it('LDB 05 l.484 : une entrée « A ou B » sans choix ne donne aucun Talent, à toute graine', () => {
     const graines = Array.from({ length: 40 }, (_, i) => i);
-    expect(new Set(graines.map((g) => option(g).id))).toEqual(new Set(['affable', 'perspicace']));
-    expect(graines.map(option)).toEqual(graines.map(option));
+    expect(graines.map((seed) => resolveSpeciesTalents(sp(), { seed, talentsRolled: false }, cat))).toEqual(graines.map(() => [{ id: 'destinee' }]));
+  });
+
+  it('LDB 05 l.484 : `createHero` sans choix tire l\'option « A ou B » au dé de la création, la même pour la même graine', () => {
+    const option = (seed: number) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', seed }, cat).talents
+      .filter((t) => t.talentId === 'affable' || t.talentId === 'perspicace').map((t) => t.talentId);
+    const graines = Array.from({ length: 12 }, (_, i) => i);
+    const options = graines.map(option);
+    expect(new Set(options.flat())).toEqual(new Set(['affable', 'perspicace']));
+    expect(graines.map(option)).toEqual(options);
   });
 
   it('le choix « A ou B » est surchargeable, par adresse d\'emplacement', () => {
@@ -156,32 +166,30 @@ describe('resolveSpeciesTalents — fixes / choix / aléatoires', () => {
   // Graine 169 : Doué en calcul au tirage 0 puis au tirage 1.
   const tirage1 = adresseDeCreation.especeTirage(2, 1);
   it('LDB 05 l.484 : un doublon est GARDÉ sans relance décidée', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169 }, cat);
+    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable }, cat);
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doue-en-calcul', 0, true], ['sixieme-sens', 0, false],
     ]);
   });
 
   it('LDB 05 l.484 : la relance décidée remplace CE SEUL tirage, les autres gardent leur d100', () => {
-    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 1 } }, cat);
+    const out = resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 1 } }, cat);
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doigts-de-fee', 1, false], ['sixieme-sens', 0, false],
     ]);
   });
 
   it('une relance au-delà du premier non-doublon est ignorée', () => {
-    const une = resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 1 } }, cat);
-    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, talentRerolls: { [tirage1]: 5 } }, cat)).toEqual(une);
+    const une = resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 1 } }, cat);
+    expect(resolveSpeciesTalentsDetail(sp(), { seed: 169, speciesTalentChoices: affable, talentRerolls: { [tirage1]: 5 } }, cat)).toEqual(une);
   });
 
   // Graine 5 : Perspicace au tirage 1 — doublon sous « Perspicace », pas sous « Affable ».
-  const affable = { [adresseDeCreation.especeTalent(0)]: { id: 'affable' } };
-  const perspicaceChoisi = { [adresseDeCreation.especeTalent(0)]: { id: 'perspicace' } };
   it('le statut doublon d\'un tirage suit les Talents résolus avant lui (choix « A ou B »), à d100 inchangé', () => {
     const perspicace = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: perspicaceChoisi }, cat);
     const avecAffable = resolveSpeciesTalentsDetail(sp(), { seed: 5, speciesTalentChoices: affable }, cat);
-    expect(perspicace[3]).toEqual({ ref: { id: 'perspicace' }, entree: 2, tirage: { adresse: tirage1, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: true, utilisations: [] } });
-    expect(avecAffable[3]).toEqual({ ref: { id: 'perspicace' }, entree: 2, tirage: { adresse: tirage1, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: false, utilisations: [] } });
+    expect(perspicace[3]).toEqual({ ref: { id: 'perspicace' }, tirage: { adresse: tirage1, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: true, utilisations: [] } });
+    expect(avecAffable[3]).toEqual({ ref: { id: 'perspicace' }, tirage: { adresse: tirage1, rang: 0, de: { n: 1, sides: 100 }, jet: 67, doublon: false, utilisations: [] } });
     expect(avecAffable.slice(2).map((t) => t.ref)).toEqual(perspicace.slice(2).map((t) => t.ref));
   });
 

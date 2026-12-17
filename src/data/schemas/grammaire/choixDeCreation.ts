@@ -23,7 +23,7 @@ const parAdresse = <T extends z.ZodType>(valeur: T) =>
 
 export const champsDeChoix = {
   seed: z.number().int(),
-  /** Talent de carrière CHOISI (`refOuSpec('talent')`) — sans lui, `createHero` prend la 1ʳᵉ entrée du Niveau. */
+  /** Talent de carrière CHOISI (`refOuSpec('talent')`) — sans lui, `createHero` le tire au dé de la création (`talentTire`). #4831 */
   careerTalent: refOuSpec('talent').optional(),
   specChoices: parAdresse(z.string()),
   /** Option retenue d'une entrée « A ou B » : une option de `of`, même forme que les Talents d'espèce. */
