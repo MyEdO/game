@@ -29,11 +29,10 @@ import { champAttendSaFenetre } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 
 /** SEULE couture de re-rendu après mutation EN PLACE d'un acteur : notifie les ensembles que lit le jeu
- *  (`acteursEnJeu`) en rendant neuf chaque conteneur entre l'état et le combattant (`blessuresSuivies`) — la file de
- *  combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le groupe et les réserves des
- *  compagnies (#5252) ; hors combat le groupe et les réserves (`ecrireActeur`, MyEdO/game#5251), la série d'attaques
- *  subies et le membre du bord qu'elle héberge, les PNJ de scène hébergés (`pnjsHeberges`), et les bêtes qui suivent
- *  le groupe, dont la projection écrit son état de corps (`possessionsDesBetesTouchees`, #4804, #6143). */
+ *  (`acteursEnJeu`) — la file de combat (`battle.combatants`) en combat, et après le report (`apresLeReport`, #4860) le
+ *  groupe et les réserves des compagnies (#5252) ; hors combat le groupe et les réserves (`ecrireActeur`,
+ *  MyEdO/game#5251), la série d'attaques subies, l'hôte de ses combattants, les PNJ de scène hébergés (`pnjsHeberges`),
+ *  et les bêtes qui suivent le groupe, dont la projection écrit son état de corps (`possessionsDesBetesTouchees`, #4804, #6143). */
 export function touchActors(state: Jeu): PatchDeFlux {
   if (state.battle && !apresLeReport(state)) {
     const possessions = possessionsDesBetesTouchees(state);
@@ -42,7 +41,7 @@ export function touchActors(state: Jeu): PatchDeFlux {
   const reserves = state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id));
   if (state.battle) return ecrireActeur(state, reserves, (h) => h);
   const possessions = possessionsDesBetesTouchees(state);
-  return { ...ecrireActeur(state, reserves, (h) => h), ...(state.serieSubie ? { serieSubie: state.serieSubie.membre ? { ...state.serieSubie, membre: { ...state.serieSubie.membre } } : { ...state.serieSubie } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
+  return { ...ecrireActeur(state, reserves, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...(possessions !== state.possessions ? { possessions } : {}) };
 }
 
 /**
