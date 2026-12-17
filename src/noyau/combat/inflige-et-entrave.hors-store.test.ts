@@ -54,7 +54,7 @@ const FIXTURES: Omit<LivreDeTest, 'regles'> = {
       { op: 'condition', id: { id: 'empetre' }, value: 1, escapeStrength: 35 }, { op: 'condition', id: { id: 'a-terre' } }] } } } }] }],
   }] as unknown as NonNullable<LivreDeTest['trappings.json']>,
   'actions.json': [{
-    id: RELACHER, type: 'actions', label: RELACHER, icon: 'action/se-liberer', surface: 'deduite-du-set', gate: 'arme-qui-entrave',
+    id: RELACHER, type: 'actions', label: RELACHER, icon: 'action/se-liberer', surface: 'situation', gate: 'arme-qui-entrave',
     run: 'mettreFinALEntrave', candidates: 'armes-qui-entravent', coutAction: 'gratuit', rendu: null,
   }] as unknown as NonNullable<LivreDeTest['actions.json']>,
 };

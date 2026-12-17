@@ -4,7 +4,7 @@
     "type": "actions",
     "label": "Attaque",
     "icon": "action/attaquer",
-    "surface": "deduite-du-set",
+    "surface": "action",
     "gate": [
       "fantassin",
       "action-libre"
@@ -20,7 +20,7 @@
     "type": "actions",
     "label": "Charger",
     "icon": "journal/charge",
-    "surface": "deduite-du-set",
+    "surface": "action",
     "gate": [
       "set-de-melee",
       "charge-possible",
@@ -47,7 +47,7 @@
     "type": "actions",
     "label": "Course",
     "icon": "voyage/a-pied",
-    "surface": "grille",
+    "surface": "action",
     "gate": "course-possible",
     "run": "armerLIntention",
     "intent": "portee-course",
@@ -70,7 +70,7 @@
     "type": "actions",
     "label": "Mouvement",
     "icon": "journal/mouvement",
-    "surface": "grille",
+    "surface": "action",
     "gate": "mouvement-restant-fantassin",
     "run": "armerLIntention",
     "intent": "portee-mouvement",
@@ -87,7 +87,7 @@
     "type": "actions",
     "label": "Viser",
     "icon": "action/viser",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": [
       "tireur",
       "action-libre-hors-frenesie",
@@ -113,7 +113,7 @@
     "type": "actions",
     "label": "Recharger",
     "icon": "journal/rechargement",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": [
       "action-libre-hors-frenesie",
       "arme-a-recharger"
@@ -132,7 +132,7 @@
     "type": "actions",
     "label": "Relâcher l’entrave",
     "icon": "action/se-liberer",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": "arme-qui-entrave",
     "run": "mettreFinALEntrave",
     "candidates": "armes-qui-entravent",
@@ -148,7 +148,7 @@
     "type": "actions",
     "label": "Choisir la munition",
     "icon": "action/tirer",
-    "surface": "deduite-du-set",
+    "surface": "gestes",
     "gate": "toujours",
     "run": "approvisionnerLArme",
     "candidates": "munitions-compatibles",
@@ -161,7 +161,7 @@
     "type": "actions",
     "label": "Repousser",
     "icon": "interface/revenir",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": "arme-de-repousse",
     "run": "basculerLeModeDeTouche",
     "modeDeTouche": "repousse",
@@ -181,7 +181,7 @@
     "type": "actions",
     "label": "Battement",
     "icon": "melee/au-contact",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": [
       "battement-de-lame-connu",
       "adversaire-a-battre"
@@ -206,7 +206,7 @@
     "type": "actions",
     "label": "Désarmement",
     "icon": "melee/au-contact",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": [
       "desarmement-connu",
       "adversaire-a-desarmer"
@@ -231,7 +231,7 @@
     "type": "actions",
     "label": "Prêter son bouclier",
     "icon": "action/se-defendre",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "porte-bouclier-du-crb",
       "reaction-de-bouclier-disponible"
@@ -256,7 +256,7 @@
     "type": "actions",
     "label": "Tir immobile",
     "icon": "voyage/ancre",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": [
       "tireur",
       "tir-immobile-armable"
@@ -277,7 +277,7 @@
     "type": "actions",
     "label": "Dans le tas",
     "icon": "action/viser",
-    "surface": "deduite-du-set",
+    "surface": "situation",
     "gate": [
       "tireur",
       "tir-dans-le-tas-armable"
@@ -298,7 +298,7 @@
     "type": "actions",
     "label": "Soigner",
     "icon": "journal/soin",
-    "surface": "deduite-du-set",
+    "surface": "gestes",
     "gate": "action-libre-hors-frenesie",
     "run": "armerLeMode",
     "armed": true,
@@ -316,7 +316,7 @@
     "type": "actions",
     "label": "Asperger d’eau",
     "icon": "action/asperger",
-    "surface": "deduite-du-set",
+    "surface": "gestes",
     "gate": "action-libre-hors-frenesie",
     "run": "aspergerDEau",
     "candidates": "cibles-aspersion",
@@ -329,7 +329,7 @@
     "type": "actions",
     "label": "Utiliser un objet",
     "icon": "action/consommer",
-    "surface": "deduite-du-set",
+    "surface": "gestes",
     "gate": "toujours",
     "run": "utiliserLObjet",
     "candidates": "consommables",
@@ -346,7 +346,7 @@
     "type": "actions",
     "label": "Défensive",
     "icon": "drapeau/posture-defensive",
-    "surface": "grille",
+    "surface": "action",
     "gate": "action-libre-hors-frenesie-fantassin",
     "run": "prendreLaDefensive",
     "coutAction": "action",
@@ -368,7 +368,7 @@
     "type": "actions",
     "label": "Se désengager",
     "icon": "melee/se-desengager",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "engage",
       "desengagement"
@@ -391,7 +391,7 @@
     "type": "actions",
     "label": "Lancer ce sort",
     "icon": "action/incanter",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": "action-libre-hors-frenesie",
     "run": "incanterLeSort",
     "armed": true,
@@ -428,7 +428,7 @@
     "type": "actions",
     "label": "Évacuer l’énergie",
     "icon": "drapeau/focalisation",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "reserve-a-evacuer",
       "action-libre-hors-frenesie",
@@ -452,7 +452,7 @@
     "type": "actions",
     "label": "Dissiper",
     "icon": "action/dissiper",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": "action-libre-hors-frenesie",
     "run": "armerLeMode",
     "armed": true,
@@ -475,7 +475,7 @@
     "type": "actions",
     "label": "Dissiper ce sort",
     "icon": "action/dissiper",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": "action-libre-hors-frenesie",
     "run": "dissiperLeSort",
     "candidates": "sorts-a-dissiper",
@@ -497,7 +497,7 @@
     "type": "actions",
     "label": "Tester la Compétence",
     "icon": "action/viser",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": "avantage-sous-plafond",
     "run": "gagnerLAvantage",
     "candidates": "competences-avantage",
@@ -513,7 +513,7 @@
     "type": "actions",
     "label": "Se relever",
     "icon": "action/se-relever",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "mouvement-intact",
       "etat-porte",
@@ -536,7 +536,7 @@
     "type": "actions",
     "label": "Se rouler au sol",
     "icon": "action/roulade",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "action-libre",
       "etat-porte",
@@ -556,7 +556,7 @@
     "type": "actions",
     "label": "Se libérer",
     "icon": "action/se-liberer",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "action-libre",
       "etat-porte",
@@ -576,7 +576,7 @@
     "type": "actions",
     "label": "Battement",
     "icon": "melee/au-contact",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "battement-connu",
       "action-libre-hors-frenesie",
@@ -599,7 +599,7 @@
     "type": "actions",
     "label": "Distraire",
     "icon": "drapeau/focalisation",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "distraire-connu",
       "mouvement-intact",
@@ -623,7 +623,7 @@
     "type": "actions",
     "label": "Désarmer",
     "icon": "melee/au-contact",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "desarmer-connu",
       "action-libre-hors-frenesie",
@@ -648,7 +648,7 @@
     "type": "actions",
     "label": "Frénésie",
     "icon": "drapeau/frenesie",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "frenesie-possible",
       "action-libre"
@@ -668,7 +668,7 @@
     "type": "actions",
     "label": "Manœuvre sur soi",
     "icon": "drapeau/frenesie",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": "action-libre-hors-frenesie",
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi",
@@ -681,7 +681,7 @@
     "type": "actions",
     "label": "Manœuvre gratuite sur soi",
     "icon": "drapeau/frenesie",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": [
       "hors-verrou-d-etat",
       "peut-agir"
@@ -696,7 +696,7 @@
     "type": "actions",
     "label": "Choisir l’attaque",
     "icon": "action/attaquer",
-    "surface": "grille",
+    "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
       "peut-agir-hors-empoignade"
@@ -712,7 +712,7 @@
     "type": "actions",
     "label": "Attaque de zone",
     "icon": "action/attaquer",
-    "surface": "grille",
+    "surface": "action",
     "gate": [
       "hors-verrou-d-etat",
       "peut-agir"
@@ -727,7 +727,7 @@
     "type": "actions",
     "label": "Immunité Psychologie",
     "icon": "action/se-defendre",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "depense-offerte",
       "determination-en-reserve"
@@ -746,7 +746,7 @@
     "type": "actions",
     "label": "Ignorer les modificateurs de critique",
     "icon": "journal/soin",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "depense-offerte",
       "determination-en-reserve"
@@ -873,7 +873,7 @@
     "type": "actions",
     "label": "Diriger l’équipe",
     "icon": "action/commander",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "equipe-a-aider",
       "action-libre"
@@ -891,7 +891,7 @@
     "type": "actions",
     "label": "Transférer l’Avantage",
     "icon": "action/commander",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": [
       "action-libre",
       "momentum-transmissible"
@@ -932,7 +932,7 @@
     "type": "actions",
     "label": "Encourager",
     "icon": "action/commander",
-    "surface": "grille",
+    "surface": "gestes",
     "gate": [
       "action-libre",
       "sans-l-etat"
@@ -972,7 +972,7 @@
     "type": "actions",
     "label": "Intimider",
     "icon": "drapeau/peur",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "action-libre",
       "adversaire-a-intimider"
@@ -1009,7 +1009,7 @@
     "type": "actions",
     "label": "Dresser",
     "icon": "drapeau/peur",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "action-libre",
       "dressage-en-combat",
@@ -1034,7 +1034,7 @@
     "type": "actions",
     "label": "Transmettre le Momentum au rang",
     "icon": "action/commander",
-    "surface": "grille",
+    "surface": "situation",
     "gate": "rang-a-transmettre",
     "run": "transmettreLeMomentumAuRang",
     "coutAction": "gratuit",
@@ -1107,7 +1107,7 @@
     "type": "actions",
     "label": "Bordée",
     "icon": "action/viser",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "navire",
       "navire-action",
@@ -1128,7 +1128,7 @@
     "type": "actions",
     "label": "Chanson de marin",
     "icon": "scenario/opera",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "navire",
       "chanteur-disponible"
@@ -1147,7 +1147,7 @@
     "type": "actions",
     "label": "Recharger la pièce",
     "icon": "journal/rechargement",
-    "surface": "grille",
+    "surface": "situation",
     "gate": [
       "vehicule",
       "arme-a-recharger"

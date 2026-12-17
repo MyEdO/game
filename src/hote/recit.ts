@@ -1,6 +1,7 @@
 /**
  * LES ZONES DU RÉCIT (#5742) : la fin d'un combat en éléments (`elements.ts`), une seule projection pour la fenêtre de
- * fin que le noyau ouvre (`recitDeLaFenetre`) et pour l'issue figée d'un combat joué sans elle (`recitDeLIssue`).
+ * fin que le noyau ouvre (`recitDeLaFenetre`) et, par son titre (`titre`), pour l'issue figée d'un combat joué sans
+ * elle (`recitDeLIssue`, `combat.ts`).
  * Les gestes du récit sont ceux que la fenêtre offre (`fenetreADessiner`, `elementsDesGestes`), jamais une liste à part.
  */
 import {
@@ -10,7 +11,6 @@ import {
 import { garanti } from '../lib/garanti';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { pluriel, t } from '../i18n';
-import type { IssueDuCombat } from './combat';
 import { elementsDesGestes, ligne, type Bouton, type Element, type Entite } from './elements';
 import { fenetreADessiner, renduDe, type GesteDeLaFenetre } from './gestes';
 
@@ -39,7 +39,7 @@ type Perte = Victoire['pertes'][number]['pertes'][number];
 const SUITES = { defaite: 'fenetre.defaite.suite', repli: 'fenetre.repli.suite', aneantissement: 'fenetre.aneantissement.suite' } as const;
 
 /** Le titre du récit : l'issue `nom` au ton `ton`, une ligne par morceau de sa `suite`. */
-const titre = (nom: string, ton: Entite['ton'], suite: readonly string[]): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite.map((s, i) => ligne(`suite/${i}`, s)) }];
+export const titre = (nom: string, ton: Entite['ton'], suite: readonly string[]): Entite[] => [{ type: 'entite', id: 'issue', ton, nom, elements: suite.map((s, i) => ligne(`suite/${i}`, s)) }];
 
 /** Ce que rapporte la victoire `v` sur `etat`, un morceau par gain : les PX par montant, du plus fort au plus faible,
  *  « pour chaque membre » quand un seul montant touche tout l'effectif (`herosPlaces`), puis l'argent réparti s'il
@@ -129,16 +129,5 @@ export function recitDeLaFenetre(etat: Jeu): ZonesDuRecit | null {
     'recit.vaincus': vaincus(v, depecer && elementsDesGestes([depecer])[0]),
     'recit.butin': butin(etat, v, ouvert({ verbe: VERBE_DE_CHOIX, fenetre: cle, axe: 'ligne' })),
     'recit.geste': geste,
-  };
-}
-
-/** Le récit de l'issue figée `issue` d'un combat joué sans fenêtre du noyau, sa `suite` sous la bannière : le titre
- *  seul, et le geste qui le ferme. PUR. */
-export function recitDeLIssue(issue: IssueDuCombat, suite: string | null): ZonesDuRecit {
-  const [nom, ton] = issue.issue === 'victoire' ? [t('fenetre.victoire'), 'reussite' as const] : issue.issue === 'defaite' ? [t('fenetre.defaite'), 'echec' as const] : [t('ecran.issue.impasse'), 'neutre' as const];
-  return {
-    'recit.titre': titre(nom, ton, suite ? [suite] : []),
-    'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [],
-    'recit.geste': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.issue.reprendre'), jeu: { finDuCombat: true }, presse: false, focus: true, detail: null, touche: null, refus: null }],
   };
 }

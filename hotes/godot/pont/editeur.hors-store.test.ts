@@ -35,8 +35,8 @@ import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../../../src/hote/e
 import type { CalqueAffiche, SurcoucheDeLEdition, ZonesDeLEditeur } from '../../../src/hote/editeur';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { nomme, zonesDeLaScene } from '../scenes.testkit';
 import { choixDeLaFeuilleDId, fabricationAtouts, findCreatureById, traits, vehicles } from '../../../src/data';
 import { dotationsDuPnj, emplacementsDeDotation } from '../../../src/engine/trappingChoices';
 import { adresseDeCreation } from '../../../src/engine/adresseDeCreation';
@@ -1251,10 +1251,8 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     expect(variantes.map((b) => [b.presse, valeurJouee(b)]), 'le Trait posé, ou la note « swap » de la fiche, entière').toEqual([[true, { id: 'a-distance' }], [false, note]]);
     const swap = presser(variantes[1]);
     expect(ligneDe(swap, 'valeur/combat/optionals/0/remove'), 'posée, la note s’édite').toBeDefined();
-    const ecran = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../projet/scenes/Editeur.tscn'), 'utf8');
-    const zones = [...ecran.matchAll(/source = "editeur\.inspecteur"(?:\nids = PackedStringArray\(([^)]*)\))?/g)].map((m) => (m[1] ? [...m[1].matchAll(/"([^"]*)"/g)].map((i) => i[1]) : null));
+    const zones = zonesDeLaScene('scenes/Editeur.tscn').filter((z) => z.source === 'editeur.inspecteur').map((z) => z.ids);
     expect(zones.filter((ids) => ids === null), 'un onglet montre le reste').toHaveLength(1);
-    const nomme = (ids: readonly string[], id: string) => ids.some((i) => i === id || (i.endsWith('/') && id.startsWith(i)));
     for (const e of [griffon, option, swap].flatMap((x) => x.vue.zones['editeur.inspecteur'])) {
       expect(zones.filter((ids) => ids && nomme(ids, e.id)).length, e.id).toBeLessThanOrEqual(1);
     }
@@ -1424,9 +1422,8 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     expect(erreurDe(appel('editer', { type: 'identifier', args: ['absente', 'x'] })).categorie, 'une action que l’inspecteur ne montre pas').toBe('validation');
     const consommee = presser(valeursDeLInspecteur(renommee, 'valeur/usable/actions/1/consume').find((b) => (b.jeu as { args: unknown[] }).args[2] === true)!);
     expect(valeursDeLInspecteur(consommee, 'valeur/usable/actions/1/consume').find((b) => b.presse)?.jeu).toMatchObject({ args: [{ sorte: 'entite' }, ['usable', 'actions', 1, 'consume'], true] });
-    const ecran = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../projet/scenes/Editeur.tscn'), 'utf8');
-    const roles = ecran.match(/Inspecteur\/Rôles"\]\nscript = [^\n]*\nsource = "editeur\.inspecteur"\nids = PackedStringArray\(([^)]*)\)/)![1];
-    expect([...roles.matchAll(/"([^"]*)"/g)].map((m) => m[1])).toEqual(expect.arrayContaining(['valeur/usable', 'valeur/usable/', 'identifier/action/']));
+    const roles = zonesDeLaScene('scenes/Editeur.tscn').find((z) => z.noeud.endsWith('Inspecteur/Rôles/Zone'))!.ids;
+    expect(roles).toEqual(expect.arrayContaining(['valeur/usable', 'valeur/usable/', 'identifier/action/']));
   });
 
   it('une table à l’assise posée : « Retirer : utilisable », qui l’emporterait, n’est pas offert ; ses actions se retirent une à une, l’assise reste (#3606 M1e)', () => {

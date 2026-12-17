@@ -13,7 +13,7 @@ import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 /** Alvéole HÔTE minimale (une entrée de grille ordinaire) et son geste secondaire. */
 const HOTE = {
-  id: 'incantation', type: 'actions', label: 'Incanter', icon: 'magie/puissance', surface: 'grille',
+  id: 'incantation', type: 'actions', label: 'Incanter', icon: 'magie/puissance', surface: 'gestes',
   gate: 'action-libre-hors-frenesie', run: 'incanterLeSort', candidates: 'sorts-du-heros', coutAction: 'action', rendu: null,
 } as const;
 const GESTE = {

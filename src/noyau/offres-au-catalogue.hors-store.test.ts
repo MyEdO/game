@@ -26,13 +26,13 @@ const TRAPPING = { type: 'trappings' as const, accord: 'masculin' as const, cate
 function livre(lettre: 'A' | 'B' | 'C'): Catalogue {
   const a = lettre === 'A';
   const actions: NonNullable<LivreDeTest['actions.json']> = [
-    { id: 'desengagement', type: 'actions', label: 'Engagement du témoin', icon: 'melee/se-desengager', surface: 'grille', gate: 'engage', run: 'rompreLEngagement', coutAction: 'action', rendu: null },
-    { id: 'frenesie', type: 'actions', label: 'Frénésie du témoin', icon: 'drapeau/frenesie', surface: 'grille', gate: 'frenesie-possible', run: 'entrerEnFrenesie', coutAction: 'action', rendu: null },
-    { id: 'soins', type: 'actions', label: 'Soin du témoin', icon: 'journal/soin', surface: 'deduite-du-set', gate: 'action-libre-hors-frenesie', run: 'armerLeMode', armed: true, mode: 'soins', candidates: 'cibles-soin', coutAction: 'action', rendu: null },
-    { id: 'aspersion', type: 'actions', label: 'Aspersion du témoin', icon: 'action/asperger', surface: 'deduite-du-set', gate: 'action-libre-hors-frenesie', run: 'aspergerDEau', candidates: 'cibles-aspersion', coutAction: 'action', rendu: null },
-    { id: 'incantation', type: 'actions', label: 'Incantation du témoin', icon: a ? 'action/incanter' : 'drapeau/focalisation', surface: 'grille', gate: 'action-libre-hors-frenesie', run: 'incanterLeSort', armed: true, mode: 'incantation', candidates: 'sorts-du-heros', coutAction: 'action', rendu: null },
-    { id: 'usage-objet', type: 'actions', label: 'Usage du témoin', icon: 'action/consommer', surface: 'deduite-du-set', gate: 'toujours', run: 'utiliserLObjet', candidates: 'consommables', coutAction: 'gratuit', rendu: null },
-    ...(a ? [{ id: 'defensive', type: 'actions', label: 'Défensive du témoin', icon: 'drapeau/posture-defensive', surface: 'grille', gate: 'action-libre', run: 'prendreLaDefensive', coutAction: 'action', rendu: null } as const] : []),
+    { id: 'desengagement', type: 'actions', label: 'Engagement du témoin', icon: 'melee/se-desengager', surface: 'situation', gate: 'engage', run: 'rompreLEngagement', coutAction: 'action', rendu: null },
+    { id: 'frenesie', type: 'actions', label: 'Frénésie du témoin', icon: 'drapeau/frenesie', surface: 'situation', gate: 'frenesie-possible', run: 'entrerEnFrenesie', coutAction: 'action', rendu: null },
+    { id: 'soins', type: 'actions', label: 'Soin du témoin', icon: 'journal/soin', surface: 'gestes', gate: 'action-libre-hors-frenesie', run: 'armerLeMode', armed: true, mode: 'soins', candidates: 'cibles-soin', coutAction: 'action', rendu: null },
+    { id: 'aspersion', type: 'actions', label: 'Aspersion du témoin', icon: 'action/asperger', surface: 'gestes', gate: 'action-libre-hors-frenesie', run: 'aspergerDEau', candidates: 'cibles-aspersion', coutAction: 'action', rendu: null },
+    { id: 'incantation', type: 'actions', label: 'Incantation du témoin', icon: a ? 'action/incanter' : 'drapeau/focalisation', surface: 'gestes', gate: 'action-libre-hors-frenesie', run: 'incanterLeSort', armed: true, mode: 'incantation', candidates: 'sorts-du-heros', coutAction: 'action', rendu: null },
+    { id: 'usage-objet', type: 'actions', label: 'Usage du témoin', icon: 'action/consommer', surface: 'gestes', gate: 'toujours', run: 'utiliserLObjet', candidates: 'consommables', coutAction: 'gratuit', rendu: null },
+    ...(a ? [{ id: 'defensive', type: 'actions', label: 'Défensive du témoin', icon: 'drapeau/posture-defensive', surface: 'action', gate: 'action-libre', run: 'prendreLaDefensive', coutAction: 'action', rendu: null } as const] : []),
   ];
   return catalogueDeTest({
     'actions.json': actions,

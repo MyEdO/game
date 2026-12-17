@@ -12,6 +12,7 @@ import {
   RENCONTRE_DE_L_ARENE,
   type Adversaire,
   type IssueDuCombat,
+  type Pas,
 } from './combat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeLancement, type JeuOuvert } from './partie';
@@ -159,6 +160,9 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
     char: { M: 4, ...CHAR, B: 12 }, traits: [{ id: ARME, value: 7 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
   }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
+  poserLeDataset('carrieresAleatoires', (livre) => [...livre, {
+    id: COLONNE, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la fixture', source, die: { n: 1, sides: 1 }, entries: [],
+  }]);
   poserLeDataset('planDeBestiaire', (livre) => [...livre,
     { id: CLE_DE_RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
   poserLeDataset('species', (livre) => [...livre, {
@@ -234,15 +238,26 @@ describe('le combat joué en cadence manuel, par les gestes communs (#5209)', ()
     try {
       const { relever, pas } = releveDesPas(o);
       jouerLeResultat(o, o.lancement, null, relever);
+      /** Le tour et l'ordre du pas que chaque geste ajoute, et ceux de l'écran après lui. */
+      const tours: [Pas['combat.tour'], Pas['combat.ordre']][][] = [];
       for (let n = 0; n < 40 && !o.partie.etat().battle?.over; n++) {
         const jeu = jeuPresse(o);
         if (!jeu) break;
+        const avant = pas.length;
         jouerLeJeu(o, jeu, null, relever);
+        const ecran = zonesDeLEtat(o.partie.etat());
+        const ajoute = pas[pas.length - 1];
+        if (pas.length > avant) tours.push([[ajoute['combat.tour'], ajoute['combat.ordre']], [ecran['combat.tour'], ecran['combat.ordre']]]);
       }
+      expect(tours.length, 'témoin : des pas ajoutés en cours de combat').toBeGreaterThan(1);
+      expect(tours.map(([p]) => p), 'le tour et l’ordre de chaque pas ajouté sont ceux de l’écran').toEqual(tours.map(([, e]) => e));
       expect(pas.length, 'aucun pas relevé').toBeGreaterThan(1);
       expect(pas.flatMap((p) => p.journal).length, 'aucune entrée de journal relevée').toBeGreaterThan(0);
       expect(pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
       expect(new Set(pas.map((p) => p.round)).size, 'les pas ne passent aucun round').toBeGreaterThan(1);
+      const ids = pas.flatMap((p) => p['journal.lignes'].map((l) => l.id));
+      expect(ids.filter((id) => id.startsWith('journal/round/')).length, 'aucune ligne de round relevée').toBeGreaterThan(1);
+      expect(new Set(ids).size, 'deux lignes relevées sous un même id').toBe(ids.length);
     } finally {
       o.partie.fermer();
     }
@@ -344,6 +359,9 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
   poserLeDataset('traits', (livre) => [...livre,
     { id: ARME, type: 'traits', label: 'Arme de la fixture', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true }]);
   poserLeDataset('races', (livre) => [...livre, documentDeRaceDeTest(CLE_DE_RACE, source)]);
+  poserLeDataset('carrieresAleatoires', (livre) => [...livre, {
+    id: COLONNE, type: 'carrieres-aleatoires', kind: 'colonne', label: 'Colonne de la fixture', source, die: { n: 1, sides: 1 }, entries: [],
+  }]);
   poserLeDataset('planDeBestiaire', (livre) => [...livre,
     { id: CLE_DE_RACE, type: 'planDeBestiaire', label: 'Espèce de la fixture', omis: 'fixture', localisations: 'humanoide', source }]);
   poserLeDataset('species', (livre) => [...livre, {
