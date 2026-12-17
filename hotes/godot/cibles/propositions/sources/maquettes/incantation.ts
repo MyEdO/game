@@ -4,9 +4,9 @@
  * qu'elle impose, à tirer puis tirée (LDB 46 l.28, l.36-55), sur la cour (`../../combat-suite.md`, sections
  * `surincantation` à `incantation-imparfaite`).
  */
-import { apresLeDe, boutonsDuJet, COMBATTANTS, DIT, regler, RESERVES, reserves, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
+import { apresLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, regler, RESERVES, reserves, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
 import { bouton, choix, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EntreeDuJournal, EtatDeCombat, EtatDeLaFenetre, Fenetre, Testeur } from './maquette.ts';
+import type { Ecran, EntreeDuJournal, EtatDeCombat, EtatDeLaFenetre, Fenetre } from './maquette.ts';
 import type { Element } from '../../../../../../src/hote/elements.ts';
 
 /** L'état `nom` sur le tour d'Ilyanwe, dont le journal dit `journal`, la cour marquée de `marques`. */
@@ -29,24 +29,29 @@ const imparfaite = (nom: string, journal: EntreeDuJournal[], motif: string, resu
     'fenetre.gestes': [{ ...bouton('suite', geste, { type: 'jetValider', args: ['cascade'] }), focus: true }],
   }),
 });
-const LANGUE: Testeur = { role: 'testeur', qui: 'ilyanwe', test: 'Langue (Magick)', seuil: 85, jet: { des: [30, 4], dr: 5, reussite: true } };
+/** Fléchette lancée sur l'Orc, dont le journal dit `journal` ; le Relancer fermé, sa raison lue ; `fige`, le jet figé par
+ *  le Contre-sort qui lui a répondu. */
+const lancer = (nom: string, journal: EntreeDuJournal[], { fige = false } = {}): EtatDeLaFenetre => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal),
+  zones: zonesDeLaFenetre({
+    'fenetre.titre': [ligne('titre', 'Incantation')],
+    'fenetre.corps': [
+      ligne('sujet', 'Fléchette · Niveau d’incantation 0'), ligne('cible', 'Cible : Orc'),
+      jetTombe('jet', 'ilyanwe', 'Langue (Magick)', 85, [30, 4], '+5', true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
+      entite('autre/orc', COMBATTANTS.orc.nom, [portrait('orc'), ligne('comme', 'Cible du sort'), { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 14, max: 14, texte: '14 / 14' }]),
+      consequence('sort', 'Sort lancé', null, 'reussite', 'action/incanter'), ligne('issue', 'Ilyanwe la Voilée lance Fléchette sur Orc.'),
+    ],
+    'fenetre.gestes': boutonsDuJet(apresLeDe(RESERVES.ilyanwe, { fige }), 'incantation'),
+  }),
+  survol: 'jetRelancer@incantation',
+});
 const CRITIQUE = 'Ilyanwe la Voilée incante Fléchette : Critique (33) !';
 const EMBALLENT = 'Les Vents s’emballent autour d’Ilyanwe la Voilée.';
 
 export default {
   etats: [
-    incantation('incantation', [{ round: 1, commence: true }, DIT.gobelin, DIT.orc], {
-      titre: 'Incantation', heros: LANGUE,
-      centre: { role: 'issue', sorte: 'simple', sur: 'Fléchette · Niveau d’incantation 0', cible: 'orc', verdict: 'reussite', dr: 5, consequences: [{ genre: 'sort', cible: 'orc', ton: 'gain' }], phrase: 'Ilyanwe la Voilée lance Fléchette sur Orc.' },
-      autre: { role: 'vise', qui: 'orc', comme: 'Cible du sort' },
-      gestes: apresLeDe(RESERVES.ilyanwe, { survol: 'relancer' }), reserves: reserves(RESERVES.ilyanwe),
-    }),
-    incantation('incantation-apres-contre-sort', [DIT.orc, 'Ilyanwe la Voilée incante Fléchette.', 'Contre-sort de Chamane gobelin : raté.'], {
-      titre: 'Incantation', heros: LANGUE,
-      centre: { role: 'issue', sorte: 'simple', sur: 'Fléchette · Niveau d’incantation 0', cible: 'orc', verdict: 'reussite', dr: 5, consequences: [{ genre: 'sort', cible: 'orc', ton: 'gain' }], phrase: 'Ilyanwe la Voilée lance Fléchette sur Orc.' },
-      autre: { role: 'vise', qui: 'orc', comme: 'Cible du sort' },
-      gestes: apresLeDe(RESERVES.ilyanwe, { fige: true, survol: 'relancer' }), reserves: reserves(RESERVES.ilyanwe),
-    }),
+    lancer('incantation', [{ round: 1, commence: true }, DIT.gobelin, DIT.orc]),
+    lancer('incantation-apres-contre-sort', [DIT.orc, 'Ilyanwe la Voilée incante Fléchette.', 'Contre-sort de Chamane gobelin : raté.'], { fige: true }),
     {
       nom: 'surincantation', gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: ['cerne'] }, combattants: COMBATTANTS,
       combat: TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée incante Fléchette.']),

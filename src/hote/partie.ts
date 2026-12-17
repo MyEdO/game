@@ -183,9 +183,9 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  format du contenu de son projet, la succession d'un patron mort, s'il tient une réserve, la richesse de départ d'une compagnie
  *  ses profils de compagnie, chacun admis par `refusDuProfil` sous le catalogue de la partie, branché par sa création,
  *  et le réglage de son tour, admis par `refusDuReglageDuTour` sur la carte, les profils, le catalogue et les scènes de la partie : un profil ou un
- *  réglage refusé ferme la partie. Une partie neuve (aucune compagnie remise par `etat`) pose les compagnies de départ de
- *  sa carte (`poserLesCompagniesDeDepart`), chacune d'un profil que le jeu déclare (`refusDesCompagniesDeDepart`), sans
- *  quoi la partie se ferme. Une partie sans tour (`EtatDeJeu.tourDeCampagne`, celui d'une sauvegarde rouverte)
+ *  réglage refusé ferme la partie. Une partie neuve (aucune compagnie remise par `etat`) pose le départ de sa carte
+ *  (`poserLeDepart`) : le groupe au lieu de départ, et les compagnies de départ, chacune d'un profil que le jeu déclare
+ *  (`refusDesCompagniesDeDepart`), sans quoi la partie se ferme. Une partie sans tour (`EtatDeJeu.tourDeCampagne`, celui d'une sauvegarde rouverte)
  *  d'un jeu qui déclare un réglage s'ouvre au tour 1 (`premierTour`). Son catalogue est la bibliothèque sous les règles
  *  des entrées, sous leur cœur de règles, les modifications et le livre de la composition du jeu (`compositionDeLaPartie`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
@@ -226,7 +226,7 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
       partie.fermer();
       throw new ErreurDeGeste('validation', `compagnies de départ refusées : ${refus}`);
     }
-    partie.etat().poserLesCompagniesDeDepart();
+    partie.etat().poserLeDepart();
   }
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
 }

@@ -5,7 +5,7 @@
  * Recharger : LDB 62 ; pièce : LDB 13 l.106, MDG 09 l.44-46 ; cavalier ou monture : LDB 14 l.180 ; tir indirect :
  * AA 10 l.169, l.171.
  */
-import { COMBATTANTS, DIT, RESERVES, TOUR_DE_BERTA, TOUR_DE_L_ORC, TOUR_D_ILYANWE } from './dome.ts';
+import { choixSansDe, COMBATTANTS, DIT, fermer, RESERVES, TOUR_DE_BERTA, TOUR_DE_L_ORC, TOUR_D_ILYANWE, valeurDuChoix, valider } from './dome.ts';
 import { bouton, entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import { PROFIL_D_ILYANWE } from './fiche-du-heros.ts';
 import type { ActionDuTour, BarreDeLActif, Combat, Combattant, Ecran, FamilleDActions, FicheDeSort, Rapides } from './maquette.ts';
@@ -123,14 +123,18 @@ export default {
       offres: [{ id: 'poussee', libelle: 'Pousser', sur: 'piece' }],
     },
     {
-      nom: 'cible-montee', gabarit: 'fenetre-du-bas', cour: { etat: 'cible-montee' },
+      nom: 'cible-montee', gabarit: 'fenetreDeCombat', cour: { etat: 'cible-montee' },
       combattants: { ...COMBATTANTS, cheval: { nom: 'Cheval', buste: 'cheval', ennemi: true, blessures: 22, max: 22, etats: [] } },
       combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, SE_DEFEND]),
-      fenetre: {
-        titre: 'Combat monté', heros: { role: 'heros', qui: 'berta', mise: { arme: 'Épée' } },
-        centre: { role: 'choix', groupes: [{ cartes: [{ qui: 'gobelin', detail: ['Cavalier'], marque: { nom: 'au Test', valeur: -10 }, choisie: true }, { qui: 'cheval', detail: ['Monture'] }] }] },
-        gestes: [{ libelle: 'Cibler', principal: true }, { libelle: 'Annuler' }], reserves: [],
-      },
+      zones: zonesDeLaFenetre({
+        'fenetre.titre': [ligne('titre', 'Combat monté')],
+        'fenetre.corps': [entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), ligne('arme', 'Épée')])],
+        'fenetre.reglages': [choixSansDe('cibleDeMonture', 'cible', '', [
+          valeurDuChoix('cibleDeMonture', 'cible', 'gobelin', COMBATTANTS.gobelin.nom, ['Cavalier'], { qui: 'gobelin', marque: ['au Test', '−10'], presse: true }),
+          valeurDuChoix('cibleDeMonture', 'cible', 'cheval', 'Cheval', ['Monture'], { qui: 'cheval' }),
+        ])],
+        'fenetre.gestes': [valider('cibleDeMonture', 'Cibler'), fermer('cibleDeMonture', 'Annuler')],
+      }),
     },
     {
       nom: 'visee-de-siege', gabarit: 'fenetreDeCombat', cour: { etat: 'visee-de-siege' }, combattants: COMBATTANTS,

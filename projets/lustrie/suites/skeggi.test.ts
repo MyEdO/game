@@ -17,6 +17,7 @@ import {
 } from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
+import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contenu, partie } from '../skeggi';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -27,11 +28,12 @@ afterAll(() => o.partie.fermer());
 const monde = ({ data: { compagnies, tenants, tourDeCampagne, gameTime, faitsDuTour } }: SaveGame) => ({ compagnies, tenants, tourDeCampagne, gameTime, faitsDuTour });
 
 describe('la partie de Skeggi et Pahuax sur sa carte', () => {
-  it('s’ouvre sur la carte du paquet, sous le cœur 5e, pour un héros ; chaque compagnie de départ est posée à son lieu, ralliée à sa faction', () => {
+  it('s’ouvre sur la carte du paquet, sous le cœur 5e, pour un héros, le groupe à la Playa ; chaque compagnie de départ est posée à son lieu, ralliée à sa faction', () => {
     const s = o.partie.etat();
     expect(s.worldMap).toEqual(paquetDuJeu(contenu.campagnes[0]).worldMap);
     expect(sauver(o).coeur).toBe('5e');
     expect(s.tailleDuGroupe).toBe(1);
+    expect(positionDuGroupe(s), 'le groupe au départ de la carte (MyEdO/game#7148)').toEqual({ lieu: idDeLieuSchema.parse('playa') });
     const attendues = s.worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = s.compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);

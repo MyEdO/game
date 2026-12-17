@@ -15,11 +15,12 @@ export type CoteDuCamp = '' | 'droite' | 'cible';
 
 /** Qui occupe un camp de la fenêtre, quel que soit son rôle (testeur, cible, lanceur visé, interlocuteur, touché), aux
  *  places du camp (`PLACES_DU_CAMP`), en miroir à droite : son `portrait`, son identité (`nom`, la `ligne` de son rôle),
- *  la `rangee` sous l'identité (les dés, une jauge, une réplique), son `issue` ; `classe` : son rôle. */
-export const camp = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issue = '', classe = '' }: { cote?: CoteDuCamp; portrait: string; nom: string; ligne: string; rangee?: string; issue?: string; classe?: string }): string => {
+ *  la `rangee` sous l'identité (les dés, une jauge, une réplique), son `issue` ; `classe` : son rôle ; `attrs` : ceux qui
+ *  désignent l'élément qu'il montre. */
+export const camp = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issue = '', classe = '', attrs = '' }: { cote?: CoteDuCamp; portrait: string; nom: string; ligne: string; rangee?: string; issue?: string; classe?: string; attrs?: string }): string => {
   const ici = cote || 'gauche';
   return `
-  <div class="camp ${cote} ${classe}" data-primitive="camp">${auxPlaces('fenetre', {
+  <div class="camp ${cote} ${classe}"${attrs ? ` ${attrs}` : ''} data-primitive="camp">${auxPlaces('fenetre', {
     [`${ici}-portrait`]: portrait,
     [`${ici}-identite`]: `${nom({ texte: nomme })}${sousTitre({ texte: ligne, cle: 'Test' })}`,
     [`${ici}-des`]: rangee,
@@ -30,16 +31,16 @@ export const camp = ({ cote = '', portrait, nom: nomme, ligne, rangee = '', issu
 /** Le sens d'un jet tombé : sa couleur et l'état de son sceau. */
 export type SensDuJet = 'reussite' | 'echec' | 'critique';
 
-/** Le camp d'un testeur (`camp`) : la rangée de son `seuil` (la `bulle` de son survol ouverte), de ses deux `des` et du
- *  sceau `grand` de son `total` (vide avant le dé), l'état du sceau suivant le `sens` ; un dé qui se règle porte son −
- *  et son + dessous (`reglage`) ; son issue, une ligne de la couleur du `sens`, le `mot` du verdict (sur une marque d'or
+/** Le camp d'un testeur (`camp`) : la rangée de son `seuil`, de ses deux `des` et du
+ *  sceau `grand` de son `total` (vide avant le dé), l'état du sceau suivant le `sens` ; des dés qui se règlent portent
+ *  chacun son − et son + dessous (`reglages`, un par dé) ; son issue, une ligne de la couleur du `sens`, le `mot` du verdict (sur une marque d'or
  *  pour le critique) puis le `dr`. */
-export const campDuTesteur = ({ cote = '', portrait, nom: nomme, ligne, seuil, bulle = '', des = ['', ''], reglage, total = null, sens = 'echec', mot = '', dr = '' }: {
-  cote?: CoteDuCamp; portrait: string; nom: string; ligne: string; seuil: string; bulle?: string; des?: readonly string[]; reglage?: Reglage;
-  total?: string | null; sens?: SensDuJet; mot?: string; dr?: string;
+export const campDuTesteur = ({ cote = '', portrait, nom: nomme, ligne, seuil, des = ['', ''], reglages, total = null, sens = 'echec', mot = '', dr = '', attrs = '' }: {
+  cote?: CoteDuCamp; portrait: string; nom: string; ligne: string; seuil: string; des?: readonly string[]; reglages?: readonly Reglage[];
+  total?: string | null; sens?: SensDuJet; mot?: string; dr?: string; attrs?: string;
 }): string => camp({
-  cote, portrait, nom: nomme, ligne,
-  rangee: `<div class="des${reglage ? ' regles' : ''}" data-primitive="campDuTesteur"><span class="seuil">${seuil}${bulle}</span>${des.map((d) => (reglage ? `<div class="de-regle">${d10(d)}${moinsPlus('', reglage)}</div>` : d10(d))).join('')}${sceau(total ?? '', 'grand', { etat: total == null ? 'vide' : sens === 'echec' ? '' : sens })}</div>`,
+  cote, portrait, nom: nomme, ligne, attrs,
+  rangee: `<div class="des${reglages ? ' regles' : ''}" data-primitive="campDuTesteur"><span class="seuil">${seuil}</span>${des.map((d, k) => (reglages ? `<div class="de-regle">${d10(d)}${moinsPlus('', reglages[k])}</div>` : d10(d))).join('')}${sceau(total ?? '', 'grand', { etat: total == null ? 'vide' : sens === 'echec' ? '' : sens })}</div>`,
   issue: total == null ? '' : `<div class="issue ${sens}" data-primitive="campDuTesteur">${sens === 'critique' ? etiquette({ texte: mot, teinte: 'or' }) : `<b>${mot}</b>`} ${dr}</div>`,
 });
 
