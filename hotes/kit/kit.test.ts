@@ -24,6 +24,7 @@ import {
   mention,
   plierLesLignes,
   puce,
+  defilerAuBesoin,
   montrerLesCochees,
 } from './listes';
 import { fondDeCarton } from './ecran';
@@ -189,6 +190,14 @@ describe('les primitives du kit', () => {
     noms.forEach((n, k) => { n.style.lineHeight = '19px'; Object.defineProperty(n, 'offsetHeight', { value: k === 1 ? 19 : 38 }); });
     plierLesLignes(racine);
     expect(noms.map((n) => n.parentElement!.classList.contains('a-deux-lignes'))).toEqual([true, false, false]);
+  });
+
+  it('defilerAuBesoin fait défiler la liste au besoin qui dépasse sa hauteur, et laisse celle qui y tient', () => {
+    const racine = poser('<div class="defile-au-besoin"></div><div class="defile-au-besoin"></div>');
+    const listes = [...racine.querySelectorAll<HTMLElement>('.defile-au-besoin')];
+    listes.forEach((l, i) => Object.defineProperties(l, { clientHeight: { value: 100 }, scrollHeight: { value: [140, 100][i] } }));
+    defilerAuBesoin(racine);
+    expect(listes.map((l) => [l.classList.contains('defile'), l.dataset.defile])).toEqual([[true, 'liste'], [false, undefined]]);
   });
 
   it('montrerLesCochees amène au plus court la ligne cochée de chaque liste défilante en vue, à l’échelle de la scène ; une liste sans cochée ou qui la montre ne bouge pas', () => {

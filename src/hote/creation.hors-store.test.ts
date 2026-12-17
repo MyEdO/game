@@ -203,6 +203,10 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(possessions.some((p) => p.nombre > 1), 'un objet en nombre en est').toBe(true);
     expect(objets(bagage)).toEqual(possessions.map((p, k) => [`objet/${k}`, p.libelle, p.nombre > 1 ? `×${p.nombre}` : null, p.libelle]));
     expect(bagage.page!.elements.map((e) => (e as Puce & { page: Entite }).page.elements)).toEqual(possessions.map((p) => [{ type: 'icone', id: 'icone', icone: p.icone }]));
+    const iconesDotees = dotations.flatMap((p) => p.page!.elements.map((e) => [(e as Puce).libelle, (e as Puce & { page: Entite }).page.elements]));
+    const iconesDuBagage = possessions.filter((p) => iconesDotees.some(([libelle]) => libelle === p.libelle)).map((p) => [p.libelle, [{ type: 'icone', id: 'icone', icone: p.icone }]]);
+    expect(iconesDuBagage.some(([, [i]]) => (i as { icone: string }).icone !== 'objet/divers'), 'témoin : un objet doté a une icône propre').toBe(true);
+    expect(iconesDotees.filter(([libelle]) => iconesDuBagage.some(([l]) => l === libelle))).toEqual(iconesDuBagage);
   });
 
   it('les options : la méthode et son gain, le palier signé, le compteur nu', () => {

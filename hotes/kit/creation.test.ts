@@ -213,6 +213,14 @@ describe('la création d’un héros au gabarit du kit', () => {
       .toEqual([['presse', 'tire/0', 'false', true], ['presse', 'tire/1', 'false', null]]);
   });
 
+  it('les Talents sans Talent de carrière choisi ni rien de pressé : au détail, sous son ruban, ce que le joueur choisira (#7066)', () => {
+    const z = zones('skills.talents', [choix('talentDeCarriere', [bouton('talentDeCarriere/0', 'Infatigable', { page: entite('talent', 'Infatigable', []) })])]);
+    z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
+    const detail = poser(z).querySelector<HTMLElement>('#detail')!;
+    expect([detail.querySelector('.ruban')!.textContent, detail.querySelector('.glose')?.textContent, detail.querySelector('.titre'), detail.querySelector('.filigrane') !== null])
+      .toEqual(['Talent de carrière', 'Ce que vous choisirez se lit ici.', null, true]);
+  });
+
   it('un Talent de carrière refusé dit son refus au survol : en bulle sans aperçu, au pied de son aperçu à la place de sa source (#7066)', () => {
     installerLesSurvols((texte) => [document.createTextNode(texte)]);
     const [bulle, apercu] = ['.bulle-du-jeu', '.apercu-du-jeu'].map((c) => [...document.querySelectorAll<HTMLElement>(c)].pop()!);

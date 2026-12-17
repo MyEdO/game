@@ -524,7 +524,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
     : v.genre === 'variante' ? pageDeLaVariante(r.id, v, r.desc)
     : jet ? entite(r.id, libelle, [puce('de', formatDice(jet.de), jet.n.join(t('crea.vue.separateur')))])
     : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, v.jet)
-    : v.genre === 'dotations' ? entite(r.id, libelle, v.objets.map((o, k) => ({ ...puce(`objet/${k}`, o.libelle, null), apercu: apercuDuRenvoyable(o, cat), page: entite(`objet/${k}`, o.libelle, []) })))
+    : v.genre === 'dotations' ? entite(r.id, libelle, v.objets.map((o, k) => ({ ...puce(`objet/${k}`, o.libelle, null), apercu: apercuDuRenvoyable(o, cat), page: entite(`objet/${k}`, o.libelle, [{ type: 'icone', id: 'icone', icone: o.icone }]) })))
     : v.genre === 'bagage' ? pageDuBagage(libelle, v.objets, cat)
     : v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc, faits, cat)
     : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc, faits)

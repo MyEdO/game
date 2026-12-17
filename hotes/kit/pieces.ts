@@ -48,6 +48,8 @@ const SIGNATURE = '<svg width="120" height="34" viewBox="0 0 120 34" fill="none"
 
 /** L'ornement au pied d'une page du détail. */
 const FILIGRANE = '<svg class="filigrane" width="92" height="92" viewBox="0 0 100 100" fill="none" stroke="rgba(90,58,28,.45)" stroke-width="1"><circle cx="50" cy="30" r="22"/><circle cx="50" cy="70" r="22"/><circle cx="30" cy="50" r="22"/><circle cx="70" cy="50" r="22"/><path d="M50 38l12 12-12 12-12-12z"/></svg>';
+/** Le détail sans page : ce que le joueur choisira (`sansDetail`), au filigrane. */
+const SANS_DETAIL = () => `${glose({ texte: MOTS.sansDetail, variante: 'consigne' })}${FILIGRANE}`;
 
 /** Le texte d'une puce : sa valeur, sinon son libellé. */
 const texteDe = (p: Puce) => p.valeur ?? p.libelle;
@@ -389,14 +391,15 @@ export const DETAILS = {
   /** Un Talent, l'option choisie du pressé ou le pressé lui-même : son pictogramme au médaillon, son nom, la note de sa
    *  page ; ses faits (Maxi, tenu sur sa ligne, et Tests) sous le filet ; le choix ouvert avec lui (`avec` : les sorts qu'il inclut, son
    *  utilisation), ce qu'il en reste et chaque valeur en pastille, qui se joue ; sa description, au pied après ce choix,
-   *  le filigrane sans lui. */
+   *  le filigrane sans lui ; sans page, ce que le joueur choisira (`SANS_DETAIL`), comme l'entité. */
   talent: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec?: Element) => {
     const talent = valeursDe(pressee).find((b) => b.presse);
     const page = talent?.page ?? (pressee?.type === 'puce' ? pressee.page : undefined);
-    const faits = ['maxi', 'tests'].flatMap((id) => parId(page?.elements, 'puce', id) ?? []);
+    if (!page) return SANS_DETAIL();
+    const faits = ['maxi', 'tests'].flatMap((id) => parId(page.elements, 'puce', id) ?? []);
     const reparti = parId(pageDe(avec)?.elements, 'jauge', 'reste');
-    const textes = (page?.elements ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
-    return `${talent?.icone ? medaillon(d.icone(talent.icone), { taille: 'grand' }) : ''}${titre({ texte: esc(page?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page?.elements, 'ligne', 'note')?.texte ?? '') })}
+    const textes = page.elements.filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
+    return `${talent?.icone ? medaillon(d.icone(talent.icone), { taille: 'grand' }) : ''}${titre({ texte: esc(page.nom), cle: 'titre de page' })}${sousTitre({ texte: esc(parId(page.elements, 'ligne', 'note')?.texte ?? '') })}
         ${faits.length ? `${filet({ fondu: true, losange: true })}<div class="faits${faits[0].id === 'maxi' ? ' tenu' : ''}">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
         ${avec && 'libelle' in avec ? `${teteDeListe(rubrique({ texte: esc(avec.libelle) }), reparti ? reste(reparti, 'or') : '')}<div class="pills mineurs bulles-a-droite">${valeursDe(avec).map((b) => pastilleDe(b, 'pastille')).join('')}</div>` : ''}
         ${proseDeLaPage(textes, 'texte du talent', d, avec ? 'pied' : '')}${avec ? '' : FILIGRANE}`;
@@ -459,7 +462,7 @@ export const DETAILS = {
    *  par ligne. */
   entite: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote) => {
     const page = pageDe(pressee);
-    if (!page) return `${glose({ texte: MOTS.sansDetail, variante: 'consigne' })}${FILIGRANE}`;
+    if (!page) return SANS_DETAIL();
     const fond = page.elements.find((e): e is Fond => e.type === 'fond');
     const fait = (libelle: string, valeur: string, cle = '') => ligne({ libelle: esc(libelle), valeur, variante: 'empilee', cle });
     const comptes = page.elements.filter((e): e is Entite => e.type === 'entite')

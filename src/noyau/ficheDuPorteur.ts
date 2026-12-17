@@ -111,7 +111,7 @@ export const estEquipee = (p: Pick<PossessionDeLaFiche, 'etat'>): boolean => p.e
 
 /** L'icône de l'objet ou de l'arme `x` : celle de sa fiche, de sa forme (`formeResolue`, racine de `apparences.json`),
  *  de son Groupe (`groupeDeLArme`), à défaut `objet/divers`. Patron : `renduDeLArme` (`effetsDeLAppel.ts`). */
-const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
+export const iconeDeLObjet = (x: SourceDeForme & { subType?: string; weaponGroup?: string }, cat: Catalogue): string =>
   entreeDe('trappings', x.trappingId, cat)?.icon ?? entreeDe('apparences', formeResolue(x, cat), cat)?.icon
     ?? entreeDe('weaponGroups', groupeDeLArme(x, cat), cat)?.icon ?? 'objet/divers';
 

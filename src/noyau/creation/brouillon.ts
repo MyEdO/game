@@ -47,6 +47,7 @@ import {
 import { listeEt, pluriel, t } from '../../i18n';
 import {
   createHero,
+  resolveSpeciesTalents,
   resolveSpeciesTalentsDetail,
   type TalentDEspece,
   competencesDeCarriere,
@@ -701,25 +702,11 @@ export function withStarTalentSpec(d: CreatorDraft, k: number, spec: string): Cr
 }
 
 // ── 4) Compétences & Talents ──
-/** Talents d'espèce résolus (choix appliqués, tirages aléatoires FIGÉS par le seed), chacun avec le rang de son entrée
- *  (`TalentDEspece.entree`) — les TIRÉS AU D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé
- *  (`talentsRolled`, #393). */
-function talentsDEspeceResolus(d: CreatorDraft, cat: Catalogue): { sp: EspeceDuModele; talents: TalentDEspece[] } | undefined {
-  const sp = draftSpecies(d, cat);
-  return sp && { sp, talents: resolveSpeciesTalentsDetail(sp, d, cat) };
-}
-/** Les Talents d'espèce résolus (`talentsDEspeceResolus`). */
-export function resolvedSpeciesTalents(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
-  return talentsDEspeceResolus(d, cat)?.talents.map((t) => t.ref) ?? [];
-}
-
-/** Les Talents d'espèce acquis : ceux résolus (`talentsDEspeceResolus`) hors des entrées « A ou B » que le joueur n'a
- *  pas tranchées (`speciesTalentChoices`). LDB 05 l.484 */
+/** Les Talents d'espèce acquis (`resolveSpeciesTalents` : choix appliqués, tirages aléatoires FIGÉS par le seed) — les
+ *  TIRÉS AU D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé (`talentsRolled`, #393). LDB 05 l.484 */
 export function speciesTalentsAcquis(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
-  const r = talentsDEspeceResolus(d, cat);
-  if (!r) return [];
-  const ouverte = (i: number) => 'of' in r.sp.talents[i] && d.speciesTalentChoices[adresseDeCreation.especeTalent(i)] == null;
-  return r.talents.filter((t) => !ouverte(t.entree)).map((t) => t.ref);
+  const sp = draftSpecies(d, cat);
+  return sp ? resolveSpeciesTalents(sp, d, cat) : [];
 }
 
 /** Geste « Tirer aux dés » des Talents d'espèce aléatoires (LDB 05 l.484, table l.514) — tirages figés
@@ -791,7 +778,7 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
   return speciesTalentRandomDrawn(d, cat).filter((t) => t.utilisations.length > 0 && t.utilisationChoisie == null);
 }
 
-/** Probe : héros partiel (caracs + talents d'espèce + talent de carrière + effet du signe, dans l'ordre de
+/** Probe : héros partiel (caracs + talents d'espèce acquis (`speciesTalentsAcquis`) + talent de carrière + effet du signe, dans l'ordre de
  *  `createHero`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
  *  par `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les autres appelants
  *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
@@ -801,7 +788,7 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
   const add = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);
   };
-  for (const t of resolvedSpeciesTalents(d, cat)) add(t);
+  for (const t of speciesTalentsAcquis(d, cat)) add(t);
   if (withCareerTalent && d.careerTalent) add(d.careerTalent);
   const sp = draftSpecies(d, cat);
   if (d.star && sp) applyStarOps(d.star, characteristics, caracteristiquesDeLEspece(sp), (ref, k) => add(designer('talent', ref, d.specChoices[adresseDeCreation.signe(k)], undefined, undefined, cat)), cat);
