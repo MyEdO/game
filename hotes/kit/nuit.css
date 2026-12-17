@@ -26,9 +26,10 @@
 .halte-de-nuit .socle-compagnie > .fond { padding:5px 8px; }
 .halte-de-nuit .carte-du-soir .libelle-valeur.mesure { row-gap:1px; }
 .halte-de-nuit .carte-du-soir [data-element="liste"] { display:flex; align-items:center; gap:4px; }
-.halte-de-nuit .rang-heros .carte-du-soir { align-items:stretch; gap:1px; overflow:auto; }
-.halte-de-nuit .carte-du-soir > * { flex:none; }
-.halte-de-nuit .carte-du-soir .carte { width:100%; height:auto; }
+.halte-de-nuit .rang-heros .carte-du-soir { flex-flow:row wrap; align-content:flex-start; gap:1px 4px; overflow:auto; }
+.halte-de-nuit .carte-du-soir > * { flex:1 0 100%; min-width:0; }
+.halte-de-nuit .carte-du-soir > .etiquette { flex:1 1 auto; }
+.halte-de-nuit .carte-du-soir .carte { width:100%; height:auto; min-height:0; }
 .halte-de-nuit .carte-du-soir .carte > div { gap:8px; padding:2px 6px; }
 .halte-de-nuit .carte-du-soir .carte .portrait { width:48px; height:60px; }
 .halte-de-nuit .carte-du-soir .etiquette { max-width:100%; white-space:normal; height:auto; min-height:20px; }
@@ -47,7 +48,7 @@
   .halte-de-nuit .rang-heros .carte-du-soir { max-width:262px; }
 }
 .halte-de-nuit .moment-du-soir { color:var(--ivoire); font-size:17px; line-height:1.2; white-space:normal; }
-.halte-de-nuit .etape-de-nuit .trace-route { display:block; background:var(--parchemin); }
+.halte-de-nuit .etape-de-nuit .trace-route { display:block; height:88px; background:var(--parchemin); }
 .halte-de-nuit .etape-de-nuit .fond { min-height:0; overflow:auto; }
 .halte-de-nuit .table-de-jeu summary { font-size:17px; color:var(--or-eclat); padding:5px; border-bottom:1px solid var(--filet-or-vif); }
 .halte-de-nuit .table-de-jeu form,.halte-de-nuit .table-de-jeu [data-element="saisieObjet"] { display:grid; gap:7px; min-width:0; }
