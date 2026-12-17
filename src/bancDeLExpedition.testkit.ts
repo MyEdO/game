@@ -5,7 +5,7 @@
  * le héros détaché, la partie rouverte par sa sauvegarde.
  * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
-import { afterAll, beforeAll, expect } from 'vitest';
+import { afterAll, beforeAll, expect, onTestFinished } from 'vitest';
 import { poserLeDataset } from './data/datasetDeTest.testkit';
 import { BIBLIOTHEQUE } from './data/_racines-vivantes.generated';
 import type { FaitDuTour } from './engine/journal';
@@ -15,6 +15,10 @@ import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGr
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from './hote/geste';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
 import { draineCascade } from './noyau/cascade.testkit';
+import type { CascadeApplier } from './noyau/cascade';
+import type { Jeu } from './noyau/etat';
+import { avecLesTables } from './noyau/noyau.testkit';
+import { tablesDuJeu } from './noyau/tablesDuJeu';
 import { lancementDuProjet } from './noyau/lancementDeScenario';
 import { emptyNarratif } from './noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save';
@@ -44,8 +48,12 @@ const BATAILLE = {
 /** Pose, pour chaque test du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée
  *  profanée sans défense, la rangée ensevelie gardée par la défense, la fouille sans Test d'un jour, et la bibliothèque des
  *  factions de fixture, de la bataille de masse de fixture, et chaque liste du livre `livre` après les entrées vivantes de
- *  son document. MyEdO/game#7014 ; MyEdO/game#7015 ; MyEdO/game#7022 */
-export function poserLeBancDeLExpedition(livre: Readonly<Record<string, readonly unknown[]>> = {}, gardes = true): void {
+ *  son document, ses documents enfin passés à `changer`. MyEdO/game#7014 ; MyEdO/game#7015 ; MyEdO/game#7022 ;
+ *  MyEdO/game#7127 */
+export function poserLeBancDeLExpedition(
+  livre: Readonly<Record<string, readonly unknown[]>> = {},
+  { gardes = true, changer = (documents) => documents }: { gardes?: boolean; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
+): void {
   poserLaTableDesSites(gardes);
   poserLeDataset('citesTemples', (rangees) => rangees.map((r) => {
     if (r.id === RANGEES.profanee) return { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) };
@@ -57,7 +65,7 @@ export function poserLeBancDeLExpedition(livre: Readonly<Record<string, readonly
     bibliotheque = bibliothequeDeLHote();
     const documents: Record<string, unknown> = { ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE };
     for (const [fichier, ajout] of Object.entries(livre)) documents[fichier] = [...(BIBLIOTHEQUE[fichier] as readonly unknown[]), ...ajout];
-    remplacerLaBibliotheque(documents);
+    remplacerLaBibliotheque(changer(documents));
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }
@@ -120,3 +128,37 @@ export function rouverte(o: PartieAuGroupe, jeuOuvert: JeuOuvert, changer: (data
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
   return rouvrirLaSauvegarde(lue, jeuOuvert, () => {});
 }
+
+/** Une étape appliquée que relève `espionnerLesEtapes` : son genre, la minute du monde, son `meta`, son acteur et ses
+ *  participants, puis, après son application, les genres des faits du tour archivés, le nombre d'affaires en attente du
+ *  tour et ce qu'en relève `releve`. */
+export interface EtapeRelevee<R> {
+  kind: string;
+  minute: number;
+  meta: Readonly<Record<string, unknown>>;
+  actorId: string | undefined;
+  participants: readonly string[];
+  faits: readonly FaitDuTour['genre'][];
+  affaires: number;
+  releve: R;
+}
+
+/** Les étapes que la partie `o` applique d'ici la fin du test courant, relevées dans leur ordre par la table des appliers
+ *  du jeu (`avecLesTables`) ; `o` fermée à la fin du test, après la restauration des tables. MyEdO/game#7127 */
+export function espionnerLesEtapes<R = undefined>(o: PartieAuGroupe, releve: (s: Jeu) => R = () => undefined as R): EtapeRelevee<R>[] {
+  onTestFinished(() => o.partie.fermer());
+  const relevees: EtapeRelevee<R>[] = [];
+  const jeu = tablesDuJeu().appliers;
+  const espion = (kind: string, applier: CascadeApplier): CascadeApplier => (get, set, step, ...reste) => {
+    const sortie = applier(get, set, step, ...reste);
+    const s = get();
+    relevees.push({
+      kind, minute: s.gameTime, meta: { ...step.meta }, actorId: step.actorId, participants: (step.participants ?? []).map((p) => p.id),
+      faits: o.partie.etat().faitsDuTour.map(({ fait }) => fait.genre), affaires: s.tourDeCampagne?.rencontres.length ?? 0, releve: releve(s),
+    });
+    return sortie;
+  };
+  avecLesTables({ appliers: Object.fromEntries(Object.entries(jeu).map(([kind, applier]) => [kind, applier && espion(kind, applier)])) as typeof jeu });
+  return relevees;
+}
+

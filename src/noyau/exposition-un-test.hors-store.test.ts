@@ -324,7 +324,7 @@ const etapeSous = (temps: Weather, index = 0, season: StageContext['season'] = '
 /** La fin de l'Étape `stage` : le Test d'Exposition qu'elle monte, joué dans une séquence, chaque rangée au d100 `d100`.
  *  Rend la bande montée. EDOC 08 l.90 */
 function finDEtape(stage: StageContext, d100: number): CascadeStep[] {
-  const { bande, applique } = buildExposureSteps(get(), stage);
+  const { bande, applique } = buildExposureSteps(get(), 'groupe', stage);
   if (applique.length) get().ecrireAuJournal(applique);
   banc.setState({ pendingCascade: null });
   if (bande.length) openSequence(get, banc.setState, { title: fixtureText('Fin d’Étape'), icon: 'repos/froid', purpose: 'test', steps: bande });

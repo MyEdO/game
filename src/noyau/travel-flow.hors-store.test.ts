@@ -455,7 +455,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
       routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { [h.id]: { activityId: 'plein-air' } },
     } });
-    const steps = buildStageSteps(get, set, 'beau', 'ete', 0);
+    const steps = buildStageSteps(get, set, 'groupe', 'beau', 'ete', 0);
     const plan = garanti(get().travelPlan, 'r1', 'trajet');
     const stage = garanti(plan.stage, plan.routeId, 'étape');
     set({ travelPlan: { ...plan, stage: { ...stage, results: [{
@@ -743,7 +743,7 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
     const h1 = hero({ id: 'h1' });
     const h2 = hero({ id: 'h2' });
     set({ party: [h1, h2] });
-    const steps = buildWeatherResistanceSteps(get, 'neige', 0);
+    const steps = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0);
     expect(steps.length).toBe(1);
     const step = steps[0];
     expect(step.kind).toBe('resistanceALaMeteo');
@@ -760,15 +760,15 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
 
   it('Blizzard sans Test de traversée pour beau temps : aucune météo clémente ne produit de pas', () => {
     set({ party: [hero({ id: 'h1' })] });
-    expect(buildWeatherResistanceSteps(get, 'blizzard', 0).length).toBe(1); // Intermédiaire (+0)
-    expect(buildWeatherResistanceSteps(get, 'beau', 0).length).toBe(0);
-    expect(buildWeatherResistanceSteps(get, 'pluie', 0).length).toBe(0);
+    expect(buildWeatherResistanceSteps(get, 'groupe', 'blizzard', 0).length).toBe(1); // Intermédiaire (+0)
+    expect(buildWeatherResistanceSteps(get, 'groupe', 'beau', 0).length).toBe(0);
+    expect(buildWeatherResistanceSteps(get, 'groupe', 'pluie', 0).length).toBe(0);
   });
 
   it('échec du Test de Résistance (Neige) → Exténué APPLIQUÉ, ligne DÉRIVÉE (op condition) sur la rangée', () => {
     const h = hero({ id: 'h' });
     set({ party: [h], pendingCascade: null, journal: [] });
-    const steps = buildWeatherResistanceSteps(get, 'neige', 0);
+    const steps = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0);
     // Jet FORCÉ en échec (déterministe) : la rangée est prête → jetValider('cascade') commit → applier.
     steps[0].participants![0].result = { roll: 99, target: steps[0].participants![0].target, sl: drFixe(-4), success: verdictFixe(false) };
     set({ pendingCascade: cascadeDeTest(steps, { title: 'Traversée', icon: 'repos/froid' }) });
@@ -788,7 +788,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
       routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
-    const steps = buildStageSteps(get, set, 'pluie-diluvienne', 'ete', 0);
+    const steps = buildStageSteps(get, set, 'groupe', 'pluie-diluvienne', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const outPart = batch.participants!.find((p) => p.id === 'hOut')!;
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
@@ -807,7 +807,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
       routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
-    const batch = buildStageSteps(get, set, 'pluie-diluvienne', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
+    const batch = buildStageSteps(get, set, 'groupe', 'pluie-diluvienne', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     expect(batch.participants!.length).toBeGreaterThan(1);
     for (const part of batch.participants!) {
       const st = { base: part.base, target: part.target, mods: part.mods, difficulty: part.difficulty, clamped: part.clamped } as never;
