@@ -255,7 +255,7 @@ import {
   meneurDeboutDuMonde,
   meneurDuMonde,
   porteurParId,
-  porteursDuGroupe,
+  porteursDeLaCompagnie,
   rencontreEngagee,
 } from './monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
@@ -2048,10 +2048,14 @@ const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.
 const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
 
 /** Les cibles des ops `e`, le héros `heroId` pour `heros`, sinon celles du Flow (`cibles`, `EffectEnv.targets`) ; la
- *  compagnie se choisit explicitement pour un effet hors scène ; `porteurs`, hors rencontre, les porteurs du groupe
- *  (`porteursDuGroupe`). MyEdO/game#5251 ; Lustria 87 l.51 ; MyEdO/game#7105 */
+ *  compagnie se choisit explicitement pour un effet hors scène ; `porteurs`, les porteurs de la compagnie de la place du
+ *  héros `heroId` (`porteursDeLaCompagnie`), celle du groupe sans place. MyEdO/game#5251 ; Lustria 87 l.51 ;
+ *  MyEdO/game#7105 ; MyEdO/game#7127 */
 function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: EffectOp, heroId: string | undefined, cibles: EffectEnv['targets']): Combatant[] {
-  if (on === 'porteurs') return porteursDuGroupe(s).filter((c) => !c.dead);
+  if (on === 'porteurs') {
+    const place = heroId === undefined ? undefined : placeDuHeros(s, heroId);
+    return porteursDeLaCompagnie(s, place ? compagnieDeLaPlace(s, place) : s.compagnieDuGroupe).filter((c) => !c.dead);
+  }
   if (e.portee === undefined || s.battle) return cibles(on, heroId);
   const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
   if (on === 'groupe') return vivants;
@@ -3596,7 +3600,7 @@ export const TABLES = {
       const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
       const ctx: ContexteDuMonde = {
         rng: battleRng(),
-        referent: (op) => get().party.find((h) => heros.includes(h.id) && !h.dead) ?? referentDeScene(get(), porteeDeLOpDuMonde(op)),
+        referent: (op) => heros.flatMap((id) => porteurParId(get(), id) ?? []).find((h) => !h.dead) ?? referentDeScene(get(), porteeDeLOpDuMonde(op)),
         heros: () => heros, des, groupe: groupeDe(step),
         ...(label !== undefined ? { label } : {}),
         ...(source !== undefined ? { source } : {}),

@@ -292,7 +292,7 @@ describe('l’oubli d’une compagnie qui détient un grief (MyEdO/game#7022)', 
 });
 
 describe('l’oubli d’une compagnie en expédition (MyEdO/game#7022)', () => {
-  poserLeBancDeLExpedition({}, false);
+  poserLeBancDeLExpedition({}, { gardes: false });
 
   it('en expédition au-delà du délai, elle n’est pas oubliée ; elle l’est à la clôture qui suit sa rentrée, sans fait d’expédition', () => {
     const loin = { ...carteAuSite({ rangee: RANGEES.profanee }), routes: carteAuSite({ rangee: RANGEES.profanee }).routes.map((x) => ({ ...x, km: 40 })) };

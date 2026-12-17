@@ -11,6 +11,7 @@
 .commerce .compte :is(select,input), .commerce .negociants :is(select,input) { max-width:100%; }
 .commerce .etiquette { max-width:100%; white-space:normal; height:auto; min-height:22px; flex-wrap:wrap; }
 .commerce .rumeur { font-style:italic; }
+.commerce .place-cadre > .cadre.pan.rumeur > .fond { gap:4px; }
 .commerce .services [aria-pressed=true] { color:var(--trait-encre); }
 @media (max-width:899px) {
   .commerce .scene-fixe { display:flex; flex-direction:column; gap:12px; }
@@ -39,7 +40,8 @@
   .commerce :is(.services,.negociants,.compte) :is(.champ,form) { display:grid; grid-template-columns:minmax(0,1fr); width:auto; }
 }
 
-.commerce .etals { display:flex; flex-direction:column; gap:7px; overflow-y:auto; }
+/* les étals défilent sous leurs ferrures, qui débordent chaque cadre de 3 px (`cadres.css`) */
+.commerce .etals { display:flex; flex-direction:column; gap:7px; overflow-y:auto; padding:3px; }
 .commerce .etals > * { flex:none; }
 .commerce .etal .fond { padding:8px 14px; }
 .commerce .ouvrir-offre { appearance:none; padding:4px; background:none; border:none; width:100%; text-align:left; font:inherit; color:inherit; }
