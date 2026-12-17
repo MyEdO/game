@@ -104,7 +104,7 @@
   const testeur = (t, cote = '') => {
     const des = t.jet?.des ?? t.des;
     const faces = des ? des.map(String) : ['', ''];
-    const sens = t.jet?.critique ? 'critique' : t.jet?.reussite ? 'reussite' : 'echec';
+    const sens = t.jet?.reussite ? 'reussite' : 'echec';
     return Kit.campDuTesteur({
       cote, portrait: portraitDe(t.qui), nom: echapper(qui(t.qui).nom), ligne: `${t.poste ? `${echapper(t.poste)}${Kit.separateur()}` : ''}${echapper(t.test)}`, seuil: `≤ ${t.seuil ?? '?'}`,
       des: cote ? faces.reverse() : faces,
@@ -144,9 +144,8 @@
     const debut = PAR_PAGE * Math.floor(Math.max(0, g.cartes.findIndex((c) => c.choisie)) / PAR_PAGE), fin = Math.min(debut + PAR_PAGE, g.cartes.length);
     return `<div class="cartes liste paginee">${g.cartes.slice(debut, fin).map(carteDe).join('')}<span class="pas-a-pas page-de-liste">${Kit.picto(dessin('gauche'), 13, '#5a4530', 2)}<b class="rubrique">${debut + 1}-${fin} sur ${g.cartes.length}</b>${Kit.picto(dessin('droite'), 13, '#5a4530', 2)}</span></div>`;
   };
-  const enjeuDu = (e) => `<div class="enjeu">${Kit.rubrique({ texte: echapper(e.libelle) })}<table>${e.issues.map((i, k) => Kit.ligne({ libelle: echapper(i.issue), valeur: echapper(i.effet), variante: 'tabulaire', etat: k === e.tombee ? 'tombee' : '' })).join('')}</table></div>`;
   /* le mot générique de l'issue d'un jet tombé, du point de vue de celui qui agit (`../combat.md`, « À valider ») */
-  const MOT_DU_VERDICT = { reussite: 'Réussite', echec: 'Échec', critique: 'Critique' };
+  const MOT_DU_VERDICT = { reussite: 'Réussite', echec: 'Échec' };
   /* le pictogramme qui identifie chaque genre de conséquence ; un genre sans pictogramme écrit son nom et le signale
      (`../combat.md`, « À valider ») */
   const PICTO_DE_LA_CONSEQUENCE = { prix: 'pieces', retard: 'sablier' };
@@ -168,16 +167,12 @@
   const lotMarchande = (l) => `${echapper(l.nom)}${Kit.separateur()}${l.enc} Enc`;
   /* le centre de la fenêtre, et ce qu'il demande à sa mise en page (`combat/combat.css`, `combat-suite/suite.css`) */
   const CENTRES = {
-    /* un jet tombé : le panneau de droite suit la sorte du Test, l'autre camp quand la fenêtre le porte, sinon ce que le
-       Test décide */
-    issue: (c) => ({
-      ...Kit.verdict({
-        sous: `${echapper(c.sur)}${etat.titre?.jourDeVoyage ? `${Kit.separateur()}${jourDe(etat.titre.jourDeVoyage, etat.decor)}` : ''}`,
-        mot: MOT_DU_VERDICT[c.verdict], sens: c.verdict, consequences: Kit.consequences(c.consequences.map((x, k) => consequenceDe(x, k, c.survol))),
-        dr: `${c.drNet === undefined ? `DR ${Kit.avecSigne(c.dr)}` : `DR net ${Kit.avecSigne(c.drNet)}`}${c.cumul ? `${Kit.separateur()}${Kit.rangDePas({ pleins: c.cumul.dr, total: c.cumul.vise, taille: 'petit' })}<b data-texte="cumul">${c.cumul.dr} DR sur ${c.cumul.vise}</b>` : ''}`,
-        phrase: echapper(c.phrase),
-      }),
-      ...(c.enjeu ? { droite: enjeuDu(c.enjeu) } : {}),
+    /* un jet tombé : son verdict, l'autre camp à droite quand la fenêtre le porte */
+    issue: (c) => Kit.verdict({
+      sous: `${echapper(c.sur)}${jourDuVoyage()}`,
+      mot: MOT_DU_VERDICT[c.verdict], sens: c.verdict, consequences: Kit.consequences(c.consequences.map((x, k) => consequenceDe(x, k, c.survol))),
+      dr: c.drNet === undefined ? `DR ${Kit.avecSigne(c.dr)}` : `DR net ${Kit.avecSigne(c.drNet)}`,
+      phrase: echapper(c.phrase),
     }),
     choix: (c, f) => {
       /* une carte par emplacement, ce que le choix vise à la place du troisième ; au-delà, la liste paginée tient la
@@ -1329,8 +1324,6 @@
     ? { feuilles: ['combat/combat.css', 'combat-suite/suite.css', 'voyage/navale.css'], scripts: ['combat/socle.js', 'voyage/navale.js'], tracer: (e) => merDuCombat(e.cour) }
     : { feuilles: ['combat/combat.css', 'combat-suite/suite.css'], scripts: ['combat/socle.js', 'combat/cour.js'] };
   const GABARITS = {
-    /* 6. Fenêtre du bas, posée sur le combat ou, hors combat, seule sur la cour */
-    'fenetre-du-bas': { ...COUR, poser: (e) => [SYSTEME, ...(e.combat ? combat(e.combat) : []), fenetre(e.fenetre)] },
     /* 6. Fenêtre de combat du kit (`Kit.monterLeGabarit('fenetreDeCombat')`), posée sur le tour qui se joue ou, hors
        combat, seule sur la cour ; l'élément survolé en bulle ouverte (`survole`) */
     fenetreDeCombat: { ...COUR, poser: (e) => [SYSTEME, ...(e.combat ? combat(e.combat) : []), survole(Kit.monterLeGabarit('fenetreDeCombat', e.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDe }), e.survol, e.zones)] },

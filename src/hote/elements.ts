@@ -113,6 +113,8 @@ export interface Jet {
   dr: string | null;
   /** la réussite ou l'échec, Succès ou Échec Stupéfiant à son palier, ou ce que la table ou le dé lit. */
   verdict: string | null;
+  /** le Test tombé est critique (`DeDuTest.critique`) ; absent sinon. Le kit le rend, Godot non (`ChampDuKit`). */
+  critique?: ChampDuKit<true>;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
@@ -231,6 +233,8 @@ export interface Choix {
   icone?: string;
   /** ce qu'il règle, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle

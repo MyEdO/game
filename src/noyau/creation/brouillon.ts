@@ -701,11 +701,25 @@ export function withStarTalentSpec(d: CreatorDraft, k: number, spec: string): Cr
 }
 
 // ── 4) Compétences & Talents ──
-/** Talents d'espèce résolus (choix appliqués, tirages aléatoires FIGÉS par le seed) — les TIRÉS AU
- *  D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé (`talentsRolled`, #393). */
-export function resolvedSpeciesTalents(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+/** Talents d'espèce résolus (choix appliqués, tirages aléatoires FIGÉS par le seed), chacun avec le rang de son entrée
+ *  (`TalentDEspece.entree`) — les TIRÉS AU D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé
+ *  (`talentsRolled`, #393). */
+function talentsDEspeceResolus(d: CreatorDraft, cat: Catalogue): { sp: EspeceDuModele; talents: TalentDEspece[] } | undefined {
   const sp = draftSpecies(d, cat);
-  return sp ? resolveSpeciesTalentsDetail(sp, d, cat).map((t) => t.ref) : [];
+  return sp && { sp, talents: resolveSpeciesTalentsDetail(sp, d, cat) };
+}
+/** Les Talents d'espèce résolus (`talentsDEspeceResolus`). */
+export function resolvedSpeciesTalents(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  return talentsDEspeceResolus(d, cat)?.talents.map((t) => t.ref) ?? [];
+}
+
+/** Les Talents d'espèce acquis : ceux résolus (`talentsDEspeceResolus`) hors des entrées « A ou B » que le joueur n'a
+ *  pas tranchées (`speciesTalentChoices`). LDB 05 l.484 */
+export function speciesTalentsAcquis(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  const r = talentsDEspeceResolus(d, cat);
+  if (!r) return [];
+  const ouverte = (i: number) => 'of' in r.sp.talents[i] && d.speciesTalentChoices[adresseDeCreation.especeTalent(i)] == null;
+  return r.talents.filter((t) => !ouverte(t.entree)).map((t) => t.ref);
 }
 
 /** Geste « Tirer aux dés » des Talents d'espèce aléatoires (LDB 05 l.484, table l.514) — tirages figés

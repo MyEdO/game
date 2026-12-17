@@ -726,7 +726,8 @@ export interface CastResult extends CibleMesuree {
   sl: DR;
   /** DR du Test d'incantation avant la résolution du Contre-sort (LDB 46 l.156). */
   slPropre?: number;
-  /** Incantation Critique (double réussi). */
+  /** Double réussi au Test de lancement, d'un Sort comme d'une Prière ; l'Incantation Critique se lit par
+   *  `incantationCritique`. LDB 46 l.26-32 */
   isCritical: boolean;
   /** Maladresse (double raté) → Incantation Imparfaite / Colère des dieux. */
   isFumble: boolean;
@@ -1069,6 +1070,11 @@ export interface CounterspellOutcome {
  *  ailleurs (`LDB 40`). */
 export function isDispellableSpell(spell: SpellLike): boolean {
   return !castInfoIsPrayer(spell);
+}
+
+/** Le jet `res` du lancement de `sort` est-il une Incantation Critique ? Jamais pour une Prière. LDB 40 l.13 ; LDB 46 l.26-32 */
+export function incantationCritique(res: Pick<CastResult, 'isCritical'>, sort: SpellLike): boolean {
+  return res.isCritical && !castInfoIsPrayer(sort);
 }
 
 /** Le Test du Contre-sort et sa Difficulté. LDB 46 l.156 */

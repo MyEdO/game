@@ -58,8 +58,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let postes = false;
   let marin = '';
   let selection: { membre?: string; service?: string } = {};
-  // La fiche montrée, l'id de son porteur et la section pressée, que le clic de son onglet change.
-  let fiche: { vue: Vue; porteur: string; pressee: string } | undefined;
+  // La fiche montrée, l'id de son porteur, la section pressée, que le clic de son onglet change, et si une chose y est ouverte.
+  let fiche: { vue: Vue; porteur: string; pressee: string; ouverte: boolean } | undefined;
+  // Ce qui joue un geste de la page, branché par `brancher`.
+  let jouer: ((jeu: Jeu) => void) | undefined;
   // Le parcours montré, son étape ouverte et l'élément pressé, que le clic d'un élément qui se presse change.
   let parcours: { vue: Vue; etape: string; pressee: string } | undefined;
   // Le Compendium montré, ce que la page en tient (l'Index ouvert, l'onglet de renvois, la facette dépliée) et l'id de l'entrée lue.
@@ -71,7 +73,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (section && fiche) {
       ev.stopPropagation();
       fiche.pressee = section.dataset.k ?? '';
-      afficher(fiche.vue);
+      // Le volet suit l'onglet : la chose ouverte se referme, et sa vue redessine la fiche.
+      if (fiche.ouverte && jouer) jouer({ fiche: { porteur: fiche.porteur } });
+      else afficher(fiche.vue);
       return;
     }
     const local = codex && (ev.target as Element).closest<HTMLElement>('[data-piece$="-du-compendium"] :is([data-a="index"], [data-a="renvois"], [data-a="facettes"], [data-a="lettre"])');
@@ -163,7 +167,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     negoce = undefined;
     const zones = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
     const porteur = zones?.['fiche.porteur'][0]?.id;
-    fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '' } : undefined;
+    fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '', ouverte: zones['fiche.objet'].length > 0 } : undefined;
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
     parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
     const lue = zones?.['compendium.liste']?.[0]?.valeurs.find((b) => b.presse)?.id ?? '';
@@ -272,5 +276,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (membre) actions.membre(membre.dataset.id!);
     });
   };
-  return { afficher, combat, cadence, ecouter, brancher: (jouer: (jeu: Jeu) => void) => brancherLesElements(racine, jouer) };
+  return {
+    afficher, combat, cadence, ecouter,
+    brancher: (j: (jeu: Jeu) => void) => {
+      jouer = j;
+      brancherLesElements(racine, j);
+    },
+  };
 }

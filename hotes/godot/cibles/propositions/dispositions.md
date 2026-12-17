@@ -404,7 +404,6 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 
 | Type (`M`) | `role` proposé | Reconnu aujourd'hui par |
 |---|---|---|
-| `EtatDeCombat` :386 | `'fenetre'` | `gabarit` |
 | `TourDeCombat` :483 | `'tour'` | `gabarit` |
 | `IssueDuCombat` :505 | `'issue'` | `gabarit` |
 | `EtatDEdition` :516 | `'edition'` | `gabarit` |

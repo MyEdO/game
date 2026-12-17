@@ -902,6 +902,7 @@ export const fr = {
   'ecran.progression.autresNiveaux': 'Autres niveaux',
   'ecran.progression.changer': 'Changer de carrière : {classe}',
   'ecran.progression.apprendre': 'Apprendre',
+  'ecran.progression.apprendreLeNiveau': 'Apprendre le niveau {niveau}',
   'ecran.progression.offertes': 'À apprendre',
   'ecran.progression.augmentations': 'Augmentations',
   'ecran.progression.augmenter': 'Augmenter',

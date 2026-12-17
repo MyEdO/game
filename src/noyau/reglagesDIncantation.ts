@@ -12,7 +12,7 @@ import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { castInfoIsPrayer } from '../engine/magic';
+import { castInfoIsPrayer, incantationCritique } from '../engine/magic';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
@@ -94,7 +94,7 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const ops = spellEffectOps(sort.effects);
   const offert = {
     // LDB 46 l.26-32
-    effetCritique: () => !!jet?.isCritical && !castInfoIsPrayer(sort),
+    effetCritique: () => !!jet && incantationCritique(jet, sort),
     // LDB 47
     formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
