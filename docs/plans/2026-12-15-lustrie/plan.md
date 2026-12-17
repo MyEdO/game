@@ -172,8 +172,8 @@ l'identique dans le nouveau projet.
   la partie de campagne (lot 0.5). Après A, `projets/lustrie` porte donc deux machineries de temps : le cycle
   d'interludes de la colonie et le tour de campagne de la tranche, contre M1 (« un seul calendrier, continu »). Cette
   dette a son ticket, T21 : « la colonie de Lustrie passe à la partie de campagne », débloqué par 0.3, porté au jalon 2.
-- La ligne `COUCHES` de A1 déclare `pions`. Le jalon 0 se joue dans l'hôte Godot (vision, jalon 0) : le lot 0.14
-  ajoute l'affichage `godot` à la ligne, comme `projets/jeu-de-role` (`couches.mjs:159-160`).
+- La ligne `COUCHES` de A1 déclare `pions`. Le jalon 0 se joue dans l'hôte 2D (vision, jalon 0 ; laurent, 2026-12-17, verbatim : « On reste sur l hôte 2D » (courrier sur #7024 et #7025)) :
+  la ligne garde son seul affichage `pions`, le lot 0.14 n'y ajoute pas `godot`.
 
 ## 3. Jalon 0 — « la tranche », en lots
 
@@ -728,21 +728,21 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
 
 ### 0.14 — La tranche jouée (L)
 
-- **But** : la dernière ligne du critère, d'abord à l'hôte texte, puis dans l'hôte Godot.
+- **But** : la dernière ligne du critère, d'abord à l'hôte texte, puis dans l'hôte 2D (`pions`).
 - **Existe** : l'hôte texte et ses parties rejouées (`hotes/texte/*.jsonl`, `hotes/texte/coeur.hors-store.test.ts`) ;
-  le pont Godot sur un contenu ; le carnet à l'écran ; les étalons (`.claude/rules/ecrans-godot.md`).
+  la page de colonie de l'hôte 2D (`projets/lustrie/page.ts`) ; le carnet à l'écran ; les gabarits du kit commun (`hotes/kit`).
 - **Construit** : (a) une partie rejouée à l'hôte texte, `projets/lustrie/recette/aventurier.jsonl` : débarquer à la
   Playa, prendre un contrat au tableau de la tour d'Eriksson, partir avec une compagnie (0.6b), rentrer, lire au
-  carnet l'étape d'Ambition franchie ; (b) l'entrée Godot du projet (`projets/lustrie/godot.ts`, affichage `godot` à
-  sa ligne de `COUCHES`) et les deux écrans, carnet et tableau d'annonces, sur leurs maquettes validées.
-- **Tests** : `projets/lustrie/suites/joueur.test.ts` (rejoue le JSONL, même journal) ; planches et étalons des deux
-  écrans (`npm run godot:etalons`).
+  carnet l'étape d'Ambition franchie ; (b) les deux écrans, carnet et tableau d'annonces, dans l'hôte 2D (`pions`), montés par les gabarits
+  du kit commun sur leurs maquettes validées ; la ligne `COUCHES` du projet garde son seul affichage `pions`.
+- **Tests** : `projets/lustrie/suites/joueur.test.ts` (rejoue le JSONL, même journal) ; tests DOM des deux écrans de l'hôte 2D
+  et passe des maquettes (`npm run godot:maquettes`).
 - **Dépendances** : bloqué par 0.6b, 0.9, 0.10, 0.12, 0.15 ; (b) est **bloqué par T20** (les deux maquettes : aucune
   maquette de tableau d'annonces n'est dans `validees.json` ; `carnet-carnet` ne porte ni contrat ni Ambition). (a) ne
   l'attend pas.
 - **Ticket** : T16, à ouvrir ; T20 pour les maquettes.
 - **Ce que l'annonce peut dire** : le critère dit « voit sur son carnet », un attendu qui se juge à l'écran. Après
-  (a), l'annonce dit « mesuré et joué en texte, écran Godot en attente de T20 », jamais « fini » ; le jalon et T16
+  (a), l'annonce dit « mesuré et joué en texte, écran de l'hôte 2D en attente de T20 », jamais « fini » ; le jalon et T16
   restent ouverts jusqu'à (b) (fiche `user-doctrine-fini-sans-reste`).
 - **Valeurs** : aucune règle ; la maquette se valide sur carte.
 
@@ -949,7 +949,7 @@ qu'on desserre pour passer est un défaut : le relevé des vingt graines est joi
 - **Le profil de compagnie change de forme deux fois** (0.6a à 0.9b y ajoutent des poids, 0.10b les surcharge par l'étape en cours) pendant
   que #5595 en redessine la forme. Parade : les quatre lots portent « Prérequis partagé avec #5595 », et le design de
   0.6a se fait contre son design arrêté.
-- **Maquettes** : la partie Godot de 0.14 attend T20 ; le jalon ne se dit pas fini sans elle.
+- **Maquettes** : la partie écran de 0.14 attend T20 ; le jalon ne se dit pas fini sans elle.
 - **Doublon avec Ubersreik et Chroniques** : même forme de paquet, mêmes lots `N` ; un lot `N` qui ne sert que Lustrie
   est un défaut de son design.
 - **Huit symboles sont réaudités au début de leur lot**, faute de troisième ronde (en-tête ; section 8, lignes 37 à
@@ -972,7 +972,7 @@ Deux décisions. Ni la vision, ni le dépôt, ni les livres ne les tranchent.
 - Rumeurs datées, carte objet et connaissance par compagnie : la vision les met dans la tranche (l.919). Lots 0.15 et
   0.16.
 - L'état de la puissance et sa réponse : la vision les met dans la tranche (l.917). Lot 0.8.
-- Annoncer le jalon sans l'écran Godot : le critère dit « voit sur son carnet ». Le lot 0.14 fixe ce que l'annonce
+- Annoncer le jalon sans l'écran de l'hôte 2D : le critère dit « voit sur son carnet ». Le lot 0.14 fixe ce que l'annonce
   peut dire.
 - Le nom : la vision nomme le théâtre « Lustrie » (partie III, partie IV). Le projet, son label et son épique le
   prennent.
@@ -1015,7 +1015,7 @@ Labels : `N` = `projet:noyau` + `type:système` (comme #6500, #6501, #5274) ; `L
 | T14 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire | `<E>` | `L` | Lot 0.12. Places, annonces écrites, Ambitions de Lustria 81 l.17-79 ; la carte de l'Éclaireur par `etablir-cartes` ; sonde de création d'un Défricheur en 5e collée. Bloqué par T7, T10, T11, T17, T19. En relation avec #5358, #6581. |
 | T15 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule | #5580 | `N`, `domaine:campagne` | Lot 0.13. Oubli réglé au projet, jugé à la clôture du tour ; exemptions : place, contrat porté ou posé, grief, détaché employé, expédition ; nom gardé par le fait archivé. Bloqué par T4, T7, #6501, T11. |
 | T18 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu | #5580 | `N`, `domaine:campagne` | Lot 0.15. Brouillard par compagnie ; rumeur de prix à porteur ; la carte révèle les lieux de son sujet à qui la porte, avec sa date ; l'auteur d'une prise poursuivi. Ouvert : #7023 ; rumeurs de site au jalon 1, #7128. Bloqué par T4, T8, #6501, T22 ; en relation avec #6581. |
-| T16 | Lustrie : la tranche jouée à l'hôte texte, puis dans Godot (carnet, tableau d'annonces) | `<E>` | `L` | Lot 0.14. Partie rejouée `aventurier.jsonl` ; entrée Godot et deux écrans. Bloqué par T10, T12, T14, T17, T18 ; **la part Godot est bloquée par T20**. |
+| T16 | Lustrie : la tranche jouée à l'hôte texte, puis dans l'hôte 2D (carnet, tableau d'annonces) | `<E>` | `L` | Lot 0.14. Partie rejouée `aventurier.jsonl` ; deux écrans dans l'hôte 2D. Bloqué par T10, T12, T14, T17, T18 ; **la part écran est bloquée par T20**. |
 | T20 | Maquettes : le tableau d'annonces, et le carnet qui montre contrats et Ambition | `<E>` | `domaine:UX`, `domaine:primitives-UI` | Deux maquettes à valider sur carte par le fil de la maquette commune. Constat : `validees.json` n'a que `carnet-carnet`, sans contrat ni Ambition. **Débloque T16 (b).** |
 | T21 | Lustrie : la colonie passe à la partie de campagne (un seul calendrier) | `<E>` | `L`, `domaine:campagne` | Dette de A : après la séparation, le projet porte le cycle d'interludes de la colonie et le tour de la tranche, contre M1. Bloqué par T5 ; porté au jalon 2. |
 
@@ -1221,6 +1221,6 @@ ronde 2 a confirmée.
 | T14 | #7021 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire |
 | T15 | #7022 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule |
 | T18 | #7023 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu |
-| T16 | #7024 | Lustrie : la tranche jouée à l'hôte texte, puis dans Godot (carnet, tableau d'annonces) |
+| T16 | #7024 | Lustrie : la tranche jouée à l'hôte texte, puis dans l'hôte 2D (carnet, tableau d'annonces) |
 | T20 | #7025 | Maquettes : le tableau d'annonces, et le carnet qui montre contrats et Ambition |
 | T21 | #7026 | Lustrie : la colonie passe à la partie de campagne (un seul calendrier) |

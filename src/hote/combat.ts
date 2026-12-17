@@ -207,9 +207,8 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
 }
 
 /** Le relevé d'un combat sur `o` : `relever` verse chaque résultat reçu au relevé des pas (`releveDesPas`) et retient
- *  l'état de chaque combattant de la bataille à ce relevé, recloné à chaque bataille remplacée (`memoByDeps`) ; `issue`
- *  rend l'`IssueDuCombat` de la rencontre arrêtée `rencontre`, ses pas relevés jusque-là, le groupe tel qu'il est parti
- *  en impasse. */
+ *  les combattants de la bataille à ce relevé ; `issue` rend l'`IssueDuCombat` de la rencontre arrêtée `rencontre`, ses
+ *  pas relevés jusque-là, l'état de ces combattants cloné à l'issue, le groupe tel qu'il est parti en impasse. */
 export function releveDuCombat(o: PartieAuGroupe): {
   relever: (resultat: ResultatDeLAppel) => void;
   pas: Pas[];
@@ -218,18 +217,18 @@ export function releveDuCombat(o: PartieAuGroupe): {
   const groupe = structuredClone(o.partie.etat().party);
   const { relever, pas } = releveDesPas(o);
   let combattants: Combatant[] = [];
-  const clone = memoByDeps<Combatant[]>();
   function issue(r: RencontreClose): IssueDuCombat & RencontreClose;
   function issue(r: IssueDeRencontre): IssueDuCombat;
   function issue(r: IssueDeRencontre): IssueDuCombat {
-    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants };
-    return { ...r, pas, combattants };
+    const etat = structuredClone(combattants);
+    if (r.issue === 'impasse') return { issue: r.issue, pas, groupe, auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants: etat };
+    return { ...r, pas, combattants: etat };
   }
   return {
     relever: (res) => {
       relever(res);
       const b = o.partie.etat().battle;
-      if (b) combattants = clone([b], () => structuredClone(b.combatants));
+      if (b) combattants = b.combatants;
     },
     pas,
     issue,

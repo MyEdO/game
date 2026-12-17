@@ -99,7 +99,7 @@ import { fireClockTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
-import { compagnieAuMonde, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
+import { compagnieAuMonde, compagnieParId, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { couvreSaNote, lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
 import { payFromGroup } from './bourseFlow';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
@@ -468,7 +468,8 @@ function maladiesEtConvalescence(
  *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302), la note de chaque repas et de chaque
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
- *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585) ; celui d'une compagnie autre que celle du
+ *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585), le groupe engagé compris sous un tour
+ *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; celui d'une compagnie autre que celle du
  *  groupe y campe, les Tests du camp joués d'office dans l'itération de l'aube, après sa nuit (`etapesDuCamp`, MyEdO/game#5803, MyEdO/game#6112). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un réserviste hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
@@ -515,7 +516,12 @@ export function runDailyUpkeep(
     const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat)] as const));
     return { membre, services };
   });
-  const aUneNuit = servicesDeLaReserve.some(({ membre, services }) => (!membre.heros.dead && idsAuMonde.has(membre.heros.id))
+  // Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15 ; LDB 18 l.296 ; MyEdO/game#7163
+  const groupeDortAuMonde = !!etat.tourDeCampagne
+    && compagnieAuMonde(etat, garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe'));
+  const nuitDuGroupe = etat.lastNightDay;
+  const aUneNuit = (groupeDortAuMonde && party.some((h) => !h.dead))
+    || servicesDeLaReserve.some(({ membre, services }) => (!membre.heros.dead && idsAuMonde.has(membre.heros.id))
     || [...services.values()].some((service) => service.couchage !== null));
   const minuteDAube = aUneNuit ? dawnMinute(cat) : null;
   const jourDeLaDerniereAube = minuteDAube === null ? today - 1 : dayIndex(gameTime - minuteDAube);
@@ -576,6 +582,8 @@ export function runDailyUpkeep(
     lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, 0, true)), actorId: h.id });
     return false;
   };
+  let nuitsManquees = 0;
+  let derniereNuitDuGroupe = nuitDuGroupe;
   for (let d = Math.min(last, derniereAube) + 1; d <= today; d++) {
     if (d > last) {
       const minuit = d * MINUTES_PER_DAY;
@@ -685,6 +693,17 @@ export function runDailyUpkeep(
       lines.push(...lignesDEntretien(nuitDuDormeur(heros, differe(get, set, heros, d, opts.onDeferTest, cat), cat), heros.id));
       dormeurs.push(heros);
     }
+    if (groupeDortAuMonde && d > nuitDuGroupe) {
+      if (party.some((membre) => inBattleId(etat.battle, membre.id))) nuitsManquees++;
+      else {
+        for (const h of party) {
+          if (h.dead) continue;
+          lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(get, set, h, d, opts.onDeferTest, cat), cat), h.id));
+          dormeurs.push(h);
+        }
+        derniereNuitDuGroupe = d;
+      }
+    }
     lines.push(...fireClockTriggers(get, 'onWake', { rng }, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesQuiCampent) {
@@ -695,7 +714,7 @@ export function runDailyUpkeep(
   }
   // LDB 16 l.92
   if (regle('voyage-privation-de-sommeil', cat) === true) {
-    const missed = Math.max(0, today - Math.max(last, get().lastNightDay));
+    const missed = groupeDortAuMonde ? nuitsManquees : Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
@@ -752,6 +771,7 @@ export function runDailyUpkeep(
   set({
     ...(entretienDu ? { lastUpkeepDay: today, party: [...party] } : {}),
     derniereAubeDeLaReserve: aubeTraitee,
+    ...(derniereNuitDuGroupe > nuitDuGroupe ? { lastNightDay: derniereNuitDuGroupe } : {}),
     compagnies: compagnies.map((compagnie) => (compagnie.reserve.some((m) => m.sejoursPasses && servicesParMembre.has(m.heros.id)) ? {
       ...compagnie,
       reserve: compagnie.reserve.map((membre) => {
