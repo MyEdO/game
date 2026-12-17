@@ -10,7 +10,6 @@
 .tableau-colonie .gestes .plaque > div { min-height:32px; white-space:normal; }
 .tableau-colonie > .cadre > .fond > .rang { flex-wrap:wrap; row-gap:6px; }
 .tableau-colonie > .cadre > .fond > .rang > .qui { flex:1 1 150px; }
-.tableau-colonie .rang :is(.nom-propre, .sous-titre) { white-space:normal; }
 .tableau-colonie [role=alert] { color:var(--ivoire); }
 @media (max-width: 820px) {
   .paysage-colonie { grid-template-columns:minmax(0,1fr); gap:34px; }
