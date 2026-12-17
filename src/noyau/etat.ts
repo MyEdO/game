@@ -567,8 +567,10 @@ export interface Compagnie {
    *  (`EtatDeJeu.faitsDuTour`), et `visitee` une fois sa visite finie, posée à son départ (`revelerEtPartir`), marquée par la
    *  visite (`visiterLeSite`), retirée à sa rentrée (`arriverALaMinute`) ou à sa dissolution ; le grief qui l'a levée
    *  (`grief`, l'uid de l'objet), posé par sa levée (`leverLesReponses`), retiré par l'ordre de l'IA quand le grief s'éteint
-   *  ou que l'objet disparaît (`donnerLesOrdresDeLIA`). MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501 */
-  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string } };
+   *  ou que l'objet disparaît (`donnerLesOrdresDeLIA`) ; la minute de jeu depuis laquelle elle ne tient rien
+   *  (`libreDepuis`), posée à la clôture du tour qui la trouve sans tenue, retirée à celle qui la trouve tenant
+   *  (`daterLesCompagniesLibres`). MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7022 */
+  readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string }; libreDepuis?: number };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
    *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par `payerLeTravail` ; `depuis` : la première
    *  semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail` ; `paie` : ce que chaque membre payé dans la
