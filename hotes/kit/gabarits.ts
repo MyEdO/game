@@ -205,7 +205,7 @@ function dessinerLaPlace(els: readonly Element[], d: DessinsDeLHote): string {
 const placeDuGabarit = (p: PlaceDuGabarit, els: readonly Element[], d: DessinsDeLHote): string => {
   const corps = els.length
     ? els.every((e) => e.type === 'ligne' || e.type === 'bouton') ? dessinerLaPlace(els, d) : defile(dessinerLaPlace(els, d), { liste: true })
-    : p.vide ? glose({ texte: esc(p.vide) }) : '';
+    : p.vide ? glose({ texte: esc(p.vide), variante: 'vide' }) : '';
   return `<div class="${p.classe ?? ''}">${p.rubrique ? rubrique({ texte: esc(p.rubrique) }) : ''}${corps}</div>`;
 };
 

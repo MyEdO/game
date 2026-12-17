@@ -16,7 +16,7 @@ import {
 } from './kit';
 import { clouer } from './marques';
 import { issue } from './pages';
-import { releve } from './textes';
+import { glose, releve } from './textes';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
 export type Rect = [number, number, number, number];
@@ -238,7 +238,7 @@ interface Socle { cartes: string[]; consigne?: string; vide?: string }
 function socleAuPied({ cartes, consigne, vide }: Socle): string {
   const rangee = cartes.length
     ? `<div class="rang-heros${cartes.length > 4 ? ' serre' : ''}" style="--n:${Math.min(6, Math.max(4, cartes.length))}">${cartes.join('')}</div>`
-    : `<p class="glose courante vide">${esc(vide ?? '')}</p>`;
+    : glose({ texte: esc(vide ?? ''), variante: 'vide' });
   return cadreA(CADRES.socle, rangee, { fond: '', classe: `socle-compagnie${consigne ? ' a-choisir' : ''}`, ruban: consigne ? esc(consigne) : '' });
 }
 

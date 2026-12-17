@@ -54,16 +54,13 @@
   .interlude .retour { position: static; margin: 0 16px; }
   .interlude [data-zone="fenetre.gestes"] { order: 1; }
   .interlude .de-titre .n { font-size: clamp(18px, 6vw, 26px); }
-  .interlude .coins-de-l-ecran { position: static; height: auto !important; margin: 0 16px 12px; }
 }
 .interlude .ville .fond:has(.enseignes-colonie) { overflow:auto; background:var(--chene-nuit); }
 .interlude .ville .vue-cotiere { flex:none; }
 .enseignes-colonie { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px 4px; }
 .interlude .enseignes-colonie .enseigne { position:static; transform:none; }
 .interlude .enseignes-colonie .enseigne::after { display:none; }
-@media (max-width:899px) {
-  .interlude .ville:has(.enseignes-colonie) { height:auto !important; }
-}
+.interlude .ville:has(.enseignes-colonie) { height:auto !important; max-height:calc(100% - 200px); }
 
 /* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
 :is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }

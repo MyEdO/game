@@ -48,6 +48,7 @@
   .place-cadre > .cadre > .fond { overflow: visible; }
   .socle-compagnie .rang-heros { grid-auto-columns: 78%; }
   .scene-fixe > .croix { position: fixed; right: 16px; top: 12px; z-index: 3; }
+  .scene-fixe > .coins-de-l-ecran { position: static; width: auto !important; height: auto !important; flex-direction: row; margin: 0 16px 12px; }
 }
 .socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
 .socle-compagnie.a-choisir > .ruban { font-size: 17px; }
