@@ -84,11 +84,12 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const pressee = explicite ?? (detail.presse ? undefined : ouverts[0]);
   const elementsDe = (x: PlaceDuParcours) => (x.suite ? elementsDeLaPlace({ ...x, rang: undefined }, lues).slice(x.rang) : elementsDeLaPlace(x, lues));
   const placees = Object.values(disposition.choix).filter((x) => x.ids && !x.lit).flatMap(elementsDe);
-  const duDetail = elementsDeLaPlace({ zone: p.zones.corps, ids: [...detail.ids, ...Object.values(detail.avec ?? {})] }, lues);
+  const ouvertsAvec = elementsDeLaPlace({ zone: p.zones.corps, ids: Object.values(detail.avec ?? {}) }, lues);
+  const duDetail = [...elementsDeLaPlace({ zone: p.zones.corps, ids: detail.ids }, lues), ...ouvertsAvec];
   const places = Object.entries(disposition.choix);
   const restes = places.some(([, x]) => !x.ids) ? [] : zone('corps').filter((e) => !placees.includes(e) && !duDetail.includes(e) && !p.gains.includes(e.id));
   const contenus = Object.fromEntries(places.map(([nom, x], k) => {
-    const els = x.ids ? elementsDe(x) : zone('corps').filter((e) => !placees.includes(e));
+    const els = x.ids ? elementsDe(x) : zone('corps').filter((e) => !placees.includes(e) && !ouvertsAvec.includes(e));
     const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, x, d, pressee?.id, ouvrir?.page)}` : '';
     return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${dessinerLesElements(restes, d)}</div>` : piece];
   }));

@@ -292,10 +292,10 @@ const termeDesBlessures = ({ n, bonus }: FaitsDuProfil['blessures']['termes'][nu
 };
 
 /** Les faits du profil `f` en puces : les Blessures et leur formule à la Taille du héros (`fait/blessures`), les
- *  réserves regagnées et celles qui portent leur base (`fait/reserves`), par leurs libellés (`RESERVES`). */
+ *  réserves regagnées et celles qui portent leur base (`fait/reserves`), par leurs libellés (`RESERVES`) joints d'une virgule. */
 function pucesDuProfil(f: FaitsDuProfil, cat: Catalogue): Puce[] {
   const somme = f.blessures.termes.map((x) => termeDesBlessures(x, cat)).join(t('crea.vue.plus'));
-  const reserves = (cle: 'champ' | 'base') => listeEt(f.reserves.map((r) => t(RESERVES[r[cle]].libelle)));
+  const reserves = (cle: 'champ' | 'base') => f.reserves.map((r) => t(RESERVES[r[cle]].libelle)).join(', ');
   return [
     puce('fait/blessures', t('ecran.jauge.blessures'), f.blessures.facteur > 1 ? t('crea.vue.sommeParFacteur', { somme, facteur: f.blessures.facteur }) : somme),
     puce('fait/reserves', reserves('champ'), reserves('base')),
