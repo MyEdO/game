@@ -873,7 +873,7 @@
     const [prises, autres, fermees] = [i.lieu.activites.filter((a) => a.prise), i.lieu.activites.filter((a) => !a.prise && !a.refus), i.lieu.activites.filter((a) => a.refus)];
     return [
       Kit.cartouche({ icone: dessin('ville'), nom: echapper(i.ville.nom), sous: echapper(i.ville.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
-      Kit.cadre(colonneAuxPlaces('colonne-gauche', { tete: `${Kit.titre({ texte: 'Activités restantes' })}${Kit.sousTitre({ texte: 'Une par semaine, trois au plus' })}`,
+      Kit.cadre(colonneAuxPlaces('colonne-gauche', { liste: true, tete: `${Kit.titre({ texte: 'Activités restantes' })}${Kit.sousTitre({ texte: 'Une par semaine, trois au plus' })}`,
         corps: i.restantes.map((r) => Kit.rang({ portrait: portraitDuBuste(r.qui, { taille: 'petit', choisi: r.qui === choisi }), nom: nomDe(r.qui), cle: `rang ${nomDe(r.qui)}`, gothique: 'moyen', sous: `Événement${Kit.separateur()}${echapper(r.evenement)}`, fin: `<div class="r">${pips(r.activites)}</div>` })).join('') }), { fond: 'bois', ruban: 'L’interlude', attrs: pose('interlude', { piece: 'colonne-gauche' }) }),
       `<div id="avis" data-piece="note">${Kit.sceau(dessin('pieces'))}<span class="ombre" data-texte="avis">${echapper(i.avis)}</span></div>`,
       Kit.cadre(`${Kit.planDeVille()}${i.lieux.map(lieuSurLaCarte).join('')}`, { fond: 'parchemin', attrs: pose('carte', { piece: 'carte-de-la-ville' }) }),
