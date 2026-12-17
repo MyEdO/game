@@ -517,7 +517,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
   }
   /** Joue une Étape, chaque cartographe à DR 1 ; rend ce que son bilan applique. */
   function etape(): EntreeDuJournal[] {
-    const steps = buildStageSteps(g, banc.setState, 'beau', 'ete', 0);
+    const steps = buildStageSteps(g, banc.setState, 'groupe', 'beau', 'ete', 0);
     const batch = garanti(steps.find((s) => s.kind === 'etapePosteEnBande'), 'etapePosteEnBande', 'bande des postes');
     for (const part of batch.participants ?? []) part.result = { roll: 30, target: part.target, sl: drFixe(1), success: verdictFixe(true) };
     applierDe('etapePosteEnBande')!(g, banc.setState, batch, undefined, { steps: [batch], index: 0 });
@@ -535,7 +535,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
     cartographes(false);
     etape();
     expect(etape()).toEqual([{ ...activite, cumul: 4 }]);
-    const fini = buildStageSteps(g, banc.setState, 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteFini');
+    const fini = buildStageSteps(g, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteFini');
     expect(fini.map((s) => s.outcome?.map((l) => l.entree))).toEqual([[{ ...activite, cumul: 4 }], [{ ...activite, cumul: 4 }]]);
   });
 });

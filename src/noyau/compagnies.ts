@@ -60,6 +60,23 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
   return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
 }
 
+/** Les voyageurs d'un trajet : le groupe, ou une compagnie du tour de campagne. */
+export type VoyageursDuTrajet = 'groupe' | { compagnie: IdDeCompagnie };
+
+/** Les membres logés de `c` (`MembreDeLaReserve.lieu`) qui le restent quand elle part : aucun pour une compagnie pilotée,
+ *  dont le départ clôt chaque logement (`quitterLeLogement`, `tourDeCampagne.ts`). MyEdO/game#5906, MyEdO/game#7127 */
+export const logesQuiRestent = (c: Compagnie): ReadonlySet<string> =>
+  new Set(c.pilotage ? [] : c.reserve.flatMap((m) => (m.lieu ? [m.heros.id] : [])));
+
+/** L'effectif des `voyageurs` : le groupe (`party`), ou l'effectif de la compagnie (`effectifDeLaCompagnie`) sans ses
+ *  membres logés qui restent à leur lieu (`logesQuiRestent`). MyEdO/game#7127 */
+export function effectifDesVoyageurs(s: EtatDesCompagnies, voyageurs: VoyageursDuTrajet): Combatant[] {
+  if (voyageurs === 'groupe') return s.party;
+  const c = compagnieParId(s, voyageurs.compagnie);
+  const loges = c ? logesQuiRestent(c) : new Set<string>();
+  return effectifDeLaCompagnie(s, voyageurs.compagnie).filter((h) => !loges.has(h.id));
+}
+
 /** Les membres debout de la compagnie `id` : son effectif (`effectifDeLaCompagnie`) sans ceux qui sont hors de combat
  *  (`isOutOfAction`), morts compris, sous le catalogue de `s`. Ceux par qui la compagnie agit sur la carte : rencontres,
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
@@ -209,17 +226,19 @@ export function compagnieDeLaPossession(s: Pick<Jeu, 'party' | 'compagnies' | 'c
   return place && compagnieDeLaPlace(s, place);
 }
 
-/** La possession `p`, intacte, est-elle là où est le groupe ? Avec la compagnie du groupe (`compagnieDeLaPossession`), au
- *  lieu courant (`positionDuGroupe`), ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence d'une
- *  possession auprès du groupe : gestes de possession (`refusDAcces`) et bêtes hors rencontre (`betesHorsRencontre`).
- *  #6144 */
-export function possessionLaOuEstLeGroupe(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, vus: ReadonlySet<string> = new Set()): boolean {
+/** La possession `p`, intacte, est-elle là où est la compagnie `compagnie`, par défaut celle du groupe ? Avec elle
+ *  (`compagnieDeLaPossession`), à sa position, ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence
+ *  d'une possession auprès d'une compagnie : gestes de possession (`refusDAcces`) et bêtes hors rencontre
+ *  (`betesHorsRencontre`). #6144 ; MyEdO/game#7127 */
+export function possessionLaOuEstLeGroupe(
+  s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe, vus: ReadonlySet<string> = new Set(),
+): boolean {
   if (p.destroyed || vus.has(p.uid)) return false;
   const l = p.location;
-  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === s.compagnieDuGroupe;
-  if (l.kind === 'au-lieu') return l.ref.lieu === positionDuGroupe(s)?.lieu;
+  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === compagnie;
+  if (l.kind === 'au-lieu') return l.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu;
   const hote = s.possessions.find((h) => h.uid === l.hostUid);
-  return !!hote && possessionLaOuEstLeGroupe(s, hote, new Set([...vus, p.uid]));
+  return !!hote && possessionLaOuEstLeGroupe(s, hote, compagnie, new Set([...vus, p.uid]));
 }
 
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la

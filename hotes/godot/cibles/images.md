@@ -1,6 +1,6 @@
 # Images cibles et propositions de maquettes (#3935)
 
-Images d'intention des écrans sans maquette validée, une par état, sous `propositions/<famille>/<état>.jpg`, le compte rendu détaillé de chaque famille dans `propositions/<famille>.md` (vue
+États d'intention des écrans sans maquette validée, chacun rendu de sa source par `propositions/sources/rendre.mjs` (aucune image figée sous `propositions/`), le compte rendu détaillé de chaque famille dans `propositions/<famille>.md` (vue
 `bureau`). Une proposition n'est pas une cible : elle le devient quand l'utilisateur la valide, son image entre alors
 dans `maquettes/` et `maquettes.json`. Les choix qu'aucune cible écrite ne tranchait sont listés avec l'état.
 Dessinées depuis les cibles écrites (`ecrites/`) et les images de `maquettes/`, jamais depuis un écran existant
@@ -250,17 +250,19 @@ Aucune cible écrite. Le contenu vient de `src/hote/salon.ts`, `src/hote/coop/sa
 
 ## Sources des propositions
 
-Chaque proposition a sa source HTML, CSS et JS sous `propositions/sources/<famille>/`, polices communes, celles du
-kit commun `hotes/kit/polices/` (OFL). Une image se refait depuis sa source, jamais à la main :
-`node propositions/sources/rendre.mjs <chemin absolu du .html> <sortie.png> [échelle]`, sous Playwright, dépendance de
+Chaque état est une donnée de son écran `propositions/sources/maquettes/<écran>.ts`, dessinée par `sources/rendu.html`
+avec les feuilles et scripts de sa famille sous `propositions/sources/<famille>/`, polices communes, celles du
+kit commun `hotes/kit/polices/` (OFL). Une image se rend depuis sa source, jamais à la main ni figée au dépôt :
+`node propositions/sources/rendre.mjs <écran> <sortie.png> --format <format> [--etat <état>]` (toute la passe :
+`npm run godot:maquettes`), sous Playwright, dépendance de
 développement du dépôt, dans le Chromium épinglé des planches (`EPINGLE`, `lancerLeNavigateurEpingle` de `scripts/recette/navigateur.mjs`),
-que pose `npx playwright install chromium` (vue 1707 × 780, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : une page lie par chemin relatif le socle
-qu'elle prolonge, et une pièce neuve s'ajoute à ce socle plutôt que dans une page. Deux socles : le commun
+que pose `npx playwright install chromium` (vue du format choisi, `FORMATS` de `rendre.mjs`, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : `rendu.js` charge le socle
+que la famille d'un écran prolonge, et une pièce neuve s'ajoute à ce socle plutôt qu'à un écran. Deux socles : le commun
 (`lieux-et-nuit/commun.css`, `commun.js`, `bustes.js`), que lient `heros`, `exploration-et-recit`, `voyage`,
-`commerce` et les écrans hors champ de `combat-suite` ; celui du combat (`combat/combat.css`, `socle.js`), que lient
+`commerce`, `accueil-et-systeme` et les écrans hors champ de `combat-suite` ; celui du combat (`combat/combat.css`, `socle.js`), que lient
 `combat-suite` et le combat naval de `voyage`. `accueil-et-systeme`, que prolonge `outils`, garde sa propre feuille
 commune. Deux socles de gestes se posent sur les trois, et aucune famille n'en recopie une pièce. Le kit
-(`gestes.css`, `gestes.js`, que toute page charge avant son socle ; `gestes.css` importe la tête du kit commun,
+(`gestes.css`, `gestes.js`, que `rendu.html` charge avant tout socle ; `gestes.css` importe la tête du kit commun,
 `hotes/kit/jetons.css`) : la définition unique de chaque pièce d'interface,
 cotes et signatures dans `propositions/kit.md`, chacune posée à chaque taille et dans chaque état sur la planche
 (`sources/kit/planche-*.html`). Le jet

@@ -191,7 +191,7 @@ describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto('a'), carto('b')], worldMap: { routes: [{ id: 'r' }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { a: { activityId: 'etablir-cartes' }, b: { activityId: 'etablir-cartes' } }, extendedProgress: 1 } as never });
-    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
+    const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const [a, b] = ['a', 'b'].map((id) => batch.participants!.find((p) => p.id === id)!);
     a.result = { roll: 90, target: a.target!, sl: drFixe(-1), success: verdictFixe(false) };
@@ -207,7 +207,7 @@ describe('Cartographie à deux (EDOC 8 l.161) : la progression suit l’ordre du
       skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({ party: [carto], worldMap: { routes: [{ id: 'r' }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { c: { activityId: 'etablir-cartes' } }, extendedProgress: 0 } as never });
-    const bande = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
+    const bande = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     banc.setState({ pendingCascade: cascadeDeTest([bande]) });
     expect(jetsEnVue(banc.getState())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
   });

@@ -33,7 +33,7 @@ import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis, trajetsDepuis } from './carteEn
 import { TRAVEL_DEFAULTS } from '../engine/travel';
 import { placeById } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { recitEnVue } from './recitEnVue';
 import { donneeDe, texteDe } from '../engine/journal.testkit';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
@@ -903,9 +903,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     const fond = banc.getState().catalogue;
     banc.recomposer(catalogueDeTest({
       ...livreDe(fond), regles: { ...fond.composition.regles, 'voyage-allures': true },
-      'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
-      'montures.json': [...fond['montures.json'], ...LIVRE_DE_LA_BETE['montures.json']!],
-      'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+      ...livreAugmente(fond, LIVRE_DE_LA_BETE),
     }));
     const h = hero();
     setup(map(), [h], [

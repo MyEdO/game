@@ -51,6 +51,7 @@ import {
   effectifDeLaCompagnie,
   estUnLieuDeSaFaction,
   herosDeLaReserve,
+  logesQuiRestent,
   membresDebout,
   videeParLaMort,
   type EtatDesCompagnies,
@@ -69,7 +70,19 @@ import {
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
-import { baseHoursPerDay, devisDeTrajet, maxHoursPerDay, refusDuTrajet, type DevisDeTrajet } from './travelFlow';
+import {
+  baseHoursPerDay,
+  compterLesEtapesSansJet,
+  declareArrivalDiseases,
+  devisDeTrajet,
+  etapesDuJour,
+  maxHoursPerDay,
+  refusDuTrajet,
+  seuilDEtape,
+  travelArrivalCare,
+  type DevisDeTrajet,
+} from './travelFlow';
+import { etatInitialDEtape, marcheursDe, trajetDEtape, type EtatDEtape } from './voyageursDuTrajet';
 import { applyTravelFatigue, travelModeLabels, type TravelMode } from '../engine/travel';
 import { toBrass, type Money } from '../engine/money';
 import { libelleDuTeste, monoStep, openSequence } from './rollSeam';
@@ -79,7 +92,7 @@ import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { applyEffects, comptePorteursDeSuite, confierLaSuite, nePeutPasDifferer } from './combatEffects';
+import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, nePeutPasDifferer } from './combatEffects';
 import { jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
@@ -110,7 +123,8 @@ import type { Ambition } from '../data/schemas/defs-scenes/narratif';
  *  plan § 3.17, § 3.18 */
 export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
 
-/** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu) : son mode (`mode`,
+/** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
+ *  Étapes sous la règle `voyage-etapes` (`EtatDEtape`, MyEdO/game#7127) : son mode (`mode`,
  *  plan § 3.18), sa minute de départ
  *  (`depart`), ses heures de marche pour la route entière (`heures`) et ses heures de route par jour (`H`), lues au devis
  *  du départ, et la minute d'où ses croisements restent à confronter (`aConfronterDepuis`) : son départ, ou la minute de
@@ -118,7 +132,7 @@ export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: I
  *  nombre de ses tranches de marche jugées (`tranchesJugees`, plan § 3.17) ; le rang de son fait `depart`
  *  (`faitDuDepart`, `EtatDeJeu.faitsDuTour`), origine de son arrivée (MyEdO/game#7008) ; sa position reste
  *  `Compagnie.position`, `null` en route. */
-export interface TrajetDuTour { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number }
+export interface TrajetDuTour extends EtatDEtape { route: IdDeRoute; mode: TravelMode; depuis: RefDeLieu; vers: RefDeLieu; depart: number; heures: number; H: number; arrivee: number; aConfronterDepuis: number; tranchesJugees: number; faitDuDepart: number }
 
 /** Où se tient une rencontre du tour : à un lieu, ou sur une route (plan § 3.13). */
 export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
@@ -740,7 +754,7 @@ function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): 
 
 /** La fatigue de marche du trajet de la compagnie `id` : chaque tranche non jugée qui finit dans la fenêtre du tour et au
  *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
- *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche, debout (`membresDebout`), la Fatigue d'Encombrement
+ *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche (`marcheursDe`), la Fatigue d'Encombrement
  *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
  *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle. Le trajet porte ensuite `tranchesJugees` au rang
  *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; CRB 085 l.51 ; plan § 3.17 */
@@ -751,7 +765,7 @@ function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const base = baseHoursPerDay(s.worldMap);
   for (const { heures } of tranches) {
     const { catalogue } = get();
-    const membres = membresDebout(get(), id);
+    const membres = marcheursDe(get(), { compagnie: id });
     if (heures >= base - 1e-9) {
       const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue));
       set(touchActors(get()));
@@ -781,15 +795,56 @@ function croisementsEntre(s: Jeu, ids: readonly IdDeCompagnie[]): number[] {
   }));
 }
 
+/** La minute où le trajet de la compagnie `id` au tour de `s` passe le seuil de sa prochaine Étape (`seuilDEtape`) : la
+ *  première où ses km faits (`partFaite`) le passent, de la minute de marche de ce seuil (`minuteDeMarche`) ; aucune sans
+ *  Étape à venir avant son arrivée. PUR. EDOC 08 l.9 ; MyEdO/game#7127 */
+function minuteDeLEtapeSuivante(s: Jeu, id: IdDeCompagnie): number[] {
+  const tr = s.tourDeCampagne!.trajets[id];
+  const trajet = trajetDEtape(s, { compagnie: id });
+  const ouvertes = trajet?.etapesOuvertes ?? 0;
+  if (!tr || !trajet || trajet.etapes === undefined || ouvertes === 0 || ouvertes >= trajet.etapes) return [];
+  const seuil = seuilDEtape(trajet, ouvertes);
+  let m = tr.depart + minuteDeMarche((seuil / trajet.km) * tr.heures, tr.H);
+  while (m < tr.arrivee && !(seuil < partFaite(tr, m) * trajet.km)) m++;
+  return m < tr.arrivee ? [m] : [];
+}
+
 /** La minute du prochain pas du tour de `s` : la plus proche fin de tranche à pied non jugée (`tranchesAJuger`),
- *  arrivée d'un trajet ou croisement à confronter (`croisementsEntre`) strictement après `gameTime`, toutes compagnies
- *  confondues, sinon la fin du tour. PUR. plan § 3.13, § 3.17 ; MyEdO/game#6083 */
+ *  arrivée d'un trajet, croisement à confronter (`croisementsEntre`) ou seuil d'Étape (`minuteDeLEtapeSuivante`)
+ *  strictement après `gameTime`, toutes compagnies confondues, sinon la fin du tour. PUR. plan § 3.13, § 3.17 ;
+ *  MyEdO/game#6083 ; MyEdO/game#7127 */
 function minuteDuProchainPas(s: Jeu): number {
   const fin = finDuTour(s);
   const apres = (m: number) => m > s.gameTime;
   const arrivees = Object.values(s.tourDeCampagne!.trajets).flatMap((tr) => (tr && apres(tr.arrivee) ? [tr.arrivee] : []));
   const croisements = croisementsEntre(s, s.compagnies.map((c) => c.id)).filter(apres);
-  return Math.min(fin, ...arrivees, ...croisements, ...s.compagnies.flatMap(({ id }) => tranchesAJuger(s, id, s.gameTime, fin).map((x) => x.fin)));
+  const etapes = s.compagnies.flatMap(({ id }) => minuteDeLEtapeSuivante(s, id)).filter(apres);
+  return Math.min(fin, ...arrivees, ...croisements, ...etapes, ...s.compagnies.flatMap(({ id }) => tranchesAJuger(s, id, s.gameTime, fin).map((x) => x.fin)));
+}
+
+/** La séquence ouverte et pendante de `s` : au slot, ou parquée. */
+const sequenceEnAttente = (s: Jeu): boolean => !!s.pendingCascade || s.suspendedCascades.length > 0;
+
+/** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
+ *  `etapesDuJour` : jouées au monde par sa chaîne quand la compagnie du groupe ou un siège tient le trajet
+ *  (`rencontreAuxDesDuMonde`), sinon comptées sans jet (`compterLesEtapesSansJet`). Rend `true` quand la séquence d'une
+ *  Étape attend ; rien quand une séquence attend déjà. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 */
+function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
+  for (const { id } of get().compagnies) {
+    if (sequenceEnAttente(get())) return false;
+    const tr = get().tourDeCampagne!.trajets[id];
+    const trajet = trajetDEtape(get(), { compagnie: id });
+    if (!tr || !trajet || trajet.etapes === undefined || tr.arrivee <= get().gameTime) continue;
+    const voyageurs = { compagnie: id };
+    const kmFin = partFaite(tr, get().gameTime) * trajet.km;
+    if (rencontreAuxDesDuMonde(get(), [id])) {
+      compterLesEtapesSansJet(get, set, voyageurs, kmFin);
+      continue;
+    }
+    openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, voyageurs, kmFin) });
+    if (sequenceEnAttente(get())) return true;
+  }
+  return false;
 }
 
 /** Les rencontres en chemin du tour de `s` à sa minute (`gameTime`), route par route dans l'ordre de `worldMap.routes` :
@@ -841,11 +896,14 @@ function journaliserLesMorts(get: Get, avant: ReadonlySet<string>): void {
   }
 }
 
-/** La compagnie pilotée `id` quitte son lieu : chaque membre logé clôt son séjour (`installerLeReserviste`). MyEdO/game#5906 */
+/** La compagnie `id` quitte son lieu : chaque membre logé qui ne le reste pas (`logesQuiRestent`) clôt son séjour
+ *  (`installerLeReserviste`). MyEdO/game#5906 */
 function quitterLeLogement(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(get(), id);
-  if (!c?.pilotage) return;
-  installerLeReserviste(get, set, c.reserve.filter((m) => m.lieu).map((m) => m.heros.id), undefined, 'toutes');
+  if (!c) return;
+  const restent = logesQuiRestent(c);
+  const partent = c.reserve.filter((m) => m.lieu && !restent.has(m.heros.id)).map((m) => m.heros.id);
+  if (partent.length) installerLeReserviste(get, set, partent, undefined, 'toutes');
 }
 
 /** Joue l'op du monde `deplacerCompagnie` de la compagnie `id` vers `vers` (`null` : sur la route). */
@@ -936,7 +994,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     }
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
-    const { route, depuis, devis: { plan, hours: H, passage } } = marche;
+    const { route, depuis, devis: { plan, hours: H, passage, etapes } } = marche;
     if (passage?.cost) payerLePassage(get, set, id, passage.cost);
     const heures = garanti(plan, route.id, 'plan du trajet ordonné').travelMinutes / 60;
     const arrivee = debut + minuteDeMarche(heures, H);
@@ -945,7 +1003,8 @@ function revelerEtPartir(get: Get, set: Set): void {
     deplacer(get, set, id, null);
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
     const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
-    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart } } }));
+    const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, etapes);
+    avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart, ...etat } } }));
     if (motif?.but !== 'explorer' || compagnieParId(get(), id)?.pilotage?.expedition) continue;
     const fait = journaliser(get, { genre: 'expedition-partie', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(s, motif.cible), origine: faitDeLOrdre });
     set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, expedition: { site: motif.cible.lieu, fait } } })) }));
@@ -968,6 +1027,7 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
   for (;;) {
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
     for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
+    if (ouvrirLesEtapesAuPas(get, set)) return suite();
     arriverALaMinute(get, set);
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
     if (get().tourDeCampagne!.rencontres.length) return journaliserLesMorts(get, morts);
@@ -988,34 +1048,57 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
   }
 }
 
-/** Les arrivées échues à la minute du temps du tour : chacune à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette
- *  minute ; une compagnie en expédition (`Compagnie.pilotage.expedition`) qui arrive à son site non visité le visite
- *  aux dés du monde (`visiterLeSite`), ou, sinon (`rencontreAuxDesDuMonde`), met sa visite en attente, au rang de son fait
- *  `arrivee` (MyEdO/game#7015) ; visitée, elle rentre à un lieu de sa faction autre que son site (`estUnLieuDeSaFaction`) : fait
- *  `expedition-rentree` à l'origine de son départ, expédition retirée. MyEdO/game#6083, MyEdO/game#7014 */
+/** Les arrivées échues à la minute du temps du tour. Un trajet sous la règle `voyage-etapes` (`EtatDEtape`), aucune séquence
+ *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), jouée au monde quand la compagnie du
+ *  groupe ou un siège le tient (`rencontreAuxDesDuMonde`), à qui il confie sa fin (`finirLeTrajet`) ; une séquence
+ *  attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin (`finirLeTrajet`). EDOC 08 l.90 ; Lustria 83 l.9 ;
+ *  MyEdO/game#6083 ; MyEdO/game#7127 */
 function arriverALaMinute(get: Get, set: Set): void {
-  const numero = get().tourDeCampagne!.numero;
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
     if (!trajet || trajet.arrivee > get().gameTime) continue;
-    deplacer(get, set, id, trajet.vers);
-    logerLaCompagnieASonLieu(get, set, id);
-    avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
-    const arrivee = journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers), origine: trajet.faitDuDepart });
-    const c = compagnieParId(get(), id)!;
-    const expedition = c.pilotage?.expedition;
-    if (!expedition) continue;
-    if (!expedition.visitee && trajet.vers.lieu === expedition.site) {
-      if (rencontreAuxDesDuMonde(get(), [id])) visiterLeSite(get, set, id);
-      else avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, { visite: id, lieu: trajet.vers, fait: arrivee }] }));
-    }
-    if (!expedition.visitee || trajet.vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, trajet.vers.lieu)) continue;
-    journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), { lieu: expedition.site }), lieu: designeLeLieu(get(), trajet.vers), origine: expedition.fait });
-    set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
-      const { expedition: _rentree, ...pilotage } = x.pilotage!;
-      return { ...x, pilotage };
-    }) }));
+    const etapes = trajet.etapes === undefined ? undefined : trajetDEtape(get(), { compagnie: id });
+    if (!etapes) { finirLeTrajet(get, set, id); continue; }
+    if (sequenceEnAttente(get())) return;
+    const avant = comptePorteursDeSuite(get());
+    if (!rencontreAuxDesDuMonde(get(), [id])) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, etapes.km) });
+    cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'finirLeTrajet', compagnie: id }]);
   }
+}
+
+/** La fin du trajet de la compagnie `id`, sa dernière Étape finie : sous la règle `voyage-etapes` (`EtatDEtape`), la Phase
+ *  d'arrivée de ses voyageurs (`travelArrivalCare`,
+ *  `declareArrivalDiseases`) ; puis la compagnie à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette minute, son
+ *  trajet retiré ; une compagnie en expédition (`Compagnie.pilotage.expedition`) qui arrive à son site non visité le
+ *  visite aux dés du monde (`visiterLeSite`), ou, sinon (`rencontreAuxDesDuMonde`), met sa visite en attente, au rang de
+ *  son fait `arrivee` (MyEdO/game#7015) ; visitée, elle rentre à un lieu de sa faction autre que son site
+ *  (`estUnLieuDeSaFaction`) : fait `expedition-rentree` à l'origine de son départ, expédition retirée. EDOC 09 l.19, l.21 ;
+ *  MyEdO/game#6083, MyEdO/game#7014, MyEdO/game#7127 */
+function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
+  const numero = get().tourDeCampagne!.numero;
+  const trajet = garanti(get().tourDeCampagne!.trajets[id], id, 'trajet qui arrive');
+  if (trajet.diseasesAtStart) {
+    const voyageurs = { compagnie: id };
+    const care = [...travelArrivalCare(get, set, voyageurs), ...declareArrivalDiseases(get, set, voyageurs, trajet.diseasesAtStart)];
+    if (care.length) get().ecrireAuJournal(care);
+  }
+  deplacer(get, set, id, trajet.vers);
+  logerLaCompagnieASonLieu(get, set, id);
+  avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
+  const arrivee = journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers), origine: trajet.faitDuDepart });
+  const c = compagnieParId(get(), id)!;
+  const expedition = c.pilotage?.expedition;
+  if (!expedition) return;
+  if (!expedition.visitee && trajet.vers.lieu === expedition.site) {
+    if (rencontreAuxDesDuMonde(get(), [id])) visiterLeSite(get, set, id);
+    else avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, { visite: id, lieu: trajet.vers, fait: arrivee }] }));
+  }
+  if (!expedition.visitee || trajet.vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, trajet.vers.lieu)) return;
+  journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), { lieu: expedition.site }), lieu: designeLeLieu(get(), trajet.vers), origine: expedition.fait });
+  set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
+    const { expedition: _rentree, ...pilotage } = x.pilotage!;
+    return { ...x, pilotage };
+  }) }));
 }
 
 /** Révèle les rencontres `rencontres` du tour : chacune au journal, où elle se tient, à sa minute sur une route, et ses
@@ -1638,5 +1721,8 @@ export const TABLES = {
   clotures: {
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
+    /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence
+     *  attend, elle s'y confie, comme `reprendreLeTour`. MyEdO/game#7127 */
+    finirLeTrajet: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : finirLeTrajet(get, set, fin.compagnie)),
   },
 } satisfies FragmentDeTables;
