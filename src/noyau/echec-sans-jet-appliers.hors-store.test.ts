@@ -100,7 +100,7 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
     });
 
     it('sa rangée naît sans jet, témoin, avec son refus nommé', () => {
-      const batch = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
+      const batch = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
       const part = batch.participants!.find((p) => p.id === 'h')!;
       expect(part.result).toBe(ECHEC_SANS_JET);
       expect(part.refus).toEqual(refusNePeutTenter(banc.getState().party[0], { skill: { id: 'perception' } }));
@@ -108,7 +108,7 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
     });
 
     it('validée, la rangée applique l’échec : Exténué (EDOC 8 l.133)', () => {
-      const batch = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
+      const batch = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
       startCascade(banc.getState, banc.setState, { title: 'Étape', purpose: 'test', steps: [batch] });
       banc.getState().jetValider('cascade');
       const hilda = banc.getState().party.find((h) => h.id === 'h')!;

@@ -1,0 +1,339 @@
+/**
+ * LES ÉTAPES D'UN TRAJET JOUÉ AU TOUR (MyEdO/game#7127) : une seule chaîne d'Étape, keyée par ses voyageurs (`'groupe'` ou
+ * `{ compagnie }`), sert le trajet hors tour (`travelPlan`) et chaque trajet du tour de campagne
+ * (`TourDeCampagne.trajets`). Le départ au tour pose toujours l'état d'Étape ; au pas, l'Étape dont le seuil est passé
+ * s'ouvre à sa minute, jouée quand la compagnie est dans la classe d'un siège, comptée ouverte sans jet sinon ;
+ * l'arrivée joue la fin de la dernière Étape puis la Phase d'arrivée, avant le fait `arrivee` et la visite.
+ * EDOC 08 l.9, l.23, l.50, l.90, l.131, l.182 ; EDOC 09 l.21 ; Lustria 83 l.131.
+ *
+ * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) : la route de 4 km du comptoir aux
+ * ruines en deux Étapes, dans une région au profil de voyage de fixture, sans Test d'Orientation ; la Pluie à chaque
+ * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
+ * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
+ */
+import { describe, expect, it } from 'vitest';
+import type { Combatant } from '../engine/types';
+import type { Possession } from '../engine/possession';
+import { regionDeTest } from '../engine/lieuDeTest.testkit';
+import { saisonSchema } from '../data/schemas/grammaire/valeurs';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { engage } from './creation/engagement.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
+import { initialNet, type Jeu } from './etat';
+import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
+import { ouvrirLeBanc } from './banc.testkit';
+import { jetSurfaced } from './sieges';
+import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
+import { REGLAGE, poserSous } from './tourDeCampagne.testkit';
+import type { WorldMap } from './worldMap';
+import type { PartieAuGroupe } from '../hote/partie';
+import { GUILDE } from '../engine/factionsDeTest.testkit';
+import {
+  defricheurs,
+  espionnerLesEtapes,
+  jeuAccompagne,
+  lancer,
+  leFait,
+  poserLeBancDeLExpedition,
+  resoudreLeTour,
+  rouverte,
+  type EtapeRelevee,
+} from '../bancDeLExpedition.testkit';
+
+const VIDE = catalogueDeTest({});
+const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 31 };
+/** Les profils de fixture : la table du mal seule, ou au choix avec la table calme. */
+const [AU_TIRAGE, AU_CHOIX] = ['tirage-de-fixture', 'choix-de-fixture'].map((id) => idDeFixtureSousCatalogue('profilDeVoyage', id, undefined, VIDE));
+const [MAL, CALME, MAUX] = ['mal-de-fixture', 'calme-de-fixture', 'maux-de-fixture'].map((id) => idDeFixtureSousCatalogue('table', id, undefined, VIDE));
+const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-d-etape-de-fixture', undefined, VIDE);
+const REGION = regionDeTest('region-des-etapes-au-tour');
+const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
+
+/** Une table d'Étape de fixture, sans catégorie : elle vaut à chaque Étape. */
+const tableDEtape = (id: string, ops: readonly unknown[]) => ({
+  type: 'tables', kind: 'tiree', id, label: id, source, die: { n: 1, sides: 100 }, nature: 'rencontre',
+  enjeu: { key: { dataset: 'voyage', kind: 'etape-rencontre' } }, entries: [{ id: `${id}-rangee`, label: id, min: 1, max: 100, ops }],
+});
+
+poserLeBancDeLExpedition({
+  'profils-de-voyage.json': [AU_TIRAGE, AU_CHOIX].map((id) => ({
+    type: 'profils-de-voyage', id, label: id, source, saisons: saisonSchema.options, modificateurs: [], tablesDEtape: id === AU_TIRAGE ? [MAL] : [MAL, CALME],
+  })),
+  'tables.json': [
+    tableDEtape(MAL, [{ op: 'tirageCommun', table: { id: MAUX } }]),
+    tableDEtape(CALME, []),
+    { type: 'tables', kind: 'tiree', id: MAUX, label: 'Maux', source, die: { n: 1, sides: 100 }, entries: [{ id: `${MAUX}-rangee`, label: 'Maux', min: 1, max: 100, ops: [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }] }] },
+  ],
+  'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
+}, (documents) => {
+  const meteo = documents['weather.json'] as { seasons: readonly object[] };
+  return { ...documents, 'weather.json': { ...meteo, seasons: meteo.seasons.map((saison) => ({ ...saison, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
+});
+
+/** Le tour d'une demi-heure : la marche d'une heure en traverse deux. */
+const JEU = jeuAccompagne({ ...REGLAGE, duree: 30 });
+const REGLES = { 'voyage-etapes': true, 'voyage-attraper-froid': true };
+
+/** La carte de l'expédition en deux Étapes, sa route dans la région au profil `profil`. */
+function carteDesEtapes(profil: string): WorldMap {
+  const carte = carteAuSite({ rangee: RANGEES.profanee }, 2);
+  return {
+    ...carte,
+    regions: [{ id: REGION, label: 'Région des Étapes', profilDeVoyage: { id: profil as never }, provenanceDuProfilDeVoyage: { maison: 'Banc des Étapes au tour.' } }],
+    routes: carte.routes.map((r) => ({ ...r, region: { id: REGION } })),
+  };
+}
+
+const lancerAuxEtapes = (profil = AU_TIRAGE): PartieAuGroupe => lancer(carteDesEtapes(profil), JEU, REGLES);
+
+/** Le héros `id` de la save `data`, où qu'il se tienne, changé par `changer`. */
+function avecLeHeros(data: SaveGame['data'], id: string, changer: (h: Combatant) => Combatant): SaveGame['data'] {
+  const sur = (h: Combatant) => (h.id === id ? changer(h) : h);
+  return {
+    ...data,
+    party: data.party.map(sur),
+    compagnies: data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: sur(m.heros) })) })),
+  };
+}
+
+/** La bête `uid` de `ownerId`, qui le suit. */
+const bete = (uid: string, ownerId: string): Possession => ({
+  uid, nature: 'bete', ownerId, label: uid, location: { kind: 'avec-son-proprietaire' }, items: [],
+  ref: { custom: { type: 'statblock', label: `Bête ${uid}`, char: { M: 4, force: 30, endurance: 30, B: 12 }, traits: [{ id: 'dresse-dompte' }] } },
+} as Possession);
+
+/** La compagnie `c` marche sur les ruines, ordonnée par le siège de l'hôte. */
+function ordonnerLaMarche(o: PartieAuGroupe, c: string): void {
+  const issue = o.partie.envoyer({ type: 'ordonner', args: [c, { verbe: 'deplacer', route: ROUTE, vers: { lieu: RUINES }, mode: 'pied' }], siege: o.partie.etat().net.mySeat } as never).issue;
+  expect(issue, 'la marche ordonnée').toBe('appliquee');
+}
+
+const trajetDe = (o: PartieAuGroupe, c: string) => o.partie.etat().tourDeCampagne!.trajets[c];
+/** Les Étapes relevées du genre `kind`, à l'index de leur `meta.etape`. */
+const indexDes = <R>(relevees: readonly EtapeRelevee<R>[], kind: string) => relevees.filter((r) => r.kind === kind).map((r) => Number(r.meta.etape));
+/** Les maladies du porteur `h`. */
+const maladiesDe = (h: { diseases?: readonly { id: string; phase?: string }[] } | undefined) => (h?.diseases ?? []).map((d) => [d.id, d.phase]);
+const maladieDeLaBete = (s: Jeu, uid: string) => {
+  const p = s.possessions.find((x) => x.uid === uid);
+  return maladiesDe(p?.nature === 'bete' ? p.corps : undefined);
+};
+
+/** Les Défricheurs en marche à la table `table` : avec `r1` détaché au siège présent, avec `r1` détaché d'une origine au
+ *  siège 1 absent au départ puis revenu, sans détaché ; ou la compagnie du groupe, `g1` engagé. La partie rouverte par sa
+ *  save n'en change rien. */
+type Porteur = 'groupe' | 'detache' | 'detache-absent-puis-revenu' | 'ia-seule';
+function enMarche(porteur: Porteur): { o: PartieAuGroupe; c: string } {
+  const o = lancerAuxEtapes();
+  if (porteur === 'groupe') {
+    o.partie.etat().recruterLeHeros(engage('g1'));
+    o.partie.etat().ouvrirLeLieu();
+    const c = o.partie.etat().compagnieDuGroupe;
+    ordonnerLaMarche(o, c);
+    return { o, c };
+  }
+  const c = defricheurs(o, porteur !== 'ia-seule');
+  if (porteur !== 'detache-absent-puis-revenu') return { o, c };
+  const origine = o.partie.etat().compagnieDuGroupe;
+  const releve = poserSous(o, 'Relève', ['v1'], COMPTOIR, GUILDE, undefined);
+  o.partie.etat().ouvrirLeLieu();
+  o.partie.etat().fenetreChoisir('ecranDuLieu', 'jouer', releve);
+  o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' }, ownership: { r1: 1 } });
+  o.partie.etat().affecterLaCompagnieAuSiege(origine, 1);
+  return { o, c };
+}
+
+const revenir = (o: PartieAuGroupe) => o.partie.etat().poserLeReseau({ ...o.partie.etat().net, presence: { 1: 'present' } });
+
+describe('le départ au tour pose l’état d’Étape, que le pas joue dans la classe et compte hors d’elle (MyEdO/game#7127)', () => {
+  const ATTENDU: Record<Porteur, { stage: boolean; meteos: number[]; fins: number[] }> = {
+    groupe: { stage: true, meteos: [0, 1], fins: [0, 1] },
+    detache: { stage: true, meteos: [0, 1], fins: [0, 1] },
+    'detache-absent-puis-revenu': { stage: false, meteos: [1], fins: [1] },
+    'ia-seule': { stage: false, meteos: [], fins: [] },
+  };
+  it.each(Object.keys(ATTENDU) as Porteur[])('%s : l’état posé au départ, chaque Étape ouverte une fois', (porteur) => {
+    const { o, c } = enMarche(porteur);
+    const relevees = espionnerLesEtapes(o);
+    resoudreLeTour(o);
+    const trajet = trajetDe(o, c);
+    expect({ etapes: trajet?.etapes, ouvertes: trajet?.etapesOuvertes, postes: trajet?.postes !== undefined, maladies: trajet?.diseasesAtStart !== undefined, stage: trajet?.stage !== undefined },
+      'au premier tour, la première Étape ouverte').toEqual({ etapes: 2, ouvertes: 1, postes: true, maladies: true, stage: ATTENDU[porteur].stage });
+    if (porteur === 'detache-absent-puis-revenu') revenir(o);
+    resoudreLeTour(o);
+    expect(trajetDe(o, c), 'arrivée au second tour').toBeUndefined();
+    expect({ meteos: indexDes(relevees, 'etape-meteo'), fins: indexDes(relevees, 'etapeFinDEtape') }).toEqual({ meteos: ATTENDU[porteur].meteos, fins: ATTENDU[porteur].fins });
+    expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
+  }, 120_000);
+
+  it('la reprise après une Étape comptée sans jet ne lève pas : la Météo de l’Étape suivante s’ouvre à son seuil, sans fin de l’Étape comptée', () => {
+    const { o, c } = enMarche('detache-absent-puis-revenu');
+    const relevees = espionnerLesEtapes(o);
+    resoudreLeTour(o);
+    expect(trajetDe(o, c)?.stage, 'la première Étape comptée sans jet').toBeUndefined();
+    revenir(o);
+    expect(() => resoudreLeTour(o)).not.toThrow();
+    expect(relevees.filter((r) => r.kind === 'etape-meteo' || r.kind === 'etapeFinDEtape').map((r) => [r.kind, Number(r.meta.etape)])).toEqual([['etape-meteo', 1], ['etapeFinDEtape', 1]]);
+  }, 120_000);
+});
+
+describe('l’Étape s’ouvre à la minute de son seuil, une fois, et finit avant l’arrivée (MyEdO/game#7127)', () => {
+  it('l’Étape 2 s’ouvre à la première minute passé son seuil ; la save rouverte au milieu n’ouvre aucune Étape deux fois', () => {
+    const o = defricheursEnMarche();
+    resoudreLeTour(o);
+    const { depart, arrivee, etapesOuvertes } = trajetDe(o, 'compagnie-1')!;
+    expect(etapesOuvertes, 'au premier tour, la première Étape').toBe(1);
+    const r = rouverte(o, JEU, (data) => data);
+    const relevees = espionnerLesEtapes(r);
+    resoudreLeTour(r);
+    const seuil = depart + Math.floor((arrivee - depart) / 2) + 1;
+    expect(relevees.filter((x) => x.kind === 'etape-meteo').map((x) => [Number(x.meta.etape), x.minute]), 'la seconde Étape, une fois, à la minute de son seuil').toEqual([[1, seuil]]);
+    expect(indexDes(relevees, 'etapeFinDEtape')).toEqual([0, 1]);
+  }, 120_000);
+
+  it('l’Exposition de la dernière Étape précède le fait `arrivee` et la visite, une fois', () => {
+    const o = defricheursEnMarche();
+    const relevees = espionnerLesEtapes(o);
+    resoudreLeTour(o);
+    resoudreLeTour(o);
+    const expositions = relevees.filter((r) => r.kind === 'etapeExposition');
+    expect(expositions.map((r) => r.participants), 'une Exposition par Étape, chacune de la compagnie').toEqual([['d1', 'r1'], ['d1', 'r1']]);
+    const derniere = expositions[1];
+    expect({ arrivee: derniere.faits.includes('arrivee'), affaires: derniere.affaires }, 'avant l’arrivée et la visite').toEqual({ arrivee: false, affaires: 0 });
+    expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
+    expect(o.partie.etat().tourDeCampagne!.rencontres, 'la visite attend, après').toHaveLength(1);
+  }, 120_000);
+
+  it('un seul fait `arrivee`, après la dernière Exposition : l’ouvreur ne rejoue pas l’Étape d’un trajet arrivé', () => {
+    const o = defricheursEnMarche();
+    const relevees = espionnerLesEtapes(o);
+    resoudreLeTour(o);
+    resoudreLeTour(o);
+    const arrivees = leFait(o, 'arrivee');
+    expect(arrivees).toHaveLength(1);
+    const apres = relevees.filter((r) => r.faits.includes('arrivee')).map((r) => r.kind);
+    expect(apres.filter((k) => k === 'etape-meteo' || k === 'etapeFinDEtape' || k === 'etapeExposition'), 'aucune Étape après l’arrivée').toEqual([]);
+  }, 120_000);
+});
+
+/** Les Défricheurs en marche, `r1` détaché auprès d'eux. */
+function defricheursEnMarche(profil = AU_TIRAGE): PartieAuGroupe {
+  const o = lancerAuxEtapes(profil);
+  defricheurs(o);
+  return o;
+}
+
+describe('la chaîne d’Étape sert les voyageurs du trajet (MyEdO/game#7127)', () => {
+  it('le détaché posté à l’Approvisionnement reçoit ses rations au bilan', () => {
+    const o = defricheursEnMarche();
+    const r = rouverte(o, JEU, (data) => avecLeHeros(data, 'r1', (h) => ({
+      ...h, travelRole: { activityId: 'approvisionnement' }, skills: [...(h.skills ?? []), { id: 'survie-en-exterieur', advances: 90 } as never],
+    })));
+    const rations = (s: Jeu) => effectifDeLaCompagnie(s, 'compagnie-1').map((h) => [h.id, (h.items ?? []).filter((i) => i.trappingId === 'ration').length]);
+    const avant = rations(r.partie.etat() as Jeu);
+    const relevees = espionnerLesEtapes(r, rations);
+    resoudreLeTour(r);
+    const bilan = relevees.find((x) => x.kind === 'etapeBilan');
+    expect(bilan, 'le bilan de la première Étape').toBeDefined();
+    const recues = (bilan!.releve as [string, number][]).reduce((n, [, k]) => n + k, 0) - avant.reduce((n, [, k]) => n + (k as number), 0);
+    expect(recues, 'les rations du fourrage de r1, données aux voyageurs').toBeGreaterThan(0);
+  }, 120_000);
+
+  it.each([['vide', false], ['non vide', true]] as const)('la Rencontre de l’Étape tire une fois sur la table des maux, sur chaque porteur de la compagnie, la compagnie du groupe %s', (_, garnie) => {
+    const o = defricheursEnMarche();
+    if (garnie) {
+      o.partie.etat().recruterLeHeros(engage('g1'));
+      o.partie.etat().ouvrirLeLieu();
+    }
+    const relevees = espionnerLesEtapes(o);
+    resoudreLeTour(o);
+    expect(relevees.filter((r) => r.kind === 'rencontreDeVoyage'), 'la Rencontre de la première Étape').toHaveLength(1);
+    const s = o.partie.etat() as Jeu;
+    const malades = [...effectifDeLaCompagnie(s, 'compagnie-1'), ...s.party].map((h) => [h.id, maladiesDe(h).map(([id]) => id)]);
+    expect(malades).toEqual([['d1', [MALADIE]], ['r1', [MALADIE]], ...(garnie ? [['g1', []]] : [])]);
+  }, 120_000);
+
+  it('le choix de table va au détaché ; le membre de l’IA tient son rôle inféré, ses jets silencieux', () => {
+    const o = defricheursEnMarche(AU_CHOIX);
+    const relevees = espionnerLesEtapes(o);
+    resoudreLeTour(o);
+    const s = o.partie.etat() as Jeu;
+    expect(relevees.filter((r) => r.kind === 'rencontreDeVoyageAuChoix').map((r) => r.actorId), 'le choix, au détaché').toEqual(['r1']);
+    expect(Object.keys(trajetDe(o, 'compagnie-1')!.postes ?? {}).sort(), 'chaque voyageur tient un poste').toEqual(['d1', 'r1']);
+    const [d1] = effectifDeLaCompagnie(s, 'compagnie-1');
+    expect([d1.id, jetSurfaced(s, d1)], 'les jets de d1 restent silencieux').toEqual(['d1', false]);
+  }, 120_000);
+
+  it('un réserviste logé de la compagnie du groupe ne reçoit aucune Étape', () => {
+    const o = lancerAuxEtapes();
+    o.partie.etat().recruterLeHeros(engage('g1'));
+    o.partie.etat().recruterLeHeros(engage('r2'));
+    o.partie.etat().mettreEnReserve('r2');
+    const c = o.partie.etat().compagnieDuGroupe;
+    const r = rouverte(o, JEU, (data) => ({
+      ...data,
+      compagnies: data.compagnies!.map((x) => (x.id === c ? { ...x, reserve: x.reserve.map((m) => ({ ...m, lieu: { noeud: { lieu: COMPTOIR }, depuis: data.gameTime } })) } : x)),
+    }));
+    try {
+      r.partie.etat().ouvrirLeLieu();
+      ordonnerLaMarche(r, c);
+      resoudreLeTour(r);
+      const trajet = trajetDe(r, c)!;
+      expect({ postes: Object.keys(trajet.postes ?? {}), vivants: trajet.stage?.livingIds }, 'g1 seul marche').toEqual({ postes: ['g1'], vivants: ['g1'] });
+      expect(compagnieParId(r.partie.etat(), c)!.reserve.map((m) => [m.heros.id, m.lieu?.noeud.lieu]), 'r2 reste logé').toEqual([['r2', COMPTOIR]]);
+    } finally {
+      r.partie.fermer();
+    }
+  }, 120_000);
+});
+
+describe('les bêtes des voyageurs (MyEdO/game#7127)', () => {
+  it('la bête d’un détaché est comptée aux maladies d’arrivée, et sa maladie se relit après sauvegarde', () => {
+    const o = defricheursEnMarche();
+    const r = rouverte(o, JEU, (data) => ({ ...data, possessions: [...data.possessions, bete('mule', 'r1')] }));
+    const relevees = espionnerLesEtapes(r);
+    resoudreLeTour(r);
+    expect(maladieDeLaBete(r.partie.etat() as Jeu, 'mule'), 'la mule contracte la maladie en route').toEqual([[MALADIE, 'incubation']]);
+    resoudreLeTour(r);
+    expect(relevees.length, 'prémisse : les Étapes jouées').toBeGreaterThan(0);
+    const declaree = maladieDeLaBete(r.partie.etat() as Jeu, 'mule');
+    expect(declaree.map(([id]) => id), 'déclarée à l’arrivée').toEqual([MALADIE]);
+    expect(declaree[0][1], 'hors incubation').not.toBe('incubation');
+    const relue = lireSave(JSON.stringify(snapshotSave(r.partie.etat(), '2026-12-17T00:00:00.000Z')), null);
+    if (typeof relue === 'string') throw new Error(`save refusée : ${relue}`);
+    const p = relue.data.possessions.find((x) => x.uid === 'mule');
+    expect(maladiesDe(p?.nature === 'bete' ? p.corps : undefined), 'relue').toEqual(declaree);
+  }, 120_000);
+
+  it('hors tour, aucune bête d’un réserviste du groupe, logé ou non, n’entre au repos ni à l’entretien', () => {
+    const heros = (id: string) => combattantDeTest({ id, kind: 'heros', label: id });
+    const banc = ouvrirLeBanc({ etat: { party: [heros('h1')], possessions: [bete('mule', 'h1'), bete('ane', 'r2'), bete('bouc', 'r3')] as never } });
+    banc.setState((s: Jeu) => ({
+      compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe
+        ? { ...c, reserve: [{ heros: heros('r2'), lieu: { noeud: { lieu: COMPTOIR }, depuis: 0 } }, { heros: heros('r3'), lieu: null }] }
+        : c)),
+    }) as never);
+    const s = banc.getState();
+    expect({ repos: betesHorsRencontre(s).map((b) => b.id), entretien: betesALEntretien(s).map((b) => b.id) }).toEqual({ repos: ['mule'], entretien: ['mule'] });
+  });
+});
+
+describe('la save de l’état d’Étape (MyEdO/game#7127)', () => {
+  it('une save dont un trajet ouvre plus d’Étapes qu’il n’en compte, ou dont l’Étape en cours n’est pas ouverte, ou poste un inconnu, est refusée', () => {
+    const o = defricheursEnMarche();
+    try {
+      resoudreLeTour(o);
+      const save = snapshotSave(o.partie.etat(), '2026-12-17T00:00:00.000Z');
+      const trajet = save.data.tourDeCampagne!.trajets['compagnie-1']!;
+      const avec = (changer: object) => JSON.stringify({ ...save, data: { ...save.data, tourDeCampagne: { ...save.data.tourDeCampagne!, trajets: { 'compagnie-1': { ...trajet, ...changer } } } } });
+      expect(typeof lireSave(avec({}), null), 'la même save').toBe('object');
+      expect(lireSave(avec({ etapesOuvertes: 3 }), null), 'trois ouvertes sur deux').toBe('sceneInvalide');
+      expect(lireSave(avec({ stage: { ...trajet.stage!, index: 1 } }), null), 'l’Étape en cours non ouverte').toBe('sceneInvalide');
+      expect(lireSave(avec({ postes: { ...trajet.postes, inconnu: { activityId: 'approvisionnement' } } }), null), 'un poste hors de l’effectif').toBe('sceneInvalide');
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+});
+

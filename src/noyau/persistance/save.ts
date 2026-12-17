@@ -41,7 +41,7 @@ import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { fauteDeLaBenediction, fauteDuNiveau, fauteDuRavitaillementEnPlus, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
-import { refs } from '../../data/schemas/grammaire/ref';
+import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { noeudDe } from '../../engine/factions';
@@ -470,6 +470,41 @@ function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boole
   });
 }
 
+/** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
+ *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 08 l.9, l.90 ; EDOC 09 l.21 ; MyEdO/game#7127 */
+const champsDeLEtatDEtape = {
+  etapes: z.int().positive().optional(),
+  etapesOuvertes: z.int().nonnegative().optional(),
+  postes: z.record(z.string(), z.strictObject({ activityId: z.string(), freeSkill: refOuSpec('skill').optional() })).optional(),
+  stage: z.strictObject({
+    index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
+    results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
+  }).optional(),
+  extendedProgress: z.number().nonnegative().optional(),
+  diseasesAtStart: z.array(z.string()).optional(),
+};
+
+/** L'état des Étapes `e` est-il incohérent : plus d'Étapes ouvertes que d'Étapes, une Étape en cours qui n'est pas ouverte,
+ *  ou un poste tenu par un héros hors de l'`effectif` de ses voyageurs. MyEdO/game#7127 */
+function etatDEtapeIncoherent(e: { etapes?: number; etapesOuvertes?: number; postes?: Record<string, unknown>; stage?: { index: number } }, effectif: ReadonlySet<string>): boolean {
+  const ouvertes = e.etapesOuvertes ?? 0;
+  return (e.etapes !== undefined && ouvertes > e.etapes) || (e.stage !== undefined && e.stage.index >= ouvertes)
+    || Object.keys(e.postes ?? {}).some((id) => !effectif.has(id));
+}
+
+/** Les états d'Étape de `data` sont-ils refusés : celui du plan du groupe (`travelPlan`) par la forme de ses champs
+ *  (`champsDeLEtatDEtape`), lui ou celui d'un trajet du tour incohérent (`etatDEtapeIncoherent`) à l'effectif de sa
+ *  compagnie, réserve comprise. MyEdO/game#7127 */
+function etatsDEtapeRefuses(data: DonneesDeSave): boolean {
+  const effectif = (compagnie: string) => new Set([
+    ...(compagnie === data.compagnieDuGroupe ? data.party : []),
+    ...(data.compagnies ?? []).filter((c) => c.id === compagnie).flatMap((c) => c.reserve.map((m) => m.heros)),
+  ].map((h) => h.id));
+  const plan = data.travelPlan && z.looseObject(champsDeLEtatDEtape).safeParse(data.travelPlan);
+  if (plan && (!plan.success || etatDEtapeIncoherent(plan.data, effectif(data.compagnieDuGroupe)))) return true;
+  return Object.entries(data.tourDeCampagne?.trajets ?? {}).some(([compagnie, tr]) => tr !== undefined && etatDEtapeIncoherent(tr, effectif(compagnie)));
+}
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
@@ -481,7 +516,7 @@ const tourDeCampagneSchema = z.strictObject({
   ])),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
-    aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(),
+    aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
@@ -565,7 +600,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
  *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
- *  (`tourRefuse`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
+ *  (`tourRefuse`), les états d'Étape (`etatsDEtapeRefuses`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
  *  (`evenementsDInterludeRefuses`), les Entreprises (`entreprisesRefusees`), l'Entreprise de départ d'un combattant
  *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
  *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), une
@@ -589,7 +624,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || rumeursRefusees(data, cat)
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || rumeursRefusees(data, cat)
     || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)

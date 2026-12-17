@@ -537,7 +537,8 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
 }
 
 /** UN tirage sur la table de l'op (son dé à la porte, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
- *  chaque porteur du groupe (`on: 'porteurs'`), ou sur le héros visé sous la cible `heros`. Lustria 87 l.51 ; ADE3 18 l.31 */
+ *  chaque porteur de la compagnie du héros visé (`on: 'porteurs'`), ou sur ce héros sous la cible `heros`. Lustria 87 l.51 ;
+ *  ADE3 18 l.31 ; MyEdO/game#7127 */
 function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const cle = cleDeDe(0, 'tirage');
@@ -546,7 +547,7 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   if (jet === undefined) return lignesOuDe(set, o, ctx, { cle, spec: effectTableDie(o.table.id, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
   const rangee = findTableEntry(table.entries, jet);
   const heroId = garanti(ctx.heros()[0], o.op, 'héros visé');
-  const cible = o.cible === 'heros' ? { on: 'heros' as const, heroId } : { on: 'porteurs' as const };
+  const cible = { on: o.cible === 'heros' ? 'heros' as const : 'porteurs' as const, heroId };
   jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', ...cible, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, o.table.id, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, o.table.id, 'libellé de rangée')) })];
 }

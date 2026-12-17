@@ -142,7 +142,7 @@ describe('Brouet sous chaque cœur (LDB 10 l.139 ; CRB 021 l.620)', () => {
       party: [porteur()], battle: null, scene: null, worldMap: { routes: [{ id: 'r' }] } as never,
       travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { b: { activityId: FOURRAGE.id } } } as never,
     });
-    const steps = buildStageSteps(banc.getState, banc.setState, 'beau', 'ete', 0);
+    const steps = buildStageSteps(banc.getState, banc.setState, 'groupe', 'beau', 'ete', 0);
     const postes = steps.find((st) => st.kind === 'etapePosteEnBande')!;
     for (const r of postes.participants!) r.result = { roll: 99, target: r.target, sl: drFixe(-3), success: verdictFixe(false) };
     applierDe('etapePosteEnBande')!(banc.getState, banc.setState, postes, undefined, { steps: [postes], index: 0 });
