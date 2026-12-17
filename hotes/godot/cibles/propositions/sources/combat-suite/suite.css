@@ -5,7 +5,7 @@
 .tirage{display:flex;align-items:center;gap:10px;font-size:12px;line-height:15px;color:#5a2a12}
 
 /* l'exposition à la Corruption : qui, quelle nature, ce que le Test décide */
-.expose .points{margin-top:14px;width:196px}
+.camp .points{margin-top:14px;width:196px}
 .points .pas{margin-left:5px}
 .deux{display:flex;gap:12px;margin-top:8px}
 

@@ -390,6 +390,101 @@ describe('la fenêtre place par place', () => {
     expect(centre.querySelector('p')?.textContent).toBe('Vous obtenez 1 État Sonné.');
   });
 
+  it('pose le verdict du jet tombé au centre : sur quoi il porte et le dé relancé, son mot, ses conséquences, son DR net, sa phrase, et l’issue que le dé désigne', () => {
+    const consequence = { ...puce('consequence/localisation', 'Localisation', 'Corps', null, 'reussite'), icone: 'action/viser' };
+    const objet = puce('consequence/objet', 'Objet', '−1', null, 'echec');
+    const decide: Entite = { type: 'entite', id: 'enjeu', ton: 'neutre', nom: 'Ce que le Test décide', elements: [puce('issue/0', 'Échec', '+2 Points', null, 'echec'), puce('issue/1', 'Succès', 'aucun')] };
+    const page = places([
+      ligne('arme', 'Bâton de combat'), ligne('cible', 'Cible : Kurt'), puce('relance', 'relancé', '98'),
+      { ...jet, reserves: [{ ...puce('reserve/fortune', 'Chance', '3'), icone: 'interface/etoile' }] }, { ...defense, cible: '≤ 35', resultat: '70', verdict: 'Échec', dr: 'DR −4', ton: 'echec' },
+      consequence, objet, ligne('drNet', 'DR net +6'), ligne('issue', 'Mira touche Kurt au corps.'), decide,
+    ]);
+    expect(page.querySelector('[data-place="fenetre/issue-sous"]')?.textContent).toBe('Bâton de combat · Cible : Kurt · relancé, 98');
+    expect(page.querySelector('[data-place="fenetre/issue-sous"] .relance s')?.textContent).toBe('98');
+    expect(page.querySelector('[data-place="fenetre/issue-mot"] .mot-du-jet.reussite')?.textContent).toBe('Réussite');
+    expect([...page.querySelectorAll('.consequence')].map((e) => [e.className, e.textContent, e.hasAttribute('data-sans-icone')])).toEqual([
+      ['consequence gain', 'Corps', false], ['consequence perte', 'Objet−1', true],
+    ]);
+    expect(page.querySelector('[data-place="fenetre/issue-dr"]')?.textContent).toBe('DR net +6');
+    expect(page.querySelector('[data-place="fenetre/issue-phrase"]')?.textContent).toBe('Mira touche Kurt au corps.');
+    expect([...page.querySelectorAll('[data-place="fenetre/gauche"] [data-element="jet"][data-id="jet"]')]).toHaveLength(1);
+    expect([...page.querySelectorAll('[data-place="fenetre/droite"] [data-element="jet"][data-id="defense"]')]).toHaveLength(1);
+    expect([...page.querySelectorAll('.enjeu tr')].map((e) => e.classList.contains('tombee'))).toEqual([true, false]);
+    expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
+  });
+
+  it('dit le cumul d’un Test étendu tombé après son DR, en pas', () => {
+    const page = places([ligne('sujet', 'Dôme'), jet, { type: 'jauge', id: 'cumul', ton: 'neutre', libelle: 'Cumul', courant: 5, max: 7, texte: '5 DR sur 7' }, ligne('issue', 'Le Dôme vacille.')]);
+    const dr = page.querySelector('[data-place="fenetre/issue-dr"]')!;
+    expect(dr.textContent).toBe('DR +1 · 5 DR sur 7');
+    expect(dr.querySelector('[data-texte="cumul"]')?.textContent).toBe('5 DR sur 7');
+  });
+
+  it('règle chaque d10 du testeur dont la page porte le curseur du résultat qu’il impose, chacun tournant sur ses faces', () => {
+    const impose: Entite = { type: 'entite', id: 'resultat', ton: 'neutre', nom: 'Résultat imposé', elements: [{
+      type: 'curseur', id: 'jetImposerLeResultat@corruption', ton: 'neutre', libelle: 'Résultat', valeur: 1, min: 1, max: 100, pas: 1, verbe: 'jetImposerLeResultat', arguments: ['corruption'], refus: null,
+    }] };
+    const page = places([ligne('sujet', 'Influence'), { ...jet, resultat: '01', page: impose }, ligne('issue', 'Mira choisit son résultat.')]);
+    const ronds = [...page.querySelectorAll('[data-place="fenetre/gauche"] .de-regle [data-jeu]')].map((e) => jeuDuClic(e as HTMLElement));
+    expect(ronds).toEqual([91, 11, 100, 2].map((n) => ({ type: 'jetImposerLeResultat', args: ['corruption', n] })));
+  });
+
+  it('avant le dé, montre le testeur par la page de son jet, sa jauge en pas sur son seuil, la nature en cartes courtes et ses réserves au pied', () => {
+    const berta = { ...mira([ligne('exposition', 'Exposition modérée'), jauge('corruption', 'Points de Corruption', [2, 6])]), id: 'heros/berta' };
+    const nature = choix('jetRegler@corruption#nature', 'Nature', [
+      { ...bouton('physique', 'Résistance', { type: 'jetRegler', args: ['corruption', 'nature', 'physique'] }, true), detail: '≤ 45' },
+      { ...bouton('spirituelle', 'Calme', { type: 'jetRegler', args: ['corruption', 'nature', 'spirituelle'] }), detail: '≤ 40' },
+    ]);
+    const page = fenetre({
+      ...zones, 'fenetre.corps': [{ ...avant, page: berta, reserves: [puce('reserve/fortune', 'Chance', '2')] }, ligne('nature', 'Nature de la Corruption'), ligne('sorte', 'Test simple')],
+      'fenetre.reglages': [nature],
+    });
+    const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;
+    expect(camp.querySelector('.sous-titre')?.textContent).toBe('Exposition modérée');
+    expect(camp.querySelector('.points')?.textContent).toContain('2 / 6');
+    expect(camp.querySelectorAll('.points [data-primitive="rangDePas"] > *').length).toBe(6);
+    expect(camp.querySelector('[data-primitive="d10"]')).toBeNull();
+    const cartes = [...page.querySelectorAll('.carte.courte')];
+    expect(cartes.map((c) => [c.querySelector('.n')?.textContent, c.querySelector('.c')?.textContent, c.classList.contains('armee')])).toEqual([['Résistance', '≤ 45', true], ['Calme', '≤ 40', false]]);
+    expect(jeuDuClic(cartes[1] as HTMLElement)).toEqual({ type: 'jetRegler', args: ['corruption', 'nature', 'spirituelle'] });
+    expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
+  });
+
+  it('pose un choix sans dé en cartes : l’annonce à gauche, la rubrique du choix sur sa première carte, ce qu’il vise, et chaque carte sa page, la réserve que le choix dépense au pied', () => {
+    const annonce: Entite = { type: 'entite', id: 'annonce', ton: 'neutre', nom: 'Round 2', elements: [ligne('sous', 'Mira'), ligne('ordre', 'avant Kurt')] };
+    const vise: Entite = { type: 'entite', id: 'autre/kurt', ton: 'neutre', nom: 'Kurt', elements: [{ type: 'portrait', id: 'portrait', combattant: 'kurt' }, ligne('comme', 'Cible')] };
+    const valeur = (id: string, nom: string, elements: Element[], presse = false): Bouton => ({
+      ...bouton(`fenetreChoisir@debutDuRound#viser/${id}`, nom, { type: 'fenetreChoisir', args: ['debutDuRound', 'viser', id] }, presse),
+      page: { type: 'entite', id, ton: id === 'fuir' ? 'alerte' : 'neutre', nom, elements },
+    });
+    const viser = choix('fenetreChoisir@debutDuRound#viser', 'Viser', [
+      valeur('kurt', 'Kurt', [{ type: 'portrait', id: 'portrait', combattant: 'kurt' }, ligne('distance', 'à 6 m'), puce('marque', 'Avantage', '+1')], true),
+      valeur('fuir', 'Fuir', [puce('test', 'Athlétisme', '≤ 40')]),
+    ]);
+    viser.page = { type: 'entite', id: 'depense', ton: 'neutre', nom: 'Dépense', elements: [puce('reserve/fortune', 'Chance', '1')] };
+    const page = fenetre({ ...zones, 'fenetre.corps': [annonce, vise], 'fenetre.reglages': [viser] });
+    expect(page.querySelector('[data-place="fenetre/gauche"] .annonce .titre')?.textContent).toBe('Round 2');
+    expect(page.querySelector('[data-place="fenetre/gauche"] .annonce .sous-titre')?.textContent).toBe('Mira · avant Kurt');
+    expect(page.querySelector('[data-place="fenetre/cible"] [data-portrait="kurt"]')).not.toBeNull();
+    expect(page.querySelector('[data-place="fenetre/rubrique-1"]')?.textContent).toBe('Viser');
+    expect(page.querySelector('[data-place="fenetre/rubrique-2"]')).toBeNull();
+    const [kurt, fuir] = [1, 2].map((k) => page.querySelector(`[data-place="fenetre/carte-${k}"] .carte`)!);
+    expect(kurt.classList.contains('armee')).toBe(true);
+    expect(kurt.querySelector('[data-portrait="kurt"]')?.getAttribute('data-taille')).toBe('moyen');
+    expect(kurt.querySelector('.marque-de-carte')?.textContent).toBe('+1 Avantage');
+    expect(fuir.classList.contains('funeste')).toBe(true);
+    expect(fuir.querySelector('.c')?.textContent).toBe('Athlétisme · ≤ 40');
+    expect(jeuDuClic(fuir as HTMLElement)).toEqual({ type: 'fenetreChoisir', args: ['debutDuRound', 'viser', 'fuir'] });
+    expect(page.querySelector('.en-reserve [data-element="puce"][data-id="reserve/fortune"]')).not.toBeNull();
+  });
+
+  it('écrit ce que le choix du héros coûte en étiquette, sous ce qu’il tient', () => {
+    const page = places([mira([ligne('arme', 'Mortier'), ligne('cout', '1 Point de Destin')]), ligne('consigne', 'Choisissez.')]);
+    const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;
+    expect(camp.querySelector('.sous-titre')?.textContent).toBe('Mortier');
+    expect(camp.querySelector(':scope > div > .etiquette')?.textContent).toBe('1 Point de Destin');
+  });
+
   it('laisse à la fenêtre du jet ce que sa table ne place pas', () => {
     const page = places([mira([]), ligne('horsDeLaTable', 'Sans place')]);
     expect(page.querySelector('[data-place="fenetre/gauche"] .camp')).toBeNull();
