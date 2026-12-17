@@ -2,7 +2,7 @@
 
 Compte rendu des vingt-trois états dessinés (neuf d'origine, douze ajoutés par l'audit des verbes, deux par les enceintes, #4411) depuis la cible écrite `../ecrites/voyage.md` (et `../ecrites/lieu.md` pour
 l'arrivée), la doctrine `user-doctrine-la-cible-prime-sur-l-ancien-ecran` et les propositions déjà au dépôt
-(`exploration-et-recit/carte-du-monde.jpg`, `combat/`). Sources au dépôt : sept écrans de `sources/maquettes/`,
+(l'écran `carte-du-monde` et ceux du combat). Sources au dépôt : sept écrans de `sources/maquettes/`,
 chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html`
 (`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `evenement-de-route`
 (`evenement-de-route`, `evenement-de-route-issue`, `evenement-de-route-echec`), `voyage-fluvial`
@@ -17,7 +17,7 @@ Premières maquettes : chaque « choix à valider » attend l'utilisateur.
 - À valider (#4585) : l'état du navire (coque, Moral, eau douce, vivres) sur deux colonnes, toutes ses valeurs visibles
   dans le panneau bas sans défiler ; « Vivres » au lieu de « Vivres de l'équipage ».
 
-La carte du monde n'est pas redessinée : elle existe (`exploration-et-recit/carte-du-monde.jpg`) et sert de modèle ;
+La carte du monde n'est pas redessinée : elle existe (écran `carte-du-monde`) et sert de modèle ;
 les états d'ici gardent ses lieux et ses distances (La Diligence, 75 km, Sept Rayons, 115 km, Altdorf).
 
 Pièces : le voyage, le bord et l'arrivée sont des lieux (`sources/lieux-et-nuit/` : cadres, plaques, bandeau, postes,
@@ -94,7 +94,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   pied et en diligence, 6 h de route par jour (LDB 51 l.191-197) ; une maladie qui se déclare en pastille de cire.
 - Ce que l'image ne montre pas et que la plaque de mode ouvre : de nuit, la porte de départ (« Attendre l'aube »,
   `fV('depart')`, ou « Rester », `fF('depart')`, `src/noyau/modalArbiter.ts:355`, valeur maison
-  `voyage-heure-de-depart`) ; « Marchander » le billet (étape `marchand-marchandage`, `commerce/marchandage.jpg`). Classe de
+  `voyage-heure-de-depart`) ; « Marchander » le billet (étape `marchand-marchandage`, écran `marchandage`). Classe de
   passage, heures par jour, allure et cadence ne se règlent que sur la carte (« Ouvrir la carte »).
 - Un état par enceinte du lieu (inspiration, non validée : image `lieu-enceintes` de `../maquettes/`) : l'enceinte est une donnée du lieu (`enceinte` de l'état), le
   reste de l'écran ne change pas ; le cartouche la nomme (« sans enceinte », « palissade de bois », « rempart de
@@ -223,7 +223,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   identité (tête, mesures, réserves sous le filet), profil en douze colonnes fixes, figure, sections à onglets ;
   fermé par la croix. Atteignable depuis la traversée et les postes de bord (pastille
   « Dossier du navire »), et, par la charte « Voir une fiche », d'un clic sur le pion ou le cartouche du navire
-  en combat naval et au port (`commerce/port.jpg`, « Votre cogue »).
+  en combat naval et au port (écran `port`, « Votre cogue »).
 - Le navire porte son nom : nom de l'instance en titre (`Possession.label`), modèle en sous-titre, « Renommer »
   à la plume (`renommerLaPossession`, `src/noyau/possessionsFlow.ts:49`). « La Sterne » est un nom d'exemple.
 - Contenu du jeu : profil de la Cogue (M 5, E 45, B 50, Man −1, équipage 15 dont 8 aux voiles, capacité 300,
@@ -289,7 +289,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   dorées pour l'avance possible, cases rouges pour le bord où porte la batterie adverse ; lignes du journal
   réécrites (le jeu écrit « Bordée {side} de {ship} sur {target}… », `fr.ts:1943-1949`) ; le tour de Mira hors
   manœuvre (plaques « Manœuvrer », « Bordée », « Attaque ») n'est plus l'image ; la Distance de course-poursuite
-  (MDG 13 l.354-403) se joue pendant la traversée, son écran est `combat-suite/course-poursuite-en-mer.jpg`.
+  (MDG 13 l.354-403) se joue pendant la traversée, son écran est `course-poursuite-en-mer`.
 
 - À valider : le Test d'équipage (DR additionnés, MDG 14 l.13) n'est ni simple, ni opposé, ni étendu : il garde la grille
   commune d'avant le dé (`combat.md`) avec « Test d'équipage » en grande ligne, son réglage en ligne 1, ses notes à la
@@ -320,7 +320,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   simple porte le choix) ; une carte ne montre que son nom, son effet au survol ; la droite reste vide.
 ## meuble-piece-de-bord
 - Même écran que `combat-naval` : le tour de Bjorn, qui sert le « Canon (petit) de bâbord ». Le meuble de l'actif
-  (`combat/meuble-chef-de-piece`) : Blessures, « Chargé 1 / 1 », Action, Avantage et médaillon de Détermination
+  (état `meuble-chef-de-piece` de l'écran `tour-de-combat`) : Blessures, « Chargé 1 / 1 », Action, Avantage et médaillon de Détermination
   (`depenserLaDetermination`), « Quitter la pièce » ; plaques
   « Manœuvrer », « Bordée », « Attaque » ; conditionnelles « Recharger » (fermée, la pièce est chargée), « Diriger
   l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Approvisionner la pièce », deux cartes
