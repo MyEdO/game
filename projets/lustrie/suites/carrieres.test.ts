@@ -158,8 +158,8 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const { carriere, employeur } = CAS.soldat;
     const x = ouvrir();
     const h = leverLeHeros(x, carriere);
-    jouer(x, 'mettreEnReserve', h);
     allerA(x, lieuxDeLaFaction(employeur)[0]);
+    jouer(x, 'mettreEnReserve', h);
     const cie = prendreLaPlace(x, h, employeur);
     unTourAuxGages(x, h, cie);
     expect(rencontreAuxDesDuMonde(x.partie.etat(), [cie]), 'jouées en scène, pas aux dés du monde').toBe(false);
@@ -267,7 +267,7 @@ describe('l’annonce de l’Ambition « Find a map » au tableau de la tour d�
     const effet = ANNONCE.flow.kind === 'effet' ? ANNONCE.flow.effet : null;
     const ambition = PAQUET.narratif.ambitions!.find((a) => effet?.type === 'poserAmbition' && a.id === effet.ambitionId)!;
     const x = ouvrir();
-    jouer(x, 'mettreEnReserve', leverLeHeros(x, CAS.defricheur.carriere));
+    leverLeHeros(x, CAS.defricheur.carriere);
     allerA(x, 'stockade');
     allerA(x, LIEU_DU_TABLEAU.id);
     const duGroupe = () => x.partie.etat().objectives.filter((o) => !o.porteur).map((o) => o.id);
