@@ -341,7 +341,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     for (const id of ['carac/mouvement', 'carac/force', 'carac/blessure']) {
       const page = de<Puce>(d, 'chars', id).page;
       expect([parId(page, 'fait/blessures').libelle, parId(page, 'fait/blessures').valeur]).toEqual(['Blessures', 'BF + (2 × BE) + BFM']);
-      expect([parId(page, 'fait/reserves').libelle, parId(page, 'fait/reserves').valeur]).toEqual(['Chance et Détermination', 'Destin et Résilience']);
+      expect([parId(page, 'fait/reserves').libelle, parId(page, 'fait/reserves').valeur]).toEqual(['Chance, Détermination', 'Destin, Résilience']);
     }
   });
 
