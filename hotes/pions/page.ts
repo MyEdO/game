@@ -15,7 +15,7 @@ import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
-import { montrerLesCochees, plierLesLignes } from '../kit/listes';
+import { defilerAuBesoin, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
 import { texteDuLivre } from './bulles';
@@ -79,7 +79,8 @@ export const gloserLeLivre = gloserAvec(GLOSSAIRE);
  *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
  *  livre (`texteDuLivre`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
  *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
- *  pliées (`plierLesLignes`) et la ligne cochée de chaque liste défilante en vue (`montrerLesCochees`). */
+ *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`) et la ligne cochée de
+ *  chaque liste défilante en vue (`montrerLesCochees`). */
 export function installerLaPage(): (racine: ParentNode, hauteur?: number) => void {
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();
@@ -89,6 +90,7 @@ export function installerLaPage(): (racine: ParentNode, hauteur?: number) => voi
     if (hauteur !== undefined) ajusterLaScene(hauteur);
     gloserLeLivre(racine);
     plierLesLignes(racine);
+    defilerAuBesoin(racine);
     montrerLesCochees(racine);
   };
 }

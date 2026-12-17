@@ -43,11 +43,22 @@ export function plierLesLignes(racine: ParentNode): void {
   }
 }
 
+/** Fait défiler chaque liste posée sous `racine` qui ne défile qu'au besoin (`defile-au-besoin`) et dépasse sa hauteur :
+ *  elle devient une liste défilante (`defile`, `data-defile="liste"`), que `montrerLesCochees` amène à sa ligne cochée. */
+export function defilerAuBesoin(racine: ParentNode): void {
+  for (const liste of racine.querySelectorAll<HTMLElement>('.defile-au-besoin')) {
+    if (liste.scrollHeight <= liste.clientHeight) continue;
+    liste.classList.add('defile');
+    liste.dataset.defile = 'liste';
+  }
+}
+
 /** Amène en vue, dans chaque liste défilante posée sous `racine` (`defile`, `data-defile="liste"`), sa première ligne
- *  cochée (`choisie`) : la liste défile au plus court pour la montrer entière, à l'échelle où la scène est posée. */
+ *  cochée (`choisie`) ou l'étape ouverte (`aria-current`) : la liste défile au plus court pour la montrer entière, à
+ *  l'échelle où la scène est posée. */
 export function montrerLesCochees(racine: ParentNode): void {
   for (const liste of racine.querySelectorAll<HTMLElement>('[data-defile="liste"]')) {
-    const cochee = liste.querySelector<HTMLElement>('.ligne-de-liste.choisie');
+    const cochee = liste.querySelector<HTMLElement>('.ligne-de-liste.choisie, [aria-current="step"]');
     if (!cochee) continue;
     const cadre = liste.getBoundingClientRect();
     const echelle = cadre.height / liste.offsetHeight || 1;
