@@ -370,6 +370,28 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     expect(ecran.querySelectorAll('.pion.cible')).toHaveLength(0);
   });
 
+  it('« Passer » pose une seule fois le dernier pas, précédé du journal de chaque pas sauté (#5742)', () => {
+    const journal = () => [...ecran.querySelectorAll('.journal li')].map((li) => li.textContent);
+    const ouvrirLaFile = () => {
+      ecran = document.createElement('section');
+      document.body.append(ecran);
+      ouvrirLeCombat(ecran, { issue, suite: '', fin: () => {}, icones: { combat: { trace: '' }, journal: { trace: '' } }, gloser: () => {} });
+    };
+    ouvrirLaFile();
+    vi.runAllTimers();
+    const lu = journal();
+    fermerLeCombat();
+    ecran.remove();
+    ouvrirLaFile();
+    expect(issue.pas.length).toBeGreaterThan(2);
+    const poses = new MutationObserver(() => {});
+    poses.observe(ecran.querySelector('.ordre')!, { childList: true });
+    cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
+    expect(poses.takeRecords().filter((m) => m.addedNodes.length)).toHaveLength(1);
+    poses.disconnect();
+    expect(journal()).toEqual(lu);
+  });
+
   it('un coup dont l’attaquant est hors de vue (`de: null`) joue son arrivée sur la cible, qui réagit sans direction', () => {
     ouvrir([coup({ de: null, flottants: [{ ...blessures, critique: true }] })]);
     vi.advanceTimersByTime(1000);

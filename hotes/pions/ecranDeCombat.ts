@@ -597,12 +597,14 @@ function rattraper() {
 }
 
 /** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de journal, de coups et d'effets que
- *  le relevé y a fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
-function poserDeLaFile(anime = true) {
+ *  le relevé y a fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. Le journal
+ *  posé est celui des pas de rang `depuis` à `i`, que la file saute sans les poser à l'écran (`passer`). */
+function poserDeLaFile(anime = true, depuis = enCours!.i) {
   const r = enCours!;
   const p = r.pas[r.i];
   const v = r.vus;
-  poserLePasALEcran(v.pas === p ? { ...p, journal: p.journal.slice(v.journal), coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
+  const journal = r.pas.slice(depuis, r.i + 1).flatMap((q) => (q === v.pas ? q.journal.slice(v.journal) : q.journal));
+  poserLePasALEcran(v.pas === p ? { ...p, journal, coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : { ...p, journal }, anime);
   r.vus = { pas: p, journal: p.journal.length, coups: p.coups.length, effets: p.effets.length };
 }
 
@@ -1033,14 +1035,15 @@ function arreterLesEffets() {
   r.calque = null;
 }
 
-/** Pose jusqu'au dernier pas de la file sans jouer leurs effets, puis la rattrape (`rattraper`) : l'issue de la source
- *  figée, la main de la vivante. */
+/** Pose le dernier pas de la file, précédé du journal des pas qu'il saute, sans jouer leurs effets, puis la rattrape
+ *  (`rattraper`) : l'issue de la source figée, la main de la vivante. */
 function passer() {
   const r = enCours!;
   arreterLesEffets();
-  while (r.i < r.pas.length - 1) {
-    r.i++;
-    poserDeLaFile(false);
+  if (r.i < r.pas.length - 1) {
+    const depuis = Math.max(r.i, 0);
+    r.i = r.pas.length - 1;
+    poserDeLaFile(false, depuis);
   }
   planifier();
 }
