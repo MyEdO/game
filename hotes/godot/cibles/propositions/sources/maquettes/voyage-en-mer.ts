@@ -83,7 +83,7 @@ export default {
       },
       fenetre: {
         titre: 'Test d’Initiative',
-        heros: { role: 'testeur', qui: 'aldric', poste: 'Au moteur', test: 'Initiative', seuil: 38, modificateurs: [{ nom: 'Intermédiaire', valeur: 0 }] },
+        heros: { role: 'testeur', qui: 'aldric', poste: 'Au moteur', test: 'Initiative', seuil: 38 },
         centre: { role: 'simple', sur: 'Fuite de vapeur', phrase: 'Sinon ébouillanté : 1d10–5 Dégâts (1 minimum), qui ignorent l’Armure.' },
         gestes: avantLeDe(RESERVES.aldric), reserves: reserves(RESERVES.aldric),
       },

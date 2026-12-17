@@ -2,8 +2,8 @@
  * LE COMBAT DU DÔME (#4411) : ce que les états de la famille combat partagent : les combattants de la cour, les tours
  * qui s'y jouent, les gestes d'un jet avant et après le dé, les réserves des deux héros (`../combat/socle.js`).
  */
-import { bouton, choix, puce } from './elements.ts';
-import type { Bouton, Choix, Puce } from '../../../../../../src/hote/elements.ts';
+import { bouton, choix, entite, jet, ligne, portrait, puce } from './elements.ts';
+import type { Bouton, Choix, Entite, Jet, Puce, Ton } from '../../../../../../src/hote/elements.ts';
 import type { Combat, Combattant, EntreeDuJournal, Geste, Reserve } from './maquette.ts';
 
 /** Les combattants de la cour. */
@@ -62,35 +62,67 @@ export const reservesDuJet = ({ chance, resilience, determination }: Reserves): 
   { ...puce('reserve/resolve', 'Détermination', String(determination)), icone: 'melee/poing' },
 ];
 
+/** Le jet `id` de `qui` à son Test `libelle` sous `seuil`, tombé sur la dizaine et l'unité `des` à `dr` DR, réussi ou
+ *  non ; `parties`, ce qu'il dit de plus. */
+export const jetTombe = (id: string, qui: string, libelle: string, seuil: number, [dizaine, unite]: [number, number], dr: number, reussite: boolean, parties: Partial<Jet> = {}): Jet => jet(id, {
+  qui: COMBATTANTS[qui].nom, combattant: qui, libelle, cible: `≤ ${seuil}`, resultat: String((dizaine + unite) % 100).padStart(2, '0'),
+  dr: `DR ${dr < 0 ? '−' : '+'}${Math.abs(dr)}`, verdict: reussite ? 'Réussite' : 'Échec', ton: reussite ? 'reussite' : 'echec', ...parties,
+});
+
+/** Une conséquence d'un jet tombé (`consequence/<genre>`) : son nom, sa valeur, son ton pour celui qui agit, l'id de son
+ *  dessin (`null` : son nom s'écrit), ce qu'elle tait. */
+export const consequence = (genre: string, nom: string, valeur: string | null, ton: Ton, icone: string | null, detail: string | null = null): Puce =>
+  ({ ...puce(`consequence/${genre}`, nom, valeur, detail, ton), ...(icone ? { icone } : {}) });
+
 /** Un geste d'un jet : son libellé, le verbe du noyau qu'il joue. */
 type GesteDuJet = Geste & { verbe: string };
 
-/** Un geste qui joue `verbe`, fermé de la raison `refus`, ouvert sans elle ; `survol`, la raison se lit. */
-const ferme = (libelle: string, verbe: string, refus: string | null, survol: boolean): GesteDuJet => ({ libelle, verbe, ...(refus ? { refus } : {}), ...(survol ? { survol: true } : {}) });
+/** Un geste qui joue `verbe`, fermé de la raison `refus`, ouvert sans elle. */
+const ferme = (libelle: string, verbe: string, refus: string | null): GesteDuJet => ({ libelle, verbe, ...(refus ? { refus } : {}) });
 
 /** Les gestes d'un jet avant le dé : « Lancer », « Résilience », « Annuler » quand le flux le permet (LDB 17 l.68). */
 export const avantLeDe = (r: Reserves, { annuler = false } = {}): GesteDuJet[] => [
   { libelle: 'Lancer', verbe: 'jetLancer', principal: true },
-  ferme('Résilience', 'jetForcerLaReussite', r.resilience > 0 ? null : FERME.sansResilience, false),
+  ferme('Résilience', 'jetForcerLaReussite', r.resilience > 0 ? null : FERME.sansResilience),
   ...(annuler ? [{ libelle: 'Annuler', verbe: 'jetAnnuler' }] : []),
 ];
 
 /** Les gestes d'un jet après le dé : « Appliquer » (ou `valider`), « Relancer », « Chance : +1 DR », « Pacte »,
  *  « Résilience », fermés sur une réussite, un Test déjà relancé, une réserve vide (LDB 17 l.23-24, l.68) ou un jet figé par le
- *  Test opposé qui lui a répondu (`fige`, fiche `user-doctrine-declaration-avant-jets`) ; `survol`, le geste fermé dont la
- *  raison se lit. */
-export const apresLeDe = (r: Reserves, { echec = false, relance = false, fige = false, survol = null as 'relancer' | null, valider = 'Appliquer' } = {}): GesteDuJet[] => [
+ *  Test opposé qui lui a répondu (`fige`, fiche `user-doctrine-declaration-avant-jets`). */
+export const apresLeDe = (r: Reserves, { echec = false, relance = false, fige = false, valider = 'Appliquer' } = {}): GesteDuJet[] => [
   { libelle: valider, verbe: 'jetValider', principal: true },
-  ferme('Relancer', 'jetRelancer', fige ? FERME.jetFige : relance ? FERME.dejaRelance : !echec ? FERME.jetReussi : r.chance > 0 ? null : FERME.sansChance, survol === 'relancer'),
-  ferme('Chance : +1 DR', 'jetAjouterUnDR', fige ? FERME.jetFige : r.chance > 0 ? null : FERME.sansChance, false),
-  fige ? ferme('Pacte', 'jetPactiser', FERME.jetFige, false) : { libelle: 'Pacte', verbe: 'jetPactiser' },
-  ferme('Résilience', 'jetForcerLaReussite', fige ? FERME.jetFige : !echec ? FERME.jetReussi : r.resilience > 0 ? null : FERME.sansResilience, false),
+  ferme('Relancer', 'jetRelancer', fige ? FERME.jetFige : relance ? FERME.dejaRelance : !echec ? FERME.jetReussi : r.chance > 0 ? null : FERME.sansChance),
+  ferme('Chance : +1 DR', 'jetAjouterUnDR', fige ? FERME.jetFige : r.chance > 0 ? null : FERME.sansChance),
+  fige ? ferme('Pacte', 'jetPactiser', FERME.jetFige) : { libelle: 'Pacte', verbe: 'jetPactiser' },
+  ferme('Résilience', 'jetForcerLaReussite', fige ? FERME.jetFige : !echec ? FERME.jetReussi : r.resilience > 0 ? null : FERME.sansResilience),
 ];
 
 /** Les gestes `gestes` d'un jet du flux `flux` en boutons de l'hôte : chacun joue son verbe, le principal en focus, fermé
  *  de sa raison. */
 export const boutonsDuJet = (gestes: GesteDuJet[], flux: string): Bouton[] =>
   gestes.map((g) => ({ ...bouton(`${g.verbe}@${flux}`, g.libelle, { type: g.verbe, args: [flux] }, false, g.refus ?? null), focus: !!g.principal }));
+
+/** La valeur `valeur` du choix sans dé `axe` de la fenêtre `fenetre` (`fenetreChoisir@<fenetre>#<axe>`), en carte : son nom,
+ *  ce qu'elle désigne ouvert (`page`) : le portrait du combattant `qui` qu'elle nomme, ses `lignes` (un texte, ou une puce),
+ *  sa `marque` (son libellé, sa valeur) ; pressée, refusée, `funeste`. */
+export const valeurDuChoix = (fenetre: string, axe: string, valeur: string, nom: string, lignes: (string | Puce)[], { presse = false, refus = null as string | null, funeste = false, qui = null as string | null, marque = null as [string, string | null] | null } = {}): Bouton => ({
+  ...bouton(`fenetreChoisir@${fenetre}#${axe}/${valeur}`, nom, { type: 'fenetreChoisir', args: [fenetre, axe, valeur] }, presse, refus),
+  page: entite(valeur, nom, [
+    ...(qui ? [portrait(qui)] : []), ...lignes.map((l, k) => (typeof l === 'string' ? ligne(`ligne/${k}`, l) : l)), ...(marque ? [puce('marque', marque[0], marque[1])] : []),
+  ], funeste ? 'alerte' : 'neutre'),
+});
+
+/** Le choix sans dé `axe` de la fenêtre `fenetre`, sous `libelle`, ses `valeurs` ; `depense`, le porteur et les réserves
+ *  que le choix dépense (`page`). */
+export const choixSansDe = (fenetre: string, axe: string, libelle: string, valeurs: Bouton[], depense: Entite | null = null): Choix =>
+  ({ ...choix(`fenetreChoisir@${fenetre}#${axe}`, libelle, valeurs), ...(depense ? { page: depense } : {}) });
+
+/** Le geste qui valide la fenêtre `fenetre`, sous `libelle`. */
+export const valider = (fenetre: string, libelle: string): Bouton => ({ ...bouton(`fenetreValider@${fenetre}`, libelle, { type: 'fenetreValider', args: [fenetre] }), focus: true });
+
+/** Le geste qui ferme la fenêtre `fenetre`, sous `libelle`. */
+export const fermer = (fenetre: string, libelle: string): Bouton => bouton(`fenetreFermer@${fenetre}`, libelle, { type: 'fenetreFermer', args: [fenetre] });
 
 /** Un réglage `reglage` d'un jet du flux `flux` (`jetRegler@<flux>#<reglage>`), ses valeurs, chacune l'argument qu'elle
  *  joue, pressée ou non, son détail. */
