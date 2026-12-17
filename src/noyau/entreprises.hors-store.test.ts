@@ -55,9 +55,10 @@ import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { activiteDuVerbe, devisDeCloture, offreDe } from './verdictsDInterlude';
 import { entrepriseDe, entrepriseDuHeros, interetDu, sourceDeGain, sourcesDeLEntreprise, TABLE_DES_IMPAYES } from './entreprises';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { payerLeTravail } from './travailDesCompagnies';
+import { payerLeTravail, quitterLeTravail } from './travailDesCompagnies';
 import { ravitaillementDuLieu, sourcesAtteintes } from '../engine/croissances';
-import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { RYTHME_DES_ACTIVITES } from './interludeFlow';
 import { semaineCourante } from '../engine/gages';
 import { tableTotale } from '../lib/tableTotale';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
@@ -314,7 +315,7 @@ function travailler(banc: Banc) {
   const ia = g().compagnies[g().compagnies.length - 1].id;
   g().mettreEnReserve(MENEUR);
   g().changerDeCompagnie(MENEUR, ia);
-  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: semaineCourante(s) - 1, depuis: { [MENEUR]: semaineCourante(s) - 1 } } })) }));
+  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: semaineCourante(s) - 1, debut: semaineCourante(s) - 1, depuis: { [MENEUR]: semaineCourante(s) - 1 } } })) }));
   payerLeTravail(g, banc.setState);
   return g().journal.flatMap((e) => (e.sorte === 'jet' ? [e.camp] : [])).slice(-1)[0];
 }
@@ -371,8 +372,8 @@ function cloreAuPoste(banc: Banc, ...ids: string[]) {
     g().mettreEnReserve(id);
     g().changerDeCompagnie(id, ia);
   }
-  const debut = semaineCourante(g()) - regle('entre-deux-a-poste-semaines', g().catalogue);
-  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: debut, depuis: tableTotale(ids, () => debut) } })) }));
+  const debut = semaineCourante(g()) - RYTHME_DES_ACTIVITES.plafond / RYTHME_DES_ACTIVITES.parSemaine;
+  banc.setState((s) => ({ compagnies: avecLaCompagnie(s.compagnies, ia, (c) => ({ ...c, travail: { semaine: debut, debut, depuis: tableTotale(ids, () => debut) } })) }));
   payerLeTravail(g, banc.setState);
   expect(compagnieParId(g(), ia)?.travail?.paie, 'témoin : la période close, sa paie retirée').toBeUndefined();
   return ia;
@@ -575,8 +576,10 @@ describe('les intérêts manqués à la clôture d’une compagnie à son poste 
   it('une Entreprise partagée : le palier vise l’investisseur parmi ceux qui clôturent, le membre à son poste, puis le héros du groupe à son interlude', () => {
     const banc = monter({ meneur: 120, associe: 300 }, [], { mode: 'faveur' });
     pratiquer(banc.getState, MENEUR, FONDER, { batiment: sorte(ENTREPRISE), apports: [[MENEUR, 120], [ASSOCIE, 300]], creancier: PRETEUR });
-    cloreAuPoste(banc, MENEUR);
+    const poste = cloreAuPoste(banc, MENEUR);
     expect(faveurs(banc), 'à la clôture de la compagnie').toEqual([[MENEUR, 'mineure', PRETEUR]]);
+    // Sa période close, la compagnie quitte son poste : l'interlude du groupe ne lui fait pas clore une seconde période.
+    quitterLeTravail(banc.getState, banc.setState, poste);
     clore(banc);
     expect(faveurs(banc), 'à la clôture de l’interlude du groupe').toEqual([[MENEUR, 'mineure', PRETEUR], [ASSOCIE, 'majeure', PRETEUR]]);
   });

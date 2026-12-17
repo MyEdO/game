@@ -378,16 +378,19 @@ export const DETAILS = {
     };
     return `${titre({ texte: esc(titreDeLaPage), cle: 'titre de page' })}${sousTitre({ texte: jauges.map((j) => `${j.max} ${MOTS.aPalierCompte} ${esc(j.libelle)}`).join(separateur()) })}${filet({ fondu: true, losange: true })}${jauges.map(groupe).join('')}${FILIGRANE}`;
   },
-  /** Une Compétence : son nom, sa spécialisation et sa Caractéristique ; son Test et ce qui le fait ; ses
-   *  spécialisations, la retenue au laiton ; sa description, un paragraphe par ligne. */
-  competence: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote) => {
+  /** Une Compétence : son nom, sa spécialisation et sa Caractéristique ; son Test et ce qui le fait ; la spécialisation
+   *  à trancher ouverte avec elle (`avec`), chaque valeur en pastille qui se joue, sinon ses spécialisations, la retenue
+   *  au laiton ; sa description, un paragraphe par ligne. */
+  competence: (_els: readonly Element[], pressee: Element | undefined, d: DessinsDeLHote, _titre = '', _porteur?: Entite, avec?: Element) => {
     const page = pageDe(pressee);
     const [carac, precision, test] = ['carac', 'specialisation', 'test'].map((id) => parId(page?.elements, 'puce', id));
     const specialisations = page?.elements.find((e): e is Choix => e.type === 'choix' && e.id === 'specialisations');
+    const aTrancher = avec?.type === 'choix' ? avec : undefined;
     const textes = (page?.elements ?? []).filter((e): e is Ligne => e.type === 'ligne' && e.id.startsWith('texte/'));
     return `${titre({ texte: esc(page?.nom ?? ''), cle: 'titre de page' })}${sousTitre({ texte: `${precision ? `${esc(precision.libelle)}${separateur()}` : ''}${esc(carac?.detail ?? '')}` })}${filet({ fondu: true, losange: true })}
         <div class="test">${disque(Number(test?.valeur), { taille: 'grand' })}<div>${rubrique({ texte: esc(test?.libelle ?? '') })}<b>${esc(parId(page?.elements, 'ligne', 'sous')?.texte ?? '')}</b></div></div>
-        ${specialisations ? `${rubrique({ texte: esc(specialisations.libelle) })}<div class="pills">${specialisations.valeurs.map((b) => etiquette({ texte: esc(b.libelle), variante: 'pastille', teinte: b.presse ? 'or' : '' })).join('')}</div>` : ''}
+        ${aTrancher ? `${rubrique({ texte: esc(aTrancher.libelle) })}<div class="pills">${aTrancher.valeurs.map((b) => pastilleDe(b, 'pastille')).join('')}</div>`
+    : specialisations ? `${rubrique({ texte: esc(specialisations.libelle) })}<div class="pills">${specialisations.valeurs.map((b) => etiquette({ texte: esc(b.libelle), variante: 'pastille', teinte: b.presse ? 'or' : '' })).join('')}</div>` : ''}
         ${proseDeLaPage(textes, 'texte de la compétence', d)}`;
   },
   /** Un Talent, l'option choisie du pressé ou le pressé lui-même : son pictogramme au médaillon, son nom, la note de sa

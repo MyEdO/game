@@ -66,9 +66,11 @@ import {
   routesConnues,
   type MapRoute,
   designeLeLieu,
+  lieuDuGroupe,
 } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
+import { etatAuDepart, nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
+import { estUneAgglomeration } from '../engine/croissances';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import {
   baseHoursPerDay,
@@ -118,10 +120,10 @@ import { entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/
 import type { Scene } from './monde/scene';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
-/** L'ordre d'une compagnie pour un tour : tenir son lieu, ou voyager par la route `route` vers le lieu `vers` au mode
- *  `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte, `baseHoursPerDay`). LDB 51 l.195 ;
- *  plan § 3.17, § 3.18 */
-export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
+/** L'ordre d'une compagnie pour un tour : tenir son lieu, y travailler (`seMettreAuTravail`), ou voyager par la route
+ *  `route` vers le lieu `vers` au mode `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte,
+ *  `baseHoursPerDay`). LDB 51 l.195 ; CRB 048 l.5 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 */
+export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'travailler' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
  *  Étapes sous la règle `voyage-etapes` (`EtatDEtape`, MyEdO/game#7127) : son mode (`mode`,
@@ -194,6 +196,7 @@ const dureeDuTour = (r: ReglageDuTour, cat: Catalogue): number =>
   typeof r.duree === 'number' ? r.duree : r.duree.semaines * minutesParSemaine(cat);
 
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
+const TRAVAILLER: OrdreDeCampagne = { verbe: 'travailler' };
 
 /** Le tour 1 d'une partie neuve ouverte à la minute `debut` aux dés de la graine `graineDeLaPartie` : sa graine est la
  *  graine de reprise du tirage à l'ouverture (`RNGAGraine.graine`). */
@@ -339,13 +342,19 @@ function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> 
     && preneusesAuLieu(s, lieu).every((c) => c.faction === undefined || c.faction === faction || factionsHostiles(monde, faction, c.faction) || reclamee(faction, c.id));
 }
 
+/** Le refus de la marche de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure
+ *  `heuresParJour` : le verdict du trajet (`refusDuTrajet`), passage payé compris, sur l'état de son départ, sa période
+ *  de travail close (`etatAuDepart`) ; `null` : elle marche. Verdict UNIQUE de la marche, de l'offre d'ordres, du refus
+ *  d'`ordonner`, de la résolution du tour et du Dijkstra de l'IA. CRB 048 l.53 ; PUR. */
+const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number): string | null =>
+  refusDuTrajet(etatAuDepart(s, id), { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour });
+
 /** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : chaque
- *  mode de la route puis la selle, hors mer (plan § 3.14), que le verdict du trajet admet (`refusDuTrajet`), passage payé
- *  compris ; dans cet ordre. Prédicat UNIQUE de l'offre d'ordres, du refus d'`ordonner`, de la résolution du tour et du
- *  Dijkstra de l'IA. Plan § 3.18 ; PUR. */
+ *  mode de la route puis la selle, hors mer (plan § 3.14), que sa marche admet (`refusDeLaMarche`) ; dans cet ordre.
+ *  Plan § 3.18 ; PUR. */
 function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, heuresParJour?: number): TravelMode[] {
   const candidats = [...new Set<TravelMode>([...route.modes, 'monture'])].filter((m) => m !== 'mer');
-  return candidats.filter((m) => refusDuTrajet(s, { compagnie: id }, route, lieu, m, { hoursPerDay: heuresParJour }) === null);
+  return candidats.filter((m) => refusDeLaMarche(s, id, route, lieu, m, heuresParJour) === null);
 }
 
 /** Les routes du lieu `lieu` que la compagnie `id` connaît (`routesConnues`), ouvertes à elle par au moins un mode
@@ -367,19 +376,19 @@ function marcheOrdonnee(s: Jeu, id: IdDeCompagnie, ordre: OrdreDeCampagne) {
   return route && depuis ? { route, depuis, devis: devisDeMarche(s, id, route, depuis.lieu, ordre.mode, ordre.heuresParJour) } : undefined;
 }
 
-/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, et voyager par chaque route ouverte de son lieu
- *  (`routesOuvertes`) à chacun de ses modes (`modesDeLaCompagnie`), l'allure absente. */
+/** Les ordres que la compagnie `compagnie` peut recevoir : tenir, travailler, et voyager par chaque route ouverte de son
+ *  lieu (`routesOuvertes`) à chacun de ses modes (`modesDeLaCompagnie`), l'allure absente. */
 function ordresPossibles(s: Jeu, compagnie: IdDeCompagnie): OrdreDeCampagne[] {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu === undefined) return [TENIR];
-  return [TENIR, ...routesOuvertes(s, compagnie, lieu).flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
+  return [TENIR, TRAVAILLER, ...routesOuvertes(s, compagnie, lieu).flatMap((r) => modesDeLaCompagnie(s, compagnie, r, lieu)
     .map((mode): OrdreDeCampagne => ({ verbe: 'deplacer', route: r.id, vers: { lieu: otherEnd(r, lieu) }, mode })))];
 }
 
 /** Les ordres `a` et `b` sont-ils le même : même verbe, et pour une marche, même route vers le même lieu au même mode ;
  *  l'allure n'y entre pas (plan § 3.17, § 3.18). */
 const memeOrdre = (a: OrdreDeCampagne, b: OrdreDeCampagne): boolean =>
-  a.verbe === 'tenir' ? b.verbe === 'tenir'
+  a.verbe !== 'deplacer' ? b.verbe === a.verbe
     : b.verbe === 'deplacer' && a.route === b.route && a.mode === b.mode && a.vers.lieu === b.vers.lieu && a.vers.etablissement === b.vers.etablissement;
 
 /** Le tour déclaré : un réglage et un tour ; sinon le refus. */
@@ -391,9 +400,11 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
 
 /** Refus du verbe `ordonner` : aucun tour déclaré, sous une fenêtre autre que l'écran du lieu qui tient la main
  *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour révélé, compagnie inconnue,
- *  en route (son trajet la mène), sans membre vivant, hors carte, allure refusée (`allureRefusee`), trajet refusé par une
- *  route connue de son lieu (`routesConnues`, `refusDuTrajet`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
- *  `null` : l'ordre est donné. PUR. */
+ *  en route (son trajet la mène), sans membre vivant, hors carte, travail hors d'une agglomération
+ *  (`estUneAgglomeration`, Lustria 83 l.100, valeur maison MyEdO/game#6083), tout autre ordre que travailler tant qu'elle
+ *  est retenue au travail (`retenueAuTravail`), allure refusée (`allureRefusee`), marche refusée par une route connue de
+ *  son lieu (`routesConnues`, `refusDeLaMarche`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
+ *  `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
 function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): string | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
@@ -404,12 +415,14 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
   if (s.tourDeCampagne!.trajets[compagnie]) return t('tour.refus.enRoute', { compagnie: c.label });
   if (!aUnMembreVivant(s, compagnie)) return t('tour.refus.sansMembre', { compagnie: c.label });
   if (!c.position || !noeudDe(s.worldMap, c.position)) return t('tour.refus.horsCarte', { compagnie: c.label });
+  if (ordre.verbe === 'travailler' && !estUneAgglomeration(garanti(lieuDuGroupe(s, compagnie), compagnie, 'lieu de la compagnie'))) return t('tour.refus.horsAgglomeration', { compagnie: c.label });
+  if (ordre.verbe !== 'travailler' && retenueAuTravail(s, compagnie)) return t('tour.refus.auTravail', { compagnie: c.label });
   if (ordre.verbe === 'deplacer' && ordre.heuresParJour !== undefined && allureRefusee(ordre.heuresParJour, s.worldMap)) {
     return t('tour.refus.allure', { heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) });
   }
   const lieu = c.position.lieu;
   const route = ordre.verbe === 'deplacer' && s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, compagnie)).find((r) => r.id === ordre.route) : undefined;
-  const refus = route && ordre.verbe === 'deplacer' ? refusDuTrajet(s, { compagnie }, route, lieu, ordre.mode, { hoursPerDay: ordre.heuresParJour }) : null;
+  const refus = route && ordre.verbe === 'deplacer' ? refusDeLaMarche(s, compagnie, route, lieu, ordre.mode, ordre.heuresParJour) : null;
   if (refus) return refus;
   return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : t('tour.refus.horsOffre');
 }
@@ -441,7 +454,7 @@ export const ordresDuSiege = (s: Jeu, siege: number): { compagnie: IdDeCompagnie
  *  la main (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour déjà révélé, la
  *  compagnie du groupe sur la carte avec un membre vivant hors de l'écran de son lieu (`lieuOuvert`, plan du lot B
  *  § « Rencontre du groupe (G3) »), un siège dont une compagnie attend son ordre (`siegesEnAttente`), ou une compagnie dont le
- *  trajet ordonné est refusé (`refusDuTrajet`, passage compris : ses bourses ont pu se vider depuis l'ordre), nommée
+ *  marche ordonnée est refusée (`refusDeLaMarche`, passage compris : ses bourses ont pu se vider depuis l'ordre), nommée
  *  avec son refus ; `null` : le tour se résout. Verdict UNIQUE du verbe et de son offre (`gesteDeResoudreLeTour`). PUR. */
 function refusDeResoudreLeTour(s: Jeu): string | null {
   const sansTour = refusSansTour(s);
@@ -458,7 +471,7 @@ function refusDeResoudreLeTour(s: Jeu): string | null {
     const ordre = ordres[c.id];
     const marche = ordre?.verbe === 'deplacer' ? marcheOrdonnee(s, c.id, ordre) : undefined;
     const refus = marche && ordre?.verbe === 'deplacer'
-      ? refusDuTrajet(s, { compagnie: c.id }, marche.route, marche.depuis.lieu, ordre.mode, { hoursPerDay: ordre.heuresParJour }) : null;
+      ? refusDeLaMarche(s, c.id, marche.route, marche.depuis.lieu, ordre.mode, ordre.heuresParJour) : null;
     if (refus) return t('tour.refus.ordreRefuse', { compagnie: c.label, refus });
   }
   return null;
@@ -561,9 +574,9 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
   return garanti(meilleur, route.id, 'mode de la route ouverte').mode;
 }
 
-/** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : sans `ordres`, hors carte, sans membre
- *  debout (`aUnMembreDebout`), ou au travail hors borne de semaine (`retenueAuTravail`) sans être vaincue, tenir, sans
- *  motif ; sinon chaque lieu candidat d'un but (`CANDIDATS`) atteint par les routes ouvertes (`distancesDepuis`) vaut
+/** L'ordre que l'IA donne à la compagnie `id` sous son profil, et son motif : sans `ordres`, hors carte ou sans membre
+ *  debout (`aUnMembreDebout`), tenir, sans motif ; retenue au travail (`retenueAuTravail`) sans être vaincue,
+ *  travailler, sans motif ; sinon chaque lieu candidat d'un but (`CANDIDATS`) atteint par les routes ouvertes (`distancesDepuis`) vaut
  *  `poids × valeur ÷ (1 + km ÷ portee)`, sa valeur celle du but à ce lieu (`VALEURS`), et la plus grande utilité
  *  positive, égalité par l'ordre des buts (`BUTS_DE_CAMPAGNE`) puis par id du lieu, est son motif : marcher par la
  *  route du premier pas vers son lieu, à l'allure du profil (`ordres.heuresParJour`), ou tenir sur ce lieu même ; sans
@@ -580,15 +593,28 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Levée pour un grief au
- *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise. Aucun dé.
+ *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise. Tenir
+ *  devient travailler, s'il est recevable (`refusDOrdonner`), pour une compagnie au travail ou sans le sou (`sansLeSou`),
+ *  hors une compagnie sans travail que son motif `commercer` ou `servir` tient à son lieu. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
- *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7129 */
+ *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7129, MyEdO/game#7147 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
   const ordres = profil?.ordres;
   const depart = c?.position?.lieu;
-  if (!ordres || depart === undefined || !aUnMembreDebout(s, id) || (!c!.vaincue && retenueAuTravail(s, id))) return { ordre: TENIR };
+  if (depart === undefined || !aUnMembreDebout(s, id)) return { ordre: TENIR };
+  /** Travailler, si l'ordre est recevable (`refusDOrdonner`) ; sinon tenir. */
+  const auTravail = (motif?: MotifDeLIA): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } =>
+    ({ ordre: refusDOrdonner(s, id, TRAVAILLER) === null ? TRAVAILLER : TENIR, ...(motif ? { motif } : {}) });
+  /** Tenir au motif `motif` : au travail, ou sans le sou (`sansLeSou`), travailler (`auTravail`), hors d'une compagnie
+   *  sans travail que son motif `commercer` ou `servir` retient à son lieu ce tour-ci. MyEdO/game#7147 */
+  const tenir = (motif?: MotifDeLIA): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } => {
+    const affaire = !c!.travail && motif?.cible.lieu === depart && (motif.but === 'commercer' || motif.but === 'servir');
+    return (c!.travail || sansLeSou(s, id)) && !affaire ? auTravail(motif) : { ordre: TENIR, ...(motif ? { motif } : {}) };
+  };
+  if (!c!.vaincue && retenueAuTravail(s, id)) return auTravail();
+  if (!ordres) return tenir();
   const expedition = c!.pilotage!.expedition;
   const visitee = expedition?.visitee === true;
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
@@ -637,14 +663,12 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const repli = (sousLeSeuil || c!.vaincue || aRefaire || visitee ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
   const [meilleur, par] = repli ? [repli, aLAbri]
     : [choisir(partout, butsDesEtapes, visesDesEtapes) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
-  if (!meilleur) return { ordre: TENIR };
+  if (!meilleur) return tenir();
   const { motif } = meilleur;
   const pas = par.premierPas.get(motif.cible.lieu);
   const { heuresParJour } = ordres;
-  const ordre: OrdreDeCampagne = pas
-    ? { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, heuresParJour), ...(heuresParJour === undefined ? {} : { heuresParJour }) }
-    : TENIR;
-  return { ordre, motif };
+  if (!pas) return tenir(motif);
+  return { ordre: { verbe: 'deplacer', route: pas.id, vers: { lieu: otherEnd(pas, depart) }, mode: modeDeLIA(s, id, pas, depart, heuresParJour), ...(heuresParJour === undefined ? {} : { heuresParJour }) }, motif };
 }
 
 const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
@@ -966,9 +990,9 @@ function prendreUnContrat(get: Get, id: IdDeCompagnie): void {
 }
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
- *  chaque compagnie qui tient au lieu de son motif `commercer` y vend ses prises (`vendreSesPrises`), au lieu de son motif
- *  `servir` y prend un contrat (`prendreUnContrat`), puis se met au
- *  travail si elle est sans le sou (`seMettreAuTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
+ *  chaque compagnie qui tient ou travaille au lieu de son motif `commercer` y vend ses prises (`vendreSesPrises`), au lieu
+ *  de son motif `servir` y prend un contrat (`prendreUnContrat`) ; à l'ordre `travailler`, elle se met au travail
+ *  (`seMettreAuTravail`), à tout autre, elle quitte le travail (`quitterLeTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
  *  `refusDeResoudreLeTour` et `refusDOrdonner` garantissent le plan et le paiement) par sa cotisation (`payFromGroup`), un
  *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
@@ -983,15 +1007,17 @@ function revelerEtPartir(get: Get, set: Set): void {
     if (!ordre) continue;
     const motif = compagnieParId(s, id)?.pilotage?.motif;
     const faitDeLOrdre = journaliser(get, {
-      genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers),
+      genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'deplacer' ? designeLeLieu(s, ordre.vers) : null,
+      ...(ordre.verbe === 'travailler' ? { travail: true as const } : {}),
       ...(motif ? { but: motif.but, cible: designeLeLieu(s, motif.cible) } : {}),
     });
-    if (ordre.verbe === 'tenir') {
+    if (ordre.verbe !== 'deplacer') {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'commercer') vendreSesPrises(get, id);
       if (auLieuDuMotif && motif?.but === 'servir') prendreUnContrat(get, id);
-      seMettreAuTravail(get, set, id);
     }
+    if (ordre.verbe === 'travailler') seMettreAuTravail(get, set, id);
+    else quitterLeTravail(get, set, id);
     const marche = marcheOrdonnee(s, id, ordre);
     if (ordre.verbe !== 'deplacer' || !marche) continue;
     const { route, depuis, devis: { plan, hours: H, passage, etapes } } = marche;
@@ -1101,10 +1127,11 @@ function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   }) }));
 }
 
-/** Révèle les rencontres `rencontres` du tour : chacune au journal, où elle se tient, à sa minute sur une route, et ses
- *  camps, puis toutes en attente (`TourDeCampagne.rencontres`), chacune au rang de son fait (`RencontreDuTour.fait`).
+/** Révèle les rencontres `rencontres` du tour : chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`,
+ *  CRB 048 l.5), puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), chacune au rang de son fait (`RencontreDuTour.fait`).
  *  Révélation UNIQUE du pas et de la clôture. */
 function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'> | Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>)[]): void {
+  for (const r of rencontres) for (const id of r.camps.flat()) quitterLeTravail(get, set, id);
   const s = get();
   const { numero } = s.tourDeCampagne!;
   const revelees = rencontres.map((r) => {
