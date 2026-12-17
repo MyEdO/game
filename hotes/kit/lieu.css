@@ -27,7 +27,8 @@
 .interlude .activite i { display: block; font-size: 12.5px; line-height: 16px; color: var(--creme-2); margin-top: 1px; white-space: pre-line; }
 .interlude .en-cours { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: 12px; line-height: 14px; }
 .interlude .en-cours i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.interlude .carte .etiquette { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+/* l'étiquette d'une carte finit par une ellipse quand la carte est étroite : en bloc, son texte peut l'écrire */
+.interlude .carte .etiquette { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 17px; font-size: 10px; }
 .interlude .avis { display: flex; align-items: flex-start; gap: 10px; font-style: italic; margin-bottom: 5px; }
 .interlude .avis > :first-child { flex: none; }
 .interlude .services .titre { font-size: 24px; }
