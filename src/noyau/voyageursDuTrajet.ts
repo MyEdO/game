@@ -65,8 +65,8 @@ export const maladiesAuDepart = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   [...effectifDesVoyageurs(s, voyageurs), ...betesHorsRencontre(s, voyageurs)].flatMap((h) => (h.diseases ?? []).map((d) => cleDeMaladieDeVoyage(h.id, d.id)));
 
 /** L'état initial des `etapes` Étapes du trajet des `voyageurs` : aucune ouverte, le poste de chaque marcheur
- *  (`stageAssignmentFromRoles`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs. EDOC 08
- *  l.9, l.23 ; EDOC 09 l.21 */
+ *  (`stageAssignmentFromRoles`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
+ *  EDOC 08 l.9, l.23 ; EDOC 09 l.21 */
 export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, etapes: number): EtatDEtape => ({
   etapes, etapesOuvertes: 0, postes: stageAssignmentFromRoles(marcheursDe(s, voyageurs), catalogueDu(s)), diseasesAtStart: maladiesAuDepart(s, voyageurs),
 });
