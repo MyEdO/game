@@ -18,8 +18,8 @@ import { compagnieParId, effectifDeLaCompagnie, avecLaCompagnie, membreParId, re
 import { lieuDuGroupe, type MapPlace } from './worldMap';
 import { estUneAgglomeration } from '../engine/croissances';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
-import { bourseCouvre, creditBourse } from './bourseFlow';
+import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
+import { creditBourse } from './bourseFlow';
 import { devisDeCloture, revenusDeLaPeriode, testDeGain } from './verdictsDInterlude';
 import { appliquerLeDevis, jouerLesSuitesDeCloture, regagnerUnStandingAuxRevenus } from './interludeFlow';
 import { ecrireActeur } from './monde/combatants';
@@ -39,24 +39,22 @@ import { garanti } from '../lib/garanti';
 
 const REVENUS_DU_TRAVAIL = 'revenusDuTravail';
 
-/** Les bourses des membres vivants de la compagnie `id` de `s` couvrent-elles un jour de leur note au logement `ref`
- *  (`noteDuJour`, `bourseCouvre`) ? PUR. LDB 08 l.107 ; MyEdO/game#6083 */
+/** Chaque membre vivant de la compagnie `id` de `s` couvre-t-il de sa bourse un jour de sa note au logement `ref`
+ *  (`noteDuJour`, `couvreSaNote`) ? PUR. LDB 08 l.107 ; MyEdO/game#6083 ; MyEdO/game#7129 */
 function noteCouverte(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, ref: RefDeLieu): boolean {
-  const vivants = effectifDeLaCompagnie(s, id).filter((h) => !h.dead);
-  const nuit = vivants.reduce((n, h) => n + noteDuJour(h, ref, s), 0);
-  return bourseCouvre(vivants, fromBrass(nuit));
+  return effectifDeLaCompagnie(s, id).filter((h) => !h.dead).every((h) => couvreSaNote(s, h, fromBrass(noteDuJour(h, ref, s))));
 }
 
 /** La compagnie `id` de `s` sera-t-elle nourrie au lieu `lieu` : il la loge (`logementDuLieu`), et soit il a une Taille
- *  (`estUneAgglomeration`), où elle paie ou travaille, soit ses bourses couvrent la note (`noteCouverte`). PUR.
+ *  (`estUneAgglomeration`), où elle paie ou travaille, soit chaque membre couvre sa note (`noteCouverte`). PUR.
  *  LDB 08 l.107 ; MyEdO/game#6083, MyEdO/game#6112 */
 export function nourrieAuLieu(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lieu: MapPlace): boolean {
   const ref = logementDuLieu(s, lieu, id);
   return ref !== undefined && (estUneAgglomeration(lieu) || noteCouverte(s, id, ref));
 }
 
-/** La compagnie pilotée `id` de `s`, posée à un lieu à `taille` (`estUneAgglomeration`), est-elle sans le sou : ses bourses ne
- *  couvrent pas un jour de leur note au logement du lieu (`logementDuLieu`, `noteCouverte`) ? Hors d'un lieu habité,
+/** La compagnie pilotée `id` de `s`, posée à un lieu à `taille` (`estUneAgglomeration`), est-elle sans le sou : un membre
+ *  vivant ne couvre pas un jour de sa note au logement du lieu (`logementDuLieu`, `noteCouverte`) ? Hors d'un lieu habité,
  *  jamais. PUR. LDB 08 l.107 ; MyEdO/game#6083 */
 export function sansLeSou(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): boolean {
   const lieu = compagnieParId(s, id)?.pilotage && lieuDuGroupe(s, id);
@@ -101,7 +99,8 @@ export function entreDeuxALaPaie(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie
 }
 
 /** Les Revenus des semaines complètes au travail : pour chaque compagnie pilotée au travail, chaque semaine de
- *  `travail.semaine` à la semaine courante exclue, chaque membre vivant qui y travaille (`travail.depuis`) fait son Test de
+ *  `travail.semaine` à la semaine courante exclue, chaque membre vivant qui y travaille (`travail.depuis`), hors un membre
+ *  à gages, que ses gages paient (`Combatant.gages`, `reglerLesGages`), fait son Test de
  *  gain (`testDeGain`), par la Source de son Entreprise qui passe son Statut (`sourceDeGain`) s'il en a une, au modificateur
  *  de ses Tests de gain (`modDeGain`) sur la cible, par l'étape mono (`monoStep`, résolue à l'applier
  *  `revenusDuTravail`) ; la semaine qui finit une période d'entre-deux (`entre-deux-a-poste-semaines`), la compagnie clôt
@@ -109,14 +108,14 @@ export function entreDeuxALaPaie(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie
  *  un Standing perdu aux devoirs du rang (`regagnerUnStandingAuxRevenus`), et sa paie de la période retirée, puis les suites
  *  de la clôture jouées sur ses membres (`jouerLesSuitesDeCloture`) ; puis `travail.semaine` passe à la semaine courante.
  *  Hors combat seulement. LDB 08 l.105-112 ; LDB 23 l.5 ; CRB 044 l.25 ; CRB 048 l.19, l.143-153 ; ADE3 06 l.40 ;
- *  ADE3 07 l.27-29 ; valeur maison (M28, #5481) ; MyEdO/game#7009 ; MyEdO/game#7060 */
+ *  ADE3 07 l.27-29 ; LDB 75 l.5 ; valeur maison (M28, #5481) ; MyEdO/game#7009 ; MyEdO/game#7060 ; MyEdO/game#7129 */
 export function payerLeTravail(get: Get, set: Set): void {
   if (get().battle) return;
   const semaine = semaineCourante(get());
   for (const { id, travail } of get().compagnies) {
     if (!travail || !compagnieParId(get(), id)?.pilotage || travail.semaine >= semaine) continue;
     for (let w = travail.semaine; w < semaine; w++) {
-      for (const h of effectifDeLaCompagnie(get(), id).filter((x) => !x.dead && (travail.depuis[x.id] ?? semaine) <= w)) {
+      for (const h of effectifDeLaCompagnie(get(), id).filter((x) => !x.dead && !x.gages && (travail.depuis[x.id] ?? semaine) <= w)) {
         const cat = get().catalogue;
         const source = sourceDeGain(get(), h);
         const gain = testDeGain(h, cat, source);

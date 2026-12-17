@@ -2,9 +2,10 @@
  * L'ÉTAL TENU EN CONTREPARTIE ET LE BUT `commercer` (MyEdO/game#7016) : à l'étal qu'une compagnie tient, ou qu'une
  * faction tient par sa compagnie au lieu, la vente fait passer l'instance vendue au receveur de la contrepartie et son
  * prix de la bourse de celle-ci au vendeur ; l'achat, le Troc et la réparation y créditent l'or payé ou y font passer les
- * biens cédés ; l'or de la partie (`orDeLaPartie`) ne bouge pas. Sans contrepartie, l'étal reste un marchand de scène.
- * Une compagnie de l'IA qui porte une prise prend le but `commercer`, marche à l'acheteuse et vend au tour où elle tient à
- * son lieu. Lustria 85 l.7 ; LDB 59 l.54.
+ * biens cédés ; l'or de la partie (`orDeLaPartie`) ne bouge pas. L'échoppe d'une faction sans sa compagnie au lieu est
+ * fermée ; sans tenant, l'étal reste un marchand de scène. Une contrepartie achète les prises que sa bourse paie. Une
+ * compagnie de l'IA qui porte une prise prend le but `commercer`, marche à l'acheteuse et vend au tour où elle tient à
+ * son lieu. Lustria 85 l.7 ; LDB 59 l.54 ; MyEdO/game#7129.
  *
  * Carte, scènes, échoppe, articles et prise DÉCLARÉS par la suite.
  */
@@ -34,7 +35,7 @@ import { itemFromTrappingById } from '../engine/items';
 import { jouerPourLIA } from './cascade';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
 import { orDeLaPartie } from './bourseFlow';
-import { acheteurDesPrises, devisDeVente } from './merchantFlow';
+import { acheteurDesPrises, devisDeVente, refusDeLaBoutique } from './merchantFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './combatEffects';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -53,6 +54,7 @@ const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
 const ARTICLE = 'article-de-test';
 const PRISE = 'prise-de-test';
+const PRISE_CHERE = 'prise-chere-de-test';
 const SAC = 'sac-de-test';
 const ARMURE = 'armure-de-test';
 const source = { book: 'livre-de-base', page: 291 };
@@ -62,6 +64,7 @@ const LIVRE = {
   'trappings.json': [
     trapping(ARTICLE, {}),
     trapping(PRISE, { availability: null, price: { gold: 1, silver: 0, brass: 0 }, valeurDeRevente: true }),
+    trapping(PRISE_CHERE, { availability: null, price: { gold: 5, silver: 0, brass: 0 }, valeurDeRevente: true }),
     trapping(SAC, { container: { capacity: 4 }, price: { gold: 0, silver: 2, brass: 0 } }),
     trapping(ARMURE, { categorie: 'armor', subType: { id: 'cuir-souple' }, enc: 0, loc: 'Tête', pa: 1, price: { gold: 0, silver: 8, brass: 0 } }),
   ],
@@ -182,7 +185,7 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
     expect([porteurDeLObjet(g(), 'sac'), porteurDeLObjet(g(), 'dedans')]).toEqual(['c1', 'b1']);
   });
 
-  it('tenue par une faction : sa compagnie au lieu achète ; absente du lieu, l’étal est un marchand de scène qui détruit l’objet et crée l’or', () => {
+  it('tenue par une faction : sa compagnie au lieu achète ; absente du lieu, l’échoppe est fermée et la vente refusée ; or de la partie inchangé (MyEdO/game#7129)', () => {
     let { B, C } = ouvrir(true);
     rallier(C);
     let avant = releve('b1', 'c1');
@@ -192,10 +195,11 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
     ({ B, C } = ouvrir(true));
     rallier(C);
     deplacer(C, Y);
+    expect(refusDeLaBoutique(g(), ECHOPPE, B), 'l’échoppe fermée').toBe(t('lieu.echoppeFermee', { service: 'L’échoppe' }));
     avant = releve('b1', 'c1');
     vendre(B, 'butin');
-    expect(porteurDeLObjet(g(), 'butin'), 'marchand de scène').toBeUndefined();
-    expect(ecart(avant, releve('b1', 'c1'))).toEqual({ b1: 240, c1: 0, or: 240 });
+    expect(porteurDeLObjet(g(), 'butin'), 'invendue').toBe('b1');
+    expect(ecart(avant, releve('b1', 'c1'))).toEqual({ b1: 0, c1: 0, or: 0 });
   });
 
   it('la vendeuse de la faction tenante vend à l’étal comme à un marchand de scène, même quand une autre compagnie de la faction s’y tient avant elle', () => {
@@ -315,6 +319,20 @@ describe('l’acheteuse d’un objet à un lieu (MyEdO/game#7016)', () => {
     expect(acheteurDesPrises(g(), B, X)).toBeUndefined();
   });
 
+  it('une contrepartie prend les prises par gain décroissant que sa cotisation paie, la trop chère sautée ; la vente les passe à un membre de l’acheteuse, or de la partie inchangé (MyEdO/game#7129)', () => {
+    const { B, C } = ouvrir();
+    tenir({ compagnie: { id: C } });
+    donner('b1', objet(PRISE_CHERE, 'chere'), objet(PRISE, 'butin-2'));
+    argent('c1', 3);
+    argent('c2', 0);
+    const vente = acheteurDesPrises(g(), B, X);
+    expect(vente, 'la chère, en tête du devis, sautée ; les deux suivantes prises').toEqual({ etal: expect.objectContaining({ id: ECHOPPE }), lots: [{ uid: 'butin', heroId: 'b1' }, { uid: 'butin-2', heroId: 'b1' }] });
+    const avant = releve('b1', 'c1', 'c2');
+    vendre(B, ...garanti(vente, 'vente', 'prises achetées').lots.map((l) => l.uid));
+    expect(['chere', 'butin', 'butin-2'].map((uid) => porteurDeLObjet(g(), uid))).toEqual(['b1', 'c1', 'c1']);
+    expect(ecart(avant, releve('b1', 'c1', 'c2'))).toEqual({ b1: 480, c1: -480, c2: 0, or: 0 });
+  });
+
   it('une acheteuse à contrepartie passe avant un marchand de scène qui la précède au lieu ; sans elle, le marchand de scène', () => {
     const { B, C } = ouvrir();
     const ETAL_DE_SCENE = etablissementDeTest('etal-de-scene');
@@ -379,6 +397,24 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       expect(porteurDeLObjet(s, garanti(placeDuHeros(s, 'm1')?.heros.items?.find((i) => i.trappingId === PRISE), PRISE, 'prise achetée').uid)).toBe('m1');
       expect(s.merchant, 'l’étal fermé').toBeNull();
       expect(leFait(o, 'cloture'), 'le tour reprend jusqu’à sa clôture').toHaveLength(1);
+      expect(orDeLaPartie(s)).toBe(avant);
+    } finally { o.partie.fermer(); }
+  }, 60_000);
+
+  it('au tour, elle vend exactement les prises que la bourse des marchands paie : la trop chère reste chez elle (MyEdO/game#7129)', () => {
+    const o = lancer();
+    try {
+      const vendeurs = poser(o, X);
+      const surM1 = (brass: number) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'm1', ops: [{ op: 'money', montant: { brass } } as GameOp] } } });
+      o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'giveTrapping', objet: { id: PRISE_CHERE } } as GameOp] } } });
+      surM1(-1_000_000);
+      surM1(500);
+      const avant = orDeLaPartie(o.partie.etat());
+      resoudreLeTour(o);
+      const s = o.partie.etat();
+      const chez = (c: IdDeCompagnie, id: string) => effectifDeLaCompagnie(s, c).flatMap((h) => (h.items ?? []).filter((i) => i.trappingId === id).map(() => h.id));
+      expect([chez(vendeurs, PRISE), chez(vendeurs, PRISE_CHERE)], 'la prise vendue, la chère gardée').toEqual([[], ['v1']]);
+      expect(garanti(placeDuHeros(s, 'm1'), 'm1', 'marchand').heros.items?.filter((i) => i.trappingId === PRISE), 'chez le marchand').toHaveLength(1);
       expect(orDeLaPartie(s)).toBe(avant);
     } finally { o.partie.fermer(); }
   }, 60_000);

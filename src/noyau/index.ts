@@ -23,6 +23,7 @@ export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type B
 export { etatInitialDuJeu, initialNet, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
+  compagniesQuiTiennent,
   effectifDeLaCompagnie,
   membresDebout,
   herosPlaces,
@@ -76,6 +77,7 @@ export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, human
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
+export { noeudsDuLieu } from '../engine/factions';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,

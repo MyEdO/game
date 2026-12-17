@@ -143,7 +143,8 @@ import {
   membresDebout,
   placeDuHeros,
 } from './compagnies';
-import { tenantDe } from '../engine/factions';
+import { noeudsDuLieu, tenantDe } from '../engine/factions';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { campDuJet, entreeDeRefus, ligneDeTexte, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
@@ -859,25 +860,40 @@ function visiteDUneEchoppeDuLieu(s: EtatDeLEchoppe, ici: MapPlace, svc: Echoppe,
   return visiteDeLEchoppe(entityId, compagnie, svc.merchantArchetype, { settlement, resaleRate, buyMarkup }, stock);
 }
 
-/** L'étal du lieu `lieu` qui prend toutes les prises que portent les membres de la compagnie `compagnie` (objets à
- *  `valeurDeRevente`), et ces prises : parmi ses échoppes ouvertes à la compagnie qui s'y tiendrait (`echoppesDuLieu`,
- *  `refusDuService`) dont le devis de vente de toutes ces prises (`devisDeVente`) est sans refus, contrepartie et sa
- *  bourse comprises, la première à contrepartie (`contrepartieDeLEtal`), sinon la première ; valeur d'adaptation du but
- *  `commercer` : une compagnie acheteuse passe avant un marchand de scène. `undefined` : aucune prise, ou aucun étal ne
- *  les prend. Lu par le but `commercer` et par sa vente. PUR. Lustria 85 l.7 ; MyEdO/game#7016 */
+/** L'étal du lieu `lieu` qui prend des prises que portent les membres de la compagnie `compagnie` (objets à
+ *  `valeurDeRevente`), et celles qu'il prend : parmi ses échoppes ouvertes à la compagnie qui s'y tiendrait
+ *  (`echoppesDuLieu`, `refusDuService`), un marchand de scène les prend toutes si leur devis de vente (`devisDeVente`) est
+ *  sans refus ; une contrepartie (`contrepartieDeLEtal`), celles sans refus par gain du devis décroissant, chacune que sa
+ *  cotisation paie avec les précédentes (`refusDuMontant`), les autres sautées, si le devis de ce sous-ensemble est sans
+ *  refus. La première à contrepartie, sinon la première ; valeur d'adaptation du but `commercer` : une compagnie
+ *  acheteuse passe avant un marchand de scène. `undefined` : aucune prise, ou aucun étal n'en prend. Lu par le but
+ *  `commercer` et par sa vente, qui vend exactement ces prises. PUR. Lustria 85 l.7 ; MyEdO/game#7016 ; MyEdO/game#7129 */
 export function acheteurDesPrises(s: EtatDeLEchoppe, compagnie: IdDeCompagnie, lieu: IdDeLieu): { etal: Echoppe; lots: { uid: string; heroId: string }[] } | undefined {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, s.catalogue);
   const lots = effectifDeLaCompagnie(s, compagnie).flatMap((h) => (h.items ?? []).filter((it) => ficheDObjetPorte(it, resolveTrapping)?.valeurDeRevente).map((it) => ({ uid: it.uid, heroId: h.id })));
   const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
   const ici = lieuDuGroupe(la, compagnie);
   if (!lots.length || !ici) return undefined;
-  const preneurs = echoppesDuLieu(la, compagnie).filter((svc) => refusDuService(la, svc, compagnie) === null).flatMap((svc) => {
+  type Preneur = { etal: Echoppe; aContrepartie: boolean; lots: typeof lots };
+  const preneurs = echoppesDuLieu(la, compagnie).filter((svc) => refusDuService(la, svc, compagnie) === null).flatMap((svc): Preneur[] => {
     const visite = visiteDUneEchoppeDuLieu(la, ici, svc, compagnie);
-    const devis = visite && devisDeVente({ ...visite, sellCart: lots }, la, resolveTrapping, s.catalogue);
-    return visite && devis?.refus === null && devis.lignes.every((l) => l.refus === null) ? [{ svc, visite }] : [];
+    if (!visite) return [];
+    const contrepartie = contrepartieDeLEtal(la, visite);
+    const devis = devisDeVente({ ...visite, sellCart: lots }, la, resolveTrapping, s.catalogue);
+    if (!contrepartie) return devis.refus === null && devis.lignes.every((l) => l.refus === null) ? [{ etal: svc, aContrepartie: false, lots }] : [];
+    const cotisation = cotisationDeLaCompagnie(la, contrepartie.compagnie.id);
+    let total = fromBrass(0);
+    const payees = devis.lignes.filter((l) => l.refus === null).sort((a, b) => toBrass(b.gain) - toBrass(a.gain)).filter((l) => {
+      const avec = moneyAdd(total, l.gain);
+      if (refusDuMontant(la, avec, cotisation) !== null) return false;
+      total = avec;
+      return true;
+    });
+    const prises = payees.map((l) => garanti(lots.find((lot) => lot.uid === l.it.uid), l.it.uid, 'prise du devis'));
+    return prises.length && devisDeVente({ ...visite, sellCart: prises }, la, resolveTrapping, s.catalogue).refus === null ? [{ etal: svc, aContrepartie: true, lots: prises }] : [];
   });
-  const etal = (preneurs.find(({ visite }) => contrepartieDeLEtal(la, visite) !== undefined) ?? preneurs[0])?.svc;
-  return etal && { etal, lots };
+  const preneur = preneurs.find((p) => p.aContrepartie) ?? preneurs[0];
+  return preneur && { etal: preneur.etal, lots: preneur.lots };
 }
 
 /** Ce que le héros `heroId` peut acheter au lieu où se tient sa compagnie : tout achat qui n'est pas un objet, et chaque
@@ -1300,7 +1316,8 @@ function removeSold(s: Jeu, vendues: readonly LigneDeVente[], a: Applique, sourc
  *  héros tenant debout, sinon le premier de ses membres debout (`membresDebout`) ; `undefined` : personne n'est debout. Lue
  *  par la vente, l'achat, le Troc et la réparation. PUR. Lustria 85 l.7 ; LDB 59 l.54 ; MyEdO/game#7016 ; MyEdO/game#7022 */
 export function contrepartieDeLEtal(s: Jeu, m: Pick<MerchantState, 'entityId' | 'compagnie'>): { compagnie: Designe; receveur: Combatant | undefined } | undefined {
-  const etal = (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).map((sv) => ({ lieu: p.id, etablissement: sv.id }))).find((ref) => placeServiceMerchantId(ref) === m.entityId);
+  const etal = (s.worldMap?.places ?? []).flatMap(noeudsDuLieu)
+    .filter((ref): ref is Required<RefDeLieu> => ref.etablissement !== undefined).find((ref) => placeServiceMerchantId(ref) === m.entityId);
   const tenant = etal ? tenantDe(s, etal) : null;
   const compagnie = etal && compagnieQuiTientLeNoeud(s, etal);
   if (!tenant || compagnie === undefined || compagnie === m.compagnie
