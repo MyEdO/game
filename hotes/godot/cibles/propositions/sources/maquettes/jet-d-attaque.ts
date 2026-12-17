@@ -3,7 +3,20 @@
  * dépensent, le même relancé par la Chance (LDB 17 l.23-25), puis le second coup des deux armes (LDB 10 l.767-773) et
  * l'enchaînement de la Frappe mortelle (LDB 14 l.5-9), sur la cour (`../../combat.md`).
  */
-import { apresLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, RESERVES, reservesDuJet, TOUR, TOUR_D_ILYANWE, TOUR_DE_BERTA, type Reserves } from './dome.ts';
+import {
+  apresLeDe,
+  boutonsDuJet,
+  COMBATTANTS,
+  consequence,
+  DIT,
+  jetTombe,
+  RESERVES,
+  reservesDuJet,
+  TOUR,
+  TOUR_D_ILYANWE,
+  TOUR_DE_BERTA,
+  type Reserves,
+} from './dome.ts';
 import { bouton, jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran, EntreeDuJournal, EtatDeLaFenetre } from './maquette.ts';
 import type { Bouton, Element } from '../../../../../../src/hote/elements.ts';

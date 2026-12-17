@@ -2,7 +2,18 @@
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { fenetreDuBas, rondDeFin, type AuxPlaces } from './ecran';
-import { campDuJet, bouton, designe, dessinerLesElements, elementsDeLaPlace, facesDuD100, gesteDuBouton, jetonsDesReserves, joue, type DessinsDeLHote } from './elements';
+import {
+  campDuJet,
+  bouton,
+  designe,
+  dessinerLesElements,
+  elementsDeLaPlace,
+  facesDuD100,
+  gesteDuBouton,
+  jetonsDesReserves,
+  joue,
+  type DessinsDeLHote,
+} from './elements';
 import type { Gabarit } from './gabarits';
 import { bascule, camp, campDuTesteur, consequences, LOCALISATIONS, options, reglage, silhouette, verdict, type CoteDuCamp, type Localisation } from './jet';
 import { cadre, caseObjet, esc, jauge, moinsPlus, picto, plaque, rond, type DessinDIcone, type Reglage } from './kit';

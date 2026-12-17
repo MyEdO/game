@@ -3,7 +3,20 @@
  * jets (LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets`), seule, unie à un lanceur du même Domaine
  * (LDB 46 l.162) ou en passant, puis son jet opposé tombé, sur la cour (`../../combat-suite.md`, sections `contre-sort`).
  */
-import { apresLeDe, boutonsDuJet, choixSansDe, COMBATTANTS, consequence, fermer, jetTombe, RESERVES, reservesDuJet, TOUR, valeurDuChoix, valider } from './dome.ts';
+import {
+  apresLeDe,
+  boutonsDuJet,
+  choixSansDe,
+  COMBATTANTS,
+  consequence,
+  fermer,
+  jetTombe,
+  RESERVES,
+  reservesDuJet,
+  TOUR,
+  valeurDuChoix,
+  valider,
+} from './dome.ts';
 import { entite, ligne, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran } from './maquette.ts';
 

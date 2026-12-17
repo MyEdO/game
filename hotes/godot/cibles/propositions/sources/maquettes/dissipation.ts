@@ -3,7 +3,20 @@
  * (LDB 46 l.158-160), puis son Test étendu de Langue (Magick) avant et après le dé, le cumul de ses DR sur le Niveau
  * d'incantation, sur la cour (`../../combat-suite.md`, sections `dissipation`).
  */
-import { apresLeDe, avantLeDe, boutonsDuJet, choixSansDe, COMBATTANTS, DIT, fermer, jetTombe, RESERVES, reservesDuJet, valeurDuChoix, valider } from './dome.ts';
+import {
+  apresLeDe,
+  avantLeDe,
+  boutonsDuJet,
+  choixSansDe,
+  COMBATTANTS,
+  DIT,
+  fermer,
+  jetTombe,
+  RESERVES,
+  reservesDuJet,
+  valeurDuChoix,
+  valider,
+} from './dome.ts';
 import { entite, jet, ligne, portrait, zonesDeLaFenetre } from './elements.ts';
 import type { Combat, Cour, Ecran, EtatDeLaFenetre } from './maquette.ts';
 
