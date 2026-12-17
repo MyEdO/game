@@ -969,11 +969,15 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
  *  joker qu'il tient sans spécialisation, ou la première option dont le Maxi n'est pas atteint ; la spécialisation d'un
  *  joker tirée au flux des spécialisations de sa graine (`designer`) parmi celles dont le Maxi n'est pas atteint.
  *  LDB 05 l.535 ; LDB 10 l.17-18 */
+/** Le choix au dé d'une spécialisation que les défauts de la création posent sans choix, au flux des spécialisations
+ *  de la graine du brouillon, propre à `adresse`. LDB 10 l.17 */
+export const specialisationAuDe = (d: CreatorDraft, adresse: string) => auDe(fluxDeCreation(d.seed, 'specialisations', adresse));
+
 export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
   if (d.careerTalent?.spec) return d;
   const probe = probeHero(d, false, false, cat);
   const libre = (id: string) => (spec: string | undefined) => !talentMaxReached(probe, id, spec, cat);
-  const prendre = auDe(fluxDeCreation(d.seed, 'specialisations', 'talent-de-carriere'));
+  const prendre = specialisationAuDe(d, 'talent-de-carriere');
   for (const o of careerTalentOptions(d, cat)) {
     if (d.careerTalent && o.ref.id !== d.careerTalent.id) continue;
     if (!o.choices) {

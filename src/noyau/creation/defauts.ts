@@ -19,6 +19,7 @@ import {
   withEvenCareerSkillAdvances,
   withSpeciesSkillDefaults,
   withDefaultCareerTalent,
+  specialisationAuDe,
   withEtatCivil,
   careerSkillEntries,
   careerAdvTotal,
@@ -54,7 +55,7 @@ import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
-import { auDe, designer, fluxDeCreation, libreDEspece } from '../../engine/character';
+import { designer, libreDEspece } from '../../engine/character';
 import { deFamille } from '../../engine/adresseDeCreation';
 import {
   emplacementsDeDotation,
@@ -122,7 +123,7 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplis
  *  sans choix ; une utilisation déjà choisie reste. LDB 09 l.40 ; LDB 10 l.17 */
 function utilisationOctroyeeParDefaut(d: CreatorDraft, { adresse, ref }: ReturnType<typeof utilisationsOctroyees>[number], cat: Catalogue): CreatorDraft {
   if (d.specChoices[adresse]) return d;
-  return withGrantedTalentSpec(d, adresse, designer('talent', ref, undefined, undefined, auDe(fluxDeCreation(d.seed, 'specialisations', adresse)), cat).spec ?? '');
+  return withGrantedTalentSpec(d, adresse, designer('talent', ref, undefined, undefined, specialisationAuDe(d, adresse), cat).spec ?? '');
 }
 
 /** Le signe : le tirage accepté (ADE II 03 l.36), puis l'utilisation de chaque Talent qu'il octroie
