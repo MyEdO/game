@@ -277,7 +277,7 @@ jamais le joueur.
 - **Le progrès mesurable** de la 5e est une étape franchie ; l'Ambition courte de la 4e est l'étape en cours, ou un but
   court choisi librement. Une étape franchie reste acquise.
 - **D'où elles viennent** : proposées par la race, l'ethnie, la carrière et le départ (§ 3), et par le théâtre ; le
-  livre en donne déjà des listes, par cadre de départ (en Lustrie, 81 l.17-79 : trouver une carte de Huatl, prendre
+  livre en donne déjà des listes, par cadre de départ (en Lustrie, 81 l.11-81 : trouver une carte de Huatl, prendre
   pied à Port Reaver, voler le Cimeterre du Soleil resplendissant, trouver une passe vers Cathay, rentrer chez soi) ;
   ou composées par le joueur, mais seulement à partir des étapes du catalogue, pour qu'une Ambition ne se remplisse
   pas d'elle-même ; les PX se gagnent par affaire où une étape est franchie (M0).
