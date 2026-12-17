@@ -4,15 +4,11 @@
  * qu'elle impose, à tirer puis tirée (LDB 46 l.28, l.36-55), sur la cour (`../../combat-suite.md`, sections
  * `surincantation` à `incantation-imparfaite`).
  */
-import { apresLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, regler, RESERVES, reserves, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
+import { apresLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, regler, RESERVES, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
 import { bouton, choix, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EntreeDuJournal, EtatDeCombat, EtatDeLaFenetre, Fenetre } from './maquette.ts';
+import type { Ecran, EntreeDuJournal, EtatDeLaFenetre } from './maquette.ts';
 import type { Element } from '../../../../../../src/hote/elements.ts';
 
-/** L'état `nom` sur le tour d'Ilyanwe, dont le journal dit `journal`, la cour marquée de `marques`. */
-const incantation = (nom: string, journal: EntreeDuJournal[], fenetre: Fenetre, marques: 'cerne'[] = []): EtatDeCombat => ({
-  nom, gabarit: 'fenetre-du-bas', cour: { etat: 'incantation', marques }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal), fenetre,
-});
 const IMPARFAITE = 'Incantation Imparfaite Mineure';
 /** L'Incantation Imparfaite `nom` sur le tour d'Ilyanwe, dont le journal dit `journal` : ce qui l'y mène (`motif`), le
  *  d100 qui l'impose (`resultat`) et ce qu'il en lit (`issue`), la table qu'elle tire, le geste qui avance. */
@@ -73,20 +69,21 @@ export default {
         'fenetre.gestes': boutonsDuJet(apresLeDe(RESERVES.ilyanwe), 'incantation'),
       }),
     },
-    incantation('incantation-critique', [DIT.gobelin, DIT.orc, CRITIQUE], {
-      titre: 'Incantation Critique',
-      heros: { role: 'testeur', qui: 'ilyanwe', test: 'Langue (Magick) · Fléchette sur Orc', seuil: 85, jet: { des: [30, 3], dr: 5, reussite: true, critique: true } },
-      centre: {
-        role: 'choix', groupes: [{
-          cartes: [
-            { nom: 'Incantation Critique', detail: ['Le Sort inflige aussi', 'une Blessure Critique'], choisie: true },
-            { nom: 'Puissance totale', detail: ['Lancé quels que soient NI et DR', 'Peut être Dissipé'] },
-            { nom: 'Force inéluctable', detail: ['Ne peut pas être Dissipé'] },
-          ],
-        }],
-      },
-      gestes: apresLeDe(RESERVES.ilyanwe), reserves: reserves(RESERVES.ilyanwe),
-    }),
+    {
+      nom: 'incantation-critique', gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS,
+      combat: TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, CRITIQUE]),
+      zones: zonesDeLaFenetre({
+        'fenetre.titre': [ligne('titre', 'Incantation Critique')],
+        'fenetre.corps': [jetTombe('jet', 'ilyanwe', 'Langue (Magick) · Fléchette sur Orc', 85, [30, 3], 5, true, { reserves: reservesDuJet(RESERVES.ilyanwe), critique: true, verdict: 'Critique' })],
+        // LDB 46 l.28-32
+        'fenetre.reglages': [regler('incantation', 'effetCritique', '', [
+          ['Incantation Critique', 'critique', { presse: true, lignes: ['Le Sort inflige aussi', 'une Blessure Critique'] }],
+          ['Puissance totale', 'puissance', { lignes: ['Lancé quels que soient NI et DR', 'Peut être Dissipé'] }],
+          ['Force inéluctable', 'ineluctable', { lignes: ['Ne peut pas être Dissipé'] }],
+        ])],
+        'fenetre.gestes': boutonsDuJet(apresLeDe(RESERVES.ilyanwe), 'incantation'),
+      }),
+    },
     imparfaite('incantation-imparfaite-tirage', [DIT.orc, CRITIQUE, EMBALLENT], 'Incantation Critique', '33', ['Critique : 33', 'du jet d’Incantation'], [
       entite('table', 'Les Vents s’emballent', [
         jet('tirage', { libelle: IMPARFAITE }), ligne('tirage/dit', 'à tirer au d100'),

@@ -15,7 +15,7 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
 
 /* ───────── le combat ───────── */
@@ -74,12 +74,11 @@ export interface MerDuCombat {
 /** Les deux d10 : la dizaine, l'unité. */
 export type Des = [number, number];
 
-/** Un jet tombé : ses dés, son DR, réussi ou non ; `critique`, le double réussi. */
+/** Un jet tombé : ses dés, son DR, réussi ou non. */
 export interface JetTombe {
   des: Des;
   dr: number;
   reussite: boolean;
-  critique?: true;
 }
 
 /** Celui qui teste : le combattant, le poste qu'il tient, son Test et son seuil (`null`, masqué au joueur) ; tombé, son
@@ -140,15 +139,8 @@ export interface GroupeDeCartes {
   cartes: Carte[];
 }
 
-/** Ce qu'un Test décide : son libellé, une issue et son effet par ligne, celle que le dé désigne. */
-export interface Enjeu {
-  libelle: string;
-  issues: { issue: string; effet: string }[];
-  tombee: number | null;
-}
-
 /** Le verdict d'un Test, du point de vue de celui qui agit (LDB 12 l.105-117, l.124-127). */
-export type Verdict = 'reussite' | 'echec' | 'critique';
+export type Verdict = 'reussite' | 'echec';
 
 /** La sorte d'un Test : simple (LDB 12 l.5-7), opposé (LDB 12 l.152-169), étendu (LDB 12 l.171-180). */
 export type SorteDeTest = 'simple' | 'oppose' | 'etendu';
@@ -170,8 +162,8 @@ export interface Consequence {
 }
 
 /** Un jet tombé au centre : la sorte du Test, sur quoi il porte ; le verdict de celui qui agit, son DR, le DR net d'un
- *  Test opposé de son point de vue, le cumul d'un Test étendu sur le DR visé ; ses conséquences, la phrase d'issue ; ce
- *  que le Test décide ; `survol`, le rang de la conséquence sous le curseur. */
+ *  Test opposé de son point de vue ; ses conséquences, la phrase d'issue ; `survol`, le rang de la conséquence sous le
+ *  curseur. */
 export interface IssueDuJet {
   role: 'issue';
   sorte: SorteDeTest;
@@ -179,10 +171,8 @@ export interface IssueDuJet {
   verdict: Verdict;
   dr: number;
   drNet?: number;
-  cumul?: { dr: number; vise: number };
   consequences: Consequence[];
   phrase: string;
-  enjeu?: Enjeu;
   survol?: number;
 }
 
@@ -261,16 +251,6 @@ export interface Fenetre {
   centre: Centre;
   gestes: Geste[];
   reserves: Reserve[];
-}
-
-/** Un état du combat : la fenêtre du bas posée sur la cour et, en combat, sur le tour qui se joue. */
-export interface EtatDeCombat {
-  nom: string;
-  gabarit: 'fenetre-du-bas';
-  cour: Cour | MerDuCombat;
-  combattants: Record<string, Combattant>;
-  combat: Combat | null;
-  fenetre: Fenetre;
 }
 
 /** Un état sous la fenêtre de combat du kit, posée sur la cour et, en combat, sur le tour qui se joue : les zones de

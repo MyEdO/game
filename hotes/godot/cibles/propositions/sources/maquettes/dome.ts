@@ -125,10 +125,11 @@ export const valider = (fenetre: string, libelle: string): Bouton => ({ ...bouto
 export const fermer = (fenetre: string, libelle: string): Bouton => bouton(`fenetreFermer@${fenetre}`, libelle, { type: 'fenetreFermer', args: [fenetre] });
 
 /** Un réglage `reglage` d'un jet du flux `flux` (`jetRegler@<flux>#<reglage>`), ses valeurs, chacune l'argument qu'elle
- *  joue, pressée ou non, son détail. */
-export const regler = (flux: string, reglage: string, libelle: string, valeurs: [string, string | number | boolean | null, { presse?: boolean; detail?: string }?][]): Choix => {
+ *  joue, pressée ou non, son détail, ce qu'elle désigne ligne à ligne (`lignes`, sa page). */
+export const regler = (flux: string, reglage: string, libelle: string, valeurs: [string, string | number | boolean | null, { presse?: boolean; detail?: string; lignes?: string[] }?][]): Choix => {
   const id = `jetRegler@${flux}#${reglage}`;
   return choix(id, libelle, valeurs.map(([nom, v, o = {}]): Bouton => ({
     ...bouton(`${id}/${JSON.stringify(v)}`, nom, { type: 'jetRegler', args: [flux, reglage, v] }, o.presse ?? false), detail: o.detail ?? null,
+    ...(o.lignes ? { page: entite(String(v), nom, o.lignes.map((l, k) => ligne(`ligne/${k}`, l))) } : {}),
   })));
 };
