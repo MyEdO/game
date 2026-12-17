@@ -553,10 +553,15 @@ export function runDailyUpkeep(
   const expulses = new Set<ServicesDuMembre>();
   // LDB 08 l.112 ; MyEdO/game#5906
   const travailDuMembre = new Map(etat.compagnies.flatMap((c) => Object.entries(c.travail?.depuis ?? {})));
+  /** Le membre `id` est-il nourri et logé par son travail le jour qui finit à la minute `borne` : il travaille depuis une
+   *  semaine que ce jour a atteinte (`Compagnie.travail.depuis`). Règle UNIQUE de la note et de la ration. */
+  const nourriParSonTravail = (id: string, borne: number): boolean => {
+    const depuis = travailDuMembre.get(id);
+    return depuis !== undefined && semainesCompletes(dayIndex(borne) - 1, cat) >= depuis;
+  };
   const paieLaNote = (entree: ServicesDuMembre, lieu: Logement, prise: PendingRest['perHero'][string], borne: number): boolean => {
     const h = entree.membre.heros;
-    const depuis = travailDuMembre.get(h.id);
-    if (depuis !== undefined && semainesCompletes(dayIndex(borne) - 1, cat) >= depuis) return true;
+    if (nourriParSonTravail(h.id, borne)) return true;
     const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, cat));
     const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
     if (prix === 0) return true;
@@ -604,7 +609,7 @@ export function runDailyUpkeep(
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         // Période NOURRIE (interlude « Entre deux aventures » : gîte et couvert payés par l'Argent
         // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
-        if (opts.fedDaily) lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
+        if (opts.fedDaily || nourriParSonTravail(h.id, minuit)) lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         const jour = journeeDuHeros(h, {
           gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,

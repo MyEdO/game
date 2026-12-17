@@ -25,6 +25,7 @@ import {
   refusEnRoute,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
+import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
   lieuDuGroupe,
@@ -129,6 +130,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
 
 /** Joue l'op `o` sur l'état de la partie. */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
+  if (refusDuDeplacement(o, get()) === null) quitterLeTravail(get, set, compagnieDeLOp(o, get()));
   set(apresLeDeplacement(o, get()));
   return [];
 }

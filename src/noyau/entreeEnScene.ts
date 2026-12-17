@@ -27,7 +27,7 @@ import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
 import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
 import { refusDuProfil } from './profilsDeCompagnie';
-import { avecLaPosition, herosPlaces } from './compagnies';
+import { avecLaCompagnie, avecLaPosition, herosPlaces } from './compagnies';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -70,7 +70,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
-      const { compagnies } = avecLaPosition(s, null);
+      const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
       const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
       const neuf = etatInitialDuJeu(campaignStart(s.catalogue));
