@@ -208,6 +208,16 @@ describe('les variantes du jet de combat', () => {
     });
   });
 
+  it('dessine le jet critique, et lui seul, au sceau critique, son verdict sur la marque d’or au camp et au centre', () => {
+    const sens = (j: Jet) => {
+      const page = fenetre({ ...zones, 'fenetre.reglages': [], 'fenetre.corps': [j, ligne('issue', 'Le Sort part.')] });
+      const camp = page.querySelector('[data-place="fenetre/gauche"]')!;
+      return [camp.querySelector('.sceau')?.classList.contains('critique'), camp.querySelector('.issue.critique [data-primitive="etiquette"]')?.textContent ?? null,
+        page.querySelector('[data-place="fenetre/issue-mot"] .mot-du-jet')?.classList.contains('critique')];
+    };
+    expect([sens({ ...jet, verdict: 'Critique', critique: true }), sens(jet)]).toEqual([[true, 'Critique', true], [false, null, false]]);
+  });
+
   it('pose un Test étendu avant le dé : son étape et son Niveau d’incantation, son cumul en pas, sa phrase, ce qu’il décide à droite', () => {
     const page = fenetre({
       ...zones, 'fenetre.etape': [ligne('etape', 'Dôme')], 'fenetre.reglages': [],

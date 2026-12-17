@@ -10,13 +10,14 @@ import type { Combatant, ItemInstance } from './types';
 import { makeRNG } from './dice';
 import {
   resolveFocus, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
-  incantationArcane,
+  incantationArcane, incantationCritique,
   focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
 import { deSelonLaPlage } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const SORT_DU_TEST = 'sort-de-caracteristique-du-test';
@@ -178,5 +179,15 @@ describe('Avantage et magie (l.125)', () => {
     expect(castingBaseValue(c, incantationArcane(), CATALOGUE)).toBe(50);
     const range = { kind: 'distance', value: { charOf: 'force-mentale' }, unit: 'm' } as const;
     expect(effectiveSpellRangeTiles(range, c, 'arcane', 0, 1, CATALOGUE)).toBe(30);
+  });
+});
+
+describe('Incantation Critique (LDB 46 l.26-32) : jamais pour une Prière (LDB 40 l.13)', () => {
+  const sort = entreeDe('spells', SORT_DU_TEST, CATALOGUE)!;
+  const priere = entreeDe('spells', PRIERE_DU_TEST, CATALOGUE)!;
+
+  it('critique seulement pour le jet critique d\'un Sort', () => {
+    expect([sort, priere].flatMap((s) => [true, false].map((isCritical) => incantationCritique({ isCritical }, s))))
+      .toEqual([true, false, false, false]);
   });
 });
