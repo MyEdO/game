@@ -29,3 +29,15 @@
 .gestes-de-pas .plaque{flex:none}
 .gestes-de-pas .bulle-refus{left:auto;right:0;transform:none;max-width:236px}
 .gestes-de-pas .bulle-refus::before{left:auto;right:60px}
+/* sur un écran étroit : la frise en deux rangs, le ruban de l'ouverte au-dessus du rail, un clou de laiton à sa place,
+   les étapes sans leur nom ; les gestes de pas côte à côte */
+@media (max-width:899px){
+  .suite-d-etapes{padding-top:34px}
+  .suite-d-etapes .rail{top:61px}
+  .suite-d-etapes .etape>.rubrique{display:none}
+  .suite-d-etapes .etape.en-cours{position:static;padding-top:18px}
+  .suite-d-etapes .etape.en-cours::before{content:"";width:13px;height:13px;margin-top:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--or-eclat),var(--laiton) 60%,var(--or-sombre));box-shadow:0 0 0 1px var(--contour),0 1px 2px var(--ombre-forte)}
+  .suite-d-etapes .etape.en-cours>.ruban{position:absolute;left:0;top:0;max-width:100%;padding-inline:20px;font-size:16px}
+  .gestes-de-pas{flex-direction:row;align-items:flex-end}
+  .gestes-de-pas .plaque{flex:1 1 0;min-width:0}
+}

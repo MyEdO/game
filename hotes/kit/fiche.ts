@@ -83,10 +83,10 @@ export const figure = (pose: number): string => {
 
 /** Le gabarit de la fiche du héros (`fiche-du-heros`, #6916) : l'identité et ses places (`identite-du-heros/<place>`,
  *  `PLACES`), chacune les éléments du porteur qu'elle prend par leur id, les autres et la source du profil à la place
- *  des États, le profil à la sienne ; les sections, l'onglet de chacune à sa place (`sections-du-heros/onglet-<k>`), une
- *  place tenant l'onglet de son premier id et absorbant les autres sections qu'elle prend (l'armure portée, que la page
- *  des possessions montre), la chose ouverte (`fiche.objet`) dans le volet, à droite de toute page ; la croix de
- *  `fiche.gestes`, le groupe au socle. */
+ *  des États, le profil à la sienne ; les sections, l'onglet de chacune à la place de son rang parmi celles du héros
+ *  (`sections-du-heros/onglet-<k>`, sans trou pour une section absente), une place tenant l'onglet de son premier id
+ *  et absorbant les autres sections qu'elle prend (l'armure portée, que la page des possessions montre), la chose
+ *  ouverte (`fiche.objet`) dans le volet, à droite de toute page ; la croix de `fiche.gestes`, le groupe au socle. */
 export const FICHE = {
   cadres: [
     {
@@ -351,7 +351,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const prises = Object.values(sections.places).flatMap((p) => elementsDeLaPlace(p, z));
   const autres = toutes.filter((e) => !prises.includes(e));
   const ouverte = toutes.find((e) => e.id === o.pressee) ?? placees[0]?.[1] ?? toutes[0];
-  const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', placees.find(([, e]) => e.id === id)![0], 'ficheDuHeros', [21, -18]));
+  const ancre = (id: string) => (autres.length ? 'data-onglet="partage"' : aLaPlace('sections-du-heros', Object.keys(sections.places)[placees.findIndex(([, e]) => e.id === id)], 'ficheDuHeros', [21, -18]));
   const tetes: [string, string][] = [...placees.map(([, e]) => e), ...autres].map((e) => [e.id, esc(e.nom)]);
   const objet = z['fiche.objet']?.[0];
   const rendu = PAGES_PAR_PLACE[placees.find(([, e]) => e === ouverte)?.[0] as keyof typeof PAGES_PAR_PLACE];

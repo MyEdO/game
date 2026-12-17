@@ -114,6 +114,13 @@ describe('les possessions de la fiche du héros (#6916)', () => {
     expect(onglets([armure, possessions, entite('section/traits', 'Traits', [puce('t', 'Rapide', null)])])).toContain('Traits');
   });
 
+  it('une section absente ne laisse pas de trou : chaque onglet prend la place de son rang parmi celles du héros', () => {
+    const page = document.createElement('main');
+    page.innerHTML = ficheDuHeros({ 'fiche.porteur': [entite('berta', 'Berta', [])], 'fiche.sections': ['attaques', 'competences', 'talents', 'possessions'].map((k) => entite(`section/${k}`, k, [puce('x', 'X', null)])) }, dessins);
+    expect([...page.querySelectorAll<HTMLElement>('#sections .onglets .place')].map((o) => [o.textContent, o.dataset.place])).toEqual([
+      ['attaques', 'sections-du-heros/onglet-1'], ['competences', 'sections-du-heros/onglet-2'], ['talents', 'sections-du-heros/onglet-3'], ['possessions', 'sections-du-heros/onglet-4']]);
+  });
+
   it('la liste tient ce qui est porté d’autre et le vrac ; le volet tient sa place à droite, ouvert comme fermé', () => {
     expect([...afficher().querySelectorAll('.inventaire > .liste [data-groupe]')].map((g) => (g as HTMLElement).dataset.groupe)).toEqual(['porte', 'vrac']);
     expect(afficher().querySelector('.feuillet > .colonne-du-volet > .ouvert')?.classList.contains('sans')).toBe(true);
