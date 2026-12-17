@@ -74,12 +74,13 @@ import { etapeDeMarcheForcee } from './restFlow';
 import { nightBands } from './nightBands';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
-import { comptePorteursDeSuite, confierLaSuite } from './combatEffects';
+import { applyEffects, comptePorteursDeSuite, confierLaSuite, nePeutPasDifferer } from './combatEffects';
 import { jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
-import { creerLaCompagnie, poserLOffrande } from './partyFlow';
+import { creerLaCompagnie, etapesEnCours, poserLOffrande } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -99,6 +100,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
 import { entreeDe, entreeOfferteDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Scene } from './monde/scene';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, ou voyager par la route `route` vers le lieu `vers` au mode
  *  `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte, `baseHoursPerDay`). LDB 51 l.195 ;
@@ -223,11 +225,19 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
 }
 
 /** Ce qui refuse les compagnies de départ de la carte `carte` (`MapPlace.compagnies`) sous les profils `profils` que le jeu
- *  déclare : une compagnie d'un profil qu'il ne déclare pas ; `null` si elles sont admises. */
-export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>): string | null {
+ *  déclare et les Ambitions `ambitions` du narratif : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
+ *  (`CompagnieDeDepart.ambitionId`) que le narratif ne déclare pas, personnelle, ou donnée sous un profil sans ordres ;
+ *  `null` si elles sont admises. MyEdO/game#7020 */
+export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>, ambitions: readonly Pick<Ambition, 'id' | 'groupe'>[]): string | null {
   for (const lieu of carte.places) {
-    const inconnue = lieu.compagnies?.find((c) => !Object.keys(profils).includes(c.profil));
-    if (inconnue) return t('tour.depart.profilInconnu', { lieu: lieu.label, compagnie: inconnue.label, profil: inconnue.profil });
+    for (const { label: compagnie, profil, ambitionId: ambition } of lieu.compagnies ?? []) {
+      if (!Object.keys(profils).includes(profil)) return t('tour.depart.profilInconnu', { lieu: lieu.label, compagnie, profil });
+      if (ambition === undefined) continue;
+      const entree = ambitions.find((a) => a.id === ambition);
+      if (!entree) return t('tour.depart.ambitionInconnue', { lieu: lieu.label, compagnie, ambition });
+      if (entree.groupe === undefined) return t('tour.depart.ambitionPersonnelle', { lieu: lieu.label, compagnie, ambition });
+      if (!profils[profil]!.ordres) return t('tour.depart.ambitionSansOrdres', { lieu: lieu.label, compagnie, ambition, profil });
+    }
   }
   return null;
 }
@@ -251,10 +261,19 @@ function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil
 }
 
 /** Pose les compagnies de départ de la carte de `get` (`MapPlace.compagnies`, admises par `refusDesCompagniesDeDepart`),
- *  dans l'ordre de `worldMap.places` puis de chaque liste, chacune à son lieu (`poserUneCompagnie`). */
+ *  dans l'ordre de `worldMap.places` puis de chaque liste, chacune à son lieu (`poserUneCompagnie`), son Ambition de groupe
+ *  (`CompagnieDeDepart.ambitionId`) posée par l'Effet `poserAmbition` au Flow de son premier membre. MyEdO/game#7020 */
 function poserLesCompagniesDeDepart(get: Get, set: Set): void {
   for (const lieu of get().worldMap?.places ?? []) {
-    for (const { label, profil, faction } of lieu.compagnies ?? []) poserUneCompagnie(get, set, label, profil, faction.id, lieu.id);
+    for (const { label, profil, faction, ambitionId } of lieu.compagnies ?? []) {
+      const id = poserUneCompagnie(get, set, label, profil, faction.id, lieu.id);
+      if (ambitionId === undefined) continue;
+      const [membre] = effectifDeLaCompagnie(get(), id);
+      nePeutPasDifferer(
+        applyEffects(get, set, [{ type: 'poserAmbition', ambitionId }], undefined, undefined, { heroId: garanti(membre, id, 'membre de la compagnie de départ').id }),
+        'Ambition de la compagnie de départ',
+      );
+    }
   }
 }
 
@@ -528,14 +547,17 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  refaire (`aRefaire`, `membresARefaire`), les poids sont `{ replier: 1 }`, et ses buts (`ordres.buts`) seulement sans
  *  refuge atteint. Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
- *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Un repli n'entre dans aucun lieu
+ *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, ses buts sont
+ *  d'abord ceux des conduites de ses étapes en cours (`etapesEnCours`), au poids 1 chacun, les candidats d'un but
+ *  restreints aux lieux que visent ses étapes de ce but, si chacune en vise un ; sans motif de leur part, ceux de son profil
+ *  (`ordres.buts`). Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Levée pour un grief au
  *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
- *  MyEdO/game#6501 */
+ *  MyEdO/game#6501, MyEdO/game#7020 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -552,15 +574,26 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const forces = forcesHostiles(s, c!);
   const garde = c!.pilotage!.motif;
   const vises = lieuxDuGrief(s, c!);
-  const candidats = (but: ButDeCampagne, lieux: readonly IdDeLieu[]): IdDeLieu[] =>
-    CANDIDATS[but](s, c!, vises && (but === 'chasser' || but === 'conquerir') ? lieux.filter((l) => vises.includes(l)) : lieux, forces);
-  const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>) => {
-    if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux).includes(garde.cible.lieu)) return { motif: garde };
+  const conduites = etapesEnCours(s, { compagnie: id }).flatMap(({ conduite }) => (conduite ? [conduite] : []));
+  const butsDesEtapes = tableTotale(conduites.map(({ but }) => but), () => 1);
+  /** Les lieux que visent les étapes en cours au but `but` : l'union de leurs `lieu` ; `undefined` sans étape de ce but, ou
+   *  si l'une n'en vise aucun. */
+  const visesDesEtapes = (but: ButDeCampagne): IdDeLieu[] | undefined => {
+    const lieux = conduites.filter((d) => d.but === but).map((d) => d.lieu?.id);
+    return lieux.length > 0 && lieux.every((l) => l !== undefined) ? lieux : undefined;
+  };
+  type Visees = (but: ButDeCampagne) => readonly IdDeLieu[] | undefined;
+  const candidats = (but: ButDeCampagne, lieux: readonly IdDeLieu[], visees: Visees): IdDeLieu[] => {
+    const restreints = [vises && (but === 'chasser' || but === 'conquerir') ? vises : undefined, visees(but)].filter((v) => v !== undefined);
+    return CANDIDATS[but](s, c!, lieux.filter((l) => restreints.every((v) => v.includes(l))), forces);
+  };
+  const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>, visees: Visees = () => undefined) => {
+    if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees).includes(garde.cible.lieu)) return { motif: garde };
     let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
     for (const but of BUTS_DE_CAMPAGNE) {
       const poids = buts[but] ?? 0;
       if (poids <= 0) continue;
-      for (const lieu of candidats(but, lieux)) {
+      for (const lieu of candidats(but, lieux, visees)) {
         const utilite = poids * VALEURS[but](s, c!, forces, lieu) / (1 + distance.get(lieu)! / ordres.portee);
         if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
       }
@@ -577,7 +610,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const aLAbri = chemins(new Set(forces.keys()));
   const partout = chemins();
   const repli = (sousLeSeuil || c!.vaincue || aRefaire || visitee ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
-  const [meilleur, par] = repli ? [repli, aLAbri] : [choisir(partout, ordres.buts), partout];
+  const [meilleur, par] = repli ? [repli, aLAbri] : [choisir(partout, butsDesEtapes, visesDesEtapes) ?? choisir(partout, ordres.buts), partout];
   if (!meilleur) return { ordre: TENIR };
   const { motif } = meilleur;
   const pas = par.premierPas.get(motif.cible.lieu);

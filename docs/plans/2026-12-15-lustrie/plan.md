@@ -632,7 +632,7 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
 
 ### 0.10 — Les Ambitions à conditions (N)
 
-- **But** : une Ambition est un arc d'étapes dont le jeu constate la condition (§ 6) ; celle d'un chef de compagnie
+- **But** : une Ambition est un arc d'étapes dont le jeu constate la condition (§ 6) ; celle d'une compagnie
   fixe son but (M3).
 - **Existe** : le texte libre ; **la fin de séance par le modèle du héros** (`ModeleDeProgression.finDeSeance`,
   `modeleDeProgression.ts:146` ; cases `ambitionPersonnelleProgres` et `ambitionPersonnelleLongue`, `:88` ;
@@ -649,14 +649,16 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
     étape soldée pendant l'affaire », la case « accomplie » vaut « la dernière étape soldée », au lieu de la coche du
     joueur ; les PX restent ceux de `pxDuBareme`. Sans catalogue (un jeu en 4e, un héros au texte libre), la coche du
     joueur reste. La ligne au carnet.
-  - **0.10b** : l'étape en cours d'un chef de compagnie de l'IA donne à `ordreDeLIA` son but et sa cible ; le profil
-    ne garde que la prudence (seuil de repli, portée).
+  - **0.10b** : l'Ambition de groupe est portée par la compagnie (Lustria 81 l.17 ; LDB 05 l.816), sans chef ;
+    l'étape en cours d'une compagnie de l'IA déclare sa conduite (`conduite: { but, lieu? }`), qui donne à
+    `ordreDeLIA` son but et sa cible ; sans étape qui en déclare, les poids du profil décident, et le repli passe
+    avant tout.
 - **Audit rejoué** : la clé (porteur, `id`) est auditée une fois, au début du premier des deux lots 0.9a et 0.10a qui
   part ; ce lot la pose et migre les quatre lecteurs, l'autre l'emploie.
 - **Tests** : `src/noyau/ambitions.hors-store.test.ts` (étape soldée quand la condition devient vraie, acquise
   ensuite, PX une fois par affaire, accomplissement à 250 PX, CRB 017 l.25 ; **deux héros à la même étape : chacun la
   solde à son tour, les deux soldes sont lus par `finDeSeance`** ; la fin de séance d'un héros sans catalogue
-  inchangée) ; `src/noyau/tour-de-campagne.hors-store.test.ts` : une compagnie dont le chef a pour étape « trouver une
+  inchangée) ; `src/noyau/tour-de-campagne.hors-store.test.ts` : une compagnie dont l'étape en cours est « trouver une
   carte » prend `explorer` vers le site.
 - **Dépendances** : 0.10a bloqué par 0.2 (le fait de l'étape soldée porte sa cause). 0.10b bloqué par 0.6a, 0.7,
   0.9b, 0.10a. **Prérequis partagé** : #4924 (saisie de l'Ambition au créateur, bloqué par #3009), #6918 (les
@@ -943,7 +945,7 @@ qu'on desserre pour passer est un défaut : le relevé des vingt graines est joi
   règle.
 - **Deux fils sur le journal** : 0.2 touche `FaitDuTour` pendant que #6998, #6926, #6719 et #4574 sont tenus. Courrier
   avant design.
-- **Le profil de compagnie change de forme deux fois** (0.6a à 0.9b y ajoutent des poids, 0.10b les retire) pendant
+- **Le profil de compagnie change de forme deux fois** (0.6a à 0.9b y ajoutent des poids, 0.10b les surcharge par l'étape en cours) pendant
   que #5595 en redessine la forme. Parade : les quatre lots portent « Prérequis partagé avec #5595 », et le design de
   0.6a se fait contre son design arrêté.
 - **Maquettes** : la partie Godot de 0.14 attend T20 ; le jalon ne se dit pas fini sans elle.
@@ -1008,7 +1010,7 @@ Labels : `N` = `projet:noyau` + `type:système` (comme #6500, #6501, #5274) ; `L
 | T10 | Noyau : le contrat, un objectif porté dont une offre de lieu paie le solde | #5064 | `N`, `domaine:économie` | Lot 0.9a. `Objective` gagne un porteur, **clé (porteur, `id`)**, quatre lecteurs migrés ; échec à l'échéance ; poseur, prix, exclusif sur l'offre. Bloqué par T4, T22 ; débloque T11, T14 ; partage porteur et clé avec T19 : le premier parti les pose. |
 | T11 | Noyau : la fabrique de contrats, le but servir, l'engagement auprès d'une compagnie et l'employeur qui paie | #5064 | `N`, `domaine:campagne` | Lot 0.9b. Poseur dynamique seulement (le besoin d'un lieu fixe est une offre à `when`) ; `servir` par `prendreLOffre(…, compagnie)` ; engagement d'un héros, employeur à trancher au design ; paie à poste versée par l'employeur. Bloqué par T10, T8, #6501. Prérequis partagé avec **#5595**. |
 | T19 | Noyau : l'Ambition en étapes que le jeu constate | #5580 | `N` | Lot 0.10a. Une étape est un `Objective` porté par un héros, clé (porteur, `id`) ; `finDeSeance` lit le solde au lieu de la coche. Bloqué par T4. Prérequis partagé avec #4924 et #6918 ; partage porteur et clé avec T10. |
-| T12 | Noyau : l'Ambition d'un chef de compagnie fixe le but de l'IA | #5580 | `N`, `projet:chroniques` | Lot 0.10b. L'étape en cours donne but et cible à `ordreDeLIA`, le profil garde la prudence. Bloqué par T19, T8, T9, T11. Prérequis partagé avec **#5595**. |
+| T12 | Noyau : l'Ambition de groupe d'une compagnie de l'IA fixe son but | #5580 | `N`, `projet:chroniques` | Lot 0.10b. L'étape en cours donne but et cible à `ordreDeLIA`, les poids du profil décident sans elle. Bloqué par T19, T8, T9, T11. Prérequis partagé avec **#5595**. |
 | T14 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire | `<E>` | `L` | Lot 0.12. Places, annonces écrites, Ambitions de Lustria 81 l.17-79 ; la carte de l'Éclaireur par `etablir-cartes` ; sonde de création d'un Défricheur en 5e collée. Bloqué par T7, T10, T11, T17, T19. En relation avec #5358, #6581. |
 | T15 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule | #5580 | `N`, `domaine:campagne` | Lot 0.13. Oubli réglé, jugé à la clôture du mois ; exemptions : lieu, contrat, grief, dette, lien avec un personnage ; nom gardé par le fait archivé. Bloqué par T4, T7, #6501, T11. |
 | T18 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu | #5580 | `N`, `domaine:campagne` | Lot 0.15. Brouillard par compagnie ; rumeur de prix à porteur ; la carte révèle les lieux de son sujet à qui la porte, avec sa date ; l'auteur d'une prise poursuivi. Ouvert : #7023 ; rumeurs de site au jalon 1, #7128. Bloqué par T4, T8, #6501, T22 ; en relation avec #6581. |
@@ -1214,7 +1216,7 @@ ronde 2 a confirmée.
 | T10 | #7017 | Noyau : le contrat, un objectif porté dont une offre de lieu paie le solde |
 | T11 | #7018 | Noyau : la fabrique de contrats, le but servir, l'engagement auprès d'une compagnie et l'employeur qui paie |
 | T19 | #7019 | Noyau : l'Ambition en étapes que le jeu constate |
-| T12 | #7020 | Noyau : l'Ambition d'un chef de compagnie fixe le but de l'IA |
+| T12 | #7020 | Noyau : l'Ambition de groupe d'une compagnie de l'IA fixe son but |
 | T14 | #7021 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire |
 | T15 | #7022 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule |
 | T18 | #7023 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu |

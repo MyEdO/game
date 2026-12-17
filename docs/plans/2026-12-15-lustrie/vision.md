@@ -504,8 +504,8 @@ commerce ou un contrat. C'est une construction, pas une traduction.
 **La vision** :
 - **trois buts de plus**, à côté des quatre de guerre : **explorer** (partir vers un site connu ou à découvrir),
   **commercer** (porter une cargaison où elle vaut plus), **servir** (prendre un contrat ou un emploi) ;
-- **le but vient de l'Ambition**, plus du seul profil : l'étape en cours d'un chef de compagnie (§ 6) fixe le but et la
-  cible, le profil ne règle que la prudence. « Trouver une carte de Huatl » devient explorer vers la ruine où un
+- **le but vient de l'Ambition**, plus du seul profil : l'étape en cours de l'Ambition d'une compagnie (§ 6) fixe le but et la
+  cible, le profil décide sans elle. « Trouver une carte de Huatl » devient explorer vers la ruine où un
   vitki la dit cachée ; « tenir la rue » devient conquérir la rue voisine ; « rentrer riche » devient servir, puis
   commercer ;
 - **une puissance** choisit chaque mois dans cet ordre (**maison**) : une menace sur ses lieux, elle défend ; un grief

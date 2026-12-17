@@ -245,7 +245,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       id: `scene-${RUINES}`, label: RUINES, size: [10, 10], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [8, 8] },
       encounters: [{ id: REGLAGE.rencontre, adversaire: { id: 'adverse' } }, { id: 'maitre', enemies: [{ creature: { id: BETE_DE_FIXTURE }, pos: { x: 3, y: 2 } }] }],
     });
-    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, [sceneDesRuines]);
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [sceneDesRuines] });
     try {
       defricheurs(o);
       resoudreLeTour(o);

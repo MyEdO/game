@@ -4,14 +4,39 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020",
  "narratif": {
   "affaires": [],
   "indices": [],
   "presetsPnj": [],
   "objets": [],
   "etats": [],
-  "ambitions": [],
+  "ambitions": [
+   {
+    "id": "trouver-une-carte",
+    "desc": "Trouver une carte de la cité perdue de Huatl.",
+    "adapteDe": {
+     "book": "lustria",
+     "page": 189
+    },
+    "groupe": "ambitionCourte",
+    "etapes": [
+     {
+      "id": "une-carte-en-main",
+      "desc": "Un des leurs porte une carte.",
+      "quand": {
+       "kind": "hasItem",
+       "objet": {
+        "id": "carte"
+       }
+      },
+      "conduite": {
+       "but": "explorer"
+      }
+     }
+    ]
+   }
+  ],
   "documents": []
  },
  "scenes": [
@@ -1582,7 +1607,8 @@
       "profil": "compagnie-de-defricheurs",
       "faction": {
        "id": "defricheurs-du-cap"
-      }
+      },
+      "ambitionId": "trouver-une-carte"
      },
      {
       "label": "Défricheurs de la Baie",

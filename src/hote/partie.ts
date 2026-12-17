@@ -221,7 +221,7 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
   }
   const { worldMap } = partie.etat();
   if (etat?.compagnies === undefined && worldMap) {
-    const refus = refusDesCompagniesDeDepart(worldMap, profilsDeCompagnie);
+    const refus = refusDesCompagniesDeDepart(worldMap, profilsDeCompagnie, partie.etat().campaignNarratif?.ambitions ?? []);
     if (refus) {
       partie.fermer();
       throw new ErreurDeGeste('validation', `compagnies de départ refusées : ${refus}`);
