@@ -323,6 +323,12 @@ function texteDuTour(f: FaitDuTour): string {
     case 'grief-deplace': return t('tour.journal.griefDeplace', { objet: f.objet.nom, de: f.de.nom, a: f.a.nom });
     case 'grief-eteint': return t('tour.journal.griefEteint', { objet: f.objet.nom, compagnie: f.compagnie.nom });
     case 'contrat-offert': return t('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
+    case 'oubli': {
+      const oubli = 'lieu' in f ? t('tour.journal.oubli', { compagnie: f.compagnie.nom, lieu: f.lieu.nom })
+        : 'route' in f ? t('tour.journal.oubliEnRoute', { compagnie: f.compagnie.nom, de: deElide(f.route[0].nom), a: f.route[1].nom })
+          : t('tour.journal.oubliHorsCarte', { compagnie: f.compagnie.nom });
+      return f.membres.length ? t('tour.journal.oubliDesMembres', { oubli, membres: listeEt(f.membres.map((m) => m.nom)) }) : oubli;
+    }
   }
 }
 

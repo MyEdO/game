@@ -182,7 +182,9 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  départ de l'expédition). MyEdO/game#7014. La levée d'une réponse à un grief (`grief` : l'objet et l'activité de
  *  poursuite qu'il appelle), le grief d'un objet passé d'une compagnie (`de`) à une autre (`a`), et le grief éteint, l'objet
  *  rendu à une compagnie de sa puissance lésée. MyEdO/game#6501. Le contrat (`contrat`, l'offre) que l'établissement
- *  `etablissement` du lieu `lieu` ouvre au groupe. MyEdO/game#7018 */
+ *  `etablissement` du lieu `lieu` ouvre au groupe. MyEdO/game#7018. L'oubli d'une compagnie de l'IA qui ne tient plus rien,
+ *  ses membres vivants au moment du fait (`membres`) et où elle se tenait (`OuDuFait`, absent hors de la carte).
+ *  MyEdO/game#7022 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
@@ -202,6 +204,8 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'grief-deplace'; objet: Designe; de: Designe; a: Designe }
   | { genre: 'grief-eteint'; objet: Designe; compagnie: Designe }
   | { genre: 'contrat-offert'; contrat: Designe; etablissement: Designe; lieu: Designe }
+  | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
+  | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */

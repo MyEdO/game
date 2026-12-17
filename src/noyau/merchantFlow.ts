@@ -134,9 +134,9 @@ import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { ecrireLesPorteurs, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import {
   avecLaPosition,
-  compagnieDeLaFactionAuLieu,
   compagnieDeLaPlace,
   compagnieParId,
+  compagnieQuiTientLeNoeud,
   designeLaCompagnie,
   effectifDeLaCompagnie,
   membreParId,
@@ -1295,24 +1295,18 @@ function removeSold(s: Jeu, vendues: readonly LigneDeVente[], a: Applique, sourc
 }
 
 /** La compagnie qui tient en contrepartie l'étal de la visite `m` (`placeServiceMerchantId`), face à la compagnie qui le
- *  visite (`m.compagnie`), et son receveur : celle que nomme son tenant (`tenantDe`) ; d'un héros, sa compagnie
- *  (`placeDuHeros`) ; d'une faction dont la compagnie qui visite n'est pas, la première de ses compagnies qui se tient au
- *  lieu de l'étal ; aucune d'un PNJ, d'un marchand de scène ou quand c'est la compagnie qui visite. Le receveur est le héros
- *  tenant debout, sinon le premier de ses membres debout (`membresDebout`) ; `undefined` : personne n'est debout. Lue par la
- *  vente, l'achat, le Troc et la réparation. PUR. Lustria 85 l.7 ; LDB 59 l.54 ; MyEdO/game#7016 */
+ *  visite (`m.compagnie`), et son receveur : celle qui tient l'étal (`compagnieQuiTientLeNoeud`), sauf la compagnie qui
+ *  visite ou, d'un tenant faction, quand la compagnie qui visite en est ; aucune d'un marchand de scène. Le receveur est le
+ *  héros tenant debout, sinon le premier de ses membres debout (`membresDebout`) ; `undefined` : personne n'est debout. Lue
+ *  par la vente, l'achat, le Troc et la réparation. PUR. Lustria 85 l.7 ; LDB 59 l.54 ; MyEdO/game#7016 ; MyEdO/game#7022 */
 export function contrepartieDeLEtal(s: Jeu, m: Pick<MerchantState, 'entityId' | 'compagnie'>): { compagnie: Designe; receveur: Combatant | undefined } | undefined {
   const etal = (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).map((sv) => ({ lieu: p.id, etablissement: sv.id }))).find((ref) => placeServiceMerchantId(ref) === m.entityId);
   const tenant = etal ? tenantDe(s, etal) : null;
-  if (!etal || !tenant) return undefined;
-  const tenantHeros = 'heros' in tenant ? placeDuHeros(s, tenant.heros.id) : undefined;
-  const compagnie = 'compagnie' in tenant ? tenant.compagnie.id
-    : tenantHeros ? compagnieDeLaPlace(s, tenantHeros)
-    : 'faction' in tenant && compagnieParId(s, m.compagnie)?.faction !== tenant.faction.id
-      ? compagnieDeLaFactionAuLieu(s, tenant.faction.id, etal.lieu)
-      : undefined;
-  if (compagnie === undefined || compagnie === m.compagnie) return undefined;
+  const compagnie = etal && compagnieQuiTientLeNoeud(s, etal);
+  if (!tenant || compagnie === undefined || compagnie === m.compagnie
+    || ('faction' in tenant && compagnieParId(s, m.compagnie)?.faction === tenant.faction.id)) return undefined;
   const debout = membresDebout(s, compagnie);
-  return { compagnie: designeLaCompagnie(s, compagnie), receveur: debout.find((h) => h.id === tenantHeros?.heros.id) ?? debout[0] };
+  return { compagnie: designeLaCompagnie(s, compagnie), receveur: debout.find((h) => 'heros' in tenant && h.id === tenant.heros.id) ?? debout[0] };
 }
 
 /** Le refus d'un marché de `montant` à l'étal de la contrepartie `contrepartie` (`contrepartieDeLEtal`) : personne de
