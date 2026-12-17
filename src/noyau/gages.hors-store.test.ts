@@ -1,20 +1,24 @@
 /**
  * Les gages (MyEdO/game#5222) : un membre engagé à gages coûte à sa compagnie, et à elle seule, 24 fois son Statut par
- * semaine, payés d'avance à l'embauche par les autres membres puis à chaque semaine franchie ; impayé, il part avec sa
- * bourse ; une rencontre marquée dangereuse double la paie de la semaine sur un Test de Commandement raté.
+ * semaine, payés d'avance à l'embauche par les autres membres puis à chaque semaine franchie, et il les reçoit : l'or de
+ * la partie ne bouge pas ; impayé, il part avec sa bourse ; une rencontre marquée dangereuse double la paie de la semaine
+ * sur un Test de Commandement raté. Un héros de la réserve du groupe s'engage à gages chez une autre compagnie au même
+ * lieu (`placesOffertes`) : détaché, sans avance ; rappelé ou impayé, il rentre, son contrat fini (MyEdO/game#7018).
  * LDB 75 l.5, l.7 ; CRB 101 l.13
  */
 import { describe, expect, it, vi } from 'vitest';
-import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie } from './partie';
 import { refusDeTransfererLeReserviste, type OptionsDeRecrutement } from './partyFlow';
 import { engage } from './creation/engagement.testkit';
-import { carriereDeLEngagement } from './creation/engagement';
+import { candidatsOfferts, carriereDeLEngagement, placesOffertes } from './creation/engagement';
 import { deuxCompagnies } from './compagnies.testkit';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
-import { bourseDeLaCompagnie, creditBourse, drainGroup } from './bourseFlow';
+import { bourseDeLaCompagnie, creditBourse, drainGroup, orDeLaPartie } from './bourseFlow';
 import * as bourseFlow from './bourseFlow';
-import { effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { avecLaPosition, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { garanti } from '../lib/garanti';
 import { ecrireActeur } from './monde/combatants';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -28,6 +32,7 @@ import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { humanizeRefus } from './codex/humanize';
+import { t } from '../i18n';
 
 const RICHE = 100_000;
 
@@ -113,12 +118,12 @@ function transfert(options?: OptionsDeRecrutement, vider = false) {
 const bourseDans = (s: Parameters<typeof placeDuHeros>[0], id: string) => toBrass(bourseOf(placeDuHeros(s, id)!.heros));
 
 describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#5874, MyEdO/game#5236)', () => {
-  it('à gages : la Bande lui paie sa première semaine d’avance, lui ne paie rien', () => {
+  it('à gages : la Bande lui paie sa première semaine d’avance, il la reçoit sans rien payer', () => {
     const { retour, annonce, s, avant, bande } = transfert({ aGages: true });
     expect(retour).toMatchObject({ issue: 'appliquee' });
     expect(annonce).toBeNull();
     expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
-    expect({ bande: bourseDans(s, 'b1') + bourseDans(s, 'b2'), m: bourseDans(s, 'm') }).toEqual({ bande: avant.bande - avant.semaine, m: avant.m });
+    expect({ bande: bourseDans(s, 'b1') + bourseDans(s, 'b2'), m: bourseDans(s, 'm') }).toEqual({ bande: avant.bande - avant.semaine, m: avant.m + avant.semaine });
     expect(faitsDe(s.journal).filter((f) => f.genre === 'gages')).toEqual([expect.objectContaining({ cible: 'm', valeur: avant.semaine })]);
   });
 
@@ -141,12 +146,12 @@ describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#
 });
 
 describe('la semaine des gages', () => {
-  it('deux semaines franchies débitent deux fois 24 × Statut à la compagnie', () => {
+  it('deux semaines franchies débitent deux fois 24 × Statut à la compagnie, qu’il reçoit', () => {
     const { banc } = partie();
     avecMercenaire(banc, ['b1', 'b2']);
     const avant = { autres: total(banc, ['b1', 'b2']), m: bourse(banc, 'm') };
     semaines(banc, 2);
-    expect({ autres: total(banc, ['b1', 'b2']), m: bourse(banc, 'm') }).toEqual({ autres: avant.autres - 2 * hebdo(banc, 'm'), m: avant.m });
+    expect({ autres: total(banc, ['b1', 'b2']), m: bourse(banc, 'm') }).toEqual({ autres: avant.autres - 2 * hebdo(banc, 'm'), m: avant.m + 2 * hebdo(banc, 'm') });
     expect(heros(banc, 'm').gages).toEqual({ payeeJusqua: semaineCourante(banc.getState()) });
   });
 
@@ -197,6 +202,145 @@ describe('la semaine des gages', () => {
     const avant = avecMercenaire(banc, ['b1']);
     const { tier, standing } = actorStatus(heros(banc, 'm'));
     expect(avant - bourse(banc, 'b1')).toBe(Math.round(24 * statusBudgetBrass(tier, standing) / 2));
+  });
+});
+
+/** Le groupe `a1` et `a2`, riches, `a2` mis en réserve ; les Candidats avec `c1`, riche si `cotise`. */
+function reserviste(cotise = true) {
+  const { banc, bande, candidats } = partie({ etat: { tientUneReserve: true } });
+  for (const id of ['a1', 'a2']) {
+    banc.getState().recruterLeHeros(engage(id));
+    enrichir(banc, id);
+  }
+  banc.getState().recruterLeHeros(engage('c1'), candidats);
+  if (cotise) enrichir(banc, 'c1');
+  banc.getState().mettreEnReserve('a2');
+  return { banc, bande, candidats };
+}
+
+/** Les bourses de `a1`, `a2` et `c1`, et l'or de la partie. */
+const bourses = (banc: Banc) => ({ a1: bourse(banc, 'a1'), a2: bourse(banc, 'a2'), c1: bourse(banc, 'c1'), or: orDeLaPartie(banc.getState()) });
+
+describe('un héros du groupe engagé à gages chez une autre compagnie (`placesOffertes`, MyEdO/game#7018)', () => {
+  it('la place offerte : chaque membre de la réserve du groupe, vers chaque autre compagnie au même lieu, à gages', () => {
+    const { banc, candidats } = reserviste();
+    expect(placesOffertes(banc.getState()).map((p) => [p.id, p.engagement.args, p.refus])).toEqual([['a2', ['a2', candidats, { aGages: true }], null]]);
+    banc.getState().creerLaCompagnie('Ailleurs');
+    const ailleurs = dernier(banc.getState().compagnies)!.id;
+    banc.setState((s) => avecLaPosition(s, { lieu: lieuDeTest('ailleurs') }, ailleurs));
+    expect(placesOffertes(banc.getState()).map((p) => p.engagement.args[1]), 'une compagnie à un autre lieu n’offre rien').toEqual([candidats]);
+  });
+
+  it('détaché sans avance, chaque semaine franchie que les Candidats lui paient, son origine gardée ; l’or de la partie ne bouge pas', () => {
+    const { banc, bande, candidats } = reserviste();
+    const avant = bourses(banc);
+    const entrees = capterLesEntrees(banc);
+    const [place] = placesOffertes(banc.getState());
+    banc.getState().changerDeCompagnie(...place!.engagement.args);
+    expect(placeDuHeros(banc.getState(), 'a2')).toMatchObject({ ou: 'reserve', compagnie: candidats, heros: { gages: { payeeJusqua: semaineCourante(banc.getState()), detacheDe: bande } } });
+    expect(bourses(banc), 'aucune avance').toEqual(avant);
+    const h = hebdo(banc, 'a2');
+    semaines(banc, 2);
+    expect(bourses(banc)).toEqual({ ...avant, a2: avant.a2 + 2 * h, c1: avant.c1 - 2 * h });
+    expect(heros(banc, 'a2').gages, 'payé deux semaines, il garde son origine').toEqual({ payeeJusqua: semaineCourante(banc.getState()), detacheDe: bande });
+    const argent = (cible: string) => faitsDe(entrees).flatMap((f) => (f.cible === cible && f.genre === 'argent' ? [f.valeur] : [])).reduce((n, v) => n + v, 0);
+    expect({ a2: argent('a2'), c1: argent('c1') }, 'chaque paie se dit, créditée et débitée').toEqual({ a2: 2 * h, c1: -2 * h });
+  });
+
+  it('trois allers-retours dans la semaine ne débitent rien aux Candidats ; une semaine franchie, un seul débit', () => {
+    const { banc, bande } = reserviste();
+    const avant = bourses(banc);
+    const aller = () => banc.getState().changerDeCompagnie(...placesOffertes(banc.getState())[0]!.engagement.args);
+    for (let tour = 0; tour < 3; tour++) {
+      aller();
+      const rappel = garanti(candidatsOfferts(banc.getState()).find((c) => c.id === 'a2'), 'a2', 'rappel');
+      expect(rappel.engagement.args, 'le rappel, sans gages').toEqual(['a2', bande, {}]);
+      banc.getState().changerDeCompagnie(...rappel.engagement.args);
+    }
+    aller();
+    expect(bourses(banc)).toEqual(avant);
+    const h = hebdo(banc, 'a2');
+    semaines(banc, 1);
+    expect(bourses(banc)).toEqual({ ...avant, a2: avant.a2 + h, c1: avant.c1 - h });
+  });
+
+  it('rentré chez lui, son contrat a pris fin : sa compagnie ne le paie pas, et il n’y rentre pas à gages', () => {
+    const { banc, bande, candidats } = reserviste();
+    banc.getState().changerDeCompagnie('a2', candidats, { aGages: true });
+    expect(refusDeTransfererLeReserviste(banc.getState(), 'a2', bande, { aGages: true })).toBe(t('pf.retourAGages'));
+    banc.getState().changerDeCompagnie('a2', bande);
+    expect(placeDuHeros(banc.getState(), 'a2')).toMatchObject({ ou: 'reserve', compagnie: bande });
+    expect(heros(banc, 'a2').gages).toBeUndefined();
+    const avant = bourses(banc);
+    semaines(banc, 2);
+    expect(bourses(banc)).toEqual(avant);
+  });
+
+  it('impayé, le détaché rentre à sa compagnie, au journal, et ne quitte pas la partie', () => {
+    const { banc, bande, candidats } = reserviste(false);
+    const [place] = placesOffertes(banc.getState());
+    expect(place?.refus, 'un détachement ne porte pas d’avance').toBeNull();
+    banc.getState().changerDeCompagnie(...place!.engagement.args);
+    expect(placeDuHeros(banc.getState(), 'a2')).toMatchObject({ ou: 'reserve', compagnie: candidats });
+    const avant = bourses(banc);
+    semaines(banc, 1);
+    expect(placeDuHeros(banc.getState(), 'a2')).toMatchObject({ ou: 'reserve', compagnie: bande });
+    expect(heros(banc, 'a2').gages).toBeUndefined();
+    expect(bourses(banc)).toEqual(avant);
+    expect(dernier(faitsDeGages(banc))).toEqual(expect.objectContaining({ cible: 'a2', valeur: 0, depart: true }));
+  });
+
+  it('impayé quand sa compagnie se tient ailleurs, il reste, ses semaines dues, payées toutes dès que les Candidats le peuvent', () => {
+    const { banc, candidats } = reserviste(false);
+    banc.getState().changerDeCompagnie(...placesOffertes(banc.getState())[0]!.engagement.args);
+    const payee = heros(banc, 'a2').gages!.payeeJusqua;
+    banc.setState((s) => avecLaPosition(s, { lieu: lieuDeTest('ailleurs') }, candidats));
+    semaines(banc, 1);
+    expect(placeDuHeros(banc.getState(), 'a2'), 'le retour refusé, il reste').toMatchObject({ ou: 'reserve', compagnie: candidats, heros: { gages: { payeeJusqua: payee } } });
+    enrichir(banc, 'c1');
+    const avant = bourses(banc);
+    const h = hebdo(banc, 'a2');
+    semaines(banc, 1);
+    expect(bourses(banc)).toEqual({ ...avant, a2: avant.a2 + 2 * h, c1: avant.c1 - 2 * h });
+  });
+
+  it('un mercenaire déjà à gages, passé à gages aux Candidats, n’est pas détaché : impayé, il part', () => {
+    const { banc, candidats } = reserviste(false);
+    banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
+    banc.getState().mettreEnReserve('m');
+    banc.getState().changerDeCompagnie('m', candidats, { aGages: true });
+    expect(placeDuHeros(banc.getState(), 'm')).toMatchObject({ ou: 'reserve', compagnie: candidats, heros: { gages: { payeeJusqua: semaineCourante(banc.getState()) } } });
+    expect(heros(banc, 'm').gages?.detacheDe).toBeUndefined();
+    semaines(banc, 1);
+    expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
+  });
+
+  it('chez l’IA : la place offerte au héros du groupe se prend, son rappel et son retour sur place passent ; un membre d’une autre compagnie ne s’y pousse pas, et le héros de l’IA s’affiche refusé', () => {
+    const { banc, bande, candidats } = reserviste();
+    banc.getState().creerLaCompagnie('Pilotée');
+    const ia = dernier(banc.getState().compagnies)!.id;
+    banc.getState().recruterLeHeros(engage('i1'), ia);
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === ia ? { ...c, pilotage: { profil: 'profil-de-fixture', dernierTour: 0 } } : c)) }));
+    const tenue = t('compagnie.tenueParLIA', { compagnie: 'Pilotée' });
+    const p = creerPartie(banc.getState(), ENTREES_DU_BANC);
+    try {
+      p.envoyer({ type: 'changerDeCompagnie', args: ['c1', ia, { aGages: true }] });
+      expect([p.etat().refus?.texte, placeDuHeros(p.etat(), 'c1')]).toEqual([tenue, expect.objectContaining({ compagnie: candidats })]);
+      expect(candidatsOfferts(p.etat()).find((c) => c.id === 'i1')?.refus, 'le héros de l’IA, refusé à l’affichage comme à l’action').toBe(tenue);
+      const offerte = garanti(placesOffertes(p.etat()).find((o) => o.engagement.args[1] === ia), ia, 'place chez l’IA');
+      expect(offerte.refus, 'la place offerte au héros du groupe').toBeNull();
+      p.envoyer(offerte.engagement);
+      expect(placeDuHeros(p.etat(), 'a2')).toMatchObject({ compagnie: ia });
+      const rappel = garanti(candidatsOfferts(p.etat()).find((c) => c.id === 'a2'), 'a2', 'rappel');
+      expect(rappel.refus).toBeNull();
+      p.envoyer(rappel.engagement);
+      expect(placeDuHeros(p.etat(), 'a2'), 'rappelé de chez l’IA').toMatchObject({ compagnie: bande });
+      p.envoyer(garanti(placesOffertes(p.etat()).find((o) => o.engagement.args[1] === ia), ia, 'place chez l’IA').engagement);
+      expect(p.transfererLeReservisteSurPlace('a2', bande).issue).toBe('appliquee');
+      expect(placeDuHeros(p.etat(), 'a2'), 'rentré sur place de chez l’IA').toMatchObject({ compagnie: bande });
+    } finally {
+      p.fermer();
+    }
   });
 });
 
