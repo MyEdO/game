@@ -24,8 +24,9 @@ import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
 import { estUneAgglomeration } from '../engine/croissances';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
-import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros, type EtatDesCompagnies } from './compagnies';
 import { refuserGeste } from './refusVisible';
+import { refusDuMontant } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
@@ -85,6 +86,11 @@ export function noteDuJour(h: Combatant, ref: RefDeLieu, s: EtatDesEntreprises):
   return (couchage ? toBrass(noteDuService(h, nuit, { lodging: couchage, food: 'rien' }, cat)) : 0)
     + (pitance ? toBrass(noteDuService(h, nuit, { lodging: 'dehors', food: pitance }, cat)) : 0);
 }
+
+/** Le membre `h` de `s` paie-t-il de sa seule bourse sa note `note` (`refusDuMontant`, la cotisation du héros) ? Verdict
+ *  UNIQUE de la note d'un membre, lu par l'entretien (`runDailyUpkeep`) et par le sans-le-sou (`sansLeSou`). PUR.
+ *  LDB 66 l.12-16 ; MyEdO/game#5906 ; MyEdO/game#7129 */
+export const couvreSaNote = (s: EtatDesCompagnies, h: Combatant, note: Money): boolean => !refusDuMontant(s, note, { heros: h.id });
 
 const NUIT_SANS_SERVICE: ServiceDuLieu['nuit'] = { places: {}, quality: 'normale', couchages: [] };
 
