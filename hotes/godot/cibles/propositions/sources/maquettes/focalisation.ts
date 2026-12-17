@@ -33,7 +33,7 @@ const AVANT_LE_DE: EtatDeLaFenetre = {
   }),
 };
 /** L'état `nom` : le jet tombé sur `des` à `dr` DR, le cumul, la phrase, la ligne atteinte, ce que dit le journal. */
-const focaliser = (nom: string, des: [number, number], dr: number, cumul: number, phrase: string, tombee: number | null, dit: string): EtatDeLaFenetre => ({
+const focaliser = (nom: string, des: [number, number], dr: string, cumul: number, phrase: string, tombee: number | null, dit: string): EtatDeLaFenetre => ({
   nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE([DIT.orc, DIT.defensive, dit]),
   zones: zonesDeLaFenetre({
     'fenetre.titre': [ligne('titre', 'Focalisation')],
@@ -61,8 +61,8 @@ const CRITIQUE: EtatDeCombat = {
 export default {
   etats: [
     AVANT_LE_DE,
-    focaliser('focalisation', [20, 4], 4, 4, 'Focalisation : 4/7 DR.', null, FOCALISE),
-    focaliser('focalisation-atteinte', [30, 1], 3, 7, 'Focalisation complète — le NI du Sort est atteint.', 0, 'Ilyanwe la Voilée a focalisé assez de magie pour lancer Dôme (NI 0).'),
+    focaliser('focalisation', [20, 4], '+4', 4, 'Focalisation : 4/7 DR.', null, FOCALISE),
+    focaliser('focalisation-atteinte', [30, 1], '+3', 7, 'Focalisation complète — le NI du Sort est atteint.', 0, 'Ilyanwe la Voilée a focalisé assez de magie pour lancer Dôme (NI 0).'),
     CRITIQUE,
   ],
 } satisfies Ecran;

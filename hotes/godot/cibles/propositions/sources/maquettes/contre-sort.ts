@@ -44,8 +44,8 @@ export default {
         'fenetre.titre': [ligne('titre', 'Contre-sort')],
         'fenetre.corps': [
           ligne('sujet', 'Fléchette'), ligne('cible', 'Cible : Berta'),
-          jetTombe('jet', 'ilyanwe', 'Langue (Magick)', 85, [40, 2], 4, true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
-          jetTombe('attaque', 'chamane', 'Langue (Magick)', 52, [30, 7], 2, true),
+          jetTombe('jet', 'ilyanwe', 'Langue (Magick)', 85, [40, 2], '+4', true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
+          jetTombe('attaque', 'chamane', 'Langue (Magick)', 52, [30, 7], '+2', true),
           consequence('dissipation', 'Sort dissipé', null, 'reussite', null), ligne('drNet', 'DR net +2'), ligne('issue', 'Contre-sort d’Ilyanwe la Voilée : le Sort est dissipé.'),
         ],
         'fenetre.gestes': boutonsDuJet(apresLeDe(RESERVES.ilyanwe), 'cascade'),

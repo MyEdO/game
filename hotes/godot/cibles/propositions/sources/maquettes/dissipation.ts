@@ -50,7 +50,7 @@ const TOMBE: EtatDeLaFenetre = {
     'fenetre.titre': [ligne('titre', 'Dissipation')],
     'fenetre.corps': [
       ligne('sujet', 'Dôme · Niveau d’incantation 7'),
-      jetTombe('jet', 'ilyanwe', TEST, 85, [50, 1], 3, true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
+      jetTombe('jet', 'ilyanwe', TEST, 85, [50, 1], '+3', true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
       { type: 'jauge', id: 'cumul', ton: 'neutre', libelle: 'Cumul', courant: 5, max: 7, texte: '5 DR sur 7' },
       ligne('issue', 'Le Dôme vacille : encore 2 DR pour le dissiper.'),
       chamane('Lanceur du Sort visé'),

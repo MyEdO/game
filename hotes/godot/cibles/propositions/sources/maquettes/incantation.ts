@@ -37,7 +37,7 @@ const lancer = (nom: string, journal: EntreeDuJournal[], { fige = false } = {}):
     'fenetre.titre': [ligne('titre', 'Incantation')],
     'fenetre.corps': [
       ligne('sujet', 'Fléchette · Niveau d’incantation 0'), ligne('cible', 'Cible : Orc'),
-      jetTombe('jet', 'ilyanwe', 'Langue (Magick)', 85, [30, 4], 5, true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
+      jetTombe('jet', 'ilyanwe', 'Langue (Magick)', 85, [30, 4], '+5', true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
       entite('autre/orc', COMBATTANTS.orc.nom, [portrait('orc'), ligne('comme', 'Cible du sort'), { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 14, max: 14, texte: '14 / 14' }]),
       consequence('sort', 'Sort lancé', null, 'reussite', 'action/incanter'), ligne('issue', 'Ilyanwe la Voilée lance Fléchette sur Orc.'),
     ],

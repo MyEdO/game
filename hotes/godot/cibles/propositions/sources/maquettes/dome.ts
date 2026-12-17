@@ -62,11 +62,11 @@ export const reservesDuJet = ({ chance, resilience, determination }: Reserves): 
   { ...puce('reserve/resolve', 'Détermination', String(determination)), icone: 'melee/poing' },
 ];
 
-/** Le jet `id` de `qui` à son Test `libelle` sous `seuil`, tombé sur la dizaine et l'unité `des` à `dr` DR, réussi ou
+/** Le jet `id` de `qui` à son Test `libelle` sous `seuil`, tombé sur la dizaine et l'unité `des` à `dr` DR, signé tel qu'il se lit, réussi ou
  *  non ; `parties`, ce qu'il dit de plus. */
-export const jetTombe = (id: string, qui: string, libelle: string, seuil: number, [dizaine, unite]: [number, number], dr: number, reussite: boolean, parties: Partial<Jet> = {}): Jet => jet(id, {
+export const jetTombe = (id: string, qui: string, libelle: string, seuil: number, [dizaine, unite]: [number, number], dr: string, reussite: boolean, parties: Partial<Jet> = {}): Jet => jet(id, {
   qui: COMBATTANTS[qui].nom, combattant: qui, libelle, cible: `≤ ${seuil}`, resultat: String((dizaine + unite) % 100).padStart(2, '0'),
-  dr: `DR ${dr < 0 ? '−' : '+'}${Math.abs(dr)}`, verdict: reussite ? 'Réussite' : 'Échec', ton: reussite ? 'reussite' : 'echec', ...parties,
+  dr: `DR ${dr}`, verdict: reussite ? 'Réussite' : 'Échec', ton: reussite ? 'reussite' : 'echec', ...parties,
 });
 
 /** Une conséquence d'un jet tombé (`consequence/<genre>`) : son nom, sa valeur, son ton pour celui qui agit, l'id de son
