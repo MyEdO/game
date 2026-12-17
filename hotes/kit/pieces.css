@@ -176,12 +176,12 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces.ident .faits.trois{margin-bottom:8px}
 .panneau-de-pieces.ident .en-reserve{justify-content:space-between}
 /* sur un écran étroit : les gestes d'un tirage et de la tête d'une liste à la largeur que le panneau leur laisse, à la
-   ligne quand le rang ne les tient pas ; une ligne qui se règle à ses clous sur deux rangs, son nom sur le premier, ce
+   ligne quand le rang ne les tient pas, celui d'un tirage alors sur toute la largeur ; une ligne qui se règle à ses clous sur deux rangs, son nom sur le premier, ce
    qui la règle au bout du second ; le compte au bout d'une ligne, sous son nom quand il ne tient pas à côté ; les
    listes sur une colonne ; le physique serré, ses rubriques à la ligne */
 @media (max-width:899px){
-  .tirage-c{height:auto;min-height:44px}
-  .tirage-c .plaque{flex:0 1 auto;width:auto;min-width:0}
+  .tirage-c{flex-wrap:wrap;row-gap:6px;height:auto;min-height:44px}
+  .tirage-c .plaque{flex:1 1 auto;width:auto;min-width:0}
   .tirees{height:auto;flex-wrap:wrap}
   .tirees>.plaque{min-width:0}
   .panneau-de-pieces .tete-l{flex-wrap:wrap;row-gap:4px}
