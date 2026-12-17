@@ -36,7 +36,6 @@ import {
   cleDuGeste,
   dayIndex,
   formatJourImperial,
-  MINUTES_PER_DAY,
   jourImperial,
   libelleDeDistance,
   clockLabel,
@@ -329,8 +328,6 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'carnet.affaires': Entite[];
   /** Les documents liés aux stades révélés, chacun présent une fois même si plusieurs indices le citent. */
   'carnet.documents': Entite[];
-  /** Les rumeurs commerciales que la compagnie du groupe a entendues, chacune son Lieu, ses biens et son jour. */
-  'carnet.rumeurs': Entite[];
 }
 
 type Combat = NonNullable<Projection['combat']>;
@@ -1807,22 +1804,13 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 }
 
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
- * dans le volet des pièces, même quand il croise plusieurs pistes. Chaque rumeur commerciale du groupe : son texte, son
- * Lieu, ses biens et la date impériale du jour où il l'a entendue. MyEdO/game#4411 ; MyEdO/game#7023 */
-function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents' | 'carnet.rumeurs'> {
-  const { affaires, rumeurs } = carnetEnVue(etat);
+ * dans le volet des pièces, même quand il croise plusieurs pistes. MyEdO/game#4411 */
+function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
+  const { affaires } = carnetEnVue(etat);
   const documents = new Map<string, Entite>();
   const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   return {
-    'carnet.titre': affaires.length || rumeurs.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
-    'carnet.rumeurs': rumeurs.map((r, i): Entite => ({
-      type: 'entite', id: `rumeur/${i}`, nom: r.texte, ton: 'neutre',
-      elements: [
-        puce('lieu', t('carnet.lieu'), r.lieu.nom),
-        puce('biens', t('carnet.biens'), listeEt(r.biens.map((b) => b.nom))),
-        puce('jour', t('carnet.entendue'), formatJourImperial(r.jour * MINUTES_PER_DAY)),
-      ],
-    })),
+    'carnet.titre': affaires.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
     'carnet.affaires': affaires.map((a): Entite => ({
       type: 'entite', id: `affaire/${a.id}`, nom: a.titre, ton: 'neutre',
       elements: [

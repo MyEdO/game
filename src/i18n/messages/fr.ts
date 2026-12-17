@@ -2221,9 +2221,6 @@ export const fr = {
   'carnet.detacher': 'Détacher',
   'carnet.lire': 'Marquer comme lu',
   'carnet.nouveau': 'Nouveau',
-  'carnet.lieu': 'Lieu',
-  'carnet.biens': 'Biens',
-  'carnet.entendue': 'Entendue le',
   // Refus d'un `learnSpell` sans héros désigné : aucun héros au verdict `eligible` (`verdictApprentissage`) ;
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
