@@ -35,7 +35,8 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import { jeuBranche } from './branchement';
-import { compagnieParId, effectifDeLaCompagnie, herosPlaces, reserveDuHeros } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, herosPlaces, positionDuGroupe, reserveDuHeros } from './compagnies';
+import { placesOffertes } from './creation/engagement';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { devisDeTrajet } from './travelFlow';
@@ -441,6 +442,34 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
       expect(rouverte.partie.etat().compagnies, 'la save rouverte garde ses compagnies, sans les recréer').toEqual(o.partie.etat().compagnies);
     } finally {
       for (const p of [o, autre, parLaCarte]) p.partie.fermer();
+      rouverte?.partie.fermer();
+    }
+  });
+
+  it('l’ouverture sur une carte qui déclare un départ y pose le groupe, et une recrue y reçoit les places de son lieu ; le lancement qui suit ne double aucune compagnie ; la sauvegarde rouverte ne re-pose rien (MyEdO/game#7148)', () => {
+    const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+    const worldMap = { ...carteDeDepart('recruteurs'), depart: { id: B } };
+    const o = ouvrirAuGroupe(ENTREES, { ...JEU, tientUneReserve: true }, () => {}, 0, {
+      campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap, screen: 'campaign',
+    });
+    let rouverte: ReturnType<typeof rouvrirLaSauvegarde> | null = null;
+    try {
+      const posees = o.partie.etat().compagnies.map((c) => c.id);
+      expect(positionDuGroupe(o.partie.etat()), 'le groupe ouvert au lieu de départ').toEqual({ lieu: B });
+      o.partie.etat().recruterLeHeros(engage('recrue'));
+      auSiege(o, 'mettreEnReserve', ['recrue']);
+      const aB = o.partie.etat().compagnies.filter((c) => c.id !== o.partie.etat().compagnieDuGroupe && c.position?.lieu === B).map((c) => c.id);
+      expect(placesOffertes(o.partie.etat()).map((p) => p.engagement.args), 'la recrue reçoit les places des compagnies du départ')
+        .toEqual(aB.map((c) => ['recrue', c, { aGages: true }]));
+      o.partie.lancer(lancementDuProjet({ scenes, worldMap, narratif: emptyNarratif() }, [], scenes[0].id, { id: 'tour' }));
+      expect(o.partie.etat().compagnies.map((c) => c.id), 'le lancement ne re-pose aucune compagnie').toEqual(posees);
+      expect(positionDuGroupe(o.partie.etat()), 'le lancement pose le groupe au lieu de sa scène d’entrée').toEqual({ lieu: A });
+      const save = lireSave(JSON.stringify(snapshotSave(o.partie.etat(), '2026-12-17T00:00:00.000Z')), null);
+      if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
+      rouverte = rouvrirLaSauvegarde(save, JEU, () => {});
+      expect(rouverte.partie.etat().compagnies, 'la save rouverte garde ses compagnies et la position du groupe').toEqual(o.partie.etat().compagnies);
+    } finally {
+      o.partie.fermer();
       rouverte?.partie.fermer();
     }
   });
