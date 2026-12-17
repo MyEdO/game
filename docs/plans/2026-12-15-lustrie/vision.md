@@ -898,7 +898,7 @@ Grisefosse jouée par un seul personnage ; ses bâtiments deviennent des structu
 Chaque jalon construit ce que son contenu demande des parties I et II, et rien d'autre.
 
 **0. La tranche.** Solo, en 5e, mesurée d'abord sans écran (l'hôte texte joue le noyau), puis jouée dans l'hôte
-Godot sur la maquette validée du carnet et du tableau d'annonces.
+2D (`pions`) sur la maquette validée du carnet et du tableau d'annonces (laurent, 2026-12-17, verbatim : « On reste sur l hôte 2D » (courrier sur #7024 et #7025)).
 
 - **Le contenu** : un Skeggi réduit (la Playa, la tour d'Eriksson, l'Eureka, la Dodvakt et sa garnison) ; le Cast
   Away ; une ruine, Pahuax, la Cité de cendres, que les Caméléons fouillent pour Hexoatl (42 l.7-11), avec sa
