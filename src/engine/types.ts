@@ -1158,8 +1158,10 @@ export type ItemKind = 'melee' | 'distance' | 'armor' | 'ammo' | 'misc';
 
 /** Le grief d'un objet pris à un site : la puissance lésée (`lese`, absente : aucune, le monde ne répond pas), l'activité de
  *  poursuite qu'il appelle (`poursuite`), le lieu du site (`site`, absent pour un site sans lieu), la minute de la prise
- *  (`depuis`), sa sortie du site pour une poursuite d'expédition (`parti`) et ses réponses déjà venues, Test de poursuite
- *  ou levée (`levees`, absent : aucune). Lustria 85 l.23-51 ; MyEdO/game#6501 */
+ *  (`depuis`), sa sortie du site pour une poursuite d'expédition (`parti`), ses réponses déjà venues, Test de poursuite
+ *  ou levée (`levees`, absent : aucune), et la compagnie du héros qui l'a pris (`auteur`, l'id d'une compagnie,
+ *  `IdDeCompagnie` du noyau ; absente : un preneur hors de toute compagnie). Lustria 85 l.23-51 ; MyEdO/game#6501 ;
+ *  MyEdO/game#7023 */
 export interface GriefDeLObjet {
   lese?: Id<'faction'>;
   poursuite: Id<'activity'>;
@@ -1167,6 +1169,7 @@ export interface GriefDeLObjet {
   depuis: number;
   parti?: true;
   levees?: number;
+  auteur?: string;
 }
 
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
@@ -1275,6 +1278,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Jour de jeu de la dernière Évaluation ratée à DR négatif, d'où court le délai de la règle maison
    *  `marche-evaluation-delai-jours`. */
   appraiseTriedDay?: number;
+  /** Jour de campagne (`dayIndex`) où l'objet a pris son sujet de lieu (`spec`) à sa naissance (`sujetALaNaissance`) :
+   *  la date du savoir qu'il porte. EDOC 08 l.163 ; MyEdO/game#7023 */
+  jourDuSujet?: number;
   /** FAUSSES Particularités soupçonnées (ADE II 4 : échec Impressionnant/Stupéfiant de
    *  l'identification — « soupçonne que l'objet possède une Particularité qu'il n'a pas
    *  réellement »). Affichées « soupçonné : … » tant que l'objet n'est pas identifié ; purgées

@@ -53,6 +53,7 @@ import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/ca
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe } from '../../engine/tables';
+import { dayIndex } from '../../engine/clock';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
@@ -319,28 +320,49 @@ function sitesRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || Object.entries(data.sitesVisites ?? {}).some(([id, site]) => !valide(site, id));
 }
 
-/** Le grief d'un objet (`ItemInstance.grief`) à la frontière de la save. MyEdO/game#6501 */
+/** Le grief d'un objet (`ItemInstance.grief`) à la frontière de la save : son auteur (`GriefDeLObjet.auteur`) jugé par sa
+ *  forme seule, une compagnie dissoute pouvant l'avoir pris. MyEdO/game#6501 ; MyEdO/game#7023 */
 const griefSchema = z.strictObject({
   lese: z.string().optional(), poursuite: z.string(), site: z.string().optional(), depuis: z.number(), parti: z.literal(true).optional(),
-  levees: z.int().nonnegative().optional(),
+  levees: z.int().nonnegative().optional(), auteur: z.string().min(1).optional(),
 });
 
-/** Un grief que porte un objet d'un combattant ou d'une possession de `data` est-il refusé : par sa porte
- *  (`griefSchema`), une puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de
- *  l'état ? Lustria 85 l.23-51 ; MyEdO/game#6501 */
-function griefsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
+/** Un jour de campagne (`dayIndex`) persisté : un entier positif ou nul. MyEdO/game#7023 */
+const jourSchema = z.int().nonnegative();
+
+/** Un objet d'un combattant ou d'une possession de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
+ *  puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de l'état ; le jour de
+ *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ?
+ *  Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
+function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
   const portes: Combatant[] = [];
   combattantsReecrits(data, (c) => {
     portes.push(c);
     return c;
   }, () => true);
   const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items)];
-  return objets.some(({ grief }) => {
+  return objets.some(({ grief, spec, jourDuSujet }) => {
+    if (jourDuSujet !== undefined && (!jourSchema.safeParse(jourDuSujet).success || spec === undefined || jourDuSujet > dayIndex(data.gameTime))) return true;
     if (grief === undefined) return false;
     const lu = griefSchema.safeParse(grief);
     return !lu.success || (lu.data.lese !== undefined && !entreeDe('factions', lu.data.lese, cat)) || !entreeDe('activities', lu.data.poursuite, cat)?.poursuite
       || (lu.data.site !== undefined && !data.worldMap?.places.some((p) => p.id === lu.data.site));
   });
+}
+
+/** Une rumeur commerciale (`TradeRumour`) à la frontière de la save : son porteur jugé par sa forme seule, comme l'auteur
+ *  d'un grief. MSRC 13 l.180 ; MyEdO/game#7023 */
+const rumeurSchema = z.strictObject({
+  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(), text: z.string(), heardDay: jourSchema,
+});
+
+/** Les rumeurs commerciales de `data` (`EtatDeJeu.tradeRumours`) sont-elles refusées : par leur porte (`rumeurSchema`), un
+ *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), ou entendue après le jour de la
+ *  save ? MSRC 13 l.180 ; MyEdO/game#7023 */
+function rumeursRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
+  const lues = z.array(rumeurSchema).safeParse(data.tradeRumours);
+  return !lues.success || lues.data.some((r) => !data.worldMap?.places.some((p) => p.id === r.placeId)
+    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || r.heardDay > dayIndex(data.gameTime));
 }
 
 /** Un lot du fret d'un lieu (`EtatDeJeu.fretDesLieux`) à la frontière de la save : sa marchandise, jugée sous le
@@ -547,7 +569,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
  *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
- *  l'archive des faits du tour (MyEdO/game#7014), le grief d'un objet (`griefsRefuses`) ou celui qui a levé une compagnie
+ *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), une rumeur commerciale (`rumeursRefusees`) ou le grief qui a levé une compagnie
  *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
@@ -566,7 +588,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || griefsRefuses(data, cat)
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || rumeursRefusees(data, cat)
     || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)

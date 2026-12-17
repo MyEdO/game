@@ -1806,7 +1806,7 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
  * dans le volet des pièces, même quand il croise plusieurs pistes. MyEdO/game#4411 */
 function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
-  const affaires = carnetEnVue(etat);
+  const { affaires } = carnetEnVue(etat);
   const documents = new Map<string, Entite>();
   const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
   return {

@@ -29,7 +29,12 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
 import { activityById } from '../engine/activities';
-import { dansSaPortee, griefEnVie, griefsDuMonde, reclame } from './griefs';
+import {
+  ciblesDuGrief,
+  griefsDuMonde,
+  reclame,
+  griefEnVie,
+} from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
@@ -46,7 +51,14 @@ import {
   membresARefaire,
 } from './compagnies';
 import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
-import { designeLeLieu, distancesDepuis, otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
+import {
+  distancesDepuis,
+  otherEnd,
+  placeById,
+  routesConnues,
+  type MapRoute,
+  designeLeLieu,
+} from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
@@ -288,9 +300,10 @@ function modesDeLaCompagnie(s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: Id
   return candidats.filter((m) => refusDuTrajet(s, { compagnie: id }, route, lieu, m, { hoursPerDay: heuresParJour }) === null);
 }
 
-/** Les routes du lieu `lieu` ouvertes à la compagnie `id` (`routesFrom`) par au moins un mode (`modesDeLaCompagnie`). */
+/** Les routes du lieu `lieu` que la compagnie `id` connaît (`routesConnues`), ouvertes à elle par au moins un mode
+ *  (`modesDeLaCompagnie`). MyEdO/game#7023 */
 const routesOuvertes = (s: Jeu, id: IdDeCompagnie, lieu: IdDeLieu): MapRoute[] =>
-  (s.worldMap ? routesFrom(s.worldMap, lieu, conditionCtxDe(s, id)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu).length > 0);
+  (s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, id)) : []).filter((r) => modesDeLaCompagnie(s, id, r, lieu).length > 0);
 
 /** Le devis du voyage de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure `heuresParJour` :
  *  le devis du trajet de la compagnie (`devisDeTrajet`). */
@@ -331,7 +344,7 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
 /** Refus du verbe `ordonner` : aucun tour déclaré, sous une fenêtre autre que l'écran du lieu qui tient la main
  *  (`surfaceTientLaMain`, MyEdO/game#5221, plan du lot B § « Ronde 2 du juge », G11), tour révélé, compagnie inconnue,
  *  en route (son trajet la mène), sans membre vivant, hors carte, allure refusée (`allureRefusee`), trajet refusé par une
- *  route de son lieu (`refusDuTrajet`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
+ *  route connue de son lieu (`routesConnues`, `refusDuTrajet`, passage compris), ou ordre hors de l'offre (`ordresPossibles`) ;
  *  `null` : l'ordre est donné. PUR. */
 function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): string | null {
   const sansTour = refusSansTour(s);
@@ -347,7 +360,7 @@ function refusDOrdonner(s: Jeu, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne
     return t('tour.refus.allure', { heures: ordre.heuresParJour, max: maxHoursPerDay(s.worldMap) });
   }
   const lieu = c.position.lieu;
-  const route = ordre.verbe === 'deplacer' && s.worldMap ? routesFrom(s.worldMap, lieu, conditionCtxDe(s, compagnie)).find((r) => r.id === ordre.route) : undefined;
+  const route = ordre.verbe === 'deplacer' && s.worldMap ? routesConnues(s.worldMap, lieu, conditionCtxDe(s, compagnie)).find((r) => r.id === ordre.route) : undefined;
   const refus = route && ordre.verbe === 'deplacer' ? refusDuTrajet(s, { compagnie }, route, lieu, ordre.mode, { hoursPerDay: ordre.heuresParJour }) : null;
   if (refus) return refus;
   return ordresPossibles(s, compagnie).some((o) => memeOrdre(o, ordre)) ? null : t('tour.refus.horsOffre');
@@ -473,15 +486,17 @@ const VALEURS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, forces: ReadonlyMap<
 const tenuParUnHostile = (s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
   faction !== undefined && hostileAuLieu(s, faction, lieu);
 
-/** Les lieux que vise la compagnie `c` levée pour un grief (`Compagnie.pilotage.grief`) : celui où se tient la compagnie
- *  qui détient l'objet, ou le bout de son trajet (comme `forcesHostiles`), tant que le grief vit, détenu, dans sa portée
- *  (`dansSaPortee`) et désigne lésée la faction de `c` ; `undefined` : aucun motif actif. PUR. Lustria 85 l.51 ;
- *  MyEdO/game#6501 */
+/** Les lieux que vise la compagnie `c` levée pour un grief (`Compagnie.pilotage.grief`) : pour chaque compagnie que le
+ *  grief poursuit (`ciblesDuGrief` : qui le détient, qui l'a pris, chacune dans sa portée), celui où elle se tient, ou le
+ *  bout de son trajet (comme `forcesHostiles`), tant que le grief vit, détenu, et désigne lésée la faction de `c` ;
+ *  `undefined` : aucun motif actif. PUR. Lustria 85 l.27, l.39, l.45, l.51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
 function lieuxDuGrief(s: Jeu, c: Compagnie): IdDeLieu[] | undefined {
   const uid = c.pilotage?.grief?.objet;
   const g = uid === undefined ? undefined : griefsDuMonde(s).find((x) => x.objet.uid === uid);
-  if (g?.compagnie === undefined || g.grief.lese !== c.faction || !dansSaPortee(s, g)) return undefined;
-  return [compagnieParId(s, g.compagnie)?.position?.lieu, s.tourDeCampagne?.trajets[g.compagnie]?.vers.lieu].filter((x): x is IdDeLieu => x !== undefined);
+  const cibles = g && g.grief.lese === c.faction ? ciblesDuGrief(s, g) : [];
+  if (!cibles.length) return undefined;
+  return [...new Set(cibles.flatMap((id) => [compagnieParId(s, id)?.position?.lieu, s.tourDeCampagne?.trajets[id]?.vers.lieu]))]
+    .filter((x): x is IdDeLieu => x !== undefined);
 }
 
 /** Le mode où l'IA fait voyager la compagnie `id` par la route `route` depuis `depart`, à l'allure `heuresParJour` : parmi
@@ -1029,7 +1044,7 @@ function leverLesCompagnies(get: Get, set: Set): void {
 }
 
 /** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui désigne une puissance lésée
- *  au site de sa prise, dans sa portée (`dansSaPortee`), mûr (`reponse-au-pillage-delai` jours après sa prise), dont
+ *  au site de sa prise, qui poursuit une compagnie (`ciblesDuGrief` : qui le détient, qui l'a pris), mûr (`reponse-au-pillage-delai` jours après sa prise), dont
  *  aucune compagnie en lice (`enLice`) ne porte l'objet pour grief (`Compagnie.pilotage.grief`) et dont les réponses
  *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, fait lever à sa
  *  puissance lésée, au site de la prise (`poserUneCompagnie`), la compagnie que le réglage associe à son activité de
@@ -1046,7 +1061,7 @@ function leverLesReponses(get: Get, set: Set): void {
     const reponse = s.reglageDuTour!.reponses?.[poursuite];
     const def = activityById(poursuite);
     const releves = def?.poursuite?.releve ? regleActive('reponse-au-pillage-releves', cat) ?? 0 : 0;
-    if (!reponse || !def || lese === undefined || site === undefined || g.compagnie === undefined || !dansSaPortee(s, g)
+    if (!reponse || !def || lese === undefined || site === undefined || !ciblesDuGrief(s, g).length
       || s.gameTime < depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY || levees >= 1 + releves
       || s.compagnies.some((c) => c.pilotage?.grief?.objet === uid && enLice(s, c))) continue;
     const id = poserUneCompagnie(get, set, reponse.label, reponse.profil, lese, site);

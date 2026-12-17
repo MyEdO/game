@@ -45,6 +45,7 @@ import {
   placeById,
   otherEnd,
   refusDAcces,
+  routesConnues,
   type MapPlace,
   type MapRoute,
   type WorldMap,
@@ -525,9 +526,12 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
   if (typeof trajet === 'string') return trajet;
   const { from, route } = trajet;
   if (route.from != null && route.from.id !== from.id) return t('tf.refusSensUnique');
+  const ctx = condCtx(() => s);
   // #684
-  const ferme = refusDAcces(route, condCtx(() => s));
+  const ferme = refusDAcces(route, ctx);
   if (ferme !== null) return ferme;
+  // MyEdO/game#7023
+  if (!routesConnues(s.worldMap!, from.id, ctx).some((r) => r.id === route.id)) return t('tf.refusBoutInconnu');
   const refus = refusDuTrajet(s, 'groupe', route, from.id, mode, opts);
   if (refus !== null || mode !== 'mer') return refus;
   // Lustria 87 l.75
