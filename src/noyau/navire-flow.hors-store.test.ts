@@ -67,7 +67,7 @@ import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest } from './navireDuLivreDeTest
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, livreAugmente, regle } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
@@ -866,8 +866,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     banc.recomposer(catalogueDeTest({
       ...livreDe(cat),
       'vehicles.json': [...cat['vehicles.json'], navireAPorteDuLivreDeTest()],
-      'creatures.json': [...cat['creatures.json'], ...(LIVRE_DE_LA_BETE['creatures.json'] ?? [])],
-      'planDeBestiaire.json': [...cat['planDeBestiaire.json'], ...(LIVRE_DE_LA_BETE['planDeBestiaire.json'] ?? [])],
+      ...livreAugmente(cat, LIVRE_DE_LA_BETE),
       'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: [...doc.boardEvents.entries, pirate] as SeaEventDef[] } },
     }));
     jour(pirate.id);
