@@ -214,10 +214,12 @@ export const PIECES = {
     `${rubrique({ texte: esc(p.rubrique ?? '') })}<div class="deux">${els.map((e) => ligneDeListe({ marque: rond(d.icone('interface/fait'), 'Fait', '', 'menu', { arme: true, marque: true }), nom: nomPrecise(pageDe(e)), cle: esc(pageDe(e)?.nom ?? ''), apercu: e.type === 'puce' ? e.apercu : undefined, fin: `<span class="raison">${MOTS.acquis}</span>` })).join('')}</div>`,
   /** Les Talents tirés, sous leur compte au dé de leur table : chacun son jet au dé, son nom, son état, son
    *  utilisation (à la cire tant qu'elle reste à préciser) et sa relance ; chacun se presse, ce qui ouvre son détail ;
-   *  avant le dé, le geste qui les tire. */
+   *  avant le dé, le geste qui les tire ; à leur suite, ce qu'aucun tiré n'apparie (l'utilisation d'un Talent octroyé). */
   tires: (els: readonly Element[], _p: MotsDeLaPiece, d: DessinsDeLHote, pressee: string | undefined) => {
     const tires = els.filter((e): e is Puce => e.type === 'puce');
     if (!tires.length) return dessinerLesElements(els, d);
+    const suites = new Set(tires.flatMap((t) => ['relance', 'utilisation'].map((prefixe) => `${prefixe}/${t.id.slice('tire/'.length)}`)));
+    const restes = els.filter((e) => e.type !== 'puce' && !suites.has(e.id));
     const tire = (t: Puce) => {
       const page = pageDe(t);
       const suite = (prefixe: string) => els.find((e) => e.id === `${prefixe}/${t.id.slice('tire/'.length)}`);
@@ -227,7 +229,7 @@ export const PIECES = {
       return `<div class="tire" ${presse(t, t.id === pressee)}>${desDe(parId(page?.elements, 'puce', 'de')?.valeur)}${ligneDeListe({ nom: nomPrecise(page), cle: esc(page?.nom ?? ''), precision: t.valeur ? esc(t.valeur) : '', choisie: t.id === pressee, apercu: t.apercu,
         fin: `${utilisation ? etiquette({ texte: `${MOTS.utilisation} ${picto(d.icone('interface/chevron-droit'), 12, '', 2)}`, variante: 'pastille', teinte: aPreciser ? 'cire' : '' }) : ''}${relance?.type === 'bouton' ? plaque(esc(relance.libelle), gesteDuBouton(relance), { taille: 'petite' }) : ''}` })}</div>`;
     };
-    return `${rubrique({ texte: MOTS.tires(tires.length, esc(parId(pageDe(tires[0])?.elements, 'puce', 'de')?.libelle ?? '')) })}${tires.map(tire).join('')}`;
+    return `${rubrique({ texte: MOTS.tires(tires.length, esc(parId(pageDe(tires[0])?.elements, 'puce', 'de')?.libelle ?? '')) })}${tires.map(tire).join('')}${restes.length ? dessinerLesElements(restes, d) : ''}`;
   },
   /** La bourse tombée : ses dés, son libellé, la somme, le Statut et sa formule ; avant elle, le tirage. */
   bourse: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {

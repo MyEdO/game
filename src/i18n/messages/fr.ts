@@ -5141,6 +5141,7 @@ export const fr = {
   'crea.choisirSpecialisation': 'Choisissez la Spécialisation de « {nom} ».',
   'crea.tirerTalents': 'Tirez vos Talents aléatoires aux dés.',
   'crea.utilisationDuTalentTire': "Choisissez l'utilisation du Talent tiré « {nom} ».",
+  'crea.utilisationDuTalent': "Choisissez l'utilisation du Talent « {nom} ».",
   'crea.competencePrise': '« {nom} » : {raison}.',
   'crea.augmentationsDeCarriere': 'Répartissez {n} Augmentations de carrière (actuel : {actuel}).',
   'crea.maxAugmentationsParCompetence': 'Maximum {max} Augmentations par Compétence à la création (« {nom} »).',

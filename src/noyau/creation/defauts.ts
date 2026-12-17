@@ -25,6 +25,8 @@ import {
   speciesTalentRandomCount,
   speciesTalentRandomDrawn,
   withRandomTalentSpec,
+  withGrantedTalentSpec,
+  utilisationsOctroyees,
   pettySpellQuota,
   speciesSkillRefs,
   speciesSkillPick,
@@ -52,7 +54,8 @@ import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { CharKey } from '../../engine/types';
-import { designer, libreDEspece } from '../../engine/character';
+import { auDe, designer, fluxDeCreation, libreDEspece } from '../../engine/character';
+import { deFamille } from '../../engine/adresseDeCreation';
 import {
   emplacementsDeDotation,
   emplacementTranche,
@@ -115,9 +118,18 @@ function fillChars(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplis
   return cur;
 }
 
-/** Le signe : le tirage accepté (ADE II 03 l.36). */
+/** Le brouillon `d` à l'utilisation du Talent octroyé `ref` à `adresse` (`utilisationsOctroyees`) que `createHero` désigne
+ *  sans choix ; une utilisation déjà choisie reste. LDB 09 l.40 ; LDB 10 l.17 */
+function utilisationOctroyeeParDefaut(d: CreatorDraft, { adresse, ref }: ReturnType<typeof utilisationsOctroyees>[number], cat: Catalogue): CreatorDraft {
+  if (d.specChoices[adresse]) return d;
+  return withGrantedTalentSpec(d, adresse, designer('talent', ref, undefined, undefined, auDe(fluxDeCreation(d.seed, 'specialisations', adresse)), cat).spec ?? '');
+}
+
+/** Le signe : le tirage accepté (ADE II 03 l.36), puis l'utilisation de chaque Talent qu'il octroie
+ *  (`utilisationOctroyeeParDefaut`). ADE II 03 l.53 */
 function fillStar(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
-  return d.star ? d : { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
+  if (!d.star) return { brouillon: d, tirage: garanti(tirageOffert(d, 'star', 'tirerLeSigne', cat), d.seed, 'tirage du signe offert') };
+  return utilisationsOctroyees(d, cat).reduce((cur, u) => (deFamille(u.adresse, 'signe') ? utilisationOctroyeeParDefaut(cur, u, cat) : cur), d);
 }
 
 function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
@@ -143,6 +155,7 @@ function fillSkills(d: CreatorDraft, cat: Catalogue): CreatorDraft {
   const speciesTalentChoices = { ...cur.speciesTalentChoices };
   for (const e of speciesTalentChoiceEntries(cur, cat)) speciesTalentChoices[e.adresse] ??= e.options[0];
   cur = { ...cur, speciesTalentChoices };
+  cur = utilisationsOctroyees(cur, cat).reduce((b, u) => (deFamille(u.adresse, 'espece') ? utilisationOctroyeeParDefaut(b, u, cat) : b), cur);
 
   if (speciesTalentRandomCount(cur, cat) > 0 && !cur.talentsRolled) cur = rollDraftTalents(cur);
   // Utilisation d'un Talent tiré : celle que `rollRandomTalent` désigne sans choix.
