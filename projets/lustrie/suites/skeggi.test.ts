@@ -139,13 +139,13 @@ function prendreLaChasse(x: typeof o, compagnie: string): string | null {
 /** L'offre de la chasse au paquet. */
 const OFFRE = paquetDuJeu(contenu.campagnes[0]).worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.services!.find((s) => s.id === TABLEAU)!.offres!.find((x) => x.id === CHASSE)!;
 
+/** Les contrats de la pile de `s` : les objectifs qu'un poseur paie, sans les étapes d'Ambition des compagnies de départ. */
+const contrats = <O extends { poseur?: unknown }>(s: { objectives: readonly O[] }): O[] => s.objectives.filter((o) => o.poseur !== undefined);
+
 /** La chasse de la tour d'Eriksson (MyEdO/game#7115) : qui rapporte du butin pris à la cité-temple est payé par la Bande
  *  du sterk. Valeurs d'adaptation du paquet : le poseur, la Bande, seule compagnie de la tour (Lustria 18 l.13 ; 17 l.31) ;
  *  le tableau d'annonces de la tour (Lustria 21 l.79) ; le sens « rapporter », la poursuite des pillards (Lustria 84 l.29,
  *  l.48) ; 5 CO, la valeur d'une stèle (Lustria 85 l.20) ; quatre semaines de huit jours. */
-/** Les contrats de la pile de `s` : les objectifs qu'un poseur paie, sans les étapes d'Ambition des compagnies de départ. */
-const contrats = <O extends { poseur?: unknown }>(s: { objectives: readonly O[] }): O[] => s.objectives.filter((o) => o.poseur !== undefined);
-
 describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () => {
   it('fermée sans grief : son refus', () => {
     const { x, preneur } = aLaTour({ butin: false });
