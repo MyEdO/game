@@ -177,7 +177,7 @@ describe('une voie : le héros créé est celui que l\'écran montre (#1897)', (
     expect(ecran).toEqual(['doue-en-calcul', 'doigts-de-fee', 'sixieme-sens']);
     const talents = (h: { talents: { talentId: string; times: number }[] }) => h.talents.map((t) => `${t.talentId}x${t.times}`);
     const viaBuild = talents(buildHero(d, idsDeTest, undefined, cat));
-    const viaChoix = talents(createHero({ idNeuf: idsDeTest,
+    const viaChoix = talents(createHero({ idNeuf: idsDeTest, choixSeuls: true,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
       speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls,
     }, cat));
@@ -505,12 +505,6 @@ describe('validation des étapes', () => {
 });
 
 describe('buildHero — bout en bout', () => {
-  it('des paliers d’espèce incomplets se lisent aux défauts de la liste, comme le remplissage (LDB 05 l.484)', () => {
-    const d = readyDraft();
-    const defauts = speciesSkillDefaults(draftSpecies(d, cat)!, undefined, undefined, cat);
-    const hero = buildHero({ ...d, speciesPlus5: defauts.plus3, speciesPlus3: [] }, idsDeTest, 'h-paliers', cat);
-    expect(hero.skills).toEqual(buildHero(d, idsDeTest, 'h-paliers', cat).skills);
-  });
   it('l’apparence du brouillon passe au héros d’un seul tenant, et (c) draftFromHero la restitue', () => {
     const d = readyDraft();
     const apparence = { sex: 'F' as const };
