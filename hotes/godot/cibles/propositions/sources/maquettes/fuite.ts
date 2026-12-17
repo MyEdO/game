@@ -17,8 +17,8 @@ const fuite = (nom: string, survol: boolean): EtatDeLaFenetre => ({
     'fenetre.titre': [ligne('titre', 'Fuite')],
     'fenetre.corps': [
       ligne('sujet', CALME),
-      jetTombe('jet', 'ilyanwe', CALME, 52, [70, 1], -2, false, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
-      jetTombe('attaque', 'orc', 'Corps à corps (Base)', 75, [20, 4], 5, true, { modificateurs: [puce('avantage', 'Avantage 2', null), puce('dos', 'Dos tourné', '+20')] }),
+      jetTombe('jet', 'ilyanwe', CALME, 52, [70, 1], '−2', false, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
+      jetTombe('attaque', 'orc', 'Corps à corps (Base)', 75, [20, 4], '+5', true, { modificateurs: [puce('avantage', 'Avantage 2', null), puce('dos', 'Dos tourné', '+20')] }),
       consequence('etat', 'Brisé', '+3', 'echec', null), ligne('issue', 'Orc touche Ilyanwe la Voilée dans le dos : elle fuit, Brisée.'),
     ],
     'fenetre.gestes': boutonsDuJet(apresLeDe(RESERVES.ilyanwe, { echec: true }), 'cascade'),

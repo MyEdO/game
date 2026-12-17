@@ -33,7 +33,7 @@ const lancer = (nom: string, journal: EntreeDuJournal[], { fige = false } = {}):
     'fenetre.titre': [ligne('titre', 'Incantation')],
     'fenetre.corps': [
       ligne('sujet', 'Fléchette · Niveau d’incantation 0'), ligne('cible', 'Cible : Orc'),
-      jetTombe('jet', 'ilyanwe', 'Langue (Magick)', 85, [30, 4], 5, true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
+      jetTombe('jet', 'ilyanwe', 'Langue (Magick)', 85, [30, 4], '+5', true, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
       entite('autre/orc', COMBATTANTS.orc.nom, [portrait('orc'), ligne('comme', 'Cible du sort'), { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 14, max: 14, texte: '14 / 14' }]),
       consequence('sort', 'Sort lancé', null, 'reussite', 'action/incanter'), ligne('issue', 'Ilyanwe la Voilée lance Fléchette sur Orc.'),
     ],
@@ -74,7 +74,7 @@ export default {
       combat: TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, CRITIQUE]),
       zones: zonesDeLaFenetre({
         'fenetre.titre': [ligne('titre', 'Incantation Critique')],
-        'fenetre.corps': [jetTombe('jet', 'ilyanwe', 'Langue (Magick) · Fléchette sur Orc', 85, [30, 3], 5, true, { reserves: reservesDuJet(RESERVES.ilyanwe), critique: true, verdict: 'Critique' })],
+        'fenetre.corps': [jetTombe('jet', 'ilyanwe', 'Langue (Magick) · Fléchette sur Orc', 85, [30, 3], '+5', true, { reserves: reservesDuJet(RESERVES.ilyanwe), critique: true, verdict: 'Critique' })],
         // LDB 46 l.28-32
         'fenetre.reglages': [regler('incantation', 'effetCritique', '', [
           ['Incantation Critique', 'critique', { presse: true, lignes: ['Le Sort inflige aussi', 'une Blessure Critique'] }],

@@ -9,7 +9,7 @@ import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
 import type { Choix, Element } from '../../../../../../src/hote/elements.ts';
 
 /** Le coup de l'Orc, tombé. */
-const COUP = jetTombe('attaque', 'orc', 'Corps à corps (Base)', 35, [20, 4], 1, true);
+const COUP = jetTombe('attaque', 'orc', 'Corps à corps (Base)', 35, [20, 4], '+1', true);
 const REACTIONS: [string, string, { detail: string }][] = [['Parade', 'parade', { detail: '≤ 41' }], ['Esquive', 'esquive', { detail: '≤ 34' }]];
 /** Les réactions de Berta, la `tenue` retenue. */
 const reaction = (liste: typeof REACTIONS, tenue: number) => regler('defense', 'reaction', 'Réaction', liste.map(([nom, v, o], k) => [nom, v, { ...o, presse: k === tenue }]));
@@ -51,7 +51,7 @@ export default {
         'fenetre.titre': [ligne('titre', 'Défense')],
         'fenetre.corps': [
           ligne('arme', 'Hache'), ligne('cible', 'Cible : Ilyanwe la Voilée'),
-          jetTombe('defense/jet', 'ilyanwe', 'Corps à corps (Armes d’hast)', 38, [60, 1], -3, false, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
+          jetTombe('defense/jet', 'ilyanwe', 'Corps à corps (Armes d’hast)', 38, [60, 1], '−3', false, { reserves: reservesDuJet(RESERVES.ilyanwe) }),
           COUP,
           consequence('localisation', 'Localisation', 'Bras droit', 'echec', 'action/viser'), consequence('objet', 'Objet', '−1', 'echec', null, 'Armure du bras droit entamée'),
           ligne('drNet', 'DR net −4'), ligne('issue', 'Orc touche Ilyanwe la Voilée au bras droit.'),

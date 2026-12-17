@@ -35,7 +35,7 @@ const tombe = (nom: string, de: Jet, gain: number, issue: string, tombee: number
   }),
 });
 /** Le jet de Résistance de Berta à l'exposition modérée, tombé sur un échec ; `talent`, sa Résistance (Corruption). */
-const echec = (talent: boolean) => jetTombe('jet', 'berta', 'Résistance · Exposition modérée', 45, [70, 2], -3, false, { modificateurs: talent ? [puce('resistance', 'Résistance (Corruption)', null)] : [] });
+const echec = (talent: boolean) => jetTombe('jet', 'berta', 'Résistance · Exposition modérée', 45, [70, 2], '−3', false, { modificateurs: talent ? [puce('resistance', 'Résistance (Corruption)', null)] : [] });
 const CEDE = 'Berta cède à l’Influence corruptrice : 4 Points de Corruption sur 6.';
 
 export default {
@@ -57,7 +57,7 @@ export default {
     },
     tombe('test-de-corruption-tombe', echec(false), 2, CEDE, 0, false, RESERVES.berta),
     tombe('test-de-corruption-resistance', echec(true), 2, CEDE, 0, true, RESERVES.berta),
-    tombe('test-de-corruption-resilience', jetTombe('jet', 'berta', 'Résistance · Je ne faillirai pas !', 45, [0, 1], 4, true, {
+    tombe('test-de-corruption-resilience', jetTombe('jet', 'berta', 'Résistance · Je ne faillirai pas !', 45, [0, 1], '+4', true, {
       page: entite('resultat', 'Résultat imposé', [{ type: 'curseur', id: 'jetImposerLeResultat@corruption', ton: 'neutre', libelle: 'Résultat', valeur: 1, min: 1, max: 100, pas: 1, verbe: 'jetImposerLeResultat', arguments: ['corruption'], refus: null }]),
     }), 0, 'Berta choisit son résultat : l’Influence corruptrice ne la marque pas.', 2, null, { ...RESERVES.berta, resilience: RESERVES.berta.resilience - 1 }),
   ],

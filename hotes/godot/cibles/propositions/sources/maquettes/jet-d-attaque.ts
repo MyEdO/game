@@ -22,7 +22,7 @@ import type { Ecran, EntreeDuJournal, EtatDeLaFenetre } from './maquette.ts';
 import type { Bouton, Element } from '../../../../../../src/hote/elements.ts';
 
 /** La Parade de l'Orc, tombée. */
-const PARADE = jetTombe('defense', 'orc', 'Parade', 35, [70, 0], -4, false);
+const PARADE = jetTombe('defense', 'orc', 'Parade', 35, [70, 0], '−4', false);
 /** Berta, qui jette. */
 const BERTA = { qui: COMBATTANTS.berta.nom, combattant: 'berta' };
 const APRES_RELANCE = { ...RESERVES.ilyanwe, chance: RESERVES.ilyanwe.chance - 1 };
@@ -30,7 +30,7 @@ const APRES_RELANCE = { ...RESERVES.ilyanwe, chance: RESERVES.ilyanwe.chance - 1
 /** L'attaque d'Ilyanwe tombée sur `des` à `dr` DR, réussie ou non, ses réserves `r` sur son jet, ce que le corps dit de
  *  plus avant le jet (`avant`) et après lui (`apres`), ses gestes, l'élément `survol` sous le curseur ; le journal dit
  *  `journal`. */
-const attaque = (nom: string, journal: EntreeDuJournal[], des: [number, number], dr: number, reussite: boolean, r: Reserves, avant: Element[], apres: Element[], gestes: Bouton[], survol?: string): EtatDeLaFenetre => ({
+const attaque = (nom: string, journal: EntreeDuJournal[], des: [number, number], dr: string, reussite: boolean, r: Reserves, avant: Element[], apres: Element[], gestes: Bouton[], survol?: string): EtatDeLaFenetre => ({
   nom, gabarit: 'fenetreDeCombat', cour: { etat: 'jet' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal),
   zones: zonesDeLaFenetre({
     'fenetre.titre': [ligne('titre', 'Attaque')],
@@ -46,14 +46,14 @@ const attaque = (nom: string, journal: EntreeDuJournal[], des: [number, number],
 
 /** Le jet relancé par la Chance ; `chanceSurvolee` : le jeton de Chance sous le curseur, sa bulle ouverte, sinon la
  *  raison du Relancer fermé. */
-const relance = (nom: string, chanceSurvolee: boolean): EtatDeLaFenetre => attaque(nom, [DIT.charge, 'Ilyanwe la Voilée rate son attaque (98).', 'Ilyanwe la Voilée relance son Test (Chance).'], [20, 7], 2, true, APRES_RELANCE,
+const relance = (nom: string, chanceSurvolee: boolean): EtatDeLaFenetre => attaque(nom, [DIT.charge, 'Ilyanwe la Voilée rate son attaque (98).', 'Ilyanwe la Voilée relance son Test (Chance).'], [20, 7], '+2', true, APRES_RELANCE,
   [puce('relance', 'relancé', '98')],
   [consequence('localisation', 'Localisation', 'Corps', 'reussite', 'action/viser'), ligne('drNet', 'DR net +6'), ligne('issue', 'Ilyanwe la Voilée touche Orc au corps.')],
   boutonsDuJet(apresLeDe(APRES_RELANCE, { relance: true }), 'attaque'), chanceSurvolee ? 'reserve/fortune' : 'jetRelancer@attaque');
 
 export default {
   etats: [
-    attaque('combat-jet-d-attaque', [DIT.gobelin, DIT.orc, DIT.charge], [90, 8], -5, false, RESERVES.ilyanwe, [],
+    attaque('combat-jet-d-attaque', [DIT.gobelin, DIT.orc, DIT.charge], [90, 8], '−5', false, RESERVES.ilyanwe, [],
       [consequence('avantage', 'Avantage', '+1', 'echec', 'action/tester'), ligne('drNet', 'DR net −1'), ligne('issue', 'Ilyanwe la Voilée rate son attaque ; Orc gagne +1 Avantage.')],
       boutonsDuJet(apresLeDe(RESERVES.ilyanwe, { echec: true }), 'attaque')),
     relance('relance-a-la-chance', false),
