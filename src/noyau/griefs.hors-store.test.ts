@@ -17,6 +17,7 @@ import { CONFRERIE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.t
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { tableTotale } from '../lib/tableTotale';
+import { garanti } from '../lib/garanti';
 import type { FaitDuTour } from '../engine/journal';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -86,10 +87,15 @@ const REPONSES = tableTotale([FOUILLES.poursuite, FOUILLES.assaut, FOUILLES.expe
 const REGLAGE: ReglageDuTour = { duree: MINUTES_PER_DAY, rencontre: 'rencontre', rencontres: 'resumees', reponses: REPONSES as never };
 const JEU = { ...jeu(REGLAGE), profilsDeCompagnie: { explorateurs: EXPLORATEURS, vengeurs: VENGEURS } } as JeuOuvert;
 
-/** La partie lancée sur `carte` sous les règles maison `regles`, la réponse au pillage mûre en un jour, le groupe vide. */
-function lancer(regles: Record<string, unknown> = {}, carte: WorldMap = CARTE): PartieAuGroupe {
+/** Le jeu dont seule la poursuite de l'or a sa réponse, et qui oublie en un jour une compagnie qui ne tient rien
+ *  (`ReglageDuTour.oubli`). MyEdO/game#7129 */
+const JEU_DE_L_OUBLI = { ...JEU, reglageDuTour: { ...REGLAGE, reponses: { [FOUILLES.poursuite]: REPONSES[FOUILLES.poursuite] }, oubli: 1 } } as JeuOuvert;
+
+/** La partie du jeu `jeuOuvert` lancée sur `carte` sous les règles maison `regles`, la réponse au pillage mûre en un jour,
+ *  le groupe vide. */
+function lancer(regles: Record<string, unknown> = {}, carte: WorldMap = CARTE, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles: { 'reponse-au-pillage-delai': 1, ...regles } } as typeof ENTREES, JEU, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles: { 'reponse-au-pillage-delai': 1, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 }
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
@@ -222,6 +228,29 @@ describe('les griefs (MyEdO/game#6501)', () => {
       o = rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.filter((x) => x.id !== c) }), JEU);
       expect(grief(OBJETS.stele).grief.auteur, 'l’auteur dissous reste nommé').toBe(c);
       expect(ordreDeLIA(o.partie.etat(), steleVengeur).motif, 'dissous, il ne donne aucun lieu : la réponse chasse les receleurs').toEqual({ but: 'chasser', cible: { lieu: COMPTOIR } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('la réponse dont la cible a quitté sa portée ne tient plus par son grief : libre, elle est oubliée au délai (MyEdO/game#7129)', () => {
+    let o = lancer({}, CARTE, JEU_DE_L_OUBLI);
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      resoudreLeTour(o);
+      const placer = (lieu: string) => jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: lieu } } } as GameOp);
+      placer(RUINES);
+      o = rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.map((x) => (x.id === c ? { ...x, pilotage: undefined } : x)) }), JEU_DE_L_OUBLI);
+      resoudreLeTour(o);
+      const or = () => griefsDuMonde(o.partie.etat()).find((g) => g.objet.trappingId === OBJETS.or)!;
+      const vengeur = garanti(o.partie.etat().compagnies.find((x) => x.pilotage?.grief?.objet === or().objet.uid), OBJETS.or, 'réponse à l’or').id;
+      expect(levees(o), 'prémisse : dans la jungle, la réponse à l’or se lève aux ruines').toEqual([[OBJETS.or, RUINES]]);
+      placer(COMPTOIR);
+      expect(ciblesDuGrief(o.partie.etat(), or()), 'prémisse : au comptoir, hors de la jungle, l’or ne poursuit personne').toEqual([]);
+      resoudreLeTour(o);
+      expect(compagnieParId(o.partie.etat(), vengeur)?.pilotage?.libreDepuis, 'son grief sans cible, elle est libre').toBe(o.partie.etat().gameTime);
+      resoudreLeTour(o);
+      expect([compagnieParId(o.partie.etat(), vengeur), leFait(o, 'oubli').map((f) => f.genre === 'oubli' && f.compagnie.id)], 'oubliée au délai').toEqual([undefined, [vengeur]]);
     } finally {
       o.partie.fermer();
     }

@@ -6,15 +6,17 @@ import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import {
+  compagniesQuiTiennent,
   dansLaRegion,
   effectifDeLaCompagnie,
   idDeLieuSchema,
   idDeRegionSchema,
+  noeudsDuLieu,
   orDeLaPartie,
   regionDe,
   toDate,
 } from '../../src/noyau';
-import type { FaitDuTour } from '../../src/noyau';
+import type { EtatDeJeu, FaitDuTour } from '../../src/noyau';
 import { contenu, partie } from './skeggi';
 
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
@@ -23,7 +25,9 @@ import { contenu, partie } from './skeggi';
  *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
  *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
- *  compagnie à une autre et les réponses levées pour un grief (MyEdO/game#6501). */
+ *  compagnie à une autre et les réponses levées pour un grief (MyEdO/game#6501) ; la part des puissances en place au
+ *  dernier tour (`puissancesEnPlace`), et les objets passés d'un membre d'une compagnie à celui d'une autre qui tient un
+ *  établissement (MyEdO/game#7129). */
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
@@ -37,6 +41,34 @@ export interface ReleveDeLaTranche {
   readonly faitsSansCause: number;
   readonly griefsDeplaces: number;
   readonly reponsesLevees: number;
+  readonly puissancesEnPlace: number;
+  readonly ventesAContrepartie: number;
+}
+
+/** Les nœuds de la carte de `s` (`noeudsDuLieu`). */
+const noeudsDe = (s: EtatDeJeu) => (s.worldMap?.places ?? []).flatMap(noeudsDuLieu);
+
+/** La part des factions des compagnies de départ de `debut` dont le profil porte `defendre` qui, à l'état `fin`, ont une
+ *  compagnie, de départ ou levée, qui tient un nœud de la carte (`compagniesQuiTiennent`). MyEdO/game#7129 */
+export function puissancesEnPlace(debut: EtatDeJeu, fin: EtatDeJeu): number {
+  const factions = new Set(debut.compagnies.flatMap((c) => ((c.pilotage ? debut.profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts.defendre ?? 0 : 0) > 0 ? c.faction ?? [] : [])));
+  const tenantes = compagniesQuiTiennent(fin, noeudsDe(fin));
+  const enPlace = new Set(fin.compagnies.flatMap((c) => (tenantes.has(c.id) ? c.faction ?? [] : [])));
+  return [...factions].filter((f) => enPlace.has(f)).length / factions.size;
+}
+
+/** Le porteur de chaque objet que portent les membres des compagnies de `s`, et sa compagnie, par uid. */
+const porteursDe = (s: EtatDeJeu): ReadonlyMap<string, { heros: string; compagnie: string }> =>
+  new Map(s.compagnies.flatMap((c) => effectifDeLaCompagnie(s, c.id).flatMap((h) => (h.items ?? []).map((it) => [it.uid, { heros: h.id, compagnie: c.id }] as const))));
+
+/** Les objets qui, des porteurs `avant` à l'état `s`, sont passés d'un membre d'une compagnie à celui d'une autre qui
+ *  tient un établissement (`compagniesQuiTiennent`) : les ventes à un étal à contrepartie. MyEdO/game#7129 */
+function ventesDuTour(avant: ReturnType<typeof porteursDe>, s: EtatDeJeu): number {
+  const etals = compagniesQuiTiennent(s, noeudsDe(s).filter((ref) => ref.etablissement !== undefined));
+  return [...porteursDe(s)].filter(([uid, { heros, compagnie }]) => {
+    const a = avant.get(uid);
+    return a !== undefined && a.heros !== heros && a.compagnie !== compagnie && etals.has(compagnie);
+  }).length;
 }
 
 /** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
@@ -66,7 +98,7 @@ function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pi
 /** Le jugement d'une ligne du critère sous des graines. */
 type EtatDeLaLigne = 'tenue' | 'hors-borne' | 'non-lue';
 
-/** Les onze lignes du critère, chacune avec la part des graines qui doit la tenir et, si la partie sait la lire, sa lecture :
+/** Les treize lignes du critère, chacune avec la part des graines qui doit la tenir et, si la partie sait la lire, sa lecture :
  *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
  *  porteur du 2026-12-15. */
 export const BORNES = [
@@ -78,6 +110,11 @@ export const BORNES = [
   { libelle: 'Griefs déplacés', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.griefsDeplaces], tient: () => true } },
   { libelle: 'Réponses levées', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.reponsesLevees], tient: () => true } },
   { libelle: 'Chaque fait a sa cause', borne: 'au journal', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.faitsSansCause], tient: (v: number) => v === 0 } },
+  {
+    libelle: 'Puissances en place', borne: 'chaque faction de départ qui défend, tenant une place', part: 4 / 5,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [r.puissancesEnPlace], tient: (v: number) => v === 1 },
+  },
+  { libelle: 'Ventes à contrepartie', borne: 'une au moins', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.ventesAContrepartie], tient: (v: number) => v > 0 } },
   {
     libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,
     lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },
@@ -111,11 +148,14 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     const orTotal = [orDeLaPartie(debut)];
     let pnjASkeggi = 0;
     let duree = 0;
+    let ventesAContrepartie = 0;
     while (compagniesActives.length < mois) {
+      const avant = porteursDe(o.partie.etat());
       const t = performance.now();
       partie.jouerLeTour(o);
       duree += performance.now() - t;
       const s = o.partie.etat();
+      ventesAContrepartie += ventesDuTour(avant, s);
       const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, SKEGGI, regionDe(s.worldMap, c.position ?? undefined)));
       pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
       const m = toDate(s.gameTime, s.catalogue).mois?.index;
@@ -130,7 +170,11 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     const stockage: Stockage = { getItem: (k) => ecrites.get(k) ?? null, setItem: (k, v) => void ecrites.set(k, v), removeItem: (k) => void ecrites.delete(k) };
     if (!ecrireLaSauvegarde(stockage, contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
     const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
-    return { graine, compagniesActives, orTotal, pnjASkeggi, duree: duree / 1000, sauvegarde, ...expeditionsDe(o.partie.etat().faitsDuTour) };
+    const fin = o.partie.etat();
+    return {
+      graine, compagniesActives, orTotal, pnjASkeggi, duree: duree / 1000, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
+      ...expeditionsDe(fin.faitsDuTour),
+    };
   } finally {
     o.partie.fermer();
   }

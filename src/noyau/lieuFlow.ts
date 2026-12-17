@@ -16,6 +16,7 @@ import {
   avecLaPosition,
   compagnieDeLOp,
   compagnieParId,
+  compagnieQuiTientLeNoeud,
   compagnieTenante,
   porteurDuFlow,
   positionDuGroupe,
@@ -41,6 +42,7 @@ import {
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { conditionCtxDe, porteursDeLaCotisation } from './bourseFlow';
 import { enFonction } from '../engine/croissances';
+import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
@@ -139,13 +141,19 @@ export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<Pick<Jeu, 'entrep
 }
 
 /** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
- *  vacant (`enFonction`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la compagnie ; `null` : il
- *  lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 */
+ *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
+ *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
+ *  compagnie ; `null` : il lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
 export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | null {
   const ctx = conditionCtxDe(s, compagnie);
   const ici = lieuDuGroupe(s, compagnie);
   const etablissement = ici?.services?.find((e) => e.id === svc.id);
   if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return t('lieu.serviceVacant', { service: svc.label });
+  const noeud = ici && etablissement && { lieu: ici.id, etablissement: etablissement.id };
+  const tenant = noeud ? tenantDe(s, noeud) : null;
+  if (noeud && svc.merchantArchetype !== undefined && tenant !== null && 'faction' in tenant && compagnieQuiTientLeNoeud(s, noeud) === undefined) {
+    return t('lieu.echoppeFermee', { service: svc.label });
+  }
   return svc.acces ? refusDAcces(svc.acces, ctx) : null;
 }
 

@@ -64,7 +64,8 @@ const carte = (): WorldMap => {
 
 /** Les sédentaires : les conquérants sans ordres, que l'IA tient à leur lieu. */
 const { ordres: _ordres, ...SEDENTAIRES } = CONQUERANTS;
-/** Les gardiens : un seul but, `defendre`, sans candidat sur la carte de l'oubli. */
+/** Les gardiens : un seul but, `defendre` ; la carte de l'oubli ne porte aucune place de la ligue
+ *  (`estUnePlaceDeLaCompagnie`) : la rivale n'y a aucun candidat. MyEdO/game#7129 */
 const GARDIENS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
 /** Le tour d'un jour, au délai d'oubli `oubli` s'il est donné. */
 const reglage = (oubli?: DureeEnJours): ReglageDuTour => ({ ...REGLAGE, duree: MINUTES_PER_DAY, ...(oubli === undefined ? {} : { oubli }) });

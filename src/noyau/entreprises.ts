@@ -13,7 +13,7 @@ import type { IdDeHeros } from './designations';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entrepriseGeree, etablissementDe } from '../engine/factions';
+import { entrepriseGeree, etablissementDe, noeudsDuLieu } from '../engine/factions';
 import { garanti } from '../lib/garanti';
 import { ecrireLaCarte, niveauQuiSuit } from './worldMap';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
@@ -130,7 +130,7 @@ export const entrepriseDe = (s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu): Entre
 
 /** Les établissements de la carte de l'état qui portent une Entreprise. PUR. */
 export const etablissementsDEntreprise = (s: EtatDesEntreprises): RefDeLieu[] =>
-  (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).map((sv) => ({ lieu: p.id, etablissement: sv.id })).filter((ref) => entrepriseDe(s, ref) !== undefined));
+  (s.worldMap?.places ?? []).flatMap(noeudsDuLieu).filter((ref) => ref.etablissement !== undefined && entrepriseDe(s, ref) !== undefined);
 
 /** L'établissement dont le héros `heroId` est investisseur (`entrepriseGeree`) ; `undefined` : aucun. PUR. ADE3 06 l.22 */
 export const entrepriseDuHeros = (s: EtatDesEntreprises, heroId: IdDeHeros): RefDeLieu | undefined => entrepriseGeree(s, [heroId]);

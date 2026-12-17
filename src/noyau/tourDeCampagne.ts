@@ -27,7 +27,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
-import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, tenantDe } from '../engine/factions';
+import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
 import { activityById } from '../engine/activities';
 import {
   ciblesDuGrief,
@@ -43,7 +43,9 @@ import {
   avecLaReserve,
   compagnieDeTenue,
   compagnieParId,
-  compagnieQuiTientLeNoeud,
+  compagniesQuiTiennent,
+  estUnePlaceDeLaCompagnie,
+  tenantDeLaCompagnie,
   compagnieTenante,
   designeLaCompagnie,
   effectifDeLaCompagnie,
@@ -303,10 +305,10 @@ const aUnMembreDebout = (s: Jeu, id: IdDeCompagnie): boolean => membresDebout(s,
  *  (`Compagnie.vaincue`) ; elle prend part aux rencontres, menace, prend un lieu. MyEdO/game#6081 */
 const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && aUnMembreDebout(s, c.id);
 
-/** Le lieu `lieu` est-il tenu par la faction `faction` (`tenantDe`) ; sans faction, aucun ne l'est. Lu par le but
- *  `defendre` (`CANDIDATS`). */
-const tenuParSaFaction = (s: Jeu, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean =>
-  faction !== undefined && memeTenant(tenantDe(s, { lieu }), { faction: { id: faction } });
+/** Le lieu `lieu` porte-t-il une place de la compagnie `c` : l'un de ses nœuds (`noeudsDuLieu`,
+ *  `estUnePlaceDeLaCompagnie`). Lu par le but `defendre` (`CANDIDATS`). PUR. MyEdO/game#7129 */
+const aSaPlaceAuLieu = (s: Jeu, c: Compagnie, lieu: IdDeLieu): boolean =>
+  noeudsDuLieu(garanti(placeById(s.worldMap!, lieu), lieu, 'lieu candidat')).some((ref) => estUnePlaceDeLaCompagnie(s, c, ref));
 
 /** Les compagnies qui se tiennent au lieu `lieu` pour le prendre : en lice (`enLice`), hors celle qui y mène une
  *  expédition (`Compagnie.pilotage.expedition`). MyEdO/game#7014 */
@@ -315,7 +317,8 @@ const preneusesAuLieu = (s: Jeu, lieu: IdDeLieu): Compagnie[] =>
 
 /** Le lieu `lieu` est-il hostile à la faction `faction` : tenu par une faction qui lui est hostile (`tenantDe`,
  *  `factionsHostiles`), ou une compagnie s'y tient à qui elle réclame un objet (`reclame`). Seule lecture de l'hostilité
- *  d'un lieu, avec `hostilite` pour deux compagnies. PUR. MyEdO/game#6501 */
+ *  d'un lieu, avec `hostilite` pour deux compagnies ; la place d'une compagnie est `estUnePlaceDeLaCompagnie`. PUR.
+ *  MyEdO/game#6501 ; MyEdO/game#7129 */
 function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
   const tenant = tenantDe(s, { lieu });
   const reclamee = reclame(s);
@@ -480,17 +483,18 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
 }
 
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux`, sous les forces hostiles `forces`
- *  (`forcesHostiles`) : `conquerir`, ceux qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux que sa faction tient où
- *  se trouve, ou vers lesquels marche, une compagnie hostile ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
+ *  (`forcesHostiles`) : `conquerir`, ceux qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux qui portent une de ses
+ *  places (`aSaPlaceAuLieu`) où se trouve, ou vers lesquels marche, une compagnie hostile, et, en dernier `recours`,
+ *  toutes ses places ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
  *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
- *  étal prend toutes ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`lieuxDesContrats`, `contratsOuverts`) ;
+ *  étal prend de ses prises (`acheteurDesPrises`) ; `servir`, ceux où un contrat lui est ouvert (`lieuxDesContrats`, `contratsOuverts`) ;
  *  `replier`, les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
  *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
- *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018 */
-const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>) => IdDeLieu[]> = {
+ *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129 */
+const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>, recours: boolean) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
-  defendre: (s, c, lieux, forces) => lieux.filter((l) => forces.has(l) && tenuParSaFaction(s, c.faction, l)),
+  defendre: (s, c, lieux, forces, recours) => lieux.filter((l) => (recours || forces.has(l)) && aSaPlaceAuLieu(s, c, l)),
   chasser: (_s, _c, lieux, forces) => lieux.filter((l) => forces.has(l)),
   explorer: (s, _c, lieux) => lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
   commercer: (s, c, lieux) => lieux.filter((l) => acheteurDesPrises(s, c.id, l) !== undefined),
@@ -513,12 +517,13 @@ const rapportDeForces = (s: Jeu, c: Compagnie, forces: ReadonlyMap<IdDeLieu, num
   return adverse === 0 ? 1 : Math.min(1, membresDebout(s, c.id).length / adverse);
 };
 
-/** La valeur d'un lieu candidat pour chaque but, dans [0, 1] : `conquerir` et `chasser`, le rapport de forces
- *  (`rapportDeForces`) ; `defendre`, `explorer`, `commercer`, `servir` et `replier`, 1, valeur maison du tour.
- *  MyEdO/game#5956, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018 */
+/** La valeur d'un lieu candidat pour chaque but : `conquerir` et `chasser`, le rapport de forces (`rapportDeForces`) ;
+ *  `defendre`, 2 à un lieu où se trouve, ou vers lequel marche, une force hostile (`forcesHostiles`), 1 sinon ;
+ *  `explorer`, `commercer`, `servir` et `replier`, 1. Valeurs maison du tour.
+ *  MyEdO/game#5956, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129 */
 const VALEURS: Record<ButDeCampagne, (s: Jeu, c: Compagnie, forces: ReadonlyMap<IdDeLieu, number>, lieu: IdDeLieu) => number> = {
   conquerir: rapportDeForces,
-  defendre: () => 1,
+  defendre: (_s, _c, forces, lieu) => (forces.has(lieu) ? 2 : 1),
   chasser: rapportDeForces,
   explorer: () => 1,
   commercer: () => 1,
@@ -569,14 +574,15 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, ses buts sont
  *  d'abord ceux des conduites de ses étapes en cours (`etapesEnCours`), au poids 1 chacun, les candidats d'un but
  *  restreints aux lieux que visent ses étapes de ce but, si chacune en vise un ; sans motif de leur part, ceux de son profil
- *  (`ordres.buts`). Un repli n'entre dans aucun lieu
+ *  (`ordres.buts`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
+ *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
  *  sa cible encore candidate de son but et autre que son lieu, il est son motif. Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. Levée pour un grief au
  *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
- *  MyEdO/game#6501, MyEdO/game#7020 */
+ *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7129 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -602,17 +608,17 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
     return lieux.length > 0 && lieux.every((l) => l !== undefined) ? lieux : undefined;
   };
   type Visees = (but: ButDeCampagne) => readonly IdDeLieu[] | undefined;
-  const candidats = (but: ButDeCampagne, lieux: readonly IdDeLieu[], visees: Visees): IdDeLieu[] => {
+  const candidats = (but: ButDeCampagne, lieux: readonly IdDeLieu[], visees: Visees, recours: boolean): IdDeLieu[] => {
     const restreints = [vises && (but === 'chasser' || but === 'conquerir') ? vises : undefined, visees(but)].filter((v) => v !== undefined);
-    return CANDIDATS[but](s, c!, lieux.filter((l) => restreints.every((v) => v.includes(l))), forces);
+    return CANDIDATS[but](s, c!, lieux.filter((l) => restreints.every((v) => v.includes(l))), forces, recours);
   };
-  const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>, visees: Visees = () => undefined) => {
-    if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees).includes(garde.cible.lieu)) return { motif: garde };
+  const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>, visees: Visees = () => undefined, recours = false) => {
+    if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees, recours).includes(garde.cible.lieu)) return { motif: garde };
     let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
     for (const but of BUTS_DE_CAMPAGNE) {
       const poids = buts[but] ?? 0;
       if (poids <= 0) continue;
-      for (const lieu of candidats(but, lieux, visees)) {
+      for (const lieu of candidats(but, lieux, visees, recours)) {
         const utilite = poids * VALEURS[but](s, c!, forces, lieu) / (1 + distance.get(lieu)! / ordres.portee);
         if (utilite > (meilleur?.utilite ?? 0)) meilleur = { utilite, motif: { but, cible: { lieu } } };
       }
@@ -629,7 +635,8 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const aLAbri = chemins(new Set(forces.keys()));
   const partout = chemins();
   const repli = (sousLeSeuil || c!.vaincue || aRefaire || visitee ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
-  const [meilleur, par] = repli ? [repli, aLAbri] : [choisir(partout, butsDesEtapes, visesDesEtapes) ?? choisir(partout, ordres.buts), partout];
+  const [meilleur, par] = repli ? [repli, aLAbri]
+    : [choisir(partout, butsDesEtapes, visesDesEtapes) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
   if (!meilleur) return { ordre: TENIR };
   const { motif } = meilleur;
   const pas = par.premierPas.get(motif.cible.lieu);
@@ -877,14 +884,14 @@ const journaliser = (get: Get, fait: FaitDuTour): number => get().ecrireAuJourna
 const mortsDesCompagnies = (s: EtatDesCompagnies): ReadonlySet<string> =>
   new Set(s.compagnies.flatMap((c) => effectifDeLaCompagnie(s, c.id).flatMap((h) => (h.dead ? [h.id] : []))));
 
-/** Un fait `mort` au journal pour chaque membre de l'effectif d'une compagnie mort depuis `avant` (`mortsDesCompagnies`), dans
- *  l'ordre des compagnies et de leurs membres : à la rencontre (`rendreLaRencontre`) comme au temps du tour
- *  (`reprendreLeTour`). MyEdO/game#5959 */
+/** Un fait `mort` au journal pour chaque membre de l'effectif d'une compagnie mort depuis `avant` (`mortsDesCompagnies`), à
+ *  la cause de sa mort (`Combatant.deces`), dans l'ordre des compagnies et de leurs membres : à la rencontre
+ *  (`rendreLaRencontre`) comme au temps du tour (`reprendreLeTour`). MyEdO/game#5959 ; MyEdO/game#7129 */
 function journaliserLesMorts(get: Get, avant: ReadonlySet<string>): void {
   const s = get();
   for (const c of s.compagnies) {
     for (const heros of effectifDeLaCompagnie(s, c.id)) {
-      if (heros.dead && !avant.has(heros.id)) journaliser(get, { genre: 'mort', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, c.id), heros: { id: heros.id, nom: nomDe(heros) } });
+      if (heros.dead && !avant.has(heros.id)) journaliser(get, { genre: 'mort', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, c.id), heros: { id: heros.id, nom: nomDe(heros) }, ...(heros.deces && { cause: heros.deces.genre }) });
     }
   }
 }
@@ -935,9 +942,9 @@ function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): voi
   get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
 }
 
-/** La compagnie `id` vend ses prises à l'étal de son lieu qui les prend toutes (`acheteurDesPrises`), sous un seul geste
- *  de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chaque prise en vente, vend et ferme
- *  l'étal ; sans étal qui les prenne, rien. MyEdO/game#7016 */
+/** La compagnie `id` vend à l'étal de son lieu qui en prend (`acheteurDesPrises`) les prises qu'il prend, sous un seul
+ *  geste de l'IA (`jouerPourLIA`) et par les verbes du joueur : elle ouvre l'étal, y met chacune en vente, vend et ferme
+ *  l'étal ; sans étal qui en prenne, rien. MyEdO/game#7016 ; MyEdO/game#7129 */
 function vendreSesPrises(get: Get, id: IdDeCompagnie): void {
   const lieu = compagnieParId(get(), id)?.position?.lieu;
   const vente = lieu === undefined ? undefined : acheteurDesPrises(get(), id, lieu);
@@ -1119,16 +1126,19 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
 }
 
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
- *  (`compagnieQuiTientLeNoeud`) ou un poste (`Compagnie.travail`) ; un objectif de la pile qu'elle porte
+ *  (`compagniesQuiTiennent`, `noeudsDuLieu`) ou un poste (`Compagnie.travail`) ; un objectif de la pile qu'elle porte
  *  (`memeCleDObjectif`) ou qu'elle pose (`Objective.poseur`) ; un grief qu'elle détient (`griefsDuMonde`) ou qui l'a levée
- *  (`Compagnie.pilotage.grief`) ; un membre détaché qu'elle emploie (`detachesDeLaCompagnie`). PUR. MyEdO/game#7022 */
+ *  (`Compagnie.pilotage.grief`), tant qu'il vit et poursuit une cible (`ciblesDuGrief`) ; un membre détaché qu'elle
+ *  emploie (`detachesDeLaCompagnie`). PUR. MyEdO/game#7022 ; MyEdO/game#7129 */
 function tientAuMonde(s: Jeu): (c: Compagnie) => boolean {
-  const noeuds = (s.worldMap?.places ?? []).flatMap((p): RefDeLieu[] => [{ lieu: p.id }, ...(p.services ?? []).map((sv) => ({ lieu: p.id, etablissement: sv.id }))]);
-  const places = new Set(noeuds.map((ref) => compagnieQuiTientLeNoeud(s, ref)));
-  const detenteurs = new Set(griefsDuMonde(s).map((g) => g.compagnie));
+  const places = compagniesQuiTiennent(s, (s.worldMap?.places ?? []).flatMap(noeudsDuLieu));
+  const griefs = griefsDuMonde(s);
+  const detenteurs = new Set(griefs.map((g) => g.compagnie));
+  const poursuivis = new Set(griefs.filter((g) => ciblesDuGrief(s, g).length > 0).map((g) => g.objet.uid));
   return (c) => places.has(c.id) || c.travail !== undefined
     || s.objectives.some((o) => o.poseur === c.id || memeCleDObjectif(o, { id: o.id, porteur: { compagnie: c.id } }))
-    || detenteurs.has(c.id) || c.pilotage?.grief !== undefined || detachesDeLaCompagnie(s, c.id).length > 0;
+    || detenteurs.has(c.id) || (c.pilotage?.grief !== undefined && poursuivis.has(c.pilotage.grief.objet))
+    || detachesDeLaCompagnie(s, c.id).length > 0;
 }
 
 /** La date de la liberté, à la clôture du tour d'un jeu qui règle l'oubli (`ReglageDuTour.oubli`) : chaque compagnie
@@ -1159,8 +1169,10 @@ function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
  *  ou en marche, ou que le jeu oublie (`oubliee`), où qu'elle soit, clôt son logement (`quitterLeLogement`) et sort de
  *  l'état, son trajet, son expédition et les possessions de ses membres avec elle. Vidée par la mort : fait `dissolution`
  *  au journal, où elle se tenait (son lieu, ou la route de son trajet), et, en expédition, fait `expedition-perdue` à
- *  l'origine de son départ. Oubliée : fait `oubli`, ses membres vivants et où elle se tenait, sur la carte.
- *  MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7022 */
+ *  l'origine de son départ. Oubliée : fait `oubli`, ses membres vivants et où elle se tenait, sur la carte. Sa faction
+ *  sans plus aucune compagnie ni levée au réglage (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne
+ *  (`tenantDeLaCompagnie`) perd son tenant ; ses établissements gardent le leur.
+ *  MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7022, MyEdO/game#7129 */
 function dissoudreLesCompagnies(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -1181,7 +1193,12 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
       if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s, { lieu: expedition.site }), origine: expedition.fait });
     }
     const membres = new Set(idsDesMembres(c));
-    set((etat: Jeu) => ({ compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)) }));
+    const eteinte = c.faction !== undefined && !s.reglageDuTour!.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== id && x.faction === c.faction);
+    const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c)).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
+    set((etat: Jeu) => ({
+      compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)),
+      tenants: { ...etat.tenants, ...Object.fromEntries(liberes) },
+    }));
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([x]) => x !== id)) }));
   }
 }
