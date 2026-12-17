@@ -1,11 +1,17 @@
 /**
  * LA TABLE DES SITES DE FIXTURE, posée par le seam des datasets (`poserLeDataset`) pour chaque test d'un fichier : ses
- * rangées, les Activités qui les fouillent et les objets qu'elles donnent, chacun avec ses conséquences.
+ * rangées, les Activités qui les fouillent et les objets qu'elles donnent, chacun avec ses conséquences ; et la carte de
+ * l'expédition d'une compagnie de l'IA (`carteAuSite`, MyEdO/game#7014, MyEdO/game#7015) : le comptoir de la guilde et
+ * les ruines à site, à 4 km à pied.
  * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { ActivityDef } from '../engine/activities';
+import { GUILDE } from '../engine/factionsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { COMBAT_DE_ROUTE } from './tourDeCampagne.testkit';
+import type { WorldMap } from './worldMap';
 
 /** Les rangées de fixture : le dé de la table livrée (d100) les tire, la dernière ouverte. */
 export const RANGEES = {
@@ -76,3 +82,17 @@ export function poserLaTableDesSites(gardes = false): void {
   poserLeDataset('activities', (livre) => [...livre, ...ACTIVITES]);
   poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele), objet(OBJETS.plaque, CONSEQUENCES.plaque)] as typeof livre);
 }
+
+/** Le comptoir de la guilde et les ruines à site, à 4 km à pied. */
+export const [COMPTOIR, RUINES] = ['comptoir', 'ruines'].map((id) => lieuDeTest(`expedition-${id}`));
+export const ROUTE = 'route-des-ruines';
+
+/** La carte du comptoir et des ruines, au site `site`, la route fixant `etapes` Étapes si elles sont données. */
+export const carteAuSite = (site: { rangee?: string }, etapes?: number): WorldMap => ({
+  id: 'carte-de-l-expedition', label: 'Carte de l’expédition',
+  places: [
+    { id: COMPTOIR, label: 'Comptoir', pos: { x: 0, y: 0 }, scene: { id: `scene-${COMPTOIR}` }, tenant: { faction: { id: GUILDE } } },
+    { id: RUINES, label: 'Ruines', pos: { x: 10, y: 0 }, scene: { id: `scene-${RUINES}` }, site },
+  ],
+  routes: [{ id: ROUTE, a: { id: COMPTOIR }, b: { id: RUINES }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE, ...(etapes === undefined ? {} : { etapes, provenances: { etapes: { maison: 'Route de fixture.' } } }) }],
+});

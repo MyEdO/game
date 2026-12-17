@@ -1,0 +1,329 @@
+/**
+ * L'EXPÉDITION ACCOMPAGNÉE (MyEdO/game#7015) : un héros du siège détaché auprès d'une compagnie de l'IA (`gages.detacheDe`,
+ * MyEdO/game#7018) est tenu par son origine (`compagnieDeTenue`) : ses jets remontent au siège, il ne sort de son employeur
+ * que vers son origine. Quand la compagnie arrive à son site, la visite ne se tire pas aux dés du monde : elle attend dans la
+ * file du tour (`TourDeCampagne.rencontres`), le pas s'arrête, et elle se joue en scène dans la partie dérivée
+ * (`partieDeLaRencontre`), la compagnie en visite pour groupe ; son rapport (`rendreLaRencontre`) rend les héros, leurs
+ * possessions et le site (`finirLaVisite`). Sans détaché, rien ne change (MyEdO/game#7014). Lustria 84 l.9-51 ;
+ * Lustria 85 l.27-51.
+ *
+ * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) : la rangée profanée sans défense, dont la fouille
+ * sans Test dure un jour et donne trois objets à conséquence, que des poursuites suivent ; la rangée ensevelie gardée.
+ */
+import { describe, expect, it } from 'vitest';
+import type { JeuOuvert, PartieAuGroupe, PartieOuverte } from '../hote/partie';
+import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
+import { jouerLeCombat } from '../hote/combat';
+import { choisirSansJoueur } from '../hote/rencontre';
+import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
+import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { tenantDe } from '../engine/factions';
+import type { FaitDuTour } from '../engine/journal';
+import { t } from '../i18n';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { buildScene } from './mapSpec';
+import { draineCascade } from './cascade.testkit';
+import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { initialNet, type Jeu } from './etat';
+import { intentAllowedFor } from './netOwnership';
+import { jetSurfaced, siegeDe } from './sieges';
+import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
+import { snapshotSave } from './persistance/save';
+import { partieDeLaRencontre, rapportDeLaRencontre, rencontreAuxDesDuMonde, refusDeLaRencontreDistante, type RencontreDuTour } from './tourDeCampagne';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
+import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
+import { COMBAT_DE_ROUTE, REGLAGE, poserSous } from './tourDeCampagne.testkit';
+import type { WorldMap } from './worldMap';
+
+poserLeBancDeLExpedition(LIVRE_DE_LA_BETE);
+poserLeDataset('creatures', (livre) => [...livre, ...LIVRE_DE_LA_BETE['creatures.json']!]);
+poserLeDataset('planDeBestiaire', (livre) => [...livre, ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!]);
+
+const JEU = jeuAccompagne();
+
+/** Le siège de l'hôte joue le verbe `type` dans la partie `o` par la porte des intentions. */
+const auSiege = (o: PartieAuGroupe, type: string, ...args: unknown[]) => o.partie.envoyer({ type, args, siege: o.partie.etat().net.mySeat } as never);
+
+/** La minute d'arrivée annoncée au départ de la compagnie `c`. */
+const arriveeDe = (o: PartieAuGroupe, c: string): number => {
+  const depart = leFait(o, 'depart').find(({ fait }) => fait.genre === 'depart' && fait.compagnie.id === c)!.fait;
+  return (depart as Extract<FaitDuTour, { genre: 'depart' }>).arrivee;
+};
+
+/** La partie dérivée de la première affaire du monde `o` ouverte (`ouvrirLaRencontre`), passée à `jouer`, fermée si
+ *  `jouer` lève. */
+function enScene<T>(o: PartieAuGroupe, jouer: (d: PartieOuverte) => T, jeu: JeuOuvert = JEU): { derivee: PartieOuverte; valeur: T } {
+  const derivee = ouvrirLaRencontre(o, jeu as never);
+  try {
+    return { derivee, valeur: jouer(derivee) };
+  } catch (erreur) {
+    derivee.partie.fermer();
+    throw erreur;
+  }
+}
+
+describe('l’expédition qu’un siège accompagne se joue en scène, une seule fois (MyEdO/game#7015)', () => {
+  it('cas canonique : à l’arrivée, la visite attend et le pas s’arrête ; en scène, r1 fouille, la poursuite s’impose ; rendue, le site, les sacs et les logements reviennent au monde, sans prise ; au tour suivant, les Défricheurs se replient', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      const { debut } = o.partie.etat().tourDeCampagne!;
+      resoudreLeTour(o);
+      let s = o.partie.etat();
+      const [arrivee] = leFait(o, 'arrivee');
+      expect(s.tourDeCampagne!.rencontres, 'la visite attend, au rang de son arrivée').toEqual([{ visite: c, lieu: { lieu: RUINES }, fait: arrivee.rang }]);
+      expect(s.gameTime, 'le pas arrêté à la minute de l’arrivée').toBe(arriveeDe(o, c));
+      expect(s.gameTime).toBeLessThan(debut + REGLAGE.duree);
+      expect({ site: s.sitesVisites[RUINES], butin: effectifDeLaCompagnie(s, c).flatMap(objets).filter((x) => (Object.values(OBJETS) as (string | undefined)[]).includes(x)) }, 'aucun tirage hors scène')
+        .toEqual({ site: undefined, butin: [] });
+      const logements = compagnieParId(s, c)!.reserve.map((m) => [m.heros.id, m.lieu]);
+
+      const { derivee, valeur: site } = enScene(o, (d) => {
+        let e = d.partie.etat();
+        expect({ groupe: e.compagnieDuGroupe, party: e.party.map((h) => h.id), combat: e.battle, scene: e.scene?.id, rangs: e.net.rangs.d1 }, 'la dérivée : les Défricheurs pour groupe, sans combat')
+          .toEqual({ groupe: c, party: ['d1', 'r1'], combat: null, scene: `scene-${RUINES}`, rangs: undefined });
+        expect(projeter(e as never, 0, 0, PROJECTION_SANS_BORNE).site, 'la projection tolère un groupe sans rangs').toBeNull();
+        expect(auSiege(d, 'entrerAuSite').issue).toBe('appliquee');
+        e = d.partie.etat();
+        expect(['d1', 'r1'].map((h) => intentAllowedFor(e, e.net.mySeat, 'fouillerLeSite', [h, FOUILLES.sansTest])), 'seul r1, tenu par le siège, fouille').toEqual([false, true]);
+        expect(auSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest).issue).toBe('appliquee');
+        draineCascade(() => d.partie.etat());
+        e = d.partie.etat();
+        expect(poursuitesEnVue(e).map((p) => p.activite), 'la prise griefée impose la poursuite en scène').toEqual([FOUILLES.poursuite]);
+        expect([siteDuLieuEnVue(e)?.refus, refusDeFouillerLeSite(e, 'r1', FOUILLES.sansTest)], 'ni sortie ni autre fouille avant elle').toEqual([t('site.refus.poursuite'), t('site.refus.poursuite')]);
+        expect(auSiege(d, 'fouillerLeSite', 'r1', FOUILLES.poursuite).issue).toBe('appliquee');
+        draineCascade(() => d.partie.etat(), 10, () => 1);
+        expect(auSiege(d, 'quitterLeSite').issue).toBe('appliquee');
+        return d.partie.etat().sitesVisites[RUINES];
+      });
+      const { rapport } = rendreLaRencontreJouee(o, derivee);
+      s = o.partie.etat();
+      expect(site, 'la rangée de la scène').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+      expect('site' in rapport && rapport.site).toEqual(site);
+      expect([s.sitesVisites[RUINES], compagnieParId(s, c)!.pilotage?.expedition?.visitee], 'finirLaVisite : la rangée au lieu, l’expédition visitée').toEqual([site, true]);
+      expect(effectifDeLaCompagnie(s, c).map((h) => [h.id, objets(h).filter((x) => (Object.values(OBJETS) as (string | undefined)[]).includes(x))]), 'un seul butin, chez r1')
+        .toEqual([['d1', []], ['r1', [OBJETS.or, OBJETS.stele, OBJETS.plaque]]]);
+      expect(compagnieParId(s, c)!.reserve.map((m) => [m.heros.id, m.lieu]), 'chaque logement gardé').toEqual(logements);
+      expect([...leFait(o, 'issue'), ...leFait(o, 'prise')], 'ni issue ni prise').toEqual([]);
+      expect(tenantDe(s, { lieu: RUINES }), 'le site sans tenant reste sans tenant').toBeNull();
+      expect([s.tourDeCampagne!.rencontres, s.tourDeCampagne!.numero, s.gameTime], 'le pas repris jusqu’à la clôture ; l’horloge du monde n’a rien reçu de la scène').toEqual([[], 2, debut + REGLAGE.duree]);
+
+      resoudreLeTour(o);
+      const [rentree] = leFait(o, 'expedition-rentree');
+      expect(rentree?.fait, 'au tour suivant, les Défricheurs se replient').toMatchObject({ compagnie: { id: c }, lieu: { id: COMPTOIR } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('r1 mort en scène : sa mort au journal, puis l’affaire suivante des Défricheurs se tire aux dés du monde', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuAccompagne({ ...REGLAGE, rencontres: 'resumees' }));
+    try {
+      const c = defricheurs(o);
+      const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, undefined);
+      expect(auSiege(o, 'ordonner', l, { verbe: 'tenir' }).issue).toBe('appliquee');
+      resoudreLeTour(o);
+      expect(o.partie.etat().tourDeCampagne!.rencontres.map((r) => 'visite' in r && r.visite), 'la visite attend').toEqual([c]);
+      expect(leFait(o, 'issue'), 'la rencontre avec la ligue pas encore révélée').toEqual([]);
+      const { derivee } = enScene(o, () => null, jeuAccompagne({ ...REGLAGE, rencontres: 'resumees' }));
+      const rapport = rapportDeLaRencontre(derivee.partie.etat());
+      derivee.partie.fermer();
+      const tue = { ...rapport, party: rapport.party.map((h) => (h.id === 'r1' ? { ...h, dead: true } : h)) };
+      expect(o.partie.rendreLaRencontre(tue).issue).toBe('appliquee');
+      draineCascade(() => o.partie.etat());
+      expect(leFait(o, 'mort').map(({ fait }) => fait.genre === 'mort' && [fait.compagnie.id, fait.heros.id]), 'r1 mort chez les Défricheurs').toEqual([[c, 'r1']]);
+      const [issue] = leFait(o, 'issue');
+      expect(issue?.fait, 'sans détaché vivant, la rencontre des ruines se résume').toMatchObject({ cause: { entite: { kind: 'regle', id: 'escarmouche-hors-scene' } } });
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('sans détaché, l’expédition se tire aux dés du monde comme aujourd’hui : la visite à l’arrivée, la rencontre résumée (témoin S2)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuAccompagne({ ...REGLAGE, rencontres: 'resumees' }));
+    try {
+      const c = defricheurs(o, false);
+      const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, undefined);
+      expect(auSiege(o, 'ordonner', l, { verbe: 'tenir' }).issue).toBe('appliquee');
+      resoudreLeTour(o);
+      const s = o.partie.etat();
+      expect(s.sitesVisites[RUINES], 'la visite hors scène').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+      expect(objets(effectifDeLaCompagnie(s, c)[0]), 'le butin chez d1').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele, OBJETS.plaque]));
+      expect(leFait(o, 'issue').map(({ fait }) => fait.genre === 'issue' && fait.cause?.entite), 'la rencontre résumée').toEqual([{ kind: 'regle', id: 'escarmouche-hors-scene' }]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('au monde, r1 détaché est tenu par son siège : ses jets surfacent, son siège est le sien ; d1 reste silencieux, au siège du monde ; en scène de même', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      const tenue = (s: Jeu) => ['r1', 'd1'].map((id) => ({ id, surface: jetSurfaced(s, placeDuHeros(s, id)!.heros), siege: siegeDe(s, id) }));
+      expect(tenue(o.partie.etat()), 'solo').toEqual([{ id: 'r1', surface: true, siege: 0 }, { id: 'd1', surface: false, siege: 0 }]);
+      o.partie.etat().poserLeReseau({ ...o.partie.etat().net, mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna' }, ownership: { ...o.partie.etat().net.ownership, r1: 1 } });
+      expect(tenue(o.partie.etat()), 'coop : r1 au siège 1').toEqual([{ id: 'r1', surface: true, siege: 1 }, { id: 'd1', surface: false, siege: 0 }]);
+      o.partie.etat().poserLeReseau({ ...o.partie.etat().net, mode: 'local', seatNames: {}, ownership: { ...o.partie.etat().net.ownership, r1: 0 } });
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        expect(tenue(d.partie.etat()), 'en scène').toEqual([{ id: 'r1', surface: true, siege: 0 }, { id: 'd1', surface: false, siege: 0 }]);
+        return null;
+      });
+      derivee.partie.fermer();
+      expect(compagnieParId(o.partie.etat(), c)?.position?.lieu).toBe(RUINES);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('le détaché ne quitte son employeur que vers son origine : une compagnie tierce au même lieu est refusée par la tenue de l’employeur', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      defricheurs(o);
+      o.partie.etat().creerLaCompagnie('Tiers');
+      const s = o.partie.etat();
+      const tiers = s.compagnies.find((x) => x.label === 'Tiers')!;
+      expect([tiers.pilotage, tiers.position?.lieu], 'prémisse : un tiers non piloté au comptoir').toEqual([undefined, COMPTOIR]);
+      expect([tiers.id, s.compagnieDuGroupe].map((vers) => intentAllowedFor(s, s.net.mySeat, 'changerDeCompagnie', ['r1', vers, {}])), 'vers le tiers, non ; vers l’origine, oui').toEqual([false, true]);
+      expect(auSiege(o, 'changerDeCompagnie', 'r1', tiers.id, {}).issue).toBe('refusee');
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('une visite et un croisement en chemin au même pas : la visite attend à la minute de l’arrivée, puis le croisement se révèle ; les deux se jouent', () => {
+    const [P1, P2] = ['p1', 'p2'].map((id) => lieuDeTest(`expedition-${id}`));
+    const base = carteAuSite({ rangee: RANGEES.profanee });
+    const carte: WorldMap = {
+      ...base,
+      places: [...base.places, ...[P1, P2].map((id, i) => ({ id, label: id, pos: { x: i * 20, y: 20 }, scene: { id: `scene-${id}` } }))],
+      routes: [...base.routes, { id: 'route-p', a: { id: P1 }, b: { id: P2 }, km: 8, modes: ['pied'], ambush: COMBAT_DE_ROUTE }],
+    };
+    const o = lancer(carte, JEU);
+    try {
+      const c = defricheurs(o);
+      const x = poserSous(o, 'X', ['x1'], P1, GUILDE, undefined);
+      const y = poserSous(o, 'Y', ['y1'], P2, LIGUE, undefined);
+      expect(auSiege(o, 'ordonner', x, { verbe: 'deplacer', route: 'route-p', vers: { lieu: P2 }, mode: 'pied' }).issue).toBe('appliquee');
+      expect(auSiege(o, 'ordonner', y, { verbe: 'deplacer', route: 'route-p', vers: { lieu: P1 }, mode: 'pied' }).issue).toBe('appliquee');
+      resoudreLeTour(o);
+      const affaires = () => o.partie.etat().tourDeCampagne!.rencontres.map((r) => ('visite' in r ? 'visite' : 'route' in r ? r.route : 'lieu'));
+      expect([affaires(), o.partie.etat().gameTime], 'la visite attend, à la minute de l’arrivée').toEqual([['visite'], arriveeDe(o, c)]);
+      const { derivee } = enScene(o, () => null);
+      rendreLaRencontreJouee(o, derivee);
+      expect(affaires(), 'le croisement révélé après la visite').toEqual(['route-p']);
+      expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'impasse')).issue).toBe('appliquee');
+      draineCascade(() => o.partie.etat());
+      expect([affaires(), o.partie.etat().sitesVisites[RUINES]?.rangee, leFait(o, 'issue').length], 'les deux jouées').toEqual([[], RANGEES.profanee, 1]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('une visite et une rencontre de lieu au même site, au même tour, tirent des dés distincts', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      defricheurs(o);
+      const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, undefined);
+      expect(auSiege(o, 'ordonner', l, { verbe: 'tenir' }).issue).toBe('appliquee');
+      resoudreLeTour(o);
+      const tirage = () => partieDeLaRencontre(snapshotSave(o.partie.etat(), '2026-12-16T00:00:00.000Z')).tirage;
+      const deLaVisite = tirage();
+      const { derivee } = enScene(o, () => null);
+      rendreLaRencontreJouee(o, derivee);
+      expect(o.partie.etat().tourDeCampagne!.rencontres.map((r) => 'lieu' in r && !('visite' in r) && r.lieu), 'la rencontre des ruines attend').toEqual([{ lieu: RUINES }]);
+      expect(tirage(), 'deux tirages').not.toBe(deLaVisite);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('le combat du maître d’un site gardé se lance dans la partie dérivée ; sa victoire jouée lève la défense devant r1', () => {
+    const sceneDesRuines = buildScene({
+      id: `scene-${RUINES}`, label: RUINES, size: [10, 10], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [8, 8] },
+      encounters: [{ id: REGLAGE.rencontre, adversaire: { id: 'adverse' } }, { id: 'maitre', enemies: [{ creature: { id: BETE_DE_FIXTURE }, pos: { x: 3, y: 2 } }] }],
+    });
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, [sceneDesRuines]);
+    try {
+      defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        expect(auSiege(d, 'entrerAuSite').issue).toBe('appliquee');
+        expect(refusDeFouillerLeSite(d.partie.etat(), 'r1', FOUILLES.aTest), 'la défense garde le site').toBe(t('site.refus.defense'));
+        const victoire = siteEnVue(d.partie.etat())?.victoire;
+        expect(victoire, 'la suite de la victoire sur le maître').toBeDefined();
+        d.partie.etat().lancerLeCombat('maitre', victoire);
+        expect(d.partie.etat().battle?.over, 'le combat lancé, en cours').toBeNull();
+        const { issue } = jouerLeCombat(d, [], { choisir: choisirSansJoueur });
+        draineCascade(() => d.partie.etat());
+        const e = d.partie.etat();
+        expect([issue, e.battle, e.flags.__maitreDuSiteVaincu, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest)], 'victoire jouée : la défense levée').toEqual(['victoire', null, true, null]);
+        return null;
+      });
+      derivee.partie.fermer();
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+});
+
+describe('le prédicat de l’affaire (MyEdO/game#7015)', () => {
+  type Table = 'solo' | 'present' | 'absent' | 'distant';
+  /** L'issue de l'affaire `affaire` posée en tête de la file de `s` : refusée à distance, aux dés du monde, ou en scène. */
+  const issueDe = (s: Jeu, affaire: RencontreDuTour) => {
+    const x = { ...s, tourDeCampagne: { ...s.tourDeCampagne!, rencontres: [affaire] } } as Jeu;
+    return refusDeLaRencontreDistante(x) ? 'distant' : rencontreAuxDesDuMonde(x) ? 'des' : 'scene';
+  };
+  /** L'issue de la rencontre et de la visite des Défricheurs, avec ou sans `r1` détaché, à la table `table`, face à Anna, une
+   *  compagnie non pilotée tenue en coop par le siège 1, comme r1. */
+  function issues(table: Table, detache: boolean): [string, string] {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o, detache);
+      const anna = poserSous(o, 'Anna', ['a1'], COMPTOIR, LIGUE, undefined);
+      if (table !== 'solo') {
+        o.partie.etat().poserLeReseau({
+          ...initialNet(), mode: 'hote', roomCode: table === 'distant' ? 'ABC234' : null, seatNames: { 0: 'Hôte', 1: 'Anna' },
+          presence: { 1: table === 'absent' ? 'absent' : 'present' }, ownership: detache ? { r1: 1 } : {},
+        });
+        o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      }
+      const s = o.partie.etat();
+      return [issueDe(s, { lieu: { lieu: COMPTOIR }, camps: [[c], [anna]], fait: 0 }), issueDe(s, { visite: c, lieu: { lieu: COMPTOIR }, fait: 0 })];
+    } finally {
+      o.partie.fermer();
+    }
+  }
+  const ATTENDU: Record<Table, Record<'avec' | 'sans', [string, string]>> = {
+    solo: { avec: ['scene', 'scene'], sans: ['des', 'des'] },
+    present: { avec: ['scene', 'scene'], sans: ['scene', 'des'] },
+    absent: { avec: ['scene', 'scene'], sans: ['des', 'des'] },
+    distant: { avec: ['distant', 'distant'], sans: ['distant', 'des'] },
+  };
+  it('le détaché d’une origine hors du groupe, tenue par un siège absent, se tire aux dés du monde', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      const origine = o.partie.etat().compagnieDuGroupe;
+      const releve = poserSous(o, 'Relève', ['v1'], COMPTOIR, GUILDE, undefined);
+      o.partie.etat().ouvrirLeLieu();
+      o.partie.etat().fenetreChoisir('ecranDuLieu', 'jouer', releve);
+      o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: null, seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' }, ownership: { r1: 1 } });
+      o.partie.etat().affecterLaCompagnieAuSiege(origine, 1);
+      const s = o.partie.etat();
+      expect([s.compagnieDuGroupe, issueDe(s, { visite: c, lieu: { lieu: COMPTOIR }, fait: 0 })], 'la Relève jouée ; l’origine de r1 au siège absent').toEqual([releve, 'des']);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it.each((['solo', 'present', 'absent', 'distant'] as const).flatMap((table) => (['avec', 'sans'] as const).map((d) => [table, d] as const)))(
+    'table %s, %s détaché : [rencontre, visite]',
+    (table, d) => {
+      expect(issues(table, d === 'avec')).toEqual(ATTENDU[table][d]);
+    },
+    60_000,
+  );
+});
