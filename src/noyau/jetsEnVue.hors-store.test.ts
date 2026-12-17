@@ -259,19 +259,20 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
   });
 
   it('le jet critique : la seule Incantation Critique d’un Sort et la Focalisation critique non forcée, jamais un autre flux', () => {
+    const critiqueDe = (l: LigneDeJet) => (l.genre === 'test' ? l.jet?.critique : undefined);
     const sorts = collectionDuCatalogue('spells', CATALOGUE);
     const sort = sorts.find((x) => !castInfoIsPrayer(x))!;
     const priere = sorts.find((x) => castInfoIsPrayer(x))!;
     const incantation = (spellId: string, isCritical: boolean) => {
       const s = { ...BASE, ...ETAPES_HOTES.incantation.patch } as Jeu;
       const pc = { ...s.pendingCast!, spellId, result: { ...s.pendingCast!.result!, roll: 22, isCritical } };
-      return jetsEnVue({ ...s, pendingCast: pc }).find((v) => v.flux === 'incantation')!.lignes[0].jet?.critique;
+      return critiqueDe(jetsEnVue({ ...s, pendingCast: pc }).find((v) => v.flux === 'incantation')!.lignes[0]);
     };
     const etape = (kind: CascadeStep['kind'], forcee?: true): CascadeStep => ({
       id: 'f', kind, actorId: H.id, rollLabel: 'Focalisation', difficulty: 'intermediaire', teste: { skill: { id: 'focalisation' } },
       target: 45, base: 45, result: jet(22, 45), meta: { sort: sort.id }, ...(forcee ? { forcee } : {}),
     });
-    const cascadeJetee = (step: CascadeStep) => jetsEnVue({ ...BASE, pendingCascade: cascade(step) })[0].lignes[0].jet?.critique;
+    const cascadeJetee = (step: CascadeStep) => critiqueDe(jetsEnVue({ ...BASE, pendingCascade: cascade(step) })[0].lignes[0]);
     expect({
       sortCritique: incantation(sort.id, true), sortNonCritique: incantation(sort.id, false), priereAuDouble: incantation(priere.id, true),
       focalisation: cascadeJetee(etape('focalisation')), focalisationForcee: cascadeJetee(etape('focalisation', true)), autreEtape: cascadeJetee(etape('testDeclenche')),
