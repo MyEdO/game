@@ -230,7 +230,8 @@ export interface WorldMap {
   places: MapPlace[];
   routes: MapRoute[];
   regions?: Region[];
-  /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
+  /** Le lieu où se tient le groupe à l'ouverture d'une partie sur la carte, et au lancement quand la scène d'entrée n'est la
+   *  scène d'aucun lieu (`poserLeDepart`). MyEdO/game#5490, MyEdO/game#7148 */
   depart?: { id: IdDeLieu };
   decor?: DecorDeCarte;
 }
