@@ -45,8 +45,17 @@
   .fenetre-au-role { position: relative; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 0 12px 14px; }
   .place-cadre > .cadre > .fond { overflow: visible; }
   .socle-compagnie .rang-heros { grid-auto-columns: 78%; }
-  .scene-fixe > .croix { position: fixed; right: 16px; top: 12px; z-index: 3; }
-  .scene-fixe > .coins-de-l-ecran { position: static; width: auto !important; height: auto !important; flex-direction: row; margin: 0 16px 12px; }
+  /* les places d'un cadre (`auxPlaces`) dans son flux, l'une sous l'autre, chacune de la hauteur de son contenu */
+  .place-cadre > .cadre > .fond > .place[data-emplacement="place"] { position: static !important; width: auto !important; height: auto !important; }
+  /* la croix au coin haut-droit de la scène, sur un rang qu'elle seule tient */
+  .scene-fixe:has(> .croix) { padding-top: 66px; }
+  .scene-fixe > .croix { position: absolute; right: 16px; top: 12px; z-index: 3; }
+  .scene-fixe > .coins-de-l-ecran, .scene-fixe > .parcours-par-etapes > .coins-de-l-ecran { position: static; width: auto !important; height: auto !important; flex-direction: row; justify-content: flex-end; margin: 0 16px 12px; }
+  /* les onglets d'un cadre posé, au-dessus de sa page, à la ligne quand le rang ne les tient pas */
+  .place-cadre > .cadre:has(> .onglets) { flex-direction: column; }
+  .place-cadre > .cadre > .onglets { position: relative; left: auto; right: auto; top: auto; order: -1; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -18px 0 6px; }
+  .place-cadre > .cadre > .onglets > * { position: static !important; flex: none !important; width: auto !important; min-width: 0; }
+  .place-cadre > .cadre > .onglets :is(.plaque, .ruban) { overflow: visible !important; padding-left: 12px !important; padding-right: 12px !important; }
 }
 .socle-compagnie.a-choisir { box-shadow: 0 0 0 2px var(--laiton), 0 0 22px var(--halo-vif); }
 .socle-compagnie.a-choisir > .ruban { font-size: 17px; }
