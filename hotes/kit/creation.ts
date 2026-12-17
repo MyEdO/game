@@ -77,7 +77,7 @@ export const CREATION: Parcours<PageDeCreation> = {
         corps: { zone: CORPS, piece: 'competences', rubrique: 'Compétences de carrière' },
         pied: { zone: CORPS, ids: ['competence/'], piece: 'bareme', lit: true },
       },
-      detail: { ruban: { ligne: 'note' }, ids: ['competence/'], piece: 'competence' },
+      detail: { ruban: { ligne: 'note' }, ids: ['competence/'], piece: 'competence', avec: { 'competence/': 'specialite/' } },
     },
     'skills.talents': {
       choix: {
