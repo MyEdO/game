@@ -41,12 +41,12 @@ const BATAILLE = {
   hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
 };
 
-/** Pose, pour chaque test du fichier, la table des sites de fixture, gardes comprises, la rangée profanée sans défense, la
- *  rangée ensevelie gardée par la défense, la fouille sans Test d'un jour, et la bibliothèque des factions de fixture, de
- *  la bataille de masse de fixture, et chaque liste du livre `livre` après les entrées vivantes de son document.
- *  MyEdO/game#7014 ; MyEdO/game#7015 */
-export function poserLeBancDeLExpedition(livre: Readonly<Record<string, readonly unknown[]>> = {}): void {
-  poserLaTableDesSites(true);
+/** Pose, pour chaque test du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée
+ *  profanée sans défense, la rangée ensevelie gardée par la défense, la fouille sans Test d'un jour, et la bibliothèque des
+ *  factions de fixture, de la bataille de masse de fixture, et chaque liste du livre `livre` après les entrées vivantes de
+ *  son document. MyEdO/game#7014 ; MyEdO/game#7015 ; MyEdO/game#7022 */
+export function poserLeBancDeLExpedition(livre: Readonly<Record<string, readonly unknown[]>> = {}, gardes = true): void {
+  poserLaTableDesSites(gardes);
   poserLeDataset('citesTemples', (rangees) => rangees.map((r) => {
     if (r.id === RANGEES.profanee) return { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) };
     return r.id === RANGEES.ensevelie ? { ...r, fouilles: [FOUILLES.defense, ...r.fouilles] } : r;

@@ -10,7 +10,7 @@
  * (`leverLesCompagnies`, MyEdO/game#5959). Un seul écrivain de la position : l'op `deplacerCompagnie`.
  */
 import type { Get, Set } from './flowTypes';
-import type { Compagnie, Jeu } from './etat';
+import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -43,6 +43,7 @@ import {
   avecLaReserve,
   compagnieDeTenue,
   compagnieParId,
+  compagnieQuiTientLeNoeud,
   compagnieTenante,
   designeLaCompagnie,
   effectifDeLaCompagnie,
@@ -156,13 +157,15 @@ export interface ReponseAuGrief { profil: IdDeProfil; label: string }
  *  activité de poursuite (`reponses`, MyEdO/game#6501). Une rencontre en chemin se joue au combat de sa
  *  route (`MapRoute.ambush`, `plateauDeLaRencontre`). `rencontres` : une rencontre aux dés du monde
  *  (`rencontreAuxDesDuMonde`) se joue en combat (`jouees`) ou se résume sans combat (`resumees`, `resumerLaRencontre`).
- *  MyEdO/game#7010 */
+ *  MyEdO/game#7010. `oubli` : le délai, en jours ou en semaines du calendrier, au bout duquel une compagnie de l'IA qui ne
+ *  tient rien sort de l'état (`dissoudreLesCompagnies`) ; absent, aucune n'en sort. MyEdO/game#7022 */
 export interface ReglageDuTour {
   duree: number | { semaines: number };
   rencontre: string;
   levees?: Partial<Record<Id<'faction'>, LeveeDeFaction>>;
   reponses?: Partial<Record<Id<'activity'>, ReponseAuGrief>>;
   rencontres: 'jouees' | 'resumees';
+  oubli?: DureeEnJours;
 }
 
 /** Les levées du réglage `r`, faction par faction, dans leur ordre de déclaration. */
@@ -188,7 +191,7 @@ export const premierTour = (debut: number, graineDeLaPartie: number): TourDeCamp
  *  `suite` non vide, qu'une compagnie, partie route par route, ne tient pas (MyEdO/game#5894), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas, ou d'un rythme ou d'un plafond non entier ou nul
  *  (MyEdO/game#5959), une réponse d'une activité absente du catalogue ou sans poursuite, ou d'un profil que le jeu ne
- *  déclare pas (MyEdO/game#6501) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
+ *  déclare pas (MyEdO/game#6501), un délai d'oubli non entier ou nul (MyEdO/game#7022) ; `null` s'il est admis. Jugé à l'ouverture d'une partie
  *  (`ouvrirAuGroupe`, son registre des scènes) et au lancement d'un projet (`chargerLeProjet`, ses scènes). */
 export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' | 'profilsDeCompagnie'> & { readonly catalogue?: Catalogue }, sceneDe: (id: string) => Scene | undefined): string | null {
   const entier = (n: number) => Number.isInteger(n) && n > 0;
@@ -201,6 +204,8 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!entier(rythme)) return t('tour.reglage.leveeRythme', { faction, rythme });
     if (!entier(plafond)) return t('tour.reglage.leveePlafond', { faction, plafond });
   }
+  const oubli = r.oubli === undefined ? undefined : dureeEnJours(r.oubli, catalogueDu(s));
+  if (oubli !== undefined && !entier(oubli)) return t('tour.reglage.oubli', { oubli });
   for (const [activite, { profil }] of reponsesDu(r)) {
     if (!entreeDe('activities', activite, catalogueDu(s))?.poursuite) return t('tour.reglage.reponseActiviteInconnue', { activite });
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return t('tour.reglage.reponseProfilInconnu', { activite, profil });
@@ -1030,21 +1035,68 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
   else cloreLeTour(get, set);
 }
 
+/** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
+ *  (`compagnieQuiTientLeNoeud`) ou un poste (`Compagnie.travail`) ; un objectif de la pile qu'elle porte
+ *  (`memeCleDObjectif`) ou qu'elle pose (`Objective.poseur`) ; un grief qu'elle détient (`griefsDuMonde`) ou qui l'a levée
+ *  (`Compagnie.pilotage.grief`) ; un membre détaché qu'elle emploie (`detachesDeLaCompagnie`). PUR. MyEdO/game#7022 */
+function tientAuMonde(s: Jeu): (c: Compagnie) => boolean {
+  const noeuds = (s.worldMap?.places ?? []).flatMap((p): RefDeLieu[] => [{ lieu: p.id }, ...(p.services ?? []).map((sv) => ({ lieu: p.id, etablissement: sv.id }))]);
+  const places = new Set(noeuds.map((ref) => compagnieQuiTientLeNoeud(s, ref)));
+  const detenteurs = new Set(griefsDuMonde(s).map((g) => g.compagnie));
+  return (c) => places.has(c.id) || c.travail !== undefined
+    || s.objectives.some((o) => o.poseur === c.id || memeCleDObjectif(o, { id: o.id, porteur: { compagnie: c.id } }))
+    || detenteurs.has(c.id) || c.pilotage?.grief !== undefined || detachesDeLaCompagnie(s, c.id).length > 0;
+}
+
+/** La date de la liberté, à la clôture du tour d'un jeu qui règle l'oubli (`ReglageDuTour.oubli`) : chaque compagnie
+ *  pilotée qui ne tient rien (`tientAuMonde`) et n'a pas sa date la reçoit, `gameTime`
+ *  (`Compagnie.pilotage.libreDepuis`) ; chaque compagnie qui tient perd la sienne. MyEdO/game#7022 */
+function daterLesCompagniesLibres(get: Get, set: Set): void {
+  const s = get();
+  if (s.reglageDuTour!.oubli === undefined) return;
+  const tient = tientAuMonde(s);
+  set((etat: Jeu) => ({ compagnies: etat.compagnies.map((c) => {
+    if (!c.pilotage) return c;
+    if (!tient(c)) return c.pilotage.libreDepuis === undefined ? { ...c, pilotage: { ...c.pilotage, libreDepuis: s.gameTime } } : c;
+    const { libreDepuis: _tient, ...pilotage } = c.pilotage;
+    return { ...c, pilotage };
+  }) }));
+}
+
+/** La compagnie pilotée `c` de `s` est-elle oubliée : hors expédition (`Compagnie.pilotage.expedition`), libre
+ *  (`libreDepuis`) depuis au moins le délai d'oubli du réglage (`ReglageDuTour.oubli`). PUR. MyEdO/game#7022 */
+function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
+  const oubli = s.reglageDuTour!.oubli;
+  const depuis = c.pilotage?.libreDepuis;
+  return oubli !== undefined && depuis !== undefined && !c.pilotage!.expedition
+    && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY;
+}
+
 /** La dissolution, avant la clôture du tour : chaque compagnie pilotée que la mort a vidée (`videeParLaMort`), à un lieu
- *  ou en marche, clôt son logement (`quitterLeLogement`), fait `dissolution` au journal, où elle se tenait (son lieu, ou la
- *  route de son trajet), et, en expédition, fait `expedition-perdue` à l'origine de son départ, puis sort de l'état, son
- *  trajet, son expédition et les possessions de ses membres avec elle. MyEdO/game#5959, MyEdO/game#7014 */
-function dissoudreLesCompagniesVideesParLaMort(get: Get, set: Set): void {
+ *  ou en marche, ou que le jeu oublie (`oubliee`), où qu'elle soit, clôt son logement (`quitterLeLogement`) et sort de
+ *  l'état, son trajet, son expédition et les possessions de ses membres avec elle. Vidée par la mort : fait `dissolution`
+ *  au journal, où elle se tenait (son lieu, ou la route de son trajet), et, en expédition, fait `expedition-perdue` à
+ *  l'origine de son départ. Oubliée : fait `oubli`, ses membres vivants et où elle se tenait, sur la carte.
+ *  MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7022 */
+function dissoudreLesCompagnies(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
     const c = compagnieParId(s, id)!;
+    const { numero } = s.tourDeCampagne!;
     const trajet = s.tourDeCampagne!.trajets[id];
     const ou: OuDeLaRencontre | null = c.position ? { lieu: c.position } : trajet ? { route: trajet.route } : null;
-    if (!c.pilotage || !ou || !videeParLaMort(s, id)) continue;
+    const videe = ou !== null && videeParLaMort(s, id);
+    if (!c.pilotage || (!videe && !oubliee(s, c))) continue;
     quitterLeLogement(get, set, id);
-    journaliser(get, { genre: 'dissolution', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), ...designeOu(s, ou) });
+    const compagnie = designeLaCompagnie(s, id);
     const expedition = c.pilotage.expedition;
-    if (expedition) journaliser(get, { genre: 'expedition-perdue', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(s, id), site: designeLeLieu(s, { lieu: expedition.site }), origine: expedition.fait });
+    if (!videe) {
+      const membres = effectifDeLaCompagnie(s, id).flatMap((h) => (h.dead ? [] : [{ id: h.id, nom: nomDe(h) }]));
+      journaliser(get, { genre: 'oubli', numero, compagnie, membres, ...(ou ? designeOu(s, ou) : {}) });
+    } else {
+      journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou!) });
+      if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s, { lieu: expedition.site }), origine: expedition.fait });
+    }
     const membres = new Set(idsDesMembres(c));
     set((etat: Jeu) => ({ compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)) }));
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([x]) => x !== id)) }));
@@ -1121,11 +1173,13 @@ function leverLesReponses(get: Get, set: Set): void {
   }
 }
 
-/** Étape 6, la clôture du tour : les compagnies que la mort a vidées dissoutes
- *  (`dissoudreLesCompagniesVideesParLaMort`), puis les levées échues (`leverLesCompagnies`) et les réponses aux griefs
- *  (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du tirage. */
+/** Étape 6, la clôture du tour : les compagnies libres datées (`daterLesCompagniesLibres`), celles que la mort a vidées
+ *  ou que le jeu oublie dissoutes (`dissoudreLesCompagnies`), puis les levées échues (`leverLesCompagnies`) et les
+ *  réponses aux griefs (`leverLesReponses`), numéro suivant, début à `gameTime`, ordres vidés, graine de reprise du
+ *  tirage. */
 function cloreLeTour(get: Get, set: Set): void {
-  dissoudreLesCompagniesVideesParLaMort(get, set);
+  daterLesCompagniesLibres(get, set);
+  dissoudreLesCompagnies(get, set);
   leverLesCompagnies(get, set);
   leverLesReponses(get, set);
   const numero = get().tourDeCampagne!.numero;
@@ -1234,11 +1288,17 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
   };
 }
 
+/** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
+ *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
+ *  MyEdO/game#7015 ; MyEdO/game#7022 */
+const detachesDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] =>
+  effectifDeLaCompagnie(s, id).filter((h) => !h.dead && h.gages?.detacheDe !== undefined);
+
 /** Les sièges présents (`net.presence`), autres que celui du monde (`worldSeat`), qui tiennent une des compagnies
- *  `compagnies` d'une affaire de `s` (`siegeDeLaCompagnie`) ou un de leurs membres vivants détachés (`Combatant.gages`,
+ *  `compagnies` d'une affaire de `s` (`siegeDeLaCompagnie`) ou un de leurs membres détachés (`detachesDeLaCompagnie`,
  *  `siegeDe`), dans l'ordre de leur numéro. PUR. MyEdO/game#5221 ; MyEdO/game#7015 */
 function siegesDeLaRencontre(s: Jeu, compagnies: readonly IdDeCompagnie[]): number[] {
-  const detaches = compagnies.flatMap((id) => effectifDeLaCompagnie(s, id).filter((h) => !h.dead && h.gages?.detacheDe !== undefined));
+  const detaches = compagnies.flatMap((id) => detachesDeLaCompagnie(s, id));
   const sieges = new Set([...compagnies.map((id) => siegeDeLaCompagnie(s, id)), ...detaches.map((h) => siegeDe(s, h.id))]);
   return [...sieges].filter((siege) => siege !== worldSeat(s) && s.net.presence[siege] !== 'absent').sort((a, b) => a - b);
 }

@@ -706,15 +706,16 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
 ### 0.13 — Le budget du monde : sources, puits, oubli (N puis L)
 
 - **But** : dix mois ne vident ni ne saturent le monde (M2).
-- **Existe** : `LeveeDeFaction.plafond` ; `dissolution` et `mort` au journal (`dissoudreLesCompagniesVideesParLaMort`,
+- **Existe** : `LeveeDeFaction.plafond` ; `dissolution` et `mort` au journal (`dissoudreLesCompagnies`,
   `tourDeCampagne.ts:821`, `:829`) ; `videeParLaMort` (`src/noyau/compagnies.ts:72`) ; l'entretien ; la dépense de fin
   d'entre-deux (0.3 c), qui est un puits d'or ; l'archive des faits du tour (0.2).
 - **Construit** : au noyau, l'oubli d'une compagnie pilotée, second motif de la dissolution existante, jugé à la
-  clôture du mois (M1), après un délai réglé. **Elle n'est pas oubliée tant qu'elle tient** (vision l.483-485) un
-  lieu, un objectif porté (contrat), un grief, une dette, **ou un lien avec un personnage** : elle emploie un héros ou
-  est employée par lui (0.9b), ou elle est partie à un contrat qu'un héros a pris ou posé. Elle sort de l'état par le
-  chemin de la dissolution, sous un fait dont la cause dit l'oubli. **Son nom reste à la chronique** parce que ce
-  fait, archivé (0.2), porte le nom de la compagnie et de ses membres nommés à sa naissance : il survit à la fenêtre
+  clôture du tour, après le délai que règle le jeu (`ReglageDuTour.oubli`, valeur d'adaptation du projet, jamais une
+  règle optionnelle). **Elle n'est pas oubliée tant qu'elle tient** (vision l.483-485) une place (un nœud de la carte
+  ou un poste), un objectif qu'elle porte ou pose (contrat), un grief, **ou un lien avec un personnage** : elle emploie
+  un héros détaché (0.9b) ; ni en expédition. La dette sort du lot : aucune ne désigne une compagnie. Elle sort de
+  l'état par le chemin de la dissolution, sous un fait dont la cause dit l'oubli. **Son nom reste à la chronique**
+  parce que ce fait, archivé (0.2), porte le nom de la compagnie et de ses membres vivants au moment du fait : il survit à la fenêtre
   de quarante entrées et au rechargement. La faire ressortir quand on la cherche (même phrase de la vision) n'est pas
   dans la table du jalon 0 : le fait garde ce qu'il faut pour le jalon 1. Au projet, le réglage des levées, des
   bourses et du délai jusqu'à tenir les bornes.
@@ -722,8 +723,8 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
   soldé son contrat n'est pas oubliée** ; le nom se relit à la chronique après cent entrées et un rechargement) ; les
   bornes du banc 0.1.
 - **Dépendances** : bloqué par 0.2, 0.5, 0.8, 0.9b. Débloque la mesure verte.
-- **Ticket** : T15, à ouvrir.
-- **Valeurs maison** : le délai d'oubli ; le budget (compagnies actives par théâtre, PNJ nommés par lieu).
+- **Ticket** : #7022.
+- **Valeurs d'adaptation** : le délai d'oubli (99 jours à Skeggi, #7129) ; le budget (compagnies actives par théâtre, PNJ nommés par lieu).
 
 ### 0.14 — La tranche jouée (L)
 
@@ -1012,7 +1013,7 @@ Labels : `N` = `projet:noyau` + `type:système` (comme #6500, #6501, #5274) ; `L
 | T19 | Noyau : l'Ambition en étapes que le jeu constate | #5580 | `N` | Lot 0.10a. Une étape est un `Objective` porté par un héros, clé (porteur, `id`) ; `finDeSeance` lit le solde au lieu de la coche. Bloqué par T4. Prérequis partagé avec #4924 et #6918 ; partage porteur et clé avec T10. |
 | T12 | Noyau : l'Ambition de groupe d'une compagnie de l'IA fixe son but | #5580 | `N`, `projet:chroniques` | Lot 0.10b. L'étape en cours donne but et cible à `ordreDeLIA`, les poids du profil décident sans elle. Bloqué par T19, T8, T9, T11. Prérequis partagé avec **#5595**. |
 | T14 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire | `<E>` | `L` | Lot 0.12. Places, annonces écrites, Ambitions de Lustria 81 l.17-79 ; la carte de l'Éclaireur par `etablir-cartes` ; sonde de création d'un Défricheur en 5e collée. Bloqué par T7, T10, T11, T17, T19. En relation avec #5358, #6581. |
-| T15 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule | #5580 | `N`, `domaine:campagne` | Lot 0.13. Oubli réglé, jugé à la clôture du mois ; exemptions : lieu, contrat, grief, dette, lien avec un personnage ; nom gardé par le fait archivé. Bloqué par T4, T7, #6501, T11. |
+| T15 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule | #5580 | `N`, `domaine:campagne` | Lot 0.13. Oubli réglé au projet, jugé à la clôture du tour ; exemptions : place, contrat porté ou posé, grief, détaché employé, expédition ; nom gardé par le fait archivé. Bloqué par T4, T7, #6501, T11. |
 | T18 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu | #5580 | `N`, `domaine:campagne` | Lot 0.15. Brouillard par compagnie ; rumeur de prix à porteur ; la carte révèle les lieux de son sujet à qui la porte, avec sa date ; l'auteur d'une prise poursuivi. Ouvert : #7023 ; rumeurs de site au jalon 1, #7128. Bloqué par T4, T8, #6501, T22 ; en relation avec #6581. |
 | T16 | Lustrie : la tranche jouée à l'hôte texte, puis dans Godot (carnet, tableau d'annonces) | `<E>` | `L` | Lot 0.14. Partie rejouée `aventurier.jsonl` ; entrée Godot et deux écrans. Bloqué par T10, T12, T14, T17, T18 ; **la part Godot est bloquée par T20**. |
 | T20 | Maquettes : le tableau d'annonces, et le carnet qui montre contrats et Ambition | `<E>` | `domaine:UX`, `domaine:primitives-UI` | Deux maquettes à valider sur carte par le fil de la maquette commune. Constat : `validees.json` n'a que `carnet-carnet`, sans contrat ni Ambition. **Débloque T16 (b).** |
@@ -1060,7 +1061,7 @@ verdict, et leur lot rejoue l'audit sur eux avant son codeur.
 | 24 | 0.10a | catalogue des étapes d'Ambition | NEUF (dataset) | une donnée sur `conditionCondCtxSchema` |
 | 25 | 0.10a | fin de séance qui lit le solde | ÉTENDRE | `finDeSeance` (`modeleDeProgression.ts:146`), cases (`:88`), `choixDeFenetre.ts:149` |
 | 26 | 0.10b | but de l'IA tiré de l'étape en cours | ÉTENDRE | `ordreDeLIA` (`tourDeCampagne.ts:429`), `ordres` (`profilsDeCompagnie.ts:53`) ; forme partagée avec #5595 |
-| 27 | 0.13 | oubli d'une compagnie | ÉTENDRE | second motif de `dissoudreLesCompagniesVideesParLaMort` (`tourDeCampagne.ts:821`, `:829`) ; le nom : ligne 40 |
+| 27 | 0.13 | oubli d'une compagnie | ÉTENDRE | second motif de `dissoudreLesCompagnies` (`tourDeCampagne.ts:821`, `:829`) ; le nom : ligne 40 |
 | 28 | 0.15 | drapeaux de connaissance d'une compagnie | ÉTENDRE | le point unique `conditionCtxDe` (`bourseFlow.ts:207`) ; porté par 0.16 (ligne 43) |
 | 29 | 0.15 | rumeur datée | ÉTENDRE, deux prémisses fausses | `tradeRumours` (`etat.ts:1009`) gagne un porteur ; `heardDay` est la date ; pas de vieillissement pour la rumeur de prix ; pas de stockage au journal |
 | 30 | 0.5, 0.1 | paquet et banc du projet | NEUF au projet | forme d'Ubersreik et de Chroniques ; voisin : `equilibrage-lustrie.ts` |
