@@ -67,10 +67,10 @@ poserLeBancDeLExpedition({
     { type: 'tables', kind: 'tiree', id: MAUX, label: 'Maux', source, die: { n: 1, sides: 100 }, entries: [{ id: `${MAUX}-rangee`, label: 'Maux', min: 1, max: 100, ops: [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }] }] },
   ],
   'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
-}, (documents) => {
+}, { changer: (documents) => {
   const meteo = documents['weather.json'] as { seasons: readonly object[] };
   return { ...documents, 'weather.json': { ...meteo, seasons: meteo.seasons.map((saison) => ({ ...saison, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
-});
+} });
 
 /** Le tour d'une demi-heure : la marche d'une heure en traverse deux. */
 const JEU = jeuAccompagne({ ...REGLAGE, duree: 30 });

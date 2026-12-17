@@ -12,7 +12,7 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { lieuDeLaFaction } from '../engine/factions';
+import { lieuDeLaFaction, tenantDe } from '../engine/factions';
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -248,10 +248,24 @@ export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?
 }
 
 /** La compagnie de la faction `faction` qui se tient au lieu `lieu` : la première dans l'ordre des compagnies ; `undefined`
- *  sans elle. Lue par la contrepartie d'un étal (`contrepartieDeLEtal`) et le poseur d'un objectif (`setObjective`). PUR.
+ *  sans elle. Lue par la compagnie qui tient un nœud (`compagnieQuiTientLeNoeud`) et le poseur d'un objectif (`setObjective`). PUR.
  *  MyEdO/game#7016 ; MyEdO/game#7115 */
 export const compagnieDeLaFactionAuLieu = (s: Pick<Jeu, 'compagnies'>, faction: Id<'faction'>, lieu: IdDeLieu): IdDeCompagnie | undefined =>
   s.compagnies.find((c) => c.faction === faction && c.position?.lieu === lieu)?.id;
+
+/** La compagnie qui tient le nœud `ref`, lieu ou établissement : celle que nomme son tenant (`tenantDe`) ; d'un héros, celle
+ *  de sa place (`compagnieDeLaPlace`) ; d'une faction, sa compagnie qui se tient au lieu du nœud
+ *  (`compagnieDeLaFactionAuLieu`) ; `undefined` d'un PNJ, d'un héros sans place ou sans tenant. Lue par la contrepartie
+ *  d'un étal (`contrepartieDeLEtal`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR. MyEdO/game#7016 ;
+ *  MyEdO/game#7022 */
+export function compagnieQuiTientLeNoeud(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, ref: RefDeLieu): IdDeCompagnie | undefined {
+  const tenant = tenantDe(s, ref);
+  if (tenant === null) return undefined;
+  if ('compagnie' in tenant) return tenant.compagnie.id;
+  if ('faction' in tenant) return compagnieDeLaFactionAuLieu(s, tenant.faction.id, ref.lieu);
+  const place = 'heros' in tenant ? placeDuHeros(s, tenant.heros.id) : undefined;
+  return place && compagnieDeLaPlace(s, place);
+}
 
 /** Le lieu `lieu` est-il un lieu de la faction de la compagnie `c` (`lieuDeLaFaction`) ; sans faction, aucun ne l'est. Lu
  *  par le but `replier` (`CANDIDATS`, `tourDeCampagne.ts`) et le recrutement du pilote (`piloteDesCompagnies.ts`).
