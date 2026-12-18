@@ -482,14 +482,26 @@ export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
 
 /** La force hostile de chaque lieu pour la compagnie `c` : les membres debout (`membresDebout`) des compagnies en lice
  *  (`enLice`) qui lui sont hostiles (`hostilite`) et se trouvent à ce lieu, ou y marchent (le bout de la route de leur
- *  trajet, `TrajetDuTour.vers`). Un lieu absent n'en a aucune. PUR. MyEdO/game#5956 */
+ *  trajet, `TrajetDuTour.vers`). Un lieu absent n'en a aucune. À un lieu qui en a une s'ajoutent les membres debout des
+ *  compagnies en lice qui s'y trouvent ou y marchent, non hostiles à `c`, et qui se rallient (`seRallie`) aux compagnies
+ *  hostiles du lieu contre `c`. PUR. MyEdO/game#5956 ; MyEdO/game#7129 */
 function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
   const hostiles = hostilite(s);
+  const rallie = seRallie(s, hostiles);
   const { trajets } = s.tourDeCampagne!;
+  const lieux = (x: Compagnie) => new Set([x.position?.lieu, trajets[x.id]?.vers.lieu].filter((l): l is IdDeLieu => l !== undefined));
+  const enJeu = s.compagnies.filter((x) => x.id !== c.id && enLice(s, x));
   const forces = new Map<IdDeLieu, number>();
-  for (const h of s.compagnies.filter((x) => hostiles(c, x) && enLice(s, x))) {
+  const adverses = new Map<IdDeLieu, Compagnie[]>();
+  for (const h of enJeu.filter((x) => hostiles(c, x))) {
     const debout = membresDebout(s, h.id).length;
-    for (const l of new Set([h.position?.lieu, trajets[h.id]?.vers.lieu].filter((x): x is IdDeLieu => x !== undefined))) forces.set(l, (forces.get(l) ?? 0) + debout);
+    for (const l of lieux(h)) {
+      forces.set(l, (forces.get(l) ?? 0) + debout);
+      adverses.set(l, [...adverses.get(l) ?? [], h]);
+    }
+  }
+  for (const a of enJeu.filter((x) => !hostiles(c, x))) {
+    for (const l of lieux(a)) if (adverses.has(l) && rallie(a, adverses.get(l)!, [c])) forces.set(l, forces.get(l)! + membresDebout(s, a.id).length);
   }
   return forces;
 }
@@ -691,7 +703,8 @@ function hostilite(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie, b: Com
  *  celles du premier et à aucune du second ; celle que ni l'un ni l'autre n'admet attend une rencontre suivante (N camps,
  *  MyEdO/game#5210). Une compagnie tenue par un siège (`estTenueParUnSiege`) passe avant les autres et n'entre qu'au
  *  premier (MyEdO/game#5221, plan du lot B § « Choix de G2 »). `null` quand le second est vide. Partage d'un lieu et
- *  d'une route. PUR. MyEdO/game#6081 */
+ *  d'une route. Puis chaque présente restée hors des deux camps entre à la fin de celui qui la rallie (`seRallie`) contre
+ *  l'autre, l'un et l'autre tels que les a formés le partage. PUR. MyEdO/game#6081 ; MyEdO/game#7129 */
 function campsDe(s: Jeu, presentes: readonly Compagnie[], hostiles: (a: Compagnie, b: Compagnie) => boolean): Extract<RencontreDuTour, { camps: unknown }>['camps'] | null {
   const combattantes = presentes.filter((c) => presentes.some((d) => hostiles(c, d)));
   const tenue = (c: Compagnie): boolean => estTenueParUnSiege(s, c.id);
@@ -701,7 +714,22 @@ function campsDe(s: Jeu, presentes: readonly Compagnie[], hostiles: (a: Compagni
     if (!premier.some((d) => hostiles(c, d))) premier.push(c);
     else if (!tenue(c) && premier.every((d) => hostiles(c, d)) && !second.some((d) => hostiles(c, d))) second.push(c);
   }
-  return second.length ? [premier.map((c) => c.id), second.map((c) => c.id)] : null;
+  if (!second.length) return null;
+  const rallie = seRallie(s, hostiles);
+  const [p, q] = [premier.map((c) => c.id), second.map((c) => c.id)];
+  for (const c of presentes.filter((x) => !p.includes(x.id) && !q.includes(x.id))) (rallie(c, premier, second) ? p : rallie(c, second, premier) ? q : undefined)?.push(c.id);
+  return [p, q];
+}
+
+/** La compagnie `x` se rallie-t-elle au camp `camp` contre le camp `autre` : aucun siège ne la tient
+ *  (`estTenueParUnSiege`), sa faction tient pour alliée (`attitudeEnvers`, dans son seul sens) la faction d'une compagnie
+ *  de `camp` et d'aucune de `autre`, et elle n'est hostile (`hostiles`) à aucune de `camp`. Valeur maison du tour.
+ *  Lustria 18 l.13, l.17 ; MyEdO/game#7129 */
+function seRallie(s: Jeu & Partial<CatalogueDeLaPartie>, hostiles: (a: Compagnie, b: Compagnie) => boolean): (x: Compagnie, camp: readonly Compagnie[], autre: readonly Compagnie[]) => boolean {
+  const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
+  const alliee = (x: Compagnie, d: Compagnie) => d.faction !== undefined && attitudeEnvers(monde, x.faction!, d.faction) === 'allie';
+  return (x, camp, autre) => x.faction !== undefined && !estTenueParUnSiege(s, x.id)
+    && camp.some((d) => alliee(x, d)) && !autre.some((d) => alliee(x, d)) && !camp.some((d) => hostiles(x, d));
 }
 
 /** Les rencontres de lieu du monde `s`, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en
