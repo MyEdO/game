@@ -906,6 +906,7 @@ export {
 export {
   CADRE,
   dansLaRegion,
+  enVille,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,

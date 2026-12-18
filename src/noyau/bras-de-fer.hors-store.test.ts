@@ -1,0 +1,199 @@
+/**
+ * LE BRAS DE FER EN VILLE (MyEdO/game#7191) : en ville, à un lieu, une fois ses combats réglés, deux camps de compagnies
+ * en lice de cran `rival` ou `hostile`, dont l'un compte une compagnie arrivée au tour, s'opposent : l'initiateur jette
+ * Intimidation, l'autre Calme, par la porte du Test de groupe ; le perdant est vaincu à son lieu, sans mort ni prise.
+ * DSLF 060 l.49 ; LDB 09 l.273 ; LDB 12 l.160 ; CRB 024 l.83.
+ *
+ * Carte et scènes CONSTRUITES (`tourDeCampagne.testkit.ts`), mises en ville (`enVilleSur`) ; factions de fixture
+ * (`factionsDeTest.testkit.ts`) ; l'issue des Tests posée par le modulateur des jets, qui fixe le d100 de chaque Test
+ * d'Intimidation et de Calme.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
+import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
+import { redigerLEntree } from '../hote/journal';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { BELLIGERANTE, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { poserLeModulateurDesJets, type ModulateurDesJets } from '../engine/tests';
+import { tenantDe } from '../engine/factions';
+import { lancementDuProjet } from './lancementDeScenario';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { draineCascade } from './cascade.testkit';
+import { effectifDeLaCompagnie } from './compagnies';
+import { heros } from './herosDeRencontre.testkit';
+import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
+import type { WorldMap } from './worldMap';
+import { A, B, BATAILLE_DE_FIXTURE, C, D, ENTREES, LIEUX, REGLAGE, carte, enVilleSur, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
+
+const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
+const JOUEES = jeu(REGLAGE);
+
+let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
+beforeAll(() => {
+  bibliotheque = bibliothequeDeLHote();
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': [...LIVRE_DES_FACTIONS['factions.json'], ...FACTIONS_DES_CRANS], 'mass-battle.json': BATAILLE_DE_FIXTURE } as never);
+});
+afterAll(() => remplacerLaBibliotheque(bibliotheque));
+
+/** Le d100 de chaque Test du bras de fer : celui d'Intimidation et celui de Calme ; `'cible'` : le dé égal à la cible,
+ *  une réussite à DR 0. */
+type DesDuBrasDeFer = { intimidation: number | 'cible'; calme: number | 'cible' };
+
+/** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert`, la cadence `cadence`, le cœur `coeur` et le groupe `party`,
+ *  le modulateur du jeu doublé de celui qui pose les dés `des` aux Tests d'Intimidation et de Calme, dont il relève
+ *  chaque jet dans `jets`. */
+function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert?: JeuOuvert; cadence?: 'auto' | 'manuel'; coeur?: '4e' | '5e'; party?: Parameters<typeof lancementDuProjet>[1] } = {}) {
+  const { jeuOuvert = JOUEES, cadence = 'manuel', coeur, party = [] } = options;
+  const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
+  const o = ouvrirLeLancement({ ...ENTREES, cadence, ...(coeur ? { coeur } : {}) }, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, party, scenes[0].id, null), () => {});
+  const jets: { competence: string; porteur: string | null }[] = [];
+  const precedent: ModulateurDesJets | undefined = poserLeModulateurDesJets((jet, roll, cible) => {
+    const competence = 'skill' in jet.teste ? jet.teste.skill?.id : undefined;
+    if (competence !== 'intimidation' && competence !== 'calme') return precedent?.(jet, roll, cible);
+    jets.push({ competence, porteur: jet.porteur });
+    const de = des[competence];
+    return { roll: de === 'cible' ? cible.valeur : de, dr: 0, solde: 0 };
+  });
+  return { o, jets, fermer: () => { poserLeModulateurDesJets(precedent); o.partie.fermer(); } };
+}
+
+/** Le siège de l'hôte joue le verbe `type` par la porte des gestes. */
+function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
+  const etat = o.partie.etat();
+  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type, args, siege: etat.net.mySeat }, SANS_PISTE)));
+}
+const ordonner = (o: PartieAuGroupe, id: string, ordre: unknown) => expect(o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never).issue).toBe('appliquee');
+const vers = (de: (typeof LIEUX)[number], a: (typeof LIEUX)[number]) => ({ verbe: 'deplacer', route: `route-${Math.min(LIEUX.indexOf(de), LIEUX.indexOf(a))}`, vers: { lieu: a }, mode: 'pied' });
+const faitsDuTour = (journal: readonly EntreeDuJournal[]): FaitDuTour[] => journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
+const genre = <G extends FaitDuTour['genre']>(o: PartieAuGroupe, g: G) => faitsDuTour(o.partie.etat().journal).filter((f): f is Extract<FaitDuTour, { genre: G }> => f.genre === g);
+const vaincue = (o: PartieAuGroupe, id: string) => o.partie.etat().compagnies.find((c) => c.id === id)?.vaincue ?? false;
+const morts = (o: PartieAuGroupe, ids: readonly string[]) => ids.flatMap((id) => effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => h.dead).map((h) => h.id));
+
+/** Le camp qui tient D (la faction `tenante`) et celui de la faction `arrivante` qui y marche de C, d'un membre chacun,
+ *  engagé sous le catalogue de la partie ; le tour résolu. */
+function arriveeAD(o: PartieAuGroupe, tenante: string, arrivante: string) {
+  const sous = o.partie.etat().catalogue;
+  const tient = poserSous(o, 'Tenante', ['t1'], D, tenante, undefined, sous);
+  const arrive = poserSous(o, 'Arrivante', ['a1'], C, arrivante, undefined, sous);
+  ordonner(o, tient, { verbe: 'tenir' });
+  ordonner(o, arrive, vers(C, D));
+  auSiege(o, 'resoudreLeTour');
+  return { tient, arrive };
+}
+
+describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#7191)', () => {
+  it('entre hostiles, l’arrivante initie par Intimidation contre le Calme de la tenante ; l’IA seule joue d’office, la clôture attend l’issue : la tenante vaincue, aucun mort, aucune prise, hors de la file des rencontres, au journal', () => {
+    const { o, jets, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 95 });
+    try {
+      const { tient, arrive } = arriveeAD(o, GUILDE, LIGUE);
+      const etat = o.partie.etat();
+      expect(etat.pendingCascade, 'les Tests de l’IA joués d’office, cadence manuelle').toBeNull();
+      expect(jets.map((j) => j.competence), 'l’initiatrice jette Intimidation, puis l’autre Calme').toEqual(['intimidation', 'calme']);
+      expect(etat.tourDeCampagne, 'aucune rencontre ; le tour clos après le bras de fer').toMatchObject({ numero: 2, rencontres: [] });
+      expect(genre(o, 'rencontre'), 'aucune rencontre au journal').toEqual([]);
+      const [fait] = genre(o, 'bras-de-fer');
+      expect(fait, 'le bras de fer, l’arrivante au premier camp, vainqueure').toMatchObject({ numero: 1, lieu: { id: D }, camps: [[{ id: arrive }], [{ id: tient }]], vainqueurs: [{ id: arrive }] });
+      const rangs = faitsDuTour(etat.journal).map((f) => f.genre);
+      expect(rangs.indexOf('bras-de-fer'), 'le bras de fer avant la clôture').toBeLessThan(rangs.indexOf('cloture'));
+      expect([vaincue(o, tient), vaincue(o, arrive)], 'la tenante vaincue, l’arrivante non').toEqual([true, false]);
+      expect(morts(o, [tient, arrive]), 'aucun mort').toEqual([]);
+      expect(effectifDeLaCompagnie(etat, tient).map((h) => h.wounds.current), 'aucune blessure').toEqual(effectifDeLaCompagnie(etat, tient).map((h) => h.wounds.max));
+      expect([genre(o, 'prise'), tenantDe(etat, { lieu: D })], 'aucune prise : D reste à la guilde').toEqual([[], { faction: { id: GUILDE } }]);
+      const entree = etat.journal.find((e) => e.sorte === 'tour' && e.fait.genre === 'bras-de-fer')!;
+      expect(redigerLEntree(entree), 'le journal dit le bras de fer').toMatch(/^À Lieu 3, Arrivante toise Tenante \(DR -?\d+ contre DR -?\d+\) : Tenante cède la place\.$/);
+    } finally {
+      fermer();
+    }
+  });
+
+  it('entre rivales, de même ; la tenante qui tient tête l’emporte et l’arrivante est vaincue', () => {
+    const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 95, calme: 5 });
+    try {
+      const { tient, arrive } = arriveeAD(o, GUILDE, JALOUSE);
+      expect(genre(o, 'bras-de-fer'), 'la jalouse initie, la guilde l’emporte').toMatchObject([{ camps: [[{ id: arrive }], [{ id: tient }]], vainqueurs: [{ id: tient }] }]);
+      expect([vaincue(o, tient), vaincue(o, arrive)]).toEqual([false, true]);
+      expect(morts(o, [tient, arrive])).toEqual([]);
+    } finally {
+      fermer();
+    }
+  });
+
+  it('sans arrivante au tour, le statu quo tient : aucun bras de fer', () => {
+    const { o, jets, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 95 });
+    try {
+      const g = poserSous(o, 'Guilde', ['g1'], D, GUILDE, undefined);
+      const l = poserSous(o, 'Ligue', ['l1'], D, LIGUE, undefined);
+      for (const id of [g, l]) ordonner(o, id, { verbe: 'tenir' });
+      auSiege(o, 'resoudreLeTour');
+      expect([genre(o, 'bras-de-fer'), jets, o.partie.etat().tourDeCampagne!.numero]).toEqual([[], [], 2]);
+    } finally {
+      fermer();
+    }
+  });
+
+  it('hors de la ville, aucun bras de fer : l’hostile qui arrive se bat (rencontre en attente), la rivale non', () => {
+    const hostile = partie(carte(), { intimidation: 5, calme: 95 });
+    try {
+      const { tient, arrive } = arriveeAD(hostile.o, GUILDE, LIGUE);
+      expect(hostile.o.partie.etat().tourDeCampagne!.rencontres, 'la rencontre jouée attend').toMatchObject([{ lieu: { lieu: D }, camps: [[tient], [arrive]] }]);
+      expect([genre(hostile.o, 'bras-de-fer'), hostile.jets]).toEqual([[], []]);
+    } finally {
+      hostile.fermer();
+    }
+    const rivale = partie(carte(), { intimidation: 5, calme: 95 });
+    try {
+      arriveeAD(rivale.o, GUILDE, JALOUSE);
+      expect([rivale.o.partie.etat().tourDeCampagne!.rencontres, genre(rivale.o, 'bras-de-fer'), rivale.jets]).toEqual([[], [], []]);
+    } finally {
+      rivale.fermer();
+    }
+  });
+
+  it('la compagnie vaincue au combat du même lieu, au même tour, n’entre pas au bras de fer', () => {
+    const { o, jets, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 95 }, { jeuOuvert: RESUMEES });
+    try {
+      const b = poserSous(o, 'Belligérante', ['b1', 'b2'], D, BELLIGERANTE, undefined);
+      ordonner(o, b, { verbe: 'tenir' });
+      const { tient } = arriveeAD(o, GUILDE, LIGUE);
+      draineCascade(() => o.partie.etat());
+      expect(genre(o, 'issue'), 'la belligérante, deux contre un, l’emporte sans dé').toMatchObject([{ lieu: { id: D }, vainqueurs: [{ id: b }] }]);
+      expect(vaincue(o, tient) || morts(o, [tient]).length > 0, 'la guilde vaincue ou tombée').toBe(true);
+      expect([genre(o, 'bras-de-fer'), jets, o.partie.etat().tourDeCampagne!.numero]).toEqual([[], [], 2]);
+    } finally {
+      fermer();
+    }
+  });
+
+  it('le groupe du joueur dans un camp : son Test est surfacé, il le jette, et la clôture du tour attend son issue', () => {
+    const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 95 }, { party: [heros('meneur', 40, [])] });
+    try {
+      const groupe = o.partie.etat().compagnieDuGroupe;
+      jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
+      const g = poserSous(o, 'Guilde', ['g1'], B, GUILDE, undefined);
+      ordonner(o, g, { verbe: 'tenir' });
+      ordonner(o, groupe, vers(A, B));
+      o.partie.etat().ouvrirLeLieu();
+      auSiege(o, 'resoudreLeTour');
+      const p = o.partie.etat().pendingCascade;
+      expect(p?.participants.map((x) => x.actorId), 'le meneur jette l’Intimidation, la guilde le Calme').toEqual(['meneur', 'g1']);
+      expect([o.partie.etat().tourDeCampagne!.numero, genre(o, 'cloture')], 'le tour attend').toEqual([1, []]);
+      draineCascade(() => o.partie.etat());
+      expect(genre(o, 'bras-de-fer'), 'le groupe initie et l’emporte').toMatchObject([{ lieu: { id: B }, camps: [[{ id: groupe }], [{ id: g }]], vainqueurs: [{ id: groupe }] }]);
+      expect([vaincue(o, g), o.partie.etat().tourDeCampagne!.numero], 'la guilde vaincue, le tour clos').toEqual([true, 2]);
+    } finally {
+      fermer();
+    }
+  });
+
+  it('à égalité de DR et d’issue, au cœur 5e l’initiateur l’emporte (CRB 024 l.83)', () => {
+    const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 'cible', calme: 'cible' }, { coeur: '5e' });
+    try {
+      const { tient, arrive } = arriveeAD(o, GUILDE, LIGUE);
+      expect(genre(o, 'bras-de-fer'), 'DR 0 contre DR 0, l’arrivante l’emporte').toMatchObject([{ dr: [0, 0], vainqueurs: [{ id: arrive }] }]);
+      expect(vaincue(o, tient)).toBe(true);
+    } finally {
+      fermer();
+    }
+  });
+});

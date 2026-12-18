@@ -24,9 +24,9 @@ import { jouerLeTourDeCampagne } from '../hote/tour';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { factionDeTest, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { BELLIGERANTE, factionDeTest, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
 import { engage } from './creation/engagement.testkit';
@@ -94,6 +94,7 @@ import {
   REGLAGE,
   RECRUTEURS,
   carte,
+  enVilleSur,
   jeu,
   jouerLesOps,
   poser,
@@ -121,9 +122,6 @@ const RIVALE = factionDeTest('rivale-de-fixture');
 /** Une faction alliée de la seule alliée, et une alliée de la ligue et de la rivale. MyEdO/game#7129 */
 const ARRIERE = factionDeTest('arriere-alliee-de-fixture');
 const AMBIGUE = factionDeTest('ambigue-de-fixture');
-/** Une faction rivale de la guilde, et une en guerre avec elle. MyEdO/game#7191 */
-const JALOUSE = factionDeTest('jalouse-de-fixture');
-const BELLIGERANTE = factionDeTest('belligerante-de-fixture');
 const FACTIONS = [
   ...LIVRE_DES_FACTIONS['factions.json'],
   { type: 'factions', id: RIVALE, label: 'La rivale', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'hostile' }, { faction: { id: LIGUE }, attitude: 'hostile' }] },
@@ -131,17 +129,9 @@ const FACTIONS = [
   { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
   { type: 'factions', id: ARRIERE, label: 'L’arrière-alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: ALLIEE }, attitude: 'allie' }] },
   { type: 'factions', id: AMBIGUE, label: 'L’ambiguë', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }, { faction: { id: RIVALE }, attitude: 'allie' }] },
-  { type: 'factions', id: JALOUSE, label: 'La jalouse', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'rival' }] },
-  { type: 'factions', id: BELLIGERANTE, label: 'La belligérante', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'guerre' }] },
+  ...FACTIONS_DES_CRANS,
 ] as const;
 
-/** La carte `c`, ses lieux et routes d'ids `ids` (tous sans) dans une cité dont le seul milieu est la ville (`enVille`).
- *  MyEdO/game#7191 */
-const CITE = regionDeTest('cite-de-fixture');
-const enVilleSur = (c: WorldMap, ids?: readonly string[]): WorldMap => {
-  const dedans = <N extends { id: string }>(n: N): N => (ids === undefined || ids.includes(n.id) ? { ...n, region: { id: CITE } } : n);
-  return { ...c, regions: [{ id: CITE, label: 'Cité', milieux: ['ville' as never], provenanceDesMilieux: { maison: 'cité de la fixture' } }], places: c.places.map(dedans), routes: c.routes.map(dedans) };
-};
 
 /** Les véhicules à passage de la fixture (MyEdO/game#5894) : le bateau fluvial, à voile (Spécialisation chaland) et à
  *  avirons, deux classes et une coque ; le coche et le carrosse, routiers au même Déplacement, le carrosse plus cher. */

@@ -1,14 +1,14 @@
 /** Le banc de la tranche (`mesure.ts`) : le relevé d'une graine sur la partie de Skeggi, et le jugement des lignes du critère
  *  sous des graines. */
 import { describe, expect, it } from 'vitest';
-import { idDeLieuSchema } from '../../../src/noyau';
-import { BORNES, jugerLaTranche, mesurerLaTranche, puissancesEnPlace, ventesDuTour, type ReleveDeLaTranche } from '../mesure';
+import { idDeLieuSchema, type FaitDuTour } from '../../../src/noyau';
+import { BORNES, combatsEtBrasDeFer, jugerLaTranche, mesurerLaTranche, puissancesEnPlace, ventesDuTour, type ReleveDeLaTranche } from '../mesure';
 import { partie } from '../skeggi';
 
 /** Un relevé fabriqué de `pnj` PNJ à Skeggi, les autres lectures dans leurs bornes. */
 const releve = (pnj: number): ReleveDeLaTranche => ({
   graine: pnj, compagniesActives: [5], orTotal: [100, 150], pnjASkeggi: pnj, duree: 1, sauvegarde: 1, expeditionVersPahuax: 1, expeditionsParties: 3, expeditionsRentrees: 1, faitsSansCause: 0, griefsDeplaces: 0, reponsesLevees: 0,
-  puissancesEnPlace: 1, ventesAContrepartie: 1,
+  puissancesEnPlace: 1, ventesAContrepartie: 1, combats: [], brasDeFer: 0,
 });
 
 describe('le banc de la tranche', () => {
@@ -55,6 +55,28 @@ describe('le banc de la tranche', () => {
           : c),
       };
       expect(ventesDuTour(debut, apres), 'l’objet passé du Défricheur au négociant parti de la Playa').toBe(1);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('relève les combats par paire de factions, en ville et hors de la ville, et les bras de fer, sur des faits fabriqués (MyEdO/game#7191)', () => {
+    const o = partie.ouvrir(1);
+    try {
+      const debut = o.partie.etat();
+      const designe = (id: string) => ({ id, nom: id });
+      const route = debut.worldMap!.routes.find((r) => r.id === 'piste-playa-cast-away')!;
+      const faits: FaitDuTour[] = [
+        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('b1'), designe('b2')], [designe('m1')]] },
+        { genre: 'rencontre', numero: 1, route: [designe(route.a.id), designe(route.b.id)], minute: 0, camps: [[designe('m1')], [designe('b1')]] },
+        { genre: 'rencontre', numero: 1, lieu: designe('stockade'), camps: [[designe('x1')], [designe('m1')]] },
+        { genre: 'bras-de-fer', numero: 1, lieu: designe('stockade'), camps: [[designe('b1')], [designe('m1')]], dr: [1, 0], vainqueurs: [designe('b1')] },
+      ];
+      const factions = new Map([['b1', 'bande'], ['b2', 'bande'], ['m1', 'maisonnee'], ['x1', undefined]]);
+      expect(combatsEtBrasDeFer({ ...debut, faitsDuTour: faits.map((fait, rang) => ({ rang, fait })) }, factions), 'Skeggi en ville, la piste de Cast-away hors de la ville').toEqual({
+        combats: [{ paire: ['bande', 'maisonnee'], enVille: 1, horsVille: 1 }, { paire: ['maisonnee', '—'], enVille: 1, horsVille: 0 }],
+        brasDeFer: 1,
+      });
     } finally {
       o.partie.fermer();
     }

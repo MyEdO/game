@@ -177,6 +177,7 @@ export const TESTS_DE_REGLE = {
   'influences-corruptrices': ['physique', 'spirituelle'],
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
+  'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
 export type RegleATest = keyof typeof TESTS_DE_REGLE;

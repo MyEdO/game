@@ -6,7 +6,7 @@
  * noyau n'importe pas : chaque suite la lance sur `ENTREES`, `JEU` et les scènes de `sceneDu`.
  */
 import { GUILDE } from '../engine/factionsDeTest.testkit';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
@@ -33,6 +33,22 @@ export const CONQUERANTS: ProfilDeCompagnie = {
 export const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, heuresParJour: 8 } };
 /** Les conquérants à deux recrues, un soldat puis un chasseur. */
 export const RECRUTEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 2, recrues: [CONQUERANTS.recrues[0], { ...CONQUERANTS.recrues[0], carriere: 'chasseur' }] };
+const SOURCE_DE_LA_BATAILLE = { book: 'archives-de-l-empire-2', page: 82 };
+/** La table des Puissances de bataille d'une fixture, posée par la bibliothèque de l'hôte : la force égale 50 contre 50,
+ *  et l'écrasante 160 contre 30, qui décide l'issue (l.47) d'une rencontre résumée. ADE II 08 l.28-34 */
+export const BATAILLE_DE_FIXTURE = {
+  id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
+  puissanceDeBase: 50, provenanceDeLaBase: { source: SOURCE_DE_LA_BATAILLE },
+  powerEstimate: [
+    { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source: SOURCE_DE_LA_BATAILLE },
+    { id: 'ecrasante', label: 'Écrasante', allie: 160, ennemi: 30, seuil: 200, example: '', source: SOURCE_DE_LA_BATAILLE },
+  ],
+  mightModifiers: [], warMachines: [], structures: [],
+  hazards: {
+    die: { n: 1, sides: 10 },
+    entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source: SOURCE_DE_LA_BATAILLE })),
+  },
+};
 /** Le jeu du tour sous le réglage `reglageDuTour`, ses profils les conquérants, les marcheurs et les recruteurs. */
 export const jeu = (reglageDuTour: ReglageDuTour | null) => ({
   tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
@@ -55,6 +71,14 @@ export const carte = (): WorldMap => ({
   places: LIEUX.map((id, i) => ({ id, label: `Lieu ${i}`, pos: { x: i * 10, y: 0 }, scene: { id: `scene-${id}` }, ...(id === E ? {} : { tenant: { faction: { id: GUILDE } } }) })),
   routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE })),
 });
+
+/** La carte `c`, ses lieux et routes d'ids `ids` (tous sans) dans une cité dont le seul milieu est la ville (`enVille`).
+ *  MyEdO/game#7191 */
+const CITE = regionDeTest('cite-de-fixture');
+export const enVilleSur = (c: WorldMap, ids?: readonly string[]): WorldMap => {
+  const dedans = <N extends { id: string }>(n: N): N => (ids === undefined || ids.includes(n.id) ? { ...n, region: { id: CITE } } : n);
+  return { ...c, regions: [{ id: CITE, label: 'Cité', milieux: ['ville' as never], provenanceDesMilieux: { maison: 'cité de la fixture' } }], places: c.places.map(dedans), routes: c.routes.map(dedans) };
+};
 
 /** Joue les ops du monde `ops` par un Flow de la scène courante. */
 export const jouerLesOps = (o: { partie: Partie }, ...ops: GameOp[]) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });

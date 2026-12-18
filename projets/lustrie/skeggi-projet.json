@@ -1677,7 +1677,7 @@
      "encounter": "rencontre"
     },
     "region": {
-     "id": "lustrie"
+     "id": "skeggi"
     }
    },
    {
@@ -1704,7 +1704,7 @@
      "encounter": "rencontre"
     },
     "region": {
-     "id": "lustrie"
+     "id": "skeggi"
     }
    },
    {
@@ -1804,6 +1804,16 @@
     "label": "Skeggi",
     "parent": {
      "id": "lustrie"
+    },
+    "milieux": [
+     "ville"
+    ],
+    "provenanceDesMilieux": {
+     "source": {
+      "book": "lustria",
+      "page": 46,
+      "note": "Lustria 21 l.9, l.49, l.79 ; Lustria 18 l.13"
+     }
     }
    },
    {

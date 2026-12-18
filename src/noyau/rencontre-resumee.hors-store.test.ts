@@ -26,29 +26,16 @@ import { heros } from './herosDeRencontre.testkit';
 import { t } from '../i18n';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
-import { A, B, E, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import { A, B, BATAILLE_DE_FIXTURE, E, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
 
 const REGLE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const;
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
 const JOUEES = jeu(REGLAGE);
 
-const source = { book: 'archives-de-l-empire-2', page: 82 };
-/** ADE II 08 l.28-34 : la force égale, et l'écrasante, qui décide l'issue (l.47). */
-const BATAILLE = {
-  id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
-  puissanceDeBase: 50, provenanceDeLaBase: { source },
-  powerEstimate: [
-    { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source },
-    { id: 'ecrasante', label: 'Écrasante', allie: 160, ennemi: 30, seuil: 200, example: '', source },
-  ],
-  mightModifiers: [], warMachines: [], structures: [],
-  hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
-};
-
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE } as never);
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE_DE_FIXTURE } as never);
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
