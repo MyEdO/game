@@ -16,14 +16,16 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { CONFRERIE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
+import { toBrass } from '../engine/money';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FaitDuTour } from '../engine/journal';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { compagnieParId } from './compagnies';
 import { ciblesDuGrief, dansSaPortee, griefsDuMonde } from './griefs';
-import { conditionCtxDe } from './bourseFlow';
+import { bourseDeLaCompagnie, conditionCtxDe } from './bourseFlow';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -89,6 +91,40 @@ const JEU = { ...jeu(REGLAGE), profilsDeCompagnie: { explorateurs: EXPLORATEURS,
 /** Le jeu dont seule la poursuite de l'or a sa réponse, et qui oublie en un jour une compagnie qui ne tient rien
  *  (`ReglageDuTour.oubli`). MyEdO/game#7129 */
 const JEU_DE_L_OUBLI = { ...JEU, reglageDuTour: { ...REGLAGE, reponses: { [FOUILLES.poursuite]: REPONSES[FOUILLES.poursuite] }, oubli: 1 } } as JeuOuvert;
+
+/** Le jeu dont seule la poursuite de l'or a sa réponse. MyEdO/game#7208 */
+const JEU_DE_L_OR = { ...JEU, reglageDuTour: { ...REGLAGE, reponses: { [FOUILLES.poursuite]: REPONSES[FOUILLES.poursuite] } } } as JeuOuvert;
+/** La richesse de départ d'une compagnie du jeu riche. */
+const RICHESSE = { gold: 1000, silver: 0, brass: 0 };
+/** Le jeu de l'or où chaque compagnie doit sa richesse de départ (`richesseDeDepartDeCompagnie`) et où la confrérie lève
+ *  des explorateurs chaque jour (`ReglageDuTour.levees`). MyEdO/game#7208 */
+const JEU_RICHE = {
+  ...JEU_DE_L_OR, richesseDeDepartDeCompagnie: RICHESSE,
+  reglageDuTour: { ...JEU_DE_L_OR.reglageDuTour!, levees: { [CONFRERIE]: { profil: 'explorateurs', label: 'Levée de la confrérie', rythme: 1, plafond: 10 } } },
+} as JeuOuvert;
+
+/** Les ruines bis, second site de la jungle. MyEdO/game#7208 */
+const RUINES_BIS = lieuDeTest('grief-ruines-bis');
+const CARTE_A_DEUX_SITES: WorldMap = {
+  ...CARTE,
+  places: [...CARTE.places, { id: RUINES_BIS, label: 'Ruines bis', pos: { x: 10, y: 10 }, scene: { id: `scene-${RUINES_BIS}` }, site: { rangee: RANGEES.profanee }, region: { id: JUNGLE } }],
+};
+
+/** La partie `o`, sous le jeu `jeuOuvert`, où la compagnie `c` se tient sans pilotage et où le héros `porteur` détient un
+ *  second objet sous le grief de l'or, de la même prise au site `site`. MyEdO/game#7208 */
+function secondOr(o: PartieAuGroupe, c: string, porteur: string, site: IdDeLieu, jeuOuvert: JeuOuvert): PartieAuGroupe {
+  return rouverteChangee(o, (data) => {
+    const or = garanti(data.compagnies!.flatMap((x) => x.reserve.flatMap((m) => m.heros.items ?? [])).find((i) => i.grief && i.trappingId === OBJETS.or), OBJETS.or, 'or grevé');
+    const bis = { ...or, uid: `${or.uid}-bis`, grief: { ...or.grief!, site } };
+    return {
+      ...data,
+      compagnies: data.compagnies!.map((x) => ({
+        ...(x.id === c ? { ...x, pilotage: undefined } : x),
+        reserve: x.reserve.map((m) => (m.heros.id !== porteur ? m : { ...m, heros: { ...m.heros, items: [...(m.heros.items ?? []), bis] } })),
+      })),
+    };
+  }, jeuOuvert);
+}
 
 /** La partie du jeu `jeuOuvert` lancée sur `carte` sous les règles maison `regles`, la réponse au pillage mûre en un jour,
  *  le groupe vide. */
@@ -263,6 +299,70 @@ describe('les griefs (MyEdO/game#6501)', () => {
     };
     expect(relevees({}), 'la relève de la stèle, au site').toEqual([[OBJETS.stele, RUINES], [OBJETS.plaque, RUINES], [OBJETS.stele, RUINES]]);
     expect(relevees({ 'reponse-au-pillage-releves': 0 })).toEqual([[OBJETS.stele, RUINES], [OBJETS.plaque, RUINES]]);
+  }, 60_000);
+
+  it('la réponse suit les voleurs : deux objets de la même poursuite, du même site, chez un même détenteur, lèvent une seule réponse, vaincue sans relève (MyEdO/game#7208)', () => {
+    let o = lancer({}, CARTE, JEU_DE_L_OR);
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'], COMPTOIR, CONFRERIE, 'explorateurs');
+      resoudreLeTour(o);
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: RUINES } } } as GameOp);
+      o = secondOr(o, c, 'd1', RUINES, JEU_DE_L_OR);
+      expect(griefsDuMonde(o.partie.etat()).filter((g) => g.objet.trappingId === OBJETS.or).map((g) => [g.compagnie, g.grief.site]), 'prémisse : deux ors du site chez les défricheurs').toEqual([[c, RUINES], [c, RUINES]]);
+      resoudreLeTour(o);
+      expect(levees(o), 'une seule réponse pour les deux ors').toEqual([[OBJETS.or, RUINES]]);
+      for (let i = 0; i < 3 && !leFait(o, 'issue').length; i++) resoudreLeTour(o);
+      expect(leFait(o, 'issue')[0], 'prémisse : les défricheurs l’emportent').toMatchObject({ vainqueurs: [{ nom: 'Défricheurs' }] });
+      for (let i = 0; i < 2; i++) resoudreLeTour(o);
+      expect(levees(o), 'l’or sans relève : aucune autre réponse').toEqual([[OBJETS.or, RUINES]]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('deux objets de la même poursuite chez deux détenteurs, ou de deux sites chez un même détenteur, lèvent deux réponses (MyEdO/game#7208)', () => {
+    let o = lancer({}, CARTE, JEU_DE_L_OR);
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      resoudreLeTour(o);
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: RUINES } } } as GameOp);
+      const r = poserSous(o, 'Receleurs', ['r1'], RUINES, CONFRERIE, undefined);
+      o = secondOr(o, c, 'r1', RUINES, JEU_DE_L_OR);
+      expect(griefsDuMonde(o.partie.etat()).filter((g) => g.objet.trappingId === OBJETS.or).map((g) => g.compagnie), 'prémisse : un or chez chacun').toEqual([c, r]);
+      resoudreLeTour(o);
+      expect(levees(o), 'une réponse par détenteur').toEqual([[OBJETS.or, RUINES], [OBJETS.or, RUINES]]);
+    } finally {
+      o.partie.fermer();
+    }
+    o = lancer({}, CARTE_A_DEUX_SITES, JEU_DE_L_OR);
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      resoudreLeTour(o);
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: RUINES } } } as GameOp);
+      o = secondOr(o, c, 'd1', RUINES_BIS, JEU_DE_L_OR);
+      resoudreLeTour(o);
+      expect(levees(o), 'une réponse par site').toEqual([[OBJETS.or, RUINES], [OBJETS.or, RUINES_BIS]]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('la réponse se lève sans richesse de départ, la levée de la faction avec (Lustria 85 l.27 ; MyEdO/game#7208)', () => {
+    let o = lancer({}, CARTE, JEU_RICHE);
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+      resoudreLeTour(o);
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: RUINES } } } as GameOp);
+      o = secondOr(o, c, 'd1', RUINES, JEU_RICHE);
+      resoudreLeTour(o);
+      const s = o.partie.etat();
+      const leves = leFait(o, 'levee').flatMap((f) => (f.genre === 'levee' ? [[f.grief === undefined ? 'levee' : 'reponse', f.compagnie.id] as const] : []));
+      expect(new Set(leves.map(([genre]) => genre)), 'prémisse : une levée et une réponse').toEqual(new Set(['levee', 'reponse']));
+      const riche = (id: string) => toBrass(bourseDeLaCompagnie(s, id)) >= toBrass(RICHESSE);
+      expect(leves.map(([genre, id]) => [genre, riche(id), compagnieParId(s, id)?.richesseVersee])).toEqual(leves.map(([genre]) => [genre, genre === 'levee', true]));
+    } finally {
+      o.partie.fermer();
+    }
   }, 60_000);
 
   it('un site que nulle puissance ne tient ni n’occupe : le grief naît sans lésée, rien ne se lève', () => {
