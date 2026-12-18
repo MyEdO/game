@@ -340,6 +340,8 @@ export interface Objective {
   porteur?: PorteurDObjectif;
   poseur?: IdDeCompagnie;
   montantAuSolde?: number;
+  /** Joué au solde atteint, figé par l'Effet `setObjective` (`solderLesObjectifs`). MyEdO/game#7093 */
+  auSolde?: Flow;
 }
 
 /** Les objectifs `a` et `b` ont-ils la même clé : même porteur, de la même branche, même `id`. Égalité UNIQUE de la pile
