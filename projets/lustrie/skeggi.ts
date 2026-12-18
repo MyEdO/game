@@ -61,12 +61,13 @@ const PROFILS: ProfilsDeCompagnie = {
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
  *  à un lieu de sa faction (`lieuDeLaFaction`), la Playa où pose le pied chaque arrivant (Lustria 21 l.59) ou une place
- *  qu'elle tient, au plafond de trois compagnies par faction, atteint dès le départ (une au Cast Away, deux à la Playa) ; la
- *  maisonnée du négociant relevée à son lieu, au plafond d'une compagnie, la bande du sterk au plafond de deux, la bande
+ *  qu'elle tient, au plafond de deux compagnies pour le Cap et de trois pour la Baie, atteint dès le départ (une de chaque
+ *  au Cast Away, les autres à la Playa) ; la maisonnée du négociant relevée à son lieu, au plafond d'une compagnie, la
+ *  bande du sterk au plafond de deux, la bande
  *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
-  'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 3 },
+  'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 3 },
   'maisonnee-du-negociant': { profil: 'maisonnee-du-negociant', label: 'Maisonnée du négociant', rythme: { semaines: 1 }, plafond: 1 },
   'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
