@@ -415,19 +415,19 @@
       "page": 95,
       "note": "Lustria 42 l.11 ; 58 l.11"
     },
-    "maison": "Hostile aux deux compagnies de Défricheurs, pilleurs des cités-temples (Lustria 85 l.27) ; valeur d’adaptation MyEdO/game#7011.",
+    "maison": "En guerre avec les deux compagnies de Défricheurs, pilleurs des cités-temples (Lustria 85 l.27) ; valeur d’adaptation MyEdO/game#7011, MyEdO/game#7191.",
     "relations": [
       {
         "faction": {
           "id": "defricheurs-de-la-baie"
         },
-        "attitude": "hostile"
+        "attitude": "guerre"
       },
       {
         "faction": {
           "id": "defricheurs-du-cap"
         },
-        "attitude": "hostile"
+        "attitude": "guerre"
       }
     ]
   },
