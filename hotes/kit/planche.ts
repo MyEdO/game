@@ -52,6 +52,7 @@ import {
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
+import { bandeauDuGroupe } from './bandeau';
 import { bourse, carte, carteIllustree, cartouche, choixDesRegles, rang, rangeeDeBourses } from './figures';
 import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
@@ -183,6 +184,10 @@ const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
   suite(piece("'heros', { taille: 'grand' }", portrait(BUSTES.mira, 'heros', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'heros', { taille: 'grand', choisi: true })), piece("'pnj'", portrait(BUSTES.hote, 'pnj', { taille: 'grand' })),
     piece("'pnj', { choisi }", portrait(BUSTES.hote, 'pnj', { taille: 'grand', choisi: true })), piece("'ennemi'", portrait(BUSTES.orc, 'ennemi', { taille: 'grand' })), piece("'ennemi', { choisi }", portrait(BUSTES.orc, 'ennemi', { taille: 'grand', choisi: true })),
     piece("'esquisse'", portrait(BUSTES.esquisse, 'esquisse', { taille: 'grand' })), piece("portrait(picto(ajouter), 'libre')", portrait(picto(D.ajouter, 26), 'libre', { taille: 'grand' }))),
+  suite(piece('bandeauDuGroupe(cases, { ruban })', scene(152, `<div style="position:relative;left:-160px;top:-560px">${bandeauDuGroupe([
+    { portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'grand', choisi: true }), nom: 'Bjorn', sous: 'Chasseur', choisi: true, blessures: { texte: '16 / 16', part: 1 } },
+    { portrait: portrait(BUSTES.mira, 'heros', { taille: 'grand' }), nom: 'Mira', sous: 'Éclaireuse', blessures: { texte: '6 / 11', part: 6 / 11 } },
+  ], { ruban: 'Le groupe' })}</div>`, 960))),
   suite(piece('rang({ portrait, nom, sous })', large(220, rang({ portrait: portrait(BUSTES.mira, 'heros', { taille: 'moyen' }), nom: 'Mira', sous: 'Éclaireuse' }))),
     piece("{ gothique: 'moyen', ennemi }", large(220, rang({ portrait: portrait(BUSTES.orc, 'ennemi', { taille: 'grand' }), nom: 'Orc', gothique: 'moyen', ennemi: true, sous: 'Cible' }))),
     piece("{ gothique: 'petit', corps, classe: 'hors' }", large(220, rang({ portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'petit' }), nom: 'Thurrikz Faziksdottir', gothique: 'petit', classe: 'hors', corps: mesure('Blessures', '0 / 13', 0) })))),

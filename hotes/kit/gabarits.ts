@@ -261,7 +261,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
   if (nom === 'combat') return tourDeCombat(lues, d, o);
   if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d, o);
-  if (nom === 'fiche') return dossier(lues, d, o.avis) || ficheDuHeros(lues, d, o);
+  if (nom === 'fiche') return dossier(lues, d, o) || ficheDuHeros(lues, d, o);
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];

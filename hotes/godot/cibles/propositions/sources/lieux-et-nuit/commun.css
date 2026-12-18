@@ -4,23 +4,15 @@
 #recit .rub{height:16px;margin-bottom:3px}
 #recit p{margin:0;font-style:italic;font-size:17px;line-height:25px;color:#efe4c8}
 
-/* le bandeau des quatre héros */
-.heros{position:relative;display:flex;gap:13px;padding:11px 14px 0 13px;min-width:0;height:100%}
-.place+.place>.heros{border-left:1px solid rgba(0,0,0,.6);box-shadow:inset 1px 0 0 rgba(255,220,160,.07)}
-.heros .qui{flex:1;min-width:0}
-.heros .nom-propre{white-space:nowrap}
-.heros .l2{display:flex;justify-content:space-between;align-items:baseline;margin-top:1px}
-.heros .sous-titre{white-space:nowrap}
-.heros .pv{font-size:10.5px;color:#e6dabd;white-space:nowrap}
-.heros .jauge{margin-top:5px}
-.heros .dit{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
-.heros .dit p{margin:0;font-style:italic;font-size:13px;line-height:16.5px;color:#e6dabd}
-.heros .dit .bouton-rond,.heros .dit .sceau{margin-top:2px}
-.heros .bourse{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;line-height:13px;color:var(--creme-2);white-space:nowrap}
-.heros .bourse b{font-weight:400;color:var(--or)}
-.heros .bourse+.dit{margin-top:4px}
-.heros.choisi{background:radial-gradient(120% 100% at 30% 40%,rgba(255,214,140,.16),rgba(255,214,140,0) 70%)}
-
+/* le portrait d'un héros choisi à la lumière de la case du bandeau (`hotes/kit/bandeau.css`) */
+.portrait.heros.choisi{background:radial-gradient(120% 100% at 30% 40%,rgba(255,214,140,.16),rgba(255,214,140,0) 70%)}
+/* ce que dit un héros du bandeau (`Kit.bandeauDuGroupe`), sa bourse */
+.case-du-heros .dit{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
+.case-du-heros .dit p{margin:0;font-style:italic;font-size:13px;line-height:16.5px;color:#e6dabd}
+.case-du-heros .dit .bouton-rond,.case-du-heros .dit .sceau{margin-top:2px}
+.case-du-heros .bourse{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:11px;line-height:13px;color:var(--creme-2);white-space:nowrap}
+.case-du-heros .bourse b{font-weight:400;color:var(--or)}
+.case-du-heros .bourse+.dit{margin-top:4px}
 
 /* le poste : où l'on pose un héros dans la scène */
 /* un poste a une largeur au moins, son étiquette la tient ; sa tête (ses tenants, ou le médaillon du poste vide) une
@@ -66,5 +58,5 @@
 .onglet span{font-size:11.5px;color:#4a3420;white-space:nowrap}
 .onglet.actif{background:linear-gradient(180deg,#f3dc93,#c9a44c);border-color:#5d4313;box-shadow:0 2px 5px rgba(60,35,5,.5)}
 .onglet.actif span{color:#2a1a08}
-.heros .qui>.etiquette{margin-top:9px}
+.case-du-heros .qui>.etiquette{margin-top:9px}
 

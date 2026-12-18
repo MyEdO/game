@@ -21,7 +21,6 @@
 /* 4. Lieu : le cartouche 24 / 20, le récit 20 dessous, le panneau d'activité au coin haut-droit 24 / 20, le bandeau
    centré à 8 du bas */
 .paysage{width:100%;height:100%}
-#bandeau .heros{gap:9px;padding:11px 10px 0}
 .choix-h{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:4px;font-size:12.5px;color:#eadfc4}
 .choix-h .rubrique{flex:0 0 100%;font-size:9.5px;letter-spacing:0;color:var(--creme-2)}
 .choix-h b{font-weight:400}
@@ -119,13 +118,6 @@
 
 /* 4. Lieu, l'arrivée : le service entre le cartouche et la carte du trajet, en colonne de 360 au coin haut-droit avec
    les départs dessous */
-
-/* 3. Fiche, le dossier d'une possession : l'identité, le profil et la figure sont ceux de la fiche du héros
-   (`heros/heros.css`) ; les sections dessous */
-#f-sections.dossier .fond{display:flex;flex-direction:column}
-#f-sections.dossier .arme{padding:8px;margin-bottom:8px}
-#f-sections.dossier .vignette{width:64px;height:64px}
-#f-sections.dossier .ou .l{margin-bottom:12px}
 
 /* 3. Fiche, le héros sur le mur : tout s'arrête à la ligne basse, 164 du bas, au-dessus du bandeau réduit, centré à 8
    du bas, une case de 240 par héros. La création : la frise en haut, la croix dedans ; le choix à gauche, le héros en

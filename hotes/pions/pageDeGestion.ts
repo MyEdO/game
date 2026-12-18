@@ -58,8 +58,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let postes = false;
   let marin = '';
   let selection: { membre?: string; service?: string } = {};
-  // La fiche montrée, l'id de son porteur, la section pressée, que le clic de son onglet change, et si une chose y est ouverte.
-  let fiche: { vue: Vue; porteur: string; pressee: string; ouverte: boolean } | undefined;
+  // La fiche montrée, l'id de son porteur, la section pressée, que le clic de son onglet change, si une chose y est ouverte,
+  // et l'élément que tient pressé le dossier qu'elle montre.
+  let fiche: { vue: Vue; porteur: string; pressee: string; ouverte: boolean; presseeAuDossier: string } | undefined;
   // Ce qui joue un geste de la page, branché par `brancher`.
   let jouer: ((jeu: Jeu) => void) | undefined;
   // Le parcours montré, son étape ouverte et l'élément pressé, que le clic d'un élément qui se presse change.
@@ -90,6 +91,14 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     // Une catégorie choisie à l'Index le referme ; son geste se joue ensuite, et sa vue le redessine.
     if (codex && (ev.target as Element).closest('[data-piece="index-du-compendium"] .categories [data-jeu]')) codex.tenue.index = false;
+    // Le dossier d'un bien tient pressé ce qui s'y ouvre (un transfert, la liste d'embarquement, le nom en saisie) ; le
+    // presser de nouveau le referme.
+    const ouvre = fiche && (ev.target as Element).closest<HTMLElement>('[data-zone="fiche.objet"] [data-a="presse"]');
+    if (fiche && ouvre) {
+      ev.stopPropagation();
+      fiche.presseeAuDossier = fiche.presseeAuDossier === ouvre.dataset.id ? '' : ouvre.dataset.id ?? '';
+      return afficher(fiche.vue);
+    }
     const presse = (ev.target as Element).closest<HTMLElement>('.parcours-par-etapes [data-a="presse"]');
     if (presse && parcours) {
       parcours.pressee = presse.dataset.id ?? '';
@@ -167,7 +176,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     negoce = undefined;
     const zones = v.type === 'panneau' ? v.zones : v.type === 'onglets' && !('membres' in v.contenu) ? v.contenu : null;
     const porteur = zones?.['fiche.porteur'][0]?.id;
-    fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '', ouverte: zones['fiche.objet'].length > 0 } : undefined;
+    const auDossier = !!zones?.['fiche.objet'].some((e) => e.id.startsWith('dossier/'));
+    fiche = zones && porteur ? { vue: v, porteur, pressee: fiche?.porteur === porteur ? fiche.pressee : '', ouverte: zones['fiche.objet'].length > 0,
+      presseeAuDossier: auDossier && fiche?.porteur === porteur ? fiche.presseeAuDossier : '' } : undefined;
     const etape = zones?.['creation.titre'].flatMap((l) => l.etapes ?? []).find((b) => b.presse)?.id;
     parcours = zones && !fiche && etape ? { vue: v, etape, pressee: parcours?.etape === etape ? parcours.pressee : '' } : undefined;
     const lue = zones?.['compendium.liste']?.[0]?.valeurs.find((b) => b.presse)?.id ?? '';
@@ -184,7 +195,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       return poserLaVue(vue, 720);
     }
     if (zones && (fiche || parcours)) {
-      vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: fiche.pressee, avis: message, coin })
+      vue.innerHTML = (fiche ? monterLeGabarit('fiche', zones, dessins, { pressee: auDossier ? fiche.presseeAuDossier : fiche.pressee, avis: message, coin })
         : monterLeGabarit('parcours', zones, dessins, { pressee: parcours!.pressee, avis: v.refus ? bulle(`<span class="refus" role="alert">${esc(v.refus)}</span>`) : '', coin, ...(v.type === 'panneau' && v.disposition ? { disposition: v.disposition } : {}) }));
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);

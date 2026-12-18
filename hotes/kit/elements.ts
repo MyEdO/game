@@ -430,23 +430,43 @@ export function appelDuFormulaire(form: HTMLElement): Appel {
   return { type: form.dataset.verbe!, args };
 }
 
+/** Ferme le bouton `b` (`ferme`) ou l'ouvre : sa matière passe du laiton au fer, sa `classe` de fermeture le suit
+ *  (`fermee` d'une plaque, `ferme` d'un rond). */
+function fermerLeBouton(b: HTMLButtonElement, ferme: boolean, classe: 'fermee' | 'ferme'): void {
+  b.disabled = ferme;
+  b.classList.toggle('fer', ferme);
+  b.classList.toggle(classe, ferme);
+  b.classList.toggle('laiton', !ferme);
+}
+
 /** La plaque du formulaire `form` qu'aucun refus ne ferme (`data-attente`), fermée comme `plaque` la ferme par l'attente
  *  de sa première saisie à choix requise sans valeur, ouverte quand chacune en a une. */
 function ouvrirSelonLesSaisies(form: HTMLElement): void {
   const b = form.querySelector<HTMLButtonElement>(':scope > [data-a="formulaire"][data-attente]');
   if (!b) return;
   const attente = [...form.querySelectorAll<HTMLElement>('[data-saisie="saisieChoix"][data-attente]')].find((p) => valeurDe(p) === undefined)?.dataset.attente;
-  b.disabled = attente !== undefined;
-  b.classList.toggle('fer', b.disabled);
-  b.classList.toggle('fermee', b.disabled);
-  b.classList.toggle('laiton', !b.disabled);
+  fermerLeBouton(b, attente !== undefined, 'fermee');
   if (attente === undefined) delete b.dataset.bulle;
   else b.dataset.bulle = attente;
 }
 
+/** La saisie de nombre que règle le rond `rond` (`data-pas`, le pas qu'il ajoute) : sa valeur avance d'un pas dans
+ *  ses bornes (son champ, `min` et `max`), son chiffre (`output`) la montre dans son unité (`data-unite`), et chacun de
+ *  ses ronds se ferme à sa borne. */
+function reglerLeNombre(rond: HTMLButtonElement): void {
+  const place = rond.closest<HTMLElement>('[data-saisie="saisieNombre"]')!;
+  const champ = place.querySelector('input')!;
+  const [min, max] = [Number(champ.min), Number(champ.max)];
+  const v = Math.min(max, Math.max(min, Number(champ.value) + Number(rond.dataset.pas)));
+  champ.value = String(v);
+  const chiffre = place.querySelector('output')!;
+  chiffre.value = [v, chiffre.dataset.unite].filter((x) => x !== undefined).join(' ');
+  place.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => fermerLeBouton(b, Number(b.dataset.pas) < 0 ? v <= min : v >= max, 'ferme'));
+}
+
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue. */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`). */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
@@ -458,6 +478,10 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
     });
     const form = presse.closest<HTMLElement>('form[data-verbe]');
     if (form) ouvrirSelonLesSaisies(form);
+    return null;
+  }
+  if (presse?.dataset.pas) {
+    reglerLeNombre(presse);
     return null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);

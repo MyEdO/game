@@ -8,8 +8,6 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Choix, Element, Entite, Icone, Jauge, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, aLaPlace, auxPlaces, cadreA, ecran, type Rect } from './ecran';
 import {
-  carteDeLEntite,
-  dansLaCarte,
   dessinerLesElements,
   elementsDeLaPlace,
   gesteDeLaPuce,
@@ -20,6 +18,7 @@ import {
   TEINTE,
   type DessinsDeLHote,
 } from './elements';
+import { bandeauDuGroupe, caseDuHeros } from './bandeau';
 import { carteIllustree, cartouche } from './figures';
 import type { Gabarit } from './gabarits';
 import { apercuDe, coins, croix, esc, jauge, moinsPlus, onglets, picto, plaque, rond, type Apercu, type Reglage } from './kit';
@@ -133,8 +132,11 @@ const jaugeDe = (els: readonly Element[], id: string) => els.find((e): e is Jaug
 const ligneDe = (els: readonly Element[], id: string) => els.find((e): e is Ligne => e.type === 'ligne' && e.id === id);
 /** L'entité `id` parmi `els`. */
 const entiteDe = (els: readonly Element[], id: string) => els.find((e): e is Entite => e.type === 'entite' && e.id === id);
-/** Une jauge en mesure, au trait de cire. */
-const mesureDe = (j: Jauge) => ligne({ libelle: esc(j.libelle), valeur: `${j.courant} / ${j.max}`, variante: 'mesure', format: 'nombre', dessous: jauge(j.courant / j.max, { teinte: 'cire', taille: 'forte' }) });
+/** Une jauge en mesure : son libellé, son texte, la jauge forte dessous, de cire pour les Blessures, d'or sinon. */
+export const mesureDe = (j: Jauge) => ligne({
+  libelle: esc(j.libelle), valeur: esc(j.texte), variante: 'mesure', format: 'nombre',
+  dessous: jauge(j.courant / Math.max(1, j.max), { teinte: j.id === 'blessures' ? 'cire' : 'or', taille: 'forte' }),
+});
 
 /** Une main d'une panoplie (`main`, `secondaire`) : son nom, l'arme qu'elle tient, vide, ou prise par l'arme de l'autre
  *  main (ton `ferme`). */
@@ -360,6 +362,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
     : { page: elements.length && elements.every(estUnTerme) ? pageDesTermes(elements) : defile(dessinerLesElements(elements, d), { liste: true }) };
   const contenu = feuillet(page, objet, d, enTete);
   const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
+  const heros = z['groupe.heros'] ?? [];
   const cadres = [
     '<div id="mur" class="bois"></div>',
     cadreA(CADRES['identite-du-heros'], tete, { classe: 'panneau-de-pieces identite-du-heros', attrs: 'id="identite" data-piece="identite-du-heros"' }),
@@ -367,7 +370,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
     fermer ? croix(d.icone('interface/fermer'), `data-piece="fermer" ${gesteDuBouton(fermer)}`) : '',
     o.avis ?? '',
     o.coin ? coins(o.coin, 'data-piece="coins"') : '',
+    heros.length ? bandeauDuGroupe(heros.map((e) => caseDuHeros(e, d))) : '',
   ].join('');
-  const cartes = (z['groupe.heros'] ?? []).map((e) => carteDeLEntite({ ...e, elements: e.elements.filter(dansLaCarte) }, d));
-  return ecran({ nom: porteur.nom, cadres, ...(cartes.length ? { socle: { cartes } } : {}) });
+  return ecran({ nom: porteur.nom, cadres });
 }

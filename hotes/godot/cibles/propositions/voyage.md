@@ -21,11 +21,13 @@ La carte du monde n'est pas redessinée : elle existe (écran `carte-du-monde`) 
 les états d'ici gardent ses lieux et ses distances (La Diligence, 75 km, Sept Rayons, 115 km, Altdorf).
 
 Pièces : le voyage, le bord et l'arrivée sont des lieux (`sources/lieux-et-nuit/` : cadres, plaques, bandeau, postes,
-pastilles, compagnie, `toile()`) ; le combat naval et les dossiers prennent le socle du combat (`sources/combat/` :
+pastilles, compagnie, `toile()`) ; le combat naval prend le socle du combat (`sources/combat/` :
 grille, ordre, journal, meuble de l'actif, bandeau du jet). `sources/voyage/voyage.js` porte les décors de la famille
-(route, relais, fleuve, mer, peints en 1707 × 780 et rognés par `toile()`), l'objet du temps, la carte du trajet, les
-vignettes des arrêts et les silhouettes des possessions ; `sources/voyage/navale.js` la mer du combat et les voiles.
-La frise, le billet du jet, le contenant d'événement et les blocs du dossier sont posés par `sources/rendu.js`.
+(route, relais, fleuve, mer, peints en 1707 × 780 et rognés par `toile()`), l'objet du temps, la carte du trajet et les
+vignettes des arrêts ; `sources/voyage/navale.js` la mer du combat et les voiles. La frise, le billet du jet et le
+contenant d'événement sont posés par `sources/rendu.js`. Le dossier est celui du kit (`hotes/kit/dossier.ts`, ses
+silhouettes, sa feuille `dossier.css`), sur l'entité `dossier/<uid>` que l'hôte ouvre à la fiche (`fiche.objet`,
+`dossierDeLaFiche` de `src/hote/fiche.ts`), le groupe au bandeau du kit (`hotes/kit/bandeau.ts`).
 
 Textes repris du jeu : libellés de `src/i18n/messages/fr.ts` (« Arrivée à {lieu} », « Voyage de {duree}. »
 l.3151-3167 ; « Journée de descente », « Navigation », « Vent de côté capté » l.3223-3281 ; « Journée en mer »,

@@ -417,9 +417,9 @@ Choix d'ingénierie, révisable : un champ `role` au premier niveau, du même no
 | `Commerce` :1155 | `'commerce'` | `decor` `halle`, `quai`, `relais` |
 | `Exploration` :1288 | `'exploration'` | **forme** : pas d'`actes` (`R:1764`) |
 | `CarteDuMonde` :1333 | `'carte-du-monde'` | `decor` `reikland` |
-| `Dossier` :1167 | `'dossier'` | **forme** : `'possession' in etat` (`R:1424`) |
-| `FicheDuHeros` :1333 | `'fiche-du-heros'` | **forme** : `'kit' in e` (`R:1346`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
-| `CreationDuHeros` :1345 | `'creation'` | **forme** : `'kit' in e` (`R:1346`), le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`) |
+| `EtatDuKit<'fiche'>`, dossier | `'dossier'` | **zones** : une entité `dossier/<uid>` dans `fiche.objet` (`GABARITS.fiche`), le dossier du kit (`hotes/kit/dossier.ts`) |
+| `EtatDuKit<'fiche'>` | `'fiche-du-heros'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `fiche` du kit (`hotes/kit/fiche.ts`) |
+| `EtatDuKit<'parcours', 'fiche'>` | `'creation'` | **forme** : `'kit' in e` (`HEROS_EN_FICHE`), le gabarit `parcours` du kit (`hotes/kit/parcours.ts`) sur la table `CREATION` (`hotes/kit/creation.ts`) |
 | `DepenseDExperience` :1408 | `'depense'` | **forme** : `'competences' in e` (`R:1346`) |
 | `ChangementDeCarriere` :1439 | `'changement'` | **forme** : ni l'un ni l'autre (`R:1346`) |
 | `Options` :861 | `'options'` | **forme** : `'domaines' in etat` (`R:1784`) |
