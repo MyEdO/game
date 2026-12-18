@@ -7,7 +7,7 @@
  */
 import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
-import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone } from './kit';
+import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
@@ -48,13 +48,13 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 };
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `moyen` sur une carte de choix, `affiche` en tête d'une fiche), les symboles des plans (`MotifsDuProjet`)
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `moyen` sur une carte de choix, `grand` au rang de l'actif, `maitre` en tête de la barre, `affiche` en tête d'une fiche, aux tailles de `portrait` ; `choisi`, celui qui a la main ou dont la fiche est lue), les symboles des plans (`MotifsDuProjet`)
  *  et le cadre de leur décor ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
-  portrait: (combattant: string, taille?: 'menu' | 'petit' | 'moyen' | 'affiche') => string;
+  portrait: (combattant: string, taille?: NonNullable<Parameters<typeof portraitDuKit>[2]>['taille'], choisi?: boolean) => string;
   figurine?: (combattant: string) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;

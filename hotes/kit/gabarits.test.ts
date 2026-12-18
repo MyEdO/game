@@ -346,26 +346,24 @@ describe('le gabarit de l’édition', () => {
   });
 });
 
-describe('le socle du tour (#5209, #5742)', () => {
-  it('garde six places, le geste armé, le refus et la fin hors du menu', () => {
+describe('le tour de combat (#5209, #5742, #7160)', () => {
+  it('garde six emplacements rapides, l’armé pressé, le refus en bulle et la fin une seule fois, à sa place', () => {
     const sort = { ...bouton('rapide/0', 'Soin', { suite: [] }), icone: 'repos/chope', presse: true };
-    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), touche: 'fin_de_tour' as const };
+    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), place: 'fin' as const, touche: 'fin_de_tour' as const };
     const libre = { type: 'ligne', id: 'rapide/1', ton: 'neutre', texte: 'Libre', detail: null, touche: null } as const;
     document.body.innerHTML = monterLeGabarit('combat', {
       'combat.actif': [entite('mira', 'Mira', [])],
-      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null,
-        valeurs: [fin, bouton('pause', 'Pause', { suite: [] })] }],
+      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null, valeurs: [fin] }],
       'combat.rapides': [sort, libre, { ...sort, id: 'rapide/2', refus: 'Épuisé', presse: false },
         ...[3, 4, 5].map((n) => ({ ...libre, id: 'rapide/' + n }))],
-      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [],
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [], 'combat.tour': [], 'journal.titre': [], 'journal.lignes': [],
     }, DESSINS);
-    const barre = document.querySelector('.barre-du-tour')!;
-    expect(barre.querySelectorAll('.case-objet')).toHaveLength(6);
-    expect(barre.querySelector('[data-id="rapide/0"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(barre.querySelector('[data-id="rapide/2"]:disabled')?.getAttribute('data-bulle')).toBe('Épuisé');
-    expect(barre.querySelector('details [data-id="pause"]')).not.toBeNull();
-    expect(barre.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
-    expect(barre.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
+    const barre = document.querySelector('#barre')!;
+    expect(barre.querySelectorAll('#rapides .case-r')).toHaveLength(6);
+    expect(barre.querySelector('[data-id="rapide/0"]')?.classList.contains('armee')).toBe(true);
+    expect(barre.querySelector('[data-id="rapide/2"]')?.getAttribute('data-bulle')).toBe('Épuisé');
+    expect(document.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+    expect(document.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
     document.body.replaceChildren();
   });
 });

@@ -773,19 +773,19 @@ describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `comba
     }
   });
 
-  it('chaque offre porte l’onglet de la surface de son action ; la fin du tour, aucun', () => {
+  it('chaque offre porte la place de la surface de son action : son onglet, ou la fin du tour', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
       const offres = zones(partie.etat())['combat.offres'];
-      const portes = offres.flatMap((c) => (c.id.startsWith('offre/') ? [[c.id.slice('offre/'.length), c.onglet]] : c.valeurs.map((v) => [v.id, v.onglet])));
+      const portes = offres.flatMap((c) => (c.id.startsWith('offre/') ? [[c.id.slice('offre/'.length), c.place]] : c.valeurs.map((v) => [v.id, v.place])));
       expect(portes.length, 'témoin : la barre de l’actif est ouverte').toBeGreaterThan(1);
       const surface = (id: string) => ACTIONS.find((a) => a.id === id)!.surface;
       const ONGLETS: readonly string[] = ['action', 'situation', 'gestes'];
-      expect(portes.filter(([id]) => ONGLETS.includes(surface(id!)!)).map(([id, onglet]) => [id, onglet]), 'un onglet, celui de sa surface')
+      expect(portes.filter(([id]) => ONGLETS.includes(surface(id!)!)).map(([id, place]) => [id, place]), 'une place, celle de sa surface')
         .toEqual(portes.filter(([id]) => ONGLETS.includes(surface(id!)!)).map(([id]) => [id, surface(id!)]));
-      expect(portes.find(([id]) => id === 'fin-de-tour'), 'la fin du tour, sous le tour').toEqual(['fin-de-tour', undefined]);
-      expect(portes.every(([, onglet]) => onglet === undefined || ONGLETS.includes(onglet)), 'aucun autre onglet').toBe(true);
+      expect(portes.find(([id]) => id === 'fin-de-tour'), 'la fin du tour, à sa place').toEqual(['fin-de-tour', 'fin']);
+      expect(portes.filter(([, place]) => place === undefined), 'chaque offre a sa place').toEqual([]);
     } finally {
       partie.fermer();
     }
@@ -822,11 +822,14 @@ describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `comba
     const attaque = apercuDuPreview(jouer)!;
     expect(attaque, 'témoin : un aperçu d’attaque').toBeDefined();
     const [ligne] = zones(jouer())['combat.apercu'];
-    expect(ligne.page?.elements, 'son jet : le nombre à atteindre et ses modificateurs, aucun dé ; puis ses Dégâts').toEqual([expect.objectContaining({
+    expect(ligne.page?.elements, 'les Blessures de la cible, l’arme, son jet : le nombre à atteindre et ses modificateurs, aucun dé ; puis ses Dégâts').toEqual([
+      expect.objectContaining({ type: 'jauge', id: 'blessures', courant: E.wounds.current, max: E.wounds.max }),
+      expect.objectContaining({ type: 'ligne', id: 'arme', texte: attaque.weapon.label }),
+      expect.objectContaining({
       type: 'jet', cible: t('ecran.jet.cible', { cible: attaque.target }), resultat: null,
       modificateurs: expect.arrayContaining(attaque.mods.map((m) => expect.objectContaining({ libelle: m.label }))),
     }), expect.objectContaining({ type: 'puce', id: 'degats', libelle: t('ecran.degats'), valeur: avecSigne(attaque.dmg) })]);
-    const [jet] = ligne.page?.elements ?? [];
+    const jet = ligne.page?.elements.find((e) => e.type === 'jet');
     expect(jet?.type === 'jet' && jet.apercu, 'son Test renvoie à ce qu’il teste').toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', texte: expect.any(String) });
   });
 });

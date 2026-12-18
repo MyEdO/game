@@ -14,14 +14,15 @@ import {
   jetTombe,
   RESERVES,
   reservesDuJet,
+  TOUR,
   valeurDuChoix,
   valider,
 } from './dome.ts';
 import { entite, jet, ligne, portrait, zonesDeLaFenetre } from './elements.ts';
-import type { Combat, Cour, Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Cour, Ecran, EtatDeLaFenetre } from './maquette.ts';
 
 /** Le premier tour du round 2, dont le journal dit `journal`. */
-const tour = (journal: string[]): Combat => ({ round: 2, tour: { rang: 1, sur: 4 }, ordre: ['ilyanwe', 'berta', 'chamane', 'orc'], suivant: ['ilyanwe', 'berta'], journal });
+const tour = (journal: string[]) => TOUR(1, 4, ['ilyanwe', 'berta', 'chamane', 'orc'], journal, { round: 2 });
 const DOME = 'Chamane gobelin s’abrite sous un Dôme.';
 const COUR: Cour = { etat: 'incantation', marques: ['vise', 'dome'] };
 const ENTAME = tour([DOME, DIT.defensive, 'Ilyanwe la Voilée entame la Dissipation du Dôme.']);

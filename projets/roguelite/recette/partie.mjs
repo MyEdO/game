@@ -212,17 +212,17 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
     await p.click('[data-a="avancer"]');
     if (await p.isVisible('#combat')) {
       // Chaque fiche figure dans l'ordre du round. Les adversaires hors de vue n'y figurent pas.
-      const ordre = p.locator('#combat .ordre[aria-label="Ordre du round"]');
-      const heros = ordre.locator('li.heros[data-porteur]');
+      const ordre = p.locator('#combat .chrome-du-combat #ordre');
+      const heros = ordre.locator('[data-entite][data-id^="ordre/"]:has(.portrait.heros)');
       for (let f; !(await heros.count()) && (f = await fenetreDuCombat(p)); await p.waitForTimeout(100)) await f.click();
       await heros.first().waitFor();
       const fiches = await heros.evaluateAll((rangs) => rangs.map((r) => ({
-        id: r.dataset.porteur, nom: r.querySelector('.nom-propre')?.innerText.trim(),
-        visible: ['.portrait', '.nom-propre', '.mesure .jauge'].every((s) => r.querySelector(s)?.checkVisibility()),
+        id: r.dataset.id.slice('ordre/'.length), nom: r.querySelector('.qui > :first-child')?.innerText.trim(),
+        visible: ['.portrait', '.qui > :first-child', '.jauge'].every((s) => r.querySelector(s)?.checkVisibility()),
       })));
-      constater(await ordre.isVisible() && fiches.length === engages.length && engages.every((h) =>
-        fiches.some((f) => f.id === h.id && f.nom === h.label && f.visible)),
-      'l’ordre du round montre le portrait, le nom et la jauge de Blessures de chaque héros engagé');
+      const montres = await ordre.isVisible() && fiches.length === engages.length && engages.every((h) =>
+        fiches.some((f) => f.id === h.id && f.nom === h.label && f.visible));
+      constater(montres, `l’ordre du round montre le portrait, le nom et la jauge de Blessures de chaque héros engagé${montres ? '' : ` → ${JSON.stringify({ fiches, engages: engages.map((h) => [h.id, h.label]) })}`}`);
       constater(await jouerLeCombat(p), 'le combat joué jusqu’à son issue rend la main à la page');
       constater(await p.isVisible('.carton [data-a="fermer"]'), 'la salle soldée se raconte au carton');
       if (!revu) {

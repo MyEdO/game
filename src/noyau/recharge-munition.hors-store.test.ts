@@ -85,8 +85,10 @@ describe('l’actif à l’écran : ses armes, ses réserves, sa recharge et ses
     const jauge = actif.charge;
     const munitions = zones['combat.offres'].find((c) => c.id === 'offre/munition');
     expect(munitions?.valeurs.length, 'témoin : les munitions offertes').toBe(2);
-    expect(munitions?.valeurs.map((b) => b.page?.elements.find((e) => e.id === 'fait/0')), 'chaque munition à son stock')
-      .toEqual(munitions?.valeurs.map((b) => expect.objectContaining({ libelle: t('ecran.stock'), valeur: String(unitesDeLObjet(H.items!.find((i) => i.uid === b.id.split('/')[1])!)) })));
+    const stocks = munitions?.valeurs.map((b) => unitesDeLObjet(H.items!.find((i) => i.uid === b.id.split('/')[1])!));
+    expect(stocks?.some((n) => n > 1), 'témoin : une munition en plusieurs exemplaires').toBe(true);
+    expect(munitions?.valeurs.map((b) => b.page?.elements.find((e) => e.id === 'nombre')), 'chaque munition à son stock, en exemplaires comme un objet du héros')
+      .toEqual(stocks?.map((n) => (n > 1 ? expect.objectContaining({ libelle: t('ecran.fiche.nombre', { nombre: n }), valeur: null }) : undefined)));
     banc.getState().rechargerLArme(uids.arme);
     expect(jauge, 'la jauge : le cumul, sur le seuil que vise le Test').toMatchObject({ courant: 0, max: etapeDuGenre(banc.getState, 'recharge')!.extendedDrTarget });
   });

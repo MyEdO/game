@@ -13,9 +13,10 @@
 .place-cadre { position: absolute; display: flex; }
 .place-cadre > .cadre { flex: 1; display: flex; min-height: 0; min-width: 0; }
 .place-cadre > .cadre.pan > .fond { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; }
-/* un cadre posé à son rôle de la scène (`data-piece`) reste à son rect, son fond le remplit ; celui de la fenêtre du bas
-   (`fenetreDuBas`) sans la marge d'un cadre de page : ses places s'y posent depuis son coin */
-.scene-fixe > .cadre[data-piece] { position: absolute; }
+/* un cadre posé à son rôle de la scène (`data-piece`) reste à son rect (sous 900 px, la règle des pièces posées le remet
+   dans le flux), son fond le remplit ; celui de la fenêtre du bas (`fenetreDuBas`) sans la marge d'un cadre de page : ses
+   places s'y posent depuis son coin */
+@media (min-width: 900px) { .scene-fixe > .cadre[data-piece] { position: absolute; } }
 .scene-fixe > .cadre[data-piece] > .fond { height: 100%; }
 .scene-fixe > [data-piece="fenetre"] > .fond { padding: 0; }
 /* la fenêtre qui tient la main (`fenetreAuRole`) : au rôle `fenetre`, devant les cadres et leurs rubans, centrée sur
@@ -41,12 +42,15 @@
 @media (max-width: 899px) {
   .ecran-plein { overflow-y: auto; }
   .scene-fixe { position: static; width: auto; height: auto; transform: none !important; padding: 12px 0 24px; }
-  .place-cadre { position: relative; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 0 16px 14px; }
+  /* les pièces posées (`place`, `data-rect`) et ce qui suit ce qu'il désigne (`data-mobile`) dans le flux de leur scène */
+  .place-cadre, .scene-fixe > :where([data-rect], [data-mobile]) { position: relative; left: auto !important; top: auto !important; right: auto; bottom: auto; width: auto !important; height: auto !important; transform: none; margin: 0 16px 14px; }
+  /* le retour garde la largeur de son libellé */
+  .scene-fixe > .retour { width: fit-content !important; }
   .fenetre-au-role { position: relative; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 0 12px 14px; }
   .place-cadre > .cadre > .fond { overflow: visible; }
   .socle-compagnie .rang-heros { grid-auto-columns: 78%; }
-  /* les places d'un cadre (`auxPlaces`) dans son flux, l'une sous l'autre, chacune de la hauteur de son contenu */
-  .place-cadre > .cadre > .fond > .place[data-emplacement="place"] { position: static !important; width: auto !important; height: auto !important; }
+  /* les places d'un cadre (`auxPlaces`, `fenetreDuBas`) dans son flux, l'une sous l'autre, chacune de la hauteur de son contenu */
+  :is(.place-cadre > .cadre, .scene-fixe > .cadre[data-piece]) > .fond > .place[data-emplacement="place"] { position: static !important; width: auto !important; height: auto !important; }
   /* la croix au coin haut-droit de la scène, sur un rang qu'elle seule tient */
   .scene-fixe:has(> .croix) { padding-top: 66px; }
   .scene-fixe > .croix { position: absolute; right: 16px; top: 12px; z-index: 3; }

@@ -74,7 +74,7 @@ export function reconnaitreLesGestes(el: HTMLElement, { glisser, zoomer, boutons
  *  `cadrer(ouverture)` pose l'échelle d'ouverture fois le cran du joueur, entre les `bornes` (`loin` et `pres`), et le
  *  cran se rabat sur la borne atteinte. `zoomer(pas, point)` rapproche (`pas` 1) ou éloigne (-1) le cadre de
  *  `RAPPORT_D_UN_CRAN`, le point du cadre sous le point `point` de l'écran gardé sous lui ; sans point, celui du milieu
- *  du champ. Chaque pose remplace la pile des ronds du zoom sœur du champ (`.ronds-du-zoom`, retrouvée à chaque pose)
+ *  du champ. Chaque pose remplace la pile des ronds du zoom sous le parent du champ (`.ronds-du-zoom`, retrouvée à chaque pose)
  *  par les ronds aux dessins `ronds`, chacun fermé à sa borne, à l'arrondi du cran près. */
 export function zoomDuChamp(champ: HTMLElement, { bornes: { loin, pres }, poser, ronds }: {
   bornes: { loin: number; pres: number };
@@ -90,7 +90,7 @@ export function zoomDuChamp(champ: HTMLElement, { bornes: { loin, pres }, poser,
     k = borner(o * cran);
     cran = k / o;
     poser(k);
-    reposerLesRondsDuZoom(champ.parentElement!.querySelector(':scope > .ronds-du-zoom')!, rondsDuZoom(ronds, { rapprocher: k < pres * (1 - 1e-9), eloigner: k > loin * (1 + 1e-9) }));
+    reposerLesRondsDuZoom(champ.parentElement!.querySelector('.ronds-du-zoom')!, rondsDuZoom(ronds, { rapprocher: k < pres * (1 - 1e-9), eloigner: k > loin * (1 + 1e-9) }));
     return k;
   };
   const zoomer = (pas: number, point?: { x: number; y: number }) => {

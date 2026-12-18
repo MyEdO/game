@@ -246,14 +246,14 @@ describe('« Jouer » en cadence manuelle', () => {
     const combat = jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' });
     const ecran = combat.firstElementChild as HTMLElement;
     vi.runAllTimers();
-    const offerte = () => ecran.querySelector<HTMLElement>('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
+    const offerte = () => ecran.querySelector<HTMLElement>('.main [data-id="fin-de-tour"]:not([disabled])');
     for (let n = 0; n < 20 && !offerte(); n++) {
       presserLaFenetre(ecran);
       vi.runAllTimers();
     }
     const fin = offerte();
     expect(fin, 'le tour du PNJ allié n’attend pas le MJ').toBeTruthy();
-    expect([ecran.querySelector('.pion.actif')!.classList.contains('camp-heros'), !!ecran.querySelector('.main [data-zone="combat.offres"] [data-id="attaque"]:not([disabled])')],
+    expect([ecran.querySelector('.pion.actif')!.classList.contains('camp-heros'), !!ecran.querySelector('.main #gestes [data-id="attaque"]:not([disabled])')],
       'la main ne montre pas l’attaque du PNJ allié actif').toEqual([true, true]);
     const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
     const avant = tour();
@@ -272,18 +272,18 @@ describe('« Jouer » en cadence manuelle', () => {
     const combat = jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' }, true);
     const ecran = combat.firstElementChild as HTMLElement;
     vi.runAllTimers();
-    const auTourDeLEnnemi = () => !!ecran.querySelector('.pion.actif.camp-ennemi') && !!ecran.querySelector('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
+    const auTourDeLEnnemi = () => !!ecran.querySelector('.pion.actif.camp-ennemi') && !!ecran.querySelector('.main [data-id="fin-de-tour"]:not([disabled])');
     for (let n = 0; n < 40 && !auTourDeLEnnemi(); n++) {
-      const fin = ecran.querySelector<HTMLElement>('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
+      const fin = ecran.querySelector<HTMLElement>('.main [data-id="fin-de-tour"]:not([disabled])');
       if (fin) {
         cliquer(fin);
         vi.runAllTimers();
-        const confirmer = ecran.querySelector<HTMLElement>('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])');
+        const confirmer = ecran.querySelector<HTMLElement>('.main [data-id="fin-de-tour"]:not([disabled])');
         if (confirmer) cliquer(confirmer);
       } else presserLaFenetre(ecran);
       vi.runAllTimers();
     }
-    expect([auTourDeLEnnemi(), !!ecran.querySelector('.main [data-zone="combat.offres"] [data-id="attaque"]:not([disabled])')], 'le tour de l’ennemi n’attend pas le MJ').toEqual([true, true]);
+    expect([auTourDeLEnnemi(), !!ecran.querySelector('.main #gestes [data-id="attaque"]:not([disabled])')], 'le tour de l’ennemi n’attend pas le MJ').toEqual([true, true]);
     const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
     const avant = tour();
     vi.runAllTimers();

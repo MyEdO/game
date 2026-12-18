@@ -13,6 +13,9 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDeCharge } from './refusDuTour';
+import { zonesDeLEtat } from '../hote/ecran.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { combatReduit } from './combatDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -211,6 +214,8 @@ describe('clic-ennemi implicite', () => {
     // intention voyage avec le geste, y compris pour l'APERÇU (le survol dit déjà la même vérité).
     cliquerSurLeCombattant(banc.getState, e.id, { intentionId: 'charge' });
     expect(banc.getState().battle!.preview).toMatchObject({ kind: 'charge', targetId: e.id, adv: 1 });
+    const apercu = zonesDeLEtat(banc.getState())['combat.apercu'][0]?.page?.elements ?? [];
+    expect(apercu.find((x) => x.id === 'note'), 'l’aperçu de la frappe dit l’Avantage que la Charge gagne (#7160)').toMatchObject({ type: 'ligne', texte: 'Charge : +1 Avantage' });
     banc.abandonner();
     cliquerSurLeCombattant(banc.getState, e.id, { intentionId: 'charge' });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
@@ -219,6 +224,19 @@ describe('clic-ennemi implicite', () => {
     expect(hh.advantage).toBe(1);
     expect(chebyshev(hh.pos!, e.pos!)).toBe(1); // au contact
     expect(st.pendingAttack?.fromCharge).toBe(true);
+  });
+
+  it('au cœur 5e, l’aperçu de la Charge dit le Momentum qu’elle gagne (CRB 035 l.41)', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: {}, coeur: '5e' }) });
+    banc.getState().ensemencerLeTirage(3);
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    const { H: [h], E: [e] } = combatReduit(banc, testScene(), [hero], 1);
+    e.pos = { x: h.pos!.x + 2, y: h.pos!.y };
+    poserLElan(h, 0);
+    cliquerSurLeCombattant(banc.getState, e.id, { intentionId: 'charge' });
+    expect(banc.getState().battle!.preview, 'témoin : l’aperçu d’une Charge').toMatchObject({ kind: 'charge', targetId: e.id, adv: 1 });
+    const apercu = zonesDeLEtat(banc.getState())['combat.apercu'][0]?.page?.elements ?? [];
+    expect(apercu.find((x) => x.id === 'note')).toMatchObject({ type: 'ligne', texte: 'Charge : +1 Momentum' });
   });
 
   it('Mouvement entamé, Charge demandée : son offre est refusée (`refusDeCharge`) — le clic le dit, rien ne bouge', () => {

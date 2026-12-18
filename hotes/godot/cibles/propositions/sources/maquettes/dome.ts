@@ -2,9 +2,9 @@
  * LE COMBAT DU DÔME (#4411) : ce que les états de la famille combat partagent : les combattants de la cour, les tours
  * qui s'y jouent, les gestes d'un jet avant et après le dé, les réserves des deux héros (`../combat/socle.js`).
  */
-import { bouton, choix, entite, jet, ligne, portrait, puce } from './elements.ts';
+import { bouton, choix, entite, jauge, jet, ligne, portrait, puce } from './elements.ts';
 import type { Bouton, Choix, Entite, Jet, Puce, Ton } from '../../../../../../src/hote/elements.ts';
-import type { Combat, Combattant, EntreeDuJournal, Geste, Reserve } from './maquette.ts';
+import type { ChromeDuCombat, Combattant, EntreeDuJournal, Geste, Reserve } from './maquette.ts';
 
 /** Les combattants de la cour. */
 export const COMBATTANTS: Record<string, Combattant> = {
@@ -24,17 +24,96 @@ export const DIT = {
   defensive: 'Berta se met en Défensive.',
 };
 
-/** Un tour du premier round : le `rang`-ième des `sur` tours, l'ordre à jouer, l'actif en tête, le journal. */
-const tour = (rang: number, sur: number, ordre: string[], journal: EntreeDuJournal[]): Combat => ({ round: 1, tour: { rang, sur }, ordre, suivant: ['ilyanwe', 'berta'], journal });
+/** Le rang `famille/<id>` du combattant `id` de `qui` dans l'ordre du tour (`ordreDuTour`, `src/hote/ecran.ts`) : son
+ *  portrait, ses Blessures, le bouton qui ouvre sa fiche, pressé quand elle est ouverte (`lu`), ses États ; l'actif en
+ *  `alerte`, un ennemi en `echec`. */
+const rangDuTour = (famille: 'suite' | 'ordre', id: string, qui: Record<string, Combattant>, actif = false, lu = false): Entite => {
+  const c = qui[id];
+  return {
+    ...entite(`${famille}/${id}`, c.nom, [
+      portrait(id), jauge('blessures', 'Blessures', c.blessures, c.max),
+      bouton(famille === 'ordre' ? `fiche/${id}` : `fiche/suite/${id}`, 'Fiche', { fiche: lu ? null : { porteur: id } }, lu),
+    ], actif ? 'alerte' : c.ennemi ? 'echec' : 'neutre'),
+    etats: c.etats.map((e) => ({ ...puce(`etat/${ETATS[e.etat].id}`, e.nom, String(e.n), null, 'alerte'), icone: ETATS[e.etat].icone })),
+  };
+};
+/** L'id et le dessin de chaque État porté (`src/data/etats.json`, `etat/<id>` du registre des icônes). */
+const ETATS = { aTerre: { id: 'a-terre', icone: 'etat/a-terre' }, hemorragique: { id: 'hemorragique', icone: 'etat/hemorragique' } } as const;
 
-/** Le tour d'Ilyanwe, dont le journal dit `journal`. */
-export const TOUR_D_ILYANWE = (journal: EntreeDuJournal[] = [DIT.gobelin, DIT.orc, DIT.charge]): Combat => tour(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], journal);
+/** Le chrome du combat en zones (`ChromeDuCombat`) : le round `round`, le `rang`-ième des `sur` tours (`null` : le round
+ *  débute), les combattants à jouer (l'actif en tête s'il y a un tour), le début de l'ordre du round suivant
+ *  (`suivant`), le journal (une borne de round en `alerte`), la fin du tour fermée ; `qui`, les combattants ; `lu`, celui
+ *  dont la fiche est ouverte. */
+export const TOUR = (rang: number | null, sur: number, ordre: string[], journal: EntreeDuJournal[], { round = 1, suivant = ['ilyanwe', 'berta'], qui = COMBATTANTS, lu = '' } = {}): ChromeDuCombat => ({
+  'combat.tour': [{ ...ligne('tour', rang === null ? `Round ${round}` : `Round ${round}, tour ${rang} sur ${sur}`), tour: { round, tour: rang, tours: sur } }],
+  'combat.ordre': [
+    ...suivant.map((id) => rangDuTour('suite', id, qui)).reverse(), ligne('round', `Round ${round + 1}`),
+    ...ordre.map((id, k) => rangDuTour('ordre', id, qui, rang !== null && k === 0, id === lu)).reverse(),
+  ],
+  'journal.titre': [{ ...entite('journal', 'Journal', []), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/journal' }] }],
+  'journal.lignes': journal.map((e, k) => (typeof e === 'string' ? ligne(`journal/${k}`, e) : ligne(`journal/${k}`, e.commence ? `Le combat commence ! (Round ${e.round})` : `Round ${e.round}`, 'alerte'))),
+  'combat.offres': [{ ...choix('economie/aucun', 'Le tour', [{ ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }, false, 'Une fenêtre tient la main.'), place: 'fin', touche: 'fin_de_tour', icone: 'interface/fin-du-tour' }]) }],
+});
+
+/** Le dessin de chaque action de la barre que la maquette dessine (`src/data/actions.json`, registre des icônes). */
+const DESSIN_DE_L_OFFRE: Partial<Record<string, string>> = {
+  attaque: 'action/attaquer', course: 'voyage/a-pied', defensive: 'drapeau/posture-defensive', incantation: 'action/incanter', focalisation: 'drapeau/focalisation',
+  avantage: 'action/tester', 'usage-objet': 'objet/divers', depot: 'action/poser', panoplie: 'action/changer-d-arme', munition: 'objet/munition',
+  'abandon-poste': 'interface/sortir', 'mise-en-selle': 'action/monter-en-selle', 'service-poste': 'action/servir-l-engin', poussee: 'melee/pousser',
+  'annulation-deplacement': 'interface/revenir', pause: 'interface/pause', 'manoeuvre-du-navire': 'action/tenir-la-barre', bordee: 'objet/canon',
+};
+
+/** L'offre de l'action `id` (`src/data/actions.json`) sous `libelle`, à sa `place` de la barre (`Bouton.place`), à son
+ *  dessin : pressée quand elle est armée, refusée de sa raison. */
+export const offre = (id: string, libelle: string, place: NonNullable<Bouton['place']>, { presse = false, refus = null as string | null } = {}): Bouton => {
+  const dessin = DESSIN_DE_L_OFFRE[id];
+  return { ...bouton(id, libelle, { suite: [] }, presse, refus), place, ...(dessin ? { icone: dessin } : {}) };
+};
+
+/** L'offre de l'action `id` d'une pastille du champ (`offresDuCombat`, `src/hote/ecran.ts`) sous `libelle`, son
+ *  candidat porté par l'entité `sur` du champ. */
+export const auChamp = (id: string, libelle: string, sur: string): Choix =>
+  ({ ...choix(`offre/${id}`, libelle, [{ ...bouton(`${id}/${sur}`, libelle, { suite: [] }), sur }]), place: 'champ', ...(DESSIN_DE_L_OFFRE[id] ? { icone: DESSIN_DE_L_OFFRE[id] } : {}) });
+
+/** L'offre de l'action `id` par candidat (`liste`), sous `libelle`, à sa `place`, ses candidats ; `titre`, ce que la
+ *  liste ouverte demande (sa page). */
+export const offreParCandidat = (id: string, libelle: string, place: NonNullable<Bouton['place']>, titre: string, candidats: Bouton[]): Choix =>
+  ({ ...choix(id, libelle, candidats, 'liste'), place, page: entite(id, titre, []), ...(DESSIN_DE_L_OFFRE[id] ? { icone: DESSIN_DE_L_OFFRE[id] } : {}) });
+
+/** La fin du tour, ouverte. */
+export const FIN: Bouton = { ...offre('fin-de-tour', 'Fin du tour', 'fin'), touche: 'fin_de_tour', icone: 'interface/fin-du-tour' };
+/** Les offres de l'actif en choix de l'hôte, dans leur ordre : chaque bouton sous sa part, chaque offre par candidat,
+ *  puis la fin du tour. */
+export const offres = (entrees: (Bouton | Choix)[], fin: Bouton = FIN): Choix[] => [
+  ...entrees.map((e, k): Choix => ('valeurs' in e ? e : choix(`economie/${k}`, 'Action', [e]))),
+  choix('economie/aucun', 'Le tour', [fin]),
+];
+
+/** L'actif `id` de `qui` dans la barre (`actifDuCombat`, `src/hote/ecran.ts`) : son portrait, ses Blessures quand ses
+ *  emplacements rapides ne sont pas en vue, ses pas restants sur ses pas, son Avantage, son Action disponible ou
+ *  dépensée, ses États ; son arme, sa Détermination, la charge de ce qu'il recharge. */
+export const actifDuTour = (id: string, arme: string, { pas = null as [number, number] | null, charge = null as [number, number] | null, action = true, avantage = 0, determination = null as number | null, rapides = true, qui = COMBATTANTS } = {}): Entite => {
+  const c = qui[id];
+  return {
+    ...entite(id, c.nom, [
+      portrait(id), ...(rapides ? [] : [jauge('blessures', 'Blessures', c.blessures, c.max)]),
+      ...(pas ? [entite('mouvement', 'Mouvement', [...Array.from({ length: pas[1] }, (_, k) => puce(`jeton/${k + 1}`, 'Pas', null, null, k < pas[0] ? 'reussite' : 'neutre')), ligne('reste', `${pas[0]} / ${pas[1]}`)])] : []),
+      puce('avantage', 'Avantage', String(avantage)),
+      puce('action', 'Action', action ? 'disponible' : 'dépensée', null, action ? 'reussite' : 'neutre'),
+      ...c.etats.map((e) => puce(`etat/${ETATS[e.etat].id}`, e.nom, String(e.n), null, 'alerte')),
+    ]),
+    arme: [puce('main', 'Main', arme)],
+    reserves: determination === null ? [] : [{ ...puce('reserve/resolve', 'Détermination', String(determination)), icone: 'melee/poing' }],
+    ...(charge ? { charge: jauge('charge', 'Chargé', charge[0], charge[1]) } : {}),
+  };
+};
+
+/** Le tour d'Ilyanwe, dont le journal dit `journal`, aux combattants `qui`. */
+export const TOUR_D_ILYANWE = (journal: EntreeDuJournal[] = [DIT.gobelin, DIT.orc, DIT.charge], qui = COMBATTANTS): ChromeDuCombat => TOUR(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], journal, { qui });
 /** Le tour de Berta. */
-export const TOUR_DE_BERTA = (journal: EntreeDuJournal[]): Combat => tour(2, 4, ['berta', 'gobelin', 'orc'], journal);
+export const TOUR_DE_BERTA = (journal: EntreeDuJournal[], qui = COMBATTANTS): ChromeDuCombat => TOUR(2, 4, ['berta', 'gobelin', 'orc'], journal, { qui });
 /** Le tour de l'Orc, le dernier du round. */
-export const TOUR_DE_L_ORC = (journal: EntreeDuJournal[]): Combat => tour(4, 4, ['orc'], journal);
-/** Le tour `rang` sur `sur` de l'ordre `ordre`. */
-export const TOUR = tour;
+export const TOUR_DE_L_ORC = (journal: EntreeDuJournal[], qui = COMBATTANTS): ChromeDuCombat => TOUR(4, 4, ['orc'], journal, { qui });
 
 /** Les raisons de fermeture des gestes d'un jet (`jet.ferme.*`, `src/i18n/messages/fr.ts`). */
 const FERME = { jetReussi: 'Le jet est réussi.', dejaRelance: 'Ce Test a déjà été relancé.', sansChance: 'Plus de Point de Chance.', sansResilience: 'Plus de Point de Résilience.', jetFige: 'Le jet est figé par le Contre-sort.' };

@@ -671,7 +671,6 @@ export const fr = {
   'ecran.jauge.moral': 'Moral',
   'ecran.jauge.manann': 'Humeur de Manann',
   'ecran.jauge.salissures': 'Salissures',
-  'ecran.stock': 'Stock',
   'ecran.avantage': 'Avantage',
   'ecran.momentum': 'Momentum',
   'ecran.corruption': 'Corruption',
@@ -786,6 +785,7 @@ export const fr = {
   'ecran.offre.protection-du-bouclier': 'Bouclier',
   'ecran.apercu': '{cout} de Mouvement',
   'ecran.apercu.cible': 'Cible : {cible}',
+  'ecran.apercu.charge': 'Charge : {gain}',
   'ecran.separateur': ' · ',
   // La fiche d'un héros (`zonesDeLaFiche`, `src/hote/fiche.ts`) : ses Points, ses onglets, le détail d'une Compétence.
   'ecran.bien.bete': 'Bête',
