@@ -1062,14 +1062,16 @@ function prendreUnContrat(get: Get, id: IdDeCompagnie): void {
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
  *  chaque compagnie qui tient ou travaille au lieu de son motif `commercer` y vend ses prises (`vendreSesPrises`), au lieu
- *  de son motif `servir` y prend un contrat (`prendreUnContrat`) ; à l'ordre `travailler`, elle se met au travail
+ *  de son motif `servir` y prend un contrat (`prendreUnContrat`), au lieu de son motif `explorer` sans expédition en cours y
+ *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
+ *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
  *  (`seMettreAuTravail`), à tout autre, elle quitte le travail (`quitterLeTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
  *  `refusDeResoudreLeTour` et `refusDOrdonner` garantissent le plan et le paiement) par sa cotisation (`payFromGroup`), un
  *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
- *  vers sa cible (`Compagnie.pilotage.expedition`), fait `expedition-partie` à l'origine de son ordre.
- *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018 */
+ *  vers sa cible (`partirEnExpedition`), à l'origine de son ordre.
+ *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7126 */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -1086,6 +1088,9 @@ function revelerEtPartir(get: Get, set: Set): void {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'commercer') vendreSesPrises(get, id);
       if (auLieuDuMotif && motif?.but === 'servir') prendreUnContrat(get, id);
+      if (auLieuDuMotif && motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) {
+        visiterOuAttendre(get, set, id, motif.cible, partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre));
+      }
     }
     if (ordre.verbe === 'travailler') seMettreAuTravail(get, set, id);
     else quitterLeTravail(get, set, id);
@@ -1102,10 +1107,23 @@ function revelerEtPartir(get: Get, set: Set): void {
     const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
     const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, etapes);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart, ...etat } } }));
-    if (motif?.but !== 'explorer' || compagnieParId(get(), id)?.pilotage?.expedition) continue;
-    const fait = journaliser(get, { genre: 'expedition-partie', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(s, motif.cible), origine: faitDeLOrdre });
-    set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, expedition: { site: motif.cible.lieu, fait } } })) }));
+    if (motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
   }
+}
+
+/** La compagnie `id` part en expédition vers le site `site` (`Compagnie.pilotage.expedition`) : fait `expedition-partie`
+ *  à l'origine `origine`, dont elle rend le rang. MyEdO/game#7014, MyEdO/game#7126 */
+function partirEnExpedition(get: Get, set: Set, id: IdDeCompagnie, site: RefDeLieu, origine: number): number {
+  const fait = journaliser(get, { genre: 'expedition-partie', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), site), origine });
+  set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, expedition: { site: site.lieu, fait } } })) }));
+  return fait;
+}
+
+/** La compagnie `id` en expédition, à son site `lieu`, le visite aux dés du monde (`visiterLeSite`), ou, sinon
+ *  (`rencontreAuxDesDuMonde`), met sa visite en attente au rang du fait `fait`. MyEdO/game#7015, MyEdO/game#7126 */
+function visiterOuAttendre(get: Get, set: Set, id: IdDeCompagnie, lieu: RefDeLieu, fait: number): void {
+  if (rencontreAuxDesDuMonde(get(), [id])) visiterLeSite(get, set, id);
+  else avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, { visite: id, lieu, fait }] }));
 }
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
@@ -1168,8 +1186,7 @@ function arriverALaMinute(get: Get, set: Set): void {
  *  d'arrivée de ses voyageurs (`travelArrivalCare`,
  *  `declareArrivalDiseases`) ; puis la compagnie à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette minute, son
  *  trajet retiré ; une compagnie en expédition (`Compagnie.pilotage.expedition`) qui arrive à son site non visité le
- *  visite aux dés du monde (`visiterLeSite`), ou, sinon (`rencontreAuxDesDuMonde`), met sa visite en attente, au rang de
- *  son fait `arrivee` (MyEdO/game#7015) ; visitée, elle rentre à un lieu de sa faction autre que son site
+ *  visite (`visiterOuAttendre`, au rang de son fait `arrivee`) ; visitée, elle rentre à un lieu de sa faction autre que son site
  *  (`estUnLieuDeSaFaction`) : fait `expedition-rentree` à l'origine de son départ, expédition retirée. EDOC 09 l.19, l.21 ;
  *  MyEdO/game#6083, MyEdO/game#7014, MyEdO/game#7127 */
 function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
@@ -1187,10 +1204,7 @@ function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(get(), id)!;
   const expedition = c.pilotage?.expedition;
   if (!expedition) return;
-  if (!expedition.visitee && trajet.vers.lieu === expedition.site) {
-    if (rencontreAuxDesDuMonde(get(), [id])) visiterLeSite(get, set, id);
-    else avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, { visite: id, lieu: trajet.vers, fait: arrivee }] }));
-  }
+  if (!expedition.visitee && trajet.vers.lieu === expedition.site) visiterOuAttendre(get, set, id, trajet.vers, arrivee);
   if (!expedition.visitee || trajet.vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, trajet.vers.lieu)) return;
   journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), { lieu: expedition.site }), lieu: designeLeLieu(get(), trajet.vers), origine: expedition.fait });
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
