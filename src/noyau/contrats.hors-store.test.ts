@@ -28,10 +28,9 @@ import { orDeLaPartie } from './bourseFlow';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { draineCascade } from './cascade.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { GameOp } from '../engine/ops';
@@ -413,11 +412,6 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
     const scenes = [BOURG, HAMEAU, 'route'].map((l) => sceneDu(l));
     return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, { ...jeu(REGLAGE), profilsDeCompagnie: { servants: SERVANTS } } as JeuOuvert,
       () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-  }
-  function resoudreLeTour(o: PartieAuGroupe): void {
-    const etat = o.partie.etat();
-    envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
-    draineCascade(() => o.partie.etat());
   }
   const leFait = (o: PartieAuGroupe, genre: string) => o.partie.etat().faitsDuTour.filter(({ fait }) => fait.genre === genre).map(({ fait }) => fait);
 

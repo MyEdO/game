@@ -532,7 +532,7 @@ const tourDeCampagneSchema = z.strictObject({
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'bras-de-fer': 'bras-de-fer' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),

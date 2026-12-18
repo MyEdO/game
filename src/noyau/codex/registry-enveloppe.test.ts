@@ -199,7 +199,7 @@ const CLES: Record<string, string> = {
   "crewMoraleFactors": 'd6999c398eb1da98',
   "crewMoraleBands": '97b338e5362dfa4e',
   "steamBreakdowns": '97b338e5362dfa4e',
-  "regles": 'fb9650833d1c7d2d',
+  "regles": '42c9d72bb5b0c7e0',
 };
 
 /** Union des clés PRÉSENTES par catégorie (diagnostic lisible — un item isolé qui gagne une clé que

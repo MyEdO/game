@@ -21,10 +21,10 @@ import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { jouerLeTourDeCampagne } from '../hote/tour';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { factionDeTest, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { BELLIGERANTE, factionDeTest, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
@@ -94,8 +94,11 @@ import {
   REGLAGE,
   RECRUTEURS,
   carte,
+  enVilleSur,
+  faitsDuTour,
   jeu,
   jouerLesOps,
+  ordonnerAuSiege,
   poser,
   poserSous,
   sceneDu,
@@ -128,7 +131,9 @@ const FACTIONS = [
   { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
   { type: 'factions', id: ARRIERE, label: 'L’arrière-alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: ALLIEE }, attitude: 'allie' }] },
   { type: 'factions', id: AMBIGUE, label: 'L’ambiguë', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }, { faction: { id: RIVALE }, attitude: 'allie' }] },
+  ...FACTIONS_DES_CRANS,
 ] as const;
+
 
 /** Les véhicules à passage de la fixture (MyEdO/game#5894) : le bateau fluvial, à voile (Spécialisation chaland) et à
  *  avirons, deux classes et une coque ; le coche et le carrosse, routiers au même Déplacement, le carrosse plus cher. */
@@ -181,14 +186,7 @@ function partieDuTour(graine: number = ENTREES.graine, party: Combatant[] = []) 
 }
 
 const ou = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat(), id)?.position?.lieu ?? null;
-const faitsDuTour = (o: PartieAuGroupe): FaitDuTour[] => o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
 const marche = (route: number, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${route}`, vers: { lieu: vers as never }, mode: 'pied' });
-/** Le siège de l'hôte (`net.mySeat`) joue le verbe `type` par la porte des gestes : son verbe contrôlé (`gesteDuVerbe`),
- *  son intention, son envoi (`envoyerLIntention`). */
-function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type, args, siege: etat.net.mySeat }, SANS_PISTE)));
-}
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran (`refuserGeste`), le tour et le journal
  *  inchangés ; `null` : le verbe ne refuse rien. */
 function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): string | null {
@@ -200,9 +198,6 @@ function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): st
   expect(apres.lignesAuJournal, `${type} refusé écrit au journal`).toBe(avant.lignesAuJournal);
   return apres.refus!.texte;
 }
-/** Le siège de l'hôte (`net.mySeat`) ordonne `ordre` à la compagnie `id`, par la porte des intentions d'un siège. */
-const ordonnerAuSiege = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) =>
-  o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never);
 
 describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
   it('deux tours : l’IA ordonne, ses compagnies partent et arrivent, le siège de l’hôte ordonne la compagnie non pilotée ; la ligue seule prend E sans combat au premier, le second révèle sa rencontre avec la guilde en D, que nul ne prend', () => {
@@ -1865,10 +1860,10 @@ const carteDesVivres = (): WorldMap => {
 const affame = (h: Combatant): Combatant => ({ ...h, hunger: { days: 1, tests: 0, failures: 0 } });
 /** Le membre Inconscient à 0 Blessure. LDB 18 l.15 */
 const aTerre = (h: Combatant): Combatant => ({ ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] as never });
-/** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte des vivres, rouverte, `tombe` changé par
- *  `changer` et chaque membre à `brass` sous de cuivre (`aSous`). */
-function ligueAuxVivres(lieu: string, changer: (h: Combatant) => Combatant, brass = 0): { r: PartieAuGroupe; ligue: string } {
-  const o = lancerSur(carteDesVivres());
+/** La ligue des conquérants, `debout` et `tombe`, posée à `lieu` sur la carte `vivres` (la carte des vivres), rouverte,
+ *  `tombe` changé par `changer` et chaque membre à `brass` sous de cuivre (`aSous`). */
+function ligueAuxVivres(lieu: string, changer: (h: Combatant) => Combatant, brass = 0, vivres = carteDesVivres()): { r: PartieAuGroupe; ligue: string } {
+  const o = lancerSur(vivres);
   const ligue = poserSous(o, 'Ligue', ['debout', 'tombe'], lieu, LIGUE, 'conquerants');
   return { r: rouvertAvec(o, (h) => aSous(brass)(h.id === 'tombe' ? changer(h) : h)), ligue };
 }
@@ -1964,12 +1959,14 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
-  it('sur un lieu qui ne la nourrit pas, elle marche vers le plus proche lieu à l’abri qui la nourrit, et passe le lieu plus proche que tient un hostile (MyEdO/game#6112)', () => {
-    const { r, ligue } = ligueAuxVivres(S, (h) => affame(aTerre(h)));
-    try {
-      expect(choixDeLIA(r, ligue), 'H, à 4 km, tenu par la guilde : N, à 8 km').toEqual({ ordre: versParRoute('s-n', N), motif: vise('replier', N) });
-    } finally {
-      r.partie.fermer();
+  it('sur un lieu qui ne la nourrit pas, elle marche vers le plus proche lieu à l’abri qui la nourrit, et passe le lieu plus proche que tient un hostile, en ville comme hors de la ville (MyEdO/game#6112 ; MyEdO/game#7191)', () => {
+    for (const [vivres, cas] of [[carteDesVivres(), 'hors de la ville'], [enVilleSur(carteDesVivres()), 'en ville']] as const) {
+      const { r, ligue } = ligueAuxVivres(S, (h) => affame(aTerre(h)), 0, vivres);
+      try {
+        expect(choixDeLIA(r, ligue), `${cas}, H, à 4 km, tenu par la guilde : N, à 8 km`).toEqual({ ordre: versParRoute('s-n', N), motif: vise('replier', N) });
+      } finally {
+        r.partie.fermer();
+      }
     }
   });
 
@@ -2146,6 +2143,67 @@ describe('les levées (MyEdO/game#5959)', () => {
 const inconscients = (o: PartieAuGroupe, tombes: readonly string[], jeuOuvert: JeuOuvert = JEU) => rouvertAvec(o, (h) => (tombes.includes(h.id)
   ? { ...h, wounds: { ...h.wounds, current: 0 }, conditions: [{ id: 'inconscient', value: 1 }] as never }
   : h), jeuOuvert);
+
+describe('les crans d’hostilité et la ville (DSLF 060 l.49-51 ; Lustria 18 l.11-17 ; Lustria 20 l.9 ; MyEdO/game#7191)', () => {
+  it('au lieu, la rivale ne se bat jamais ; l’hostile se bat hors de la ville, jamais en ville ; celle en guerre se bat partout', () => {
+    const rencontres = (c: WorldMap, autre: string, faction: string) => {
+      const o = lancerSur(c);
+      try {
+        const x = poser(o, 'X', 'x1', C, faction, false);
+        const y = poser(o, 'Y', 'y1', C, autre, false);
+        const rs = rencontresDuMonde(o.partie.etat());
+        return rs.length === 0 ? 'aucune' : JSON.stringify(rs) === JSON.stringify([{ lieu: { lieu: C }, camps: [[x], [y]] }]) ? 'combat' : rs;
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    const releve = [carte(), enVilleSur(carte())].map((c) => [rencontres(c, GUILDE, JALOUSE), rencontres(c, LIGUE, RIVALE), rencontres(c, GUILDE, BELLIGERANTE)]);
+    expect(releve, '[hors de la ville, en ville] × [rivale, hostile, en guerre]').toEqual([['aucune', 'combat', 'combat'], ['aucune', 'aucune', 'combat']]);
+  });
+
+  it('sur une route de la cité entre deux lieux hors de la ville, l’hostile croise sans se battre et gagne son bout ; celle en guerre s’y bat au croisement', () => {
+    const croise = (faction: string) => {
+      const o = lancerSur(enVilleSur(carteDuChemin(8), [XY]));
+      const a = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+      const b = poser(o, 'Autre', 'ob', Y, faction, false);
+      const r = avecLesMouvements(o, { ga: 4, ob: 4 });
+      try {
+        const { debut } = r.partie.etat().tourDeCampagne!;
+        expect(ordonnerAuSiege(r, a, parXY(Y)).issue).toBe('appliquee');
+        expect(ordonnerAuSiege(r, b, parXY(X)).issue).toBe('appliquee');
+        auSiege(r, 'resoudreLeTour');
+        return { rencontres: r.partie.etat().tourDeCampagne!.rencontres.map(({ fait: _f, ...x }) => x), lieux: [ou(r, a), ou(r, b)], debut, a, b };
+      } finally {
+        r.partie.fermer();
+      }
+    };
+    expect(croise(LIGUE), 'l’hostile').toMatchObject({ rencontres: [], lieux: [Y, X] });
+    const guerre = croise(BELLIGERANTE);
+    expect(guerre.rencontres, 'en guerre').toEqual([{ route: XY, minute: guerre.debut + 60, camps: [[guerre.a], [guerre.b]] }]);
+  });
+
+  it('en ville, le lieu que tient une faction hostile reste à prendre pour la conquête et la prise sans combat ; une compagnie de cette faction qui s’y tient, sans se battre, l’en garde', () => {
+    const cite = enVilleSur(carte());
+    const vise = lancerSur(cite);
+    try {
+      const conquerant = poser(vise, 'Conquérant', 'lc', D, LIGUE);
+      expect(choixDeLIA(vise, conquerant), 'D, que tient la guilde, où elle se tient').toEqual({ ordre: { verbe: 'tenir' }, motif: { but: 'conquerir', cible: { lieu: D } } });
+    } finally {
+      vise.partie.fermer();
+    }
+    const prend = lancerSur(cite);
+    try {
+      poser(prend, 'Ligue en A', 'la', A, LIGUE, false);
+      poser(prend, 'Ligue en B', 'lb', B, LIGUE, false);
+      poser(prend, 'Guilde en B', 'gb', B, GUILDE, false);
+      auSiege(prend, 'resoudreLeTour');
+      expect(prend.partie.etat().tourDeCampagne!.rencontres, 'aucune rencontre en ville').toEqual([]);
+      expect([A, B].map((lieu) => tenantDe(prend.partie.etat(), { lieu })), 'A passe à la ligue ; B, où se tient la guilde, lui reste').toEqual([{ faction: { id: LIGUE } }, { faction: { id: GUILDE } }]);
+    } finally {
+      prend.partie.fermer();
+    }
+  });
+});
 
 describe('la rencontre de lieu se dénoue (MyEdO/game#6081)', () => {
   it('une compagnie dont tous les membres sont hors de combat n’entre en aucune rencontre ; debout, elle y entre', () => {

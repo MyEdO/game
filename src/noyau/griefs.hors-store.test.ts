@@ -9,7 +9,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -21,7 +21,6 @@ import { garanti } from '../lib/garanti';
 import type { FaitDuTour } from '../engine/journal';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { draineCascade } from './cascade.testkit';
 import { compagnieParId } from './compagnies';
 import { ciblesDuGrief, dansSaPortee, griefsDuMonde } from './griefs';
 import { conditionCtxDe } from './bourseFlow';
@@ -96,13 +95,6 @@ const JEU_DE_L_OUBLI = { ...JEU, reglageDuTour: { ...REGLAGE, reponses: { [FOUIL
 function lancer(regles: Record<string, unknown> = {}, carte: WorldMap = CARTE, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
   return ouvrirLeLancement({ ...ENTREES, regles: { 'reponse-au-pillage-delai': 1, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-}
-
-/** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
-function resoudreLeTour(o: PartieAuGroupe): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
-  draineCascade(() => o.partie.etat());
 }
 
 /** Les faits du tour archivés du genre `genre`. */

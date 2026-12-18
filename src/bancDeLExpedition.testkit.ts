@@ -13,7 +13,7 @@ import type { FaitDuTour } from './engine/journal';
 import type { Combatant } from './engine/types';
 import { LIVRE_DES_FACTIONS, GUILDE } from './engine/factionsDeTest.testkit';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from './hote/partie';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from './hote/geste';
+import { auSiege } from './hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
 import { draineCascade } from './noyau/cascade.testkit';
 import type { CascadeApplier } from './noyau/cascade';
@@ -105,8 +105,7 @@ export function lancer(
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
 export function resoudreLeTour(o: PartieAuGroupe): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
+  auSiege(o, 'resoudreLeTour');
   draineCascade(() => o.partie.etat());
 }
 

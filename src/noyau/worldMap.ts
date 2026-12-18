@@ -531,6 +531,13 @@ export function trouveDans(presents: readonly string[], demandes: readonly strin
   return demandes.some((m) => trouves.has(m));
 }
 
+/** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou
+ *  l'un de ses descendants (`trouveDans`), et il en a. MyEdO/game#7191 */
+export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const milieux = milieuxDe(carte, regionDe(carte, ou));
+  return milieux.length > 0 && milieux.every((m) => trouveDans([m], ['ville'], cat));
+}
+
 /** MSRC 7 l.109-111 */
 export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale | undefined {
   if (lieu?.amarrage !== 'cale-seche') return undefined;

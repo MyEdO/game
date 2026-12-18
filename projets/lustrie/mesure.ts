@@ -9,6 +9,7 @@ import {
   compagniesQuiTiennent,
   dansLaRegion,
   effectifDeLaCompagnie,
+  enVille,
   idDeLieuSchema,
   idDeRegionSchema,
   noeudsDuLieu,
@@ -16,7 +17,7 @@ import {
   regionDe,
   toDate,
 } from '../../src/noyau';
-import type { EtatDeJeu, FaitDuTour } from '../../src/noyau';
+import type { CatalogueDeLaPartie, EtatDeJeu, FaitDuTour } from '../../src/noyau';
 import { contenu, partie } from './skeggi';
 
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
@@ -27,7 +28,8 @@ import { contenu, partie } from './skeggi';
  *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
  *  compagnie à une autre et les réponses levées pour un grief (MyEdO/game#6501) ; la part des puissances en place au
  *  dernier tour (`puissancesEnPlace`), et les objets passés d'un membre d'une compagnie à celui d'une autre qui tenait un
- *  établissement avant le tour (`ventesDuTour`, MyEdO/game#7129). */
+ *  établissement avant le tour (`ventesDuTour`, MyEdO/game#7129) ; les combats par paire de factions, en ville et hors de la
+ *  ville, et les bras de fer (`combatsEtBrasDeFer`, MyEdO/game#7191). */
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
@@ -43,6 +45,38 @@ export interface ReleveDeLaTranche {
   readonly reponsesLevees: number;
   readonly puissancesEnPlace: number;
   readonly ventesAContrepartie: number;
+  readonly combats: readonly CombatsDeLaPaire[];
+  readonly brasDeFer: number;
+}
+
+/** Les combats d'une paire de factions (`paire`, dans l'ordre alphabétique ; `—` : une compagnie sans faction) : en ville
+ *  (`enVille`) et hors de la ville. MyEdO/game#7191 */
+export interface CombatsDeLaPaire {
+  readonly paire: readonly [string, string];
+  readonly enVille: number;
+  readonly horsVille: number;
+}
+
+/** Les combats et les bras de fer lus sur l'archive des faits du tour de `s` (`EtatDeJeu.faitsDuTour`) : chaque fait
+ *  `rencontre` compte un combat pour chaque paire de factions distincte de ses deux camps, la faction de chaque compagnie
+ *  lue dans `factions` (celles qu'a connues la partie, dissoutes comprises), en ville ou hors de la ville à son lieu ou à
+ *  sa route (`enVille`) ; chaque fait `bras-de-fer` compte un bras de fer. MyEdO/game#7191 */
+export function combatsEtBrasDeFer(s: EtatDeJeu & CatalogueDeLaPartie, factions: ReadonlyMap<string, string | undefined>): Pick<ReleveDeLaTranche, 'combats' | 'brasDeFer'> {
+  const parPaire = new Map<string, { paire: readonly [string, string]; enVille: number; horsVille: number }>();
+  const faction = (id: string) => factions.get(id) ?? '—';
+  for (const { fait } of s.faitsDuTour) {
+    if (fait.genre !== 'rencontre') continue;
+    const ou = 'lieu' in fait ? { lieu: idDeLieuSchema.parse(fait.lieu.id) }
+      : { route: s.worldMap!.routes.find((r) => [r.a.id, r.b.id].sort().join() === [fait.route[0].id, fait.route[1].id].sort().join())!.id };
+    const enLaVille = enVille(s.worldMap, ou, s.catalogue);
+    const paires = new Set(fait.camps[0].flatMap((a) => fait.camps[1].map((b) => [faction(a.id), faction(b.id)].sort().join('|'))));
+    for (const cle of paires) {
+      const [x, y] = cle.split('|');
+      const c = parPaire.get(cle) ?? { paire: [x, y] as const, enVille: 0, horsVille: 0 };
+      parPaire.set(cle, enLaVille ? { ...c, enVille: c.enVille + 1 } : { ...c, horsVille: c.horsVille + 1 });
+    }
+  }
+  return { combats: [...parPaire.values()].sort((a, b) => a.paire.join().localeCompare(b.paire.join())), brasDeFer: s.faitsDuTour.filter(({ fait }) => fait.genre === 'bras-de-fer').length };
 }
 
 /** Les nœuds de la carte de `s` (`noeudsDuLieu`). */
@@ -131,6 +165,9 @@ export const BORNES = [
     libelle: 'Expéditions', borne: '3 parties et 1 rentrée au moins', part: 1,
     lecture: { valeurs: (r: ReleveDeLaTranche) => [Math.min(r.expeditionsParties / 3, r.expeditionsRentrees)], tient: (v: number) => v >= 1 },
   },
+  { libelle: 'Combats en ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.enVille, 0)], tient: () => true } },
+  { libelle: 'Combats hors ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.horsVille, 0)], tient: () => true } },
+  { libelle: 'Bras de fer', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.brasDeFer], tient: () => true } },
   { libelle: 'Durée (s)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
   { libelle: 'Sauvegarde (o)', borne: 'moins de 2 000 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 2_000_000 } },
 ];
@@ -152,6 +189,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     let pnjASkeggi = 0;
     let duree = 0;
     let ventesAContrepartie = 0;
+    const factions = new Map(debut.compagnies.map((c) => [c.id, c.faction]));
     while (compagniesActives.length < mois) {
       const avant = o.partie.etat();
       const t = performance.now();
@@ -159,6 +197,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
       duree += performance.now() - t;
       const s = o.partie.etat();
       ventesAContrepartie += ventesDuTour(avant, s);
+      for (const c of s.compagnies) factions.set(c.id, c.faction);
       const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, SKEGGI, regionDe(s.worldMap, c.position ?? undefined)));
       pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
       const m = toDate(s.gameTime, s.catalogue).mois?.index;
@@ -176,7 +215,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     const fin = o.partie.etat();
     return {
       graine, compagniesActives, orTotal, pnjASkeggi, duree: duree / 1000, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
-      ...expeditionsDe(fin.faitsDuTour),
+      ...expeditionsDe(fin.faitsDuTour), ...combatsEtBrasDeFer(fin, factions),
     };
   } finally {
     o.partie.fermer();
@@ -215,5 +254,14 @@ if (import.meta.main) {
     const lu = valeurs.length === 0 ? '—' : `${nombre(Math.min(...valeurs))} à ${nombre(Math.max(...valeurs))}`;
     console.log(`| ${libelle} | ${borne} | ${lu} | ${etat === 'non-lue' ? '—' : `${tenues}/${graines}`} | ${etat} |`);
   }
+  const parPaire = new Map<string, CombatsDeLaPaire>();
+  for (const c of releves.flatMap((r) => r.combats)) {
+    const cle = c.paire.join(' ↔ ');
+    const avant = parPaire.get(cle);
+    parPaire.set(cle, { paire: c.paire, enVille: (avant?.enVille ?? 0) + c.enVille, horsVille: (avant?.horsVille ?? 0) + c.horsVille });
+  }
+  console.log(`\n| Combats par paire de factions | En ville | Hors ville |\n|---|---|---|`);
+  for (const [cle, c] of [...parPaire].sort(([a], [b]) => a.localeCompare(b))) console.log(`| ${cle} | ${c.enVille} | ${c.horsVille} |`);
+  console.log(`\nBras de fer : ${releves.reduce((n, r) => n + r.brasDeFer, 0)} sur ${graines} graines`);
   if (jugement.some((l) => l.etat !== 'tenue')) process.exitCode = 1;
 }
