@@ -797,6 +797,32 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: null, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, la rencontre reste sans issue.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route: [route[1], { id: 'k', nom: 'Kemperbad' }], vainqueurs: camps[0], origine: 0 }))).toBe('Sur la route d’Onling à Kemperbad, Les Loups l’emporte.');
   });
+
+  it('le bras de fer accorde ses verbes au nombre de compagnies de chaque camp, le perdant cède la place (MyEdO/game#7191)', () => {
+    const lieu = { id: 'k', nom: 'Kemperbad' };
+    const loups = [{ id: 'l', nom: 'Les Loups' }, { id: 'r', nom: 'Les Renards' }];
+    const ours = [{ id: 'u', nom: 'Les Ours' }];
+    const brasDeFer = (camps: readonly [typeof loups, typeof ours], vainqueurs: typeof loups | null) =>
+      redigerLEntree(tour({ numero: 1, genre: 'bras-de-fer', lieu, camps, dr: [2, -1], vainqueurs }));
+    expect(brasDeFer([loups, ours], loups)).toBe('À Kemperbad, Les Loups, Les Renards toisent Les Ours (DR 2 contre DR -1) : Les Ours cède la place.');
+    expect(brasDeFer([loups, ours], ours)).toBe('À Kemperbad, Les Loups, Les Renards toisent Les Ours (DR 2 contre DR -1) : Les Loups, Les Renards cèdent la place.');
+    expect(brasDeFer([ours, loups], ours)).toBe('À Kemperbad, Les Ours toise Les Loups, Les Renards (DR 2 contre DR -1) : Les Loups, Les Renards cèdent la place.');
+    expect(brasDeFer([loups, ours], null)).toBe('À Kemperbad, Les Loups, Les Renards toisent Les Ours (DR 2 contre DR -1) : aucun ne cède.');
+  });
+
+  it('la rencontre et sa victoire accordent leur verbe au nombre de compagnies du camp sujet, au lieu comme en route (MyEdO/game#7191)', () => {
+    const lieu = { id: 'k', nom: 'Kemperbad' };
+    const route = [{ id: 'a', nom: 'Altdorf' }, { id: 'o', nom: 'Onling' }] as const;
+    const loups = [{ id: 'l', nom: 'Les Loups' }, { id: 'r', nom: 'Les Renards' }];
+    const ours = [{ id: 'u', nom: 'Les Ours' }];
+    const minute = 2 * 1440 + 300;
+    const le = `le ${jourImperial(toDate(minute))}`;
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, Les Loups, Les Renards rencontrent Les Ours.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, Les Ours rencontre Les Loups, Les Renards.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, Les Loups, Les Renards rencontrent Les Ours.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, Les Loups, Les Renards l’emportent.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, Les Loups, Les Renards l’emportent.');
+  });
 });
 
 describe('le journal rédige l’entrée dans une Psychologie (#5876)', () => {

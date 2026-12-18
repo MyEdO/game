@@ -10,7 +10,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -22,9 +22,27 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
-import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
+import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
-import { A, B, BATAILLE_DE_FIXTURE, C, D, ENTREES, LIEUX, REGLAGE, carte, enVilleSur, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import type { OrdreDeCampagne } from './tourDeCampagne';
+import {
+  A,
+  B,
+  BATAILLE_DE_FIXTURE,
+  C,
+  D,
+  ENTREES,
+  LIEUX,
+  REGLAGE,
+  carte,
+  enVilleSur,
+  faitsDuTour,
+  jeu,
+  jouerLesOps,
+  ordonnerAuSiege,
+  poserSous,
+  sceneDu,
+} from './tourDeCampagne.testkit';
 
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
 const JOUEES = jeu(REGLAGE);
@@ -58,15 +76,9 @@ function partie(carteDuTour: WorldMap, des: DesDuBrasDeFer, options: { jeuOuvert
   return { o, jets, fermer: () => { poserLeModulateurDesJets(precedent); o.partie.fermer(); } };
 }
 
-/** Le siège de l'hôte joue le verbe `type` par la porte des gestes. */
-function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type, args, siege: etat.net.mySeat }, SANS_PISTE)));
-}
-const ordonner = (o: PartieAuGroupe, id: string, ordre: unknown) => expect(o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never).issue).toBe('appliquee');
-const vers = (de: (typeof LIEUX)[number], a: (typeof LIEUX)[number]) => ({ verbe: 'deplacer', route: `route-${Math.min(LIEUX.indexOf(de), LIEUX.indexOf(a))}`, vers: { lieu: a }, mode: 'pied' });
-const faitsDuTour = (journal: readonly EntreeDuJournal[]): FaitDuTour[] => journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
-const genre = <G extends FaitDuTour['genre']>(o: PartieAuGroupe, g: G) => faitsDuTour(o.partie.etat().journal).filter((f): f is Extract<FaitDuTour, { genre: G }> => f.genre === g);
+const ordonner = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) => expect(ordonnerAuSiege(o, id, ordre).issue).toBe('appliquee');
+const vers = (de: (typeof LIEUX)[number], a: (typeof LIEUX)[number]): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${Math.min(LIEUX.indexOf(de), LIEUX.indexOf(a))}`, vers: { lieu: a }, mode: 'pied' });
+const genre = <G extends FaitDuTour['genre']>(o: PartieAuGroupe, g: G) => faitsDuTour(o).filter((f): f is Extract<FaitDuTour, { genre: G }> => f.genre === g);
 const vaincue = (o: PartieAuGroupe, id: string) => o.partie.etat().compagnies.find((c) => c.id === id)?.vaincue ?? false;
 const morts = (o: PartieAuGroupe, ids: readonly string[]) => ids.flatMap((id) => effectifDeLaCompagnie(o.partie.etat(), id).filter((h) => h.dead).map((h) => h.id));
 
@@ -94,7 +106,7 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       expect(genre(o, 'rencontre'), 'aucune rencontre au journal').toEqual([]);
       const [fait] = genre(o, 'bras-de-fer');
       expect(fait, 'le bras de fer, l’arrivante au premier camp, vainqueure').toMatchObject({ numero: 1, lieu: { id: D }, camps: [[{ id: arrive }], [{ id: tient }]], vainqueurs: [{ id: arrive }] });
-      const rangs = faitsDuTour(etat.journal).map((f) => f.genre);
+      const rangs = faitsDuTour(o).map((f) => f.genre);
       expect(rangs.indexOf('bras-de-fer'), 'le bras de fer avant la clôture').toBeLessThan(rangs.indexOf('cloture'));
       expect([vaincue(o, tient), vaincue(o, arrive)], 'la tenante vaincue, l’arrivante non').toEqual([true, false]);
       expect(morts(o, [tient, arrive]), 'aucun mort').toEqual([]);
@@ -181,6 +193,32 @@ describe('le bras de fer en ville (DSLF 060 l.49 ; LDB 09 l.273 ; MyEdO/game#719
       draineCascade(() => o.partie.etat());
       expect(genre(o, 'bras-de-fer'), 'le groupe initie et l’emporte').toMatchObject([{ lieu: { id: B }, camps: [[{ id: groupe }], [{ id: g }]], vainqueurs: [{ id: groupe }] }]);
       expect([vaincue(o, g), o.partie.etat().tourDeCampagne!.numero], 'la guilde vaincue, le tour clos').toEqual([true, 2]);
+    } finally {
+      fermer();
+    }
+  });
+
+  it('le combat résumé d’un autre lieu réglé, le bras de fer du groupe surfacé attend encore son Test : la clôture du tour suit son issue', () => {
+    const { o, fermer } = partie(enVilleSur(carte()), { intimidation: 5, calme: 95 }, { jeuOuvert: RESUMEES, party: [heros('meneur', 40, [])] });
+    try {
+      const sous = o.partie.etat().catalogue;
+      const groupe = o.partie.etat().compagnieDuGroupe;
+      jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
+      const gB = poserSous(o, 'GuildeB', ['gb'], B, GUILDE, undefined, sous);
+      const gD = poserSous(o, 'GuildeD', ['gd'], D, GUILDE, undefined, sous);
+      const bel = poserSous(o, 'Belligérante', ['b1', 'b2'], C, BELLIGERANTE, undefined, sous);
+      ordonner(o, gB, { verbe: 'tenir' });
+      ordonner(o, gD, { verbe: 'tenir' });
+      ordonner(o, groupe, vers(A, B));
+      ordonner(o, bel, vers(C, D));
+      o.partie.etat().ouvrirLeLieu();
+      auSiege(o, 'resoudreLeTour');
+      expect(o.partie.etat().pendingCascade?.participants.map((x) => x.actorId), 'le meneur jette l’Intimidation, la guilde de B le Calme').toEqual(['meneur', 'gb']);
+      expect([o.partie.etat().tourDeCampagne!.numero, genre(o, 'cloture')], 'le tour attend').toEqual([1, []]);
+      draineCascade(() => o.partie.etat());
+      const rangs = faitsDuTour(o).map((f) => f.genre);
+      expect(rangs.includes('bras-de-fer') && rangs.indexOf('bras-de-fer') < rangs.indexOf('cloture'), 'le bras de fer avant la clôture').toBe(true);
+      expect(o.partie.etat().tourDeCampagne!.numero, 'le tour clos').toBe(2);
     } finally {
       fermer();
     }

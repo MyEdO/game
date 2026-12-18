@@ -21,7 +21,7 @@ import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
 import { jouerLeTourDeCampagne } from '../hote/tour';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { BELLIGERANTE, factionDeTest, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -95,8 +95,10 @@ import {
   RECRUTEURS,
   carte,
   enVilleSur,
+  faitsDuTour,
   jeu,
   jouerLesOps,
+  ordonnerAuSiege,
   poser,
   poserSous,
   sceneDu,
@@ -184,14 +186,7 @@ function partieDuTour(graine: number = ENTREES.graine, party: Combatant[] = []) 
 }
 
 const ou = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat(), id)?.position?.lieu ?? null;
-const faitsDuTour = (o: PartieAuGroupe): FaitDuTour[] => o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
 const marche = (route: number, vers: string): OrdreDeCampagne => ({ verbe: 'deplacer', route: `route-${route}`, vers: { lieu: vers as never }, mode: 'pied' });
-/** Le siège de l'hôte (`net.mySeat`) joue le verbe `type` par la porte des gestes : son verbe contrôlé (`gesteDuVerbe`),
- *  son intention, son envoi (`envoyerLIntention`). */
-function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type, args, siege: etat.net.mySeat }, SANS_PISTE)));
-}
 /** Le refus que le siège de l'hôte reçoit du verbe `type`, dit à l'écran (`refuserGeste`), le tour et le journal
  *  inchangés ; `null` : le verbe ne refuse rien. */
 function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): string | null {
@@ -203,9 +198,6 @@ function refusAuSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): st
   expect(apres.lignesAuJournal, `${type} refusé écrit au journal`).toBe(avant.lignesAuJournal);
   return apres.refus!.texte;
 }
-/** Le siège de l'hôte (`net.mySeat`) ordonne `ordre` à la compagnie `id`, par la porte des intentions d'un siège. */
-const ordonnerAuSiege = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) =>
-  o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never);
 
 describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
   it('deux tours : l’IA ordonne, ses compagnies partent et arrivent, le siège de l’hôte ordonne la compagnie non pilotée ; la ligue seule prend E sans combat au premier, le second révèle sa rencontre avec la guilde en D, que nul ne prend', () => {

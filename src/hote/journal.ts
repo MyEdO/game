@@ -278,6 +278,7 @@ function texteDuGrappin(f: FaitDuGrappin): string {
 /** La phrase d'un fait du tour de campagne. MyEdO/game#5753 */
 function texteDuTour(f: FaitDuTour): string {
   const noms = (camp: readonly { nom: string }[]) => camp.map((c) => c.nom).join(', ');
+  const nt = (camp: readonly unknown[]) => (camp.length > 1 ? 'nt' : '');
   switch (f.genre) {
     case 'ordre':
       if (f.travail) return t('tour.journal.travaille', { numero: f.numero, compagnie: f.compagnie.nom });
@@ -289,13 +290,13 @@ function texteDuTour(f: FaitDuTour): string {
     }
     case 'arrivee': return t('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
-      const camps = { camp: noms(f.camps[0]), adverse: noms(f.camps[1]) };
+      const camps = { camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]) };
       if ('lieu' in f) return t('tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
       const date = jourImperial(toDate(f.minute));
       return t('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, le: elision('le', date), date, ...camps });
     }
     case 'issue': {
-      const camp = f.vainqueurs && { camp: noms(f.vainqueurs) };
+      const camp = f.vainqueurs && { camp: noms(f.vainqueurs), nt: nt(f.vainqueurs) };
       const issue = (): string => {
         if ('lieu' in f) return camp ? t('tour.journal.victoire', { lieu: f.lieu.nom, ...camp }) : t('tour.journal.impasse', { lieu: f.lieu.nom });
         const route = { de: deElide(f.route[0].nom), a: f.route[1].nom };
@@ -324,9 +325,10 @@ function texteDuTour(f: FaitDuTour): string {
     case 'grief-deplace': return t('tour.journal.griefDeplace', { objet: f.objet.nom, de: f.de.nom, a: f.a.nom });
     case 'grief-eteint': return t('tour.journal.griefEteint', { objet: f.objet.nom, compagnie: f.compagnie.nom });
     case 'bras-de-fer': {
-      const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };
+      const sujet = { lieu: f.lieu.nom, camp: noms(f.camps[0]), nt: nt(f.camps[0]), adverse: noms(f.camps[1]), dr: f.dr[0], drAdverse: f.dr[1] };
       if (!f.vainqueurs) return t('tour.journal.brasDeFerNul', sujet);
-      return f.vainqueurs[0].id === f.camps[0][0].id ? t('tour.journal.brasDeFer', sujet) : t('tour.journal.brasDeFerRepousse', sujet);
+      const perdant = f.vainqueurs[0].id === f.camps[0][0].id ? f.camps[1] : f.camps[0];
+      return t('tour.journal.brasDeFer', { ...sujet, perdant: noms(perdant), ntDuPerdant: nt(perdant) });
     }
     case 'contrat-offert': return t('tour.journal.contratOffert', { contrat: f.contrat.nom, etablissement: f.etablissement.nom, lieu: f.lieu.nom });
     case 'oubli': {

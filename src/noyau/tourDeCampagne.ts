@@ -28,7 +28,7 @@ import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
-import { attitudeSchema } from '../data/schemas/grammaire/faction';
+import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
 import { activityById } from '../engine/activities';
 import {
   ciblesDuGrief,
@@ -770,7 +770,7 @@ function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLi
   const battent = seBattent(s);
   const { numero } = s.tourDeCampagne!;
   const arrivees = s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'arrivee' && fait.numero === numero ? [fait] : []));
-  const crans: readonly string[] = ['rival', 'hostile'];
+  const crans: readonly Attitude[] = ['rival', 'hostile'];
   return (s.worldMap?.places ?? []).flatMap((p) => {
     if (!enVille(s.worldMap, { lieu: p.id }, cat)) return [];
     const opposees = (a: Compagnie, b: Compagnie): boolean =>

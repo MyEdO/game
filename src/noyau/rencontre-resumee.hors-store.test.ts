@@ -9,7 +9,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../hote/partie';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { redigerLEntree } from '../hote/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -24,9 +24,23 @@ import { draineCascade } from './cascade.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
 import { t } from '../i18n';
-import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
-import { A, B, BATAILLE_DE_FIXTURE, E, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
+import {
+  A,
+  B,
+  BATAILLE_DE_FIXTURE,
+  E,
+  ENTREES,
+  LIEUX,
+  REGLAGE,
+  carte,
+  faitsDuTour,
+  jeu,
+  jouerLesOps,
+  ordonnerAuSiege,
+  poserSous,
+  sceneDu,
+} from './tourDeCampagne.testkit';
 
 const REGLE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const;
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
@@ -62,14 +76,7 @@ function partie(jeuOuvert: JeuOuvert, cadence: 'auto' | 'manuel' = 'auto', party
   return { o, jets, modules, fermer: () => { poserLObservateurDesJets(precedent); poserLeModulateurDesJets(moduleur); o.partie.fermer(); } };
 }
 
-/** Le siège de l'hôte joue le verbe `type` par la porte des gestes. */
-function auSiege(o: PartieAuGroupe, type: string, args: unknown[] = []): void {
-  const etat = o.partie.etat();
-  envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type, args, siege: etat.net.mySeat }, SANS_PISTE)));
-}
-const ordonner = (o: PartieAuGroupe, id: string, ordre: unknown) => o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never);
-const faitsDuTour = (journal: readonly EntreeDuJournal[]): FaitDuTour[] => journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
-const issues = (o: PartieAuGroupe) => faitsDuTour(o.partie.etat().journal).filter((f) => f.genre === 'issue');
+const issues = (o: PartieAuGroupe) => faitsDuTour(o).filter((f) => f.genre === 'issue');
 
 /** Les membres de la compagnie `id` frappés par l'escarmouche : morts, ou sauvés par le Destin, qu'ils ont dépensé. */
 function frappes(o: PartieAuGroupe, id: string, destinAvant: ReadonlyMap<string, number>): string[] {
@@ -90,7 +97,7 @@ const restante = (soi: JetDePuissance, autre: JetDePuissance): number => clampMi
 function deuxCampsAuLieu(o: PartieAuGroupe, lieu = LIEUX[3], prefixe = '') {
   const g = poserSous(o, `Guilde${prefixe}`, ['g1', 'g2', 'g3'].map((m) => `${m}${prefixe}`), lieu, GUILDE, undefined);
   const l = poserSous(o, `Ligue${prefixe}`, ['l1', 'l2', 'l3'].map((m) => `${m}${prefixe}`), lieu, LIGUE, undefined);
-  for (const id of [g, l]) expect(ordonner(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
+  for (const id of [g, l]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
   return { g, l };
 }
 
@@ -121,7 +128,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const vaincu = issue && (issue === 'Ligue' ? g : l);
       if (vaincu) expect(compagnie(vaincu)?.vaincue ?? 'dissoute', 'le vaincu, vaincu au lieu, ou dissous sans vivant').toSatisfy((v: unknown) => v === true || v === 'dissoute');
       const libelle = t('tour.journal.issueParLaRegle', {
-        issue: issue ? t('tour.journal.victoire', { lieu: 'Lieu 3', camp: issue }) : t('tour.journal.impasse', { lieu: 'Lieu 3' }),
+        issue: issue ? t('tour.journal.victoire', { lieu: 'Lieu 3', camp: issue, nt: '' }) : t('tour.journal.impasse', { lieu: 'Lieu 3' }),
         regle: entreeDe('regles', REGLE.id, etat.catalogue)!.label,
       });
       const lue = lireSave(JSON.stringify(snapshotSave(etat, '2026-12-16T00:00:00.000Z')), null);
@@ -153,7 +160,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
     try {
       const g = poserSous(o, 'Guilde', ['g1', 'g2'], LIEUX[3], GUILDE, undefined);
       const l = poserSous(o, 'Ligue', ['l1'], LIEUX[3], LIGUE, undefined);
-      for (const id of [g, l]) expect(ordonner(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
+      for (const id of [g, l]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
       auSiege(o, 'resoudreLeTour');
       expect(o.partie.etat().pendingCascade, 'aucune fenêtre').toBeNull();
       expect(jets, 'aucun dé').toEqual([]);
@@ -170,7 +177,7 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
       const groupe = o.partie.etat().compagnieDuGroupe;
       jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
       const g = poserSous(o, 'Guilde', ['g1'], A, GUILDE, undefined);
-      for (const id of [groupe, g]) expect(ordonner(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
+      for (const id of [groupe, g]) expect(ordonnerAuSiege(o, id, { verbe: 'tenir' }).issue).toBe('appliquee');
       o.partie.etat().ouvrirLeLieu();
       auSiege(o, 'resoudreLeTour');
       expect(o.partie.etat().tourDeCampagne!.rencontres, 'la rencontre du groupe attend son combat').toMatchObject([{ lieu: { lieu: A } }]);
@@ -185,8 +192,8 @@ describe('la rencontre résumée (MyEdO/game#7010, ADE II 08 l.120-124)', () => 
     try {
       const g = poserSous(o, 'Guilde', ['g1', 'g2', 'g3'], A, GUILDE, undefined);
       const l = poserSous(o, 'Ligue', ['l1', 'l2', 'l3'], B, LIGUE, undefined);
-      expect(ordonner(o, g, { verbe: 'deplacer', route: 'route-0', vers: { lieu: B }, mode: 'pied' }).issue).toBe('appliquee');
-      expect(ordonner(o, l, { verbe: 'deplacer', route: 'route-0', vers: { lieu: A }, mode: 'pied' }).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(o, g, { verbe: 'deplacer', route: 'route-0', vers: { lieu: B }, mode: 'pied' }).issue).toBe('appliquee');
+      expect(ordonnerAuSiege(o, l, { verbe: 'deplacer', route: 'route-0', vers: { lieu: A }, mode: 'pied' }).issue).toBe('appliquee');
       auSiege(o, 'resoudreLeTour');
       draineCascade(() => o.partie.etat());
       expect(jets.slice(0, 2).map((j) => j.cible), 'le Round de la rencontre en chemin, force égale').toEqual([50, 50]);

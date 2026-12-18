@@ -12,10 +12,11 @@ import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../engine/ops';
+import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { ReglageDuTour } from './tourDeCampagne';
+import type { OrdreDeCampagne, ReglageDuTour } from './tourDeCampagne';
 import type { Partie } from './partie';
 
 export const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
@@ -81,6 +82,11 @@ export const enVilleSur = (c: WorldMap, ids?: readonly string[]): WorldMap => {
 };
 
 /** Joue les ops du monde `ops` par un Flow de la scène courante. */
+/** Les faits du tour au journal de la partie. */
+export const faitsDuTour = (o: { partie: Partie }): FaitDuTour[] => o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
+/** Le siège de l'hôte (`net.mySeat`) donne l'ordre `ordre` à la compagnie `id`. */
+export const ordonnerAuSiege = (o: { partie: Partie }, id: string, ordre: OrdreDeCampagne) =>
+  o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never);
 export const jouerLesOps = (o: { partie: Partie }, ...ops: GameOp[]) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });
 
 /** Crée la compagnie `label` (pilotée sous les conquérants si `pilotee`), y recrute `membre`, la pose à `lieu` et la
