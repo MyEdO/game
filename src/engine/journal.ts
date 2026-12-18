@@ -185,7 +185,8 @@ export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
  *  rendu à une compagnie de sa puissance lésée. MyEdO/game#6501. Le contrat (`contrat`, l'offre) que l'établissement
  *  `etablissement` du lieu `lieu` ouvre au groupe. MyEdO/game#7018. L'oubli d'une compagnie de l'IA qui ne tient plus rien,
  *  ses membres vivants au moment du fait (`membres`) et où elle se tenait (`OuDuFait`, absent hors de la carte).
- *  MyEdO/game#7022 */
+ *  MyEdO/game#7022. Le bras de fer au lieu `lieu` entre deux camps (`camps`, l'initiateur au premier), le DR du Test de
+ *  chacun (`dr`, dans leur ordre) et le camp qui l'emporte (`vainqueurs`, `null` : aucun ne cède). MyEdO/game#7191 */
 export type FaitDuTour = { numero: number } & (
   | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
@@ -205,6 +206,7 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'grief-deplace'; objet: Designe; de: Designe; a: Designe }
   | { genre: 'grief-eteint'; objet: Designe; compagnie: Designe }
   | { genre: 'contrat-offert'; contrat: Designe; etablissement: Designe; lieu: Designe }
+  | { genre: 'bras-de-fer'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]]; dr: readonly [number, number]; vainqueurs: readonly Designe[] | null }
   | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
   | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
 );

@@ -27,7 +27,8 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { ProfilsDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
-import { attitudeEnvers, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
+import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
+import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
 import { activityById } from '../engine/activities';
 import {
   ciblesDuGrief,
@@ -67,6 +68,8 @@ import {
   type MapRoute,
   designeLeLieu,
   lieuDuGroupe,
+  enVille,
+  type OuSurLaCarte,
 } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
@@ -95,7 +98,7 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_RENDUE, nePeutPasDifferer } from './combatEffects';
-import { jouerPourLIA } from './cascade';
+import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
 import { creerLaCompagnie, etapesEnCours, poserLOffrande } from './partyFlow';
@@ -108,6 +111,8 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { listeEt, t } from '../i18n';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG } from '../engine/dice';
+import { estJete, hydrateTR, resolveOpposed } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type BattleOutcome } from '../engine/massBattle';
@@ -318,28 +323,27 @@ const aSaPlaceAuLieu = (s: Jeu, c: Compagnie, lieu: IdDeLieu): boolean =>
 const preneusesAuLieu = (s: Jeu, lieu: IdDeLieu): Compagnie[] =>
   s.compagnies.filter((c) => c.position?.lieu === lieu && enLice(s, c) && c.pilotage?.expedition?.site !== lieu);
 
-/** Le lieu `lieu` est-il hostile à la faction `faction` : tenu par une faction qui lui est hostile (`tenantDe`,
- *  `factionsHostiles`), ou une compagnie s'y tient à qui elle réclame un objet (`reclame`). Seule lecture de l'hostilité
- *  d'un lieu, avec `hostilite` pour deux compagnies ; la place d'une compagnie est `estUnePlaceDeLaCompagnie`. PUR.
- *  MyEdO/game#6501 ; MyEdO/game#7129 */
+/** Le lieu `lieu` est-il hostile à la faction `faction` : tenu par une faction qui lui est ennemie (`tenantDe`,
+ *  `ennemis`), ou une compagnie s'y tient à qui elle réclame un objet (`reclame`). Seule lecture de l'hostilité d'un
+ *  lieu, avec `seBattent` pour deux parties ; la place d'une compagnie est `estUnePlaceDeLaCompagnie`. PUR.
+ *  MyEdO/game#6501 ; MyEdO/game#7129 ; MyEdO/game#7191 */
 function hostileAuLieu(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>, lieu: IdDeLieu): boolean {
   const tenant = tenantDe(s, { lieu });
   const reclamee = reclame(s);
-  return (tenant !== null && 'faction' in tenant && factionsHostiles({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id))
+  return (tenant !== null && 'faction' in tenant && ennemis({ attitudes: s.attitudes, cat: catalogueDu(s) }, faction, tenant.faction.id))
     || s.compagnies.some((c) => c.position?.lieu === lieu && reclamee(faction, c.id));
 }
 
 /** Le lieu `lieu` est-il à prendre pour la faction `faction` : sans tenant (`tenantDe`), ou hostile à elle
- *  (`hostileAuLieu`), et aucune compagnie d'une autre faction qui ne lui est pas hostile (`factionsHostiles`) et à qui
- *  elle ne réclame rien (`reclame`) ne s'y tient pour le prendre (`preneusesAuLieu`) ; sans faction, tout lieu l'est. Lu
- *  par le but `conquerir` (`CANDIDATS`) et la prise sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958,
- *  MyEdO/game#7014, MyEdO/game#6501 */
+ *  (`hostileAuLieu`), et aucune compagnie d'une autre faction avec qui elle ne se bat pas à ce lieu (`seBattent`) ne
+ *  s'y tient pour le prendre (`preneusesAuLieu`) ; sans faction, tout lieu l'est. Lu par le but `conquerir`
+ *  (`CANDIDATS`) et la prise sans combat (`prendreLesLieuxSansCombat`). MyEdO/game#5958, MyEdO/game#7014,
+ *  MyEdO/game#6501, MyEdO/game#7191 */
 function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined, lieu: IdDeLieu): boolean {
   if (faction === undefined) return true;
-  const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
-  const reclamee = reclame(s);
+  const battent = seBattent(s);
   return (tenantDe(s, { lieu }) === null || hostileAuLieu(s, faction, lieu))
-    && preneusesAuLieu(s, lieu).every((c) => c.faction === undefined || c.faction === faction || factionsHostiles(monde, faction, c.faction) || reclamee(faction, c.id));
+    && preneusesAuLieu(s, lieu).every((c) => c.faction === undefined || c.faction === faction || battent({ faction }, c, { lieu }));
 }
 
 /** Le refus de la marche de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure
@@ -481,27 +485,30 @@ export const gesteDeResoudreLeTour = (s: Jeu): GesteFermable =>
   ({ geste: { verbe: 'resoudreLeTour', args: [] }, refus: refusDeResoudreLeTour(s) });
 
 /** La force hostile de chaque lieu pour la compagnie `c` : les membres debout (`membresDebout`) des compagnies en lice
- *  (`enLice`) qui lui sont hostiles (`hostilite`) et se trouvent à ce lieu, ou y marchent (le bout de la route de leur
- *  trajet, `TrajetDuTour.vers`). Un lieu absent n'en a aucune. À un lieu qui en a une s'ajoutent les membres debout des
- *  compagnies en lice qui s'y trouvent ou y marchent, non hostiles à `c`, et qui se rallient (`seRallie`) aux compagnies
- *  hostiles du lieu contre `c`. PUR. MyEdO/game#5956 ; MyEdO/game#7129 */
+ *  (`enLice`) qui se trouvent à ce lieu, ou y marchent (le bout de la route de leur trajet, `TrajetDuTour.vers`), et qui
+ *  s'y battent avec elle (`seBattent`). Un lieu absent n'en a aucune. À un lieu qui en a une s'ajoutent les membres
+ *  debout des compagnies en lice qui s'y trouvent ou y marchent, qui ne s'y battent pas avec `c`, et qui se rallient
+ *  (`seRallie`) aux compagnies hostiles du lieu contre `c`. PUR. MyEdO/game#5956 ; MyEdO/game#7129 ; MyEdO/game#7191 */
 function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
-  const hostiles = hostilite(s);
-  const rallie = seRallie(s, hostiles);
+  const battent = seBattent(s);
   const { trajets } = s.tourDeCampagne!;
   const lieux = (x: Compagnie) => new Set([x.position?.lieu, trajets[x.id]?.vers.lieu].filter((l): l is IdDeLieu => l !== undefined));
   const enJeu = s.compagnies.filter((x) => x.id !== c.id && enLice(s, x));
   const forces = new Map<IdDeLieu, number>();
   const adverses = new Map<IdDeLieu, Compagnie[]>();
-  for (const h of enJeu.filter((x) => hostiles(c, x))) {
+  for (const h of enJeu) {
     const debout = membresDebout(s, h.id).length;
     for (const l of lieux(h)) {
+      if (!battent(c, h, { lieu: l })) continue;
       forces.set(l, (forces.get(l) ?? 0) + debout);
       adverses.set(l, [...adverses.get(l) ?? [], h]);
     }
   }
-  for (const a of enJeu.filter((x) => !hostiles(c, x))) {
-    for (const l of lieux(a)) if (adverses.has(l) && rallie(a, adverses.get(l)!, [c])) forces.set(l, forces.get(l)! + membresDebout(s, a.id).length);
+  for (const a of enJeu) {
+    for (const l of lieux(a)) {
+      const auLieu = (x: Compagnie, y: Compagnie) => battent(x, y, { lieu: l });
+      if (adverses.has(l) && !auLieu(c, a) && seRallie(s, auLieu)(a, adverses.get(l)!, [c])) forces.set(l, forces.get(l)! + membresDebout(s, a.id).length);
+    }
   }
   return forces;
 }
@@ -684,38 +691,47 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
 
 const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
 
-/** Les factions `a` et `b` sont-elles hostiles dans le monde `monde` : `hostile` dans un sens ou l'autre
- *  (`attitudeEnvers`). PUR. MyEdO/game#5958 */
-const factionsHostiles = (monde: Parameters<typeof attitudeEnvers>[0], a: Id<'faction'>, b: Id<'faction'>): boolean =>
-  attitudeEnvers(monde, a, b) === 'hostile' || attitudeEnvers(monde, b, a) === 'hostile';
+/** Les factions `a` et `b` sont-elles ennemies dans le monde `monde`, quel que soit l'endroit : leur cran (`cranEntre`)
+ *  est `hostile` ou plus grave. Lu pour le tenant d'un lieu (`hostileAuLieu`). PUR. MyEdO/game#5958 ; MyEdO/game#7191 */
+const ennemis = (monde: Parameters<typeof cranEntre>[0], a: Id<'faction'>, b: Id<'faction'>): boolean =>
+  attitudeSchema.options.indexOf(cranEntre(monde, a, b)) >= attitudeSchema.options.indexOf('hostile');
 
-/** Les compagnies `a` et `b` sont-elles hostiles dans le monde `s` : leurs factions le sont (`factionsHostiles`), ou la
- *  faction de l'une réclame un objet à l'autre (`reclame`), même sans faction ; sinon neutre. PUR. MyEdO/game#6501 */
-function hostilite(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie, b: Compagnie) => boolean {
-  const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
+/** Les parties `a` et `b` (une compagnie, ou la seule faction d'une compagnie à venir) se battent-elles à l'endroit `ou`
+ *  du monde `s` : la faction de l'une réclame un objet à l'autre (`reclame`), même sans faction ; ou leur cran
+ *  (`cranEntre`) est `guerre`, ou `hostile` hors de la ville (`enVille`). Lu par les rencontres, les forces hostiles, le
+ *  ralliement et la levée. Valeur maison. PUR. DSLF 060 l.49-51 ; Lustria 18 l.11-17 ; Lustria 20 l.9 ;
+ *  MyEdO/game#6501 ; MyEdO/game#7191 */
+function seBattent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Pick<Compagnie, 'faction'> & Partial<Pick<Compagnie, 'id'>>, b: Pick<Compagnie, 'faction'> & Partial<Pick<Compagnie, 'id'>>, ou: OuSurLaCarte) => boolean {
+  const cat = catalogueDu(s);
+  const monde = { attitudes: s.attitudes, cat };
   const reclamee = reclame(s);
-  return (a, b) => (a.faction !== undefined && b.faction !== undefined && factionsHostiles(monde, a.faction, b.faction))
-    || (a.faction !== undefined && reclamee(a.faction, b.id)) || (b.faction !== undefined && reclamee(b.faction, a.id));
+  const reclameA = (x: Pick<Compagnie, 'faction'>, y: Partial<Pick<Compagnie, 'id'>>) => x.faction !== undefined && y.id !== undefined && reclamee(x.faction, y.id);
+  return (a, b, ou) => {
+    if (reclameA(a, b) || reclameA(b, a)) return true;
+    if (a.faction === undefined || b.faction === undefined) return false;
+    const cran = cranEntre(monde, a.faction, b.faction);
+    return cran === 'guerre' || (cran === 'hostile' && !enVille(s.worldMap, ou, cat));
+  };
 }
 
-/** Les deux camps des compagnies `presentes`, dans leur ordre, parmi celles qui en ont une hostile (`hostiles`) : au
- *  premier, la première et chaque suivante hostile à aucune du premier ; au second, chaque suivante hostile à toutes
- *  celles du premier et à aucune du second ; celle que ni l'un ni l'autre n'admet attend une rencontre suivante (N camps,
+/** Les deux camps des compagnies `presentes`, dans leur ordre, parmi celles qui se battent avec une autre (`battent`,
+ *  `seBattent` lié à l'endroit) : au premier, la première et chaque suivante qui ne se bat avec aucune du premier ; au
+ *  second, chaque suivante qui se bat avec toutes celles du premier et avec aucune du second ; celle que ni l'un ni l'autre n'admet attend une rencontre suivante (N camps,
  *  MyEdO/game#5210). Une compagnie tenue par un siège (`estTenueParUnSiege`) passe avant les autres et n'entre qu'au
  *  premier (MyEdO/game#5221, plan du lot B § « Choix de G2 »). `null` quand le second est vide. Partage d'un lieu et
  *  d'une route. Puis chaque présente restée hors des deux camps entre à la fin de celui qui la rallie (`seRallie`) contre
- *  l'autre, l'un et l'autre tels que les a formés le partage. PUR. MyEdO/game#6081 ; MyEdO/game#7129 */
-function campsDe(s: Jeu, presentes: readonly Compagnie[], hostiles: (a: Compagnie, b: Compagnie) => boolean): Extract<RencontreDuTour, { camps: unknown }>['camps'] | null {
-  const combattantes = presentes.filter((c) => presentes.some((d) => hostiles(c, d)));
+ *  l'autre, l'un et l'autre tels que les a formés le partage. PUR. MyEdO/game#6081 ; MyEdO/game#7129 ; MyEdO/game#7191 */
+function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): Extract<RencontreDuTour, { camps: unknown }>['camps'] | null {
+  const combattantes = presentes.filter((c) => presentes.some((d) => battent(c, d)));
   const tenue = (c: Compagnie): boolean => estTenueParUnSiege(s, c.id);
   const premier: Compagnie[] = [];
   const second: Compagnie[] = [];
   for (const c of [...combattantes.filter(tenue), ...combattantes.filter((d) => !tenue(d))]) {
-    if (!premier.some((d) => hostiles(c, d))) premier.push(c);
-    else if (!tenue(c) && premier.every((d) => hostiles(c, d)) && !second.some((d) => hostiles(c, d))) second.push(c);
+    if (!premier.some((d) => battent(c, d))) premier.push(c);
+    else if (!tenue(c) && premier.every((d) => battent(c, d)) && !second.some((d) => battent(c, d))) second.push(c);
   }
   if (!second.length) return null;
-  const rallie = seRallie(s, hostiles);
+  const rallie = seRallie(s, battent);
   const [p, q] = [premier.map((c) => c.id), second.map((c) => c.id)];
   for (const c of presentes.filter((x) => !p.includes(x.id) && !q.includes(x.id))) (rallie(c, premier, second) ? p : rallie(c, second, premier) ? q : undefined)?.push(c.id);
   return [p, q];
@@ -723,22 +739,49 @@ function campsDe(s: Jeu, presentes: readonly Compagnie[], hostiles: (a: Compagni
 
 /** La compagnie `x` se rallie-t-elle au camp `camp` contre le camp `autre` : aucun siège ne la tient
  *  (`estTenueParUnSiege`), sa faction tient pour alliée (`attitudeEnvers`, dans son seul sens) la faction d'une compagnie
- *  de `camp` et d'aucune de `autre`, et elle n'est hostile (`hostiles`) à aucune de `camp`. Valeur maison du tour.
+ *  de `camp` et d'aucune de `autre`, et elle ne se bat (`battent`) avec aucune de `camp`. Valeur maison du tour.
  *  Lustria 18 l.13, l.17 ; MyEdO/game#7129 */
-function seRallie(s: Jeu & Partial<CatalogueDeLaPartie>, hostiles: (a: Compagnie, b: Compagnie) => boolean): (x: Compagnie, camp: readonly Compagnie[], autre: readonly Compagnie[]) => boolean {
+function seRallie(s: Jeu & Partial<CatalogueDeLaPartie>, battent: (a: Compagnie, b: Compagnie) => boolean): (x: Compagnie, camp: readonly Compagnie[], autre: readonly Compagnie[]) => boolean {
   const monde = { attitudes: s.attitudes, cat: catalogueDu(s) };
   const alliee = (x: Compagnie, d: Compagnie) => d.faction !== undefined && attitudeEnvers(monde, x.faction!, d.faction) === 'allie';
   return (x, camp, autre) => x.faction !== undefined && !estTenueParUnSiege(s, x.id)
-    && camp.some((d) => alliee(x, d)) && !autre.some((d) => alliee(x, d)) && !camp.some((d) => hostiles(x, d));
+    && camp.some((d) => alliee(x, d)) && !autre.some((d) => alliee(x, d)) && !camp.some((d) => battent(x, d));
 }
 
 /** Les rencontres de lieu du monde `s`, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en
- *  lice (`enLice`) partagées en deux camps (`campsDe`). PUR. */
+ *  lice (`enLice`) partagées en deux camps (`campsDe`) de celles qui s'y battent (`seBattent`). PUR. MyEdO/game#7191 */
 export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'>[] {
-  const hostiles = hostilite(s);
+  const battent = seBattent(s);
   return (s.worldMap?.places ?? []).flatMap((p) => {
-    const camps = campsDe(s, s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), hostiles);
+    const camps = campsDe(s, s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), (a, b) => battent(a, b, { lieu: p.id }));
     return camps ? [{ lieu: { lieu: p.id }, camps }] : [];
+  });
+}
+
+/** Les bras de fer du monde `s` à son tour, lieu par lieu dans l'ordre de `worldMap.places` : à un lieu en ville
+ *  (`enVille`), les compagnies présentes en lice (`enLice`) partagées en deux camps (`campsDe`) de celles dont le cran
+ *  (`cranEntre`) est `rival` ou `hostile` et qui ne s'y battent pas (`seBattent`), quand une compagnie d'un camp y est
+ *  arrivée au tour (fait `arrivee` à son numéro, `EtatDeJeu.faitsDuTour`). Le camp qui l'initie en premier : celui qui a
+ *  un arrivant, et quand les deux en ont, celui qui compte le plus de membres debout (`membresDebout`), le premier de
+ *  `campsDe` à égalité. Valeur maison. PUR. DSLF 060 l.49 ; MyEdO/game#7191 */
+function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu: IdDeLieu; camps: readonly [readonly IdDeCompagnie[], readonly IdDeCompagnie[]] }[] {
+  const cat = catalogueDu(s);
+  const monde = { attitudes: s.attitudes, cat };
+  const battent = seBattent(s);
+  const { numero } = s.tourDeCampagne!;
+  const arrivees = s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'arrivee' && fait.numero === numero ? [fait] : []));
+  const crans: readonly Attitude[] = ['rival', 'hostile'];
+  return (s.worldMap?.places ?? []).flatMap((p) => {
+    if (!enVille(s.worldMap, { lieu: p.id }, cat)) return [];
+    const opposees = (a: Compagnie, b: Compagnie): boolean =>
+      a.faction !== undefined && b.faction !== undefined && crans.includes(cranEntre(monde, a.faction, b.faction)) && !battent(a, b, { lieu: p.id });
+    const camps = campsDe(s, s.compagnies.filter((c) => c.position?.lieu === p.id && enLice(s, c)), opposees);
+    if (!camps) return [];
+    const arrive = camps.map((camp) => camp.some((id) => arrivees.some((f) => f.compagnie.id === id && f.lieu.id === p.id)));
+    if (!arrive[0] && !arrive[1]) return [];
+    const [debout0, debout1] = camps.map((camp) => camp.reduce((n, id) => n + membresDebout(s, id).length, 0));
+    const secondInitie = arrive[0] && arrive[1] ? debout1 > debout0 : arrive[1];
+    return [{ lieu: p.id, camps: secondInitie ? [camps[1], camps[0]] : camps }];
   });
 }
 
@@ -831,17 +874,17 @@ function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
 }
 
 /** Les minutes des croisements à confronter (`croisement`) au tour de `s` entre les compagnies `ids` en lice
- *  (`enLice`) et en marche, hostiles deux à deux (`hostilite`). PUR. plan § 3.13 */
+ *  (`enLice`) et en marche, qui se battent deux à deux sur la route (`seBattent`). PUR. plan § 3.13 ; MyEdO/game#7191 */
 function croisementsEntre(s: Jeu, ids: readonly IdDeCompagnie[]): number[] {
   const { trajets } = s.tourDeCampagne!;
   const fin = finDuTour(s);
-  const hostiles = hostilite(s);
+  const battent = seBattent(s);
   const enMarche = ids.flatMap((id) => {
     const [c, tr] = [compagnieParId(s, id), trajets[id]];
     return c && tr && enLice(s, c) ? [{ c, tr }] : [];
   });
   return enMarche.flatMap((a, i) => enMarche.slice(i + 1).flatMap((b) => {
-    const m = hostiles(a.c, b.c) ? croisement(a.tr, b.tr, fin) : null;
+    const m = battent(a.c, b.c, { route: a.tr.route }) ? croisement(a.tr, b.tr, fin) : null;
     return m === null ? [] : [m];
   }));
 }
@@ -899,15 +942,16 @@ function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
 }
 
 /** Les rencontres en chemin du tour de `s` à sa minute (`gameTime`), route par route dans l'ordre de `worldMap.routes` :
- *  les compagnies en marche sur la route dont un croisement à confronter avec une compagnie hostile (`croisementsEntre`)
- *  tombe au plus à `gameTime`, partagées en deux camps (`campsDe`), datées de `gameTime`. PUR. plan § 3.13 */
+ *  les compagnies en marche sur la route dont un croisement à confronter avec une compagnie qui s'y bat avec elle
+ *  (`croisementsEntre`) tombe au plus à `gameTime`, partagées en deux camps (`campsDe`, `seBattent`), datées de
+ *  `gameTime`. PUR. plan § 3.13 ; MyEdO/game#7191 */
 function rencontresEnChemin(s: Jeu): Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>[] {
   const { trajets } = s.tourDeCampagne!;
-  const hostiles = hostilite(s);
+  const battent = seBattent(s);
   return (s.worldMap?.routes ?? []).flatMap((r) => {
     const enChemin = s.compagnies.filter((c) => trajets[c.id]?.route === r.id && enLice(s, c));
     const croisent = enChemin.filter((c) => enChemin.some((d) => croisementsEntre(s, [c.id, d.id]).some((m) => m <= s.gameTime)));
-    const camps = campsDe(s, croisent, hostiles);
+    const camps = campsDe(s, croisent, (a, b) => battent(a, b, { route: r.id }));
     return camps ? [{ route: r.id, minute: s.gameTime, camps }] : [];
   });
 }
@@ -1018,14 +1062,16 @@ function prendreUnContrat(get: Get, id: IdDeCompagnie): void {
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
  *  chaque compagnie qui tient ou travaille au lieu de son motif `commercer` y vend ses prises (`vendreSesPrises`), au lieu
- *  de son motif `servir` y prend un contrat (`prendreUnContrat`) ; à l'ordre `travailler`, elle se met au travail
+ *  de son motif `servir` y prend un contrat (`prendreUnContrat`), au lieu de son motif `explorer` sans expédition en cours y
+ *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
+ *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
  *  (`seMettreAuTravail`), à tout autre, elle quitte le travail (`quitterLeTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
  *  `refusDeResoudreLeTour` et `refusDOrdonner` garantissent le plan et le paiement) par sa cotisation (`payFromGroup`), un
  *  fait d'argent par porteur débité, pose son trajet, son mode, ses heures et ses heures par jour lues à ce devis, son
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
- *  vers sa cible (`Compagnie.pilotage.expedition`), fait `expedition-partie` à l'origine de son ordre.
- *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018 */
+ *  vers sa cible (`partirEnExpedition`), à l'origine de son ordre.
+ *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7126 */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
@@ -1042,6 +1088,9 @@ function revelerEtPartir(get: Get, set: Set): void {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
       if (auLieuDuMotif && motif?.but === 'commercer') vendreSesPrises(get, id);
       if (auLieuDuMotif && motif?.but === 'servir') prendreUnContrat(get, id);
+      if (auLieuDuMotif && motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) {
+        visiterOuAttendre(get, set, id, motif.cible, partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre));
+      }
     }
     if (ordre.verbe === 'travailler') seMettreAuTravail(get, set, id);
     else quitterLeTravail(get, set, id);
@@ -1058,10 +1107,23 @@ function revelerEtPartir(get: Get, set: Set): void {
     const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
     const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, etapes);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart, ...etat } } }));
-    if (motif?.but !== 'explorer' || compagnieParId(get(), id)?.pilotage?.expedition) continue;
-    const fait = journaliser(get, { genre: 'expedition-partie', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(s, motif.cible), origine: faitDeLOrdre });
-    set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, expedition: { site: motif.cible.lieu, fait } } })) }));
+    if (motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
   }
+}
+
+/** La compagnie `id` part en expédition vers le site `site` (`Compagnie.pilotage.expedition`) : fait `expedition-partie`
+ *  à l'origine `origine`, dont elle rend le rang. MyEdO/game#7014, MyEdO/game#7126 */
+function partirEnExpedition(get: Get, set: Set, id: IdDeCompagnie, site: RefDeLieu, origine: number): number {
+  const fait = journaliser(get, { genre: 'expedition-partie', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), site), origine });
+  set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, expedition: { site: site.lieu, fait } } })) }));
+  return fait;
+}
+
+/** La compagnie `id` en expédition, à son site `lieu`, le visite aux dés du monde (`visiterLeSite`), ou, sinon
+ *  (`rencontreAuxDesDuMonde`), met sa visite en attente au rang du fait `fait`. MyEdO/game#7015, MyEdO/game#7126 */
+function visiterOuAttendre(get: Get, set: Set, id: IdDeCompagnie, lieu: RefDeLieu, fait: number): void {
+  if (rencontreAuxDesDuMonde(get(), [id])) visiterLeSite(get, set, id);
+  else avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, { visite: id, lieu, fait }] }));
 }
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
@@ -1123,8 +1185,7 @@ function arriverALaMinute(get: Get, set: Set): void {
  *  d'arrivée de ses voyageurs (`travelArrivalCare`,
  *  `declareArrivalDiseases`) ; puis la compagnie à son lieu, logée (`logerLaCompagnieASonLieu`) dès cette minute, son
  *  trajet retiré ; une compagnie en expédition (`Compagnie.pilotage.expedition`) qui arrive à son site non visité le
- *  visite aux dés du monde (`visiterLeSite`), ou, sinon (`rencontreAuxDesDuMonde`), met sa visite en attente, au rang de
- *  son fait `arrivee` (MyEdO/game#7015) ; visitée, elle rentre à un lieu de sa faction autre que son site
+ *  visite (`visiterOuAttendre`, au rang de son fait `arrivee`) ; visitée, elle rentre à un lieu de sa faction autre que son site
  *  (`estUnLieuDeSaFaction`) : fait `expedition-rentree` à l'origine de son départ, expédition retirée. EDOC 09 l.19, l.21 ;
  *  MyEdO/game#6083, MyEdO/game#7014, MyEdO/game#7127 */
 function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
@@ -1142,10 +1203,7 @@ function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   const c = compagnieParId(get(), id)!;
   const expedition = c.pilotage?.expedition;
   if (!expedition) return;
-  if (!expedition.visitee && trajet.vers.lieu === expedition.site) {
-    if (rencontreAuxDesDuMonde(get(), [id])) visiterLeSite(get, set, id);
-    else avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, { visite: id, lieu: trajet.vers, fait: arrivee }] }));
-  }
+  if (!expedition.visitee && trajet.vers.lieu === expedition.site) visiterOuAttendre(get, set, id, trajet.vers, arrivee);
   if (!expedition.visitee || trajet.vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, trajet.vers.lieu)) return;
   journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), { lieu: expedition.site }), lieu: designeLeLieu(get(), trajet.vers), origine: expedition.fait });
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
@@ -1170,13 +1228,42 @@ function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extra
 
 /** Étapes 5 et 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) : les rencontres de lieu révélées
  *  (`rencontresDuMonde`, `poserLesRencontres`), la prise sans combat (`prendreLesLieuxSansCombat`), puis la première
- *  rencontre résumée si elle peut l'être (`resumerLaRencontre`), et sans rencontre, la clôture du tour (`cloreLeTour`). */
+ *  rencontre résumée si elle peut l'être (`resumerLaRencontre`), et sans rencontre, les bras de fer puis la clôture du
+ *  tour (`cloreApresLesBrasDeFer`). */
 function cloreLeTempsDuTour(get: Get, set: Set): void {
   const rencontres = rencontresDuMonde(get());
   poserLesRencontres(get, set, rencontres);
   prendreLesLieuxSansCombat(get, set);
   if (rencontres.length) resumerLaRencontre(get, set);
-  else cloreLeTour(get, set);
+  else cloreApresLesBrasDeFer(get, set);
+}
+
+/** La règle du bras de fer, enjeu de ses Tests et source de leurs Tests nommés (`testDeRegle`). DSLF 060 l.49 ;
+ *  LDB 09 l.273 ; MyEdO/game#7191 */
+const REGLE_DU_BRAS_DE_FER = { kind: 'regle', id: 'bras-de-fer-en-ville' } as const satisfies EffectSource;
+/** Le Test nommé de chaque camp d'un bras de fer, l'initiateur puis l'autre. LDB 09 l.273 ; CRB 028 l.158 */
+const TESTS_DU_BRAS_DE_FER = ['initier', 'tenir-tete'] as const;
+
+/** Les bras de fer du tour (`brasDeFerDuMonde`) ouverts en une séquence à la porte des jets (`openSequence`), puis la
+ *  clôture du tour (`cloreLeTour`) qui leur est confiée (`cloturer`), jouée tout de suite sans eux : chacun deux étapes
+ *  de Test de groupe (`monoStep`), l'initiateur puis l'autre camp, chacun jeté par les membres debout de son camp
+ *  (`membresDebout`) au Test nommé de la règle (`testDeRegle`), que l'applier du bras de fer conclut à l'étape du second.
+ *  DSLF 060 l.49 ; LDB 12 l.187-206 ; MyEdO/game#7191 */
+function cloreApresLesBrasDeFer(get: Get, set: Set): void {
+  const s = get();
+  const cat = catalogueDu(s);
+  const stake = derivedStake(REGLE_DU_BRAS_DE_FER, cat);
+  const steps = brasDeFerDuMonde(s).flatMap(({ lieu, camps }) => camps.map((camp, i) => {
+    const test = testDeRegle('bras-de-fer-en-ville', TESTS_DU_BRAS_DE_FER[i], cat);
+    return garanti(monoStep({
+      id: `bras-de-fer-${lieu}-${i}`, kind: 'brasDeFer', label: dataLabel(listeEt(camp.map((id) => designeLaCompagnie(s, id).nom))),
+      difficulty: test.difficulty, stake, test: { skill: test.skill }, groupe: { membres: camp.flatMap((id) => membresDebout(s, id)) },
+      meta: { lieu, compagnies: [...camp], differeLaSuite: true },
+    }, cat), lieu, 'Test du bras de fer');
+  }));
+  const avant = comptePorteursDeSuite(get());
+  if (steps.length) openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DU_BRAS_DE_FER.id, cat), REGLE_DU_BRAS_DE_FER.id, 'règle du bras de fer').label, purpose: 'test', steps });
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'cloreLeTour' }]);
 }
 
 /** Ce qui fait tenir une compagnie au monde `s` : une place, qu'elle tient un nœud de la carte
@@ -1258,17 +1345,16 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
 }
 
 /** Le lieu où la faction `faction` lève une compagnie dans le monde `s` : parmi les lieux de la faction
- *  (`lieuDeLaFaction`) où ne se tient aucune compagnie en lice (`enLice`) d'une faction hostile (`factionsHostiles`), celui
- *  où elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places` ; `undefined` sans tel lieu. La seule
- *  hostilité des factions y compte : la réponse à un grief se lève au site de la prise (`leverLesReponses`). PUR.
- *  MyEdO/game#5959, MyEdO/game#6501 */
+ *  (`lieuDeLaFaction`) où ne se tient aucune compagnie en lice (`enLice`) avec qui elle s'y bat (`seBattent`), celui où
+ *  elle compte le moins de compagnies, égalité par l'ordre de `worldMap.places` ; `undefined` sans tel lieu. PUR.
+ *  MyEdO/game#5959, MyEdO/game#6501, MyEdO/game#7191 */
 function lieuDeLaLevee(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'>): IdDeLieu | undefined {
   const monde = { worldMap: s.worldMap, tenants: s.tenants, attitudes: s.attitudes, cat: catalogueDu(s) };
-  const hostile = (c: Compagnie) => c.faction !== undefined && factionsHostiles(monde, faction, c.faction) && enLice(s, c);
+  const battent = seBattent(s);
   let choisi: { lieu: IdDeLieu; siennes: number } | undefined;
   for (const { id: lieu } of s.worldMap?.places ?? []) {
     const presentes = s.compagnies.filter((c) => c.position?.lieu === lieu);
-    if (!lieuDeLaFaction(monde, faction, lieu) || presentes.some(hostile)) continue;
+    if (!lieuDeLaFaction(monde, faction, lieu) || presentes.some((c) => enLice(s, c) && battent({ faction }, c, { lieu }))) continue;
     const siennes = presentes.filter((c) => c.faction === faction).length;
     if (!choisi || siennes < choisi.siennes) choisi = { lieu, siennes };
   }
@@ -1566,6 +1652,14 @@ function apresLaRencontreDeLieu(get: Get, set: Set, r: Extract<RencontreDuTour, 
   if (!camps) return;
   const [vainqueur, vaincu] = camps;
   prendreLeLieu(get, set, vainqueur, vaincu, r.lieu);
+  vaincreAuLieu(get, set, vainqueur, vaincu);
+}
+
+/** Chaque compagnie de `vaincu` qui garde un membre vivant vaincue à son lieu (`Compagnie.vaincue`), hors de lice
+ *  (`enLice`), et chaque compagnie de `vainqueur` qui ne l'est plus : l'après d'une rencontre de lieu
+ *  (`apresLaRencontreDeLieu`) et d'un bras de fer. Valeur maison du tour, plan § 3.13 étendu au lieu. MyEdO/game#6081 ;
+ *  MyEdO/game#7191 */
+function vaincreAuLieu(get: Get, set: Set, vainqueur: readonly IdDeCompagnie[], vaincu: readonly IdDeCompagnie[]): void {
   const vaincues = vaincu.filter((id) => aUnMembreVivant(get(), id));
   set((s: Jeu) => ({
     compagnies: s.compagnies.map(({ vaincue, ...c }) => (vaincues.includes(c.id) ? { ...c, vaincue: true } : vainqueur.includes(c.id) || !vaincue ? c : { ...c, vaincue })),
@@ -1637,7 +1731,7 @@ function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { 
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) apresLaRencontreDeLieu(get, set, rencontre, issue);
   if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
-  else ('lieu' in rencontre ? cloreLeTour : reprendreLeTour)(get, set);
+  else ('lieu' in rencontre ? cloreApresLesBrasDeFer : reprendreLeTour)(get, set);
 }
 
 /** La première affaire de la file de `get`, aux dés du monde (`rencontreAuxDesDuMonde`) : une visite se joue hors scène
@@ -1737,7 +1831,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['escarmoucheDeRencontre'] as const;
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -1771,8 +1865,35 @@ export const TABLES = {
       suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(restantes[0], restantes[1])], morts, REGLE_DE_L_ESCARMOUCHE);
       return a.length ? { applique: a, dejaDites: true } : undefined;
     },
+    /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du second camp, avec sa paire, l'étape
+     *  du même lieu qui la précède, le Test opposé (`resolveOpposed`), l'initiateur à l'attaque ; le camp perdant
+     *  vaincu à son lieu et le vainqueur ne l'étant plus (`vaincreAuLieu`), rien à l'égalité ; puis le fait
+     *  `bras-de-fer` au journal. LDB 12 l.160 ; CRB 024 l.83 ; MyEdO/game#7191 */
+    brasDeFer: (get, set, step, _hero, ctx) => {
+      const paire = ctx.steps[ctx.index - 1];
+      if (paire?.kind !== 'brasDeFer' || paire.meta?.lieu !== step.meta?.lieu) return;
+      const s = get();
+      const cat = catalogueDu(s);
+      const [a, d] = [paire, step].map((etape) => {
+        const r = issueEntiere(etape);
+        return hydrateTR({ ...garanti(estJete(r) ? r : undefined, etape.id, 'Test du bras de fer jeté'), base: etape.base }, cat);
+      });
+      const { winner } = resolveOpposed(a, d, getTestPolicy(cat), 'attaquant');
+      const camps = [paire, step].map((etape) => garanti(etape.meta?.compagnies, etape.id, 'camp du bras de fer'));
+      const designe = (camp: readonly IdDeCompagnie[]) => camp.map((id) => designeLaCompagnie(s, id));
+      const gagnant = winner === 'egalite' ? null : winner === 'attaquant' ? 0 : 1;
+      const vainqueur = gagnant === null ? null : camps[gagnant];
+      if (gagnant !== null) vaincreAuLieu(get, set, camps[gagnant], camps[1 - gagnant]);
+      journaliser(get, {
+        genre: 'bras-de-fer', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s, { lieu: garanti(step.meta?.lieu, step.id, 'lieu du bras de fer') }),
+        camps: [designe(camps[0]), designe(camps[1])], dr: [a.sl, d.sl], vainqueurs: vainqueur && designe(vainqueur),
+      });
+      return undefined;
+    },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
+    /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) — verbe de CLÔTURE (#1508). MyEdO/game#7191 */
+    cloreLeTour: (get, set) => cloreLeTour(get, set),
     /** Le pas du tour reprend APRÈS l'entretien de son temps — verbe de CLÔTURE (#1508). */
     reprendreLeTour: (get, set, { morts }) => reprendreLeTour(get, set, new Set(morts)),
     /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence

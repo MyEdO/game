@@ -1553,6 +1553,8 @@ export type Cloture =
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne.ts`).
    *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
+  | { verbe: 'cloreLeTour' }
   /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
    *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
@@ -1704,6 +1706,9 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
+  /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
+   *  MyEdO/game#7191 */
+  compagnies?: string[];
   /** CRB 038 l.13. Les données de la journée restent propres au porteur. */
   journeeDeRepos?: boolean;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;

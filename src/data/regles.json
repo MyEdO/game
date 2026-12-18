@@ -2822,6 +2822,65 @@
     "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement : chaque camp prend pour Puissance de départ celle de ses membres debout, le camp de la rencontre qui la révèle en premier en allié ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance de départ qu’un camp perd tue la même part de ses membres debout, arrondie au plus proche, en commençant par le dernier membre de sa réserve, chacun par le Destin. À égalité de Puissance, la rencontre reste sans issue."
   },
   {
+    "id": "bras-de-fer-en-ville",
+    "type": "regles",
+    "label": "Bras de fer en ville",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "intimidation-f-de-base",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "40094284e181d541"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 « Intimidation »"
+    },
+    "maison": "En ville, deux compagnies de factions rivales ou hostiles qui se tiennent au même lieu ne s’y battent pas : quand l’une y arrive, elles s’opposent en un bras de fer, une fois les combats du lieu réglés. Le camp qui arrive l’initie ; quand les deux arrivent, le plus nombreux debout. L’initiateur jette Intimidation, l’autre Calme, en Test opposé Intermédiaire (+0), chaque camp par son Test de groupe. Le camp perdant cède la place et quitte le lieu, sans mort ni blessure ; sans vainqueur, rien ne change (décision utilisateur du 2026-12-18, MyEdO/game#7191 ; DSLF 060 l.49).",
+    "tests": [
+      {
+        "id": "initier",
+        "label": "Intimider le camp adverse",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le Test opposé Intermédiaire (+0), défaut que le livre pose aux Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "intermediaire"
+        }
+      },
+      {
+        "id": "tenir-tete",
+        "label": "Tenir tête à l’intimidation",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.273"
+        },
+        "maison": "Le Test opposé Intermédiaire (+0), défaut que le livre pose aux Tests opposés (LDB 12 l.166).",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "possession-pas-a-sa-taille",
     "type": "regles",
     "label": "Possession pas prévue pour sa taille",

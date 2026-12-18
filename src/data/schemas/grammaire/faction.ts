@@ -11,8 +11,8 @@ import { enumNomme } from './valeurs';
 import { ref } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 
-/** Ce qu'une faction pense d'une autre. */
-export const attitudeSchema = enumNomme({ allie: 'Allié', neutre: 'Neutre', hostile: 'Hostile' });
+/** Ce qu'une faction pense d'une autre : un cran, du moins grave au plus grave (`cranEntre`). MyEdO/game#7191 */
+export const attitudeSchema = enumNomme({ allie: 'Allié', neutre: 'Neutre', rival: 'Rival', hostile: 'Hostile', guerre: 'En guerre' });
 export type Attitude = z.output<typeof attitudeSchema>;
 
 /** Ce que pense une faction de la faction `faction`. */

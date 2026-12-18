@@ -1161,7 +1161,7 @@ Défauts au Source : le jet vaut « 1d100 + the number of gold crowns invested �
 
 ## Skeggi et ses abords : cadre de campagne
 
-**Source :** Lustria 04 l.7 ; Lustria 17 l.61 ; Lustria 18 l.11-19 ; Lustria 21 l.9, l.59 ; Lustria 22 l.13 ; Lustria 42 l.11
+**Source :** Lustria 04 l.7 ; Lustria 17 l.61 ; Lustria 18 l.11-19 ; Lustria 20 l.9 ; Lustria 21 l.9, l.59 ; Lustria 22 l.13 ; Lustria 42 l.11
 
 Cadre de campagne, sans mécanique : les lieux, les puissances et les arrivées que le paquet de Skeggi et Pahuax met en jeu. Les distances, effectifs et rythmes que le livre ne chiffre pas sont des valeurs d'adaptation du paquet, tracées à leur ticket.
 
@@ -1190,6 +1190,10 @@ Les jakkers comptent de six à deux douzaines de membres, sous un sterk (Lustria
 Les « handlers » regroupent marchands, intermédiaires, guides et gardes du corps (Lustria 18 l.19) :
 
 > « The latter term encompasses the merchants and middlemen who deal with all the visitors, goods-carriers, and explorers, as well as the jungle guides and bodyguards they hire to those arrivals. » — Lustria 18 l.19
+
+Sur les quais, la violence trouble rarement les affaires (Lustria 20 l.9) :
+
+> « And since most ships just want to make a sale and leave, the docks are the least anarchic place in Skeggi. The area still sees plenty of violence and murder, but rarely in such a way as to disrupt business. » — Lustria 20 l.9
 
 À un jour de marche à l'ouest, le lac et son port de fortune, surveillé par le Cast Away (Lustria 22 l.13) :
 

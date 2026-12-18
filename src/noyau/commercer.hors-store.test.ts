@@ -18,7 +18,7 @@ import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeT
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { ouvrirLeLancement, type PartieAuGroupe } from '../hote/partie';
-import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../hote/geste';
+import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { GUILDE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
@@ -40,7 +40,6 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './combatEffects';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { draineCascade } from './cascade.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { JeuOuvert } from '../hote/partie';
@@ -367,11 +366,6 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
   function lancer(): PartieAuGroupe {
     const scenes = [X, Y, 'route'].map((l) => sceneDu(l));
     return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
-  }
-  function resoudreLeTour(o: PartieAuGroupe): void {
-    const etat = o.partie.etat();
-    envoyerLIntention(o.partie, intentionDuGeste(etat, gesteDuVerbe(etat, { type: 'resoudreLeTour', args: [], siege: etat.net.mySeat }, SANS_PISTE)));
-    draineCascade(() => o.partie.etat());
   }
   /** Pose les marchands de la guilde au Bourg, à 100 CO chacun, et les vendeurs à `depuis`, la prise chez leur membre. */
   function poser(o: PartieAuGroupe, depuis: string): IdDeCompagnie {

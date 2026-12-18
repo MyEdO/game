@@ -28,6 +28,15 @@ export const LIVRE_DES_FACTIONS = {
   ],
 } as const satisfies LivreDeTest;
 
+/** Une faction rivale de la guilde, et une en guerre avec elle. MyEdO/game#7191 */
+export const JALOUSE = factionDeTest('jalouse-de-fixture');
+export const BELLIGERANTE = factionDeTest('belligerante-de-fixture');
+/** Les entrées de la jalouse et de la belligérante, à ajouter aux factions de la fixture. MyEdO/game#7191 */
+export const FACTIONS_DES_CRANS = [
+  { type: 'factions', id: JALOUSE, label: 'La jalouse', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'rival' }] },
+  { type: 'factions', id: BELLIGERANTE, label: 'La belligérante', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'guerre' }] },
+] as const;
+
 /** Le catalogue des seules factions de la fixture. */
 export const catalogueDesFactions = (): Catalogue => catalogueDeTest(LIVRE_DES_FACTIONS);
 

@@ -287,7 +287,8 @@ const NOMMES = [
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
   'allie|ennemi',
-  'allie|neutre|hostile',
+  // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
+  'allie|neutre|rival|hostile|guerre',
   // `rangeeSchema.engageeAvec` (`defs/regles.ts`) : les engagés de la cible qui font le tir dans la mêlée, LDB 14 l.116 ;
   // CRB 036 l.203.
   'allie|quiconque',

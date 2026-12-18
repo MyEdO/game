@@ -4,7 +4,7 @@
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { Attitude, Tenant, TenantDAuteur } from '../data/schemas/grammaire/faction';
+import { attitudeSchema, type Attitude, type Tenant, type TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { TenantDesigne } from '../data/schemas/grammaire/mecanique';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
@@ -117,6 +117,13 @@ export function attitudeEnvers(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>,
   return monde.attitudes[de]?.[envers]
     ?? entreeDe('factions', de, monde.cat)?.relations?.find((r) => r.faction.id === envers)?.attitude
     ?? 'neutre';
+}
+
+/** Le cran entre les factions `a` et `b` : le plus grave des deux sens (`attitudeEnvers`), dans l'ordre de
+ *  `attitudeSchema`. MyEdO/game#7191 */
+export function cranEntre(monde: Pick<MondeEnLecture, 'attitudes' | 'cat'>, a: Id<'faction'>, b: Id<'faction'>): Attitude {
+  const [ab, ba] = [attitudeEnvers(monde, a, b), attitudeEnvers(monde, b, a)];
+  return attitudeSchema.options.indexOf(ab) >= attitudeSchema.options.indexOf(ba) ? ab : ba;
 }
 
 /** Le lieu `lieu` est-il un lieu de la faction `faction` sur la carte du monde `monde` : elle tient le lieu ou l'un de
