@@ -7,11 +7,14 @@ import { choixSansDe, COMBATTANTS, TOUR_DE_L_ORC, valeurDuChoix, valider } from 
 import { entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran } from './maquette.ts';
 
+/** Ilyanwe au tapis. */
+const A_ZERO = { ...COMBATTANTS, ilyanwe: { ...COMBATTANTS.ilyanwe, blessures: 0 } };
+
 export default {
   etats: [{
     nom: 'sauvetage-par-le-destin', gabarit: 'fenetreDeCombat', cour: { etat: 'sauvetage-par-le-destin' },
-    combattants: { ...COMBATTANTS, ilyanwe: { ...COMBATTANTS.ilyanwe, blessures: 0 } },
-    combat: TOUR_DE_L_ORC(['Orc s’avance vers Ilyanwe la Voilée.', 'Orc attaque Ilyanwe la Voilée.', 'Orc touche Ilyanwe la Voilée : un coup fatal.']),
+    combattants: A_ZERO,
+    combat: TOUR_DE_L_ORC(['Orc s’avance vers Ilyanwe la Voilée.', 'Orc attaque Ilyanwe la Voilée.', 'Orc touche Ilyanwe la Voilée : un coup fatal.'], A_ZERO),
     zones: zonesDeLaFenetre({
       'fenetre.titre': [ligne('titre', 'Le Destin')],
       'fenetre.corps': [entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [portrait('ilyanwe'), ligne('menace', 'Un coup fatal.')], 'alerte')],

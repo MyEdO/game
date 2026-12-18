@@ -14,15 +14,18 @@ const USAGES = [
 /** Berta, sa Détermination. */
 const BERTA = [portrait('berta'), { ...puce('reserve/resolve', 'Détermination', String(RESERVES.berta.determination)), icone: 'melee/poing' }];
 
+/** Berta À Terre, l'Orc qui saigne. */
+const AU_SOL = {
+  ...COMBATTANTS,
+  berta: { ...COMBATTANTS.berta, blessures: 9, etats: [{ etat: 'aTerre' as const, nom: 'À Terre', n: 1 }] },
+  orc: { ...COMBATTANTS.orc, etats: [{ etat: 'hemorragique' as const, nom: 'Hémorragique', n: 2 }] },
+};
+
 /** L'état `nom`, la carte choisie au rang `choisie` ; l'État retiré se presse dans l'ordre du tour. */
 const depense = (nom: string, choisie: number): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: nom },
-  combattants: {
-    ...COMBATTANTS,
-    berta: { ...COMBATTANTS.berta, blessures: 9, etats: [{ etat: 'aTerre', nom: 'À Terre', n: 1, ...(choisie === 2 ? { presse: true as const } : {}) }] },
-    orc: { ...COMBATTANTS.orc, etats: [{ etat: 'hemorragique', nom: 'Hémorragique', n: 2 }] },
-  },
-  combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.']),
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: AU_SOL,
+  combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.'], AU_SOL),
+  ...(choisie === 2 ? { pressee: 'etat/a-terre' } : {}),
   zones: zonesDeLaFenetre({
     'fenetre.titre': [ligne('titre', 'Détermination')],
     'fenetre.corps': [entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), ligne('reserve', `${RESERVES.berta.determination} Point de Détermination`)])],

@@ -49,5 +49,6 @@ export type ZonesDeLaCreation = Parameters<typeof monterLeGabarit<'parcours'>>[1
 /** Les zones de la fenêtre de combat : celles de `zones`, les autres vides. */
 export const zonesDeLaFenetre = (zones: Partial<ZonesDeLaFenetre>): ZonesDeLaFenetre => ({
   'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [],
-  'combat.actif': [], 'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [], ...zones,
+  'combat.actif': [], 'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [],
+  'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [], ...zones,
 });

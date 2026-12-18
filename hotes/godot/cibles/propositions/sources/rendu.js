@@ -38,14 +38,8 @@
      maquettes */
   const PLACES = {
     ...Kit.PLACES,
-    /* le socle : quatre cases égales du bandeau ; la barre de l'actif, ses onglets (une place par famille, `FAMILLES`,
-       même largeur active ou non), trois places de plaque, cinq de geste ; au-dessus de son bord haut */
+    /* le socle : quatre cases égales du bandeau */
     ...Object.fromEntries(Array.from({ length: 4 }, (_, k) => [`socle/case-${k + 1}`, [235.5 * k, 0, 235.5, 134]])),
-    ...Object.fromEntries(Array.from({ length: 3 }, (_, k) => [`socle/onglet-${k + 1}`, [470 + 114 * k, -18, 108, 32]])),
-    ...Object.fromEntries(Array.from({ length: 3 }, (_, k) => [`socle/plaque-${k + 1}`, [470 + 153 * k, 24, 144, 40]])),
-    ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * k, 24, 90, 72]])),
-    /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
-    'ordre/actif': [0, 458, 134, 158],
     /* l'identité qui progresse : sa tête, ses mesures, ses réserves, son pied (ses gestes, ou le niveau achevé) */
     'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221], 'identite/pied': [19, 389, 284, 126],
     /* les onglets de la progression et des sections d'un dossier : cinq places, une section absente laisse la sienne vide */
@@ -98,7 +92,7 @@
   const qui = (id) => etat.combattants[id];
   /* le camp d'un combattant : l'ennemi se passe, le héros ou le PNJ suit son buste (`CAMP`, `gestes.js`) */
   const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
-  const portraitDe = (id, taille = 'grand') => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille });
+  const portraitDe = (id, taille = 'grand', choisi = false) => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille, choisi });
 
   /* le camp d'un testeur, à gauche ou en miroir à droite : son poste, son Test et son seuil, ses dés posés ou tombés */
   const testeur = (t, cote = '') => {
@@ -225,132 +219,14 @@
       testeurs: f.heros?.parmi && testeursDu(f.heros) }, plaques, { reserve });
   };
 
-  /* 5. Combat : la borne du round, l'ordre du tour (l'actif en bas, le round suivant au-delà de sa borne), le journal,
-     le système, la fin du tour, fermée tant qu'une fenêtre tient la main */
-  /* un État porté : sa mention ; au rang d'un combattant qui n'a pas la main, où son nom ne tient pas, son sceau et ses exemplaires */
-  const PICTO_DE_L_ETAT = { aTerre: 'aTerre', hemorragique: 'goutte' };
-  const etatPorte = (e) => Kit.mention({ genre: 'etat', nom: echapper(e.nom), rang: e.n > 1 ? e.n : null, choisie: e.presse });
-  const etatAuRang = (e) => `<div class="etat-porte${e.presse ? ' presse' : ''}">${Kit.sceau(dessin(PICTO_DE_L_ETAT[e.etat]), 'menu')}${e.n > 1 ? `<b>${e.n}</b>` : ''}</div>`;
-  const rangDe = (id, classe) => { const c = qui(id); return combattant(c.buste, c.ennemi ? 'ennemi' : 'heros', echapper(c.nom), c.blessures, c.max, classe, classe.includes('fantome') ? '' : c.etats.map(classe === 'actif' ? etatPorte : etatAuRang).join('')); };
-  const entree = (e, k, toutes) => (typeof e === 'string' ? (k === toutes.length - 1 ? neuf : vieux)(echapper(e)) : borneJ(e.commence ? `Le combat commence ! (Round ${e.round})` : `Round ${e.round}`));
-  /* `fin` : la fin du tour se presse ; `lu` : le combattant dont la fiche est lue ; `journal` : le journal entier est ouvert ;
-     `cede` : un mobile (l'aperçu d'une cible, la fiche d'un combattant) prend le rect du journal, qui revient quand il
-     se ferme */
-  const combat = (c, { fin = false, lu = null, journal = false, cede = false } = {}) => [
-    Kit.cadre(`${Kit.titre({ texte: `Round ${c.round}` })}${Kit.rubrique({ texte: c.tour ? `tour ${c.tour.rang}<br>sur ${c.tour.sur}` : 'le round<br>débute' })}`, { fond: 'bois', attrs: pose('round') }),
-    `<div id="ordre" data-piece="ordre">${[...c.ordre.slice(c.tour ? 1 : 0).map((id) => rangDe(id, id === lu ? 'lu' : '')), borne(c.round + 1), ...c.suivant.map((id, k) => rangDe(id, k ? 'fantome loin' : 'fantome'))].reverse().join('')}${places('ordre', { actif: c.tour && rangDe(c.ordre[0], 'actif') })}</div>`,
-    ...(cede ? [] : [`<div id="journal" data-piece="journal">${Kit.rubrique({ texte: 'Journal', fin: Kit.rond(dessin('journal'), 'Journal', '', 'petit', { arme: journal }) })}${Kit.defile(c.journal.map(entree).join(''), { classe: 'au-pied', liste: true })}</div>`]),
-    Kit.rondDeFin(dessin('fin'), 'Fin du tour', { ferme: !fin }),
-  ];
-
-  /* 5. Combat, le tour : la barre de l'actif (valeurs et emplacements rapides à gauche, portrait au centre, actions à
-     droite, rangées par familles en onglets au-dessus de leur rangée), ce qui s'y pose, les offres du champ */
-  const PICTO_DE_L_ACTION = {
-    attaque: 'attaque', course: 'botte', defensive: 'defensive', incantation: 'sort', focalisation: 'focaliser', avantage: 'competence',
-    'usage-objet': 'objet', depot: 'poser', panoplie: 'armes', munition: 'munition', 'abandon-poste': 'sortie',
-    'mise-en-selle': 'monter', 'service-poste': 'servir', poussee: 'pousser', 'annulation-deplacement': 'annuler', pause: 'pause',
-    'manoeuvre-du-navire': 'barre', bordee: 'canon',
-  };
-  const refusDe = (a) => (a.refus && a.survol ? raison(echapper(a.refus)) : '');
-  const fermeeDe = (a, adverse) => adverse || !!a.fermee || !!a.refus;
-  /* les actions d'une famille de plaques, chacune à sa place de la rangée */
-  const plaquesDe = (f, b) => places('socle', Object.fromEntries(f.actions.map((a, k) => [`plaque-${k + 1}`, Kit.plaque(echapper(a.libelle), '', { icone: a.id in PICTO_DE_L_ACTION ? dessin(PICTO_DE_L_ACTION[a.id]) : '', armee: !!a.armee, fermee: fermeeDe(a, b.adverse), bulle: refusDe(a) })])));
-  /* les familles de la barre, dans l'ordre de leurs onglets : chacune garde sa place, présente ou non */
-  const FAMILLES = {
-    action: (f, b) => plaquesDe(f, b),
-    situation: (f, b) => plaquesDe(f, b),
-    gestes: (f, b) => places('socle', Object.fromEntries(f.actions.map((a, k) => [`geste-${k + 1}`, Kit.outil(dessin(PICTO_DE_L_ACTION[a.id]), echapper(a.libelle), '', { ouvert: !!a.ouverte, ferme: fermeeDe(a, b.adverse) })]))),
-  };
-  /* les emplacements rapides, toujours en vue dans la partie gauche (#6296) : la touche, le Sort ou libre, son nom dessous */
-  const rapidesDe = (r) => `<div id="rapides">${r.sorts.map((n, k) => `<div class="case-r">${Kit.plaque('', '', { icone: n ? dessin('sort') : '', numero: k + 1, armee: k === r.arme, fermee: !n })}<span class="rubrique">${n ? echapper(n) : 'Libre'}</span></div>`).join('')}</div>`;
-  const valeursDe = (b) => {
-    const c = qui(b.qui);
-    const blessures = mesure('Blessures', `${c.blessures} / ${c.max}`);
-    if (b.adverse) return blessures;
-    const pas = b.mouvement ? Kit.rangDePas({ pleins: b.mouvement.reste, total: b.mouvement.sur }) : '';
-    const mouvement = (dessous) => (b.charge ? mesure('Chargé', `${b.charge.reste} / ${b.charge.sur}`, 'or') : Kit.ligne({ libelle: 'Mouvement', valeur: `${b.mouvement.reste} / ${b.mouvement.sur}`, variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: pas } : {}) }));
-    const action = `<div class="jeton">${Kit.sceau(dessin('epee'))}<div class="v"><span class="rubrique">Action</span> <em>${b.action ? 'disponible' : 'dépensée'}</em></div></div>`;
-    const avantage = `<div class="jeton"><div class="chiffre">${b.avantage}</div><div class="v"><span class="rubrique">Avantage</span></div></div>`;
-    const determination = b.determination === undefined ? '' : Kit.reserves([jetonDe({ id: 'determination', nom: 'Détermination', valeur: b.determination })]);
-    const etats = `<div class="portes"><span class="rubrique">États</span>${c.etats.map(etatPorte).join('') || '<em>aucun</em>'}</div>`;
-    /* avec les emplacements rapides, les Blessures restent lues sous le portrait de l'actif, dans l'ordre du tour */
-    if (b.rapides) return `<div class="tiers">${action}${avantage}${determination}</div><div class="tiers">${mouvement(false)}${b.charge ? '' : pas}${etats}</div>`;
-    return `${blessures}
-      ${mouvement(true)}
-      ${action}
-      ${avantage}
-      <div class="tiers">${determination}
-      ${etats}</div>`;
-  };
-  const barre = (b) => {
-    const c = qui(b.qui), ouverte = b.familles.find((f) => f.id === b.ouverte);
-    return [
-      Kit.cadre(`<div id="etat" class="${b.rapides ? 'avec-rapides' : ''}">${valeursDe(b)}</div>${b.rapides ? rapidesDe(b.rapides) : ''}<div id="gestes" class="${ouverte.id}">${FAMILLES[ouverte.id](ouverte, b)}</div>`, { classe: b.adverse ? 'adverse' : '', tete: `${ongletsAuxPlaces(Object.keys(FAMILLES).map((id) => { const f = b.familles.find((x) => x.id === id); return f && echapper(f.nom); }), echapper(ouverte.nom), 'socle')}<div id="tour-outils">${b.outils.map((a) => Kit.rond(dessin(PICTO_DE_L_ACTION[a.id]), echapper(a.libelle), '', 'petit', { ferme: fermeeDe(a, b.adverse) })).join('')}</div>${Kit.clouer()}`, attrs: pose('barre', { piece: 'socle' }) }),
-      `<div id="actif-portrait">${portraitDuBuste(c.buste, { camp: c.ennemi ? 'ennemi' : 'heros', taille: 'maitre' })}</div>`,
-      `<div id="actif-nom">${Kit.nom({ texte: echapper(c.nom), cle: "nom de l'actif" })}<div class="a rubrique">${echapper(b.arme)}</div></div>`,
-    ];
-  };
-  /* le corps d'un aperçu du tour (une cible, un sort), chaque part à sa place fixe : la ligne de jauge, vide sans elle,
-     l’en-tête, la table à hauteur fixe qui défile si elle déborde, le pied */
-  const corpsDuTour = ({ pv = '', titre, lignes, pied }) => `<div class="pv">${pv}</div><div class="entete rubrique">${titre}</div>${tableDApercu(lignes)}<div class="pied">${Kit.glose({ texte: pied })}</div>`;
-  const ficheDuSort = (s, sous, vers) => apercuSurvole({ nom: echapper(s.nom), nature: sous, vers, corps: corpsDuTour({ titre: `Sort${Kit.separateur()}coûte ${echapper(s.cout)}`,
-    lignes: `${Kit.ligne({ libelle: 'Niveau d’incantation', valeur: s.ni, variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Portée', valeur: `${s.portee.metres} mètres (${echapper(s.portee.selon)})`, variante: 'tabulaire' })}${Kit.ligne({ libelle: 'Cible', valeur: s.cibles, variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Durée', valeur: echapper(s.duree), variante: 'tabulaire' })}`,
-    pied: echapper(s.note) }) });
-  const DESSINS_D_ARME = {
-    epee: '<path d="M18 62L58 22l6-8-8 6L16 60z" fill="#d9d3c2" stroke="#1a1005" stroke-width="1.500"/><path d="M14 52l14 14M12 68l6-6" stroke="#e2c06a" stroke-width="3.500"/>',
-    bouclier: '<path d="M40 12l24 8v18c0 15-10 25-24 30-14-5-24-15-24-30V20z" fill="#6f4d30" stroke="#1a1005" stroke-width="1.500"/><path d="M40 12v56M16 34h48" stroke="#e2c06a" stroke-width="2.500"/><circle cx="40" cy="34" r="6" fill="#b9b3a4" stroke="#1a1005" stroke-width="1.500"/>',
-  };
-  const armeDeLaFiche = (a) => `<div class="arme">
-      <div class="vignette laiton"><div><svg viewBox="0 0 80 80" fill="none" stroke-linecap="round" stroke-linejoin="round">${DESSINS_D_ARME[a.id]}</svg></div></div>
-      <div class="texte">${Kit.nom({ texte: echapper(a.nom), taille: 'grand' })}
-        <div class="mesures">${Kit.disque(a.test, { taille: 'grand' })}${Kit.rubrique({ texte: 'Test' })}
-          <div class="m"><span class="rubrique">Dégâts</span><b>+BF+${a.degats.bonus} (${a.degats.total})</b></div><div class="m"><span class="rubrique">Allonge</span><b>${echapper(a.allonge)}</b></div></div>
-        ${a.atouts.length ? `<div class="atouts">${a.atouts.map((t) => Kit.mention({ genre: 'trait', nom: echapper(t) })).join('')}</div>` : ''}</div>
-    </div>`;
-  const ficheDuCombattant = (f) => {
-    const c = qui(f.qui);
-    return [`<div id="fiche-lue"${mobile('ancre')}>`,
-      Kit.cadre(`
-        <div class="tete">${portraitDuBuste(c.buste, { camp: c.ennemi ? 'ennemi' : 'heros', taille: 'maitre' })}<div>${Kit.nom({ texte: echapper(c.nom), taille: 'grand' })}${Kit.sousTitre({ texte: echapper(f.peuple) })}${Kit.sousTitre({ texte: echapper(f.carriere) })}</div></div>
-        ${mesure('Blessures', `${c.blessures} / ${c.max}`)}${Kit.filet({ losange: true })}
-        ${Kit.reserves(f.reserves.map(jetonDe), 'grand')}
-      `, { fond: 'parchemin', attrs: pose('f-identite', { piece: 'fiche-identite' }) }),
-      Kit.cadre(`${f.caracteristiques.map((k) => `<div class="carac"><span class="rubrique">${echapper(k.nom)}</span><b class="chiffres">${k.valeur}</b></div>`).join('')}`, { fond: 'parchemin', ruban: 'Caractéristiques', attrs: pose('f-profil', { piece: 'fiche-profil' }) }),
-      Kit.cadre(`<div class="niche laiton"><div><svg viewBox="-34 -82 68 96" id="figure-lue"></svg></div></div>`, { fond: 'bois', attrs: pose('f-figure', { piece: 'fiche-figure' }) }),
-      Kit.cadre(f.armes.map(armeDeLaFiche).join(''), { fond: 'parchemin', tete: Kit.onglets(f.sections.map((s) => [echapper(s), echapper(s)]), echapper(f.ouverte)), attrs: pose('f-sections', { piece: 'fiche-sections' }) }),
-      Kit.croix(dessin('croix'), 'data-piece="fermer"'), '</div>',
-    ];
-  };
-  const POSES = {
-    sort: (p, e) => {
-      return [`<div id="apercu-sort" class="${p.depuis}">${ficheDuSort(p.sort, p.depuis === 'rapide' ? `Touche ${e.barre.rapides.sorts.indexOf(p.sort.nom) + 1}` : 'Sort', p.depuis === 'rapide' ? 'bas' : 'droite')}</div>`];
-    },
-    cible: (p) => {
-      const c = qui(p.qui);
-      return [`<div id="apercu-cible">${apercuSurvole({ nom: echapper(c.nom), nature: 'Cible', vers: 'gauche', corps: corpsDuTour({
-        pv: `${Kit.jauge(c.blessures / c.max, { taille: 'forte' })}<b>${c.blessures} / ${c.max}</b>`, titre: `Attaque${Kit.separateur()}${echapper(p.arme)}`,
-        lignes: `${Kit.ligne({ libelle: echapper(p.test), valeur: `≤ ${p.seuil}`, variante: 'tabulaire', etat: 'seuil' })}${Kit.ligne({ libelle: 'dont Avantage', valeur: Kit.avecSigne(p.avantage), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: 'Dégâts', valeur: Kit.avecSigne(p.degats), variante: 'tabulaire', format: 'nombre' })}${Kit.ligne({ libelle: `${echapper(c.nom)} oppose`, valeur: echapper(p.oppose), variante: 'tabulaire' })}`,
-        pied: echapper(p.note) }) })}</div>`];
-    },
-    /* le journal entier défile, la ligne neuve en vue au pied */
-    journal: (p) => [Kit.cadre(`
-      ${Kit.defile(p.rounds.map((r) => `${Kit.filet()}${Kit.rubrique({ texte: `Round ${r.round}` })}${r.lignes.map((l, k) => `<p data-texte="journal ${r.round}.${k}">${echapper(l)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
-    `, { fond: 'parchemin', ruban: 'Journal', attrs: pose('journal-entier') })],
-    fiche: (p) => ficheDuCombattant(p.fiche),
-  };
-  /* une offre posée sur l'entité du champ qui la porte (`surface: 'pastille-entite'`) : sa case et sa hauteur au-dessus */
+  /* 5. Combat, le tour : le gabarit du kit (`Kit.monterLeGabarit('combat')`) sur le chrome et les zones de l'état, le
+     contrôle pressé et l'élément survolé ; la raison d'un refus survolé en bulle ouverte (`survole`) ; chaque pastille
+     du champ sur l'entité qui la porte, sa case et sa hauteur au-dessus (`data-sur`) ; la fiche ouverte au clic d'un
+     rang, au gabarit de la fiche, posée sur le tour (`#fiche-lue`, en surcouche) */
   const ENTITES = { monture: [[9, 9], 138], piece: [[11.5, 8.5], 86] };
-  const offre = (o) => { const [[i, j], haut] = ENTITES[o.sur]; const [x, y] = P(i, j); return `<div class="pastille-entite" data-piece="pastille ${echapper(o.libelle)}"${mobile('scene')} style="left:${x / 12.8}%;top:${y - haut}px">${Kit.rond(dessin(PICTO_DE_L_ACTION[o.id]), echapper(o.libelle), '', 'petit')}<span class="rubrique ombre">${echapper(o.libelle)}</span></div>`; };
-  /* les poses mobiles qui couvrent le rect du journal */
-  const CEDENT_LE_JOURNAL = ['cible', 'fiche'];
-  const tourDeCombat = (e) => [
-    SYSTEME,
-    ...combat(e.combat, { fin: !e.barre.adverse, lu: e.pose?.role === 'fiche' ? e.pose.fiche.qui : null, journal: e.pose?.role === 'journal', cede: CEDENT_LE_JOURNAL.includes(e.pose?.role) }),
-    ...barre(e.barre),
-    ...(e.liste ? [Kit.cadre(`${Kit.rubrique({ texte: echapper(e.liste.titre) })}${e.liste.lignes.map((l, k) => (typeof l === 'string' ? Kit.plaque(echapper(l), '', { armee: k === e.liste.choisie, gauche: true }) : Kit.plaque(echapper(l.nom), '', { armee: k === e.liste.choisie, gauche: true, prix: `${l.enSoute} en soute` }))).join('')}`, { attrs: `${pose('liste')}${mobile('ancre')}` })] : []),
-    ...(e.pose ? POSES[e.pose.role](e.pose, e) : []),
-    ...(e.offres ?? []).map(offre),
-  ];
+  const surLeChamp = (html) => html.replace(/data-sur="([^"]*)"/g, (_, sur) => { const [[i, j], haut] = ENTITES[sur]; const [x, y] = P(i, j); return `style="left:${x / 12.8}%;top:${y - haut}px"`; });
+  const tourDeCombat = (e) => [SYSTEME, surLeChamp(survole(Kit.monterLeGabarit('combat', { ...e.combat, ...e.zones }, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDe }, { pressee: e.pressee, survol: e.survol }), e.survol, e.zones)),
+    e.fiche ? `<div id="fiche-lue">${Kit.monterLeGabarit('fiche', e.fiche, { icone: (id) => Kit.ICON_DEFS[id], fond: () => '', portrait: (id, taille = 'affiche') => portraitDuBuste(id, { taille }), table: Kit.tableDuLivre }, { pressee: 'section/attaques' }).replace(/data-piece="/g, 'data-surcouche data-piece="')}</div>` : ''];
 
   /* ───────── les options ───────── */
   const curseur = (v, min, max, texte = v, l = 118) => `<span class="curseur">${Kit.reglette((v - min) / (max - min), l)}<span class="val gothique">${texte}</span></span>`;
@@ -1250,6 +1126,7 @@
     const t = document.createElement('template');
     t.innerHTML = html;
     const [e, b] = elementsDe(Object.values(zones).flat(), id).map((x) => [x, t.content.querySelector(`[data-element="${x.type}"][data-id="${id}"]`)]).find(([, n]) => n);
+    if (e.type === 'bouton' && !e.refus) return html;
     const bulle = raison(e.type === 'jet' ? e.modificateurs.map((m) => echapper([m.libelle, m.valeur].filter(Boolean).join(' '))).join('<br>')
       : echapper(e.type === 'bouton' ? e.refus : `${e.libelle} : ${e.valeur}`));
     if (e.type === 'jet') b.querySelector('.seuil').insertAdjacentHTML('beforeend', bulle);
@@ -1326,9 +1203,9 @@
   const GABARITS = {
     /* 6. Fenêtre de combat du kit (`Kit.monterLeGabarit('fenetreDeCombat')`), posée sur le tour qui se joue ou, hors
        combat, seule sur la cour ; l'élément survolé en bulle ouverte (`survole`) */
-    fenetreDeCombat: { ...COUR, poser: (e) => [SYSTEME, ...(e.combat ? combat(e.combat) : []), survole(Kit.monterLeGabarit('fenetreDeCombat', e.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDe }), e.survol, e.zones)] },
-    /* 5. Combat : le tour de l'actif */
-    combat: { ...COUR, poser: tourDeCombat },
+    fenetreDeCombat: { ...COUR, poser: (e) => [SYSTEME, survole(Kit.monterLeGabarit('fenetreDeCombat', { ...e.zones, ...e.combat }, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDe }, { pressee: e.pressee }), e.survol, e.zones)] },
+    /* 5. Combat : le tour de l'actif ; la fiche ouverte au clic d'un rang, aux feuilles de la fiche */
+    combat: { ...COUR, ...(etat.fiche ? { feuilles: [...COUR.feuilles, 'heros/heros.css', '../../../../kit/heros.css'] } : {}), poser: tourDeCombat },
     /* 7. Issue d'un combat : le système, puis le récit du kit (`Kit.monterLeGabarit('recit')`) : la bannière, ce que la
        victoire rend dans la fenêtre du bas, le geste qui la ferme */
     recit: { ...COUR, poser: (e) => [SYSTEME, Kit.monterLeGabarit('recit', e.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDuBuste })] },
@@ -1435,7 +1312,6 @@
     poserLesCadres();
     poserLesPlaces();
     g.tracer?.(etat);
-    if (etat.pose?.role === 'fiche') FIGURES[qui(etat.pose.fiche.qui).buste](document.getElementById('figure-lue'));
     await document.fonts.ready;
     /* le nom du cartouche tient sur sa ligne dans le rect du cartouche : sa police se réduit, jamais sa largeur ne croît */
     document.querySelectorAll('#titre .n').forEach((n) => { for (let t = parseFloat(getComputedStyle(n).fontSize); n.scrollWidth > n.clientWidth && t > 20; t -= 1) n.style.fontSize = `${t - 1}px`; });

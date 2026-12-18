@@ -121,6 +121,7 @@ import {
   humanizeLevee,
   humanizeRefus,
   opRow,
+  libelleDElan,
   libelleDeLUnite,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -159,7 +160,7 @@ import { textesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable } from './ficheDePnj';
-import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
@@ -1625,8 +1626,9 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
 }
 
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
- *  le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le nombre à atteindre, ses modificateurs et la
- *  composition de sa cible (`jetDuDuel`), avant le dé, et ses Dégâts (`AttackPreview.dmg`) ; `null` sans aperçu. */
+ *  les Blessures de la cible en vue (`porteurEnVue`) en jauge, l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
+ *  nombre à atteindre, ses modificateurs et la composition de sa cible (`jetDuDuel`), avant le dé, ses Dégâts
+ *  (`AttackPreview.dmg`), et l'élan qu'une Charge gagne (`chargeAdvantage`, `libelleDElan`) en note ; `null` sans aperçu. */
 function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Ligne | null {
   const a = c.apercu;
   if (!a) return null;
@@ -1640,9 +1642,16 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
     genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
     cible: attaque.target, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
   });
+  const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
+  const preview = etat.battle?.preview;
+  const charge = preview?.kind === 'charge' ? preview.adv : 0;
   return {
     ...ligne('apercu', t('ecran.apercu.cible', { cible })),
-    ...(page ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg))] } } : {}),
+    ...(page ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [
+      ...(visee ? [jauge('blessures', t('ecran.jauge.blessures'), [visee.wounds.current, visee.wounds.max])] : []),
+      ligne('arme', attaque.weapon.label), page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg)),
+      ...(charge ? [ligne('note', t('ecran.apercu.charge', { gain: libelleDElan('fragmentDeGain', { n: charge }, catalogueDu(etat)) }))] : []),
+    ] } } : {}),
   };
 }
 
@@ -1671,11 +1680,12 @@ function ficheDuSort(id: string, cout: (typeof ACTIONS)[number]['coutAction'], c
   return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
 }
 
-/** L'onglet de la barre de l'actif où naît l'action de chaque surface (`surface` d'`actions.json`) ; `null` : hors des
- *  onglets. */
-const ONGLET_DE_LA_SURFACE: Record<(typeof ACTIONS)[number]['surface'], NonNullable<Bouton['onglet']> | null> = {
-  action: 'action', situation: 'situation', gestes: 'gestes', 'geste-d-etat': 'situation', 'selecteur-de-sets': 'gestes', 'geste-secondaire': 'gestes',
-  'gouttiere-arche': null, 'coin-de-tour': null, 'bandeau-de-phase': null, interlude: null, 'pastille-etat': null, 'pastille-entite': null, frise: null,
+/** La place de la barre de l'actif où se dessine l'action de chaque surface (`surface` d'`actions.json`) : ses trois
+ *  onglets (un geste sur un État avec la situation), ses outils (la gouttière, la frise, le bandeau de phase et
+ *  l'interlude), les pastilles du champ, l'État de l'actif qu'elle vise, la fin du tour. */
+const PLACE_DE_LA_SURFACE: Record<(typeof ACTIONS)[number]['surface'], NonNullable<Bouton['place']>> = {
+  action: 'action', situation: 'situation', gestes: 'gestes', 'geste-d-etat': 'situation', 'pastille-etat': 'etat', 'selecteur-de-sets': 'gestes', 'geste-secondaire': 'gestes',
+  'gouttiere-arche': 'outils', frise: 'outils', 'bandeau-de-phase': 'outils', interlude: 'outils', 'pastille-entite': 'champ', 'coin-de-tour': 'fin',
 };
 
 /** La touche d'une offre de la barre, par l'id de son action ; une autre n'en a pas. */
@@ -1698,6 +1708,7 @@ function finDuTourFermee(raison: string): Choix {
   const fin = actionDeLOffre('fin-de-tour');
   return partDuTour('aucun', [{
     type: 'bouton', id: fin.id, libelle: fin.label, jeu: { suite: [] }, presse: false, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[fin.id] ?? null, refus: raison, icone: fin.icon,
+    place: PLACE_DE_LA_SURFACE[fin.surface],
   }]);
 }
 
@@ -1707,11 +1718,12 @@ function finDuTourFermee(raison: string): Choix {
  *  prennent aucune (la fin du tour) sous le tour. Les parts aux emplacements fixes (`EMPLACEMENTS_FIXES`) gardent leurs
  *  offres fermées, refusées avec leur raison ; une autre part ne porte que ses offres ouvertes et n'est pas projetée sans
  *  elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
- *  action, de son nom court (`nomDePastille`), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
+ *  action, de son nom court (`nomDePastille`), ouvert sur une page au nom de son action (ce que la liste demande), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
- *  (`ficheDuSort`) ou de sa munition, à son stock (`unitesDeLObjet`) ; sans candidat ouvert, elle n'est
+ *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, elle n'est
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
- *  Chaque offre porte l'onglet de la barre où naît son action (`ONGLET_DE_LA_SURFACE`), s'il en a un.
+ *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et le candidat d'une
+ *  pastille du champ l'entité qui le porte (`sur`).
  *  Hors de la barre ouverte, un combat en cours ne porte que la fin du tour fermée (`finDuTourFermee`). */
 function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Choix[] {
   if (c.offres === null) return c.fin === null && c.barre.raison !== null ? [finDuTourFermee(c.barre.raison)] : [];
@@ -1720,30 +1732,30 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
   const items = barre.forme === 'ouverte' ? barre.active.items ?? [] : [];
   const offres = c.offres.liste.filter((o) => o.geste || o.candidats.some((k) => k.geste));
   const action = (o: (typeof offres)[number]) => actionDeLOffre(o.id);
-  const onglet = (o: (typeof offres)[number]): Pick<Bouton, 'onglet'> => {
-    const x = ONGLET_DE_LA_SURFACE[action(o).surface];
-    return x ? { onglet: x } : {};
-  };
+  const place = (o: (typeof offres)[number]): Pick<Bouton, 'place'> => ({ place: PLACE_DE_LA_SURFACE[action(o).surface] });
   const jeuDe = (g: GesteDuNoyau): Bouton['jeu'] => ({ type: g.verbe, args: g.args });
   const bouton = (o: (typeof offres)[number]): Bouton => ({
     type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: o.refus, icone: action(o).icon,
-    ...onglet(o),
+    ...place(o),
   });
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
     if (k.ctx.spellId) return ficheDuSort(k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
     if (!munition) return { detail: null };
     const r = renvoyable('trappings', munition.trappingId, munition.label, cat);
-    return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { faits: [[t('ecran.stock'), String(unitesDeLObjet(munition))]] }).page, detail: null };
+    const stock = nombre(unitesDeLObjet(munition));
+    return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };
   const parCandidat = (o: (typeof offres)[number]): Choix[] => {
     const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && k.refus === null ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
       touche: null, refus: null, ...pageDuCandidat(o, k),
+      ...(['champ', 'etat'].includes(PLACE_DE_LA_SURFACE[action(o).surface]) && k.porteur !== undefined ? { sur: k.porteur } : {}),
     }] : []));
     return valeurs.length ? [{
       type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: `offre/${o.id}`, ton: o.candidats.some((k) => k.armee) ? 'alerte' : 'neutre', libelle: nomDePastille(o.id), focus: false, refus: null, icone: action(o).icon, valeurs,
-      ...onglet(o),
+      page: { type: 'entite', id: o.id, ton: 'neutre', nom: action(o).label, elements: [] },
+      ...place(o),
     }] : [];
   };
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
@@ -1810,17 +1822,18 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
 }
 
 /** Les zones du tour du combat `c` (`null` : hors combat), de son round, de son tour et de son actif seuls : le round
- *  et le tour en ligne, décomposés (`Ligne.tour`), et l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
- *  rang. */
+ *  et le tour en ligne, décomposés (`Ligne.tour`), l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
+ *  rang, et le titre du journal. */
 export function zonesDuTour(
   etat: Jeu & { readonly catalogue?: Catalogue }, c: (Pick<Combat, 'round' | 'tour' | 'tours'> & { actif: Pick<NonNullable<Combat['actif']>, 'id'> | null }) | null, ouverte: FicheOuverte | null,
-): Pick<ZonesDeLEcran, 'combat.tour' | 'combat.ordre'> {
+): Pick<ZonesDeLEcran, 'combat.tour' | 'combat.ordre' | 'journal.titre'> {
   return {
     'combat.tour': c ? [{
       ...ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours })),
       tour: { round: c.round, tour: c.tour, tours: c.tours },
     }] : [],
     'combat.ordre': c ? ordreDuTour(etat, c, ouverte) : [],
+    'journal.titre': c ? [{ type: 'entite', id: 'journal', ton: 'neutre', nom: t('ecran.journal'), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
   };
 }
 
@@ -1967,7 +1980,6 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     })),
     ...zonesDuDialogue(p, fenetre !== null),
     ...zonesDuCarnet(etat),
-    'journal.titre': c ? [{ type: 'entite', id: 'journal', ton: 'neutre', nom: t('ecran.journal'), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
     'groupe.heros': c ? [] : herosDuGroupe(etat, fiche, gestesSurLesCartes, jetsSurLesCartes),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),

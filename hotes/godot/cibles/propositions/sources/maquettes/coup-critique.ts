@@ -7,10 +7,13 @@ import { COMBATTANTS, DIT, TOUR_D_ILYANWE } from './dome.ts';
 import { bouton, entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran } from './maquette.ts';
 
+/** L'Orc touché. */
+const TOUCHE = { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 9 } };
+
 export default {
   etats: [{
-    nom: 'coup-critique', gabarit: 'fenetreDeCombat', cour: { etat: 'coup-critique' }, combattants: { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 9 } },
-    combat: TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée touche Orc (Tête) : 10 dégâts − 7 (BE+PA) = 3 Blessures — CRITIQUE !']),
+    nom: 'coup-critique', gabarit: 'fenetreDeCombat', cour: { etat: 'coup-critique' }, combattants: TOUCHE,
+    combat: TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée touche Orc (Tête) : 10 dégâts − 7 (BE+PA) = 3 Blessures — CRITIQUE !'], TOUCHE),
     zones: zonesDeLaFenetre({
       'fenetre.titre': [ligne('titre', 'Coup critique')],
       'fenetre.corps': [

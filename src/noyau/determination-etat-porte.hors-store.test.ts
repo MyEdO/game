@@ -14,6 +14,7 @@ import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
 
 import { t } from '../i18n';
+import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition, poserLEtat } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
@@ -131,6 +132,8 @@ describe('le Point de Détermination dépensé ou regagné est un fait `reserve`
     const s = banc.getState();
     const offres = offresDeLActif({ active: vivant(h.id), battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s });
     expect(offres.filter((o) => o.actionId === 'determination-etat').map((o) => o.porteurId), 'les seuls États portés').toEqual(['inconscient']);
+    const offre = zonesDeLEtat(s)['combat.offres'].find((c) => c.id === 'offre/determination-etat');
+    expect([offre?.place, offre?.valeurs.map((b) => b.sur)], 'l’écran ancre l’offre à l’État de l’actif qu’elle retire').toEqual(['etat', ['inconscient']]);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'petrifie');
     expect(hasCondition(vivant(h.id), 'petrifie'), 'le marqueur reste').toBe(true);
     expect(vivant(h.id).resolve, 'le point n’est pas dépensé').toBe(1);

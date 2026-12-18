@@ -26,4 +26,4 @@ export function terrainDeTest(t: Omit<TerrainEnVue, 'cases' | 'hauteursParCouche
 }
 
 /** Le pas de l'état `etat` : son plateau et son terrain en vue, rien d'autre. */
-export const pasDe = (etat: Parameters<typeof terrainEnVue>[0]): Pas => ({ journal: [], plateau: plateauEnVue(etat), marques: {}, terrain: terrainEnVue(etat), round: 1, coups: [], etats: [], effets: [], actif: null, ordre: [], 'combat.tour': [], 'combat.ordre': [], 'journal.lignes': [] });
+export const pasDe = (etat: Parameters<typeof terrainEnVue>[0]): Pas => ({ plateau: plateauEnVue(etat), marques: {}, terrain: terrainEnVue(etat), round: 1, coups: [], etats: [], effets: [], actif: null, ordre: [], 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] });

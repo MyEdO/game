@@ -31,7 +31,7 @@ import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
-import { TOUR, barreDuTour, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
+import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
@@ -243,7 +243,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; disposition?: string; coin?: string } & TenueDuCompendium];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; survol?: string; disposition?: string; coin?: string } & TenueDuCompendium];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -259,8 +259,8 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;
   if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
-  if (nom === 'combat') return barreDuTour(lues, d);
-  if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d);
+  if (nom === 'combat') return tourDeCombat(lues, d, o);
+  if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d, o);
   if (nom === 'fiche') return dossier(lues, d, o.avis) || ficheDuHeros(lues, d, o);
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);

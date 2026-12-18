@@ -94,7 +94,7 @@ describe('le combat d’une salle s’ouvre dans l’écran des pions, en source
       revoirLeCombat(joue!, () => { revu = true; });
       expect([ecran.hidden, !!ecran.querySelector('.main'), !!ecran.querySelector('.cadence')], 'la source figée : ni main ni cadence').toEqual([false, false, false]);
       cliquer(ouvrirLesOptions(ecran).querySelector('[data-v="0"]')!);
-      expect([ecran.querySelector('#round')!.textContent, ecran.querySelector('.ecran-plein [data-piece="issue"] .banniere')?.textContent])
+      expect([ecran.querySelector('#round [data-primitive="titre"]')!.textContent, ecran.querySelector('.ecran-plein [data-piece="issue"] .banniere')?.textContent])
         .toEqual([`Round ${joue!.pas[joue!.pas.length - 1].round}`, 'Victoire']);
       cliquer(ecran.querySelector(GESTE_DU_RECIT)!);
       expect([revu, ecran.hidden]).toEqual([true, true]);

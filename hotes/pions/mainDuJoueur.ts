@@ -2,7 +2,7 @@
  * LA MAIN DU JOUEUR DANS L'ÉCRAN DE COMBAT (#5209, #6036) : ce que le joueur peut jouer sur le dernier pas posé d'une rencontre
  * ouverte. Les cases atteignables et les combattants que le clic du champ désigne (`casesAtteignables`,
  * `clicDuCombattant`) portent leur `Jeu` ; les zones de la fenêtre et du tour (`zonesDeLEcran`) que l'écran de combat ne montre pas
- * déjà, au socle du tour (`GABARITS.combat`) ou dans la fenêtre du kit (`GABARITS.fenetreDeCombat`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
+ * déjà (le chrome du combat, `poserLeChrome`), au socle du tour (`GABARITS.combat`, dans sa scène fixe) ou dans la fenêtre du kit (`GABARITS.fenetreDeCombat`), ou, la fenêtre de fin du combat ouverte, son récit au gabarit du
  * kit (`recitDeLaFenetre`, `GABARITS.recit`) ; et le refus du dernier geste. L'écran de combat la pose quand sa
  * file est rattrapée et la retire tant qu'un pas reste à poser (`hotes/pions/ecranDeCombat.ts`). Aucune règle n'y entre.
  */
@@ -58,7 +58,8 @@ export function poserLaMain(plateau: HTMLElement, main: HTMLElement, o: PartieDe
   const fenetre = fenetreADessiner(etat);
   const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   const tour = !fenetre && !panneau && projection.combat?.barre.forme === 'ouverte';
-  main.innerHTML = avis + monterLeGabarit(tour ? 'combat' : 'fenetreDeCombat', zones, dessins);
+  const sansChrome = { ...zones, 'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [] };
+  main.innerHTML = avis + (tour ? `<div class="scene-fixe">${monterLeGabarit('combat', sansChrome, dessins)}</div>` : monterLeGabarit('fenetreDeCombat', sansChrome, dessins));
   return zones['fenetre.corps'].flatMap((e) => e.type === 'jet' && e.combattant ? [e.combattant] : []);
 }
 

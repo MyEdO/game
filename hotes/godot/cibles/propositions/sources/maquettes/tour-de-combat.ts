@@ -5,42 +5,63 @@
  * Recharger : LDB 62 ; pièce : LDB 13 l.106, MDG 09 l.44-46 ; cavalier ou monture : LDB 14 l.180 ; tir indirect :
  * AA 10 l.169, l.171.
  */
-import { choixSansDe, COMBATTANTS, DIT, fermer, RESERVES, TOUR_DE_BERTA, TOUR_DE_L_ORC, TOUR_D_ILYANWE, valeurDuChoix, valider } from './dome.ts';
-import { bouton, entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import { PROFIL_D_ILYANWE } from './fiche-du-heros.ts';
-import type { ActionDuTour, BarreDeLActif, Combat, Combattant, Ecran, FamilleDActions, FicheDeSort, Rapides } from './maquette.ts';
+import {
+  actifDuTour,
+  auChamp,
+  choixSansDe,
+  COMBATTANTS,
+  DIT,
+  fermer,
+  FIN,
+  offre,
+  offreParCandidat,
+  offres,
+  RESERVES,
+  TOUR,
+  TOUR_DE_BERTA,
+  TOUR_DE_L_ORC,
+  TOUR_D_ILYANWE,
+  valeurDuChoix,
+  valider,
+} from './dome.ts';
+import { bouton, entite, jauge, jet, ligne, portrait, puce, zonesDeLaFenetre, type ZonesDeLaFenetre } from './elements.ts';
+import { BERTA_AU_TOUR, PROFIL_D_ILYANWE } from './fiche-du-heros.ts';
+import type { Bouton, Choix, Entite, Ligne } from '../../../../../../src/hote/elements.ts';
+import type { ChromeDuCombat, Combattant, Ecran } from './maquette.ts';
 
 /** Les actions qui coûtent l'Action ; `attaque`, armée par la cible survolée ; `course`, fermée de sa raison. */
-const action = ({ armee = false, course = null as string | null } = {}): FamilleDActions => ({
-  id: 'action', nom: 'Action', actions: [
-    { id: 'attaque', libelle: 'Attaque', ...(armee ? { armee: true } : {}) },
-    { id: 'course', libelle: 'Course', ...(course ? { fermee: true, refus: course, survol: true } : {}) },
-    { id: 'defensive', libelle: 'Défensive' },
-  ],
-});
-const geste = (id: string, libelle: string, o: Partial<ActionDuTour> = {}): ActionDuTour => ({ id, libelle, ...o });
-/** Les gestes qui ouvrent un choix. */
-const gestes = (actions: ActionDuTour[]): FamilleDActions => ({ id: 'gestes', nom: 'Gestes', actions });
-const situation = (actions: ActionDuTour[]): FamilleDActions => ({ id: 'situation', nom: 'Situation', actions });
+const action = ({ armee = false, course = null as string | null, adverse = null as string | null } = {}): Bouton[] => [
+  offre('attaque', 'Attaque', 'action', { presse: armee, refus: adverse }),
+  offre('course', 'Course', 'action', { refus: course ?? adverse }),
+  offre('defensive', 'Défensive', 'action', { refus: adverse }),
+];
 /** Les outils du tour, fermés tant que rien n'est à annuler ni à suspendre. */
-const OUTILS: ActionDuTour[] = [geste('annulation-deplacement', 'Annuler le déplacement', { fermee: true }), geste('pause', 'Pause au prochain Round', { fermee: true })];
-const COMMUNS = [geste('avantage', 'Compétence'), geste('usage-objet', 'Objet'), geste('depot', 'Poser au sol'), geste('panoplie', 'Armes')];
-
-/** Les Sorts d'Ilyanwe, en emplacements rapides. */
+const OUTILS = [offre('annulation-deplacement', 'Annuler le déplacement', 'outils', { refus: 'Rien à annuler.' }), offre('pause', 'Pause au prochain Round', 'outils', { refus: 'Rien à suspendre.' })];
+const COMMUNS = [offre('avantage', 'Compétence', 'gestes'), offre('usage-objet', 'Objet', 'gestes'), offre('depot', 'Poser au sol', 'gestes'), offre('panoplie', 'Armes', 'gestes')];
+/** Fléchette, en page de son aperçu (`ficheDuSort`, `src/hote/ecran.ts`) : son coût en tête, puis ses faits. */
+const FLECHETTE: Entite = entite('sort/flechette', 'Fléchette', [
+  puce('fait/0', 'Coût', 'l’Action'), puce('fait/1', 'Niveau d’incantation', '0'),
+  puce('fait/2', 'Portée', `${PROFIL_D_ILYANWE.find((c) => c.carac === 'FM')!.valeur} mètres (Force Mentale)`), puce('fait/3', 'Cible', '1'), puce('fait/4', 'Durée', 'Instantanée'),
+]);
+/** Les Sorts d'Ilyanwe, en emplacements rapides : chacun sa case, Fléchette ouverte sur sa page, l'emplacement armé ; une case libre. */
+const rapides = (sorts: (string | null)[], arme: number | null): (Bouton | Ligne)[] => sorts.map((n, k) => (n === null ? ligne(`rapide/${k + 1}`, 'Libre')
+  : { ...bouton(`rapide/${k + 1}`, n, { suite: [] }, k === arme), icone: 'action/incanter', ...(n === 'Fléchette' ? { page: FLECHETTE } : {}) }));
 const SORTS = ['Fléchette', 'Dôme', 'Bouclier', 'Lumière', null, null];
-const FLECHETTE: FicheDeSort = { nom: 'Fléchette', ni: 0, portee: { metres: PROFIL_D_ILYANWE.find((c) => c.carac === 'FM')!.valeur, selon: 'Force Mentale' }, cibles: 1, duree: 'Instantanée', cout: 'l’Action', note: 'Un clic arme le sort, un second sur la cible le lance.' };
+/** Les Sorts d'Ilyanwe que la liste de l'incantation offre, Fléchette armée. */
+const LISTE_DES_SORTS = offreParCandidat('incantation', 'Sort', 'gestes', 'Lancer ce sort', ['Dôme', 'Bouclier anti-flèches', 'Fléchette', 'Lumière']
+  .map((n) => ({ ...bouton(`incantation/${n}`, n, { suite: [] }, n === 'Fléchette'), ...(n === 'Fléchette' ? { page: FLECHETTE } : {}) })));
 
-/** La barre d'Ilyanwe, la famille `ouverte` ; `sort`, la liste des Sorts ouverte ; `arme`, l'emplacement armé. */
-const barreDIlyanwe = (ouverte: FamilleDActions['id'], { armee = false, sort = false, arme = null as number | null } = {}): BarreDeLActif => ({
-  qui: 'ilyanwe', arme: 'Bâton de combat', mouvement: { reste: 4, sur: 4 }, action: true, avantage: 0, ouverte, outils: OUTILS, rapides: { sorts: SORTS, arme },
-  familles: [action({ armee }), gestes([geste('incantation', 'Sort', sort ? { ouverte: true } : {}), geste('focalisation', 'Focaliser'), geste('avantage', 'Compétence'), geste('depot', 'Poser au sol'), geste('panoplie', 'Armes')])],
+/** La barre d'Ilyanwe : son actif, ses emplacements rapides (`arme`, l'emplacement armé), ses offres ; `armee`, l'Attaque armée. */
+const barreDIlyanwe = ({ armee = false, arme = null as number | null } = {}): Partial<ZonesDeLaFenetre> => ({
+  'combat.actif': [actifDuTour('ilyanwe', 'Bâton de combat', { pas: [4, 4] })],
+  'combat.rapides': rapides(SORTS, arme),
+  'combat.offres': offres([...action({ armee }), LISTE_DES_SORTS, offre('focalisation', 'Focaliser', 'gestes'), offre('avantage', 'Compétence', 'gestes'), offre('depot', 'Poser au sol', 'gestes'), offre('panoplie', 'Armes', 'gestes'), ...OUTILS]),
 });
-/** Les emplacements de Berta, tous libres. */
-const LIBRES: Rapides = { sorts: Array(6).fill(null), arme: null };
-/** La barre de Berta, son arme, ses pas, ce que sa situation ouvre, ses gestes, la famille `ouverte`. */
-const barreDeBerta = (arme: string, pas: number, familles: FamilleDActions[], ouverte: FamilleDActions['id']): BarreDeLActif => ({
-  qui: 'berta', arme, mouvement: { reste: pas, sur: pas }, action: true, avantage: 0, determination: RESERVES.berta.determination, ouverte, outils: OUTILS,
-  rapides: LIBRES, familles,
+/** La barre de Berta, ses combattants `qui`, son arme, ses pas, ses offres, ses emplacements tous libres. */
+const barreDeBerta = (arme: string, pas: number, boutons: (Bouton | Choix)[], qui: Record<string, Combattant> = COMBATTANTS): Partial<ZonesDeLaFenetre> => ({
+  'combat.actif': [actifDuTour('berta', arme, { pas: [pas, pas], determination: RESERVES.berta.determination, qui })],
+  'combat.rapides': rapides(Array(6).fill(null), null),
+  'combat.offres': offres([...boutons, ...OUTILS]),
 });
 
 const ILYANWE = TOUR_D_ILYANWE([{ round: 1, commence: true }, DIT.gobelin, DIT.orc]);
@@ -52,75 +73,77 @@ const AU_SOL: Record<string, Combattant> = {
 };
 const SE_DEFEND = 'Ilyanwe la Voilée se met en Défensive.';
 /** Le tour de Berta à la pièce, dont le journal finit par `fin`. */
-const A_LA_PIECE = (fin: string): Combat => TOUR_DE_BERTA([DIT.orc, SE_DEFEND, fin]);
+const A_LA_PIECE = (fin: string): ChromeDuCombat => TOUR_DE_BERTA([DIT.orc, SE_DEFEND, fin]);
+/** L'aperçu de l'Orc, cible survolée : ses Blessures, l'arme et le jet d'attaque qu'il prépare, ses Dégâts ; la
+ *  Compétence qu'il oppose et la note de la Charge, que l'hôte ne porte pas encore. */
+const CIBLE_ORC = { ...ligne('apercu', 'Orc'), page: entite('orc', 'Orc', [
+  jauge('blessures', 'Blessures', COMBATTANTS.orc.blessures, COMBATTANTS.orc.max), ligne('arme', 'Bâton de combat'),
+  jet('jet', { libelle: 'Corps à corps (Armes d’hast)', cible: '≤ 48', modificateurs: [puce('avantage', 'dont Avantage', '+10')] }),
+  puce('degats', 'Dégâts', '+6'), puce('oppose', 'Orc oppose', 'Parade'), ligne('note', 'Charge : +1 Avantage'),
+]) };
 
 export default {
   etats: [
     {
       nom: 'combat-rapides', gabarit: 'combat', cour: { etat: 'combat-rapides' }, combattants: COMBATTANTS, combat: ILYANWE,
-      barre: barreDIlyanwe('action', { arme: 0 }), pose: { role: 'sort', sort: FLECHETTE, depuis: 'rapide' },
+      zones: barreDIlyanwe({ arme: 0 }), survol: 'rapide/1',
     },
     {
       nom: 'combat-liste', gabarit: 'combat', cour: { etat: 'combat-liste' }, combattants: COMBATTANTS, combat: ILYANWE,
-      barre: barreDIlyanwe('gestes', { sort: true }), liste: { titre: 'Lancer ce sort', lignes: ['Dôme', 'Bouclier anti-flèches', 'Fléchette', 'Lumière'], choisie: 2 },
-      pose: { role: 'sort', sort: FLECHETTE, depuis: 'liste' },
+      zones: barreDIlyanwe(), pressee: 'incantation', survol: 'incantation/Fléchette',
     },
     {
       nom: 'cible-survolee', gabarit: 'combat', cour: { etat: 'cible-survolee' }, combattants: COMBATTANTS, combat: ILYANWE,
-      barre: barreDIlyanwe('action', { armee: true }),
-      pose: { role: 'cible', qui: 'orc', arme: 'Bâton de combat', test: 'Corps à corps (Armes d’hast)', seuil: 48, avantage: 10, degats: 6, oppose: 'Parade', note: 'Charge : +1 Avantage. Un second clic confirme.' },
+      zones: { ...barreDIlyanwe({ armee: true }), 'combat.apercu': [CIBLE_ORC] },
     },
     {
       nom: 'tour-adverse', gabarit: 'combat', cour: { etat: 'tour-adverse' }, combattants: COMBATTANTS,
       combat: TOUR_DE_L_ORC([DIT.defensive, DIT.tir, 'Orc s’avance vers Ilyanwe la Voilée.']),
-      barre: { qui: 'orc', arme: 'Hache', adverse: true, familles: [action()], ouverte: 'action', outils: OUTILS },
-    },
-    {
-      nom: 'journal-ouvert', gabarit: 'combat', cour: { etat: 'journal-ouvert' }, combattants: COMBATTANTS, combat: { round: 2, tour: { rang: 1, sur: 4 }, ordre: ['ilyanwe', 'berta', 'gobelin', 'orc'], suivant: ['ilyanwe', 'berta'], journal: [] },
-      barre: barreDIlyanwe('action'),
-      pose: {
-        role: 'journal', rounds: [
-          { round: 1, lignes: ['Le combat commence !', DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée rate son incantation (Fléchette).', DIT.defensive, DIT.tir, 'Orc s’avance dans la cour.'] },
-          { round: 2, lignes: [DIT.gobelin, DIT.orc] },
-        ],
+      zones: {
+        'combat.actif': [actifDuTour('orc', 'Hache', { rapides: false })],
+        'combat.offres': offres([], { ...FIN, refus: 'Tour adverse.' }),
       },
     },
     {
-      nom: 'fiche-au-clic', gabarit: 'combat', cour: { etat: 'fiche-au-clic' }, combattants: COMBATTANTS, combat: ILYANWE,
-      barre: barreDIlyanwe('action'),
-      pose: {
-        role: 'fiche', fiche: {
-          qui: 'berta', peuple: 'Humains (Reiklander)', carriere: 'Soldate',
-          reserves: [{ id: 'destin', nom: 'Destin', valeur: 2, survol: true }, { id: 'chance', nom: 'Chance', valeur: RESERVES.berta.chance }, { id: 'resilience', nom: 'Résilience', valeur: RESERVES.berta.resilience }, { id: 'determination', nom: 'Détermination', valeur: RESERVES.berta.determination }],
-          caracteristiques: [['M', 4], ['CC', 41], ['CT', 33], ['F', 38], ['E', 35], ['I', 31], ['Ag', 34], ['Dex', 28], ['Int', 27], ['FM', 35], ['Soc', 30], ['B', 12]].map(([nom, valeur]) => ({ nom: String(nom), valeur: Number(valeur) })),
-          sections: ['Attaques', 'Compétences', 'Talents', 'Possessions'], ouverte: 'Attaques',
-          armes: [
-            { id: 'epee', nom: 'Épée', test: 41, degats: { bonus: 4, total: 7 }, allonge: 'Moyenne', atouts: [] },
-            { id: 'bouclier', nom: 'Bouclier', test: 41, degats: { bonus: 2, total: 5 }, allonge: 'Très courte', atouts: ['Bouclier 2', 'Défensive', 'Assommante'] },
-          ],
-        },
-      },
+      nom: 'journal-ouvert', gabarit: 'combat', cour: { etat: 'journal-ouvert' }, combattants: COMBATTANTS,
+      combat: TOUR(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], [
+        { round: 1 }, 'Le combat commence !', DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée rate son incantation (Fléchette).', DIT.defensive, DIT.tir, 'Orc s’avance dans la cour.',
+        { round: 2 }, DIT.gobelin, DIT.orc,
+      ], { round: 2 }),
+      zones: barreDIlyanwe(), pressee: 'journal',
+    },
+    {
+      nom: 'fiche-au-clic', gabarit: 'combat', cour: { etat: 'fiche-au-clic' }, combattants: COMBATTANTS,
+      combat: TOUR(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], [{ round: 1, commence: true }, DIT.gobelin, DIT.orc], { lu: 'berta' }), zones: barreDIlyanwe(), fiche: BERTA_AU_TOUR,
     },
     {
       nom: 'meuble-engage-a-terre', gabarit: 'combat', cour: { etat: 'meuble-engage-a-terre' }, combattants: AU_SOL,
-      combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.']),
-      barre: barreDeBerta('Épée', 2, [
-        action({ course: 'ne peut que ramper : se relever d’abord' }),
-        situation([geste('desengagement', 'Se désengager'), geste('relevement', 'Se relever'), geste('battement', 'Battement'), geste('distraire', 'Distraire'), geste('frenesie', 'Frénésie')]),
-        gestes(COMMUNS),
-      ], 'action'),
+      combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.'], AU_SOL),
+      zones: barreDeBerta('Épée', 2, [
+        ...action({ course: 'ne peut que ramper : se relever d’abord' }),
+        ...[['desengagement', 'Se désengager'], ['relevement', 'Se relever'], ['battement', 'Battement'], ['distraire', 'Distraire'], ['frenesie', 'Frénésie']].map(([id, libelle]) => offre(id, libelle, 'situation')),
+        ...COMMUNS,
+      ], AU_SOL),
+      survol: 'course',
     },
     {
       nom: 'meuble-tireur', gabarit: 'combat', cour: { etat: 'meuble-tireur' }, combattants: COMBATTANTS,
       combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, SE_DEFEND]),
-      barre: barreDeBerta('Arbalète', 4, [action(), situation([geste('visee', 'Viser'), geste('rechargement', 'Recharger', { fermee: true })]), gestes([geste('munition', 'Munition'), ...COMMUNS])], 'situation'),
-      offres: [{ id: 'mise-en-selle', libelle: 'Monter', sur: 'monture' }, { id: 'service-poste', libelle: 'Servir', sur: 'piece' }],
+      zones: barreDeBerta('Arbalète', 4, [
+        ...action(), offre('visee', 'Viser', 'situation'), offre('rechargement', 'Recharger', 'situation', { refus: 'L’arbalète est chargée.' }),
+        offre('munition', 'Munition', 'gestes'), ...COMMUNS,
+        auChamp('mise-en-selle', 'Monter', 'monture'), auChamp('service-poste', 'Servir', 'piece'),
+      ]),
+      pressee: 'onglet/situation',
     },
     {
       nom: 'meuble-chef-de-piece', gabarit: 'combat', cour: { etat: 'meuble-chef-de-piece' }, combattants: COMBATTANTS,
       combat: A_LA_PIECE('Berta sert la Baliste.'),
-      barre: barreDeBerta('Baliste', 4, [action(), situation([geste('rechargement-piece', 'Recharger'), geste('direction-equipe', 'Diriger l’équipe'), geste('abandon-poste', 'Quitter la pièce')]), gestes(COMMUNS)], 'situation'),
-      offres: [{ id: 'poussee', libelle: 'Pousser', sur: 'piece' }],
+      zones: barreDeBerta('Baliste', 4, [
+        ...action(), offre('rechargement-piece', 'Recharger', 'situation'), offre('direction-equipe', 'Diriger l’équipe', 'situation'), offre('abandon-poste', 'Quitter la pièce', 'situation'),
+        ...COMMUNS, auChamp('poussee', 'Pousser', 'piece'),
+      ]),
+      pressee: 'onglet/situation',
     },
     {
       nom: 'cible-montee', gabarit: 'fenetreDeCombat', cour: { etat: 'cible-montee' },
