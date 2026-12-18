@@ -25,6 +25,17 @@ import {
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
+  apercuDuPreview,
+  referenceDuSujet,
+  armeDeLaRecharge,
+  armesDuCombattant,
+  iconeDeLObjet,
+  rechargeDuTour,
+  reloadProgressOf,
+  seuilDeRecharge,
+  attackTestOf,
+  objetDuNarratif,
+  unitesDeLObjet,
   emplacementsRapides,
   etatDeLaBarre,
   batailleEnVue,
@@ -148,7 +159,7 @@ import { textesDuChapitre } from './chapitre';
 import { recitDeLaFenetre } from './recit';
 import { zonesDeLaCreation, type ZonesDeLaCreation } from './creation';
 import { apercuDuRenvoyable } from './ficheDePnj';
-import { boutonDeFiche, etatsEnPuces, reservesDuPorteur, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, reservesDuPorteur, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import type { ContenuDUnJeu } from './contenu';
 import { zonesDeLaPartie, type ZonesDeLaPartie } from './groupe';
 import type { RosterMontre } from './roster';
@@ -1584,26 +1595,55 @@ const mouvementEnJetons = ([restant, total]: readonly [number, number]): Entite 
 
 /** L'actif du combat : son nom, son portrait, ses Blessures en jauge tant qu'il n'a pas ses emplacements rapides
  *  (`avecRapides` : ses Blessures se lisent alors sous son portrait dans l'ordre du tour, #6296), son Mouvement en
- *  jetons (`mouvementEnJetons`), puis son Avantage, son Action et chacun de ses États en puces. */
-const actifDuCombat = (actif: NonNullable<Combat['actif']>, avecRapides: boolean, cat: Catalogue): Entite => ({
-  type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
-  elements: [
-    { type: 'portrait', id: 'portrait', combattant: actif.id },
-    ...(avecRapides ? [] : [jauge('blessures', t('ecran.jauge.blessures'), actif.pb)]),
-    mouvementEnJetons(actif.mouvement),
-    puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
-    puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
-    ...etatsEnPuces(actif.etats, cat),
-  ],
-});
+ *  jetons (`mouvementEnJetons`), puis son Avantage, son Action et chacun de ses États en puces ; les armes qu'il tient
+ *  (`armesDuCombattant`), chacune à sa main et à son dessin, ses réserves sur un Test (`reservesDuPorteur`), et le
+ *  rechargement de l'arme que son tour recharge (`rechargeDuTour`) : le cumul de son porteur sur le seuil que le flux
+ *  vise (`seuilDeRecharge`). LDB 62 l.335 ; CRB 086 l.296 */
+function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: NonNullable<Combat['actif']>, avecRapides: boolean): Entite {
+  const cat = catalogueDu(etat);
+  const b = garanti(etat.battle, actif.id, 'combat de l’actif');
+  const porteur = garanti(porteurParId(etat, actif.id), actif.id, 'actif du combat');
+  const arme = armesDuCombattant(porteur, cat).tenues.map(({ arme: w, hand }): Puce => ({ ...puce(hand, t(`ecran.objet.${hand}`), w.label), icone: iconeDeLObjet(w, cat) }));
+  const recharge = rechargeDuTour(porteur, b, undefined, cat);
+  const vers = recharge && armeDeLaRecharge(objetDuNarratif(etat.campaignNarratif, cat), recharge.porteur, recharge.arme, b.combatants, cat);
+  return {
+    type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
+    elements: [
+      { type: 'portrait', id: 'portrait', combattant: actif.id },
+      ...(avecRapides ? [] : [jauge('blessures', t('ecran.jauge.blessures'), actif.pb)]),
+      mouvementEnJetons(actif.mouvement),
+      puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
+      puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
+      ...etatsEnPuces(actif.etats, cat),
+    ],
+    ...(arme.length ? { arme } : {}),
+    reserves: reservesDuPorteur(porteur, 'test'),
+    ...(recharge && vers ? {
+      charge: jauge('charge', t('ecran.jauge.charge'), [reloadProgressOf(recharge.porteur, recharge.arme), seuilDeRecharge(recharge.porteur, vers, cat).seuil]),
+    } : {}),
+  };
+}
 
-/** Ce que l'aperçu du premier clic dit : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`). */
-function apercuDe(etat: Jeu, c: Combat): string | null {
+/** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
+ *  le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le nombre à atteindre, ses modificateurs et la
+ *  composition de sa cible (`jetDuDuel`), avant le dé, et ses Dégâts (`AttackPreview.dmg`) ; `null` sans aperçu. */
+function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Ligne | null {
   const a = c.apercu;
   if (!a) return null;
-  if (a.cout !== null) return t('ecran.apercu', { cout: a.cout });
+  if (a.cout !== null) return ligne('apercu', t('ecran.apercu', { cout: a.cout }));
   const cible = a.cible === null ? null : nomEnVue(etat, a.cible);
-  return cible ? t('ecran.apercu.cible', { cible }) : null;
+  if (!cible) return null;
+  const attaque = apercuDuPreview(() => etat);
+  const actif = c.actif && porteurParId(etat, c.actif.id);
+  const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
+  const page = attaque && actif && sujet && jetDuDuel(etat, 'jet', {
+    genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
+    cible: attaque.target, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
+  });
+  return {
+    ...ligne('apercu', t('ecran.apercu.cible', { cible })),
+    ...(page ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg))] } } : {}),
+  };
 }
 
 /** Les parts de l'économie du tour montrées en emplacements fixes : les plaques de l'Action et le coin du tour. */
@@ -1615,19 +1655,28 @@ function nomDePastille(id: string): string {
   return garanti(estUneCle(cle) ? t(cle) : null, id, 'nom court de l’offre');
 }
 
-/** La fiche du sort `id` montrée au survol de ce qui le lance : son nom, puis une ligne « libellé : valeur » par fait
- *  que sa donnée porte, la part de l'économie du tour `cout` qu'il prend d'abord. */
-function ficheDuSort(id: string, cout: (typeof ACTIONS)[number]['coutAction']): string {
+/** La page du sort `id` sous le catalogue `cat`, ouverte par ce qui le lance (`voletDuTerme`) : la part de l'économie
+ *  du tour `cout` qu'il prend d'abord, puis chaque fait que sa donnée porte ; son détail, montré au survol, en dit le
+ *  nom puis une ligne « libellé : valeur » par fait de la page. */
+function ficheDuSort(id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
   const s = garanti(findSpellById(id), id, 'sort de la fiche');
-  const faits: [string, string | null][] = [
+  const faits = ([
     [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
     [t('codex.fiche.niveauDIncantation'), s.cn == null ? null : String(s.cn)],
     [t('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null],
     [t('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null],
     [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration) : null],
-  ];
-  return [s.label, ...faits.flatMap(([libelle, valeur]) => (valeur === null ? [] : [`${libelle} : ${valeur}`]))].join('\n');
+  ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
+  const page = garanti(voletDuTerme(`sort/${id}`, renvoyable('spells', id, s.label, cat), ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
+  return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
 }
+
+/** L'onglet de la barre de l'actif où naît l'action de chaque surface (`surface` d'`actions.json`) ; `null` : hors des
+ *  onglets. */
+const ONGLET_DE_LA_SURFACE: Record<(typeof ACTIONS)[number]['surface'], NonNullable<Bouton['onglet']> | null> = {
+  action: 'action', situation: 'situation', gestes: 'gestes', 'geste-d-etat': 'situation', 'selecteur-de-sets': 'gestes', 'geste-secondaire': 'gestes',
+  'gouttiere-arche': null, 'coin-de-tour': null, 'bandeau-de-phase': null, interlude: null, 'pastille-etat': null, 'pastille-entite': null, frise: null,
+};
 
 /** La touche d'une offre de la barre, par l'id de son action ; une autre n'en a pas. */
 const TOUCHES_DES_OFFRES: Partial<Record<string, Touche>> = { 'fin-de-tour': 'fin_de_tour' };
@@ -1659,24 +1708,42 @@ function finDuTourFermee(raison: string): Choix {
  *  offres fermées, refusées avec leur raison ; une autre part ne porte que ses offres ouvertes et n'est pas projetée sans
  *  elles. Une offre qui s'offre par candidat (le sort, l'arme, l'attaque de trait) est un choix à elle, au dessin de son
  *  action, de son nom court (`nomDePastille`), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
- *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste ; sans candidat ouvert, elle n'est
+ *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
+ *  (`ficheDuSort`) ou de sa munition, à son stock (`unitesDeLObjet`) ; sans candidat ouvert, elle n'est
  *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
+ *  Chaque offre porte l'onglet de la barre où naît son action (`ONGLET_DE_LA_SURFACE`), s'il en a un.
  *  Hors de la barre ouverte, un combat en cours ne porte que la fin du tour fermée (`finDuTourFermee`). */
-function offresDuCombat(c: Combat): Choix[] {
+function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Choix[] {
   if (c.offres === null) return c.fin === null && c.barre.raison !== null ? [finDuTourFermee(c.barre.raison)] : [];
+  const cat = catalogueDu(etat);
+  const barre = etatDeLaBarre(etat);
+  const items = barre.forme === 'ouverte' ? barre.active.items ?? [] : [];
   const offres = c.offres.liste.filter((o) => o.geste || o.candidats.some((k) => k.geste));
   const action = (o: (typeof offres)[number]) => actionDeLOffre(o.id);
+  const onglet = (o: (typeof offres)[number]): Pick<Bouton, 'onglet'> => {
+    const x = ONGLET_DE_LA_SURFACE[action(o).surface];
+    return x ? { onglet: x } : {};
+  };
   const jeuDe = (g: GesteDuNoyau): Bouton['jeu'] => ({ type: g.verbe, args: g.args });
   const bouton = (o: (typeof offres)[number]): Bouton => ({
     type: 'bouton', id: o.id, libelle: action(o).label, jeu: jeuDe(garanti(o.geste, o.id, 'geste de l’offre')), presse: o.armee, focus: false, detail: null, touche: TOUCHES_DES_OFFRES[o.id] ?? null, refus: o.refus, icone: action(o).icon,
+    ...onglet(o),
   });
+  const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
+    if (k.ctx.spellId) return ficheDuSort(k.ctx.spellId, action(o).coutAction, cat);
+    const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
+    if (!munition) return { detail: null };
+    const r = renvoyable('trappings', munition.trappingId, munition.label, cat);
+    return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { faits: [[t('ecran.stock'), String(unitesDeLObjet(munition))]] }).page, detail: null };
+  };
   const parCandidat = (o: (typeof offres)[number]): Choix[] => {
     const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && k.refus === null ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
-      detail: k.ctx.spellId ? ficheDuSort(k.ctx.spellId, action(o).coutAction) : null, touche: null, refus: null,
+      touche: null, refus: null, ...pageDuCandidat(o, k),
     }] : []));
     return valeurs.length ? [{
       type: valeurs.length > CHOIX_EN_BOUTONS ? 'liste' : 'choix', id: `offre/${o.id}`, ton: o.candidats.some((k) => k.armee) ? 'alerte' : 'neutre', libelle: nomDePastille(o.id), focus: false, refus: null, icone: action(o).icon, valeurs,
+      ...onglet(o),
     }] : [];
   };
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
@@ -1694,13 +1761,16 @@ const toucheDuRang = (i: number): Touche => garanti(TOUCHES_RAPIDES[i], String(i
 
 /** Les emplacements rapides de l'actif d'une barre ouverte (`etatDeLaBarre`, la condition des offres), rang par rang : une
  *  case pleine en bouton qui joue le geste de son offre (une suite vide sans offre), pressé quand elle est armée, refusé
- *  de sa raison, détaillé de la fiche de son sort (`ficheDuSort`), sinon de son nom entier ; une case libre en ligne.
- *  Chaque case porte la touche de son rang (`toucheDuRang`), pas de son contenu. */
-function rapidesDuCombat(etat: Jeu): (Bouton | Ligne)[] {
+ *  de sa raison, ouvert sur la page de son sort et détaillé d'elle (`ficheDuSort`), sinon détaillé de son nom entier ;
+ *  une case libre en ligne. Chaque case porte la touche de son rang (`toucheDuRang`), pas de son contenu. */
+function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouton | Ligne)[] {
   const barre = etatDeLaBarre(etat);
   if (barre.forme !== 'ouverte') return [];
   return emplacementsRapides(etat, barre.active).map((r, i): Bouton | Ligne => (r
-    ? { type: 'bouton', id: `rapide/${i}`, libelle: r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, detail: r.sort ? ficheDuSort(r.sort, garanti(ACTIONS.find((x) => x.id === r.entree.actionId), r.entree.actionId, 'action de la case').coutAction) : r.label, touche: toucheDuRang(i), refus: r.refus, icone: r.icon }
+    ? {
+      type: 'bouton', id: `rapide/${i}`, libelle: r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: r.refus, icone: r.icon,
+      ...(r.sort ? ficheDuSort(r.sort, actionDeLOffre(r.entree.actionId).coutAction, catalogueDu(etat)) : { detail: r.label }),
+    }
     : { ...ligne(`rapide/${i}`, t('ecran.rapide.libre')), touche: toucheDuRang(i) }));
 }
 
@@ -1712,9 +1782,10 @@ export const TETE_DU_ROUND_SUIVANT = 3;
  *  commence (`round`) ; puis ceux qui restent à jouer ce round (à partir de `battle.turn` dans `battle.order`) en rangs
  *  `ordre/`, l'actif en bas, en `alerte`. Sous la relance d'Initiative, l'ordre suivant n'est pas tiré : ni `suite/`
  *  ni `round`. Chaque rang : son portrait, ses Blessures en jauge, un ennemi en `echec`, le bouton qui ouvre sa fiche
- *  (`boutonDeFiche`), pressé quand elle est ouverte (`ouverte`), qui la ferme alors. */
-function ordreDuTour(etat: Jeu, c: Combat, ouverte: FicheOuverte | null): (Entite | Ligne)[] {
+ *  (`boutonDeFiche`), pressé quand elle est ouverte (`ouverte`), qui la ferme alors, et ses États (`etatsEnPuces`). */
+function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Combat, 'round'> & { actif: Pick<NonNullable<Combat['actif']>, 'id'> | null }, ouverte: FicheOuverte | null): (Entite | Ligne)[] {
   const b = garanti(etat.battle, 'ordre', 'combat en cours');
+  const cat = catalogueDu(etat);
   const enVue = ordreEnVue(etat);
   const rangs = (famille: 'suite' | 'ordre', ids: string[]): Entite[] => ids.flatMap((id): Entite[] => {
     const x = porteurParId(etat, id);
@@ -1728,6 +1799,7 @@ function ordreDuTour(etat: Jeu, c: Combat, ouverte: FicheOuverte | null): (Entit
         jauge('blessures', t('ecran.jauge.blessures'), [x.wounds.current, x.wounds.max]),
         boutonDeFiche(famille === 'ordre' ? `fiche/${id}` : `fiche/suite/${id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: id }, presse),
       ],
+      etats: etatsEnPuces(enTeteDuPorteur(etat, id)?.etats ?? [], cat),
     }];
   }).reverse();
   const suite = ordreDuRoundSuivant(b);
@@ -1735,6 +1807,21 @@ function ordreDuTour(etat: Jeu, c: Combat, ouverte: FicheOuverte | null): (Entit
     ...(suite ? [...rangs('suite', suite.filter((id) => enVue.includes(id)).slice(0, TETE_DU_ROUND_SUIVANT)), ligne('round', t('ecran.round', { round: c.round + 1 }))] : []),
     ...rangs('ordre', enVue.filter((id) => !aAgiCeRound(b, id))),
   ];
+}
+
+/** Les zones du tour du combat `c` (`null` : hors combat), de son round, de son tour et de son actif seuls : le round
+ *  et le tour en ligne, décomposés (`Ligne.tour`), et l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
+ *  rang. */
+export function zonesDuTour(
+  etat: Jeu & { readonly catalogue?: Catalogue }, c: (Pick<Combat, 'round' | 'tour' | 'tours'> & { actif: Pick<NonNullable<Combat['actif']>, 'id'> | null }) | null, ouverte: FicheOuverte | null,
+): Pick<ZonesDeLEcran, 'combat.tour' | 'combat.ordre'> {
+  return {
+    'combat.tour': c ? [{
+      ...ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours })),
+      tour: { round: c.round, tour: c.tour, tours: c.tours },
+    }] : [],
+    'combat.ordre': c ? ordreDuTour(etat, c, ouverte) : [],
+  };
 }
 
 /** Le ton de chaque issue du combat. */
@@ -1869,12 +1956,11 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     }),
     'fenetre.reglages': gestes.filter((g) => reglages.has(g.id) && !portes.has(g.id)),
     'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
-    'combat.tour': c ? [ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours }))] : [],
-    'combat.ordre': c ? ordreDuTour(etat, c, fiche) : [],
-    'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(c.actif, rapides.length > 0, catalogueDu(etat))] : [],
+    ...zonesDuTour(etat, c, fiche),
+    'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
     'combat.avis': c ? avisDuCombat(c, fenetre !== null) : [],
-    'combat.apercu': c ? [apercuDe(etat, c)].flatMap((a) => (a === null ? [] : [ligne('apercu', a)])) : [],
-    'combat.offres': c ? offresDuCombat(c) : [],
+    'combat.apercu': c ? [apercuDe(etat, c)].flatMap((a) => (a === null ? [] : [a])) : [],
+    'combat.offres': c ? offresDuCombat(etat, c) : [],
     'combat.rapides': rapides,
     'exploration.gestes': (fenetre ? [] : p.gestes?.liste ?? []).map((g, i): Bouton => ({
       type: 'bouton', id: `exploration/${i}`, libelle: g.libelle, jeu: { suite: g.gestes.map((x) => ({ type: x.verbe, args: x.args })) }, presse: false, focus: false, detail: null, touche: null, refus: g.refus ?? null,
@@ -1924,7 +2010,8 @@ const tonDeLEvenement = (etat: Jeu, e: CombatEvent): Ton => {
 
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
- *  l'appel, montré à la demande. Un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
+ *  l'appel, montré à la demande ; le début d'un round, à son rang sous `journal/round/`. Un événement sans texte n'en
+ *  écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
  *  alerte, dès qu'une ligne s'écrit un autre jour que `veille` (le jour de la dernière ligne déjà écrite, `null` avant
  *  la première) ; `jour` est celui de la dernière ligne de l'appel. */
 export function lignesDuJournal(etat: Jeu, avant: number, journal: readonly LigneDuJournal[], veille: number | null): { lignes: Ligne[]; jour: number | null } {
@@ -1941,7 +2028,7 @@ export function lignesDuJournal(etat: Jeu, avant: number, journal: readonly Lign
     const ce = dayIndex(l.heure);
     const date = ce === jour ? [] : [ligne(`journal/jour/${ce}`, formatJourImperial(l.heure), 'alerte')];
     jour = ce;
-    const id = `journal/${avant + i}`;
+    const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
     return [...lignes, ...date, ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree))];
   }, []);
   return { lignes, jour };

@@ -15,7 +15,7 @@
  * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, le
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
-import { releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
+import { recitDeLIssue, releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import type { PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
@@ -25,7 +25,6 @@ import { ajusterLaScene } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
 import { attenteDuTour } from '../kit/tour';
 import { installerLesListesAChoisir } from '../kit/saisies';
-import { recitDeLIssue } from '../../src/hote/recit';
 import { brancherLaCadence, combatAutomatique, dessinerLaCadence } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';

@@ -649,10 +649,10 @@ export interface Suite {
   journal: LigneDuJournal[];
   /**
    * ce que la `Suite` ajoute à l'écran (`ZonesDeLaSuite`) : sous `journal.lignes`, les lignes du journal en éléments
-   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie) ; une
-   * ligne par événement, les sous-lignes d'un événement à son `detail`, montré au survol ; son ton dit ce qu'il pèse
-   * (le début d'un round en `alerte`, un Critique ou une mort en `echec` sur un héros, en `reussite` sur un
-   * adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date
+   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie, le début
+   * d'un round sous `journal/round/<n>`) ; une ligne par événement, les sous-lignes d'un événement à son `detail`,
+   * montré au survol ; son ton dit ce qu'il pèse (le début d'un round en `alerte`, un Critique ou une mort en `echec`
+   * sur un héros, en `reussite` sur un adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date
    * (`journal/jour/<jour>`, en `alerte` : « Festag · 30 Jahrdrung 2512 CI »), avant la première ligne écrite ce
    * jour-là, le premier jour de la partie compris. Godot les ajoute à la zone de même source.
    */

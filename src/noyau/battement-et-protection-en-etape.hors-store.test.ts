@@ -33,7 +33,7 @@ function catalogueDuBattement() {
       id: TALENT, type: 'talents', label: 'Battement de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null, combat: { battement: true },
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'battement'), {
-      id: 'battement', type: 'actions', label: 'Battement', surface: 'grille', gate: ['battement-connu', 'action-libre-hors-frenesie', 'battement-cible-eligible'],
+      id: 'battement', type: 'actions', label: 'Battement', surface: 'situation', gate: ['battement-connu', 'action-libre-hors-frenesie', 'battement-cible-eligible'],
       run: 'faireUnBattement', coutAction: 'action', rule: { id: TALENT, type: 'talent' }, rendu: null,
     }] as never,
   });

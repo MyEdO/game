@@ -12,6 +12,7 @@ import { exposedCrew } from '../../engine/shipCritical';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
+import { indiceDeRecharge } from '../../engine/crewedWeapon';
 import { coupsRestants, indiceDeRepetition } from '../../engine/qualities/dispatch';
 import { distanceDeContact, footprintN, footprintTiles, porteParLaScene } from './footprint';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, DELTA_DIR8, type Dir8 } from '../../geometry/dir8';
@@ -414,6 +415,17 @@ export function armeDeLaRecharge(
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const munition = selectedAmmo(resolveTrapping, porteur, arme, cat);
   return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, piece, present: piece && combatants ? servingCrewPresent(porteur, combatants, cat) : undefined };
+}
+
+/** Le seuil vers lequel `porteur` recharge `vers` (`armeDeLaRecharge`) sous la règle `rechargement` : l'indice du Test
+ *  étendu (`indiceDeRecharge`) sous `rechargeParTestEtendu`, sinon ses Actions de recharge (`actionsDeRecharge`). Lu par
+ *  `ouvrirLaRecharge` et la jauge de l'actif. LDB 62 l.335 ; CRB 086 l.296 */
+export function seuilDeRecharge(
+  porteur: Combatant, { chargee, present }: { chargee: Weapon; present: number | undefined }, cat: Catalogue,
+): { seuil: number; parTest: boolean } {
+  return entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu
+    ? { seuil: indiceDeRecharge(chargee, present, cat), parTest: true }
+    : { seuil: actionsDeRecharge(porteur, chargee, present, cat), parTest: false };
 }
 
 /** DÉCHARGE `arme` de `porteur` (ou la seule pièce `poste`) après usage, coup parti ou munition changée

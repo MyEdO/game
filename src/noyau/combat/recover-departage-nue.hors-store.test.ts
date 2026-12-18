@@ -14,7 +14,7 @@ const etat = { type: 'etats', source: { book: 'livre-de-base', page: 168 }, marq
 const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'actions.json': [{
-    id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'grille',
+    id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'situation',
     gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'],
     run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
   }],
