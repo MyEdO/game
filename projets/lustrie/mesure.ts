@@ -1,6 +1,6 @@
 /** LE BANC DE LA TRANCHE : le critère d'acceptation de la tranche (`docs/plans/2026-12-15-lustrie/vision.md:928-936`),
  *  joué sans joueur sur la partie de Skeggi et Pahuax (`partie`, `skeggi.ts`) sous des graines, jusqu'à une fin de mois
- *  du calendrier (`toDate`), et jugé ligne par ligne : tenue, hors borne, ou non lue. Commande : `npm run lustrie:mesure
+ *  du calendrier (`toDate`), et jugé ligne par ligne : tenue ou hors borne. Commande : `npm run lustrie:mesure
  *  -- --graines <multiple de 5> --mois <n>` ; code de sortie 1 tant qu'une ligne n'est pas tenue. */
 import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
@@ -13,6 +13,7 @@ import {
   idDeLieuSchema,
   idDeRegionSchema,
   noeudsDuLieu,
+  objectifsDeLOffre,
   orDeLaPartie,
   regionDe,
   toDate,
@@ -29,7 +30,8 @@ import { contenu, partie } from './skeggi';
  *  compagnie à une autre et les réponses levées pour un grief (MyEdO/game#6501) ; la part des puissances en place au
  *  dernier tour (`puissancesEnPlace`), et les objets passés d'un membre d'une compagnie à celui d'une autre qui tenait un
  *  établissement avant le tour (`ventesDuTour`, MyEdO/game#7129) ; les combats par paire de factions, en ville et hors de la
- *  ville, et les bras de fer (`combatsEtBrasDeFer`, MyEdO/game#7191). */
+ *  ville, et les bras de fer (`combatsEtBrasDeFer`, MyEdO/game#7191) ; les contrats nés d'un besoin que remplit une
+ *  compagnie de l'IA (`contratsRemplisParLIA`, MyEdO/game#7007). */
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
@@ -47,6 +49,7 @@ export interface ReleveDeLaTranche {
   readonly ventesAContrepartie: number;
   readonly combats: readonly CombatsDeLaPaire[];
   readonly brasDeFer: number;
+  readonly contratsRemplisParLIA: number;
 }
 
 /** Les combats d'une paire de factions (`paire`, dans l'ordre alphabétique ; `—` : une compagnie sans faction) : en ville
@@ -77,6 +80,21 @@ export function combatsEtBrasDeFer(s: EtatDeJeu & CatalogueDeLaPartie, factions:
     }
   }
   return { combats: [...parPaire.values()].sort((a, b) => a.paire.join().localeCompare(b.paire.join())), brasDeFer: s.faitsDuTour.filter(({ fait }) => fait.genre === 'bras-de-fer').length };
+}
+
+/** Les objectifs remplis lus sur l'archive des faits du tour de `s` (`EtatDeJeu.faitsDuTour`) : chaque fait
+ *  `objectif-rempli` dont le porteur est une compagnie de `compagnies` (celles qu'a connues la partie, dissoutes
+ *  comprises) autre que celle du groupe (`compagnieDuGroupe`), et dont l'objectif est posé (`objectifsDeLOffre`) par
+ *  l'offre d'un fait `contrat-offert` de rang inférieur, retrouvée à son lieu et à son établissement sur la carte.
+ *  MyEdO/game#7007 */
+export function contratsRemplisParLIA(s: EtatDeJeu, compagnies: ReadonlySet<string>): number {
+  const posesAvant = (rang: number) => new Set(s.faitsDuTour.flatMap(({ rang: r, fait }) => {
+    if (fait.genre !== 'contrat-offert' || r >= rang) return [];
+    const offre = s.worldMap?.places.find((p) => p.id === fait.lieu.id)?.services?.find((e) => e.id === fait.etablissement.id)?.offres?.find((x) => x.id === fait.contrat.id);
+    return offre ? [...objectifsDeLOffre(offre)] : [];
+  }));
+  return s.faitsDuTour.filter(({ rang, fait }) => fait.genre === 'objectif-rempli' && fait.porteur !== undefined && fait.porteur.id !== s.compagnieDuGroupe
+    && compagnies.has(fait.porteur.id) && posesAvant(rang).has(fait.objectif.id)).length;
 }
 
 /** Les nœuds de la carte de `s` (`noeudsDuLieu`). */
@@ -133,9 +151,9 @@ function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pi
 }
 
 /** Le jugement d'une ligne du critère sous des graines. */
-type EtatDeLaLigne = 'tenue' | 'hors-borne' | 'non-lue';
+type EtatDeLaLigne = 'tenue' | 'hors-borne';
 
-/** Les treize lignes du critère, chacune avec la part des graines qui doit la tenir et, si la partie sait la lire, sa lecture :
+/** Les seize lignes du critère, chacune avec la part des graines qui doit la tenir et sa lecture :
  *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
  *  porteur du 2026-12-15. */
 export const BORNES = [
@@ -143,7 +161,10 @@ export const BORNES = [
     libelle: 'Expédition vers Pahuax', borne: 'partie, rentrée ou morte', part: 4 / 5,
     lecture: { valeurs: (r: ReleveDeLaTranche) => [r.expeditionVersPahuax], tient: (v: number) => v === 1 },
   },
-  { libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 4 / 5 },
+  {
+    libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 4 / 5,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [r.contratsRemplisParLIA], tient: (v: number) => v > 0 },
+  },
   { libelle: 'Griefs déplacés', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.griefsDeplaces], tient: () => true } },
   { libelle: 'Réponses levées', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.reponsesLevees], tient: () => true } },
   { libelle: 'Chaque fait a sa cause', borne: 'au journal', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.faitsSansCause], tient: (v: number) => v === 0 } },
@@ -216,19 +237,19 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     return {
       graine, compagniesActives, orTotal, pnjASkeggi, duree: duree / 1000, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
       ...expeditionsDe(fin.faitsDuTour), ...combatsEtBrasDeFer(fin, factions),
+      contratsRemplisParLIA: contratsRemplisParLIA(fin, new Set(factions.keys())),
     };
   } finally {
     o.partie.fermer();
   }
 }
 
-/** Le jugement de chaque ligne de `bornes` sur les relevés `releves`, un par graine : non lue sans lecture ; tenue quand la
+/** Le jugement de chaque ligne de `bornes` sur les relevés `releves`, un par graine : tenue quand la
  *  part de la ligne des graines a toutes ses valeurs tenues ; hors borne sinon. Refuse un nombre de graines qui n'est pas
  *  un multiple de cinq. */
 export function jugerLaTranche(releves: readonly ReleveDeLaTranche[], bornes: typeof BORNES) {
   refuserLesGraines(releves.length);
   return bornes.map(({ libelle, borne, part, lecture }) => {
-    if (!lecture) return { libelle, borne, etat: 'non-lue' as EtatDeLaLigne, tenues: 0, valeurs: [] as number[] };
     const valeurs = releves.flatMap((r) => lecture.valeurs(r));
     const tenues = releves.filter((r) => lecture.valeurs(r).every(lecture.tient)).length;
     return { libelle, borne, etat: (tenues / releves.length >= part ? 'tenue' : 'hors-borne') as EtatDeLaLigne, tenues, valeurs };
@@ -252,7 +273,7 @@ if (import.meta.main) {
   const jugement = jugerLaTranche(releves, BORNES);
   for (const { libelle, borne, etat, tenues, valeurs } of jugement) {
     const lu = valeurs.length === 0 ? '—' : `${nombre(Math.min(...valeurs))} à ${nombre(Math.max(...valeurs))}`;
-    console.log(`| ${libelle} | ${borne} | ${lu} | ${etat === 'non-lue' ? '—' : `${tenues}/${graines}`} | ${etat} |`);
+    console.log(`| ${libelle} | ${borne} | ${lu} | ${tenues}/${graines} | ${etat} |`);
   }
   const parPaire = new Map<string, CombatsDeLaPaire>();
   for (const c of releves.flatMap((r) => r.combats)) {
