@@ -145,6 +145,10 @@ export interface Entite {
   etats?: ChampDuKit<Puce[]>;
   /** le rechargement de l'arme que son tour recharge, son cumul sur son seuil ; absent : rien à recharger. */
   charge?: ChampDuKit<Jauge>;
+  /** les contenances nommées d'une chose : ce qu'elle compte, avec son nom ; absent : elle n'en a pas. */
+  compteurs?: ChampDuKit<Puce[]>;
+  /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
+  icone?: ChampDuKit<string>;
 }
 
 /** Un verbe de la partie et ses arguments. */
@@ -278,7 +282,11 @@ export type Saisie =
 
 /** Un formulaire : ses saisies dans l'ordre des arguments du verbe, puis son bouton ; `refus` : pourquoi il ne se joue
  *  pas. Un formulaire `principal` se distingue dans sa section sans prendre le `focus` clavier de la fenêtre. */
-export interface Formulaire { type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[] }
+export interface Formulaire {
+  type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[];
+  /** ce qu'il vise, ouvert (`Bouton.page`). */
+  page?: Entite;
+}
 
 /**
  * @contrat Vue

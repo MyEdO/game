@@ -234,7 +234,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   trois médaillons (Équipage, Aux voiles, Héros à un poste) ; les traits sur le gabarit des armes de la fiche ;
   « Salissures » et « Avaries » écrits « aucune » quand rien n'est à dire.
 - À valider (#4585) : le profil d'une possession prend les douze colonnes fixes de la fiche, chacune l'abréviation, le
-  nom entier au survol. Abréviations du livre : M, E, B, Man (Mer de Griffe 06 l.226), Enc (EDOC 07 l.233), la bête
+  nom entier au survol. Abréviations du livre : M, E, B, Man (Mer de Griffe 06 l.226), Enc (EDOC 07 l.232), la bête
   celles de LDB (`docs/raw/4e/combat.md:2707`). Sans abréviation au livre, libellés courts à valider : « Éq »
   (Équipage), « Cap » (Capacité ; le livre dit « Contenance »), « Ch » (Chargement), « Att » (Attelage, « 1 bête »
   au survol).
