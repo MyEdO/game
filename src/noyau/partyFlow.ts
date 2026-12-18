@@ -930,12 +930,15 @@ const AMBITION_EN_ETAPES: EffectSource = { kind: 'regle', id: 'ambition-en-etape
 
 type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'campaignNarratif'>;
 
+/** L'objectif est-il du porteur `porteur` (absent : la partie), à sa clé (`memeCleDObjectif`). */
+const duPorteur = (porteur: PorteurDObjectif | undefined) => (o: Objective): boolean => memeCleDObjectif(o, { id: o.id, porteur });
+
 /** Les Ambitions du narratif que porte `porteur` (absent : la partie), chacune avec ses étapes encore à sa pile
  *  (`enPile`) et ses étapes soldées atteintes depuis la dernière fin de séance (`soldees`), dans l'ordre de l'Ambition ;
  *  seules celles dont une étape est à l'une ou l'autre. Pile et archive lues à la clé du porteur (`memeCleDObjectif`).
  *  MyEdO/game#7019 ; MyEdO/game#7020 */
 function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
-  const sien = (o: Objective) => memeCleDObjectif(o, { id: o.id, porteur });
+  const sien = duPorteur(porteur);
   const pile = s.objectives.filter(sien);
   const soldes = s.objectifsSoldes.filter((o) => o.issue === undefined && sien(o));
   return (s.campaignNarratif?.ambitions ?? []).map((ambition) => ({
@@ -945,10 +948,16 @@ function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObjectif | 
   })).filter(({ enPile, soldees }) => enPile.length > 0 || soldees.length > 0);
 }
 
-/** Les étapes en cours du porteur `porteur` : de chaque Ambition qu'il porte (`ambitionsDuPorteur`), la première étape
- *  encore à sa pile, dans l'ordre de l'Ambition. Lu par l'ordre de l'IA (`ordreDeLIA`). MyEdO/game#7020 */
-export const etapesEnCours = (s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) =>
-  ambitionsDuPorteur(s, porteur).flatMap(({ enPile: [enCours] }) => (enCours ? [enCours] : []));
+/** Les objectifs en cours du porteur `porteur`, dans l'ordre de sa pile : chacun de ses objectifs, hors les étapes d'une
+ *  Ambition qu'il porte (`ambitionsDuPorteur`) autres que la première encore à sa pile, chaque étape avec sa `conduite`.
+ *  Lu par l'ordre de l'IA (`ordreDeLIA`). MyEdO/game#7020 ; MyEdO/game#7113 */
+export function objectifsEnCours(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
+  const etapes = new Map(ambitionsDuPorteur(s, porteur).flatMap(({ enPile }) => enPile.map((e, i) => [e.id, i === 0 ? e : null] as const)));
+  return s.objectives.filter(duPorteur(porteur)).flatMap((objectif) => {
+    const etape = etapes.get(objectif.id);
+    return etape === null ? [] : [{ objectif, ...(etape?.conduite ? { conduite: etape.conduite } : {}) }];
+  });
+}
 
 /** Les cases de la fin de séance que le jeu constate au porteur `porteur` (`AMBITION_EN_ETAPES`) : d'une Ambition
  *  personnelle, le progrès, une de ses étapes soldée depuis la dernière fin de séance, et l'accomplissement,
