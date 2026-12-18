@@ -1,7 +1,8 @@
 /** Le banc de la tranche (`mesure.ts`) : le relevé d'une graine sur la partie de Skeggi, et le jugement des lignes du critère
  *  sous des graines. */
 import { describe, expect, it } from 'vitest';
-import { BORNES, jugerLaTranche, mesurerLaTranche, puissancesEnPlace, type ReleveDeLaTranche } from '../mesure';
+import { idDeLieuSchema } from '../../../src/noyau';
+import { BORNES, jugerLaTranche, mesurerLaTranche, puissancesEnPlace, ventesDuTour, type ReleveDeLaTranche } from '../mesure';
 import { partie } from '../skeggi';
 
 /** Un relevé fabriqué de `pnj` PNJ à Skeggi, les autres lectures dans leurs bornes. */
@@ -33,6 +34,27 @@ describe('le banc de la tranche', () => {
       expect(puissancesEnPlace(debut, relevee), 'sa compagnie de départ remplacée par sa levée, il tient pour sa faction').toBe(depart);
       const eteinte = { ...debut, compagnies: debut.compagnies.filter((c) => c.faction !== negociant) };
       expect(puissancesEnPlace(debut, eteinte), 'sans compagnie de sa faction, elle n’est plus en place').toBeLessThan(depart);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('compte la vente à l’étal d’une compagnie qui le tient avant le tour, même partie dans le tour : la vente précède tout départ (MyEdO/game#7129)', () => {
+    const o = partie.ouvrir(1);
+    try {
+      const debut = o.partie.etat();
+      const etal = debut.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!;
+      const vendeur = debut.compagnies.find((c) => c.faction === 'defricheurs-du-cap')!;
+      const objet = vendeur.reserve[0].heros.items![0];
+      const portant = (c: typeof etal, items: typeof objet[]) => ({ ...c, reserve: c.reserve.map((m, i) => (i === 0 ? { ...m, heros: { ...m.heros, items } } : m)) });
+      const apres = {
+        ...debut,
+        compagnies: debut.compagnies.map((c) =>
+          c.id === vendeur.id ? portant(c, c.reserve[0].heros.items!.slice(1))
+          : c.id === etal.id ? { ...portant(c, [...(c.reserve[0].heros.items ?? []), objet]), position: { lieu: idDeLieuSchema.parse('stockade') } }
+          : c),
+      };
+      expect(ventesDuTour(debut, apres), 'l’objet passé du Défricheur au négociant parti de la Playa').toBe(1);
     } finally {
       o.partie.fermer();
     }
