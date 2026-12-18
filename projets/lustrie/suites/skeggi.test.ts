@@ -176,14 +176,14 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     }
   });
 
-  it('ouverte quand une autre compagnie a porté l’or de Pahuax à Skeggi, hors du territoire de sa poursuite : l’objectif posé, payé par la Bande, à 32 jours', () => {
+  it('ouverte quand une autre compagnie a porté l’or de Pahuax à Skeggi, hors du territoire de sa poursuite : l’objectif posé, payé par la Bande, à 64 jours', () => {
     const { x, preneur, bande } = aLaTour({ butin: true });
     try {
       const debut = x.partie.etat().gameTime;
       expect(prendreLaChasse(x, preneur)).toBeNull();
       expect(contrats(x.partie.etat())).toMatchObject([{
         id: 'chasse-au-butin', porteur: { compagnie: preneur }, poseur: bande, montantAuSolde: 5 * PA_PER_CO,
-        deadline: (Math.floor(debut / MINUTES_PER_DAY) + 32) * MINUTES_PER_DAY,
+        deadline: (Math.floor(debut / MINUTES_PER_DAY) + 64) * MINUTES_PER_DAY,
       }]);
     } finally {
       x.partie.fermer();
@@ -230,12 +230,12 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     }
   });
 
-  it('échoue à son échéance, quatre tours d’une semaine de huit jours, sans butin repris', () => {
+  it('échoue à son échéance, huit tours d’une semaine de huit jours, sans butin repris', () => {
     const { x, preneur } = aLaTour({ butin: true });
     try {
       expect(prendreLaChasse(x, preneur)).toBeNull();
-      for (let i = 0; i < 3; i++) partie.jouerLeTour(x);
-      expect(contrats(x.partie.etat()).map((x) => x.id), 'au troisième tour').toEqual(['chasse-au-butin']);
+      for (let i = 0; i < 7; i++) partie.jouerLeTour(x);
+      expect(contrats(x.partie.etat()).map((x) => x.id), 'au septième tour').toEqual(['chasse-au-butin']);
       partie.jouerLeTour(x);
       expect(x.partie.etat().compagnies.some((c) => c.id === preneur), 'le porteur est là : l’échéance fait l’échec').toBe(true);
       expect(x.partie.etat().objectifsSoldes.map((x) => [x.id, x.issue])).toEqual([['chasse-au-butin', 'echoue']]);
