@@ -4,8 +4,6 @@
 #recit .rub{height:16px;margin-bottom:3px}
 #recit p{margin:0;font-style:italic;font-size:17px;line-height:25px;color:#efe4c8}
 
-/* le portrait d'un héros choisi à la lumière de la case du bandeau (`hotes/kit/bandeau.css`) */
-.portrait.heros.choisi{background:radial-gradient(120% 100% at 30% 40%,rgba(255,214,140,.16),rgba(255,214,140,0) 70%)}
 /* ce que dit un héros du bandeau (`Kit.bandeauDuGroupe`), sa bourse */
 .case-du-heros .dit{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
 .case-du-heros .dit p{margin:0;font-style:italic;font-size:13px;line-height:16.5px;color:#e6dabd}
