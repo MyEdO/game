@@ -251,7 +251,8 @@ Aucune cible écrite. Le contenu vient de `src/hote/salon.ts`, `src/hote/coop/sa
 
 ## Sources des propositions
 
-Chaque état est une donnée de son écran `propositions/sources/maquettes/<écran>.ts`, dessinée par `sources/rendu.html`
+Chaque état est une donnée de son écran `propositions/sources/maquettes/<écran>.ts`, ou
+`projets/<projet>/cibles/maquettes/<écran>.ts` pour un écran propre à un projet (`ecransDesMaquettes`), dessinée par `sources/rendu.html`
 avec les feuilles et scripts de sa famille sous `propositions/sources/<famille>/`, polices communes, celles du
 kit commun `hotes/kit/polices/` (OFL). Une image se rend depuis sa source, jamais à la main ni figée au dépôt :
 `node propositions/sources/rendre.mjs <écran> <sortie.png> --format <format> [--etat <état>]` (toute la passe :

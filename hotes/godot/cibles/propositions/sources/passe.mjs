@@ -1,4 +1,4 @@
-// LA PASSE DES MAQUETTES (#4585) : chaque état de chaque écran `maquettes/<écran>.ts` rendu par `rendre.mjs` au
+// LA PASSE DES MAQUETTES (#4585) : chaque état de chaque écran (`rendre.mjs --ecrans`) rendu par `rendre.mjs` au
 // format 16:9, sous un `RELEVE_CONTENUS` neuf, puis l'agrégat de `contenus.mjs` sur ce dossier, et chaque planche du kit
 // (`kit/planche-*.html`) rendue en page. Sort en code 1 si un écran ou une planche sort en erreur (code de `rendre.mjs` :
 // erreur de page, relevé bloquant non vide, défilement de la page), si un état validé (`MAQUETTES_VALIDEES`) n'a plus son
@@ -22,7 +22,7 @@ else if (existsSync(dossier) && readdirSync(dossier).length) throw new Error(`${
 const contenus = join(dossier, 'contenus')
 for (const d of ['png', 'png/kit', 'log', 'contenus']) mkdirSync(join(dossier, d), { recursive: true })
 
-/** Les écrans : ceux que `rendre.mjs --ecrans` liste, chaque `maquettes/<écran>.ts` qui porte des états. */
+/** Les écrans : ceux que `rendre.mjs --ecrans` liste, chaque module d'écran qui porte des états (`ecransDesMaquettes`). */
 const liste = spawnSync(process.execPath, [...process.execArgv, join(ICI, 'rendre.mjs'), '--ecrans'], { encoding: 'utf8' })
 if (liste.status !== 0) throw new Error(`rendre.mjs --ecrans : code ${liste.status}\n${liste.stderr}`)
 const ecrans = liste.stdout.split('\n').filter(Boolean)

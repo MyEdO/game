@@ -4,6 +4,7 @@ paths:
   - "hotes/kit/**"
   - "hotes/pions/**"
   - "projets/*/src/ui/**"
+  - "projets/*/cibles/**"
   - "projets/malepierre/**"
 ---
 

@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ecransDesMaquettes } from '../guards/lib/ecransDesMaquettes.mjs'
 import { enFileBornee } from '../guards/lib/fileBornee.mjs'
 import { ecart } from '../recette/ecart.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
@@ -38,7 +39,7 @@ const FORMAT_DU_STYLE = '16:9'
 /** Les lignes de chaque section du rapport sur la sortie standard. */
 const LIGNES_AU_RAPPORT = 15
 
-/** Les sources des maquettes, que `rendre.mjs` rend. */
+/** Les sources du rendu des maquettes et les écrans du commun ; ceux des projets, `ecransDesMaquettes`. */
 const SOURCES = fileURLToPath(new URL('../../hotes/godot/cibles/propositions/sources/', import.meta.url))
 /** Ce que `rendre.mjs` liste : ses écrans (`--ecrans`) ou ses formats (`--formats`), un par ligne. */
 const lister = (quoi) => {
@@ -71,7 +72,7 @@ async function rendreTout(dossier, ecrans, formats) {
   if (fautes.length) throw new Error(`[pixels] rendu en échec :\n${fautes.join('\n')}`)
   for (const f of formats) writeFileSync(join(dossier, dossierDu(f), 'releves.json'), `${JSON.stringify(releves[f])}\n`)
   const tete = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim()
-  const sale = spawnSync('git', ['status', '--porcelain', '--', SOURCES], { encoding: 'utf8' }).stdout.trim() !== ''
+  const sale = spawnSync('git', ['status', '--porcelain', '--', SOURCES, ...ecransDesMaquettes().values()], { encoding: 'utf8' }).stdout.trim() !== ''
   writeFileSync(join(dossier, 'tete.json'), `${JSON.stringify({ tete, sale })}\n`)
 }
 
