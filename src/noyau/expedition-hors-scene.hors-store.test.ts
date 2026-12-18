@@ -84,6 +84,50 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     }
   }, 60_000);
 
+  it('posée sur son site au but `explorer`, elle part et le visite au tour de son ordre `tenir`, sans repartir ni revisiter, puis rentre à son comptoir (MyEdO/game#7126)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuDeLExpedition());
+    try {
+      const c = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
+      expect(ordreDeLIA(o.partie.etat(), c), 'prémisse : elle tient sur son site').toEqual({ ordre: { verbe: 'tenir' }, motif: { but: 'explorer', cible: { lieu: RUINES } } });
+      resoudreLeTour(o);
+      const [ordre] = leFait(o, 'ordre');
+      const [partie] = leFait(o, 'expedition-partie');
+      expect(partie?.fait, 'la partie, à l’origine de son ordre').toMatchObject({ compagnie: { id: c }, site: { id: RUINES }, origine: ordre.rang });
+      const s = o.partie.etat();
+      expect(compagnieParId(s, c)?.pilotage?.expedition, 'l’expédition posée, visitée').toEqual({ site: RUINES, fait: partie.rang, visitee: true });
+      expect(s.sitesVisites[RUINES], 'la rangée gardée au lieu').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+      expect(objets(effectifDeLaCompagnie(s, c)[0]), 'le butin chez le membre').toEqual(expect.arrayContaining([OBJETS.or, OBJETS.stele, OBJETS.plaque]));
+
+      resoudreLeTour(o);
+      expect(leFait(o, 'expedition-partie').map(({ rang }) => rang), 'ni repartie').toEqual([partie.rang]);
+      const [rentree] = leFait(o, 'expedition-rentree');
+      expect(rentree?.fait, 'la rentrée au comptoir, à l’origine de la partie').toMatchObject({ compagnie: { id: c }, site: { id: RUINES }, lieu: { id: COMPTOIR }, origine: partie.rang });
+      expect(chaine(o, rentree.rang)).toEqual(['expedition-rentree', 'expedition-partie', 'ordre']);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('sur son site, son expédition déjà en cours et non visitée : elle tient sans repartir ni visiter (MyEdO/game#7126)', () => {
+    let o = lancer(carteAuSite({ rangee: RANGEES.profanee }), jeuDeLExpedition());
+    const c = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
+    resoudreLeTour(o);
+    const [partie] = leFait(o, 'expedition-partie');
+    o = rouverte(o, jeuDeLExpedition(), (data) => ({
+      ...data,
+      sitesVisites: {},
+      compagnies: data.compagnies!.map((x) => (x.id === c ? { ...x, pilotage: { ...x.pilotage!, expedition: { site: RUINES, fait: partie.rang } } } : x)),
+    }));
+    try {
+      expect(ordreDeLIA(o.partie.etat(), c), 'prémisse : elle tient sur son site').toEqual({ ordre: { verbe: 'tenir' }, motif: { but: 'explorer', cible: { lieu: RUINES } } });
+      resoudreLeTour(o);
+      expect([leFait(o, 'expedition-partie').map(({ rang }) => rang), compagnieParId(o.partie.etat(), c)?.pilotage?.expedition, o.partie.etat().sitesVisites[RUINES]])
+        .toEqual([[partie.rang], { site: RUINES, fait: partie.rang }, undefined]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
   it('un site de rangée inconnue : la compagnie la tire au dé de la table, le groupe trouve ensuite la même', () => {
     const o = lancer(carteAuSite({}), jeuDeLExpedition());
     try {
