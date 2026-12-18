@@ -51,7 +51,7 @@ import { nomDe } from '../engine/nom';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { createHero } from '../engine/character';
-import { withBourseMoney } from '../engine/bourse';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { isRation } from '../engine/provisions';
 import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById, itemLabel } from '../engine/items';
@@ -61,7 +61,9 @@ import { ouvrirDialogue } from '../noyau/dialogue';
 import type { Dialogue } from '../noyau/monde/scene';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { craftCatalog, learnableTalents, orderCatalog } from '../engine/activities';
-import { formatMoney, fromBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { coutDUnJour } from '../engine/trainDeVie';
+import { reglerLaPartie, retablirLaPartie } from '../noyau/reglesDeLaPartie.testkit';
 import type { Choix } from './elements';
 import { catalogueDeLaPartie } from './contenu';
 import { redigerLEntree } from './journal';
@@ -649,12 +651,23 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
 describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
   const corps = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
 
-  it('la clôture annonce la perte des bourses tant que le groupe garde des pièces hors de la banque', () => {
+  it('sous la règle `argent-a-gaspiller`, la clôture annonce la perte des bourses tant que le groupe garde des pièces hors de la banque', () => {
     const { banc, id } = bancDeLInterlude();
+    reglerLaPartie('argent-a-gaspiller', true);
     const alerte = () => corps(banc.getState()).find((e) => e.id === 'repit/cloture');
     expect(alerte()).toMatchObject({ ton: 'alerte', texte: t('ecran.repit.cloture', { montant: formatMoney(fromBrass(2400)) }) });
     banc.actions.deposerALaBanque(id, 'planque', 2400);
     expect(alerte()).toBeUndefined();
+    retablirLaPartie('argent-a-gaspiller');
+  });
+
+  it('sans la règle `argent-a-gaspiller`, la clôture n’annonce aucune perte et la bourse ne paie que les jours de repos (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+    const { banc, id } = bancDeLInterlude();
+    const heros = () => banc.getState().party.find((h) => h.id === id)!;
+    const [avant, coutDuJour, jour] = [toBrass(bourseOf(heros())), coutDUnJour(heros(), banc.getState().catalogue), banc.getState().lastUpkeepDay];
+    expect(corps(banc.getState()).find((e) => e.id === 'repit/cloture')).toBeUndefined();
+    banc.actions.fenetreValider('interlude');
+    expect(toBrass(bourseOf(heros()))).toBe(avant - (banc.getState().lastUpkeepDay - jour) * coutDuJour);
   });
 
   /** Le héros de l'interlude à l'écran, chacun de ses choix par son libellé. */

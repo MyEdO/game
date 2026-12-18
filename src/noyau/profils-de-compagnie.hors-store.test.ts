@@ -13,7 +13,7 @@ import { nommerLesRetraits } from './persistance/elagage';
 import { refusDuProfil, type ProfilDeCompagnie, type RecrueDuProfil } from './profilsDeCompagnie';
 import { ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert } from '../hote/partie';
 import { formulaSchema } from '../data/schemas/grammaire/valeurs';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { t } from '../i18n';
 import { jeuBranche } from './branchement';
 import type { EtatDeJeu } from './etat';
@@ -22,6 +22,14 @@ import type { WorldMap } from './worldMap';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { emptyScene } from './monde/scene';
 import { resetSceneRegistry } from './monde/registreDesScenes';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { refusDeRecruter } from './partyFlow';
+import { herosDeLEngagement, type FicheDeCreature } from './creation/engagement';
+import { fabriqueLocale } from '../engine/fabriqueDId';
+import { makeRNG } from '../engine/dice';
+import { cleDeProgression } from '../engine/modeleDeProgression';
+import { poserLeLancement } from './lancementDeScenario';
+import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 
 const SOURCE = { book: 'livre-de-base' as const, page: 1 };
 const CATALOGUE = catalogueDeTest({
@@ -228,5 +236,45 @@ describe('le pilotage d’une compagnie', () => {
     };
     expect(lire({ pillards: PROFIL }), 'profil déclaré : pilotage gardé, rien de retiré').toEqual([pilotee, null]);
     expect(lire({})).toEqual([bande, t('elagage.profils', { ids: 'pillards' })]);
+  });
+});
+
+describe('la fiche d’un PNJ, engagée sous le cœur de la partie (CRB 116 l.7, l.11, #7129)', () => {
+  /** Le catalogue des scènes du banc, de la bête de fixture, de ses mains nues et d'une carrière à un Niveau, sous le cœur
+   *  5e où `creation-5e` n'est pas offerte. */
+  const CATALOGUE_5E = catalogueDeTest({
+    ...LIVRE_DE_SCENE, ...LIVRE_DE_LA_BETE, coeur: '5e', 'trappings.json': [MAINS_NUES_DE_TEST],
+    'careers.json': [{ id: 'chasseur', type: 'careers', label: 'chasseur', class: { id: 'citadins' }, source: SOURCE }],
+    'careerLevels.json': [{
+      id: 'chasseur-1', type: 'careerLevels', label: 'Niveau 1', source: SOURCE, career: { id: 'chasseur' }, level: 1,
+      skills: [], talents: [], characteristics: ['endurance'], status: { tier: 'argent', standing: 1 }, trappings: [],
+    }],
+    'reglesOptionnelles.json': [
+      ...LIVRE_DE_SCENE['reglesOptionnelles.json'],
+      { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 006 l.7', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
+    ],
+  });
+  /** Le profil d'une seule recrue engagée par la fiche `fiche`. */
+  const deLaFiche = (fiche: FicheDeCreature): ProfilDeCompagnie<Livre> => ({ ...PROFIL, recrues: [{ fiche }] } as ProfilDeCompagnie<Livre>);
+  /** Le refus de recruter la fiche `fiche` dans une partie du banc sous le cœur 5e. */
+  const refusDeLaRecrueAuBanc = (fiche: FicheDeCreature): string | null => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE_5E });
+    return refusDeRecruter(banc.getState(), { fiche });
+  };
+
+  it.each([
+    ['une fiche de créature sans parcours s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE }, null],
+    ['une fiche inconnue est refusée comme telle', { ref: 'bete-absente' }, t('party.ficheInconnue', { id: 'bete-absente' })],
+    ['une fiche à parcours de carrière s’engage sous le cœur 5e', { ref: BETE_DE_FIXTURE, parcours: { carrieres: { chasseur: 1 } } }, null],
+  ] as const)('%s : même verdict au recrutement et à l’ouverture', (_cas, fiche, refus) => {
+    expect([refusDeLaRecrueAuBanc(fiche), refusDuProfil(deLaFiche(fiche), CATALOGUE_5E, null)]).toEqual([refus, refus]);
+  });
+
+  it('la fiche engagée sous le cœur 5e donne un héros de l’édition 5e, que le lancement admet', () => {
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE_5E });
+    const party = [herosDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, fabriqueLocale('fiche'), makeRNG(1), CATALOGUE_5E)];
+    expect(party.map(cleDeProgression)).toEqual(['5e']);
+    poserLeLancement(banc.getState, { party, scene: emptyScene('place', 6, 6, CATALOGUE_5E), projet: null });
+    expect(banc.getState().party.map((h) => h.id), 'témoin : le membre est lancé').toEqual(party.map((h) => h.id));
   });
 });

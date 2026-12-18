@@ -44,7 +44,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
     const { max, be } = profil(bete);
     expect(1 + 2 * be, 'prémisse : deux jours de repos ne la remettent pas au maximum par le seul BE').toBeLessThan(max);
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
-    const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: true });
+    const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: 'offert' });
     expect(bilan.filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation')).toHaveLength(2);
     expect(blessuresDe(banc.getState().possessions, max)).toBeGreaterThanOrEqual(1 + 2 * be);
   });
@@ -54,7 +54,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
     const bete = mule(h.id);
     const { max, be } = profil(bete);
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
-    const { steps } = buildNightCascade(banc.getState, banc.setState as never, pendingDe(h.id), { fedDaily: true });
+    const { steps } = buildNightCascade(banc.getState, banc.setState as never, pendingDe(h.id), { fedDaily: 'offert' });
     const bande = steps.find((s) => s.kind === 'recuperation');
     expect(bande?.participants?.map((r) => r.id)).toContain('pos-mule');
     expect(blessuresDe(banc.getState().possessions, max), 'aucun soin avant le jet').toBe(1);
@@ -68,7 +68,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   ] as const)('une bête %s ne se repose pas avec le groupe', (_cas, extra) => {
     const h = heros();
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [mule(h.id, extra as Partial<Possession & { nature: 'bete' }>)] } });
-    const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: true });
+    const bilan = sleepParty(banc.getState, banc.setState as never, 2, { fedDaily: 'offert' });
     expect(bilan.filter((e) => e.actorId === 'pos-mule')).toEqual([]);
     expect(blessuresDe(banc.getState().possessions, 99)).toBe(1);
   });
@@ -99,7 +99,7 @@ describe('la bête qui passe la nuit là où est le groupe (#6144, LDB 18 l.296)
     const h = heros();
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [barge(h.id, hote), mule(h.id, { location: { kind: 'embarquee', hostUid: 'pos-barge' } })] } });
     banc.setState(avecLaPosition(banc.getState(), ici));
-    return sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: true }).filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation').length;
+    return sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: 'offert' }).filter((e) => e.actorId === 'pos-mule' && e.reKind === 'recuperation').length;
   };
 
   it('à bord d’un hôte qui suit le groupe, la bête se repose', () => {
@@ -134,7 +134,7 @@ describe('état de corps d’une bête hors combat (#6143)', () => {
     const bete = mule(h.id, { blessures: undefined, corps: { conditions: [{ id: 'extenue', value: 1 }] } });
     const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h], possessions: [bete] } });
     expect(hasCondition(betesHorsRencontre(banc.getState())[0], 'extenue'), 'prémisse').toBe(true);
-    sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: true });
+    sleepParty(banc.getState, banc.setState as never, 1, { fedDaily: 'offert' });
     expect(corpsDe(banc.getState().possessions)).not.toHaveProperty('corps');
   });
 

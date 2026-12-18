@@ -100,8 +100,8 @@ import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
 import { compagnieAuMonde, compagnieParId, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
-import { couvreSaNote, lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
-import { payFromGroup } from './bourseFlow';
+import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
+import { cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant, type Cotisation } from './bourseFlow';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nightBands } from './nightBands';
@@ -122,7 +122,8 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
 import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
-import { fromBrass, toBrass } from '../engine/money';
+import { fromBrass, fromBrassParCle, toBrass, type Money } from '../engine/money';
+import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
@@ -305,6 +306,18 @@ export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   return expiredLog;
 }
 
+/** Le couvert d'un jour d'entretien du groupe : `offert` le nourrit, `paye` le nourrit si sa compagnie
+ *  (`cotisationDeLaCompagnie`) paie le coût d'un jour de son Statut tenu (`coutDUnJour`), à l'entretien ordinaire sinon. LDB 23 l.15-17 ; LDB 57 l.36 ; MyEdO/game#5225 ;
+ *  MyEdO/game#7129 */
+export type CouvertDuJour = 'offert' | 'paye';
+
+/** Les notes d'un entretien, par clé : la cotisation qui les paie, le dû cumulé et la part de chaque bénéficiaire, en sous
+ *  de cuivre. */
+type Carnet = Map<string, { cotisation: Cotisation | undefined; du: number; parts: Record<string, number> }>;
+
+/** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
+const SOURCE_DU_COUVERT = { entite: { kind: 'regle', id: 'statut' } } as const;
+
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit. */
 export interface DeferredUpkeepTest {
   heroId: string;
@@ -476,7 +489,8 @@ function maladiesEtConvalescence(
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
  *  (`estReservisteHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`). */
 export function runDailyUpkeep(
-  get: Get, set: Set, opts: { fedDaily?: boolean; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void },
+  get: Get, set: Set,
+  opts: { fedDaily?: CouvertDuJour; nuitPayee?: Readonly<Record<string, Money>>; reposDepuis?: number; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void },
 ): LigneDEntretien[] {
   // Dissipations d'effets d'horloge : au FRANCHISSEMENT de jour, elles font partie du rapport
   // visible (hors franchissement — rythme combat — le journal et les icônes d'État suffisent).
@@ -488,6 +502,12 @@ export function runDailyUpkeep(
   const { gameTime, lastUpkeepDay: last, derniereAubeDeLaReserve: derniereAube, party, catalogue: cat } = etat;
   const today = dayIndex(gameTime);
   const entretienDu = today > last;
+  // LDB 57 l.36 ; MyEdO/game#7129
+  const nuitPayee = opts.nuitPayee;
+  if (!entretienDu && nuitPayee) {
+    set((s) => ecrireActeur(s, Object.keys(nuitPayee), (h) => (h.dead || !trainDeVieCompte(h, cat) ? h
+      : { ...h, trainDeVie: compterLaDepense(compteOuvert(h, last, cat), toBrass(nuitPayee[h.id]!)) })));
+  }
   if (!entretienDu && today <= derniereAube) return [];
   // CRB 038 l.13, #6164 c.7655114408. La clôture est commune aux deux régimes de blessures.
   const quotidien = momentDeLaRecuperation(cat) === 'finDuJour';
@@ -555,7 +575,15 @@ export function runDailyUpkeep(
   const rng = battleRng();
   const contagion = contracte(get, set, opts.onContagion);
   // LDB 66 l.12-16 ; MyEdO/game#5906
-  const notes = new Map<string, number>();
+  const notes: Carnet = new Map();
+  // LDB 57 l.36 ; MyEdO/game#7129
+  const couverts: Carnet = new Map();
+  /** La dépense de train de vie de chaque héros datée de son jour (`jugerLesTrainsDeVie`), en sous de cuivre. */
+  const depensesDatees = new Map<string, Map<number, number>>();
+  const dater = (id: string, jour: number, brass: number) => {
+    const parJour = depensesDatees.get(id) ?? new Map<number, number>();
+    depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
+  };
   const expulses = new Set<ServicesDuMembre>();
   // LDB 08 l.112 ; MyEdO/game#5906
   const travailDuMembre = new Map(etat.compagnies.flatMap((c) => Object.entries(c.travail?.depuis ?? {})));
@@ -565,16 +593,31 @@ export function runDailyUpkeep(
     const depuis = travailDuMembre.get(id);
     return depuis !== undefined && semainesCompletes(dayIndex(borne) - 1, cat) >= depuis;
   };
+  /** Ajoute `prix` sous, au profit de `h`, à la note `cle` du carnet `carnet`, payée par la cotisation `cotisation`, si ses
+   *  porteurs couvrent la note cumulée ; rend le succès. Les notes se débitent après l'écriture du groupe. */
+  const noter = (carnet: Carnet, h: Combatant, prix: number, cle: string, cotisation: Cotisation | undefined): boolean => {
+    if (prix === 0) return true;
+    const note = carnet.get(cle) ?? { cotisation, du: 0, parts: {} };
+    if (refusDuMontant(get(), fromBrass(note.du + prix), cotisation)) return false;
+    carnet.set(cle, { cotisation, du: note.du + prix, parts: { ...note.parts, [h.id]: (note.parts[h.id] ?? 0) + prix } });
+    return true;
+  };
+  /** Le jour `jour` de `h` payé par sa compagnie (`cotisationDeLaCompagnie`), au coût d'un jour de son Statut tenu, daté de
+   *  ce jour. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 */
+  const payeParSaCompagnie = (h: Combatant, jour: number): boolean => {
+    const compagnie = garanti(compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
+    const cout = coutDUnJour(h, cat);
+    if (!noter(couverts, h, cout, compagnie, cotisationDeLaCompagnie(get(), compagnie))) return false;
+    dater(h.id, jour, cout);
+    return true;
+  };
   const paieLaNote = (entree: ServicesDuMembre, lieu: Logement, prise: PendingRest['perHero'][string], borne: number): boolean => {
     const h = entree.membre.heros;
     if (nourriParSonTravail(h.id, borne)) return true;
     const prix = toBrass(noteDuService(h, garanti(entree.services.get(lieu), h.id, 'service du logement').nuit, prise, cat));
     const quoi = prise.food === 'rien' ? 'couchage' : 'pitance';
-    if (prix === 0) return true;
-    const note = (notes.get(h.id) ?? 0) + prix;
-    if (couvreSaNote(get(), h, fromBrass(note))) {
-      notes.set(h.id, note);
-      lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
+    if (noter(notes, h, prix, h.id, { heros: h.id })) {
+      if (prix > 0) lines.push({ entree: entreeDeFait(h, faitDeLogement(h, quoi, -prix)), actorId: h.id });
       return true;
     }
     entree.membre = sejourClos(entree.membre, lieu, borne - 1);
@@ -615,9 +658,10 @@ export function runDailyUpkeep(
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
         if (h.dead) continue;
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
-        // Période NOURRIE (interlude « Entre deux aventures » : gîte et couvert payés par l'Argent
-        // à gaspiller, LDB 23) : chaque jour est un repas — la Faim ne s'installe jamais.
-        if (opts.fedDaily || nourriParSonTravail(h.id, minuit)) lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
+        // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
+        if (opts.fedDaily === 'offert' || nourriParSonTravail(h.id, minuit) || (opts.fedDaily === 'paye' && payeParSaCompagnie(h, d))) {
+          lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
+        }
         const jour = journeeDuHeros(h, {
           gardeManger: assures ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
           hasWater,
@@ -787,14 +831,23 @@ export function runDailyUpkeep(
     } : compagnie)),
   });
   // LDB 66 l.12-16 ; MyEdO/game#5906
-  for (const [id, note] of notes) garanti(payFromGroup(get, set, fromBrass(note), { motif: 'auberge' }, { heros: id }), id, 'note de logement couverte');
+  for (const [cle, { cotisation, du, parts }] of notes) {
+    garanti(payFromGroup(get, set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
+  }
+  // LDB 57 l.36 ; MyEdO/game#7129
+  for (const [cle, { cotisation, du, parts }] of couverts) {
+    const debits = garanti(payFromGroup(get, set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
+    const payeurs = Object.keys(debits);
+    lines.push(...faitsDuMouvement(get(), debits, -1, SOURCE_DU_COUVERT).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+  }
   if (entretienDu) {
+    for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     payerLeTravail(get, set);
-    lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily));
+    lines.push(...jugerLesTrainsDeVie(get, set, last, today, opts.fedDaily === 'offert', depensesDatees));
   }
   get().ecrireAuJournal(lines.map(({ entree }) => entree));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);

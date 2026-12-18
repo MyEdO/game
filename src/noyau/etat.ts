@@ -572,13 +572,10 @@ export interface Compagnie {
    *  (`daterLesCompagniesLibres`). MyEdO/game#5214, MyEdO/game#7013, MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7022 */
   readonly pilotage?: { profil: IdDeProfil; dernierTour: number; motif?: MotifDeLIA; expedition?: { site: IdDeLieu; fait: number; visitee?: true }; grief?: { objet: string }; libreDepuis?: number };
   /** Absent : la compagnie ne travaille pas. `semaine` : la première semaine complète au travail non encore payée de ses
-   *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par la paie (`payerLeTravail`) ; `debut` : la
-   *  première semaine de sa période en cours, posée par `seMettreAuTravail`, avancée à sa clôture (`cloreLaPeriode`) ;
-   *  `depuis` : la première semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail` ; `paie` : ce que
-   *  chaque membre payé dans la période en cours y a gagné, en sous de cuivre, accru par l'applier `revenusDuTravail` même
-   *  d'un gain nul, retiré à la clôture de la période. Retiré par `quitterLeTravail`.
-   *  LDB 08 l.105-112 ; CRB 044 l.25 ; CRB 048 l.5 ; MyEdO/game#5906, MyEdO/game#7009, MyEdO/game#7147 */
-  readonly travail?: { semaine: number; debut: number; depuis: Record<IdDeMembre, number>; paie?: Record<IdDeMembre, number> };
+   *  Revenus (`semaineCourante`), posée par `seMettreAuTravail`, avancée par la paie (`payerLeTravail`) ; `depuis` : la
+   *  première semaine de travail de chaque membre, fixe, posée par `seMettreAuTravail`. Retiré par `quitterLeTravail`.
+   *  LDB 08 l.105-112 ; MyEdO/game#5906, MyEdO/game#7147, MyEdO/game#7129 */
+  readonly travail?: { semaine: number; depuis: Record<IdDeMembre, number> };
   /** Absent : la compagnie n'est pas vaincue à sa position. Posé par l'après d'une rencontre de lieu à son camp vaincu
    *  qui garde un membre vivant (`apresLaRencontreDeLieu`), lu par `enLice` et `ordreDeLIA`, retiré par `avecLaPosition` : son
    *  départ. MyEdO/game#6081 */

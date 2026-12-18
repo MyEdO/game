@@ -284,7 +284,7 @@ const lieuxDuMembreSchema = z.object({
 
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
 const travailSchema = z.strictObject({
-  semaine: z.int().nonnegative(), debut: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()), paie: z.record(z.string(), z.int().nonnegative()).optional(),
+  semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()),
 }).optional();
 
 /** La tenue d'un établissement de la carte de l'état à la frontière de la save : son tenant d'auteur et les factions

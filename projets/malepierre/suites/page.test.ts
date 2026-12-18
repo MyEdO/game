@@ -10,7 +10,7 @@ import {
   presserLaFenetre,
 } from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
-  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
+  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, interludeEnVue, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu, Puce } from '../../../src/hote/elements';
@@ -299,7 +299,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(fin(p, 'Passer aux Activités'));
     expect(p.gardee().interlude?.phase).toBe('activities');
     expect(p.$('.vue [data-primitive="planDeVille"]')).not.toBeNull();
-    expect(p.$('.vue .perte')?.textContent).toContain('perdra');
+    expect(toBrass(totalDesBourses(p.gardee().party)), 'des pièces hors de la banque').toBeGreaterThan(0);
+    expect([interludeEnVue(p.gardee())?.gaspille, p.$('.vue .perte')], 'sans la règle `argent-a-gaspiller`, la clôture ne perd aucune bourse et le lieu ne l’annonce pas (MyEdO/game#7129)').toEqual([null, null]);
     const second = p.gardee().party[1]!.id;
     p.cliquer(p.$(`.vue .carte[data-membre-du-lieu="repit/${second}"]`));
     expect(revenus(p)).toBeUndefined();

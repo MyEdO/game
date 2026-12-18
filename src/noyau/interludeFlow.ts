@@ -39,7 +39,7 @@ import { depenserDesActivites, differerALaCloture, reporterALaProchaineAventure,
 import { type RollLineParts } from './ligneDeJet';
 import type { CascadeStep, Cloture } from './pendings';
 import type { TableStepDef } from './cascade';
-import { fromBrass, toBrass, formatMoney, PA_PER_SC, type Money, type Status } from '../engine/money';
+import { fromBrass, fromBrassParCle, toBrass, formatMoney, PA_PER_SC, type Money, type Status } from '../engine/money';
 import {
   payWithAllocation,
   soloPayer,
@@ -299,10 +299,9 @@ export const RYTHME_DES_ACTIVITES = { parSemaine: 1, plafond: 3 } as const;
 
 /** Le budget d'Activités du héros `h` pour une période de `semaines` semaines : une par semaine, au plus le plafond
  *  (`RYTHME_DES_ACTIVITES`), une de moins quand il doit le devoir elfique (`devoirElfique`), elfe sous le modèle de
- *  progression qui l'y oblige toujours, ou sous la règle `interlude-devoir-elfique` dès trois semaines. Lu par
- *  l'interlude du groupe et par la paie d'une compagnie au travail (`payerLeTravail`). PUR. LDB 23 l.5, l.54-56 ;
- *  CRB 048 l.5, l.35 */
-export function budgetDActivites(h: Combatant, semaines: number, cat: Catalogue): { budget: number; devoirElfique: boolean } {
+ *  progression qui l'y oblige toujours, ou sous la règle `interlude-devoir-elfique` dès trois semaines. PUR.
+ *  LDB 23 l.5, l.54-56 ; CRB 048 l.5, l.35 */
+function budgetDActivites(h: Combatant, semaines: number, cat: Catalogue): { budget: number; devoirElfique: boolean } {
   const devoir = modeleDe(h).intermede.devoirElfique;
   const devoirElfique = groupsFor({ speciesId: h.species }, cat).includes('elfe')
     && (devoir === 'toujours' || (regle('interlude-devoir-elfique', cat) === true && semaines >= 3));
@@ -945,9 +944,8 @@ function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: n
 }
 
 /** `h` regagne aux Revenus un des Standings perdus aux devoirs du rang (`regagnerUnStanding`) ; rend l'entrée du journal
- *  qui le dit, ou rien. Mute `h`. Celle des Revenus pris à l'interlude (`prendreLesRevenus`) et celle de la paie d'une
- *  compagnie à son poste (`payerLeTravail`). CRB 048 l.19 */
-export function regagnerUnStandingAuxRevenus(h: Combatant, cat: Catalogue): EntreeDuJournal[] {
+ *  qui le dit, ou rien. Mute `h`. CRB 048 l.19 */
+function regagnerUnStandingAuxRevenus(h: Combatant, cat: Catalogue): EntreeDuJournal[] {
   return regagnerUnStanding(h)
     ? [entreeDeFait(h, { genre: 'standing', cible: h.id, camp: campOf(h), valeur: 1, statut: actorStatus(h, cat), raison: 'revenus' })]
     : [];
@@ -1654,14 +1652,14 @@ function refuserLaDette(get: Get, set: Set, heroId: string, refus: RefusDeLaDett
 }
 
 /** Les intérêts du devis (`interetsDeCloture`) : chacun payé, débité de ses investisseurs et investi, ou manqué, un impayé
- *  de plus ; le refus levé sur l'Entreprise de chacun des `membres` (`entrepriseDuHeros`). Rend les entrées du journal qui
+ *  de plus ; le refus levé sur l'Entreprise de chaque héros du groupe (`entrepriseDuHeros`). Rend les entrées du journal qui
  *  les disent, et le porteur du palier de chaque intérêt manqué (`porteurDuPalier`). ADE3 07 l.19, l.23, l.27-29 ;
  *  ADE3 12 l.19 */
-function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeCloture[], membres: readonly Combatant[]): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
+function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeCloture[]): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
   const regles = interets.map((i) => ({
-    ...i, debits: i.debits && payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(i.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'interlude' }) ? i.debits : null,
+    ...i, debits: i.debits && payWithAllocation(get, set, { debits: fromBrassParCle(i.debits), motif: 'interlude' }) ? i.debits : null,
   }));
-  const siennes = membres.flatMap((h) => entrepriseDuHeros(get(), h.id) ?? []);
+  const siennes = get().party.flatMap((h) => entrepriseDuHeros(get(), h.id) ?? []);
   const leves = (es: Jeu['entreprises']) => siennes.reduce((acc, ref) => avecLEntreprise(acc, ref, (e) => entrepriseQuiRefuse(e, undefined)), es);
   ecrireLesEntreprises(get, set, (es) => leves(regles.reduce((acc, i) => avecLEntreprise(acc, i.entreprise, (e) => entrepriseApresLInteret(e, i.debits)), es)));
   const lignes = regles.map((i) => {
@@ -1670,7 +1668,7 @@ function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeClotu
       : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 });
   });
   const impayes = regles.flatMap((i) => {
-    const heroId = i.debits ? undefined : porteurDuPalier(get(), i.entreprise, membres);
+    const heroId = i.debits ? undefined : porteurDuPalier(get(), i.entreprise, get().party);
     return heroId === undefined ? [] : [{ heroId, entreprise: cleDuNoeud(i.entreprise) }];
   });
   return { lignes, impayes };
@@ -1684,19 +1682,18 @@ function cloreLesEntreprises(get: Get, set: Set): void {
   ecrireLesEntreprises(get, set, () => entreprisesPurgees(entreprisesALaCloture(get(), prises), 'cloture'));
 }
 
-/** Applique aux `membres` le devis `devis` de la clôture de leur entre-deux : les rétrogradations, à chaque copie du membre
- *  (`ecrireActeur`), les intérêts de leurs Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
- *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. Celle de l'interlude du
- *  groupe (`cloreLInterlude`) et celle de la période d'une compagnie à son poste (`payerLeTravail`). LDB 23 l.15, l.33,
+/** Applique au groupe le devis `devis` de la clôture de son interlude : les rétrogradations, à chaque copie du héros
+ *  (`ecrireActeur`), les intérêts de ses Entreprises avant le gaspillage (`reglerLesInterets`), le gaspillage, puis les
+ *  sommes remises. Rend les entrées du journal qui le disent et les impayés des intérêts manqués. LDB 23 l.15, l.33,
  *  l.191 ; CRB 044 l.25 ; CRB 048 l.53, l.176 ; ADE3 07 l.19 */
-export function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture, membres: readonly Combatant[]): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
+function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
   const lines: EntreeDuJournal[] = [];
   for (const { heroId, niveau } of devis.retrogradations) {
     set((s: Jeu) => ecrireActeur(s, heroId, (h) => ({ ...h, careerLevel: niveau })));
     const h = garanti(membreParId(get(), heroId), heroId, 'membre rétrogradé');
     lines.push(entreeDeFait(h, { genre: 'niveauDeCarriere', cible: h.id, camp: campOf(h), valeur: -1, niveau, raison: 'sansRevenus' }));
   }
-  const interets = reglerLesInterets(get, set, devis.interets, membres);
+  const interets = reglerLesInterets(get, set, devis.interets);
   lines.push(...interets.lignes);
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));
@@ -1706,30 +1703,28 @@ export function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture, memb
 }
 
 /** Clôture : applique le devis (`devisDeCloture`, `appliquerLeDevis`) que le récap affiche, puis le temps passe (repos
- *  standard), puis les Tests de gain des devoirs du rang. Touche toutes les bourses : geste du groupe, la validation de
- *  l'interlude (`fenetreValider('interlude')`). LDB 23 l.15, l.33, l.191 ; CRB 047 l.93 ; CRB 048 l.19, l.176 ;
- *  ADE3 07 l.19 */
+ *  standard, nourri sous la règle `argent-a-gaspiller`, payé chaque jour sans elle), puis les Tests de gain des
+ *  devoirs du rang. Touche toutes les bourses : geste du groupe, la validation de l'interlude
+ *  (`fenetreValider('interlude')`). LDB 23 l.15-17, l.33, l.191 ; CRB 047 l.93 ; CRB 048 l.19, l.176 ; ADE3 07 l.19 ;
+ *  MyEdO/game#7129 */
 function cloreLInterlude(get: Get, set: Set): void {
   const itl = get().interlude;
   if (!itl) return;
-  const { party } = get();
-  const devis = devisDeCloture(get(), party, itl);
-  const { lignes: lines, impayes } = appliquerLeDevis(get, set, devis, party);
+  const devis = devisDeCloture({ ...get(), interlude: itl });
+  const { lignes: lines, impayes } = appliquerLeDevis(get, set, devis);
   cloreLesEntreprises(get, set);
   // LDB 23 l.149 ; #509
   resetInterruptedFavorProgress(get, set);
   set({ interlude: null, screen: 'campaign', party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
   const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain, impayes });
-  // LDB 23 l.15-17
-  sleepParty(get, set, devis.jours, { fedDaily: true, travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
+  sleepParty(get, set, devis.jours, { fedDaily: regle('argent-a-gaspiller', get().catalogue) ? 'offert' : 'paye', travail: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
 }
 
-/** Les suites de la clôture d'un entre-deux, sur ses héros vivants (`membreParId`) : le palier de la table des impayés
+/** Les suites de la clôture de l'interlude, sur ses héros vivants (`membreParId`) : le palier de la table des impayés
  *  (`TABLE_DES_IMPAYES`) de chaque intérêt manqué, puis les Tests de gain des devoirs du rang (`etapeDesChargesDuPouvoir`)
- *  par la porte des jets (`openSequence`). Celles de l'interlude du groupe (`terminerLInterludeApresLeRepos`) et celles
- *  de la période d'une compagnie à son poste (`payerLeTravail`). ADE3 07 l.27-29 ; CRB 048 l.19 */
-export function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDInterlude, 'impayes' | 'testsDeGain'>): void {
+ *  par la porte des jets (`openSequence`). ADE3 07 l.27-29 ; CRB 048 l.19 */
+function jouerLesSuitesDeCloture(get: Get, set: Set, suites: Pick<SuiteDuReposDInterlude, 'impayes' | 'testsDeGain'>): void {
   for (const { heroId, entreprise } of suites.impayes) {
     const h = membreParId(get(), heroId);
     const impayes = get().entreprises[entreprise]?.dette?.impayes;

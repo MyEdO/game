@@ -384,7 +384,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
   });
 
   /**
-   * L'ENJEU du gain — `LDB 23 l.166`. La clause d'« Argent à gaspiller » porte sur TOUTE pièce en
+   * L'ENJEU du gain — `LDB 23 l.166`, sous la règle `argent-a-gaspiller`. La clause d'« Argent à gaspiller » porte sur TOUTE pièce en
    * bourse à la clôture, sans exception pour la provenance : les sous mendiés y passent comme les
    * autres, et seul un dépôt bancaire y échappe. C'est ce que le `stake` de l'Activité annonce au
    * joueur AVANT qu'il n'engage son Activité.
@@ -394,6 +394,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
    * second.
    */
   it('le gain suit « Argent à gaspiller » : la bourse est vidée à la clôture, le dépôt bancaire SURVIT', () => {
+    reglerLaPartie('argent-a-gaspiller', true);
     joue(true, 3);
     expect(bourse(), '(BSoc 4 × 3 DR) × 4 heures').toBe(48);
     banc.setState({ bank: [{ uid: 'depot-1', heroId: heroId(), kind: 'planque', brass: 60, rate: 5 }] });
@@ -401,6 +402,7 @@ describe('Mendier de bout en bout, par le Flow de son offre (LDB 09 l.97-99)', (
     draineCascade(banc.getState, 200, poseSansEffet);
     expect(bourse(), 'LDB 23 l.166 : les pièces restantes sont perdues').toBe(0);
     expect(banc.getState().bank).toEqual([{ uid: 'depot-1', heroId: banc.getState().party[0].id, kind: 'planque', brass: 60, rate: 5 }]);
+    retablirLaPartie('argent-a-gaspiller');
   });
 });
 

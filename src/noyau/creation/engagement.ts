@@ -110,7 +110,7 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | nul
  *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   const cat = catalogueDu(s);
-  const refus = refusDeLEdition(editionDeLEngagement(h), cat);
+  const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
   return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
 }
 
@@ -143,8 +143,9 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ;
- *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 */
+ *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`) sous l'édition de son engagement
+ *  (`editionDeLEngagement`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 ;
+ *  MyEdO/game#5958 ; #7129 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire, cat);
@@ -152,7 +153,10 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
     recomputeLoadout(hero, cat);
     return hero;
   }
-  if ('fiche' in h) return spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, undefined, cat);
+  if ('fiche' in h) {
+    const edition = editionDeLEngagement(h, cat);
+    return { ...spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, undefined, cat), ...(edition === '5e' ? { progression: edition } : {}) };
+  }
   return herosDuBrouillon(h, idNeuf, cat);
 }
 
@@ -201,10 +205,12 @@ export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogue
   return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h, cat) };
 }
 
-/** L'édition du héros que `h` bâtira, lue avant de le bâtir : celle d'un pré-tiré ou d'une fiche, qui ne portent pas
- *  la leur (`especeDeLaFiche`), ou la procédure du brouillon. #6161 */
-function editionDeLEngagement(h: HerosEngage): Coeur {
-  return 'brouillon' in h ? h.brouillon.procedure : cleDeProgression({});
+/** L'édition du héros que `h` bâtira sous `cat`, lue avant de le bâtir : la procédure du brouillon, le cœur de la
+ *  partie (`coeurDeLaPartie`) pour une fiche de PNJ, ou celle d'un pré-tiré, qui ne porte pas la sienne
+ *  (`especeDeLaFiche`). CRB 116 l.7, l.11 ; #6161 ; #7129 */
+function editionDeLEngagement(h: HerosEngage, cat: Catalogue): Coeur {
+  if ('brouillon' in h) return h.brouillon.procedure;
+  return 'fiche' in h ? coeurDeLaPartie(cat) : cleDeProgression({});
 }
 
 /** Ce qui refuse un héros de l'édition `edition` (`cleDeProgression`, `editionDeLEngagement`) sous le cœur de `cat`

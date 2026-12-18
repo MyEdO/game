@@ -488,7 +488,7 @@ describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.98, l
       batir(banc);
       if (sansReputation) banc.setState({ jungle: { [ICI]: 1 } });
       draineCascade(ouvrir(banc).getState, 50, poser());
-      return devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).retrogradations.map((r) => r.heroId);
+      return devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).retrogradations.map((r) => r.heroId);
     });
     expect(retrogrades).toEqual([[], ['colon']]);
   });
