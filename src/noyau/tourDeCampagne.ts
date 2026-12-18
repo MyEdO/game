@@ -1145,18 +1145,19 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
   }
 }
 
-/** Les arrivées échues à la minute du temps du tour. Un trajet sous la règle `voyage-etapes` (`EtatDEtape`), aucune séquence
- *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), jouée au monde quand la compagnie du
- *  groupe ou un siège le tient (`rencontreAuxDesDuMonde`), à qui il confie sa fin (`finirLeTrajet`) ; une séquence
- *  attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin (`finirLeTrajet`). EDOC 08 l.90 ; Lustria 83 l.9 ;
- *  MyEdO/game#6083 ; MyEdO/game#7127 */
+/** Les arrivées échues à la minute du temps du tour, chacune après la séquence que la précédente ouvre : une séquence
+ *  attendant déjà, les suivantes attendent le pas suivant, où la visite d'un même site suit sa rangée et ses fouilles
+ *  closes (`visiterLeSite`). Un trajet sous la règle `voyage-etapes` (`EtatDEtape`) finit d'abord sa dernière Étape
+ *  (`etapesDuJour` à toute sa route), jouée au monde quand la compagnie du groupe ou un siège le tient
+ *  (`rencontreAuxDesDuMonde`), à qui il confie sa fin (`finirLeTrajet`). Sans elle, sa fin (`finirLeTrajet`).
+ *  EDOC 08 l.90 ; Lustria 83 l.9 ; Lustria 84 l.11 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7201 */
 function arriverALaMinute(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
     if (!trajet || trajet.arrivee > get().gameTime) continue;
+    if (sequenceEnAttente(get())) return;
     const etapes = trajet.etapes === undefined ? undefined : trajetDEtape(get(), { compagnie: id });
     if (!etapes) { finirLeTrajet(get, set, id); continue; }
-    if (sequenceEnAttente(get())) return;
     const avant = comptePorteursDeSuite(get());
     if (!rencontreAuxDesDuMonde(get(), [id])) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, etapes.km) });
     cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'finirLeTrajet', compagnie: id }]);

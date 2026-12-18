@@ -99,6 +99,26 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     }
   }, 60_000);
 
+  it('deux compagnies au même site inconnu à la même minute : une seule rangée tirée, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7201)', () => {
+    const o = lancer(carteAuSite({}), jeuDeLExpedition());
+    try {
+      const c1 = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, GUILDE, 'explorateurs');
+      const c2 = poserSous(o, 'Arpenteurs', ['d2'], COMPTOIR, GUILDE, 'explorateurs');
+      resoudreLeTour(o);
+      const s = o.partie.etat();
+      const rangees: readonly string[] = Object.values(RANGEES);
+      const tirees = s.journal.flatMap((e) => (e.sorte === 'donnee' && rangees.includes(e.cible.id) ? [e.cible.id] : []));
+      expect(tirees, 'une seule table tirée au site, à la graine de la partie').toEqual([RANGEES.profanee]);
+      expect([c1, c2].map((c) => compagnieParId(s, c)?.pilotage?.expedition?.visitee), 'les deux expéditions visitées').toEqual([true, true]);
+      expect(s.sitesVisites[RUINES], 'la rangée tirée, la fouille close par la première visite restée close').toEqual({ lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+      const trouvailles: readonly (string | undefined)[] = Object.values(OBJETS);
+      expect([c1, c2].map((c) => objets(effectifDeLaCompagnie(s, c)[0]).filter((o) => trouvailles.includes(o))), 'le butin chez la première ; la seconde trouve la fouille close')
+        .toEqual([[OBJETS.or, OBJETS.stele, OBJETS.plaque], []]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
   it('les Étapes de la route se comptent au devis commun : sous `voyage-etapes-duree`, chacune dure ses semaines de marche ; la règle éteinte, la route dure sa distance', () => {
     const marche = (regles: Record<string, unknown>) => {
       const o = lancer(carteAuSite({ rangee: RANGEES.profanee }, 2), jeuDeLExpedition(), { 'voyage-etapes': true, ...regles });
