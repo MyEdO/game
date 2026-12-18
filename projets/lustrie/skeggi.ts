@@ -58,7 +58,7 @@ const PROFILS: ProfilsDeCompagnie = {
 
 /** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
  *  à un lieu de sa faction (`lieuDeLaFaction`), la Playa où pose le pied chaque arrivant (Lustria 21 l.59) ou une place
- *  qu'elle tient, au plafond de trois compagnies par faction, celui de ses compagnies de départ au Cast Away ; la
+ *  qu'elle tient, au plafond de trois compagnies par faction, atteint dès le départ (une au Cast Away, deux à la Playa) ; la
  *  maisonnée du négociant et la bande du sterk relevées à leur lieu, au plafond d'une compagnie (Lustria 04 l.7 ;
  *  Lustria 18 l.19). Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {

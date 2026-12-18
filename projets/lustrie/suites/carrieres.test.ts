@@ -8,11 +8,13 @@ import {
   siteEnVue, toBrass, withCareer, withSpecies,
 } from '../../../src/noyau';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
-import { compagnieParId, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
+import { bus, EVT } from '../../../src/noyau/bus';
+import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
 import { activityById, aggregateActivityOutcomes } from '../../../src/engine/activities';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
+import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
 import { t } from '../../../src/i18n';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
@@ -122,20 +124,30 @@ function bourses(x: Partie, h: string, cie: string): [number, number] {
   return [heros, toBrass(bourseDeLaCompagnie(s, cie)) - heros];
 }
 
-/** Un tour de `x` qui paie au héros `h` ses gages de la semaine (`gagesHebdo`), débités de la compagnie `cie`. */
+/** Un tour de `x` qui paie au héros `h` ses gages de la semaine (`gagesHebdo`), débités de la compagnie `cie` ; chaque
+ *  bourse ne bouge en outre que des notes de logement que le journal du tour dit (`faitDeLogement`), chacune payée par
+ *  son logé. LDB 75 l.5 ; LDB 66 l.12-16 */
 function unTourAuxGages(x: Partie, h: string, cie: string): void {
   const gages = toBrass(gagesHebdo(placeDuHeros(x.partie.etat(), h)!.heros, x.partie.etat().catalogue));
   const [heros, employeur] = bourses(x, h, cie);
-  jouerUnTour(x);
-  expect(bourses(x, h, cie), 'les gages de la semaine, payés par l’employeur').toEqual([heros + gages, employeur - gages]);
+  const entrees: EntreeDuJournal[] = [];
+  const desabonner = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }) => entrees.push(entree));
+  try {
+    jouerUnTour(x);
+  } finally {
+    desabonner();
+  }
+  const membres = new Set(effectifDeLaCompagnie(x.partie.etat(), cie).map((m) => m.id));
+  const logement = (loge: (id: string) => boolean) => faitsDe(entrees).reduce((n, f) => n + (f.genre === 'logement' && loge(f.cible) ? f.valeur : 0), 0);
+  expect(bourses(x, h, cie), 'les gages de la semaine, payés par l’employeur, et les notes de logement du tour')
+    .toEqual([heros + gages + logement((id) => id === h), employeur - gages + logement((id) => id !== h && membres.has(id))]);
 }
 
-/** Une partie où le héros du cas `cas`, levé après le premier tour, est aux gages de la compagnie que sa faction lève à
- *  la Playa, posté au rôle de marche de son affaire, puis suit l'expédition de son employeur jusqu'à la visite de son
+/** Une partie où le héros du cas `cas` est aux gages d'une compagnie que sa faction pose au départ à la Playa
+ *  (MyEdO/game#7007), posté au rôle de marche de son affaire, puis suit l'expédition de son employeur jusqu'à la visite de son
  *  site ; `apres` lit chaque tour. */
 function aLExpedition(cas: Cas & { employeur: string }, apres: (x: Partie, cie: string, h: string) => void = () => {}) {
   const x = ouvrir();
-  jouerUnTour(x);
   const h = leverLeHeros(x, cas.carriere);
   jouer(x, 'mettreEnReserve', h);
   const cie = prendreLaPlace(x, h, cas.employeur);
@@ -190,14 +202,14 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       etapes.push({ route: tr.route, index: tr.stage.index, jets, progres: tr.extendedProgress ?? 0 });
     });
     const trace = JSON.stringify(etapes);
-    expect(etapes.map((e) => e.jets.map((j) => j.auteur)), `le seul jet de la carte à chaque Étape, le sien : ${trace}`).toEqual(etapes.map(() => [eclaireur]));
+    expect(etapes.map((e) => e.jets.some((j) => j.auteur === eclaireur)), `son jet de la carte à chaque Étape : ${trace}`).toEqual(etapes.map(() => true));
     // CRB 076 l.111-113 ; `solderLeBilan` (src/noyau/travelPostes.ts)
     const dr = ({ success, sl }: { success: boolean; sl: number }) => (success ? Math.max(1, sl) : Math.min(-1, sl));
     const longue = etapes.filter((e) => e.route === etapes[etapes.length - 1].route);
-    const suites = longue.slice(1).map((e, i) => ({ avant: longue[i].progres, jet: e.jets[0], apres: e.progres }));
+    const suites = longue.slice(1).map((e, i) => ({ avant: longue[i].progres, jets: e.jets, apres: e.progres }));
     expect(suites.length, `des Étapes qui se suivent sur le trajet : ${trace}`).toBeGreaterThan(0);
-    expect(suites.map((s) => s.apres), `la progression de l’Étape d’avant, plus le DR du jet : ${trace}`)
-      .toEqual(suites.map((s) => Math.max(0, s.avant + dr(s.jet))));
+    expect(suites.map((s) => s.apres), `la progression de l’Étape d’avant, plus le DR de chaque jet de la carte : ${trace}`)
+      .toEqual(suites.map((s) => Math.max(0, s.avant + s.jets.reduce((n, j) => n + dr(j), 0))));
   }, 60_000);
 
   it('Pilleur de tombes : aux gages des Défricheurs, il entre au site visité ; seules ses défenses s’offrent avant la fouille', () => {
