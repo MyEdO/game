@@ -130,7 +130,7 @@ export interface ModeleDeProgression {
   apprentissage: { test: boolean; premierNiveauSeul: boolean; tuteur: { des: number; faces: number; parTranche: number | null } };
   reserves: ChampsDesReserves;
   /** L'intermède : `soinComplet`, toutes les Blessures rendues à son ouverture ; `pieceSansRevenus`, sans Revenus, une
-   *  seule pièce de son Échelon remise à la clôture ; `devoirsDuPouvoir`, ce que coûte de négliger les Revenus en haut de
+   *  seule pièce de son Échelon remise à la clôture sous la règle `argent-a-gaspiller` ; `devoirsDuPouvoir`, ce que coûte de négliger les Revenus en haut de
    *  sa carrière ; `tableDuPersonnage`, l'id de la table d'événements (`tables.json`) tirée pour lui ; `tableRegionale`,
    *  l'id de la table tirée une fois pour le groupe à l'ouverture, avant les siennes, s'il en est une ; `faveurRompue`, ce que coûte de rompre une Faveur due : un Niveau
  *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité qu'un elfe doit à

@@ -1356,7 +1356,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       const S = semaineCourante(r.partie.etat());
       auSiege(r, 'resoudreLeTour');
       expect(faitsDuTour(r).filter((f) => f.genre === 'ordre'), 'sans cible, elle tient').toMatchObject([{ numero: 1, vers: null }]);
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, debut: S, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, depuis: { [m]: S } });
       const avant = logementDe(r, m).bourse;
       while (jourDe(r) < (S + 1) * J - 1) auSiege(r, 'resoudreLeTour');
       expect(logementDe(r, m), 'la semaine au travail ne paie aucune nuit ni pitance, et loge').toEqual({ lieu: { lieu: X, etablissement: AUBERGE_PAYANTE }, bourse: avant });
@@ -1366,11 +1366,11 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       expect(revenus, 'un Revenus de la semaine').toHaveLength(1);
       expect(revenus[0]).toBeGreaterThan(0);
       expect(logementDe(r, m).bourse, 'crédité à sa bourse').toBe(avant + revenus[0]);
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée, sa paie gardée').toEqual({ semaine: S + 1, debut: S, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la semaine payée').toEqual({ semaine: S + 1, depuis: { [m]: S } });
       r = rouvertAvec(r, (h) => h, sansCible(JEU_D_UN_JOUR));
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, debut: S, depuis: { [m]: S }, paie: { [m]: revenus[0] } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'la save rouverte au travail').toEqual({ semaine: S + 1, depuis: { [m]: S } });
       const save = snapshotSave(r.partie.etat(), '2026-12-04T00:00:00.000Z');
-      const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, debut: S, depuis: { [m]: -1 } } } : x));
+      const compagnies = save.data.compagnies!.map((x) => (x.id === c ? { ...x, travail: { semaine: S + 2, depuis: { [m]: -1 } } } : x));
       expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies } }), null), 'une semaine de travail de membre négative refusée').toBe('sceneInvalide');
     } finally {
       r.partie.fermer();
@@ -1414,7 +1414,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     auSiege(fauchee, 'resoudreLeTour');
     const r = rouvertAvec(fauchee, (h) => h, JEU_D_UN_JOUR);
     try {
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, debut: S, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, depuis: { [m]: S } });
       const tours: { jour: number; bourse: number; travail: boolean }[] = [];
       for (let n = 0; n < 60 && ou(r, c) === X; n++) {
         tours.push({ jour: jourDe(r), bourse: logementDe(r, m).bourse, travail: compagnieParId(r.partie.etat(), c)?.travail !== undefined });
@@ -1423,10 +1423,10 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       const depart = tours.length - 1;
       expect(tours[depart].jour, 'elle part au premier jour de la semaine qui suit sa semaine travaillée').toBe((S + 1) * J);
       expect(tours.every((x) => x.travail), 'au travail jusqu’à son départ, retenue malgré sa cible').toBe(true);
-      const [gain, ...cloture] = revenusAuJournal(r, m);
-      expect(gain, 'les Revenus de sa semaine travaillée').toBeGreaterThan(0);
-      expect(tours[depart].bourse, 'crédités à sa bourse').toBe(tours[depart - 1].bourse + gain);
-      expect(cloture, 'à son départ, la période se clôt : sa bourse dépensée, sa paie gardée (CRB 047 l.93 ; MyEdO/game#7147)').toEqual([-tours[depart].bourse, gain]);
+      const revenus = revenusAuJournal(r, m);
+      expect(revenus, 'les seuls Revenus de sa semaine travaillée : son départ ne touche pas sa bourse (MyEdO/game#7129)').toEqual([expect.any(Number)]);
+      expect(revenus[0], 'un gain').toBeGreaterThan(0);
+      expect(tours[depart].bourse, 'crédités à sa bourse').toBe(tours[depart - 1].bourse + revenus[0]);
       expect(faitsDuTour(r).find((f) => f.genre === 'depart'), 'partie conquérir Y au tour de la borne, le tour 1 joué fauchée').toMatchObject({ numero: depart + 2, vers: { id: Y } });
       expect(compagnieParId(r.partie.etat(), c)?.travail, 'partie, elle ne travaille plus').toBeUndefined();
     } finally {
@@ -1436,7 +1436,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
 
   it('quatre tours d’une semaine valent quatre fois `joursParSemaine` tours d’un jour : mêmes semaines payées, aucune nuit débitée (MyEdO/game#7009, LDB 08 l.105-112)', () => {
     /** Les tours de `jours` jours chacun joués jusqu'à quatre semaines : les semaines payées depuis la mise au travail, et
-     *  les sorties de bourse du membre hors la dépense de fin d'entre-deux. */
+     *  les sorties de bourse du membre. */
     const auTravail = (jours: (J: number) => number) => {
       const o = lancerSur(carteDuTravail(true), sansCible(JEU_D_UN_JOUR));
       const { c, m } = guildeDe(o);
@@ -1446,7 +1446,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       try {
         const S = semaineCourante(r.partie.etat());
         for (let n = 0; n < (4 * J) / jours(J); n++) auSiege(r, 'resoudreLeTour');
-        const nuits = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === m && e.fait.valeur < 0 && e.source?.libelle !== t('if.gaspillage') ? [e.fait.valeur] : []));
+        const nuits = r.partie.etat().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === m && e.fait.valeur < 0 ? [e.fait.valeur] : []));
         return { semaines: garanti(compagnieParId(r.partie.etat(), c)?.travail, c, 'travail de la guilde').semaine - S, nuits };
       } finally {
         r.partie.fermer();
@@ -1517,7 +1517,7 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
       const S = semaineCourante(r.partie.etat());
       expect(sansLeSou(r.partie.etat(), c), 'sans le sou au lieu habité').toBe(true);
       auSiege(r, 'resoudreLeTour');
-      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, debut: S, depuis: { [m]: S } });
+      expect(compagnieParId(r.partie.etat(), c)?.travail, 'au travail dès la semaine courante').toEqual({ semaine: S, depuis: { [m]: S } });
       expect(logementDe(r, m).lieu, 'logée au lieu').toEqual({ lieu: X });
     } finally {
       r.partie.fermer();

@@ -130,7 +130,7 @@ describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () =
   it('guérie d’une maladie à immunité par l’entretien quotidien, sa projection n’en doit plus la contraction', () => {
     const active = contractDisease(IMMUNISANTE, deFixe(1), { incubation: 0, duration: 1 }, CATALOGUE)!;
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1')], possessions: [bete('chien', 'h1', [active])] } });
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(maladies(b, 'chien')).toEqual([]);
     const [chien] = betesHorsRencontre(b.getState());
     expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], CATALOGUE)).toEqual([]);

@@ -5475,7 +5475,7 @@
       {
         "genre": "echec",
         "titre": "Échec Stupéfiant (−6)",
-        "effet": "les ennuis. Après coup, être vu par ses pairs coûte 1 de Standing pour la prochaine aventure. Ce que vous glanez suit « Argent à gaspiller » : ce qui reste en bourse à la fin de l'interlude est perdu, sauf ce qui part en Opérations bancaires (LDB 23 l.166)."
+        "effet": "les ennuis. Après coup, être vu par ses pairs coûte 1 de Standing pour la prochaine aventure. Sous la règle optionnelle « Argent à gaspiller », ce que vous glanez suit son sort : ce qui reste en bourse à la fin de l'interlude est perdu, sauf ce qui part en Opérations bancaires (LDB 23 l.15, l.166)."
       }
     ],
     "stakeForm": "descripteur"

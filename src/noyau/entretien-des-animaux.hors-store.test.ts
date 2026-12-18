@@ -56,14 +56,14 @@ const REUSSITE = 5;
 describe('bête négligée (AA 09 l.15)', () => {
   it.each([1, 3])('sleepParty sur %i nuit(s), groupe sans soigneur : un Échec par jour, un Exténué par Échec sur la possession', (nuits) => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
-    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, nuits, { fedDaily: true }));
+    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, nuits, { fedDaily: 'offert' }));
     expect(extenue(b, 'mule')).toBe(nuits);
     expect(possession(b, 'mule').corps?.hunger?.days).toBe(nuits);
   });
 
   it('sleepParty, la bête réussit : aucun Exténué', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(extenue(b, 'mule')).toBe(0);
   });
 
@@ -72,7 +72,7 @@ describe('bête négligée (AA 09 l.15)', () => {
     ['indemne', undefined],
   ] as const)('nuit réglée, bête %s négligée en Échec : l’Exténué survit et ses Blessures ne remontent pas', (_cas, blessures) => {
     const b = banc([heros('h1')], [bete('mule', 'h1', blessures === undefined ? {} : { blessures })]);
-    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: true });
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
     expect(appeles(steps, 'animal-neglige')).toEqual(['mule']);
     lesDesA(5, ECHEC, () => runCascadeImmediate(b.getState, b.setState, steps));
     expect(extenue(b, 'mule')).toBe(1);
@@ -81,7 +81,7 @@ describe('bête négligée (AA 09 l.15)', () => {
 
   it('un soigneur reprend la bête : pas de Test, pas de faim, l’Exténué antérieur se dissipe', () => {
     const b = banc([heros('h1', true)], [bete('mule', 'h1', { corps: { conditions: [{ id: 'extenue', value: 1 }] } })]);
-    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: true });
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
     expect(appeles(steps, 'animal-neglige')).toEqual([]);
     runCascadeImmediate(b.getState, b.setState, steps);
     expect(possession(b, 'mule').corps).toBeUndefined();
@@ -89,11 +89,11 @@ describe('bête négligée (AA 09 l.15)', () => {
 
   it('négligée la nuit 1, soignée la nuit 2 : la seconde nuit récupère normalement', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1', { blessures: 3 })]);
-    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+    lesDesA(5, ECHEC, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(extenue(b, 'mule'), 'prémisse : négligée et en Échec').toBe(1);
     expect(possession(b, 'mule').blessures, 'prémisse : la nuit privée ne soigne pas').toBe(3);
     b.setState({ party: [heros('h1', true)] });
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(extenue(b, 'mule')).toBe(0);
     expect(possession(b, 'mule').corps?.hunger).toBeUndefined();
     expect(possession(b, 'mule').blessures ?? Infinity).toBeGreaterThan(3);
@@ -104,13 +104,13 @@ describe('répartition des bêtes entre les soigneurs (AA 09 l.15 ; LDB 09 l.523
   it('un soigneur couvre six bêtes, les siennes d’abord : seule la septième dans l’ordre du registre teste', () => {
     const autres = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].map((uid) => bete(uid, 'h2'));
     const b = banc([heros('h1', true), heros('h2')], [...autres, bete('sienne', 'h1')], { 'animaux-par-soigneur': 6 });
-    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1', 'h2']), { fedDaily: true });
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1', 'h2']), { fedDaily: 'offert' });
     expect(appeles(steps, 'animal-neglige')).toEqual(['b6']);
   });
 
   it('une bête qui n’est pas un animal ne teste pas', () => {
     const b = banc([heros('h1')], [bete('automate', 'h1', { animal: false })]);
-    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: true });
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
     expect(appeles(steps, 'animal-neglige')).toEqual([]);
   });
 });
@@ -118,7 +118,7 @@ describe('répartition des bêtes entre les soigneurs (AA 09 l.15 ; LDB 09 l.523
 describe('entretien laborieux des animaux (règle maison, AA 09 l.13)', () => {
   it('Accessible : le soigneur fait un Test de Soin aux animaux Accessible ; son Échec fait tester ses bêtes', () => {
     const b = banc([heros('h1', true)], [bete('mule', 'h1')], { 'entretien-des-animaux-laborieux': 'accessible' });
-    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: true });
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
     const soin = steps.find((s) => s.kind === 'soin-des-animaux');
     expect(soin?.participants?.map((r) => r.id)).toEqual(['h1']);
     expect(soin?.participants?.[0]?.difficulty).toBe('accessible');
@@ -130,7 +130,7 @@ describe('entretien laborieux des animaux (règle maison, AA 09 l.13)', () => {
 
   it('« Non » : le soigneur ne teste pas', () => {
     const b = banc([heros('h1', true)], [bete('mule', 'h1')], { 'entretien-des-animaux-laborieux': 'off' });
-    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: true });
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
     expect(appeles(steps, 'soin-des-animaux')).toEqual([]);
   });
 });

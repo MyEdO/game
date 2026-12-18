@@ -23,7 +23,7 @@ import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type Se
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { fromBrass } from '../engine/money';
+import { fromBrassParCle } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
@@ -229,7 +229,7 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
   const refus = prise.debits
-    ? (payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(prise.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
+    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
     : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
   if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {

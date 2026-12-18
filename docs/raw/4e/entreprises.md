@@ -174,7 +174,7 @@ Exceptions de la table des Événements d'Entreprise : 45–48, rembourser sans 
 
 > « Whenever Characters have a period of downtime between adventures, they must pay their Creditor the amount listed in the Enterprise template's Interest Payments section. This occurs after Events and Endeavours, but before the Characters lose any outstanding cash. Interest Payments do not reduce the Debt owed to a Creditor. Unlike repaying Debt, Interest Payments do not cost an Endeavour (many Creditors deliberately make themselves less available to those trying to break free of the debt cycle). » — ADE3 07 l.19
 
-Hors Dette, les paiements ne sont plus dus (ADE3 06 l.36). ADE3 ne nomme pas l'étape du livre de base où l'argent restant se perd ; l'entrée de l'Atlas 4e qui traite de cet argent est [Argent à gaspiller](activites.md#argent-à-gaspiller) (rapprochement par l'objet, non par un renvoi d'ADE3) : « tout l'argent restant à votre Personnage est considéré dépensé » (LDB 23 l.15).
+Hors Dette, les paiements ne sont plus dus (ADE3 06 l.36). ADE3 ne nomme pas l'étape du livre de base où l'argent restant se perd ; l'entrée de l'Atlas 4e qui traite de cet argent est [Argent à gaspiller](activites.md#argent-à-gaspiller) (rapprochement par l'objet, non par un renvoi d'ADE3) : « tout l'argent restant à votre Personnage est considéré dépensé » (LDB 23 l.15). Sans la règle optionnelle `argent-a-gaspiller` (désactivée par défaut, MyEdO/game#7129), l'intérêt se paie à la clôture de l'interlude du groupe, et le repos de clôture paie le couvert de chaque jour (champ `maison` de la règle).
 
 Modificateurs de la table des Événements d'Entreprise : doublement jusqu'à extinction de la Dette (09–10, ADE3 09 l.23) ; dispense pour la période (95–97, ADE3 09 l.135).
 

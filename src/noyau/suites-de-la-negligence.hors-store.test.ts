@@ -109,7 +109,7 @@ function etapesVues(kinds: readonly string[]): (CascadeStep & { rangAuJournal: n
 }
 
 /** Une nuit, le groupe nourri, les d10 à `d10` et les d100 à `d100`. */
-const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
 /** Le rang au journal de la dernière clôture de nuit (`rf.titleNight`). */
 const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => texteDe(e)).lastIndexOf(t('rf.titleNight'));
 

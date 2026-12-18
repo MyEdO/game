@@ -90,7 +90,7 @@ const maladieActive = (id: string, duree: number) => contractDisease(id, deFixe(
 
 describe('maladie d’une bête possédée, jour après jour (LDB 20 l.10-14)', () => {
   it.each([
-    ['nuits de sleepParty', (b: Banc) => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true })],
+    ['nuits de sleepParty', (b: Banc) => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' })],
     ['jours d’horloge', (b: Banc) => b.getState().avancerLeTemps(MINUTES_PER_DAY)],
   ] as const)(`sur ${DUREE} %s, la Durée baisse d’un jour par jour dans la possession, puis la maladie guérit`, (_cas, unJour) => {
     const b = banc([heros('h1')], [bete('mule', 'h1', [maladieActive(MALADIE, DUREE)])]);
@@ -110,13 +110,13 @@ describe('maladie d’une bête possédée, jour après jour (LDB 20 l.10-14)', 
     { cas: 'Soin aux animaux sur une bête qui n’est pas un animal', competences: [SOIN_AUX_ANIMAUX], animal: false, soignee: false },
   ])('$cas : soignée $soignee, un jour de Durée de plus retiré par nuit (LDB 09 l.265)', ({ competences, animal, soignee }) => {
     const b = banc([heros('h1', competences)], [bete('mule', 'h1', [maladieActive(MALADIE, 4)], animal)]);
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(maladies(b, 'mule')[0]?.minutesLeft).toBe((soignee ? 2 : 3) * MINUTES_PER_DAY);
   });
 
   it('le Test quotidien de la maladie appelle la bête, et son Échec s’écrit dans la possession', () => {
     const b = banc([heros('h1')], [bete('mule', 'h1', [maladieActive(QUOTIDIENNE, 10)])]);
-    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: true });
+    const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe(['h1']), { fedDaily: 'offert' });
     const appeles = steps.filter((s) => s.kind === 'maladie-test-quotidien').flatMap((s) => s.participants?.map((r) => r.id) ?? [s.actorId]);
     expect(appeles).toEqual(['mule']);
     lesDesA(5, ECHEC, () => runCascadeImmediate(b.getState, b.setState, steps));

@@ -69,7 +69,7 @@ import {
   lieuDuGroupe,
 } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { etatAuDepart, nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
+import { nourrieAuLieu, quitterLeTravail, retenueAuTravail, sansLeSou, seMettreAuTravail } from './travailDesCompagnies';
 import { estUneAgglomeration } from '../engine/croissances';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import {
@@ -122,7 +122,7 @@ import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 
 /** L'ordre d'une compagnie pour un tour : tenir son lieu, y travailler (`seMettreAuTravail`), ou voyager par la route
  *  `route` vers le lieu `vers` au mode `mode`, à `heuresParJour` heures de route par jour (absent : la base de la carte,
- *  `baseHoursPerDay`). LDB 51 l.195 ; CRB 048 l.5 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 */
+ *  `baseHoursPerDay`). LDB 51 l.195 ; LDB 08 l.107 ; plan § 3.17, § 3.18 ; MyEdO/game#7147 */
 export type OrdreDeCampagne = { verbe: 'tenir' } | { verbe: 'travailler' } | { verbe: 'deplacer'; route: IdDeRoute; vers: RefDeLieu; mode: IdDeModeDeVoyage; heuresParJour?: number };
 
 /** La marche d'une compagnie, qui survit aux tours jusqu'à son arrivée (`arrivee`, minute de jeu), et l'état de ses
@@ -343,11 +343,10 @@ function aPrendre(s: Jeu & Partial<CatalogueDeLaPartie>, faction: Id<'faction'> 
 }
 
 /** Le refus de la marche de la compagnie `id` par la route `route` depuis `lieu` au mode `mode`, à l'allure
- *  `heuresParJour` : le verdict du trajet (`refusDuTrajet`), passage payé compris, sur l'état de son départ, sa période
- *  de travail close (`etatAuDepart`) ; `null` : elle marche. Verdict UNIQUE de la marche, de l'offre d'ordres, du refus
- *  d'`ordonner`, de la résolution du tour et du Dijkstra de l'IA. CRB 048 l.53 ; PUR. */
+ *  `heuresParJour` : le verdict du trajet (`refusDuTrajet`), passage payé compris ; `null` : elle marche. Verdict UNIQUE
+ *  de la marche, de l'offre d'ordres, du refus d'`ordonner`, de la résolution du tour et du Dijkstra de l'IA. PUR. */
 const refusDeLaMarche = (s: Jeu, id: IdDeCompagnie, route: MapRoute, lieu: IdDeLieu, mode: TravelMode, heuresParJour?: number): string | null =>
-  refusDuTrajet(etatAuDepart(s, id), { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour });
+  refusDuTrajet(s, { compagnie: id }, route, lieu, mode, { hoursPerDay: heuresParJour });
 
 /** Les modes où la compagnie `id` peut voyager par la route `route` depuis `lieu`, à l'allure `heuresParJour` : chaque
  *  mode de la route puis la selle, hors mer (plan § 3.14), que sa marche admet (`refusDeLaMarche`) ; dans cet ordre.
@@ -1127,8 +1126,8 @@ function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   }) }));
 }
 
-/** Révèle les rencontres `rencontres` du tour : chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`,
- *  CRB 048 l.5), puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), chacune au rang de son fait (`RencontreDuTour.fait`).
+/** Révèle les rencontres `rencontres` du tour : chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`),
+ *  puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), chacune au rang de son fait (`RencontreDuTour.fait`).
  *  Révélation UNIQUE du pas et de la clôture. */
 function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'> | Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>)[]): void {
   for (const r of rencontres) for (const id of r.camps.flat()) quitterLeTravail(get, set, id);

@@ -1514,8 +1514,8 @@ export function preJetDActivite(
   return { ...spec, ligne };
 }
 
-/** L'état que lit le devis de clôture. */
-export type EtatDeCloture = Pick<Jeu, 'party' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>;
+/** L'état que lit le devis de clôture : celui du groupe en interlude. */
+export type EtatDeCloture = Pick<Jeu, 'party' | 'bank' | 'pendingOrders' | 'gameTime' | 'entreprises' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe'> & { interlude: NonNullable<Jeu['interlude']> } & Partial<CatalogueDeLaPartie>;
 
 type LotDeCloture = NonNullable<NonNullable<Jeu['interlude']>['perHero'][string]['closeOps']>[number];
 
@@ -1531,11 +1531,13 @@ export interface InteretDeCloture { entreprise: RefDeLieu; montant: number; crea
 export interface DevisDeCloture {
   /** Les intérêts des Entreprises endettées, débités avant le gaspillage. ADE3 07 l.19 */
   interets: InteretDeCloture[];
-  /** Les bourses non vides après les intérêts, chacune dépensée en totalité. LDB 23 l.15 ; CRB 048 l.53 ; ADE3 07 l.19 */
+  /** Sous la règle `argent-a-gaspiller`, les bourses non vides après les intérêts, chacune dépensée en totalité ; sans
+   *  elle, aucune. LDB 21 l.108-110 ; LDB 23 l.15 ; CRB 044 l.25 ; CRB 048 l.53 ; ADE3 07 l.19 ; MyEdO/game#7129 */
   gaspillages: MontantDeHeros[];
   gaspille: number;
   /** Ce que chaque participant reçoit après le gaspillage : ses Revenus, les fonds retirés de ses dépôts, et, sans Revenus
-   *  sous un modèle qui la porte, une seule pièce de son Échelon. LDB 23 l.172, l.191 ; CRB 048 l.64, l.155, l.176 */
+   *  sous un modèle qui la porte et la règle `argent-a-gaspiller`, une seule pièce de son Échelon. LDB 23 l.172, l.191 ;
+   *  CRB 048 l.64, l.155, l.176 ; MyEdO/game#7129 */
   revenus: MontantDeHeros[];
   revenu: number;
   /** Les participants vivants qui redescendent d'un Niveau de Carrière, et leur Niveau d'arrivée. LDB 23 l.33 */
@@ -1563,12 +1565,12 @@ export const periodeDeLInterlude = (gameTime: number, weeks: number, cat: Catalo
   return { jours, reprise: aubeApresNuits(gameTime, jours, cat) };
 };
 
-/** Les intérêts que doivent à la clôture les Entreprises endettées de `s` dont un des `membres` est investisseur
+/** Les intérêts que doivent à la clôture les Entreprises endettées de `s` dont un héros du groupe est investisseur
  *  (`entrepriseDuHeros`, `interetDu`) : chacun payé par les bourses de ses investisseurs vivants, dans leur ordre
  *  (`debitsDesPorteurs`), s'ils le couvrent en entier et ne refusent ni l'intérêt ni la dette ; sinon manqué. PUR.
  *  ADE3 06 l.36 ; ADE3 07 l.19, l.23, l.29 */
-export function interetsDeCloture(s: EtatDeCloture, membres: readonly Combatant[]): InteretDeCloture[] {
-  const siennes = new Set(membres.flatMap((h) => { const ref = entrepriseDuHeros(s, h.id); return ref ? [cleDuNoeud(ref)] : []; }));
+export function interetsDeCloture(s: EtatDeCloture): InteretDeCloture[] {
+  const siennes = new Set(s.party.flatMap((h) => { const ref = entrepriseDuHeros(s, h.id); return ref ? [cleDuNoeud(ref)] : []; }));
   return etablissementsDEntreprise(s).filter((ref) => siennes.has(cleDuNoeud(ref))).flatMap((ref) => {
     const e = entrepriseDe(s, ref)!;
     const montant = interetDu(s, ref);
@@ -1580,23 +1582,26 @@ export function interetsDeCloture(s: EtatDeCloture, membres: readonly Combatant[
   });
 }
 
-/** Le devis de clôture de l'entre-deux `itl` des `membres` : celui de l'interlude du groupe, ou celui de la période d'une
- *  compagnie à son poste (`entreDeuxALaPaie`). Devoirs du rang (`devoirsDuPouvoir` du modèle), sommes remises, ouvrages et
- *  issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises des membres
- *  (`interetsDeCloture`), puis le gaspillage, toutes les bourses des membres après les intérêts ; les dépôts, ceux des
- *  membres. LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ; CRB 048 l.19, l.176 ; ADE3 07 l.19 */
-export function devisDeCloture(s: EtatDeCloture, membres: readonly Combatant[], itl: Pick<NonNullable<Jeu['interlude']>, 'perHero' | 'modificateurs' | 'weeks'>): DevisDeCloture {
+/** Le devis de clôture de l'interlude du groupe de `s`. Devoirs du rang (`devoirsDuPouvoir` du modèle), sommes
+ *  remises, ouvrages et issues différées visent les participants VIVANTS (`perHero`) ; les intérêts des Entreprises du
+ *  groupe (`interetsDeCloture`), puis, sous la règle `argent-a-gaspiller`, le gaspillage de toutes ses bourses après les
+ *  intérêts, et la pièce du participant sans Revenus, reste de ce gaspillage ; les dépôts, ceux du groupe. LDB 21 l.108-110 ; LDB 23 l.15, l.33, l.191 ; CRB 044 l.25 ; CRB 047 l.93 ;
+ *  CRB 048 l.19, l.176 ; ADE3 07 l.19 ; MyEdO/game#7129 */
+export function devisDeCloture(s: EtatDeCloture): DevisDeCloture {
   const cat = catalogueDu(s);
+  const itl = s.interlude;
+  const gaspillage = regle('argent-a-gaspiller', cat);
+  const membres = s.party;
   const participants = membres.filter((h) => itl.perHero[h.id] && !h.dead);
   // Lustria 86 l.100
-  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && modificateursDuGenre({ ...s, interlude: itl }, h.id, 'devoirsDuPouvoirLeves').length === 0);
+  const sansRevenus = participants.filter((h) => !itl.perHero[h.id].didRevenus && modificateursDuGenre(s, h.id, 'devoirsDuPouvoirLeves').length === 0);
   const devoirs = (h: Combatant) => modeleDe(h).intermede.devoirsDuPouvoir;
-  const interets = interetsDeCloture(s, membres);
+  const interets = interetsDeCloture(s);
   const paye = (heroId: string) => interets.reduce((n, i) => n + (i.debits?.[heroId] ?? 0), 0);
-  const gaspillages = membres.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) - paye(h.id) })).filter((g) => g.brass > 0);
+  const gaspillages = !gaspillage ? [] : membres.map((h) => ({ heroId: h.id, brass: toBrass(bourseOf(h)) - paye(h.id) })).filter((g) => g.brass > 0);
   const revenus = participants.map((h) => {
     const st = itl.perHero[h.id];
-    const piece = !st.didRevenus && modeleDe(h).intermede.pieceSansRevenus ? toBrass(enPieces(gainDeStatut(actorStatus(h, cat).tier, 1).unite, 1)) : 0;
+    const piece = gaspillage && !st.didRevenus && modeleDe(h).intermede.pieceSansRevenus ? toBrass(enPieces(gainDeStatut(actorStatus(h, cat).tier, 1).unite, 1)) : 0;
     return { heroId: h.id, brass: st.revenueBrass + (st.retraitsBrass ?? 0) + piece };
   }).filter((r) => r.brass > 0);
   return {

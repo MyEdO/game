@@ -1,8 +1,10 @@
 /**
  * LA CLÔTURE D'INTERLUDE, sans store (#3059 S7) : ce que `devisDeCloture` annonce est exactement ce que
  * La validation de l'interlude (`fenetreValider('interlude')`) applique (bourses, Revenus, dépôts, Niveaux de Carrière, horloge, issues différées), un
- * invité ne clôt pas, et les pertes d'argent des Événements frappent la bourse que l'Événement désigne.
- * LDB 23 l.15, l.33, l.191 ; LDB 22 l.5, l.36, l.115
+ * invité ne clôt pas, et les pertes d'argent des Événements frappent la bourse que l'Événement désigne. Sous la règle
+ * `argent-a-gaspiller`, les bourses sont dépensées et le repos de clôture est nourri ; sans elle, la clôture ne dépense rien
+ * d'autre que les intérêts d'Entreprise et chaque jour de son repos se paie au coût d'un jour du Statut tenu.
+ * LDB 23 l.15-17, l.33, l.191 ; LDB 22 l.5, l.36, l.115 ; LDB 57 l.36 ; MyEdO/game#7129
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -20,7 +22,14 @@ import { devisDeCloture } from './verdictsDInterlude';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import type { Combatant } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
+import { coutDUnJour } from '../engine/trainDeVie';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { garanti } from '../lib/garanti';
+import { isRation } from '../engine/provisions';
+import { itemFromTrappingById } from '../engine/items';
+import { composerLeJeu } from '../hote/catalogue';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 
@@ -34,9 +43,13 @@ const KLEPTO = 83; // « Kleptomane »
 const heros = (label: string, seed: number, careerLevel: number, bourse: Money): Combatant =>
   withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed }), careerLevel }, bourse, idsDeTest);
 
-/** Un banc à Altdorf, dés d'Événement POSÉS (`des`, un par héros), séquence dénouée. */
-function apresLeTirage(party: Combatant[], des: number[]): Banc {
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party, scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
+/** Le catalogue de la partie, la règle `argent-a-gaspiller` posée à `gaspiller`. */
+const sousLaRegle = (gaspiller: boolean): Catalogue => composerLeJeu({ regles: { 'argent-a-gaspiller': gaspiller } });
+const GASPILLER = sousLaRegle(true);
+
+/** Un banc à Altdorf, sous `catalogue` s'il est donné, dés d'Événement POSÉS (`des`, un par héros), séquence dénouée. */
+function apresLeTirage(party: Combatant[], des: number[], catalogue?: Catalogue): Banc {
+  const banc = ouvrirLeBanc({ ...(catalogue ? { catalogue } : {}), graine: 7, desFixes: true, etat: { party, scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
   banc.actions.ouvrirLInterlude(2);
   for (const de of des) avanceEtapeCascade(banc.getState, () => de);
   avanceEtapeCascade(banc.getState); // dénouement de groupe
@@ -48,13 +61,13 @@ const bourses = (banc: Banc) => banc.getState().party.map((h) => toBrass(bourseO
 
 describe('Clôture — le devis est ce que le geste applique', () => {
   /** Vétéran (Niveau 3, Revenus, Mécénat), Forgeron (Niveau 4, sans Revenus, mort pendant la période),
-   *  Recrue (Niveau 3, sans Revenus, une issue différée), une commande en cours. */
-  function groupeDeTrois(): Banc {
+   *  Recrue (Niveau 3, sans Revenus, une issue différée), une commande en cours, sous `catalogue`. */
+  function groupeDeTrois(catalogue = GASPILLER): Banc {
     const banc = apresLeTirage([
       heros('Vétéran', 1601, 3, { gold: 20, silver: 0, brass: 0 }),
       heros('Forgeron', 1602, 4, { gold: 0, silver: 5, brass: 0 }),
       heros('Recrue', 1603, 3, { gold: 0, silver: 0, brass: 0 }),
-    ], [SANS_EFFET, SANS_EFFET, SANS_EFFET]);
+    ], [SANS_EFFET, SANS_EFFET, SANS_EFFET], catalogue);
     const [a, b, c] = banc.getState().party.map((h) => h.id);
     banc.actions.deposerALaBanque(a, 'mecenat', 1200);
     expect(banc.getState().bank, 'témoin : le Mécénat est déposé').toEqual([{ uid: expect.any(String), heroId: a, kind: 'mecenat', brass: 1200, rate: 0 }]);
@@ -71,10 +84,10 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     return banc;
   }
 
-  it('trois héros, plusieurs bourses, Revenus, Mécénat, un mort de Niveau 4 (gaspillé, non rétrogradé) : devis littéral, puis appliqué tel quel', () => {
+  it('sous la règle `argent-a-gaspiller`, trois héros, plusieurs bourses, Revenus, Mécénat, un mort de Niveau 4 (gaspillé, non rétrogradé) : devis littéral, puis appliqué tel quel', () => {
     const banc = groupeDeTrois();
     const [a, b, c] = banc.getState().party.map((h) => h.id);
-    const devis = devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!);
+    const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
     expect(devis).toEqual({
       interets: [], // aucune Entreprise endettée
       gaspillages: [{ heroId: a, brass: 3600 }, { heroId: b, brass: 60 }], gaspille: 3660,
@@ -96,6 +109,39 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     expect(s.bank, 'le dépôt survit à la clôture').toEqual([{ uid: expect.any(String), heroId: a, kind: 'mecenat', brass: 1200, rate: 0 }]);
     expect(s.gameTime, 'reprise : celle du devis').toBe(21900);
     expect(hasCondition(s.party[2], 'extenue'), 'l’issue différée est posée après le repos').toBe(true);
+  });
+
+  it('sans la règle `argent-a-gaspiller`, la clôture ne dépense que les intérêts d’Entreprise : chacun garde sa bourse, moins les intérêts, plus les Revenus remis après', () => {
+    const banc = groupeDeTrois(sousLaRegle(false));
+    const [a] = banc.getState().party.map((h) => h.id);
+    const avant = bourses(banc);
+    const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
+    expect([devis.gaspillages, devis.gaspille, devis.interets, devis.revenus]).toEqual([[], 0, [], [{ heroId: a, brass: 120 }]]);
+    banc.actions.fenetreValider('interlude');
+    expect([banc.getState().interlude, bourses(banc)]).toEqual([null, [avant[0] + 120, avant[1], avant[2]]]);
+  });
+
+  it('LDB 23 l.17 ; LDB 57 l.36 : sous la règle `argent-a-gaspiller`, le repos de clôture est nourri ; sans elle, chaque jour se paie de la bourse au coût d’un jour du Statut, sans toucher au sac', () => {
+    const VIVRES = 'vivres-du-banc';
+    const vivres = { id: VIVRES, type: 'trappings' as const, label: 'Vivres du banc', accord: 'masculinPluriel' as const, categorie: 'trapping' as const, subType: null,
+      availability: 'commune' as const, qualities: [], price: null, capabilities: { isRations: true }, source: { book: 'livre-de-base', page: 1 } };
+    const rations = (banc: Banc) => JSON.stringify(banc.getState().party.map((h) => (h.items ?? []).filter(isRation)));
+    const [nourri, paye] = [true, false].map((gaspiller) => {
+      const catalogue = catalogueAvec({ 'trappings.json': [vivres] }, sousLaRegle(gaspiller).composition);
+      const veteran = heros('Vétéran', 1601, 3, { gold: 2, silver: 0, brass: 0 });
+      const sac = Array.from({ length: 40 }, () => garanti(itemFromTrappingById(VIVRES, idsDeTest, undefined, undefined, catalogue), VIVRES, 'ration de fixture'));
+      const banc = apresLeTirage([{ ...veteran, items: [...(veteran.items ?? []), ...sac] }], [SANS_EFFET], catalogue);
+      const avant = rations(banc);
+      expect(avant, 'témoin : des rations au sac').not.toBe('[[]]');
+      const { jours } = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
+      banc.actions.fenetreValider('interlude');
+      const cout = coutDUnJour(banc.getState().party[0], catalogue);
+      const notes = banc.getState().journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'argent' && e.source?.entite?.id === 'statut' ? [e.fait.valeur] : []));
+      return { sacIntact: rations(banc) === avant, notes: notes.length ? notes : null, attendues: gaspiller ? null : Array.from({ length: jours }, () => -cout) };
+    });
+    expect(nourri).toMatchObject({ sacIntact: true, notes: null });
+    expect(paye.sacIntact).toBe(true);
+    expect(paye.notes).toEqual(paye.attendues);
   });
 
   it('un invité qui ne tient pas le monde ne clôt pas : refusé et dit, rien de changé', () => {
@@ -125,7 +171,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
   });
 });
 
-describe('Clôture — devis = geste = oracle, sur 60 groupes tirés', () => {
+describe('Clôture sous la règle `argent-a-gaspiller` — devis = geste = oracle, sur 60 groupes tirés', () => {
   // Oracle de la reprise : première nuit jusqu'à l'aube (05:00, `calendarPhases`), puis un jour par nuit.
   const AUBE = 300;
   const premiereNuit = (from: number) => ((AUBE - (from % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY) || MINUTES_PER_DAY;
@@ -135,7 +181,7 @@ describe('Clôture — devis = geste = oracle, sur 60 groupes tirés', () => {
     const n = ri(1, 4);
     const party = Array.from({ length: n }, (_, i) => heros(`H${i}`, graine * 10 + i, ri(1, 4), fromBrass(ri(0, 3) === 0 ? 0 : ri(1, 9000))));
     const weeks = ri(1, 4);
-    const banc = ouvrirLeBanc({ graine, desFixes: true, etat: { party, scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
+    const banc = ouvrirLeBanc({ catalogue: GASPILLER, graine, desFixes: true, etat: { party, scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
     banc.actions.ouvrirLInterlude(weeks);
     for (let i = 0; i < n; i++) avanceEtapeCascade(banc.getState, () => SANS_EFFET);
     avanceEtapeCascade(banc.getState);
@@ -160,7 +206,7 @@ describe('Clôture — devis = geste = oracle, sur 60 groupes tirés', () => {
     });
     const s0 = banc.getState();
     const vivants = s0.party.filter((h) => s0.interlude!.perHero[h.id] && !h.dead);
-    const devis = devisDeCloture(s0, s0.party, s0.interlude!);
+    const devis = devisDeCloture({ ...s0, interlude: s0.interlude! });
     // Oracle (LDB 23 l.15, l.33, l.191), écrit sans le devis.
     expect({ gaspille: devis.gaspille, retro: devis.retrogradations.map((r) => r.heroId), reprise: devis.reprise, conserve: devis.conserve, lots: devis.lots.map((l) => l.heroId) }).toEqual({
       gaspille: s0.party.reduce((a, h) => a + toBrass(bourseOf(h)), 0),

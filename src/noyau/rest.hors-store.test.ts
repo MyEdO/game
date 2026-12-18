@@ -1,10 +1,15 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, nePeutPasDifferer } from './combatEffects';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { sleepParty } from './restFlow';
+import type { CouvertDuJour } from './upkeep';
+import { coutDUnJour } from '../engine/trainDeVie';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { fromBrass, toBrass } from '../engine/money';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe, poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
@@ -22,7 +27,7 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engi
 import { FIN, texteDe } from '../engine/journal.testkit';
 import { entreeDeFait, faitDePossession, faitDePrivation, faitsDe, objetPossede } from '../engine/faits';
 import { isDeepStrictEqual } from 'node:util';
-import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -225,7 +230,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
     const ancien = poserLeNommeur((id) => id === 'a' ? fixtureText('Autre') : null);
     try {
-      const bilan = sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
+      const bilan = sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
       const dissipe = { sorte: 'fait', fait: { genre: 'etat', cible: 'a', id: 'extenue', valeur: -1 } };
       expect(bilan.filter((ligne) => (ligne.issue ?? []).some((x) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue')))
         .toMatchObject([{ actorId: 'a', issue: [dissipe] }]);
@@ -281,6 +286,43 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
   });
 });
 
+describe('sleepParty — le couvert du jour, offert ou payé par la compagnie (LDB 23 l.17 ; LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129)', () => {
+  const NUITS = 3;
+  /** Trois nuits d'un riche et d'un fauché de la compagnie du groupe ; le riche porte `jours` jours d'un Statut. */
+  function reposDeTroisNuits(couvert: CouvertDuJour, jours: number) {
+    const catalogue = catalogueDeTest(livreDe(catalogueDuBanc()));
+    const b = ouvrirLeBanc({ catalogue });
+    const cout = coutDUnJour(hero({}), catalogue);
+    const riche = withBourseMoney(hero({ id: 'riche', label: 'Riche' }), fromBrass(jours * cout), idsDeTest, catalogue);
+    const fauche = withBourseMoney(hero({ id: 'fauche', label: 'Fauché' }), fromBrass(0), idsDeTest, catalogue);
+    b.setState({ party: [riche, fauche], gameTime: 12 * 60, lastUpkeepDay: 0 });
+    sleepParty(b.getState, b.setState, NUITS, { fedDaily: couvert });
+    const s = b.getState();
+    return {
+      cout,
+      payes: faitsDe(s.journal).flatMap((f) => (f.genre === 'logement' || f.genre === 'argent' ? [[f.genre, f.cible, f.valeur]] : [])),
+      bourses: s.party.map((h) => toBrass(bourseOf(h))),
+      jeunes: s.party.map((h) => h.hunger?.days ?? 0),
+    };
+  }
+
+  it('payé : la compagnie paie le jour de chacun, le fauché nourri par la bourse du riche, dite au nom du riche, puis l’entretien ordinaire quand elle ne couvre plus ; aucune dette', () => {
+    const { cout, ...r } = reposDeTroisNuits('paye', 3);
+    expect(cout).toBeGreaterThan(0);
+    expect(r).toEqual({ payes: [['argent', 'riche', -2 * cout], ['argent', 'riche', -cout]], bourses: [0, 0], jeunes: [1, 2] });
+  });
+
+  it('payé, compagnie sans le sou : chacun à l’entretien ordinaire, rien payé', () => {
+    const { payes, bourses, jeunes } = reposDeTroisNuits('paye', 0);
+    expect({ payes, bourses, jeunes }).toEqual({ payes: [], bourses: [0, 0], jeunes: [NUITS, NUITS] });
+  });
+
+  it('offert : chacun est nourri chaque jour sans rien payer', () => {
+    const { cout, ...r } = reposDeTroisNuits('offert', 3);
+    expect(r).toEqual({ payes: [], bourses: [3 * cout, 0], jeunes: [0, 0] });
+  });
+});
+
 describe('sleepParty — le constat de nuit nomme son sujet par le nommeur (#4017)', () => {
   it('un nommeur qui rend un autre nom que le `label` : le constat de non-récupération porte ce nom', () => {
     banc.setState({ party: [hero({ id: 'a' })], gameTime: 12 * 60, lastUpkeepDay: 0 }); // sans ration : la nuit dit la Faim
@@ -323,7 +365,7 @@ describe('la faim qu’un repas lève se dit par son fait (LDB 18 l.337-343)', (
   it('la période nourrie : la faim levée du seul affamé', () => {
     banc.setState({ party: [affame(), repu()], battle: null, gameTime: 12 * 60, lastUpkeepDay: 0 });
     const journal = capterLesEntrees(banc);
-    sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
+    sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
     expect(privations(journal)).toEqual([faimLevee('a')]);
   });
 });
