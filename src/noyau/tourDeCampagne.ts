@@ -103,7 +103,7 @@ import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_REN
 import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
-import { creerLaCompagnie, objectifsEnCours, poserLOffrande } from './partyFlow';
+import { creerLaCompagnie, objectifsEnCours, poserLOffrande, type OptionsDeCreationDeCompagnie } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -279,11 +279,11 @@ const jouerAuMonde = (get: Get, set: Set, ops: readonly GameOp[]): void =>
   void jouerLesOpsDuMonde(get, set, ops, { rng: battleRng(), referent: () => undefined, heros: () => [] });
 
 /** Pose au lieu `lieu` la compagnie `label` du profil `profil`, ralliée à la faction `faction`, et rend son id : créée sous
- *  son profil (`creerLaCompagnie`), posée à son lieu et ralliée à sa faction par les ops du monde `deplacerCompagnie` et
- *  `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`), puis logée à son lieu
- *  (`logerLaCompagnieASonLieu`). Geste UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
-function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'>, lieu: IdDeLieu): IdDeCompagnie {
-  creerLaCompagnie(get, set, label, profil);
+ *  son profil et selon `o` (`creerLaCompagnie`, `OptionsDeCreationDeCompagnie`), posée à son lieu et ralliée à sa faction
+ *  par les ops du monde `deplacerCompagnie` et `changerDeFaction`, engagée à son effectif (`engagerLEffectifDeDepart`),
+ *  puis logée à son lieu (`logerLaCompagnieASonLieu`). Geste UNIQUE de la pose de départ et de la levée. MyEdO/game#5959 */
+function poserUneCompagnie(get: Get, set: Set, label: string, profil: IdDeProfil, faction: Id<'faction'>, lieu: IdDeLieu, o: OptionsDeCreationDeCompagnie = {}): IdDeCompagnie {
+  creerLaCompagnie(get, set, label, profil, o);
   const { compagnies } = get();
   const { id } = compagnies[compagnies.length - 1];
   jouerAuMonde(get, set, [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }]);
@@ -1406,8 +1406,10 @@ function leverLesCompagnies(get: Get, set: Set): void {
  *  aucune compagnie en lice (`enLice`) ne porte l'objet pour grief (`Compagnie.pilotage.grief`) et dont les réponses
  *  (`levees`) restent sous une, plus les relèves (`reponse-au-pillage-releves`) d'une activité à `releve`, fait lever à sa
  *  puissance lésée, au site de la prise (`poserUneCompagnie`), la compagnie que le réglage associe à son activité de
- *  poursuite (`ReglageDuTour.reponses`), qui porte l'objet pour grief ; une réponse de plus au grief, et le fait `levee`,
- *  le grief pour cause, au journal. Sans réponse au réglage, aucune levée. Lustria 85 l.23-51 ; MyEdO/game#6501 */
+ *  poursuite (`ReglageDuTour.reponses`), sans richesse de départ (`sansRichesseDeDepart`), qui porte l'objet pour grief ;
+ *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
+ *  pour cause, au journal. Sans réponse au réglage, aucune levée. Lustria 85 l.23-51 ; MyEdO/game#6501 ;
+ *  MyEdO/game#7208 */
 function leverLesReponses(get: Get, set: Set): void {
   const cat = catalogueDu(get());
   const delai = regleActive('reponse-au-pillage-delai', cat);
@@ -1422,8 +1424,9 @@ function leverLesReponses(get: Get, set: Set): void {
     if (!reponse || !def || lese === undefined || site === undefined || !ciblesDuGrief(s, g).length
       || s.gameTime < depuis + dureeEnJours(delai, cat) * MINUTES_PER_DAY || levees >= 1 + releves
       || s.compagnies.some((c) => c.pilotage?.grief?.objet === uid && enLice(s, c))) continue;
-    const id = poserUneCompagnie(get, set, reponse.label, reponse.profil, lese, site);
-    set(patchDesGriefs(get(), [g], (x) => ({ ...x, levees: levees + 1 }), cat));
+    const id = poserUneCompagnie(get, set, reponse.label, reponse.profil, lese, site, { sansRichesseDeDepart: true });
+    const suivis = griefsDuMonde(get()).filter((x) => x.compagnie === g.compagnie && x.grief.poursuite === poursuite && x.grief.site === site);
+    set(patchDesGriefs(get(), suivis, (x) => ({ ...x, levees: (x.levees ?? 0) + 1 }), cat));
     set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, grief: { objet: uid } } })) }));
     journaliser(get, {
       genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu: site }),
