@@ -267,7 +267,7 @@ const achatAuVolet = (id: string, libelle: string, o: Offre): Bouton =>
 const augmentationsEcrites = (n: number, pas: number): string | null => (n === 0 ? null : pas === 1 ? String(n) : `+${n}`);
 
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
-const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
+export const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
 
 /** Chaque État en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
  *  (`terme`). */
@@ -535,7 +535,7 @@ const boutonsDesPossessions = (f: FicheDuPorteur, ouverte: FicheOuverte, cat: Ca
       page: entite(p.uid, p.libelle, [
         iconeDe(p.icone),
         ...[ouEst(p)].flatMap((ou) => (ou === null ? [] : [puce('ou', ou, null)])),
-        ...(p.nombre > 1 ? [puce('nombre', t('ecran.fiche.nombre', { nombre: p.nombre }), null)] : []),
+        ...[nombre(p.nombre)].flatMap((n) => (n === null ? [] : [puce('nombre', n, null)])),
       ]),
     };
   });
@@ -811,7 +811,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     return x && boutonDeGeste(id, libelle, x.geste, x.refus);
   };
   const elements: (Element | null)[] = [
-    p.nombre > 1 ? puce('nombre', t('ecran.fiche.nombre', { nombre: p.nombre }), null) : null,
+    ...[nombre(p.nombre)].map((n) => (n === null ? null : puce('nombre', n, null))),
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
     ...boutonDuRenvoi(p),

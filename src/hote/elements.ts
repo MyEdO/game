@@ -224,9 +224,12 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: ChampDuKit<Apercu>;
-  /** l'onglet de la barre de l'actif qui range l'offre qu'il joue ; absent : hors des onglets. Le kit le rend, Godot
-   *  non (`ChampDuKit`). */
-  onglet?: ChampDuKit<'action' | 'situation' | 'gestes'>;
+  /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
+   *  pastille posée sur le champ, un État de l'actif, la fin du tour. Le kit le rend, Godot non (`ChampDuKit`). */
+  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin'>;
+  /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
+   *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
+  sur?: ChampDuKit<string>;
 }
 
 /**
@@ -254,8 +257,8 @@ export interface Choix {
   page?: Entite;
   /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
   apercu?: ChampDuKit<Apercu>;
-  /** l'onglet de la barre de l'actif qui range l'offre qu'il choisit (`Bouton.onglet`). */
-  onglet?: ChampDuKit<NonNullable<Bouton['onglet']>>;
+  /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
+  place?: ChampDuKit<NonNullable<Bouton['place']>>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle

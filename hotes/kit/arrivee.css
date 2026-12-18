@@ -18,7 +18,7 @@
 .arrivee .journal-arrivee .etiquette { max-width:100%; height:auto; min-height:24px; white-space:normal; }
 .arrivee .journal-arrivee [data-zone]:not(:empty) { display:grid; gap:5px; }
 @media (max-width:899px) {
-  .arrivee .recit-arrivee,.arrivee .sortie-arrivee { position:relative; inset:auto !important; height:auto !important; width:auto !important; margin:0 16px 10px; }
+  .arrivee .recit-arrivee,.arrivee .sortie-arrivee { position:relative; margin:0 16px 10px; }
   .arrivee .sortie-arrivee { order:5; }
   .arrivee .sortie-arrivee .plaque { width:100%; }
   .arrivee .recit-arrivee { max-height:35vh; }

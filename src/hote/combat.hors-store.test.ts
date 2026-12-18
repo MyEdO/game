@@ -66,7 +66,7 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     expect(premier.plateau.map((c) => c.camp).sort(), 'les deux camps ne sont pas sur le plateau').toEqual(['ennemi', 'ennemi', 'ennemi', 'heros', 'heros']);
     expect(premier.plateau.filter((c) => c.camp === 'ennemi').every((c) => c.pos![1] === 1), 'les adversaires ne sont pas en ligne au nord').toBe(true);
     expect(issue.pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
-    expect(issue.pas.flatMap((p) => p.journal).length, 'aucune entrée de journal relevée').toBeGreaterThan(0);
+    expect(issue.pas.flatMap((p) => p['journal.lignes']).length, 'aucune ligne de journal relevée').toBeGreaterThan(0);
     expect(issue.groupe.map((c) => c.id)).toEqual(['h1', 'h2']);
   });
 
@@ -252,7 +252,6 @@ describe('le combat joué en cadence manuel, par les gestes communs (#5209)', ()
       expect(tours.length, 'témoin : des pas ajoutés en cours de combat').toBeGreaterThan(1);
       expect(tours.map(([p]) => p), 'le tour et l’ordre de chaque pas ajouté sont ceux de l’écran').toEqual(tours.map(([, e]) => e));
       expect(pas.length, 'aucun pas relevé').toBeGreaterThan(1);
-      expect(pas.flatMap((p) => p.journal).length, 'aucune entrée de journal relevée').toBeGreaterThan(0);
       expect(pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
       expect(new Set(pas.map((p) => p.round)).size, 'les pas ne passent aucun round').toBeGreaterThan(1);
       const ids = pas.flatMap((p) => p['journal.lignes'].map((l) => l.id));

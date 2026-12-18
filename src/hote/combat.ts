@@ -23,7 +23,6 @@ import {
   type Catalogue,
   type Combatant,
   type EntreeDuCoup,
-  type EntreeDuJournal,
   type ResultatDeLAppel,
   type Scene,
   type EnnemiSansPosition,
@@ -43,14 +42,14 @@ import { jouerLaRencontre, type EcouteDeLaRencontre, type IssueDeRencontre, type
 export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (la `marqueGagnee` d'un État, de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
-/** Un pas de l'écran de combat : les entrées du journal du combat, le plateau projeté, par id de chacun de ses combattants les
+/** Un pas de l'écran de combat : le plateau projeté, par id de chacun de ses combattants les
  *  marques durables (`marquesEnVue`, comme `vue.marques` de Godot), le terrain connu (`terrainEnVue`, l'objet du
  *  pas précédent tant qu'il ne change pas), les coups portés, ce qu'ils donnent à voir tel que le groupe le voit
  *  (`effetsDeLAppel`, le contrat des effets de tout hôte), l'actif et l'ordre du round tels que le groupe les voit
- *  (`ordreEnVue`), l'actif `null` hors de sa vue ; le round, le tour et l'ordre du tour en zones de l'écran
- *  (`zonesDuTour`), et les lignes que le journal ajoute (`lignesDuJournal`). */
-export interface Pas extends Pick<ZonesDeLEcran, 'combat.tour' | 'combat.ordre'>, ZonesDeLaSuite {
-  journal: EntreeDuJournal[]; plateau: CombattantProjete[]; marques: Record<string, MarqueDEtat[]>; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; effets: Effet[]; actif: string | null; ordre: string[];
+ *  (`ordreEnVue`), l'actif `null` hors de sa vue ; le round, le tour, l'ordre du tour et le titre du journal en zones de
+ *  l'écran (`zonesDuTour`), et les lignes que le journal ajoute (`lignesDuJournal`). */
+export interface Pas extends Pick<ZonesDeLEcran, 'combat.tour' | 'combat.ordre' | 'journal.titre'>, ZonesDeLaSuite {
+  plateau: CombattantProjete[]; marques: Record<string, MarqueDEtat[]>; terrain: TerrainEnVue; round: number; coups: Coup[]; etats: EtatGagne[]; effets: Effet[]; actif: string | null; ordre: string[];
 }
 export interface IssueDuCombat {
   issue: 'victoire' | 'defaite' | 'impasse';
@@ -135,17 +134,16 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
 }
 
 /** Le relevé des pas que les résultats laissent sur `o` : `relever` en verse chaque résultat reçu, dans l'ordre, et
- *  rend les pas relevés jusque-là. Un résultat ajoute un pas de ses entrées de journal, du plateau, de ses coups
+ *  rend les pas relevés jusque-là. Un résultat ajoute un pas du plateau, de ses coups
  *  (`EVT.ANIM_ATTACK`), de ses États (`marqueGagnee` d'un État), de ce qu'il donne à voir (`effetsDeLAppel`) et des lignes
  *  que son journal (`ResultatDeLAppel.journal`) ajoute, numérotées à la suite de celles du relevé (`lignesDuJournal`) ;
- *  sans rien de neuf, il n'en ajoute aucun ; un pas sans journal, ligne, coup ni effet au même plateau et aux mêmes
+ *  sans rien de neuf, il n'en ajoute aucun ; un pas sans ligne, coup ni effet au même plateau et aux mêmes
  *  marques reçoit ceux du suivant. Hors combat, aucun : ses coups, ses États, ses effets et ses lignes passent au pas
  *  suivant. Plateau, marques, terrain, actif, ordre, zones du tour (`zonesDuTour`, sans fiche ouverte) et empreintes se
  *  projettent une fois par état du jeu (`memoByDeps`), un résultat sans écriture reprenant ceux du précédent.
  *  MyEdO/game#5982 */
 export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
   const pas: Pas[] = [];
-  let vus = 0;
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
   let effets: Effet[] = [];
@@ -155,7 +153,7 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
   /** Les empreintes du plateau et des marques du dernier pas relevé, comparées à celles de chaque résultat ; le terrain,
    *  retenu tant que le groupe n'en connaît rien de neuf (`terrainEnVue`), se compare par identité. */
   let empreintes: { plateau: string; marques: string } | null = null;
-  const enVue = memoByDeps<Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif' | 'ordre' | 'combat.tour' | 'combat.ordre'> & { ici: { plateau: string; marques: string } }>();
+  const enVue = memoByDeps<Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif' | 'ordre' | 'combat.tour' | 'combat.ordre' | 'journal.titre'> & { ici: { plateau: string; marques: string } }>();
   const relever = (res: ResultatDeLAppel): void => {
     effets.push(...effetsDeLAppel(o.partie.etat(), res.evenements));
     const ecrites = lignesDuJournal(o.partie.etat(), rang, res.journal, jour);
@@ -170,8 +168,6 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     const e = o.partie.etat();
     const b = e.battle;
     if (!b) return;
-    const journal = b.log.slice(vus).map((l) => l.entree);
-    vus = b.log.length;
     const { plateau, marques, terrain: vu, actif, ordre, ici, ...tour } = enVue([e], () => {
       const plateau = plateauEnVue(e);
       const tour = b.order[b.turn];
@@ -187,15 +183,14 @@ export function releveDesPas(o: PartieAuGroupe): { relever: (resultat: ResultatD
     });
     const precedent = pas[pas.length - 1];
     const memePlateau = precedent && precedent.actif === actif && precedent.terrain === vu && empreintes?.plateau === ici.plateau && empreintes.marques === ici.marques;
-    if (memePlateau && journal.length === 0 && lignes.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
-    if (memePlateau && precedent.journal.length === 0 && precedent['journal.lignes'].length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
-      precedent.journal.push(...journal);
+    if (memePlateau && lignes.length === 0 && coups.length === 0 && etats.length === 0 && effets.length === 0) return;
+    if (memePlateau && precedent['journal.lignes'].length === 0 && precedent.coups.length === 0 && precedent.effets.length === 0) {
       precedent['journal.lignes'].push(...lignes);
       precedent.coups.push(...coups);
       precedent.etats.push(...etats);
       precedent.effets.push(...effets);
     } else {
-      pas.push({ journal, plateau, marques, terrain: vu, round: b.round, coups, etats, effets, actif, ordre, ...tour, 'journal.lignes': lignes });
+      pas.push({ plateau, marques, terrain: vu, round: b.round, coups, etats, effets, actif, ordre, ...tour, 'journal.lignes': lignes });
       empreintes = ici;
     }
     coups = [];

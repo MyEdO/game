@@ -48,7 +48,7 @@
   .le-bord .socle-compagnie .carte .n { font-size:16px; }
   .le-bord .poste-du-bord small { letter-spacing:0; }
   .le-bord .place-cadre:has(.socle-compagnie) { order:-1; }
-  .le-bord .retour { position:relative; inset:auto !important; margin-inline:16px; }
+  .le-bord .retour { margin-inline:16px; }
 }
 .le-bord .cadre.de-titre .n { font-size:26px; }
 .le-bord .poste-du-bord .plaque > div > span { text-align:center; }

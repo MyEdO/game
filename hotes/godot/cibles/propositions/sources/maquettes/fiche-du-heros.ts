@@ -279,6 +279,15 @@ const LONG_VRAC = ([
   ['grappin', 'objet/divers', 'Grappin', 'Dans : Sac à dos'], ['bourse', 'objet/sac', 'Bourse', 'En vrac'], ['tente', 'objet/divers', 'Tente', 'En vrac'], ['pelle', 'objet/divers', 'Pelle', 'En vrac'],
 ] as [string, string, string, string, ('ou' | 'nombre')?][]).map(([id, dessin, nom, ou, fin]) => objet(id, dessin, nom, ou, false, fin));
 
+/** La fiche de Berta ouverte sur ses attaques au clic de son rang dans l'ordre du tour de combat (`tour-de-combat`,
+ *  `fiche-au-clic`), aux valeurs de cet état : indemne, sans État, l'épée et le bouclier en main. */
+export const BERTA_AU_TOUR = zones(porteur('berta', 'Berta', 'Humains (Reiklander)', 'Soldate', [12, 12], [2, 2, 1, 1]), profil([4, 41, 33, 38, 35, 31, 34, 28, 27, 35, 30, 12]), sections(SECTIONS_DE_BERTA, possessionsDeBerta(), {
+  attaques: attaques([
+    arme(0, 'objet/arme', 'Épée', 41, ['+BF+4', 7], ['allonge', 'Moyenne']),
+    arme(1, 'objet/bouclier', 'Bouclier', 41, ['+BF+2', 5], ['allonge', 'Très courte'], ['Bouclier 2', 'Défensive', 'Assommante']),
+  ]),
+}), null);
+
 export default {
   etats: [
     ilyanwe('fiche-possessions', 'dague', ouverte('dague', 'objet/dague', 'Dague', 'Arme de mêlée · Base', [

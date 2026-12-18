@@ -30,27 +30,19 @@ export interface Combattant {
   etats: EtatPorte[];
 }
 
-/** Un État porté (LDB 16) : son id, son nom, ses exemplaires cumulés ; `presse`, celui que le joueur vient de presser. */
+/** Un État porté (LDB 16) : son id, son nom, ses exemplaires cumulés. */
 export interface EtatPorte {
   etat: 'aTerre' | 'hemorragique';
   nom: string;
   n: number;
-  presse?: true;
 }
 
 /** Une ligne du journal : une phrase, ou la borne d'un round ; `commence`, celle du premier. */
 export type EntreeDuJournal = string | { round: number; commence?: true };
 
-/** Le combat sous une fenêtre : le round, le tour joué parmi les tours du round (`null` quand le round débute), les
- *  combattants à jouer (celui qui a la main en tête, s'il y a un tour), le début de l'ordre du round suivant, le journal,
- *  la plus récente en dernier. */
-export interface Combat {
-  round: number;
-  tour: { rang: number; sur: number } | null;
-  ordre: string[];
-  suivant: string[];
-  journal: EntreeDuJournal[];
-}
+/** Le chrome du combat sous une fenêtre ou un tour, en zones de l'hôte (`CHROME`, `hotes/kit/tour.ts`) : le round et le
+ *  tour, l'ordre du tour, le journal, la fin du tour. */
+export type ChromeDuCombat = Pick<ZonesDeLaFenetre, 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes' | 'combat.offres'>;
 
 /** La cour du combat (`../combat/cour.js`), à l'état qu'elle dessine, et ce que la suite du combat y marque : la cible
  *  passée au Tireur gobelin, sa case cernée, le Dôme sur lui ; `videe`, sans ses adversaires ni le voile de fin. */
@@ -253,119 +245,35 @@ export interface Fenetre {
   reserves: Reserve[];
 }
 
-/** Un état sous la fenêtre de combat du kit, posée sur la cour et, en combat, sur le tour qui se joue : les zones de
- *  l'écran que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`, `hotes/kit/gabarits.ts`) ; `survol`, l'id
- *  du bouton dont la raison de refus se lit en bulle ouverte. */
+/** Un état sous la fenêtre de combat du kit, posée sur la cour et, en combat, sur le chrome du tour qui se joue
+ *  (`combat`) : les zones de l'écran que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`,
+ *  `hotes/kit/gabarits.ts`) ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; `pressee`, l'id
+ *  du contrôle pressé (`monterLeGabarit`). */
 export interface EtatDeLaFenetre {
   nom: string;
   gabarit: 'fenetreDeCombat';
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
-  combat: Combat | null;
+  combat: ChromeDuCombat | null;
   zones: ZonesDeLaFenetre;
   survol?: string;
+  pressee?: string;
 }
 
-/** Une action de la barre : son id (`src/data/actions.json` quand le jeu la nomme), son libellé ; armée, sa liste
- *  ouverte ; fermée, sa raison de refus, lue au survol. */
-export interface ActionDuTour {
-  id: string;
-  libelle: string;
-  armee?: true;
-  ouverte?: true;
-  fermee?: true;
-  refus?: string;
-  survol?: true;
-}
-
-/** Une famille d'actions de la barre, un onglet : ce qui coûte l'Action, ce que la situation ouvre, les gestes qui
- *  ouvrent un choix. */
-export interface FamilleDActions { id: 'action' | 'situation' | 'gestes'; nom: string; actions: ActionDuTour[] }
-
-/** Les emplacements rapides de l'actif, toujours en vue (#6296) : un Sort ou libre chacun, celui qui est armé. */
-export interface Rapides { sorts: (string | null)[]; arme: number | null }
-
-/** La barre de l'actif : le combattant et son arme ; `adverse`, l'adversaire qui joue (rien ne se presse) ; ses pas
- *  restants sur ses pas, ou la charge de la pièce qu'il sert, son Action, son Avantage, sa Détermination ; ses familles
- *  d'actions, celle qui est ouverte ; les outils du tour. */
-export interface BarreDeLActif {
-  qui: string;
-  arme: string;
-  adverse?: true;
-  mouvement?: { reste: number; sur: number };
-  charge?: { reste: number; sur: number };
-  action?: boolean;
-  avantage?: number;
-  determination?: number;
-  familles: FamilleDActions[];
-  ouverte: FamilleDActions['id'];
-  rapides?: Rapides;
-  outils: ActionDuTour[];
-}
-
-/** Un Sort tel que son aperçu le dit : son nom, son Niveau d'incantation, sa portée calculée pour le lanceur (ses
- *  mètres et la Caractéristique qui les donne), ses cibles, sa durée, ce qu'il coûte, ce que le clic fait. */
-export interface FicheDeSort {
-  nom: string;
-  ni: number;
-  portee: { metres: number; selon: string };
-  cibles: number;
-  duree: string;
-  cout: string;
-  note: string;
-}
-
-/** Une arme de la fiche : son id (son dessin), son nom, son Test, ses Dégâts (le bonus au Bonus de Force et leur
- *  total), son allonge, ses atouts. */
-export interface ArmeDeLaFiche {
-  id: string;
-  nom: string;
-  test: number;
-  degats: { bonus: number; total: number };
-  allonge: string;
-  atouts: string[];
-}
-
-/** La fiche d'un combattant lue au clic de son portrait : qui, son peuple, sa carrière, ses réserves, ses
- *  Caractéristiques, ses sections et celle qui est ouverte, ses armes. */
-export interface FicheDeCombattant {
-  qui: string;
-  peuple: string;
-  carriere: string;
-  reserves: Reserve[];
-  caracteristiques: { nom: string; valeur: number }[];
-  sections: string[];
-  ouverte: string;
-  armes: ArmeDeLaFiche[];
-}
-
-/** Ce qui se pose sur le tour : l'aperçu du Sort survolé (depuis son emplacement rapide ou la liste ouverte), l'aperçu
- *  de la cible survolée (l'attaque qu'on y porterait), le journal entier par round, la fiche d'un combattant. */
-export type PoseSurLeTour =
-  | { role: 'sort'; sort: FicheDeSort; depuis: 'rapide' | 'liste' }
-  | { role: 'cible'; qui: string; arme: string; test: string; seuil: number; avantage: number; degats: number; oppose: string; note: string }
-  | { role: 'journal'; rounds: { round: number; lignes: string[] }[] }
-  | { role: 'fiche'; fiche: FicheDeCombattant };
-
-/** Une offre que porte une entité du champ : son id (`src/data/actions.json`), son libellé, l'entité. */
-export interface OffreDuChamp {
-  id: string;
-  libelle: string;
-  sur: 'monture' | 'piece';
-}
-
-/** Le tour d'un combattant : la cour, le combat, la barre de l'actif, la liste qu'une action ouvre (son titre, ses
- *  lignes, une munition et son stock en soute, la choisie), ce qui se pose par-dessus, les offres du champ. */
+/** Le tour d'un combattant sur la cour, au gabarit du kit (`GABARITS.combat`, `hotes/kit/gabarits.ts`) : le chrome du
+ *  combat (`combat`), les zones de l'écran que l'hôte projette (la barre de l'actif, ses offres, l'aperçu de la cible) ;
+ *  `pressee`, l'id du contrôle pressé (un onglet `onglet/<place>`, une liste, le journal) ; `survol`, l'id de l'élément
+ *  survolé ; `fiche`, la fiche ouverte au clic d'un rang (`GABARITS.fiche`), qui prend la place du tour. */
 export interface TourDeCombat {
   nom: string;
   gabarit: 'combat';
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
-  combat: Combat;
-  barre: BarreDeLActif;
-  liste?: { titre: string; lignes: (string | { nom: string; enSoute: number })[]; choisie: number };
-  pose?: PoseSurLeTour;
-  offres?: OffreDuChamp[];
+  combat: ChromeDuCombat;
+  zones: Partial<ZonesDeLaFenetre>;
+  pressee?: string;
+  survol?: string;
+  fiche?: ZonesDeLaFiche;
 }
 
 /** L'issue d'un combat, sur la cour : les zones du récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`),

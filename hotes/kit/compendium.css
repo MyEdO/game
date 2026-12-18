@@ -87,7 +87,7 @@
    l'autre, les renvois défilant dans la leur ; l'Index, ses familles puis ses catégories sur une colonne */
 @media (max-width:899px){
   .scene-fixe:has(>#barre-du-compendium){display:flex;flex-direction:column;gap:12px;padding:8px 12px 24px}
-  .scene-fixe>:is(#barre-du-compendium,#liste-du-compendium,#fiche-du-compendium,#index-du-compendium){position:relative !important;left:auto !important;top:auto !important;width:auto !important;height:auto !important}
+  .scene-fixe>:is(#barre-du-compendium,#liste-du-compendium,#fiche-du-compendium,#index-du-compendium){position:relative;margin:0}
   #barre-du-compendium{flex-wrap:wrap;gap:6px 10px;padding:6px 8px}
   #barre-du-compendium>.medaillon{display:none}
   #barre-du-compendium>.croix{margin-left:auto}

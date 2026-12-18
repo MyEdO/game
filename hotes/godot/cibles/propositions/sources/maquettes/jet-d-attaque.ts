@@ -51,6 +51,9 @@ const relance = (nom: string, chanceSurvolee: boolean): EtatDeLaFenetre => attaq
   [consequence('localisation', 'Localisation', 'Corps', 'reussite', 'action/viser'), ligne('drNet', 'DR net +6'), ligne('issue', 'Ilyanwe la Voilée touche Orc au corps.')],
   boutonsDuJet(apresLeDe(APRES_RELANCE, { relance: true }), 'attaque'), chanceSurvolee ? 'reserve/fortune' : 'jetRelancer@attaque');
 
+/** L'Orc touché par Berta. */
+const TOUCHE = { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 11 } };
+
 export default {
   etats: [
     attaque('combat-jet-d-attaque', [DIT.gobelin, DIT.orc, DIT.charge], [90, 8], '−5', false, RESERVES.ilyanwe, [],
@@ -59,8 +62,8 @@ export default {
     relance('relance-a-la-chance', false),
     relance('relance-chance-survolee', true),
     {
-      nom: 'seconde-frappe', gabarit: 'fenetreDeCombat', cour: { etat: 'seconde-frappe' }, combattants: { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 11 } },
-      combat: TOUR_DE_BERTA([DIT.orc, 'Berta attaque Orc.', 'Berta touche Orc (Corps) : 10 dégâts − 7 (BE+PA) = 3 Blessures']),
+      nom: 'seconde-frappe', gabarit: 'fenetreDeCombat', cour: { etat: 'seconde-frappe' }, combattants: TOUCHE,
+      combat: TOUR_DE_BERTA([DIT.orc, 'Berta attaque Orc.', 'Berta touche Orc (Corps) : 10 dégâts − 7 (BE+PA) = 3 Blessures'], TOUCHE),
       zones: zonesDeLaFenetre({
         'fenetre.titre': [ligne('titre', 'Second coup')],
         'fenetre.corps': [

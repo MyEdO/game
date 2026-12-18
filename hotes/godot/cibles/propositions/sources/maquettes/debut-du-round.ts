@@ -2,13 +2,13 @@
  * Le début du round (#4411) : « Agir en premier » (LDB 17 l.25), puis avec la préemption du Tir rapide
  * (LDB 11 l.97-103), sur la cour (`../../combat.md`, section `debut-du-round`).
  */
-import { choixSansDe, COMBATTANTS, DIT, RESERVES, valeurDuChoix, valider } from './dome.ts';
+import { choixSansDe, COMBATTANTS, DIT, RESERVES, TOUR, valeurDuChoix, valider } from './dome.ts';
 import { entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Combat, Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
 import type { Choix } from '../../../../../../src/hote/elements.ts';
 
 /** Le deuxième round qui débute : aucun combattant n'a encore la main. */
-const ROUND_2: Combat = { round: 2, tour: null, ordre: ['ilyanwe', 'berta', 'gobelin', 'orc'], suivant: ['ilyanwe', 'berta'], journal: [DIT.tir, 'Orc s’avance vers Ilyanwe la Voilée.', { round: 2 }] };
+const ROUND_2 = TOUR(null, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], [DIT.tir, 'Orc s’avance vers Ilyanwe la Voilée.', { round: 2 }], { round: 2 });
 /** Qui agit en premier : Berta pour un Point de Chance (LDB 17 l.25), pressée ou non ; la Chance qu'elle dépense. */
 const premier = (presse: boolean): Choix => choixSansDe('debutDuRound', 'promouvoir', 'Agir en premier', [
   valeurDuChoix('debutDuRound', 'promouvoir', 'berta', COMBATTANTS.berta.nom, ['Soldate'], { qui: 'berta', marque: ['Chance', '1'], presse }),

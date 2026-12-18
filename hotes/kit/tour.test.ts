@@ -5,7 +5,7 @@ import { bouton, choix, jauge, ligne, puce, type Bouton, type Element, type Enti
 import { CADRES } from './ecran';
 import { brancherLesElements, jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { attenteDuTour, barreDuTour } from './tour';
+import { attenteDuTour, tourDeCombat } from './tour';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: (id, taille) => `<i data-portrait="${id}" data-taille="${taille ?? ''}"></i>`,
@@ -23,6 +23,7 @@ const zones = {
   'fenetre.titre': [titre], 'fenetre.etape': [], 'fenetre.corps': [jet],
   'fenetre.reglages': [{ ...geste, id: 'regler', focus: false }], 'fenetre.gestes': [geste],
   'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [], 'combat.actif': [],
+  'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [],
 } satisfies Parameters<typeof monterLeGabarit<'fenetreDeCombat'>>[1];
 
 function poser(html: string) {
@@ -32,17 +33,74 @@ function poser(html: string) {
 }
 
 describe('la fenêtre de combat du kit', () => {
-  it('le socle garde les blessures du personnage actif même avec les raccourcis', () => {
+  it('le tour se lit dans ses zones : l’actif nommé et portraituré à la barre, ses Blessures au socle, ou, les raccourcis posés, à son rang de l’ordre', () => {
     const mira = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] } as const;
-    const page = poser(barreDuTour({
-      'combat.actif': [{ ...mira, elements: [{ type: 'portrait', id: 'portrait', combattant: 'mira' }] }],
-      'combat.ordre': [{ ...mira, id: 'ordre/mira', ton: 'alerte', elements: [jauge('blessures', 'Blessures', [9, 14])] }],
-      'combat.rapides': [geste],
-    }, dessins));
-    const actif = page.querySelector('[data-zone="combat.actif"]')!;
-    expect(actif.textContent).toContain('Blessures');
-    expect(actif.textContent).toContain('9 / 14');
-    expect(actif.querySelector('.mesure')).not.toBeNull();
+    const blessures = jauge('blessures', 'Blessures', [9, 14]);
+    const tour = {
+      'combat.actif': [{ ...mira, elements: [{ type: 'portrait', id: 'portrait', combattant: 'mira' }, blessures] }],
+      'combat.ordre': [{ ...mira, id: 'ordre/mira', ton: 'alerte', elements: [blessures] }],
+    } satisfies Parameters<typeof tourDeCombat>[0];
+    const sans = poser(tourDeCombat(tour, dessins));
+    expect([sans.querySelector('#actif-nom')?.textContent, sans.querySelector('#actif-portrait [data-portrait]')?.getAttribute('data-portrait')]).toEqual(['Mira', 'mira']);
+    expect(sans.querySelector('#etat .mesure')?.textContent).toMatch(/Blessures.*9.*14/s);
+    const avec = poser(tourDeCombat({ ...tour, 'combat.rapides': [geste] }, dessins));
+    expect(avec.querySelector('#ordre [data-entite][data-id="ordre/mira"] .pv')?.textContent).toBe('9 / 14');
+    expect(jeuDuClic(avec.querySelector('#rapides [data-id="confirmer"]')!)).toEqual(geste.jeu);
+  });
+
+  it('chaque offre de l’onglet ouvert a sa place dans la rangée de la barre, trois par rang, l’un sous l’autre, sans défiler quand elle les tient', () => {
+    const offres = Array.from({ length: 5 }, (_, k) => ({ ...geste, id: `offre-${k}`, focus: false, place: 'action' as const }));
+    const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.offres': [choix('economie/action', 'Action', offres)] }, dessins));
+    const places = [...page.querySelectorAll<HTMLElement>('#gestes > .place')];
+    expect(places.map((p) => [p.querySelector('[data-id]')?.getAttribute('data-id'), p.style.left, p.style.top])).toEqual(
+      offres.map((o, k) => [o.id, `${153 * (k % 3)}px`, `${46 * Math.floor(k / 3)}px`]));
+  });
+
+  it('un onglet de 27 plaques ou de 12 gestes tient dans le socle : sa rangée garde son rect et défile, chaque offre au pas de son rang', () => {
+    const mira: Entite = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] };
+    const offres = [
+      ...Array.from({ length: 27 }, (_, k) => ({ ...geste, id: `situation-${k}`, focus: false, place: 'situation' as const })),
+      ...Array.from({ length: 12 }, (_, k) => ({ ...geste, id: `geste-${k}`, focus: false, place: 'gestes' as const })),
+    ];
+    const tour = { 'combat.actif': [mira], 'combat.offres': [choix('economie/tour', 'Tour', offres)] };
+    for (const [onglet, n, pas] of [['situation', 27, [153, 46, 3]], ['gestes', 12, [90, 76, 5]]] as const) {
+      const page = poser(tourDeCombat(tour, dessins, { pressee: `onglet/${onglet}` }));
+      const rangee = page.querySelector<HTMLElement>('#barre #gestes')!;
+      expect(parseFloat(rangee.style.top) + parseFloat(rangee.style.height), `${onglet} : la rangée tient dans le socle`).toBeLessThanOrEqual(CADRES.socle[3]);
+      const places = [...rangee.querySelectorAll<HTMLElement>(':scope > .defile[data-defile] > .place')];
+      expect(places.map((p) => [p.querySelector('[data-id]')?.getAttribute('data-id'), p.style.left, p.style.top]), `${onglet} : chaque offre dans la rangée qui défile`).toEqual(
+        offres.filter((o) => o.place === onglet).map((o, k) => [o.id, `${pas[0] * (k % pas[2])}px`, `${pas[1] * Math.floor(k / pas[2])}px`]));
+      expect(places).toHaveLength(n);
+    }
+  });
+
+  it('le tour et la fenêtre posent le même chrome du combat (`chromeDuCombat`) : le round, l’ordre et le journal de leurs zones', () => {
+    const chrome: Required<Pick<Parameters<typeof tourDeCombat>[0], 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes'>> = {
+      'combat.tour': [{ ...ligne('tour', 'Round 2'), tour: { round: 2, tour: 1, tours: 3 } }],
+      'combat.ordre': [{ type: 'entite', id: 'ordre/mira', nom: 'Mira', ton: 'alerte', elements: [jauge('blessures', 'Blessures', [9, 14])] }],
+      'journal.titre': [{ type: 'entite', id: 'journal', nom: 'Journal', ton: 'neutre', elements: [] }],
+      'journal.lignes': [ligne('l1', 'Mira frappe.')],
+    };
+    const pieces = (html: string) => ['#round', '#ordre', '#journal'].map((sel) => poser(html).querySelector(sel)?.outerHTML ?? null);
+    const duTour = pieces(monterLeGabarit('combat', { ...zones, ...chrome }, dessins));
+    expect(duTour.every((p) => p !== null), 'le tour pose le round, l’ordre et le journal').toBe(true);
+    expect(pieces(monterLeGabarit('fenetreDeCombat', { ...zones, ...chrome }, dessins))).toEqual(duTour);
+  });
+
+  it('un État de l’actif se joue par l’offre qui s’y ancre (place `etat`, `sur`), l’autre reste une mention', () => {
+    const actif: Entite = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [puce('etat/a-terre', 'À Terre', '1'), puce('etat/sonne', 'Sonné', '1')] };
+    const retirer: Bouton = { ...geste, id: 'determination-etat/a-terre', focus: false, sur: 'a-terre' };
+    const page = poser(tourDeCombat({ 'combat.actif': [actif], 'combat.offres': [{ ...choix('offre/determination-etat', 'État', [retirer]), place: 'etat' }] }, dessins));
+    const etats = [...page.querySelectorAll<HTMLElement>('#etat .portes [data-genre="etat"]')];
+    expect(etats.map((e) => [e.textContent, e.hasAttribute('data-jeu') ? jeuDuClic(e) : null])).toEqual([['À Terre', retirer.jeu], ['Sonné', null]]);
+  });
+
+  it('la borne du round suivant ne se pose qu’au pied de ses rangs `suite/` : sans eux, l’ordre n’a pas de borne', () => {
+    const rang = (id: string, ton: 'alerte' | 'neutre' = 'neutre'): Entite => ({ type: 'entite', id, nom: id, ton, elements: [] });
+    const tour = { 'combat.tour': [{ ...ligne('tour', 'Round 2'), tour: { round: 2, tour: 1, tours: 2 } }] };
+    const bornes = (ordre: (Entite | Ligne)[]) => [...poser(tourDeCombat({ ...tour, 'combat.ordre': ordre }, dessins)).querySelectorAll('#ordre .borne')].map((b) => b.textContent);
+    expect(bornes([rang('suite/kurt'), ligne('round', 'Round 3'), rang('ordre/mira', 'alerte')]), 'la borne sous le round suivant').toEqual(['3Round 3']);
+    expect(bornes([ligne('round', 'Round 3'), rang('ordre/mira', 'alerte')]), 'aucun rang du round suivant en vue').toEqual([]);
   });
 
   it('porte chaque jet du duel dans son camp, les réglages au centre et les gestes jouables au pied', () => {
@@ -68,7 +126,7 @@ describe('la fenêtre de combat du kit', () => {
   });
 
   it('avant le premier jet, les décisions de round restent à côté du plateau', () => {
-    const fin = { ...geste, id: 'fin-de-tour', touche: 'fin_de_tour' as const, refus: 'Aucun tour ouvert' };
+    const fin = { ...geste, id: 'fin-de-tour', place: 'fin' as const, touche: 'fin_de_tour' as const, refus: 'Aucun tour ouvert' };
     const page = poser(monterLeGabarit('fenetreDeCombat', {
       ...zones, 'fenetre.corps': [], 'combat.offres': [choix('economie/aucun', 'Tour', [fin])],
     }, dessins));
