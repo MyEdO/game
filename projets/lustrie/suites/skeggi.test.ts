@@ -4,6 +4,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   bourseDeLaCompagnie,
+  effectifDeLaCompagnie,
   entreeDe,
   exporterLaSauvegarde,
   idDeLieuSchema,
@@ -12,6 +13,7 @@ import {
   PA_PER_CO,
   paquetDuJeu,
   toBrass,
+  totalDesBourses,
   type ItemInstance,
   type SaveGame,
 } from '../../../src/noyau';
@@ -37,6 +39,14 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
     const attendues = s.worldMap!.places.flatMap((p) => (p.compagnies ?? []).map((c) => ({ label: c.label, faction: c.faction.id, position: { lieu: p.id } })));
     const posees = s.compagnies.filter((c) => c.pilotage).map(({ label, faction, position }) => ({ label, faction, position }));
     expect(posees).toEqual(attendues);
+  });
+
+  it('le négociant de la maisonnée porte, outre la richesse de départ de sa compagnie, 40 couronnes d’or : la plus haute Value d’une prise, qu’il paie seul (Lustria 85 l.7, l.17 ; MyEdO/game#7129)', () => {
+    const s = o.partie.etat();
+    const maisonnee = s.compagnies.find((c) => c.faction === 'maisonnee-du-negociant')!;
+    const negociant = effectifDeLaCompagnie(s, maisonnee.id).find((h) => h.career === 'marchand-5e')!;
+    const depart = toBrass(contenu.richesseDeDepartDeCompagnie!);
+    expect(toBrass(totalDesBourses([negociant])) - depart).toBeGreaterThanOrEqual(40 * PA_PER_CO);
   });
 
   it('un tour passe la durée du réglage ; chaque levée échue lève une compagnie, sous son plafond, à un lieu que sa faction tient ou fréquente', () => {

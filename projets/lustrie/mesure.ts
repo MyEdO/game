@@ -26,8 +26,8 @@ import { contenu, partie } from './skeggi';
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
  *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
  *  compagnie à une autre et les réponses levées pour un grief (MyEdO/game#6501) ; la part des puissances en place au
- *  dernier tour (`puissancesEnPlace`), et les objets passés d'un membre d'une compagnie à celui d'une autre qui tient un
- *  établissement (MyEdO/game#7129). */
+ *  dernier tour (`puissancesEnPlace`), et les objets passés d'un membre d'une compagnie à celui d'une autre qui tenait un
+ *  établissement avant le tour (`ventesDuTour`, MyEdO/game#7129). */
 export interface ReleveDeLaTranche {
   readonly graine: number;
   readonly compagniesActives: readonly number[];
@@ -61,12 +61,15 @@ export function puissancesEnPlace(debut: EtatDeJeu, fin: EtatDeJeu): number {
 const porteursDe = (s: EtatDeJeu): ReadonlyMap<string, { heros: string; compagnie: string }> =>
   new Map(s.compagnies.flatMap((c) => effectifDeLaCompagnie(s, c.id).flatMap((h) => (h.items ?? []).map((it) => [it.uid, { heros: h.id, compagnie: c.id }] as const))));
 
-/** Les objets qui, des porteurs `avant` à l'état `s`, sont passés d'un membre d'une compagnie à celui d'une autre qui
- *  tient un établissement (`compagniesQuiTiennent`) : les ventes à un étal à contrepartie. MyEdO/game#7129 */
-function ventesDuTour(avant: ReturnType<typeof porteursDe>, s: EtatDeJeu): number {
-  const etals = compagniesQuiTiennent(s, noeudsDe(s).filter((ref) => ref.etablissement !== undefined));
-  return [...porteursDe(s)].filter(([uid, { heros, compagnie }]) => {
-    const a = avant.get(uid);
+/** Les objets qui, de l'état `avant` le tour à l'état `apres`, sont passés d'un membre d'une compagnie à celui d'une
+ *  autre qui, à l'état `avant`, tient un établissement (`compagniesQuiTiennent`) : les ventes payées par la bourse de la
+ *  compagnie qui tient l'étal (`contrepartieDeLEtal`), jouées avant tout départ du tour (`revelerEtPartir`).
+ *  MyEdO/game#7129 */
+export function ventesDuTour(avant: EtatDeJeu, apres: EtatDeJeu): number {
+  const etals = compagniesQuiTiennent(avant, noeudsDe(avant).filter((ref) => ref.etablissement !== undefined));
+  const porteurs = porteursDe(avant);
+  return [...porteursDe(apres)].filter(([uid, { heros, compagnie }]) => {
+    const a = porteurs.get(uid);
     return a !== undefined && a.heros !== heros && a.compagnie !== compagnie && etals.has(compagnie);
   }).length;
 }
@@ -150,7 +153,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     let duree = 0;
     let ventesAContrepartie = 0;
     while (compagniesActives.length < mois) {
-      const avant = porteursDe(o.partie.etat());
+      const avant = o.partie.etat();
       const t = performance.now();
       partie.jouerLeTour(o);
       duree += performance.now() - t;

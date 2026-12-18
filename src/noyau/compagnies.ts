@@ -274,15 +274,18 @@ export function estUnePlaceDeLaCompagnie(s: Pick<Jeu, 'worldMap' | 'tenants' | '
 }
 
 /** La compagnie qui tient le nœud `ref`, lieu ou établissement : celle que nomme son tenant (`tenantDe`), présente ou non ;
- *  sinon la première dont il est une place (`estUnePlaceDeLaCompagnie`), d'un héros présente ou non, autrement qui se
- *  tient au lieu du nœud ; `undefined` sans elle. Lue par la contrepartie d'un étal (`contrepartieDeLEtal`), sa fermeture
- *  (`refusDuService`) et les compagnies qui tiennent un nœud (`compagniesQuiTiennent`). PUR. MyEdO/game#7016 ;
- *  MyEdO/game#7022 ; MyEdO/game#7129 */
+ *  sinon la première que désigne son tenant (`tenantDeLaCompagnie`), puis la première dont il est une place
+ *  (`estUnePlaceDeLaCompagnie`), d'un héros présente ou non, autrement qui se tient au lieu du nœud : l'ordre des
+ *  compagnies ne passe jamais une présence avant le tenant ; `undefined` sans elle. Lue par la contrepartie d'un étal
+ *  (`contrepartieDeLEtal`), sa fermeture (`refusDuService`) et les compagnies qui tiennent un nœud
+ *  (`compagniesQuiTiennent`). PUR. MyEdO/game#7016 ; MyEdO/game#7022 ; MyEdO/game#7129 */
 export function compagnieQuiTientLeNoeud(s: Pick<Jeu, 'worldMap' | 'tenants' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, ref: RefDeLieu): IdDeCompagnie | undefined {
   const tenant = tenantDe(s, ref);
   if (tenant !== null && 'compagnie' in tenant) return tenant.compagnie.id;
   const sansPresence = tenant !== null && 'heros' in tenant;
-  return s.compagnies.find((c) => estUnePlaceDeLaCompagnie(s, c, ref) && (sansPresence || c.position?.lieu === ref.lieu))?.id;
+  const seTient = (c: Compagnie) => sansPresence || c.position?.lieu === ref.lieu;
+  return (s.compagnies.find((c) => tenantDeLaCompagnie(s, tenant, c) && seTient(c))
+    ?? s.compagnies.find((c) => estUnePlaceDeLaCompagnie(s, c, ref) && seTient(c)))?.id;
 }
 
 /** Les compagnies de `s` qui tiennent l'un des nœuds `noeuds` (`compagnieQuiTientLeNoeud`). Lu par la tenue d'une

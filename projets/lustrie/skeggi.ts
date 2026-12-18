@@ -13,10 +13,11 @@ const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.js
 /** Une recrue de profil. */
 type Recrue = ProfilsDeCompagnie[string]['recrues'][number];
 
-/** `n` recrues de la carrière `carriere`, engagées sans budget : la partie au cœur 5e n'engage que des héros bâtis sous
- *  son édition, et chacune reçoit à l'engagement la richesse de départ de son Statut (`richesseDeLEngagement`). */
-const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
-  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
+/** `n` recrues de la carrière `carriere`, engagées sans PX et avec `or` couronnes d'or (absent : aucune) : la partie au
+ *  cœur 5e n'engage que des héros bâtis sous son édition, et chacune reçoit à l'engagement la richesse de départ de son
+ *  Statut (`richesseDeLEngagement`). */
+const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
+  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
 
 /** `n` recrues de la créature `ref` du bestiaire. */
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
@@ -42,14 +43,15 @@ const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; la maisonnée du négociant, le négociant, ses deux gardes
- *  du corps et son guide (Lustria 18 l.19) ; la compagnie de quatre Défricheurs (Lustria 82 l.386). La garnison défend et
- *  chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), la maisonnée défend, les Défricheurs
- *  explorent d'abord les sites, vendent leurs prises (Lustria 85 l.7), puis chassent et conquièrent (Lustria 82 l.390).
+ *  du corps et son guide (Lustria 18 l.19), le négociant à 40 couronnes d'or de plus, la plus haute Value d'une prise
+ *  (Lustria 85 l.7, l.17) ; la compagnie de quatre Défricheurs (Lustria 82 l.386). La garnison défend et chasse, la
+ *  bande conquiert, chasse et défend ses places (Lustria 18 l.13), la maisonnée défend, les Défricheurs explorent
+ *  d'abord les sites, vendent leurs prises (Lustria 85 l.7), puis chassent et conquièrent (Lustria 82 l.390).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129 */
 const PROFILS: ProfilsDeCompagnie = {
   'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
-  'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand'), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
+  'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, chasser: 0.6, conquerir: 0.2 }, recrues(4, 'defricheur')),
   ...PROFILS_DES_LEZARDS,
 };

@@ -118,11 +118,16 @@ const ALLIEE = factionDeTest('alliee-de-fixture');
 const NEUTRE = factionDeTest('neutre-de-fixture');
 /** Une faction hostile à la guilde et à la ligue. MyEdO/game#6081 */
 const RIVALE = factionDeTest('rivale-de-fixture');
+/** Une faction alliée de la seule alliée, et une alliée de la ligue et de la rivale. MyEdO/game#7129 */
+const ARRIERE = factionDeTest('arriere-alliee-de-fixture');
+const AMBIGUE = factionDeTest('ambigue-de-fixture');
 const FACTIONS = [
   ...LIVRE_DES_FACTIONS['factions.json'],
   { type: 'factions', id: RIVALE, label: 'La rivale', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: GUILDE }, attitude: 'hostile' }, { faction: { id: LIGUE }, attitude: 'hostile' }] },
   { type: 'factions', id: ALLIEE, label: 'L’alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }] },
   { type: 'factions', id: NEUTRE, label: 'La neutre', source: { book: 'livre-de-base', page: 1 } },
+  { type: 'factions', id: ARRIERE, label: 'L’arrière-alliée', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: ALLIEE }, attitude: 'allie' }] },
+  { type: 'factions', id: AMBIGUE, label: 'L’ambiguë', source: { book: 'livre-de-base', page: 1 }, relations: [{ faction: { id: LIGUE }, attitude: 'allie' }, { faction: { id: RIVALE }, attitude: 'allie' }] },
 ] as const;
 
 /** Les véhicules à passage de la fixture (MyEdO/game#5894) : le bateau fluvial, à voile (Spécialisation chaland) et à
@@ -1696,6 +1701,37 @@ describe('les buts pesés de l’IA (MyEdO/game#5956)', () => {
     }
   });
 
+  it('une compagnie alliée d’une force hostile pèse sur cette force à son lieu, jamais à un lieu sans force hostile (Lustria 18 l.13 ; MyEdO/game#7129)', () => {
+    const o = lancerSur(carte(), jeuAuxProfils({ chasse: auxButs({ chasser: 1 }) }));
+    try {
+      poserSous(o, 'Ligue de B', ['l1', 'l2'], B, LIGUE, undefined);
+      poser(o, 'Ligue de E', 'l3', E, LIGUE, false);
+      const chasseur = poserSous(o, 'Chasseur', ['rh'], C, RIVALE, 'chasse');
+      poser(o, 'Alliée seule', 'a1', D, ALLIEE, false);
+      expect(choixDeLIA(o, chasseur), 'E à 8 km (1/3) passe B à 4 km (1/2 ÷ 2 = 1/4) ; l’alliée seule en D n’y fait aucune force à chasser').toEqual({ ordre: marche(2, D), motif: vise('chasser', E) });
+      poserSous(o, 'Alliée de E', ['a2', 'a3'], E, ALLIEE, undefined);
+      expect(choixDeLIA(o, chasseur), 'E sous la ligue et son alliée (1/3 ÷ 3 = 1/9) cède à B (1/4)').toEqual({ ordre: marche(1, B), motif: vise('chasser', B) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('la force hostile ne compte que l’alliée de la force hostile qui ne l’est pas du chasseur : ni l’alliée d’une alliée, ni l’alliée des deux, comme la rencontre (Lustria 18 l.17 ; MyEdO/game#7129)', () => {
+    for (const [faction, cas] of [[ARRIERE, 'l’alliée de l’alliée'], [AMBIGUE, 'l’alliée de la ligue et de la rivale']] as const) {
+      const o = lancerSur(carte(), jeuAuxProfils({ chasse: auxButs({ chasser: 1 }) }));
+      try {
+        poserSous(o, 'Ligue de B', ['l1', 'l2', 'l4', 'l5'], B, LIGUE, undefined);
+        poser(o, 'Ligue de E', 'l3', E, LIGUE, false);
+        poser(o, 'Alliée de E', 'a1', E, ALLIEE, false);
+        poser(o, 'Tierce de E', 't1', E, faction, false);
+        const chasseur = poserSous(o, 'Chasseur', ['rh'], C, RIVALE, 'chasse');
+        expect(choixDeLIA(o, chasseur), `E sous la ligue et son alliée, sans ${cas} (1/2 ÷ 3 = 1/6), passe B sous quatre ligueurs (1/4 ÷ 2 = 1/8)`).toEqual({ ordre: marche(2, D), motif: vise('chasser', E) });
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
   it('à utilité égale, l’ordre des buts départage, puis l’id du lieu', () => {
     const PROFILS = { egaux: auxButs({ chasser: 1, conquerir: 1 }), chasse: auxButs({ chasser: 1 }) };
     const o = lancerSur(carte(), jeuAuxProfils(PROFILS));
@@ -2342,6 +2378,48 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect(rencontresDuMonde(o.partie.etat()), 'non attribuée, la bande d’Anna est au monde et suit l’ordre des compagnies').toEqual([{ lieu: { lieu: C }, camps: [[ia], [anna]] }]);
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une compagnie présente que nul camp n’admet se rallie à la fin du camp dont sa faction tient une compagnie pour alliée ; une neutre reste hors des camps (Lustria 18 l.13 ; MyEdO/game#7129)', () => {
+    const { o } = partieDuTour();
+    try {
+      const alliee = poser(o, 'Alliée', 'a1', C, ALLIEE);
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      poser(o, 'Neutres', 'n1', C, NEUTRE);
+      const ligue = poser(o, 'Ligue', 'l9', C, LIGUE);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue, alliee]] }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('le ralliement se lit contre les camps du partage, quel que soit l’ordre des compagnies : l’alliée d’une ralliée et l’alliée des deux camps restent hors (Lustria 18 l.17 ; MyEdO/game#7129)', () => {
+    for (const [tierce, ordre] of [[ARRIERE, 'avant'], [ARRIERE, 'apres'], [AMBIGUE, 'avant'], [AMBIGUE, 'apres']] as const) {
+      const { o } = partieDuTour();
+      try {
+        const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+        const ligue = poser(o, 'Ligue', 'l9', C, LIGUE);
+        const [alliee] = ordre === 'apres' ? [poser(o, 'Alliée', 'a1', C, ALLIEE), poser(o, 'Tierce', 't1', C, tierce)] : [poser(o, 'Tierce', 't1', C, tierce), poser(o, 'Alliée', 'a1', C, ALLIEE)].reverse();
+        expect(rencontresDuMonde(o.partie.etat()), `${tierce}, posée ${ordre} l’alliée`).toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue, alliee]] }]);
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
+  it('une compagnie tenue par un siège ne se rallie jamais au camp de ses alliés (Lustria 18 l.17 ; MyEdO/game#7129)', () => {
+    const { o } = partieDuTour();
+    try {
+      const ia = poser(o, 'Rivaux', 'r1', C, RIVALE);
+      const ligue = poser(o, 'Ligue', 'l9', C, LIGUE);
+      const anna = poser(o, 'Bande d’Anna', 'a1', C, ALLIEE, false);
+      asseoir(o, null);
+      expect(rencontresDuMonde(o.partie.etat()), 'au monde, la bande d’Anna se rallie').toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue, anna]] }]);
+      o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
+      expect(rencontresDuMonde(o.partie.etat())).toEqual([{ lieu: { lieu: C }, camps: [[ia], [ligue]] }]);
     } finally {
       o.partie.fermer();
     }
