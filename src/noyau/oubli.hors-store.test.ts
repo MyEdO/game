@@ -272,6 +272,14 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
       o.partie.fermer();
     }
   });
+
+  it('le tenant passe avant une présence, quel que soit l’ordre des compagnies (MyEdO/game#7129)', () => {
+    const fort = { ...carte(), places: carte().places.map((p) => (p.id === FORT ? { ...p, presences: [LIGUE] } : p)) };
+    const compagnie = (id: string, faction: string) => ({ id, label: id, reserve: [], position: { lieu: FORT }, faction }) as never;
+    const [guilde, ligue] = [compagnie('guilde', GUILDE), compagnie('ligue', LIGUE)];
+    const tient = (compagnies: never[]) => compagnieQuiTientLeNoeud({ worldMap: fort, tenants: {}, party: [], compagnies, compagnieDuGroupe: 'groupe' as never }, { lieu: FORT });
+    expect([tient([guilde, ligue]), tient([ligue, guilde]), tient([ligue])]).toEqual(['guilde', 'guilde', 'ligue']);
+  });
 });
 
 describe('l’oubli d’une compagnie qui détient un grief (MyEdO/game#7022)', () => {
