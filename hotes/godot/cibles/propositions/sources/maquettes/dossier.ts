@@ -4,10 +4,10 @@
  * `dossier/<uid>` de `fiche.objet` (`dossierDeLaFiche`, `src/hote/fiche.ts`), le groupe au bandeau. Registre et gestes :
  * `GesteDePossession` (`src/noyau/possessionsFlow.ts`) ; charge et place à bord : `possessionCapacity`, `canEmbark`,
  * `embarkedEnc`, `refusDEmbarquer` (`src/engine/possession.ts`), MDG 12 l.25-33 ; transfert de vrac : `planDeTransfert`
- * (`src/noyau/carriers.ts`). Cogue : `src/data/vehicles.json`, `src/data/naval-traits.json` (MDG 12), Moral MDG 14
- * l.133-143 ; mule : `src/data/creatures.json` (EDOC 07), traits LDB 23 ; charrette : `src/data/vehicles.json` (LDB 70).
- * Abréviations du profil : bête `docs/raw/4e/combat.md:2707` ; navire, Mer de Griffe 06 l.226 (M, Man, E, B) ;
- * véhicule, EDOC 07 l.233 (Enc).
+ * (`src/noyau/carriers.ts`). Cogue : `src/data/vehicles.json`, `src/data/naval-traits.json` (MDG 12),
+ * Moral MDG 14 l.133-143 ; mule : `src/data/creatures.json` (EDOC 07), traits LDB 23 ; charrette :
+ * `src/data/vehicles.json` (LDB 70). Abréviations du profil : bête `docs/raw/4e/combat.md:2707` ;
+ * navire, Mer de Griffe 06 l.226 (M, Man, E, B) ; véhicule, EDOC 07 l.233 (Enc).
  */
 import type { Bouton, Element, Entite, Formulaire, Jauge, Puce } from '../../../../../../src/hote/elements.ts';
 import { groupeAuBandeau } from './compagnie.ts';
