@@ -7,7 +7,9 @@
  * `scripts/docs/build-hote-texte.mjs`). Chaque champ est une donnée, que chaque hôte met en forme à sa façon.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { heroDuPretire } from '../data/pregens';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import type { DetailRecipe } from '../data/schemas/materials.types';
 import type { WallPart } from '../data/schemas/structureAppearance.types';
 import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
@@ -165,6 +167,7 @@ import {
   ID_D_APERCU,
   apercuDuHeros,
   creationDuSiege,
+  fabriqueLocale,
 } from '../noyau/index';
 
 /** La boîte `b` du plan `monde`, au repère de son cadre, ne coupe-t-elle aucun nom montré au niveau d'indice `niveau`,
@@ -634,12 +637,24 @@ export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null
 /** `c` est hors du combat : mort, ou sorti de la rencontre. */
 export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencontre;
 
+const pretiresRetenus = memoParIdentiteEtDeps<EntreeDuDataset<'pregens'>, Combatant>(memoByRef);
+
+/** Le héros du pré-tiré du catalogue `cat` à l'id de son héros `id` (`idDuPretire`), bâti une fois par entrée et par
+ *  catalogue, hors de l'état : ses objets tirent leurs uids d'une fabrique locale (`fabriqueLocale`) ; `undefined` à un
+ *  id qu'aucun pré-tiré ne porte. */
+const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined => {
+  const d = collectionDuCatalogue('pregens', cat).find((p) => idDuPretire(p.id) === id);
+  return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
+};
+
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
  *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
- *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`). MyEdO/game#5236, MyEdO/game#6916 */
-export const combattantDeLEcran = (etat: Jeu, id: string): Combatant | undefined => {
+ *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
+ *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
+export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined);
+  return porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+    ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
 /** Le document SVG de l'emblème que porte la portée `portee` (`dessinDeLEmbleme`), à peindre par l'hôte. MyEdO/game#6427 */

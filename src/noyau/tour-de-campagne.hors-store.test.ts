@@ -2862,14 +2862,15 @@ describe('les causes du tour (MyEdO/game#7008)', () => {
   });
 });
 
-/** La chaîne de `carte`, tenue par les tenants `tenants` s'ils sont donnés, la ligue de départ en E sous le profil `profil`,
- *  à l'Ambition `ambitionId`. MyEdO/game#7020 */
-const carteDeLAmbition = (ambitionId: string, profil = 'conquerants', tenants: Record<string, string> = {}): WorldMap => ({
+/** La chaîne de `carte`, tenue par les tenants `tenants` s'ils sont donnés, des sites aux lieux `sites`, la ligue de départ
+ *  en E sous le profil `profil`, à l'Ambition `ambitionId` si elle est donnée. MyEdO/game#7020 ; MyEdO/game#7113 */
+const carteDeLAmbition = (ambitionId: string | undefined, profil = 'conquerants', tenants: Record<string, string> = {}, sites: readonly string[] = []): WorldMap => ({
   ...carte(),
   places: carte().places.map((p) => ({
     ...p,
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
-    ...(p.id === E ? { compagnies: [{ label: 'Ligue 1', profil, faction: { id: LIGUE as never }, ambitionId }] } : {}),
+    ...(sites.includes(p.id) ? { site: {} } : {}),
+    ...(p.id === E ? { compagnies: [{ label: 'Ligue 1', profil, faction: { id: LIGUE as never }, ...(ambitionId ? { ambitionId } : {}) }] } : {}),
   })),
 });
 /** L'Ambition de groupe `id`, à long terme, à ses étapes `etapes`. */
@@ -2939,6 +2940,38 @@ describe('l’Ambition de groupe d’une compagnie de l’IA fixe son but (MyEdO
       } finally {
         o.partie.fermer();
       }
+    }
+  });
+});
+
+/** Les marchands, qui commercent d'abord et explorent ensuite. */
+const MARCHANDS = auxButs({ commercer: 1, explorer: 0.5 }, 10);
+/** La Condition d'un objet grevé au profit de la faction jalouse, détenu par la compagnie. */
+const GRIEF_DETENU = { kind: 'grief', lese: { id: JALOUSE as never }, detenu: true } as const;
+
+describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/game#7113)', () => {
+  it('un objectif à sa pile sans conduite, d’un objet grevé détenu : explorer le site lointain que lèse la prise, pas le proche d’une autre faction', () => {
+    const o = lancerAuNarratif(carteDeLAmbition(undefined, 'marchands', { [A]: JALOUSE }, [A, C]), [], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      const s = o.partie.etat();
+      expect(ordreDeLIA(s, ligue), 'sans objectif, son profil : explorer le site le plus proche').toEqual({ ordre: marche(3, D), motif: vise('explorer', C) });
+      const objectif = { id: 'reprendre', text: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, quand: GRIEF_DETENU };
+      expect(ordreDeLIA({ ...s, objectives: [...s.objectives, objectif] }, ligue), 'A, que lèse la prise, plutôt que C').toEqual({ ordre: marche(3, D), motif: vise('explorer', A) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une Ambition à deux étapes : l’étape en cours, à sa conduite, fixe le but ; la suivante, d’un objet grevé, ne pèse pas', () => {
+    const ambition = deGroupe('reprendre', [etape('e1', { but: 'conquerir', lieu: { id: A } }), { id: 'e2', desc: 'Étape e2.', quand: GRIEF_DETENU }]);
+    const o = lancerAuNarratif(carteDeLAmbition('reprendre', 'marchands', { [C]: JALOUSE }, [A, C]), [ambition], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      expect(o.partie.etat().objectives.map(({ id }) => id).sort(), 'prémisse : les deux étapes à sa pile').toEqual(['e1', 'e2']);
+      expect(choixDeLIA(o, ligue), 'conquérir A, pas explorer C').toEqual({ ordre: marche(3, D), motif: vise('conquerir', A) });
+    } finally {
+      o.partie.fermer();
     }
   });
 });

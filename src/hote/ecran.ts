@@ -336,7 +336,8 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   'compendium.gestes'?: Bouton[];
   /** Le carnet d'enquête, sa pastille, ses affaires visibles et les documents des stades révélés. */
   'carnet.titre': Entite[];
-  /** Les affaires connues avec leurs indices, rumeurs et boutons de lecture et d’épinglage. */
+  /** Les affaires connues avec leurs indices, rumeurs et boutons de lecture et d’épinglage ; le titre d'un stade lu
+   *  (`titre/<stade>`) porte en `page` le document qu'il nomme. */
   'carnet.affaires': Entite[];
   /** Les documents liés aux stades révélés, chacun présent une fois même si plusieurs indices le citent. */
   'carnet.documents': Entite[];
@@ -870,7 +871,7 @@ function champDeBataille(etat: Jeu): Element[] {
     ...b.armees.map((a): Entite => ({
       type: 'entite', id: `armee/${a.camp}`, ton: 'neutre', nom: a.nom,
       elements: [
-        { type: 'jauge', id: 'puissance', ton: 'neutre', libelle: t('ecran.bataille.puissance'), courant: a.puissance, max: a.max, texte: t('ecran.bataille.depart', { puissance: a.puissance, depart: a.depart }) },
+        jauge('puissance', t('ecran.bataille.puissance'), [a.puissance, a.max], t('ecran.bataille.depart', { puissance: a.puissance, depart: a.depart })),
         ...(a.bonus ? [puce('bonus', t('ecran.bataille.bonus'), avecSigne(a.bonus))] : []),
       ],
     })),
@@ -1924,13 +1925,13 @@ function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.
             ...(i.nouveau ? [puce('nouveau', t('carnet.nouveau'), null)] : []),
             boutonDeGeste('epingle', t(i.epingle ? 'carnet.detacher' : 'carnet.epingler'), i.epingler, null, i.epingle),
             ...i.lectures.flatMap(({ stade, texte, document }) => {
-              if (document) documents.set(document.id, {
+              const lue = texte ? [ligne(`lecture/${stade}`, texte)] : [];
+              if (!document) return lue;
+              const page: Entite = {
                 type: 'entite', id: `document/${document.id}`, nom: document.titre, ton: 'neutre', elements: [ligne('texte', document.texte)],
-              });
-              return [
-                ...(texte ? [ligne(`lecture/${stade}`, texte)] : []),
-                ...(document ? [ligne(`titre/${stade}`, document.titre)] : []),
-              ];
+              };
+              documents.set(document.id, page);
+              return [...lue, { ...ligne(`titre/${stade}`, document.titre), page }];
             }),
           ],
         })),
