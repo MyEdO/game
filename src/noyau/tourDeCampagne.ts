@@ -147,8 +147,9 @@ export type OuDeLaRencontre = { lieu: RefDeLieu } | { route: IdDeRoute };
 /** Une affaire du tour en attente : une rencontre révélée, où elle se tient, à un lieu, ou sur une route à la minute de
  *  son croisement (`minute`), les deux camps de compagnies qui s'y affrontent (plan § 3.13), et le rang de son fait
  *  `rencontre` (`fait`, `EtatDeJeu.faitsDuTour`), origine de son issue (MyEdO/game#7008) ; ou la visite de son site par la
- *  compagnie en expédition `visite`, qui ne se tire pas aux dés du monde (`rencontreAuxDesDuMonde`), à son lieu, et le
- *  rang de son fait `arrivee` (MyEdO/game#7015). */
+ *  compagnie en expédition `visite`, tenue par un siège (`rencontreAuxDesDuMonde`) ou aux dés du monde derrière une
+ *  séquence qui attend (`visiterOuAttendre`), à son lieu, et le rang de son fait `arrivee` ou `expedition-partie`
+ *  (MyEdO/game#7015, MyEdO/game#7201). */
 export type RencontreDuTour = (({ lieu: RefDeLieu } | { route: IdDeRoute; minute: number }) & { camps: readonly [IdDeCompagnie[], IdDeCompagnie[]]; fait: number })
   | { visite: IdDeCompagnie; lieu: RefDeLieu; fait: number };
 
@@ -1119,19 +1120,21 @@ function partirEnExpedition(get: Get, set: Set, id: IdDeCompagnie, site: RefDeLi
   return fait;
 }
 
-/** La compagnie `id` en expédition, à son site `lieu`, le visite aux dés du monde (`visiterLeSite`), ou, sinon
- *  (`rencontreAuxDesDuMonde`), met sa visite en attente au rang du fait `fait`. MyEdO/game#7015, MyEdO/game#7126 */
+/** La compagnie `id` en expédition, à son site `lieu`, le visite aux dés du monde (`visiterLeSite`) quand aucune
+ *  séquence n'attend (`sequenceEnAttente`) ; sinon, ou tenue par un siège (`rencontreAuxDesDuMonde`), elle met sa visite
+ *  en attente (`TourDeCampagne.rencontres`) au rang du fait `fait`. Lustria 84 l.11 ; MyEdO/game#7015,
+ *  MyEdO/game#7126, MyEdO/game#7201 */
 function visiterOuAttendre(get: Get, set: Set, id: IdDeCompagnie, lieu: RefDeLieu, fait: number): void {
-  if (rencontreAuxDesDuMonde(get(), [id])) visiterLeSite(get, set, id);
+  if (rencontreAuxDesDuMonde(get(), [id]) && !sequenceEnAttente(get())) visiterLeSite(get, set, id);
   else avecLeTour(set, (tour) => ({ ...tour, rencontres: [...tour.rencontres, { visite: id, lieu, fait }] }));
 }
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
  *  ni clore (MyEdO/game#5904) ; sinon, la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
- *  (`arriverALaMinute`), dont la visite qui ouvre une séquence lui confie aussi sa suite ; une visite mise en attente
- *  suspend le pas, les morts de son temps depuis `morts` (`journaliserLesMorts`) dits, jusqu'à son rendu
- *  (`rendreLaRencontre`, MyEdO/game#7015) ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
+ *  (`arriverALaMinute`), dont la visite qui ouvre une séquence lui confie aussi sa suite ; une affaire en attente
+ *  suspend le pas, les morts de son temps depuis `morts` (`journaliserLesMorts`) dits, la première résumée si elle
+ *  peut l'être (`resumerLaRencontre`), sinon jusqu'à son rendu (`rendreLaRencontre`, MyEdO/game#7015, MyEdO/game#7201) ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
  *  depuis `morts` (`journaliserLesMorts`), puis ses rencontres révélées (`poserLesRencontres`), la première résumée si
  *  elle peut l'être (`resumerLaRencontre`), dont l'issue de la dernière reprend le pas (`suivreLIssue`) ; avant la fin du tour, le temps avance au prochain pas
  *  (`minuteDuProchainPas`), et si cette avance ouvre une suite, le pas suivant lui est confié (`confierLaSuite`, clôture
@@ -1145,7 +1148,10 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
     if (ouvrirLesEtapesAuPas(get, set)) return suite();
     arriverALaMinute(get, set);
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
-    if (get().tourDeCampagne!.rencontres.length) return journaliserLesMorts(get, morts);
+    if (get().tourDeCampagne!.rencontres.length) {
+      journaliserLesMorts(get, morts);
+      return resumerLaRencontre(get, set);
+    }
     const enChemin = rencontresEnChemin(get());
     if (enChemin.length) {
       journaliserLesMorts(get, morts);
@@ -1735,8 +1741,8 @@ function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { 
 }
 
 /** La première affaire de la file de `get`, aux dés du monde (`rencontreAuxDesDuMonde`) : une visite se joue hors scène
- *  (`visiterLeSite`), retirée, puis la suivante résumée si elle peut l'être, et quand aucune n'attend plus, la reprise du
- *  pas (`reprendreLeTour`) (MyEdO/game#7015) ; une rencontre, sous un réglage qui les résume
+ *  (`visiterLeSite`), retirée, puis la reprise du pas (`reprendreLeTour`), qui confie sa suite à la séquence qu'elle
+ *  ouvre ou résume la suivante (MyEdO/game#7015, MyEdO/game#7201) ; une rencontre, sous un réglage qui les résume
  *  (`ReglageDuTour.rencontres`), se résout sans combat : la Puissance de départ de ses deux camps, de la vue de leurs
  *  membres debout (`puissancesDeDepart`), le camp 0 en allié ; l'issue déjà décidée, sans dé, à la plus haute
  *  (`suivreLIssue`) ; sinon un Round, le Test spectaculaire de Puissance de chaque camp à sa Puissance de départ, par la
@@ -1749,7 +1755,7 @@ function resumerLaRencontre(get: Get, set: Set): void {
   if ('visite' in rencontre) {
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
     visiterLeSite(get, set, rencontre.visite);
-    return get().tourDeCampagne!.rencontres.length ? resumerLaRencontre(get, set) : reprendreLeTour(get, set);
+    return reprendreLeTour(get, set);
   }
   if (s.reglageDuTour!.rencontres !== 'resumees') return;
   const cat = catalogueDu(s);

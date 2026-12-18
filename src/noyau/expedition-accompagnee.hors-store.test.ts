@@ -240,6 +240,28 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
+  it('une visite aux dés du monde en file derrière la visite tenue par le siège : le pas s’arrête sur la première ; rendue, la seconde se joue hors scène, sur la rangée déjà tirée (MyEdO/game#7201)', () => {
+    const o = lancer(carteAuSite({}), JEU);
+    try {
+      const c = defricheurs(o);
+      const w = poserSous(o, 'Arpenteurs', ['d2'], COMPTOIR, GUILDE, 'explorateurs');
+      const z = poserSous(o, 'Fouisseurs', ['d3'], COMPTOIR, GUILDE, 'explorateurs');
+      resoudreLeTour(o);
+      const visitees = () => [c, w, z].map((x) => compagnieParId(o.partie.etat(), x)?.pilotage?.expedition?.visitee);
+      expect([o.partie.etat().tourDeCampagne!.rencontres.map((r) => 'visite' in r && r.visite), visitees()], 'le pas arrêté sur la visite du siège, la visite aux dés du monde derrière elle')
+        .toEqual([[c, z], [undefined, true, undefined]]);
+      const { derivee } = enScene(o, () => null);
+      rendreLaRencontreJouee(o, derivee);
+      draineCascade(() => o.partie.etat());
+      const s = o.partie.etat();
+      const rangees: readonly string[] = Object.values(RANGEES);
+      expect([s.tourDeCampagne!.rencontres, visitees(), s.journal.filter((e) => e.sorte === 'donnee' && rangees.includes(e.cible.id)).length], 'rendue, la seconde jouée hors scène ; une seule table tirée')
+        .toEqual([[], [true, true, true], 1]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
   it('le combat du maître d’un site gardé se lance dans la partie dérivée ; sa victoire jouée lève la défense devant r1', () => {
     const sceneDesRuines = buildScene({
       id: `scene-${RUINES}`, label: RUINES, size: [10, 10], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [8, 8] },

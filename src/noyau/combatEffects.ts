@@ -2398,7 +2398,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(poseur ? { poseur } : {}),
         ...(e.montantAuSolde ? { montantAuSolde: Math.max(0, Math.round(valeurSansTirage(e.montantAuSolde.brass, referent(), catalogue))) } : {}),
       };
-      poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie });
+      poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}) });
     },
   },
   poserAmbition: {
@@ -2579,7 +2579,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Récompenses', label: libelleEffet('sessionEnd'), icon: 'journal/detail',
     make: () => ({ type: 'sessionEnd' }),
     refusDOuverture: sansRefus,
-    apply: (_e, env) => { ouvrirLaFinDeSeance(env.set); }, // la fin de séance (`fenetreValider('finDeSeance')`)
+    // La fin de séance est celle du porteur du Flow (`porteurDuFlow`) : seule la partie en a une. MyEdO/game#7093
+    apply: (_e, env) => { if (porteurDuFlow(env.get(), env.porteurId) === undefined) ouvrirLaFinDeSeance(env.set); },
   },
   openCharacterCreator: {
     group: 'Récompenses', label: libelleEffet('openCharacterCreator'), icon: 'interface/ajouter',
@@ -3418,7 +3419,8 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
  *  fois par clé (`memeCleDObjectif`), puis paie le `montantAuSolde` de chaque atteint : débité de la cotisation de son
  *  `poseur` qui le paie (`cotisationQuiPaieLeHeros`) à hauteur de ce qu'elle a (`payerUnHerosDeLaCompagnie`), crédité au héros porteur vivant (`herosVivantDuPorteur`), au
  *  premier membre vivant de la compagnie porteuse ; sans
- *  poseur, crédité sans débit. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
+ *  poseur, crédité sans débit. Puis joue l'`auSolde` de chaque atteint au contexte de son porteur : son héros, sinon le
+ *  premier de la cotisation de sa compagnie, le groupe pour la partie. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
  *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en ligne. Sans objectif soldé, l'état ne change pas.
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
 function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], echoue?: true): void {
@@ -3444,6 +3446,14 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     if (!tour) get().ecrireAuJournal(ligneDeTexte(t(echoue ? 'eff.objectifEchoue' : 'eff.objectifAccompli', { text: o.text })));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }
       : { genre: 'objectif-rempli', numero: tour.numero, objectif, paye, enEntier: paye >= (o.montantAuSolde ?? 0), ...porteur } });
+  }
+  if (echoue) return;
+  for (const o of soldes) {
+    if (!o.auSolde) continue;
+    const s = get();
+    const heroId = o.porteur && 'heros' in o.porteur ? o.porteur.heros
+      : porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe))[0]?.id;
+    jouerFlowEntier(runFlow(get, set, o.auSolde, o.text, undefined, heroId === undefined ? undefined : { heroId }));
   }
 }
 
@@ -3478,7 +3488,8 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
   const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || !present(o);
   const atteints = etat.objectives.filter(atteint);
   solderLesObjectifs(get, set, atteints);
-  solderLesObjectifs(get, set, etat.objectives.filter((o) => !atteints.includes(o) && echoue(o)), true);
+  // Un `auSolde` joué ci-dessus a pu retirer un objectif de la pile. MyEdO/game#7093
+  solderLesObjectifs(get, set, get().objectives.filter((o) => !atteints.includes(o) && echoue(o)), true);
 }
 
 /** Relit les contrats ouverts au groupe à chaque lieu de la carte où un contrat peut s'ouvrir (`lieuxDesContrats`,
