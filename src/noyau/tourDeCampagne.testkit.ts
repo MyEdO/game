@@ -81,12 +81,12 @@ export const enVilleSur = (c: WorldMap, ids?: readonly string[]): WorldMap => {
   return { ...c, regions: [{ id: CITE, label: 'Cité', milieux: ['ville' as never], provenanceDesMilieux: { maison: 'cité de la fixture' } }], places: c.places.map(dedans), routes: c.routes.map(dedans) };
 };
 
-/** Joue les ops du monde `ops` par un Flow de la scène courante. */
 /** Les faits du tour au journal de la partie. */
 export const faitsDuTour = (o: { partie: Partie }): FaitDuTour[] => o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
 /** Le siège de l'hôte (`net.mySeat`) donne l'ordre `ordre` à la compagnie `id`. */
 export const ordonnerAuSiege = (o: { partie: Partie }, id: string, ordre: OrdreDeCampagne) =>
   o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never);
+/** Joue les ops du monde `ops` par un Flow de la scène courante. */
 export const jouerLesOps = (o: { partie: Partie }, ...ops: GameOp[]) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });
 
 /** Crée la compagnie `label` (pilotée sous les conquérants si `pilotee`), y recrute `membre`, la pose à `lieu` et la
