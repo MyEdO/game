@@ -6,7 +6,7 @@
  * (`src/noyau/carriers.ts`). Cogue : `src/data/vehicles.json`,
  * `src/data/naval-traits.json` (MDG 12), Moral MDG 14 l.133-143 ; mule : `src/data/creatures.json` (EDOC 07), traits LDB
  * 23 ; charrette : `src/data/vehicles.json` (LDB 70). Abréviations du profil : bête `docs/raw/4e/combat.md:2707` ;
- * navire, Mer de Griffe 06 l.226 (M, Man, E, B) ; véhicule, EDOC 07 l.232 (Enc).
+ * navire, Mer de Griffe 06 l.226 (M, Man, E, B) ; véhicule, EDOC 07 l.233 (Enc).
  */
 import { combattants, groupe } from './compagnie.ts';
 import type { BlocDuDossier, Dossier, Ecran } from './maquette.ts';
