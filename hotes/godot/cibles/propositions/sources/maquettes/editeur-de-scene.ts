@@ -42,7 +42,7 @@ const TERRAINS = [
  *  le presse-papier, les zones propres à l'état (`zones`), l'esquisse sous le plan (`decor`) ; au plan, le nord et la
  *  taille de la scène. */
 const SCENE = (nom: string, volet: string, outil: string, zones: Partial<ZonesDeLEditeur>, decor: EtatDEdition['decor']): EtatDEdition => ({
-  nom, gabarit: 'edition', decor,
+  nom, gabarit: 'edition', kit: 'edition', decor,
   zones: {
     ...CADRE('scene', 'La Diligence'),
     'editeur.scenes': [
@@ -73,7 +73,7 @@ const SCENE = (nom: string, volet: string, outil: string, zones: Partial<ZonesDe
     ],
     ...zones,
   },
-  plan: { volet, nord: 0, taille: '32 × 38 cases · 22 entités' },
+  tenue: { plan: { volet, nord: 0, taille: '32 × 38 cases · 22 entités' } },
 });
 
 export default {

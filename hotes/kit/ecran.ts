@@ -141,6 +141,12 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   ...Object.fromEntries(Array.from({ length: 15 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * (k % 5), 24 + 76 * Math.floor(k / 5), 90, 72] as Rect])),
   /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
   'ordre/actif': [0, 458, 134, 158],
+  /* le bandeau du groupe (`bandeauDuGroupe`, `bandeau.ts`) : quatre cases égales */
+  ...Object.fromEntries(Array.from({ length: 4 }, (_, k) => [`socle/case-${k + 1}`, [235.5 * k, 0, 235.5, 134] as Rect])),
+  /* l'identité d'une possession (`dossier`, `dossier.ts`) : sa tête, ses mesures, ses compteurs ; les cinq onglets de
+     ses sections, une section absente laissant le sien vide */
+  'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
+  ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
 };
 
 /** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */

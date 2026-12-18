@@ -67,7 +67,7 @@
 #main .fond{display:flex;align-items:center;gap:12px;padding:8px 14px}
 #main .nom-propre{white-space:nowrap}
 #main .rubrique{display:block;font-size:12px;line-height:15px;color:var(--creme-2)}
-.heros .joue{display:flex;align-items:center;gap:6px;margin-top:9px}
+.case-du-heros .joue{display:flex;align-items:center;gap:6px;margin-top:9px}
 #page .note.refus{display:flex;align-items:center;gap:8px}
 /* les parts de l'achat, sous le compte */
 #page .qui-paie{padding-top:5px;border-top:1px solid rgba(60,40,20,.42);color:#2a1d12}

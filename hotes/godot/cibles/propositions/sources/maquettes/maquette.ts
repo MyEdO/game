@@ -6,17 +6,29 @@
  * capture.
  */
 import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
-import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
-import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
-import type { ZonesDeLaCreation, ZonesDeLaFenetre, ZonesDeLaFiche } from './elements.ts';
+import type { monterLeGabarit } from '../../../../../kit/gabarits.ts';
+import type { GabaritDuKit, ZonesDuKit } from './elements.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | Carnet | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
+
+/** Un état que le kit monte (`Kit.monterLeGabarit`, `poserAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
+ *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
+ *  `pressee`, l'`avis` que l'hôte dit, le `plan` d'une édition) ; `survol`, l'id de l'élément survolé, dont la raison de
+ *  refus ou le détail se lit en bulle ouverte. */
+export interface EtatDuKit<N extends GabaritDuKit, G extends string = N> {
+  nom: string;
+  gabarit: G;
+  kit: N;
+  zones: ZonesDuKit<N>;
+  tenue?: Parameters<typeof monterLeGabarit<N>>[3];
+  survol?: string;
+}
 
 /* ───────── le combat ───────── */
 
@@ -42,7 +54,7 @@ export type EntreeDuJournal = string | { round: number; commence?: true };
 
 /** Le chrome du combat sous une fenêtre ou un tour, en zones de l'hôte (`CHROME`, `hotes/kit/tour.ts`) : le round et le
  *  tour, l'ordre du tour, le journal, la fin du tour. */
-export type ChromeDuCombat = Pick<ZonesDeLaFenetre, 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes' | 'combat.offres'>;
+export type ChromeDuCombat = Pick<ZonesDuKit<'fenetreDeCombat'>, 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes' | 'combat.offres'>;
 
 /** La cour du combat (`../combat/cour.js`), à l'état qu'elle dessine, et ce que la suite du combat y marque : la cible
  *  passée au Tireur gobelin, sa case cernée, le Dôme sur lui ; `videe`, sans ses adversaires ni le voile de fin. */
@@ -255,7 +267,7 @@ export interface EtatDeLaFenetre {
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
   combat: ChromeDuCombat | null;
-  zones: ZonesDeLaFenetre;
+  zones: ZonesDuKit<'fenetreDeCombat'>;
   survol?: string;
   pressee?: string;
 }
@@ -270,32 +282,21 @@ export interface TourDeCombat {
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
   combat: ChromeDuCombat;
-  zones: Partial<ZonesDeLaFenetre>;
+  zones: Partial<ZonesDuKit<'fenetreDeCombat'>>;
   pressee?: string;
   survol?: string;
-  fiche?: ZonesDeLaFiche;
+  fiche?: ZonesDuKit<'fiche'>;
 }
 
-/** L'issue d'un combat, sur la cour : les zones du récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`),
- *  que le kit monte (`GABARITS.recit`, `hotes/kit/gabarits.ts`). */
-export interface IssueDuCombat {
-  nom: string;
-  gabarit: 'recit';
-  cour: Cour;
-  zones: ZonesDuRecit;
-}
+/** L'issue d'un combat, sur la cour : le récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`), monté par
+ *  le kit (`GABARITS.recit`). */
+export type IssueDuCombat = EtatDuKit<'recit'> & { cour: Cour };
 
 /** L'éditeur de campagne, sur son plan de travail : les zones de l'éditeur que l'hôte projette (`zonesDeLEditeur`,
- *  `src/hote/editeur.ts`), les repères du plan (`PlanDEdition`), que le kit monte (`GABARITS.edition`,
- *  `hotes/kit/gabarits.ts`) ; `decor`, ce que montre l'esquisse de la scène sous le plan : la porte choisie, le
- *  personnage choisi, le côté du pinceau sous le pointeur. */
-export interface EtatDEdition {
-  nom: string;
-  gabarit: 'edition';
-  zones: ZonesDeLEditeur;
-  plan: PlanDEdition;
-  decor?: { porte?: boolean; personnage?: string; pinceau?: number };
-}
+ *  `src/hote/editeur.ts`), sa carte (`editeur.carte`) que la maquette dessine sous le plan, et les repères du plan à sa
+ *  tenue (`PlanDEdition`), montés par le kit (`GABARITS.edition`) ; `decor`, ce que montre l'esquisse de la scène sous
+ *  le plan : la porte choisie, le personnage choisi, le côté du pinceau sous le pointeur. */
+export type EtatDEdition = EtatDuKit<'edition'> & { zones: Pick<ZonesDeLEditeur, 'editeur.carte'>; decor?: { porte?: boolean; personnage?: string; pinceau?: number } };
 
 /* ───────── les lieux et la route ───────── */
 
@@ -975,50 +976,6 @@ export interface MainAilleurs {
   joueurs: Record<string, Joueur>;
 }
 
-/* ───────── les dossiers ───────── */
-
-/** Un bloc d'une section du dossier. */
-export type BlocDuDossier =
-  /** Les traits de la possession : leur id (leur pictogramme), leur nom, leur règle. */
-  | { bloc: 'traits'; traits: { id: string; nom: string; texte: string }[] }
-  /** Les réserves du navire : son eau douce en litres, ses vivres en rations, ses Salissures, ses avaries. */
-  | { bloc: 'reserves'; eau: number; vivres: number; salissures: number; avaries: number }
-  /** Le texte du livre. */
-  | { bloc: 'livre'; texte: string }
-  /** La cale : son Encombrement porté sur sa capacité. */
-  | { bloc: 'cale'; porte: number; capacite: number }
-  /** Les lots en cale : leur nom, leur Encombrement ; `choisi`. */
-  | { bloc: 'lots'; lots: { nom: string; enc: number; choisi?: true }[] }
-  /** Déplacer le lot choisi : vers quels porteurs (leur buste, leur maître, leur charge), combien, sur ce que le lot
-   *  compte. */
-  | { bloc: 'deplacer'; lot: string; vers: { genre: string; nom: string; de: string; porte: number; charge: number; choisi?: true }[]; quantite: { valeur: number; sur: number; place: number } }
-  /** Les possessions à bord : leur buste, leur nom, ce qu'elles sont et leur maître, leur Encombrement ; la place prise. */
-  | { bloc: 'aBord'; porte: number; capacite: number; possessions: { genre: string; nom: string; modele: string; de: string; enc: number }[] }
-  /** Où se trouve la possession, les gestes qui la déplacent. */
-  | { bloc: 'lieu'; ou: string; gestes: Geste[] }
-  /** Embarquer sur un navire du groupe qui a la place : les navires (leur nom, leur modèle, la place prise sur leur
-   *  capacité), ce qui embarque et son Encombrement. */
-  | { bloc: 'embarquer'; navires: { nom: string; modele: string; porte: number; capacite: number; choisi?: true }[]; charge: number }
-  /** L'abandon demandé, à confirmer. */
-  | { bloc: 'abandon'; nom: string };
-
-/** Le dossier d'une possession, au gabarit de la fiche : son buste, son nom (en saisie quand on le renomme), son modèle, sa
- *  nature et son maître, sa longueur, son prix ; ses mesures (sur leur maximum, ou sur cent), ses compteurs, son profil,
- *  ses sections et celle qui est ouverte, ses blocs ; les combattants qui le possèdent ; le groupe. */
-export interface Dossier {
-  nom: string;
-  gabarit: 'fiche';
-  possession: { genre: 'navire' | 'mule' | 'charrette'; nom: string; saisie?: true; modele: string; nature: string; de?: string; longueur?: number; prix: Sous };
-  mesures: { nom: string; valeur: number; sur?: number; teinte: 'cire' | 'or' }[];
-  compteurs: { nom: string; valeur: number }[];
-  profil: { titre: string; caracs: { ab: string; nom: string; valeur: number | null; signe?: true; unite?: string }[] };
-  sections: string[];
-  ouverte: string;
-  blocs: BlocDuDossier[];
-  combattants: Record<string, Combattant>;
-  groupe: HerosDuGroupe[];
-}
-
 /* ───────── l'exploration et le récit ───────── */
 
 /** Le regard tenu sur la scène (`REGARDS`, `src/noyau/monde/aretes.ts`) : isométrique, du dessus, par les yeux du meneur. */
@@ -1167,31 +1124,6 @@ export interface Option {
   choisie?: true;
   refus?: string;
   survol?: true;
-}
-
-/** La fiche du héros : les zones de la fiche que le kit monte (`GABARITS.fiche`, `hotes/kit/fiche.ts`), la section
- *  `pressee` ouverte ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le groupe. */
-export interface FicheDuHeros {
-  nom: string;
-  gabarit: 'fiche';
-  kit: 'fiche';
-  zones: ZonesDeLaFiche;
-  pressee: string;
-  survol?: string;
-  groupe: HerosDuGroupe[];
-}
-
-/** La création d'un héros au kit : les zones de la création qu'il monte (`GABARITS.parcours`, `hotes/kit/creation.ts`),
- *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ;
- *  `avis`, le refus que l'hôte dit. */
-export interface CreationDuHeros {
-  nom: string;
-  gabarit: 'fiche';
-  kit: 'parcours';
-  zones: ZonesDeLaCreation;
-  pressee: string;
-  survol?: string;
-  avis?: string;
 }
 
 /** L'identité du héros qui progresse : son buste, son nom, son espèce, son niveau, sa Classe et son rang ; ses PX et ce

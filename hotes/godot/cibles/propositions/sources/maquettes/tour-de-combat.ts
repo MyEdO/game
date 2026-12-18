@@ -24,7 +24,7 @@ import {
   valeurDuChoix,
   valider,
 } from './dome.ts';
-import { bouton, entite, jauge, jet, ligne, portrait, puce, zonesDeLaFenetre, type ZonesDeLaFenetre } from './elements.ts';
+import { bouton, entite, jauge, jet, ligne, portrait, puce, zonesDeLaFenetre, type ZonesDuKit } from './elements.ts';
 import { BERTA_AU_TOUR, PROFIL_D_ILYANWE } from './fiche-du-heros.ts';
 import type { Bouton, Choix, Entite, Ligne } from '../../../../../../src/hote/elements.ts';
 import type { ChromeDuCombat, Combattant, Ecran } from './maquette.ts';
@@ -52,13 +52,13 @@ const LISTE_DES_SORTS = offreParCandidat('incantation', 'Sort', 'gestes', 'Lance
   .map((n) => ({ ...bouton(`incantation/${n}`, n, { suite: [] }, n === 'Fléchette'), ...(n === 'Fléchette' ? { page: FLECHETTE } : {}) })));
 
 /** La barre d'Ilyanwe : son actif, ses emplacements rapides (`arme`, l'emplacement armé), ses offres ; `armee`, l'Attaque armée. */
-const barreDIlyanwe = ({ armee = false, arme = null as number | null } = {}): Partial<ZonesDeLaFenetre> => ({
+const barreDIlyanwe = ({ armee = false, arme = null as number | null } = {}): Partial<ZonesDuKit<'fenetreDeCombat'>> => ({
   'combat.actif': [actifDuTour('ilyanwe', 'Bâton de combat', { pas: [4, 4] })],
   'combat.rapides': rapides(SORTS, arme),
   'combat.offres': offres([...action({ armee }), LISTE_DES_SORTS, offre('focalisation', 'Focaliser', 'gestes'), offre('avantage', 'Compétence', 'gestes'), offre('depot', 'Poser au sol', 'gestes'), offre('panoplie', 'Armes', 'gestes'), ...OUTILS]),
 });
 /** La barre de Berta, ses combattants `qui`, son arme, ses pas, ses offres, ses emplacements tous libres. */
-const barreDeBerta = (arme: string, pas: number, boutons: (Bouton | Choix)[], qui: Record<string, Combattant> = COMBATTANTS): Partial<ZonesDeLaFenetre> => ({
+const barreDeBerta = (arme: string, pas: number, boutons: (Bouton | Choix)[], qui: Record<string, Combattant> = COMBATTANTS): Partial<ZonesDuKit<'fenetreDeCombat'>> => ({
   'combat.actif': [actifDuTour('berta', arme, { pas: [pas, pas], determination: RESERVES.berta.determination, qui })],
   'combat.rapides': rapides(Array(6).fill(null), null),
   'combat.offres': offres([...boutons, ...OUTILS]),

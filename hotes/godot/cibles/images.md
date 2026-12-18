@@ -143,7 +143,8 @@ recherche active, une table et son dé : liste complète des écrans au commenta
 ## Voyage (2026-11-17)
 
 Suite de `ecrites/voyage.md` (et de `ecrites/lieu.md` pour l'arrivée) ; la carte du monde reste celle de
-`exploration-et-recit`. Le combat naval et le dossier du navire prolongent l'écran de combat. Ce qui se joue vient
+`exploration-et-recit`. Le combat naval prolonge l'écran de combat ; le dossier du navire, celui de la fiche du héros
+(le dossier du kit, `hotes/kit/dossier.ts`). Ce qui se joue vient
 des livres : LDB 51 l.191-221, MSRC 7, MDG 12 à 15.
 
 | État | Intention | Choix à valider |

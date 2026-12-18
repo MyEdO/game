@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
@@ -31,6 +34,13 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { menerLaCreation } from './creation.testkit';
 import { dessinerLesZones } from './elements';
 import { monterLaGestion } from './pageDeGestion';
+import { dessinsDeLaPage } from './page';
+import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
+import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
+import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-voyage-maritime';
+import { zonesDeLEcran } from '../../src/hote/ecran';
+import { projeter } from '../../src/hote/projection';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -43,6 +53,29 @@ const DESSINS: DessinsDeLHote = {
 };
 
 const LIEU = lieuDeTest('bourg');
+
+/** La racine du dépôt, d'où se lisent les feuilles du kit. */
+const RACINE = join(dirname(fileURLToPath(import.meta.url)), '../..');
+
+/** La feuille `chemin` et, à la place de chacun de ses `@import`, la feuille qu'il importe, comme la page la lit. */
+const feuilleAvecSesImports = (chemin: string): string => readFileSync(chemin, 'utf8')
+  .replace(/@import url\(([^)]+)\);/g, (_, url: string) => feuilleAvecSesImports(join(dirname(chemin), url)));
+
+/** La page de gestion montée sur une partie du voyage maritime dont le premier héros possède une bête : `vue(objet)`,
+ *  la vue de sa fiche que l'hôte pose (`zonesDeLEcran`), ouverte sur `objet` ; `dossier`, l'objet du dossier de la bête. */
+function gestionDUnBien() {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));
+  const porteur = getState().party[0].id;
+  const uid = actions.ajouterLaPossession({ ownerId: porteur, location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'bete', ref: { id: 'chien' }, label: 'Pistache' });
+  const vue = (objet?: string) => {
+    const s = getState();
+    const zones = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur, ...(objet ? { objet } : {}) } }, null, []);
+    return { type: 'panneau' as const, refus: null, zones };
+  };
+  const racine = document.createElement('div');
+  return { racine, vue, dossier: `bien/${uid}`, ...monterLaGestion(racine, DESSINS, () => {}) };
+}
 
 /** La partie au bourg : un héros riche (une besace, une dague, une cape) près du colporteur (`sceneDuColporteur`),
  *  l'auberge du lieu, l'écran du lieu ouvert ; `etat` complète l'état de départ, `conditions` les États du héros. */
@@ -192,8 +225,9 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     };
     e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === id && j.fiche.objet === undefined)[0]);
     expect(e.panneau()).toEqual({ fiche: { porteur: id } });
-    const auSocle = [...e.racine.querySelectorAll<HTMLElement>(`[data-entite][data-id="heros/${id}"] [data-jeu]`)].map((x) => JSON.parse(x.dataset.jeu!));
-    expect(auSocle, 'au socle, sa carte n\'a qu\'un geste : celui de sa fiche').toEqual([{ fiche: null }]);
+    const caseDuHeros = e.racine.querySelector<HTMLElement>(`#bandeau [data-id="heros/${id}"]`)!;
+    const auBandeau = [caseDuHeros, ...caseDuHeros.querySelectorAll<HTMLElement>('[data-jeu]')].filter((x) => x.dataset.jeu).map((x) => JSON.parse(x.dataset.jeu!));
+    expect([auBandeau, caseDuHeros.getAttribute('aria-pressed')], 'au bandeau, sa case n\'a qu\'un geste, celui de sa fiche, pressé').toEqual([[{ fiche: null }], 'true']);
     e.presser('section/possessions');
     const portee = choisir('porter');
     const avant = objet(portee).equipped;
@@ -305,6 +339,48 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(racine.querySelector('[data-piece="coins"] > .coin-de-partie #menu-de-partie [data-id="sauvegardes"]'), 'le menu de la partie au coin de l’écran').not.toBeNull();
     afficher({ type: 'panneau', refus: null, zones });
     expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
+  });
+
+  it('la page de gestion tient à part la section ouverte de la fiche et ce que le dossier d’un bien tient pressé : « Renommer » pressé au dossier, la fiche rouvre la section quittée (#7160)', () => {
+    const { racine, afficher, vue, dossier } = gestionDUnBien();
+    const ouverte = () => racine.querySelector('[data-piece="sections-du-heros"] .onglets .ruban')?.textContent?.trim();
+    afficher(vue());
+    racine.querySelector<HTMLElement>('[data-piece="sections-du-heros"] [data-a="onglet"][data-k="section/possessions"]')!.click();
+    const quittee = ouverte();
+    afficher(vue(dossier));
+    racine.querySelector<HTMLElement>('[data-zone="fiche.objet"] .renommer [data-a="presse"]')!.click();
+    const enSaisie = racine.querySelector('#identite .nom-propre form[data-verbe]') !== null;
+    afficher(vue());
+    expect([quittee, enSaisie, ouverte()]).toEqual(['Possessions', true, 'Possessions']);
+    afficher(vue(dossier));
+    expect(racine.querySelector('#identite .nom-propre form[data-verbe]'), 'le dossier rouvert ne tient plus rien pressé').toBeNull();
+  });
+
+  it('le dossier d’un bien de la page de gestion prend aux feuilles du kit, que toute page lit, sa tête, ses compteurs, son profil en douze colonnes et sa niche (#7160)', () => {
+    const { racine, afficher, vue, dossier } = gestionDUnBien();
+    const style = document.createElement('style');
+    style.textContent = feuilleAvecSesImports(join(RACINE, 'hotes/kit/kit.css'));
+    document.head.append(style);
+    document.body.append(racine);
+    afficher(vue(dossier));
+    const calcule = (selecteur: string) => getComputedStyle(racine.querySelector(selecteur)!);
+    expect([calcule('#bande > .fond').gridTemplateColumns, calcule('#identite .tete').display, calcule('#identite .reserves').display, calcule('#figure .niche').width])
+      .toEqual(['repeat(12, minmax(0px, 1fr))', 'flex', 'grid', '100%']);
+    style.remove();
+    racine.remove();
+  });
+
+  it('le bandeau de la page de gestion, au dessin de la page (`dessinsDeLaPage`), allume la case ET le portrait du héros dont la fiche est ouverte, comme la maquette (#7160)', () => {
+    const { getState, setState } = ouvrirLeBanc();
+    lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));
+    const porteur = getState().party[0].id;
+    const s = getState();
+    const zones = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur } }, null, []);
+    const racine = document.createElement('div');
+    monterLaGestion(racine, dessinsDeLaPage(() => getState()), () => {}).afficher({ type: 'panneau', refus: null, zones });
+    const releve = [...racine.querySelectorAll<HTMLElement>('#bandeau .case-du-heros')]
+      .map((c) => [c.dataset.id, c.classList.contains('choisi'), c.querySelector('.portrait.choisi') !== null]);
+    expect(releve.filter(([, choisi, portrait]) => choisi || portrait)).toEqual([[`heros/${porteur}`, true, true]]);
   });
 
   it('un appel qui demande un héros (`heros_a_creer`), le groupe plein : aucune création ne se montre, le refus d’ouvrir dit au bouton « Nouveau héros » (#6048)', () => {
