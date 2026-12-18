@@ -302,7 +302,7 @@ const releve = ([largeur, hauteur, ILLUSTRATIONS]) => {
 const styles = () => {
   const propre = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()
   const nomDe = (x) => x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.classList.length ? '.' + [...x.classList].join('.') : '')
-  const chemin = (e) => { const c = []; for (let x = e; x && x.id !== 'ui' && c.length < 5; x = x.parentElement) c.unshift(nomDe(x)); return c.join(' > ') }
+  const chemin = (e) => { const c = []; for (let x = e; x && !x.matches('#ui') && c.length < 5; x = x.parentElement) c.unshift(nomDe(x)); return c.join(' > ') }
   const fondDe = (e) => { const m = e.closest('.parchemin, .bois, .laiton, .plaque, .signet, .ruban'); return !m ? 'scène' : ['ruban', 'plaque', 'signet', 'parchemin', 'bois'].find((f) => m.matches('.' + f)) ?? 'laiton' }
   return [...document.querySelectorAll('#ui *')].flatMap((e) => {
     const t = propre(e)
