@@ -47,7 +47,7 @@ describe('destructeur du détenteur', () => {
     const config = fileURLToPath(new URL('../../scripts/test/fixtures/detenteur-afterall.config.ts', import.meta.url));
     const dossier = mkdtempSync(join(tmpdir(), 'detenteur-afterall-'));
     const fichier = join(dossier, 'rapport.json');
-    const env: NodeJS.ProcessEnv = { ...process.env, WFRP_DETENTEUR_AFTERALL_RAPPORT: fichier };
+    const env: NodeJS.ProcessEnv = { ...process.env, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536', WFRP_DETENTEUR_AFTERALL_RAPPORT: fichier };
     delete env[VARIABLE_PARTIE];
     try {
       const execution = await spawnBorne({
