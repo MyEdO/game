@@ -4,7 +4,7 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; l’annonce de l’Ambition Find a map au tableau de la tour d’Eriksson, MyEdO/game#7021",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; l’annonce de l’Ambition Find a map au tableau de la tour d’Eriksson, MyEdO/game#7021 ; les compagnies de départ de chaque faction de Défricheurs au plafond de sa levée, MyEdO/game#7007",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -1620,6 +1620,34 @@
        "id": "defricheurs-du-cap"
       },
       "ambitionId": "trouver-une-carte"
+     },
+     {
+      "label": "Défricheurs du Cap",
+      "profil": "compagnie-de-defricheurs",
+      "faction": {
+       "id": "defricheurs-du-cap"
+      }
+     },
+     {
+      "label": "Défricheurs du Cap",
+      "profil": "compagnie-de-defricheurs",
+      "faction": {
+       "id": "defricheurs-du-cap"
+      }
+     },
+     {
+      "label": "Défricheurs de la Baie",
+      "profil": "compagnie-de-defricheurs",
+      "faction": {
+       "id": "defricheurs-de-la-baie"
+      }
+     },
+     {
+      "label": "Défricheurs de la Baie",
+      "profil": "compagnie-de-defricheurs",
+      "faction": {
+       "id": "defricheurs-de-la-baie"
+      }
      },
      {
       "label": "Défricheurs de la Baie",

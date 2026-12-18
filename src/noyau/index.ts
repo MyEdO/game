@@ -733,7 +733,7 @@ export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } fr
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { escaleEnVue } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
-export { echoppesDuLieu } from './lieuFlow';
+export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { refusDuMarche } from './landMarketFlow';
