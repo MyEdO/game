@@ -11,10 +11,12 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAQUETTES_VALIDEES, ecartsAuxValidees, empreinte } from '../../../planches.mjs'
+import { MAQUETTES_VALIDEES, ecartsAuxValidees, empreinte } from '../../hotes/godot/planches.mjs'
 
 const ICI = fileURLToPath(new URL('.', import.meta.url))
-const DEFAUT = fileURLToPath(new URL('../../../../../dist/maquettes-passe', import.meta.url))
+/** Les planches du kit des maquettes (`kit/planche-*.html`). */
+const KIT = fileURLToPath(new URL('../../hotes/godot/cibles/propositions/sources/kit/', import.meta.url))
+const DEFAUT = fileURLToPath(new URL('../../dist/maquettes-passe', import.meta.url))
 
 const dossier = resolve(process.argv[2] ?? DEFAUT)
 if (dossier === DEFAUT) rmSync(dossier, { recursive: true, force: true })
@@ -37,10 +39,10 @@ for (const ecran of ecrans) {
   if (r.status !== 0) rouges.push(`${ecran} (code ${r.status ?? r.signal})`)
 }
 /** Les planches du kit, rendues en page : une planche rouge rend la passe rouge. */
-const planches = readdirSync(join(ICI, 'kit')).filter((f) => /^planche-.*\.html$/.test(f)).sort()
+const planches = readdirSync(KIT).filter((f) => /^planche-.*\.html$/.test(f)).sort()
 for (const f of planches) {
   const nom = f.slice(0, -'.html'.length)
-  const r = spawnSync(process.execPath, [...process.execArgv, join(ICI, 'rendre.mjs'), join(ICI, 'kit', f), join(dossier, 'png', 'kit', `${nom}.png`)], { encoding: 'utf8', timeout: 200_000 })
+  const r = spawnSync(process.execPath, [...process.execArgv, join(ICI, 'rendre.mjs'), join(KIT, f), join(dossier, 'png', 'kit', `${nom}.png`)], { encoding: 'utf8', timeout: 200_000 })
   writeFileSync(join(dossier, 'log', `kit-${nom}.log`), `${r.stdout ?? ''}${r.stderr ?? ''}`)
   if (r.status !== 0) rouges.push(`kit/${nom} (code ${r.status ?? r.signal})`)
 }

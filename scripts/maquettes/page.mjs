@@ -1,5 +1,5 @@
 // LA PAGE DE JUGEMENT DES MAQUETTES (#4585) : `kit-et-dispositions.html` et ses données, tirées d'une passe
-// (`sources/passe.mjs`) et des comptes rendus `../*.md`, sous `<sortie>` (`dist/maquettes-page` par défaut, vidé avant) :
+// (`passe.mjs`) et des comptes rendus `../*.md`, sous `<sortie>` (`dist/maquettes-page` par défaut, vidé avant) :
 //   - `donnees.json` : les familles (un compte rendu chacune, et `dispositions.md`, transverse), les écrans et leurs
 //     états (le journal de chaque écran de la passe), les « À valider » rattachés aux états de leur section, les
 //     gabarits des états (l'écran `<écran>.ts` de `ecransDesMaquettes`), la table `CADRES` du kit (`hotes/kit/ecran.ts`), les planches du kit ;

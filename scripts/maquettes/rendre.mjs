@@ -43,13 +43,15 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { ecransDesMaquettes } from '../../../../../scripts/guards/lib/ecransDesMaquettes.mjs'
-import { lancerLeNavigateurEpingle } from '../../../../../scripts/recette/navigateur.mjs'
-import { construireLePaquetDuKit } from '../../../../../scripts/web/construire-une-page.mjs'
+import { ecransDesMaquettes } from '../guards/lib/ecransDesMaquettes.mjs'
+import { lancerLeNavigateurEpingle } from '../recette/navigateur.mjs'
+import { construireLePaquetDuKit } from '../web/construire-une-page.mjs'
 import { classe } from './contenus.mjs'
 
+/** Le dossier des sources du rendu des maquettes (`rendu.html`, le paquet du kit, les polices). */
+const SOURCES = new URL('../../hotes/godot/cibles/propositions/sources/', import.meta.url)
 /** La vue `bureau` des vues de la recette, la vue de référence de la recette et des étalons. */
-const BUREAU = JSON.parse(readFileSync(new URL('../../../../../scripts/recette/vues-recette.json', import.meta.url), 'utf8')).find((v) => v.nom === 'bureau')
+const BUREAU = JSON.parse(readFileSync(new URL('../recette/vues-recette.json', import.meta.url), 'utf8')).find((v) => v.nom === 'bureau')
 /** Les formats physiques d'une maquette : sa fenêtre et son facteur d'appareil ; `bureau` à l'échelle 1. */
 const FORMATS = {
   '16:9': { largeur: 1280, hauteur: 720, facteur: 1.5 },
@@ -334,14 +336,14 @@ if (!format) throw new Error(`rendre.mjs <écran> <sortie.png> --format ${Object
 const etat = option('--etat')
 const etats = page ? null : await chargerLEcran(cible, etat)
 if (!page) {
-  const rendu = new URL('./rendu.html', import.meta.url)
+  const rendu = new URL('rendu.html', SOURCES)
   const [, paquet] = /<script src="([^"]+)"/.exec(readFileSync(rendu, 'utf8'))
-  await construireLePaquetDuKit(fileURLToPath(new URL('./paquet-du-kit.ts', import.meta.url)), fileURLToPath(new URL(paquet, rendu)))
+  await construireLePaquetDuKit(fileURLToPath(new URL('paquet-du-kit.ts', SOURCES)), fileURLToPath(new URL(paquet, rendu)))
 }
 /** Le navigateur épinglé des planches (`lancerLeNavigateurEpingle`), qui montre les barres de défilement comme le jeu. */
 const b = await lancerLeNavigateurEpingle({
   args: ['--allow-file-access-from-files'], ignoreDefaultArgs: ['--hide-scrollbars'],
-  env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) },
+  env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('polices.conf', SOURCES)) },
 })
 /** Le dossier du relevé `contenu` (`RELEVE_CONTENUS`), un fichier par état, que `contenus.mjs` agrège. */
 const CONTENUS = process.env.RELEVE_CONTENUS
@@ -367,7 +369,7 @@ async function capturer(maquette, sortie) {
   p.on('pageerror', (e) => erreurs.push(String(e)))
   p.on('requestfailed', (r) => erreurs.push('requete ' + r.url()))
   if (maquette) await p.addInitScript((m) => { globalThis.MAQUETTE = m }, { etat: maquette })
-  await p.goto('file://' + (page ? cible : fileURLToPath(new URL('./rendu.html', import.meta.url))))
+  await p.goto('file://' + (page ? cible : fileURLToPath(new URL('rendu.html', SOURCES))))
   const rendu = page ? null : await p.waitForFunction(() => globalThis.RAPPORT_DU_RENDU, null, { timeout: 30000 }).then((h) => h.jsonValue())
   await p.evaluate(() => document.fonts.ready)
   await p.waitForTimeout(400)

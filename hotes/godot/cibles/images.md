@@ -1,6 +1,6 @@
 # Images cibles et propositions de maquettes (#3935)
 
-États d'intention des écrans sans maquette validée, chacun rendu de sa source par `propositions/sources/rendre.mjs` (aucune image figée sous `propositions/`), le compte rendu détaillé de chaque famille dans `propositions/<famille>.md` (vue
+États d'intention des écrans sans maquette validée, chacun rendu de sa source par `scripts/maquettes/rendre.mjs` (aucune image figée sous `propositions/`), le compte rendu détaillé de chaque famille dans `propositions/<famille>.md` (vue
 `bureau`). Une proposition n'est pas une cible : elle le devient quand l'utilisateur la valide, son image entre alors
 dans `maquettes/` et `maquettes.json`. Les choix qu'aucune cible écrite ne tranchait sont listés avec l'état.
 Dessinées depuis les cibles écrites (`ecrites/`) et les images de `maquettes/`, jamais depuis un écran existant
@@ -255,7 +255,7 @@ Chaque état est une donnée de son écran `propositions/sources/maquettes/<écr
 `projets/<projet>/cibles/maquettes/<écran>.ts` pour un écran propre à un projet (`ecransDesMaquettes`), dessinée par `sources/rendu.html`
 avec les feuilles et scripts de sa famille sous `propositions/sources/<famille>/`, polices communes, celles du
 kit commun `hotes/kit/polices/` (OFL). Une image se rend depuis sa source, jamais à la main ni figée au dépôt :
-`node propositions/sources/rendre.mjs <écran> <sortie.png> --format <format> [--etat <état>]` (toute la passe :
+`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format <format> [--etat <état>]` (toute la passe :
 `npm run godot:maquettes`), sous Playwright, dépendance de
 développement du dépôt, dans le Chromium épinglé des planches (`EPINGLE`, `lancerLeNavigateurEpingle` de `scripts/recette/navigateur.mjs`),
 que pose `npx playwright install chromium` (vue du format choisi, `FORMATS` de `rendre.mjs`, rapport des pièces qui débordent ou se chevauchent). Rien ne se copie d'une famille à l'autre : `rendu.js` charge le socle

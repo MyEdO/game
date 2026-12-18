@@ -3,7 +3,7 @@
 Compte rendu des écrans dessinés à la suite des images proposées `creation-carriere` et `fiche-du-heros`
 (`../maquettes/`), depuis la cible écrite `../ecrites/heros.md`. Sources au dépôt : quatre écrans de
 `sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
-`sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node sources/rendre.mjs <écran> <sortie.png>
+`sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) :
 - `creation` : un écran à étapes, un état par étape et par variante (`creation-race`, `creation-race-tiree`,
   `creation-race-choisie`, `creation-race-premier-heros`, `creation-variante`, `creation-carriere`,

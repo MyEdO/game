@@ -1,6 +1,6 @@
 // LE PIXEL CONSTANT DES MAQUETTES (#4585, règle 7 de `docs/plans/2026-11-21-maquettes-en-donnees.md`) : chaque état de
 // chaque écran (`rendre.mjs --ecrans`, ou les seuls écrans `--ecran`) rendu par
-// `hotes/godot/cibles/propositions/sources/rendre.mjs` dans chacun de ses formats (`FORMATS`, `rendre.mjs --formats`),
+// `rendre.mjs` dans chacun de ses formats (`FORMATS`, `rendre.mjs --formats`),
 // sous le navigateur épinglé, en `<dossier>/<format>/<écran>-<état>.png`, avec le relevé de chaque état (la ligne JSON de
 // `rendre.mjs`) en `<dossier>/<format>/releves.json` et, en 16:9, le style calculé de chaque texte (`RELEVE_STYLES`) en
 // `<dossier>/styles/<écran>--<état>.json`. `--reference` pose la référence d'une tête, avec sa tête (`tete.json` : le
@@ -41,9 +41,10 @@ const LIGNES_AU_RAPPORT = 15
 
 /** Les sources du rendu des maquettes et les écrans du commun ; ceux des projets, `ecransDesMaquettes`. */
 const SOURCES = fileURLToPath(new URL('../../hotes/godot/cibles/propositions/sources/', import.meta.url))
+const ICI = fileURLToPath(new URL('.', import.meta.url))
 /** Ce que `rendre.mjs` liste : ses écrans (`--ecrans`) ou ses formats (`--formats`), un par ligne. */
 const lister = (quoi) => {
-  const r = spawnSync(process.execPath, [join(SOURCES, 'rendre.mjs'), quoi], { encoding: 'utf8' })
+  const r = spawnSync(process.execPath, [join(ICI, 'rendre.mjs'), quoi], { encoding: 'utf8' })
   if (r.status !== 0) throw new Error(`rendre.mjs ${quoi} : code ${r.status}\n${r.stderr}`)
   return r.stdout.split('\n').filter(Boolean)
 }
@@ -58,7 +59,7 @@ async function rendreTout(dossier, ecrans, formats) {
   const releves = tableTotale(formats, () => ({}))
   const rendu = (ecran, format) => () => new Promise((fini) => {
     const env = format === FORMAT_DU_STYLE ? { ...process.env, RELEVE_STYLES: join(dossier, 'styles') } : process.env
-    const p = spawn(process.execPath, [join(SOURCES, 'rendre.mjs'), ecran, join(dossier, dossierDu(format), `${ecran}.png`), '--format', format], { stdio: ['ignore', 'pipe', 'pipe'], timeout: 400_000, env })
+    const p = spawn(process.execPath, [join(ICI, 'rendre.mjs'), ecran, join(dossier, dossierDu(format), `${ecran}.png`), '--format', format], { stdio: ['ignore', 'pipe', 'pipe'], timeout: 400_000, env })
     let sortie = '', erreur = ''
     p.stdout.on('data', (d) => { sortie += d })
     p.stderr.on('data', (d) => { erreur += d })
