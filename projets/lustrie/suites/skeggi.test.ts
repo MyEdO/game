@@ -133,7 +133,8 @@ const greverLePremierObjet = (c: CompagnieSauvee, depuis: number): CompagnieSauv
 });
 
 /** La partie de Skeggi où les Défricheurs du Cap, menés par le joueur, se tiennent à la tour d'Eriksson, et les Défricheurs
- *  de la Baie, à la tour aussi, portent l'or de Pahuax quand `butin` ; la Bande du sterk à la tour quand `bande`. */
+ *  de la Baie, à la tour aussi, portent l'or de Pahuax quand `butin` ; les compagnies de la faction du sterk à la tour
+ *  quand `bande`, au Stockade sinon ; `bande`, la première d'entre elles. */
 function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
   const ids = { preneur: '', autre: '', bande: '' };
   const x = rechargerAvec(partie.ouvrir(1), (data) => {
@@ -143,7 +144,7 @@ function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
     const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
     let d = avecLaCompagnieSauvee(data, ids.preneur, ({ pilotage: _ia, ...c }) => ({ ...c, position: tour }));
     d = avecLaCompagnieSauvee(d, ids.autre, (c) => ({ ...(butin ? greverLePremierObjet(c, data.gameTime) : c), position: tour }));
-    return bande ? d : avecLaCompagnieSauvee(d, ids.bande, (c) => ({ ...c, position: { lieu: idDeLieuSchema.parse('stockade') } }));
+    return bande ? d : { ...d, compagnies: d.compagnies!.map((c) => (c.faction === 'bande-du-sterk' ? { ...c, position: { lieu: idDeLieuSchema.parse('stockade') } } : c)) };
   });
   return { x, ...ids };
 }
@@ -161,9 +162,9 @@ const OFFRE = paquetDuJeu(contenu.campagnes[0]).worldMap!.places.find((p) => p.i
 const contrats = <O extends { poseur?: unknown }>(s: { objectives: readonly O[] }): O[] => s.objectives.filter((o) => o.poseur !== undefined);
 
 /** La chasse de la tour d'Eriksson (MyEdO/game#7115) : qui rapporte du butin pris à la cité-temple est payé par la Bande
- *  du sterk. Valeurs d'adaptation du paquet : le poseur, la Bande, seule compagnie de la tour (Lustria 18 l.13 ; 17 l.31) ;
- *  le tableau d'annonces de la tour (Lustria 21 l.79) ; le sens « rapporter », la poursuite des pillards (Lustria 84 l.29,
- *  l.48) ; 5 CO, la valeur d'une stèle (Lustria 85 l.20) ; quatre semaines de huit jours. */
+ *  du sterk. Valeurs d'adaptation du paquet : le poseur, la faction du sterk, qui tient la tour (Lustria 18 l.13 ; 17 l.31 ;
+ *  MyEdO/game#7210) ; le tableau d'annonces de la tour (Lustria 21 l.79) ; le sens « rapporter », la poursuite des
+ *  pillards (Lustria 84 l.29, l.48) ; 5 CO, la valeur d'une stèle (Lustria 85 l.20) ; quatre semaines de huit jours. */
 describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () => {
   it('fermée sans grief : son refus', () => {
     const { x, preneur } = aLaTour({ butin: false });
