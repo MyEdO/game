@@ -29,12 +29,14 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { WorldMap } from './worldMap';
 import { attitudeEnvers, cranEntre, lieuDeLaFaction, memeTenant, noeudDe, noeudsDuLieu, tenantDe } from '../engine/factions';
 import { attitudeSchema, type Attitude } from '../data/schemas/grammaire/faction';
+import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import { activityById } from '../engine/activities';
 import {
   ciblesDuGrief,
   griefsDuMonde,
   reclame,
   griefEnVie,
+  leseDuSite,
 } from './griefs';
 import { lotDeLObjet, patchDesGriefs, patchDuTransfert, resolveCarrier } from './monde/carrier';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
@@ -101,7 +103,7 @@ import { applyEffects, cloturer, comptePorteursDeSuite, confierLaSuite, MAIN_REN
 import { issueEntiere, jouerPourLIA } from './cascade';
 import { acheteurDesPrises } from './merchantFlow';
 import { contratsOuverts, lieuxDesContrats } from './lieuFlow';
-import { creerLaCompagnie, etapesEnCours, poserLOffrande } from './partyFlow';
+import { creerLaCompagnie, objectifsEnCours, poserLOffrande } from './partyFlow';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
 import { finirLaVisite, siteAFouiller, siteIci, visiterLeSite, type EtatDuSite } from './sites';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -541,6 +543,13 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   },
 };
 
+/** La conduite que dérive la Condition `quand` d'un objectif sans conduite d'auteur : `grief` détenu, `explorer` les lieux
+ *  de la carte dont la prise lèse sa faction (`leseDuSite`) ; `undefined` pour tout autre. PUR. MyEdO/game#7113 */
+function conduiteDuQuand(s: Jeu, quand: ConditionCondCtx | undefined): { but: ButDeCampagne; lieux: IdDeLieu[] } | undefined {
+  if (quand?.kind === 'grief' && quand.detenu) return { but: 'explorer', lieux: s.worldMap!.places.map((p) => p.id).filter((l) => leseDuSite(s, l) === quand.lese.id) };
+  return undefined;
+}
+
 /** Le rapport de forces de la compagnie `c` au lieu `lieu`, dans [0, 1] : ses membres debout (`membresDebout`) sur la
  *  force hostile du lieu (`forcesHostiles`), borné à 1 ; 1 sans force hostile. Valeur maison du tour. PUR.
  *  MyEdO/game#5956 */
@@ -604,8 +613,9 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  refuge atteint. Vaincue à son lieu (`Compagnie.vaincue`), valeur maison du tour, plan § 3.13 étendu au lieu : son lieu
  *  sort de ses candidats, et elle se replie vers un refuge (`replier`), sinon vers l'abri le plus proche que ne tient pas
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, ses buts sont
- *  d'abord ceux des conduites de ses étapes en cours (`etapesEnCours`), au poids 1 chacun, les candidats d'un but
- *  restreints aux lieux que visent ses étapes de ce but, si chacune en vise un ; sans motif de leur part, ceux de son profil
+ *  d'abord ceux des conduites de ses objectifs en cours (`objectifsEnCours`), d'auteur ou dérivée de leur Condition
+ *  (`conduiteDuQuand`), au poids 1 chacun, les candidats d'un but restreints aux lieux que visent ses objectifs de ce but,
+ *  si chacun en vise ; sans motif de leur part, ceux de son profil
  *  (`ordres.buts`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
@@ -616,7 +626,7 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  devient travailler, s'il est recevable (`refusDOrdonner`), pour une compagnie au travail ou sans le sou (`sansLeSou`),
  *  hors une compagnie sans travail que son motif `commercer` ou `servir` tient à son lieu. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
- *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7129, MyEdO/game#7147 */
+ *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -644,13 +654,16 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const forces = forcesHostiles(s, c!);
   const garde = c!.pilotage!.motif;
   const vises = lieuxDuGrief(s, c!);
-  const conduites = etapesEnCours(s, { compagnie: id }).flatMap(({ conduite }) => (conduite ? [conduite] : []));
-  const butsDesEtapes = tableTotale(conduites.map(({ but }) => but), () => 1);
-  /** Les lieux que visent les étapes en cours au but `but` : l'union de leurs `lieu` ; `undefined` sans étape de ce but, ou
-   *  si l'une n'en vise aucun. */
-  const visesDesEtapes = (but: ButDeCampagne): IdDeLieu[] | undefined => {
-    const lieux = conduites.filter((d) => d.but === but).map((d) => d.lieu?.id);
-    return lieux.length > 0 && lieux.every((l) => l !== undefined) ? lieux : undefined;
+  const conduites = objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
+    const d = conduite ? { but: conduite.but, ...(conduite.lieu ? { lieux: [conduite.lieu.id] } : {}) } : conduiteDuQuand(s, objectif.quand);
+    return d ? [d] : [];
+  });
+  const butsDesObjectifs = tableTotale(conduites.map(({ but }) => but), () => 1);
+  /** Les lieux que visent les objectifs en cours au but `but` : l'union de leurs `lieux` ; `undefined` sans objectif de ce
+   *  but, ou si l'un n'en vise aucun. */
+  const visesDesObjectifs = (but: ButDeCampagne): IdDeLieu[] | undefined => {
+    const lieux = conduites.filter((d) => d.but === but).map((d) => d.lieux);
+    return lieux.length > 0 && lieux.every((l) => l !== undefined) ? lieux.flat() : undefined;
   };
   type Visees = (but: ButDeCampagne) => readonly IdDeLieu[] | undefined;
   const candidats = (but: ButDeCampagne, lieux: readonly IdDeLieu[], visees: Visees, recours: boolean): IdDeLieu[] => {
@@ -681,7 +694,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const partout = chemins();
   const repli = (sousLeSeuil || c!.vaincue || aRefaire || visitee ? choisir(aLAbri, { replier: 1 }) : undefined) ?? (c!.vaincue ? abri(aLAbri) : undefined);
   const [meilleur, par] = repli ? [repli, aLAbri]
-    : [choisir(partout, butsDesEtapes, visesDesEtapes) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
+    : [choisir(partout, butsDesObjectifs, visesDesObjectifs) ?? choisir(partout, ordres.buts) ?? choisir(partout, { defendre: ordres.buts.defendre }, undefined, true), partout];
   if (!meilleur) return tenir();
   const { motif } = meilleur;
   const pas = par.premierPas.get(motif.cible.lieu);

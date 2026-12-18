@@ -75,8 +75,8 @@ export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.stric
 });
 
 /** Ce qu'un acteur conduit fait d'une étape : le but de campagne qu'il y poursuit (`but`, `BUTS_DE_CAMPAGNE` hors `replier`)
- *  et le lieu de la carte qu'il vise (`lieu`, absent : tout lieu candidat du but), lus par l'ordre de l'IA (`ordreDeLIA`).
- *  MyEdO/game#7020 */
+ *  et le lieu de la carte qu'il vise (`lieu`, absent : tout lieu candidat du but), lus par l'ordre de l'IA (`ordreDeLIA`),
+ *  qui, sans elle, la dérive de la Condition de l'objectif (`conduiteDuQuand`). MyEdO/game#7020 ; MyEdO/game#7113 */
 export const conduiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
   but: enumNomme({
     conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir',
