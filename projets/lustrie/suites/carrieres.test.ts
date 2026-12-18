@@ -180,17 +180,24 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
 
   it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape, la progression cumulée d’Étape en Étape', () => {
     const role = ROLE[CAS.eclaireur.affaire]!;
-    const etapes: { route: string; index: number; jets: number; progres: number }[] = [];
+    const etapes: { route: string; index: number; jets: { auteur: string; success: boolean; sl: number }[]; progres: number }[] = [];
+    let eclaireur = '';
     aLExpedition(CAS.eclaireur, (x, cie, h) => {
+      eclaireur = h;
       const tr = x.partie.etat().tourDeCampagne!.trajets[cie];
       if (!tr?.stage) return;
-      etapes.push({ route: tr.route, index: tr.stage.index, jets: tr.stage.results.filter((r) => r.actorId === h && r.activityId === role).length, progres: tr.extendedProgress ?? 0 });
+      const jets = tr.stage.results.filter((r) => r.activityId === role).map((r) => ({ auteur: r.actorId, success: r.success, sl: r.sl }));
+      etapes.push({ route: tr.route, index: tr.stage.index, jets, progres: tr.extendedProgress ?? 0 });
     });
-    expect(etapes.map((e) => e.jets), `un jet par Étape : ${JSON.stringify(etapes)}`).toEqual(etapes.map(() => 1));
+    const trace = JSON.stringify(etapes);
+    expect(etapes.map((e) => e.jets.map((j) => j.auteur)), `le seul jet de la carte à chaque Étape, le sien : ${trace}`).toEqual(etapes.map(() => [eclaireur]));
+    // CRB 076 l.111-113 ; `solderLeBilan` (src/noyau/travelPostes.ts)
+    const dr = ({ success, sl }: { success: boolean; sl: number }) => (success ? Math.max(1, sl) : Math.min(-1, sl));
     const longue = etapes.filter((e) => e.route === etapes[etapes.length - 1].route);
-    const progres = longue.map((e) => e.progres);
-    expect(progres, 'cumulée, jamais perdue d’une Étape à l’autre').toEqual([...progres].sort((a, b) => a - b));
-    expect(progres[progres.length - 1], `la progression du trajet ${JSON.stringify(longue)}`).toBeGreaterThan(progres[0]);
+    const suites = longue.slice(1).map((e, i) => ({ avant: longue[i].progres, jet: e.jets[0], apres: e.progres }));
+    expect(suites.length, `des Étapes qui se suivent sur le trajet : ${trace}`).toBeGreaterThan(0);
+    expect(suites.map((s) => s.apres), `la progression de l’Étape d’avant, plus le DR du jet : ${trace}`)
+      .toEqual(suites.map((s) => Math.max(0, s.avant + dr(s.jet))));
   }, 60_000);
 
   it('Pilleur de tombes : aux gages des Défricheurs, il entre au site visité ; seules ses défenses s’offrent avant la fouille', () => {
@@ -206,23 +213,26 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     }
   }, 60_000);
 
-  it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape où il réussit ouvre au bilan son camp, qui relève un compagnon', () => {
+  it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape où il réussit ouvre au bilan son camp, dont chaque DR peut relever un compagnon', () => {
     const role = ROLE[CAS.medecin.affaire]!;
-    const camps: { jets: number; reussis: { actorId: string; sl: number }[]; bilan: unknown[]; releves: number }[] = [];
+    const camps: { jets: { success: boolean; sl: number }[]; aDepenser: { actorId: string; sl: number }[]; bilan: { sl: number }[]; releves: number }[] = [];
     aLExpedition(CAS.medecin, (x, cie, h) => {
       const stage = x.partie.etat().tourDeCampagne!.trajets[cie]?.stage;
       if (!stage) return;
       const siens = stage.results.filter((r) => r.actorId === h && r.activityId === role);
       camps.push({
-        jets: siens.length, reussis: siens.filter((r) => r.success).map(({ actorId, sl }) => ({ actorId, sl })),
+        // CRB 024 l.26 ; `aggregateActivityOutcomes` (src/engine/activities.ts)
+        jets: siens.map(({ success, sl }) => ({ success, sl })), aDepenser: siens.filter((r) => r.success && r.sl > 0).map(({ actorId, sl }) => ({ actorId, sl })),
         bilan: aggregateActivityOutcomes(stage.results).aRepartir.campCare ?? [], releves: stage.relevesDuCamp.length,
       });
     });
-    expect(camps.map((c) => c.jets), 'un jet par Étape').toEqual(camps.map(() => 1));
-    expect(camps.map((c) => c.bilan), 'le bilan compte ses camps réussis').toEqual(camps.map((c) => c.reussis));
-    const reussies = camps.filter((c) => c.reussis.length);
-    expect(reussies.length, `une Étape réussie : ${JSON.stringify(camps)}`).toBeGreaterThan(0);
-    expect(reussies.map((c) => c.releves > 0), 'chaque camp réussi relève un compagnon').toEqual(reussies.map(() => true));
+    const trace = JSON.stringify(camps);
+    expect(camps.length, `des Étapes : ${trace}`).toBeGreaterThan(0);
+    expect(camps.map((c) => c.jets.length), `un jet par Étape : ${trace}`).toEqual(camps.map(() => 1));
+    expect(camps.map((c) => c.bilan), `le bilan ouvre le camp de chaque jet réussi à DR : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
+    const drDuCamp = (c: (typeof camps)[number]) => c.bilan.reduce((n, { sl }) => n + sl, 0);
+    expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un par DR du camp : ${trace}`)
+      .toEqual(camps.map((c) => c.releves));
   }, 60_000);
 
   it('Défricheur : il mène le groupe, engage une recrue à gages dans sa réserve et l’ordonne en route', () => {
