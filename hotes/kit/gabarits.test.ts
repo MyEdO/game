@@ -27,7 +27,7 @@ const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton:
 const ZONES = {
   'groupe.titre': [entite('compagnie', 'La Compagnie', [
     { type: 'ligne', id: 'sous', ton: 'neutre', texte: 'Composer le groupe', detail: null, touche: null },
-    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 / 4' },
+    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 sur 4' },
     { type: 'puce', id: 'bourse', ton: 'neutre', libelle: 'Bourse', valeur: '7 CO', detail: null, jeu: null },
   ])],
   'groupe.candidats': [entite('candidat/kurt', 'Kurt', [
@@ -98,7 +98,7 @@ describe('le gabarit de la gestion', () => {
     const page = poser(ZONES);
     const titre = cadreAuRole(page, 'cartouche')!;
     expect(titre.querySelector('.cartouche .n')!.textContent).toBe('La Compagnie');
-    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 / 4 · Bourse 7 CO']);
+    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 sur 4 · Bourse 7 CO']);
     expect(titre.querySelector('[data-element="jauge"]')).toBeNull();
     expect(page.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('La Compagnie');
   });

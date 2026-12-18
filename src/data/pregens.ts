@@ -27,7 +27,8 @@ const identiteDuPretire = (d: EntreeDuDataset<'pregens'>): IdentiteDeLaFiche => 
   apparence: { sex: d.sex },
 });
 
-const heroDuPretire = (d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
+/** Le héros du prétiré `d` du catalogue `cat`. */
+export const heroDuPretire = (d: EntreeDuDataset<'pregens'>, idNeuf: FabriqueDId, cat: Catalogue): Combatant => heroDeLaFiche(d, identiteDuPretire(d), idNeuf, cat);
 
 /** Le héros du prétiré `id` ; lève si `pregens.json` ne le porte pas. */
 export function pretire(idNeuf: FabriqueDId, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {

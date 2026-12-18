@@ -1940,6 +1940,7 @@ export const fr = {
   'ecran.groupe.lancer': 'Lancer',
   'ecran.groupe.composer': 'Composer le groupe',
   'ecran.groupe.places': 'Places',
+  'ecran.groupe.places.texte': '{courant} sur {max}',
   'ecran.groupe.engager': 'Engager',
   'ecran.groupe.gages': 'Gages',
   'ecran.groupe.coeur': 'Règles',

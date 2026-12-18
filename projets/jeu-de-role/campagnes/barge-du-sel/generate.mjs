@@ -294,7 +294,7 @@ const narratif = {
 };
 
 return projectDoc({
-  identite: { id: 'barge-du-sel', label: 'La Barge du Sel', icon: 'scenario/naval', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
+  identite: { id: 'barge-du-sel', label: 'La Barge du Sel', icon: 'voyage/ancre', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
   scenes,
   worldMap,
   narratif,
