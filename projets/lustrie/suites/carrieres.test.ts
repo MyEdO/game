@@ -12,6 +12,7 @@ import { compagnieParId, placeDuHeros, positionDuGroupe } from '../../../src/noy
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
 import { activityById, aggregateActivityOutcomes } from '../../../src/engine/activities';
 import { bourseOf } from '../../../src/engine/bourse';
+import { faitsDe } from '../../../src/engine/faits';
 import { gagesHebdo } from '../../../src/engine/gages';
 import { t } from '../../../src/i18n';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
@@ -245,14 +246,14 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     jouer(x, 'ordonner', g, { verbe: 'travailler' });
     jouer(x, 'ouvrirLeLieu');
     const avant = toBrass(bourseDeLaCompagnie(x.partie.etat(), g));
-    jouerUnTour(x);
+    const { journal } = partie.jouerLeTour(x);
     const s = x.partie.etat();
-    const paie = compagnieParId(s, g)!.travail?.paie ?? {};
     const place = placeDuHeros(s, h)!;
     expect([place.ou, place.heros.gages], 'dans le groupe, sans gages').toEqual(['groupe', undefined]);
-    const revenus = paie[h] ?? 0;
-    expect(revenus, 'ses Revenus de la période').toBeGreaterThan(0);
-    expect(toBrass(bourseDeLaCompagnie(s, g)), 'la bourse accrue de ses Revenus').toBe(avant + revenus);
+    const revenus = faitsDe(journal).flatMap((f) => (f.genre === 'argent' && f.cible === h ? [f.valeur] : []));
+    expect(revenus, 'ses Revenus de la semaine, seul mouvement de sa bourse').toEqual([expect.any(Number)]);
+    expect(revenus[0], 'ses Revenus de la semaine').toBeGreaterThan(0);
+    expect(toBrass(bourseDeLaCompagnie(s, g)), 'la bourse accrue de ses Revenus').toBe(avant + revenus[0]);
   }, 60_000);
 });
 
