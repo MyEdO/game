@@ -129,7 +129,7 @@ for (const s of scenes) {
 }
 
 return projectDoc({
-  identite: { id: 'arene', label: 'L’Arène', icon: 'scenario/arene', versionContenu: 1, maison: "bac à sable de combat authoré pour le jeu — aucun livre ne publie cette arène ; les créatures, armes et règles qu'elle compose portent chacune sa propre source" },
+  identite: { id: 'arene', label: 'L’Arène', icon: 'objet/arme', versionContenu: 1, maison: "bac à sable de combat authoré pour le jeu — aucun livre ne publie cette arène ; les créatures, armes et règles qu'elle compose portent chacune sa propre source" },
   scenes,
   worldMap,
   // Documents remis au joueur (#679), dans l'ordre des scènes qui les remettent.

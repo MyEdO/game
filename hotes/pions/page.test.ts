@@ -5,6 +5,10 @@ import { dessinsDeLaPage, installerLaPage, racineDeLaPage } from './page';
 import { partieDuScenario } from './partie.testkit';
 import { ligneDeListe } from '../kit/listes';
 import { defile } from '../kit/pages';
+import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { poserLesPretires } from '../../src/noyau/creation/pretireDeTest.testkit';
+import { zonesDeLaPartie } from '../../src/hote/groupe';
+import type { Portrait } from '../../src/hote/elements';
 
 describe('la page de l’hôte 2D', () => {
   it('trouve le conteneur du thème sans connaître le nom du projet (#5236)', () => {
@@ -47,5 +51,14 @@ describe('la page de l’hôte 2D', () => {
     o.partie.fermer();
     expect((['menu', 'petit', 'affiche'] as const).map((x) => taille(d.portrait(id, x))?.contains(x))).toEqual([true, true, true]);
     expect(taille(d.portrait(id))?.contains('moyen')).toBe(true);
+  });
+
+  it('dessine le portrait du pré-tiré que la nouvelle partie offre, à la page de sa carte (#7160)', () => {
+    poserLesPretires();
+    const etat = ouvrirLeBanc({ etat: { offreLesPretires: true } }).getState();
+    const [carte] = zonesDeLaPartie(etat, null, [])['groupe.pretires'];
+    const portrait = carte.page?.elements.find((x): x is Portrait => x.type === 'portrait');
+    const html = dessinsDeLaPage(() => etat).portrait(portrait!.combattant);
+    expect(new DOMParser().parseFromString(html, 'text/html').querySelector('[data-primitive="portrait"]')).not.toBeNull();
   });
 });
