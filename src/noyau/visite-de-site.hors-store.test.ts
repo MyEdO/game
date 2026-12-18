@@ -21,7 +21,7 @@ import { draineCascade } from './cascade.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { joursParSemaine } from '../engine/clock';
 import { siteEnVue, visiterLeSite } from './sites';
-import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites } from './sites.testkit';
+import { FOUILLES, OBJETS, REGLE_DU_SITE, RUINES, carteAuSite, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
 
 const SOURCE = { book: 'lustria', page: 208 } as const;
 const RUINEE = 'site-fixture-ruinee';
@@ -47,9 +47,11 @@ poserLeDataset('activities', (livre) => [...livre, ...VAGUES.map((v, i) => defen
 } as ActivityDef]);
 poserLeDataset('citesTemples', (rangees) => [
   ...rangees,
-  rangeeDeFixture(RUINEE, [...VAGUES.map((v) => v.id), FOUILLES.aTestRepetable]),
-  { id: VAINE, min: 1, max: 1, label: VAINE, descRef: adresseDeTest(SOURCE.book), fouilles: [FOUILLE_VAINE] },
-] as typeof rangees);
+  ...rangeesDeFixture([
+    rangeeDeFixture(RUINEE, [...VAGUES.map((v) => v.id), FOUILLES.aTestRepetable]),
+    { id: VAINE, min: 1, max: 1, label: VAINE, descRef: adresseDeTest(SOURCE.book), fouilles: [FOUILLE_VAINE] },
+  ]),
+]);
 
 /** Les Défricheurs de l'IA en expédition aux ruines de la rangée `rangee`, sous la graine `graine`. */
 function bancDeLaCompagnie(graine: number, rangee = RUINEE, initiative?: number): Banc {

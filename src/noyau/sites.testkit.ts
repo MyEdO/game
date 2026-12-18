@@ -5,8 +5,11 @@
  * les ruines à site, à 4 km à pied.
  * Lustria 84 l.9-51 ; Lustria 85 l.27.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { rangee } from '../data/schemas/defs/sites';
 import type { ActivityDef } from '../engine/activities';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -19,7 +22,7 @@ export const RANGEES = {
   profanee: 'site-fixture-profanee',
   /** Une fouille à Test, d'un jour, avec une bande au 01. */
   ensevelie: 'site-fixture-ensevelie',
-  /** La même fouille, répétable, rangée ouverte du haut. */
+  /** Une fouille à Test, répétable derrière sa défense, rangée ouverte du haut. */
   vivante: 'site-fixture-vivante',
   /** Une fouille de piste qui rapporte de l'argent. */
   piste: 'site-fixture-piste',
@@ -68,19 +71,27 @@ const objet = (id: string, consequence: string) => ({
   consequences: [consequence],
 });
 
-/** Pose la table des sites de fixture, les règles que désignent ses Activités et les conséquences de ses objets, ses
- *  Activités et ses objets, pour chaque test du fichier. */
+/** Les rangées `rangees`, chacune entrée par le parse du schéma des sites sous le catalogue du processus, où les
+ *  Activités de fixture sont déjà posées ; une rangée refusée lève. */
+export const rangeesDeFixture = (rangees: readonly unknown[]) => rangees.map((r) => {
+  const lu = parserSousCatalogue(rangee, r, catalogueDuProcessus());
+  if (!lu.success) throw lu.error;
+  return lu.data;
+});
+
+/** Pose les règles que désignent les Activités de la table des sites de fixture, ses Activités, ses objets et leurs
+ *  conséquences, puis la table, pour chaque test du fichier. */
 export function poserLaTableDesSites(gardes = false): void {
   const obstacles = gardes ? [FOUILLES.defense, FOUILLES.poursuite, FOUILLES.expedition, FOUILLES.assaut] : [];
-  poserLeDataset('citesTemples', () => [
-    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
-    { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', descRef: ADRESSE, fouilles: [FOUILLES.aTest] },
-    { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', descRef: ADRESSE, fouilles: [FOUILLES.dePiste], surPiste: true },
-    { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', descRef: ADRESSE, fouilles: [FOUILLES.aTestRepetable], repetable: true },
-  ] as never);
   poserLeDataset('regles', (livre) => [...livre, ...[REGLE_DU_SITE, ...Object.values(CONSEQUENCES)].map((id) => ({ id, type: 'regles', label: id, descRef: ADRESSE, source: SOURCE }))] as typeof livre);
   poserLeDataset('activities', (livre) => [...livre, ...ACTIVITES]);
   poserLeDataset('trappings', (livre) => [...livre, objet(OBJETS.or, CONSEQUENCES.or), objet(OBJETS.stele, CONSEQUENCES.stele), objet(OBJETS.plaque, CONSEQUENCES.plaque)] as typeof livre);
+  poserLeDataset('citesTemples', () => rangeesDeFixture([
+    { id: RANGEES.profanee, min: 1, max: 25, label: 'Profanée', descRef: ADRESSE, fouilles: [FOUILLES.sansTest, ...obstacles] },
+    { id: RANGEES.ensevelie, min: 26, max: 50, label: 'Ensevelie', descRef: ADRESSE, fouilles: [FOUILLES.aTest] },
+    { id: RANGEES.piste, min: 51, max: 75, label: 'Piste', descRef: ADRESSE, fouilles: [FOUILLES.dePiste], surPiste: true },
+    { id: RANGEES.vivante, min: 76, max: null, label: 'Vivante', descRef: ADRESSE, fouilles: [FOUILLES.defense, FOUILLES.aTestRepetable], repetable: true },
+  ]));
 }
 
 /** Le comptoir de la guilde et les ruines à site, à 4 km à pied. */

@@ -25,7 +25,7 @@ import { emptyNarratif } from './noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save';
 import { placesOffertes } from './noyau/creation/engagement';
 import { engage } from './noyau/creation/engagement.testkit';
-import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites } from './noyau/sites.testkit';
+import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './noyau/sites.testkit';
 import { CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
 import type { ReglageDuTour } from './noyau/tourDeCampagne';
@@ -56,10 +56,10 @@ export function poserLeBancDeLExpedition(
   { gardes = true, changer = (documents) => documents }: { gardes?: boolean; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
 ): void {
   poserLaTableDesSites(gardes);
-  poserLeDataset('citesTemples', (rangees) => rangees.map((r) => {
+  poserLeDataset('citesTemples', (rangees) => rangeesDeFixture(rangees.map((r) => {
     if (r.id === RANGEES.profanee) return { ...r, fouilles: r.fouilles.filter((f: string) => f !== FOUILLES.defense) };
     return r.id === RANGEES.ensevelie ? { ...r, fouilles: [FOUILLES.defense, ...r.fouilles] } : r;
-  }) as typeof rangees);
+  })));
   poserLeDataset('activities', (activites) => activites.map((a) => ((a.id as string) === FOUILLES.sansTest ? { ...a, jours: 1 } : a)));
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
