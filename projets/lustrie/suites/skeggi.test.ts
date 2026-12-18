@@ -4,7 +4,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   bourseDeLaCompagnie,
+  brouillonDeLaPartie,
+  careersForSpecies,
+  carriereSousLEdition,
   effectifDeLaCompagnie,
+  especesOffertes,
   entreeDe,
   exporterLaSauvegarde,
   idDeLieuSchema,
@@ -14,6 +18,8 @@ import {
   paquetDuJeu,
   toBrass,
   totalDesBourses,
+  withCareer,
+  withSpecies,
   type ItemInstance,
   type SaveGame,
 } from '../../../src/noyau';
@@ -217,6 +223,7 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
       const s = y.partie.etat();
       expect(s.objectifsSoldes.map((x) => [x.id, x.issue ?? 'atteint'])).toEqual([['chasse-au-butin', 'atteint']]);
       expect(bourses(s)).toEqual([preneurAvant + 5 * PA_PER_CO, bandeAvant - 5 * PA_PER_CO, orAvant]);
+      expect(s.finDeSeance, 'la fin de séance est celle de la partie, jamais d’une compagnie (MyEdO/game#7093)').toBeNull();
     } finally {
       y.partie.fermer();
     }
@@ -231,6 +238,42 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
       partie.jouerLeTour(x);
       expect(x.partie.etat().compagnies.some((c) => c.id === preneur), 'le porteur est là : l’échéance fait l’échec').toBe(true);
       expect(x.partie.etat().objectifsSoldes.map((x) => [x.id, x.issue])).toEqual([['chasse-au-butin', 'echoue']]);
+    } finally {
+      x.partie.fermer();
+    }
+  }, 60_000);
+});
+
+/** La chasse prise par le groupe d'un héros recruté (`recruterLeHeros`), à la tour avec les Défricheurs de la Baie qui
+ *  portent l'or de Pahuax : remplie, son solde ouvre la fin de séance (`auSolde` du paquet), que sa validation ferme.
+ *  MyEdO/game#7093 */
+describe('la fin d’une affaire ouvre la fin de séance', () => {
+  it('le groupe remplit la chasse : la fin de séance s’ouvre, sa validation la ferme', () => {
+    let x = partie.ouvrir(1);
+    const cat = x.partie.etat().catalogue;
+    const depart = brouillonDeLaPartie(7, 0, cat);
+    const carriere = carriereSousLEdition('defricheur' as never, cat)!;
+    const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
+    const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
+    if ('refus' in brouillon) throw new Error(brouillon.refus);
+    x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
+    x = rechargerAvec(x, (data) => {
+      const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
+      const autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
+      const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: tour }));
+      return avecLaCompagnieSauvee(d, autre, (c) => ({ ...greverLePremierObjet(c, data.gameTime), position: tour }));
+    });
+    try {
+      expect(prendreLaChasse(x, x.partie.etat().compagnieDuGroupe)).toBeNull();
+      expect(x.partie.etat().finDeSeance).toBeNull();
+      x = rechargerAvec(x, (data) => ({
+        ...data, party: data.party.map((h, k) => (k ? h : { ...h, items: h.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(data.gameTime) })) })),
+      }));
+      prendreLaChasse(x, x.partie.etat().compagnieDuGroupe);
+      expect(x.partie.etat().objectifsSoldes.map((o) => [o.id, o.porteur ?? 'partie', o.issue ?? 'atteint'])).toEqual([['chasse-au-butin', 'partie', 'atteint']]);
+      expect(x.partie.etat().finDeSeance).toEqual({ heros: {}, groupe: {} });
+      x.partie.envoyer({ type: 'fenetreValider', args: ['finDeSeance'] } as never);
+      expect(x.partie.etat().finDeSeance).toBeNull();
     } finally {
       x.partie.fermer();
     }

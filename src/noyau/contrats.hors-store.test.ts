@@ -83,11 +83,19 @@ const BESOIN: OffreDEtablissement = {
   flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', desc: 'Chasser', quand: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
 };
 
+/** Le contrat `prime` : atteint au drapeau `livre`, échu en une heure ; son solde joue `auSolde`, qui pose le drapeau
+ *  `recompense` chez son porteur. MyEdO/game#7093 */
+const PRIME: OffreDEtablissement = {
+  id: 'prime', label: 'La prime',
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'prime', desc: 'Primer', afterMinutes: 60, quand: { kind: 'flag', expr: 'livre' },
+    auSolde: { kind: 'effet', effet: { type: 'setFlag', flag: 'recompense', value: true } } } },
+};
+
 const CARTE: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
   places: [{
     id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-bourg' },
-    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER, BESOIN] }],
+    services: [{ id: BUREAU, kind: { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) }, label: 'Bureau', offres: [CONTRAT, DIFFERE, EXCLUSIF, LIVRER, BESOIN, PRIME] }],
   }, { id: HAMEAU, label: 'Hameau', pos: { x: 10, y: 0 }, scene: { id: 'scene-bourg' } }],
 };
 
@@ -212,6 +220,41 @@ describe('le paiement au solde', () => {
     relire(banc);
     expect(archive(banc)).toEqual([[bande, 'livraison', 'echoue']]);
     expect(bourse(banc, 'a1')).toBe(BOURSE);
+  });
+});
+
+describe('le Flow `auSolde` d’un objectif (MyEdO/game#7093)', () => {
+  /** Le drapeau `recompense` de la compagnie `compagnie`, de la partie sans elle. */
+  const recompense = (banc: Banc, compagnie?: IdDeCompagnie) =>
+    (compagnie ? compagnieParId(banc.getState(), compagnie)?.flags : banc.getState().flags)?.recompense ?? false;
+
+  it('atteint par une compagnie : joué une fois, au contexte de son porteur, la partie intacte', () => {
+    const { banc, bande } = ouvrir();
+    prendre(banc, 'prime', bande);
+    prendre(banc, 'livrer', bande);
+    relire(banc);
+    expect(archive(banc)).toEqual([[bande, 'prime', 'atteint']]);
+    expect([recompense(banc, bande), recompense(banc)]).toEqual([true, false]);
+    banc.setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, flags: { ...c.flags, recompense: false } } : c)) }));
+    relire(banc);
+    expect(recompense(banc, bande), 'archivé, il ne se rejoue pas').toBe(false);
+  });
+
+  it('atteint par la partie : joué au contexte du groupe', () => {
+    const { banc } = ouvrir();
+    prendre(banc, 'prime');
+    prendre(banc, 'livrer');
+    relire(banc);
+    expect(recompense(banc)).toBe(true);
+  });
+
+  it('échoué à son échéance : jamais joué', () => {
+    const { banc, bande } = ouvrir();
+    prendre(banc, 'prime', bande);
+    banc.getState().avancerLeTemps(120);
+    relire(banc);
+    expect(archive(banc)).toEqual([[bande, 'prime', 'echoue']]);
+    expect(recompense(banc, bande)).toBe(false);
   });
 });
 

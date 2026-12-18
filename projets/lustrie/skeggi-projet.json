@@ -1537,6 +1537,12 @@
           },
           "montantAuSolde": {
            "brass": 1200
+          },
+          "auSolde": {
+           "kind": "effet",
+           "effet": {
+            "type": "sessionEnd"
+           }
           }
          }
         },
