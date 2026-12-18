@@ -1,9 +1,11 @@
 /**
  * Un terrain d'épreuve pour le plateau des pions (`TerrainEnVue`) : ses cases au sol (couche 0) sans pied de flanc posé
  * par une coque quand le test ne les dit pas, la hauteur de chaque case de chaque couche tirée de ses cases, aucune
- * coque, aucun navire posé par ses ponts, aucune pente, aucun toit, aucun appareil ni aucune crête quand le test n'en pose pas.
+ * coque, aucun navire posé par ses ponts, aucune pente, aucun toit, aucun appareil ni aucune crête quand le test n'en pose pas ;
+ * et le pas d'un état (`pasDe`), son plateau et son terrain en vue.
  */
-import { hauteursDesCouches, type CaseEnVue, type TerrainEnVue } from '../../src/hote/projection';
+import type { Pas } from '../../src/hote/combat';
+import { hauteursDesCouches, plateauEnVue, terrainEnVue, type CaseEnVue, type TerrainEnVue } from '../../src/hote/projection';
 
 type Facultatifs = 'z' | 'piedM' | 'appareil' | 'pente' | 'sous';
 
@@ -22,3 +24,6 @@ export function terrainDeTest(t: Omit<TerrainEnVue, 'cases' | 'hauteursParCouche
   const couches = [...new Set([0, ...cases.flatMap((c) => (c ? [c.z] : []))])];
   return { ...t, cases, coques: t.coques ?? [], parLeMonde: t.parLeMonde ?? [], toits: t.toits ?? [], appareils: t.appareils ?? {}, cretes: t.cretes ?? [], hauteursParCouche: hauteursDesCouches(new Map(couches.map((z) => [z, cases.map((c) => ({ hauteurM: c?.z === z ? c.hauteurM : 0 }))]))) };
 }
+
+/** Le pas de l'état `etat` : son plateau et son terrain en vue, rien d'autre. */
+export const pasDe = (etat: Parameters<typeof terrainEnVue>[0]): Pas => ({ journal: [], plateau: plateauEnVue(etat), marques: {}, terrain: terrainEnVue(etat), round: 1, coups: [], etats: [], effets: [], actif: null, ordre: [], 'combat.tour': [], 'combat.ordre': [], 'journal.lignes': [] });

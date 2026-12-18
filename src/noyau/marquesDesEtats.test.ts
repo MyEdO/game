@@ -5,7 +5,7 @@ import { marqueDeLEntite, marquesDuCombattant, TEINTE_DE_LA_MARQUE } from './mar
 
 const SOURCE = { book: 'livre-de-test', page: 1 };
 const action = (id: string, run: string, plus: Record<string, unknown> = {}) =>
-  ({ id, type: 'actions', label: `Action ${id}`, icon: 'action/viser', surface: 'grille', run, coutAction: 'action', rendu: null, ...plus }) as never;
+  ({ id, type: 'actions', label: `Action ${id}`, icon: 'action/viser', surface: 'action', run, coutAction: 'action', rendu: null, ...plus }) as never;
 
 const CATALOGUE = catalogueDeTest({
   'etats.json': [

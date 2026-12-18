@@ -56,7 +56,7 @@ import {
   type Renvoyable,
   type OffreDeTalent,
 } from '../noyau/index';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, nu, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
@@ -203,14 +203,14 @@ function ouverture(ouverte: FicheOuverte): { ouvrir: Ouvrir; volets: Map<string,
 /** Le dessin d'une chose de règle ouverte au volet (Compétence, Talent, Trait, Caractéristique, État, carrière), d'un
  *  sort ou d'une prière, d'une localisation. */
 const ICONE_DE_REGLE = 'interface/etoile';
-const ICONE_DE_SORT = 'navigation/compendium';
+export const ICONE_DE_SORT = 'navigation/compendium';
 const ICONE_DE_LOCALISATION = 'objet/armure';
 
 /** Le volet de la chose `id` que nomme `r` sous le catalogue `cat` : sa page, son dessin `icone`, ce qu'elle est
  *  (`sous`, la nature de son terme au Compendium sans lui), ses `faits` (`fait/<k>`), le texte du livre (`texte`) et sa
  *  `source` (`termeDuCodex`), puis ses `parts` (les listes à choisir) ; ses `gestes`, puis son renvoi au Compendium
  *  (`boutonDuRenvoi`). */
-function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; faits?: [string, string | null][]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
+export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; faits?: [string, string | null][]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
   const lu = termeDuCodex(r.renvoi, cat);
   const sous = o.sous ?? lu?.nature;
   return {
@@ -269,10 +269,12 @@ const augmentationsEcrites = (n: number, pas: number): string | null => (n === 0
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
 const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
 
-/** Chaque État en puce, en `alerte`, qui ouvre le Compendium sur lui sous le catalogue `cat` (`terme`). */
+/** Chaque État en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
+ *  (`terme`). */
 export const etatsEnPuces = (etats: FicheDuPorteur['etats'], cat: Catalogue): Puce[] => etats.map((e) => {
   const libelle = conditionLabel(e.id);
-  return terme(puce(`etat/${e.id}`, libelle, String(e.valeur), null, 'alerte'), renvoyable('etats', e.id, libelle, cat), cat);
+  const icone = entreeDe('etats', e.id, cat)?.icon;
+  return terme({ ...puce(`etat/${e.id}`, libelle, String(e.valeur), null, 'alerte'), ...(icone ? { icone } : {}) }, renvoyable('etats', e.id, libelle, cat), cat);
 });
 
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur

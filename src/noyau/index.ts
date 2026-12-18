@@ -129,6 +129,9 @@ export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
+export { reloadProgressOf } from '../engine/weaponLoad';
+export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipPostes';
+export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
   cibleDuTest,
@@ -632,7 +635,7 @@ export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
 export { meteoDuLieu } from './meteoDuLieu';
-export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
+export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, referenceDuSujet, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
@@ -644,6 +647,7 @@ export {
   estEquipee,
   ficheDuCombattant,
   ficheDuPorteur,
+  iconeDeLObjet,
   porteurDeLaFiche,
   renvoyable,
   type EntreeDeLaFiche,

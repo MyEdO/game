@@ -11,7 +11,10 @@
 @font-face { font-family: "Alegreya Sans"; src: url("polices/alegreya-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Alegreya Sans"; src: url("polices/alegreya-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face{font-family:"Grenze Gotisch";src:url(polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
-@font-face{font-family:"Fell SC";src:url(polices/IMFeENsc28P.ttf)}
+/* Capitales Vieux Monde : IM FELL English SC (IMFeENsc28P.ttf, OFL-1.1, LICENSE-IMFell.txt), accent grave de « à » remonté
+   (composant `grave` de `agrave` en (-40, 40)) ; version modifiée, donc renommée hors du Reserved Font Name (OFL-1.1,
+   condition 3). Accord de Clément : MyEdO/game#7066 (commentaires 7816468810, 7823545375). */
+@font-face{font-family:"Fell SC";src:url(polices/CapitalesVieuxMonde-Regular.ttf)}
 @font-face{font-family:"Fell";src:url(polices/IMFeENrm28P.ttf)}
 @font-face{font-family:"Fell";src:url(polices/IMFeENit28P.ttf);font-style:italic}
 @font-face{font-family:"Spectral";src:url(polices/Spectral-Regular.ttf)}

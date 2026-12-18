@@ -16,8 +16,8 @@ import {
   speciesTalentChoiceEntries, speciesTalentFixedEntries, speciesTalentRandomTables, speciesTalentRandomDrawn, starXp, stepIds, varianteDuJet, astrologieTiree,
   valeurDuCompteur, bornesDuCompteur, validateStep, withAssignment, withCareer, withCareerSkillSpec, withCareerTalent, withCharMode,
   withCoastalSwap, withCompteur, withCouleurDesYeux, withEvenCareerSkillAdvances, withIgnoreRestrictions, withPettySpellToggled,
-  withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
-  withEntrepriseDeDepart, withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante, speciesTalentsAcquis,
+  withGrantedTalentSpec, withRandomTalentSpec, withSexe, withSpecies, withSpeciesSkillDefaults, withSpeciesSkillSpec, withSpeciesSkillTier, withSpeciesTalentChoice,
+  utilisationsOctroyees, withEntrepriseDeDepart, withStar, withTrappingChoice, xpTotal, quotasDEspece, varianteATirer, variantesOffertes, withVariante, speciesTalentsAcquis,
   type Compteur, type CreatorDraft, type SkillsSub, type StepId,
 } from './brouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
@@ -83,7 +83,7 @@ import {
   type EmplacementDeDotation,
   type PorteurDArme,
 } from '../../engine/trappingChoices';
-import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
+import { deFamille, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { magieMineureOuverte } from '../../engine/grimoire';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -129,6 +129,7 @@ const GESTES_DU_BROUILLON = {
   tirerLesTalents: (d: CreatorDraft, _cat: Catalogue) => rollDraftTalents(d),
   relancerLeTalent: (d: CreatorDraft, cat: Catalogue, adresse: AdresseDeCreation) => rerollDraftTalent(d, adresse, cat),
   utilisation: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withRandomTalentSpec(d, adresse, spec),
+  utilisationOctroyee: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withGrantedTalentSpec(d, adresse, spec),
   talentDeCarriere: (d: CreatorDraft, _cat: Catalogue, talent: RefDesignee) => withCareerTalent(d, talent),
   sortMineur: (d: CreatorDraft, cat: Catalogue, id: string) => withPettySpellToggled(d, id, cat),
   tirerLaBourse: (d: CreatorDraft, _cat: Catalogue) => rollDraftWealth(d),
@@ -362,6 +363,10 @@ const dansLOrdreDuJet = (options: OptionDeCreation[]): OptionDeCreation[] => {
   return [...options].sort((a, b) => min(a) - min(b));
 };
 const nomme = (nom: PlayerText, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null, renvoi: CibleDuCompendium | null = null): OptionDeCreation => ({ genre: 'nom', nom, geste: g, choisie, refus, renvoi });
+/** Le choix de l'utilisation du Talent `id` à `adresse` : chaque utilisation de `pool` par le geste `nom`, `choisie`
+ *  marquée. LDB 10 l.17 */
+const choixDUtilisation = (adresse: AdresseDeCreation, id: string, pool: readonly string[], choisie: string | null | undefined, nom: 'utilisation' | 'utilisationOctroyee', cat: Catalogue): RubriqueDeCreation =>
+  choix(`utilisation/${adresse}`, { genre: 'utilisation', talent: { id, nom: refLabel('talents', { id }, undefined, cat) } }, pool.map((u) => nomme(specLabel('talents', id, u, cat), geste(nom, adresse, u), choisie === u)));
 const nombre = (n: number, g: GesteDuBrouillon, choisie: boolean, refus: string | null = null): OptionDeCreation => ({ genre: 'nombre', n, geste: g, choisie, refus });
 const valeur = (id: string, donnee: DonneeDeValeur, desc: string | null = null): Extract<RubriqueDeCreation, { genre: 'valeur' }> => ({ genre: 'valeur', id, donnee, desc });
 /** La spécialisation d'une référence, quand elle en a une. */
@@ -707,6 +712,7 @@ function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       return { ...nomme(dataLabel(s.label), g, s.id === d.star, null, renvoyable('stars', s.id, s.label, cat).renvoi), gain: { px: starXp(apresLeGeste(d, g, cat)) }, plage: { de, min: s.min, max: s.max } };
     })),
     ...(signe ? [valeur('signeChoisi', signeEnVue(signe, cat), rangeeDuSigne(signe, cat).desc ?? null)] : []),
+    ...utilisationsOctroyees(d, cat).flatMap(({ adresse, ref }) => (deFamille(adresse, 'signe') ? [choixDUtilisation(adresse, ref.id, poolDuJoker('talent', ref, cat), d.specChoices[adresse], 'utilisationOctroyee', cat)] : [])),
     ...astrologieDe(d, cat),
     ...gains({ px: starXp(d) }),
   ];
@@ -827,6 +833,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       return choix(`option/${e.adresse}`, { genre: 'talent', nom: advancementLabel('talents', e.ref, cat) },
         e.options.map((o) => nomme(advancementLabel('talents', o, cat), geste('talentDEspece', e.adresse, o), !!retenue && cleDOption(retenue) === cleDOption(o), null, avancementRenvoyable('talents', o, cat).renvoi)));
     }),
+    ...utilisationsOctroyees(d, cat).flatMap(({ adresse, ref }) => (deFamille(adresse, 'espece') ? [choixDUtilisation(adresse, ref.id, poolDuJoker('talent', ref, cat), d.specChoices[adresse], 'utilisationOctroyee', cat)] : [])),
     ...(tirages.length && !d.talentsRolled
       ? [gesteDe('tirage', geste('tirerLesTalents'), { genre: 'talents', n: tirages.reduce((n, a) => n + a.pick, 0), des: tirages.map((a): DiceSpec => tableDeTalents(a.table, cat).die) })]
       : []),
@@ -836,9 +843,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       return [
         valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(utilise.spec), nom: refLabel('talents', utilise, undefined, cat), etat: !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede', talent: talentEnVue(utilise, espece, cat), jet: { de: x.de, n: x.jet } }, descDuTalent(x.ref.id, cat)),
         ...(x.doublon ? [gesteDe(`relance/${x.adresse}`, geste('relancerLeTalent', x.adresse), { genre: 'relanceDeTalent', talent })] : []),
-        ...(x.utilisations.length
-          ? [choix(`utilisation/${x.adresse}`, { genre: 'utilisation', talent }, x.utilisations.map((u) => nomme(specLabel('talents', x.ref.id, u, cat), geste('utilisation', x.adresse, u), x.utilisationChoisie === u)))]
-          : []),
+        ...(x.utilisations.length ? [choixDUtilisation(x.adresse, x.ref.id, x.utilisations, x.utilisationChoisie, 'utilisation', cat)] : []),
       ];
     }),
     choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {

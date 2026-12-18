@@ -13,8 +13,8 @@ import type { Combatant, Trauma } from '../engine/types';
 import { datasetArray, setDataset } from '../data/overrides';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Jeu } from '../noyau/index';
-import type { IssueDuCombat } from './combat';
-import { recitDeLaFenetre, recitDeLIssue, type ZonesDuRecit } from './recit';
+import { recitDeLIssue, type IssueDuCombat } from './combat';
+import { recitDeLaFenetre, type ZonesDuRecit } from './recit';
 import type { Element } from './elements';
 
 /** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */

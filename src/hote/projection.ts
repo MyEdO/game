@@ -975,6 +975,16 @@ export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantPro
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));
 
+/** Le tour du combat de `etat` : son round, le rang de l'actif en vue (`actifEnVue`) dans l'ordre du tour en vue
+ *  (`ordreEnVue`), `null` avant le premier tour ou quand l'actif n'est pas en vue, et le nombre de rangs de cet ordre ;
+ *  `null` hors combat. */
+export function tourEnVue(etat: Jeu): Pick<NonNullable<Projection['combat']>, 'round' | 'tour' | 'tours'> | null {
+  if (!etat.battle) return null;
+  const actif = actifEnVue(etat);
+  const ordre = ordreEnVue(etat);
+  return { round: etat.battle.round, tour: actif ? ordre.indexOf(actif.id) + 1 : null, tours: ordre.length };
+}
+
 /** Les gestes de la fenêtre que son jet ferme maintenant (`fermeturesDeLaFenetre`), par leur identité (`cleDuGeste`),
  *  chacun avec sa raison en mots du joueur. */
 const fermesDe = (etat: Jeu, f: NonNullable<ReturnType<typeof fenetreDuJeu>>): Record<string, string> =>
@@ -1113,7 +1123,7 @@ export function clicDuCombattant({ projection, champ, occupants }: Designation, 
 export function projeter(etat: EtatPourLaProjection, pas: number, journal: number, bornes: BornesDeLaProjection): Projection {
   const b = etat.battle;
   const actif = actifEnVue(etat);
-  const ordre = ordreEnVue(etat);
+  const tour = tourEnVue(etat);
   const fenetre = fenetreDuJeu(etat);
   const barre = etatDeLaBarre(etat);
   const offres = barre.forme === 'ouverte' ? offresDeLaBarreOuverte(etat, barre) : null;
@@ -1149,11 +1159,9 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     conversation: conversationEnVue(etat),
     fenetre: fenetreProjetee ? { cle: fenetreProjetee.cle, proprietaire: proprietaireDeLaFenetre(etat, fenetreProjetee.proprietaire), gestes: fenetreProjetee.gestes, fermes: fermesDe(etat, fenetreProjetee), pid: fenetreProjetee.pid ?? null, ...etapeDe(etat, fenetreProjetee) } : null,
     jets,
-    combat: b
+    combat: b && tour
       ? {
-          round: b.round,
-          tour: b.turn < 0 || !actif ? null : ordre.indexOf(actif.id) + 1,
-          tours: ordre.length,
+          ...tour,
           fin: b.over,
           actif: actif && mvt ? { ...combattant(etat, actif, actif), action: b.acted ? 'prise' : 'libre', mouvement: [mvt.restant, mvt.total] } : null,
           apercu: apercuDe(etat),

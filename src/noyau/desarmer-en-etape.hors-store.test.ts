@@ -34,7 +34,7 @@ const TALENT = 'desarmer-de-la-fixture';
 const LAME = 'lame-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ACTION = {
-  id: 'desarmer', type: 'actions', label: 'Désarmer', surface: 'grille', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
+  id: 'desarmer', type: 'actions', label: 'Désarmer', surface: 'situation', gate: ['desarmer-connu', 'action-libre-hors-frenesie', 'adversaire-a-desarmer'],
   run: 'tenterDeDesarmer', coutAction: 'action', rule: { id: TALENT, type: 'talent' }, rendu: null,
 };
 const disarm = (trigger: string, saisie: boolean) => ({

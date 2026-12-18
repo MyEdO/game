@@ -48,6 +48,11 @@ export interface Ligne {
   prix?: { de: string; vers: string };
   /** Le libellé qui accompagne le prix, notamment la classe du billet. */
   libellePrix?: string;
+  /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
+   *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
+  tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** ce qu'elle désigne, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
@@ -128,8 +133,19 @@ export interface Jet {
   apercu?: ChampDuKit<Apercu>;
 }
 
-/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */
-export interface Entite { type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite }
+/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). Le kit rend ses autres
+ *  champs, Godot non (`ChampDuKit`). */
+export interface Entite {
+  type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite;
+  /** les armes qu'il tient, une puce par main ; absent : il n'en tient aucune. */
+  arme?: ChampDuKit<Puce[]>;
+  /** les réserves qu'il peut dépenser sur un Test (`Jet.reserves`). */
+  reserves?: ChampDuKit<Puce[]>;
+  /** ses États, une puce chacun ; absent : ils se lisent à ses éléments. */
+  etats?: ChampDuKit<Puce[]>;
+  /** le rechargement de l'arme que son tour recharge, son cumul sur son seuil ; absent : rien à recharger. */
+  charge?: ChampDuKit<Jauge>;
+}
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -208,6 +224,9 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: ChampDuKit<Apercu>;
+  /** l'onglet de la barre de l'actif qui range l'offre qu'il joue ; absent : hors des onglets. Le kit le rend, Godot
+   *  non (`ChampDuKit`). */
+  onglet?: ChampDuKit<'action' | 'situation' | 'gestes'>;
 }
 
 /**
@@ -235,6 +254,8 @@ export interface Choix {
   page?: Entite;
   /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
   apercu?: ChampDuKit<Apercu>;
+  /** l'onglet de la barre de l'actif qui range l'offre qu'il choisit (`Bouton.onglet`). */
+  onglet?: ChampDuKit<NonNullable<Bouton['onglet']>>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle

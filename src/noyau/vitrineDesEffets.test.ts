@@ -50,8 +50,8 @@ const catalogueDeLaVitrine = (couleurDeLaLame: string, nomDeLaMarque: string, co
     { id: 'fureur', type: 'rendus', label: 'Rage', couleur: '#c0392b', impactVisuel: 'fureur' },
   ],
   'actions.json': [
-    { id: 'charge', type: 'actions', label: 'Charger', icon: 'journal/charge', surface: 'deduite-du-set', gate: 'charge-possible', run: 'armerLIntention', coutAction: 'mouvement', rendu: { id: 'course' } },
-    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
+    { id: 'charge', type: 'actions', label: 'Charger', icon: 'journal/charge', surface: 'action', gate: 'charge-possible', run: 'armerLIntention', coutAction: 'mouvement', rendu: { id: 'course' } },
+    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'action', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
   'psychology.json': [{ id: 'frenesie', type: 'psychology', marqueCouleur: '#c0301e', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
   'domains.json': [{ id: 'feu', type: 'domains', label: 'Feu', couleur: '#ff5a2a', rendu: { id: 'sort-de-feu' } }],
