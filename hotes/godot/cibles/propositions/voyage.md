@@ -4,7 +4,7 @@ Compte rendu des vingt-trois états dessinés (neuf d'origine, douze ajoutés pa
 l'arrivée), la doctrine `user-doctrine-la-cible-prime-sur-l-ancien-ecran` et les propositions déjà au dépôt
 (l'écran `carte-du-monde` et ceux du combat). Sources au dépôt : sept écrans de `sources/maquettes/`,
 chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html`
-(`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `evenement-de-route`
+(`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `evenement-de-route`
 (`evenement-de-route`, `evenement-de-route-issue`, `evenement-de-route-echec`), `voyage-fluvial`
 (`voyage-fluvial`, `voyage-fluvial-peril`), `voyage-en-mer` (`voyage-en-mer`, `mer-relache`,
 `mer-conseil-de-bord`, `mer-fuite-de-vapeur`), `le-bord` (`postes-de-bord`, `postes-de-bord-station`,

@@ -31,24 +31,27 @@
 // la même page, le style calculé de chaque élément à texte propre (`styles`), que `scripts/maquettes/pixels.mjs` compare
 // à sa référence. Le rendu sort en code 1 si une page a une erreur, un
 // relevé non vide ou du défilement de la page ; `passe.mjs` rend tous les écrans et agrège :
-//   node rendre.mjs --ecrans                                    les écrans de `maquettes/` qui portent des états, un par ligne
+//   node rendre.mjs --ecrans                                    les écrans qui portent des états, un par ligne : ceux de
+//     `maquettes/`, puis ceux des projets (`projets/<projet>/cibles/maquettes/`, `ecransDesMaquettes`)
 //   node rendre.mjs --formats                                   les formats (`FORMATS`), un par ligne
 //   node rendre.mjs <page.html> <sortie.png> [échelle]          une page dessinée, en 1280 × 720, à l'échelle (1,5 par défaut)
 //   node rendre.mjs <écran> <sortie.png> --format <format> [--etat <état>]    l'état `<état>` de l'écran
-//     `maquettes/<écran>.ts` en `<sortie.png>`, sans `--etat` chacun de ses états en `<sortie>-<état>.png`, dessiné par
+//     `<écran>.ts` (`ecransDesMaquettes`) en `<sortie.png>`, sans `--etat` chacun de ses états en `<sortie>-<état>.png`, dessiné par
 //     `rendu.html` dans le format physique `<format>` (`FORMATS`). L'état, une donnée écrite (`maquettes/maquette.ts`),
 //     est posé sur `globalThis.MAQUETTE` avant la page. Le paquet du kit commun que `rendu.html` charge en premier script
 //     (`paquet-du-kit.ts`, #5236) se construit avant le rendu.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { listerEntrees } from '../../../../../scripts/guards/lib/lister.mjs'
-import { lancerLeNavigateurEpingle } from '../../../../../scripts/recette/navigateur.mjs'
-import { construireLePaquetDuKit } from '../../../../../scripts/web/construire-une-page.mjs'
+import { ecransDesMaquettes } from '../guards/lib/ecransDesMaquettes.mjs'
+import { lancerLeNavigateurEpingle } from '../recette/navigateur.mjs'
+import { construireLePaquetDuKit } from '../web/construire-une-page.mjs'
 import { classe } from './contenus.mjs'
 
+/** Le dossier des sources du rendu des maquettes (`rendu.html`, le paquet du kit, les polices). */
+const SOURCES = new URL('../../hotes/godot/cibles/propositions/sources/', import.meta.url)
 /** La vue `bureau` des vues de la recette, la vue de référence de la recette et des étalons. */
-const BUREAU = JSON.parse(readFileSync(new URL('../../../../../scripts/recette/vues-recette.json', import.meta.url), 'utf8')).find((v) => v.nom === 'bureau')
+const BUREAU = JSON.parse(readFileSync(new URL('../recette/vues-recette.json', import.meta.url), 'utf8')).find((v) => v.nom === 'bureau')
 /** Les formats physiques d'une maquette : sa fenêtre et son facteur d'appareil ; `bureau` à l'échelle 1. */
 const FORMATS = {
   '16:9': { largeur: 1280, hauteur: 720, facteur: 1.5 },
@@ -57,15 +60,13 @@ const FORMATS = {
   bureau: { largeur: BUREAU.largeur, hauteur: BUREAU.hauteur, facteur: 1 },
 }
 
-/** Le dossier des écrans, `maquettes/<écran>.ts`. */
-const MAQUETTES = fileURLToPath(new URL('./maquettes/', import.meta.url))
+/** Les modules d'écran, nom → chemin, du commun et des projets. */
+const MAQUETTES = ecransDesMaquettes()
 
 /** Les états de l'écran `nom`, ou son seul état `etat`. */
 async function chargerLEcran(nom, etat) {
-  const [module] = await Promise.all(listerEntrees(MAQUETTES).entrees.filter((f) => f.nom === `${nom}.ts`)
-    .map((f) => import(pathToFileURL(join(MAQUETTES, f.nom)).href)))
-  if (!module) throw new Error(`${nom} : aucun écran maquettes/${nom}.ts`)
-  const ecran = module.default
+  if (!MAQUETTES.has(nom)) throw new Error(`${nom} : aucun écran ${nom}.ts`)
+  const ecran = (await import(pathToFileURL(MAQUETTES.get(nom)).href)).default
   const etats = ecran.etats.filter((m) => etat === undefined || m.nom === etat)
   if (!etats.length) throw new Error(`${nom} : aucun état ${etat} parmi ${ecran.etats.map((m) => m.nom).join(', ')}`)
   return etats
@@ -301,7 +302,7 @@ const releve = ([largeur, hauteur, ILLUSTRATIONS]) => {
 const styles = () => {
   const propre = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()
   const nomDe = (x) => x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (x.classList.length ? '.' + [...x.classList].join('.') : '')
-  const chemin = (e) => { const c = []; for (let x = e; x && x.id !== 'ui' && c.length < 5; x = x.parentElement) c.unshift(nomDe(x)); return c.join(' > ') }
+  const chemin = (e) => { const c = []; for (let x = e; x && !x.matches('#ui') && c.length < 5; x = x.parentElement) c.unshift(nomDe(x)); return c.join(' > ') }
   const fondDe = (e) => { const m = e.closest('.parchemin, .bois, .laiton, .plaque, .signet, .ruban'); return !m ? 'scène' : ['ruban', 'plaque', 'signet', 'parchemin', 'bois'].find((f) => m.matches('.' + f)) ?? 'laiton' }
   return [...document.querySelectorAll('#ui *')].flatMap((e) => {
     const t = propre(e)
@@ -324,8 +325,7 @@ if (cible === '--formats') {
   process.exit(0)
 }
 if (cible === '--ecrans') {
-  const modules = await Promise.all(listerEntrees(MAQUETTES).entrees.filter((f) => f.nom.endsWith('.ts'))
-    .map((f) => import(pathToFileURL(join(MAQUETTES, f.nom)).href).then((m) => [f.nom.slice(0, -3), m.default])))
+  const modules = await Promise.all([...MAQUETTES].map(([nom, chemin]) => import(pathToFileURL(chemin).href).then((m) => [nom, m.default])))
   console.log(modules.filter(([, ecran]) => ecran?.etats).map(([nom]) => nom).sort().join('\n'))
   process.exit(0)
 }
@@ -336,14 +336,14 @@ if (!format) throw new Error(`rendre.mjs <écran> <sortie.png> --format ${Object
 const etat = option('--etat')
 const etats = page ? null : await chargerLEcran(cible, etat)
 if (!page) {
-  const rendu = new URL('./rendu.html', import.meta.url)
+  const rendu = new URL('rendu.html', SOURCES)
   const [, paquet] = /<script src="([^"]+)"/.exec(readFileSync(rendu, 'utf8'))
-  await construireLePaquetDuKit(fileURLToPath(new URL('./paquet-du-kit.ts', import.meta.url)), fileURLToPath(new URL(paquet, rendu)))
+  await construireLePaquetDuKit(fileURLToPath(new URL('paquet-du-kit.ts', SOURCES)), fileURLToPath(new URL(paquet, rendu)))
 }
 /** Le navigateur épinglé des planches (`lancerLeNavigateurEpingle`), qui montre les barres de défilement comme le jeu. */
 const b = await lancerLeNavigateurEpingle({
   args: ['--allow-file-access-from-files'], ignoreDefaultArgs: ['--hide-scrollbars'],
-  env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) },
+  env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('polices.conf', SOURCES)) },
 })
 /** Le dossier du relevé `contenu` (`RELEVE_CONTENUS`), un fichier par état, que `contenus.mjs` agrège. */
 const CONTENUS = process.env.RELEVE_CONTENUS
@@ -369,7 +369,7 @@ async function capturer(maquette, sortie) {
   p.on('pageerror', (e) => erreurs.push(String(e)))
   p.on('requestfailed', (r) => erreurs.push('requete ' + r.url()))
   if (maquette) await p.addInitScript((m) => { globalThis.MAQUETTE = m }, { etat: maquette })
-  await p.goto('file://' + (page ? cible : fileURLToPath(new URL('./rendu.html', import.meta.url))))
+  await p.goto('file://' + (page ? cible : fileURLToPath(new URL('rendu.html', SOURCES))))
   const rendu = page ? null : await p.waitForFunction(() => globalThis.RAPPORT_DU_RENDU, null, { timeout: 30000 }).then((h) => h.jsonValue())
   await p.evaluate(() => document.fonts.ready)
   await p.waitForTimeout(400)

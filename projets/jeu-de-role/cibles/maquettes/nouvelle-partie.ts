@@ -1,11 +1,11 @@
 /**
  * La nouvelle partie (#4411) : composer le groupe et choisir la campagne, dans la salle commune d'une auberge-relais
- * (`zonesDeLaPartie`, `src/hote/groupe.ts` ; `src/data/pregens.json`, `projets/jeu-de-role/campagnes/index.ts`, `campagnes`) (`../../accueil-et-systeme.md`,
- * section `nouvelle-partie`). États : `pretires` ; `roster`, l'onglet « Mes personnages », « Exporter » et « Supprimer »
- * sous « Recruter » (`groupe.roster`, `src/hote/groupe.ts`) ; `coop`, le siège de la place libre (`siegesOfferts`, `src/noyau/sieges.ts`).
+ * (`zonesDeLaPartie`, `src/hote/groupe.ts` ; `src/data/pregens.json`, `campagnes`, `projets/jeu-de-role/campagnes/index.ts`)
+ * (`hotes/godot/cibles/propositions/accueil-et-systeme.md`, section `nouvelle-partie`). États : `pretires` ; `roster`,
+ * l'onglet « Mes personnages », « Exporter » et « Supprimer » sous « Recruter » (`groupe.roster`, `src/hote/groupe.ts`) ; `coop`, le siège de la place libre (`siegesOfferts`, `src/noyau/sieges.ts`).
  */
-import { groupe } from './compagnie.ts';
-import type { Ecran, NouvellePartie, Voyageur } from './maquette.ts';
+import { groupe } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/compagnie.ts';
+import type { Ecran, NouvellePartie, Voyageur } from '../../../../hotes/godot/cibles/propositions/sources/maquettes/maquette.ts';
 
 const PRETIRES: Voyageur[] = [
   { id: 'wanda', nom: 'Wanda Weltschmertz', carriere: 'Sorcière' },
@@ -27,7 +27,7 @@ const NOUVELLE_PARTIE: Omit<NouvellePartie, 'nom' | 'onglet' | 'salle' | 'libre'
   },
   campagnes: [
     { id: 'barge-du-sel', nom: 'La Barge du Sel', genre: 'fleuve' }, { id: 'loup-et-saumure', nom: 'Le Loup et la Saumure', genre: 'fleuve' },
-    { id: 'arene', nom: 'L’Arène', genre: 'arene' }, { id: 'caves-de-weissbruck', nom: 'Les Caves de Weissbruck', genre: 'enquete' },
+    { id: 'arene', nom: 'L’Arène', genre: 'arene' },
   ],
   groupe: groupe().slice(0, 3),
 };
