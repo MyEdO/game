@@ -15,6 +15,8 @@ import { lieuEnVue } from './lieuEnVue';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { carteEcrite } from './worldMap';
+import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 
 /** Une carte à deux villes à plan dans le Reikland, et un bourg hors de toute ville, à `bourg` : Altdorf, son palais et
@@ -134,16 +136,11 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
     expect([plan.lieux.filter((l) => l.ici).map((l) => l.id), plan.compagnies.map((c) => [c.id, c.ou])]).toEqual([['bourg'], [[g().compagnieDuGroupe, { lieu: 'bourg' }]]]);
   });
 
-  it('un lieu du dehors posé au point même de la ville n’a pas de bord où sortir : il ne s’y montre pas, ni sa route', () => {
-    charger(carte({ x: 30, y: 40 }), 'palais');
-    expect(lu(mondeEnVue(g(), regionDeTest('altdorf'))!)).toEqual({
-      lieux: [
-        { id: 'palais', x: 0.2, y: 0.2, ville: false, ici: true },
-        { id: 'docks', x: 0.8, y: 0.8, ville: false, ici: false },
-        { id: 'port', x: 0.9, y: 0.9, ville: true, ici: false },
-      ],
-      routes: [['rue', 'palais', 'docks'], ['quai-docks', 'port', 'docks']],
-    });
+  it('un lieu du dehors posé au point même du symbole de la ville n’a pas de bord où sortir : la carte est refusée au chargement', () => {
+    const refus = (c: ReturnType<typeof carte>) => parserSousCatalogue(worldMapSchema, c, catalogueDu(g())).error?.issues.map((i) => [i.path.join('.'), i.message]);
+    expect([refus(carte()), refus(carte({ x: 30, y: 40 }))]).toEqual([undefined, [
+      ['places.0.pos', 'le lieu « bourg » se pose au point même du symbole de la ville « altdorf », sur le même cadre : aucune direction ne les sépare.'],
+    ]]);
   });
 
   it('son décor est celui de son plan', () => {

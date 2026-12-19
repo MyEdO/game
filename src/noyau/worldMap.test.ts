@@ -185,7 +185,44 @@ describe('parseProject — validation du format projet', () => {
     const enVille = (pos: { x: number; y: number }) => ({ ...carteARegions(ville(dedans)), places: [{ ...place('s1'), pos, region: { id: 'reikland' } }, { ...place('s2'), pos: { x: -5, y: 140 } }] });
     expect(lire(enVille({ x: 100, y: 0 }))).not.toThrow();
     expect(lire(enVille({ x: 101, y: 50 }))).toThrow(/le lieu « s1 » sort du cadre du plan de la ville « reikland »/);
-    expect(lire(carteARegions(ville([...dedans, { x: 50, y: -1 }])))).toThrow(/le contour de la ville « reikland » sort du cadre de son plan/);
+    expect(lire(carteARegions(ville([...dedans, { x: 50, y: -1 }])))).toThrow(/le contour de la région « reikland » sort du cadre du plan de la ville « reikland »/);
+  });
+
+  it('refuse tout point dont le cadre est une ville hors de son plan : contour d’une sous-région, symbole d’une ville imbriquée, décor (#4277)', () => {
+    const lire = (carte: Record<string, unknown>) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    const sous = (patch: Record<string, unknown>) => carteARegions([
+      { id: 'empire', label: 'Empire' },
+      { id: 'reikland', label: 'Reikland', parent: { id: 'empire' }, plan: { pos: { x: 300, y: 50 } } },
+      { id: 'quartier', label: 'Quartier', parent: { id: 'reikland' }, ...patch },
+    ]);
+    const contour = (y: number) => [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 50, y }];
+    expect(lire(sous({ contour: contour(100) }))).not.toThrow();
+    expect(lire(sous({ contour: contour(101) }))).toThrow(/le contour de la région « quartier » sort du cadre du plan de la ville « reikland »/);
+    expect(lire(sous({ plan: { pos: { x: 0, y: 100 } } }))).not.toThrow();
+    expect(lire(sous({ plan: { pos: { x: -1, y: 50 } } }))).toThrow(/le symbole de la ville « quartier » sort du cadre du plan de la ville « reikland »/);
+    const decor = (pos: { x: number; y: number }) => ({ plan: { pos: { x: 10, y: 10 }, decor: {
+      poses: [{ id: 'colline', motif: 'relief/colline', pos }],
+      zones: [{ id: 'bois', motif: 'vegetation/sapin', contour: [{ x: 0, y: 0 }, { x: 10, y: 0 }, pos], graine: 1 }],
+      traces: [{ id: 'riviere', motif: 'eau/riviere', points: [{ x: 0, y: 0 }, pos] }],
+    } } });
+    expect(lire(sous(decor({ x: 100, y: 100 })))).not.toThrow();
+    for (const quoi of ['la pose « colline »', 'la zone « bois »', 'le tracé « riviere »'])
+      expect(lire(sous(decor({ x: 100, y: 120 })))).toThrow(`${quoi} du décor sort du cadre du plan de la ville « quartier »`);
+  });
+
+  it('refuse un lieu ou une ville au point même du symbole d’une ville sœur, sur le même cadre (#4277)', () => {
+    const lire = (carte: Record<string, unknown>) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    const deuxVilles = (pos: { x: number; y: number }, ville2: { x: number; y: number }) => ({
+      ...carteARegions([
+        { id: 'empire', label: 'Empire' },
+        { id: 'reikland', label: 'Reikland', parent: { id: 'empire' }, plan: { pos: { x: 30, y: 40 } } },
+        { id: 'talabecland', label: 'Talabecland', parent: { id: 'empire' }, plan: { pos: ville2 } },
+      ]),
+      places: [{ ...place('s1'), pos: { x: 30, y: 40 }, region: { id: 'reikland' } }, { ...place('s2'), pos, region: { id: 'empire' } }],
+    });
+    expect(lire(deuxVilles({ x: 31, y: 40 }, { x: 70, y: 60 })), 'le lieu s1 au même point, mais au cadre de la ville').not.toThrow();
+    expect(lire(deuxVilles({ x: 30, y: 40 }, { x: 70, y: 60 }))).toThrow(/le lieu « s2 » se pose au point même du symbole de la ville « reikland », sur le même cadre/);
+    expect(lire(deuxVilles({ x: 31, y: 40 }, { x: 30, y: 40 }))).toThrow(/la ville « talabecland » se pose au point même du symbole de la ville « reikland », sur le même cadre/);
   });
 
   it('refuse une ville dont l’id est celui d’un lieu : son symbole sur le cadre parent porterait l’id du lieu (#4277)', () => {

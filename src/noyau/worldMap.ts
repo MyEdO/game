@@ -38,7 +38,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { Designe } from '../engine/journal';
-import { ligneeDeRegion, type regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villeDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { noeudDe } from '../engine/factions';
@@ -482,16 +482,10 @@ export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, regi
   return ligneeDeRegion(carte?.regions ?? [], region);
 }
 
-/** La ville de la région `region` : la région à plan (`Region.plan`) la plus proche de sa lignée, elle comprise ;
- *  `undefined` hors de toute ville. MyEdO/game#4277 */
-export function villeDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region | undefined {
-  return lignee(carte, region).find((r) => r.plan !== undefined);
-}
-
 /** Le cadre où se pose `ou` sur la carte `carte` : l'id de la ville de sa région (`villeDe`), `null` au monde.
  *  MyEdO/game#4277 */
 export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): IdDeRegion | null {
-  return villeDe(carte, regionDe(carte, ou))?.id ?? null;
+  return villeDe(carte?.regions ?? [], regionDe(carte, ou))?.id ?? null;
 }
 
 /** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la

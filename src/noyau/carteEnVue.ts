@@ -29,7 +29,6 @@ import {
   placeServices,
   routesCliquables,
   tailleDuLieu,
-  villeDe,
   visiblePlaces,
   type MapPlace,
   type Region,
@@ -37,6 +36,7 @@ import {
 } from './worldMap';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
+import { villeDe } from '../data/schemas/grammaire/region';
 import { decorDuPlan, symboleDuMotif, type DecorDuPlan } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
@@ -507,7 +507,6 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
       const [a, b] = [auCadreF.get(v.id), auCadreF.get(p.id)];
       if (!a || !b) continue;
       const d = { x: b.pos.x - a.pos.x, y: b.pos.y - a.pos.y };
-      if (d.x === 0 && d.y === 0) continue;
       const t = Math.min(...[d.x, d.y].map((c) => (c === 0 ? Infinity : CENTRE_DU_PLAN / Math.abs(c))));
       return { x: CENTRE_DU_PLAN + d.x * t, y: CENTRE_DU_PLAN + d.y * t };
     }
@@ -547,7 +546,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const lieux = [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...[...dehors.values()].map(lieuEnNoeud)];
   const carteDuCadre = {
     ...((ville ? ville.plan?.decor : map.decor) && { decor: ville ? ville.plan?.decor : map.decor }),
-    regions: (map.regions ?? []).filter((r) => villeDe(map, r)?.id === ville?.id),
+    regions: (map.regions ?? []).filter((r) => villeDe(map.regions ?? [], r)?.id === ville?.id),
     places: [...new Set(duCadre.values())],
   };
   const decor = decorDuPlan(carteDuCadre, cat);
@@ -579,7 +578,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
     routes: routes.map((r) => ({ ...r, depuisIci: ouvertes.has(r.route) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
-    ville: ville ? { id: ville.id, nom: ville.label, sortie: villeDe(map, lignee(map, ville)[1])?.id ?? null } : null,
+    ville: ville ? { id: ville.id, nom: ville.label, sortie: villeDe(map.regions ?? [], lignee(map, ville)[1])?.id ?? null } : null,
     cadre: { w: CADRE.w, h: CADRE.h }, niveaux, corps, interligne: INTERLIGNE, halo: HALO, emprise, ecran,
     echelleSansNom: ECHELLE_DU_LIEU_SANS_NOM,
   };
