@@ -1,13 +1,15 @@
 /**
  * Le carnet d'enquête (#4411, MyEdO/game#7160) : les zones `carnet.*` de l'hôte (`zonesDuCarnet` de
  * `src/hote/ecran.ts`) posées aux rôles du gabarit `carnet` : le cartouche, le rail des affaires et des documents remis,
- * la page de l'affaire ouverte, ses indices et leurs lectures, la dernière en tête. Chaînes HTML que dessine
+ * la page de l'affaire ouverte, ses indices et leurs lectures, la dernière en tête ; les objectifs et les Ambitions du
+ * groupe (`objectif/<id>`, `ambition/<id>`, `carnetEnVue` de `src/noyau/campagne.ts`) sous leur rubrique du rail, l'entrée
+ * ouverte sur la page, ses puces en étiquettes et les étapes d'une Ambition (MyEdO/game#7025). Chaînes HTML que dessine
  * `carnet.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, aLaPlace, auxPlaces, cartoucheAuTitre, ecran, place } from './ecran';
-import { TEINTE, designe, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
+import { TEINTE, designe, dessinerLesElements, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { cadre, croix, esc, plaque, ruban } from './kit';
 import { filet } from './listes';
@@ -34,6 +36,8 @@ const MOTS = {
   relire: 'Un document remis se relit ici',
   derniere: 'Dernière lecture',
   precedentes: 'Lectures précédentes',
+  objectifs: 'Objectifs',
+  aFranchir: 'À franchir',
 };
 
 /** Les indices de l'affaire `a` (`indice/<id>`). */
@@ -64,29 +68,39 @@ function indice(i: Entite, d: DessinsDeLHote): string {
   return `<div class="indice" ${designe('entite', i.id, i.ton)}>${nom({ texte: esc(i.nom), taille: 'grand' })}${puces}${epingle ? plaque(esc(epingle.libelle), gesteDuBouton(epingle), { icone: d.icone('outil-de-carte/epingle'), armee: epingle.presse, taille: 'petite' }) : ''}</div>${lectures(i)}`;
 }
 
-/** Le carnet d'enquête sur les zones `carnet.*`, vide sans affaire : le cartouche de son titre ; le rail, la ligne des
- *  indices épinglés et leur compte, une ligne par affaire et son nombre d'indices, l'ouverte armée, la note, les
- *  documents remis ; la page de l'affaire ouverte (`pressee`, l'id de l'affaire, la première sans elle), son nom, son
- *  compte d'indices, le geste qui les marque lus, ses indices ; la croix si l'appelant a de quoi le fermer (`fermer`). */
+/** Le carnet d'enquête sur les zones `carnet.*`, vide sans affaire ni objectif : le cartouche de son titre ; le rail, la
+ *  ligne des indices épinglés et leur compte, une ligne par affaire et son nombre d'indices, les objectifs et les
+ *  Ambitions sous leur rubrique, l'ouverte armée, la note s'il a une affaire, les documents remis ; la page de l'entrée ouverte (`pressee`,
+ *  son id, la première sans elle), son nom, pour une affaire son compte d'indices, le geste qui les marque lus, ses
+ *  indices, pour un objectif ou une Ambition ses puces et ses étapes ; la croix si l'appelant a de quoi le fermer
+ *  (`fermer`). */
 export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; fermer?: true } = {}): string {
   const tete = z['carnet.titre']?.[0];
-  const affaires = z['carnet.affaires'] ?? [];
-  const ouverte = affaires.find((a) => a.id === o.pressee) ?? affaires[0];
+  const entrees = z['carnet.affaires'] ?? [];
+  const ouverte = entrees.find((a) => a.id === o.pressee) ?? entrees[0];
   if (!tete || !ouverte) return '';
+  const affaires = entrees.filter((a) => a.id.startsWith('affaire/'));
+  const objectifs = entrees.filter((a) => /^(objectif|ambition)\//.test(a.id));
   const epingles = affaires.flatMap(indicesDe).filter((i) => boutonDe(i, 'epingle')?.presse).length;
   const rail = [
-    plaque(MOTS.epingles, '', { icone: d.icone('outil-de-carte/epingle'), prix: String(epingles) }),
+    affaires.length ? plaque(MOTS.epingles, '', { icone: d.icone('outil-de-carte/epingle'), prix: String(epingles) }) : '',
     ...affaires.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone('interface/oeil'), armee: a === ouverte, prix: String(indicesDe(a).length) })),
+    objectifs.length ? `<div class="objectifs">${rubrique({ texte: MOTS.objectifs })}${objectifs.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(a.id.startsWith('ambition/') ? 'interface/etoile' : 'fichier/document'), armee: a === ouverte, gauche: true })).join('')}</div>` : '',
   ].join('');
   const documents = (z['carnet.documents'] ?? []).map((doc) => plaque(esc(doc.nom), designe('entite', doc.id), { icone: d.icone('fichier/lettre') })).join('');
   const lire = boutonDe(ouverte, 'lecture');
   const indices = indicesDe(ouverte);
   const cadres = [
     cartoucheAuTitre({ icone: d.icone(CARNET.titre.icone), nom: esc(tete.nom), sous: MOTS.sous, cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
-    cadre(`${colonne({ corps: rail, note: glose({ texte: MOTS.note }), place: (p) => aLaPlace('colonne-gestion', p === 'corps' ? 'plein' : p, 'carnet') })}${auxPlaces('colonne-gestion', {
+    cadre(`${colonne({ corps: rail, note: affaires.length ? glose({ texte: MOTS.note }) : '', place: (p) => aLaPlace('colonne-gestion', p === 'corps' ? 'plein' : p, 'carnet') })}${auxPlaces('colonne-gestion', {
       documents: documents && `<div class="documents">${rubrique({ texte: MOTS.documents })}${documents}${glose({ texte: MOTS.relire })}</div>`,
     }, 'carnet')}`, { fond: 'bois', tete: ruban(CARNET.cadres[0].ruban), attrs: `id="rail" data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
-    cadre(`<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`,
+    cadre(objectifs.includes(ouverte)
+      ? `<div class="entree">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${filet()}<div class="puces">${dessinerLesElements(ouverte.elements.filter((e) => e.type === 'puce'), d)}</div>${ouverte.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/')).map((e) => {
+        const franchie = e.elements.find((p): p is Puce => p.type === 'puce' && p.id === 'franchie');
+        return `<div class="etape" ${designe('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom) })}${etiquette({ texte: franchie ? esc(franchie.libelle) : MOTS.aFranchir, teinte: franchie ? 'or' : '' })}</div>`;
+      }).join('')}</div>`
+      : `<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`,
       { fond: 'parchemin', classe: 'page', attrs: `id="affaire" data-piece="affaire" ${place(CADRES.affaire)}` }),
     o.fermer ? croix(d.icone('interface/fermer'), 'data-piece="fermer" data-a="fermer-panneau"') : '',
   ].join('');

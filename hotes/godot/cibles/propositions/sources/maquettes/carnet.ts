@@ -2,7 +2,11 @@
  * Le carnet d'enquête (#4411, MyEdO/game#7160) : posé sur la salle de La Diligence, au gabarit `carnet` du kit sur les
  * zones `carnet.*` de l'hôte (`zonesDuCarnet`, `src/hote/ecran.ts`) : les affaires et leurs indices visibles, les
  * documents remis, l'indice nouveau et ses lectures, la dernière en tête (EDO 01, Document 1 ; EDO 02, Documents 3 et 4)
- * (`../../exploration-et-recit.md`, section `carnet`).
+ * (`../../exploration-et-recit.md`, section `carnet`). États : `carnet`, l'affaire de l'héritage ; `objectifs`, sans
+ * affaire, le carnet d'un groupe de Skeggi qui a pris les deux offres du tableau de la place
+ * (`projets/lustrie/skeggi-projet.json`, MyEdO/game#7025) : l'objectif `chasse-au-butin` en cours, son poseur, son échéance
+ * au jour et son montant (`objectif/<id>`), l'Ambition `trouver-une-carte` et son étape à franchir (`ambition/<id>`,
+ * `etape/<id>`), que l'état `ambition` ouvre, aux formes de `carnetEnVue` (`src/noyau/campagne.ts`).
  */
 import type { Ecran } from './maquette.ts';
 import { bouton, entite, ligne, puce } from './elements.ts';
@@ -37,6 +41,34 @@ export default {
         ]),
       ])],
       'carnet.documents': [recherche, heritage, affidavit],
+    },
+  }, {
+    nom: 'objectifs', gabarit: 'gestion', kit: 'carnet', tenue: { fermer: true },
+    zones: {
+      'carnet.titre': [entite('carnet', 'Carnet d’enquête', [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }])],
+      'carnet.affaires': [
+        entite('objectif/chasse-au-butin', 'Détenir un objet pris à la cité-temple de Pahuax, repris à d’autres ou pillé soi-même : la Bande du sterk paie 5 couronnes d’or.', [
+          puce('poseur', 'Poseur', 'Bande du sterk'), puce('echeance', 'Échéance', 'jour 64'), puce('montant', 'Montant', '5 CO'), puce('etat', 'En cours', null),
+        ]),
+        entite('ambition/trouver-une-carte', 'Trouver une carte de la cité perdue de Huatl.', [
+          entite('etape/une-carte-en-main', 'Un des leurs porte une carte.', []),
+        ]),
+      ],
+      'carnet.documents': [],
+    },
+  }, {
+    nom: 'ambition', gabarit: 'gestion', kit: 'carnet', tenue: { fermer: true, pressee: 'ambition/trouver-une-carte' },
+    zones: {
+      'carnet.titre': [entite('carnet', 'Carnet d’enquête', [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }])],
+      'carnet.affaires': [
+        entite('objectif/chasse-au-butin', 'Détenir un objet pris à la cité-temple de Pahuax, repris à d’autres ou pillé soi-même : la Bande du sterk paie 5 couronnes d’or.', [
+          puce('poseur', 'Poseur', 'Bande du sterk'), puce('echeance', 'Échéance', 'jour 64'), puce('montant', 'Montant', '5 CO'), puce('etat', 'En cours', null),
+        ]),
+        entite('ambition/trouver-une-carte', 'Trouver une carte de la cité perdue de Huatl.', [
+          entite('etape/une-carte-en-main', 'Un des leurs porte une carte.', []),
+        ]),
+      ],
+      'carnet.documents': [],
     },
   }],
 } satisfies Ecran;
