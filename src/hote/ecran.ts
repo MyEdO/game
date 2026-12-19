@@ -59,6 +59,8 @@ import {
   documentEnVue,
   accueilDeLArrivee,
   lieuEnVue,
+  type GesteDuService,
+  MINUTES_PER_DAY,
   avecLeMontant,
   formatMoney,
   semainesDuConseil,
@@ -755,10 +757,25 @@ function domaineSurPlace(etat: Jeu): Entite[] {
   }];
 }
 
+/** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
+ *  engage en puces (le poseur, l'échéance et le montant d'un objectif ; l'Ambition qu'elle pose) puis le bouton qui la
+ *  prend, fermé par sa raison ; tout autre geste, son bouton. MyEdO/game#7024 */
+function gesteDuServiceEnElement(g: GesteDuService): Element {
+  const prendre = (id: string, libelle: string) => boutonDeGeste(id, libelle, g.geste, g.refus);
+  const e = g.engage;
+  if (!e) return prendre(g.id, g.libelle);
+  const engage = e.nature === 'ambition' ? [puce('ambition', t('carnet.ambition'), e.ambition.nom)] : [
+    ...(e.poseur ? [puce('poseur', t('carnet.poseur'), e.poseur.nom)] : []),
+    ...(e.delaiJours === undefined ? [] : [puce('echeance', t('carnet.echeance'), t('op.frag.jours', { n: e.delaiJours, s: pluriel(e.delaiJours) }))]),
+    ...(e.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(e.montantAuSolde)))]),
+  ];
+  return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, prendre(g.id, t('lieu.prendre'))] };
+}
+
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa
  *  description (`lieu/description`), quand il en a une ; le plan de la carte vu d'ici (`lieu/plan`, `planDeLaCarte`, rien sous ses lieux) et le bouton
  *  qui ouvre la carte (`lieu/carte`) ; sous leur titre (`lieu/services`), chacun de ses services en entité, son fond
- *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`) et ce qu'on y fait en boutons fermés avec leur raison, chacun des points d'intérêt de son plan et son
+ *  (`fond`), son icône (`icone`), le boniment de son hôte (`accueil`) et ce qu'on y fait (`gesteDuServiceEnElement`), chacun des points d'intérêt de son plan et son
  *  entrée ; puis, sous leur titre (`lieu/trajets`), chaque trajet qui en part, sa destination et son départ
  *  (`departDuTrajet`). */
 function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
@@ -776,7 +793,7 @@ function ecranDuLieu(etat: Jeu, p: Projection): Element[] {
         ...(svc.fond ? [{ type: 'fond', id: 'fond', fond: svc.fond } as const] : []),
         { type: 'icone', id: 'icone', icone: svc.icone },
         ...(svc.accueil ? [ligne('accueil', svc.accueil)] : []),
-        ...svc.gestes.map((g) => boutonDeGeste(g.id, g.libelle, g.geste, g.refus)),
+        ...svc.gestes.map(gesteDuServiceEnElement),
       ],
     })),
     ...l.pointsDInteret.map(({ id, nom, geste: g }): Entite => ({
@@ -1906,14 +1923,36 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 }
 
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
- * dans le volet des pièces, même quand il croise plusieurs pistes. MyEdO/game#4411 */
-function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
-  const { affaires } = carnetEnVue(etat);
+ * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`,
+ * son poseur, son échéance au jour impérial, son montant et son état) et chaque Ambition (`ambition/<id>`, son porteur,
+ * ses étapes `etape/<id>`, franchies dites) du groupe ; le carnet a un titre dès qu'il a l'un ou l'autre.
+ * MyEdO/game#4411 ; MyEdO/game#7024 */
+function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
+  const { affaires, objectifs } = carnetEnVue(etat);
   const documents = new Map<string, Entite>();
   const titre = affaires.some((a) => a.lire) ? t('pont.carnetNouveau') : t('pont.carnet');
+  const engagements = objectifs.map((o): Entite => (o.nature === 'objectif'
+    ? {
+      type: 'entite', id: `objectif/${o.objectif.id}`, nom: o.objectif.nom, ton: 'neutre',
+      elements: [
+        ...(o.poseur ? [puce('poseur', t('carnet.poseur'), o.poseur.nom)] : []),
+        ...(o.echeance === undefined ? [] : [puce('echeance', t('carnet.echeance'), formatJourImperial(o.echeance * MINUTES_PER_DAY, catalogueDu(etat)))]),
+        ...(o.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(o.montantAuSolde)))]),
+        puce('etat', t(`carnet.etat.${o.etat}`), null),
+      ],
+    }
+    : {
+      type: 'entite', id: `ambition/${o.ambition.id}`, nom: o.ambition.nom, ton: 'neutre',
+      elements: [
+        ...(o.porteur ? [puce('porteur', t('carnet.porteur'), o.porteur.nom)] : []),
+        ...o.etapes.map(({ etape, franchie }): Entite => ({
+          type: 'entite', id: `etape/${etape.id}`, nom: etape.nom, ton: 'neutre', elements: franchie ? [puce('franchie', t('carnet.franchie'), null)] : [],
+        })),
+      ],
+    }));
   return {
-    'carnet.titre': affaires.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
-    'carnet.affaires': affaires.map((a): Entite => ({
+    'carnet.titre': affaires.length || engagements.length ? [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: titre, elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
+    'carnet.affaires': [...affaires.map((a): Entite => ({
       type: 'entite', id: `affaire/${a.id}`, nom: a.titre, ton: 'neutre',
       elements: [
         ...(a.lire ? [boutonDeGeste('lecture', t('carnet.lire'), a.lire, null)] : []),
@@ -1937,6 +1976,7 @@ function zonesDuCarnet(etat: Jeu): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.
         })),
       ],
     })),
+    ...engagements],
     'carnet.documents': [...documents.values()],
   };
 }
