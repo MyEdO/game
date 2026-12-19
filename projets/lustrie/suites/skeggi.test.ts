@@ -26,6 +26,7 @@ import {
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { t } from '../../../src/i18n';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
+import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { contenu, partie } from '../skeggi';
 
 const DATE = '2026-01-01T00:00:00.000Z';
@@ -235,11 +236,11 @@ describe('la chasse au butin de Pahuax, au tableau de la tour d’Eriksson', () 
     try {
       expect(prendreLaChasse(x, preneur)).toBeNull();
       for (let i = 0; i < 7; i++) partie.jouerLeTour(x);
-      const chasse = (ids: readonly { id: string }[]) => ids.filter((y) => y.id === 'chasse-au-butin');
+      const chasse = <T extends { id: string }>(ids: readonly T[]) => ids.filter((y) => y.id === 'chasse-au-butin');
       expect(chasse(contrats(x.partie.etat())).length, 'au septième tour, en cours').toBe(1);
       partie.jouerLeTour(x);
       expect(x.partie.etat().compagnies.some((c) => c.id === preneur), 'le porteur est là : l’échéance fait l’échec').toBe(true);
-      expect(chasse(x.partie.etat().objectifsSoldes).map((y) => [y.id, y.issue]), 'la garde du Stockade se prend et se solde à côté').toEqual([['chasse-au-butin', 'echoue']]);
+      expect(chasse(x.partie.etat().objectifsSoldes).map((y) => [y.id, y.issue]), 'la chasse échoue, la garde du Stockade soldée à côté').toEqual([['chasse-au-butin', 'echoue']]);
     } finally {
       x.partie.fermer();
     }
@@ -275,7 +276,7 @@ const OFFRE_DE_GARDE = paquetDuJeu(contenu.campagnes[0]).worldMap!.places.find((
 
 /** La garde du Stockade (MyEdO/game#7216) : la Dodvakt paie qui tient le Stockade sept jours dès qu'un pillage de la
  *  cité-temple est connu. Valeurs d'adaptation du paquet : le poseur, la Dodvakt qui garde le Stockade (Lustria 18 l.13) ;
- *  la précaution, la riposte d'un pillage (Lustria 85 l.27, l.51) ; sept jours, 2 CO, à 24 jours. */
+ *  la précaution, la riposte d'un pillage (Lustria 85 l.27, l.51) ; sept jours, 2 CO, à 24 jours, une fois par compagnie. */
 describe('la garde du Stockade, offerte par la Dodvakt', () => {
   it('fermée sans pillage connu : son refus', () => {
     const { x, preneur } = auStockade({ butin: false });
@@ -312,7 +313,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
     }
   });
 
-  it('prise par la compagnie de l’IA, qui reste au Stockade et le tient sept jours : la garnison lui paie 2 CO', () => {
+  it('prise par la compagnie de l’IA, qui reste au Stockade et le tient sept jours : la garnison lui paie 2 CO, et la garde se ferme pour elle', () => {
     const { x, preneur, garnison } = auStockade({ butin: true, ia: true });
     try {
       partie.jouerLeTour(x);
@@ -325,6 +326,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
       expect(apres.compagnies.find((c) => c.id === preneur)?.position?.lieu, 'restée au Stockade').toBe('stockade');
       expect(apres.objectifsSoldes.map((y) => [y.id, y.issue ?? 'atteint'])).toEqual([['garde-du-stockade', 'atteint']]);
       expect(journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'objectif-rempli' ? [e.fait] : []))).toMatchObject([{ objectif: { id: 'garde-du-stockade' }, paye: 2 * PA_PER_CO, enEntier: true }]);
+      expect(contratsOuverts(apres, idDeLieuSchema.parse('stockade'), preneur), 'renforcée une fois : la garde se ferme pour elle').toEqual([]);
     } finally {
       x.partie.fermer();
     }
