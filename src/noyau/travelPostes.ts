@@ -208,7 +208,7 @@ export function buildStageSteps(get: Get, set: Set, voyageurs: VoyageursDuTrajet
   // Bilan de l'ÉTAPE : aucun personnage n'en est le concerné (c'est la journée du groupe qui se solde) —
   // étape de MONDE, routée au siège MJ (`worldOwner`), jamais une fenêtre sans propriétaire déclaré.
   steps.push(displayStep({ id: `stage-agg${suffixe}`, kind: 'etapeBilan', icon: 'interface/bilan', label: t('step.stageAgg'), worldOwner: true,
-    meta: { weatherLabel: dataLabel(weatherCondition(weather, cat).label), stages, ...metaDesVoyageurs(voyageurs) } }));
+    meta: { weatherLabel: dataLabel(weatherCondition(weather, cat).label), ...metaDesVoyageurs(voyageurs) } }));
   return steps;
 }
 
@@ -241,7 +241,7 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
     } else {
       // label = Compétence RÉELLEMENT utilisée, résolue AVEC sa spec (« Métier (Cartographe) ») via
       // `testSkillLabel` ; base/cible déjà influençables. Test ÉTENDU (Établir des cartes, EDOC 8 l.161) : la
-      // rangée porte sa progression cumulée (drDone AVANT ce jet, drTarget = 2 × Étapes) → barre de DR
+      // rangée porte sa progression cumulée (drDone AVANT ce jet, `spec.drTarget`) → barre de DR
       // sur SA rangée, persistante (arbitrage user). L'accumulation réelle vit dans `etapeBilan`.
       // Mods de rangée : Difficulté + `testMods` + Météo (déjà dans `spec.target`) + « Tests physiques » de la pluie
       // diluvienne (l.82), CE dernier ajouté ici car keyé sur la carac de la compétence utilisée par CE
@@ -340,7 +340,7 @@ function bandeSupplementaire(get: Get, voyageurs: VoyageursDuTrajet, heros: read
   const suffixe = `${SUPPLEMENT}${suffixeDEtape(plan.stage.index)}`;
   const steps = bandeDePostes(get, voyageurs, postes, plan.stage.weather, stages, suffixe);
   steps.push(displayStep({ id: `stage-agg${suffixe}`, kind: 'etapeBilanSupplementaire', icon: 'interface/bilan', label: t('step.stageAggSupplement'), worldOwner: true,
-    meta: { stages, depuis: plan.stage.results.length, ...metaDesVoyageurs(voyageurs) } }));
+    meta: { depuis: plan.stage.results.length, ...metaDesVoyageurs(voyageurs) } }));
   return steps;
 }
 
@@ -353,7 +353,8 @@ function applyPoste(
   get: Get, set: Set, voyageurs: VoyageursDuTrajet, hero: Combatant, def: ActivityDef, freeSkill: RefDesignee | undefined,
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
 ): Applique {
-  const spec = travelActivitySpec(hero, def, { freeSkill });
+  const plan = trajetDEtape(get(), voyageurs);
+  const spec = travelActivitySpec(hero, def, { freeSkill, stages: plan ? etapesDuPlan(plan) : undefined });
   if (!spec) return [];
   const { result, applique } = appliquerIssueActivite(get, hero, def, spec, roll);
   const stage = trajetDEtape(get(), voyageurs)?.stage;
@@ -452,7 +453,7 @@ export const GENRES_HOTES = ['etapePosteFini'] as const;
  *  des rangées comme leurs barres), et les camps de TOUTE l'Étape avec l'indice du premier camp neuf, celui que la chaîne
  *  de camp ouvre (`etapePosteCamp` relit la liste entière). Lu par son application.
  *  EDOC 8 l.161, l.180 ; LDB 12 l.170-185 */
-function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, stages: number, depuis: number) {
+function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, depuis: number) {
   const plan = trajetDEtape(s, voyageurs);
   const tous = plan?.stage?.results;
   if (!plan || !tous) return null;
@@ -464,12 +465,11 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
     fourrages.set(r.activityId, { rations: f.rations + forageYield(r, 'recherche'), tests: f.tests + 1 });
   }
   const jetsDeCarte = aggregateActivityOutcomes(results).etendus.mapMade ?? [];
-  const cible = results.find((r) => r.drTarget != null)?.drTarget ?? 2 * stages;
   return {
     fourrages: [...fourrages],
     camps: aggregateActivityOutcomes(tous).aRepartir.campCare ?? [],
     premierCamp: aggregateActivityOutcomes(tous.slice(0, depuis)).aRepartir.campCare?.length ?? 0,
-    carte: jetsDeCarte.length ? carteDeLEtape(jetsDeCarte, plan.extendedProgress ?? 0, cible, s.catalogue) : null,
+    carte: jetsDeCarte.length ? carteDeLEtape(jetsDeCarte, plan.extendedProgress ?? 0, garanti(results.find((r) => r.activityId === jetsDeCarte[0].activityId)?.drTarget, jetsDeCarte[0].activityId, 'cible du Test étendu'), s.catalogue) : null,
   };
 }
 
@@ -492,8 +492,8 @@ function appliquerLAchevement(get: Get, acheveur: JetDEtendu): Applique {
 
 /** Solde le bilan `bilanDeLEtape(depuis)` des `voyageurs` : les rations, la progression des cartes, et la chaîne de camp
  *  insérée. EDOC 8 l.145, l.161, l.180 ; LDB 09 l.558-560 */
-function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, stages: number, depuis: number): { applique: Applique; insert: BuiltCascadeStep[] } | undefined {
-  const bilan = bilanDeLEtape(get(), voyageurs, stages, depuis);
+function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, depuis: number): { applique: Applique; insert: BuiltCascadeStep[] } | undefined {
+  const bilan = bilanDeLEtape(get(), voyageurs, depuis);
   if (!bilan) return undefined;
   const vivants = voyageursEnRoute(get(), voyageurs);
   const { forgerUnId, catalogue } = get();
@@ -605,7 +605,7 @@ export const TABLES = {
     /** EDOC 08 l.161, l.182-233 ; EDOC 09 l.5 */
     etapeBilan: (get, set, step) => {
       const voyageurs = voyageursDuMeta(step.meta);
-      const solde = solderLeBilan(get, set, voyageurs, Number(step.meta?.stages ?? 1), 0);
+      const solde = solderLeBilan(get, set, voyageurs, 0);
       if (!solde) return;
       const { worldMap, catalogue } = get();
       const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
@@ -616,7 +616,7 @@ export const TABLES = {
       return solde;
     },
     /** EDOC 08 l.195 ; EDOC 09 l.5 */
-    etapeBilanSupplementaire: (get, set, step) => solderLeBilan(get, set, voyageursDuMeta(step.meta), Number(step.meta?.stages ?? 1), Number(step.meta?.depuis ?? 0)),
+    etapeBilanSupplementaire: (get, set, step) => solderLeBilan(get, set, voyageursDuMeta(step.meta), Number(step.meta?.depuis ?? 0)),
     /** EDOC 08 l.172, l.195 */
     choixDActiviteSupplementaire: (get, _set, step) => {
       if (!step.chosen) return;
