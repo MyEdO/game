@@ -48,13 +48,12 @@ export interface GestionDeCompagnie {
   apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
 }
 
-/** L'interlude et l'écran du lieu se dessinent au gabarit `lieu`. L'interlude garde seulement les liens vers les fiches.
- *  Ses panneaux, dont l'échoppe, couvrent le lieu. */
+/** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
   const disposition = !panneau ? fenetre?.disposition : undefined;
-  const lieu = disposition === 'interlude' || disposition === 'ecranDuLieu';
+  const lieu = !!etat.interlude && fenetre?.disposition === 'interlude';
   const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetre, panneau, null, []);
   if (etat.interlude) {
     zones['exploration.gestes'] = [];

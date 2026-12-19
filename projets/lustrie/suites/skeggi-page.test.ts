@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 /** Le tableau de la place et le carnet du groupe, joués dans la page de Skeggi (`skeggi-page.ts`) : la partie joueur
- *  reprise à la tour d'Eriksson, l'écran du lieu ouvert au gabarit `lieu` du kit, l'enseigne du tableau choisie sur le plan,
- *  chaque offre lue à droite et prise par « Prendre », puis le carnet ouvert
+ *  reprise à la tour d'Eriksson, l'écran du lieu ouvert, chaque offre lue et prise par « Prendre », puis le carnet ouvert
  *  par sa pastille, l'objectif et l'Ambition au rail, l'Ambition ouverte sur ses étapes. MyEdO/game#7024 */
 import { describe, expect, it } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
@@ -45,10 +44,8 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       clic('[data-jouer-ici]');
       clic('[data-reprendre]');
       clic('.joueur-de-campagne [data-jeu*="ouvrirLeLieu"]');
-      clic('.ecran-plein.lieu .enseigne[data-service="service/tableau-de-la-place"]');
 
-      const tableau = $('.ecran-plein.lieu .services')!;
-      expect(tableau.querySelector('.titre')?.textContent).toBe(PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.services!.find((s) => s.id === 'tableau-de-la-place')!.label);
+      const tableau = $('[data-id="service/tableau-de-la-place"]')!;
       const chasse = tableau.querySelector('[data-id="offre/chasse"]')!;
       expect(chasse.textContent).toContain(OFFRES.find((o) => o.id === 'chasse')!.label);
       for (const texte of [entreeDe('factions', 'bande-du-sterk', cat)!.label, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
