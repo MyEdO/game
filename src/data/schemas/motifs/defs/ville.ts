@@ -1,6 +1,6 @@
 import type { FamilleDeMotifs } from '../types';
 import { n } from '../../paysages/formes';
-import { cerne, variantes } from '../formes';
+import { cerne, ligne, p, poly, pt, variantes } from '../formes';
 
 /** Une tour du rempart vue de haut, centrée en `(x, 50)`, de rayon `r` : son chemin de ronde cerné d'encre autour de sa
  *  plate-forme. */
@@ -18,9 +18,19 @@ function bouquet(r: () => number): string {
   }).join('');
 }
 
+/** Une parcelle de champ vue de haut autour de `(50, 50)` : sa culture cernée d'encre, ses sillons en travers, sa
+ *  taille, sa pente, sa culture et le nombre de ses sillons tirés par `r`. */
+function parcelle(r: () => number): string {
+  const [l, h, pente, culture, nombre] = [30 + r() * 10, 18 + r() * 8, (r() - 0.5) * 18, r() < 0.5 ? 'feuillu-clair' : 'mur-sombre', 4 + Math.floor(r() * 2)];
+  const coin = (u: number, v: number) => pt(50 + u * l, 50 + v * h + u * pente);
+  return p(poly(coin(-1, -1), coin(1, -1), coin(1, 1), coin(-1, 1)), culture, 1.6)
+    + Array.from({ length: nombre }, (_, i) => ligne(`M${coin(-0.86, -1 + (2 * (i + 1)) / (nombre + 1))}L${coin(0.86, -1 + (2 * (i + 1)) / (nombre + 1))}`, 'bois-sombre', 1.8, 0.7)).join('');
+}
+
 /* La ville vue de près, sur son plan : le bâti d'un quartier en aplat de toits, ses places
- * et ses jardins en aplat, les arbres de ses jardins et de ses abords semés, ses rues, son pont, son rempart et son chemin de ronde
- * tracés, les tours et les portes du rempart posées. */
+ * et ses jardins en aplat, les arbres de ses jardins et de ses abords et les parcelles de ses champs semés, ses rues, son
+ * pont, son quai de planches, son rempart, son chemin de ronde et sa palissade de pieux tracés, les tours et les portes
+ * du rempart posées. */
 export const motifs: FamilleDeMotifs = [
   {
     id: 'ville/bati',
@@ -49,6 +59,14 @@ export const motifs: FamilleDeMotifs = [
     fond: 'fill="var(--carte-feuillu-sombre)" fill-opacity="0.55"',
   },
   {
+    id: 'ville/champs',
+    nature: 'seme',
+    label: 'Champs',
+    variantes: variantes(641, 4, parcelle),
+    taille: 0.8,
+    fond: 'fill="var(--carte-herbe-sombre)" fill-opacity="0.45"',
+  },
+  {
     id: 'ville/rue',
     label: 'Rue',
     nature: 'trace',
@@ -67,10 +85,22 @@ export const motifs: FamilleDeMotifs = [
     style: 'fill="none" stroke="var(--carte-roche-clair)" stroke-dasharray="0.4 0.25" stroke-linecap="butt" stroke-linejoin="round"',
   },
   {
+    id: 'ville/palissade',
+    label: 'Palissade',
+    nature: 'trace',
+    style: 'fill="none" stroke="var(--carte-bois-sombre)" stroke-dasharray="0.26 0.1" stroke-linecap="butt" stroke-linejoin="round"',
+  },
+  {
     id: 'ville/pont',
     label: 'Pont',
     nature: 'trace',
     style: 'fill="none" stroke="var(--carte-roche-clair)" stroke-linecap="butt" stroke-linejoin="round"',
+  },
+  {
+    id: 'ville/quai',
+    label: 'Quai',
+    nature: 'trace',
+    style: 'fill="none" stroke="var(--carte-bois-clair)" stroke-dasharray="0.34 0.07" stroke-linecap="butt" stroke-linejoin="round"',
   },
   {
     id: 'ville/tour',
