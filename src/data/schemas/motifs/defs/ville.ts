@@ -27,7 +27,7 @@ function parcelle(r: () => number): string {
     + Array.from({ length: nombre }, (_, i) => ligne(`M${coin(-0.86, -1 + (2 * (i + 1)) / (nombre + 1))}L${coin(0.86, -1 + (2 * (i + 1)) / (nombre + 1))}`, 'bois-sombre', 1.8, 0.7)).join('');
 }
 
-/* La ville vue de près, sur son plan : le bâti d'un quartier en aplat de toits, ses places
+/* La ville vue de près, sur son plan : le bâti d'un quartier en aplat de toits d'ardoise ou de bois, ses places
  * et ses jardins en aplat, les arbres de ses jardins et de ses abords et les parcelles de ses champs semés, ses rues, son
  * pont, son quai de planches, son rempart, son chemin de ronde et sa palissade de pieux tracés, les tours et les portes
  * du rempart posées. */
@@ -37,6 +37,12 @@ export const motifs: FamilleDeMotifs = [
     label: 'Bâti',
     nature: 'aplat',
     style: 'fill="var(--carte-ardoise-sombre)" fill-opacity="0.85"',
+  },
+  {
+    id: 'ville/bati-de-bois',
+    label: 'Bâti de bois',
+    nature: 'aplat',
+    style: 'fill="var(--carte-bois-sombre)" fill-opacity="0.85"',
   },
   {
     id: 'ville/place',

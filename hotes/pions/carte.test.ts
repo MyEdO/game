@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
@@ -151,6 +154,23 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect(nombres(lieuDe(racine, 'tour').querySelector('.prise')!, ['cx', 'cy', 'r'])).toEqual(proches([80, 12.8, cote / 2]));
     expect([...racine.querySelectorAll<SVGGElement>('.lieu.choisi')].map((g) => g.dataset.lieu)).toEqual(['gue']);
     expect([...racine.querySelectorAll('.anneau-du-lieu')].map((c) => c.closest<SVGGElement>('.lieu')!.dataset.lieu)).toEqual(['gue']);
+  });
+
+  it('au lieu où se tient le groupe, sous la feuille de l’hôte (`pions.css`), la prise cerne le symbole sans le couvrir ; un lieu sans symbole garde son disque plein (#7024)', () => {
+    const style = document.createElement('style');
+    const ici = dirname(fileURLToPath(import.meta.url));
+    style.textContent = ['../kit/jetons.css', 'pions.css'].map((f) => readFileSync(join(ici, f), 'utf8')).join('\n');
+    document.head.append(style);
+    const racine = document.createElement('div');
+    const groupe = new Set(['tour', 'gue']);
+    racine.innerHTML = dessinerLaCarte({ ...MONDE, lieux: MONDE.lieux.map((l) => ({ ...l, ici: groupe.has(l.id) })) }, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    document.body.append(racine);
+    const peinture = (el: Element) => { const c = getComputedStyle(el); return [c.fill, c.stroke]; };
+    const orEclat = 'rgb(243, 220, 147)';
+    expect(peinture(lieuDe(racine, 'tour').querySelector('.prise')!), 'la prise du lieu à symbole').toEqual(['rgba(0, 0, 0, 0)', orEclat]);
+    expect(peinture(lieuDe(racine, 'gue').querySelector('circle:not([class])')!)[0], 'le disque du lieu sans symbole').toBe(orEclat);
+    style.remove();
+    racine.remove();
   });
 
   it('à l’échelle que l’écran donne, chaque nom se réduit autour de son ancre ; le symbole garde sa taille (#5858)', () => {
