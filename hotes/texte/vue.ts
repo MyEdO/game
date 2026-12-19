@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan,
+  catalogueDu, elanDe, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -39,7 +39,7 @@ import { appelEcrit } from './outils';
  *  chaque liste de la vue a son nombre d'éléments au plus, le reste se dit « +N ». */
 export const BORNES = {
   largeur: 160,
-  lignes: { vue: 15, choix: 16, jouer: 28, offres: 16, carte: 16, journal: 16, fiche: 8, nouvelle: 16, cases: 10, verbes: 16, erreur: 16 },
+  lignes: { vue: 15, choix: 16, jouer: 28, offres: 16, carte: 16, journal: 16, carnet: 16, fiche: 8, nouvelle: 16, cases: 10, verbes: 16, erreur: 16 },
   /** Combattants listés par la vue après l'actif et ses engagés. */
   autresEnVue: 5,
   /** Offres ouvertes que la vue nomme (une par action, ses candidats comptés). */
@@ -49,7 +49,7 @@ export const BORNES = {
   gestesEnVue: 6,
   /** Lignes de journal d'une réponse de `jouer`. */
   journalEnReponse: 8,
-  /** Éléments d'une page de `journal`, `carte` et `offres` (`depuis`). */
+  /** Éléments d'une page de `journal`, `carte`, `carnet` et `offres` (`depuis`). */
   page: 15,
   /** Cases d'une page de `cases` (`depuis`), et cases par ligne. */
   cases: 60,
@@ -524,6 +524,23 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
   }
   const { combattants, suite } = pageDeLaCarte(etat, depuis);
   return borner([...combattants.map((c) => `${c.id === p.combat!.actif?.id ? '> ' : '  '}${ligneDeCombattant(c)}`), ...suite], 'carte');
+}
+
+/** `carnet` (`BORNES.lignes.carnet`) : les trois parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
+ *  chaque affaire et ses indices, chaque rumeur, chaque objectif du groupe (son poseur, son échéance, son montant, son
+ *  état) et chaque Ambition, ses étapes franchies ou à faire. Les noms sont ceux que le noyau désigne. MyEdO/game#7231 */
+export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
+  const { affaires, rumeurs, objectifs } = carnetEnVue(etat);
+  const lignes = [
+    ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
+    ...rumeurs.map((r) => `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
+    ...objectifs.flatMap((o) => o.nature === 'objectif'
+      ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`]
+      : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
+  ].flatMap((ligne) => ligne.length > BORNES.largeur ? replier(ligne) : [ligne]);
+  if (!lignes.length) return ['carnet vide'];
+  const { elements, suite } = page(lignes, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'carnet', depuis: k }));
+  return borner([...elements, ...suite], 'carnet');
 }
 
 /** `cases` (`BORNES.lignes.cases`) : les zones et leur compte, puis une ligne par zone et par tranche de

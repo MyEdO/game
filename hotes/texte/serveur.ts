@@ -19,6 +19,7 @@ import {
   enSuspens,
   projeter,
   rendreLaCarte,
+  rendreLeCarnet,
   rendreLaFiche,
   rendreLaSuite,
   rendreLesChoix,
@@ -165,6 +166,8 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
         return rendu(rendreLesCases(casesAtteignables(etat), depuis));
       case 'journal':
         return rendu(rendreLeJournal(r.journal, depuis, e.ligne ?? 0));
+      case 'carnet':
+        return rendu(rendreLeCarnet(etat, depuis));
       case 'offres': {
         if (etat.mode === 'exploration') return rendu(rendreLesGestes(gestesDExploration(etat), depuis));
         const barre = etatDeLaBarre(etat);

@@ -936,8 +936,8 @@ const duPorteur = (porteur: PorteurDObjectif | undefined) => (o: Objective): boo
 /** Les Ambitions du narratif que porte `porteur` (absent : la partie), chacune avec ses étapes encore à sa pile
  *  (`enPile`) et ses étapes soldées atteintes depuis la dernière fin de séance (`soldees`), dans l'ordre de l'Ambition ;
  *  seules celles dont une étape est à l'une ou l'autre. Pile et archive lues à la clé du porteur (`memeCleDObjectif`).
- *  MyEdO/game#7019 ; MyEdO/game#7020 */
-function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
+ *  Lu aussi par le carnet (`carnetEnVue`). MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7231 */
+export function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
   const sien = duPorteur(porteur);
   const pile = s.objectives.filter(sien);
   const soldes = s.objectifsSoldes.filter((o) => o.issue === undefined && sien(o));
