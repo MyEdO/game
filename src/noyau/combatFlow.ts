@@ -10351,7 +10351,7 @@ function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result:
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
   const arme = garanti(porteur.weapons.find((w) => (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
-  const { total, done } = progresDeRecharge(step.result, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
+  const { total, done } = progresDeRecharge({ ...step.result, isDouble: isDoubleRoll(step.result.roll) }, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
   if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
   const participants = participantsDuJet(step);
   const payeurs = [porteur.id, ...(regle('recharge-aidant-depense-son-action', cat) === true ? participants : participants.slice(0, 1))];
@@ -10391,7 +10391,7 @@ function appliquerLaDissipation(get: Get, set: SetFn, step: CascadeStep & { resu
   const sort = { spellId: String(step.meta?.sort), spellCasterId: String(step.meta?.lanceurDuSort), ni: garanti(step.extendedDrTarget, step.id, 'NI du Sort dissipé') };
   const libelle = dataLabel(String(step.meta?.libelle));
   const participants = participantsDuJet(step).flatMap((id) => actorIn(get(), id) ?? []);
-  const { total, done, echoue } = progresDeDissipation(sort, participants, step.result, cat);
+  const { total, done, echoue } = progresDeDissipation(sort, participants, { ...step.result, isDouble: isDoubleRoll(step.result.roll) }, cat);
   const lignes: Applique = [];
   for (const c of participants) c.dispel = echoue ? undefined : { spellId: sort.spellId, spellCasterId: sort.spellCasterId, total };
   if (done) {
@@ -10911,13 +10911,13 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
  * LDB 21 l.25 ; CRB 076 l.113
  * SOURCE UNIQUE de la résolution par héros — l'applier de bande l'appelle pour CHACUNE de ses rangées.
  */
-function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: CombatPsychDecl, rm: CombatPsychRowMeta, r: { success: boolean; sl: number }, immune: boolean): Applique {
+function resolveCombatPsychRow(get: Get, set: SetFn, hero: Combatant, cp: CombatPsychDecl, rm: CombatPsychRowMeta, r: { success: boolean; sl: number; roll?: number }, immune: boolean): Applique {
   const battle = get().battle;
   // LDB 17 l.59
   if (immune) return [];
   const res = psychResolution(cp.kind);
   // LDB 21 l.25 ; LDB 10 l.1051
-  const pas = res.mode === 'terreur' || estCibleType(cp.kind, get().catalogue) ? undefined : pasDePeur(rm.prevDR, r, cp.indice, rm.sansPeur);
+  const pas = res.mode === 'terreur' || estCibleType(cp.kind, get().catalogue) ? undefined : pasDePeur(rm.prevDR, { ...r, isDouble: r.roll != null && isDoubleRoll(r.roll) }, cp.indice, rm.sansPeur);
   // CONSÉQUENCES de la branche réalisée, en ops dérivées de `psychology.json` — les MÊMES que la
   // surface annonce (`meta.onSuccess`/`onFail`). Le DR du jet est versé au contexte : la quantité
   // d'État de l'échec (`valuePerSL{onFailure}`) s'y résout. LDB 21 l.54-56

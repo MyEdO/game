@@ -20,7 +20,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
-import { jouerLeTourDeCampagne, ouvrirLaRencontre, type RencontreJouee } from './tour';
+import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
+import { jouerLeCombat } from './combat';
 import { compagniesDeLaRencontre } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -274,6 +275,71 @@ describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', ()
       expect(enAttente?.participants.map((e) => [e.kind, e.actorId]), 'le dé du Niveau 1 de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
       jouerLeTourDeCampagne(o, jeu);
       expect([o.partie.etat().pendingCascade, o.partie.etat().tourDeCampagne?.numero], 'la séquence jouée, le tour résolu').toEqual([null, 2]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+/** La partie du tour au jeu des recrues mutantes, sa rencontre du tour 2 en attente en D, et la recrue mutante `id` posée
+ *  par son recrutement dans la compagnie `G2`, en A, hors de la rencontre : le dé de son Niveau 1 attend
+ *  (MyEdO/game#6002). */
+function rencontreEtRecrueMutante() {
+  const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_LA_RECRUE_MUTANTE } };
+  const { o, g2 } = partieDuTour(ENTREES.graine, jeu);
+  jouerLeTourDeCampagne(o, jeu);
+  o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+  const recruter = () => {
+    const cat = o.partie.etat().catalogue;
+    o.partie.etat().recruterLeHeros({ brouillon: brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat), id: 'mutant' }, g2);
+  };
+  return { o, recruter };
+}
+
+/** Le dé du Niveau 1 de la recrue mutante en attente au monde de `o`, ses participants. */
+const deDeLaRecrue = (o: PartieAuGroupe) => o.partie.etat().pendingCascade?.participants.map((e) => [e.kind, e.actorId]) ?? null;
+
+describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
+  it('la rencontre en tête de file, le monde au repos ; rien quand une cascade attend', () => {
+    const { o, recruter } = rencontreEtRecrueMutante();
+    try {
+      const [tete] = o.partie.etat().tourDeCampagne!.rencontres;
+      expect(affaireEnAttente(o.partie.etat()), 'au repos').toBe(tete);
+      recruter();
+      expect(deDeLaRecrue(o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
+      expect([o.partie.etat().tourDeCampagne!.rencontres[0], affaireEnAttente(o.partie.etat())], 'la rencontre en tête, une cascade en attente').toEqual([tete, undefined]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+describe('le rendu du rapport au monde, sans ses fenêtres (MyEdO/game#7230)', () => {
+  it('`rendreLeRapport` rend le rapport par le seul appel `rendreLaRencontre` du monde, dont il rend le résultat : aucun geste joué, aucun jeton repris', () => {
+    const { o } = partieDuTour();
+    try {
+      jouerLeTourDeCampagne(o, JEU);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      const derivee = ouvrirLaRencontre(o, JEU);
+      const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
+      const appels: string[] = [];
+      const rendus: unknown[] = [];
+      const ecoute = <T extends object>(cible: T, quoi: string): T => new Proxy(cible, {
+        get: (c, cle, r) => {
+          const v = Reflect.get(c, cle, r);
+          if (typeof v !== 'function' || cle === 'etat') return v;
+          return (...args: unknown[]) => {
+            appels.push(`${quoi}.${String(cle)}`);
+            const rendu = v.apply(c, args);
+            rendus.push(rendu);
+            return rendu;
+          };
+        },
+      });
+      const { resultat } = rendreLeRapport({ partie: ecoute(o.partie, 'partie'), jetons: ecoute(o.jetons, 'jetons') }, derivee, issue);
+      expect(appels, 'les appels au monde').toEqual(['partie.rendreLaRencontre']);
+      expect(resultat, 'le résultat de ce seul appel').toBe(rendus[0]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres, 'le rapport rendu').toEqual([]);
     } finally {
       o.partie.fermer();
     }

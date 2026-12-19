@@ -53,8 +53,6 @@
     'colonne-droite-basse/plein': [14, 16, 314, 120], 'colonne-droite-basse/geste': [14, 140, 314, 56],
     'colonne-gauche/tete': [15, 20, 324, 50], 'colonne-gauche/corps': [15, 76, 324, 204], 'colonne-gauche/plein': [15, 20, 324, 232], 'colonne-gauche/note': [15, 258, 324, 17],
     'page/tete': [20, 16, 422, 44], 'page/corps': [20, 66, 422, 256], 'page/pied': [20, 328, 422, 50], 'page/geste': [20, 382, 422, 44], 'page/note': [20, 432, 422, 22],
-    /* le rail d'un panneau de gestion, sur la même grille ; au carnet, les documents remis sous sa note */
-    'colonne-gestion/plein': [15, 20, 324, 228], 'colonne-gestion/note': [15, 254, 324, 17], 'colonne-gestion/documents': [12, 278, 330, 252],
     /* le geste qui commet un feuillet de la gestion, au pied fixe de son cadre */
     'colonne-gestion/geste': [12, 490, 330, 40],
     /* le grand titre libre de l'ouverture : le sur-titre, le nom, le filet, ce qui le suit ; sous le cadre, le chapitre sur
@@ -1030,24 +1028,6 @@
   ];
   const tracerLeReikland = (c) => dessinerLeReikland(document.querySelector('#reikland svg'), c.lieux.find((l) => l.ici)?.id);
 
-  /* le carnet d'enquête, écran de gestion posé sur la salle : les affaires et les documents remis dans le panneau de
-     gauche, l'affaire ouverte tendue à droite, ses indices et leurs lectures, la dernière en tête */
-  const lectureDe = (l, classe = '') => `<div class="lu${l.manuscrite ? ' manuscrite' : ''} ${classe}"><div class="tete">${Kit.nom({ texte: echapper(l.titre) })}</div>${l.lignes.map((p) => `<p>${echapper(p)}</p>`).join('')}</div>`;
-  const indiceDu = (i) => `<div class="indice">${Kit.nom({ texte: echapper(i.nom), taille: 'grand' })}${Kit.etiquette({ texte: 'Indice' })}${i.nouveau ? Kit.etiquette({ texte: 'Nouveau', teinte: 'cire' }) : ''}${Kit.plaque('Épingler', '', { icone: dessin('epingle'), armee: !!i.epingle, taille: 'petite' })}</div>
-    ${Kit.defile(`<div class="lectures"><div>${Kit.rubrique({ texte: 'Dernière lecture' })}${lectureDe(i.lectures[0])}</div>${i.lectures.length > 1 ? `<div>${Kit.rubrique({ texte: 'Lectures précédentes' })}${i.lectures.slice(1).map((l) => lectureDe(l, 'attenue')).join('')}</div>` : ''}</div>`, { liste: true })}`;
-  const carnet = (c) => {
-    const affaire = c.affaires.find((a) => a.id === c.ouverte);
-    return [
-      Kit.cartouche({ icone: dessin('livre'), nom: echapper(c.titre.nom), sous: echapper(c.titre.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
-      rail('Affaires', [['epingle', 'Épinglés', false, c.epingles], ...c.affaires.map((a) => ['oeil', echapper(a.nom), a.id === c.ouverte, a.indices])], 'Un indice caché ne s’y lit pas', 'colonne-gestion',
-        places('colonne-gestion', { documents: `<div class="documents">${Kit.rubrique({ texte: 'Documents remis' })}${c.documents.map((d) => Kit.plaque(echapper(d), '', { icone: dessin('lettre') })).join('')}${Kit.glose({ texte: 'Un document remis se relit ici' })}</div>` })),
-      Kit.cadre(`
-        <div class="tete">${Kit.titre({ texte: echapper(affaire.nom), cle: 'affaire' })}${Kit.sousTitre({ texte: pluriel(affaire.indices, 'indice') })}</div>${Kit.filet()}
-        ${c.indices.map(indiceDu).join('')}`, { fond: 'parchemin', classe: 'page', attrs: pose('affaire') }),
-      Kit.croix(dessin('croix'), 'data-piece="fermer"'),
-    ];
-  };
-
   /* ───────── le héros : sa création, sa fiche, sa progression ───────── */
   /* la Caractéristique d'une ligne ; le nom d'une Compétence et sa précision */
   const car = (c) => Kit.mention({ genre: 'caracteristique', nom: c });
@@ -1091,11 +1071,12 @@
     return t.innerHTML;
   };
   /* un état au gabarit `kit` du kit, sa tenue (l'élément pressé ouvert, l'avis) : l'élément survolé (`survole`) ; la fenêtre
-     qui tient la main, posée par-dessus ses cadres */
-  const poserAuKit = (e) => [
+     qui tient la main, posée par-dessus ses cadres ; les coins du hors-combat, sauf sur un écran qui les couvre
+     (`coins`) */
+  const poserAuKit = (e, { coins = true } = {}) => [
     survole(Kit.monterLeGabarit(e.kit, e.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: globalThis.fondDuHeros, portrait: (id, taille = 'affiche', choisi = false) => portraitDuBuste(id, { taille, choisi }), table: Kit.tableDuLivre },
       { ...e.tenue, ...(e.tenue?.avis ? { avis: raison(echapper(e.tenue.avis)) } : {}) }), e.survol, e.zones).replace('data-piece="fenetre"', 'data-piece="fenetre" data-surcouche'),
-    coinsHorsCombat(),
+    ...(coins ? [coinsHorsCombat()] : []),
   ];
 
   /* la progression : l'identité qui porte les PX et ce que le niveau exige ; ses gestes, ou le niveau achevé */
@@ -1221,12 +1202,13 @@
         : { feuilles: ['accueil-et-systeme/sauvegardes.css'], scripts: [], poser: sauvegardes };
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
-    salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: carnet, tracer: () => sceneAuberge({ sombre: 0.62 }) },
+    salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
     compagnie: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/nouvelle-partie.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/nouvelle-partie.js'], poser: nouvellePartie,
       tracer: (n) => peindreLaSalleCommune(n.salle.voyageurs.map((v, k) => [placesDesVoyageurs(n.salle.voyageurs.length)[k][0], v.id, !!v.vise])) },
     jeu: { ...JEU, feuilles: [...JEU.feuilles, 'accueil-et-systeme/seance.css'], scripts: [...JEU.scripts, 'accueil-et-systeme/seance.js'], poser: finDeSeance, tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
-  GABARITS.gestion = GESTIONS[etat.decor];
+  /* le carnet du kit (`Kit.monterLeGabarit('carnet')`) se pose sur la salle */
+  GABARITS.gestion = GESTIONS[etat.kit === 'carnet' ? 'salle' : etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
   GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document

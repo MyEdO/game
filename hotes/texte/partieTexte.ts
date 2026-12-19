@@ -1,15 +1,25 @@
 /**
  * LE CŒUR DE L'HÔTE TEXTE (#2898, plan v3 étape 4) : le fichier de partie, son rejeu et le geste suivant, sans
- * écran ni disque. Le fichier (JSONL) est la vérité de la partie : un en-tête (`Entete`), puis une ligne par geste
- * appliqué (`Geste`). Le rejeu ouvre la partie de l'en-tête et lance son scénario, pris au catalogue de la partie
- * (`ouvrirLaPartie`, le module commun des hôtes), puis rejoue chaque ligne ; après chaque appel, l'hôte reprend tous les jetons programmés sur l'horloge
+ * écran ni disque. Le fichier (JSONL) est la vérité de la partie : un en-tête (`EnteteDuFichier`), puis une ligne par geste
+ * appliqué (`Geste`). Le rejeu ouvre la partie de l'en-tête, un scénario de test lancé, pris au catalogue de la partie
+ * (`ouvrirLaPartie`), ou une campagne du jeu à son écran de campagne (`ouvrirLaCampagne`, MyEdO/game#7230), puis rejoue
+ * chaque ligne ; après chaque appel, l'hôte reprend tous les jetons programmés sur l'horloge
  * virtuelle du noyau (`horlogeVirtuelle`), jusqu'à ce qu'il n'en reste aucun. Un geste en erreur (validation, permission,
- * règle) n'est pas écrit. Une seule partie par contexte JS (`branchement.ts`) : un processus par appel.
+ * règle) n'est pas écrit. Plusieurs parties s'ouvrent dans un contexte JS, une seule branchée (`proprietaireDuJeu.ts`).
  */
-import { horlogeVirtuelle, type Jeu, type LigneDuJournal, type Livre, type Partie, type ResultatDeLAppel } from '../../src/noyau/index';
-import { ErreurDeGeste, valider, type JeuOuvert, type TenueDesJetons } from '../../src/hote/partie';
+import { horlogeVirtuelle, type BuiltinCampaign, type Jeu, type LigneDuJournal, type Livre, type Partie, type ResultatDeLAppel } from '../../src/noyau/index';
+import {
+  ErreurDeGeste,
+  nouvellesEntrees,
+  valider,
+  type EntreesDeLEntete,
+  type JeuOuvert,
+  type PartieAuGroupe,
+  type TenueDesJetons,
+} from '../../src/hote/partie';
 import { redigerLEntree } from '../../src/hote/journal';
 import { nouvelEntete, ouvrirLaPartie, type Entete } from '../../src/hote/partieDeTest';
+import { ouvrirLaCampagne } from '../../src/hote/partieDeCampagne';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, lireGeste, type Geste, type PistesDeLecture } from '../../src/hote/geste';
 import { estObjet } from '../../src/lib/objet.mjs';
@@ -22,8 +32,32 @@ export const PISTES_DU_TEXTE: PistesDeLecture = {
   verbe: (id) => ` (${appelEcrit('lire', { quoi: 'verbes', id })})`,
 };
 
-/** Le texte d'un fichier : l'en-tête, sur un scénario du catalogue `catalogue`, puis les gestes. */
-export function lireLeFichier(catalogue: readonly TestScenario[], texte: string): { entete: Entete; gestes: Geste[] } {
+/** L'en-tête d'un fichier de partie : un scénario de test (`Entete`), ou une campagne du jeu, et les entrées de la partie.
+ *  MyEdO/game#7230 */
+export type EnteteDuFichier = Entete | (EntreesDeLEntete & { campagne: string });
+
+/** La campagne `id` des campagnes `campagnes`, ou l'erreur de validation qui la refuse. */
+function campagneDeLEntete(campagnes: readonly BuiltinCampaign[], id: string): BuiltinCampaign {
+  const campagne = campagnes.find((c) => c.id === id);
+  if (!campagne) throw new ErreurDeGeste('validation', `campagne inconnue : ${id} (${campagnes.map((c) => c.id).join(', ') || 'aucune au jeu'})`);
+  return campagne;
+}
+
+/** L'en-tête d'une partie neuve sur exactement l'un des deux : un scénario du catalogue `catalogue` (`nouvelEntete`), ou une
+ *  campagne de `campagnes` ; ou l'erreur de validation qui le refuse. MyEdO/game#7230 */
+export function nouvelEnteteDuFichier(
+  catalogue: readonly TestScenario[],
+  campagnes: readonly BuiltinCampaign[],
+  { scenario, campagne, ...options }: { scenario?: unknown; campagne?: unknown } & Parameters<typeof nouvellesEntrees>[0],
+): EnteteDuFichier {
+  valider((scenario === undefined) !== (campagne === undefined), 'en-tête : `scenario` ou `campagne`, exactement l’un des deux');
+  if (scenario !== undefined) return nouvelEntete(catalogue, String(scenario), options);
+  return { campagne: campagneDeLEntete(campagnes, String(campagne)).id, ...nouvellesEntrees(options) };
+}
+
+/** Le texte d'un fichier : l'en-tête, sur un scénario du catalogue `catalogue` ou une campagne de `campagnes`, puis les
+ *  gestes. */
+export function lireLeFichier(catalogue: readonly TestScenario[], campagnes: readonly BuiltinCampaign[], texte: string): { entete: EnteteDuFichier; gestes: Geste[] } {
   const lignes = texte.split('\n').filter((l) => l.trim() !== '');
   valider(lignes.length > 0, `fichier de partie vide : ${appelEcrit('nouvelle')} d’abord`);
   const json = lignes.map((l, i) => {
@@ -36,12 +70,12 @@ export function lireLeFichier(catalogue: readonly TestScenario[], texte: string)
   const [tete, ...reste] = json;
   valider(estObjet(tete), 'en-tête : objet JSON attendu');
   const e = tete as Record<string, unknown>;
-  const entete = nouvelEntete(catalogue, String(e.scenario), { graine: e.graine as number, cadence: e.cadence, desFixes: e.desFixes, regles: estObjet(e.regles) ? e.regles : {}, coeur: e.coeur });
+  const entete = nouvelEnteteDuFichier(catalogue, campagnes, { scenario: e.scenario, campagne: e.campagne, graine: e.graine as number, cadence: e.cadence, desFixes: e.desFixes, regles: estObjet(e.regles) ? e.regles : {}, coeur: e.coeur });
   return { entete, gestes: reste.map(lireGeste) };
 }
 
 /** La ligne écrite d'un en-tête ou d'un geste. */
-export const ligneDuFichier = (v: Entete | Geste): string => `${JSON.stringify(v)}\n`;
+export const ligneDuFichier = (v: EnteteDuFichier | Geste): string => `${JSON.stringify(v)}\n`;
 
 /** Une ligne du journal de la partie, numérotée depuis le lancement, avec le pas qui l'a écrite (0 : le lancement)
  *  et l'acteur courant au moment de l'écriture. */
@@ -58,7 +92,7 @@ export interface LigneNumerotee {
 export interface PartieRejouee {
   partie: Partie;
   jetons: TenueDesJetons;
-  entete: Entete;
+  entete: EnteteDuFichier;
   gestes: Geste[];
   journal: LigneNumerotee[];
   reprises: number[];
@@ -101,16 +135,19 @@ export function jouerUnGeste(r: PartieRejouee, lu: Geste): LigneNumerotee[] {
  *  (en-tête et gestes), sans roster. */
 const ignorerLeHeros = (): void => {};
 
-/** Rejoue un fichier : la partie ouverte sur l'en-tête et sur ce que le jeu `jeu` déclare, le
- *  scénario lancé, pris au catalogue `catalogue`, chaque geste rejoué. Une ligne qui ne se
- *  rejoue plus ferme la partie et lève, avec son rang (1 : l'en-tête, le lancement). */
-export function rejouer(catalogue: readonly TestScenario[], jeu: JeuOuvert<Livre>, entete: Entete, gestes: readonly Geste[]): PartieRejouee {
+/** Rejoue un fichier : la partie ouverte sur l'en-tête et sur ce que le jeu `jeu` déclare, son scénario lancé, pris au
+ *  catalogue `catalogue`, ou sa campagne, prise à `campagnes`, à son écran de campagne, son lancement absorbé s'il y en a
+ *  un, chaque geste rejoué. Une ligne qui ne se rejoue plus ferme la partie et lève, avec son rang (1 : l'en-tête, le
+ *  lancement). */
+export function rejouer(catalogue: readonly TestScenario[], campagnes: readonly BuiltinCampaign[], jeu: JeuOuvert<Livre>, entete: EnteteDuFichier, gestes: readonly Geste[]): PartieRejouee {
   let r: PartieRejouee | null = null;
   let ligne = 1;
   try {
-    const { partie, jetons, lancement } = ouvrirLaPartie(catalogue, jeu, entete, ignorerLeHeros);
-    r = { partie, jetons, entete, gestes: [], journal: [], reprises: [] };
-    absorber(r, lancement, 0);
+    const o: PartieAuGroupe & { lancement?: ResultatDeLAppel } = 'campagne' in entete
+      ? ouvrirLaCampagne(campagneDeLEntete(campagnes, entete.campagne), jeu, entete, ignorerLeHeros, 0)
+      : ouvrirLaPartie(catalogue, jeu, entete, ignorerLeHeros);
+    r = { partie: o.partie, jetons: o.jetons, entete, gestes: [], journal: [], reprises: [] };
+    if (o.lancement) absorber(r, o.lancement, 0);
     for (const geste of gestes) {
       ligne++;
       jouerUnGeste(r, geste);

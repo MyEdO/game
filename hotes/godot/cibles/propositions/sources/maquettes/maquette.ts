@@ -14,7 +14,7 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | Carnet | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
+export type Etat = EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
   | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `poserAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
@@ -1082,28 +1082,6 @@ export interface CarteDuMonde {
   retour: string;
   groupe: HerosDuGroupe[];
   fenetre?: Fenetre;
-}
-
-/** Une lecture d'un indice : le titre du document, ses lignes ; `manuscrite`, une lettre écrite à la main. */
-export interface Lecture {
-  titre: string;
-  lignes: string[];
-  manuscrite?: true;
-}
-
-/** Le carnet d'enquête, posé sur la salle : le titre, les indices épinglés, les affaires (leur id, leur nom, leurs indices
- *  visibles), l'affaire ouverte, les documents remis, les indices de l'affaire ouverte (leur nom ; `nouveau`, `epingle` ;
- *  leurs lectures, la dernière en tête). */
-export interface Carnet {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'salle';
-  titre: { nom: string; sous: string };
-  epingles: number;
-  affaires: { id: string; nom: string; indices: number }[];
-  ouverte: string;
-  documents: string[];
-  indices: { nom: string; nouveau?: true; epingle?: true; lectures: Lecture[] }[];
 }
 
 /* ───────── le héros : sa création, sa fiche, sa progression ───────── */

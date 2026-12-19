@@ -163,7 +163,7 @@ function rendu() {
   const categories = unionDeChaines(COMMUN, 'CategorieDErreur')
   const plafond = constante(HORLOGE, 'PLAFOND_DE_REPRISES')
   const cadences = constante(CADENCE, 'CADENCE_MODES')
-  const definitions = outils({ scenarios: null, cadences, coeurs: valeursNommees(VALEURS, 'coeurSchema') })
+  const definitions = outils({ scenarios: null, campagnes: null, cadences, coeurs: valeursNommees(VALEURS, 'coeurSchema') })
   const verbes = verbesDeLaPartie()
   const sansCas = categories.filter((c) => !CAS_D_ERREUR[c])
   if (sansCas.length) abandon(`catégorie(s) d'erreur sans cas décrit : ${sansCas.join(', ')}`)

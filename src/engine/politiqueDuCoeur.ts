@@ -22,8 +22,9 @@ export interface PolitiqueDuCoeur {
   readonly verdict: 'valeur' | 'dr';
   /** Ce qui départage deux DR égaux d'un Test opposé. LDB 12 l.160 ; CRB 024 l.81-83 */
   readonly departage: 'valeur' | 'initiateur';
-  /** Le Test étendu : chaque Round compte au moins un DR, et un cumul sous 0 repart de 0 ou échoue. LDB 12 l.170-185 ; CRB 076 l.111-113 */
-  readonly etendu: { readonly drMinimum: boolean; readonly sousZero: 'repart' | 'echoue' };
+  /** Le Test étendu : chaque Round compte au moins un DR, un Round sur un double au moins le palier stupéfiant
+   *  (`critique`), et un cumul sous 0 repart de 0 ou échoue. LDB 12 l.170-185 ; CRB 076 l.111-113 ; CRB 024 l.45-46 */
+  readonly etendu: { readonly drMinimum: boolean; readonly critique: boolean; readonly sousZero: 'repart' | 'echoue' };
   readonly paliers: SeuilsDesPaliers;
   /** Inverser le dé : un verbe offert au jet, ou l'Avantage du jet. LDB 12 l.42 ; CRB 024 l.50-54 */
   readonly inversion: 'verbe' | 'avantage';
@@ -47,7 +48,7 @@ export const POLITIQUES_DU_COEUR: Readonly<Record<Coeur, PolitiqueDuCoeur>> = {
     echelle: 'valeur',
     verdict: 'valeur',
     departage: 'valeur',
-    etendu: { drMinimum: false, sousZero: 'repart' },
+    etendu: { drMinimum: false, critique: false, sousZero: 'repart' },
     paliers: { normal: 2, impressionnant: 4, stupefiant: 6 },
     inversion: 'verbe',
   },
@@ -56,7 +57,7 @@ export const POLITIQUES_DU_COEUR: Readonly<Record<Coeur, PolitiqueDuCoeur>> = {
     echelle: 'dr',
     verdict: 'dr',
     departage: 'initiateur',
-    etendu: { drMinimum: true, sousZero: 'echoue' },
+    etendu: { drMinimum: true, critique: true, sousZero: 'echoue' },
     paliers: { normal: 1, impressionnant: 3, stupefiant: 5 },
     inversion: 'avantage',
     bandes: { autoSuccessMax: 5, autoFailMin: 96, bandsMode: 'normal', slMode: 'standard', targetMin: 1, targetMax: Number.POSITIVE_INFINITY },

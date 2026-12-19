@@ -33,6 +33,7 @@ import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
 import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
+import { CARNET, carnet } from './carnet';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
@@ -74,7 +75,8 @@ export interface Gabarit {
  *  (`CREATION`) : la frise de ses étapes, le choix de l'étape ouverte et son détail, le registre des étapes, les gestes
  *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
- *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index.
+ *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
+ *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
@@ -82,6 +84,7 @@ const GABARITS_PAR_ZONES = {
   fenetreDeCombat: FENETRE_DE_COMBAT,
   fiche: FICHE,
   compendium: COMPENDIUM,
+  carnet: CARNET,
   parcours: {
     cadres: [
       { role: 'etapes', ruban: '', zones: ['creation.titre', 'groupe.gestes'] },
@@ -264,6 +267,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'fiche') return dossier(lues, d, o) || ficheDuHeros(lues, d, o);
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
+  if (nom === 'carnet') return carnet(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

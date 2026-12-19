@@ -7,7 +7,7 @@ import type {
   ExtendedTestRound,
 } from './pendings';
 import type { PendingActivity } from './interludeFlow';
-import { cibleDe, extendedTestStep, extendedTestSteps, type Cible } from '../engine/tests';
+import { cibleDe, extendedTestStep, extendedTestSteps, isDoubleRoll, type Cible } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import { dispelOwnSpellDR, focalisationPour, type FocusResult, type SpellLike } from '../engine/magic';
@@ -44,41 +44,41 @@ export function cibleDeLaRangee(p: Pick<PendingExtendedTest, 'aidants' | 'actorI
 export function progresDuRound(p: PendingExtendedTest, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestSteps> | null {
   const jets = rangeesDuRoundCourant(p).map((r) => r.result);
   if (!jets.length || jets.some((r) => !r)) return null;
-  return extendedTestSteps(p.total, jets.filter((r) => r != null), p.drCible, getTestPolicy(cat));
+  return extendedTestSteps(p.total, jets.filter((r) => r != null).map((r) => ({ ...r, isDouble: isDoubleRoll(r.roll) })), p.drCible, getTestPolicy(cat));
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul
  *  `avant`, vers l'Indice `indice`. Lu par l'applier de la recharge. LDB 62 l.335 ; LDB 12 l.170-185 ; MDG 12 l.462 */
 export function progresDeRecharge(
-  jet: { success: boolean; sl: number }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
+  jet: { success: boolean; sl: number; isDouble: boolean }, avant: number, indice: number, tireur: Combatant, arme: Weapon, cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {
   const talent = jet.success ? reloadDRBonus(tireur, arme, cat) : 0;
-  return extendedTestStep(avant, { success: jet.success, sl: jet.sl + talent }, indice, getTestPolicy(cat));
+  return extendedTestStep(avant, { success: jet.success, sl: jet.sl + talent, isDouble: jet.isDouble }, indice, getTestPolicy(cat));
 }
 
 /** Progrès d'une dissipation du Sort `sort` après le jet `jet` de l'équipe `participants` (son jeteur en tête) : son DR,
  *  et +1 au jeteur qui dissipe son propre Sort, ajouté au plus haut cumul de ses participants sur ce Sort (maison :
  *  LDB 46 l.162, VDM 02 l.184). Lu par l'applier de la dissipation. LDB 46 l.160 ; VDM 02 l.182-186 ; LDB 12 l.170-185 */
 export function progresDeDissipation(
-  sort: { spellId: string; spellCasterId: string; ni: number }, participants: readonly Combatant[], jet: { success: boolean; sl: number },
+  sort: { spellId: string; spellCasterId: string; ni: number }, participants: readonly Combatant[], jet: { success: boolean; sl: number; isDouble: boolean },
   cat: Catalogue = catalogueDuProcessus(),
 ): ReturnType<typeof extendedTestStep> {
   const cumuls = participants.map((c) => (c.dispel?.spellId === sort.spellId && c.dispel.spellCasterId === sort.spellCasterId ? c.dispel.total : 0));
   const sl = jet.sl + dispelOwnSpellDR(sort.spellCasterId === participants[0]?.id, cat);
-  return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl }, sort.ni, getTestPolicy(cat));
+  return extendedTestStep(Math.max(0, ...cumuls), { success: jet.success, sl, isDouble: jet.isDouble }, sort.ni, getTestPolicy(cat));
 }
 
 /** Progrès d'une Activité à Test étendu (Artisanat, Rituel) après son jet, `null` sans cible. Lu par le
  *  résolveur (`interludeFlow`), la narration et la fenêtre. LDB 23 l.78, l.102 ; VDM 02 l.777 ; LDB 12 l.170-185 */
 export function progresDActivite(pa: PendingActivity, cat: Catalogue = catalogueDuProcessus()): (ReturnType<typeof extendedTestStep> & { cible: number }) | null {
   if (pa.drTarget == null) return null;
-  return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };
+  return { ...extendedTestStep(pa.drBefore ?? 0, { success: !!pa.success, sl: pa.sl, isDouble: pa.roll != null && isDoubleRoll(pa.roll) }, pa.drTarget, getTestPolicy(cat)), cible: pa.drTarget };
 }
 
 /** Progrès d'une Focalisation de `sort` par `lanceur` après son jet `res`, depuis la réserve du lanceur qui sert CE Sort
  *  (`focalisationPour`), vers son NI `ni` : une réussite cumule son `dr`, un échec son DR brut. Lu par l'applier de la
  *  Focalisation (`combatFlow.ts`). LDB 46 l.130 ; VDM 02 l.131 ; LDB 12 l.170-185 */
-export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
+export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 'success' | 'dr' | 'sl' | 'roll'>, lanceur: Combatant, ni: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestStep> {
   const prev = lanceur.focus && focalisationPour(lanceur, sort, cat) ? lanceur.focus.dr : 0;
-  return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0 }, ni, getTestPolicy(cat));
+  return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0, isDouble: isDoubleRoll(res.roll) }, ni, getTestPolicy(cat));
 }
