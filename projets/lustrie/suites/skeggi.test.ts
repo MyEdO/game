@@ -4,11 +4,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import {
   bourseDeLaCompagnie,
-  brouillonDeLaPartie,
-  careersForSpecies,
-  carriereSousLEdition,
   effectifDeLaCompagnie,
-  especesOffertes,
   entreeDe,
   exporterLaSauvegarde,
   idDeLieuSchema,
@@ -18,9 +14,6 @@ import {
   paquetDuJeu,
   toBrass,
   totalDesBourses,
-  withCareer,
-  withSpecies,
-  type ItemInstance,
   type SaveGame,
 } from '../../../src/noyau';
 import { dureeEnJours, minutesParSemaine, MINUTES_PER_DAY } from '../../../src/engine/clock';
@@ -28,6 +21,7 @@ import { t } from '../../../src/i18n';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { contenu, partie } from '../skeggi';
+import { avecLaCompagnieSauvee, deLaFaction, griefDeLOr, greverLePremierObjet, leGroupeALaTour, rechargerAvec, sauver } from './skeggi.testkit';
 import { JSDOM } from 'jsdom';
 import { formatJourImperial } from '../../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
@@ -37,7 +31,6 @@ import { DESSINS_DES_MOTIFS } from '../../../src/data/schemas/motifs';
 import { monterLeGabarit } from '../../../hotes/kit/gabarits';
 import type { DessinsDeLHote } from '../../../hotes/kit/elements';
 
-const DATE = '2026-01-01T00:00:00.000Z';
 const o = partie.ouvrir(1);
 afterAll(() => o.partie.fermer());
 
@@ -106,41 +99,8 @@ describe('la partie de Skeggi et Pahuax sur sa carte', () => {
   }, 60_000);
 });
 
-/** La sauvegarde de la partie `x`. */
-function sauver(x: typeof o): SaveGame {
-  return partie.sauver(x, DATE);
-}
-
-/** La faction lésée par un pillage de Pahuax, au paquet (`leseDuSite`). */
-const LESEE = 'reseau-skink-d-hexoatl';
 const TABLEAU = 'tableau-de-la-place';
 const CHASSE = 'chasse';
-/** Le grief de l'or de Pahuax (`fuir-la-patrouille`, qui s'arrête au territoire), pris à la minute `depuis`. */
-const griefDeLOr = (depuis: number) => ({ lese: LESEE, poursuite: 'fuir-la-patrouille', site: idDeLieuSchema.parse('pahuax'), depuis }) as NonNullable<ItemInstance['grief']>;
-
-/** Les données d'une sauvegarde, et la compagnie de la faction `faction`. */
-type Donnees = SaveGame['data'];
-type CompagnieSauvee = NonNullable<Donnees['compagnies']>[number];
-const deLaFaction = (data: Donnees, faction: string): CompagnieSauvee => data.compagnies!.find((c) => c.faction === faction)!;
-
-/** La partie `x` sauvée, changée par `changer` à la frontière de la sauvegarde (`lireSave`), puis rechargée ; `x` fermée. */
-function rechargerAvec(x: typeof o, changer: (data: Donnees) => Donnees): typeof o {
-  const save = sauver(x);
-  x.partie.fermer();
-  const lue = lireSave(JSON.stringify({ ...save, data: changer(save.data) }), null);
-  if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
-  return partie.recharger(lue);
-}
-
-/** Les compagnies de `data`, celle d'id `id` changée par `changer`. */
-const avecLaCompagnieSauvee = (data: Donnees, id: string, changer: (c: CompagnieSauvee) => CompagnieSauvee): Donnees =>
-  ({ ...data, compagnies: data.compagnies!.map((c) => (c.id === id ? changer(c) : c)) });
-
-/** La compagnie `c`, son premier membre portant en premier objet le grief de l'or pris à la minute `depuis`. */
-const greverLePremierObjet = (c: CompagnieSauvee, depuis: number): CompagnieSauvee => ({
-  ...c, reserve: c.reserve.map((m, k) => (k ? m : { ...m, heros: { ...m.heros, items: m.heros.items!.map((i, j) => (j ? i : { ...i, grief: griefDeLOr(depuis) })) } })),
-});
-
 /** La partie de Skeggi où les Défricheurs du Cap, menés par le joueur, se tiennent à la tour d'Eriksson, et les Défricheurs
  *  de la Baie, à la tour aussi, portent l'or de Pahuax quand `butin` ; les compagnies de la faction du sterk à la tour
  *  quand `bande`, au Stockade sinon ; `bande`, la première d'entre elles. */
@@ -340,25 +300,6 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
     }
   }, 60_000);
 });
-
-/** La partie de Skeggi où le groupe d'un héros recruté (`recruterLeHeros`) se tient à la tour d'Eriksson avec les
- *  Défricheurs de la Baie, qui portent l'or de Pahuax. */
-function leGroupeALaTour(): typeof o {
-  const x = partie.ouvrir(1);
-  const cat = x.partie.etat().catalogue;
-  const depart = brouillonDeLaPartie(7, 0, cat);
-  const carriere = carriereSousLEdition('defricheur' as never, cat)!;
-  const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
-  const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
-  if ('refus' in brouillon) throw new Error(brouillon.refus);
-  x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
-  return rechargerAvec(x, (data) => {
-    const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
-    const autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
-    const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: tour }));
-    return avecLaCompagnieSauvee(d, autre, (c) => ({ ...greverLePremierObjet(c, data.gameTime), position: tour }));
-  });
-}
 
 /** La chasse prise par le groupe d'un héros recruté (`recruterLeHeros`), à la tour avec les Défricheurs de la Baie qui
  *  portent l'or de Pahuax : remplie, son solde ouvre la fin de séance (`auSolde` du paquet), que sa validation ferme.
