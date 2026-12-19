@@ -532,7 +532,7 @@ const tourDeCampagneSchema = z.strictObject({
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'bras-de-fer': 'bras-de-fer' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),
@@ -607,7 +607,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  tenue (`Objective.tenue`) hors de sa forme ou datée à venir (MyEdO/game#7216), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
  *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), une rumeur commerciale (`rumeursRefusees`), le grief qui a levé une compagnie
- *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501), la minute depuis laquelle elle ne tient rien
+ *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), la minute depuis laquelle elle ne tient rien
  *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
@@ -654,7 +654,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     if (expedition !== undefined && (!z.strictObject({ site: z.string(), fait: z.int().nonnegative(), visitee: z.literal(true).optional() }).safeParse(expedition).success
       || !resolu({ lieu: expedition.site }) || !data.faitsDuTour.some(({ rang }) => rang === expedition.fait))) return true;
     const grief = compagnie.pilotage?.grief;
-    if (grief !== undefined && !z.strictObject({ objet: z.string().min(1) }).safeParse(grief).success) return true;
+    if (grief !== undefined && (!z.strictObject({ objet: z.string().min(1), site: z.string() }).safeParse(grief).success || !resolu({ lieu: grief.site }))) return true;
     const libreDepuis = compagnie.pilotage?.libreDepuis;
     if (libreDepuis !== undefined && (!z.number().safeParse(libreDepuis).success || libreDepuis > data.gameTime)) return true;
     for (const membre of compagnie.reserve) {

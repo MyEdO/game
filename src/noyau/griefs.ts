@@ -1,6 +1,6 @@
 /**
  * LES GRIEFS DU MONDE (MyEdO/game#6501) : ce qu'on prend à un site porte son grief sur l'instance de l'objet
- * (`ItemInstance.grief`), sans registre à côté ; ce module en est la seule lecture : qui le détient, s'il est encore en vie,
+ * (`ItemInstance.grief`), sans registre à côté ; ce module en est la seule lecture : qui le détient,
  * la puissance qu'un site lèse, si le grief est dans sa portée, qui il fait réclamer, et ce qu'un changement de détenteur
  * en dit au journal. Lustria 85 l.23-51.
  */
@@ -12,7 +12,7 @@ import type { Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import { activityById } from '../engine/activities';
 import { tenantDe } from '../engine/factions';
-import { compagnieDeLaPlace, compagnieDeLaPossession, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
+import { compagnieDeLaPlace, compagnieDeLaPossession, compagnieParId, designeLaCompagnie, herosPlaces, placeDuHeros } from './compagnies';
 import { dansLaRegion, ouSeTient, regionDe } from './worldMap';
 
 /** Ce que parcourt la lecture des griefs : les porteurs du monde et les compagnies de leurs places. */
@@ -58,10 +58,6 @@ export function detenteursDuGrief(s: EtatDesPorteurs, faction: Id<'faction'>): I
   return griefsDuMonde(s).flatMap((g) => (g.grief.lese === faction && g.compagnie !== undefined ? [g.compagnie] : []));
 }
 
-/** L'objet d'uid `uid` porte-t-il encore son grief, chez un porteur (`griefsDuMonde`) ou au sol (`objetsAuSol`). */
-export const griefEnVie = (s: EtatDesPorteurs & Pick<Jeu, 'objetsAuSol'>, uid: string): boolean =>
-  griefsDuMonde(s).some((g) => g.objet.uid === uid) || Object.values(s.objetsAuSol).some((lot) => lot.some((i) => i.uid === uid && i.grief));
-
 /** La puissance lésée par une prise au lieu `lieu` : la première faction présente dans la région du lieu (`regionDe`,
  *  `Region.presences`), sinon la faction qui tient le lieu (`tenantDe`) ; `undefined` sans l'une ni l'autre. PUR.
  *  Lustria 85 l.5, l.27 */
@@ -80,10 +76,11 @@ export function dansSaPortee(s: Pick<Jeu, 'worldMap' | 'compagnies' | 'compagnie
 }
 
 /** Les compagnies que poursuit le grief détenu `g` : celle qui le détient et celle qui l'a pris (`GriefDeLObjet.auteur`),
- *  chacune dans sa portée (`dansSaPortee`). Une compagnie dissoute ne se tient nulle part : elle n'est réclamée en aucun
- *  lieu. PUR. Lustria 85 l.27, l.39, l.45, l.51 ; MyEdO/game#7023 */
+ *  chacune présente dans `s` (`compagnieParId`) et dans sa portée (`dansSaPortee`) ; une compagnie dissoute n'est
+ *  poursuivie par aucun grief. PUR. Lustria 85 l.27, l.39, l.45, l.51 ; MyEdO/game#7023 ; MyEdO/game#7224 */
 export function ciblesDuGrief(s: Parameters<typeof dansSaPortee>[0], g: GriefDetenu): IdDeCompagnie[] {
-  return [...new Set([g.compagnie, g.grief.auteur])].filter((c): c is IdDeCompagnie => c !== undefined && dansSaPortee(s, g.grief, c));
+  return [...new Set([g.compagnie, g.grief.auteur])]
+    .filter((c): c is IdDeCompagnie => c !== undefined && compagnieParId(s, c) !== undefined && dansSaPortee(s, g.grief, c));
 }
 
 /** La réclamation du monde `s` : la faction `faction` réclame-t-elle à la compagnie `compagnie` un objet dont le grief la

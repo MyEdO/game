@@ -13,7 +13,7 @@ import { resoudreLeTour } from '../bancDeLExpedition.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { CONFRERIE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { CONFRERIE, GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { toBrass } from '../engine/money';
@@ -30,6 +30,7 @@ import { evalCondition, type Condition } from '../engine/flowCore';
 import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lireSave, snapshotSave } from './persistance/save';
+import { beteDeTest } from './monde/beteDeTest.testkit';
 import type { GameOp } from '../engine/ops';
 import { FOUILLES, OBJETS, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './sites.testkit';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, jeu, jouerLesOps, poserSous, sceneDu } from './tourDeCampagne.testkit';
@@ -126,6 +127,14 @@ function secondOr(o: PartieAuGroupe, c: string, porteur: string, site: IdDeLieu,
   }, jeuOuvert);
 }
 
+/** Le camp, lieu que nul ne tient, à 4 km des ruines. MyEdO/game#7224 */
+const CAMP = lieuDeTest('grief-camp');
+const CARTE_AU_CAMP: WorldMap = {
+  ...CARTE,
+  places: [...CARTE.places, { id: CAMP, label: 'Camp', pos: { x: 20, y: 0 }, scene: { id: `scene-${CAMP}` } }],
+  routes: [...CARTE.routes, { id: 'route-du-camp', a: { id: RUINES }, b: { id: CAMP }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE }],
+};
+
 /** La partie du jeu `jeuOuvert` lancée sur `carte` sous les règles maison `regles`, la réponse au pillage mûre en un jour,
  *  le groupe vide. */
 function lancer(regles: Record<string, unknown> = {}, carte: WorldMap = CARTE, jeuOuvert: JeuOuvert = JEU): PartieAuGroupe {
@@ -140,6 +149,33 @@ const leFait = (o: PartieAuGroupe, genre: FaitDuTour['genre']) => o.partie.etat(
 const griefs = (o: PartieAuGroupe) => griefsDuMonde(o.partie.etat()).map((g) => [g.compagnie, g.objet.trappingId, g.grief.lese, g.grief.poursuite, g.grief.site, g.grief.levees]);
 /** Les levées au journal : l'objet du grief et le lieu. */
 const levees = (o: PartieAuGroupe) => leFait(o, 'levee').map((f) => f.genre === 'levee' && [f.grief?.objet.nom, f.lieu.id]);
+/** Les réponses rentrées au journal : la compagnie et le lieu. MyEdO/game#7224 */
+const rentrees = (o: PartieAuGroupe) => leFait(o, 'reponse-rentree').map((f) => f.genre === 'reponse-rentree' && [f.compagnie.id, f.lieu.id]);
+/** Le motif que l'IA donne à la compagnie `id` de `o`, et si son ordre la fait marcher. */
+const conduite = (o: PartieAuGroupe, id: string) => {
+  const { ordre, motif } = ordreDeLIA(o.partie.etat(), id);
+  return [motif, ordre.verbe === 'deplacer'];
+};
+
+/** La partie du jeu de l'oubli, sur la carte au camp, où la réponse à l'or, levée aux ruines, se tient au camp, les
+ *  défricheurs qui l'ont pris au comptoir, hors de la jungle : son grief ne poursuit personne. MyEdO/game#7129 ;
+ *  MyEdO/game#7224 */
+function reponseSansCible(): { o: PartieAuGroupe; vengeur: string } {
+  let o = lancer({}, CARTE_AU_CAMP, JEU_DE_L_OUBLI);
+  const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
+  resoudreLeTour(o);
+  const placer = (id: string, lieu: string) => jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } } as GameOp);
+  placer(c, RUINES);
+  o = rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.map((x) => (x.id === c ? { ...x, pilotage: undefined } : x)) }), JEU_DE_L_OUBLI);
+  resoudreLeTour(o);
+  const or = () => garanti(griefsDuMonde(o.partie.etat()).find((g) => g.objet.trappingId === OBJETS.or), OBJETS.or, 'or grevé');
+  const vengeur = garanti(o.partie.etat().compagnies.find((x) => x.pilotage?.grief?.objet === or().objet.uid), OBJETS.or, 'réponse à l’or').id;
+  expect(levees(o), 'prémisse : dans la jungle, la réponse à l’or se lève aux ruines').toEqual([[OBJETS.or, RUINES]]);
+  placer(c, COMPTOIR);
+  placer(vengeur, CAMP);
+  expect(ciblesDuGrief(o.partie.etat(), or()), 'prémisse : au comptoir, hors de la jungle, l’or ne poursuit personne').toEqual([]);
+  return { o, vengeur };
+}
 
 describe('les griefs (MyEdO/game#6501)', () => {
   it('pris au site, chaque objet porte son grief ; mûr, la ligue lève sa réponse au site, qui chasse le détenteur sans hostilité de faction, le vainc et reprend l’objet', () => {
@@ -159,8 +195,14 @@ describe('les griefs (MyEdO/game#6501)', () => {
       expect(o.partie.etat().gameTime, 'prémisse : le délai d’un jour est passé').toBeGreaterThanOrEqual(depuis! + MINUTES_PER_DAY);
       expect(levees(o), 'une levée au site par grief dans sa portée ; l’or, hors de son territoire, dort').toEqual([[OBJETS.stele, RUINES], [OBJETS.plaque, RUINES]]);
       const vengeurs = o.partie.etat().compagnies.filter((x) => x.pilotage?.grief);
-      expect(vengeurs.map((x) => [x.faction, x.pilotage?.profil, x.position?.lieu]), 'au profil du réglage, de la faction lésée').toEqual([[LIGUE, 'vengeurs', RUINES], [LIGUE, 'vengeurs', RUINES]]);
+      expect(vengeurs.map((x) => [x.faction, x.pilotage?.profil, x.position?.lieu, x.pilotage?.grief?.site]), 'au profil du réglage, de la faction lésée, le site pour foyer').toEqual([[LIGUE, 'vengeurs', RUINES, RUINES], [LIGUE, 'vengeurs', RUINES, RUINES]]);
 
+      const save = snapshotSave(o.partie.etat(), '2026-12-19T00:00:00.000Z');
+      const foyer = (site: string) => JSON.stringify({ ...save, data: { ...save.data, compagnies: save.data.compagnies!.map((x) => (x.pilotage?.grief ? { ...x, pilotage: { ...x.pilotage, grief: { ...x.pilotage.grief, site } } } : x)) } });
+      expect(lireSave(foyer(RUINES), null), 'la sauvegarde garde le foyer').toEqual(JSON.parse(foyer(RUINES)));
+      expect(lireSave(foyer('lieu-inconnu'), null), 'un foyer que la carte ne porte pas est refusé').toBe('sceneInvalide');
+
+      expect(vengeurs.map(({ id }) => conduite(o, id)[0]), 'le grief poursuivi, chaque réponse chasse').toEqual([{ but: 'chasser', cible: { lieu: COMPTOIR } }, { but: 'chasser', cible: { lieu: COMPTOIR } }]);
       resoudreLeTour(o);
       const [rencontre] = leFait(o, 'rencontre');
       expect(rencontre, 'la réclamation fait la rencontre entre la confrérie et la ligue qui ne se sont rien').toMatchObject({ lieu: { id: COMPTOIR }, camps: [[{ id: c }], vengeurs.map(({ id }) => ({ id }))] });
@@ -168,8 +210,8 @@ describe('les griefs (MyEdO/game#6501)', () => {
       expect(leFait(o, 'grief-eteint').map((f) => f.genre === 'grief-eteint' && [f.objet.nom, f.compagnie.id]), 'chaque objet réclamé rendu, son grief éteint').toEqual([[OBJETS.or, vengeurs[0].id], [OBJETS.stele, vengeurs[0].id], [OBJETS.plaque, vengeurs[0].id]]);
       expect(griefs(o)).toEqual([]);
 
-      resoudreLeTour(o);
-      expect(vengeurs.map(({ id }) => compagnieParId(o.partie.etat(), id)?.pilotage?.grief), 'le motif tombe avec le grief').toEqual([undefined, undefined]);
+      expect(leFait(o, 'prise').map((f) => f.genre === 'prise' && [f.lieu.id, f.tenant.id]), 'prémisse : la ligue prend le comptoir').toEqual([[COMPTOIR, LIGUE]]);
+      expect([vengeurs.map(({ id }) => compagnieParId(o.partie.etat(), id)), rentrees(o)], 'le grief éteint, à un lieu de leur faction, elles sortent de l’état, rentrées (MyEdO/game#7224)').toEqual([[undefined, undefined], vengeurs.map(({ id }) => [id, COMPTOIR])]);
     } finally {
       o.partie.fermer();
     }
@@ -261,24 +303,44 @@ describe('les griefs (MyEdO/game#6501)', () => {
     }
   }, 60_000);
 
-  it('la réponse dont la cible a quitté sa portée ne tient plus par son grief : libre, elle est oubliée au délai (MyEdO/game#7129)', () => {
-    let o = lancer({}, CARTE, JEU_DE_L_OUBLI);
+  it('la réponse dont la cible a quitté sa portée marche vers son foyer et y rentre, avant tout oubli (MyEdO/game#7129 ; MyEdO/game#7224)', () => {
+    const { o, vengeur } = reponseSansCible();
+    try {
+      expect(conduite(o, vengeur), 'son grief sans cible, elle marche vers son foyer').toEqual([{ but: 'replier', cible: { lieu: RUINES } }, true]);
+      for (let i = 0; i < 3 && !rentrees(o).length; i++) resoudreLeTour(o);
+      expect([compagnieParId(o.partie.etat(), vengeur), rentrees(o), leFait(o, 'oubli')], 'rentrée, pas oubliée').toEqual([undefined, [[vengeur, RUINES]], []]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('la réponse dont l’auteur est dissous et l’objet sans détenteur ne poursuit personne : elle rentre (MyEdO/game#7224)', () => {
+    let o = lancer();
     try {
       const c = poserSous(o, 'Défricheurs', ['d1'], COMPTOIR, CONFRERIE, 'explorateurs');
       resoudreLeTour(o);
-      const placer = (lieu: string) => jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: lieu } } } as GameOp);
-      placer(RUINES);
-      o = rouverteChangee(o, (data) => ({ ...data, compagnies: data.compagnies!.map((x) => (x.id === c ? { ...x, pilotage: undefined } : x)) }), JEU_DE_L_OUBLI);
       resoudreLeTour(o);
-      const or = () => griefsDuMonde(o.partie.etat()).find((g) => g.objet.trappingId === OBJETS.or)!;
-      const vengeur = garanti(o.partie.etat().compagnies.find((x) => x.pilotage?.grief?.objet === or().objet.uid), OBJETS.or, 'réponse à l’or').id;
-      expect(levees(o), 'prémisse : dans la jungle, la réponse à l’or se lève aux ruines').toEqual([[OBJETS.or, RUINES]]);
-      placer(COMPTOIR);
-      expect(ciblesDuGrief(o.partie.etat(), or()), 'prémisse : au comptoir, hors de la jungle, l’or ne poursuit personne').toEqual([]);
+      const reponses = o.partie.etat().compagnies.filter((x) => x.pilotage?.grief).map(({ id }) => id);
+      expect(levees(o), 'prémisse : la stèle et la plaque, sans territoire, lèvent leur réponse').toEqual([[OBJETS.stele, RUINES], [OBJETS.plaque, RUINES]]);
+      o = rouverteChangee(o, (data) => {
+        const greves = data.compagnies!.flatMap((x) => (x.id === c ? x.reserve.flatMap((m) => (m.heros.items ?? []).filter((i) => i.grief)) : []));
+        return { ...data, compagnies: data.compagnies!.filter((x) => x.id !== c), possessions: [...data.possessions, { ...beteDeTest('d1'), items: greves }] };
+      }, JEU);
+      const stele = garanti(griefsDuMonde(o.partie.etat()).find((g) => g.objet.trappingId === OBJETS.stele), OBJETS.stele, 'stèle grevée');
+      expect([stele.compagnie, stele.grief.auteur, ciblesDuGrief(o.partie.etat(), stele)], 'sans détenteur, l’auteur dissous n’est pas poursuivi').toEqual([undefined, c, []]);
       resoudreLeTour(o);
-      expect(compagnieParId(o.partie.etat(), vengeur)?.pilotage?.libreDepuis, 'son grief sans cible, elle est libre').toBe(o.partie.etat().gameTime);
-      resoudreLeTour(o);
-      expect([compagnieParId(o.partie.etat(), vengeur), leFait(o, 'oubli').map((f) => f.genre === 'oubli' && f.compagnie.id)], 'oubliée au délai').toEqual([undefined, [vengeur]]);
+      expect(rentrees(o), 'chaque réponse rentre à son foyer').toEqual(reponses.map((id) => [id, RUINES]));
+    } finally {
+      o.partie.fermer();
+    }
+  }, 60_000);
+
+  it('la réponse qui rentre sans repli ni abri tient : elle ne chasse pas (MyEdO/game#7224)', () => {
+    const { o, vengeur } = reponseSansCible();
+    try {
+      poserSous(o, 'Gardes', ['g1'], RUINES, GUILDE, undefined);
+      jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: CAMP } }, tenant: { faction: { id: GUILDE } } } as GameOp);
+      expect(conduite(o, vengeur), 'son foyer gardé par la guilde, son camp tenu par elle : elle tient').toEqual([undefined, false]);
     } finally {
       o.partie.fermer();
     }
