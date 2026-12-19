@@ -2349,6 +2349,17 @@
     "hint": "Par défaut, un Test d’Endurance par jour de survitesse applique les Dégâts les plus élevés de la bande de survitesse en cas d’échec. Augmentez le nombre de Tests pour accentuer le risque des bandes les plus sévères (M+7 et plus). Voir « Ça va lâcher, capitaine ! » (MDG 13 l.121-142)."
   },
   {
+    "id": "objet-laid-penalise",
+    "type": "reglesOptionnelles",
+    "label": "Objets Laids : pénalité de Sociabilité",
+    "ref": "LDB 60 l.54",
+    "group": "Possessions",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un objet Laid porté pénalise les Tests de Sociabilité de son porteur : −10, ou −1 DR au cœur 5e. Désactivée, l’objet Laid n’en impose aucune.",
+    "maison": "« peuvent même subir une pénalité de -10 » (LDB 60 l.54) et « might even suffer a –1 SL penalty » (CRB 084 l.47) laissent la pénalité au MJ ; par défaut, la règle l’applique à tout Test de Sociabilité du porteur d’un objet Laid équipé."
+  },
+  {
     "id": "possession-carac-aleatoires-a-l-acquisition",
     "type": "reglesOptionnelles",
     "label": "Caractéristiques aléatoires à l’acquisition (bêtes/serviteurs)",

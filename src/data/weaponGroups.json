@@ -557,7 +557,36 @@
       "brassards": {
         "id": "brassards-en-mailles"
       }
-    }
+    },
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.85"
+        },
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "discretion"
+            },
+            "dr": -1,
+            "parType": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "plate",
@@ -582,7 +611,36 @@
       "brassards": {
         "id": "brassards-d-acier"
       }
-    }
+    },
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 307,
+          "note": "CRB 087 l.85"
+        },
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "discretion"
+            },
+            "dr": -1,
+            "parType": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "armure-du-chaos",
