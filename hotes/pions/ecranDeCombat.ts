@@ -7,30 +7,29 @@
  * par les effets du kit (`hotes/kit/effets.ts`), la traînée d'un déplacement le long de son chemin pendant que le pion le
  * parcourt, le son de chaque effet et de chaque phase et celui de chaque marque en boucle tant qu'elle dure, joués par le
  * lecteur du kit (`hotes/kit/sons.ts`, #5792), la coupure du son et ses réglages (`./son`, #6000), le plateau ouvert sur
- * l'emprise de ses pions, que le joueur rapproche, éloigne et glisse (`reconnaitreLesGestes`, #6549), l'ordre du round, la
- * vitesse, le journal, les annonces et l'issue. Sa file de pas a deux sources (`CombatDuProjet`) : figée, l'`IssueDuCombat`
+ * l'emprise de ses pions, que le joueur rapproche, éloigne et glisse (`reconnaitreLesGestes`, #6549), le chrome du combat du
+ * kit (`chromeDuCombat` : le round, l'ordre du tour, le journal) dans sa scène fixe, la vitesse, les annonces et l'issue. Sa file de pas a deux sources (`CombatDuProjet`) : figée, l'`IssueDuCombat`
  * d'un combat déjà joué, close par le récit de son issue (`recitDeLIssue`) ; vivante, la rencontre ouverte d'une partie,
  * ses pas relevés à mesure que chaque résultat tombe (`releveDuCombat`, écoute de `jouerLeJeu`), la queue qu'un résultat fusionne dans le pas déjà posé
  * jouée à sa suite, la main du joueur posée quand la file est rattrapée (`poserLaMain`), la cadence au menu, la main
  * rendue au projet avec l'issue du combat à la sortie de l'écran de fin du noyau (`temoinDeLaRencontre`). Le projet lui donne ses mots, le
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
-import { releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
+import { recitDeLIssue, releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
 import type { PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
-import { ajusterLaScene } from '../kit/ecran';
+import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
-import { attenteDuTour } from '../kit/tour';
+import { attenteDuTour, chromeDuCombat } from '../kit/tour';
 import { installerLesListesAChoisir } from '../kit/saisies';
-import { recitDeLIssue } from '../../src/hote/recit';
 import { brancherLaCadence, combatAutomatique, dessinerLaCadence } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
 import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
-import { cadre, esc, picto, portrait, rondsDuZoom, ruban, type DessinDIcone } from '../kit/kit';
+import { esc, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
 import { TH, TW } from '../../src/geometry/iso';
 import {
@@ -48,10 +47,8 @@ import {
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
 import { menuDePartie } from '../kit/menuDePartie';
-import { rang } from '../kit/figures';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, poserALEchelle, TETE, type Plateau } from './plateau';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
-import { mesureDesBlessures } from '../kit/fiche';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon } from '../../src/hote/preferences';
@@ -226,18 +223,15 @@ export interface SourceVivante {
 }
 
 /** Ce que le projet donne à l'écran de combat : sa source, et ce qu'il surcharge des défauts de l'hôte (`DEFAUTS_DE_L_ECRAN`) :
- *  les dessins du cartouche et du bouton du journal (`icones`), `gloser`, ses bulles sur une
- *  ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son, la cadence ; `null` sans). */
+ *  `gloser`, ses bulles sur une ligne du journal, le `stockage` où persistent les préférences que l'écran règle (le son,
+ *  la cadence ; `null` sans). */
 export type CombatDuProjet = (SourceFigee | SourceVivante) & {
-  icones?: { combat: DessinDIcone; journal: DessinDIcone };
   gloser?: (el: HTMLElement) => void;
   stockage?: Stockage | null;
 };
 
-/** Les défauts de l'écran de combat : les icônes du combat et du journal, le glossaire du
- *  livre (`gloserLeLivre`), le stockage de la page. */
-const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'icones' | 'gloser' | 'stockage'>> = {
-  icones: { combat: dessinDeLIcone('action/attaquer'), journal: dessinDeLIcone('navigation/journal') },
+/** Les défauts de l'écran de combat : le glossaire du livre (`gloserLeLivre`), le stockage de la page. */
+const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> = {
   gloser: gloserLeLivre,
   stockage: STOCKAGE_DE_LA_PAGE,
 };
@@ -252,15 +246,15 @@ interface Vivant extends SourceVivante {
   refus: string | null;
 }
 
-/** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de journal, de coups et d'effets (`poserDeLaFile`). */
+/** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
 interface Vus { pas: Pas | null; journal: number; coups: number; effets: number }
 
 /** L'écran de combat ouvert : ses défauts surchargés, sa file de pas et sa source, figée ou vivante, le rang du pas posé et ce
- *  qui en est posé, la vitesse, le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
+ *  qui en est posé, le journal ouvert en entier (`journalOuvert`), la vitesse, le minuteur du pas suivant, tous ses minuteurs en vol (`differer`), que
  *  `arreterLesEffets` annule ensemble, le calque qui peint les effets sur le plateau, les animations des pions arrêtées
  *  sur image, et l'arrêt du son en boucle de chaque marque qui dure, par sa clé (`bouclerLesMarques`). */
-let enCours: (Required<Pick<CombatDuProjet, 'icones' | 'gloser'>> & {
-  scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; vitesse: number; minuteur: number;
+let enCours: (Required<Pick<CombatDuProjet, 'gloser'>> & {
+  scene: HTMLElement; pas: Pas[]; fige: SourceFigee | null; vivant: Vivant | null; i: number; vus: Vus; journalOuvert: boolean; vitesse: number; minuteur: number;
   minuteurs: Set<number>; calque: CalqueDEffets | null; figees: Animation[]; boucles: Map<string, () => void>;
 }) | null = null;
 /** La scène et le plateau du dernier écran de combat, que `mettreALEchelle` cadre encore après sa fermeture. */
@@ -318,6 +312,9 @@ const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
 const PLUS_LOIN = 0.62 / ECHELLE_DES_FIGURINES;
 /** Les dessins des ronds du zoom de l'écran de combat. */
 const DESSINS_DU_ZOOM = { zoomAvant: dessinDeLIcone('interface/zoom-avant'), zoomArriere: dessinDeLIcone('interface/zoom-arriere') };
+/** La place des ronds du zoom sur la scène fixe du kit (1280 × 720), au bord droit entre le journal (`CADRES.journal`)
+ *  et la fin du tour (`CADRES['fin-du-tour']`), hors de tout rect du chrome. */
+const PLACE_DU_ZOOM: Rect = [1208, 460, 48, 108];
 
 /** L'ouverture du plateau dans un champ de `champ` pixels : l'emprise des pions aux pieds `pieds` (`placeDuPion`), d'une
  *  case de marge et de la tête d'une figurine (`TETE`) au-dessus, et l'échelle `k` qui la fait tenir dans le champ, entre
@@ -348,7 +345,7 @@ function garderLActifEnVue(anime = false) {
   const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
   const [px, py] = piedDe(actif);
   const cadre = $('.plateau-cadre');
-  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>('.barre-du-tour')?.offsetHeight ?? 0);
+  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>('.main :is(#barre, .barre-du-tour)')?.getBoundingClientRect().height ?? 0);
   if (!champ.clientWidth) return;
   champ.scrollTo({
     left: cadre.offsetLeft + (px - plateau.cadrage.x) * k - champ.clientWidth / 2,
@@ -385,8 +382,8 @@ const branches = new WeakSet<HTMLElement>();
 
 /** Branche une fois sur `ecran` les clics de l'écran de combat qui s'y ouvre : ses commandes (`cliquer`), le jeu de chaque
  *  élément de la main et du récit (`brancherLesElements`), la fin du combat qui le ferme (`fermerLeCombat`), tout autre
- *  joué dans la partie de la source vivante ; aucun clic ni changement n'en remonte. Au redimensionnement, le récit posé
- *  suit (`ajusterLeRecit`). */
+ *  joué dans la partie de la source vivante ; aucun clic ni changement n'en remonte. Au redimensionnement, les scènes fixes
+ *  suivent (`ajusterLaScene`), le récit posé avec elles (`ajusterLeRecit`). */
 function brancherLesClics(ecran: HTMLElement) {
   if (branches.has(ecran)) return;
   branches.add(ecran);
@@ -402,13 +399,15 @@ function brancherLesClics(ecran: HTMLElement) {
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
   addEventListener('resize', () => {
     if (scene === ecran) mettreALEchelle();
-    if (enCours?.scene === ecran) ajusterLeRecit();
+    if (enCours?.scene !== ecran) return;
+    ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+    ajusterLeRecit();
   });
 }
 
 /** Ouvre dans `ecran` l'écran de combat que le projet donne (`CombatDuProjet`), à la place de l'écran de combat encore ouvert. */
 export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
-  const { icones, gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
+  const { gloser, stockage, ...source } = { ...DEFAUTS_DE_L_ECRAN, ...projet };
   if (enCours) retirerLEcran();
   scene = ecran;
   zones = new Map();
@@ -418,21 +417,13 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
   const vivante = 'partie' in source;
   ecran.innerHTML = `<div class="combat-ecran">
     <header class="combat-tete">
-      ${cadre('<span id="round" class="gothique"></span><span id="tour" aria-live="polite"></span>', { classe: 'compte-du-round' })}
       ${menuDePartie('<div class="options-du-son"></div>', { icone: dessinDeLIcone }, 'menu-du-combat')}
     </header>
     <div class="annonce-du-coup" aria-live="polite"></div>
-    <aside class="initiative">
-      <ol class="ordre" aria-label="Ordre du round"></ol>
-      <button type="button" class="ouvrir-ordre" aria-expanded="false">Ordre du round</button>
-    </aside>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
-    ${rondsDuZoom(DESSINS_DU_ZOOM)}
+    <div class="zoom-du-combat"><div class="scene-fixe"><div ${place(PLACE_DU_ZOOM)}>${rondsDuZoom(DESSINS_DU_ZOOM)}</div></div></div>
+    <div class="chrome-du-combat"><div class="scene-fixe"></div></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
-    <aside class="panneau-journal">
-      <button type="button" class="agrandir-journal" data-j aria-pressed="false" aria-label="Agrandir ou réduire le journal">Journal ${picto(icones.journal, 19)}</button>
-      <ol class="journal"></ol>
-    </aside>
   </div>`;
   const menu = ecran.querySelector<HTMLElement>('#menu-du-combat')!;
   // Le menu existe aussi pendant un rejeu, sans décision de pilotage.
@@ -463,7 +454,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     },
     zoomer: zoom.zoomer,
   });
-  const etat = { scene: ecran, icones, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
+  const etat = { scene: ecran, gloser, i: 0, vus: { pas: null, journal: 0, coups: 0, effets: 0 }, journalOuvert: false, vitesse: 1, minuteur: 0, minuteurs: new Set<number>(), calque: null, figees: [], boucles: new Map() };
   if (!vivante) {
     enCours = { ...etat, pas: source.issue.pas, fige: source, vivant: null };
     poserDeLaFile();
@@ -498,7 +489,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   retirerLaMain($('.plateau'), $('.main'));
   ajusterLeRecit();
   const p = r.pas[r.i];
-  if (p && (p.journal.length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
+  if (p && (p['journal.lignes'].length > r.vus.journal || p.coups.length > r.vus.coups || p.effets.length > r.vus.effets)) poserDeLaFile();
   if (rattrapee && r.i < r.pas.length - 1) {
     r.i++;
     poserDeLaFile();
@@ -583,12 +574,10 @@ function rattraper() {
     $('.attente-du-tour').replaceChildren();
     const jeteurs = poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
-    const ordre = $('.ordre');
-    for (const rang of ordre.querySelectorAll<HTMLElement>('.heros[data-porteur]')) {
-      rang.classList.toggle('au-jet', jeteurs.includes(rang.dataset.porteur!));
+    for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>('[data-entite][data-id^="ordre/"]')) {
+      rang.classList.toggle('au-jet', jeteurs.includes(rang.dataset.id!.slice('ordre/'.length)));
     }
-    const heros = ordre.querySelector<HTMLElement>('.au-jet');
-    if (heros) ordre.scrollTop = heros.offsetTop + (heros.offsetHeight - ordre.clientHeight) / 2;
+    ajusterLaScene(HAUTEUR_DE_LA_SCENE);
     garderLActifEnVue();
     return ajusterLeRecit();
   }
@@ -596,14 +585,14 @@ function rattraper() {
   v.fin(v.releve.issue(v.close));
 }
 
-/** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de journal, de coups et d'effets que
- *  le relevé y a fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
+/** Pose le pas de rang `i` de la file (`poserLePasALEcran`), ou, déjà posé, la queue de coups et d'effets que le relevé y a
+ *  fusionnée depuis (`releveDesPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons. */
 function poserDeLaFile(anime = true) {
   const r = enCours!;
   const p = r.pas[r.i];
   const v = r.vus;
-  poserLePasALEcran(v.pas === p ? { ...p, journal: p.journal.slice(v.journal), coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
-  r.vus = { pas: p, journal: p.journal.length, coups: p.coups.length, effets: p.effets.length };
+  poserLePasALEcran(v.pas === p ? { ...p, coups: p.coups.slice(v.coups), effets: p.effets.slice(v.effets) } : p, anime);
+  r.vus = { pas: p, journal: p['journal.lignes'].length, coups: p.coups.length, effets: p.effets.length };
 }
 
 /** Joue une animation de pion : efface les autres, la pose, la retire à sa fin. */
@@ -937,7 +926,8 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDuCalque() });
 }
 
-/** Pose un pas de l'écran de combat ouvert (`poserLePas`) et les marques durables de chaque pion (`poserLesMarquesDuPas`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
+/** Pose un pas de l'écran de combat ouvert (`poserLePas`), les marques durables de chaque pion (`poserLesMarquesDuPas`) et
+ *  le chrome du combat (`poserLeChrome`) ; `anime` faux le pose sans jouer ses effets ni ses sons (« Passer »). */
 function poserLePasALEcran(p: Pas, anime = true) {
   const r = enCours!;
   const pions = pionsDuPlateau(p);
@@ -946,13 +936,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const actif = pions.find((q) => q.id === p.actif);
   if (actif) garderLActifEnVue(anime);
   $('.annonce-du-coup').replaceChildren();
-  $('#round').textContent = `Round ${p.round}`;
   const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
-  const parId = new Map(pions.map((q) => [q.id, q]));
-  const visibles = p.ordre.map((id) => parId.get(id)).filter((q): q is PionDuPlateau => !!q);
-  const position = visibles.findIndex((q) => q.id === p.actif) + 1;
-  $('#tour').textContent = position ? `Tour ${position} sur ${visibles.length}` : '';
-  $('#tour').setAttribute('aria-label', annonce);
   if (r.vivant) {
     $('.attente-du-tour').innerHTML = actif ? attenteDuTour({
       nom: actif.label, portrait: portrait(buste(actif, actif.camp), actif.camp), pv: actif.pv, max: actif.max, annonce,
@@ -964,31 +948,33 @@ function poserLePasALEcran(p: Pas, anime = true) {
     jouerLesEffets(p.effets);
     annoncerLesCoupsSurUnAllie(p.coups);
   }
-  const ordre = $('.ordre');
-  ordre.innerHTML = visibles.map((q) => {
-    const choisi = q.id === p.actif;
-    const fiche = rang({
-      portrait: portrait(buste(q, q.camp), q.camp, { taille: 'moyen', choisi }),
-      nom: esc(q.label), gothique: 'petit', ennemi: q.camp === 'ennemi', corps: q.max > 0 ? mesureDesBlessures(q.pv, q.max) : '',
-    });
-    return `<li class="${q.camp}${choisi ? ' actif' : ''}${q.hors ? ' hors' : ''}" data-porteur="${esc(q.id)}" data-bulle="${esc(q.label)}"${choisi ? ' aria-current="step"' : ''}>${fiche}</li>`;
-  }).join('');
-  const courant = ordre.querySelector<HTMLElement>('.actif');
-  if (courant) ordre.scrollTop = courant.offsetTop + (courant.offsetHeight - ordre.clientHeight) / 2;
-  const j = $('.journal');
-  for (const l of p.journal.flatMap((e) => redigerLEntree(e) ?? [])) {
-    const li = document.createElement('li');
-    li.textContent = l;
-    if (/Victoire|Défaite/.test(l)) li.className = 'fort';
-    else if (/CRITIQUE|hors de combat|s'effondre/.test(l)) li.className = 'rouge';
-    j.append(li);
-    r.gloser(li);
-  }
-  j.scrollTop = j.scrollHeight;
+  poserLeChrome();
 }
 
-/** La hauteur de vue où se pose le récit de la fin du combat : celle des maquettes (`ajusterLaScene`). */
-const HAUTEUR_DU_RECIT = 720;
+/** La hauteur de vue où se posent les scènes fixes de l'écran, le chrome du combat, le tour de l'actif et le récit de la
+ *  fin : celle des maquettes (`ajusterLaScene`). */
+const HAUTEUR_DE_LA_SCENE = 720;
+
+/** Pose dans sa scène fixe le chrome du combat (`chromeDuCombat`) du pas posé : son round, son ordre du tour, le journal de
+ *  la file jusqu'à lui, entier quand le joueur l'ouvre (`journalOuvert`), les portraits tirés des pions du pas ; chaque
+ *  ligne du journal glosée (`gloser`), la scène ajustée (`ajusterLaScene`). */
+function poserLeChrome() {
+  const r = enCours!;
+  const p = r.pas[r.i];
+  const pions = new Map(pionsDuPlateau(p).map((q) => [q.id, q]));
+  const dessins: DessinsDeLHote = {
+    ...DESSINS_DE_L_ISSUE,
+    portrait: (id, taille, choisi) => {
+      const q = pions.get(id);
+      return q ? portrait(buste(q, q.camp), q.camp, { taille, choisi }) : '';
+    },
+  };
+  const lignes = r.pas.slice(0, r.i + 1).flatMap((q) => q['journal.lignes']);
+  const chrome = $('.chrome-du-combat > .scene-fixe');
+  chrome.innerHTML = chromeDuCombat({ ...p, 'journal.lignes': lignes }, dessins, { pressee: r.journalOuvert ? 'journal' : undefined });
+  chrome.querySelectorAll<HTMLElement>(':is(#journal, #journal-entier) p').forEach(r.gloser);
+  ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+}
 
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
 const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran .ecran-plein');
@@ -999,7 +985,7 @@ const recitPose = (): boolean => !!enCours?.scene.querySelector('.combat-ecran .
 function ajusterLeRecit() {
   const pose = recitPose();
   $('.combat-ecran').classList.toggle('recit-pose', pose);
-  if (pose) ajusterLaScene(HAUTEUR_DU_RECIT);
+  if (pose) ajusterLaScene(HAUTEUR_DE_LA_SCENE);
 }
 
 /** Les dessins du récit d'une issue figée : ceux de la page, sans partie dont tirer un portrait, que le récit d'une issue
@@ -1033,13 +1019,13 @@ function arreterLesEffets() {
   r.calque = null;
 }
 
-/** Pose jusqu'au dernier pas de la file sans jouer leurs effets, puis la rattrape (`rattraper`) : l'issue de la source
- *  figée, la main de la vivante. */
+/** Pose le dernier pas de la file sans jouer les effets de ceux qu'il saute, puis la rattrape (`rattraper`) : l'issue de
+ *  la source figée, la main de la vivante. */
 function passer() {
   const r = enCours!;
   arreterLesEffets();
-  while (r.i < r.pas.length - 1) {
-    r.i++;
+  if (r.i < r.pas.length - 1) {
+    r.i = r.pas.length - 1;
     poserDeLaFile(false);
   }
   planifier();
@@ -1064,7 +1050,8 @@ function retirerLEcran() {
   enCours = null;
 }
 
-/** Les clics des commandes de l'écran de combat ouvert : zoom, vitesse, « Passer », réglages du son, journal agrandi. */
+/** Les clics des commandes de l'écran de combat ouvert : zoom, vitesse, « Passer », réglages du son, journal ouvert en
+ *  entier ou refermé (`poserLeChrome`). */
 function cliquer(cible: Element) {
   const r = enCours!;
   const rond = cible.closest<HTMLElement>('[data-zoom]');
@@ -1081,18 +1068,9 @@ function cliquer(cible: Element) {
     r.scene.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('armee', b === v));
     return planifier();
   }
-  const ordre = cible.closest<HTMLElement>('.ouvrir-ordre');
-  if (ordre) {
-    const deplier = $('.initiative').classList.toggle('depliee');
-    ordre.setAttribute('aria-expanded', String(deplier));
-    return;
-  }
-  const j = cible.closest<HTMLElement>('[data-j]');
-  if (!j) return;
-  const ouvert = j.closest('.panneau-journal')!.classList.toggle('ouvert');
-  j.setAttribute('aria-pressed', String(ouvert));
-  const liste = j.closest('.panneau-journal')!.querySelector<HTMLElement>('.journal')!;
-  liste.scrollTop = liste.scrollHeight;
+  if (!cible.closest('.chrome-du-combat [data-element="entite"][data-id="journal"]')) return;
+  r.journalOuvert = !r.journalOuvert;
+  poserLeChrome();
 }
 
 /** Un écran de combat est-il ouvert : un combat en cours sur un écran encore au document ? */

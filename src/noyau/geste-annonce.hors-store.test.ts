@@ -71,8 +71,8 @@ const catalogue = catalogueDeTest({
   'characteristics.json': [reserve('determination', [depense('immuniserALaPsychologie', '4e')]), reserve('chance', [depense('promouvoir', '4e')])],
   'trappings.json': [MAINS_NUES_DE_TEST, arme(EPEE, 'melee'), arme(DAGUE, 'melee'), arme(ARC, 'distance')],
   'actions.json': [
-    { id: IMMUNITE, type: 'actions', label: 'Immunité de la fixture', surface: 'grille', gate: 'toujours', run: 'immuniserALaPsychologie', coutAction: 'gratuit', rendu: null },
-    { id: 'defensive', type: 'actions', label: 'Défensive', surface: 'grille', gate: 'toujours', run: 'prendreLaDefensive', coutAction: 'action', rendu: null },
+    { id: IMMUNITE, type: 'actions', label: 'Immunité de la fixture', surface: 'situation', gate: 'toujours', run: 'immuniserALaPsychologie', coutAction: 'gratuit', rendu: null },
+    { id: 'defensive', type: 'actions', label: 'Défensive', surface: 'action', gate: 'toujours', run: 'prendreLaDefensive', coutAction: 'action', rendu: null },
   ] as never,
 });
 

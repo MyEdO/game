@@ -254,6 +254,8 @@ Pour Gagner de l'argent (LDB 08 l.107-122), le Personnage passe une semaine à t
 - Test **Spectaculaire Accessible (+20)** contre la Compétence de Carrière en italique.
 - Succès → somme pleine ; Échec → moitié ; Échec Stupéfiant (-6 DR) → rien.
 
+Implémenté au tour de campagne par l'ordre `travailler` : un Test de gain par semaine travaillée, sa somme créditée à la bourse, sans entre-deux (ni plafond d'Activités, ni clôture, ni gaspillage), `src/noyau/travailDesCompagnies.ts` (MyEdO/game#7147, MyEdO/game#7129).
+
 ### Table de revenus (verbatim)
 
 Source : LDB 08 l.115

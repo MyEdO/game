@@ -8,9 +8,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
-import { couchagesDuType, type CouchageDAuberge, type WorldMap } from './worldMap';
+import { couchagesDuType, resolvePortRef, type CouchageDAuberge, type WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { lieuEnVue } from './lieuEnVue';
+import { accueilDeLArrivee, lieuEnVue } from './lieuEnVue';
+import { recitEnVue } from './recitEnVue';
+import { draineCascade } from './cascade.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { DESIGNATIONS } from './designations';
 import { t } from '../i18n';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -114,5 +118,51 @@ describe('une auberge sans nom d’auteur', () => {
   it('la nuit se passe au lieu, nommé par son libellé', () => {
     g().ouvrirLeRepos('chambres');
     expect(g().pendingRest?.lieu).toEqual({ nom: 'Ubersreik' });
+  });
+});
+
+describe('le lieu d’un port du catalogue naval', () => {
+  const PORT = idDeFixture('navalPort', 'port-de-fixture');
+  const DIRIGEANT = 'Le gouverneur de fixture';
+  poserLeDataset('navalPorts', (livre) => [...livre, {
+    id: PORT, type: 'naval-ports', label: 'Port de fixture', region: 'Fixture', taille: 1, richesse: 1, dirigeant: DIRIGEANT,
+    source: { book: 'livre-de-base', page: 1 },
+  }]);
+
+  /** Le groupe part du bourg et arrive au lieu-port, qui porte `prose` s'il en a une : la prose du récit d'arrivée,
+   *  puis celle de l'écran du lieu. */
+  function arriverAuPort(prose?: string): { arrivee: string | null; lieu: string | null } {
+    resetSceneRegistry();
+    banc = ouvrirLeBanc();
+    const depart = emptyScene('depart', 6, 6);
+    depart.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+    const quai = emptyScene('quai', 6, 6);
+    quai.entities.push({ id: 'hs-quai', kind: 'heroStart', pos: { x: 0, y: 0 } });
+    const carte: WorldMap = {
+      id: 'carte', label: 'Carte',
+      places: [
+        { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'depart' } },
+        { id: lieuDeTest('quai'), label: 'Quai', pos: { x: 10, y: 0 }, scene: { id: 'quai' }, port: resolvePortRef({ ref: PORT }), ...(prose ? { prose } : {}) },
+      ],
+      routes: [{ id: 'route', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('quai') }, km: 12, modes: ['pied'], perilDie: 0 }],
+    };
+    g().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
+    g().chargerLeProjet({ scenes: [depart, quai], entryId: 'depart', worldMap: carte, projet: null });
+    g().partirEnVoyage('route', 'pied');
+    draineCascade(g);
+    const recit = recitEnVue(g());
+    expect(recit?.issue).toBe('arrivee');
+    const arrivee = accueilDeLArrivee(g(), recit!)!.prose;
+    g().fenetreFermer('recitDeVoyage');
+    g().ouvrirLeLieu();
+    return { arrivee, lieu: lieuEnVue(g())!.prose };
+  }
+
+  it('sans prose propre, le lieu montre le dirigeant de son port, à l’arrivée et sur son écran', () => {
+    expect(arriverAuPort()).toEqual({ arrivee: DIRIGEANT, lieu: DIRIGEANT });
+  });
+
+  it('un lieu qui porte sa prose garde la sienne', () => {
+    expect(arriverAuPort('Les docks sentent le goudron.')).toEqual({ arrivee: 'Les docks sentent le goudron.', lieu: 'Les docks sentent le goudron.' });
   });
 });

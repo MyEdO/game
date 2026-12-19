@@ -55,7 +55,7 @@ import {
 import { contractionDue, applyDiseaseGangrene, tirageDeDureeDeLInfection, infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { applyFractureEnd, passiveMods } from '../engine/trauma';
-import type { DeferredUpkeepTest } from './upkeep';
+import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
 import {
   exposureTestCount,
   fixerLEcheanceDExposition,
@@ -244,7 +244,7 @@ function reveillerLeGroupe(get: Get): void {
 export interface RepriseDuRepos {
   nuits: number;
   rang: number;
-  fedDaily?: boolean;
+  fedDaily?: CouvertDuJour;
   bilan: NightEntry[];
   suite: Cloture[];
   travail?: boolean;
@@ -257,7 +257,7 @@ export function sleepParty(
   get: Get,
   set: Set,
   days = 1,
-  opts: { fedDaily?: boolean; travail?: boolean; suite?: Cloture[] } = {},
+  opts: { fedDaily?: CouvertDuJour; travail?: boolean; suite?: Cloture[] } = {},
 ): NightEntry[] {
   return reprendreLeRepos(get, set, {
     nuits: Math.max(1, Math.floor(days)), rang: 0, fedDaily: opts.fedDaily, travail: opts.travail,
@@ -603,12 +603,12 @@ export function deferredUpkeepSteps(
  * et les bandes de Contraction communs avec `sleepParty`. Renvoie les étapes et l'horloge avant et
  * après le repos.
  */
-export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fedDaily?: boolean; extraContagion?: ContagionSpec[] } = {}): { steps: BuiltCascadeStep[]; slept: { from: number; to: number } } {
+export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fedDaily?: CouvertDuJour; extraContagion?: ContagionSpec[] } = {}): { steps: BuiltCascadeStep[]; slept: { from: number; to: number } } {
   const from = get().gameTime;
   protegerAuCoucher(get, p);
   const pas = { debut: from, fin: aubeApresNuits(from, 1, get().catalogue), minuit: false };
   const contagion = avancerLaNuitReglee(get, set, p, pas);
-  const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, contagion, opts.extraContagion ?? [], opts.fedDaily);
+  const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, contagion, opts.extraContagion ?? [], { fedDaily: opts.fedDaily });
   reveillerLeGroupe(get);
   const steps = construireLesEtapesDeLaNuitReglee(get, set, p, entretien);
   return { steps, slept: { from, to: get().gameTime } };
@@ -643,12 +643,13 @@ function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit)
 
 /** LDB 18 l.202, l.342 ; LDB 20 l.110, l.135, l.162 */
 function effectuerLEntretienDeLaNuitReglee(
-  get: Get, set: Set, p: PendingRest, pas: PasDeNuit, exposition: readonly ContagionSpec[], extraContagion: readonly ContagionSpec[], fedDaily?: boolean,
+  get: Get, set: Set, p: PendingRest, pas: PasDeNuit, exposition: readonly ContagionSpec[], extraContagion: readonly ContagionSpec[],
+  couvert: Pick<Parameters<typeof runDailyUpkeep>[2], 'fedDaily' | 'nuitPayee'> = {},
 ): BuiltCascadeStep[] {
   set({ lastNightDay: dayIndex(get().gameTime) });
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
-  runDailyUpkeep(get, set, { fedDaily, reposDepuis: p.travelHalt ? undefined : pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
+  runDailyUpkeep(get, set, { ...couvert, reposDepuis: p.travelHalt ? undefined : pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
   const s = get();
   const { party, catalogue } = s;
   const steps: BuiltCascadeStep[] = [];
@@ -1064,9 +1065,11 @@ function dormir(get: Get, set: Set): void {
   const rng = battleRng();
 
   // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
-  //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`).
+  //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`) ; la part de
+  //    chaque nuit compte au train de vie au jour que la nuit ouvre, une fois, au pas qui finit à l'aube (`nuitPayee`).
+  //    LDB 57 l.36 ; MyEdO/game#7129
   const cost = restCost(p, s.party, s.catalogue);
-  if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'auberge', beneficiaires: partsDuRepos(p, s.party, s.catalogue) });
+  if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'trainDeVie', beneficiaires: partsDuRepos(p, s.party, s.catalogue) });
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque couchage pris expose au risque de son
   //    établissement (`risquesDesCouchages`, ACE 04 l.247), le repas sans risque propre à celui de sa qualité
@@ -1217,7 +1220,9 @@ function preparerLaNuitReglee(
   }
   if (reprise.phase === 'entretien') {
     const avant = comptePorteursDeSuite(get());
-    const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, reprise.contagion, extraContagion);
+    const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, reprise.contagion, extraContagion, pas.minuit ? {} : {
+      nuitPayee: partsDuRepos({ ...p, days: 1 }, get().party, get().catalogue),
+    });
     if (!pas.minuit) reveillerLeGroupe(get);
     reprise = { phase: 'etapes', entretien, pas };
     if (comptePorteursDeSuite(get()) > avant) {

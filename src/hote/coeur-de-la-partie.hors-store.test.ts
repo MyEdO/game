@@ -33,6 +33,10 @@ afterAll(() => {
 const cat4e = partie4e.etat().catalogue;
 const cat5e = partie5e.etat().catalogue;
 
+/** Le catalogue de la composition de `cat`, recomposé après une pose au registre, comme le pont après une écriture
+ *  (`remettre`, `hotes/godot/pont/pont.ts`). MyEdO/game#7212 */
+const recomposer = (cat: typeof cat4e) => composerLeJeu({ regles: cat.composition.regles, coeur: coeurDeLaPartie(cat) });
+
 /** Les ids des règles optionnelles que les réglages de `partie` offrent. */
 const offertes = (partie: typeof partie4e): string[] =>
   zonesDesReglages(null, {}, partie.etat())['reglages.regles']
@@ -77,7 +81,7 @@ describe('le cœur de règles de la partie', () => {
 
   it('sous le cœur 5e, un pré-tiré et un brouillon 4e sont refusés à l’engagement, un brouillon 5e admis', () => {
     poserLesPretires();
-    const etat = partie5e.etat();
+    const etat = { ...partie5e.etat(), catalogue: recomposer(cat5e) };
     expect(verdictDEngagement(etat, pretire)).toEqual({ refus: REFUS_4E_SOUS_5E });
     expect(verdictDEngagement(etat, brouillon4e)).toEqual({ refus: REFUS_4E_SOUS_5E });
     expect(verdictDEngagement(etat, brouillon5e)).not.toHaveProperty('refus');
@@ -85,7 +89,7 @@ describe('le cœur de règles de la partie', () => {
 
   it('sous le cœur 4e, les deux éditions sont admises à l’engagement ; une carrière du CRB, sous la seule règle `carrieres-crb` (#4898)', () => {
     poserLesPretires();
-    const etat = partie4e.etat();
+    const etat = { ...partie4e.etat(), catalogue: recomposer(cat4e) };
     const procedure5eSous4e: HerosEngage = { brouillon: brouillonSous(composerLeJeu({ regles: { 'creation-5e': true } })) };
     expect(procedure5eSous4e.brouillon.procedure).toBe('5e');
     for (const h of [pretire, brouillon4e, procedure5eSous4e]) expect(verdictDEngagement(etat, h)).not.toHaveProperty('refus');

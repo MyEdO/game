@@ -15,7 +15,7 @@ it('le pas garde sa spécialisation et son aperçu au bout des crans, sans crée
   page.innerHTML = progressionDAventure({
     porteur: '', pxDisponibles: 20, carriere: spec, suivant: 'Sommet', talents: [],
     caracs: [{ abr: 'CT', valeur: 34, augmentations: { ...augmentations, achat: undefined } }],
-    competences: [{ apercu, augmentations, faite: false, pourLeNiveau: true, valeur: 41 }],
+    competences: [{ nom: spec, apercu, augmentations, pourLeNiveau: true, valeur: 41 }],
   });
   expect(page.querySelector('.bourse-px .chiffres')?.textContent).toBe('20');
   expect(page.querySelector('court')).toBeNull();

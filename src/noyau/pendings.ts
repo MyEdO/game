@@ -870,6 +870,9 @@ export interface SuiteDeCoup {
    *  maillon de son enchaînement la porte, et seule la fin de la chaîne la joue — une fenêtre qui
    *  suspend un maillon l'emporte avec lui. */
   restitution?: { prevActed: boolean };
+  /** L'attaquant lâche la cible une fois le coup appliqué : la Langue préhensile relâche après l'Attaque gratuite du Trait
+   *  Arme. LDB 85 l.213 ; CRB 115 l.328 */
+  lacherLaCible?: true;
   /** La NATURE de la gratuite (clé de `maneuverEffectsOf`) dont les effets attendent la touche — propre
    *  au coup principal, jamais portée par un maillon. */
   manoeuvre?: { kind: string };
@@ -1496,6 +1499,9 @@ export interface FreeAttackFreeze {
   key: string;
   /** Le coup qui ouvre l'attaque de l'autre main : l'arme qui l'a porté et sa touche. CRB 036 l.214 ; CRB 086 l.246 */
   apresLeCoup?: { armeUid: string; touche: boolean };
+  /** La prise que l'attaquant lâche sur la cible une fois la frappe appliquée (`SuiteDeCoup.lacherLaCible`). LDB 85 l.213 ;
+   *  CRB 115 l.328 */
+  lacherLaCible?: true;
 }
 /** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
  *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le bonus de DR de la
@@ -1544,6 +1550,14 @@ export type Cloture =
   /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
    *  morts avant son pas. MyEdO/game#5753 ; MyEdO/game#5959 */
   | { verbe: 'reprendreLeTour'; morts: readonly string[] }
+  /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne.ts`).
+   *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
+  | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
+  | { verbe: 'cloreLeTour' }
+  /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
+   *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
+  | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
@@ -1655,7 +1669,7 @@ export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | PendingHeal | PendingSurgery
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
     | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
@@ -1692,11 +1706,17 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
+  /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
+   *  MyEdO/game#7191 */
+  compagnies?: string[];
   /** CRB 038 l.13. Les données de la journée restent propres au porteur. */
   journeeDeRepos?: boolean;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
   /** La dépense en cours d'une récolte. MSRC 04 l.63 */
   recolte?: import('./recolte').EtatDeRecolte;
+  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; `sitesVisites` ne la
+   *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
+  visite?: Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
   /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
    *  jusqu'à la bande des jeteurs. LDB 46 l.156, l.162 */
   contreSort?: readonly DeclarationDeContreSort[];
@@ -2291,10 +2311,10 @@ export type CascadeStepBase = CascadeStepCore & LectureDuDe;
 /** Étape qui LANCE un dé : `target` (cible effective) et `rollLabel` (compétence lancée) vont
  *  ENSEMBLE — la ligne de jet a besoin des deux (`RollLine`, contrat d'affichage `docs/ajouter-un-flux-de-jet.md`). */
 export type CascadeRollStep = CascadeStepCore & { target: number; rollLabel: string } & (
-  /** CE QUE TESTE l'étape, Compétence ou Caractéristique (#4848), et à quelle Difficulté : son jet le nomme, l'inversion
+  /** CE QUE TESTE l'étape, Compétence, Caractéristique ou Puissance d'une armée (`CeQueTeste`, #4848), et à quelle Difficulté : son jet le nomme, l'inversion
    *  (Talent, jeton) le lit, comme `BatchParticipant.teste`. Un pourcentage pur (`'seuil'`) n'est pas un Test : son
    *  libellé nomme ce qui se joue. */
-  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: TestDesigne; difficulty: Difficulty })
+  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: CeQueTeste; difficulty: Difficulty })
   | (Extract<LectureDuDe, { evaluation: 'seuil' }> & { teste?: undefined; label: PlayerText }));
 
 /** Étape qui lance un dé LU EN TEST (`LectureDuDe` `'test'`, LDB 12 l.28). */

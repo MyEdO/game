@@ -102,7 +102,7 @@ function marinDuGrimm(id, x, y, label, skills, appearance) {
 
 /** Objectif d'acte (surface « je fais quoi ? », #238) sur la pile `store.objectives`, keyé par id STABLE
  *  UNIQUE `ls-mission` : re-poser met à jour le texte et le remonte en tête (doc §10). */
-const OBJ = (desc) => ({ type: 'setObjective', id: 'ls-mission', desc });
+const OBJ = (titre, desc) => ({ type: 'setObjective', id: 'ls-mission', titre, desc });
 
 const KRAMER_APPEARANCE = { species: 'humains-reiklander', tenue: 'marchand', sex: 'F' };
 const KOHLER_APPEARANCE = { species: 'humains-reiklander', tenue: 'noble', sex: 'M' };
@@ -208,7 +208,7 @@ scenes.push(scene({
                   ],
                 },
                 { type: 'setFlag', flag: 'ls_commission_acceptee' },
-                OBJ('Livrer le fret de Dame Kramer à Erengrad avant les glaces.'),
+                OBJ('Livrer le fret à Erengrad', 'Livrer le fret de Dame Kramer à Erengrad avant les glaces.'),
                 { type: 'journal', desc: 'Le Grimm est à vous. 43 âmes à bord sur 50 — un sous-effectif visible dès le départ, et une avance qui ne couvre pas le carénage.' },
               ]),
               next: { id: 'k1' },
@@ -433,7 +433,7 @@ scenes.push(scene({
         { type: 'setFlag', flag: 'ls_cogue_vaincue' },
         { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 150 }] },
         effetDArgentDuGroupe({ gold: 15 }),
-        OBJ('Rallier Erengrad avec le fret — la Dent de Manann écartée.'),
+        OBJ('Rallier Erengrad avec le fret', 'Rallier Erengrad avec le fret — la Dent de Manann écartée.'),
         { type: 'journal', desc: 'La Dent de Manann amène son pavillon à mi-coque — la cogue se rend. Des épaves flottent : Séquestre à faire valoir à quai.' },
         // Pas de transition en dur : l'abordage n'est qu'une INTERRUPTION de la traversée. Le combat gagné,
         // le voyage REPREND (bouton carte « voyage interrompu ») vers SA destination (Erengrad) — accostage
@@ -474,7 +474,7 @@ scenes.push(scene({
   triggers: [
     { id: 'obj-erengrad', rect: { x: 0, y: 0, w: 16, h: 8 }, once: true, flow: flowOf([
       { type: 'setFlag', flag: 'ls_fret_livre' },
-      OBJ('Vendre la laine kislevite et découvrir qui en veut à la cargaison.'),
+      OBJ('Vendre la laine kislevite', 'Vendre la laine kislevite et découvrir qui en veut à la cargaison.'),
     ]) },
   ],
   entities: [
@@ -484,7 +484,7 @@ scenes.push(scene({
     NPC('charpentier', 9, 6, 'Charpentier de bord', { facing: 'N', dialogueId: { id: 'dlg-reparation' }, appearance: { species: 'humains-reiklander', tenue: 'artisan', sex: 'M' } }),
     P(2, 7, 'tonneau', {
       label: 'Reprendre la mer vers Salzenmund',
-      usable: { actions: [{ id: 'fouiller', flow: flowOf([OBJ('Ramener le Grimm et sa cargaison à Salzenmund.'), { type: 'openWorldMap' }]), unique: true }] },
+      usable: { actions: [{ id: 'fouiller', flow: flowOf([OBJ('Ramener le Grimm à Salzenmund', 'Ramener le Grimm et sa cargaison à Salzenmund.'), { type: 'openWorldMap' }]), unique: true }] },
     }),
   ],
   dialogues: [
@@ -752,7 +752,7 @@ for (const s of scenes) {
 }
 
 return projectDoc({
-  identite: { id: 'loup-et-saumure', label: 'Le Loup et la Saumure', icon: 'scenario/naval', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
+  identite: { id: 'loup-et-saumure', label: 'Le Loup et la Saumure', icon: 'voyage/ancre', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
   scenes,
   worldMap,
   narratif: { ...emptyNarratif(), documents: Object.values(DOCUMENTS) },

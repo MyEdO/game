@@ -51,17 +51,14 @@ const fermer = () => { // le fond se ferme : coins, bas sous l'interface
 };
 
 /* ───────── l'interface ───────── */
-/* `groupe` : les héros du bandeau, une place sans `id` est libre ; `dits` : par id, { texte, icone, mal, choisi, html } ;
-   quatre cases, chacune à sa place, celles sans héros restent vides */
-const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban: titre = '' } = {}) => Kit.cadre(places('socle', Object.fromEntries(groupe.map((h, k) => { const d = dits[h.id ?? 'libre'] ?? {}; return [`case-${k + 1}`, `
-  <div class="heros ${d.choisi ? 'choisi' : ''}" data-primitive="bandeau">${portraitDuBuste(h.id, { taille: 'grand', choisi: d.choisi })}
-    <div class="qui">${Kit.nom({ texte: h.nom, cle: `héros ${h.nom}` })}
-      <div class="l2">${Kit.sousTitre({ texte: h.car })}${h.max ? `<span class="pv chiffres">${h.pv} / ${h.max}</span>` : ''}</div>
-      ${h.max ? Kit.jauge(h.pv / h.max) : ''}${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
+/* le bandeau du groupe (`Kit.bandeauDuGroupe`) ; `groupe` : ses héros, une place sans `id` est libre ; `dits` : par id,
+   { texte, icone, mal, choisi, html } ; `bourses` : la bourse de chacun ; `ruban` : son titre */
+const bandeau = (dits = {}, { groupe = HEROS, bourses = false, ruban = '' } = {}) => Kit.bandeauDuGroupe(groupe.map((h) => { const d = dits[h.id ?? 'libre'] ?? {}; return {
+  portrait: portraitDuBuste(h.id, { taille: 'grand', choisi: d.choisi }), nom: h.nom, sous: h.car, choisi: d.choisi, ...(h.max ? { blessures: { texte: `${h.pv} / ${h.max}`, part: h.pv / h.max } } : {}),
+  suite: `${bourses ? `<div class="bourse"><span class="rubrique">Bourse</span><b class="chiffres">${h.bourse}</b></div>` : ''}
       ${d.texte ? `<div class="dit">${d.mal ? Kit.sceau(dessin(d.icone)) : d.icone ? Kit.rond(dessin(d.icone), 'Activité', '', 'menu', { arme: true, marque: true }) : ''}<p>${d.texte}</p></div>` : ''}
-      ${d.html ?? ''}
-    </div>
-  </div>`]; }))), { fond: 'bois', tete: (titre ? Kit.ruban(titre) : '') + Kit.clouer(4), attrs: pose('bandeau', { piece: 'socle' }) });
+      ${d.html ?? ''}`,
+}; }), { ruban });
 /* l'hôte posé dans la scène : (x, y) son coin, `l` sa largeur, `pointe` l'abscisse de sa pointe depuis son bord gauche ;
    `piece` : son nom au relevé du rendu, celui d'un hôte qui suit la personne du décor qu'il désigne ; son corps défile
    sous le cartouche (`liste` : une liste longue par nature, `defile`), ses gestes (`pied`) au pied */

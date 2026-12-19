@@ -26,7 +26,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
-  castAfterCrit, castInfoIsPrayer, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
+  castAfterCrit, castInfoIsPrayer, incantationCritique, castingNumberOf, castOvercastBudget, issueDuJetDIncantation, sortInfligeDesDegats, spellTargetCount,
   type CritChoice, type SpellLike,
 } from '../engine/magic';
 import type { TestDesigne } from '../engine/skills';
@@ -338,7 +338,7 @@ function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLance
   if (annule) return null;
   const jet = issueDuJetDIncantation(sort, res);
   switch (jet.id) {
-    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: res.isCritical ? 'lanceCritique' : 'lance' };
+    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: incantationCritique(res, sort) ? 'lanceCritique' : 'lance' };
     case 'nonMaitrisee': return jet;
     case 'sousLeNi': return res.isFumble ? { id: 'maladresse' } : { id: 'tropFaible', dr: jet.dr, ni: jet.ni };
     case 'echec': return res.isFumble ? { id: 'maladresse' } : { id: 'echec' };

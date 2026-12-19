@@ -35,7 +35,6 @@ import {
   flowHasImpureOp,
   flowHasOpADe,
   flowPorteUneOp,
-  spellEffectOps,
   EMPTY_FLOW,
   reecrireFlow,
   reecrireLesOps,
@@ -731,7 +730,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const aSonRound = d.effects.filter(({ tousLes }) => tousLes == null || ((cond.roundsDepuisLaPose ?? 0) > 0 && (cond.roundsDepuisLaPose ?? 0) % Math.max(1, valeurSansTirage(tousLes, actor, cat)) === 0));
     // LDB 18 l.120, l.150, l.179
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
-      trigger !== 'onRoundEnd' || flow.kind !== 'test' || !spellEffectOps(flow.reussite).some((op) => op.op === 'removeCondition' && op.id?.id === cond.id));
+      trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
     if (!effects.length) continue;
     out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, (cond.value ?? 1) - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }

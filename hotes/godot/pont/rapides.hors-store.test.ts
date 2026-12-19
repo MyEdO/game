@@ -2,13 +2,13 @@
  * LES EMPLACEMENTS RAPIDES PAR LE PONT (#3935, variante B) : « Magie en combat » joué comme Godot le joue. Au tour de la
  * Haute Sorcière, ses sorts sont aux six rangs de `combat.rapides` dans l'ordre de ses sorts ; le geste d'une case arme
  * son sort ; sous une fenêtre de jet, aucune case, comme aucune offre ; une case refusée reste à son rang ; chaque case et chaque sort de la liste portent au survol la fiche du sort
- * (son nom, son niveau d'incantation), jamais le refus recopié. Chaque case porte la touche de son rang, pleine ou
+ * (son nom, puis chaque fait de sa page), jamais le refus recopié. Chaque case porte la touche de son rang, pleine ou
  * libre ; la fin du tour porte la sienne ; aucun autre bouton de l'écran n'en porte.
  */
 import { afterEach, describe, it, expect } from 'vitest';
 import { drainer, table, type Reponse, enFocus, fenetresVidees } from './pont.testkit';
-import { CLIC_DU_CHAMP, findSpellById } from '../../../src/noyau/index';
-import { TOUCHES_RAPIDES, type Appel, type Bouton, type Choix, type Ligne } from '../../../src/hote/elements';
+import { CLIC_DU_CHAMP } from '../../../src/noyau/index';
+import { TOUCHES_RAPIDES, type Bouton, type Choix, type Ligne, type Puce } from '../../../src/hote/elements';
 import { type Suite } from './pont';
 import { clicDuCombattant } from '../../../src/hote/projection';
 
@@ -35,10 +35,10 @@ describe('les emplacements rapides par le pont', () => {
     const libelles = boutons(suite).map((b) => b.libelle);
     const fiches = boutons(suite).map((b) => b.detail);
     const [premiere] = boutons(suite);
-    const niDe = (b: Bouton): number => findSpellById(String((b.jeu as Appel).args[1]))!.cn!;
-    expect(premiere.detail!.split('\n')[0], 'la fiche d’une case commence par le nom de son sort').toBe(premiere.libelle);
-    expect(premiere.detail, 'puis son niveau d’incantation, lu de la donnée').toContain(`Niveau d’Incantation : ${niDe(premiere)}`);
+    const faits = premiere.page!.elements.filter((e): e is Puce => e.type === 'puce').map((p) => [p.libelle, p.valeur]);
+    expect(premiere.detail, 'son détail : le nom de son sort, puis chaque fait de sa page').toBe([premiere.libelle, ...faits.map(([l, v]) => `${l} : ${v}`)].join('\n'));
     expect(fiches, 'la case et le sort de la liste portent la même fiche').toEqual(sorts.slice(0, 6).map((b) => b.detail));
+    expect(boutons(suite).map((b) => b.page), 'et la même page').toEqual(sorts.slice(0, 6).map((b) => b.page));
 
     suite = jouer(appel('jouer', boutons(suite)[1].jeu));
     expect(boutons(suite).map((b) => b.presse), 'le geste de la case arme son sort, seul').toEqual([false, true, false, false, false, false]);

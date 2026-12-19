@@ -55,7 +55,9 @@ it('franchit la garde, règle la poursuite locale, puis doit protéger la coloni
   b.actions.entrerAuSite(RANGEES.ensevelie);
   expect(poursuites()).toEqual([FOUILLES.expedition]);
   jouer(FOUILLES.expedition);
-  expect(b.getState().poursuites).toEqual([]);
-  sauvegarde.data.poursuites = [FOUILLES.sansTest];
-  expect(lireSave(JSON.stringify(sauvegarde), null, cat)).toBe('sceneInvalide');
+  expect(poursuites()).toEqual([]);
+  const objets = sauvegarde.data.party[0].items!;
+  const [pris] = objets.filter((i) => i.grief);
+  sauvegarde.data.party[0].items = objets.map((i) => (i === pris ? { ...i, grief: { ...i.grief!, poursuite: FOUILLES.sansTest as never } } : i));
+  expect(lireSave(JSON.stringify(sauvegarde), null, cat), 'un grief à une activité sans poursuite').toBe('sceneInvalide');
 });

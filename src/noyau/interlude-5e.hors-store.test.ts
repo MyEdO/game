@@ -1,28 +1,32 @@
 /**
  * L'INTERMÈDE D'UN HÉROS 5E, sans store (#5277) : il voit les Endeavours du CRB, pas les Activités du LDB, et le héros
  * 4e l'inverse ; un supplément est offert aux deux. Income 5e rend la moitié sur un échec, sans le zéro du LDB ; le
- * d100 d'un placement le perd à son taux ou moins ; à la clôture, l'argent restant est perdu sauf ce que le retrait
- * apporte, le héros sans Income garde une pièce de son Échelon, et le héros au dernier Niveau sans Income passe le Test
- * de gain, dont l'échec coûte un Standing que l'Income suivant rend.
- * CRB 116 l.3-35 ; CRB 047 l.93 ; CRB 048 l.17-25, l.51-64, l.139-157, l.174-178 ; LDB 08 l.110
+ * d100 d'un placement le perd à son taux ou moins ; à la clôture, sous la règle `argent-a-gaspiller`, l'argent restant
+ * est perdu sauf ce que le retrait apporte et le héros sans Income garde une pièce de son Échelon ; sans elle, rien n'est
+ * gaspillé, sans pièce ; le héros au dernier Niveau sans Income passe le Test de gain, dont l'échec coûte un
+ * Standing que l'Income suivant rend.
+ * CRB 116 l.3-35 ; CRB 047 l.93 ; CRB 048 l.17-25, l.51-64, l.139-157, l.174-178 ; LDB 08 l.110 ; MyEdO/game#7129
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { composerLeJeu } from '../hote/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass, type Money } from '../engine/money';
 import { actorStatus } from '../engine/social';
+import { coutDUnJour } from '../engine/trainDeVie';
 import { activityById, type ActivityDef } from '../engine/activities';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import { interludeCatalog, type BankDeposit } from './interludeFlow';
 import { devisDeCloture, refusDeLActivite } from './verdictsDInterlude';
-import { poseSansEffet, pratiquer } from './interlude.testkit';
+import { pratiquer } from './interlude.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -37,9 +41,13 @@ const DIX_CO: Money = { gold: 10, silver: 0, brass: 0 };
 const heros = (careerId: string, careerLevel: number, progression?: '5e'): Combatant =>
   withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label: 'H', seed: 5277 }), careerLevel, progression }, DIX_CO, idsDeTest);
 
-/** Un banc à Altdorf sur `h`, `semaines` d'intermède, dé d'Événement posé, tirage dénoué ; `bank` : ses dépôts. */
-function apresLeTirage(h: Combatant, bank: BankDeposit[] = [], semaines = 1): Banc {
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank } });
+/** Le catalogue de la partie sous la règle `argent-a-gaspiller` (CRB 044 l.25 ; MyEdO/game#7129). */
+const GASPILLER = composerLeJeu({ regles: { 'argent-a-gaspiller': true } });
+
+/** Un banc à Altdorf sur `h`, sous `catalogue` s'il est donné, `semaines` d'intermède, dé d'Événement posé, tirage
+ *  dénoué ; `bank` : ses dépôts. */
+function apresLeTirage(h: Combatant, bank: BankDeposit[] = [], semaines = 1, catalogue?: Catalogue): Banc {
+  const banc = ouvrirLeBanc({ ...(catalogue ? { catalogue } : {}), graine: 7, desFixes: true, etat: { party: [h], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank } });
   tirer(banc, semaines);
   return banc;
 }
@@ -126,7 +134,7 @@ describe('Banking : le d100 du retrait d’un placement, par la porte des jets (
   /** Un Soldat 5e de Niveau 2 (Argent) qui retire son placement de 10 CO au taux 6 sur le d100 `de`. */
   function retrait(de: number): Banc {
     const h = heros('soldat-5e', 2, '5e');
-    const banc = apresLeTirage(h, [{ uid: 'placement', heroId: h.id, kind: 'investir', brass: 2400, rate: 6 }]);
+    const banc = apresLeTirage(h, [{ uid: 'placement', heroId: h.id, kind: 'investir', brass: 2400, rate: 6 }], 1, GASPILLER);
     banc.actions.retirerDeLaBanque('placement');
     expect(banc.getState().pendingCascade?.participants.map((p) => [p.kind, p.target]), 'le d100 est une étape de la porte').toEqual([['deBancaire', 6]]);
     avanceEtapeCascade(banc.getState, () => de);
@@ -138,7 +146,7 @@ describe('Banking : le d100 du retrait d’un placement, par la porte des jets (
     expect([banc.getState().bank, banc.getState().interlude!.perHero[lui(banc).id].retraitsBrass ?? 0]).toEqual([[], 0]);
   });
 
-  it('7 : la mise et ses intérêts (10 CO à 6 % = 12 s, CRB 048 l.66), gardés au-delà du gaspillage', () => {
+  it('7 : la mise et ses intérêts (10 CO à 6 % = 12 s, CRB 048 l.66), gardés au-delà du gaspillage (règle `argent-a-gaspiller`)', () => {
     const banc = retrait(7);
     expect(banc.getState().interlude!.perHero[lui(banc).id].retraitsBrass).toBe(2400 + 144);
     banc.actions.fenetreValider('interlude');
@@ -146,38 +154,49 @@ describe('Banking : le d100 du retrait d’un placement, par la porte des jets (
   });
 });
 
-describe('Clôture : Money to Burn et Hardly Working (CRB 047 l.93, CRB 048 l.174-178)', () => {
+describe('Clôture sous la règle `argent-a-gaspiller` : Money to Burn et Hardly Working (CRB 047 l.93, CRB 048 l.174-178)', () => {
   it('5e sans Income : la bourse part, une pièce de son Échelon reste (1 s pour l’Argent)', () => {
-    const banc = apresLeTirage(heros('soldat-5e', 2, '5e'));
-    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).revenus).toEqual([{ heroId: lui(banc).id, brass: 12 }]);
+    const banc = apresLeTirage(heros('soldat-5e', 2, '5e'), [], 1, GASPILLER);
+    expect(devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).revenus).toEqual([{ heroId: lui(banc).id, brass: 12 }]);
     banc.actions.fenetreValider('interlude');
     expect(bourse(banc)).toBe(12);
   });
 
   it('5e sans Income, Échelon de Bronze : 1 sou', () => {
-    const banc = apresLeTirage(heros('tueur-5e', 1, '5e'));
+    const banc = apresLeTirage(heros('tueur-5e', 1, '5e'), [], 1, GASPILLER);
     banc.actions.fenetreValider('interlude');
     expect(bourse(banc)).toBe(1);
   });
 
   it('4e sans Revenus : rien ne reste', () => {
-    const banc = apresLeTirage(heros('soldat', 2));
+    const banc = apresLeTirage(heros('soldat', 2), [], 1, GASPILLER);
     banc.actions.fenetreValider('interlude');
     expect(bourse(banc)).toBe(0);
+  });
+});
+
+describe('Clôture sans la règle `argent-a-gaspiller` : ni Money to Burn ni sa pièce restante (CRB 048 l.176 ; MyEdO/game#7129)', () => {
+  it('5e sans Income : la bourse ne paie que le repos de clôture, au coût d’un jour du Statut (LDB 57 l.36), aucune pièce créditée', () => {
+    const banc = apresLeTirage(heros('soldat-5e', 2, '5e'));
+    const avant = bourse(banc);
+    const devis = devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! });
+    expect([devis.gaspille, devis.revenus]).toEqual([0, []]);
+    banc.actions.fenetreValider('interlude');
+    expect([avant, bourse(banc)]).toEqual([toBrass(DIX_CO), toBrass(DIX_CO) - devis.jours * coutDUnJour(lui(banc), banc.getState().catalogue)]);
   });
 });
 
 describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB 048 l.17-25)', () => {
   /** Tueur 5e de Niveau 4 (Bronze 2), clôture sans Income, Test de gain posé à `de`. */
   function cloture(banc: Banc, de: number): void {
-    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).testsDeGain, 'le devis annonce le Test').toEqual([lui(banc).id]);
+    expect(devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).testsDeGain, 'le devis annonce le Test').toEqual([lui(banc).id]);
     banc.actions.fenetreValider('interlude');
     expect(banc.getState().pendingCascade?.participants.map((p) => p.kind), 'le Test est une étape de la porte').toEqual(['chargesDuPouvoir']);
     avanceEtapeCascade(banc.getState, () => de);
   }
 
-  it('réussi : aucun Standing perdu, aucun gain, la seule pièce de Hardly Working', () => {
-    const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
+  it('réussi : aucun Standing perdu, aucun gain, la seule pièce de Hardly Working (règle `argent-a-gaspiller`)', () => {
+    const banc = apresLeTirage(heros('tueur-5e', 4, '5e'), [], 1, GASPILLER);
     cloture(banc, 1);
     expect([actorStatus(lui(banc)), lui(banc).careerLevel, bourse(banc)]).toEqual([{ tier: 'bronze', standing: 2 }, 4, 1]);
   });
@@ -194,7 +213,7 @@ describe('Burdens of Power : au dernier Niveau sans Income, le Test de gain (CRB
   it('les devoirs du rang levés (op `devoirsDuPouvoirLeves`) : aucun Test de gain à la clôture (Lustria 86 l.100)', () => {
     const banc = apresLeTirage(heros('tueur-5e', 4, '5e'));
     jouerLOpDIntermede(banc.getState, banc.setState, { op: 'devoirsDuPouvoirLeves' }, [lui(banc).id]);
-    expect(devisDeCloture(banc.getState(), banc.getState().party, banc.getState().interlude!).testsDeGain).toEqual([]);
+    expect(devisDeCloture({ ...banc.getState(), interlude: banc.getState().interlude! }).testsDeGain).toEqual([]);
   });
 
   it('l’Income d’après rend le Standing perdu, jusqu’au maximum du Niveau', () => {
@@ -244,11 +263,11 @@ describe('Raise Reputation, sans Test : la dépense dite par son fait d’argent
   });
 });
 
-describe('Clôture : le gaspillage et les Revenus dits par le fait d’argent de chaque héros, à leur source (LDB 23 l.15, l.191)', () => {
+describe('Clôture sous la règle `argent-a-gaspiller` : le gaspillage et les Revenus dits par le fait d’argent de chaque héros, à leur source (LDB 23 l.15, l.191)', () => {
   it('120 sous gaspillés par h1, 50 sous de Revenus pour h2 : le journal reçoit EXACTEMENT ces deux faits d’argent', () => {
     const h1 = { ...heros('soldat', 1), id: 'h1' };
     const h2 = { ...withBourseMoney(heros('soldat', 1), { gold: 0, silver: 0, brass: 0 }, idsDeTest), id: 'h2', label: 'H2' };
-    const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h1, h2], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank: [] } });
+    const banc = ouvrirLeBanc({ catalogue: GASPILLER, graine: 7, desFixes: true, etat: { party: [h1, h2], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank: [] } });
     tirer(banc);
     banc.setState((s) => ({
       party: s.party.map((h) => withBourseMoney(h, h.id === 'h1' ? { gold: 0, silver: 10, brass: 0 } : { gold: 0, silver: 0, brass: 0 }, idsDeTest)),

@@ -2159,8 +2159,8 @@ function affalerConsequence(get: Get, set: Set, step: CascadeStep): Applique | u
 
 /** L'issue d'une manche de crise : celle du Test d'équipage, ou un échec au plancher de Manque de bras quand l'étape
  *  n'a pas d'issue (aucun titulaire, `etapeDEquipageOuDuMonde`). MDG 14 l.55 */
-function issueDeCrise(step: CascadeStep): { success: boolean; sl: number } {
-  return { success: step.result?.success ?? false, sl: step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR) };
+function issueDeCrise(step: CascadeStep): { success: boolean; sl: number; isDouble: boolean } {
+  return { success: step.result?.success ?? false, sl: step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR), isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) };
 }
 
 /**
@@ -2169,7 +2169,7 @@ function issueDeCrise(step: CascadeStep): { success: boolean; sl: number } {
  * (`issueDeCrise`). Peut ouvrir l'abordage (Poursuite « caught », `startChaseBoarding` →
  * `interrupted`) : appelée par les seuls appliers `poursuite`/`tourbillon`, sous le pilote du jour.
  */
-function resolveSeaCrisisRound(get: Get, set: Set, issue: { success: boolean; sl: number }): EntreeDuJournal[] {
+function resolveSeaCrisisRound(get: Get, set: Set, issue: { success: boolean; sl: number; isDouble: boolean }): EntreeDuJournal[] {
   const plan = get().travelPlan;
   const sea = plan?.sea;
   if (!sea?.crisis) return [];
@@ -2203,7 +2203,7 @@ function resolveSeaCrisisRound(get: Get, set: Set, issue: { success: boolean; sl
   const c = sea.crisis;
   const w = findWhirlpool(c.whirlpoolId, get().catalogue)!;
   // LDB 12 l.174 ; MDG 13 l.528, l.533-537 ; CRB 076 l.113 ; #6162 (maison)
-  const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR }, c.need, getTestPolicy(get().catalogue));
+  const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
   const progress = echoue ? 0 : total;
   const hull = plan!.vehicle!;
   const dmg = Math.max(0, w.ic - Math.floor(effectiveChar(hull, 'endurance', get().catalogue) / 10));
@@ -2505,7 +2505,7 @@ function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
  *  le testeur d'office de la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
- *  porteur : sans lui, la fenêtre échoit au siège du monde, qui trancherait pour le siège d'un autre. */
+ *  porteur : sans lui, aucun siège ne la tient et elle se résout sur place à son `defaultChoice` (`openChoice`). */
 function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);
@@ -3577,7 +3577,7 @@ export const TABLES = {
       if (!vessel || !inf) return;
       const rng = battleRng();
       const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
-      const { total, done, echoue, sl } = extendedTestStep(inf.progres, step.result, need, getTestPolicy(get().catalogue));
+      const { total, done, echoue, sl } = extendedTestStep(inf.progres, { ...step.result, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) }, need, getTestPolicy(get().catalogue));
       const progres = echoue ? 0 : total; // CRB 076 l.113
       const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
@@ -3602,7 +3602,7 @@ export const TABLES = {
       const peril = plan?.vehicle && perilDeLEtat(plan.vehicle, EMPETRE_NAVIRE, get().catalogue);
       if (!step.result || !peril) return;
       const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
-      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, step.result, need, getTestPolicy(get().catalogue));
+      const { total: progress, done, echoue } = extendedTestStep(plan.sea?.degagement ?? 0, { ...step.result, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) }, need, getTestPolicy(get().catalogue));
       const degagement = { sorte: 'etendu', test: 'degagement', objet: dataLabel(peril.label), cible: need } as const;
       let j: EntreeDuJournal[];
       if (done) {

@@ -9,8 +9,8 @@
  */
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import { lieuDuGroupe, otherEnd, placeById, placeServices, routesCliquables, serviceIcon, type ResolvedPlaceService } from './worldMap';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { lieuDuGroupe, otherEnd, placeById, placeServices, routesCliquables, serviceIcon, type MapPlace, type ResolvedPlaceService } from './worldMap';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { condCtx } from './bourseFlow';
 import { sceneDuRegistre } from './monde/registreDesScenes';
@@ -26,9 +26,24 @@ import { VERBE_DE_CHOIX } from './choixDesFenetres';
 import { t } from '../i18n';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { montantAuSoldeDeLObjectif } from './combatEffects';
+import { referentDeScene } from './navireOps';
+import { ambitionDuNarratif } from './monde/resolveursDuNarratif';
+import { walkFlow } from '../engine/flowCore';
+import { garanti } from '../lib/garanti';
+import type { Designe } from '../engine/journal';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 
-/** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue). */
-export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: string | null }
+/** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, la faction de son poseur
+ *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`) ; ou
+ *  l'Ambition que pose `poserAmbition`, désignée comme au carnet (`carnetEnVue`). MyEdO/game#7024 */
+export type EngagementDeLOffre =
+  | { nature: 'objectif'; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
+  | { nature: 'ambition'; ambition: Designe };
+
+/** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
+ *  qu'il engage le groupe à tenir quand c'est une offre qui pose un objectif ou une Ambition. */
+export interface GesteDuService { id: string; libelle: string; geste: GesteDuNoyau; refus: string | null; engage?: EngagementDeLOffre }
 
 /** Un service du lieu et ce qu'on y fait ; l'id de son icône (`serviceIcon`), celui de son fond d'ambiance et le
  *  boniment de son hôte, quand il en a. */
@@ -37,9 +52,16 @@ export interface ServiceEnVue { id: string; nom: string; icone: string; fond: st
 /** Un point d'intérêt du plan du lieu qui mène à une scène, et le geste d'y entrer. */
 export interface PointDInteretEnVue { id: string; nom: string; geste: GesteDuService }
 
-/** L'écran du lieu : son nom, sa description, quand il en a une, le plan de la carte vu d'ici et le geste qui ouvre
+/** L'écran du lieu : son nom, sa description (`descriptionDuLieu`), le plan de la carte vu d'ici et le geste qui ouvre
  *  la carte, ses services, ses points d'intérêt, ses trajets. */
 export interface LieuEnVue { nom: string; prose: string | null; plan: PlanMisEnPage; carte: GesteDuService; services: ServiceEnVue[]; pointsDInteret: PointDInteretEnVue[]; trajets: TrajetEnVue[] }
+
+/** La description du lieu `ici` : sa prose, ou à défaut le dirigeant du port qu'il référence (`naval-ports.json`),
+ *  nommée pour la partie `s`. MyEdO/game#7031 */
+function descriptionDuLieu(s: Jeu, ici: MapPlace, cat: Catalogue): string | null {
+  const prose = ici.prose ?? (ici.port?.ref && entreeDe('navalPorts', ici.port.ref, cat)?.dirigeant);
+  return prose ? nommer(prose, identitesResolues(s)) : null;
+}
 
 /** Aperçu du lieu pendant le récit, avant que ses commandes soient ouvertes (#4411).
  * La silhouette de la cour se lit sur les murs de la scène de destination. La pierre fortifiée
@@ -65,15 +87,44 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
     return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, route.sea) }] : [];
   });
   return {
-    enceinte, services, routes, prose: ici.prose ? nommer(ici.prose, identitesResolues(s)) : null,
+    enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),
     plan: planDepuis(s, map, ici, ECRAN_DU_PLAN_DU_LIEU, [r.depart, r.arrivee]),
   };
 }
 
+/** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) ou la première
+ *  Ambition (`poserAmbition`) qu'il pose ; `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
+ *  sans preneur (`conclureLaPrise`), sur le référent de la scène : sans personne pour le lire, l'offre le tait. PUR.
+ *  MyEdO/game#7024 */
+function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): EngagementDeLOffre | undefined {
+  let engage: EngagementDeLOffre | undefined;
+  walkFlow(flow, (n) => {
+    if (engage || n.kind !== 'effet') return;
+    const e = n.effet;
+    if (e.type === 'setObjective') {
+      const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
+      engage = {
+        nature: 'objectif',
+        ...(e.poseur ? { poseur: { id: e.poseur.faction.id, nom: garanti(entreeDe('factions', e.poseur.faction.id, catalogueDu(s)), e.poseur.faction.id, 'faction du poseur').label } } : {}),
+        ...(e.afterDays === undefined ? {} : { delaiJours: e.afterDays }),
+        ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
+      };
+    } else if (e.type === 'poserAmbition') {
+      const ambition = s.campaignNarratif && ambitionDuNarratif(s.campaignNarratif)(e.ambitionId);
+      engage = { nature: 'ambition', ambition: { id: e.ambitionId, nom: ambition?.desc ?? e.ambitionId } };
+    }
+  });
+  return engage;
+}
+
 /** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`), prise par
- *  `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`). */
-function gestesDuService(s: Jeu, svc: ResolvedPlaceService): GesteDuService[] {
-  return svc.offres.map((offre) => ({ id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id) }));
+ *  `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce qu'elle engage
+ *  (`engagementDuFlow`). */
+function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
+  return svc.offres.map((offre) => {
+    const engage = engagementDuFlow(s, offre.flow);
+    return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(engage ? { engage } : {}) };
+  });
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */
@@ -99,6 +150,6 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   }));
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
   const trajets = trajetsDepuis(s, s.worldMap, ici);
-  const prose = ici.prose ? nommer(ici.prose, identitesResolues(s)) : null;
+  const prose = descriptionDuLieu(s, ici, catalogueDu(s));
   return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU), carte, services, pointsDInteret, trajets };
 }

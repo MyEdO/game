@@ -6,21 +6,22 @@
  * noyau n'importe pas : chaque suite la lance sur `ENTREES`, `JEU` et les scènes de `sceneDu`.
  */
 import { GUILDE } from '../engine/factionsDeTest.testkit';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../engine/ops';
+import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import type { ReglageDuTour } from './tourDeCampagne';
+import type { OrdreDeCampagne, ReglageDuTour } from './tourDeCampagne';
 import type { Partie } from './partie';
 
 export const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 export const LIEUX = [A, B, C, D, E];
-export const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
+export const REGLAGE = { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' } satisfies ReglageDuTour;
 /** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
 export const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
 export const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
@@ -33,6 +34,22 @@ export const CONQUERANTS: ProfilDeCompagnie = {
 export const MARCHEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { conquerir: 1 }, portee: 10, heuresParJour: 8 } };
 /** Les conquérants à deux recrues, un soldat puis un chasseur. */
 export const RECRUTEURS: ProfilDeCompagnie = { ...CONQUERANTS, effectif: 2, recrues: [CONQUERANTS.recrues[0], { ...CONQUERANTS.recrues[0], carriere: 'chasseur' }] };
+const SOURCE_DE_LA_BATAILLE = { book: 'archives-de-l-empire-2', page: 82 };
+/** La table des Puissances de bataille d'une fixture, posée par la bibliothèque de l'hôte : la force égale 50 contre 50,
+ *  et l'écrasante 160 contre 30, qui décide l'issue (l.47) d'une rencontre résumée. ADE II 08 l.28-34 */
+export const BATAILLE_DE_FIXTURE = {
+  id: 'mass-battle', type: 'mass-battle', label: 'Puissances de fixture',
+  puissanceDeBase: 50, provenanceDeLaBase: { source: SOURCE_DE_LA_BATAILLE },
+  powerEstimate: [
+    { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source: SOURCE_DE_LA_BATAILLE },
+    { id: 'ecrasante', label: 'Écrasante', allie: 160, ennemi: 30, seuil: 200, example: '', source: SOURCE_DE_LA_BATAILLE },
+  ],
+  mightModifiers: [], warMachines: [], structures: [],
+  hazards: {
+    die: { n: 1, sides: 10 },
+    entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source: SOURCE_DE_LA_BATAILLE })),
+  },
+};
 /** Le jeu du tour sous le réglage `reglageDuTour`, ses profils les conquérants, les marcheurs et les recruteurs. */
 export const jeu = (reglageDuTour: ReglageDuTour | null) => ({
   tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
@@ -56,6 +73,19 @@ export const carte = (): WorldMap => ({
   routes: LIEUX.slice(1).map((id, i) => ({ id: `route-${i}`, a: { id: LIEUX[i] }, b: { id }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE })),
 });
 
+/** La carte `c`, ses lieux et routes d'ids `ids` (tous sans) dans une cité dont le seul milieu est la ville (`enVille`).
+ *  MyEdO/game#7191 */
+const CITE = regionDeTest('cite-de-fixture');
+export const enVilleSur = (c: WorldMap, ids?: readonly string[]): WorldMap => {
+  const dedans = <N extends { id: string }>(n: N): N => (ids === undefined || ids.includes(n.id) ? { ...n, region: { id: CITE } } : n);
+  return { ...c, regions: [{ id: CITE, label: 'Cité', milieux: ['ville' as never], provenanceDesMilieux: { maison: 'cité de la fixture' } }], places: c.places.map(dedans), routes: c.routes.map(dedans) };
+};
+
+/** Les faits du tour au journal de la partie. */
+export const faitsDuTour = (o: { partie: Partie }): FaitDuTour[] => o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' ? [e.fait] : []));
+/** Le siège de l'hôte (`net.mySeat`) donne l'ordre `ordre` à la compagnie `id`. */
+export const ordonnerAuSiege = (o: { partie: Partie }, id: string, ordre: OrdreDeCampagne) =>
+  o.partie.envoyer({ type: 'ordonner', args: [id, ordre], siege: o.partie.etat().net.mySeat } as never);
 /** Joue les ops du monde `ops` par un Flow de la scène courante. */
 export const jouerLesOps = (o: { partie: Partie }, ...ops: GameOp[]) => o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });
 

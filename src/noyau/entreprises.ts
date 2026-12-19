@@ -13,7 +13,7 @@ import type { IdDeHeros } from './designations';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entrepriseGeree, etablissementDe } from '../engine/factions';
+import { entrepriseGeree, etablissementDe, noeudsDuLieu } from '../engine/factions';
 import { garanti } from '../lib/garanti';
 import { ecrireLaCarte, niveauQuiSuit } from './worldMap';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
@@ -130,7 +130,7 @@ export const entrepriseDe = (s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu): Entre
 
 /** Les établissements de la carte de l'état qui portent une Entreprise. PUR. */
 export const etablissementsDEntreprise = (s: EtatDesEntreprises): RefDeLieu[] =>
-  (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).map((sv) => ({ lieu: p.id, etablissement: sv.id })).filter((ref) => entrepriseDe(s, ref) !== undefined));
+  (s.worldMap?.places ?? []).flatMap(noeudsDuLieu).filter((ref) => ref.etablissement !== undefined && entrepriseDe(s, ref) !== undefined);
 
 /** L'établissement dont le héros `heroId` est investisseur (`entrepriseGeree`) ; `undefined` : aucun. PUR. ADE3 06 l.22 */
 export const entrepriseDuHeros = (s: EtatDesEntreprises, heroId: IdDeHeros): RefDeLieu | undefined => entrepriseGeree(s, [heroId]);
@@ -295,10 +295,11 @@ export function coutDeReference(s: EtatDesEntreprises, ref: RefDeLieu): number {
 }
 
 /** Le héros qui reçoit le palier d'un intérêt manqué de l'Entreprise de l'établissement `ref` : l'investisseur vivant
- *  du groupe au plus grand `investi`, à égalité le premier investi ; `undefined` : aucun. PUR. ADE3 07 l.27-29 */
-export function porteurDuPalier(s: Pick<Jeu, 'entreprises' | 'party'>, ref: RefDeLieu): IdDeHeros | undefined {
+ *  parmi les `membres` dont l'entre-deux se clôt, au plus grand `investi`, à égalité le premier investi ; `undefined` :
+ *  aucun. PUR. ADE3 07 l.27-29 */
+export function porteurDuPalier(s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu, membres: readonly Combatant[]): IdDeHeros | undefined {
   const investi = entrepriseDe(s, ref)?.investi ?? {};
-  const vivants = Object.keys(investi).filter((id) => s.party.some((h) => h.id === id && !h.dead));
+  const vivants = Object.keys(investi).filter((id) => membres.some((h) => h.id === id && !h.dead));
   return vivants.reduce<IdDeHeros | undefined>((meilleur, id) => (meilleur === undefined || investi[id] > investi[meilleur] ? id : meilleur), undefined);
 }
 

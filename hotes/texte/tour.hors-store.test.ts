@@ -23,7 +23,7 @@ import { buildScene } from '../../src/noyau/mapSpec';
 import { heros } from '../../src/noyau/herosDeRencontre.testkit';
 import { compagnieParId } from '../../src/noyau/compagnies';
 import { t } from '../../src/i18n';
-import { joursParSemaine, MINUTES_PER_DAY } from '../../src/engine/clock';
+import { minutesParSemaine } from '../../src/engine/clock';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import type { TestScenario } from '../../src/scenes/test-scenarios/_shared';
 import type { JeuOuvert } from '../../src/hote/partie';
@@ -34,13 +34,15 @@ import type { Scene } from '../../src/noyau/monde/scene';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 
 const [A, B] = ['a', 'b'].map((id) => lieuDeTest(`tour-texte-${id}`));
-const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
+/** La durée du tour, en minutes. */
+const DUREE_DU_TOUR = 480;
+const REGLAGE: ReglageDuTour = { duree: DUREE_DU_TOUR, rencontre: 'rencontre', rencontres: 'jouees' };
 /** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
 const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
 /** Le profil des conquérants : un soldat, sa période la durée du tour. */
 const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat' as Id<'career'>, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
-  periode: REGLAGE.duree, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
+  periode: DUREE_DU_TOUR, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
 };
 
 /** La scène du lieu `lieu` : la rencontre du réglage ancrée au point d'entrée `adverse`. */
@@ -81,8 +83,8 @@ afterEach(fermerLaTable);
 
 /** L'état que rejoue le texte `texte` d'un fichier de partie du contenu `contenu`. */
 function etatDuFichier(texte: string, contenu: ContenuDUnJeu = CONTENU) {
-  const { entete, gestes } = lireLeFichier(CATALOGUE, texte);
-  const r = rejouer(CATALOGUE, contenu, entete, gestes);
+  const { entete, gestes } = lireLeFichier(CATALOGUE, contenu.campagnes, texte);
+  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, entete, gestes);
   try {
     const { compagnies, tourDeCampagne, net, gameTime } = r.partie.etat();
     return structuredClone({ compagnies, tourDeCampagne, mySeat: net.mySeat, gameTime });
@@ -152,8 +154,8 @@ describe('le tour de campagne à l’hôte texte : l’IA ordonne (MyEdO/game#56
   });
 
   it('un tour d’une semaine (`joursParSemaine` jours) : l’horloge avance d’autant, la compagnie de l’IA arrive à B et le tour 2 attend (MyEdO/game#7009)', () => {
-    const semaine = joursParSemaine(catalogueDuProcessus()) * MINUTES_PER_DAY;
-    const tb = partieAuTour({ ...JEU, reglageDuTour: { ...REGLAGE, duree: semaine } });
+    const semaine = minutesParSemaine(catalogueDuProcessus());
+    const tb = partieAuTour({ ...JEU, reglageDuTour: { ...REGLAGE, duree: { semaines: 1 } } });
     const avant = tb.etat().gameTime;
     tb.applique(verbe('resoudreLeTour'));
     const apres = tb.etat();

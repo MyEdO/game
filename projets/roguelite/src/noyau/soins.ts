@@ -17,6 +17,7 @@ import {
   VERBE_DE_REGLAGE,
   VERBE_DE_SORTIE,
   type Jeu,
+  type Catalogue,
   peutTenter,
   cibleDuTest,
   probabiliteDeReussite,
@@ -47,9 +48,9 @@ export type { QualiteDeRepos };
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
 /** Les maladies portées : libellé, phase (incubation ou déclarée), jours restants dans la phase, symptômes. LDB 20 */
-export const maladies = (c: Combatant): { label: string; declaree: boolean; jours: number; symptomes: string[] }[] =>
+export const maladies = (c: Combatant): { id: string; label: string; declaree: boolean; jours: number; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
-    label: diseaseLabel(d.id), declaree: maladieDeclaree(d), jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY),
+    id: d.id, label: diseaseLabel(d.id), declaree: maladieDeclaree(d), jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY),
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
   }));
 
@@ -111,13 +112,15 @@ export function soignerUnCompagnon(o: PartieAuGroupe, soigneur: Combatant, patie
 }
 
 /** Ce que le `soigneur` vise au soin du `patient` : la Guérison, la cible du Test que l'infirmerie du noyau retient
- *  (`verdictDuSoin`) et ses chances ; sinon le refus du noyau. */
-export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): Visee | { refus: string } {
+ *  (`verdictDuSoin`) et ses chances sous le catalogue de la partie ; sinon le refus du noyau. */
+export function viseeDuSoin(
+  soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & { readonly catalogue: Catalogue },
+): Visee | { refus: string } {
   const v = verdictDuSoin(soigneur, patient, monde);
   return 'refus' in v ? v : {
     competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL,
     cible: v.cible,
-    chances: Math.round(100 * probabiliteDeReussite(cibleDuTest(v.cible))),
+    chances: Math.round(100 * probabiliteDeReussite(cibleDuTest(v.cible), undefined, monde.catalogue)),
   };
 }
 

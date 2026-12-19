@@ -13,7 +13,9 @@ import { effetActif } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
-/** Ce qu'une dépense paie, et s'il compte au train de vie. LDB 57 l.30-36 ; LDB 23 l.15-17 */
+/** Ce qu'une dépense paie, et si `ecrireBourses` (`noyau/bourseFlow.ts`) la porte au compte ouvert de la semaine :
+ *  `false` hors train de vie, ou pour `trainDeVie`, que le compte date lui-même (`depenses` d'`avancerLeCompte`).
+ *  LDB 57 l.30-36 ; LDB 23 l.15-17 */
 export const MOTIFS_DE_DEPENSE = {
   achat: true,
   reparation: true,
@@ -77,10 +79,14 @@ export function compterLaDepense(compte: TrainDeVie, brass: number): TrainDeVie 
   return { ...compte, depense: Math.max(0, compte.depense + brass) };
 }
 
-/** Le compte après les jours `dernierJour + 1` à `jour`, nourris si `nourri` : chaque semaine franchie se juge sur ses
- *  jours comptés (`jours × cout`) et rejoint `jugees`, sauf sans jour compté ou finie sur un jour nourri (celui de cet
- *  appel, ou `veilleNourrie` pour `dernierJour`), puis se rouvre. LDB 23 l.15-17 ; LDB 57 l.36 ; EDO 12 l.21-30 */
-export function avancerLeCompte(compte: TrainDeVie, dernierJour: number, jour: number, nourri: boolean, cout: number, cat: Catalogue = catalogueDuProcessus()): TrainDeVie {
+/** Le compte après les jours `dernierJour + 1` à `jour`, nourris si `nourri`, chacun avec sa dépense datée (`depenses`,
+ *  jour → sous de cuivre) : chaque semaine franchie se juge sur ses jours comptés (`jours × cout`) et rejoint `jugees`,
+ *  sauf sans jour compté ou finie sur un jour nourri (celui de cet appel, ou `veilleNourrie` pour `dernierJour`), puis se
+ *  rouvre. LDB 23 l.15-17 ; LDB 57 l.36 ; EDO 12 l.21-30 */
+export function avancerLeCompte(
+  compte: TrainDeVie, dernierJour: number, jour: number, nourri: boolean, cout: number, depenses: ReadonlyMap<number, number>,
+  cat: Catalogue = catalogueDuProcessus(),
+): TrainDeVie {
   const jugees = [...(compte.jugees ?? [])];
   let { semaine, jours, depense } = compte;
   for (let d = dernierJour + 1; d <= jour; d++) {
@@ -93,6 +99,7 @@ export function avancerLeCompte(compte: TrainDeVie, dernierJour: number, jour: n
       depense = 0;
     }
     if (!nourri) jours++;
+    depense += depenses.get(d) ?? 0;
   }
   const veilleNourrie = jour > dernierJour ? nourri : !!compte.veilleNourrie;
   return { semaine, jours, depense, ...(veilleNourrie ? { veilleNourrie: true as const } : {}), ...(jugees.length ? { jugees } : {}) };

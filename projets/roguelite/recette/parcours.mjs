@@ -18,9 +18,12 @@ async function partie(l, h, regler = (e) => e) {
 const image = async (p, etape, l) => { await p.waitForTimeout(250); await p.screenshot({ path: `${CAPTURES}/parcours-${etape}-${l}.png` }); };
 
 for (const [l, h] of [[1280, 720], [1920, 1080]]) {
-  // 1. Premier lancement : une partie neuve.
+  // 1. Premier lancement : le choix des règles, puis une partie neuve.
   {
-    const p = await page(b, [l, h]);
+    const p = await page(b, [l, h], {}, '.carton [data-a="reset-ok"]');
+    if (l === 1280) constater(await p.isVisible('.carton [data-a="reset"][data-k="5e"].armee') && !(await p.$('.carton [data-a="fermer"]')), '1 : le premier lancement demande les règles, la 5e tenue, sans partie à garder');
+    await clic(p, '.carton [data-a="reset-ok"]');
+    await p.waitForSelector('.enseigne');
     if (l === 1280) {
       constater((await p.textContent('.note-quete .ruban')).includes('Relever Grisefosse') && (await p.textContent('.recit-lieu .but')).includes('Maîtres vaincus'), '1 : la première quête est nommée au ruban de la note, les maîtres vaincus au carnet');
       constater((await p.textContent('.note-quete')).includes('Le hameau en ruine') && await p.isVisible('.enseigne.quete[data-id="relais"]'), '1 : la première quête du tutoriel mène à l’Auberge relais, marquée au hameau');

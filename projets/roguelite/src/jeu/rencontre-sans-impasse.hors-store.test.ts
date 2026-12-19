@@ -1,8 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite } from '../noyau';
+import { describe, expect, it } from 'vitest';
 import { avancerEnAuto, DESTINATIONS, nouvellePartie, partir } from './index';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 const LOUP_FUNESTE = DESTINATIONS.find((d) => d.id === 'reikwald')!.boss;
 

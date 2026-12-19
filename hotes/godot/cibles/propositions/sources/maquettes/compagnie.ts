@@ -3,6 +3,8 @@
  * nomment, leurs réserves et leurs bourses (`../lieux-et-nuit/bustes.js`).
  */
 import type { Reserves } from './dome.ts';
+import type { Entite } from '../../../../../../src/hote/elements.ts';
+import { herosDuBandeau } from './elements.ts';
 import type { Combattant, Dit, HerosDuGroupe, Sous } from './maquette.ts';
 
 export type Id = 'bjorn' | 'mira' | 'aldric' | 'greta';
@@ -32,3 +34,6 @@ export const groupe = (dits: Partial<Record<Id, Dit>> = {}, choisi: Id | null = 
   id, nom: HEROS[id].nom, carriere: HEROS[id].carriere, blessures: HEROS[id].blessures, max: HEROS[id].max,
   ...(dits[id] ? { dit: dits[id] } : {}), ...(id === choisi ? { choisi: true } : {}),
 }));
+
+/** Le groupe au bandeau du kit (`herosDuBandeau`), aucune fiche ouverte. */
+export const groupeAuBandeau = (): Entite[] => IDS.map((id) => herosDuBandeau(id, HEROS[id].nom, HEROS[id].carriere, [HEROS[id].blessures, HEROS[id].max]));

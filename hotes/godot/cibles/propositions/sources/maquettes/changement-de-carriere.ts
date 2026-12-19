@@ -32,8 +32,8 @@ export default {
         { nom: 'Dame sorcière', niveau: 4, statut: 'Or 2', etat: 'loin', refus: 'Un niveau à la fois : devenir d’abord Maîtresse Sorcière', survol: true }] },
       vise: {
         ruban: 'Niveau suivant', nom: 'Maîtresse Sorcière', carriere: 'Sorcier', niveau: 3, statut: 'Or 1',
-        ouvre: [{ rubrique: 'Caractéristique', noms: ['Initiative'] }, { rubrique: 'Compétences', noms: ['Chevaucher (Cheval)', 'Évaluation', 'Savoir (Guerre)', 'Soin aux animaux'] },
-          { rubrique: 'Talents', noms: ['Diction instinctive', 'Maniement de deux armes', 'Menaçant', 'Perception de la magie'] }, { rubrique: 'Dotation', noms: ['Apprenti', 'Cheval de guerre léger', 'Objet magique'] }],
+        ouvre: [{ rubrique: 'Caractéristique', genre: 'caracteristique', noms: ['Initiative'] }, { rubrique: 'Compétences', genre: 'competence', noms: ['Chevaucher (Cheval)', 'Évaluation', 'Savoir (Guerre)', 'Soin aux animaux'] },
+          { rubrique: 'Talents', genre: 'talent', noms: ['Diction instinctive', 'Maniement de deux armes', 'Menaçant', 'Perception de la magie'] }, { rubrique: 'Dotation', genre: 'objet', noms: ['Apprenti', 'Cheval de guerre léger', 'Objet magique'] }],
         note: 'Ce que les niveaux passés ont ouvert le reste, hormis leurs Talents.', geste: 'Devenir Maîtresse Sorcière', px: 100,
       },
       autre: { classes: classes(false), carrieres: CARRIERES.map((nom) => ({ nom })), note: 'Hors de sa Classe, le changement coûte 100 PX de plus.' },
@@ -46,8 +46,8 @@ export default {
         { nom: 'Dame sorcière', niveau: 4, statut: 'Or 2', etat: 'ouverte', px: 100 }] },
       vise: {
         ruban: 'Autre carrière, même niveau', nom: 'Érudite', carriere: 'Érudit', niveau: 2, statut: 'Argent 2',
-        ouvre: [{ rubrique: 'Caractéristique', noms: ['Initiative'] }, { rubrique: 'Compétences', noms: ['Art (Écriture)', 'Intuition', 'Langue (Au choix)', 'Métier (Au choix)', 'Perception', 'Savoir (Au choix)'] },
-          { rubrique: 'Talents', noms: ['Affable', 'Lecture rapide', 'Savoir-vivre (Érudits)', 'Studieux'] }, { rubrique: 'Dotation', noms: ['Accès à une bibliothèque', 'Diplôme'] }],
+        ouvre: [{ rubrique: 'Caractéristique', genre: 'caracteristique', noms: ['Initiative'] }, { rubrique: 'Compétences', genre: 'competence', noms: ['Art (Écriture)', 'Intuition', 'Langue (Au choix)', 'Métier (Au choix)', 'Perception', 'Savoir (Au choix)'] },
+          { rubrique: 'Talents', genre: 'talent', noms: ['Affable', 'Lecture rapide', 'Savoir-vivre (Érudits)', 'Studieux'] }, { rubrique: 'Dotation', genre: 'objet', noms: ['Accès à une bibliothèque', 'Diplôme'] }],
         note: 'Le niveau tenu est achevé, la carrière est de sa Classe.', geste: 'Devenir Érudite', px: 100,
       },
       autre: { classes: classes(true), carrieres: CARRIERES.map((nom) => (nom === 'Érudit' ? { nom, choisie: true as const } : { nom })), arrivee: { valeurs: ['Premier niveau', 'Même niveau'], tenue: 1 }, note: 'Au même niveau : dans sa Classe seulement, niveau achevé.' },

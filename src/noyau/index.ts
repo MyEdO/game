@@ -20,9 +20,10 @@ export {
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
 export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
-export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
+export { etatInitialDuJeu, initialNet, objectifsDeLaPartie, type EtatDeJeu, type Jeu } from './etat';
 export {
   compagnieParId,
+  compagniesQuiTiennent,
   effectifDeLaCompagnie,
   membresDebout,
   herosPlaces,
@@ -51,7 +52,7 @@ export {
   type Difficulty,
   type EffectSource,
 } from '../engine/types';
-export { elanDe, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
+export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { activiteDeMecenat } from './verdictsDInterlude';
@@ -76,6 +77,7 @@ export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, human
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
+export { noeudsDuLieu } from '../engine/factions';
 export { penaliteDIvresse, rangeeDIvresse } from '../engine/drunkenness';
 export {
   ligneDeTexte,
@@ -127,6 +129,9 @@ export { casesDuNiveau } from '../engine/casesDeCarriere';
 export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
+export { reloadProgressOf } from '../engine/weaponLoad';
+export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipPostes';
+export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {
   cibleDuTest,
@@ -261,11 +266,8 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export type { Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
-  effacerLesSurcharges,
   memesRegles,
   refusDesSurcharges,
-  surchargerUneSaisie,
-  surchargesHorsPartie,
   type OptionalRule,
   type RegleOptionnelleId,
   type RuleValue,
@@ -531,16 +533,20 @@ export { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition/formulaire';
 export {
   atelierIdentifiable,
+  categorieOfferte,
   categoriesDeLaFamille,
+  categoriesFiltrees,
+  categoriesOffertes,
   compendium,
   deDeLAtelier,
   entreeMontree,
+  entreeOfferte,
   entreesListees,
   facettesOffertes,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
   paireDuCompendium,
-  renvoisDeLEntree,
+  resultatsDeLaRecherche,
   transactionDemandee,
   type GesteDuCompendium,
   type RefusDuCompendium,
@@ -549,7 +555,6 @@ export {
 export {
   CODEX_GROUPS,
   categoryByKey,
-  cibleDuCodex,
   codexGroupLabel,
   codexLookupById,
   type CodexItem,
@@ -630,7 +635,7 @@ export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
 export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
 export { meteoDuLieu } from './meteoDuLieu';
-export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
+export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, referenceDuSujet, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
@@ -642,7 +647,9 @@ export {
   estEquipee,
   ficheDuCombattant,
   ficheDuPorteur,
+  iconeDeLObjet,
   porteurDeLaFiche,
+  renvoyable,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type PossessionDeLaFiche,
@@ -719,14 +726,14 @@ export {
 } from './carteEnVue';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
-export { accueilDeLArrivee, lieuEnVue } from './lieuEnVue';
+export { accueilDeLArrivee, lieuEnVue, type GesteDuService } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
-export { bourseDeLaCompagnie, refusDuMontant, totalDesBourses } from './bourseFlow';
+export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, type MarcheEnVue } from './marcheEnVue';
 export { escaleEnVue } from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
-export { echoppesDuLieu } from './lieuFlow';
+export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';
 export { refusDeLaBoutique } from './merchantFlow';
 export { refusDuPort } from './portFlow';
 export { refusDuMarche } from './landMarketFlow';
@@ -768,7 +775,7 @@ export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/shipCriticals';
 export { formatDice } from '../engine/dice';
 export { facesDuDe, fourchette, type DeDeTable } from '../engine/tables';
-export { charAbr } from '../data';
+export { charAbr } from '../data/schemas/catalogue/libelles';
 export { maniementDeLaForme } from './animation';
 export type { VerrouDesMots } from './fabriquesDuNoyau';
 export {
@@ -819,7 +826,7 @@ export {
   type StepId,
 } from './creation/brouillon';
 export { brouillonALaDivinite, diviniteDuTalentDeCarriere, ficheDeHerosDuBrouillon } from './creation/ficheDuBrouillon';
-export { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
+export { careersForSpecies, carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 export { cheminLisible, fauteLisible, type Faute } from '../data/schemas/validate';
 export {
   acquisDuBrouillon,
@@ -898,12 +905,12 @@ export {
 } from './persistance/bibliotheque';
 export {
   CADRE,
+  dansLaRegion,
+  enVille,
   LARGEUR_DU_SYMBOLE,
   ProjetRefuse,
   UNITES_DU_PLAN_DE_CARTE,
   documentDeProjet,
-  carteEcrite,
-  resolvePortRef,
   lieuDuGroupe,
   nomDeLaRoute,
   nomDuPoi,
@@ -911,11 +918,12 @@ export {
   parseSceneDeProjet,
   placeById,
   placeServices,
+  regionDe,
   type ProjectDoc,
   type ReposDAuberge,
   type WorldMap,
 } from './worldMap';
-export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, idDeRegionSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
 export { niveauDe } from './developpement';
 export { refusDeConsommer } from './consumableFlow';

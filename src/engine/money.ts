@@ -23,6 +23,10 @@ export function fromBrass(pa: number): Money {
   r -= silver * PA_PER_SC;
   return { gold, silver, brass: r };
 }
+/** Les montants `montants`, en sous de cuivre par clé, en monnaie (`fromBrass`). */
+export function fromBrassParCle(montants: Readonly<Record<string, number>>): Record<string, Money> {
+  return Object.fromEntries(Object.entries(montants).map(([cle, brass]) => [cle, fromBrass(brass)]));
+}
 export function add(a: Money, b: Money): Money {
   return fromBrass(toBrass(a) + toBrass(b));
 }

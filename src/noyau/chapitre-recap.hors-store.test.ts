@@ -11,7 +11,8 @@ import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creerPartie, type Partie } from './partie';
 import type { EtatDeJeu } from './etat';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { applyEffects } from './combatEffects';
+import { applyEffects, runFlow } from './combatEffects';
+import { engage } from './creation/engagement.testkit';
 import { deriveChapterRecap, snapshotChapitre } from './chapitreRecap';
 import { snapshotSave } from './persistance/save';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
@@ -50,20 +51,20 @@ beforeEach(() => {
 
 describe('clearObjective — l’objectif soldé est ARCHIVÉ, jamais perdu (#717)', () => {
   it('solder un objectif le pousse dans `objectifsSoldes` (et le re-solder ne le double pas)', () => {
-    applyEffects(get, set, [{ type: 'setObjective', id: 'obj-1', desc: 'Atteindre Altdorf' }]);
+    applyEffects(get, set, [{ type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' }]);
     expect(get().objectives.map((o) => o.id)).toEqual(['obj-1']);
     applyEffects(get, set, [{ type: 'clearObjective', id: 'obj-1' }]);
     expect(get().objectives).toEqual([]);
     expect(get().objectifsSoldes.map((o) => o.text)).toEqual(['Atteindre Altdorf']);
-    applyEffects(get, set, [{ type: 'setObjective', id: 'obj-1', desc: 'Atteindre Altdorf' }]);
+    applyEffects(get, set, [{ type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' }]);
     applyEffects(get, set, [{ type: 'clearObjective', id: 'obj-1' }]);
     expect(get().objectifsSoldes).toHaveLength(1);
   });
 
   it('un `clearObjective` SANS id (purge) archive tout ce qui était en cours', () => {
     applyEffects(get, set, [
-      { type: 'setObjective', id: 'a', desc: 'A' },
-      { type: 'setObjective', id: 'b', desc: 'B' },
+      { type: 'setObjective', id: 'a', titre: 'A', desc: 'A' },
+      { type: 'setObjective', id: 'b', titre: 'B', desc: 'B' },
       { type: 'clearObjective' },
     ]);
     expect(get().objectives).toEqual([]);
@@ -94,7 +95,7 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
     const depuis = snapshotChapitre([hero('h1', 0)], 0);
     const r = deriveChapterRecap({
       cloture: CLOTURE, depuis,
-      objectifsSoldes: [{ id: 'o', text: 'Atteindre Altdorf' }],
+      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }],
       party: [hero('h1', 0)], lieux: ['Altdorf'],
     });
     expect(r.chronique.map((l) => texteDe(l.entree))).toEqual(['Atteindre Altdorf']);
@@ -171,11 +172,11 @@ describe('cycle de vie de la borne (#717)', () => {
   it('save/load : la borne et l’archive entrent au snapshot (sinon le récap mentirait)', () => {
     banc.setState({
       party: [hero('h1', 50)],
-      objectifsSoldes: [{ id: 'o', text: 'Atteindre Altdorf' }],
+      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }],
       chapitreDepuis: snapshotChapitre([hero('h1', 10)], 0),
     });
     const save = snapshotSave(get(), '2026-08-31T00:00:00.000Z');
-    expect(save.data.objectifsSoldes).toEqual([{ id: 'o', text: 'Atteindre Altdorf' }]);
+    expect(save.data.objectifsSoldes).toEqual([{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }]);
     expect(save.data.chapitreDepuis).toEqual({ xpParHeros: { h1: 10 }, vivants: ['h1'], gameTime: 0 });
     expect(save.data.clotureConsommee).toBe(false);
   });
@@ -184,7 +185,7 @@ describe('cycle de vie de la borne (#717)', () => {
 describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre pour de bon (#717)', () => {
   it('après la validation du récap, aucun verbe ultérieur ne ré-arme le récap', () => {
     const partie = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
-    jouer(partie, { type: 'setObjective', id: 'obj-1', desc: 'Atteindre Altdorf' });
+    jouer(partie, { type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' });
     jouer(partie, { type: 'clearObjective', id: 'obj-1' }, poser('chapitre-clos'));
     expect(partie.etat().pendingChapterRecap?.chronique).toEqual([
       { entree: ligneDeTexte('Atteindre Altdorf', { ton: 'reussite', icone: 'outil-de-carte/depart' }), paquet: true },
@@ -202,6 +203,25 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     jouer(partie, poser('chapitre-clos'));
     expect(partie.etat().pendingChapterRecap).toBeNull();
     expect(partie.etat().flags['chapitre-clos']).toBe(true);
+  });
+
+  it('le récap ne montre que les objectifs atteints de la partie ; « Terminer la séance » ne vide que la partie (MyEdO/game#7017)', () => {
+    banc.setState({ party: [hero('h1', 10)], tientUneReserve: true });
+    get().creerLaCompagnie('Bande');
+    get().recruterLeHeros(engage('b1'), get().compagnies[get().compagnies.length - 1]!.id);
+    runFlow(get, set, { kind: 'sequence', etapes: [
+      { kind: 'effet', effet: { type: 'setObjective', id: 'porte', titre: 'Porté', desc: 'Porté', quand: { kind: 'flag', expr: 'fait' } } },
+      { kind: 'effet', effet: poser('fait') },
+    ] }, 'porté', undefined, { heroId: 'b1' });
+    const partie = ouvrirLaPartie({ campaignNarratif: narratifClos });
+    jouer(partie, { type: 'setObjective', id: 'tard', titre: 'Trop tard', desc: 'Trop tard', afterMinutes: 1 }, { type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' });
+    partie.etat().avancerLeTemps(10);
+    jouer(partie, { type: 'clearObjective', id: 'obj-1' });
+    expect(partie.etat().objectifsSoldes.map((o) => [o.id, o.issue ?? 'atteint'])).toEqual([['porte', 'atteint'], ['obj-1', 'atteint'], ['tard', 'echoue']]);
+    jouer(partie, poser('chapitre-clos'));
+    expect(partie.etat().pendingChapterRecap?.chronique.map((l) => texteDe(l.entree))).toEqual(['Atteindre Altdorf']);
+    partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
+    expect(partie.etat().objectifsSoldes.map((o) => o.id)).toEqual(['porte']);
   });
 
   it('une partie NEUVE rouvre la clôture (le fait meurt avec l’état, il ne se traîne pas)', () => {
@@ -223,7 +243,7 @@ describe('cadre de campagne en COOP — l’invité VOIT, l’hôte TOURNE LA PA
       party: [hero('h1', 10)],
       pendingOuverture: { titre: 'T', pitch: 'P' },
       pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] },
-      objectifsSoldes: [{ id: 'o', text: 'Atteindre Altdorf' }],
+      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }],
     });
     guest();
 
@@ -236,7 +256,7 @@ describe('cadre de campagne en COOP — l’invité VOIT, l’hôte TOURNE LA PA
 
     banc.getState().fenetreValider('finDeChapitre');
     expect(get().pendingChapterRecap?.titre).toBe('C');
-    expect(get().objectifsSoldes).toEqual([{ id: 'o', text: 'Atteindre Altdorf' }]);
+    expect(get().objectifsSoldes).toEqual([{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }]);
     expect(get().clotureConsommee).toBe(false);
   });
 

@@ -3,13 +3,14 @@
  * drapeaux de cette compagnie, ceux de la partie pour la compagnie du groupe ; l'Effet `setFlag` d'un porteur pose le
  * drapeau à la compagnie de sa place (`Compagnie.flags`), à la partie pour le groupe ou sans porteur ; une route à `when`
  * drapeau ne s'ouvre au tour de campagne qu'à la compagnie qui le porte ; la sauvegarde garde les drapeaux d'une
- * compagnie et refuse leur forme fausse.
+ * compagnie et refuse leur forme fausse. L'Effet d'un tel porteur sur son héros le trouve à sa place (`membreParId`,
+ * MyEdO/game#7060).
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
-import { avecLaPosition, compagnieParId } from './compagnies';
+import { avecLaPosition, compagnieParId, placeDuHeros } from './compagnies';
 import { conditionCtxDe } from './bourseFlow';
 import { runFlow } from './combatEffects';
 import { evalCondition } from '../engine/flowCore';
@@ -84,7 +85,7 @@ describe('les drapeaux d’une compagnie', () => {
   it('une route à when drapeau n’entre qu’à l’offre d’ordres de la compagnie qui porte le drapeau', () => {
     const { banc, bande, candidats } = bancADeuxCompagnies();
     banc.setState((s) => ({
-      worldMap: CARTE, reglageDuTour: { duree: 480, rencontre: 'rencontre' }, tourDeCampagne: premierTour(s.gameTime, 1),
+      worldMap: CARTE, reglageDuTour: { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' }, tourDeCampagne: premierTour(s.gameTime, 1),
       compagnies: [bande, candidats].reduce((compagnies, c) => avecLaPosition({ ...s, compagnies }, { lieu: A }, c).compagnies, s.compagnies),
     }));
     poserLeDrapeau(banc, SECRET, 'c1');
@@ -108,5 +109,14 @@ describe('les drapeaux d’une compagnie', () => {
     expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies: sansDrapeaux } }), null), 'des compagnies sans drapeaux').not.toBeTypeOf('string');
     const fausse = save.data.compagnies!.map((c) => (c.id === candidats ? { ...c, flags: { [SECRET]: 'oui' } } : c));
     expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, compagnies: fausse } }), null)).toBe('sceneInvalide');
+  });
+});
+
+describe('l’Effet d’un porteur sur son héros (MyEdO/game#7060)', () => {
+  it('le membre d’une autre compagnie qui porte le Flow le reçoit à sa place, le groupe n’en reçoit rien', () => {
+    const { banc } = bancADeuxCompagnies();
+    runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'inflictNightmares', heroId: 'c1' } }, 'cauchemars', undefined, { heroId: 'c1' });
+    const s = banc.getState();
+    expect([placeDuHeros(s, 'c1')?.ou, placeDuHeros(s, 'c1')?.heros.nightmares, placeDuHeros(s, 'b1')?.heros.nightmares ?? false]).toEqual(['reserve', true, false]);
   });
 });

@@ -62,7 +62,8 @@ await p.clock.pauseAt(INSTANT_DU_COMBAT + 1000);
 await p.click('[data-a="avancer"]');
 if (await p.isVisible('#combat')) {
   await p.clock.runFor(1500); await image('combat');
-  if (await p.isVisible('[data-j]')) { await p.click('[data-j]'); await image('combat-journal'); await p.click('[data-j]'); }
+  const journal = '#combat .chrome-du-combat [data-element="entite"][data-id="journal"]';
+  if (await p.isVisible(journal)) { await p.click(journal); await image('combat-journal'); await p.click(journal); }
   await automatiser(p);
   for (let t = 0; t < 600 && !(await fenetreDuCombat(p)); t++) await p.clock.runFor(250);
   await image('combat-fenetre'); await p.clock.resume(); await jouerLeCombat(p);

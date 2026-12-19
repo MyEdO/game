@@ -2,8 +2,8 @@
  * LES CANDIDATS À ENGAGER À GAGES (MyEdO/game#5236, lot B1.6) : la zone `groupe.candidats` liste la réserve d'une autre
  * compagnie au lieu de la compagnie du groupe ; « Engager », au prix de la première semaine, joue l'intention
  * `changerDeCompagnie` à gages par la porte de l'hôte (`jouerLAppel`) ; refusé avant le clic de la raison que le clic dit
- * au journal ; la bourse de la compagnie du groupe, au titre (`groupe.titre`), suit la semaine payée ; la carte du
- * candidat porte son portrait (lot B1.7e).
+ * au journal ; la bourse de la compagnie du groupe, au titre (`groupe.titre`), garde la semaine versée au nouveau membre ;
+ * la carte du candidat porte son portrait (lot B1.7e).
  * LDB 75 l.5 ; CRB 101 l.13
  */
 import { describe, expect, it } from 'vitest';
@@ -82,27 +82,27 @@ describe('la zone des candidats à engager à gages', () => {
     }
   });
 
-  it('« Engager » joué : le candidat rejoint la compagnie du groupe, la bourse de la Bande paie sa semaine', () => {
+  it('« Engager » joué : le candidat rejoint la compagnie du groupe, la bourse de la Bande lui paie sa semaine', () => {
     const { p, bande } = partie();
     try {
       const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) };
       jouerLAppel(p, engager(p.etat()).jeu as Appel);
       const s = p.etat();
       expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: bande, heros: { gages: { payeeJusqua: semaineCourante(s) } } });
-      expect({ b1: bourse(s, 'b1'), m: bourse(s, 'm') }).toEqual({ b1: avant.b1 - avant.semaine, m: avant.m });
+      expect({ b1: bourse(s, 'b1'), m: bourse(s, 'm') }).toEqual({ b1: avant.b1 - avant.semaine, m: avant.m + avant.semaine });
       expect(candidats(s), 'engagé, il n’est plus candidat').toEqual([]);
     } finally {
       p.fermer();
     }
   });
 
-  it('« Engager » joué : la bourse au titre, ce que portent les membres de la Bande, suit la semaine payée et le nouveau membre', () => {
+  it('« Engager » joué : la bourse au titre, ce que portent les membres de la Bande, compte le nouveau membre et la semaine qu’il reçoit', () => {
     const { p } = partie();
     try {
       const avant = { b1: bourse(p.etat(), 'b1'), m: bourse(p.etat(), 'm'), semaine: toBrass(gagesHebdo(placeDuHeros(p.etat(), 'm')!.heros)) };
       expect(bourseAuTitre(p.etat()), 'la Bande porte la bourse de b1').toMatchObject({ libelle: t('ecran.bourse'), valeur: formatMoney(fromBrass(avant.b1)) });
       jouerLAppel(p, engager(p.etat()).jeu as Appel);
-      expect(bourseAuTitre(p.etat())!.valeur, 'b1 moins la semaine, plus ce que porte m').toBe(formatMoney(fromBrass(avant.b1 - avant.semaine + avant.m)));
+      expect(bourseAuTitre(p.etat())!.valeur, 'b1 moins la semaine, plus ce que porte m, la semaine comprise').toBe(formatMoney(fromBrass(avant.b1 + avant.m)));
     } finally {
       p.fermer();
     }

@@ -386,5 +386,108 @@
       "page": 24,
       "note": "livre d’Ubersreik, « Le Marteau Tordu »"
     }
+  },
+  {
+    "id": "dodvakt",
+    "type": "factions",
+    "label": "La Dodvakt",
+    "source": {
+      "book": "lustria",
+      "page": 39,
+      "note": "Lustria 17 l.61 ; 18 l.13"
+    },
+    "maison": "Alliée de la maisonnée du négociant : le roi soutient les « handlers » (Lustria 18 l.19), et la Dodvakt est l’une de ses trois Vakts (Lustria 18 l.13) ; valeur d’adaptation MyEdO/game#7011.",
+    "relations": [
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "allie"
+      }
+    ]
+  },
+  {
+    "id": "reseau-skink-d-hexoatl",
+    "type": "factions",
+    "label": "Le réseau skink d’Hexoatl",
+    "source": {
+      "book": "lustria",
+      "page": 95,
+      "note": "Lustria 42 l.11 ; 58 l.11"
+    },
+    "maison": "En guerre avec les deux compagnies de Défricheurs, pilleurs des cités-temples (Lustria 85 l.27) ; valeur d’adaptation MyEdO/game#7011, MyEdO/game#7191.",
+    "relations": [
+      {
+        "faction": {
+          "id": "defricheurs-de-la-baie"
+        },
+        "attitude": "guerre"
+      },
+      {
+        "faction": {
+          "id": "defricheurs-du-cap"
+        },
+        "attitude": "guerre"
+      }
+    ]
+  },
+  {
+    "id": "bande-du-sterk",
+    "type": "factions",
+    "label": "La bande du sterk",
+    "source": {
+      "book": "lustria",
+      "page": 40,
+      "note": "Lustria 18 l.11, l.19"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "maisonnee-du-negociant",
+    "type": "factions",
+    "label": "La maisonnée du négociant",
+    "source": {
+      "book": "lustria",
+      "page": 40,
+      "note": "Lustria 18 l.19"
+    },
+    "maison": "La maisonnée d’un négociant parmi les « handlers » de Skeggi ; valeur d’adaptation MyEdO/game#7011.",
+    "relations": [
+      {
+        "faction": {
+          "id": "bande-du-sterk"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "defricheurs-du-cap",
+    "type": "factions",
+    "label": "Les Défricheurs du Cap",
+    "source": {
+      "book": "lustria",
+      "page": 200,
+      "note": "Lustria 82 l.386"
+    },
+    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée du cap de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011."
+  },
+  {
+    "id": "defricheurs-de-la-baie",
+    "type": "factions",
+    "label": "Les Défricheurs de la Baie",
+    "source": {
+      "book": "lustria",
+      "page": 200,
+      "note": "Lustria 82 l.386"
+    },
+    "maison": "L’une des deux compagnies de Défricheurs débarquées à Skeggi, nommée de la baie de la ville (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7011."
   }
 ]

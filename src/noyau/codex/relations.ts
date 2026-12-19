@@ -10,7 +10,7 @@
  * Les références inverses, le catalogue par livre et l'auto-liage sont mémoïsés par identité
  * de la bibliothèque auteur et du catalogue effectif. Une nouvelle composition rebâtit ces index.
  *
- * Le registre (`src/noyau/codex/registry.ts`) en tire les SECTIONS inverses ; les refs AVANT restent projetées par
+ * Le registre (`src/noyau/codex/registry.ts`) en tire les SECTIONS inverses, seule émission des renvois d'une fiche ; les refs AVANT restent projetées par
  * le registre (rendu riche : choix « A ou B », Indices d'instance) — ici, c'est la couche d'INVERSION
  * et d'INDEX, pas une seconde copie des refs avant.
  */
@@ -58,6 +58,8 @@ export interface ReverseGroup {
   category: string;
   /** Titre FR de la section (display — « Créatures ayant ce trait »…). */
   title: string;
+  /** Ce que le titre tait du lien (« par rang »), absent sans lui. */
+  note?: string;
   referrers: Referrer[];
 }
 
@@ -219,16 +221,17 @@ const graph = memoDuCodex((bibliotheque, cat) => {
   return reverse;
 });
 
-// ── Titres éditoriaux des sections, par catégorie de cible puis de référant ─────
-const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+// ── Titres éditoriaux des sections, par catégorie de cible puis de référant, et ce qu'ils taisent du lien ─────
+type TitreInverse = string | { titre: string; note: string };
+const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, TitreInverse>>>> = {
   careers: { especes: 'Races y accédant' },
   classes: { careers: 'Carrières de la classe' },
-  skills: { careers: 'Carrières (par rang)', talents: 'Talents le conférant' },
-  talents: { careers: 'Carrières (par rang)', talents: 'Talents le conférant' },
-  characteristics: { careers: 'Carrières (avancée)', skills: 'Compétences liées', talents: 'Talents (bonus de départ)' },
-  trappings: { careers: 'Carrières (par rang)', creatures: 'Créatures la possédant', trappings: 'Armes qui la tirent', siegeEngines: 'Armes qui la tirent', classes: 'Possession de classe' },
+  skills: { careers: { titre: 'Carrières', note: 'par rang' }, talents: 'Talents le conférant' },
+  talents: { careers: { titre: 'Carrières', note: 'par rang' }, talents: 'Talents le conférant' },
+  characteristics: { careers: { titre: 'Carrières', note: 'avancée' }, skills: 'Compétences liées', talents: { titre: 'Talents', note: 'bonus de départ' } },
+  trappings: { careers: { titre: 'Carrières', note: 'par rang' }, creatures: 'Créatures la possédant', trappings: 'Armes qui la tirent', siegeEngines: 'Armes qui la tirent', classes: 'Possession de classe' },
   traits: { creatures: 'Créatures ayant ce trait', mutations: 'Mutations conférant ce trait' },
-  spells: { creatures: 'Créatures la lançant', gods: 'Cultes (Bénédictions / Miracles)' },
+  spells: { creatures: 'Créatures la lançant', gods: { titre: 'Cultes', note: 'Bénédictions / Miracles' } },
   qualities: { trappings: 'Équipements ayant cette qualité', siegeEngines: 'Équipements ayant cette qualité' },
   weaponGroups: { trappings: 'Objets du groupe', siegeEngines: 'Objets du groupe' },
   maneuvers: { traits: 'Traits l’accordant' },
@@ -242,13 +245,15 @@ const TITRES_INVERSES: Readonly<Record<string, Readonly<Record<string, string>>>
 };
 
 const GENERIC_PLURAL: Record<string, string> = {
-  especes: 'Races', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
+  especes: 'Races', especesCrb: 'Espèces', careers: 'Carrières', classes: 'Classes', skills: 'Compétences', talents: 'Talents',
   trappings: 'Équipements', siegeEngines: 'Engins de siège', qualities: 'Qualités', creatures: 'Créatures', traits: 'Traits',
   mutations: 'Mutations', spells: 'Sorts', domains: 'Domaines', gods: 'Cultes', maneuvers: 'Manœuvres',
   weaponGroups: 'Groupes d’objet', characteristics: 'Caractéristiques', etats: 'États',
 };
-const reverseTitle = (targetCat: string, refCat: string): string =>
-  TITRES_INVERSES[targetCat]?.[refCat] ?? GENERIC_PLURAL[refCat] ?? refCat;
+const reverseTitle = (targetCat: string, refCat: string): { titre: string; note?: string } => {
+  const titre = TITRES_INVERSES[targetCat]?.[refCat] ?? GENERIC_PLURAL[refCat] ?? refCat;
+  return typeof titre === 'string' ? { titre } : titre;
+};
 
 /** Ordre stable des catégories (référants d'une fiche ET contenu d'un livre) — les plus parlantes
  *  d'abord ; une catégorie hors liste est repoussée en fin (via `orderOf`). */
@@ -282,7 +287,8 @@ export function reverseGroups(
   const groups: ReverseGroup[] = [];
   for (const refCategory of [...byCat.keys()].sort((a, b) => orderOf(a) - orderOf(b))) {
     const referrers = [...byCat.get(refCategory)!.values()].sort((a, b) => a.label.localeCompare(b.label, 'fr'));
-    groups.push({ category: refCategory, title: reverseTitle(category, refCategory), referrers });
+    const { titre, note } = reverseTitle(category, refCategory);
+    groups.push({ category: refCategory, title: titre, ...(note === undefined ? {} : { note }), referrers });
   }
   return groups;
 }

@@ -1,0 +1,54 @@
+/**
+ * Le bandeau du groupe au socle (MyEdO/game#7160) : une case par héros, son portrait, son nom, ce qu'il est, ses
+ * Blessures et ce que l'écran dit de lui, celui dont la fiche est ouverte en lumière. Chaînes HTML que dessine
+ * `bandeau.css`.
+ */
+import type { Entite, Jauge, Ligne, Portrait } from '../../src/hote/elements';
+import { CADRES, PLACES, auxPlaces, place } from './ecran';
+import { dansLaCarte, designe, dessinerLesElements, joue, type DessinsDeLHote } from './elements';
+import { cadre, esc, jauge, ruban } from './kit';
+import { clouer } from './marques';
+import { nom, sousTitre } from './textes';
+
+/** Une case du bandeau : le `portrait` d'un héros (rendu), son nom, ce qu'il est (`sous`), ses Blessures (leur `texte`
+ *  et leur `part`) ; `choisi` : sa fiche est ouverte ; `suite` : ce que l'écran dit de lui sous ses Blessures (HTML
+ *  rendu) ; `attrs` : ceux de la case, son geste. */
+interface CaseDuBandeau { portrait: string; nom: string; sous: string; blessures?: { texte: string; part: number }; choisi?: boolean; suite?: string; attrs?: string }
+
+/** Les cases du socle à leur place (`socle/case-<k>`, `PLACES`) ; au-delà, le bandeau défile. */
+const CASES = 4;
+
+/** Le bandeau du groupe posé au socle : chaque case à sa place, celles sans héros vides ; au-delà de quatre héros, les
+ *  cases de même largeur en rangée qui défile ; `ruban`, son titre. */
+export const bandeauDuGroupe = (cases: readonly CaseDuBandeau[], { ruban: titre = '' } = {}): string => {
+  const heros = cases.map((c) => `
+  <div class="case-du-heros${c.choisi ? ' choisi' : ''}"${c.attrs ? ` ${c.attrs}` : ''} data-primitive="bandeauDuGroupe">${c.portrait}
+    <div class="qui">${nom({ texte: c.nom, cle: `héros ${c.nom}` })}
+      <div class="l2">${sousTitre({ texte: c.sous })}${c.blessures ? `<span class="pv chiffres">${c.blessures.texte}</span>` : ''}</div>
+      ${c.blessures ? jauge(c.blessures.part) : ''}${c.suite ?? ''}
+    </div>
+  </div>`);
+  const largeur = PLACES['socle/case-1'][2];
+  const rangee = heros.length > CASES
+    ? `<div class="cases-du-bandeau">${heros.map((h) => `<div class="place" style="width:${largeur}px">${h}</div>`).join('')}</div>`
+    : auxPlaces('socle', Object.fromEntries(heros.map((h, k) => [`case-${k + 1}`, h])), 'bandeauDuGroupe');
+  return cadre(rangee, { fond: 'bois', tete: (titre ? ruban(titre) : '') + clouer(CASES), attrs: `id="bandeau" data-piece="socle" ${place(CADRES.socle)}` });
+};
+
+/** Le héros `e` du groupe (`herosDuGroupe`, `src/hote/ecran.ts`) en case du bandeau : son portrait, son nom, sa ligne
+ *  `carriere`, sa jauge `blessures` ; choisi quand le bouton de sa fiche (`fiche/<id>`) est pressé, dont le jeu est celui
+ *  de la case ; ce que la carte du groupe garde d'autre (`dansLaCarte`) sous ses Blessures. */
+export const caseDuHeros = (e: Entite, d: DessinsDeLHote): CaseDuBandeau => {
+  const visage = e.elements.find((x): x is Portrait => x.type === 'portrait');
+  const carriere = e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === 'carriere');
+  const blessures = e.elements.find((x): x is Jauge => x.type === 'jauge' && x.id === 'blessures');
+  const fiche = e.elements.find((x) => x.type === 'bouton' && x.id.startsWith('fiche/'));
+  const choisi = fiche?.type === 'bouton' && fiche.presse;
+  const suite = e.elements.filter((x) => dansLaCarte(x) && x !== visage && x !== carriere && x !== blessures && x !== fiche);
+  return {
+    portrait: visage ? d.portrait(visage.combattant, 'grand', choisi) : '', nom: esc(e.nom), sous: esc(carriere?.texte ?? ''), choisi,
+    ...(blessures ? { blessures: { texte: esc(blessures.texte), part: blessures.courant / Math.max(1, blessures.max) } } : {}),
+    suite: dessinerLesElements(suite, d),
+    attrs: `${designe('entite', e.id, e.ton)}${fiche?.type === 'bouton' ? ` ${joue(fiche.jeu)} aria-pressed="${choisi}"` : ''}`,
+  };
+};

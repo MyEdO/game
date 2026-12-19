@@ -390,7 +390,8 @@ jobs:
 
   # `lustrie:construire` puis `lustrie:recette` (#7006) : la page de Lustrie construite sous `dist/lustrie/`, et son lot de
   # recettes (`projets/lustrie/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page servie
-  # par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`.
+  # par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. `lustrie:mesure` (#7007) : le banc de la
+  # tranche (`projets/lustrie/mesure.ts`) sur vingt graines.
   lustrie-recette:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -415,6 +416,9 @@ jobs:
         with:
           name: lustrie-recette
           path: dist/lustrie-recette
+      - name: Lustrie — mesure de la tranche
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' lustrie:mesure ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run lustrie:mesure
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"

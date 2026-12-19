@@ -1,12 +1,23 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { opsSurUnMembre, poserLesReglesDuRoguelite, PA_PER_CO, toBrass, unitesDeLObjet, unitesDuTrapping } from '../noyau';
-import { avancerEnAuto, bourseDe, DESTINATIONS, herosDuGroupe, nouvellePartie, partir, PX_PAR_SALLE, recruter, rentrer, type Heros, type Salle } from './index';
+import { describe, expect, it, vi } from 'vitest';
+import { opsSurUnMembre, PA_PER_CO, toBrass, unitesDeLObjet, unitesDuTrapping } from '../noyau';
+import {
+  avancerEnAuto,
+  bourseDe,
+  DESTINATIONS,
+  herosDuGroupe,
+  nouvellePartie,
+  partir,
+  PX_PAR_SALLE,
+  recruter,
+  rentrer,
+  type Coeur,
+  type Heros,
+  type Salle,
+} from './index';
 import { charger, sauver } from '../sauvegarde';
 import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { auComptoir } from './outils';
 import { couronnes, gagnerEnRoute, gainEnCouronnes, poserLaBourse } from './bourse.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 const BOSS_DE_L_AUTEL = DESTINATIONS.find((d) => d.id === 'autel')!.boss;
 /** Une embuscade qui submerge le groupe. */
@@ -15,10 +26,10 @@ const SUBMERGE: Salle = { type: 'combat', ennemis: [...BOSS_DE_L_AUTEL, ...BOSS_
 const GRAINES_DE_LA_DEROUTE = 30;
 const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
-/** Une partie à la graine `graine` : deux recrues du relais restées au hameau avec 10 CO chacune, les quatre héros de
- *  départ partis au Reikwald, leur première salle remplacée par `salle`. */
-function enRoute(salle: Salle, graine = 1) {
-  const e = nouvellePartie(graine);
+/** Une partie à la graine `graine`, sous le cœur `coeur` (absent : celui du jeu) : deux recrues du relais restées au
+ *  hameau avec 10 CO chacune, les quatre héros de départ partis au Reikwald, leur première salle remplacée par `salle`. */
+function enRoute(salle: Salle, graine = 1, coeur?: Coeur) {
+  const e = nouvellePartie(graine, coeur);
   const idsDuGroupe = idsDesHeros(e.roster);
   expect([recruter(e, 0), recruter(e, 0)]).toEqual([null, null]);
   const idsDesRestes = idsDesHeros(e.roster).filter((id) => !idsDuGroupe.includes(id));
@@ -126,7 +137,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     // Qu'un héros sorte par le Destin pendant le combat tient aux dés : les graines se jouent jusqu'aux deux cas.
     for (let graine = 1; graine <= GRAINES_DE_LA_DEROUTE && cas.size < 2; graine++) {
       for (const sansDestin of [true, false]) {
-        const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine);
+        const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine, '4e');
         const [premier, ...autres] = idsDuGroupe;
         if (sansDestin) e.heros(premier)!.c.fate = 0;
         const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));

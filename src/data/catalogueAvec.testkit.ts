@@ -4,7 +4,8 @@
  */
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { composer, fichierDuDataset, type Catalogue, type CleDeListe, type Composition } from './schemas/catalogue/catalogue';
+import { composer, fichierDuDataset, livreAugmente, type Catalogue, type CleDeListe, type Composition } from './schemas/catalogue/catalogue';
+import type { Livre } from './schemas/catalogue/composition';
 import type { LivreDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 
@@ -15,14 +16,13 @@ type DocumentARangees = { readonly entries: readonly unknown[] };
  *  après ses entrées vivantes, des entrées que la suite déclare : un document-liste de ses entrées, un document à
  *  rangées des rangées (`entries`) du document déclaré. */
 export function catalogueAvec(ajouts: Omit<LivreDeTest, 'regles'>, composition: Composition = catalogueDuProcessus().composition): Catalogue {
-  const documents: Record<string, unknown> = { ...BIBLIOTHEQUE };
-  for (const [fichier, ajout] of Object.entries(ajouts)) {
-    const vivant = BIBLIOTHEQUE[fichier];
-    documents[fichier] = Array.isArray(vivant)
-      ? [...vivant, ...(ajout as readonly unknown[])]
-      : { ...(vivant as DocumentARangees), entries: [...(vivant as DocumentARangees).entries, ...(ajout as DocumentARangees).entries] };
-  }
-  return composer(documents, composition);
+  const fichiers = Object.entries(ajouts);
+  const listes = Object.fromEntries(fichiers.filter(([fichier]) => Array.isArray(BIBLIOTHEQUE[fichier]))) as Livre;
+  const rangees = fichiers.filter(([fichier]) => !Array.isArray(BIBLIOTHEQUE[fichier])).map(([fichier, ajout]) => {
+    const vivant = BIBLIOTHEQUE[fichier] as DocumentARangees;
+    return [fichier, { ...vivant, entries: [...vivant.entries, ...(ajout as DocumentARangees).entries] }];
+  });
+  return composer({ ...BIBLIOTHEQUE, ...livreAugmente(BIBLIOTHEQUE, listes), ...Object.fromEntries(rangees) }, composition);
 }
 
 /** La source d'une entrée de fixture offerte au cœur `coeur` (`offertASonEdition`) : le livre de base de ce cœur. #1816 */

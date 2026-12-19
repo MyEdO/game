@@ -1,0 +1,114 @@
+/** LE CONTENU DE SKEGGI ET PAHUAX (MyEdO/game#7005, MyEdO/game#7011) : la partie de campagne d'un héros sous le cœur 5e,
+ *  au tour d'une semaine, sur la carte de son paquet (`skeggi-projet.json`) ; ses compagnies, leurs profils et la levée
+ *  des navires de chaque semaine (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partieDeCampagne`). */
+import type { ContenuDUnJeu } from '../../src/hote/contenu';
+import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import skeggiProjet from './skeggi-projet.json';
+
+/** Le paquet : la Playa, le Stockade, la tour d'Eriksson, le Cast Away et Pahuax, leurs compagnies de départ, la scène de
+ *  rencontre de chaque lieu et les plateaux de ses routes. MyEdO/game#7011 */
+const paquet: BuiltinCampaign = campagneDuPaquet(skeggiProjet, 'skeggi-projet.json');
+
+/** Une recrue de profil. */
+type Recrue = ProfilsDeCompagnie[string]['recrues'][number];
+
+/** `n` recrues de la carrière `carriere`, engagées sans PX et avec `or` couronnes d'or (absent : aucune) : la partie au
+ *  cœur 5e n'engage que des héros bâtis sous son édition, et chacune reçoit à l'engagement la richesse de départ de son
+ *  Statut (`richesseDeLEngagement`). */
+const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
+  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
+
+/** `n` recrues de la créature `ref` du bestiaire. */
+const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
+  Array.from({ length: n }, () => ({ fiche: { ref } }));
+
+/** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée de 30 km,
+ *  huit heures de marche par jour, et un repli sous la moitié de son effectif. Valeur d'adaptation MyEdO/game#7011 */
+const profil = (buts: NonNullable<ProfilsDeCompagnie[string]['ordres']>['buts'], liste: readonly Recrue[]): ProfilsDeCompagnie[string] => ({
+  effectif: liste.length, recrues: liste,
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2 },
+});
+
+/** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
+ *  (Lustria 85 l.27), l'équipe d'élite de six Caméléons (Lustria 85 l.39), la cohorte de douze Saurus (Lustria 85 l.45)
+ *  et l'armée de douze Saurus et douze Skinks (Lustria 85 l.51), les deux dernières à leur taille d'adaptation ; toutes
+ *  chassent, l'armée assiège d'abord. Valeur d'adaptation MyEdO/game#6501 */
+const PROFILS_DES_LEZARDS: ProfilsDeCompagnie = {
+  'bande-de-la-cite': profil({ chasser: 1 }, [...creatures(6, 'saurus'), ...creatures(6, 'skinks')]),
+  'chasseurs-d-elite': profil({ chasser: 1 }, creatures(6, 'cameleons')),
+  'cohorte-de-la-cite': profil({ chasser: 1 }, creatures(12, 'saurus')),
+  'armee-de-la-cite': profil({ conquerir: 1, chasser: 0.5 }, [...creatures(12, 'saurus'), ...creatures(12, 'skinks')]),
+};
+
+/** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
+ *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; la maisonnée du négociant, le négociant, ses deux gardes
+ *  du corps et son guide (Lustria 18 l.19), le négociant à 40 couronnes d'or de plus, la plus haute Value d'une prise
+ *  (Lustria 85 l.7, l.17) ; la maisonnée du sterk, le sterk et ses fidèles (Lustria 18 l.11), quatre jakkers, la taille
+ *  des autres compagnies qui gardent une place de Skeggi ; la compagnie de quatre Défricheurs (Lustria 82 l.386). La
+ *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), les deux maisonnées
+ *  défendent, celle du sterk à la tour d'Eriksson où se paie la chasse au butin, les Défricheurs explorent d'abord les
+ *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390).
+ *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210 */
+const PROFILS: ProfilsDeCompagnie = {
+  'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
+  'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
+  'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
+  'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
+  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, recrues(4, 'defricheur')),
+  ...PROFILS_DES_LEZARDS,
+};
+
+/** La levée des navires de chaque semaine (Lustria 04 l.7) : une compagnie de chacune des deux factions de Défricheurs
+ *  à un lieu de sa faction (`lieuDeLaFaction`), la Playa où pose le pied chaque arrivant (Lustria 21 l.59) ou une place
+ *  qu'elle tient, au plafond de deux compagnies pour chacune, atteint dès le départ (une de chaque
+ *  au Cast Away, les autres à la Playa) ; la maisonnée du négociant relevée à son lieu, au plafond d'une compagnie, la
+ *  bande du sterk au plafond de deux, la bande
+ *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19). Valeur d'adaptation MyEdO/game#7011,
+ *  MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210 */
+const LEVEES: NonNullable<ReglageDuTour['levees']> = {
+  'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
+  'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
+  'maisonnee-du-negociant': { profil: 'maisonnee-du-negociant', label: 'Maisonnée du négociant', rythme: { semaines: 1 }, plafond: 1 },
+  'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+};
+
+/** La réponse de la cité-temple à chaque poursuite du pillage (Lustria 85 l.27-51) : la bande pour l'or et les gemmes,
+ *  l'élite pour l'obsinite, la cohorte pour l'œuf, l'armée pour la stèle et la plaque. Valeur d'adaptation
+ *  MyEdO/game#6501 */
+const REPONSES: NonNullable<ReglageDuTour['reponses']> = {
+  'fuir-la-patrouille': { profil: 'bande-de-la-cite', label: 'Bande de la cité-temple' },
+  'semer-les-cameleons': { profil: 'chasseurs-d-elite', label: 'Chasseurs caméléons' },
+  'distancer-la-cohorte': { profil: 'cohorte-de-la-cite', label: 'Cohorte de la cité-temple' },
+  'defendre-la-colonie': { profil: 'armee-de-la-cite', label: 'Armée de la cité-temple' },
+  'proteger-la-plaque': { profil: 'armee-de-la-cite', label: 'Armée de la cité-temple' },
+};
+
+/** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`) et les réponses aux
+ *  griefs (`REPONSES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
+ *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
+ *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, rencontres: 'resumees', oubli: 99 };
+
+/** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
+ *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
+ *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, avec le voyage par
+ *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), chaque Étape d'une durée de marche (`voyage-etapes-duree`,
+ *  MyEdO/game#7014) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+export const contenu: ContenuDUnJeu = {
+  id: 'lustrie-skeggi',
+  formatDuContenu: null,
+  successionDuPatron: null,
+  offreLesPretires: true,
+  tientUneReserve: true,
+  richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
+  profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
+  composition: { regles: { 'voyage-etapes': true, 'voyage-etapes-duree': true }, coeur: '5e' },
+  tailleDuGroupe: 1,
+  campagnes: [paquet],
+  scenarios: [],
+  dossiers: [],
+};
+
+/** La partie de Skeggi et Pahuax. */
+export const partie = partieDeCampagne(paquet, contenu);

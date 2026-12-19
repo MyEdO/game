@@ -10,7 +10,7 @@
 .vue-cotiere button {
   position:absolute; left:var(--abscisse); top:var(--ordonnee); transform:translate(-50%, -50%);
   display:flex; align-items:center; justify-content:center; border:none; margin:0; padding:0;
-  background:none; cursor:pointer; font:600 clamp(12px, 2cqw, 18px)/1.07 "Spectral",serif; color:inherit;
+  background:none; font:600 clamp(12px, 2cqw, 18px)/1.07 "Spectral",serif; color:inherit;
 }
 .vue-cotiere button:focus-visible { outline:2px solid var(--ivoire); outline-offset:2px; z-index:2; }
 .vue-cotiere button:hover { z-index:1; }

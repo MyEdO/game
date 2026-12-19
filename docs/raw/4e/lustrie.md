@@ -31,6 +31,7 @@
 - [Colonie : Fortifications, Ports, Monuments, Venues, Capitols](#colonie--fortifications-ports-monuments-venues-capitols)
 - [Événements lustriens (Lustrian Events)](#événements-lustriens-lustrian-events)
 - [Activités lustriennes (New Endeavours)](#activités-lustriennes-new-endeavours)
+- [Skeggi et ses abords : cadre de campagne](#skeggi-et-ses-abords--cadre-de-campagne)
 
 ---
 
@@ -1155,3 +1156,53 @@ Table recopiée verbatim (VO) :
 Défauts au Source : le jet vaut « 1d100 + the number of gold crowns invested » (Lustria 88 l.78), jusqu'à 120 avec un investissement de 20 GC (Lustria 88 l.76), mais la table s'arrête à `96-100` (Lustria 88 l.87) : les résultats 101-120 n'ont pas de ligne.
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustrieactivites-lustriennes-new-endeavours)
+
+---
+
+## Skeggi et ses abords : cadre de campagne
+
+**Source :** Lustria 04 l.7 ; Lustria 17 l.61 ; Lustria 18 l.11-19 ; Lustria 20 l.9 ; Lustria 21 l.9, l.59 ; Lustria 22 l.13 ; Lustria 42 l.11
+
+Cadre de campagne, sans mécanique : les lieux, les puissances et les arrivées que le paquet de Skeggi et Pahuax met en jeu. Les distances, effectifs et rythmes que le livre ne chiffre pas sont des valeurs d'adaptation du paquet, tracées à leur ticket.
+
+Des navires traversent l'océan chaque semaine (Lustria 04 l.7) :
+
+> « Each week ships carrying adventurers and colonists cross the ocean. » — Lustria 04 l.7
+
+La Playa est le premier lieu où pose le pied chaque arrivant (Lustria 21 l.59) :
+
+> « The Playa is the first place every arrival sets foot. » — Lustria 21 l.59
+
+Le port est dominé par un stockade qui s'avance dans la baie (Lustria 21 l.9) :
+
+> « The ramshackle harbour is dominated by a stockade that extends hundreds of yards into the bay — and dozens of yards into the air, where it contains a whole district of its own as buildings sway high above the sea. » — Lustria 21 l.9
+
+La Dodvakt, marine de Skeggi (Lustria 17 l.61), est l'une des trois Vakts au-dessus des jakkers (Lustria 18 l.13) :
+
+> « A makeshift navy was developed to guard from seaborne attacks. To this day, this collection of marauders call themselves the *Dodvakt* — the Deathkeepers. » — Lustria 17 l.61
+
+> « Above these groupings are three *Vakts,* or 'Guards': the Dodvakt, the Veslvakt, and the Jarlvakt. » — Lustria 18 l.13
+
+Les jakkers comptent de six à deux douzaines de membres, sous un sterk (Lustria 18 l.11) :
+
+> « These groups usually consist of six to two dozen individuals, also called jakkers. They will be ruled by a *sterk*, or strongman, and his most loyal bondsmen. » — Lustria 18 l.11
+
+Les « handlers » regroupent marchands, intermédiaires, guides et gardes du corps (Lustria 18 l.19) :
+
+> « The latter term encompasses the merchants and middlemen who deal with all the visitors, goods-carriers, and explorers, as well as the jungle guides and bodyguards they hire to those arrivals. » — Lustria 18 l.19
+
+Sur les quais, la violence trouble rarement les affaires (Lustria 20 l.9) :
+
+> « And since most ships just want to make a sale and leave, the docks are the least anarchic place in Skeggi. The area still sees plenty of violence and murder, but rarely in such a way as to disrupt business. » — Lustria 20 l.9
+
+À un jour de marche à l'ouest, le lac et son port de fortune, surveillé par le Cast Away (Lustria 22 l.13) :
+
+> « About a day's march west of Skeggi, the jungle turns into a swamp that becomes a vast lake. Explorers often turn here to explore the continent by boat. » — Lustria 22 l.13
+
+> « This makeshift harbour is overseen by a tavern and hotel called The Cast Away. » — Lustria 22 l.13
+
+Pahuax, la Cité de Cendre, que les Skinks caméléons explorent pour Hexoatl (Lustria 42 l.11) :
+
+> « Chameleon Skinks explore the City of Ash, recovering treasures and sending them to Hexoatl. » — Lustria 42 l.11
+
+**Implémente :** [État calculé](../implemente.generated.md#4elustrieskeggi-et-ses-abords-cadre-de-campagne)

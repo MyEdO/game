@@ -33,7 +33,6 @@ import {
   consommableDe,
   isConsumable,
   attackTestOf,
-  catalogueDu,
   combatBaseValue,
   hasWeaponGroupSkill,
   forceDuPorteur,
@@ -44,6 +43,7 @@ import {
   effectiveTalents,
   type ArmourPoints,
   type Availability,
+  type Catalogue,
   type Combatant,
   type GabaritDObjet,
   type ItemInstance,
@@ -64,7 +64,7 @@ const piecesRevetues = (pieces: readonly GabaritDObjet[]): GabaritDObjet[] =>
   pieces.map((p) => ({ ...p, equipped: true }));
 
 /** Les DR qu'un lanceur de Magie des Arcanes perdrait à ses Tests d'Incantation s'il portait les pièces `pieces` à la
- *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 */
+ *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 ; CRB 070 l.143 */
 export function drPerdusSousLesPieces(c: Combatant, pieces: readonly GabaritDObjet[]): number {
   if (!effectiveTalents(c).some((t) => castingKindOf(t.talentId) === 'arcane')) return 0;
   return armourCastDRPenalty(c, piecesRevetues(pieces));
@@ -104,11 +104,11 @@ export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id
 /** Ce que le catalogue dit d'un objet : libellé, catégorie, Groupe, Encombrement, et pour une arme ses Dégâts, ses
  *  mains, son allonge ou sa portée et si c'est un Bouclier (LDB 62 l.33-35), pour une armure ses PA et les zones qu'elle
  *  couvre, et ses qualités. Son prix se lit au marchand (`prixDAchat`). */
-export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; desc?: string; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
+export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
 export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   const t = findTrappingById(id);
   return {
-    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0), desc: t?.desc,
+    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0),
     ...(t?.damage ? { degats: damageString(t.damage) } : {}),
     ...(t?.hands ? { mains: Number(t.hands) } : {}), ...(t?.reach ? { allonge: String(t.reach) } : {}), ...(typeof t?.range === 'number' ? { portee: t.range } : {}),
     ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),
@@ -116,25 +116,25 @@ export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   };
 }
 
-/** Une qualité d'objet telle que le livre la dit (`qualities.json`) : son nom, Indice compris, son texte verbatim,
- *  et si c'est un Défaut. */
-export interface Qualite { nom: string; texte: string; defaut: boolean }
+/** Une qualité d'objet telle que le livre la dit (`qualities.json`) : son id, son nom, Indice compris, et si c'est un
+ *  Défaut. */
+export interface Qualite { id: string; nom: string; defaut: boolean }
 export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qualite[] =>
   qs.map((q) => {
     const d = findQualityById(q.id);
     const nom = refLabel('qualities', { id: q.id });
-    return { nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, texte: d?.desc ?? '', defaut: d?.polarite === 'defaut' };
+    return { id: q.id, nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, defaut: d?.polarite === 'defaut' };
   });
 
 /** `maitrise` : une Spécialisation couvre le Groupe de l'arme sans lui faire perdre de qualité ni peser sur le DR
  *  (`hasWeaponGroupSkill`). LDB 62 l.139 ; LDB 62 l.180-192 */
 export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: boolean; degats: number; rangDAllonge: number | null }
-/** L'arme `id` du catalogue entre les mains de `c` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
+/** L'arme `id` du catalogue entre les mains de `c`, sous le catalogue de la partie `cat` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
  *  couvre le Groupe de l'arme, ses Dégâts au Bonus de Force du porteur, le rang de son allonge. LDB 09 l.44 */
-export function maniement(c: Combatant, id: string): Maniement {
+export function maniement(c: Combatant, id: string, cat: Catalogue): Maniement {
   const arme = profilDArmeDuGabarit(gabaritDObjet(id)!);
   const genre = arme.type === 'distance' ? 'distance' : 'melee';
-  const ctx = { cat: catalogueDu({}) };
+  const ctx = { cat };
   const designe = attackTestOf(c, arme, genre, ctx);
   return {
     attaque: combatBaseValue(c, genre, arme, ctx), designe, test: testSkillLabel(designe), maitrise: hasWeaponGroupSkill(c, arme, genre, ctx.cat),

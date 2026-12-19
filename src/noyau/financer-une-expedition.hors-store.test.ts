@@ -6,9 +6,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { colon, colonieDeBanc, FINANCEMENT, SIEGE, TABLE } from './colonie-lustrienne.testkit';
-import { clore, poseSansEffet, pratiquer } from './interlude.testkit';
+import { clore, pratiquer } from './interlude.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, poseSansEffet } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';

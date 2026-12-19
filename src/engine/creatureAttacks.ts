@@ -163,12 +163,14 @@ export function souffleDuType(
 }
 
 /** La manœuvre que l'instance tire d'un octroi : composée avec son Type quand le Trait prend un Type de
- *  Souffle pour argument, et avec les Traits que l'instance confère. LDB 85 l.322 ; ZI 03 l.75, l.77 */
+ *  Souffle pour argument, avec la Portée en mètres que l'instance porte entre parenthèses, et avec les Traits que
+ *  l'instance confère. LDB 85 l.322 ; LDB 85 l.213 ; ZI 03 l.75, l.77 */
 function manoeuvreDeLInstance(id: string, inst: TraitInstance, trait: TraitData, cat: Catalogue): ManoeuvreComposee | undefined {
   const def = entreeDe('maneuvers', id, cat);
   if (!def) return undefined;
   const typee = trait.specsSource === 'breathTypes' ? souffleDuType(def, inst.arg, inst.difficulte, cat) : def;
-  return inst.confere?.length ? { ...typee, confere: inst.confere } : typee;
+  const portee = trait.range && inst.range != null ? { ...typee, range: { plus: inst.range } } : typee;
+  return inst.confere?.length ? { ...portee, confere: inst.confere } : portee;
 }
 
 /** Attaques naturelles d'une créature à partir de ses traits : chaque trait d'attaque OCTROIE sa/ses

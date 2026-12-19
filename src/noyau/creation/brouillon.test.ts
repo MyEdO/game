@@ -45,6 +45,7 @@ import {
   withRandomTalentSpec,
   withSpeciesTalentChoice,
   withCareerTalent,
+  careerTalentOptions,
 } from './brouillon';
 import { CHAR_KEYS } from '../../engine/types';
 import { avecLesFaces, avecLesJets } from './remplir.testkit';
@@ -176,7 +177,7 @@ describe('une voie : le héros créé est celui que l\'écran montre (#1897)', (
     expect(ecran).toEqual(['doue-en-calcul', 'doigts-de-fee', 'sixieme-sens']);
     const talents = (h: { talents: { talentId: string; times: number }[] }) => h.talents.map((t) => `${t.talentId}x${t.times}`);
     const viaBuild = talents(buildHero(d, idsDeTest, undefined, cat));
-    const viaChoix = talents(createHero({ idNeuf: idsDeTest,
+    const viaChoix = talents(createHero({ idNeuf: idsDeTest, choixSeuls: true,
       speciesId: d.speciesId, careerId: d.careerId, label: 'x', seed: d.seed, careerTalent: d.careerTalent,
       speciesTalentChoices: d.speciesTalentChoices, randomSpecPicks: d.randomSpecPicks, talentRerolls: d.talentRerolls,
     }, cat));
@@ -202,6 +203,17 @@ describe('relance d\'un Talent tiré doublon (LDB 05 l.484)', () => {
   it('un doublon au Maxi est signalé `auMaxi` (LDB 10 l.18) ; sous le Maxi, non', () => {
     expect(speciesTalentRandomDrawn(withSpeciesTalentChoice(tire(5), adresseDeCreation.especeTalent(0), { id: 'perspicace' }), cat)[1]).toMatchObject({ ref: { id: 'perspicace' }, doublon: true, auMaxi: true });
     expect(speciesTalentRandomDrawn(tire(169), cat)[1]).toMatchObject({ ref: { id: 'doue-en-calcul' }, doublon: true, auMaxi: false });
+  });
+
+  it('une option « A ou B » non tranchée ne compte pas au Maxi du Talent de carrière : il est offert comme si l\'autre option était tranchée (LDB 05 l.484)', () => {
+    const d = rollDraftTalents(withCareer(withSpecies(newDraft(1, cat), 'humains-reiklander'), 'erudit'));
+    const entree = speciesTalentChoiceEntries(d, cat)[0];
+    const [tiree, autre] = ['perspicace', 'affable'];
+    expect([entree.options, careerTalentOptions(d, cat).some((o) => o.ref.id === tiree)], 'témoin : Perspicace, option de l\'entrée, est un Talent de carrière').toEqual([[{ id: autre }, { id: tiree }], true]);
+    expect(createHero({ idNeuf: idsDeTest, speciesId: d.speciesId, careerId: d.careerId, careerTalent: { id: 'lire-ecrire' }, label: 'x', seed: d.seed }, cat).talents.map((t) => t.talentId).filter((id) => id === tiree || id === autre), 'témoin : sans choix, la graine tire Perspicace (`createHero`)').toEqual([tiree]);
+    const maxi = (x: CreatorDraft) => careerTalentOptions(x, cat).find((o) => o.ref.id === tiree)!.maxed;
+    expect(maxi(withSpeciesTalentChoice(d, entree.adresse, { id: tiree })), 'témoin : tranchée, Perspicace est au Maxi').toBe(true);
+    expect(maxi(d)).toBe(maxi(withSpeciesTalentChoice(d, entree.adresse, { id: autre })));
   });
 
   it('changer d\'option « A ou B » remet à zéro relances et spécialisations des tirages de CETTE entrée ; changer d\'espèce, de toutes', () => {

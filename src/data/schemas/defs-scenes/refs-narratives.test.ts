@@ -14,6 +14,7 @@ const narratif = () => ({
   documents: [{ id: 'doc' }],
   objets: [],
   etats: [] as { id: string; forme: { kind: 'heros' | 'enum'; valeurs?: { id: string }[] } }[],
+  ambitions: [],
 });
 
 const scene = () => ({
@@ -114,6 +115,13 @@ describe('fautes — la FK de la porte lit le MÊME visiteur', () => {
     (p.narratif.indices[0].stades[0] as Record<string, unknown>).documentId = '';
     effet(p, 0).documentId = '';
     expect(fautesDeSites(sitesDuProjet(p), narratif()).map((f) => f.chemin.join('.'))).toEqual(['scenes.0.triggers.0.flow.etapes.0.effet.documentId']);
+  });
+
+  it('l’Ambition d’une compagnie de départ : site à son chemin, inconnue nommée, renommée avec son entrée (MyEdO/game#7020)', () => {
+    const p = { ...projet(), worldMap: { ...carte(), places: [{ id: 'cap', compagnies: [{ label: 'Défricheurs', ambitionId: 'huatl' }] }] } };
+    expect(sitesDuProjet(p).map((x) => `${x.chemin.join('.')}:${x.cle}=${x.id}`)).toContain('worldMap.places.0.compagnies.0:ambitionId=huatl');
+    expect(refsNarrativesPendantes(p, narratif()).map((f) => f.message).filter((m) => m.includes('« huatl »')).length).toBe(1);
+    expect(renommeRef(p, { registre: 'ambitions', id: 'huatl' }, 'huatl-2', []).worldMap.places[0].compagnies[0].ambitionId).toBe('huatl-2');
   });
 
   it('stade inconnu de son indice', () => {

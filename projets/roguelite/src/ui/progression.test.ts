@@ -1,5 +1,5 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import * as J from '../jeu';
 import {
   articleDuCatalogue,
@@ -9,7 +9,6 @@ import {
   libelleDeCarac,
   maniement,
   progression,
-  poserLesReglesDuRoguelite,
   suivreLePlan,
   toBrass,
 } from '../noyau';
@@ -22,14 +21,13 @@ import { alchimiste4eAvecMetiers, heros4e, recrue5e } from '../jeu/recrue5e.test
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { cibleDuTest } from '../../../../src/engine/tests';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
+import { duProfil } from '../jeu/groupe.testkit';
 
-beforeAll(() => poserLesReglesDuRoguelite());
-
-/** Une partie à la salle d'armes au palier 1, le Soldat du roster riche de PX. */
-function salle(graine = 3) {
-  const e = J.nouvellePartie(graine);
+/** Une partie à la salle d'armes au palier 1, sous le cœur `coeur` (absent : celui du jeu), le Soldat du roster riche de PX. */
+function salle(graine = 3, coeur?: J.Coeur) {
+  const e = J.nouvellePartie(graine, coeur);
   poserLeNiveau(e, 'salle', 1);
-  const h = e.roster.find((x) => x.c.career === 'soldat')!;
+  const h = e.roster.find(duProfil(e, 'soldat'))!;
   h.c.xp = 900;
   return { e, h };
 }
@@ -68,34 +66,34 @@ describe('un seul écran de progression', () => {
   it('l’aperçu du pas de CC dit le Test d’attaque de l’arme tenue et l’écart de ses chances, tels que le noyau les joue', () => {
     const { e, h } = salle();
     const arme = J.panoplie(h).main!.id!;
-    const avant = maniement(h.c, arme);
+    const avant = maniement(h.c, arme, e.etat.catalogue);
     const { texte } = apercuDuPas(rendre(progressionDuHeros(e, h)), 'capacite-de-combat');
     expect(J.acheterUnPas(e, h.c.id, { genre: 'carac', id: 'capacite-de-combat' }).refus).toBeNull();
-    const apres = maniement(e.heros(h.c.id)!.c, arme).attaque;
-    const ecart = Math.round(100 * (probabiliteDeReussite(cibleDuTest(apres)) - probabiliteDeReussite(cibleDuTest(avant.attaque))));
+    const apres = maniement(e.heros(h.c.id)!.c, arme, e.etat.catalogue).attaque;
+    const ecart = Math.round(100 * (probabiliteDeReussite(cibleDuTest(apres), undefined, e.etat.catalogue) - probabiliteDeReussite(cibleDuTest(avant.attaque), undefined, e.etat.catalogue)));
     expect(ecart).toBeGreaterThan(0);
     expect(texte.split('\n')).toContain(`${articleDuCatalogue(arme).label} · ${avant.test} de ${avant.attaque} à ${apres} : +${ecart} % de chances de toucher`);
   });
 
   it('l’aperçu d’un Talent dit l’écart de chances du Test qu’il change, tel que le noyau le joue (Imperturbable, Calme)', () => {
     const { e, h } = salle4e('joueur-d-epee', 1, 900);
-    const i = J.offresDeCarriere(h).talents.findIndex((t) => t.ref.id === 'imperturbable');
+    const i = J.offresDeCarriere(e, h).talents.findIndex((t) => t.ref.id === 'imperturbable');
     expect(i).toBeGreaterThanOrEqual(0);
     const bouton = rendre(progressionDuHeros(e, h)).match(new RegExp(`<button[^>]*data-a="talent"[^>]*data-i="${i}"[^>]*>`))![0];
     const calme = { skill: { id: 'calme' } };
     const avant = testValue(h.c, calme);
     expect(J.acheter(e, h.c.id, { genre: 'talent', ref: { id: 'imperturbable' } })).toBeNull();
     const apres = testValue(e.heros(h.c.id)!.c, calme);
-    const ecart = Math.round(100 * (probabiliteDeReussite(cibleDuTest(apres)) - probabiliteDeReussite(cibleDuTest(avant))));
+    const ecart = Math.round(100 * (probabiliteDeReussite(cibleDuTest(apres), undefined, e.etat.catalogue) - probabiliteDeReussite(cibleDuTest(avant), undefined, e.etat.catalogue)));
     expect(ecart).toBeGreaterThan(0);
     expect(apercuDe(bouton).texte.split('\n')).toContain(`Calme de ${avant} à ${apres} : +${ecart} % de chances`);
   });
 
-  it('un Talent qui ne change aucune valeur de combat n’a pas d’aperçu sur sa plaque (Tireur de précision sans arme à distance)', () => {
+  it('sous la 4e, un Talent qui ne change aucune valeur de combat n’a pas d’aperçu sur sa plaque (Tireur de précision sans arme à distance)', () => {
     /** La plaque du Tireur de précision d'un Soldat qui ne l'a pas pris, à la première graine qui en tire un. */
     const plaque = (graine: number): { e: J.PartieDuRoguelite; h: J.Heros; bouton: string } => {
-      const { e, h } = salle(graine);
-      const i = J.offresDeCarriere(h).talents.findIndex((t) => t.ref.id === 'tireur-de-precision');
+      const { e, h } = salle(graine, '4e');
+      const i = J.offresDeCarriere(e, h).talents.findIndex((t) => t.ref.id === 'tireur-de-precision');
       const bouton = rendre(progressionDuHeros(e, h)).match(new RegExp(`<button[^>]*data-a="talent"[^>]*data-i="${i}"[^>]*>`))?.[0];
       if (bouton) return { e, h, bouton };
       expect(graine, 'une graine sous 40 tire un Soldat sans le Talent').toBeLessThan(40);
@@ -110,7 +108,7 @@ describe('un seul écran de progression', () => {
     const { e, h } = salle4e('alchimiste', 2, 900);
     h.c.careerLevel = 2;
     h.c.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 });
-    const offres = J.offresDeCarriere(h).talents;
+    const offres = J.offresDeCarriere(e, h).talents;
     const i = offres.findIndex((t) => t.ref.id === 'magie-des-arcanes' && t.ref.spec === 'metal');
     const talent = offres[i];
     if (!talent?.refus) throw new Error('Le noyau doit offrir Métal avec un refus.');
@@ -128,7 +126,7 @@ describe('un seul écran de progression', () => {
 
   it('4e : le bouton du pas et les étapes du plan disent le gain réel du pas, au prix de `pasDe`', () => {
     const { e, h } = salle4e('soldat', 1, 900);
-    const cible = J.offresDeCarriere(h).caracs[0].id;
+    const cible = J.offresDeCarriere(e, h).caracs[0].id;
     const K = { genre: 'carac', id: cible } as const;
     const membre = () => e.heros(h.c.id)!;
     const augs = () => membre().c.charAdvances?.[cible] ?? 0;
@@ -180,7 +178,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
   it('4e : Caractéristiques de carrière, huit Compétences et un Talent, à 5 × niveau points (LDB 07 l.124-131)', () => {
     const { e, h } = salle4e('soldat', 1, 900);
     const html = rendre(progressionDuHeros(e, h));
-    const n = J.offresDeCarriere(h).caracs.length;
+    const n = J.offresDeCarriere(e, h).caracs.length;
     expect(html).toMatch(new RegExp(`: \\+5 chacune</span><span class="cpt chiffres">\\d+ / ${n}</span>`));
     expect(html).toMatch(/>8 Compétences à \+5<\/span><span class="cpt chiffres">\d+ \/ 8<\/span>/);
     expect(html).toContain('<span>Un Talent de ce niveau</span>');
@@ -200,7 +198,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
   it('5e : les cases cochées au niveau sur leur seuil, les points de chaque valeur, un pas de +5 (CRB 048 l.45)', () => {
     const { e, h } = recrue5e(5000);
     const html = rendre(progressionDuHeros(e, h));
-    expect(html).toContain(`<span>Cases de carrière cochées à ce niveau</span><span class="cpt chiffres">${casesDuNiveau(h.c, 'soldat', 1)} / 10</span>`);
+    expect(html).toContain(`<span>Cases de carrière cochées à ce niveau</span><span class="cpt chiffres">${casesDuNiveau(h.c, h.c.career!, 1)} / 10</span>`);
     expect(html).toContain(`<span class="points chiffres">+${h.c.charAdvances?.['capacite-de-combat'] ?? 0}</span>`);
     const pas = J.pasDe(h, { genre: 'carac', id: 'capacite-de-combat' })!;
     expect(pas).toMatchObject({ fois: 1, points: 5 });

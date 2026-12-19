@@ -3,7 +3,7 @@
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { Element, Plan } from '../../src/hote/elements';
 import { arrivee } from './arrivee';
-import { CADRES, cadreA, ecran, place } from './ecran';
+import { CADRES, cadreA, ecran, fenetreAuRole, place } from './ecran';
 import { gesteDuBouton, carteDeLEntite, dansLaCarte, dessinerLesElements, type DessinsDeLHote } from './elements';
 import { esc, plaque } from './kit';
 import { nom, rubrique, sousTitre } from './textes';
@@ -159,10 +159,10 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
     const sujet = course ? titre || 'Poursuite' : incident?.id === 'voyage/peril' ? 'Péril sur le fleuve' : disposition === 'conseil' ? 'Conseil de bord' : titre;
     const choix = jets.length ? `<div class="fiches-route">${cartes.join('')}</div>` : reglages + gestes;
     const fin = zone('route.cadence', trajet) + suite;
-    const jet = jets.length ? `<div class="jet-route" ${place(CADRES.fenetre)}>${fenetreDeCombat({
+    const jet = jets.length ? fenetreAuRole(fenetreDeCombat({
       'fenetre.titre': z['fenetre.etape'], 'fenetre.corps': jets,
       'fenetre.reglages': z['fenetre.reglages'], 'fenetre.gestes': z['fenetre.gestes'],
-    }, d)}</div>` : '';
+    }, d), 'jet-route') : '';
     cadres += entetes + cadreA(CADRES.carton, avis + (jet ? '' : etape) + details + choix + postes + bord + fin, { ruban: esc(sujet), classe: 'incident-route' }) + (jet || progression);
   } else if (enBande && courant) {
     const { h, jet, actions } = courant;
@@ -182,7 +182,7 @@ export function routeDeVoyage(z: ZonesDuTrajet, d: DessinsDeLHote, disposition: 
       + `<div class="conduite-etape" ${place([356, 396, 500, 48])}>${avis}${details}${suite}${distance}</div>`
       + progression
       + `<div class="bande-etape participants-etape" ${place([16, 136, 288, 354])}>${cartes.join('')}</div>`
-      + `<div class="jet-route" ${place(CADRES.fenetre)}>${panneau}</div>`;
+      + fenetreAuRole(panneau, 'jet-route');
   } else {
     cadres += entetes
       + cadreA(CADRES['colonne-droite-basse'], avis + etape + details + reglages + gestes + zone('route.cadence', trajet) + suite, { fond: 'bois', ruban: esc(titre), classe: 'ordres-route' })

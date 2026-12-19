@@ -6,7 +6,19 @@ import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { lignesDuJournal, TETE_DU_ROUND_SUIVANT, zonesDeLEcran } from './ecran';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
-import { ACTIONS, dayIndex, formatJourImperial, ligneDeTexte, type Jeu, type LigneDuJournal } from '../noyau/index';
+import {
+  ACTIONS,
+  apercuDuPreview,
+  dayIndex,
+  formatJourImperial,
+  formatSpellDuration,
+  formatSpellRange,
+  formatSpellTarget,
+  ligneDeTexte,
+  type Jeu,
+  type LigneDuJournal,
+} from '../noyau/index';
+import { catalogueDu } from '../engine/catalogueDu';
 import { ev } from '../noyau/combatLog';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
@@ -14,6 +26,7 @@ import { choixPiegeLame, finishVictory } from '../noyau/combatFlow';
 import { bandRowOfStep, bandStep, choiceStep, monoStep } from '../noyau/rollSeam';
 import { flowStakeRef } from '../data';
 import { estUneCle, t } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
 import type { Bouton, Entite } from './elements';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
@@ -31,11 +44,14 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { fixtureText } from '../i18n/fixtureText';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { PROJECTILE_DE_ZONE, poserLesSorts, sortDeTest } from '../noyau/sortDeTest.testkit';
+import { materialiserLaBarre } from '../noyau/dispositionConsole';
 import { nomDe } from '../engine/nom';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { createHero } from '../engine/character';
-import { withBourseMoney } from '../engine/bourse';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { isRation } from '../engine/provisions';
 import { poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById, itemLabel } from '../engine/items';
@@ -45,7 +61,9 @@ import { ouvrirDialogue } from '../noyau/dialogue';
 import type { Dialogue } from '../noyau/monde/scene';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { craftCatalog, learnableTalents, orderCatalog } from '../engine/activities';
-import { formatMoney, fromBrass } from '../engine/money';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { coutDUnJour } from '../engine/trainDeVie';
+import { reglerLaPartie, retablirLaPartie } from '../noyau/reglesDeLaPartie.testkit';
 import type { Choix } from './elements';
 import { catalogueDeLaPartie } from './contenu';
 import { redigerLEntree } from './journal';
@@ -78,7 +96,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       ], jour);
       expect(lignes.map(({ id, ton, texte, detail }) => ({ id, ton, texte, detail }))).toEqual([
         { id: 'journal/3', ton: 'neutre', texte: 'Vous entrez.', detail: null },
-        { id: 'journal/4', ton: 'alerte', texte: 'Round 2', detail: null },
+        { id: 'journal/round/4', ton: 'alerte', texte: 'Round 2', detail: null },
         { id: 'journal/5', ton: 'neutre', texte: 'Coup porté.', detail: 'Tête, 4 Blessures\nSonné' },
         { id: 'journal/8', ton: 'echec', texte: 'Critique au bras.', detail: null },
         { id: 'journal/9', ton: 'reussite', texte: 'Hors de combat.', detail: null },
@@ -178,6 +196,27 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     expect(avant).toMatchObject({ resultat: null, modificateurs: expect.arrayContaining([expect.objectContaining(brouillard)]) });
     jouer().jetLancer('attaque');
     expect(jet()).toMatchObject({ cible: avant?.cible, resultat: expect.any(String), modificateurs: expect.arrayContaining([expect.objectContaining(brouillard)]) });
+  });
+});
+
+describe('la fenêtre de jet nomme les choses du catalogue par leur aperçu (MyEdO/game#7066)', () => {
+  it('le Test d’attaque porte l’aperçu de sa Compétence, et le modificateur d’une qualité celui de la qualité', () => {
+    const banc = ouvrirLeBanc();
+    const jouer = banc.getState;
+    banc.setState({ party: [heroDuDuel()] });
+    jouer().lancerLaScene(testScene());
+    jouer().lancerLeCombat('enc-mutants');
+    jouer().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const { H, E, patch } = auContact(jouer());
+    H.weapons = [{ label: 'Épée précise', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'precise' }] }];
+    banc.setState(patch);
+    jouer().cliquerLaCase(E.pos!, E.id, { confirm: true });
+    const ecran = zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
+    const jet = ecran['fenetre.corps'].find((e) => e.type === 'jet' && e.id === 'jet');
+    expect(jet?.type === 'jet' && jet.apercu).toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', nature: expect.any(String), texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
+    const precise = jet?.type === 'jet' ? jet.modificateurs.find((m) => m.libelle === 'Précise') : undefined;
+    expect(precise?.apercu).toMatchObject({ nom: 'Précise', texte: expect.any(String), pied: expect.stringMatching(/ p\.\d+$/) });
   });
 });
 
@@ -612,12 +651,23 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
 describe('l’interlude à l’écran (`Projection.interlude`, #4574)', () => {
   const corps = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, [])['fenetre.corps'];
 
-  it('la clôture annonce la perte des bourses tant que le groupe garde des pièces hors de la banque', () => {
+  it('sous la règle `argent-a-gaspiller`, la clôture annonce la perte des bourses tant que le groupe garde des pièces hors de la banque', () => {
     const { banc, id } = bancDeLInterlude();
+    reglerLaPartie('argent-a-gaspiller', true);
     const alerte = () => corps(banc.getState()).find((e) => e.id === 'repit/cloture');
     expect(alerte()).toMatchObject({ ton: 'alerte', texte: t('ecran.repit.cloture', { montant: formatMoney(fromBrass(2400)) }) });
     banc.actions.deposerALaBanque(id, 'planque', 2400);
     expect(alerte()).toBeUndefined();
+    retablirLaPartie('argent-a-gaspiller');
+  });
+
+  it('sans la règle `argent-a-gaspiller`, la clôture n’annonce aucune perte et la bourse ne paie que les jours de repos (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+    const { banc, id } = bancDeLInterlude();
+    const heros = () => banc.getState().party.find((h) => h.id === id)!;
+    const [avant, coutDuJour, jour] = [toBrass(bourseOf(heros())), coutDUnJour(heros(), banc.getState().catalogue), banc.getState().lastUpkeepDay];
+    expect(corps(banc.getState()).find((e) => e.id === 'repit/cloture')).toBeUndefined();
+    banc.actions.fenetreValider('interlude');
+    expect(toBrass(bourseOf(heros()))).toBe(avant - (banc.getState().lastUpkeepDay - jour) * coutDuJour);
   });
 
   /** Le héros de l'interlude à l'écran, chacun de ses choix par son libellé. */
@@ -695,5 +745,137 @@ describe('les sources de Désavantage dans l’écran de jet (CRB 024 l.50-54)',
     const zones = zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
     const jets = zones['fenetre.corps'].filter((e) => e.type === 'jet');
     expect(jets.flatMap((j) => j.modificateurs ?? [])).toEqual(expect.arrayContaining([expect.objectContaining({ type: 'puce', libelle: 'En surnombre', valeur: t('ecran.jet.desavantage') })]));
+  });
+});
+
+describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `combat.offres`, `combat.apercu`, #7160)', () => {
+  const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 9, offres: 99, cibles: 9, gestes: 9, entites: 9 }), fenetreADessiner(etat), null, null, []);
+  /** L'État dessiné que ce describe déclare. */
+  const DESSINE = { id: 'etat-dessine-de-fixture', type: 'etats', label: 'État dessiné de la fixture', desc: '', source: { book: 'livre-de-base', page: 1 }, icon: 'etat/sonne' } as const;
+  poserLeDataset('etats', (livre) => [...livre, DESSINE as never]);
+
+  it('le round et le tour se décomposent ; chaque rang de l’ordre porte ses États, chacun à son dessin s’il en a un', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    try {
+      partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
+      const b = partie.etat().battle!;
+      const cat = catalogueDu(partie.etat());
+      const blesse = structuredClone(b.combatants[1]);
+      poserLEtat(blesse, DESSINE.id, 1, cat);
+      const etat: Jeu = { ...partie.etat(), battle: { ...b, combatants: b.combatants.map((c) => (c.id === blesse.id ? blesse : c)) } };
+      const z = zones(etat);
+      expect(b.turn, 'témoin : un tour en cours').toBeGreaterThanOrEqual(0);
+      expect(z['combat.tour'].map((l) => l.tour), 'le round, le rang de l’actif et le nombre de tours').toEqual([{ round: b.round, tour: b.turn + 1, tours: b.order.length }]);
+      const rang = z['combat.ordre'].find((r) => r.id === `ordre/${blesse.id}`);
+      expect(rang?.type === 'entite' && rang.etats?.find((p) => p.id === `etat/${DESSINE.id}`), 'l’État posé, à son dessin').toMatchObject({ icone: DESSINE.icon });
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('chaque offre porte la place de la surface de son action : son onglet, ou la fin du tour', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    try {
+      partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
+      const offres = zones(partie.etat())['combat.offres'];
+      const portes = offres.flatMap((c) => (c.id.startsWith('offre/') ? [[c.id.slice('offre/'.length), c.place]] : c.valeurs.map((v) => [v.id, v.place])));
+      expect(portes.length, 'témoin : la barre de l’actif est ouverte').toBeGreaterThan(1);
+      const surface = (id: string) => ACTIONS.find((a) => a.id === id)!.surface;
+      const ONGLETS: readonly string[] = ['action', 'situation', 'gestes'];
+      expect(portes.filter(([id]) => ONGLETS.includes(surface(id!)!)).map(([id, place]) => [id, place]), 'une place, celle de sa surface')
+        .toEqual(portes.filter(([id]) => ONGLETS.includes(surface(id!)!)).map(([id]) => [id, surface(id!)]));
+      expect(portes.find(([id]) => id === 'fin-de-tour'), 'la fin du tour, à sa place').toEqual(['fin-de-tour', 'fin']);
+      expect(portes.filter(([, place]) => place === undefined), 'chaque offre a sa place').toEqual([]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('au tour d’un combattant que le siège ne pilote pas, les offres ne portent au plus que la fin du tour, fermée', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    try {
+      partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
+      const b = partie.etat().battle!;
+      const adverses = b.order.flatMap((id, turn) => (b.combatants.find((c) => c.id === id)?.kind === 'heros' ? [] : [turn]));
+      expect(adverses.length, 'témoin : des adversaires à l’ordre').toBeGreaterThan(0);
+      for (const turn of adverses) {
+        const etat: Jeu = { ...partie.etat(), battle: { ...b, turn } };
+        const offres = zones(etat)['combat.offres'];
+        expect(offres.flatMap((c) => c.valeurs.map((v) => [v.id, v.refus !== null])), `au tour ${turn}`).toEqual(offres.length ? [['fin-de-tour', true]] : []);
+      }
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('l’aperçu d’une cible s’ouvre sur le jet d’attaque qu’il prépare, avant le dé', () => {
+    const banc = ouvrirLeBanc();
+    const jouer = banc.getState;
+    banc.setState({ party: [heroDuDuel()] });
+    jouer().lancerLaScene(testScene());
+    jouer().lancerLeCombat('enc-mutants');
+    jouer().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const { E, patch } = auContact(jouer());
+    banc.setState(patch);
+    jouer().cliquerLaCase(E.pos!, E.id);
+    const attaque = apercuDuPreview(jouer)!;
+    expect(attaque, 'témoin : un aperçu d’attaque').toBeDefined();
+    const [ligne] = zones(jouer())['combat.apercu'];
+    expect(ligne.page?.elements, 'les Blessures de la cible, l’arme, son jet : le nombre à atteindre et ses modificateurs, aucun dé ; puis ses Dégâts').toEqual([
+      expect.objectContaining({ type: 'jauge', id: 'blessures', courant: E.wounds.current, max: E.wounds.max }),
+      expect.objectContaining({ type: 'ligne', id: 'arme', texte: attaque.weapon.label }),
+      expect.objectContaining({
+      type: 'jet', cible: t('ecran.jet.cible', { cible: attaque.target }), resultat: null,
+      modificateurs: expect.arrayContaining(attaque.mods.map((m) => expect.objectContaining({ libelle: m.label }))),
+    }), expect.objectContaining({ type: 'puce', id: 'degats', libelle: t('ecran.degats'), valeur: avecSigne(attaque.dmg) })]);
+    const jet = ligne.page?.elements.find((e) => e.type === 'jet');
+    expect(jet?.type === 'jet' && jet.apercu, 'son Test renvoie à ce qu’il teste').toMatchObject({ nom: jet?.type === 'jet' ? jet.libelle : '', texte: expect.any(String) });
+  });
+});
+
+describe('la fiche d’un sort au survol de sa case (`combat.rapides`, `Bouton.detail`, #7160)', () => {
+  const SANS_NI = sortDeTest('sans-ni', { label: 'Sort sans Niveau', cn: undefined });
+  poserLesSorts(PROJECTILE_DE_ZONE, SANS_NI);
+  const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, null, []);
+
+  it('son nom, puis la part du tour qu’il prend et chaque fait que sa donnée porte, un fait absent tu ; sa page en porte les mêmes', () => {
+    const banc = ouvrirLeBanc();
+    const jouer = banc.getState;
+    banc.setState({ party: [materialiserLaBarre({ ...heroDuDuel(), spells: [PROJECTILE_DE_ZONE.id, SANS_NI.id] }, () => undefined)] });
+    jouer().lancerLaScene(testScene());
+    jouer().lancerLeCombat('enc-mutants');
+    jouer().fenetreValider('debutDuRound');
+    banc.abandonner();
+    banc.setState(auContact(jouer()).patch);
+    const cases = zones(jouer())['combat.rapides'].filter((b): b is Bouton => b.type === 'bouton');
+    const fait = (cle: Parameters<typeof t>[0], valeur: string) => `${t(cle)} : ${valeur}`;
+    const cout = fait('codex.fiche.cout2', t('ecran.economie.action'));
+    expect(cases.map((b) => b.detail), 'chaque case, au détail de son sort').toEqual([
+      ['Projectile de zone', cout, fait('codex.fiche.niveauDIncantation', '4'), fait('codex.fiche.portee', formatSpellRange(PROJECTILE_DE_ZONE.range!)),
+        fait('codex.fiche.cible', formatSpellTarget(PROJECTILE_DE_ZONE.target!)), fait('codex.fiche.duree', formatSpellDuration(PROJECTILE_DE_ZONE.duration!))].join('\n'),
+      ['Sort sans Niveau', cout, fait('codex.fiche.duree', formatSpellDuration(SANS_NI.duration!))].join('\n'),
+    ]);
+    expect(cases.map((b) => [b.page?.nom, ...(b.page?.elements ?? []).flatMap((e) => (e.type === 'puce' ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n')), 'sa page, les mêmes faits')
+      .toEqual(cases.map((b) => b.detail));
+  });
+});
+
+describe('les lignes du journal sur deux combats d’une partie (`journal.lignes`, #7160)', () => {
+  it('chaque ligne a son id, le début d’un round à son rang sous `journal/round/`, sans collision d’un combat à l’autre', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    try {
+      const etat = partie.etat();
+      const heure = etat.gameTime;
+      const combat = (kind: 'round' | 'attaque', text: string): LigneDuJournal => ({ de: 'combat', evenement: ev(kind, ligneDeTexte(text)), heure });
+      const unCombat = [combat('round', 'Round 1'), combat('attaque', 'Coup porté.'), combat('round', 'Round 2'), combat('attaque', 'Coup porté.')];
+      const premier = lignesDuJournal(etat, 0, unCombat, null);
+      const second = lignesDuJournal(etat, unCombat.length, unCombat, premier.jour);
+      const ids = [...premier.lignes, ...second.lignes].map((l) => l.id);
+      expect(ids.filter((id) => id.startsWith('journal/round/')), 'chaque début de round à son rang').toEqual(['journal/round/0', 'journal/round/2', 'journal/round/4', 'journal/round/6']);
+      expect(new Set(ids).size, 'aucun id deux fois').toBe(ids.length);
+    } finally {
+      partie.fermer();
+    }
   });
 });

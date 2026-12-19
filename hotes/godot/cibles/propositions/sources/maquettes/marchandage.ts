@@ -23,7 +23,7 @@ export default {
   etats: [
     marche('marchandage-avant-le-de', {
       titre: 'Marchander l’achat',
-      heros: { role: 'testeur', qui: 'aldric', test: 'Marchandage', seuil: 45, modificateurs: [{ nom: 'Soutien du groupe' }] },
+      heros: { role: 'testeur', qui: 'aldric', test: 'Marchandage', seuil: 45 },
       autre: { role: 'testeur', qui: 'negociant', test: 'Marchandage', seuil: null },
       centre: { role: 'marchandage', lot: LOT, estimation: 660, enjeux: [
         { issue: 'Gagné', pourcent: -10 }, { issue: 'Succès Stupéfiant', pourcent: -20 }, { issue: 'Perdu', pourcent: 10 }, { issue: 'Négociateur', pourcent: 10, enPlus: true }] },

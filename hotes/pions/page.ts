@@ -15,8 +15,10 @@ import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import { garanti } from '../../src/lib/garanti';
 import { ajusterLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';
+import { defilerAuBesoin, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
+import { texteDuLivre } from './bulles';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
 import { buste, DEGRADES_DES_FIGURINES, figurine } from './figures';
 
@@ -45,10 +47,10 @@ export const dessinsDeLaPage = (etat: () => Parameters<typeof combattantDeLEcran
   icone: dessinDeLIcone,
   fond: () => '',
   paysage: dessinDuPaysage,
-  portrait: (id, taille) => {
+  portrait: (id, taille, choisi) => {
     const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’un portrait');
     const camp = c.kind === 'heros' ? 'heros' : 'ennemi';
-    return portrait(buste(apparenceDuCombattant(c), camp), camp, { taille });
+    return portrait(buste(apparenceDuCombattant(c), camp), camp, { taille, choisi });
   },
   figurine: (id) => {
     const c = garanti(combattantDeLEcran(etat(), id), id, 'combattant d’une figurine');
@@ -73,21 +75,22 @@ const GLOSSAIRE: Record<string, string> = {
 /** Pose sa bulle sur chaque abréviation du livre dans les textes d'une racine. */
 export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
-/** Le texte d'un aperçu, tel quel. */
-const telQuel = (texte: string): Node[] => [document.createTextNode(texte)];
-
 /** Pose les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
- *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu par
- *  `texte` ; rend ce qui pose
- *  une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur `hauteur` d'un gabarit (`ajusterLaScene`),
- *  puis ses abréviations du livre glosées (`gloserLeLivre`). */
-export function installerLaPage(texte: (texte: string) => Node[] = telQuel): (racine: ParentNode, hauteur?: number) => void {
+ *  (`poserLesTextures`), installe les survols de la page (`installerLesSurvols`), le texte d'un aperçu rendu en texte du
+ *  livre (`texteDuLivre`) ; rend ce qui pose une vue rendue sous `racine` : sa scène posée à l'écran à la hauteur
+ *  `hauteur` d'un gabarit (`ajusterLaScene`), puis ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
+ *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`) et la ligne cochée de
+ *  chaque liste défilante en vue (`montrerLesCochees`). */
+export function installerLaPage(): (racine: ParentNode, hauteur?: number) => void {
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
-  installerLesSurvols(texte);
+  installerLesSurvols(texteDuLivre);
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);
     gloserLeLivre(racine);
+    plierLesLignes(racine);
+    defilerAuBesoin(racine);
+    montrerLesCochees(racine);
   };
 }

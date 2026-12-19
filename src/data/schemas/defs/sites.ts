@@ -4,7 +4,8 @@ import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { maisonSchema, plageOuverteSchema } from '../grammaire/valeurs';
-import { refs } from '../grammaire/ref';
+import { affinerAvecCatalogues, refs } from '../grammaire/ref';
+import { entreeDe } from '../catalogue/catalogue';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 
 export const file = 'sites.json';
@@ -13,8 +14,9 @@ export const famille = 'config';
 /** La prose d'une rangée de site est adressée à sa cellule du livre. */
 const PROSE: ContexteProse = { type: 'sites', exigeProse: true, porteurs: ['descRef'] };
 
-/** Une rangée : ce qu'est devenu le site et les Activités qui le fouillent. Lustria 84 l.44 */
-export const rangee = nommerChamps(proseAdressable(z.strictObject({
+/** Une rangée : ce qu'est devenu le site et les Activités qui le fouillent ; répétable, elle compte une défense
+ *  (`defense` de l'Activité). Lustria 84 l.44, l.50 ; MyEdO/game#7129 */
+export const rangee = nommerChamps(proseAdressable(affinerAvecCatalogues(z.strictObject({
   ...plageOuverteSchema.shape,
   id: z.string(),
   label: z.string(),
@@ -22,6 +24,13 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   repetable: z.literal(true).optional(),
   surPiste: z.literal(true).optional(),
   maison: maisonSchema.optional(),
+}), (lire) => {
+  const cat = lire.catalogueLu('activity');
+  return (r, ctx) => {
+    if (r.repetable && !r.fouilles.some((id) => entreeDe('activities', id, cat())?.defense)) {
+      ctx.addIssue({ code: 'custom', path: ['repetable'], message: `${file} › ${r.id} : une rangée répétable compte au moins une fouille de défense (« defense » de l’Activité).` });
+    }
+  };
 }), PROSE), {
   ...metaDesChamps(plageOuverteSchema, { exigees: true }),
   id: { label: 'identifiant' },

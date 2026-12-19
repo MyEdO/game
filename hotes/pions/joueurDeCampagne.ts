@@ -3,6 +3,7 @@ import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { coeurARouvrir } from '../../src/hote/groupe';
 import { ouvrirLaPartieJoueur } from '../../src/hote/joueurDeCampagne';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
@@ -19,9 +20,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
   type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
   let memoire: Sauvegarde | null = null;
   const session = (section: HTMLElement, depart: string, retour: () => void, reprise: Sauvegarde | null) => {
-    const joueur = ouvrirLaPartieJoueur(campagne, depart, reprise);
-    const { o } = joueur;
-    const etat = o.partie.etat;
+    let joueur = ouvrirLaPartieJoueur(campagne, depart, reprise);
+    let { o } = joueur;
+    const etat = () => o.partie.etat();
     const dessins = dessinsDeLaPage(etat);
     const { afficher, brancher, combat } = monterLaGestion(section, dessins, poser);
     const barre = document.createElement('header');
@@ -80,7 +81,17 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       }
       rendre();
     };
-    brancher((jeu) => tenter(() => poserLeCoup(jouerLeJeu(o, jeu, panneau))));
+    brancher((jeu) => tenter(() => {
+      if (!('coeur' in jeu)) return poserLeCoup(jouerLeJeu(o, jeu, panneau));
+      const demande = coeurARouvrir(etat(), jeu.coeur);
+      if (!demande) return;
+      if ('refus' in demande) throw new Error(demande.refus);
+      o.partie.fermer();
+      joueur = ouvrirLaPartieJoueur(campagne, depart, null, jeu.coeur);
+      ({ o } = joueur);
+      panneau = null;
+      journal.length = 0;
+    }));
     section.addEventListener('click', (e) => {
       const cible = e.target as Element;
       if (cible.closest('[data-continuer]')) return rendre();

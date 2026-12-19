@@ -4,7 +4,7 @@
  * (caractéristiques/compétences/talents/carrière, prothèses), consommables de fiche, butin.
  */
 import { entreeDeGeste, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
-import { Combatant, CharKey, CHAR_LABELS, ItemInstance, MAINS, type Main } from '../engine/types';
+import { Combatant, CharKey, CHAR_LABELS, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
 import type { PorteurDeStatut } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -44,6 +44,7 @@ import {
   lotDeLObjet,
   patchDuTransfert,
 } from './monde/carrier';
+import { faitsDesGriefs } from './griefs';
 import { carriersColocated } from '../engine/cargo';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteFermable } from './actionsDuNoyau';
@@ -86,7 +87,15 @@ import {
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
 import { champDHistoriqueOuvert, recompenseDeLaSeance, regainDetermination } from '../engine/session';
-import { CASE_DU_CHAMP_D_HISTORIQUE, pxDuBareme, type AxeDuGroupe, type AxeDuHerosDeLaSeance, type ChampDHistorique } from '../engine/modeleDeProgression';
+import {
+  CASE_DU_CHAMP_D_HISTORIQUE,
+  modeleDe,
+  pxDuBareme,
+  type AxeDuGroupe,
+  type AxeDuHerosDeLaSeance,
+  type ChampDHistorique,
+  type ModeleDeProgression,
+} from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
@@ -110,9 +119,11 @@ import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
 import {
+  cotisationQuiPaieLeHeros,
   creditBourse,
+  faitsDuMouvement,
   patchDuCredit,
-  payerLesGages,
+  payerUnHerosDeLaCompagnie,
   payWithAllocation,
   perHead,
   refusDeBourse,
@@ -132,7 +143,7 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { battleRng } from './battleRng';
 import { carriereDeLEngagement, herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
-import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
+import { memeCleDObjectif, type Jeu, type MembreDeLaReserve, type Objective, type PorteurDObjectif } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
@@ -147,6 +158,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros, IdDeProfil } from './designations';
 import {
   avecLaCompagnie,
+  avecLaReserve,
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
@@ -912,29 +924,100 @@ export interface FinDeSeance {
 /** Les héros dont la fin de séance coche les cases. */
 export const herosDeLaSeance = (s: Pick<Jeu, 'party'>): Combatant[] => s.party.filter((h) => h.kind === 'heros');
 
+/** La lecture qui fait constater au jeu les cases d'Ambition d'un porteur à étapes (`casesConstatees`), `maison`.
+ *  CRB 017 l.23, l.25 ; MyEdO/game#7019 */
+const AMBITION_EN_ETAPES: EffectSource = { kind: 'regle', id: 'ambition-en-etapes' };
+
+type LectureDesAmbitions = Pick<Jeu, 'objectives' | 'objectifsSoldes' | 'campaignNarratif'>;
+
+/** L'objectif est-il du porteur `porteur` (absent : la partie), à sa clé (`memeCleDObjectif`). */
+const duPorteur = (porteur: PorteurDObjectif | undefined) => (o: Objective): boolean => memeCleDObjectif(o, { id: o.id, porteur });
+
+/** Les Ambitions du narratif que porte `porteur` (absent : la partie), chacune avec ses étapes encore à sa pile
+ *  (`enPile`) et ses étapes soldées atteintes depuis la dernière fin de séance (`soldees`), dans l'ordre de l'Ambition ;
+ *  seules celles dont une étape est à l'une ou l'autre. Pile et archive lues à la clé du porteur (`memeCleDObjectif`).
+ *  Lu aussi par le carnet (`carnetEnVue`). MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7231 */
+export function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
+  const sien = duPorteur(porteur);
+  const pile = s.objectives.filter(sien);
+  const soldes = s.objectifsSoldes.filter((o) => o.issue === undefined && sien(o));
+  return (s.campaignNarratif?.ambitions ?? []).map((ambition) => ({
+    ambition,
+    enPile: ambition.etapes.filter((e) => pile.some((o) => o.id === e.id)),
+    soldees: ambition.etapes.filter((e) => soldes.some((o) => o.id === e.id)),
+  })).filter(({ enPile, soldees }) => enPile.length > 0 || soldees.length > 0);
+}
+
+/** Les objectifs en cours du porteur `porteur`, dans l'ordre de sa pile : chacun de ses objectifs, hors les étapes d'une
+ *  Ambition qu'il porte (`ambitionsDuPorteur`) autres que la première encore à sa pile, chaque étape avec sa `conduite`.
+ *  Lu par l'ordre de l'IA (`ordreDeLIA`). MyEdO/game#7020 ; MyEdO/game#7113 */
+export function objectifsEnCours(s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined) {
+  const etapes = new Map(ambitionsDuPorteur(s, porteur).flatMap(({ enPile }) => enPile.map((e, i) => [e.id, i === 0 ? e : null] as const)));
+  return s.objectives.filter(duPorteur(porteur)).flatMap((objectif) => {
+    const etape = etapes.get(objectif.id);
+    return etape === null ? [] : [{ objectif, ...(etape?.conduite ? { conduite: etape.conduite } : {}) }];
+  });
+}
+
+/** Les cases de la fin de séance que le jeu constate au porteur `porteur` (`AMBITION_EN_ETAPES`) : d'une Ambition
+ *  personnelle, le progrès, une de ses étapes soldée depuis la dernière fin de séance, et l'accomplissement,
+ *  `ambitionPersonnelleLongue` ; d'une Ambition de groupe, l'accomplissement seul, à la case du groupe que son terme remplit
+ *  sous le modèle `modele` (`caseDuTermeDeGroupe`). Accomplie : une étape soldée, aucune à la pile. `undefined` sans
+ *  Ambition portée (`ambitionsDuPorteur`) : ses cases se cochent. SOURCE UNIQUE des cases constatées, lue par la valeur et
+ *  le refus de la case (`OUVERTS_DU_CHOIX.finDeSeance`) et par `terminerLaSeance`.
+ *  CRB 017 l.23, l.25, l.68, l.70 ; LDB 05 l.837, l.841 ; MyEdO/game#7019 ; MyEdO/game#7020 */
+export function casesConstatees(
+  s: LectureDesAmbitions, porteur: PorteurDObjectif | undefined, modele: Pick<ModeleDeProgression, 'caseDuTermeDeGroupe'>,
+): Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> | undefined {
+  const portees = ambitionsDuPorteur(s, porteur);
+  if (!portees.length) return undefined;
+  const cases: Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, boolean>> = {};
+  const cocher = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, oui: boolean) => { cases[axe] = (cases[axe] ?? false) || oui; };
+  for (const { ambition, enPile, soldees } of portees) {
+    const accomplie = soldees.length > 0 && enPile.length === 0;
+    if (ambition.groupe !== undefined) cocher(modele.caseDuTermeDeGroupe[ambition.groupe], accomplie);
+    else {
+      cocher('ambitionPersonnelleProgres', soldees.length > 0);
+      cocher('ambitionPersonnelleLongue', accomplie);
+    }
+  }
+  return cases;
+}
+
 /** Ouvre la fin de séance, aucune case cochée : l'Effet `sessionEnd` (#83), le récap de chapitre (#5295). */
 export function ouvrirLaFinDeSeance(set: Set): void {
   set({ finDeSeance: { heros: {}, groupe: {} } });
 }
 
 /**
- * Fin de séance de jeu : chaque case cochée, du héros ou du groupe, rapporte à chaque héros qui la porte ce que son
- * modèle lui donne (`recompenseDeLaSeance`) : des PX par `crediterLesPx`, des Points de Destin aux mêmes héros, ou des
- * Points de Détermination regagnés, une ligne au journal par case sous son libellé ; ferme la fin de séance, puis restaure
- * la Chance du groupe (`restaurerLaFortune`). SOURCE UNIQUE de la validation de la fin de séance et du récap de chapitre.
- * LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17
+ * Fin de séance de jeu : chaque case cochée, du héros ou du groupe, ou constatée par le jeu, à la partie ou chez le héros,
+ * sous son modèle (`casesConstatees`), rapporte à chaque héros qui la porte ce que son modèle lui donne
+ * (`recompenseDeLaSeance`) : des PX par `crediterLesPx`, des Points de Destin aux mêmes héros, ou des Points de
+ * Détermination regagnés, une ligne au journal par case sous son libellé, une case constatée sous sa règle
+ * (`AMBITION_EN_ETAPES`) ; consomme les étapes soldées que ces cases ont lues, ferme la fin de séance, puis restaure la
+ * Chance du groupe (`restaurerLaFortune`). SOURCE UNIQUE de la validation de la fin de séance et du récap de chapitre.
+ * LDB 05 l.793-841 ; LDB 17 l.41, l.81 ; CRB 017 l.23-25, l.70 ; LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#7019 ; MyEdO/game#7020
  */
 export function terminerLaSeance(get: Get, set: Set): void {
   const { heros, groupe } = garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
-  const ids = herosDeLaSeance(get()).map((h) => h.id);
-  const porteurs = new Map<AxeDuGroupe | AxeDuHerosDeLaSeance, string[]>();
-  for (const [axe, oui] of Object.entries(groupe) as [AxeDuGroupe, boolean][]) if (oui) porteurs.set(axe, ids);
-  for (const id of ids) {
-    for (const [axe, oui] of Object.entries(heros[id] ?? {}) as [AxeDuHerosDeLaSeance, boolean][]) if (oui) porteurs.set(axe, [...(porteurs.get(axe) ?? []), id]);
+  const seance = herosDeLaSeance(get());
+  const ids = seance.map((h) => h.id);
+  const porteurs: { axe: AxeDuGroupe | AxeDuHerosDeLaSeance; constatee: boolean; qui: string[] }[] = [];
+  const porter = (axe: AxeDuGroupe | AxeDuHerosDeLaSeance, constatee: boolean, qui: readonly string[]) => {
+    const deja = porteurs.find((p) => p.axe === axe && p.constatee === constatee);
+    if (deja) deja.qui.push(...qui);
+    else porteurs.push({ axe, constatee, qui: [...qui] });
+  };
+  for (const h of seance) {
+    const constatees = { ...casesConstatees(get(), undefined, modeleDe(h)), ...casesConstatees(get(), { heros: h.id }, modeleDe(h)) };
+    for (const [axe, oui] of Object.entries({ ...groupe, ...heros[h.id], ...constatees }) as [AxeDuGroupe | AxeDuHerosDeLaSeance, boolean][]) {
+      if (oui) porter(axe, axe in constatees, [h.id]);
+    }
   }
   const lignes: EntreeDuJournal[] = [];
-  for (const [axe, qui] of porteurs) {
-    const source = { libelle: t(`verbe.finDeSeance.${axe}`) };
+  for (const { axe, constatee, qui } of porteurs) {
+    const libelle = t(`verbe.finDeSeance.${axe}`);
+    const source: SourceDuFait = constatee ? { entite: AMBITION_EN_ETAPES, libelle } : { libelle };
     lignes.push(...crediterLesPx(get, set, qui, (h) => {
       const r = recompenseDeLaSeance(h, axe);
       return r && 'bareme' in r ? pxDuBareme(h, r) : 0;
@@ -951,7 +1034,9 @@ export function terminerLaSeance(get: Get, set: Set): void {
     }));
   }
   for (const l of lignes) get().ecrireAuJournal(l);
-  set({ finDeSeance: null });
+  const consommes = [undefined, ...ids.map((id) => ({ heros: id }))].flatMap((porteur) =>
+    ambitionsDuPorteur(get(), porteur).flatMap(({ soldees }) => soldees.map(({ id }) => ({ id, porteur }))));
+  set((s) => ({ finDeSeance: null, objectifsSoldes: s.objectifsSoldes.filter((o) => !(o.issue === undefined && consommes.some((c) => memeCleDObjectif(o, c)))) }));
   get().restaurerLaFortune();
 }
 
@@ -1203,23 +1288,29 @@ function ouvrirLesMutationsDeNaissance(get: Get, set: Set, heroId: string): void
 /** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie. MyEdO/game#5222 */
 export interface OptionsDeRecrutement { aGages?: true }
 
-/** La première semaine de gages d'un engagé : son montant, la cotisation qui la paie et son refus. */
-interface AvanceDesGages { montant: Money; cotisation: { compagnie: IdDeCompagnie }; refus: string | null }
+/** La première semaine de gages d'un engagé : son montant, la compagnie qui la paie et son refus. */
+interface AvanceDesGages { montant: Money; compagnie: IdDeCompagnie; refus: string | null }
 
-/** La première semaine de gages d'un engagé à gages au Statut de `porteur`, payée d'avance par la compagnie `compagnie`
- *  qu'il rejoint, refusée quand ses bourses ne la couvrent pas (`refusDuMontant`) ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
-function avanceDesGages(s: EtatDesCompagnies & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut, compagnie: IdDeCompagnie, options: OptionsDeRecrutement): AvanceDesGages | undefined {
-  if (!options.aGages) return undefined;
+/** La première semaine de gages d'un engagé à gages au Statut de `porteur` (son héros, s'il est déjà bâti), payée
+ *  d'avance par la compagnie `compagnie` qu'il rejoint, refusée quand la cotisation qui le paie
+ *  (`cotisationQuiPaieLeHeros`) ne la couvre pas (`refusDuMontant`) ; rien sans gages, ni pour une semaine qu'il a déjà
+ *  reçue (`Combatant.gages`). LDB 75 l.5 ; CRB 101 l.13 ; MyEdO/game#7018 */
+function avanceDesGages(
+  s: EtatDesCompagnies & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, porteur: PorteurDeStatut & Partial<Pick<Combatant, 'id' | 'gages'>>,
+  compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
+): AvanceDesGages | undefined {
+  if (!options.aGages || (porteur.gages?.payeeJusqua ?? -Infinity) >= semaineCourante(s)) return undefined;
   const montant = gagesHebdo(porteur, catalogueDu(s));
-  const cotisation = { compagnie };
-  return { montant, cotisation, refus: refusDit(refusDuMontant(s, montant, cotisation)) };
+  return { montant, compagnie, refus: refusDit(refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, porteur.id))) };
 }
 
-/** Paie l'avance `avance` sans `heros`, qui la reçoit, et marque sa semaine payée. MyEdO/game#5222 */
+/** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerUnHerosDeLaCompagnie`), qui la reçoit, et marque
+ *  sa semaine payée. LDB 75 l.5 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
-  payerLesGages(get, set, avance.montant, { ...avance.cotisation, sauf: heros.id });
-  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat) } })));
-  get().ecrireAuJournal(entreeDeFait(heros, faitDeGages(heros, toBrass(avance.montant))));
+  const debits = garanti(payerUnHerosDeLaCompagnie(get, set, avance.compagnie, heros.id, avance.montant, 'gages'), heros.id, 'avance payable (`avanceDesGages`)');
+  set((etat) => ecrireActeur(etat, heros.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat), ...(h.gages?.detacheDe !== undefined && { detacheDe: h.gages.detacheDe }) } })));
+  const brass = toBrass(avance.montant);
+  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(heros, faitDArgent(heros, brass)), entreeDeFait(heros, faitDeGages(heros, brass))]);
 }
 
 /** La compagnie que rejoint un recruté entré à `entree`. */
@@ -1338,10 +1429,6 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
   if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
 }
 
-/** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
-const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
-  avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
-
 /** Ce que la création d'une compagnie engage : levée sans richesse de départ (`Compagnie.richesseVersee`).
  *  MyEdO/game#5202 ; MyEdO/game#5236 */
 export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
@@ -1455,17 +1542,23 @@ export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie
   if (refus) compositionRefusee(get, set, refus);
 }
 
-/** Le transfert du héros `heroId` de sa réserve à la compagnie `compagnie` : sa place et, à gages, l'avance de sa
- *  première semaine (`avanceDesGages`), ou le refus de changer de compagnie (`refusDeChangerDeCompagnie`) puis celui de
- *  l'avance. La résolution que `refusDeTransfererLeReserviste` et `transfererLeReserviste` consomment. */
+/** Le transfert du héros `heroId` de sa réserve à la compagnie `compagnie` : sa place, le héros tel qu'il y entre et, à
+ *  gages, l'avance de sa première semaine (`avanceDesGages`), ou le refus de changer de compagnie
+ *  (`refusDeChangerDeCompagnie`) puis celui de l'avance. Le héros de la réserve de la compagnie du groupe qui n'était
+ *  pas à gages s'y détache sans avance, sa semaine tenue pour payée (`Combatant.gages`) ; rentré à la compagnie d'où
+ *  il est détaché, son contrat prend fin, et il n'y rentre pas à gages. La résolution que
+ *  `refusDeTransfererLeReserviste` et `transfererLeReserviste` consomment. LDB 75 l.5 ; MyEdO/game#7018 (maison) */
 function transfert(
-  s: Parameters<typeof refusDeChangerDeCompagnie>[0] & Partial<CatalogueDeLaPartie>, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
-): { place: { compagnie: IdDeCompagnie; membre: MembreDeLaReserve }; avance: AvanceDesGages | undefined } | { refus: string } {
+  s: Parameters<typeof refusDeChangerDeCompagnie>[0] & Pick<Jeu, 'gameTime'> & Partial<CatalogueDeLaPartie>, heroId: string, compagnie: IdDeCompagnie, options: OptionsDeRecrutement,
+): { place: { compagnie: IdDeCompagnie; membre: MembreDeLaReserve }; heros: Combatant; avance: AvanceDesGages | undefined } | { refus: string } {
   const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
   if (refus) return { refus };
   const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
+  const { gages, ...heros } = place.membre.heros;
+  if (compagnie === gages?.detacheDe) return options.aGages ? { refus: t('pf.retourAGages') } : { place, heros, avance: undefined };
+  if (options.aGages && !gages && place.compagnie === s.compagnieDuGroupe) return { place, heros: { ...heros, gages: { payeeJusqua: semaineCourante(s), detacheDe: place.compagnie } }, avance: undefined };
   const avance = avanceDesGages(s, place.membre.heros, compagnie, options);
-  return avance?.refus ? { refus: avance.refus } : { place, avance };
+  return avance?.refus ? { refus: avance.refus } : { place, heros: place.membre.heros, avance };
 }
 
 /** Raison du refus de passer le héros `heroId` de sa réserve à la compagnie `compagnie`, à gages selon `options`
@@ -1478,17 +1571,20 @@ export function refusDeTransfererLeReserviste(
   return 'refus' in resolu ? resolu.refus : null;
 }
 
-/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie` ; à gages (`options.aGages`), sa première
- *  semaine se paie d'avance par la compagnie qu'il rejoint (`avanceDesGages`). Rend le refus. LDB 09 l.265 */
+/** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, et dit au journal les griefs que ses objets
+ *  et ses possessions emportent (`faitsDesGriefs`) ; à gages (`options.aGages`), sa première semaine se paie d'avance par
+ *  la compagnie qu'il rejoint (`avanceDesGages`). Rend le refus. LDB 09 l.265 ; MyEdO/game#6501 */
 export function transfererLeReserviste(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean, options: OptionsDeRecrutement = {}): string | null {
   const s = get();
   const resolu = transfert(s, heroId, compagnie, options);
   if ('refus' in resolu) return resolu.refus;
-  const { place, avance } = resolu;
-  const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
+  const { place, heros, avance } = resolu;
+  const membre = resterAuLieu ? { ...place.membre, heros } : { heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
   set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
-  if (avance) payerLAvanceDesGages(get, set, place.membre.heros, avance);
+  const griefs = faitsDesGriefs(s, get());
+  if (griefs.length) get().ecrireAuJournal(griefs);
+  if (avance) payerLAvanceDesGages(get, set, heros, avance);
   return null;
 }
 

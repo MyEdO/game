@@ -26,7 +26,7 @@ import {
   type OptionsDeCreationDeCompagnie,
   type OptionsDeRecrutement,
 } from '../partyFlow';
-import { herosDeLaReserve, refusAutreLieu } from '../compagnies';
+import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
 import { gagesHebdo } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
 import { buildHero, draftLevel, refusDuBrouillon, richesseDeDepart, type CreatorDraft } from './brouillon';
@@ -110,7 +110,7 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | nul
  *  `refusDeDecisionDeGroupe`). MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 ; #6161 */
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   const cat = catalogueDu(s);
-  const refus = refusDeLEdition(editionDeLEngagement(h), cat);
+  const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
   return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
 }
 
@@ -143,8 +143,9 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
 
 /** Le héros que le noyau bâtit de `h`, que `verdictDEngagement` admet : le pré-tiré de la donnée (`pretire`), augmenté de
  *  ses possessions imprimées à quantité aux dés, tirées à `rng` (`possessionsTireesDuPretire`), ses armures fondues
- *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ;
- *  MyEdO/game#5303 ; MyEdO/game#5601 ; MyEdO/game#5958 */
+ *  (`armuresRapides`), le combattant de la fiche (`spawnEnemy`) sous l'édition de son engagement
+ *  (`editionDeLEngagement`), ou le héros du brouillon (`herosDuBrouillon`). #4208 ; MyEdO/game#5303 ; MyEdO/game#5601 ;
+ *  MyEdO/game#5958 ; #7129 */
 export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG, cat: Catalogue = catalogueDuProcessus()): Combatant {
   if ('pretire' in h) {
     const hero = pretire(idNeuf, h.pretire, cat);
@@ -152,7 +153,10 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
     recomputeLoadout(hero, cat);
     return hero;
   }
-  if ('fiche' in h) return spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, undefined, cat);
+  if ('fiche' in h) {
+    const edition = editionDeLEngagement(h, cat);
+    return { ...spawnEnemy(h.fiche, idNeuf(GENRE_DU_HEROS), undefined, undefined, cat), ...(edition === '5e' ? { progression: edition } : {}) };
+  }
   return herosDuBrouillon(h, idNeuf, cat);
 }
 
@@ -201,10 +205,12 @@ export function carriereDeLEngagement(h: HerosEngage, cat: Catalogue = catalogue
   return { career: h.brouillon.careerId, careerLevel: niveauDeLEngagement(h, cat) };
 }
 
-/** L'édition du héros que `h` bâtira, lue avant de le bâtir : celle d'un pré-tiré ou d'une fiche, qui ne portent pas
- *  la leur (`especeDeLaFiche`), ou la procédure du brouillon. #6161 */
-function editionDeLEngagement(h: HerosEngage): Coeur {
-  return 'brouillon' in h ? h.brouillon.procedure : cleDeProgression({});
+/** L'édition du héros que `h` bâtira sous `cat`, lue avant de le bâtir : la procédure du brouillon, le cœur de la
+ *  partie (`coeurDeLaPartie`) pour une fiche de PNJ, ou celle d'un pré-tiré, qui ne porte pas la sienne
+ *  (`especeDeLaFiche`). CRB 116 l.7, l.11 ; #6161 ; #7129 */
+function editionDeLEngagement(h: HerosEngage, cat: Catalogue): Coeur {
+  if ('brouillon' in h) return h.brouillon.procedure;
+  return 'fiche' in h ? coeurDeLaPartie(cat) : cleDeProgression({});
 }
 
 /** Ce qui refuse un héros de l'édition `edition` (`cleDeProgression`, `editionDeLEngagement`) sous le cœur de `cat`
@@ -284,9 +290,10 @@ export function herosDuRosterOfferts(s: EtatDeLEntree, roster: readonly RosterEn
   });
 }
 
-/** Un candidat tel que le groupe l'engage à gages : son nom, son espèce, sa carrière en cours, ses gages de la semaine
- *  (`gagesHebdo`), l'intention qui le fait passer à gages à la compagnie du groupe (`changerDeCompagnie`) et le refus de
- *  ce passage (`refusDeTransfererLeReserviste`), `null` s'il s'engage. MyEdO/game#5236 */
+/** Un héros offert à gages à une compagnie, ou rappelé par celle d'où il est détaché : son nom, son espèce, sa carrière
+ *  en cours, ses gages de la semaine (`gagesHebdo`), l'intention qui le fait passer à cette compagnie
+ *  (`changerDeCompagnie`) et le refus de ce passage, celui de la tenue (`sujetsDuTransfert`) puis le sien
+ *  (`refusDeTransfererLeReserviste`), `null` s'il passe. MyEdO/game#5236 ; MyEdO/game#7018 */
 export interface CandidatOffert {
   id: IdDeHerosPlace;
   nom: string;
@@ -297,23 +304,42 @@ export interface CandidatOffert {
   refus: string | null;
 }
 
-/** Chaque membre de la réserve d'une autre compagnie que celle du groupe de `s`, au même lieu qu'elle (`refusAutreLieu`),
- *  dans l'ordre des compagnies puis de leur réserve, tel que le groupe l'engage à gages. MyEdO/game#5236 */
-export function candidatsOfferts(s: Parameters<typeof refusDeTransfererLeReserviste>[0]): CandidatOffert[] {
+/** L'état que lisent les offres de places : le transfert et la tenue. */
+type EtatDesOffres = Parameters<typeof refusDeTransfererLeReserviste>[0] & Pick<Jeu, 'possessions'>;
+
+/** Les compagnies autres que celle du groupe de `s`, au même lieu qu'elle (`refusAutreLieu`), dans leur ordre. */
+const compagniesAuLieuDuGroupe = (s: EtatDesOffres) =>
+  s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && refusAutreLieu(s, c.id, s.compagnieDuGroupe) === null);
+
+/** Le membre de réserve `h` offert à gages à la compagnie `compagnie` sur l'état `s`, ou, si elle est celle d'où il est
+ *  détaché (`Combatant.gages`), rappelé sans gages. MyEdO/game#7018 */
+function candidatOffert(s: EtatDesOffres, h: Combatant, compagnie: IdDeCompagnie): CandidatOffert {
   const cat = catalogueDu(s);
-  const options: OptionsDeRecrutement = { aGages: true };
-  return s.compagnies
-    .filter((c) => c.id !== s.compagnieDuGroupe && refusAutreLieu(s, c.id, s.compagnieDuGroupe) === null)
-    .flatMap(herosDeLaReserve)
-    .map((h) => ({
-      id: h.id,
-      nom: nomDe(h),
-      espece: entreeDe('species', h.species, cat)?.label ?? null,
-      carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
-      gages: gagesHebdo(h, cat),
-      engagement: { type: 'changerDeCompagnie', args: [h.id, s.compagnieDuGroupe, options] },
-      refus: refusDeTransfererLeReserviste(s, h.id, s.compagnieDuGroupe, options),
-    }));
+  const options: OptionsDeRecrutement = h.gages?.detacheDe === compagnie ? {} : { aGages: true };
+  return {
+    id: h.id,
+    nom: nomDe(h),
+    espece: entreeDe('species', h.species, cat)?.label ?? null,
+    carriere: h.career ? carriereDansLeCatalogue(h, cat) : null,
+    gages: gagesHebdo(h, cat),
+    engagement: { type: 'changerDeCompagnie', args: [h.id, compagnie, options] },
+    refus: refusDeLaTenue(premiereCompagnieTenante(s, sujetsDuTransfert(s, h.id, compagnie, options))) ?? refusDeTransfererLeReserviste(s, h.id, compagnie, options),
+  };
+}
+
+/** Chaque membre de la réserve d'une autre compagnie que celle du groupe de `s`, au même lieu qu'elle
+ *  (`compagniesAuLieuDuGroupe`), dans l'ordre des compagnies puis de leur réserve, tel que le groupe l'engage à gages.
+ *  MyEdO/game#5236 */
+export function candidatsOfferts(s: EtatDesOffres): CandidatOffert[] {
+  return compagniesAuLieuDuGroupe(s).flatMap((c) => herosDeLaReserve(c).map((h) => candidatOffert(s, h, s.compagnieDuGroupe)));
+}
+
+/** Les places que chaque autre compagnie au même lieu que celle du groupe de `s` (`compagniesAuLieuDuGroupe`) offre à
+ *  chaque membre de la réserve du groupe, dans l'ordre des compagnies puis de cette réserve : le membre tel que la
+ *  compagnie l'engage à gages. MyEdO/game#7018 */
+export function placesOffertes(s: EtatDesOffres): CandidatOffert[] {
+  const reserve = s.compagnies.filter((c) => c.id === s.compagnieDuGroupe).flatMap(herosDeLaReserve);
+  return compagniesAuLieuDuGroupe(s).flatMap((c) => reserve.map((h) => candidatOffert(s, h, c.id)));
 }
 
 /** Ce qu'une entrée de l'engagement (`EntreeDeLEngagement`) dit de son refus : le héros qu'elle édite, ou la compagnie

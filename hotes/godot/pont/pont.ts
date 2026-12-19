@@ -36,7 +36,6 @@ import {
   paquetDuJeu,
   cataloguesDeComposition,
   enTeteDuPorteur,
-  ficheDuPorteur,
   editer,
   compendium,
   transactionDemandee,
@@ -169,6 +168,7 @@ import {
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
+import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import {
   ameliorationsMontables,
   ameliorationsMontees,
@@ -186,7 +186,15 @@ import { composerSurLaBase, type CompositionSurLaBase } from './composition';
 import { estListeDeChaines } from '../asset/attache';
 import { SAISONS, type Saison } from '../asset/element';
 import type { TableDeClips } from '../asset/clips';
-import { ligne, type Appel, type GesteDuRoster, type Ligne, type PanneauDeLHote } from '../../../src/hote/elements';
+import {
+  ligne,
+  type Appel,
+  type GesteDuRoster,
+  type Ligne,
+  type PanneauDeLHote,
+  resume,
+  type Apercu,
+} from '../../../src/hote/elements';
 import { boutonDeLaCreation } from '../../../src/hote/creation';
 import { lignesSuivantes, panneauApres, panneauDesEvenements, type HoteDuPanneau, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
@@ -223,7 +231,7 @@ import {
   type SaveSlot,
 } from '../../../src/hote/sauvegardes';
 import { graineDEntropie } from '../../../src/hote/entropie';
-import { boutonDuRoster } from '../../../src/hote/groupe';
+import { boutonDuRoster, coeurARouvrir } from '../../../src/hote/groupe';
 import { zonesDeLAccueil } from '../../../src/hote/accueil';
 import { chargerLesPreferences } from '../../../src/hote/preferences';
 import { jouerUnReglage, zonesDesReglages } from '../../../src/hote/reglages';
@@ -648,10 +656,10 @@ export interface Suite {
   journal: LigneDuJournal[];
   /**
    * ce que la `Suite` ajoute à l'écran (`ZonesDeLaSuite`) : sous `journal.lignes`, les lignes du journal en éléments
-   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie) ; une
-   * ligne par événement, les sous-lignes d'un événement à son `detail`, montré au survol ; son ton dit ce qu'il pèse
-   * (le début d'un round en `alerte`, un Critique ou une mort en `echec` sur un héros, en `reussite` sur un
-   * adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date
+   * (`lignesDuJournal`, `src/hote/ecran.ts`), chacune son id (`journal/<n>`, numérotée à la suite de la partie, le début
+   * d'un round sous `journal/round/<n>`) ; une ligne par événement, les sous-lignes d'un événement à son `detail`,
+   * montré au survol ; son ton dit ce qu'il pèse (le début d'un round en `alerte`, un Critique ou une mort en `echec`
+   * sur un héros, en `reussite` sur un adversaire) ; un événement sans texte n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date
    * (`journal/jour/<jour>`, en `alerte` : « Festag · 30 Jahrdrung 2512 CI »), avant la première ligne écrite ce
    * jour-là, le premier jour de la partie compris. Les avis de l'hôte sur la partie suivent ces lignes, sans date :
    * une sauvegarde élaguée au chargement, la session du salon (siège fermé, lien perdu, fin par le relais ou par l'hôte),
@@ -688,6 +696,14 @@ export interface MarqueServie extends MarqueDEtat {
 
 /** La marque `m` telle que le pont la sert (`MarqueServie`). */
 const servirLaMarque = (m: MarqueDEtat): MarqueServie => ({ ...m, texte: texteDeLaMarque(m) });
+
+/** Le remplaçant de la réponse en JSON : un élément qui porte un aperçu sans détail reçoit pour détail, que Godot montre
+ *  au survol (`projet/scripts/bulle.gd`), le résumé du texte de son aperçu (`resume`), sa seule source. */
+export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
+  if (!v || typeof v !== 'object' || !('apercu' in v) || ('detail' in v && v.detail)) return v;
+  const detail = resume((v.apercu as Apercu | undefined)?.texte ?? null);
+  return detail ? { ...v, detail } : v;
+};
 
 /** L'effet `e` tel que le pont le sert (`EffetServi`). */
 const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLEntite(e.entite) } : e);
@@ -1401,13 +1417,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     coeur(json) {
       const o = demarree();
       const e = entreeDe('coeur', json, ['coeur']);
-      const b = vueDe(o).zones['groupe.coeur'].flatMap((c) => c.valeurs).find((v) => 'coeur' in v.jeu && v.jeu.coeur === e.coeur);
-      valider(b, 'coeur : coeur, une valeur de la zone groupe.coeur que l’écran offre');
-      if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
-      if (b!.presse) return suite(o);
-      const etat = o.partie.etat();
+      const demande = coeurARouvrir(o.partie.etat(), e.coeur);
+      if (!demande) return suite(o);
+      if ('refus' in demande) throw new ErreurDeGeste('regle', demande.refus);
       fermerLaPartie(o);
-      return suite(ouvrirLaPartieDuJeu(etat.suiteDesBrouillons.graine, e.coeur));
+      return suite(ouvrirLaPartieDuJeu(demande.graine, e.coeur));
     },
     /**
      * `{ lancer }` : l'id d'une campagne que le jeu remet à `creerPont`, le `jeu` d'un bouton de la zone
@@ -1747,8 +1761,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     },
     /**
      * `{ fiche }` : la fiche que l'écran montre, `{ porteur, objet? }` (l'id d'un héros du groupe, d'un combattant
-     * de la bataille en vue ou d'un PNJ connu de la scène en exploration, hors coques et engins, et l'`uid` de la
-     * possession choisie), ou `null` pour la fermer. Le noyau donne le même statbloc (`ficheDuPorteur`).
+     * de la bataille en vue ou d'un PNJ connu de la scène en exploration, hors coques et engins, et la chose ouverte
+     * au volet, l'`objet` que porte le geste de sa puce ou de son bouton : une possession, une Faveur, un bien, une
+     * Compétence, un Talent, un sort, une case du profil, une couche d'armure, la carrière), ou `null` pour la fermer.
+     * Le noyau donne le même statbloc (`zonesDeLaFiche`).
      *
      * @returns une `Suite` : la vue, la fiche posée ; la partie n'est pas touchée
      */
@@ -1764,11 +1780,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(!estObjet(f) || !aFiche.includes(f.porteur as string) || porteurs.includes(f.porteur as string), `fiche : porteur, ${t('vision.ficheHorsDeVue')}`);
       valider(f === null || (estObjet(f) && Object.keys(f).every((k) => k === 'porteur' || k === 'objet') && porteurs.includes(f.porteur as string)),
         `fiche : fiche, null ou { porteur, objet? } : l’id d’un combattant à fiche (${porteurs.join(', ')})`);
-      if (f && f.objet !== undefined) {
-        const objets = ficheDuPorteur(etat, f.porteur as string)!.possessions.map((p) => p.uid);
-        valider(objets.includes(f.objet as string), `fiche : objet, l’uid d’une possession de la fiche (${objets.join(', ') || 'aucune'})`);
-      }
       const fiche = f ? { porteur: f.porteur as string, ...(f.objet === undefined ? {} : { objet: f.objet as string }) } : null;
+      valider(fiche?.objet === undefined || zonesDeLaFiche(etat, fiche)['fiche.objet'].length > 0, 'fiche : objet, une chose que la fiche ouvre (le jeu de sa puce ou de son bouton)');
       o.panneau = panneauApres(o, { fiche }, o.panneau, hoteDe(o));
       return suite(o);
     },
@@ -2282,7 +2295,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, catalogueDuPont());
+        codex = compendiumOuvert(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, catalogueDuPont(), null);
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');
         const s = codex!;
@@ -2420,7 +2433,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** Appelle la méthode `methode` sur l'entrée `json` : la réponse en JSON, jamais une levée. */
   function appeler(methode: string, json?: string | null): string {
-    return JSON.stringify(repondre(methode, json));
+    return JSON.stringify(repondre(methode, json), bulleDeLApercu);
   }
 
   /** Les octets de la dernière réponse d'`appelerEnOctets`, `null` sans octets. */
@@ -2430,7 +2443,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   function appelerEnOctets(methode: string, json?: string | null): string {
     const reponse = repondre(methode, json);
     tenus = null;
-    if (methode !== 'morceaux' || !reponse.ok) return JSON.stringify(reponse);
+    if (methode !== 'morceaux' || !reponse.ok) return JSON.stringify(reponse, bulleDeLApercu);
     const { entete, octets } = enOctets(reponse as unknown as MorceauxDuPont);
     tenus = octets;
     return JSON.stringify({ ok: true, ...entete } satisfies Reponse);

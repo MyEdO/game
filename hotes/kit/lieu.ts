@@ -72,19 +72,26 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
   const intitule = membres.map(restantes).find(Boolean)?.libelle;
   const rythme = parmi(corps, 'ligne', 'repit/semaines')?.detail;
   const tete = (intitule ? titre({ texte: esc(intitule) }) : '') + (rythme ? sousTitre({ texte: esc(rythme) }) : '');
-  const suite = cadreA(CADRES[gauche.role], `${tete}<div class="rangs">${rangs}</div>`, { fond: 'bois', ruban: gauche.ruban, classe: 'habitants' });
+  const suite = membres.length ? cadreA(CADRES[gauche.role], `${tete}<div class="rangs">${rangs}</div>`, { fond: 'bois', ruban: gauche.ruban, classe: 'habitants' }) : '';
 
   // Les enseignes du plan : ce qu'on y fait, et qui y est envoyé.
   const gestes = actif?.elements.filter((x) => x.type !== 'puce' && x.type !== 'jauge' && x.id !== 'composee') ?? [];
   const depot = (x: Element) => x.id.startsWith('depot/');
-  const services = [
+  const fixes = [
     { id: 'achats', nom: 'Échoppes', quoi: 'Acheter et vendre', icone: 'ressource/bourse', x: 64, y: 58, contenu: corps.filter((x) => x.type === 'bouton') },
     { id: 'activites', nom: 'Activités', quoi: 'Entreprendre une Activité', icone: 'repos/chope', x: 40, y: 40, contenu: gestes.filter((x) => x.id !== 'order' && !depot(x)) },
     { id: 'commandes', nom: 'Commandes', quoi: 'Passer commande', icone: 'objet/marteau', x: 62, y: 20, contenu: gestes.filter((x) => x.id === 'order') },
     { id: 'banque', nom: 'Banque', quoi: 'Opérations bancaires', icone: 'ressource/bourse', x: 38, y: 76, contenu: [...gestes.filter(depot), ...corps.filter((x) => x.id === 'repit/depots')] },
     { id: 'domaines', nom: 'Domaines', quoi: 'Gérer les domaines', icone: 'scenario/ville', x: 64, y: 94, contenu: corps.filter((x) => x.id.startsWith('domaine/')) },
     { id: 'journal', nom: 'Journal', quoi: '', icone: 'navigation/journal', x: 72, y: 49, contenu: z[droite.zones[2]] ?? [] },
-  ].filter((s) => s.contenu.length);
+  ];
+  // Chaque service du site (`service/<id>`, `ecranDuLieu`) prend, à son rang, la place d'une enseigne vacante.
+  const vacantes = fixes.filter((s) => !s.contenu.length && s.id !== 'journal');
+  const duSite = corps.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('service/')).map((e, k) => ({
+    id: e.id, nom: e.nom, quoi: '', icone: parmi(e.elements, 'icone', 'icone')!.icone, x: vacantes[k].x, y: vacantes[k].y,
+    contenu: e.elements.filter((x) => x.type !== 'icone'),
+  }));
+  const services = [...fixes.filter((s) => s.contenu.length), ...duSite];
   const service = services.find((s) => s.id === selection.service) ?? services[0];
   const journal = services.find((s) => s.id === 'journal');
   const coin = journal ? coins(rond(d.icone(journal.icone), journal.nom, `data-service="journal" aria-pressed="${service === journal}"`, 'grand', { arme: service === journal }), place(CADRES.coins)) : '';
@@ -121,5 +128,5 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     ? retour(esc(b.libelle), d.icone('interface/attendre'), `${place(CADRES.retour)} ${gesteDuBouton(b)}${b.refus ? ' disabled title="' + esc(b.refus) + '"' : ''}`)
     : elements([b])).join('');
   const cadres = titreDuLieu + suite + ville + panneau + avisDuLieu + coin + `<div data-zone="${LIEU.geste}">${fin}</div>`;
-  return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres, socle: { cartes } })}</div>`;
+  return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres, socle: membres.length ? { cartes } : undefined })}</div>`;
 }

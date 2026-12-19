@@ -60,10 +60,10 @@ describe('l’écran de la bande, au kit commun (#5205)', () => {
     expect(rangDe('a').querySelector('.libelle-valeur.mesure .valeur')?.textContent).toBe(`${c.wounds.current} / ${c.wounds.max}`);
   });
 
-  it('les séquelles : une étiquette par nature, son nombre et son issue ; la permanente à la cire', () => {
-    const etiquettes = (id: string) => [...rangDe(id).querySelectorAll('[data-primitive="etiquette"]')].map((e) => [e.textContent, e.classList.contains('cire')]);
-    expect(etiquettes('a')).toEqual([['Déchirure ×2 · repos 23 j', false], ['Fracture · chirurgie', false]]);
-    expect(etiquettes('b')).toEqual([['Main amputée · permanente', true]]);
-    expect(etiquettes('c')).toEqual([]);
+  it('les séquelles : une mention par nature, à la cire, son nombre et son issue', () => {
+    const mentions = (id: string) => [...rangDe(id).querySelectorAll<HTMLElement>('[data-primitive="mention"]')].map((e) => [e.textContent, e.dataset.genre, e.classList.contains('cire')]);
+    expect(mentions('a')).toEqual([['Déchirure ×2 · repos 23 j', 'sequelle', true], ['Fracture · chirurgie', 'sequelle', true]]);
+    expect(mentions('b')).toEqual([['Main amputée · permanente', 'sequelle', true]]);
+    expect(mentions('c')).toEqual([]);
   });
 });

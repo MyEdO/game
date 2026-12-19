@@ -1,8 +1,6 @@
 /* Les pièces de page du kit (`pages.ts`) : le défilé, la colonne d'un panneau et la bannière d'issue. */
-/* ce qui défile dans sa place, en hauteur seule, à la molette ou par sa barre fine qui dit la suite : laiton sur le bois,
-   encre sur le parchemin */
-.defile{min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--filet-or-vif) transparent}
-.parchemin .defile{scrollbar-color:var(--trait-encre) transparent}
+/* ce qui défile dans sa place, en hauteur seule, à la molette ou par la barre du kit (`jetons.css`) */
+.defile{min-height:0;overflow-x:hidden;overflow-y:auto}
 /* la colonne d'un panneau (`colonne`) : sa tête, son corps qui défile et prend la hauteur laissée, son pied, son geste
    et sa note ; chaque part au haut de sa place, les entrées du corps à 6 px l'une de l'autre, le geste sur toute la
    largeur */
@@ -22,3 +20,4 @@
 .issue-du-combat .banniere span{font-size:60px;line-height:90px;letter-spacing:1px;color:var(--ivoire);text-shadow:0 3px 4px var(--ombre-forte);white-space:nowrap}
 .issue-du-combat p{margin:0;text-align:center;font-style:italic;font-size:17px;color:var(--creme)}
 .issue-du-combat .place>.plaque{width:100%}
+@media (max-width:899px){.issue-du-combat :is(.banniere,.place){width:auto !important;align-self:stretch}}

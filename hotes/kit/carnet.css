@@ -1,0 +1,39 @@
+/* Le carnet d'enquête (`carnet`, `carnet.ts`) : les affaires, les objectifs et les Ambitions sous leur rubrique du rail,
+   les documents remis dessous ; l'affaire ouverte sur sa page, ses lectures défilent, les précédentes atténuées ; l'objectif
+   ouvert en trois blocs (récit, contrat, lieu) ; l'Ambition ouverte, son avancement et ses étapes en liste cochée. */
+#rail .documents{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,192,106,.28)}
+#rail .documents .rub{text-align:center}
+#rail .plaque .prix{margin-left:auto}
+#affaire>.fond{display:flex;flex-direction:column;padding:24px 28px 0}
+#affaire>.fond>.filet{margin:11px 0}
+#affaire .tete{display:flex;justify-content:space-between;align-items:flex-end}
+#affaire .indice{display:flex;align-items:center;gap:10px}
+#affaire .indice .nom-propre{margin-right:6px}
+#affaire .indice>.plaque{flex:none;width:136px;margin-left:auto}
+#affaire .defile{flex:1;margin-top:14px}
+#affaire .lectures{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:26px;padding-bottom:12px}
+#affaire .lectures .rub{margin-bottom:7px}
+.lu{padding:14px 20px 12px;border-radius:2px;background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre),0 3px 8px var(--brou)}
+.lu+.lu{margin-top:12px}
+.lu .tete{margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--filet-encre)}
+.lu p{margin:0 0 6px;font-family:"Fell";font-size:15px;line-height:20.5px;color:var(--encre)}
+.lu.attenue{opacity:.82}
+.lu.attenue p{margin-bottom:3px;font-size:13.5px;line-height:18.5px}
+#rail .rubrique-du-rail{display:flex;flex-direction:column;gap:7px}
+#rail .rubrique-du-rail+.rubrique-du-rail{margin-top:12px}
+#rail .rubrique-du-rail .rub{text-align:center}
+#rail .rubrique-du-rail>.plaque{display:flex;flex:none;height:auto}
+#rail .rubrique-du-rail>.plaque>div{flex:1;height:auto;padding-block:6px;white-space:normal;line-height:19px}
+#rail .rubrique-du-rail>.plaque svg{flex:none}
+#affaire .entree{height:100%;display:flex;flex-direction:column;min-height:0}
+#affaire .entree .titre{white-space:normal}
+#affaire .entree>.filet{margin:11px 0}
+#affaire .blocs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-auto-rows:min-content;gap:16px 26px;align-items:start}
+#affaire .bloc{padding:14px 20px 12px;border-radius:2px;background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre),0 3px 8px var(--brou)}
+#affaire .bloc.recit{grid-row:span 2}
+#affaire .bloc.recit p{margin:0 0 6px;font-family:"Fell";font-size:16px;line-height:22px;color:var(--encre)}
+#affaire .bloc>.rub{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#affaire .bloc .libelle-valeur+.libelle-valeur{margin-top:4px}
+#affaire .entree>.libelle-valeur{margin-bottom:8px}
+#affaire .etapes{display:flex;flex-direction:column}
+#affaire .etapes .ligne-de-liste .etiquette{margin-left:auto}

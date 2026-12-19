@@ -214,6 +214,7 @@ import {
   castTestOf,
   castTestTarget,
   castInfoIsPrayer,
+  incantationCritique,
   malepierreDR,
   malepierreReserveOf,
   castingNumberOf,
@@ -1107,7 +1108,7 @@ export const FLOWS = paresseux({
     // L'Incantation Critique d'un Sort attend son `critChoice`, LDB 46 l.28-32
     cloture: (p, s) => {
       const spell = effectiveSpellOf(p, catalogueDu(s));
-      return p.result?.isCritical && !p.critChoice && spell && !castInfoIsPrayer(spell) ? 'choixCritiqueDu' : null;
+      return p.result && !p.critChoice && spell && incantationCritique(p.result, spell) ? 'choixCritiqueDu' : null;
     },
     // Le Contre-sort joué fige le jet du lanceur : son influence précède l'opposition. LDB 46 l.156 ; fiche
     // `user-doctrine-declaration-avant-jets` ; décision #6586 du 2026-12-10

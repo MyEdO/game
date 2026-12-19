@@ -215,6 +215,8 @@ Lancer **1d100** par Personnage. Certains événements n'affectent que le Person
 
 L'argent non sécurisé (voir *Opérations Bancaires*) disparaît avant la prochaine aventure. Les Revenus sont crédités **après** le gaspillage (LDB 23 l.191 : « vous est seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »).
 
+Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivée par défaut (LDB 21 l.108-110 ; arbitrage du 2026-12-18, verbatim au champ `maison`, MyEdO/game#7129) : sans elle, la clôture de l'interlude paie les intérêts d'Entreprise (ADE3 07 l.19), et chaque jour de son repos la compagnie de chaque héros paie le coût d'un jour de son Statut tenu (LDB 57 l.36), ou le héros passe à l'entretien ordinaire. Le travail au tour de campagne n'est pas un entre-deux : il n'y a ni gaspillage ni clôture.
+
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesargent-a-gaspiller)
 
 ---
@@ -452,7 +454,7 @@ Un seul objet Exotique par Activité *Passer commande*.
 
 Gagner de l'argent entre aventures selon le Statut. Le Personnage décrit brièvement son activité (chasse les primes, patrouille, touche une rente…).
 
-Les Revenus ne sont crédités **qu'après** le gaspillage (LDB 23 l.191). Certains événements du Tableau peuvent directement modifier les Revenus (+/−%).
+Les Revenus ne sont crédités **qu'après** le gaspillage (LDB 23 l.191), sous la règle `argent-a-gaspiller` ; sans elle, ils s'ajoutent à la bourse gardée. Certains événements du Tableau peuvent directement modifier les Revenus (+/−%).
 
 **Revenus par Statut** (LDB 08 l.110-122) :
 

@@ -32,7 +32,7 @@ function catalogueDuDistraire() {
       combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'langue', spec: 'magick' } } },
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'distraire'), {
-      id: 'distraire', type: 'actions', label: 'Distraire', surface: 'grille', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'],
+      id: 'distraire', type: 'actions', label: 'Distraire', surface: 'situation', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'],
       run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: TALENT, type: 'talent' }, rendu: null,
     }] as never,
   });

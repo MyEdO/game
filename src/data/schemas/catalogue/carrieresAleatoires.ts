@@ -3,7 +3,7 @@ import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { tableDeCarrieres as tableAvecPortion } from '../defs/carrieres-aleatoires';
 import {
-  coeurDeLaPartie, coeurDeLEntree, collectionDuCatalogue, entreeDe, offertASonEdition, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
+  coeurDeLaPartie, coeurDeLEntree, collectionDuCatalogue, entreeDe, entreeDeLEdition, ouvertParSaRegle, regleActive, type Catalogue, type EntreeDuDataset,
 } from './catalogue';
 
 type TableDeCarrieres = EntreeDuDataset<'carrieresAleatoires'>;
@@ -39,10 +39,11 @@ export function tableDeCarrieres(
   return { die: deDeLaTableTiree(base), entries: tableAvecPortion(base.entries, portion?.entries) };
 }
 
-/** La carrière `c` est-elle offerte sous `cat` : ouverte par sa règle (`ouvertParSaRegle`), et offerte à l'édition de la
- *  partie (`offertASonEdition`) ou sous la règle `carrieres-crb`. #1816 ; #4898 */
+/** La carrière `c` est-elle offerte sous `cat` : ouverte par sa règle (`ouvertParSaRegle`), et de l'édition de la
+ *  partie (`entreeDeLEdition`) ou sous la règle `carrieres-crb`. #1816 ; #4898 ; #7066 */
 const offerte = (c: CareerData, cat: Catalogue): boolean =>
-  ouvertParSaRegle(c, cat) && (offertASonEdition(c, coeurDeLaPartie(cat), cat) || !!regleActive('carrieres-crb', cat));
+  ouvertParSaRegle(c, cat)
+  && (entreeDeLEdition(c, collectionDuCatalogue('careers', cat), coeurDeLaPartie(cat), cat) || !!regleActive('carrieres-crb', cat));
 
 /** La carrière `id` sous l'édition de `cat` : elle-même si elle est offerte (`offerte`), sinon la carrière offerte qui se
  *  prend à sa place (`aLaPlaceDe`) et dont l'édition (`coeurDeLEntree`) est le cœur de la partie, sinon aucune.

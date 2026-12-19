@@ -29,7 +29,7 @@ const ETAT = { type: 'etats', desc: 'Texte.', source: SOURCE, marqueCouleur: '#6
 
 function catalogueDeLaRecuperation() {
   const base = livreDe(catalogueDuBanc());
-  const remede = (id: string, etat: string) => ({ id, type: 'actions', label: id, surface: 'grille', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: etat, type: 'etat' }, rendu: null });
+  const remede = (id: string, etat: string) => ({ id, type: 'actions', label: id, surface: 'situation', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: etat, type: 'etat' }, rendu: null });
   return catalogueDeTest({
     ...base,
     'etats.json': [...(base['etats.json'] ?? []),

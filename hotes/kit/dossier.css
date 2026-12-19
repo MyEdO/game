@@ -1,23 +1,28 @@
-/* Le dossier du navire, de la bête ou du véhicule reprend les quatre cadres de la fiche. */
-.dossier .scene-fixe { background: radial-gradient(ellipse at 60% 48%, var(--chene), var(--chene-nuit)); }
-.dossier .place-cadre > .cadre.bande > .fond { grid-template-columns: repeat(12, minmax(0,1fr)); }
-.dossier .figure-du-bien > .fond { justify-content:center; }
-.dossier .silhouette > svg { display:block; width:100%; max-height:100%; }
-.dossier .sections-du-dossier > .fond { overflow-y:auto; gap:10px; scrollbar-width:thin; }
-.dossier .sections-du-dossier > .fond > * { flex:none; }
-.dossier .sections-du-bien, .dossier form { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-.dossier .sections-du-bien .ruban { position:relative; inset:auto; transform:none; flex:1; }
-.dossier .sections-du-dossier .rub, .dossier .ident .rub { white-space:normal; }
-.dossier .sections-du-dossier section { display:grid; gap:6px; min-width:0; }
-.dossier .sections-du-dossier section section { padding:8px; border-top:1px solid var(--filet-encre); }
-.dossier [data-saisie="fixe"] { display:none; }
-.dossier .plaque { height:auto; min-width:0; max-width:100%; }
-.dossier .plaque > div { white-space:normal; min-height:30px; padding-block:4px; }
-.dossier .ident, .dossier .sections-du-dossier { overflow-wrap:anywhere; }
-.dossier .ident .tete { align-items:center; }
-@media (max-width:899px) {
-  .dossier .place-cadre > .cadre.bande > .fond { grid-template-columns:repeat(6,minmax(0,1fr)); }
-  .dossier .silhouette > svg { height:126px; }
-  .dossier .sections-du-bien > * { flex:1 1 40%; }
-  .dossier .sections-du-dossier > .fond { max-height:none; }
-}
+/* Le dossier d'une possession (`dossier`, `dossier.ts`) : le nom en saisie de son identité (sa tête, ses compteurs, son
+   profil et sa figure au dessin de `pieces.css`) ; les sections dessous, leurs traits, leurs états, leurs lots, le
+   transfert et sa quantité, l'embarquement, les biens à bord, où se trouve le bien et ses gestes. */
+#identite .renommer{display:flex;align-items:center;gap:7px;margin-top:8px}
+#identite .nom-propre .champ{margin:-2px 0 6px}
+#identite .nom-propre :is(form,[data-saisie]){display:contents}
+#f-sections.dossier .fond{display:flex;flex-direction:column}
+#f-sections.dossier .arme{padding:8px;margin-bottom:8px}
+#f-sections.dossier .vignette{width:64px;height:64px}
+#f-sections .arme.trait .texte p{margin:6px 0 0;font-size:15px;line-height:21px;color:var(--encre)}
+#f-sections p.livre{margin:0;font-size:15px;line-height:21px;color:var(--encre)}
+#f-sections .etats{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:22px;padding-top:16px;border-top:1px solid var(--filet-encre)}
+#f-sections .etat-n{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#4a3420}
+#f-sections .etat-n b{font-size:15px;color:var(--encre);font-weight:600}
+#f-sections .defile>.filet{margin:18px 0 12px}
+#f-sections .defile>.rub{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+#f-sections .cartes{display:flex;gap:10px;align-items:center}
+#f-sections .cartes .plaque.carte:not(.courte){width:250px;height:70px}
+#f-sections .quantite{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#4a3420}
+#f-sections .quantite>[data-saisie]{display:contents}
+#f-sections .quantite .moins-plus b{min-width:64px;text-align:center;font-size:15px;font-weight:600;color:var(--encre)}
+#f-sections .quantite .plaque{flex:none;width:100%}
+#f-sections .embarquee{display:flex;align-items:center;gap:13px}
+#f-sections .embarquee .qui{flex:1}
+#f-sections .embarquee .plaque{flex:none;width:150px}
+#f-sections .ou{margin-top:18px;padding-top:14px;border-top:1px solid var(--filet-encre)}
+#f-sections .ou .l{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:12.5px;color:#4a3420}
+#f-sections .ou .l b{font-family:"Spectral";font-weight:600;font-size:15px;color:var(--encre)}

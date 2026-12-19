@@ -45,7 +45,7 @@ Liste du livre, dans l'ordre (`CRB 044 l.17-26`) :
 | `CRB 044 l.22` | « Each player rolls a Character Event to find out what's happening to their Character during Downtime. » | Un Character Event par personnage. Voir [CHARACTER EVENTS](#character-events--table-d100). |
 | `CRB 044 l.23` | « Characters may purchase items and Trappings from shops before they undertake Endeavours. » | Achats en boutique **avant** les Endeavours. |
 | `CRB 044 l.24` | « Each Character engages in a variety of activities called Endeavours and resolves any matters that arise from their choices. » | Endeavours, voir [Common Endeavours](#common-endeavours). |
-| `CRB 044 l.25` | « Aside from money gained or saved due to Endeavours, all of the Characters' money is spent. » | Tout l'argent est perdu, sauf ce qu'apportent ou gardent les Endeavours. Voir [MONEY TO BURN](#money-to-burn). |
+| `CRB 044 l.25` | « Aside from money gained or saved due to Endeavours, all of the Characters' money is spent. » | Tout l'argent est perdu, sauf ce qu'apportent ou gardent les Endeavours. Voir [MONEY TO BURN](#money-to-burn). Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivée par défaut (MyEdO/game#7129). |
 | `CRB 044 l.26` | « Characters are then ready to start their next adventure. » | Fin du temps mort. |
 
 Le tirage du Character Event précède la dépense de l'argent de l'aventure passée (`CRB 047 l.93`). L'héritage de *Morr's Embrace* est reçu « before completing Endeavours » (`CRB 047 l.33`).
@@ -288,6 +288,8 @@ Coût : **2 Endeavours** (`CRB 048 l.131`). Compte comme *Income* pour un Agitat
 
 Coût : 1. Test **Average (+2 SL)** de l'***Earning Skill*** du premier niveau de la carrière ; le gain dépend du **Status** du niveau courant (`CRB 048 l.143`).
 
+**Lacune de procédure** : CRB 021 l.236 (« When Earning during play or performing an *Income* Endeavour ») et CRB 021 l.736 (« either during play or performing an *Income* Endeavour ») nomment un gain pendant le jeu sans en donner la procédure. Valeur maison (MyEdO/game#7129) : au tour de campagne, l'ordre `travailler` joue ce Test d'*Income* une fois par semaine travaillée, hors de tout Downtime (ni plafond d'Endeavours, ni *Money to Burn*, ni *Burdens of Power*, ni *Hardly Working*).
+
 | Status Tier | Income |
 |---|---|
 | Brass | 2d10 brass pennies per Standing Level |
@@ -357,6 +359,8 @@ Coût : 1. Premier niveau d'un Talent hors carrière, jamais un niveau suppléme
 **HARDLY WORKING** (`CRB 048 l.174-178`) :
 
 > « If you do not take the *Income* Endeavour during Downtime, you neglect your Career and earn no income. You begin the next adventure with just a single coin appropriate to your Status Tier: 1 brass penny, 1 silver shilling, or 1 gold crown. » — `CRB 048 l.176`
+
+Implémenté sous la règle optionnelle maison `argent-a-gaspiller`, désactivée par défaut : la pièce est le reste de [MONEY TO BURN](#money-to-burn) ; sans la règle, rien n'est gaspillé, aucune pièce n'est créditée, et le repos de clôture paie le couvert de chaque jour (champ `maison` de la règle, MyEdO/game#7129).
 
 **DO ME A FAVOUR!** (`CRB 048 l.196-206`) : trois niveaux.
 

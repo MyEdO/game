@@ -3,7 +3,7 @@
 Compte rendu des écrans dessinés à la suite des images proposées `creation-carriere` et `fiche-du-heros`
 (`../maquettes/`), depuis la cible écrite `../ecrites/heros.md`. Sources au dépôt : quatre écrans de
 `sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
-`sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node sources/rendre.mjs <écran> <sortie.png>
+`sources/rendu.html` au gabarit 3 « Fiche » de `dispositions.md` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) :
 - `creation` : un écran à étapes, un état par étape et par variante (`creation-race`, `creation-race-tiree`,
   `creation-race-choisie`, `creation-race-premier-heros`, `creation-variante`, `creation-carriere`,
@@ -19,14 +19,20 @@ Compte rendu des écrans dessinés à la suite des images proposées `creation-c
   disposition validée le 2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7727719351) ;
 - `fiche-du-heros` : `fiche-possessions`, `fiche-possessions-composant`, `fiche-possessions-prothese`,
   `fiche-possessions-faveur`, `fiche-armure`, `fiche-armure-piece`, `fiche-longue-liste`, `fiche-attaques`,
-  `fiche-competences`, `fiche-sept-onglets`, validés avec la disposition du 2026-12-14 ;
+  `fiche-competences`, `fiche-sept-onglets`, validés avec la disposition du 2026-12-14 ; proposés le 2026-12-16 (#7066, section
+  `fiche-augmentations`) : `fiche-competences-augmentations`, `fiche-competences-augmentations-5e`,
+  `fiche-competence-ouverte`, `fiche-caracteristique-ouverte`, `fiche-talent-ouvert`, `fiche-sort-ouvert`,
+  `fiche-armure-vide-ouverte`, `fiche-carriere-ouverte`, `fiche-etat-ouvert` ;
 - `depense-d-experience` : `progression-depense-d-experience`, `progression-depense-d-experience-creneaux`,
   `progression-depense-d-experience-sorts` ;
 - `changement-de-carriere` : `progression-changement-de-carriere`, `progression-changement-de-carriere-saut`.
 
 Les dessins de la famille (figure du héros, fonds du signe et du bagage) vivent dans
-`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css`, sur le bandeau de `sources/lieux-et-nuit/` ; le
-filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`, `hotes/kit/pieces.ts`).
+`sources/heros/heros.js`, ses pièces dans `sources/heros/heros.css` ; la tête de l'identité, le profil en bande et la
+niche de la figure sont au kit (`hotes/kit/pieces.css`) ; le groupe est au bandeau du kit
+(`bandeauDuGroupe`, `hotes/kit/bandeau.ts`), que la fiche pose depuis `groupe.heros` (`herosDuGroupe`,
+`src/hote/ecran.ts`) ; le filigrane au pied d'une page et la signature sont au kit (`FILIGRANE`, `SIGNATURE`,
+`hotes/kit/pieces.ts`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 
 La création suit le découpage du code (`src/noyau/creation/vueDeLaCreation.ts:402-413`) : dix étapes, dont « Signe
@@ -80,7 +86,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   `sources/heros/heros.js`, par l'id de donnée). La figure se pose au rang de la page (0,4) : accord de Clément du
   2026-12-15 (https://github.com/MyEdO/game/issues/6916#issuecomment-7725470133).
 - Le dé d'abord (sceau, signe tiré, +25 PX si gardé : ADE II 03 l.36, `src/engine/creation.ts:53`), les vingt signes
-  en deux colonnes, la page du signe sous un ciel nocturne (`src/data/stars.json`).
+  sur une colonne qui défile, chacun à sa plage au d100, la page du signe sous un ciel nocturne (`src/data/stars.json`).
 - L'Étoile du Sorcier est le vingtième signe ; ses quatre variantes (Sixième sens, Seconde vue, Magie mineure,
   Sorcier !) sont en pastilles au pied avec leur rang au d10, et un second sceau « Variante au d10 » reste vide tant
   qu'un autre signe est tiré (`src/data/stars.json`, ids `l-etoile-du-sorcier-*`, champ `sub`).
@@ -224,13 +230,37 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   `pf.loadoutLast`, que le refus de la maquette ne recopie plus) ; figure générique pour les deux héros ; noms,
   objets et prix d'exemple ; l'échoppe (troc, réparation) revient à la famille `commerce`.
 
+## fiche-augmentations
+Proposition du 2026-12-16 (#7066), à valider sur carte : les Augmentations dans la fiche et le détail de toute chose
+ouvert à droite, sans que la page bouge. Elle change la disposition validée le 2026-12-14.
+- Une page et son volet : toute section tient sa page à gauche et, à droite, une colonne de largeur fixe où s'ouvre la
+  chose pressée (`fiche.objet`) ; le volet tient sa place ouvert comme fermé (fermé, il dit « Presser une chose de la
+  fiche ouvre ici son détail. »). « Porté » et « En vrac et rangé » restent l'un sous l'autre, les Attaques l'une sous
+  l'autre, les termes en une colonne. États validés que cela change : `fiche-attaques`, `fiche-competences`,
+  `fiche-sept-onglets`, `fiche-longue-liste`, `fiche-armure`.
+- Une seule forme de chose ouverte, celle de l'objet : le cartouche, les faits, le texte du livre qui défile et sa
+  source, les listes à choisir, les gestes, « Ouvrir au Codex » le dernier. États `fiche-competence-ouverte`,
+  `fiche-talent-ouvert`, `fiche-sort-ouvert`, `fiche-caracteristique-ouverte`, `fiche-etat-ouvert`,
+  `fiche-carriere-ouverte` (le niveau suivant et le changement de carrière se jouent là), `fiche-armure-vide-ouverte`
+  (une couche vide ouvre la localisation et ce qu'elle peut porter). Trait, Atout d'arme et espèce prennent la même
+  forme, sans état à eux.
+- Les Augmentations (feuille de personnage, LDB ; `CRB 007`) : une case du profil augmentée dit sous sa valeur
+  l'initiale et ce que les Augmentations ajoutent ; une Compétence se lit en Caractéristique, Augmentations et total,
+  le geste qui en achète une au bout de sa ligne, son coût en PX, refusé en bulle. Les Talents et les Sorts offerts
+  suivent ceux acquis, sous « À apprendre ». Les PX se lisent à côté de la bourse. États
+  `fiche-competences-augmentations` et `fiche-competences-augmentations-5e` (une Augmentation y vaut +5, `CRB 015 l.7`).
+- L'onglet Progression sort : l'achat vit sur la ligne de la Compétence, du Talent ou du Sort, dans le volet de la
+  Caractéristique et dans celui de la carrière.
+- Les Panoplies disent à quoi elles servent au survol de leur titre.
+- À valider : noms, coûts et refus d'exemple ; la rééducation de la main secondaire n'a pas encore de place.
+
 ## Choix de la migration en maquettes JSON (#4411), à valider
 - Largeurs : `dispositions.md` garde au choix et au héros leur largeur, ce que 1280 ne tient pas ; le choix prend 484,
   le héros 340, le détail se tend entre eux.
 - Méthodes des Caractéristiques en lignes cochées avec leur gain, plus en plaques ; le dé de la création est le sceau du
   kit ; la variante du signe passe sous la liste des signes, ses pastilles en une rangée.
-- Fiche : la figure prend 180 de large ; le bandeau du groupe est posé comme le veut le gabarit 3, là où le dossier
-  d'une possession n'en a pas.
+- Fiche : la figure prend 180 de large ; le bandeau du groupe est posé comme le veut le gabarit 3, celui que pose aussi
+  le dossier d'une possession (`hotes/kit/dossier.ts`).
 - Pièces gardées dans `sources/heros/heros.css` plutôt qu'au kit : jeton, pastille de palier, clous d'Augmentation,
   station du chemin ; elles n'ont pas encore de seconde famille.
 - Libellés chiffrés (« 3 Talents au d100 », « Augmentations à +5 ») plutôt qu'en toutes lettres ; la bourse de création

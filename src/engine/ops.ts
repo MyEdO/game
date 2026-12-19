@@ -148,6 +148,7 @@ import {
   objetLePlusPrecieux,
   retirerLesUnites,
   unitesDeLObjet,
+  type ContexteDeNaissanceDObjet,
   type TrappingResolver,
 } from './items';
 import { bourseBrass, setBourseBrass } from './bourse';
@@ -714,9 +715,9 @@ export interface OpsCtx {
   idNeuf: FabriqueDId;
   /** Résout les références d'objet à la création d'un don ou d'une arme invoquée. #4257 */
   resolveTrapping?: TrappingResolver;
-  /** La route du trajet où les ops s'appliquent, que reçoit pour sujet l'objet donné qui déclare une source de lieux
-   *  (`ContexteDeNaissanceDObjet.trajet`). EDOC 08 l.161 ; MDG 15 l.290 */
-  trajet?: string;
+  /** Le trajet où les ops s'appliquent, sa route et son jour, que reçoit pour sujet et pour date l'objet donné qui déclare
+   *  une source de lieux (`ContexteDeNaissanceDObjet.trajet`). EDOC 08 l.161 ; MDG 15 l.290 ; MyEdO/game#7023 */
+  trajet?: ContexteDeNaissanceDObjet['trajet'];
   /** Référent des formules « (Bonus de X) » (le lanceur d'un sort) ; défaut : la cible. */
   caster?: Combatant;
   /** L'auteur des bascules hors de combat que ces ops causent et des États qu'elles posent : le lanceur, l'assaillant

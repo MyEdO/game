@@ -29,7 +29,7 @@
 .le-bord .registre-du-bord form input { max-width:100%; }
 .le-bord .registre-du-bord [data-zone="fenetre.gestes"] { margin-top:auto; order:2; }
 .le-bord .registre-du-bord [data-zone="fenetre.gestes"] button { width:100%; }
-.le-bord .registre-du-bord summary { cursor:pointer; padding:6px 0; color:var(--or-eclat); }
+.le-bord .registre-du-bord summary { padding:6px 0; color:var(--or-eclat); }
 .le-bord p { margin:4px 0; line-height:1.28; }
 .le-bord .billet-du-bord { font-size:15px; }
 @media (max-width:899px) {
@@ -48,7 +48,7 @@
   .le-bord .socle-compagnie .carte .n { font-size:16px; }
   .le-bord .poste-du-bord small { letter-spacing:0; }
   .le-bord .place-cadre:has(.socle-compagnie) { order:-1; }
-  .le-bord .retour { position:relative; inset:auto !important; margin-inline:16px; }
+  .le-bord .retour { margin-inline:16px; }
 }
 .le-bord .cadre.de-titre .n { font-size:26px; }
 .le-bord .poste-du-bord .plaque > div > span { text-align:center; }

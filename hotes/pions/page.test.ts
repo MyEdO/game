@@ -3,6 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import { dessinsDeLaPage, installerLaPage, racineDeLaPage } from './page';
 import { partieDuScenario } from './partie.testkit';
+import { ligneDeListe } from '../kit/listes';
+import { defile } from '../kit/pages';
+import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { poserLesPretires } from '../../src/noyau/creation/pretireDeTest.testkit';
+import { zonesDeLaPartie } from '../../src/hote/groupe';
+import type { Portrait } from '../../src/hote/elements';
 
 describe('la page de l’hôte 2D', () => {
   it('trouve le conteneur du thème sans connaître le nom du projet (#5236)', () => {
@@ -26,6 +32,17 @@ describe('la page de l’hôte 2D', () => {
     expect(['--tex-bois', '--tex-parchemin'].map((v) => racine.getPropertyValue(v).startsWith('url("data:image/svg+xml,'))).toEqual([true, true]);
   });
 
+  it('la vue qu’elle pose amène en vue la ligne cochée de chaque liste défilante', () => {
+    const vue = document.createElement('div');
+    vue.innerHTML = defile(Array.from({ length: 10 }, (_, k) => ligneDeListe({ nom: `L${k}`, choisie: k === 8 })).join(''), { liste: true });
+    const liste = vue.querySelector<HTMLElement>('[data-defile="liste"]')!;
+    Object.defineProperties(liste, { offsetHeight: { value: 60 }, clientHeight: { value: 60 } });
+    liste.getBoundingClientRect = () => ({ top: 0, height: 60 }) as DOMRect;
+    liste.querySelectorAll<HTMLElement>('.ligne-de-liste').forEach((x, k) => { x.getBoundingClientRect = () => ({ top: k * 20 - liste.scrollTop, height: 20 }) as DOMRect; });
+    installerLaPage()(vue);
+    expect(liste.scrollTop).toBe(120);
+  });
+
   it('dessine le portrait d’un combattant à la taille que le gabarit demande, au défaut sans elle (#6916)', () => {
     const o = partieDuScenario('salle-et-reduit', 7, 'auto');
     const d = dessinsDeLaPage(() => o.partie.etat());
@@ -34,5 +51,14 @@ describe('la page de l’hôte 2D', () => {
     o.partie.fermer();
     expect((['menu', 'petit', 'affiche'] as const).map((x) => taille(d.portrait(id, x))?.contains(x))).toEqual([true, true, true]);
     expect(taille(d.portrait(id))?.contains('moyen')).toBe(true);
+  });
+
+  it('dessine le portrait du pré-tiré que la nouvelle partie offre, à la page de sa carte (#7160)', () => {
+    poserLesPretires();
+    const etat = ouvrirLeBanc({ etat: { offreLesPretires: true } }).getState();
+    const [carte] = zonesDeLaPartie(etat, null, [])['groupe.pretires'];
+    const portrait = carte.page?.elements.find((x): x is Portrait => x.type === 'portrait');
+    const html = dessinsDeLaPage(() => etat).portrait(portrait!.combattant);
+    expect(new DOMParser().parseFromString(html, 'text/html').querySelector('[data-primitive="portrait"]')).not.toBeNull();
   });
 });
