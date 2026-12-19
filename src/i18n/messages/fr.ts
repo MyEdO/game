@@ -2237,6 +2237,15 @@ export const fr = {
   'carnet.detacher': 'Détacher',
   'carnet.lire': 'Marquer comme lu',
   'carnet.nouveau': 'Nouveau',
+  'carnet.poseur': 'Poseur',
+  'carnet.echeance': 'Échéance',
+  'carnet.montant': 'Montant',
+  'carnet.etat.en-cours': 'En cours',
+  'carnet.etat.rempli': 'Rempli',
+  'carnet.etat.echoue': 'Échoué',
+  'carnet.ambition': 'Ambition',
+  'carnet.porteur': 'Porteur',
+  'carnet.franchie': 'Franchie',
   // Refus d'un `learnSpell` sans héros désigné : aucun héros au verdict `eligible` (`verdictApprentissage`) ;
   // chacun tombe sous `pf.spellAlreadyKnown` ou `pf.spellCannotLearn`, d'où les deux causes.
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
@@ -4428,6 +4437,7 @@ export const fr = {
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
   // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). « Ragot » vient de `skills.json`.
   'lieu.carte': 'Ouvrir la carte',
+  'lieu.prendre': 'Prendre',
   'lieu.horsDeLEcran': 'Aucun écran de lieu ouvert.',
   'lieu.pointSansScene': '{poi} ne mène à aucune scène de la partie.',
   'lieu.hebergementInconnu': 'Ce lieu n’a pas d’hébergement « {service} ».',
