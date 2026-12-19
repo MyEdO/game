@@ -1343,8 +1343,8 @@ export interface Voyageur {
   vise?: true;
 }
 
-/** Le genre d'une campagne, que son pictogramme dit : la route, le fleuve, l'arène, l'enquête. */
-export type GenreDeCampagne = 'route' | 'fleuve' | 'arene' | 'enquete';
+/** Le genre d'une campagne, que son pictogramme dit : la route, le fleuve, l'arène. */
+export type GenreDeCampagne = 'route' | 'fleuve' | 'arene';
 
 /** La nouvelle partie, dans la salle de l'auberge-relais : le titre et les places du groupe ; l'onglet ouvert (les
  *  pré-tirés ou mes personnages), les voyageurs dans la salle sur leur total ; la campagne choisie et les autres ; le

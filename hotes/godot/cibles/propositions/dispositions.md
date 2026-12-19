@@ -18,7 +18,7 @@ planches du kit se dessinent à cette base, sans facteur. Les décors restent pe
 rectangle (x, y, largeur, hauteur), le même dans tous les états et sur tous les écrans : la table `CADRES` du
 kit commun (`hotes/kit/ecran.ts`), que `sources/rendu.js` lit sous `Kit.CADRES`, seule copie des nombres.
 Ce qui n'y figure pas suit ce qu'il désigne et porte `data-mobile` (« Mobiles » plus bas). Le relevé `bouge` de
-`sources/rendre.mjs` compare chaque pièce fixe à sa ligne et signale toute pièce sans ligne.
+`scripts/maquettes/rendre.mjs` compare chaque pièce fixe à sa ligne et signale toute pièce sans ligne.
 
 **La grille intérieure.** L'intérieur d'un cadre récurrent a ses places, chacune (`data-place="<rôle>/<place>"`) à
 UN rectangle dans le fond du cadre, le même dans tous les états et sur tous les écrans : la table `PLACES` de
@@ -42,7 +42,7 @@ se pose sous le dernier service que la colonne peut porter, quel qu'en soit le n
 sous elle) ; les hôtes d'une scène de commerce, chacun à la case de son genre (`commerce.md`) ; le carton d'un arrêt (vignette, titre, texte, choix ou paies et parts, geste) ; le camp d'un testeur dans la fenêtre
 (portrait, identité, rangée des dés, issue). Le relevé `place` compare chaque place d'une pièce à sa ligne (depuis le fond que la ligne du cadre donne), le kit disposant celles d'un écran qu'il monte hors de toute pièce ; le relevé
 `habille` signale un fond qui sort de la boîte intérieure de son cadre, ou des clous, ferrures et ruban autres qu'au
-premier état du même rôle. Le relevé `contenu` (`sources/contenus.mjs`) compare d'un état à l'autre du même gabarit
+premier état du même rôle. Le relevé `contenu` (`scripts/maquettes/contenus.mjs`) compare d'un état à l'autre du même gabarit
 le rect de ce que chaque place porte, sous la clé porteur + rôle (le rôle : la pièce, la place, la première classe, le
 `data-texte` et le `data-cle`, l'id stable de ce qu'un élément désigne quand le markup en porte un, puis le rang parmi
 ceux du même rôle), et classe chaque écart : **A** une boîte déplacée (son coin bouge, ou la taille
@@ -51,8 +51,8 @@ d'un contenu qui n'est pas un texte en ligne, ou le départ, les x ou les écart
 (une liste d'une seule entrée n'a pas d'écart à comparer).
 Un A fait échouer le rendu, quel que soit le gabarit, contre les autres écrans du gabarit déjà rendus sous
 `RELEVE_CONTENUS=<dossier>` (un dossier neuf par passe) et les autres états de la même passe ; `node
-sources/contenus.mjs <dossier>` agrège la passe (code 1 sur un A).
-`npm run godot:maquettes` (`sources/passe.mjs`) joue la passe entière : tous les états de tous les écrans sous un
+scripts/maquettes/contenus.mjs <dossier>` agrège la passe (code 1 sur un A).
+`npm run godot:maquettes` (`scripts/maquettes/passe.mjs`) joue la passe entière : tous les états de tous les écrans sous un
 `RELEVE_CONTENUS` neuf (`dist/maquettes-passe` par défaut), puis l'agrégat, et les planches du kit
 (`sources/kit/planche-*.html`) ; code 1 sur une erreur de page, un relevé non vide, un défilement de la page ou un A,
 d'un écran ou d'une planche. Playwright se résout comme pour `rendre.mjs` (`../images.md`). L'agrégat compte aussi, par

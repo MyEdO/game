@@ -3,7 +3,7 @@
 Compte rendu des quatorze états dessinés sans cible écrite, contenu lu à `src/hote/ecran.ts` et
 `src/noyau/modalArbiter.ts`. Sources au dépôt : neuf écrans de `sources/maquettes/`, chacun la liste de ses états au
 format de `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html`
-(`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `exploration` (`exploration`,
+(`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `exploration` (`exploration`,
 `exploration-gestes`, `exploration-dessus`, `exploration-premiere-personne`), `dialogue`, `jet-de-competence`,
 `butin`, `designation-d-un-heros`, `document` (`document`, `document-relu`), `carnet`, `carte-du-monde`
 (`carte-du-monde`, `carte-du-monde-depart-de-nuit`) ; les soins entre héros sont un état de `soins`
