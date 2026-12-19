@@ -391,7 +391,7 @@ jobs:
   # `lustrie:construire` puis `lustrie:recette` (#7006) : la page de Lustrie construite sous `dist/lustrie/`, et son lot de
   # recettes (`projets/lustrie/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page servie
   # par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. `lustrie:mesure` (#7007) : le banc de la
-  # tranche (`projets/lustrie/mesure.ts`) sur cinq graines, les vingt au canari.
+  # tranche (`projets/lustrie/mesure.ts`) sur vingt graines.
   lustrie-recette:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}

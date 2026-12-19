@@ -1,7 +1,7 @@
 /** LE BANC DE LA TRANCHE : le critère d'acceptation de la tranche (`docs/plans/2026-12-15-lustrie/vision.md:928-936`),
  *  joué sans joueur sur la partie de Skeggi et Pahuax (`partie`, `skeggi.ts`) sous des graines, jusqu'à une fin de mois
  *  du calendrier (`toDate`), et jugé ligne par ligne : tenue ou hors borne. Commande : `npm run lustrie:mesure
- *  -- --graines <multiple de 5> --mois <n>`, cinq graines et dix mois par défaut ; code de sortie 1 tant qu'une ligne n'est
+ *  -- --graines <multiple de 5> --mois <n>`, vingt graines et dix mois par défaut ; code de sortie 1 tant qu'une ligne n'est
  *  pas tenue. */
 import { parseArgs } from 'node:util';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
@@ -258,7 +258,7 @@ export function jugerLaTranche(releves: readonly ReleveDeLaTranche[], bornes: ty
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { graines: { type: 'string', default: '5' }, mois: { type: 'string', default: '10' } } });
+  const { values } = parseArgs({ options: { graines: { type: 'string', default: '20' }, mois: { type: 'string', default: '10' } } });
   const graines = Number(values.graines);
   const mois = Number(values.mois);
   refuserLesGraines(graines);
