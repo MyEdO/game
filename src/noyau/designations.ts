@@ -353,6 +353,7 @@ export const DESIGNATIONS = {
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
   IdDeProfil: { mot: 'id de profil', lire: (s) => Object.keys(s.profilsDeCompagnie), nom: (_s) => sansNom },
   IdDeLieu: { mot: 'id de lieu', lire: (s) => ids(s.worldMap?.places ?? []), nom: (s) => parLabel(s.worldMap?.places ?? []) },
+  IdDeRegion: { mot: 'id de région', lire: (s) => ids(s.worldMap?.regions ?? []), nom: (s) => parLabel(s.worldMap?.regions ?? []) },
   IdDEtablissement: { mot: 'id d’établissement', lire: (s) => sansDoublon(ids(lesEtablissements(s))), nom: (s) => parLabel(lesEtablissements(s)) },
   IdDePorteur: {
     mot: 'id de porteur',

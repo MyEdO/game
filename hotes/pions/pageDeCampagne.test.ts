@@ -33,7 +33,8 @@ const partie = partieDeCampagne(campagne, { ...contenu, campagnes: [campagne], r
 const page = document.createElement('main');
 /** Les lieux montrés, chacun une fois : le plan se dessine aussi dans la mini-carte. */
 const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))];
-const sortie = () => page.querySelector<HTMLElement>('[data-sortir]');
+/** Le geste qui sort du plan de la ville montrée, `null` sur la carte du monde. */
+const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
 
 describe('la page d’un jeu de campagne entre dans une ville à plan et en sort (MyEdO/game#4277)', () => {
   poserLEcranDeJsdom();
@@ -41,8 +42,8 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
     document.body.replaceChildren(page);
     pageDeCampagne({ partie, titre: 'Test', adresse: import.meta.url })(page, null);
     expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
-    page.querySelector('.lieu[data-entrer="haute-ville"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.textContent, sortie()?.dataset.sortir], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', '']);
+    page.querySelector('.lieu[data-lieu="haute-ville"][data-jeu] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.textContent, JSON.parse(sortie()!.dataset.jeu!)], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', { type: 'changerDeCadre', args: [null] }]);
     sortie()!.click();
     expect([lieux().includes('haute-ville'), sortie()], 'de retour sur la carte du monde').toEqual([true, null]);
   }, 60_000);

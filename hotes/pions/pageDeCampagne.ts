@@ -10,8 +10,6 @@ import { ouvrirLeCombat } from './ecranDeCombat';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
-import type { IdDeRegion } from '../../src/lib/idDeLieu';
-import { garanti } from '../../src/lib/garanti';
 import { installerLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
 import { cadre, esc, plaque } from '../kit/kit';
 import { glose } from '../kit/textes';
@@ -22,7 +20,9 @@ import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee, TourJoue } from '../../src/hote/tour';
 import type { IssueDuCombat } from '../../src/hote/combat';
-import { motifsDesPlans } from '../../src/hote/elements';
+import { motifsDesPlans, type Appel } from '../../src/hote/elements';
+import { jeuDuClic } from '../kit/elements';
+import { jouerLAppel } from '../../src/hote/geste';
 import { dessinDeLIcone } from '../../src/hote/icones';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
@@ -58,22 +58,22 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
  *  combats des rencontres jouées depuis le rendu précédent, dans l'ordre, que la page garde pour les revoir. Il passe
  *  d'un fil à l'autre par clonage (`postMessage`). */
 interface RenduDeLaPartie { modele: EcranDeLaCarte; combats: IssueDuCombat[] }
-/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, puis jouer le tour suivant, ou montrer sa
- *  carte au cadre d'une ville (son id) ou du monde (`null`), sans déplacer personne. MyEdO/game#4277 */
-type DemandeALaPartie = { ouvrir: string } | 'tour' | { cadre: string | null };
+/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, puis jouer le tour suivant, ou l'appel
+ *  qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du monde
+ *  (`changerDeCadre`). MyEdO/game#4277 */
+type DemandeALaPartie = { ouvrir: string } | 'tour' | Appel;
 
 /** Ouvre une partie du jeu de campagne `partie` à la graine 1, montrée sur l'écran de la carte de `titre` : son premier
  *  rendu, `tourSuivant`, qui joue le tour, garde ses rencontres jouées et les faits de sa chronique et rend le rendu
- *  qui suit, et `voir`, qui montre la carte au cadre de la ville à plan `id` (`null` : la carte du monde) jusqu'au
- *  suivant ; un tour refusé se dit sous le cartouche. Le choix et la vue sont à la page. */
-function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: PartieDeCampagne, titre: string): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; voir(id: string | null): RenduDeLaPartie } {
+ *  qui suit, et `jouer`, qui joue l'appel `appel` (`jouerLAppel`) et rend le rendu qui suit ; un tour refusé se dit
+ *  sous le cartouche. Le choix et la vue sont à la page. */
+function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: PartieDeCampagne, titre: string): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
   const o = ouvrir(1);
-  let cadre: IdDeRegion | null | undefined;
   const rencontres: RencontreDuTour[] = [];
   const tours: ChroniqueDuTour[] = [];
   let refus: string | null = null;
   const modele = (): EcranDeLaCarte => {
-    const p = projeterLaPartie(o, cadre);
+    const p = projeterLaPartie(o);
     const domaines = domainesDeLaPartie(o.partie.etat());
     const numero = o.partie.etat().tourDeCampagne!.numero;
     return {
@@ -108,8 +108,8 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
       for (const jouee of jouees) rencontres.push({ numero, jouee });
       return { modele: modele(), combats: jouees.map((j) => j.combat) };
     },
-    voir: (id) => {
-      cadre = id === null ? null : garanti(o.partie.etat().worldMap?.regions?.find((r) => r.id === id && r.plan), id, 'ville à plan').id;
+    jouer: (appel) => {
+      jouerLAppel(o.partie, appel);
       return { modele: modele(), combats: [] };
     },
   };
@@ -120,7 +120,7 @@ export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPa
   let ouverte: ReturnType<typeof ouvrirLaPartieDeLaPage>;
   return (demande) => {
     if (demande === 'tour') return ouverte.tourSuivant();
-    if ('cadre' in demande) return ouverte.voir(demande.cadre);
+    if ('type' in demande) return ouverte.jouer(demande);
     ouverte = ouvrirLaPartieDeLaPage(partie, demande.ouvrir);
     return ouverte.rendu;
   };
@@ -237,11 +237,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       if (enCours) ecran!.redessiner();
       return;
     }
-    const ville = cible.closest<HTMLElement | SVGElement>('[data-entrer], [data-sortir]');
-    if (ville) {
+    const appel = jeuDuClic(cible);
+    if (appel && 'type' in appel) {
       if (enCours) return;
       enCours = true;
-      return demander({ cadre: ville.dataset.entrer ?? (ville.dataset.sortir || null) });
+      return demander(appel);
     }
     const revoir = cible.closest<HTMLElement | SVGElement>('[data-revoir]');
     if (!revoir) return;

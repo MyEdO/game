@@ -133,12 +133,15 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('le symbole d’une ville porte le geste qui y entre, sans ouvrir de panneau ; le plan d’une ville porte celui qui en sort (#4277)', () => {
     const autre = document.createElement('main');
     document.body.append(autre);
-    const monde = { ...MONDE, ville: { id: regionDeTest('tour'), nom: 'La Tour', sortie: null }, lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, ville: true as const } : l)) };
+    const entrer = { verbe: 'changerDeCadre' as const, args: ['cite'] };
+    const sortir = { verbe: 'changerDeCadre' as const, args: [null] };
+    const monde = { ...MONDE, ville: { id: regionDeTest('tour'), nom: 'La Tour', sortie: sortir }, lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, ville: entrer } : l)) };
     ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }));
     autre.querySelector('.lieux .lieu[data-lieu="cite"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    const entrees = [...autre.querySelectorAll<SVGGElement>('.lieux .lieu[data-entrer]')].map((g) => g.dataset.entrer);
-    const sortie = autre.querySelector<HTMLElement>('[data-sortir]')!;
-    expect([entrees, autre.querySelector('.panneau-de-la-carte'), sortie.dataset.sortir, sortie.textContent]).toEqual([['cite'], null, '', 'Sortir de La Tour']);
+    const entrees = [...autre.querySelectorAll<SVGGElement>('.lieux .lieu[data-jeu]')].map((g) => [g.dataset.lieu, JSON.parse(g.dataset.jeu!)]);
+    const sortie = autre.querySelector<HTMLElement>('.gestes [data-jeu]')!;
+    expect([entrees, autre.querySelector('.panneau-de-la-carte'), JSON.parse(sortie.dataset.jeu!), sortie.textContent])
+      .toEqual([[['cite', { type: 'changerDeCadre', args: ['cite'] }]], null, { type: 'changerDeCadre', args: [null] }, 'Sortir de La Tour']);
     autre.remove();
   });
 });

@@ -19,12 +19,10 @@ import {
   LARGEUR_DU_SYMBOLE,
   UNITES_DU_PLAN_DE_CARTE,
   auCadre,
-  cadreDe,
+  cadreDuGroupe,
   lieuDuGroupe,
-  lignee,
   noeudsDuCadre,
   otherEnd,
-  ouSeTient,
   placeById,
   placeServices,
   routesCliquables,
@@ -36,7 +34,7 @@ import {
 } from './worldMap';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
-import { villeDe } from '../data/schemas/grammaire/region';
+import { villeDe, villesDe } from '../data/schemas/grammaire/region';
 import { decorDuPlan, symboleDuMotif, type DecorDuPlan } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
@@ -76,9 +74,9 @@ type RangDuCartouche = 'ville' | 'capitale';
  *  `DESSINS_DES_MOTIFS`, absent : le lieu reste un point), le rang du cartouche de son nom (`bandeau`, absent : un
  *  nom sans cartouche), le libellé de sa Taille (`LIBELLES_DE_TAILLE`, absent hors agglomération) et l'id de son
  *  emblème (`MapPlace.embleme`, une entrée `embleme` de la garde-robe ; absent : aucun) ; `ville` : le symbole d'une
- *  ville (`Region.plan`), son id celui de sa région, où l'hôte entre pour montrer son plan. MyEdO/game#5638,
- *  MyEdO/game#4277 */
-export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string; embleme?: string; ville?: true }
+ *  ville (`Region.plan`), son id celui de sa région, et le geste qui y entre, la carte montrée à son plan
+ *  (`changerDeCadre`). MyEdO/game#5638, MyEdO/game#4277 */
+export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string; embleme?: string; ville?: GesteDuNoyau }
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
 export interface RouteDuPlan { route: string; de: string; vers: string; depuisIci: boolean }
@@ -123,9 +121,10 @@ export const montreAuNiveau = (l: Pick<LieuMisEnPage, 'apparition'>, niveau: num
  *  précèdent son apparition (`echelleSansNom`, `ECHELLE_DU_LIEU_SANS_NOM`), celle de `symbole` à partir de là. */
 export interface PlanMisEnPage extends PlanDeLaCarte {
   lieux: LieuMisEnPage[];
-  /** La ville dont il montre le plan (`Region.plan`) : son id, son nom, et le cadre où l'on en sort (`sortie`, la ville
-   *  qui la contient, `null` : la carte du monde) ; `null` : il montre la carte du monde. MyEdO/game#4277 */
-  ville: { id: IdDeRegion; nom: string; sortie: IdDeRegion | null } | null;
+  /** La ville dont il montre le plan (`Region.plan`) : son id, son nom, et le geste qui en sort (`sortie`,
+   *  `changerDeCadre`), la carte montrée au cadre qui la contient, la ville de sa lignée ou le monde ; `null` : il montre
+   *  la carte du monde. MyEdO/game#4277 */
+  ville: { id: IdDeRegion; nom: string; sortie: GesteDuNoyau } | null;
   compagnies: CompagnieDuPlan[];
   cadre: { w: number; h: number };
   niveaux: readonly number[];
@@ -502,7 +501,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   /** Le point du bord du plan de la ville où sort une route vers `p`, hors d'elle, au premier cadre où leurs nœuds se
    *  séparent ; `undefined` sans un tel cadre. */
   const auBord = (v: Region, p: MapPlace) => {
-    for (const f of [...lignee(map, v).slice(1).filter((r) => r.plan !== undefined).map((r) => r.id), null]) {
+    for (const f of [...villesDe(map.regions ?? [], v).slice(1).map((r) => r.id), null]) {
       const auCadreF = noeudsDuCadre(map, f);
       const [a, b] = [auCadreF.get(v.id), auCadreF.get(p.id)];
       if (!a || !b) continue;
@@ -540,7 +539,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   /** Le symbole de la ville `v`, au symbole d'une Taille de ville (`MOTIF_DE_LA_TAILLE`). */
   const villeEnNoeud = (v: Region): NoeudDuPlan => {
     const pos = garanti(v.plan, v.id, 'plan de la ville').pos;
-    const l: LieuDuPlan = { id: v.id, nom: v.label, x: pos.x / UNITES_DU_PLAN_DE_CARTE, y: pos.y / UNITES_DU_PLAN_DE_CARTE, ici: v.id === iciAuPlan, symbole: symboleDuMotif(MOTIF_DE_LA_TAILLE[3], hash32(v.id)), bandeau: 'ville', ville: true };
+    const l: LieuDuPlan = { id: v.id, nom: v.label, x: pos.x / UNITES_DU_PLAN_DE_CARTE, y: pos.y / UNITES_DU_PLAN_DE_CARTE, ici: v.id === iciAuPlan, symbole: symboleDuMotif(MOTIF_DE_LA_TAILLE[3], hash32(v.id)), bandeau: 'ville', ville: { verbe: 'changerDeCadre', args: [v.id] } };
     return { id: v.id, pos, taille: undefined, l, tenant: null, etablissements: [] };
   };
   const lieux = [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...[...dehors.values()].map(lieuEnNoeud)];
@@ -578,7 +577,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
     routes: routes.map((r) => ({ ...r, depuisIci: ouvertes.has(r.route) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
-    ville: ville ? { id: ville.id, nom: ville.label, sortie: villeDe(map.regions ?? [], lignee(map, ville)[1])?.id ?? null } : null,
+    ville: ville ? { id: ville.id, nom: ville.label, sortie: { verbe: 'changerDeCadre', args: [villesDe(map.regions ?? [], ville)[1]?.id ?? null] } } : null,
     cadre: { w: CADRE.w, h: CADRE.h }, niveaux, corps, interligne: INTERLIGNE, halo: HALO, emprise, ecran,
     echelleSansNom: ECHELLE_DU_LIEU_SANS_NOM,
   };
@@ -604,24 +603,22 @@ export function tenueDuNoeud(s: Parameters<typeof tenueDuLieu>[0], ref: RefDeLie
   return { tenant: enVue(), presentes: factionsPresentes(s, ref).map((id) => ({ id, nom: nomDeLaFaction(id) })) };
 }
 
-/** Le cadre où se tient le groupe : celui de son lieu ou de sa route (`cadreDe`). PUR.
- *  MyEdO/game#4277 */
-const cadreDuGroupe = (s: Jeu, map: WorldMap): IdDeRegion | null => cadreDe(map, ouSeTient(s));
-
-/** Le plan mis en page de la carte de la partie au cadre `cadre` (`planDepuis`), par défaut celui où se tient le groupe
- *  (`cadreDuGroupe`), vu du lieu du groupe ; `null` : la partie n'a pas de carte. PUR. */
-export function mondeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cadre?: IdDeRegion | null): PlanMisEnPage | null {
+/** Le plan mis en page de la carte de la partie (`planDepuis`) au cadre qu'elle montre (`Jeu.cadreDeLaCarte`), celui
+ *  où se tient le groupe (`cadreDuGroupe`) quand il n'en a pas changé depuis, vu du lieu du groupe ; `null` : la
+ *  partie n'a pas de carte. PUR. MyEdO/game#4277 */
+export function mondeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): PlanMisEnPage | null {
   if (!s.worldMap) return null;
-  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE, cadre === undefined ? cadreDuGroupe(s, s.worldMap) : cadre);
+  const duGroupe = cadreDuGroupe(s, s.worldMap);
+  const choisi = s.cadreDeLaCarte?.duGroupe === duGroupe ? s.cadreDeLaCarte.cadre : duGroupe;
+  return planDepuis(s, s.worldMap, lieuDuGroupe(s) ?? null, ECRAN_DE_LA_CARTE_DU_MONDE, choisi);
 }
 
-/** La carte du monde qui tient la main (`fenetreDuJeu`), au cadre où se tient le groupe (`cadreDuGroupe`), vue du lieu
- *  du groupe quand il se tient à l'un d'eux, et les trajets qui en partent ; `null` :
- *  elle ne tient pas la main, ou la partie n'a pas de carte. PUR. */
+/** La carte du monde qui tient la main (`fenetreDuJeu`), son plan (`mondeEnVue`), et les trajets qui partent du lieu
+ *  du groupe quand il se tient à l'un d'eux ; `null` : elle ne tient pas la main, ou la partie n'a pas de carte. PUR. */
 export function carteEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): CarteEnVue | null {
   if (fenetreDuJeu(s)?.cle !== 'carteDuMonde' || !s.worldMap) return null;
-  const ici = lieuDuGroupe(s) ?? null;
-  return { plan: planDepuis(s, s.worldMap, ici, ECRAN_DE_LA_CARTE_DU_MONDE, cadreDuGroupe(s, s.worldMap)), trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
+  const ici = lieuDuGroupe(s);
+  return { plan: mondeEnVue(s)!, trajets: ici ? trajetsDepuis(s, s.worldMap, ici) : [], reprendre: s.travelPlan?.interrupted ? { verbe: 'reprendreLeVoyage', args: [] } : null };
 }
 
 /** Un texte montré d'un lieu : ce qu'il couvre du plan (`boites`) et, en cartouche, son ruban et la boîte de son nom à la

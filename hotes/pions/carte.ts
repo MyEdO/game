@@ -12,7 +12,7 @@
  * MyEdO/game#5652, MyEdO/game#5728
  */
 import { etiquetteAuNiveau, factionDuTenant, HERALDIQUE_DE_LA_CARTE, marqueAuNiveau, teintesDesFactions, type Projection } from '../../src/hote/projection';
-import { groupeDuDecor, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
+import { groupeDuDecor, joue, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -120,7 +120,7 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ox * (1 - k)} ${oy * (1 - k)})">${nom}</g>`;
   };
   /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
-  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${l.ville ? ` data-entrer="${esc(l.id)}"` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
+  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
   /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
    *  sans symbole, la pastille de son emblème au coin haut droit de sa marque, l'écu de son tenant à la teinte de sa
    *  faction (`factionDuTenant`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large

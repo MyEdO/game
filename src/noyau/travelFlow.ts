@@ -39,6 +39,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { betesHorsRencontre } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import {
+  cadreDuGroupe,
   estBateauFluvial,
   lieuDuGroupe,
   modeDesservi,
@@ -1495,6 +1496,11 @@ export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travel
 export function creerActionsDuVoyage(get: Get, set: Set) {
   return {
     ouvrirLaCarte: () => { if (!refusDOuvrirLaCarte(get())) set({ worldMapOpen: true }); },
+    changerDeCadre: (cadre) => {
+      const s = get();
+      if (!s.worldMap || (cadre !== null && !s.worldMap.regions?.some((r) => r.id === cadre && r.plan))) return;
+      set({ cadreDeLaCarte: { cadre, duGroupe: cadreDuGroupe(s, s.worldMap) } });
+    },
     partirEnVoyage: (routeId, modeDeVoyage, opts) => partirEnVoyage(get, set, routeId, modeDeVoyage, opts),
     reprendreLeVoyage: () => reprendreLeVoyage(get, set),
     fixerLaCadence: (cadence) => { const p = get().travelPlan; if (p) set({ travelPlan: { ...p, orders: { ...(p.orders ?? DEFAULT_VOYAGE_ORDERS), cadence } } }); },

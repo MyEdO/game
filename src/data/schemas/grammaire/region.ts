@@ -47,10 +47,16 @@ export function ligneeDeRegion<R extends { id: string; parent?: { id: string } }
   return lignee;
 }
 
-/** La ville de la région `depart` dans `regions` : la région à plan (`Region.plan`) la plus proche de sa lignée
- *  (`ligneeDeRegion`), elle comprise ; `undefined` hors de toute ville. MyEdO/game#4277 */
+/** Les villes de la région `depart` dans `regions` : les régions à plan (`Region.plan`) de sa lignée (`ligneeDeRegion`),
+ *  elle comprise, de la plus proche à la plus large. MyEdO/game#4277 */
+export function villesDe<R extends { id: string; parent?: { id: string }; plan?: unknown }>(regions: readonly R[], depart: R | undefined): R[] {
+  return ligneeDeRegion(regions, depart).filter((r) => r.plan !== undefined);
+}
+
+/** La ville de la région `depart` dans `regions` : la plus proche de ses villes (`villesDe`) ; `undefined` hors de toute
+ *  ville. MyEdO/game#4277 */
 export function villeDe<R extends { id: string; parent?: { id: string }; plan?: unknown }>(regions: readonly R[], depart: R | undefined): R | undefined {
-  return ligneeDeRegion(regions, depart).find((r) => r.plan !== undefined);
+  return villesDe(regions, depart)[0];
 }
 
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 05 l.23,

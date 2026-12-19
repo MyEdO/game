@@ -38,7 +38,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { Designe } from '../engine/journal';
-import { ligneeDeRegion, villeDe, type regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villeDe, villesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { noeudDe } from '../engine/factions';
@@ -488,6 +488,10 @@ export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | u
   return villeDe(carte?.regions ?? [], regionDe(carte, ou))?.id ?? null;
 }
 
+/** Le cadre où se tient le groupe de `s` sur la carte `carte` : celui de son lieu ou de sa route (`cadreDe`). PUR.
+ *  MyEdO/game#4277 */
+export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0], carte: WorldMap): IdDeRegion | null => cadreDe(carte, ouSeTient(s));
+
 /** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la
  *  carte `carte`, par leur id : le lieu lui-même quand sa ville est `cadre` (`cadreDe`), sinon le symbole de la ville de
  *  sa lignée dont `cadre` est le cadre ; une ville, de même, par son symbole ; absent hors de `cadre`. Chaque nœud à sa
@@ -507,7 +511,7 @@ export function noeudsDuCadre(carte: WorldMap, cadre: IdDeRegion | null) {
     const k = cadre === null ? chaine.length : chaine.findIndex((r) => r.id === cadre);
     return k < 0 ? undefined : k === 0 ? porteur() : symbole(chaine[k - 1]);
   };
-  const villes = (region: Region | undefined) => lignee(carte, region).filter((r) => r.plan !== undefined);
+  const villes = (region: Region | undefined) => villesDe(carte.regions ?? [], region);
   const noeuds = new Map<string, Noeud>();
   for (const p of carte.places) {
     const n = vu(() => ({ id: p.id, pos: p.pos, region: p.region, porteur: p }), villes(regionDe(carte, { lieu: p.id })));

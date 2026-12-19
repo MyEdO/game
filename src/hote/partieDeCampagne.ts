@@ -4,7 +4,6 @@
  *  (`SaveGame`), seul état durable, le rechargement, la projection et le tour ; et ce que sa page dit d'un tour joué, la
  *  chronique de ses faits et le lieu et les camps de chacune de ses rencontres. */
 import {
-  mondeEnVue,
   nomDeLaRoute,
   paquetDuJeu,
   placeById,
@@ -17,7 +16,6 @@ import {
   type SaveGame,
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import type { IdDeRegion } from '../lib/idDeLieu';
 import type { ContenuDUnJeu } from './contenu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
@@ -32,9 +30,8 @@ export interface PartieDeCampagne {
   sauver(o: PartieAuGroupe, date: string): SaveGame;
   /** La partie de la sauvegarde `save`, rouverte aux dés et sur la carte que la sauvegarde a gardés. */
   recharger(save: SaveGame): PartieAuGroupe;
-  /** La projection de la partie `o`, sans borne ; sa carte (`Projection.monde`) au cadre `cadre` (`mondeEnVue`), par
-   *  défaut celui où se tient le groupe. MyEdO/game#4277 */
-  projeterLaPartie(o: PartieAuGroupe, cadre?: IdDeRegion | null): Projection;
+  /** La projection de la partie `o`, sans borne. */
+  projeterLaPartie(o: PartieAuGroupe): Projection;
   /** Joue le tour de campagne de la partie `o` ; rend ses rencontres jouées et le journal de ses appels au monde. */
   jouerLeTour(o: PartieAuGroupe): TourJoue;
 }
@@ -58,10 +55,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     ouvrir: (graine, coeur) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), sansPersistance, 0),
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
     recharger: (save) => rouvrirLaSauvegarde(save, contenu, sansPersistance),
-    projeterLaPartie: (o, cadre) => {
-      const p = projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE);
-      return cadre === undefined ? p : { ...p, monde: mondeEnVue(o.partie.etat(), cadre) };
-    },
+    projeterLaPartie: (o) => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE),
     jouerLeTour: (o) => jouerLeTourDeCampagne(o, contenu),
   };
 }
