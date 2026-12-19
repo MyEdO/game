@@ -1334,8 +1334,8 @@ function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
 }
 
 /** La compagnie `c` de `s`, levée pour un grief (`Compagnie.pilotage.grief`), est-elle rentrée : son grief sans motif
- *  actif (`lieuxDuGrief`), elle se tient à son foyer ou à un lieu de sa faction (`estUnLieuDeSaFaction`). PUR. Lustria 85
- *  l.27 ; MyEdO/game#7224 */
+ *  actif (`lieuxDuGrief`), elle se tient à son foyer ou à un lieu de sa faction (`estUnLieuDeSaFaction`). PUR.
+ *  Lustria 85 l.27 ; MyEdO/game#7224 */
 function aRentre(s: Jeu, c: Compagnie): boolean {
   const lieu = c.position?.lieu;
   const grief = c.pilotage?.grief;
