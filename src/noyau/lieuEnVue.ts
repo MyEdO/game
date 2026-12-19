@@ -27,6 +27,7 @@ import { t } from '../i18n';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { montantAuSoldeDeLObjectif } from './combatEffects';
+import { referentDeScene } from './navireOps';
 import { ambitionDuNarratif } from './monde/resolveursDuNarratif';
 import { walkFlow } from '../engine/flowCore';
 import { garanti } from '../lib/garanti';
@@ -93,14 +94,15 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
 
 /** Ce qu'engage le Flow `flow` d'une offre prise par le groupe : le premier objectif (`setObjective`) ou la première
  *  Ambition (`poserAmbition`) qu'il pose ; `undefined` : il n'en pose aucun. Le montant se lit comme le lit l'Effet pris
- *  sans preneur (`conclureLaPrise`). PUR. MyEdO/game#7024 */
+ *  sans preneur (`conclureLaPrise`), sur le référent de la scène : sans personne pour le lire, l'offre le tait. PUR.
+ *  MyEdO/game#7024 */
 function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): EngagementDeLOffre | undefined {
   let engage: EngagementDeLOffre | undefined;
   walkFlow(flow, (n) => {
     if (engage || n.kind !== 'effet') return;
     const e = n.effet;
     if (e.type === 'setObjective') {
-      const montantAuSolde = montantAuSoldeDeLObjectif(s, e, undefined);
+      const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {
         nature: 'objectif',
         ...(e.poseur ? { poseur: { id: e.poseur.faction.id, nom: garanti(entreeDe('factions', e.poseur.faction.id, catalogueDu(s)), e.poseur.faction.id, 'faction du poseur').label } } : {}),

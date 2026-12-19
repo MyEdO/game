@@ -54,21 +54,33 @@ const CARTE: WorldMap = {
   }],
 };
 
+/** Le banc au bourg, les héros `heros` recrutés, l'écran du lieu ouvert. */
+function auBureau(heros: readonly string[]) {
+  resetSceneRegistry();
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
+  const g = banc.getState;
+  const scene = emptyScene('scene-bourg', 6, 6);
+  scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+  g().chargerLeProjet({ scenes: [scene], entryId: 'scene-bourg', worldMap: CARTE, narratif: { ...emptyNarratif(), ambitions: [HUATL] }, projet: null });
+  for (const id of heros) g().recruterLeHeros(engage(id));
+  g().ouvrirLeLieu();
+  return g;
+}
+
 describe('ce qu’une offre engage, à l’écran du lieu', () => {
   it('le contrat dit le poseur, le délai et le montant ; la quête son Ambition ; l’offre qui ne pose rien n’engage rien', () => {
-    resetSceneRegistry();
-    const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
-    const g = banc.getState;
-    const scene = emptyScene('scene-bourg', 6, 6);
-    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-    g().chargerLeProjet({ scenes: [scene], entryId: 'scene-bourg', worldMap: CARTE, narratif: { ...emptyNarratif(), ambitions: [HUATL] }, projet: null });
-    g().recruterLeHeros(engage('a1'));
-    g().ouvrirLeLieu();
+    const g = auBureau(['a1']);
     const bureau = lieuEnVue(g())?.services.find((s) => s.id === BUREAU);
     expect(bureau?.gestes.map((x) => [x.id, x.engage])).toEqual([
       ['contrat', { nature: 'objectif', poseur: { id: GUILDE, nom: entreeDe('factions', GUILDE, CATALOGUE)!.label }, delaiJours: 12, montantAuSolde: 30 }],
       ['quete', { nature: 'ambition', ambition: { id: HUATL.id, nom: HUATL.desc } }],
       ['livrer', undefined],
     ]);
+  });
+
+  it('sans héros au groupe, personne ne lit le montant : le contrat le tait', () => {
+    const g = auBureau([]);
+    const contrat = lieuEnVue(g())?.services.find((s) => s.id === BUREAU)?.gestes.find((x) => x.id === CONTRAT.id);
+    expect(contrat?.engage).toEqual({ nature: 'objectif', poseur: { id: GUILDE, nom: entreeDe('factions', GUILDE, CATALOGUE)!.label }, delaiJours: 12 });
   });
 });
