@@ -2136,6 +2136,16 @@ const refusDuPoseur = (s: Jeu & Partial<CatalogueDeLaPartie>, poseur: TenantDAut
   !poseur || poseurDeLObjectif(s, poseur, porteurId) !== undefined ? null
     : t('eff.poseurAbsent', { faction: garanti(entreeDe('factions', poseur.faction.id, catalogueDu(s)), poseur.faction.id, 'faction du poseur').label });
 
+/** Le montant au solde de l'Effet `setObjective` `e` porté par le héros `porteurId`, en sous de cuivre : sa formule lue
+ *  (`valeurSansTirage`, sous le catalogue de la partie) sur ce héros placé, sinon sur le référent de la scène
+ *  (`referentDeScene`), arrondie et jamais négative ; `undefined` sans montant. Lu par l'Effet et par ce qu'une offre
+ *  engage (`lieuEnVue`). PUR. MyEdO/game#7017 ; MyEdO/game#7024 */
+export function montantAuSoldeDeLObjectif(s: Jeu & Partial<CatalogueDeLaPartie>, e: Pick<Extract<Effect, { type: 'setObjective' }>, 'id' | 'montantAuSolde'>, porteurId: string | undefined): number | undefined {
+  if (!e.montantAuSolde) return undefined;
+  const referent = garanti((porteurId === undefined ? undefined : placeDuHeros(s, porteurId)?.heros) ?? referentDeScene(s), e.id, 'référent du montant au solde');
+  return Math.max(0, Math.round(valeurSansTirage(e.montantAuSolde.brass, referent, catalogueDu(s))));
+}
+
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
 
@@ -2393,10 +2403,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const { gameTime, catalogue } = env.get();
       const deadline = hasSched ? scheduleAt(gameTime, e, catalogue) : undefined;
       const porteur = porteurDuFlow(env.get(), env.porteurId);
-      const referent = () => garanti((env.porteurId === undefined ? undefined : placeDuHeros(env.get(), env.porteurId)?.heros) ?? referentDeScene(env.get()), e.id, 'référent du montant au solde');
+      const montantAuSolde = montantAuSoldeDeLObjectif(env.get(), e, env.porteurId);
       const paie = {
         ...(poseur ? { poseur } : {}),
-        ...(e.montantAuSolde ? { montantAuSolde: Math.max(0, Math.round(valeurSansTirage(e.montantAuSolde.brass, referent(), catalogue))) } : {}),
+        ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
       const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
       poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });

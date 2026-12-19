@@ -28,6 +28,14 @@ import { t } from '../../../src/i18n';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { contenu, partie } from '../skeggi';
+import { JSDOM } from 'jsdom';
+import { formatJourImperial } from '../../../src/engine/clock';
+import { formatMoney, fromBrass } from '../../../src/engine/money';
+import { zonesDeLEtat } from '../../../src/hote/ecran.testkit';
+import { ICON_DEFS } from '../../../src/data/schemas/icons';
+import { DESSINS_DES_MOTIFS } from '../../../src/data/schemas/motifs';
+import { monterLeGabarit } from '../../../hotes/kit/gabarits';
+import type { DessinsDeLHote } from '../../../hotes/kit/elements';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 const o = partie.ouvrir(1);
@@ -333,25 +341,31 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
   }, 60_000);
 });
 
+/** La partie de Skeggi où le groupe d'un héros recruté (`recruterLeHeros`) se tient à la tour d'Eriksson avec les
+ *  Défricheurs de la Baie, qui portent l'or de Pahuax. */
+function leGroupeALaTour(): typeof o {
+  const x = partie.ouvrir(1);
+  const cat = x.partie.etat().catalogue;
+  const depart = brouillonDeLaPartie(7, 0, cat);
+  const carriere = carriereSousLEdition('defricheur' as never, cat)!;
+  const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
+  const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
+  if ('refus' in brouillon) throw new Error(brouillon.refus);
+  x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
+  return rechargerAvec(x, (data) => {
+    const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
+    const autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
+    const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: tour }));
+    return avecLaCompagnieSauvee(d, autre, (c) => ({ ...greverLePremierObjet(c, data.gameTime), position: tour }));
+  });
+}
+
 /** La chasse prise par le groupe d'un héros recruté (`recruterLeHeros`), à la tour avec les Défricheurs de la Baie qui
  *  portent l'or de Pahuax : remplie, son solde ouvre la fin de séance (`auSolde` du paquet), que sa validation ferme.
  *  MyEdO/game#7093 */
 describe('la fin d’une affaire ouvre la fin de séance', () => {
   it('le groupe remplit la chasse : la fin de séance s’ouvre, sa validation la ferme', () => {
-    let x = partie.ouvrir(1);
-    const cat = x.partie.etat().catalogue;
-    const depart = brouillonDeLaPartie(7, 0, cat);
-    const carriere = carriereSousLEdition('defricheur' as never, cat)!;
-    const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
-    const brouillon = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
-    if ('refus' in brouillon) throw new Error(brouillon.refus);
-    x.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon }] } as never);
-    x = rechargerAvec(x, (data) => {
-      const tour = { lieu: idDeLieuSchema.parse('tour-d-eriksson') };
-      const autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
-      const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: tour }));
-      return avecLaCompagnieSauvee(d, autre, (c) => ({ ...greverLePremierObjet(c, data.gameTime), position: tour }));
-    });
+    let x = leGroupeALaTour();
     try {
       expect(prendreLaChasse(x, x.partie.etat().compagnieDuGroupe)).toBeNull();
       expect(x.partie.etat().finDeSeance).toBeNull();
@@ -367,4 +381,66 @@ describe('la fin d’une affaire ouvre la fin de séance', () => {
       x.partie.fermer();
     }
   }, 60_000);
+});
+
+/** Les dessins de l'hôte du kit : les icônes du registre, un fond, un paysage et un portrait par id. */
+const DESSINS: DessinsDeLHote = {
+  icone: (id) => ICON_DEFS[id] ?? { svg: '' },
+  fond: (id) => `<svg data-fond="${id}"></svg>`,
+  paysage: (couches) => `<svg data-paysage="${couches.join(' ')}"></svg>`,
+  portrait: (id) => `<i data-combattant="${id}"></i>`,
+  motifs: { largeur: 100, hauteur: 100, dessins: DESSINS_DES_MOTIFS },
+  decor: { largeur: 100, hauteur: 64 },
+};
+
+/** Le HTML `html` d'un gabarit du kit, monté dans un document jsdom. */
+function dansLeDom(html: string): HTMLElement {
+  const page = new JSDOM().window.document.createElement('main');
+  page.innerHTML = html;
+  return page;
+}
+
+/** Les zones de l'écran de `x`. */
+const zones = (x: typeof o) => zonesDeLEtat(x.partie.etat(), null);
+
+/** Le texte des puces de `e`, par id, dans leur ordre. */
+const puces = (e: Element) => [...e.querySelectorAll<HTMLElement>('[data-id]')].map((p) => p.dataset.id);
+
+/** Le tableau d'annonces de la tour d'Eriksson et le carnet du groupe, montés par le kit depuis la partie (MyEdO/game#7024) :
+ *  chaque offre du tableau dit ce qu'elle engage et se prend par « Prendre » ; prises, l'objectif et l'Ambition entrent
+ *  au carnet. */
+describe('le tableau de la place et le carnet du groupe, montés par le kit', () => {
+  it('l’écran du lieu montre la chasse (poseur, échéance, montant) et la carte (Ambition), chacune prise par « Prendre » ; prises, le carnet montre l’objectif et l’Ambition', () => {
+    const x = leGroupeALaTour();
+    try {
+      x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
+      const s = x.partie.etat();
+      const cat = s.catalogue;
+      const lieu = dansLeDom(monterLeGabarit('lieu', { ...zones(x), 'journal.lignes': [] }, DESSINS, { selection: { service: `service/${TABLEAU}` } }));
+      const chasse = lieu.querySelector(`[data-id="offre/${CHASSE}"]`)!;
+      expect(chasse.textContent).toContain(OFFRE.label);
+      const faction = entreeDe('factions', 'bande-du-sterk', cat)!.label;
+      for (const texte of [faction, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) expect(chasse.textContent).toContain(texte);
+      const carte = lieu.querySelector('[data-id="offre/carte"]')!;
+      const ambition = s.campaignNarratif!.ambitions.find((a) => a.id === 'trouver-une-carte')!;
+      expect(carte.textContent).toContain(ambition.desc);
+      for (const [offre, id] of [[chasse, CHASSE], [carte, 'carte']] as const) {
+        const prendre = offre.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
+        expect(prendre.textContent).toBe(t('lieu.prendre'));
+        x.partie.envoyer(JSON.parse(prendre.dataset.jeu!) as never);
+        expect(x.partie.etat().refus, `la prise de ${id}`).toBeNull();
+      }
+      const debut = Math.floor(s.gameTime / MINUTES_PER_DAY);
+      const carnet = dansLeDom(monterLeGabarit('carnet', zones(x), DESSINS, { pressee: 'objectif/chasse-au-butin' }));
+      expect(x.partie.etat().campaignNarratif?.affaires ?? [], 'aucune affaire d’enquête : le titre vient des engagements').toEqual([]);
+      expect(carnet.querySelector('[data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
+      expect(carnet.textContent).toContain(formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat));
+      expect(carnet.textContent).toContain(t('carnet.etat.en-cours'));
+      expect(carnet.querySelector('[data-id="objectif/chasse-au-butin"]'), 'l’objectif au rail').not.toBeNull();
+      const ouverte = dansLeDom(monterLeGabarit('carnet', zones(x), DESSINS, { pressee: `ambition/${ambition.id}` }));
+      expect(puces(ouverte).filter((id) => id?.startsWith('etape/'))).toEqual(ambition.etapes.map((e) => `etape/${e.id}`));
+    } finally {
+      x.partie.fermer();
+    }
+  });
 });
