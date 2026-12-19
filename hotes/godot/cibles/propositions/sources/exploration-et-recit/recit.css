@@ -75,24 +75,3 @@
 .prise{justify-self:center;width:26px;height:26px;border-radius:50%;border:1px dashed var(--trait-encre)}
 .fouille .trouve .reste{margin-top:8px;font-style:italic;font-size:13px;line-height:17px;color:var(--encre-2)}
 
-/* le carnet d'enquête : les documents remis sous les affaires, dans le même panneau ; l'affaire ouverte sur sa page, ses
-   lectures défilent */
-#rail .documents{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,192,106,.28)}
-#rail .documents .rub{text-align:center}
-#rail .plaque .prix{margin-left:auto}
-#affaire>.fond{display:flex;flex-direction:column;padding:24px 28px 0}
-#affaire>.fond>.filet{margin:11px 0}
-#affaire .tete{display:flex;justify-content:space-between;align-items:flex-end}
-#affaire .indice{display:flex;align-items:center;gap:10px}
-#affaire .indice .nom-propre{margin-right:6px}
-#affaire .indice>.plaque{flex:none;width:136px;margin-left:auto}
-#affaire .defile{flex:1;margin-top:14px}
-#affaire .lectures{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:26px;padding-bottom:12px}
-#affaire .lectures .rub{margin-bottom:7px}
-.lu{padding:14px 20px 12px;border-radius:2px;background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre),0 3px 8px var(--brou)}
-.lu+.lu{margin-top:12px}
-.lu .tete{margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--filet-encre)}
-.lu p{margin:0 0 6px;font-family:"Fell";font-size:15px;line-height:20.5px;color:var(--encre)}
-.lu.manuscrite p{font-style:italic}
-.lu.attenue{opacity:.82}
-.lu.attenue p{margin-bottom:3px;font-size:13.5px;line-height:18.5px}
