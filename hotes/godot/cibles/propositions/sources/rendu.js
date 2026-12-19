@@ -1164,6 +1164,9 @@
     /* 7. Issue d'un combat : le système, puis le récit du kit (`Kit.monterLeGabarit('recit')`) : la bannière, ce que la
        victoire rend dans la fenêtre du bas, le geste qui la ferme */
     recit: { ...COUR, poser: (e) => [SYSTEME, Kit.monterLeGabarit('recit', e.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDuBuste })] },
+    /* 4. Un lieu au kit (`Kit.monterLeGabarit('lieu')`) : son plan, ses enseignes, le lieu choisi, sans les coins que son
+       écran plein couvre */
+    lieu: { feuilles: ['page', 'ecran', 'lieu'].map((f) => `../../../../kit/${f}.css`), scripts: [], poser: (e) => poserAuKit(e).slice(0, 1) },
   };
   /* 3. Fiche : le dossier d'une possession sur la mer, ou le héros sur le mur */
   GABARITS.fiche = etat.zones?.['fiche.objet']?.some((e) => e.id.startsWith('dossier/'))
