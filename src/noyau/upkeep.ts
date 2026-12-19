@@ -82,6 +82,7 @@ import type { FicheDePnjGardee } from './etat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep } from './rollSeam';
+import { compteurDeSequence } from './cascade';
 import type { LigneDeDR, ModLine } from '../engine/types';
 import {
   applyRecoveryDay,
@@ -377,7 +378,7 @@ function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: D
       meta: spec.meta,
     };
     if (!estReservisteHorsGroupe(get(), h.id)) return onDeferTest(test);
-    openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], 0, cat)) });
+    openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };
 }
 
