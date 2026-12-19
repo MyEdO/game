@@ -178,6 +178,22 @@ describe('parseProject — validation du format projet', () => {
     ]))).toThrow(/la région « empire » se contient elle-même par ses régions parentes/);
   });
 
+  it('refuse une ville dont un lieu ou le contour sort du cadre de son plan, 0 à 100 sur chaque axe (#4277)', () => {
+    const lire = (carte: Record<string, unknown>) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carte }), CAT);
+    const ville = (contour: { x: number; y: number }[]) => [{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', parent: { id: 'empire' }, plan: { pos: { x: 300, y: 50 } }, contour }];
+    const dedans = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }];
+    const enVille = (pos: { x: number; y: number }) => ({ ...carteARegions(ville(dedans)), places: [{ ...place('s1'), pos, region: { id: 'reikland' } }, { ...place('s2'), pos: { x: -5, y: 140 } }] });
+    expect(lire(enVille({ x: 100, y: 0 }))).not.toThrow();
+    expect(lire(enVille({ x: 101, y: 50 }))).toThrow(/le lieu « s1 » sort du cadre du plan de la ville « reikland »/);
+    expect(lire(carteARegions(ville([...dedans, { x: 50, y: -1 }])))).toThrow(/le contour de la ville « reikland » sort du cadre de son plan/);
+  });
+
+  it('refuse une ville dont l’id est celui d’un lieu : son symbole sur le cadre parent porterait l’id du lieu (#4277)', () => {
+    const lire = (id: string) => () => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carteARegions([{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', parent: { id: 'empire' } }, { id, label: 'Ville', parent: { id: 'empire' }, plan: { pos: { x: 50, y: 50 } } }]) }), CAT);
+    expect(lire('ville')).not.toThrow();
+    expect(lire('s2')).toThrow(/la ville « s2 » porte l'id d'un lieu de la carte/);
+  });
+
   it.each([5, 31, -40])('refuse le décalage de météo %s, hors de 0 et de ±10 à ±30', (decalageMeteo) => {
     const regions = [{ id: 'empire', label: 'Empire' }, { id: 'reikland', label: 'Reikland', decalageMeteo, provenanceDuDecalage: { maison: 'Valeur de test' } }];
     expect(() => parseProject(projet([scene('s1'), scene('s2')], { worldMap: carteARegions(regions) }), CAT)).toThrow(/décalage de météo vaut 0/);

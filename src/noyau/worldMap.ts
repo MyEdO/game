@@ -38,7 +38,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { Designe } from '../engine/journal';
-import type { regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { noeudDe } from '../engine/factions';
@@ -479,9 +479,13 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
 
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
-  const parentDe = (r: Region) => (r.parent === undefined ? undefined : carte?.regions?.find((p) => p.id === r.parent?.id));
-  const parents = (r: Region | undefined): Region[] => (r ? [r, ...parents(parentDe(r))] : []);
-  return parents(region);
+  return ligneeDeRegion(carte?.regions ?? [], region);
+}
+
+/** La ville de la région `region` : la région à plan (`Region.plan`) la plus proche de sa lignée, elle comprise ;
+ *  `undefined` hors de toute ville. MyEdO/game#4277 */
+export function villeDe(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region | undefined {
+  return lignee(carte, region).find((r) => r.plan !== undefined);
 }
 
 /** Une portée régionale tirée dans la région `portee` touche-t-elle la région `ici` : `ici` est `portee` ou l'une de ses

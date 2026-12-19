@@ -16,7 +16,7 @@ import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
 import { siteDuLieuSchema } from '../grammaire/sites';
-import { regionSchema } from '../grammaire/region';
+import { ligneeDeRegion, regionSchema } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
@@ -415,14 +415,10 @@ function parcoursDuBillet(
 
 /** Les fautes d'imbrication des régions `regions` : une région qui se contient elle-même par ses parents. */
 export function fautesDImbrication(regions: readonly { id: string; parent?: { id: string } }[]): { index: number; message: string }[] {
-  const parentDe = new Map(regions.map((r) => [r.id, r.parent?.id]));
   return regions.flatMap((region, index) => {
-    const vus = new Set<string>([region.id]);
-    for (let p = region.parent?.id; p !== undefined; p = parentDe.get(p)) {
-      if (vus.has(p)) return [{ index, message: `la région « ${region.id} » se contient elle-même par ses régions parentes.` }];
-      vus.add(p);
-    }
-    return [];
+    const lignee = ligneeDeRegion(regions, region);
+    const boucle = lignee[lignee.length - 1]?.parent?.id;
+    return boucle !== undefined && lignee.some((r) => r.id === boucle) ? [{ index, message: `la région « ${region.id} » se contient elle-même par ses régions parentes.` }] : [];
   });
 }
 
@@ -467,5 +463,21 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
         else lieuDuPoi.set(poi.id, lieu.id);
       });
     });
-    for (const { index, message } of fautesDImbrication(carte.regions ?? [])) ctx.addIssue({ code: 'custom', path: ['regions', index, 'parent'], message });
-  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" } });
+    const regions = carte.regions ?? [];
+    for (const { index, message } of fautesDImbrication(regions)) ctx.addIssue({ code: 'custom', path: ['regions', index, 'parent'], message });
+    // Le cadre d'un plan de ville va de 0 à 100 sur chaque axe : son contour et la `pos` de ses lieux y tiennent. MyEdO/game#4277
+    const horsDuCadre = (p: { x: number; y: number }) => p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100;
+    const idsDeLieux = new Set<string>(carte.places.map((lieu) => lieu.id));
+    regions.forEach((region, i) => {
+      // Sur le cadre parent, le symbole de la ville porte l'id de sa région : il ne peut être celui d'un lieu. MyEdO/game#4277
+      if (region.plan && idsDeLieux.has(region.id))
+        ctx.addIssue({ code: 'custom', path: ['regions', i, 'id'], message: `la ville « ${region.id} » porte l'id d'un lieu de la carte : son symbole et ce lieu se confondraient.` });
+      if (region.plan && region.contour?.some(horsDuCadre))
+        ctx.addIssue({ code: 'custom', path: ['regions', i, 'contour'], message: `le contour de la ville « ${region.id} » sort du cadre de son plan (0 à 100 sur chaque axe).` });
+    });
+    carte.places.forEach((lieu, i) => {
+      const ville = ligneeDeRegion(regions, regions.find((r) => r.id === lieu.region?.id)).find((r) => r.plan);
+      if (ville && horsDuCadre(lieu.pos))
+        ctx.addIssue({ code: 'custom', path: ['places', i, 'pos'], message: `le lieu « ${lieu.id} » sort du cadre du plan de la ville « ${ville.id} » (0 à 100 sur chaque axe).` });
+    });
+  }),[LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" } });
