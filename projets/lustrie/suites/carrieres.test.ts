@@ -7,17 +7,18 @@ import {
   bourseDeLaCompagnie, brouillonDeLaPartie, careersForSpecies, carriereSousLEdition, especesOffertes, paquetDuJeu, rencontreAuxDesDuMonde,
   siteEnVue, toBrass, withCareer, withSpecies,
 } from '../../../src/noyau';
-import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
-import { activityById, aggregateActivityOutcomes } from '../../../src/engine/activities';
+import { activityById, aggregateActivityOutcomes, travelActivitySpec } from '../../../src/engine/activities';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
 import { t } from '../../../src/i18n';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
+import { RATION } from '../colons';
 import { contenu, partie } from '../skeggi';
 
 /** La graine de la partie, et celle des brouillons de ses héros. */
@@ -71,20 +72,22 @@ function brouillon(x: Partie, carriere: string, rang = 0) {
   return d;
 }
 
-/** Le héros de la carrière `carriere` recruté au groupe de `x` : son id. */
+/** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations au sac (`InitialisationDuRecrute`) : son
+ *  id. MyEdO/game#7221 */
 function leverLeHeros(x: Partie, carriere: string): string {
-  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere) });
+  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }] } });
   const { party } = x.partie.etat();
   return party[party.length - 1].id;
 }
 
-/** Un tour de `x` (`partie.jouerLeTour`) ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, drainée. */
+/** Un tour de `x` (`partie.jouerLeTour`) ; la séquence qui l'arrête, l'Étape d'un trajet ou l'Entretien d'un jour, drainée,
+ *  chaque dé de table d'effets posé sur sa rangée sans effet (`poseSansEffet`), les Tests tirés. MyEdO/game#7221 */
 function jouerUnTour(x: Partie): void {
   try {
     partie.jouerLeTour(x);
   } catch (erreur) {
     if (!x.partie.etat().pendingCascade) throw erreur;
-    draineCascade(() => x.partie.etat());
+    draineCascade(() => x.partie.etat(), 200, poseSansEffet);
   }
 }
 
@@ -190,26 +193,44 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     }
   }, 60_000);
 
-  it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape, la progression cumulée d’Étape en Étape', () => {
+  it('Éclaireur : aux gages des Défricheurs, posté à établir les cartes, il jette son Test étendu à chaque Étape tant que la carte n’est pas achevée, la progression cumulée d’Étape en Étape', () => {
     const role = ROLE[CAS.eclaireur.affaire]!;
-    const etapes: { route: string; index: number; jets: { auteur: string; success: boolean; sl: number }[]; progres: number }[] = [];
+    const etapes: { route: string; index: number; jets: { auteur: string; success: boolean; sl: number }[]; cible: number; progres: number }[] = [];
     let eclaireur = '';
     aLExpedition(CAS.eclaireur, (x, cie, h) => {
       eclaireur = h;
-      const tr = x.partie.etat().tourDeCampagne!.trajets[cie];
+      const s = x.partie.etat();
+      const tr = s.tourDeCampagne!.trajets[cie];
       if (!tr?.stage) return;
       const jets = tr.stage.results.filter((r) => r.activityId === role).map((r) => ({ auteur: r.actorId, success: r.success, sl: r.sl }));
-      etapes.push({ route: tr.route, index: tr.stage.index, jets, progres: tr.extendedProgress ?? 0 });
+      const heros = effectifDeLaCompagnie(s, cie).find((m) => m.id === h)!;
+      const cible = travelActivitySpec(heros, activityById(role, s.catalogue)!, { stages: tr.etapes }, s.catalogue)?.drTarget;
+      if (cible == null) throw new Error(`aucune cible de la carte sur ${tr.route}`);
+      etapes.push({ route: tr.route, index: tr.stage.index, jets, cible, progres: tr.extendedProgress ?? 0 });
     });
     const trace = JSON.stringify(etapes);
-    expect(etapes.map((e) => e.jets.some((j) => j.auteur === eclaireur)), `son jet de la carte à chaque Étape : ${trace}`).toEqual(etapes.map(() => true));
+    // CRB 076 l.111-113
+    const avantDe = ({ route, index }: { route: string; index: number }): number => {
+      if (index === 0) return 0;
+      const avant = etapes.find((e) => e.route === route && e.index === index - 1);
+      if (!avant) throw new Error(`l’Étape ${index - 1} de ${route} non relevée : ${trace}`);
+      return avant.progres;
+    };
+    const aJete = etapes.map((e) => e.jets.some((j) => j.auteur === eclaireur));
+    expect(aJete, `son jet de la carte à chaque Étape d’avant l’achèvement : ${trace}`).toEqual(etapes.map((e) => avantDe(e) < e.cible));
+    expect(aJete, `au moins une Étape avec son jet de la carte : ${trace}`).toContain(true);
     // CRB 076 l.111-113 ; `solderLeBilan` (src/noyau/travelPostes.ts)
     const dr = ({ success, sl }: { success: boolean; sl: number }) => (success ? Math.max(1, sl) : Math.min(-1, sl));
     const longue = etapes.filter((e) => e.route === etapes[etapes.length - 1].route);
-    const suites = longue.slice(1).map((e, i) => ({ avant: longue[i].progres, jets: e.jets, apres: e.progres }));
+    const cumul = ({ avant, jets, cible }: { avant: number; jets: { success: boolean; sl: number }[]; cible: number }): number => {
+      let p = avant;
+      for (const j of jets) if (p >= 0 && p < cible) p += dr(j);
+      return p >= cible ? cible : Math.max(0, p);
+    };
+    const suites = longue.slice(1).map((e, i) => ({ avant: longue[i].progres, jets: e.jets, cible: e.cible, apres: e.progres }));
     expect(suites.length, `des Étapes qui se suivent sur le trajet : ${trace}`).toBeGreaterThan(0);
-    expect(suites.map((s) => s.apres), `la progression de l’Étape d’avant, plus le DR de chaque jet de la carte : ${trace}`)
-      .toEqual(suites.map((s) => Math.max(0, s.avant + s.jets.reduce((n, j) => n + dr(j), 0))));
+    expect(suites.map((s) => s.apres), `la progression de l’Étape d’avant, plus le DR de chaque jet de la carte jusqu’à la cible : ${trace}`)
+      .toEqual(suites.map(cumul));
   }, 60_000);
 
   it('Pilleur de tombes : aux gages des Défricheurs, il entre au site visité ; seules ses défenses s’offrent avant la fouille', () => {

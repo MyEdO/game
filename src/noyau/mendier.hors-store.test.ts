@@ -15,7 +15,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade, draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes, poseSansEffet } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { makeRNG } from '../engine/dice';
@@ -36,7 +36,7 @@ import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
-import { confirmerLeTestDuFlow, poseSansEffet, pratiquer } from './interlude.testkit';
+import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
 import type { CascadeStep } from './pendings';
 import { evalCondition, type FlowTest } from '../engine/flowCore';
 import { testValue, testValueParts } from '../engine/skills';
