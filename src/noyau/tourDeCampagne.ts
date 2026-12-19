@@ -115,7 +115,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { fluxDerive, makeRNG } from '../engine/dice';
 import { estJete, hydrateTR, resolveOpposed } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
 import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type BattleOutcome } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
@@ -517,7 +517,8 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
 }
 
 /** Les lieux candidats de chaque but de la compagnie `c` parmi les lieux `lieux`, sous les forces hostiles `forces`
- *  (`forcesHostiles`) : `conquerir`, ceux qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux qui portent une de ses
+ *  (`forcesHostiles`) et les lieux `tenus` que visent ses objectifs en cours au but `defendre` : `conquerir`, ceux
+ *  qu'elle peut prendre (`aPrendre`) ; `defendre`, ceux qu'elle tient pour un objectif, et ceux qui portent une de ses
  *  places (`aSaPlaceAuLieu`) où se trouve, ou vers lesquels marche, une compagnie hostile, et, en dernier `recours`,
  *  toutes ses places ; `chasser`, ceux où se trouve, ou vers lesquels marche, une
  *  compagnie hostile ; `explorer`, ceux dont le site offre encore une fouille (`siteAFouiller`) ; `commercer`, ceux dont un
@@ -525,10 +526,11 @@ function forcesHostiles(s: Jeu, c: Compagnie): ReadonlyMap<IdDeLieu, number> {
  *  `replier`, les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
  *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
- *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129 */
-const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>, recours: boolean) => IdDeLieu[]> = {
+ *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129,
+ *  MyEdO/game#7216 */
+const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ReadonlyMap<IdDeLieu, number>, recours: boolean, tenus: readonly IdDeLieu[]) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => lieux.filter((l) => aPrendre(s, c.faction, l)),
-  defendre: (s, c, lieux, forces, recours) => lieux.filter((l) => (recours || forces.has(l)) && aSaPlaceAuLieu(s, c, l)),
+  defendre: (s, c, lieux, forces, recours, tenus) => lieux.filter((l) => tenus.includes(l) || ((recours || forces.has(l)) && aSaPlaceAuLieu(s, c, l))),
   chasser: (_s, _c, lieux, forces) => lieux.filter((l) => forces.has(l)),
   explorer: (s, _c, lieux) => lieux.filter((l) => siteAFouiller(s, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))),
   commercer: (s, c, lieux) => lieux.filter((l) => acheteurDesPrises(s, c.id, l) !== undefined),
@@ -544,9 +546,11 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
 };
 
 /** La conduite que dérive la Condition `quand` d'un objectif sans conduite d'auteur : `grief` détenu, `explorer` les lieux
- *  de la carte dont la prise lèse sa faction (`leseDuSite`) ; `undefined` pour tout autre. PUR. MyEdO/game#7113 */
+ *  de la carte dont la prise lèse sa faction (`leseDuSite`) ; `position`, `defendre` son lieu, où elle marche et reste ;
+ *  `undefined` pour tout autre. PUR. MyEdO/game#7113 ; MyEdO/game#7216 */
 function conduiteDuQuand(s: Jeu, quand: ConditionCondCtx | undefined): { but: ButDeCampagne; lieux: IdDeLieu[] } | undefined {
   if (quand?.kind === 'grief' && quand.detenu) return { but: 'explorer', lieux: s.worldMap!.places.map((p) => p.id).filter((l) => leseDuSite(s, l) === quand.lese.id) };
+  if (quand?.kind === 'position') return { but: 'defendre', lieux: [refDeLieuDe(quand.lieu).lieu] };
   return undefined;
 }
 
@@ -615,7 +619,8 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  un hostile (`tenuParUnHostile`), égalité par id, motif `replier`, sinon selon ses buts. Hors repli, ses buts sont
  *  d'abord ceux des conduites de ses objectifs en cours (`objectifsEnCours`), d'auteur ou dérivée de leur Condition
  *  (`conduiteDuQuand`), au poids 1 chacun, les candidats d'un but restreints aux lieux que visent ses objectifs de ce but,
- *  si chacun en vise ; sans motif de leur part, ceux de son profil
+ *  si chacun en vise, ceux que visent ses objectifs au but `defendre` candidats de ce but sans place ni menace
+ *  (`CANDIDATS`) ; sans motif de leur part, ceux de son profil
  *  (`ordres.buts`) ; sans motif d'eux non plus, le dernier `recours` de `defendre` à son poids de profil, ses places sans
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
@@ -626,7 +631,7 @@ function modeDeLIA(s: Jeu, id: IdDeCompagnie, route: MapRoute, depart: IdDeLieu,
  *  devient travailler, s'il est recevable (`refusDOrdonner`), pour une compagnie au travail ou sans le sou (`sansLeSou`),
  *  hors une compagnie sans travail que son motif `commercer` ou `servir` tient à son lieu. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
- *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147 */
+ *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147, MyEdO/game#7216 */
 export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -665,10 +670,11 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
     const lieux = conduites.filter((d) => d.but === but).map((d) => d.lieux);
     return lieux.length > 0 && lieux.every((l) => l !== undefined) ? lieux.flat() : undefined;
   };
+  const tenus = conduites.flatMap((d) => (d.but === 'defendre' ? d.lieux ?? [] : []));
   type Visees = (but: ButDeCampagne) => readonly IdDeLieu[] | undefined;
   const candidats = (but: ButDeCampagne, lieux: readonly IdDeLieu[], visees: Visees, recours: boolean): IdDeLieu[] => {
     const restreints = [vises && (but === 'chasser' || but === 'conquerir') ? vises : undefined, visees(but)].filter((v) => v !== undefined);
-    return CANDIDATS[but](s, c!, lieux.filter((l) => restreints.every((v) => v.includes(l))), forces, recours);
+    return CANDIDATS[but](s, c!, lieux.filter((l) => restreints.every((v) => v.includes(l))), forces, recours, tenus);
   };
   const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>, visees: Visees = () => undefined, recours = false) => {
     if (garde && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees, recours).includes(garde.cible.lieu)) return { motif: garde };

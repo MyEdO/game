@@ -4,7 +4,7 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; l’annonce de l’Ambition Find a map au tableau de la tour d’Eriksson, MyEdO/game#7021 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; l’annonce de l’Ambition Find a map au tableau de la tour d’Eriksson, MyEdO/game#7021 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -1479,7 +1479,76 @@
        "id": "fortification"
       },
       "label": "Le Stockade de la Dodvakt",
-      "niveau": 1
+      "niveau": 1,
+      "offres": [
+       {
+        "id": "garde",
+        "label": "Renforcer la garde du Stockade",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "garde-du-stockade",
+          "desc": "Tenir le Stockade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
+          "afterDays": 24,
+          "quand": {
+           "kind": "position",
+           "lieu": {
+            "lieu": {
+             "id": "stockade"
+            }
+           }
+          },
+          "poseur": {
+           "faction": {
+            "id": "dodvakt"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 480
+          },
+          "auSolde": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "sessionEnd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "garde_du_stockade_renforcee"
+             }
+            }
+           ]
+          },
+          "pendantJours": 7
+         }
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "grief",
+           "lese": {
+            "id": "reseau-skink-d-hexoatl"
+           }
+          },
+          {
+           "kind": "flag",
+           "expr": "!garde_du_stockade_renforcee"
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Aucun pillage de la cité-temple n’est signalé, ou vous avez déjà renforcé la garde du Stockade."
+        },
+        "exclusif": true
+       }
+      ]
      },
      {
       "id": "port-de-la-dodvakt",

@@ -334,14 +334,17 @@ Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Je
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
 groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `objectifsDeLaPartie`.
 
-- `setObjective { id, desc, quand?, poseur?, montantAuSolde? } & ScheduleSpec` — pose OU met à jour (re-poser la même
-  clé remplace l’objectif et le remonte en fin de pile). `desc` = consigne joueur verbatim (`Prose`-safe : pas d'id de
+- `setObjective { id, desc, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
+  à jour (re-poser la même clé remplace l’objectif et le remonte en fin de pile). `desc` = consigne joueur verbatim (`Prose`-safe : pas d'id de
   code ni de réf RAW brute). `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
   optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (`{ faction }`,
   résolu quand l’Effet s’applique en la compagnie de cette faction qui se tient au lieu de la compagnie du porteur,
   `compagnieDeLaFactionAuLieu` ; sans elle, l’Effet se refuse et ne pose rien) et `montantAuSolde` (formule sans tirage,
   résolue au même moment) : ce que le porteur reçoit au solde atteint, débité du poseur à hauteur de ce qu’il a
-  (CRB 101 l.5, maison) ; sans poseur, crédité sans débit.
+  (CRB 101 l.5, maison) ; sans poseur, crédité sans débit. `pendantJours` (refusé sans `quand`) : `quand` doit être
+  vrai à chaque relecture depuis au moins ces jours avant le solde ; une relecture fausse, ou re-poser l’objectif,
+  remet la tenue à zéro (`Objective.tenue`). Une compagnie de l’IA dont l’objectif a pour `quand` une `position` y
+  marche et y reste (but `defendre`).
 - `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
   tous les siens si `id` absent ; ceux d’un autre porteur restent.
 

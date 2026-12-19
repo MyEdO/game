@@ -603,7 +603,8 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  (`tourRefuse`), les états d'Étape (`etatsDEtapeRefuses`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
  *  (`evenementsDInterludeRefuses`), les Entreprises (`entreprisesRefusees`), l'Entreprise de départ d'un combattant
  *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
- *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), une
+ *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), sa
+ *  tenue (`Objective.tenue`) hors de sa forme ou datée à venir (MyEdO/game#7216), une
  *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
  *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), une rumeur commerciale (`rumeursRefusees`), le grief qui a levé une compagnie
  *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501), la minute depuis laquelle elle ne tient rien
@@ -641,6 +642,8 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
   const heros = new Set(herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [] }).map((h) => h.id));
   if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
+  const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
+  if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     if (compagnie.vaincue !== undefined && (compagnie.vaincue !== true || !compagnie.position)) return true;

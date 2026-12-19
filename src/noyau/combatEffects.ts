@@ -2398,7 +2398,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(poseur ? { poseur } : {}),
         ...(e.montantAuSolde ? { montantAuSolde: Math.max(0, Math.round(valeurSansTirage(e.montantAuSolde.brass, referent(), catalogue))) } : {}),
       };
-      poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}) });
+      const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
+      poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
     },
   },
   poserAmbition: {
@@ -3468,10 +3469,12 @@ const designeLeHerosPorteur = (s: Jeu, id: string): Designe => {
 const designeLePorteur = (s: Jeu, p: PorteurDObjectif): Designe =>
   ('compagnie' in p ? designeLaCompagnie(s, p.compagnie) : designeLeHerosPorteur(s, p.heros));
 
-/** Relit chaque objectif de la pile au contexte de son porteur, dans l'ordre : son `quand` vrai, il est atteint ; son
- *  échéance passée, ou son porteur absent, il échoue. Le contexte d'une compagnie est le sien (`conditionCtxDe`), celui
- *  d'un héros le sien seul (`ccDuHeros`) ; une compagnie est absente hors des compagnies, un héros mort ou sans place.
- *  #5213 ; MyEdO/game#7017 ; MyEdO/game#7019 */
+/** Relit chaque objectif de la pile au contexte de son porteur, dans l'ordre : son `quand` vrai, il est atteint, à tenue
+ *  (`Objective.tenue`) seulement vrai à chaque relecture depuis au moins ses `minutes` ; son échéance passée, ou son
+ *  porteur absent, il échoue. La minute `tenue.depuis` se pose à la première relecture vraie et s'efface à une fausse,
+ *  l'état écrit seulement quand elle change, la pile dans son ordre. Le contexte d'une compagnie est le sien
+ *  (`conditionCtxDe`), celui d'un héros le sien seul (`ccDuHeros`) ; une compagnie est absente hors des compagnies, un
+ *  héros mort ou sans place. #5213 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7216 */
 function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
   const etat = get();
   const contexte = (p: PorteurDObjectif | undefined): ConditionCtx | undefined => {
@@ -3481,12 +3484,19 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
   };
   const present = (o: Objective) => o.porteur === undefined
     || ('compagnie' in o.porteur ? !!compagnieParId(etat, o.porteur.compagnie) : !!herosVivantDuPorteur(etat, o));
-  const atteint = (o: Objective) => {
+  const vrai = (o: Objective) => {
     const cc = o.quand && contexte(o.porteur);
     return !!o.quand && !!cc && evalCondition(o.quand, cc, etat.catalogue);
   };
+  const relus = etat.objectives.map((o): { o: Objective; v: boolean } => {
+    const v = vrai(o);
+    if (!o.tenue || v === (o.tenue.depuis !== undefined)) return { o, v };
+    const { depuis: _relue, ...tenue } = o.tenue;
+    return { o: { ...o, tenue: v ? { ...tenue, depuis: etat.gameTime } : tenue }, v };
+  });
+  if (relus.some(({ o }, i) => o !== etat.objectives[i])) set({ objectives: relus.map(({ o }) => o) });
   const echoue = (o: Objective) => (o.deadline !== undefined && etat.gameTime > o.deadline) || !present(o);
-  const atteints = etat.objectives.filter(atteint);
+  const atteints = relus.filter(({ o, v }) => v && (!o.tenue || etat.gameTime - o.tenue.depuis! >= o.tenue.minutes)).map(({ o }) => o);
   solderLesObjectifs(get, set, atteints);
   // Un `auSolde` joué ci-dessus a pu retirer un objectif de la pile. MyEdO/game#7093
   solderLesObjectifs(get, set, get().objectives.filter((o) => !atteints.includes(o) && echoue(o)), true);

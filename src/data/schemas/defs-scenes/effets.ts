@@ -672,6 +672,7 @@ export type SetObjective = {
   poseur?: z.output<typeof tenantDeFactionSchema>;
   montantAuSolde?: z.output<typeof montantSansTirageSchema>;
   auSolde?: FlowDeScene;
+  pendantJours?: number;
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
 /** Flow JOUABLE de la couche monde : feuille `Effect` complète, Test et coût du moteur (`FlowTest`, enjeu de
@@ -848,8 +849,9 @@ export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.numb
  *  Dit au journal. Échéance optionnelle (même `ScheduleSpec` que `delayedEffect`) : `Objective.deadline`, minute
  *  absolue, passée l'objectif échoue (`relireLesConditionsDEtat`). `poseur`, la faction dont la compagnie paie, résolue en
  *  celle qui se tient au lieu de la compagnie du porteur (`compagnieDeLaFactionAuLieu`), l'Effet refusé sans elle, et
- *  `montantAuSolde`, ce qu'elle paie au solde atteint, résolus et figés sur l'objectif quand l'Effet s'applique.
- *  CRB 101 l.5 (maison) ; MyEdO/game#7017 ; MyEdO/game#7115 */
+ *  `montantAuSolde`, ce qu'elle paie au solde atteint, résolus et figés sur l'objectif quand l'Effet s'applique ;
+ *  `pendantJours`, la tenue de `quand` avant le solde (`Objective.tenue`), refusée sans `quand`.
+ *  CRB 101 l.5 (maison) ; MyEdO/game#7017 ; MyEdO/game#7115 ; MyEdO/game#7216 */
 export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
   id: z.string(),
@@ -860,7 +862,9 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   montantAuSolde: montantSansTirageSchema.optional(),
   /** Joué au solde atteint, au contexte de son porteur (`solderLesObjectifs`). MyEdO/game#7093 */
   auSolde: sceneFlowSchema.optional(),
-}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" } }), 'setObjective.desc');
+  /** Jours pendant lesquels `quand` doit rester vrai à chaque relecture avant le solde (`Objective.tenue`). MyEdO/game#7216 */
+  pendantJours: z.number().positive().optional(),
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
