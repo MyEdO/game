@@ -79,7 +79,6 @@ import {
 import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { openSequence, rollStep } from './rollSeam';
 import type { LigneDeDR, ModLine } from '../engine/types';
@@ -693,12 +692,11 @@ export function runDailyUpkeep(
   if (regle(privation, cat) === true) {
     const missed = Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
-      const label = refLabel('reglesOptionnelles', { id: privation }, undefined, cat);
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
         if (h.dead) continue;
         const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
-          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, label,
+          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
         lines.push(...lignesDEntretien(applique, h.id));
       }

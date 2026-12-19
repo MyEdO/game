@@ -42,7 +42,7 @@ import {
   membresARefaire,
 } from './compagnies';
 import { estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
-import { distancesDepuis, otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
+import { designeLeLieu, distancesDepuis, otherEnd, placeById, routesFrom, type MapRoute } from './worldMap';
 import { installerLeReserviste, logerLaCompagnieASonLieu } from './lieuDeLaReserve';
 import { nourrieAuLieu, retenueAuTravail, seMettreAuTravail } from './travailDesCompagnies';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
@@ -647,15 +647,14 @@ function rencontresEnChemin(s: Jeu): RencontreDuTour[] {
 }
 
 const designeLaCompagnie = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Designe => ({ id, nom: compagnieParId(s, id)?.label ?? id });
-const designeLeLieu = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): Designe => ({ id: ref.lieu, nom: (s.worldMap && placeById(s.worldMap, ref.lieu)?.label) ?? ref.lieu });
 /** La route `id` désignée au journal : ses deux lieux. */
 function designeLaRoute(s: Pick<Jeu, 'worldMap'>, id: IdDeRoute): readonly [Designe, Designe] {
   const route = garanti(s.worldMap?.routes.find((x) => x.id === id), id, 'route de la rencontre');
-  return [designeLeLieu(s, { lieu: route.a.id }), designeLeLieu(s, { lieu: route.b.id })];
+  return [designeLeLieu(s.worldMap, route.a.id), designeLeLieu(s.worldMap, route.b.id)];
 }
 /** Où se tient la rencontre `r`, désigné au journal : son lieu, ou les deux lieux de sa route (plan § 3.13). */
 const designeOu = (s: Pick<Jeu, 'worldMap'>, r: OuDeLaRencontre): OuDuFait =>
-  ('lieu' in r ? { lieu: designeLeLieu(s, r.lieu) } : { route: designeLaRoute(s, r.route) });
+  ('lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu) } : { route: designeLaRoute(s, r.route) });
 /** Le nom de l'endroit de la rencontre `r` : son lieu, ou sa route de l'un à l'autre de ses lieux. */
 function nomDuLieuDe(s: Pick<Jeu, 'worldMap'>, r: OuDeLaRencontre): string {
   const ou = designeOu(s, r);
@@ -737,8 +736,8 @@ function revelerEtPartir(get: Get, set: Set): void {
     if (!ordre) continue;
     const motif = compagnieParId(s, id)?.pilotage?.motif;
     journaliser(get, {
-      genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s, ordre.vers),
-      ...(motif ? { but: motif.but, cible: designeLeLieu(s, motif.cible) } : {}),
+      genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'tenir' ? null : designeLeLieu(s.worldMap, ordre.vers.lieu),
+      ...(motif ? { but: motif.but, cible: designeLeLieu(s.worldMap, motif.cible.lieu) } : {}),
     });
     if (ordre.verbe === 'tenir') seMettreAuTravail(get, set, id);
     const marche = marcheOrdonnee(s, id, ordre);
@@ -752,7 +751,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     quitterLeLogement(get, set, id);
     deplacer(get, set, id, null);
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
-    journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee });
+    journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s.worldMap, ordre.vers.lieu), mode: designeLeMode, arrivee });
   }
 }
 
@@ -797,7 +796,7 @@ function arriverALaMinute(get: Get, set: Set): void {
     deplacer(get, set, id, trajet.vers);
     logerLaCompagnieASonLieu(get, set, id);
     avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
-    journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers) });
+    journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, trajet.vers.lieu) });
   }
 }
 
@@ -807,7 +806,7 @@ function poserLesRencontres(get: Get, set: Set, rencontres: RencontreDuTour[]): 
   const s = get();
   const { numero } = s.tourDeCampagne!;
   for (const r of rencontres) {
-    const ou = 'lieu' in r ? { lieu: designeLeLieu(s, r.lieu) } : { route: designeLaRoute(s, r.route), minute: r.minute };
+    const ou = 'lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu) } : { route: designeLaRoute(s, r.route), minute: r.minute };
     journaliser(get, { genre: 'rencontre', numero, ...ou, camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] });
   }
   avecLeTour(set, (tour) => ({ ...tour, rencontres }));
@@ -872,7 +871,7 @@ function leverLesCompagnies(get: Get, set: Set): void {
     const lieu = lieuDeLaLevee(s, faction);
     if (lieu === undefined) continue;
     const id = poserUneCompagnie(get, set, label, profil, faction, lieu);
-    journaliser(get, { genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu }) });
+    journaliser(get, { genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, lieu) });
   }
 }
 
@@ -1025,7 +1024,7 @@ function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'facti
   const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
   jouerAuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }]);
   const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
-  journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get(), ref), tenant: { id: faction, nom } });
+  journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } });
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 

@@ -82,6 +82,7 @@ import {
   coeurDeLaPartie,
   travelModeLabels,
   allureLabel,
+  libelleDeDistance,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
@@ -246,6 +247,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });
     case 'transmettre': return t('journal.geste.transmettre', { name, objet: g.objet.nom, a: g.a.nom });
     case 'presenterLeBillet': return t('journal.geste.presenterLeBillet', { name, mode: travelModeLabels(catalogueDu({}))[g.mode].toLowerCase() });
+    case 'leverLaMain': return t(g.levee ? 'journal.geste.leverLaMain.levee' : 'journal.geste.leverLaMain.baissee');
     case 'accorderLaRelache': return t(g.accordee ? 'journal.geste.accorderLaRelache.accordee' : 'journal.geste.accorderLaRelache.refusee', { name });
     case 'renoncer': return t('journal.geste.renoncer', { name, dr: g.dr });
     case 'entonner': return t('journal.geste.entonner', { name, chanson: refLabel(g.chanson.category, { id: g.chanson.id }) });
@@ -266,7 +268,6 @@ export function texteDuJalon(j: JalonDeFlux): string {
         case 'ouverture': return t('journal.jalon.combat.ouverture');
         case 'round': return t('journal.jalon.combat.round', { round: j.round });
         case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
-        case 'pause': return t(j.demandee ? 'journal.jalon.combat.pause.demandee' : 'journal.jalon.combat.pause.retiree');
         default: { const jamais: never = j; return jamais; }
       }
     case 'interlude': return t('journal.jalon.interlude.ouverture', { semaines: j.semaines, s: pluriel(j.semaines) });
@@ -275,7 +276,7 @@ export function texteDuJalon(j: JalonDeFlux): string {
       switch (j.moment) {
         case 'depart': {
           const m = j.moyen;
-          const params = { vers: j.vers.nom, km: j.km };
+          const params = { vers: j.vers.nom, distance: libelleDeDistance(j.distance) };
           if ('mode' in m) {
             const mode = travelModeLabels()[m.mode].toLowerCase();
             return m.allure

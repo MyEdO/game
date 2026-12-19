@@ -303,9 +303,11 @@ const V8C2: Site[] = [
     apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
   },
   {
-    site: 'travelFlow.ts — départ (fragment d’allure optionnel, minuscules du LABEL de donnée)',
-    avant: `— En route vers ${'Altdorf'} (${42} km, ${'à pied'}${`, ${'galop'}`}) —`,
-    apres: t('tf.depart', { to: 'Altdorf', km: 42, mode: 'à pied', allure: t('tf.fragmentDAllure', { allure: 'galop' }) }),
+    site: 'travelFlow.ts — départ (allure optionnelle, minuscules du LABEL de donnée)',
+    avant: `— En route vers ${'Altdorf'} (${42} km, ${'à pied'}${`, ${'petit galop'}`}) —`,
+    apres: redigerLEntree(entreeDeJalon({
+      flux: 'voyage', moment: 'depart', vers: { id: 'altdorf', nom: 'Altdorf' }, distance: { valeur: 42, unite: 'km' }, moyen: { mode: 'pied', allure: 'galop' },
+    }))!,
   },
   {
     // L'apostrophe de « à l'étape » est DROITE au site (U+0027) : le catalogue la reprend telle quelle.

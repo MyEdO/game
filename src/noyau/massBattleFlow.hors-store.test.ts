@@ -884,6 +884,59 @@ describe('combat tactique d’une bataille de masse (#4235)', () => {
   });
 });
 
+describe('jalons de la bataille de masse (C18, #7051)', () => {
+  const jalonsDe = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
+  const DUEL = { category: 'activities', id: 'duel' } as const;
+
+  it('la Scène de combat engagée s’ouvre sur son jalon, puis le combat de sa rencontre', () => {
+    const party = groupeDeBataille();
+    banc.getState().fixerLeGroupe(party);
+    banc.getState().lancerLaScene(buildScene({
+      id: 'champ-de-bataille', label: 'Champ de bataille', size: [12, 8], heroStart: [1, 2],
+      encounters: [{ id: 'enc-champion', enemies: [{ creature: { id: 'troll' }, pos: { x: 8, y: 4 } }] }],
+    }, banc.getState().catalogue));
+    start({ situations: [['duel']], sceneEncounters: { duel: { id: 'enc-champion' } } }, party);
+    auRound();
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'duel');
+    expect({ jalons: jalonsDe(entrees), combat: !!banc.getState().battle }).toEqual({ jalons: [entreeDeJalon({ flux: 'sceneDeBataille', moment: 'ouverture', scene: DUEL })], combat: true });
+  });
+
+  it('la reprise en victoire dit les touches et les neutralisés ; en défaite, les seules touches', () => {
+    start({ situations: [['duel']] });
+    auRound();
+    const mb = mbState();
+    banc.setState({
+      massBattle: { ...mb, combatScene: { sceneId: 'duel', hits: 3, hitters: ['h1'] } },
+      pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [{ nom: fixtureText('Général'), count: 2, enVue: true }] } as any,
+      battle: null,
+    });
+    const victoire = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('victoire');
+    expect(jalonsDe(victoire)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: DUEL, issue: 'victoire', touches: 3, neutralises: 2 })]);
+    banc.setState({
+      massBattle: { ...mbState(), combatScene: { sceneId: 'duel', hits: 3, hitters: ['h1'] } },
+      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+    });
+    const defaite = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('repli');
+    expect(jalonsDe(defaite)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: DUEL, issue: 'defaite', touches: 3 })]);
+  });
+
+  it('le dernier Test spectaculaire clôt la bataille : l’issue, les deux armées et la destruction', () => {
+    start({ plannedRounds: 5, puissanceEnnemie: 5 });
+    auRound();
+    seedBattleRng(9);
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    const mb = mbState();
+    expect(jalonsDe(entrees)).toEqual([entreeDeJalon({
+      flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie',
+      allie: { id: mb.allie.combatant.id, nom: mb.allie.label }, ennemi: { id: mb.ennemi.combatant.id, nom: mb.ennemi.label }, detruite: true,
+    })]);
+  });
+});
+
 describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAITE', () => {
   it('VICTOIRE : allié +10 (plafonné au départ), pas de Charge imposée', () => {
     start({ situations: [['percee']], sceneEncounters: { percee: { id: 'enc-x' } } });

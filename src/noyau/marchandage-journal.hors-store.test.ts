@@ -15,7 +15,7 @@ import { entreeDeFait, faitDArgent, faitDeChargement, faitDePrix } from '../engi
 import { findCargoById } from '../engine/cargo';
 import { possessionLabel } from '../engine/possession';
 import { navireVise } from './navireOps';
-import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
 import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
@@ -264,7 +264,7 @@ describe('Billet marchandé — son prix n’a qu’une voix, le paiement du pas
     expect(paye, 'billet plein de 48 sous marchandé').toBeLessThan(48);
     expect(get().journal.slice(j0).map(redigerLEntree)).toEqual([
       redigerLEntree(entreeDeFait(H, faitDArgent(H, -paye), { libelle: t('tour.journal.passage') })),
-      t('tf.depart', { to: 'B', km: 100, mode: 'diligence', allure: '' }),
+      redigerLEntree(entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('B'), nom: 'B' }, distance: { valeur: 100, unite: 'km' }, moyen: { mode: 'diligence' } })),
     ]);
   });
 });
@@ -282,7 +282,7 @@ describe('Passage payé — un fait d’argent par part débitée, à la source 
     expect(get().journal.slice(j0)).toEqual([
       entreeDeFait(A, faitDArgent(A, -10), source),
       entreeDeFait(B, faitDArgent(B, -86), source),
-      expect.objectContaining({ sorte: 'ligne' }),
+      entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('B'), nom: 'B' }, distance: { valeur: 100, unite: 'km' }, moyen: { mode: 'diligence' } }),
     ]);
   });
 });

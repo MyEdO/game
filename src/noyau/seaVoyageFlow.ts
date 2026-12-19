@@ -46,6 +46,7 @@ import {
   caleSecheDuLieu,
   estBateauFluvial,
   lieuDuGroupe,
+  designeLeLieu,
   nomDuLieu,
   placeById,
   portDuLieu,
@@ -88,7 +89,7 @@ import { freeTilesNear } from './summonFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { libelleOuAbsence, refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { refLabel as refLabelDuCatalogue, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -129,6 +130,7 @@ import { applyOps, entreeSansObjet, resolveFormula, type Formula, type GameOp, t
 import { damageHull, healHull } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
 import { currentSeason, temperatureDef } from '../engine/travelStages';
+import { distanceDeRoute } from '../engine/travel';
 import {
   rollSeaWeather, rollWindDirection, directionOpposee, VENT_DOMINANT, windAspect, tickWindForceDay, windEffect, windAdjustedM,
   seaWeatherLabel, dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
@@ -280,6 +282,7 @@ import {
   entreeDeConsequencePerdue,
   entreeDeDonnee,
   entreeDeGeste,
+  entreeDeJalon,
   entreeDeRefus,
   entreeDeSansObjet,
   ligneDeTexte,
@@ -1262,8 +1265,7 @@ function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   // du jour — leurs dés tombent donc avant tout autre dé de la journée, comme dans la boucle qu'elles
   // remplacent. Un péril qui interrompt TRONQUE la séquence (`stopSequence`) : les suivants ne tirent pas.
   const routeDuJour = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === get().travelPlan!.routeId);
-  const toLabel = nomDuLieu(get().worldMap, get().travelPlan!.toPlaceId);
-  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, toLabel, SEA_PERIL_INTERRUPT, get().scene?.id));
+  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, SEA_PERIL_INTERRUPT, get().scene?.id));
   // Événement de bord (l.89) : APRÈS les périls d'auteur — les dés d'auteur du jour tombent devant lui.
   pousseSi(steps, buildSeaBoardEventStep(get));
   if (!steps.length) return construireLaProgressionDuJour(get, set);
@@ -1491,7 +1493,10 @@ export function startFastVoyage(
   const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!), get().catalogue), get().catalogue);
   const weeks = semainesCompletes(days, get().catalogue); // « par semaine passée en mer » (l.28)
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
-  log(get, set, [ligneDeTexte(t('sv.departFast', { ship: nomDe(plan.vehicle!), to: nomDuLieu(get().worldMap, toPlaceId), days, km: plan.km }))]);
+  log(get, set, [entreeDeJalon({
+    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, toPlaceId), distance: distanceDeRoute(plan.km, plan.mode === 'mer'),
+    moyen: { navire: { id: plan.vehicle!.id, nom: nomDe(plan.vehicle!) }, eaux: 'maritime', jours: days },
+  })]);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
   if (st) { startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [st] }); return true; }
   computeFastPalier(get, set, 0); // aucun équipage apte au Test → DR 0
@@ -1526,7 +1531,7 @@ function finalizeFastVoyage(get: Get, set: Set): void {
   // l'abordage surgit à son ancrage et SURPREND le navire (pas de Test de Perception jour par jour).
   const route = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === plan.routeId);
   if (!plan.sea.ambushFired && route?.ambush?.scene.id && route.ambush.encounter) {
-    tell(get, set, [ligneDeTexte(t('sv.fastBroken'))]);
+    tell(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: designeLeLieu(get().worldMap, plan.toPlaceId), rapide: true })]);
     openAuthoredSeaAmbush(get, set, route, false); // reprise post-combat → ce finalize s'exécute à nouveau (ambushFired le saute)
     return;
   }
@@ -1559,7 +1564,7 @@ function finalizeFastVoyage(get: Get, set: Set): void {
 
 function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours: number): void {
   const to = get().worldMap ? placeById(get().worldMap!, plan.toPlaceId) : undefined;
-  accosterAuPort(get, set, plan, to, [], ligneDeTexte(t('sv.arriveFast', { to: libelleOuAbsence(to, 'lieu', plan.toPlaceId), days: jours })));
+  accosterAuPort(get, set, plan, to, [], entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, plan.toPlaceId), eaux: 'maritime', jours }));
 }
 
 /** L'accostage de la traversée `plan` à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme
@@ -2125,7 +2130,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     // « plus de 100 milles », l.366). Le CHOIX « relâche à terre » (MDG 15 l.245) se tranche AVANT
     // le tirage de l'événement de port (`trancherLaRelache` enchaîne `resolvePortArrival`).
     if (get().vessel) set({ vessel: { ...get().vessel!, lastVoyageMilles: plan.km } });
-    accosterAuPort(get, set, plan, to, [recapDay], ligneDeTexte(t('sv.arrive', { to: to.label })));
+    accosterAuPort(get, set, plan, to, [recapDay], entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(worldMap, to.id), eaux: 'maritime' }));
     return;
   }
   // MDG 15 l.266-272
@@ -2183,16 +2188,16 @@ function resolveSeaCrisisRound(get: Get, set: Set, issue: { success: boolean; sl
     const avance = eff.avarieBloquante ? 0 : pursuitDistanceGain(myM, issue.sl + pursuitLowMPenalty(myM, cat), cat);
     const gain = avance - pursuitDistanceGain(c.foeM, foe.sl + pursuitLowMPenalty(c.foeM, cat), cat);
     const distance = c.distance + gain;
-    const j = [ligneDeTexte(t('sv.chase', { label: c.label, issue: gain >= 0 ? t('sv.chaseGain') : t('sv.chaseLoss'), gain: avecSigne(gain), distance, escapeAt: c.escapeAt }))];
+    const j: EntreeDuJournal[] = [ligneDeTexte(t('sv.chase', { label: c.label, issue: gain >= 0 ? t('sv.chaseGain') : t('sv.chaseLoss'), gain: avecSigne(gain), distance, escapeAt: c.escapeAt }))];
     const outcome = pursuitOutcome(distance, c.escapeAt);
     if (outcome === 'escaped') {
       patchSea(get, set, { crisis: undefined, boarding: undefined });
       // MDG 13 l.362
-      j.push(ligneDeTexte(t('sv.chaseEscaped')));
+      j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'escaped' }));
     } else if (outcome === 'caught') {
       patchSea(get, set, { crisis: undefined });
       // MDG 13 l.420
-      j.push(ligneDeTexte(t('sv.chaseCaught')));
+      j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'caught' }));
       startChaseBoarding(get, set);
     } else {
       patchSea(get, set, { crisis: { ...c, distance } });
@@ -2500,7 +2505,7 @@ function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
     crisis: { kind: 'poursuite', label: b.label, distance: Math.floor(escapeAt / 2), escapeAt, foeM, foeSkill: voileDuPoursuivant(b, get().catalogue) },
   });
   // MDG 13 l.362-370
-  tell(get, set, [ligneDeTexte(t('sv.fleeChase', { start: Math.floor(escapeAt / 2), escapeAt }))]);
+  tell(get, set, [entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', enMer: true, distance: Math.floor(escapeAt / 2), evasion: escapeAt })]);
 }
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
@@ -2518,7 +2523,7 @@ function seaDecider(get: Get): string {
 export function navireHostileEnVue(get: Get, set: Set, coque: Combatant, o: Extract<GameOp, { op: 'navireHostile' }>, label: string): EntreeDuJournal[] {
   const ames = shipboardSouls(get()).total;
   const vulnerable = o.equipage.nombre * 100 >= ames * regle('cible-vulnerable-pct', get().catalogue) || (o.grandsCanons ?? 0) > (coque.postes?.length ?? 0);
-  if (!vulnerable) return [ligneDeTexte(t('sv.hostilePasse', { label }))];
+  if (!vulnerable) return [entreeDeSansObjet(dataLabel(label), { op: 'navireHostile' })];
   openPirateHail(get, set, { shipRef: o.navire.id, crewRef: o.equipage.id, ...(o.chef ? { chefRef: o.chef.id } : {}), nombre: o.equipage.nombre, label }, o.exigence === 'fouille');
   return [];
 }
@@ -2680,7 +2685,7 @@ export function entrerDansLeTourbillon(get: Get, set: Set, whirlpoolId: string, 
   garanti(get().travelPlan?.sea, whirlpoolId, 'navire en mer');
   patchSea(get, set, { crisis: { kind: 'tourbillon', label, whirlpoolId: w.id, need: w.evasion.drCible, progress: 0 } });
   // MDG 13 l.528
-  return [ligneDeTexte(t('sv.whirlpoolEvasion', { label: w.label, dr: w.evasion.drCible }))];
+  return [entreeDeJalon({ flux: 'tourbillon', moment: 'ouverture', tourbillon: { id: w.id, nom: w.label }, cible: w.evasion.drCible })];
 }
 
 // ── Services PORTUAIRES (#30 — réparation, carénage, Améliorations, construction) ────────────────

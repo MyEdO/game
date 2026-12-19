@@ -9060,9 +9060,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   return false;
 }
 
-/** Pose l'issue `issue` du combat, et son jalon au journal. */
+/** Pose l'issue `issue` du combat, son jalon au journal (`journaliser`), et l'annonce au bus. */
 function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe): void {
-  set({ battle: { ...get().battle!, over: issue, log: [...get().battle!.log, ev('information', entreeDeJalon({ flux: 'combat', moment: 'cloture', issue }))] } });
+  set({ battle: { ...get().battle!, over: issue } });
+  journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue })], 'information');
+  bus.emit(EVT.BATTLE_OVER, { issue });
 }
 
 /**
@@ -9078,7 +9080,6 @@ export function finishVictory(get: Get, set: SetFn): void {
   finalizeBattle(get, set);
   const pertes = pertesDuCombat(avant, herosPlaces(get()), get().battle!.combatants, get().catalogue);
   poserLIssueDuCombat(get, set, 'victoire');
-  bus.emit(EVT.BATTLE_OVER, { victory: true }); // gong audio + hooks futurs
   // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
   // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom), que l'écran de victoire lit dans `pendingVictory`.
   const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
@@ -9337,7 +9338,8 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       get().avancerLeTemps(TIME_COST.combatRound); // « tout est horodaté » : 1 Round franchi = +combatRound min
       battle = get().battle;
       if (!battle || battle.over) return;
-      battle.log.push(ev('round', entreeDeJalon({ flux: 'combat', moment: 'round', round })));
+      journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'round', round })], 'round');
+      battle = get().battle!;
       // Ordre du Round (`ordreDuRoundSuivant`) ; sous `combat-relancer-initiative` (LDB 13 l.43), chaque Initiative se
       // re-tire par `rollInitiative` (même méthode `combat-methode-initiative` qu'à l'ouverture) et l'ordre recalculé
       // devient la base canonique de CE Round.

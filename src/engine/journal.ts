@@ -13,7 +13,8 @@ import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
 import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
-import type { TravelMode, VoieDuVoyage } from './travel';
+import type { Distance, TravelMode } from './travel';
+import type { MilieuDeNavigation } from './shipBuild';
 import type { Allure } from './mountTravel';
 import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
 import type { IssueDeLaBataille } from './massBattle';
@@ -320,8 +321,8 @@ export type EntreeDuJournal = HabitCommun & (
  *  la durée d'une traversée rapide. MDG 15 l.21-37 */
 export type MoyenDuDepart =
   | { mode: TravelMode; allure?: Allure }
-  | { navire: Designe; eaux: Extract<VoieDuVoyage, 'fluvial'> }
-  | { navire: Designe; eaux: Extract<VoieDuVoyage, 'maritime'>; jours?: number };
+  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'fluvial'> }
+  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number };
 
 /** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
  *  par sa donnée, les nombres bruts. */
@@ -329,14 +330,13 @@ export type JalonDeFlux =
   | { flux: 'combat'; moment: 'ouverture' }
   | { flux: 'combat'; moment: 'round'; round: number }
   | { flux: 'combat'; moment: 'cloture'; issue: IssueDuGroupe }
-  | { flux: 'combat'; moment: 'pause'; demandee: boolean }
   | { flux: 'interlude'; moment: 'ouverture'; semaines: number }
   | { flux: 'repos'; moment: 'ouverture'; jours: number }
-  | { flux: 'voyage'; moment: 'depart'; vers: Designe; km: number; moyen: MoyenDuDepart }
+  | { flux: 'voyage'; moment: 'depart'; vers: Designe; distance: Distance; moyen: MoyenDuDepart }
   | { flux: 'voyage'; moment: 'reprise' }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<VoieDuVoyage, 'fluvial'> }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<VoieDuVoyage, 'maritime'>; jours?: number }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<MilieuDeNavigation, 'fluvial'> }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number }
   | { flux: 'voyage'; moment: 'naufrage' }
   | { flux: 'naufrage'; moment: 'ouverture' }
   | { flux: 'naufrage'; moment: 'cloture'; rescapes: readonly Designe[]; rivage: Designe }
@@ -384,6 +384,8 @@ export type GesteJoue =
   | { verbe: 'transmettre'; objet: ObjetTenu; a: Designe }
   | { verbe: 'presenterLeBillet'; mode: TravelMode }
   | { verbe: 'accorderLaRelache'; accordee: boolean }
+  /** `levee` : la pause au prochain Round demandée, sinon retirée. */
+  | { verbe: 'leverLaMain'; levee: boolean }
   | { verbe: 'renoncer'; dr: number }
   /** `chanson` : `{ category: 'seaShanties', id }`. */
   | { verbe: 'entonner'; chanson: CodexTarget }

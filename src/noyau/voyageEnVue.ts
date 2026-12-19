@@ -13,7 +13,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { placeById } from './worldMap';
 import { ECRAN_DE_LA_CARTE_DU_VOYAGE, planDepuis, type PlanMisEnPage } from './carteEnVue';
 import { activeDayWeather } from './meteoDuLieu';
-import { distanceDeRoute, vehicleTravel, type Distance, type VoieDuVoyage } from '../engine/travel';
+import { distanceDeRoute, vehicleTravel, type Distance } from '../engine/travel';
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import type { DeDeTable } from '../engine/tables';
 import { garanti } from '../lib/garanti';
@@ -26,6 +26,10 @@ import type { RiverRecapChrome } from './riverVoyageFlow';
 import type { TravelRecapDay } from './travelFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADENCES_AU_CHOIX, cadenceAUnEffet, traverseeCommandee, type VoyageCadence } from './voyageCadence';
+
+/** La voie d'un trajet, dite dans les milieux d'un passage payé (`VehicleData.travel.medium`) : la mer d'une traversée
+ *  (`TravelPlan.sea`), le fleuve d'une descente (`TravelPlan.river`), sinon le milieu de son véhicule, la route sans lui. */
+type VoieDuVoyage = NonNullable<NonNullable<ReturnType<typeof vehicleTravel>>['medium']>;
 
 /** Un événement raconté et le dé de sa table (`tableSpec`). */
 export type EvenementEnVue = RecapEvent & { de: DeDeTable };

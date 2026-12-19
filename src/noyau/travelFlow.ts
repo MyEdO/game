@@ -50,14 +50,16 @@ import {
   type WorldMap,
   decalageMeteoDeLaRoute,
   profilDeVoyageDeLaRoute,
+  designeLeLieu,
+  nomDuLieu,
 } from './worldMap';
 import { billetApresDepart, offreDePassage, type OffreDePassage } from './billetFlow';
 import {
-  TravelMode, TRAVEL_DEFAULTS, travelModeLabels, travelSpeed, transportCost, classeRetenue, forcedMarchTest, applyTravelFatigue,
+  TravelMode, TRAVEL_DEFAULTS, distanceDeRoute, travelSpeed, transportCost, classeRetenue, forcedMarchTest, applyTravelFatigue,
   vehicleTravel, travelPlanCalc, type TravelPlanCalc,
 } from '../engine/travel';
 import {
-  type Allure, ALLURE_KMH_PER_M, allureLabel as allureName, mountProfileById, partyMounts, partyFullyMounted, resolveMountedDay,
+  type Allure, ALLURE_KMH_PER_M, mountProfileById, partyMounts, partyFullyMounted, resolveMountedDay,
   type MountInjury,
 } from '../engine/mountTravel';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -124,6 +126,7 @@ import { nomDe } from '../engine/nom';
 import {
   entreeDeDonnee,
   entreeDeGeste,
+  entreeDeJalon,
   entreeDeRefus,
   entreeDeSansObjet,
   ligneDeTexte,
@@ -264,11 +267,9 @@ export interface TravelPlan {
   procesVerbal?: import('./restFlow').NightEntry[];
 }
 
-/** Entrées de la cascade `travelDay` : destination, héros en marche forcée et éventuelle interruption.
+/** Entrées de la cascade `travelDay` : héros en marche forcée et éventuelle interruption.
  *  Le récapitulatif du jour vit dans `plan.recap.days`. */
 export interface LandDayContext {
-  toLabel: string;
-  destLabel: string;
   marchHeroes: string[];
   /** La SUITE différée d'une péripétie qui interrompt (`travelPlan.interrupted`) : le combat ou l'embuscade qui attend le récit. */
   interrupt?: TravelThen;
@@ -570,7 +571,10 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
     set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
-    log(get, set, [ligneDeTexte(t('tf.departEnMer', { ship: nomDe(seaPlan.vehicle!), to: to.label, km: route.km }))]);
+    log(get, set, [entreeDeJalon({
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+      moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'maritime' },
+    })]);
     runSeaDay(get, set);
     return;
   }
@@ -591,7 +595,10 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       travelPlan: riverPlan, worldMapOpen: false, travelRecap: null,
       billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
     });
-    log(get, set, [ligneDeTexte(t('tf.departFluvial', { ship: nomDe(riverPlan.vehicle!), to: to.label, km: route.km }))]);
+    log(get, set, [entreeDeJalon({
+      flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+      moyen: { navire: { id: riverPlan.vehicle!.id, nom: nomDe(riverPlan.vehicle!) }, eaux: 'fluvial' },
+    })]);
     runRiverDays(get, set);
     return;
   }
@@ -634,8 +641,10 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     ...(vehicle ? { vehicle } : {}),
   };
   set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
-  const allureLabel = allure ? t('tf.fragmentDAllure', { allure: allureName(allure).toLowerCase() }) : '';
-  log(get, set, [ligneDeTexte(t('tf.depart', { to: to.label, km: route.km, mode: travelModeLabels(catalogue)[mode].toLowerCase(), allure: allureLabel }))]);
+  log(get, set, [entreeDeJalon({
+    flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, route.sea),
+    moyen: allure ? { mode, allure } : { mode },
+  })]);
   runTravelDays(get, set);
 }
 
@@ -661,7 +670,7 @@ export function reprendreLeVoyage(get: Get, set: Set): void {
   const interrompu = plan.recap?.days[plan.recap.days.length - 1];
   const logClos = interrompu ? { log: [...(plan.log ?? []), interrompu] } : {};
   set({ travelPlan: { ...plan, interrupted: false, recap: undefined, ...logClos, ...(vehicle ? { vehicle } : {}) }, worldMapOpen: false, travelRecap: null });
-  log(get, set, [ligneDeTexte(t('tf.reprise'))]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'reprise' })]);
   // Mer (#275 Ronde 2 cran 3, Décision c) : `runSeaDay` ne ré-entre dans AUCUNE FSM — si une cascade de
   // voyage vit ENCORE (suspendue derrière le combat qui vient de finir), son garde de tête est un no-op
   // (l'arbitre la remontre) ; sinon elle enchaîne le jour suivant (`buildSeaDayCascade`).
@@ -730,7 +739,7 @@ function runTravelDays(get: Get, set: Set): void {
       const dureeMin = get().gameTime - garanti(plan.departAt, plan.routeId, 'départ du voyage'); // AVANT le null
       const atStart = plan.diseasesAtStart ?? [];
       set({ travelPlan: null });
-      log(get, set, [ligneDeTexte(t('tf.arrivee', { to: to.label })), ...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)]);
+      log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id) }), ...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
       arriverAuLieu(get, set, to);
       return;
@@ -771,7 +780,7 @@ function runTravelDays(get: Get, set: Set): void {
       recap?.days.push(recapDay);
       if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
       // Les Étapes du jour s'ouvrent au bout de la chaîne de Conduite, qui connaît les km du jour (`finalizeForcedPace`).
-      const daySteps = buildTravelDayCascade(get, set, route, [], { toLabel: to.label, destLabel: to.label }, undefined);
+      const daySteps = buildTravelDayCascade(get, set, route, [], undefined);
       jouerLaJournee(get, set, [premierKm, ...daySteps], { title: t('tf.titreDuJourForce'), purpose: 'travelDay' }, traverseeCommandee(get()));
       return; // la clôture de la cascade (continueTravelDayAfterCascade) finalise le jour
     }
@@ -828,9 +837,7 @@ function runTravelDays(get: Get, set: Set): void {
     // Exposition de fin d'Étape, Survie/Perception des péripéties) sont des ÉTAPES d'une CASCADE influençable
     // (`purpose:'travelDay'`, Chance/Pacte/Résilience) — plus d'auto-résolution inline. Ordre RAW (l.10)
     // : Météo → activités → péripéties.
-    const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, {
-      toLabel: to.label, destLabel: to.label,
-    }, kmDone, sante);
+    const daySteps = buildTravelDayCascade(get, set, route, marchHeroes, kmDone, sante);
     // Récap du SEGMENT posé sur le plan : la cascade suspend le `while`, donc son `recap`/`recapDay`
     // locaux ne survivent pas — `continueTravelDayAfterCascade` les relit depuis `plan.recap`.
     if (recap) set({ travelPlan: { ...get().travelPlan!, recap } });
@@ -972,22 +979,19 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
  * s'il n'y a AUCUN jet : l'appelant finalise alors directement.
  */
 function buildTravelDayCascade(
-  get: Get, set: Set, route: MapRoute, marchHeroes: string[],
-  dest: { toLabel: string; destLabel: string }, kmFin: number | undefined, sante: BuiltCascadeStep[] = [],
+  get: Get, set: Set, route: MapRoute, marchHeroes: string[], kmFin: number | undefined, sante: BuiltCascadeStep[] = [],
 ): CascadeStep[] {
   const steps = kmFin === undefined ? [] : ordreDuTrajet(get, etapesDuJour(get, kmFin), sante);
 
   // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis le dé de la rencontre du jour (`deDeRencontreDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
-  steps.push(...buildAuthorPerilSteps(route, dest.destLabel, LAND_PERIL_INTERRUPT, get().scene?.id));
+  steps.push(...buildAuthorPerilSteps(route, LAND_PERIL_INTERRUPT, get().scene?.id));
   pousseSi(steps, deDeRencontreDuJour(get, route, 'route-peripetie'));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).
   // La suite différée d'une péripétie qui interrompt s'y posera (`markLandInterrupt`).
-  set({ travelPlan: { ...get().travelPlan!, land: {
-    toLabel: dest.toLabel, destLabel: dest.destLabel, marchHeroes: [...marchHeroes],
-  } } });
+  set({ travelPlan: { ...get().travelPlan!, land: { marchHeroes: [...marchHeroes] } } });
   return steps;
 }
 
@@ -1073,7 +1077,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     set({ travelPlan: null });
     const care = [...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)];
     if (recapDay) recapDay.lines.push(...recapDe(care));
-    log(get, set, [ligneDeTexte(t('tf.arrivee', { to: ctx.toLabel })), ...care]);
+    log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, plan.toPlaceId) }), ...care]);
     finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
     arriverAuLieu(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
     return true;
@@ -1086,24 +1090,26 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
   return true;
 }
 
-/** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`). */
-function markLandInterrupt(get: Get, set: Set, then: TravelThen, destLabel: string): EntreeDuJournal[] {
-  const plan = get().travelPlan;
-  if (plan?.land) {
+/** Pose l'INTERRUPTION du jour sur le contexte terrestre (relue par `continueTravelDayAfterCascade`), et son jalon. */
+function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJournal[] {
+  const plan = garanti(get().travelPlan, 'markLandInterrupt', 'trajet interrompu');
+  if (plan.land) {
     // EDOC 08 l.157.
     const interrupt: TravelThen = then.kind === 'ambush' && !then.noSurprise && groupeAuxAguets(plan.stage)
       ? { ...then, noSurprise: 'groupe' } : then;
     set({ travelPlan: { ...plan, interrupted: true, land: { ...plan.land, interrupt } } });
   }
-  return [ligneDeTexte(t('tf.voyageInterrompu', { to: destLabel }))];
+  return [entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: designeLeLieu(get().worldMap, plan.toPlaceId) })];
 }
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
  *  dont la garde du groupe relève la surprise ; une route sans embuscade configurée le dit. LDB 51 l.221 ; EDOC 08 l.227 */
-export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, destLabel: string, surpris: boolean): EntreeDuJournal[] {
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean): EntreeDuJournal[] {
   const ambush = route.ambush;
-  if (!ambush?.scene.id || !ambush.encounter) return [entreeDeSansObjet(dataLabel(destLabel), { op: 'embuscadeDeRoute' })];
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris }, destLabel);
+  if (!ambush?.scene.id || !ambush.encounter) {
+    return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
+  }
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris });
 }
 
 /**
@@ -1660,7 +1666,7 @@ export const TABLES = {
     // PROTOCOLE DE REPRISE TERRESTRE : les effets d'un péril interrompant ne s'appliquent PAS tout de
     // suite — ils sont DIFFÉRÉS dans `travelPlan.land.interrupt` (`TravelThen`), que la fin de journée
     // rejouera (`continueTravelDayAfterCascade`). Déclaré au flux, jamais deviné par le module partagé.
-    [LAND_PERIL_INTERRUPT]: (get, set, effects, destLabel) =>
-      markLandInterrupt(get, set, { kind: 'effects', effects }, destLabel),
+    [LAND_PERIL_INTERRUPT]: (get, set, effects) =>
+      markLandInterrupt(get, set, { kind: 'effects', effects }),
   } satisfies PartDeTable<'interruptionsDePeril', typeof INTERRUPTIONS_DE_PERIL>,
 } satisfies FragmentDeTables;

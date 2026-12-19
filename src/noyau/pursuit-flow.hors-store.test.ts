@@ -18,7 +18,7 @@ import {
   startGroundPursuit, pursuitBands, pursuitOf, PURSUIT_POLICY_DEFAUT,
   type PursuitPayload, type PursuitSpec,
 } from './pursuitFlow';
-import type { PursuitFoe, RoleDansLaPoursuite } from '../engine/pursuit';
+import type { IssueDePoursuite, PursuitFoe, RoleDansLaPoursuite } from '../engine/pursuit';
 import { closeSequenceRound, sequenceAbandonOf } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { startCascade } from './cascade';
@@ -32,7 +32,9 @@ import type { CascadeStep } from './pendings';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { setCadence } from '../engine/cadence';
 import { cleDeFixture } from './noyau.testkit';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { texteDe } from '../engine/journal.testkit';
+import { isDeepStrictEqual } from 'node:util';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_ASSISES } from './monde/seatingCatalogue.testkit';
@@ -55,6 +57,12 @@ const catalogue = catalogueDeTest({
   }],
   'stakes.json': [{ type: 'stakes', id: 'poursuite-manche', label: 'Manche de poursuite', cascade: 'combat', source }],
 });
+
+const cloture = (role: RoleDansLaPoursuite, issue: IssueDePoursuite) =>
+  entreeDeJalon({ flux: 'poursuite', moment: 'cloture', role, issue });
+/** L'ouverture d'une poursuite à Distance 5, sur l'évasion par défaut (#7051). */
+const ouverture = (role: RoleDansLaPoursuite) => entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', role, distance: 5, evasion: 10 });
+const jalonsDe = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue }); });
@@ -96,6 +104,45 @@ function pursuitSeq(p: Partial<PursuitPayload> & { foes: PursuitFoe[] }): EtatDe
 
 describe('Poursuite terrestre (#95)', () => {
   beforeEach(() => banc.setState({ battle: null, party: [], journal: [], pendingCascade: null, sequence: null }));
+
+  it('C14 — l’ouverture est le jalon de la poursuite : le rôle du groupe, la Distance et l’évasion (#7051)', () => {
+    heroes();
+    startGroundPursuit(banc.getState, banc.setState, { partyRole: 'fleeing', distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
+    expect(jalonsDe(banc.getState().journal)).toEqual([ouverture('fleeing')]);
+  });
+
+  it.each([
+    ['fleeing', 'caught', ['enc-poursuite']],
+    ['fleeing', 'abandon', ['enc-poursuite']],
+    ['pursuing', 'abandon', []],
+  ] as const)('C14 — rôle %s, issue %s : la clôture est dite, le combat de la rencontre s’ouvre : %j (LDB 15 l.94 ; #7051)', (role, issue, combats) => {
+    const party = heroes();
+    const lances: string[] = [];
+    banc.setState({ lancerLeCombat: (id: string) => { lances.push(id); } } as never);
+    if (issue === 'abandon') {
+      startGroundPursuit(banc.getState, banc.setState, { partyRole: role, distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }], encounter: 'enc-poursuite' });
+      banc.setState({ journal: [] });
+      banc.getState().jetRegler('cascade', 'abandon', true);
+    } else {
+      banc.setState({ sequence: pursuitSeq({ partyRole: role, distance: 2, encounter: 'enc-poursuite', foes: [{ label: fixtureText('Cavalier'), movement: 4, skill: 95 }] }) });
+      banc.getState().ensemencerLeTirage(4);
+      closeSequenceRound(banc.getState, banc.setState, doneRound(party, -6));
+      const choix = banc.getState().pendingCascade!.participants[0];
+      banc.getState().jetRegler('cascade', 'choix', 'affronter', choix.id);
+      banc.getState().jetValider('cascade');
+    }
+    expect({ jalons: jalonsDe(banc.getState().journal), combats: lances }).toEqual({ jalons: [cloture(role, issue)], combats });
+  });
+
+  it('C14b — la poursuite bornée à une manche : son ouverture, puis la seule borne du socle (#7051)', () => {
+    const party = heroes();
+    startGroundPursuit(banc.getState, banc.setState, { partyRole: 'fleeing', distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
+    const seq = banc.getState().sequence as EtatDeFamille<'pursuit'>;
+    banc.setState({ sequence: { ...seq, parametres: { ...seq.parametres, maxRounds: 1 }, chargeUtile: { ...seq.chargeUtile, foes: [{ id: 'foe-1', label: fixtureText('Bandit'), movement: 4, skill: 40 }] } } });
+    banc.getState().ensemencerLeTirage(5);
+    closeSequenceRound(banc.getState, banc.setState, doneRound(party, 0));
+    expect(jalonsDe(banc.getState().journal)).toEqual([ouverture('fleeing'), entreeDeJalon({ flux: 'sequence', moment: 'borne', tours: 1 })]);
+  });
 
   it('un adversaire est une RÉFÉRENCE : son Mouvement et sa valeur de Test se LISENT sur la fiche du bestiaire (L2 #1548)', () => {
     const bestiaire = catalogueDuBanc();
@@ -259,7 +306,7 @@ describe('Poursuite terrestre (#95)', () => {
     banc.setState({ sequence: pursuitSeq({ partyRole: 'fleeing', distance: 8, foes: [{ label: fixtureText('Bandit'), movement: 4, skill: 1 }] }) });
     closeSequenceRound(banc.getState, banc.setState, doneRound(party, 6));
     expect(pursuitOf(banc.getState())).toBeNull(); // dénoué
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('semé'))).toBe(true);
+    expect(jalonsDe(banc.getState().journal), 'C14 (#7051)').toEqual([cloture('fleeing', 'escaped')]);
   });
 
   it('manche gagnée par les poursuivants (proie lente) → Distance ≤ 0 : le camp poursuivi DÉCIDE (l.94)', () => {
@@ -277,7 +324,7 @@ describe('Poursuite terrestre (#95)', () => {
     banc.getState().jetRegler('cascade', 'choix', 'affronter', choix.id);
     banc.getState().jetValider('cascade');
     expect(pursuitOf(banc.getState())).toBeNull();
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('Rattrapés'))).toBe(true);
+    expect(jalonsDe(banc.getState().journal), 'C14 (#7051)').toEqual([cloture('fleeing', 'caught')]);
   });
 
   it('manche indécise → une nouvelle manche s’ouvre (la poursuite continue)', () => {
@@ -307,7 +354,7 @@ describe('Poursuite terrestre (#95)', () => {
     startGroundPursuit(banc.getState, banc.setState, { partyRole: 'pursuing', distance: 5, skill: 'athletisme', foes: [{ id: PERSONNAGE_DE_SCENE }] });
     banc.getState().jetRegler('cascade', 'abandon', true);
     expect(pursuitOf(banc.getState())).toBeNull();
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('abandonne'))).toBe(true);
+    expect(jalonsDe(banc.getState().journal), 'C14 (#7051)').toEqual([ouverture('pursuing'), cloture('pursuing', 'abandon')]);
   });
 
   it.each(['manuel', 'auto'] as const)('abandon d’une poursuite ouverte PAR-DESSUS une cascade hôte (%s) : la cascade parquée reprend — l’abandon immédiat sort par la même queue de clôture que l’abandon demandé', (mode) => {
@@ -346,7 +393,7 @@ describe('Poursuite terrestre (#95)', () => {
     banc.getState().jetRegler('cascade', 'abandon', true);
     const journal = banc.getState().journal;
     const manche = journal.findIndex((l) => texteDe(l).startsWith('Manche 1 :'));
-    const renonce = journal.findIndex((l) => texteDe(l) === 'Le groupe cesse de fuir et fait face.');
+    const renonce = journal.findIndex((l) => isDeepStrictEqual(l, cloture('fleeing', 'abandon')));
     expect(manche, 'la manche tirée est appliquée').toBeGreaterThanOrEqual(0);
     expect(renonce, 'puis le groupe renonce').toBeGreaterThan(manche);
     expect(pursuitOf(banc.getState())).toBeNull();
@@ -362,7 +409,7 @@ describe('Poursuite terrestre (#95)', () => {
     banc.getState().jetRegler('cascade', 'abandon', true);
     expect(banc.getState().partyWiped, 'checkPartyWiped constate la défaite').toBe(true);
     expect(pursuitOf(banc.getState())).toBeNull();
-    expect(banc.getState().journal.some((l) => texteDe(l) === 'Le groupe cesse de fuir et fait face.'), 'aucun abandon raconté').toBe(false);
+    expect(banc.getState().journal, 'aucun abandon raconté').not.toContainEqual(cloture('fleeing', 'abandon'));
   });
 
   it('manche MANUELLE à jet posé mais incomplète : ni offert, ni accepté', () => {

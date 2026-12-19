@@ -61,10 +61,6 @@ export function vehicleTravel(mode: string, cat: Catalogue = catalogueDuProcessu
   return mode === 'pied' ? undefined : entreeDe('vehicles', mode, cat)?.travel;
 }
 
-/** La voie d'un trajet, dite dans les milieux d'un passage payé (`VehicleData.travel.medium`) : la mer d'une traversée
- *  (`TravelPlan.sea`), le fleuve d'une descente (`TravelPlan.river`), sinon le milieu de son véhicule, la route sans lui. */
-export type VoieDuVoyage = NonNullable<NonNullable<ReturnType<typeof vehicleTravel>>['medium']>;
-
 /** Libellé d'affichage par mode de voyage — les modes réservés et les véhicules
  *  (éditable au Codex : la table se refait à la première lecture qui suit une édition). */
 const libellesDesModesDeVoyage = memoParIdentite((cat: Catalogue): Record<string, string> => {

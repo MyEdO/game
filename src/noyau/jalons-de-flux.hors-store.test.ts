@@ -1,15 +1,14 @@
 /**
  * Les JALONS DE FLUX (#7051) : la phase qu'un flux ouvre, titre ou clôt, au journal en données (`JalonDeFlux`), à la
  * place exacte de la ligne qu'il remplace, l'évènement de combat gardant son `kind` ; seul l'hôte le rédige
- * (`texteDuJalon`, `src/hote/journal.ts`). Chaque contrat se pose par la couture que le jeu appelle, sur le catalogue
- * du banc où la règle de privation de sommeil prend un libellé de fixture.
+ * (`texteDuJalon`, `src/hote/journal.ts`). Chaque contrat se pose par la couture que le jeu appelle.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { faitDEtat } from '../engine/journal.testkit';
-import { entreeDeJalon, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -19,13 +18,13 @@ import { ouvrirLInterlude } from './interludeFlow';
 import { buildNightCascade, sleepParty } from './restFlow';
 import { initialNet } from './etat';
 import type { CombatEvent } from './combatLog';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 
 const PRIVATION = 'voyage-privation-de-sommeil';
 const LIVRE = livreDe(catalogueDuBanc());
 const CAT = catalogueDeTest({
   ...LIVRE,
-  'reglesOptionnelles.json': LIVRE['reglesOptionnelles.json']!.map((r) => (r.id === PRIVATION ? { ...r, label: 'Privation (fixture)', default: true } : r)),
+  'reglesOptionnelles.json': LIVRE['reglesOptionnelles.json']!.map((r) => (r.id === PRIVATION ? { ...r, default: true } : r)),
 });
 
 let banc: Banc;
@@ -74,7 +73,23 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: 'defaite', dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'defaite' })) });
   });
 
-  it('C5 — la pause demandée puis retirée, `information`', () => {
+  it('C3 — l’issue posée pendant qu’un dé imposé est ouvert passe par le puits du journal : son jalon porte la provenance du dé fixé (#7051)', () => {
+    const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+    const h = { ...heros(), pos: { x: 2, y: 1 }, weapons: [epee] }, e = ennemi();
+    poser(banc, [h, e], h.id);
+    banc.setState({ party: [h], pendingAttack: { attackerId: h.id, targetId: e.id, location: null, result: null } });
+    banc.getState().jetLancer('attaque');
+    banc.getState().jetImposerLeResultat('attaque', 21);
+    const b0 = banc.getState().battle!;
+    banc.setState({ battle: { ...b0, combatants: b0.combatants.map((c) => (c.id === e.id ? { ...c, dead: true } : c)) } });
+    checkBattleOver(banc.getState, banc.setState);
+    const b = banc.getState().battle!;
+    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({
+      over: 'victoire', dernier: EV('information', { ...J({ flux: 'combat', moment: 'cloture', issue: 'victoire' }), deFixe: true }),
+    });
+  });
+
+  it('C5 — la pause demandée puis retirée est le geste `leverLaMain` sans acteur, `information`', () => {
     const h = heros(), e = ennemi();
     poser(banc, [h, e], h.id);
     banc.setState({ net: { ...initialNet(), mode: 'hote' } });
@@ -82,8 +97,8 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     banc.getState().leverLaMain(true);
     banc.getState().leverLaMain(false);
     expect(banc.getState().battle!.log.slice(avant)).toEqual([
-      EV('information', J({ flux: 'combat', moment: 'pause', demandee: true })),
-      EV('information', J({ flux: 'combat', moment: 'pause', demandee: false })),
+      EV('information', entreeDeGeste(null, { verbe: 'leverLaMain', levee: true })),
+      EV('information', entreeDeGeste(null, { verbe: 'leverLaMain', levee: false })),
     ]);
   });
 });
@@ -121,6 +136,6 @@ describe('privation de sommeil (site 40)', () => {
     const entrees = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);
     expect(entrees.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === h.id))
-      .toEqual([{ sorte: 'fait', fait: faitDEtat(h.id, 'extenue', 2), nom: 'H', source: { libelle: 'Privation (fixture)' } }]);
+      .toEqual([{ sorte: 'fait', fait: faitDEtat(h.id, 'extenue', 2), nom: 'H', source: { entite: { kind: 'regleOptionnelle', id: PRIVATION } } }]);
   });
 });

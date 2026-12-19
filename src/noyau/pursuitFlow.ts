@@ -46,7 +46,7 @@ import { bandStep, bandRowOfStep, choiceStep, makeBandFactory, rollStep } from '
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome, pursuitMoveBonus, pursuitLaggard, npcSacrificeChoice, npcPursuerChoice,
-  PURSUIT_ESCAPE_DISTANCE, type PursuitFoe, type PursuitPolicy, type PursuitRunner, type RoleDansLaPoursuite,
+  PURSUIT_ESCAPE_DISTANCE, type IssueDePoursuite, type PursuitFoe, type PursuitPolicy, type PursuitRunner, type RoleDansLaPoursuite,
 } from '../engine/pursuit';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_BORNE, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
@@ -58,7 +58,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeGeste, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
@@ -235,10 +235,7 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void 
     policy: { ...PURSUIT_POLICY_DEFAUT, ...(spec.policy ?? {}) },
     manche: 0, phase: 'course', retires: [],
   };
-  get().ecrireAuJournal(ligneDeTexte(t('pursuit.open', {
-    camp: t(partyRole === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing'),
-    distance, evasion: escapeAt,
-  })));
+  get().ecrireAuJournal(entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', role: partyRole, distance, evasion: escapeAt }));
   startSequence(get, set, {
     definition: PURSUIT_SEQUENCE,
     // FORMULES DE SCORE EN DONNÉE (l.93) : les poursuivis comptent leur DR le plus BAS, les
@@ -496,23 +493,12 @@ function estHeros(p: PursuitPayload, r: PursuitRunner): boolean {
 /** DÉNOUEMENT de la poursuite (l.94) — l'état est déjà retiré : on ne fait que raconter et enchaîner. */
 function pursuitSettle(get: Get, _set: Set, seq: PursuitSequence, outcome: string): void {
   const p = seq.chargeUtile;
-  if (outcome === 'escaped') {
-    // LDB 15 l.94
-    get().ecrireAuJournal(ligneDeTexte(t(p.partyRole === 'fleeing' ? 'pursuit.escaped' : 'pursuit.preyEscaped')));
-    return;
-  }
   if (outcome === SEQUENCE_BORNE) return;
-  if (outcome === 'abandon') {
-    if (p.partyRole === 'pursuing') { get().ecrireAuJournal(ligneDeTexte(t('pursuit.giveUpChase'))); return; }
-    // Fuite abandonnée : combat si une rencontre est fournie.
-    get().ecrireAuJournal(ligneDeTexte(t('pursuit.giveUpFlight')));
-    if (p.encounter) get().lancerLeCombat(p.encounter);
-    return;
-  }
-  // 'caught' (Distance ≤ 0, l.94) : rattrapage → combat si une rencontre est fournie, sinon récit.
   // LDB 15 l.94
-  get().ecrireAuJournal(ligneDeTexte(t(p.partyRole === 'fleeing' ? 'pursuit.caught' : 'pursuit.caughtPrey')));
-  if (p.encounter) get().lancerLeCombat(p.encounter);
+  const issue: IssueDePoursuite = outcome === 'escaped' ? 'escaped' : outcome === 'abandon' ? 'abandon' : 'caught';
+  get().ecrireAuJournal(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', role: p.partyRole, issue }));
+  // Rattrapage, ou fuite abandonnée : combat si une rencontre est fournie.
+  if (p.encounter && (issue === 'caught' || (issue === 'abandon' && p.partyRole === 'fleeing'))) get().lancerLeCombat(p.encounter);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

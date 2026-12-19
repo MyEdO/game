@@ -1,6 +1,6 @@
 /** Bus d'évènements minimal (style mitt) : le noyau émet, chaque hôte écoute. Chaque évènement a sa charge
  *  typée (`ChargesDuBus`), à l'émission comme à l'écoute. */
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult, IssueDuGroupe } from '../engine/combat';
 import type { AttackKind } from '../engine/creatureAttacks';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Weapon } from '../engine/types';
@@ -112,7 +112,7 @@ export interface ChargesDuBus {
   anim_aoe: ChargeDeZone;
   dice_roll: undefined;
   sfx: { id: string };
-  battle_over: { victory: boolean };
+  battle_over: { issue: IssueDuGroupe };
   test_jete: TestJete;
   heros_a_creer: undefined;
   arrivee_en_scene: { sceneId: string; neuve: boolean };

@@ -822,12 +822,22 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
     expect(hail()?.options?.map((o) => o.key)).toEqual(['fuir', 'combattre']);
   });
 
-  it('navire hostile moins nombreux et moins armé : il passe son chemin (seuil `cible-vulnerable-pct`, maison)', () => {
-    const ames = shipboardSouls(get()).total;
-    banc.recomposer(catalogueDuBanc({ 'cible-vulnerable-pct': Math.min(300, Math.ceil((45 * 100) / ames / 10) * 10 + 10) }));
-    jour('langskip-skaeling');
+  it('C17 — navire hostile moins nombreux et moins armé : il passe son chemin, une entrée sans objet à son nom (seuil `cible-vulnerable-pct`, maison ; #7051)', () => {
+    const cat = get().catalogue;
+    const doc = cat['sea-events.json'];
+    const hostile = { op: 'navireHostile', navire: { id: NAVIRE_A_PORTE }, equipage: { id: BETE_DE_FIXTURE, nombre: 1 } };
+    const langskip = { min: -200, max: -199, id: 'langskip-de-fixture', label: 'Langskip (fixture)', desc: 'Fixture.', consequence: surLeNavire([hostile]), source: { book: 'livre-de-base', page: 1 } };
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(cat),
+      'vehicles.json': [...cat['vehicles.json'], navireAPorteDuLivreDeTest()],
+      'creatures.json': [...cat['creatures.json'], ...(LIVRE_DE_LA_BETE['creatures.json'] ?? [])],
+      'planDeBestiaire.json': [...cat['planDeBestiaire.json'], ...(LIVRE_DE_LA_BETE['planDeBestiaire.json'] ?? [])],
+      'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: [...doc.boardEvents.entries, langskip] as SeaEventDef[] } },
+    }));
+    const j0 = get().journal.length;
+    jour(langskip.id);
     expect(hail()).toBeUndefined();
-    expect(journal()).toContain(t('sv.hostilePasse', { label: seaEvents.boardEvents.entries.find((e) => e.id === 'langskip-skaeling')!.label }));
+    expect(get().journal.slice(j0).filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: 'Langskip (fixture)', raison: { op: 'navireHostile' } }]);
   });
 
   it('navire hostile mieux armé en grands canons : il attaque quel que soit l’effectif (Cogue, 6 grands canons)', () => {
