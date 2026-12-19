@@ -359,8 +359,10 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
   Plus **les besoins attachés à un lieu fixe, en donnée** (audit 22) : la chasse placardée à la tour d'Eriksson est
   une offre d'établissement à accès conditionnel (`when` et `refus`, `champsDAcces`,
   `src/data/schemas/grammaire/offre.ts:46`), ouverte quand un grief est posé (Conditions `presente`, `attitude`,
-  `tenant`, `etat`), écrite dès que 0.9a lui donne poseur et prix. La garde de la Dodvakt n'est pas une offre : c'est
-  la place que la garnison offre à son lieu (`placesOffertes`, 0.9b), aux gages (#7021).
+  `tenant`, `etat`), écrite dès que 0.9a lui donne poseur et prix. La place que la garnison offre à son lieu
+  (`placesOffertes`, 0.9b), aux gages, reste ; la garde du Stockade est aussi une offre d'établissement de la Dodvakt à
+  `when`, objet de contrat « tenir un lieu une durée » (`setObjective` à `pendantJours`), dont la tenue lève l'objection
+  P8 de #7021 (#7216).
 - **Tests** : `projets/lustrie/suites/{partie,recette}.test.ts` sur le modèle de `projets/chroniques/suites/recette.test.ts`
   (deux tours, sauvegarde, rechargement, même tour suivant), chaque test sous le plafond de 60 s, son délai posé par
   le porteur unique de #6579 (section 4) ; garde des ouvertures.
@@ -595,8 +597,9 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
       groupe ; pour une compagnie de l'IA, la relecture a lieu à la clôture du tour.
     - Son cycle (offert, pris, rempli, échoué) se lit sur l'offre et sur les deux piles ; ses faits au journal ; sa
       ligne au carnet (`carnet.affaires`). Les objets de contrat de la tranche : atteindre un site avec une compagnie
-      (les places d'une expédition), tenir un lieu une durée (garde), escorter une compagnie (escorte), tuer ou
-      reprendre (chasse). L'inventaire des Conditions manquantes se fait contre `docs/vocabulaire-mecanique.md`.
+      (les places d'une expédition), tenir un lieu une durée (garde : la garde du Stockade, `quand: position` tenu
+      `pendantJours`, #7216 ; la place du Soldat reste en 0.9b), escorter une compagnie (escorte), tuer ou reprendre
+      (chasse). L'inventaire des Conditions manquantes se fait contre `docs/vocabulaire-mecanique.md`.
   - **0.9b, la fabrique et l'emploi** :
     - **le besoin attaché à un lieu fixe n'est pas du code** (audit 22) : c'est une offre authorée à `when`, écrite
       au paquet (0.5). Le fait `contrat offert` naît quand son `when` devient vrai, avec sa cause ;
@@ -1016,7 +1019,7 @@ Labels : `N` = `projet:noyau` + `type:système` (comme #6500, #6501, #5274) ; `L
 | T4 | Journal : chaque fait du tour de campagne porte sa cause, et la chronique se sauvegarde | #5580 | `N`, `domaine:campagne` | Lot 0.2. `cause` requise par le type : un `SourceDuFait` et une origine par rang (`lignesAuJournal`) ; archive sauvegardée des faits du tour sur le patron d'`objectifsSoldes`, la fenêtre de 40 reste l'affichage. Prérequis partagé avec #6998, #6926, #6719, #4574. Débloque T6, T8, T10, T15, T18, T19. |
 | T5 | Noyau : le tour d'une semaine, et la clôture d'entre-deux d'une compagnie à poste par le devis commun | #5580 | `N`, `domaine:campagne` | Lot 0.3 (b), (c), (d) ; #5221 B3 se reprend à #5221. `devisDeCloture` dégagé de `party` et de `Jeu.interlude`, l'état d'entre-deux par membre en paramètre ; la paie à poste vaut Revenus pris ; période de quatre semaines en règle optionnelle **maison**. Débloque T7, T21. Lien #5982. |
 | T6 | Noyau : l'issue d'une rencontre du tour sans siège se tire des forces relatives | #5580 | `N`, `domaine:campagne` | Lot 0.4. Puissance par `mightModifiers` à Condition par rangée ; dé par la porte du jet de monde, **sans nouvel appelant de `resolveClash`** (#1067) ; champ de `ReglageDuTour` : combat joué ou issue résumée. Bloqué par T4 ; débloque T8. Lien #5982. |
-| T7 | Lustrie : le paquet de la tranche (Skeggi réduit, Cast Away, Pahuax) sur la partie de campagne | `<E>` | `L` | Lot 0.5. Paquet JSON, factions, profils, levées, cœur 5e, groupe d'un héros ; butin de Pahuax avec un objet dont la réponse sort du territoire ; offre de chasse à `when` (la garde de la Dodvakt est la place de la garnison, 0.9b). Bloqué par T2, T5 ; ses offres de contrat attendent T10. |
+| T7 | Lustrie : le paquet de la tranche (Skeggi réduit, Cast Away, Pahuax) sur la partie de campagne | `<E>` | `L` | Lot 0.5. Paquet JSON, factions, profils, levées, cœur 5e, groupe d'un héros ; butin de Pahuax avec un objet dont la réponse sort du territoire ; offre de chasse à `when` ; la garde du Stockade, offre de la Dodvakt à `when` tenue une durée (#7216), la place de la garnison restant en 0.9b. Bloqué par T2, T5 ; ses offres de contrat attendent T10. |
 | T22 | Noyau : une Condition évaluée pour une compagnie lit les drapeaux de cette compagnie | #5580 | `N`, `domaine:campagne` | Lot 0.16. `Compagnie` gagne ses drapeaux ; `conditionCtxDe(s, compagnie)` les lit au point unique (`bourseFlow.ts:207`) ; le groupe garde ceux de la partie. Aucun bloqueur. **Débloque T8, #6501, T10, T18.** |
 | T8a | Compagnies de l'IA : le but et la cible d'une compagnie gardés d'un tour à l'autre | #5580 | `N`, `projet:chroniques` | Découpe de #6335 : `MotifDeLIA` passe à `Compagnie.pilotage`, sauvegardé. Preuve par mutation. Aucun bloqueur. **Débloque #6335** (`patrouiller`) et T8. |
 | T8 | Noyau : une compagnie de l'IA mène une expédition vers un site (but explorer, Étapes et site hors scène) | #5580 | `N`, `domaine:campagne` | Lot 0.6a. `EtatDeFouille` et `etapesDuTrajet` paramétrés sur `VoyageursDuTrajet`, durée d'Étape dans `devisDeTrajet` ; la rangée se lit et s'écrit à `sitesVisites`, déjà sur `main`. Bloqué par T4, T6, T8a, T22. Prérequis partagé avec #6498, #5274, **#5602**, **#5595** ; en relation avec **#6505**, #6500. |

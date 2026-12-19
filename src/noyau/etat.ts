@@ -342,6 +342,10 @@ export interface Objective {
   montantAuSolde?: number;
   /** Joué au solde atteint, figé par l'Effet `setObjective` (`solderLesObjectifs`). MyEdO/game#7093 */
   auSolde?: Flow;
+  /** La tenue de `quand` avant le solde, posée par `setObjective` (`pendantJours`) : `minutes` à tenir, `depuis` la
+   *  minute de la première relecture vraie, effacée à une relecture fausse ; seul écrivain de `depuis`,
+   *  `solderLesObjectifsAtteints`. Forme de la pose datée de `DureeDeLaPose`. MyEdO/game#7216 */
+  tenue?: { minutes: number; depuis?: number };
 }
 
 /** Les objectifs `a` et `b` ont-ils la même clé : même porteur, de la même branche, même `id`. Égalité UNIQUE de la pile

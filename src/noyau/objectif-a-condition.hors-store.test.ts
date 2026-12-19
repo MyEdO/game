@@ -121,3 +121,65 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     expect(textes(jouer(partie, { type: 'clearObjective', id: 'absent' }))).toEqual([]);
   });
 });
+
+const JOUR = 24 * 60;
+/** La tenue de la herse : un huitième de jour, que l'horloge parcourt sans passer minuit, donc sans entretien quotidien. */
+const TENUE = JOUR / 8;
+/** L'objectif de la herse, à tenir `TENUE`. */
+const aTenir = (): Effect => ({ type: 'setObjective', id: 'herse', desc: TEXTE, quand: drapeau('herse-tenue'), pendantJours: TENUE / JOUR });
+/** Avance l'horloge de `minutes` par l'Effet `setTime`, en un verbe, sans passer minuit. */
+function avancer(partie: Partie, minutes: number): void {
+  const vise = (partie.etat().gameTime % JOUR) + minutes;
+  expect(vise, 'prémisse : la même journée').toBeLessThan(JOUR);
+  jouer(partie, { type: 'setTime', hour: Math.floor(vise / 60), minute: vise % 60 });
+}
+const pile = (partie: Partie) => partie.etat().objectives.map(({ id, tenue }) => [id, tenue]);
+
+describe('un objectif à tenue se solde vrai à chaque relecture depuis sa durée (MyEdO/game#7216)', () => {
+  it('vrai depuis moins que sa tenue : en pile, daté de sa première relecture vraie ; vrai depuis sa tenue : soldé', () => {
+    const partie = ouvrir(enSalle(false));
+    const debut = partie.etat().gameTime;
+    jouer(partie, aTenir(), poser('herse-tenue'));
+    avancer(partie, TENUE / 2);
+    expect(pile(partie)).toEqual([['herse', { minutes: TENUE, depuis: debut }]]);
+    avancer(partie, TENUE / 2);
+    expect(partie.etat().objectives).toEqual([]);
+    expect(partie.etat().objectifsSoldes.map(({ id, issue }) => [id, issue ?? 'atteint'])).toEqual([['herse', 'atteint']]);
+  });
+
+  it('une relecture fausse au milieu efface sa date : vraie de nouveau, la tenue recommence', () => {
+    const partie = ouvrir(enSalle(false));
+    jouer(partie, aTenir(), poser('herse-tenue'));
+    avancer(partie, TENUE / 2);
+    jouer(partie, { type: 'setFlag', flag: 'herse-tenue', value: false });
+    expect(pile(partie), 'fausse : sa date effacée').toEqual([['herse', { minutes: TENUE }]]);
+    jouer(partie, poser('herse-tenue'));
+    const reprise = partie.etat().gameTime;
+    avancer(partie, TENUE / 2);
+    expect(pile(partie), 'sa tenue après la première date, sa moitié après la reprise').toEqual([['herse', { minutes: TENUE, depuis: reprise }]]);
+    avancer(partie, TENUE / 2);
+    expect(partie.etat().objectives).toEqual([]);
+  });
+
+  it('re-posé : sa tenue repart de zéro', () => {
+    const partie = ouvrir(enSalle(false));
+    jouer(partie, aTenir(), poser('herse-tenue'));
+    avancer(partie, TENUE / 2);
+    jouer(partie, aTenir());
+    const repose = partie.etat().gameTime;
+    avancer(partie, TENUE / 2);
+    expect(pile(partie)).toEqual([['herse', { minutes: TENUE, depuis: repose }]]);
+  });
+
+  it('sauvé puis rechargé : sa date survit ; la sauvegarde refuse une date à venir', () => {
+    const avant = ouvrir(enSalle(false));
+    const debut = avant.etat().gameTime;
+    jouer(avant, aTenir(), poser('herse-tenue'));
+    const save = snapshotSave(avant.etat(), '2026-12-01T00:00:00Z');
+    const lue = lireSave(JSON.stringify(save), null, cat);
+    if (typeof lue === 'string') throw new Error(lue);
+    expect(pile(ouvrir(chargerLaSave(lue, cat).etat))).toEqual([['herse', { minutes: TENUE, depuis: debut }]]);
+    const aVenir = { ...save, data: { ...save.data, objectives: save.data.objectives.map((o) => ({ ...o, tenue: { minutes: TENUE, depuis: debut + 1 } })) } };
+    expect(typeof lireSave(JSON.stringify(aVenir), null, cat)).toBe('string');
+  });
+});

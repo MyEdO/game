@@ -2975,3 +2975,21 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
     }
   });
 });
+
+describe('un objectif de position d’une compagnie de l’IA la fait tenir son lieu (MyEdO/game#7216)', () => {
+  it('sans conduite d’auteur, à un lieu sans place ni force : elle y marche pour le défendre, puis y reste', () => {
+    const o = lancerAuNarratif(carteDeLAmbition(undefined, 'marchands'), [], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      const s = o.partie.etat();
+      expect(ordreDeLIA(s, ligue), 'sans objectif, rien à commercer ni explorer').toEqual({ ordre: { verbe: 'tenir' } });
+      const objectif = { id: 'tenir-c', text: 'Tenir C.', porteur: { compagnie: ligue as never }, quand: { kind: 'position', lieu: { lieu: { id: C as never } } } } as const;
+      const avecLObjectif = { ...s, objectives: [...s.objectives, objectif] };
+      expect(ordreDeLIA(avecLObjectif, ligue), 'vers C').toEqual({ ordre: marche(3, D), motif: vise('defendre', C) });
+      const enC = { ...avecLObjectif, compagnies: avecLObjectif.compagnies.map((c) => (c.id === ligue ? { ...c, position: { lieu: C as never } } : c)) };
+      expect(ordreDeLIA(enC, ligue), 'en C, elle y reste').toEqual({ ordre: { verbe: 'tenir' }, motif: vise('defendre', C) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
