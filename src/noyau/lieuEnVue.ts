@@ -10,14 +10,13 @@
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
+  cadreDe,
   lieuDuGroupe,
   otherEnd,
   placeById,
   placeServices,
-  regionDe,
   routesCliquables,
   serviceIcon,
-  villeDe,
   type MapPlace,
   type ResolvedPlaceService,
 } from './worldMap';
@@ -99,7 +98,7 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   });
   return {
     enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),
-    plan: planDepuis(s, map, ici, ECRAN_DU_PLAN_DU_LIEU, villeDe(map, regionDe(map, { lieu: ici.id }))?.id ?? null, [r.depart, r.arrivee]),
+    plan: planDepuis(s, map, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(map, { lieu: ici.id }), [r.depart, r.arrivee]),
   };
 }
 
@@ -162,5 +161,5 @@ export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | nu
   const carte: GesteDuService = { id: 'carte', libelle: t('lieu.carte'), geste: { verbe: 'ouvrirLaCarte', args: [] }, refus: null };
   const trajets = trajetsDepuis(s, s.worldMap, ici);
   const prose = descriptionDuLieu(s, ici, catalogueDu(s));
-  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, villeDe(s.worldMap, regionDe(s.worldMap, { lieu: ici.id }))?.id ?? null), carte, services, pointsDInteret, trajets };
+  return { nom: ici.label, prose, plan: planDepuis(s, s.worldMap, ici, ECRAN_DU_PLAN_DU_LIEU, cadreDe(s.worldMap, { lieu: ici.id })), carte, services, pointsDInteret, trajets };
 }

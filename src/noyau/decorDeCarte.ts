@@ -16,7 +16,7 @@ import { n } from '../data/schemas/paysages/formes';
 import { cerne } from '../data/schemas/motifs/formes';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
-import { CADRE, RAYON_DU_LIEU, auCadre, dansLaRegion, lignee, type Region, type WorldMap } from './worldMap';
+import { CADRE, RAYON_DU_LIEU, auCadre, dansLaRegion, lignee, type MapPlace, type Region, type WorldMap } from './worldMap';
 
 /** Une pose du décor sur le plan : sa position dans le cadre (0..1 sur chaque axe), son symbole (clé `<motif>/<n>` de
  *  `DESSINS_DES_MOTIFS`), son échelle (en largeurs de symbole, `LARGEUR_DU_SYMBOLE`) et si elle se dessine en miroir. */
@@ -159,9 +159,9 @@ const styleDeLaRegion = (couleur: string) =>
   `fill="${couleur}" fill-opacity="${n(OPACITE_DE_LA_REGION)}" stroke="${couleur}" stroke-width="${n(TRAIT_DE_LA_REGION)}" stroke-linejoin="round"`;
 
 /** Le tracé, au cadre, de la zone de la région `region` de la carte `carte` : son contour (`Region.contour`) lissé
- *  (`cheminLisse`), sinon l'enveloppe convexe des lieux qu'elle contient avec ses sous-régions élargie du rayon d'un lieu
- *  (`RAYON_DU_LIEU`) ; aucun sans contour ni lieu. */
-function zoneDeLaRegion(carte: Pick<WorldMap, 'regions' | 'places'>, region: Region): string | undefined {
+ *  (`cheminLisse`), sinon l'enveloppe convexe des nœuds du cadre (`places` : lieux et symboles de ville, `noeudsDuCadre`)
+ *  qu'elle contient avec ses sous-régions élargie du rayon d'un lieu (`RAYON_DU_LIEU`) ; aucun sans contour ni nœud. */
+function zoneDeLaRegion(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, region: Region): string | undefined {
   if (region.contour) return cheminLisse(region.contour, true);
   const regionNommee = (id: string | undefined) => carte.regions?.find((r) => r.id === id);
   const lieux = (carte.places ?? []).filter((p) => dansLaRegion(carte, region.id, regionNommee(p.region?.id)));
@@ -171,7 +171,7 @@ function zoneDeLaRegion(carte: Pick<WorldMap, 'regions' | 'places'>, region: Reg
 /** Les zones des régions de la carte `carte` (`zoneDeLaRegion`), en fragments SVG au cadre, chaque région parente
  *  avant ses sous-régions ; une région sans zone ne se dessine pas. À la couleur de la faction qui la tient au catalogue
  *  `cat` (`Faction.couleur`), sinon d'un trait seul à l'encre. */
-function zonesDesRegions(carte: Pick<WorldMap, 'regions' | 'places'>, cat: Catalogue): string[] {
+function zonesDesRegions(carte: Pick<WorldMap, 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): string[] {
   return (carte.regions ?? [])
     .map((region) => ({ region, rang: lignee(carte, region).length }))
     .sort((a, b) => a.rang - b.rang)
@@ -186,7 +186,7 @@ function zonesDesRegions(carte: Pick<WorldMap, 'regions' | 'places'>, cat: Catal
 /** Le décor de la carte `carte` sur son plan (`DecorDuPlan`) : son sol, le fond de ses zones semées, les aplats de ses
  *  zones, les zones de ses régions aux couleurs de leurs tenants au catalogue `cat` (`zonesDesRegions`), ses tracés, ses
  *  poses et celles que ses zones sèment (`semerLaZone`) ; sans décor, son sol et les zones de ses régions. PUR. */
-export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions' | 'places'>, cat: Catalogue): DecorDuPlan {
+export function decorDuPlan(carte: Pick<WorldMap, 'decor' | 'regions'> & { places: readonly Pick<MapPlace, 'pos' | 'region'>[] }, cat: Catalogue): DecorDuPlan {
   const decor = carte.decor;
   const regions = zonesDesRegions(carte, cat);
   if (!decor) return { fragments: [SOL, ...regions], poses: [] };

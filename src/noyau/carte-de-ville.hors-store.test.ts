@@ -1,92 +1,149 @@
 /**
  * LA CARTE D'UNE VILLE (MyEdO/game#4277) : une ville est une région qui porte son plan (`Region.plan`). Sur la carte du
  * monde, elle se montre par un seul symbole à son `plan.pos`, d'où partent ses routes ; à son propre cadre, ses lieux,
- * ses rues et son décor, et la route qui en sort jusqu'au bord du plan ; l'écran d'un de ses lieux montre son plan.
+ * ses rues, son décor et les villes qu'elle contient, et la route qui en sort jusqu'au bord du plan, où le groupe et les
+ * compagnies se montrent ; l'écran d'un de ses lieux montre son plan.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { regionDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { mondeEnVue } from './carteEnVue';
+import { decorDuPlan } from './decorDeCarte';
 import { lieuEnVue } from './lieuEnVue';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 
-/** Une carte à deux villes à plan dans le Reikland, et un bourg hors de toute ville : Altdorf, son palais et ses docks
- *  reliés par une rue, une colline à son décor ; Ubersreik et sa place du marché ; une route du bourg aux docks, une du
- *  marché au bourg. */
-const CARTE = carteEcrite({
+/** Une carte à deux villes à plan dans le Reikland, et un bourg hors de toute ville, à `bourg` : Altdorf, son palais et
+ *  ses docks reliés par une rue, une colline à son décor, et Le Port, une ville dans Altdorf, et son quai ; Ubersreik et
+ *  sa place du marché ; une route du bourg aux docks, une du marché au bourg, une du quai au bourg, une du quai aux
+ *  docks. */
+const carte = (bourg = { x: 10, y: 10 }) => carteEcrite({
   id: 'carte', label: 'Carte',
   regions: [
     { id: 'reikland', label: 'Reikland' },
     { id: 'altdorf', label: 'Altdorf', parent: { id: 'reikland' }, plan: { pos: { x: 30, y: 40 }, decor: { poses: [{ id: 'colline', motif: 'relief/colline', pos: { x: 60, y: 30 } }], zones: [], traces: [] } } },
     { id: 'ubersreik', label: 'Ubersreik', parent: { id: 'reikland' }, plan: { pos: { x: 70, y: 60 } } },
+    { id: 'port', label: 'Le Port', parent: { id: 'altdorf' }, plan: { pos: { x: 90, y: 90 } } },
   ],
   places: [
-    { id: 'bourg', label: 'Le Bourg', pos: { x: 10, y: 10 }, scene: { id: 'bourg' }, region: { id: 'reikland' } },
+    { id: 'bourg', label: 'Le Bourg', pos: bourg, scene: { id: 'bourg' }, region: { id: 'reikland' } },
     { id: 'palais', label: 'Le Palais', pos: { x: 20, y: 20 }, scene: { id: 'palais' }, region: { id: 'altdorf' } },
     { id: 'docks', label: 'Les Docks', pos: { x: 80, y: 80 }, scene: { id: 'docks' }, region: { id: 'altdorf' } },
     { id: 'marche', label: 'Le Marché', pos: { x: 50, y: 50 }, scene: { id: 'marche' }, region: { id: 'ubersreik' } },
+    { id: 'quai', label: 'Le Quai', pos: { x: 50, y: 50 }, scene: { id: 'quai' }, region: { id: 'port' } },
   ],
   routes: [
     { id: 'rue', a: { id: 'palais' }, b: { id: 'docks' }, km: 1, modes: ['pied'] },
     { id: 'bourg-docks', a: { id: 'bourg' }, b: { id: 'docks' }, km: 20, modes: ['pied'] },
     { id: 'marche-bourg', a: { id: 'marche' }, b: { id: 'bourg' }, km: 30, modes: ['pied'] },
+    { id: 'quai-bourg', a: { id: 'quai' }, b: { id: 'bourg' }, km: 30, modes: ['pied'] },
+    { id: 'quai-docks', a: { id: 'quai' }, b: { id: 'docks' }, km: 1, modes: ['pied'] },
   ],
 });
 
 let banc: Banc;
 const g = () => banc.getState();
 
-beforeEach(() => {
+/** La partie sur la carte `c`, le groupe entré au lieu `entree`. */
+const charger = (c: ReturnType<typeof carte>, entree: string) => {
   resetSceneRegistry();
   banc = ouvrirLeBanc();
-  const scenes = CARTE.places.map((p) => {
+  const scenes = c.places.map((p) => {
     const scene = emptyScene(p.scene.id, 6, 6);
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
     return scene;
   });
   g().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
-  g().chargerLeProjet({ scenes, entryId: 'palais', worldMap: CARTE, projet: null });
-});
+  g().chargerLeProjet({ scenes, entryId: entree, worldMap: c, projet: null });
+};
 
-/** Chaque lieu du plan : son id, sa position, s'il est le symbole d'une ville ; et chaque route, de l'un à l'autre. */
+beforeEach(() => charger(carte(), 'palais'));
+
+/** Chaque lieu du plan : son id, sa position, s'il est le symbole d'une ville, s'il est ici ; et chaque route, de l'un à
+ *  l'autre. */
 const lu = (plan: NonNullable<ReturnType<typeof mondeEnVue>>) => ({
-  lieux: plan.lieux.map((l) => ({ id: l.id, x: l.x, y: l.y, ville: !!l.ville })),
+  lieux: plan.lieux.map((l) => ({ id: l.id, x: l.x, y: l.y, ville: !!l.ville, ici: l.ici })),
   routes: plan.routes.map((r) => [r.route, r.de, r.vers]),
 });
 
+/** Le bord du plan d'une ville où sort, depuis son centre (50, 50), la direction `(dx, dy)`, en fractions du plan. */
+const auBord = (dx: number, dy: number) => {
+  const t = Math.min(...[dx, dy].map((c) => (c === 0 ? Infinity : 50 / Math.abs(c))));
+  return { x: (50 + dx * t) / 100, y: (50 + dy * t) / 100 };
+};
+
 describe('la carte du monde : chaque ville en un seul symbole, d’où partent ses routes', () => {
-  it('le bourg hors des villes, puis le symbole de chaque ville à son `plan.pos` ; la rue d’Altdorf ne s’y montre pas', () => {
+  it('le bourg hors des villes, puis le symbole de chaque ville à son `plan.pos`, ici celui où se tient le groupe ; les rues d’Altdorf ne s’y montrent pas', () => {
     expect(lu(mondeEnVue(g(), null)!)).toEqual({
       lieux: [
-        { id: 'bourg', x: 0.1, y: 0.1, ville: false },
-        { id: 'altdorf', x: 0.3, y: 0.4, ville: true },
-        { id: 'ubersreik', x: 0.7, y: 0.6, ville: true },
+        { id: 'bourg', x: 0.1, y: 0.1, ville: false, ici: false },
+        { id: 'altdorf', x: 0.3, y: 0.4, ville: true, ici: true },
+        { id: 'ubersreik', x: 0.7, y: 0.6, ville: true, ici: false },
       ],
-      routes: [['bourg-docks', 'bourg', 'altdorf'], ['marche-bourg', 'ubersreik', 'bourg']],
+      routes: [['bourg-docks', 'bourg', 'altdorf'], ['marche-bourg', 'ubersreik', 'bourg'], ['quai-bourg', 'altdorf', 'bourg']],
     });
   });
 
   it('montrée sur la carte du monde, elle ne montre aucune ville', () => {
     expect(mondeEnVue(g(), null)!.ville).toBeNull();
   });
+
+  it('la zone d’une région sans contour entoure ses lieux et le symbole de ses villes', () => {
+    const c = carte();
+    const symbole = (id: string) => ({ pos: c.regions!.find((r) => r.id === id)!.plan!.pos, region: { id: regionDeTest('reikland') } });
+    const reikland = { regions: c.regions!.filter((r) => r.id === 'reikland'), places: [c.places[0], symbole('altdorf'), symbole('ubersreik')] };
+    expect(mondeEnVue(g(), null)!.decor).toEqual(decorDuPlan(reikland, catalogueDu(g())));
+  });
 });
 
 describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
-  it('le palais et les docks, la rue entre eux, et la route du bourg tracée jusqu’au bord, vers le bourg', () => {
+  it('le palais et les docks, la rue entre eux, le symbole du Port, ville dans la ville, et la route du bourg tracée jusqu’au bord, vers le bourg', () => {
     const plan = mondeEnVue(g(), regionDeTest('altdorf'))!;
     expect(lu(plan)).toEqual({
       lieux: [
-        { id: 'palais', x: 0.2, y: 0.2, ville: false },
-        { id: 'docks', x: 0.8, y: 0.8, ville: false },
-        { id: 'bourg', x: (50 - (20 * 50) / 30) / 100, y: 0, ville: false },
+        { id: 'palais', x: 0.2, y: 0.2, ville: false, ici: true },
+        { id: 'docks', x: 0.8, y: 0.8, ville: false, ici: false },
+        { id: 'port', x: 0.9, y: 0.9, ville: true, ici: false },
+        { id: 'bourg', ...auBord(-20, -30), ville: false, ici: false },
       ],
-      routes: [['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks']],
+      routes: [['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks'], ['quai-bourg', 'port', 'bourg'], ['quai-docks', 'port', 'docks']],
     });
     expect(plan.ville).toEqual({ id: 'altdorf', nom: 'Altdorf', sortie: null });
+  });
+
+  it('le plan d’une ville dans une ville : chaque route qui en sort au bord, vers son autre bout au premier cadre qui les sépare ; on en sort vers la ville qui la contient', () => {
+    const plan = mondeEnVue(g(), regionDeTest('port'))!;
+    expect(lu(plan)).toEqual({
+      lieux: [
+        { id: 'quai', x: 0.5, y: 0.5, ville: false, ici: false },
+        { id: 'bourg', ...auBord(-20, -30), ville: false, ici: false },
+        { id: 'docks', ...auBord(-10, -10), ville: false, ici: false },
+      ],
+      routes: [['quai-bourg', 'quai', 'bourg'], ['quai-docks', 'quai', 'docks']],
+    });
+    expect(plan.ville).toEqual({ id: 'port', nom: 'Le Port', sortie: 'altdorf' });
+  });
+
+  it('un lieu au bord, où se tient le groupe, y est ici et y montre sa compagnie', () => {
+    charger(carte(), 'bourg');
+    const plan = mondeEnVue(g(), regionDeTest('altdorf'))!;
+    expect([plan.lieux.filter((l) => l.ici).map((l) => l.id), plan.compagnies.map((c) => [c.id, c.ou])]).toEqual([['bourg'], [[g().compagnieDuGroupe, { lieu: 'bourg' }]]]);
+  });
+
+  it('un lieu du dehors posé au point même de la ville n’a pas de bord où sortir : il ne s’y montre pas, ni sa route', () => {
+    charger(carte({ x: 30, y: 40 }), 'palais');
+    expect(lu(mondeEnVue(g(), regionDeTest('altdorf'))!)).toEqual({
+      lieux: [
+        { id: 'palais', x: 0.2, y: 0.2, ville: false, ici: true },
+        { id: 'docks', x: 0.8, y: 0.8, ville: false, ici: false },
+        { id: 'port', x: 0.9, y: 0.9, ville: true, ici: false },
+      ],
+      routes: [['rue', 'palais', 'docks'], ['quai-docks', 'port', 'docks']],
+    });
   });
 
   it('son décor est celui de son plan', () => {
@@ -95,6 +152,37 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
 
   it('la carte de la partie s’ouvre au plan de la ville où se tient le groupe', () => {
     expect(mondeEnVue(g())!.ville?.id).toBe('altdorf');
+  });
+});
+
+describe('les compagnies en marche sur le plan d’une ville', () => {
+  /** Une compagnie sans membre en marche au tour de campagne sur la route `route`, de `de` à `vers`. */
+  const enMarche = (id: string, route: string, de: string, vers: string) => ({
+    compagnie: { id, label: id, reserve: [], position: null },
+    trajet: [id, { route, mode: 'pied' as const, depuis: { lieu: lieuDeTest(de) }, vers: { lieu: lieuDeTest(vers) }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: 0 }] as const,
+  });
+  const ou = (cadre: string | null) => mondeEnVue(g(), cadre === null ? null : regionDeTest(cadre))!.compagnies.map((c) => [c.id, c.ou]);
+
+  beforeEach(() => {
+    const marches = [enMarche('sortante', 'bourg-docks', 'docks', 'bourg'), enMarche('en-ville', 'rue', 'palais', 'docks')];
+    banc.setState({
+      gameTime: 60,
+      compagnies: [...g().compagnies, ...marches.map((m) => m.compagnie)],
+      tourDeCampagne: { numero: 1, debut: 0, graine: 0, ordres: {}, rencontres: [], trajets: Object.fromEntries(marches.map((m) => m.trajet)) },
+    });
+  });
+
+  it('au plan de la ville, celle qui en sort marche jusqu’au bord, celle qui y reste de rue en rue', () => {
+    const marche = (route: string, de: string, vers: string) => ({ marche: { route, de, vers, depart: 0, arrivee: 240, part: 0.25 } });
+    expect(ou('altdorf')).toEqual([[g().compagnieDuGroupe, { lieu: 'palais' }], ['sortante', marche('bourg-docks', 'docks', 'bourg')], ['en-ville', marche('rue', 'palais', 'docks')]]);
+  });
+
+  it('au monde, chacune ramenée au symbole de la ville : celle dont les deux bouts y tombent s’y tient', () => {
+    expect(ou(null)).toEqual([
+      [g().compagnieDuGroupe, { lieu: 'altdorf' }],
+      ['sortante', { marche: { route: 'bourg-docks', de: 'altdorf', vers: 'bourg', depart: 0, arrivee: 240, part: 0.25 } }],
+      ['en-ville', { lieu: 'altdorf' }],
+    ]);
   });
 });
 
