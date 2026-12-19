@@ -66,9 +66,9 @@ describe('Psychologie (pur)', () => {
     expect(peurTerreurFromSize('petite', 'grande', cat)).toBeNull(); // plus petit ne fait pas peur
   });
   it('pasDePeur : cumule le DR jusqu’à l’Indice (surmontée), LDB 21 l.25', () => {
-    expect(pasDePeur(0, { success: true, sl: 1 }, 2, false, cat)).toEqual({ calmeDR: 1, surmontee: false, echoue: false });
-    expect(pasDePeur(1, { success: true, sl: 1 }, 2, false, cat)).toEqual({ calmeDR: 2, surmontee: true, echoue: false });
-    expect(pasDePeur(1, { success: false, sl: -3 }, 2, false, cat)).toEqual({ calmeDR: 0, surmontee: false, echoue: false });
+    expect(pasDePeur(0, { success: true, sl: 1, isDouble: false }, 2, false, cat)).toEqual({ calmeDR: 1, surmontee: false, echoue: false });
+    expect(pasDePeur(1, { success: true, sl: 1, isDouble: false }, 2, false, cat)).toEqual({ calmeDR: 2, surmontee: true, echoue: false });
+    expect(pasDePeur(1, { success: false, sl: -3, isDouble: false }, 2, false, cat)).toEqual({ calmeDR: 0, surmontee: false, echoue: false });
   });
   it('Terreur ratée : Brisé = Indice + |DR négatifs| ; la Peur héritée n’est pas surmontée, LDB 21 l.54-56', () => {
     const c = blessuresSurLeProfil({
@@ -259,7 +259,7 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
   });
 
   it('un succès à zéro DR atteint l’Indice selon la règle de Test étendu de cette partie (LDB 12 l.185)', () => {
-    const pas = { success: true, sl: 0 };
+    const pas = { success: true, sl: 0, isDouble: false };
     expect(catalogues.map((cat) => pasDePeur(0, pas, 1, false, cat))).toEqual([
       { calmeDR: 1, surmontee: true, echoue: false },
       { calmeDR: 0, surmontee: false, echoue: false },
@@ -270,7 +270,7 @@ describe('Les lectures de Psychologie suivent le catalogue de leur partie', () =
 
   it('le pas de Peur retient le cœur de la partie du Test étendu ; au 5e, la tentative sous 0 DR repart de 0 (lecture A31 de #6165)', () => {
     const coeur5e = composer(bibliothequeDe(b), { coeur: '5e', regles: {} });
-    expect([b, coeur5e, b].map((cat) => pasDePeur(1, { success: false, sl: -2 }, 3, false, cat))).toEqual([
+    expect([b, coeur5e, b].map((cat) => pasDePeur(1, { success: false, sl: -2, isDouble: false }, 3, false, cat))).toEqual([
       { calmeDR: 0, surmontee: false, echoue: false },
       { calmeDR: 0, surmontee: false, echoue: true },
       { calmeDR: 0, surmontee: false, echoue: false },

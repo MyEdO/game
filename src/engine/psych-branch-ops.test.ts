@@ -144,7 +144,7 @@ const transitions = (c: Combatant, ops: Parameters<typeof applyOps>[1], sl = 0) 
 describe('le fait `psychologie` dit une TRANSITION de l’affliction, jamais une pose (LDB 21 l.9, l.19, l.25, l.56 ; LDB 10 l.1051)', () => {
   const PEUR: PsychAffliction = { type: 'peur', sourceId: 's', indice: 3, calmeDR: 0 };
   const peur = (prevDR: number, r: { success: boolean; sl: number }, sansPeur = false) => {
-    const pas = pasDePeur(prevDR, r, 3, sansPeur, cat);
+    const pas = pasDePeur(prevDR, { ...r, isDouble: false }, 3, sansPeur, cat);
     return psychBranchOps({ kind: 'peur', indice: 3, sourceId: 's' }, { success: r.success, calmeDR: pas.calmeDR, surmontee: pas.surmontee, sansPeur, round: 2 }, cat);
   };
   const ANIM: PsychStake = { kind: 'animosite', indice: 0, sourceId: 's', cible: ciblePsy.groupe('elfe') };

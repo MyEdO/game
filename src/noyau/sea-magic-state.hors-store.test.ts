@@ -159,8 +159,8 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     it('en mer, les DR du Round sont doublés, au dé naturel comme au dé saisi (MDG 02 l.186 ; LDB 12 l.174)', () => {
       const cible = cibleDuTest(VALEUR, 'intermediaire');
       for (const de of [1, 10, 20]) {
-        const { success, sl } = evaluateTest(de, cible);
-        const attendu = extendedTestStep(0, { success, sl: success ? 2 * Math.max(0, sl) : sl }, NI, getTestPolicy(CAT)).total;
+        const { success, sl, isDouble } = evaluateTest(de, cible);
+        const attendu = extendedTestStep(0, { success, sl: success ? 2 * Math.max(0, sl) : sl, isDouble }, NI, getTestPolicy(CAT)).total;
         expect([roundAuDe(de, 'naturel', { mode: 'mer' }).dr, roundAuDe(de, 'saisi', { mode: 'mer' }).dr], `dé ${de}`).toEqual([attendu, attendu]);
       }
     });

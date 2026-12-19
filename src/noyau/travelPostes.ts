@@ -31,7 +31,7 @@ import { applyHealWounds, cappedHealAmount } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
 import { COND, pionsRetirables, retirerLEtat, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { extendedTestSteps, type EchecSansJet } from '../engine/tests';
+import { extendedTestSteps, isDoubleRoll, type EchecSansJet } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, appliquerLesOpsDeLActivite } from './activityIssue';
 import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
@@ -476,7 +476,7 @@ function bilanDeLEtape(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
 /** La progression des `jets` de carte depuis `prev` vers `cible`, le jet qui l'achève (`acheveur`), et `objet`, l'Activité
  *  du premier jet telle que le groupe la connaît. EDOC 8 l.161 ; LDB 12 l.170-185 */
 function carteDeLEtape(jets: readonly JetDEtendu[], prev: number, cible: number, cat: Catalogue) {
-  const { cloture, ...progres } = extendedTestSteps(prev, jets, cible, getTestPolicy(cat));
+  const { cloture, ...progres } = extendedTestSteps(prev, jets.map((j) => ({ ...j, isDouble: isDoubleRoll(j.roll) })), cible, getTestPolicy(cat));
   const objet = dataLabel(garanti(activityById(jets[0].activityId, cat), jets[0].activityId, 'Activité du Test étendu').label);
   return { cible, objet, ...progres, acheveur: cloture === undefined ? undefined : jets[cloture] };
 }

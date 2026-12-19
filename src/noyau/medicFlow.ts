@@ -19,7 +19,7 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { battleRng } from './battleRng';
 import { d10 } from '../engine/dice';
 import { applyOps } from '../engine/ops';
-import { extendedTestStep } from '../engine/tests';
+import { extendedTestStep, isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
 import { panserLaPlaie } from '../engine/plaiesOuvertes';
@@ -132,8 +132,10 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, deMalad
     return finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
   }
   const sl = drDuSoin(ps);
-  const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl }, sg.drCible, getTestPolicy(get().catalogue)); // Test étendu mutualisé (LDB 12)
-  set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll: garanti(ps.roll, ps.healerId, 'jet de la passe'), sl } } } });
+  const roll = garanti(ps.roll, ps.healerId, 'jet de la passe');
+  // LDB 12 l.170-185 ; CRB 076 l.111
+  const { total: cum, echoue } = extendedTestStep(sg.cumDR, { success: ps.success, sl, isDouble: isDoubleRoll(roll) }, sg.drCible, getTestPolicy(get().catalogue));
+  set({ pendingSurgery: null, medic: { ...m, surgery: { ...sg, cumDR: cum, last: { roll, sl } } } });
   const patient = patientDe(get(), m.patientId);
   if (!patient) return fermerLOperation(get, set);
   const recovery = sg.kind === 'reeducation';

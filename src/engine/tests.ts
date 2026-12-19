@@ -756,16 +756,18 @@ export function clampTarget(
   };
 }
 
-/** Un Round d'un Test ÉTENDU ; `sl` est le DR que le Round apporte au cumul, `total` le cumul que garde le Round
+/** Un Round d'un Test ÉTENDU ; `sl` est le DR que le Round apporte au cumul, planché par `policy.etendu.drMinimum`
+ *  (`isDouble` : le double du jet du Round, plancher `policy.paliers.stupefiant`), `total` le cumul que garde le Round
  *  suivant, réglés par `policy.etendu` : un cumul sous 0 `repart` de 0 ou `echoue`, que `total` garde. LDB 12 l.170-185 ;
  *  CRB 076 l.111-113 */
 export function extendedTestStep(
   prev: number,
-  r: { success: boolean; sl: number },
+  r: { success: boolean; sl: number; isDouble: boolean },
   drCible: number,
   policy: TestPolicy,
 ): { total: number; done: boolean; repart: boolean; echoue: boolean; sl: number } {
-  const sl = policy.etendu.drMinimum ? (r.success ? Math.max(1, r.sl) : Math.min(-1, r.sl)) : r.sl;
+  const plancher = r.isDouble ? policy.paliers.stupefiant : 1;
+  const sl = policy.etendu.drMinimum ? (r.success ? Math.max(plancher, r.sl) : Math.min(-plancher, r.sl)) : r.sl;
   const brut = prev + sl;
   if (policy.etendu.sousZero === 'echoue') return { total: brut, done: brut >= drCible, repart: false, echoue: brut < 0, sl };
   const total = Math.max(0, brut);
@@ -776,7 +778,7 @@ export function extendedTestStep(
  *  l'indice dans `jets` du jet qui atteint la cible, absent quand aucun ne l'atteint. LDB 12 l.170-185 ; CRB 076 l.111-113 */
 export function extendedTestSteps(
   prev: number,
-  jets: readonly { success: boolean; sl: number }[],
+  jets: readonly { success: boolean; sl: number; isDouble: boolean }[],
   drCible: number,
   policy: TestPolicy,
 ): { total: number; done: boolean; echoue: boolean; cloture?: number } {
