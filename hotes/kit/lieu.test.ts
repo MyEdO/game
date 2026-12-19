@@ -144,3 +144,25 @@ it('l’apport saisi passe au bon associé par un argument numérique', () => {
   formulaire.querySelector('input[type="number"]')!.setAttribute('value', '240');
   expect(appelDuFormulaire(formulaire)).toEqual({ type: 'fenetreChoisir', args: ['interlude', 'apport', 240, 'soldat'] });
 });
+
+it('un service du site devient une enseigne du plan, et son choix montre ses offres, la prise refusée avec sa raison', () => {
+  const prendre = (id: string, refus: string | null): Element => ({ type: 'bouton', id, libelle: 'Prendre', jeu: { type: 'prendreLOffre', args: ['tableau', id] }, presse: false, focus: false, detail: null, touche: null, refus });
+  const tableau: Entite = {
+    type: 'entite', id: 'service/tableau', nom: 'Le tableau de la place', ton: 'neutre',
+    elements: [
+      { type: 'icone', id: 'icone', icone: 'scenario/puits' },
+      { type: 'entite', id: 'offre/chasse', nom: 'Rapporter du butin', ton: 'neutre', elements: [
+        { type: 'puce', id: 'montant', ton: 'neutre', libelle: 'Montant', valeur: '5 CO', detail: null, jeu: null }, prendre('chasse', 'Aucun butin n’est signalé.'),
+      ] },
+    ],
+  };
+  const page = document.createElement('main');
+  page.innerHTML = lieu({ 'fenetre.corps': [tableau] }, dessins, { service: 'service/tableau' });
+  const enseigne = page.querySelector('.enseigne[data-service="service/tableau"]')!;
+  expect(enseigne.textContent).toContain('Le tableau de la place');
+  expect(enseigne.getAttribute('aria-pressed')).toBe('true');
+  const offre = page.querySelector('.services [data-id="offre/chasse"]')!;
+  expect(offre.textContent).toContain('5 CO');
+  const prise = offre.querySelector('[data-id="chasse"]')!;
+  expect([prise.textContent, prise.hasAttribute('disabled'), prise.getAttribute('data-bulle')]).toEqual(['Prendre', true, 'Aucun butin n’est signalé.']);
+});
