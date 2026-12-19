@@ -17,7 +17,7 @@ import {
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { ContenuDUnJeu } from './contenu';
-import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type PartieAuGroupe } from './partie';
+import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
 import { jouerLeTourDeCampagne, type RencontreJouee, type TourJoue } from './tour';
 
@@ -43,7 +43,7 @@ const sansPersistance = (): void => {};
  *  jeu, sur la carte de sa campagne `campagne`, ses scènes et ses compagnies de départ, ouverte à l'écran de campagne au
  *  tour 1 (`ouvrirAuGroupe`, héros persistés par `persisterLeHeros`, jetons numérotés à partir de `premierJeton`).
  *  MyEdO/game#7230 */
-export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>, entrees: EntreesDeLEntete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number): PartieAuGroupe {
+export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: JeuOuvert<L>, entrees: EntreesDeLEntete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number): PartieAuGroupe {
   const { id, scenes, worldMap, narratif } = paquetDuJeu(campagne);
   const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif, projet: { id } };
   return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { campaignDoc, worldMap, screen: 'campaign' });
