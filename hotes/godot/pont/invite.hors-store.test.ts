@@ -28,7 +28,7 @@ import { armerLeCarreau, lancerLeCarreau, repondantDuContreSort } from '../../..
 import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { ZonesDuSalon } from '../../../src/hote/salon';
-import type { Bouton, Choix, Curseur, Element, Entite, Ligne } from '../../../src/hote/elements';
+import { ligne, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne } from '../../../src/hote/elements';
 import type { ZonesDesReglages } from '../../../src/hote/reglages';
 import { t } from '../../../src/i18n';
 import { testScene } from '../../../src/scenes/test-fixture';
@@ -497,17 +497,14 @@ describe('le pont rejoint un salon', () => {
     }
   });
 
-  it('M4 — une clôture venue du réseau vue par un `salon`, puis une jonction ratée : `quittee` porte les deux, chaque ligne son id, la date une fois', async () => {
+  it('M4 — une clôture venue du réseau vue par un `salon`, puis une jonction ratée : `quittee` porte les deux avis dans l’ordre des fins, chacun son id', async () => {
     const { appel } = invite();
     const ws = await assis(appel);
     ws.dropFromServer(4404, 'room fermée');
     expect(gestes(zonesDe(appel))).toEqual(['heberger', 'rejoindre', 'fermer']);
     appel('salon', { type: 'rejoindre', args: ['abc-23', 'Anna'] });
     await vi.advanceTimersByTimeAsync(0);
-    const lignes = lignesDeQuittee(appel('nouvelles'));
-    expect(lignes.filter((l) => !estUneDate(l)).map((l) => l.texte)).toEqual([t('coop.reason', { reason: 'room fermée' }), t('coop.badCode')]);
-    expect(new Set(lignes.map((l) => l.id)).size, 'deux lignes de la `quittee` portent le même id').toBe(lignes.length);
-    expect(lignes.filter(estUneDate), 'la date est dite plus d’une fois').toHaveLength(1);
+    expect(lignesDeQuittee(appel('nouvelles'))).toEqual([ligne('avis/0', t('coop.reason', { reason: 'room fermée' })), ligne('avis/1', t('coop.badCode'))]);
     expect(appel('nouvelles')).toEqual(RIEN);
   });
 });

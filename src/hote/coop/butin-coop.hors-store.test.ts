@@ -58,11 +58,11 @@ async function relierLesSalons(hote: Banc) {
     return refus;
   });
   const refusRecus: string[] = [];
-  expect(await salonHote.heberger(hote.getState, appliquer, 'Hôte')).toBeNull();
+  expect(await salonHote.heberger(hote.getState, appliquer, 'Hôte', () => {})).toBeNull();
   wsHote.open();
   const jonction = salonInvite.rejoindre(invite.getState,
     (donnees) => invite.setState(appliquerLInstantane(donnees, invite.getState()).etat),
-    'ABC234', 'Invitée', (texte) => { refusRecus.push(texte); });
+    'ABC234', 'Invitée', () => {}, (texte) => { refusRecus.push(texte); });
   wsHote.onSend = (brut) => {
     if (JSON.parse(brut).to === 1) wsInvite.receive(brut);
   };

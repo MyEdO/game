@@ -76,8 +76,11 @@ export class HostSession {
     for (const s of Object.values(this.seats)) s.transport.send(msg);
   }
 
+  /** L'hôte part : ses sièges se ferment sans `onSeatClosed`, qui dit le départ d'un invité. */
   close(): void {
-    for (const s of Object.values(this.seats)) s.transport.close();
+    const sieges = Object.values(this.seats);
+    for (const seat of Object.keys(this.seats)) delete this.seats[Number(seat)];
+    for (const s of sieges) s.transport.close();
   }
 }
 
