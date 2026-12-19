@@ -1,5 +1,6 @@
 /* Le carnet d'enquête (`carnet`, `carnet.ts`) : les documents remis sous les affaires, dans le même rail ; l'affaire
-   ouverte sur sa page, ses lectures défilent, les précédentes atténuées. */
+   ouverte sur sa page, ses lectures défilent, les précédentes atténuées ; les objectifs sous leur rubrique du rail, l'ouvert
+   sur la page, ses puces en rang, les étapes d'une Ambition dessous. */
 #rail .documents{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,192,106,.28)}
 #rail .documents .rub{text-align:center}
 #rail .plaque .prix{margin-left:auto}
@@ -18,3 +19,13 @@
 .lu p{margin:0 0 6px;font-family:"Fell";font-size:15px;line-height:20.5px;color:var(--encre)}
 .lu.attenue{opacity:.82}
 .lu.attenue p{margin-bottom:3px;font-size:13.5px;line-height:18.5px}
+#rail .objectifs{display:flex;flex-direction:column;gap:7px}
+#rail .objectifs .rub{text-align:center}
+#rail .objectifs>.plaque{display:flex;flex:none;height:auto}
+#rail .objectifs>.plaque>div{flex:1;height:auto;padding-block:6px;white-space:normal;line-height:19px}
+#rail .objectifs>.plaque svg{flex:none}
+#affaire .entree .titre{white-space:normal}
+#affaire .entree>.filet{margin:11px 0}
+#affaire .puces{display:flex;flex-wrap:wrap;gap:8px}
+#affaire .etape{display:flex;align-items:center;gap:10px;margin-top:14px}
+#affaire .entree{height:100%}
