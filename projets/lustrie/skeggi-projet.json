@@ -4,7 +4,7 @@
  "label": "Skeggi et Pahuax",
  "icon": "scenario/voyage",
  "versionContenu": 1,
- "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; l’annonce de l’Ambition Find a map au tableau de la tour d’Eriksson, MyEdO/game#7021 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216",
+ "maison": "la carte, les lieux, les compagnies de départ et les plateaux de Skeggi et de Pahuax du projet lustrie, MyEdO/game#7005, MyEdO/game#7011 ; le comptoir du négociant de la Playa, MyEdO/game#7016 ; l’Ambition de groupe des Défricheurs du Cap, MyEdO/game#7020 ; l’annonce de l’Ambition Find a map au tableau de la tour d’Eriksson, MyEdO/game#7021 ; les levées de Défricheurs des deux premières semaines posées au départ à la Playa, au plafond de leur levée, MyEdO/game#7007, deux compagnies pour le Cap, MyEdO/game#7210, deux pour la Baie, MyEdO/game#7007 ; la maisonnée du sterk posée au départ à la tour d’Eriksson, où la bande du sterk paie la chasse au butin, à deux mois, le temps d’un aller de la tour à Pahuax, MyEdO/game#7210 ; la garde du Stockade, offerte par la Dodvakt dès qu’un pillage de la cité-temple est connu, précaution d’adaptation (Lustria 85 l.27, l.51 ; Lustria 18 l.13), sept jours tenus, 2 CO, une fois par compagnie, MyEdO/game#7216 ; les quartiers et repères de Skeggi d’après la clé du plan de Lustria 47, leurs symboles, leurs plateaux et leurs rues, le Highholt fermé comme le Haut Siège de la côte, MyEdO/game#7024",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -1391,6 +1391,2022 @@
      "y": 4
     }
    }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-corpse-reef",
+   "label": "Le Corpse Reef",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-kedja-nes",
+   "label": "Le Keðja Nes",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "boue",
+      "boue",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "eau",
+      "eau"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-quartier-des-etrangers",
+   "label": "Le quartier des Étrangers",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-quartier-des-explorateurs",
+   "label": "Le quartier des Explorateurs",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-kings-hill",
+   "label": "King’s Hill",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "roche",
+      "roche",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "route",
+      "route",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "route",
+      "route",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-scarp",
+   "label": "Le Scarp",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-blood-gutter",
+   "label": "Le Blood Gutter",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-chain-rock",
+   "label": "Chain Rock",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "route",
+      "route",
+      "route",
+      "route",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "roche",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-district-raudur",
+   "label": "Le district Rauður",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-taudis",
+   "label": "Les taudis",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "route",
+      "route",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "boue",
+      "boue",
+      "route",
+      "route",
+      "boue",
+      "boue",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "route",
+      "route",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "boue",
+      "boue",
+      "route",
+      "route",
+      "boue",
+      "boue",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-quartier-des-marchands",
+   "label": "Le quartier des Marchands",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "plancher",
+      "plancher",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "plancher",
+      "plancher",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "route",
+      "route",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
+  },
+  {
+   "type": "scene",
+   "id": "skeggi-fermes",
+   "label": "Les fermes",
+   "dimensions": {
+    "w": 10,
+    "h": 10
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 4,
+      "y": 9
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "rencontre",
+     "members": [],
+     "adversaire": {
+      "id": "adverse"
+     }
+    }
+   ],
+   "flags": {},
+   "entryPoints": {
+    "adverse": {
+     "x": 5,
+     "y": 0
+    }
+   }
   }
  ],
  "worldMap": {
@@ -1454,6 +3470,12 @@
     ],
     "region": {
      "id": "skeggi"
+    },
+    "prose": "Another Classical word, this time for 'beach', describes the sandy semi-swamp that weaves beyond, over, under, around and between the docklands. The Playa is the first place every arrival sets foot. Here then is the first chance for small and medium operators to remove every last cent from those arriving, and then direct them to spend more at their establishments slightly further inland. There are hundreds of these hawkers and bawds, and they know no restraint, for they will be brutally beaten if they do not make their quotas.\n\nThe Playa is pure chaos. If it nets them extra, every dark deed, including murder, can be bought from the hawkers. A sailor may receive a dozen propositions in his first steps, and if no competitor can go any lower than the last bid, the winner may find a sharp object heading towards their back. The arrivals are never injured, but nobody gets to the accommodation of the Foreigners District free of blood splatter. It is a cruel and violent life, but if a hawker falls, well, they should have fought harder to make the deal — it is just the way of the beach.",
+    "source": {
+     "book": "lustria",
+     "page": 48,
+     "note": "Lustria 21 l.59, l.61"
     }
    },
    {
@@ -1578,6 +3600,12 @@
     ],
     "region": {
      "id": "skeggi"
+    },
+    "prose": "The Stockade is an entire town district, only arranged vertically, barely forty metres across at its widest point. About halfway up sits the Eureka, a tavern named for the word in the Classical tongue for 'I see it'. Skeggi has a pidgin language that borrows words from modern Estalian and Tilean, Classical, and lots of Norse, but in the Eureka, it is the first three that dominate.",
+    "source": {
+     "book": "lustria",
+     "page": 48,
+     "note": "Lustria 21 l.49"
     }
    },
    {
@@ -1690,6 +3718,12 @@
     ],
     "region": {
      "id": "skeggi"
+    },
+    "prose": "When Losteriksson discovered Skeggi and went home to fetch a party of settlers, he stacked a twenty foot high pile of stones at the top of the dune ridge so he could find his way back again. Ever since, the pile has been the symbol of the city. It is considered good luck to add stones to it every time one returns or sets out on a new venture. Sitting at a central crossroads, the stack has become the default city square. When the king needs to make a proclamation, she or her men climb to the top, lift up a torch, and yell it at the top of their lungs. Lesser news is also announced at the foot of the stones, either personally or hammered onto the rocks or wooden stakes nearby. Anyone looking for work or workers walks the dirty boulevard and joins the masses huddled around the signs and hawkers, and the street merchants who sell to the crowd.",
+    "source": {
+     "book": "lustria",
+     "page": 49,
+     "note": "Lustria 21 l.79"
     }
    },
    {
@@ -1749,6 +3783,303 @@
     },
     "site": {
      "rangee": "cite-en-ruine"
+    }
+   },
+   {
+    "id": "corpse-reef",
+    "label": "Le Corpse Reef",
+    "pos": {
+     "x": 74.3,
+     "y": 70.2
+    },
+    "scene": {
+     "id": "skeggi-corpse-reef"
+    },
+    "motif": "lieu/tombe",
+    "tenant": {
+     "faction": {
+      "id": "dodvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "The silt of Skeggi does not hold the dead. Instead, they are thrown into the sea to the north of the cape. The warm water bloats the corpses until they rise to be gleefully devoured by terrifying giant gulls and scavenging Ripperdactyls (see page 176). The mortal skeleton is not nearly as strong as coral, but over the centuries, the two have grown together to create a razor-sharp reef that prevents any ship from travelling to or from the beach. Bonepickers do however tread the coast, risking being devoured by hungry birds and swarming eels to pick precious metals from what they can reach. It's extremely dangerous, but better than being a thrall.",
+    "source": {
+     "book": "lustria",
+     "page": 48,
+     "note": "Lustria 21 l.41"
+    }
+   },
+   {
+    "id": "kedja-nes",
+    "label": "Le Keðja Nes",
+    "pos": {
+     "x": 64,
+     "y": 93
+    },
+    "scene": {
+     "id": "skeggi-kedja-nes"
+    },
+    "motif": "lieu/port",
+    "tenant": {
+     "faction": {
+      "id": "dodvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "A *nes* is a Norse word for a promontory or spit, and one indeed spits out far into the bay. As a sandy, desolate port of call, hard to access except by small boat, it is used to contain the local population of thralls awaiting sale. The heavy chains around their necks explain the place's name.\n\nAlthough thralls have a desperate, destitute existence, when they are on the Nes, they are left to their own devices to survive, which can be far better than being worked to death. They can live on fish from the sea, and the warm climate is often beneficial compared to being held captive in the hold of a ship. They lack any will or awareness to organise, but if an outside agitator came along, the Nes could brew a rebellion in just a few months, and the city could easily fall.",
+    "source": {
+     "book": "lustria",
+     "page": 49,
+     "note": "Lustria 21 l.69, l.71"
+    }
+   },
+   {
+    "id": "quartier-des-etrangers",
+    "label": "Le quartier des Étrangers",
+    "pos": {
+     "x": 31.2,
+     "y": 60.2
+    },
+    "scene": {
+     "id": "skeggi-quartier-des-etrangers"
+    },
+    "motif": "lieu/village",
+    "tenant": {
+     "faction": {
+      "id": "veslvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "quartier-des-explorateurs",
+    "label": "Le quartier des Explorateurs",
+    "pos": {
+     "x": 59.4,
+     "y": 56.5
+    },
+    "scene": {
+     "id": "skeggi-quartier-des-explorateurs"
+    },
+    "motif": "lieu/village",
+    "tenant": {
+     "faction": {
+      "id": "jarlvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "kings-hill",
+    "label": "King’s Hill",
+    "pos": {
+     "x": 66.8,
+     "y": 47.1
+    },
+    "scene": {
+     "id": "skeggi-kings-hill"
+    },
+    "motif": "lieu/chateau",
+    "services": [
+     {
+      "id": "highholt",
+      "kind": {
+       "id": "capitole"
+      },
+      "label": "Le Highholt",
+      "niveau": 1,
+      "when": {
+       "kind": "flag",
+       "expr": "audience-au-capitole"
+      },
+      "refus": {
+       "texte": "Le siège du pouvoir reste fermé aux visiteurs.",
+       "adapteDe": {
+        "book": "lustria",
+        "page": 210
+       }
+      }
+     }
+    ],
+    "tenant": {
+     "faction": {
+      "id": "jarlvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "The secondary peak of the Scarp is the highest point in the city besides the mountain, the pile of houses on stilts at the top stretching even further into the sky, and on top of that sits the Highholt, the king's ruling seat. Height is power, so no house may be taller than the king's. Many kings have tried to prove they are greater than their predecessors by building ever higher, while others have expanded the buildings at the peak to allow for more comfort or companions.\n\nThe Norse call it a 'rugl' — a tumbling-down mess. It has the added effect of making it hard to climb all the way up to seek an audience, keeping away troublemakers and time-wasters (and ensuring the king has to rely on bondsmen and advisors to know what is going on below). King Adella has decided to test her court's mettle by insisting her advisors run up the hill to the Highholt every morning, and has installed deadfalls, traps, and hidden blades to make it even more strenuous (and entertaining). She is more and more alone these days, although her mouths keep her company.",
+    "source": {
+     "book": "lustria",
+     "page": 50,
+     "note": "Lustria 21 l.97, l.99"
+    }
+   },
+   {
+    "id": "scarp",
+    "label": "Le Scarp",
+    "pos": {
+     "x": 72.4,
+     "y": 46.1
+    },
+    "scene": {
+     "id": "skeggi-scarp"
+    },
+    "motif": "relief/montagne",
+    "tenant": {
+     "faction": {
+      "id": "jarlvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "Until you get a few miles beyond its shadow, the Scarp is the only solid piece of rock in the city. It towers half a mile into the air, most of it a sheer granite surface that only birds and madmen seek to climb. Indeed, the top third is bedecked with all the varieties of raptors of the coast: razorbeaks, seahawks, albatross, sternes, regrettes, baffins, and one even see the occasional cormorant or shag. So tough is the climb, but so prevalent are the seabirds, that a common way for a Norse warrior to prove himself worthy of joining a jakker gang, becoming a sterk, or addressing the king is to retrieve a live bird or bird's nest from the top of the Scarp. Even better than doing so is falling off in the attempt and gaining some hideous wound to brag about for the rest of your days. Anyone wishing to make an impression in Skeggi (and not willing to truck with dark gods like the vitki) usually has to climb the Scarp eventually.",
+    "source": {
+     "book": "lustria",
+     "page": 50,
+     "note": "Lustria 21 l.107"
+    }
+   },
+   {
+    "id": "blood-gutter",
+    "label": "Le Blood Gutter",
+    "pos": {
+     "x": 62.5,
+     "y": 42.5
+    },
+    "scene": {
+     "id": "skeggi-blood-gutter"
+    },
+    "motif": "lieu/tombe",
+    "tenant": {
+     "faction": {
+      "id": "jarlvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "chain-rock",
+    "label": "Chain Rock",
+    "pos": {
+     "x": 50.1,
+     "y": 45.3
+    },
+    "scene": {
+     "id": "skeggi-chain-rock"
+    },
+    "motif": "lieu/cercle",
+    "tenant": {
+     "faction": {
+      "id": "jarlvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "Not far from Eriksson's Tower stands a huge spur of rock that has also collected stones over the centuries. A thousand years ago, a great metal loop was hammered into the stone and chains attached, with manacles on the end. Most days, there are one or two citizens with the manacles around their necks, feet, or hands, fighting off other prisoners or folks from the crowd, or dodging any detritus being thrown their way.\n\nSometimes this is a punishment. Sometimes Norse men will chain themselves up to prove their strength. Sometimes the crowd or some jakkers will free a prisoner who fights well, or at least throw them food to keep them alive. Sometimes a captive grows thin enough to slip their shackles, or turns mad and mauls their fellow prisoners. This is Skeggi, and there are no rules governing how a captive should be chained or freed — only a show which passes the time. It runs all night, too, with torches to illuminate the participants.",
+    "source": {
+     "book": "lustria",
+     "page": 50,
+     "note": "Lustria 21 l.91, l.93"
+    }
+   },
+   {
+    "id": "district-raudur",
+    "label": "Le district Rauður",
+    "pos": {
+     "x": 50.2,
+     "y": 55.4
+    },
+    "scene": {
+     "id": "skeggi-district-raudur"
+    },
+    "motif": "lieu/village",
+    "tenant": {
+     "faction": {
+      "id": "jarlvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    },
+    "prose": "Behind the Playa is the Foreigners District, where visitors stay for sometimes months at a time, and alongside is the Explorer's District, where they equip themselves for the expeditions ahead. Between the two runs a broad, flattened-down road, the home of Skeggi's extensive vice dens. As one of the busiest harbours on the planet, its businesses are as numerous as they are bustling, with services offered all day and night for a range of prices.",
+    "source": {
+     "book": "lustria",
+     "page": 50,
+     "note": "Lustria 21 l.87"
+    }
+   },
+   {
+    "id": "taudis",
+    "label": "Les taudis",
+    "pos": {
+     "x": 30.6,
+     "y": 44.5
+    },
+    "scene": {
+     "id": "skeggi-taudis"
+    },
+    "motif": "lieu/hameau",
+    "tenant": {
+     "faction": {
+      "id": "veslvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "quartier-des-marchands",
+    "label": "Le quartier des Marchands",
+    "pos": {
+     "x": 54.3,
+     "y": 38.1
+    },
+    "scene": {
+     "id": "skeggi-quartier-des-marchands"
+    },
+    "motif": "lieu/village",
+    "tenant": {
+     "faction": {
+      "id": "jarlvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "fermes",
+    "label": "Les fermes",
+    "pos": {
+     "x": 47,
+     "y": 27
+    },
+    "scene": {
+     "id": "skeggi-fermes"
+    },
+    "motif": "lieu/hameau",
+    "tenant": {
+     "faction": {
+      "id": "veslvakt"
+     }
+    },
+    "region": {
+     "id": "skeggi"
     }
    }
   ],
@@ -1875,6 +4206,330 @@
     },
     "region": {
      "id": "territoire-de-pahuax"
+    }
+   },
+   {
+    "id": "rue-quartier-des-explorateurs-corpse-reef",
+    "a": {
+     "id": "quartier-des-explorateurs"
+    },
+    "b": {
+     "id": "corpse-reef"
+    },
+    "km": 0.8,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-quartier-des-explorateurs-kedja-nes",
+    "a": {
+     "id": "quartier-des-explorateurs"
+    },
+    "b": {
+     "id": "kedja-nes"
+    },
+    "km": 1.1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-playa-quartier-des-etrangers",
+    "a": {
+     "id": "playa"
+    },
+    "b": {
+     "id": "quartier-des-etrangers"
+    },
+    "km": 0.4,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-district-raudur-quartier-des-explorateurs",
+    "a": {
+     "id": "district-raudur"
+    },
+    "b": {
+     "id": "quartier-des-explorateurs"
+    },
+    "km": 0.4,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-tour-d-eriksson-kings-hill",
+    "a": {
+     "id": "tour-d-eriksson"
+    },
+    "b": {
+     "id": "kings-hill"
+    },
+    "km": 0.5,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-kings-hill-scarp",
+    "a": {
+     "id": "kings-hill"
+    },
+    "b": {
+     "id": "scarp"
+    },
+    "km": 0.3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-tour-d-eriksson-blood-gutter",
+    "a": {
+     "id": "tour-d-eriksson"
+    },
+    "b": {
+     "id": "blood-gutter"
+    },
+    "km": 0.3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-tour-d-eriksson-chain-rock",
+    "a": {
+     "id": "tour-d-eriksson"
+    },
+    "b": {
+     "id": "chain-rock"
+    },
+    "km": 0.3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-playa-district-raudur",
+    "a": {
+     "id": "playa"
+    },
+    "b": {
+     "id": "district-raudur"
+    },
+    "km": 0.5,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-quartier-des-etrangers-taudis",
+    "a": {
+     "id": "quartier-des-etrangers"
+    },
+    "b": {
+     "id": "taudis"
+    },
+    "km": 0.5,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-tour-d-eriksson-quartier-des-marchands",
+    "a": {
+     "id": "tour-d-eriksson"
+    },
+    "b": {
+     "id": "quartier-des-marchands"
+    },
+    "km": 0.3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
+    }
+   },
+   {
+    "id": "rue-quartier-des-marchands-fermes",
+    "a": {
+     "id": "quartier-des-marchands"
+    },
+    "b": {
+     "id": "fermes"
+    },
+    "km": 0.5,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Trajet dans Skeggi, à la distance du plan, la Playa à un mille du Scarp (Lustria 21 l.9) ; valeur d’adaptation MyEdO/game#7024."
+     }
+    },
+    "ambush": {
+     "scene": {
+      "id": "skeggi-plateau-rue"
+     },
+     "encounter": "rencontre"
+    },
+    "region": {
+     "id": "skeggi"
     }
    }
   ],
