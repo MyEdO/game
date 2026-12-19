@@ -156,7 +156,7 @@ export const LANE_LOCALE_DE_JOB = {
   'lustrie-recette': {
     lane: 'types',
     raison:
-      '`lustrie:construire` et `lustrie:recette` (#7006) ont leur job pour raccourcir le chemin critique de la CI ' +
+      '`lustrie:construire` et `lustrie:recette` (#7006), puis `lustrie:mesure` (#7007), ont leur job pour raccourcir le chemin critique de la CI ' +
       '(#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
   },
   corpus: {
