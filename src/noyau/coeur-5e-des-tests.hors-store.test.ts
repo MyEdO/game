@@ -51,7 +51,7 @@ describe('issue d’un Test au 5e', () => {
   });
 
   it('la politique du cœur 5e ne lit aucune règle optionnelle du 4e', () => {
-    expect(p5()).toMatchObject({ autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY, etendu: { drMinimum: true, sousZero: 'echoue' } });
+    expect(p5()).toMatchObject({ autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY, etendu: { drMinimum: true, critique: true, sousZero: 'echoue' } });
   });
 
   it('Markus : Discrétion 39, dé 41, Difficulté Moyenne (+2 DR) : réussite +1 (CRB 024 l.120)', () => {
