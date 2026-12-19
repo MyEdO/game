@@ -562,7 +562,7 @@ export function calmeValue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
  *  arithmétique de la Peur (`resolveCombatPsychRow`). */
 export function pasDePeur(
   prevDR: number,
-  r: { success: boolean; sl: number },
+  r: { success: boolean; sl: number; isDouble: boolean },
   indice: number,
   sansPeur = false,
   cat: Catalogue = catalogueDuProcessus(),
