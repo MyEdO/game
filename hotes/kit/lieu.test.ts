@@ -166,3 +166,35 @@ it('un service du site devient une enseigne du plan, et son choix montre ses off
   const prise = offre.querySelector('[data-id="chasse"]')!;
   expect([prise.textContent, prise.hasAttribute('disabled'), prise.getAttribute('data-bulle')]).toEqual(['Prendre', true, 'Aucun butin n’est signalé.']);
 });
+
+it('vingt services de l’écran du lieu posent vingt enseignes, chacune à sa place dans le plan', () => {
+  const service = (k: number): Entite => ({ type: 'entite', id: `service/s${k}`, nom: `Service ${k}`, ton: 'neutre', elements: [{ type: 'icone', id: 'icone', icone: 'scenario/ville' }] });
+  const page = document.createElement('main');
+  page.innerHTML = lieu({ 'fenetre.corps': Array.from({ length: 20 }, (_, k) => service(k)) }, dessins);
+  const places = [...page.querySelectorAll<HTMLElement>('.ville .enseigne')].map((e) => [parseFloat(e.style.left), parseFloat(e.style.top)]);
+  expect(places).toHaveLength(20);
+  expect(new Set(places.map((p) => p.join())).size).toBe(20);
+  expect(places.every((p) => p.every((v) => v > 0 && v < 100))).toBe(true);
+});
+
+it('l’écran du lieu dit sa date au titre, ses alentours à gauche, et chaque point d’intérêt à son enseigne', () => {
+  const page = document.createElement('main');
+  page.innerHTML = lieu({
+    'fenetre.titre': [{ type: 'ligne', id: 'titre', ton: 'neutre', texte: 'Bourg', detail: null, touche: null }],
+    'fenetre.corps': [
+      ligne('lieu/date', 'Festag 1 Sigmarzeit'), ligne('lieu/description', 'Un **bourg** au gué.'),
+      { type: 'bouton', id: 'lieu/carte', libelle: 'Carte', jeu: { type: 'ouvrirLaCarte', args: [] }, presse: false, focus: false, detail: null, touche: null, refus: null },
+      ligne('lieu/trajets', 'Trajets'), { type: 'entite', id: 'trajet/r1', nom: 'Altdorf', ton: 'neutre', elements: [] },
+      { type: 'entite', id: 'poi/cave', nom: 'La cave', ton: 'neutre', elements: [
+        { type: 'bouton', id: 'entrer', libelle: 'Entrer', jeu: { type: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'cave'] }, presse: false, focus: false, detail: null, touche: null, refus: null },
+      ] },
+    ],
+  }, dessins, { service: 'poi/cave' });
+  expect(auRole(page, 'cartouche')!.querySelector('.sous-titre')?.textContent).toBe('Festag 1 Sigmarzeit');
+  const gauche = auRole(page, 'colonne-gauche')!;
+  expect(gauche.querySelector('.prose')?.innerHTML).toBe('Un <b>bourg</b> au gué.');
+  expect(['lieu/carte', 'trajet/r1'].map((id) => gauche.querySelector(`[data-id="${id}"]`) !== null)).toEqual([true, true]);
+  expect(page.querySelector('[data-service="achats"]'), 'la carte n’ouvre pas d’échoppe').toBeNull();
+  expect(page.querySelector('.enseigne[data-service="poi/cave"]')?.getAttribute('aria-pressed')).toBe('true');
+  expect(auRole(page, 'colonne-droite')!.querySelector('[data-id="entrer"]')).not.toBeNull();
+});

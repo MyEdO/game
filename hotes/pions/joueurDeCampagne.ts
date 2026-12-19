@@ -44,9 +44,10 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       fermerLeLieu = fermer && fermer.type === 'bouton' ? fermer.jeu : null;
       const semaine = commencee && !s.interlude && !panneau && (!disposition || fermerLeLieu) && ici;
       const observer = plaque('Retour à la carte', 'data-observer', { taille: 'petite', fermee: !joueur.sauvegardable() });
+      const interlude = semaine ? plaque('Une semaine d’interlude', 'data-interlude', { armee: true }) : '';
       barre.innerHTML = (lieu ? '' : observer)
         + glose({ texte: esc('Partie joueur · ' + ou + ' · ' + aide) })
-        + (semaine ? plaque('Une semaine d’interlude', 'data-interlude', { armee: true }) : '');
+        + (lieu ? '' : interlude);
       const zones = { ...vue, 'journal.lignes': journal };
       if (!commencee && !panneau) return afficher({
         type: 'gestion', zones, refus, titre: 'Votre groupe', aide: 'Créez un héros ou recrutez un personnage dans le registre.',
@@ -54,7 +55,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       });
       if (lieu) return afficher({
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
-        retour: observer + (memoire ? glose({ texte: aide, variante: 'avertissement' }) : ''),
+        retour: observer + interlude + (memoire ? glose({ texte: aide, variante: 'avertissement' }) : ''),
       });
       afficher({ type: 'panneau', zones, disposition, refus });
     };
