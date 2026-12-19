@@ -39,7 +39,7 @@ const RANGS_DU_PLAN = 7;
 /** La place de la `k`-ième des `n` enseignes d'un lieu, en pour-cent du plan : des colonnes de `RANGS_DU_PLAN` rangs au
  *  plus, de même largeur (`largeur`) ; l'enseigne pend au pied de sa bande (`.enseigne`, `lieu.css`), les rangs
  *  centrés dans la hauteur du plan. */
-export function placeDeLEnseigne(k: number, n: number): { x: number; y: number; largeur: number } {
+function placeDeLEnseigne(k: number, n: number): { x: number; y: number; largeur: number } {
   const colonnes = Math.ceil(n / RANGS_DU_PLAN);
   const rangs = Math.ceil(n / colonnes);
   const bande = 98 / RANGS_DU_PLAN;
