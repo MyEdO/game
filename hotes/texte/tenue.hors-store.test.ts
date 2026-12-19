@@ -22,9 +22,9 @@ afterEach(fermerLaTable);
 function surLeVoyage<T>(corps: (etat: Jeu) => T): T {
   const hote = table();
   expect(hote.nouvelle('voyage', { graine: 7 }).erreur).toBeNull();
-  const { entete, gestes } = lireLeFichier(CATALOGUE, hote.fichier());
+  const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, hote.fichier());
   fermerLaTable();
-  const { partie } = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
+  const { partie } = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes);
   partie.recomposer(bibliothequeAvecLesFactions());
   try {
     return corps(partie.etat());

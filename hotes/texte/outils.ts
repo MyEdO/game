@@ -2,7 +2,7 @@
  * LES OUTILS DE L'HÔTE TEXTE (#2898 lot D) : le serveur MCP de l'hôte (`scripts/hote-texte.mjs`) en sert trois,
  * `nouvelle`, `lire` et `jouer`, décrits ici une seule fois : les instructions du serveur, la description de chaque outil
  * et le schéma de ses entrées. Module feuille (zod seul) : le lanceur les inscrit, le doc (`npm run docs:hote-texte`) les
- * écrit, et les valeurs que le noyau énumère (scénarios, cadences, cœurs de règles) y entrent par `outils`, jamais recopiées. Ses refus
+ * écrit, et les valeurs que le noyau énumère (scénarios, campagnes, cadences, cœurs de règles) y entrent par `outils`, jamais recopiées. Ses refus
  * de schéma parlent français (`src/lib/zodEnFrancais.ts`).
  */
 import { z } from 'zod';
@@ -40,16 +40,17 @@ export const appelEcrit = (outil: NomDOutil, args: Record<string, unknown> = {})
 
 /** Les instructions du serveur, données une fois à l'ouverture de la session MCP. */
 export const INSTRUCTIONS = [
-  'Hôte texte du jeu (noyau de règles Warhammer, sans écran) : une partie d’un scénario de test se joue par trois outils.',
+  'Hôte texte du jeu (noyau de règles Warhammer, sans écran) : une partie d’un scénario de test, ou de la campagne du jeu, se joue par trois outils.',
   `\`nouvelle\` commence une partie et la nomme ; \`lire\` la regarde sans la changer ; \`jouer\` y applique une suite de gestes. Chaque réponse finit par la vue : ce qui tient la main, ses verbes avec leur signature, les offres de l’actif.`,
   `Une partie est un fichier JSONL, ${DOSSIER_DES_PARTIES}/<nom>.jsonl à la racine du dépôt : son en-tête, puis un geste appliqué par ligne. Le fichier est la vérité ; un geste refusé ne s’y écrit pas. Il se copie et se tronque à la main, la partie est ce qu’il rejoue.`,
   'Une erreur dit sa catégorie : validation (un argument faux), permission (un siège qui ne tient pas la main, une partie tenue par un autre serveur), regle (un geste que le jeu refuse ou qui ne change rien).',
 ].join('\n');
 
-/** Les valeurs énumérées que le noyau fournit : les ids de scénario (`null` : une chaîne, pour le doc), les cadences et
- *  les cœurs de règles (`coeurSchema`). */
+/** Les valeurs énumérées que le noyau fournit : les ids de scénario et de campagne (`null` : une chaîne, pour le doc), les
+ *  cadences et les cœurs de règles (`coeurSchema`). */
 export interface Enumerations {
   scenarios: readonly string[] | null;
+  campagnes: readonly string[] | null;
   cadences: readonly string[];
   coeurs: readonly string[];
 }
@@ -60,19 +61,20 @@ const nomDePartie = (description: string) => z.string().regex(NOM_DE_PARTIE).des
 const PARTIE_LUE = nomDePartie('le nom de la partie ; par défaut, la dernière ouverte par ce serveur').optional();
 
 /** Les trois outils : la description (but, entrées, exemple, limites, frontière avec les deux autres) et le schéma. */
-export function outils({ scenarios, cadences, coeurs }: Enumerations) {
+export function outils({ scenarios, campagnes, cadences, coeurs }: Enumerations) {
   return {
     nouvelle: {
       description: [
-        `Commence une partie neuve d’un scénario de test, nommée \`partie\` : écrit l’en-tête de ${DOSSIER_DES_PARTIES}/<partie>.jsonl (il remplace une partie de ce nom) et rend la vue.`,
-        '`scenario` : un id de la liste. `graine` : la graine des dés (1 par défaut). `cadence` : manuel par défaut, chaque jet attend son verbe.',
+        `Commence une partie neuve d’un scénario de test ou d’une campagne du jeu, nommée \`partie\` : écrit l’en-tête de ${DOSSIER_DES_PARTIES}/<partie>.jsonl (il remplace une partie de ce nom) et rend la vue.`,
+        '`scenario` : un id de sa liste, la partie lancée sur le scénario ; ou `campagne` : un id de sa liste, la partie ouverte à l’écran de campagne ; exactement l’un des deux. `graine` : la graine des dés (1 par défaut). `cadence` : manuel par défaut, chaque jet attend son verbe.',
         '`desFixes` : chaque dé se pose à la main, APRÈS le jet, par le verbe de pose que la ligne « verbes » de la vue nomme. `regles` : les règles maison, {id: valeur}. `coeur` : le cœur de règles de la partie, celui du jeu par défaut ; un héros d’une autre édition qu’il refuse ferme le lancement.',
-        'Exemple : {"partie":"essai-1","scenario":"<id de la liste>","graine":7}.',
+        'Exemples : {"partie":"essai-1","scenario":"<id de scénario>","graine":7} ; {"partie":"campagne-1","campagne":"<id de campagne>"}.',
         'Ne sert pas à reprendre une partie : une partie existante se lit par `lire` et se joue par `jouer`, qui la rejouent depuis son fichier.',
       ].join('\n'),
       schema: {
         partie: nomDePartie('le nom de la partie : minuscules, chiffres, - et _'),
-        scenario: enumere(scenarios).describe('id du scénario de test'),
+        scenario: enumere(scenarios).optional().describe('id du scénario de test ; ou `campagne`'),
+        campagne: enumere(campagnes).optional().describe('id de la campagne du jeu ; ou `scenario`'),
         graine: z.number().int().optional().describe('graine des dés, 1 par défaut'),
         cadence: enumere(cadences).optional().describe('cadence des jets, manuel par défaut'),
         desFixes: z.boolean().optional().describe('vrai : chaque dé se pose à la main après le jet'),

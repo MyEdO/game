@@ -9,7 +9,7 @@ const texte = rendre().get('docs/hote-texte.md')
 const source = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8')
 
 test('#2898 le doc de l’hôte texte vient du code : chaque outil y a sa section, chaque entrée sa ligne, les instructions leur citation', () => {
-  const definitions = outils({ scenarios: null, cadences: ['manuel'] })
+  const definitions = outils({ scenarios: null, campagnes: null, cadences: ['manuel'] })
   assert.deepEqual(Object.keys(definitions).sort(), ['jouer', 'lire', 'nouvelle'], 'témoin : les outils se lisent')
   for (const [nom, { description, schema }] of Object.entries(definitions)) {
     assert.ok(texte.includes(`### \`${nom}\`\n\n${description.split('\n')[0]}`), `outil absent du doc : ${nom}`)
