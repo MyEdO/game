@@ -247,6 +247,7 @@
         "effet": {
          "type": "setObjective",
          "id": "barge-du-sel-mission",
+         "titre": "Convoyer le sel à l’îlot",
          "desc": "Convoyer le sel jusqu'à l'îlot, malgré les pirates qui infestent la route."
         }
        },
@@ -1091,6 +1092,7 @@
         "effet": {
          "type": "setObjective",
          "id": "barge-du-sel-mission",
+         "titre": "Rallier l’îlot avec le sel",
          "desc": "Rallier l'îlot avec le sel — la cogue pirate écartée."
         }
        },

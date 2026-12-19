@@ -57,14 +57,14 @@ const BOURSE = 100;
 /** Ce que paie un contrat au solde atteint : `MONTANT`, payé par la compagnie de la guilde au lieu du porteur. */
 const PAIE = { poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } };
 /** L'objectif `livraison` du contrat, atteint au drapeau `livre`. */
-const LIVRAISON: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, ...PAIE } };
+const LIVRAISON: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, ...PAIE } };
 /** Le contrat ouvert : pose le drapeau `pris` et l'objectif `livraison`. */
 const CONTRAT: OffreDEtablissement = {
   id: 'contrat', label: 'Le contrat',
   flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, LIVRAISON] },
 };
 /** L'objectif `livraison` payé `MONTANT` sans poseur, posé quelle que soit l'issue du Test qui le précède. */
-const LIVRAISON_SANS_POSEUR: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, montantAuSolde: { brass: MONTANT } } };
+const LIVRAISON_SANS_POSEUR: Flow = { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', quand: { kind: 'flag', expr: 'livre' }, montantAuSolde: { brass: MONTANT } } };
 /** Le contrat dont le Flow joue un Test, jet différé, avant de poser son objectif. */
 const DIFFERE: OffreDEtablissement = {
   id: 'differe', label: 'Le contrat éprouvé',
@@ -73,21 +73,21 @@ const DIFFERE: OffreDEtablissement = {
 /** Le contrat exclusif : l'objectif `escorte`, à une heure d'échéance. */
 const EXCLUSIF: OffreDEtablissement = {
   id: 'exclusif', label: 'Le contrat exclusif', exclusif: true,
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'escorte', desc: 'Escorter', afterMinutes: 60, quand: { kind: 'flag', expr: 'escorte' }, ...PAIE } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'escorte', titre: 'Escorter', desc: 'Escorter', afterMinutes: 60, quand: { kind: 'flag', expr: 'escorte' }, ...PAIE } },
 };
 /** L'offre qui remplit le contrat : pose le drapeau `livre`. */
 const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'livre', value: true } } };
 /** Le contrat ouvert au drapeau `besoin` : l'objectif `chasse`. */
 const BESOIN: OffreDEtablissement = {
   id: 'besoin', label: 'Le besoin', when: { kind: 'flag', expr: 'besoin' }, refus: { texte: 'Pas encore de besoin.' },
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', desc: 'Chasser', quand: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'chasse', titre: 'Chasser', desc: 'Chasser', quand: { kind: 'flag', expr: 'chasse' }, ...PAIE } },
 };
 
 /** Le contrat `prime` : atteint au drapeau `livre`, échu en une heure ; son solde joue `auSolde`, qui pose le drapeau
  *  `recompense` chez son porteur. MyEdO/game#7093 */
 const PRIME: OffreDEtablissement = {
   id: 'prime', label: 'La prime',
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'prime', desc: 'Primer', afterMinutes: 60, quand: { kind: 'flag', expr: 'livre' },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'prime', titre: 'Primer', desc: 'Primer', afterMinutes: 60, quand: { kind: 'flag', expr: 'livre' },
     auSolde: { kind: 'effet', effet: { type: 'setFlag', flag: 'recompense', value: true } } } },
 };
 
@@ -441,7 +441,7 @@ describe('le but `servir` d’une compagnie de l’IA (MyEdO/game#7018)', () => 
    *  `mission`, atteint à `pris`, que la guilde paie `MONTANT` (`PAIE`). */
   const MISSION: OffreDEtablissement = {
     id: 'mission', label: 'La mission', when: { kind: 'not', of: { kind: 'flag', expr: 'clos' } }, refus: { texte: 'Close.' },
-    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'mission', desc: 'Mission', quand: { kind: 'flag', expr: 'pris' }, ...PAIE } }] },
+    flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } }, { kind: 'effet', effet: { type: 'setObjective', id: 'mission', titre: 'Mission', desc: 'Mission', quand: { kind: 'flag', expr: 'pris' }, ...PAIE } }] },
   };
   const carteDuTour: WorldMap = {
     id: 'carte', label: 'Carte',

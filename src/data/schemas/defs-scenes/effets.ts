@@ -668,6 +668,7 @@ export type PetitePriere = { type: 'petitePriere'; heroId?: string; reward: Flow
 export type SetObjective = {
   type: 'setObjective';
   id: string;
+  titre: string;
   quand?: z.output<typeof conditionCondCtxSchema>;
   poseur?: z.output<typeof tenantDeFactionSchema>;
   montantAuSolde?: z.output<typeof montantSansTirageSchema>;
@@ -855,6 +856,8 @@ export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.numb
 export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
   id: z.string(),
+  /** Le nom de l'affaire, court, qu'affiche le rail du carnet ; le récit est `desc`. MyEdO/game#7024 */
+  titre: z.string().min(1, 'titre vide.'),
   ...scheduleShape,
   /** Soldé dès que vraie, relue à la fin de chaque verbe (`relireLesConditionsDEtat`, #5213). */
   quand: conditionCondCtxSchema.optional(),
@@ -864,7 +867,7 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   auSolde: sceneFlowSchema.optional(),
   /** Jours pendant lesquels `quand` doit rester vrai à chaque relecture avant le solde (`Objective.tenue`). MyEdO/game#7216 */
   pendantJours: z.number().positive().optional(),
-}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {

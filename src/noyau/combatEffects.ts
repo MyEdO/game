@@ -2391,7 +2391,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   setObjective: {
     group: 'Narration', label: libelleEffet('setObjective'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'setObjective', id: '', desc: '' }),
+    make: () => ({ type: 'setObjective', id: '', titre: '', desc: '' }),
     refusDOuverture: (e, s, porteurId) => refusDuPoseur(s, e.poseur, porteurId),
     apply: (e, env) => {
       // Le patron de `document` : la même résolution que le refus, rien de posé sans elle. MyEdO/game#7115
@@ -2409,7 +2409,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
       const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
-      poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
+      poserLObjectif(env, { id: e.id, titre: e.titre, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
     },
   },
   poserAmbition: {
@@ -2424,7 +2424,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const heros = ambition.groupe === undefined ? env.hero(designe) : undefined;
       if (ambition.groupe === undefined && !heros) return;
       const porteur = heros ? { heros: heros.id } : porteurDuFlow(env.get(), designe);
-      for (const etape of [...ambition.etapes].reverse()) poserLObjectif(env, { id: etape.id, text: garanti(etape.desc, etape.id, 'texte de l’étape matérialisé'), quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
+      // Une étape n'a qu'une phrase : elle lui sert de titre et de texte. MyEdO/game#7024
+      for (const etape of [...ambition.etapes].reverse()) {
+        const texte = garanti(etape.desc, etape.id, 'texte de l’étape matérialisé');
+        poserLObjectif(env, { id: etape.id, titre: texte, text: texte, quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
+      }
     },
   },
   clearObjective: {

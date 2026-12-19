@@ -213,7 +213,7 @@ describe('la fin de séance constate la case du groupe d’une Ambition de group
   it('5e : l’Ambition à court terme accomplie remplit la case longue, constatée, que personne ne coche ; +1 Destin chacun, son solde consommé, l’objectif libre gardé', () => {
     const banc = ouvrir();
     poserAuFlowDe(banc, 'huatl', 'a1');
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'libre', desc: 'Un objectif libre.', quand: { kind: 'flag', expr: 'carte' } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'libre', titre: 'Un objectif libre.', desc: 'Un objectif libre.', quand: { kind: 'flag', expr: 'carte' } }]);
     applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'carte' }]);
     relire(banc);
     banc.setState({ net: { ...initialNet(), gmSeat: 0 } });

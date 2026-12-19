@@ -2240,6 +2240,8 @@ export const fr = {
   'carnet.poseur': 'Poseur',
   'carnet.echeance': 'Échéance',
   'carnet.montant': 'Montant',
+  'carnet.restant': 'Reste',
+  'carnet.lieu': 'Lieu',
   'carnet.etat.en-cours': 'En cours',
   'carnet.etat.rempli': 'Rempli',
   'carnet.etat.echoue': 'Échoué',

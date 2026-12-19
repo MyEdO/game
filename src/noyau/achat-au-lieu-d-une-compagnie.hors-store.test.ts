@@ -445,7 +445,7 @@ describe('un Flow porté par une compagnie hors du groupe paie, encaisse et se j
   });
 
   it('`clearObjective` du Flow de la compagnie solde ses objectifs, jamais ceux de la partie', () => {
-    const pile = [{ id: 'x', text: 'de la partie' }, { id: 'x', text: 'de B', porteur: { compagnie: B } }, { id: 'y', text: 'de B', porteur: { compagnie: B } }];
+    const pile = [{ id: 'x', titre: 'x', text: 'de la partie' }, { id: 'x', titre: 'x', text: 'de B', porteur: { compagnie: B } }, { id: 'y', titre: 'y', text: 'de B', porteur: { compagnie: B } }];
     const restants = () => g().objectives.map((o) => o.text);
     banc.setState({ objectives: pile });
     expect(prendre(B, 'effacer')).toBeNull();
