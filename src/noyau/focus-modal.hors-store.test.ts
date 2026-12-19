@@ -63,12 +63,12 @@ describe('Focalisation : une étape de la cascade (LDB 46 l.128-132)', () => {
     banc.getState().focaliserLeSort(mage.id, SORT);
     imposerLesD100(72);
     avanceEtapeCascade(banc.getState);
-    const apresEchec = extendedTestStep(0, { success: false, sl: echec.sl }, NI, getTestPolicy(CAT)).total;
+    const apresEchec = extendedTestStep(0, { success: false, sl: echec.sl, isDouble: echec.isDouble }, NI, getTestPolicy(CAT)).total;
     expect(focusDe(mage.id)).toMatchObject({ spell: SORT, dr: apresEchec });
     banc.getState().focaliserLeSort(mage.id, SORT);
     imposerLesD100(23);
     avanceEtapeCascade(banc.getState);
-    expect(focusDe(mage.id)?.dr).toBe(extendedTestStep(apresEchec, { success: true, sl: reussite.sl }, NI, getTestPolicy(CAT)).total);
+    expect(focusDe(mage.id)?.dr).toBe(extendedTestStep(apresEchec, { success: true, sl: reussite.sl, isDouble: reussite.isDouble }, NI, getTestPolicy(CAT)).total);
   });
 
   it('un jet forcé ne fait naître ni critique ni maladresse (LDB 17 l.68)', () => {

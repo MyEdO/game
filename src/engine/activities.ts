@@ -484,7 +484,7 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
 export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
 
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
-export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'>;
+export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
 
 /** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et issues individuelles. */
 export interface StageAggregation {
@@ -510,7 +510,7 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
     if (!r.stageOutcome) continue;
     const mode = STAGE_OUTCOME_AGG[r.stageOutcome];
     if (mode === 'extended') {
-      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl });
+      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl, roll: r.roll });
       continue;
     }
     if (!r.success) continue;

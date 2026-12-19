@@ -96,15 +96,16 @@ it('le choix est réservé à Guérison hors combat et au dé effectivement rete
   } }, p)).toBeNull();
 });
 
-it('les unités choisies alimentent le cumul du Test étendu de Guérison', () => {
+/** CRB 076 l.111 */
+it.each([[32, 2], [22, 5]])('les unités choisies du dé %i alimentent le cumul du Test étendu de Guérison de %i', (de, cumul) => {
   const { get, banc, doc, patient } = infirmerie();
   patient.traumas = [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 6 }];
   banc.setState({ party: [doc, patient], medic: { patientId: patient.id }, pendingHeal: null });
   get().jetRegler('soins', 'mode', 'reeducation');
   get().jetLancer('soins');
-  get().jetImposerLeResultat('chirurgie', 32);
+  get().jetImposerLeResultat('chirurgie', de);
   expect(fenetreDuDRDuSoin(get())?.unites.geste).toMatchObject({ flux: 'chirurgie', reglage: 'unites' });
   get().jetRegler('chirurgie', 'unites', true);
   get().jetValider('chirurgie');
-  expect(get().medic?.surgery).toMatchObject({ cumDR: 2, last: { sl: 2 } });
+  expect(get().medic?.surgery).toMatchObject({ cumDR: cumul, last: { sl: de % 10 } });
 });

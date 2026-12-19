@@ -3,7 +3,9 @@
  *  du calendrier (`toDate`), et jugé ligne par ligne : tenue ou hors borne. Commande : `npm run lustrie:mesure
  *  -- --graines <multiple de 5> --mois <n>`, vingt graines et dix mois par défaut ; code de sortie 1 tant qu'une ligne n'est
  *  pas tenue. */
+import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import {
@@ -24,7 +26,7 @@ import { contenu, partie } from './skeggi';
 
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
  *  puis à chaque fin de mois (MyEdO/game#7016), le plus de PNJ vivants des compagnies posées à un
- *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes, les octets de la sauvegarde écrite
+ *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes de calcul du fil qui la joue (`process.threadCpuUsage`, sans l'attente des autres graines), les octets de la sauvegarde écrite
  *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
  *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
@@ -214,9 +216,10 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     const factions = new Map(debut.compagnies.map((c) => [c.id, c.faction]));
     while (compagniesActives.length < mois) {
       const avant = o.partie.etat();
-      const t = performance.now();
+      const t = process.threadCpuUsage();
       partie.jouerLeTour(o);
-      duree += performance.now() - t;
+      const { user, system } = process.threadCpuUsage(t);
+      duree += (user + system) / 1000;
       const s = o.partie.etat();
       ventesAContrepartie += ventesDuTour(avant, s);
       for (const c of s.compagnies) factions.set(c.id, c.faction);
@@ -257,18 +260,37 @@ export function jugerLaTranche(releves: readonly ReleveDeLaTranche[], bornes: ty
   });
 }
 
-if (import.meta.main) {
+/** Les relevés des graines 1 à `graines` sur `mois` mois, rangés par graine : chaque graine jouée par
+ *  `mesurerLaTranche` dans son propre fil (`Worker` sur ce fichier, la partie ouverte par `partie.ouvrir` tenant un état
+ *  de module), `availableParallelism()` à la fois. Rejette à l'erreur de la première graine qui lève. MyEdO/game#7007 */
+async function mesurerLesGraines(graines: number, mois: number): Promise<ReleveDeLaTranche[]> {
+  const releves: ReleveDeLaTranche[] = [];
+  let suivante = 1;
+  const fil = async () => {
+    for (let graine = suivante++; graine <= graines; graine = suivante++) {
+      releves[graine - 1] = await new Promise<ReleveDeLaTranche>((resolve, reject) => {
+        const w = new Worker(new URL(import.meta.url), { workerData: { graine, mois } });
+        w.once('message', resolve);
+        w.once('error', reject);
+        w.once('exit', (code) => reject(new Error(`graine ${graine} : fil sorti (code ${code}) sans relevé`)));
+      });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(availableParallelism(), graines) }, fil));
+  return releves;
+}
+
+if (import.meta.main && !isMainThread) {
+  const { graine, mois } = workerData as { graine: number; mois: number };
+  parentPort!.postMessage(mesurerLaTranche(graine, mois));
+} else if (import.meta.main) {
   const { values } = parseArgs({ options: { graines: { type: 'string', default: '20' }, mois: { type: 'string', default: '10' } } });
   const graines = Number(values.graines);
   const mois = Number(values.mois);
   refuserLesGraines(graines);
   if (!Number.isSafeInteger(mois) || mois < 1) throw new Error(`${values.mois} mois : un entier positif attendu`);
-  const releves: ReleveDeLaTranche[] = [];
-  for (let graine = 1; graine <= graines; graine++) {
-    const releve = mesurerLaTranche(graine, mois);
-    releves.push(releve);
-    console.log(JSON.stringify(releve));
-  }
+  const releves = await mesurerLesGraines(graines, mois);
+  for (const releve of releves) console.log(JSON.stringify(releve));
   const nombre = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
   console.log(`\n${graines} graines, ${mois} mois\n\n| Ligne | Borne | Lu | Graines tenues | État |\n|---|---|---|---|---|`);
   const jugement = jugerLaTranche(releves, BORNES);
