@@ -688,7 +688,7 @@ export const ECRIT_LU = {
     ]),
     raison:
       'Le banc de la tranche (projets/lustrie/mesure.ts, #7007), lancé par scripts/lancer-local.mjs sous tsx, joue la ' +
-      'partie de Skeggi (`skeggi.ts`, qui lit les zones) sur cinq graines et dix mois et écrit son relevé sur la sortie ' +
+      'partie de Skeggi (`skeggi.ts`, qui lit les zones) sur vingt graines et dix mois et écrit son relevé sur la sortie ' +
       'standard ; la sauvegarde qu’il mesure va dans un `Stockage` en mémoire (une `Map`), jamais sur le disque',
   },
   'chroniques:construire': {
