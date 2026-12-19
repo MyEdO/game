@@ -135,11 +135,14 @@ document en carton au-dessus du bandeau ; la carte dessinée à la plume.
 - Le carnet d'enquête, au gabarit de gestion posé sur la salle : rail « Affaires » (« Épinglés », « Un héritage à
   Bögenhafen »), boîte « Documents remis », et la page de l'affaire : l'indice « L'héritage », ses étiquettes
   « Indice » et « Nouveau », « Épingler », la dernière lecture (« L'affidavit ») et les lectures précédentes
-  (« L'héritage », manuscrite), prose verbatim du paquet (EDO 02, Documents 3 et 4) ; croix de sortie.
-- Verbes : `epinglerLIndice(indiceId, epingle)`, `marquerLesIndices(affiches)` (`src/noyau/campagne.ts:13-29`) ;
-  `carnet.nouveau` (`src/i18n/messages/fr.ts:1814`).
-- À créer : un lecteur `carnetEnVue` (affaires, indices visibles, stades, épingle, nouveauté), aucun lecteur d'hôte
-  ne sert le carnet ; `relireLeDocument(documentId)` pour la boîte « Documents remis ».
+  (« L'héritage », manuscrite : l'italique Markdown du paquet), prose verbatim du paquet (EDO 02, Documents 3 et 4) ;
+  croix de sortie.
+- Monté par le gabarit `carnet` du kit (`hotes/kit/carnet.ts`) sur les zones `carnet.*` de l'hôte (`zonesDuCarnet`,
+  `src/hote/ecran.ts`) : le compte « Épinglés » et celui de chaque affaire se dérivent des indices, l'affaire ouverte
+  est la tenue `pressee` (#7160 ; « Épinglés 0 », accord du 2026-12-19).
+- Verbes : `epinglerLIndice(indiceId, epingle)`, `marquerLesIndices(affiches)` (`src/noyau/campagne.ts`) ;
+  `carnet.nouveau` (`src/i18n/messages/fr.ts`).
+- À créer : `relireLeDocument(documentId)` pour la boîte « Documents remis ».
 - À valider : rail et page de parchemin plutôt que le livre ouvert du Compendium (son gabarit vit dans
   `outils`) ; la page commence à 76 sous la croix, et non à 60 (`../dispositions.md`, gabarit 2) ; les lectures
   défilent dans la page ; un indice caché ne se lit pas ; « Nouveau » levé à l'affichage.

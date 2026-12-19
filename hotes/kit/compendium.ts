@@ -15,7 +15,7 @@ import { cadre, croix, esc, medaillon, rond, type DessinDIcone } from './kit';
 import { filet, ligneDeListe, separateur } from './listes';
 import { defile, prose, type LecteurDeTable } from './pages';
 import { champ } from './saisies';
-import { etiquette, glose, rubrique, sousTitre, titre } from './textes';
+import { etiquette, glose, pluriel, rubrique, sousTitre, titre } from './textes';
 
 /** Les cadres du Compendium : la barre, la liste, la fiche ; l'Index sur le rect commun de la liste et de la fiche. */
 export const COMPENDIUM = {
@@ -40,7 +40,6 @@ const MOTS = {
   rien: 'Choisir une entrée de la liste.',
   replier: 'moins',
   resultats: 'Résultats',
-  pluriel: (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`,
 };
 
 /** Le renvoi vers une entrée : son texte (HTML), en lien ; `survole` : l'allure de son survol ; `attrs`, ceux du geste
@@ -218,7 +217,7 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
     pas: pas.map((b) => rond(d.icone(b.icone!), esc(b.libelle), gesteDuBouton(b), 'petit', { ferme: b.refus !== null })).join(''),
     ...(recherche && saisie?.type === 'saisieTexte' ? { recherche: champDuFormulaire(recherche)! } : {}),
     fil: resultats.length
-      ? `${MOTS.pluriel(trouves, 'résultat')} dans ${MOTS.pluriel(resultats.length, 'catégorie')}`
+      ? `${pluriel(trouves, 'résultat')} dans ${pluriel(resultats.length, 'catégorie')}`
       : [...[famille?.libelle, entrees?.libelle ?? categorie?.libelle].flatMap((l) => (l ? [renvoi(esc(l), { attrs: ouvrir })] : [])), ...(tete ? [`<b>${esc(tete.nom)}</b>`] : [])].join(' › '),
     ...(fermer ? { fermer: croix(d.icone('interface/fermer'), gesteDuBouton(fermer)) } : {}),
   };
@@ -277,7 +276,7 @@ export function compendiumDuKit(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o:
   const index: IndexDuCompendium = {
     titre: MOTS.index,
     ...(filtreDeLIndex ? { filtre: (() => { const f = champDuFormulaire(filtreDeLIndex); return f ? `<form class="fond bois" ${f.attrs}>${f.champ}</form>` : ''; })() } : {}),
-    resume: [MOTS.pluriel(familles.length, 'famille'), MOTS.pluriel(categoriesDesFamilles, 'catégorie'), ...(totalDesEntrees ? [`${Number(totalDesEntrees.valeur).toLocaleString('fr')} ${esc(totalDesEntrees.libelle)}`] : [])].join(separateur()),
+    resume: [pluriel(familles.length, 'famille'), pluriel(categoriesDesFamilles, 'catégorie'), ...(totalDesEntrees ? [`${Number(totalDesEntrees.valeur).toLocaleString('fr')} ${esc(totalDesEntrees.libelle)}`] : [])].join(separateur()),
     familles: familles.map((b) => ({ nom: esc(b.libelle), ...(b.detail === null ? {} : { compte: compte(b) }), choisie: b.presse, attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
     categories: groupes.flatMap((c) => [...(c.id === 'categories' ? [] : [{ rubrique: esc(c.libelle) }]), ...c.valeurs.map(categorieDe)]),
   };

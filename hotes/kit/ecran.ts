@@ -147,6 +147,9 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      ses sections, une section absente laissant le sien vide */
   'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
+  /* le rail du carnet d'enquête (`carnet`, `carnet.ts`) : les affaires en plein, la note sous elles, les documents remis
+     sous la note */
+  'colonne-gestion/plein': [15, 20, 324, 228], 'colonne-gestion/note': [15, 254, 324, 17], 'colonne-gestion/documents': [12, 278, 330, 252],
 };
 
 /** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */
@@ -160,8 +163,9 @@ export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}"
 export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean; attrs?: string } = {}) =>
   `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '', attrs: o.attrs ?? '' })}</div>`;
 
-/** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe. */
-export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string }) =>
+/** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe ;
+ *  `attrs`, ceux du cadre, qui le nomment. */
+export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string; attrs?: string }) =>
   `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ ...o, taille: 'titre' })}</div>`;
 
 /** Ce qu'un cadre porte à ses places, par nom de place ; une place sans contenu n'est pas posée. */

@@ -65,11 +65,20 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   let jouer: ((jeu: Jeu) => void) | undefined;
   // Le parcours montré, son étape ouverte et l'élément pressé, que le clic d'un élément qui se presse change.
   let parcours: { vue: Vue; etape: string; pressee: string } | undefined;
+  // Le carnet d'enquête, que sa pastille ouvre et sa croix ferme, et l'affaire qu'il tient ouverte.
+  const carnet = { ouvert: false, pressee: '' };
   // Le Compendium montré, ce que la page en tient (l'Index ouvert, l'onglet de renvois, la facette dépliée) et l'id de l'entrée lue.
   let codex: { vue: Vue; tenue: TenueDuCompendium; lue: string } | undefined;
   const taille = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ajusterLaScene(720));
   vue.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
+    const auCarnet = escale && (ev.target as Element).closest<HTMLElement>(carnet.ouvert ? '[data-a="fermer-panneau"], [data-a="presse"]' : '[data-a="carnet"]');
+    if (escale && auCarnet) {
+      ev.stopPropagation();
+      if (auCarnet.dataset.a === 'presse') carnet.pressee = auCarnet.dataset.id ?? '';
+      else carnet.ouvert = auCarnet.dataset.a === 'carnet';
+      return afficher(escale);
+    }
     const section = (ev.target as Element).closest<HTMLElement>('[data-piece="sections-du-heros"] [data-a="onglet"]');
     if (section && fiche) {
       ev.stopPropagation();
@@ -224,6 +233,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           || routeDeVoyage(v.zones, dessins, v.disposition ?? '', message);
         if (trajet) {
           vue.innerHTML = trajet;
+          return poserLEcranPlein();
+        }
+        if (carnet.ouvert && v.zones['carnet.titre'].length) {
+          vue.innerHTML = message + monterLeGabarit('carnet', v.zones, dessins, { fermer: true, pressee: carnet.pressee });
           return poserLEcranPlein();
         }
         const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);
