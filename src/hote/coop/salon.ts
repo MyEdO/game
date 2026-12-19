@@ -11,14 +11,16 @@
  *
  * La plateforme s'injecte (`PortsDuSalon`) : la socket, la minuterie, la compression, l'URL et le `fetch` du relay, le
  * stockage du jeton et l'abonnement aux écritures de l'état. Le salon lit l'état par `get` et l'écrit par la machinerie
- * du noyau (`poserLeReseau`, `ecrireAuJournal`, `transmettreLesIntentions`, `restaurerLesIntentions`), chez l'hôte par
- * le rappel `appliquer` que reçoit `heberger` et, chez l'invité, par le rappel `appliquerSnapshot` que reçoit `rejoindre`.
- * Le refus rendu par `appliquer` est livré au rappel `refuserLIntention` de l'invité auteur.
+ * du noyau (`poserLeReseau`, `transmettreLesIntentions`, `restaurerLesIntentions`), chez l'hôte par le rappel
+ * `appliquer` que reçoit `heberger` et, chez l'invité, par le rappel `appliquerSnapshot` que reçoit `rejoindre`.
+ * Le refus rendu par `appliquer` est livré au rappel `refuserLIntention` de l'invité auteur. Ses avis de session (siège
+ * fermé, lien perdu, session close par le relais ou par l'hôte) vont au rappel `aviser` de la session qui les reçoit,
+ * jamais au journal de la partie.
  * Une ouverture à la fois (`heberger` avant sa session posée, `rejoindre` avant `seated`), que `quitter` achève.
  */
 import {
-  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, ligneDeTexte, sansParticipantDuSiege,
-  withActingSeat, type Get,
+  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, sansParticipantDuSiege, withActingSeat,
+  type Get,
 } from '../../noyau/index';
 import { t } from '../../i18n';
 import { gesteDuVerbe, SANS_PISTE, type Geste } from '../geste';
@@ -62,10 +64,10 @@ export interface PortsDuSalon extends PortsDuRelais {
   abonner: (ecouteur: () => void) => () => void;
 }
 
-/** HÔTE : siège FERMÉ (départ définitif, fin de grâce) — `fermerLeSiege` (spec §6). */
-function siegeFerme(get: Get, seat: number): void {
+/** HÔTE : siège FERMÉ (départ définitif, fin de grâce) — `fermerLeSiege` (spec §6), dit à `aviser`. */
+function siegeFerme(get: Get, seat: number, aviser: (texte: string) => void): void {
   get().poserLeReseau(fermerLeSiege(get().net, seat));
-  get().ecrireAuJournal(ligneDeTexte(t('coop.seatClosed')));
+  aviser(t('coop.seatClosed'));
 }
 
 /** L'intention d'un invité, chez l'hôte : `action(...args)` au nom de `siege`, dont le refus éventuel lui revient. */
@@ -81,11 +83,16 @@ interface Ouverture {
  *  dans sa fermeture, jamais dans l'état (non sérialisables, jamais dans les instantanés). */
 export interface Salon {
   /** Devient HÔTE : crée la room sur le Worker → code court, attend les invités et lit leurs arguments par
-   *  `gesteDuVerbe` avant `appliquer`. Résout null s'il héberge, sinon le message d'erreur ; une levée en chemin va aussi à `panne`. */
-  heberger(get: Get, appliquer: AppliquerLIntention, name: string): Promise<string | null>;
+   *  `gesteDuVerbe` avant `appliquer`. Résout null s'il héberge, sinon le message d'erreur ; une levée en chemin va aussi à `panne`.
+   *  `aviser` reçoit les avis de la session : un siège fermé, le lien au relais perdu. */
+  heberger(get: Get, appliquer: AppliquerLIntention, name: string, aviser: (texte: string) => void): Promise<string | null>;
   /** INVITÉ : rejoint une room par son code. Résout null si connecté, sinon le message d'erreur ; une levée en chemin
-   *  va aussi à `panne`. Un token stocké (reload) reprend le MÊME siège tant que la room vit. */
-  rejoindre(get: Get, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string, refuserLIntention?: (texte: string) => void): Promise<string | null>;
+   *  va aussi à `panne`. Un token stocké (reload) reprend le MÊME siège tant que la room vit. `aviser` reçoit les avis
+   *  de la session assise : sa fin par le relais, un protocole ou un format autre que celui de l'hôte. */
+  rejoindre(
+    get: Get, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string,
+    aviser: (texte: string) => void, refuserLIntention?: (texte: string) => void,
+  ): Promise<string | null>;
   /** Quitte la session (les deux rôles) — retour au mode local, actions restaurées. Une ouverture en vol se résout
    *  dans l'appel (`coop.ouvertureAbandonnee`). */
   quitter(get: Get): void;
@@ -179,7 +186,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     get().poserLeReseau(initialNet());
   }
 
-  function heberger(get: Get, appliquer: AppliquerLIntention, name: string): Promise<string | null> {
+  function heberger(get: Get, appliquer: AppliquerLIntention, name: string, aviser: (texte: string) => void): Promise<string | null> {
     const refus = refusDOuvrir(get, name);
     if (refus) return Promise.resolve(refus);
     return new Promise((resolve) => {
@@ -188,7 +195,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         if (!room) o.finir(t('coop.hote.erreur'));
         else if (o.vive()) {
           try {
-            poserLHote(get, appliquer, name, room);
+            poserLHote(get, appliquer, name, room, aviser);
           } catch (erreur) {
             echouer(get, o, t('coop.hote.erreur'));
             ports.panne(erreur);
@@ -200,7 +207,9 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     });
   }
 
-  function poserLHote(get: Get, appliquer: AppliquerLIntention, name: string, room: { code: string; hostToken: string }): void {
+  function poserLHote(
+    get: Get, appliquer: AppliquerLIntention, name: string, room: { code: string; hostToken: string }, aviser: (texte: string) => void,
+  ): void {
     const rh = new RoomHost(ports.relais(), room.code, room.hostToken, ports);
     roomHost = rh;
     host = new HostSession({
@@ -217,10 +226,10 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         return appliquer(geste.type, geste.args, siege);
       },
       getSnapshot: () => instantaneDeLaCoop(get()),
-      onSeatClosed: (seat) => siegeFerme(get, seat),
+      onSeatClosed: (seat) => siegeFerme(get, seat, aviser),
     });
     rh.onFatal = () => {
-      get().ecrireAuJournal(ligneDeTexte(t('coop.hote.lienPerdu')));
+      aviser(t('coop.hote.lienPerdu'));
       quitter(get);
     };
     rh.onJoin = (seat, gname) => {
@@ -245,7 +254,10 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     desabonner = ports.abonner(diffuser);
   }
 
-  function rejoindre(get: Get, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string, refuserLIntention?: (texte: string) => void): Promise<string | null> {
+  function rejoindre(
+    get: Get, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string,
+    aviser: (texte: string) => void, refuserLIntention?: (texte: string) => void,
+  ): Promise<string | null> {
     const refus = refusDOuvrir(get, name);
     if (refus) return Promise.resolve(refus);
     const code = codeRaw.trim().toUpperCase();
@@ -266,7 +278,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
           echouer(get, o, reason);
           return;
         }
-        get().ecrireAuJournal(ligneDeTexte(t('coop.reason', { reason })));
+        aviser(t('coop.reason', { reason }));
         quitter(get);
       };
       rg.onHostAway = (away) => {
@@ -284,10 +296,9 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
           label: name,
           applySnapshot: appliquerSnapshot,
           onIntentRefused: refuserLIntention,
-          // Motif typé de l'hôte (mismatch de protocole) : canal du journal réseau, distinct du onClose générique
-          // qui suit juste après (silencieux, cf. session.ts).
-          onProtocolMismatch: (expected, got) => get().ecrireAuJournal(ligneDeTexte(t('coop.protocolMismatch', { got, expected }))),
-          onFormatMismatch: () => get().ecrireAuJournal(ligneDeTexte(t('coop.formatMismatch'))),
+          // Motif typé de l'hôte : un avis, distinct du onClose générique qui suit juste après (silencieux, cf. session.ts).
+          onProtocolMismatch: (expected, got) => aviser(t('coop.protocolMismatch', { got, expected })),
+          onFormatMismatch: () => aviser(t('coop.formatMismatch')),
           onClosed: () => quitter(get),
         });
         get().poserLeReseau({ ...initialNet(), mode: 'invite', mySeat: seat, roomCode: code, seatNames: { [seat]: name } });
