@@ -1,6 +1,7 @@
 /**
  * Les objectifs du groupe au carnet (`carnetEnVue`, MyEdO/game#7231) : un contrat que la partie prend (son objectif
- * désigné, son poseur, son échéance au jour, son montant au solde, en cours puis rempli) et l'Ambition d'un membre de la
+ * désigné par son titre, son récit, son poseur, son échéance au jour et, en cours, les jours qui restent avant elle, son
+ * montant au solde, en cours puis rempli), un objectif à condition de position (le lieu qu'elle vise, MyEdO/game#7024) et l'Ambition d'un membre de la
  * compagnie du groupe (son porteur, ses étapes, chacune franchie à son solde et le restant après la fin de séance qui la
  * consomme) ; ceux d'une compagnie de l'IA et de ses membres n'y paraissent pas.
  *
@@ -42,7 +43,7 @@ const JOURS = 3;
  *  drapeau `livre`. */
 const CONTRAT: OffreDEtablissement = {
   id: 'contrat', label: 'Le contrat',
-  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', afterDays: JOURS, quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } } },
+  flow: { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'La livraison', desc: 'Livrer le colis au bourg.', afterDays: JOURS, quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: MONTANT } } },
 };
 /** L'offre qui remplit le contrat : pose le drapeau `livre`. */
 const LIVRER: OffreDEtablissement = { id: 'livrer', label: 'Livrer', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'livre', value: true } } };
@@ -93,20 +94,26 @@ const vengeance = (premier: boolean, second: boolean) => ({
 });
 
 describe('le carnet rend les objectifs que porte le groupe', () => {
-  it('le contrat pris par la partie : désigné, son poseur, son échéance au jour, son montant ; rempli à son solde ; celui de la bande absent', () => {
+  it('le contrat pris par la partie : son titre, son récit, son poseur, son échéance au jour et les jours qui restent, son montant ; rempli à son solde ; celui de la bande absent', () => {
     const { banc, bande } = ouvrir();
     const jour = dayIndex(banc.getState().gameTime) + JOURS;
     banc.getState().prendreLOffre(BUREAU, 'contrat', bande);
     banc.getState().prendreLOffre(BUREAU, 'contrat');
     expect(banc.getState().objectives.length, 'la bande et la partie tiennent chacune le contrat').toBe(2);
     const contrat = (etat: string) => ({
-      nature: 'objectif', objectif: { id: 'livraison', nom: 'Livrer' }, poseur: designeLaCompagnie(banc.getState(), ID_DE_LA_COMPAGNIE_DU_GROUPE),
-      echeance: jour, montantAuSolde: MONTANT, etat,
+      nature: 'objectif', objectif: { id: 'livraison', nom: 'La livraison' }, texte: 'Livrer le colis au bourg.', poseur: designeLaCompagnie(banc.getState(), ID_DE_LA_COMPAGNIE_DU_GROUPE),
+      echeance: jour, ...(etat === 'en-cours' ? { restant: JOURS } : {}), montantAuSolde: MONTANT, etat,
     });
     expect(objectifs(banc)).toEqual([contrat('en-cours')]);
     banc.getState().prendreLOffre(BUREAU, 'livrer');
     relire(banc);
     expect(objectifs(banc)).toEqual([contrat('rempli')]);
+  });
+
+  it('un objectif soldé à une position : le lieu que vise sa condition, nommé par la carte', () => {
+    const { banc } = ouvrir();
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'garde', titre: 'La garde', desc: 'Garder le bourg.', quand: { kind: 'position', lieu: { lieu: { id: BOURG } } } }]);
+    expect(objectifs(banc)).toEqual([expect.objectContaining({ objectif: { id: 'garde', nom: 'La garde' }, lieu: { id: BOURG, nom: 'Bourg' } })]);
   });
 
   it('l’Ambition d’un membre du groupe : chaque étape franchie à son solde, et après la fin de séance ; celle de `b1`, de la bande, absente', () => {

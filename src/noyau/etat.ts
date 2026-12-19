@@ -331,6 +331,8 @@ export type PorteurDObjectif = { compagnie: IdDeCompagnie } | { heros: IdDeHeros
  *  ce qu'elle paie en sous de cuivre au solde atteint, figés par l'Effet `setObjective` qui le pose. MyEdO/game#7017 */
 export interface Objective {
   id: string;
+  /** Le nom de l'affaire, court, figé par l'Effet qui le pose comme `text`, son récit. MyEdO/game#7024 */
+  titre: string;
   text: string;
   /** Échéance absolue `gameTime`, posée par `setObjective` avec une `ScheduleSpec` (#668) ; passée, l'objectif échoue
    *  (`relireLesConditionsDEtat`). MyEdO/game#7017 */

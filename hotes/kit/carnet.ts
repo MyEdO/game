@@ -2,26 +2,26 @@
  * Le carnet d'enquête (#4411, MyEdO/game#7160) : les zones `carnet.*` de l'hôte (`zonesDuCarnet` de
  * `src/hote/ecran.ts`) posées aux rôles du gabarit `carnet` : le cartouche, le rail des affaires et des documents remis,
  * la page de l'affaire ouverte, ses indices et leurs lectures, la dernière en tête ; les objectifs et les Ambitions du
- * groupe (`objectif/<id>`, `ambition/<id>`, `carnetEnVue` de `src/noyau/campagne.ts`) sous leur rubrique du rail, l'entrée
- * ouverte sur la page, ses puces en étiquettes et les étapes d'une Ambition (MyEdO/game#7025). Chaînes HTML que dessine
- * `carnet.css`.
+ * groupe (`objectif/<id>`, `ambition/<id>`, `carnetEnVue` de `src/noyau/campagne.ts`) sous leur rubrique du rail, chacun
+ * à son titre ; l'objectif ouvert en trois blocs, son récit, son contrat et son lieu ; l'Ambition ouverte, son avancement
+ * et ses étapes en liste cochée (MyEdO/game#7024 ; MyEdO/game#7025). Chaînes HTML que dessine `carnet.css`.
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';
 import { CADRES, aLaPlace, auxPlaces, cartoucheAuTitre, ecran, place } from './ecran';
-import { TEINTE, designe, dessinerLesElements, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
+import { TEINTE, designe, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { cadre, croix, esc, plaque, ruban } from './kit';
-import { filet } from './listes';
+import { filet, ligneDeListe, puce } from './listes';
 import { colonne, defile, prose } from './pages';
-import { etiquette, glose, nom, pluriel, rubrique, sousTitre, titre } from './textes';
+import { etiquette, glose, ligne, nom, pluriel, rubrique, sousTitre, titre } from './textes';
 
 /** Le gabarit du carnet : le titre au cartouche, le rail des affaires et des documents remis, la page de l'affaire
  *  ouverte. */
 export const CARNET = {
   titre: { icone: 'navigation/compendium', zone: 'carnet.titre' },
   cadres: [
-    { role: 'colonne-gestion', ruban: 'Affaires', zones: ['carnet.affaires', 'carnet.documents'] },
+    { role: 'colonne-gestion', ruban: 'En cours', zones: ['carnet.affaires', 'carnet.documents'] },
     { role: 'affaire', ruban: '', zones: ['carnet.affaires'] },
   ],
   socle: [],
@@ -29,7 +29,8 @@ export const CARNET = {
 
 /** Ce que le kit écrit lui-même au carnet. */
 const MOTS = {
-  sous: 'Affaires et indices',
+  sous: 'Affaires, objectifs et ambitions',
+  affaires: 'Affaires',
   epingles: 'Épinglés',
   note: 'Un indice caché ne s’y lit pas',
   documents: 'Documents remis',
@@ -37,6 +38,9 @@ const MOTS = {
   derniere: 'Dernière lecture',
   precedentes: 'Lectures précédentes',
   objectifs: 'Objectifs',
+  ambitions: 'Ambitions',
+  contrat: 'Contrat',
+  franchies: 'franchies',
   aFranchir: 'À franchir',
 };
 
@@ -68,40 +72,75 @@ function indice(i: Entite, d: DessinsDeLHote): string {
   return `<div class="indice" ${designe('entite', i.id, i.ton)}>${nom({ texte: esc(i.nom), taille: 'grand' })}${puces}${epingle ? plaque(esc(epingle.libelle), gesteDuBouton(epingle), { icone: d.icone('outil-de-carte/epingle'), armee: epingle.presse, taille: 'petite' }) : ''}</div>${lectures(i)}`;
 }
 
-/** Le carnet d'enquête sur les zones `carnet.*`, vide sans affaire ni objectif : le cartouche de son titre ; le rail, la
- *  ligne des indices épinglés et leur compte, une ligne par affaire et son nombre d'indices, les objectifs et les
- *  Ambitions sous leur rubrique, l'ouverte armée, la note s'il a une affaire, les documents remis ; la page de l'entrée ouverte (`pressee`,
- *  son id, la première sans elle), son nom, pour une affaire son compte d'indices, le geste qui les marque lus, ses
- *  indices, pour un objectif ou une Ambition ses puces et ses étapes ; la croix si l'appelant a de quoi le fermer
- *  (`fermer`). */
+/** Les puces `p` de l'entrée `e`. */
+const pucesDe = (e: Entite) => e.elements.filter((x): x is Puce => x.type === 'puce');
+
+/** La page d'un objectif ouvert : son titre, puis trois blocs, chacun absent sans rien à dire : son récit (`recit`) ; son
+ *  contrat, chaque puce valuée en ligne libellé-valeur, son état en étiquette ; le lieu que vise sa condition de solde
+ *  (`lieu`). */
+function objectif(o: Entite): string {
+  const recit = o.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'recit');
+  const puces = pucesDe(o);
+  const lieu = puces.find((p) => p.id === 'lieu');
+  const etat = puces.find((p) => p.id === 'etat');
+  const termes = puces.filter((p) => p !== lieu && p.valeur !== null);
+  return `<div class="entree">${titre({ texte: esc(o.nom), cle: 'affaire' })}${filet()}<div class="blocs">${[
+    recit ? `<section class="bloc recit">${prose([recit.texte], 'récit de l’objectif')}</section>` : '',
+    termes.length || etat ? `<section class="bloc contrat">${rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' })}${termes.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}</section>` : '',
+    lieu ? `<section class="bloc lieu">${rubrique({ texte: esc(lieu.libelle) })}${nom({ texte: esc(lieu.valeur ?? ''), cle: 'lieu' })}</section>` : '',
+  ].join('')}</div></div>`;
+}
+
+/** La page d'une Ambition ouverte : son titre, son avancement (étapes franchies sur toutes), son porteur, puis ses
+ *  étapes (`etape/<id>`) en liste cochée, la franchie à la coche (`interface/fait`), l'autre au losange. */
+function ambition(a: Entite, d: DessinsDeLHote): string {
+  const etapes = a.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/'));
+  const franchie = (e: Entite) => e.elements.find((p): p is Puce => p.type === 'puce' && p.id === 'franchie');
+  const n = etapes.filter(franchie).length;
+  return `<div class="entree"><div class="tete">${titre({ texte: esc(a.nom), cle: 'affaire' })}${sousTitre({ texte: `${n}/${etapes.length} ${MOTS.franchies}`, cle: 'avancement' })}</div>${filet()}${pucesDe(a).map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}<div class="etapes">${etapes.map((e) => {
+    const f = franchie(e);
+    return ligneDeListe({ marque: puce(f ? d.icone('interface/fait') : undefined), nom: esc(e.nom), fin: etiquette({ texte: f ? esc(f.libelle) : MOTS.aFranchir, teinte: f ? 'or' : '' }), attrs: `${designe('entite', e.id, e.ton)}${f ? ' data-franchie' : ''}` });
+  }).join('')}</div></div>`;
+}
+
+/** Une rubrique du rail et ses plaques, absente sans plaque. */
+const sousRubrique = (texte: string, plaques: string[]) => (plaques.length ? `<div class="rubrique-du-rail">${rubrique({ texte })}${plaques.join('')}</div>` : '');
+
+/** Le carnet d'enquête sur les zones `carnet.*`, vide sans affaire ni objectif : le cartouche de son titre ; le rail, sous
+ *  leur rubrique, les affaires (la ligne des indices épinglés et leur compte, une ligne par affaire et son nombre
+ *  d'indices), les objectifs et les Ambitions, chacun à son titre, l'ouvert armé, la note s'il a une affaire, les documents
+ *  remis ; la page de l'entrée ouverte (`pressee`, son id, la première sans elle) : pour une affaire son nom, son compte
+ *  d'indices, le geste qui les marque lus, ses indices ; un objectif (`objectif`) ; une Ambition (`ambition`) ; la croix si
+ *  l'appelant a de quoi le fermer (`fermer`). */
 export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; fermer?: true } = {}): string {
   const tete = z['carnet.titre']?.[0];
   const entrees = z['carnet.affaires'] ?? [];
   const ouverte = entrees.find((a) => a.id === o.pressee) ?? entrees[0];
   if (!tete || !ouverte) return '';
   const affaires = entrees.filter((a) => a.id.startsWith('affaire/'));
-  const objectifs = entrees.filter((a) => /^(objectif|ambition)\//.test(a.id));
   const epingles = affaires.flatMap(indicesDe).filter((i) => boutonDe(i, 'epingle')?.presse).length;
+  const engagements = (prefixe: string, icone: string) => entrees.filter((a) => a.id.startsWith(prefixe))
+    .map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(icone), armee: a === ouverte, gauche: true }));
   const rail = [
-    affaires.length ? plaque(MOTS.epingles, '', { icone: d.icone('outil-de-carte/epingle'), prix: String(epingles) }) : '',
-    ...affaires.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone('interface/oeil'), armee: a === ouverte, prix: String(indicesDe(a).length) })),
-    objectifs.length ? `<div class="objectifs">${rubrique({ texte: MOTS.objectifs })}${objectifs.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(a.id.startsWith('ambition/') ? 'interface/etoile' : 'fichier/document'), armee: a === ouverte, gauche: true })).join('')}</div>` : '',
+    sousRubrique(MOTS.affaires, affaires.length ? [
+      plaque(MOTS.epingles, '', { icone: d.icone('outil-de-carte/epingle'), prix: String(epingles) }),
+      ...affaires.map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone('interface/oeil'), armee: a === ouverte, prix: String(indicesDe(a).length) })),
+    ] : []),
+    sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document')),
+    sousRubrique(MOTS.ambitions, engagements('ambition/', 'interface/etoile')),
   ].join('');
   const documents = (z['carnet.documents'] ?? []).map((doc) => plaque(esc(doc.nom), designe('entite', doc.id), { icone: d.icone('fichier/lettre') })).join('');
   const lire = boutonDe(ouverte, 'lecture');
   const indices = indicesDe(ouverte);
+  const page = ouverte.id.startsWith('objectif/') ? objectif(ouverte)
+    : ouverte.id.startsWith('ambition/') ? ambition(ouverte, d)
+      : `<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`;
   const cadres = [
     cartoucheAuTitre({ icone: d.icone(CARNET.titre.icone), nom: esc(tete.nom), sous: MOTS.sous, cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
     cadre(`${colonne({ corps: rail, note: affaires.length ? glose({ texte: MOTS.note }) : '', place: (p) => aLaPlace('colonne-gestion', p === 'corps' ? 'plein' : p, 'carnet') })}${auxPlaces('colonne-gestion', {
       documents: documents && `<div class="documents">${rubrique({ texte: MOTS.documents })}${documents}${glose({ texte: MOTS.relire })}</div>`,
     }, 'carnet')}`, { fond: 'bois', tete: ruban(CARNET.cadres[0].ruban), attrs: `id="rail" data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
-    cadre(objectifs.includes(ouverte)
-      ? `<div class="entree">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${filet()}<div class="puces">${dessinerLesElements(ouverte.elements.filter((e) => e.type === 'puce'), d)}</div>${ouverte.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('etape/')).map((e) => {
-        const franchie = e.elements.find((p): p is Puce => p.type === 'puce' && p.id === 'franchie');
-        return `<div class="etape" ${designe('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom) })}${etiquette({ texte: franchie ? esc(franchie.libelle) : MOTS.aFranchir, teinte: franchie ? 'or' : '' })}</div>`;
-      }).join('')}</div>`
-      : `<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`,
-      { fond: 'parchemin', classe: 'page', attrs: `id="affaire" data-piece="affaire" ${place(CADRES.affaire)}` }),
+    cadre(page, { fond: 'parchemin', classe: 'page', attrs: `id="affaire" data-piece="affaire" ${place(CADRES.affaire)}` }),
     o.fermer ? croix(d.icone('interface/fermer'), 'data-piece="fermer" data-a="fermer-panneau"') : '',
   ].join('');
   return ecran({ nom: tete.nom, cadres });

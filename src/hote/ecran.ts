@@ -1923,8 +1923,9 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 }
 
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
- * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`,
- * son poseur, son échéance au jour impérial, son montant et son état) et chaque Ambition (`ambition/<id>`, son porteur,
+ * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`
+ * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
+ * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>`, son porteur,
  * ses étapes `etape/<id>`, franchies dites) du groupe ; le carnet a un titre dès qu'il a l'un ou l'autre.
  * MyEdO/game#4411 ; MyEdO/game#7024 */
 function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
@@ -1935,10 +1936,13 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
     ? {
       type: 'entite', id: `objectif/${o.objectif.id}`, nom: o.objectif.nom, ton: 'neutre',
       elements: [
+        ligne('recit', o.texte),
         ...(o.poseur ? [puce('poseur', t('carnet.poseur'), o.poseur.nom)] : []),
-        ...(o.echeance === undefined ? [] : [puce('echeance', t('carnet.echeance'), formatJourImperial(o.echeance * MINUTES_PER_DAY, catalogueDu(etat)))]),
         ...(o.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(o.montantAuSolde)))]),
+        ...(o.echeance === undefined ? [] : [puce('echeance', t('carnet.echeance'), formatJourImperial(o.echeance * MINUTES_PER_DAY, catalogueDu(etat)))]),
+        ...(o.restant === undefined ? [] : [puce('restant', t('carnet.restant'), t('op.frag.jours', { n: o.restant, s: pluriel(o.restant) }))]),
         puce('etat', t(`carnet.etat.${o.etat}`), null),
+        ...(o.lieu ? [puce('lieu', t('carnet.lieu'), o.lieu.nom)] : []),
       ],
     }
     : {

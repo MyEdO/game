@@ -23,7 +23,7 @@
     "etapes": [
      {
       "id": "une-carte-en-main",
-      "desc": "Un des leurs porte une carte.",
+      "desc": "Un membre de la compagnie porte une carte de Huatl.",
       "quand": {
        "kind": "hasItem",
        "objet": {
@@ -1482,6 +1482,7 @@
          "effet": {
           "type": "setObjective",
           "id": "garde-du-stockade",
+          "titre": "Tenir le Stockade",
           "desc": "Tenir le Stockade sept jours aux côtés de la Dodvakt, qui renforce sa garde depuis qu’un pillage de la cité-temple de Pahuax est connu : la Dodvakt paie 2 couronnes d’or.",
           "afterDays": 24,
           "quand": {
@@ -1604,6 +1605,7 @@
          "effet": {
           "type": "setObjective",
           "id": "chasse-au-butin",
+          "titre": "Le butin de Pahuax",
           "desc": "Détenir un objet pris à la cité-temple de Pahuax, repris à d’autres ou pillé soi-même : la Bande du sterk paie 5 couronnes d’or.",
           "afterDays": 64,
           "quand": {

@@ -543,6 +543,7 @@
             "effet": {
              "type": "setObjective",
              "id": "ls-mission",
+             "titre": "Livrer le fret à Erengrad",
              "desc": "Livrer le fret de Dame Kramer à Erengrad avant les glaces."
             }
            },
@@ -1912,6 +1913,7 @@
         "effet": {
          "type": "setObjective",
          "id": "ls-mission",
+         "titre": "Rallier Erengrad avec le fret",
          "desc": "Rallier Erengrad avec le fret — la Dent de Manann écartée."
         }
        },
@@ -2207,6 +2209,7 @@
            "effet": {
             "type": "setObjective",
             "id": "ls-mission",
+            "titre": "Ramener le Grimm à Salzenmund",
             "desc": "Ramener le Grimm et sa cargaison à Salzenmund."
            }
           },
@@ -2436,6 +2439,7 @@
         "effet": {
          "type": "setObjective",
          "id": "ls-mission",
+         "titre": "Vendre la laine kislevite",
          "desc": "Vendre la laine kislevite et découvrir qui en veut à la cargaison."
         }
        }

@@ -158,7 +158,7 @@ it.each(['peur', 'terreur'] as const)('le filtre d’ouverture et la rangée de 
 
 it('le solde de l’objectif lit la classe du groupe et archive le même objectif', () => {
   expect(sousCatalogue((banc) => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'passage', desc: 'Ouvrir le passage', quand: classe }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'passage', titre: 'Ouvrir le passage', desc: 'Ouvrir le passage', quand: classe }]);
     relireLesConditionsDEtat(banc.getState, banc.setState);
     const s = banc.getState();
     return [s.objectives.map((o) => o.id), s.objectifsSoldes.map((o) => o.id)];
