@@ -9,8 +9,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
-import { jetSansEffet } from './interlude.testkit';
+import { avanceEtapeCascade, jetSansEffet } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';

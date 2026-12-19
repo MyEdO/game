@@ -7,14 +7,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes, jetSansEffet } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { blocageDeRevenus, devisDeDepot, revenusDeLaPeriode } from './verdictsDInterlude';
 import type { BankDeposit } from './interludeFlow';
-import { clore, jetSansEffet, pratiquer } from './interlude.testkit';
+import { clore, pratiquer } from './interlude.testkit';
 import { fortuneMax } from '../engine/talentEffects';
 import { runCascadeImmediate } from './cascade';
 import type { CascadeStep } from './pendings';
