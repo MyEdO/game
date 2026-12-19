@@ -9,7 +9,7 @@ import { z } from 'zod';
 import '../../src/lib/zodEnFrancais.ts';
 
 /** Ce que `lire` sait rendre, une lecture par valeur de `quoi`. */
-export const LECTURES = ['vue', 'choix', 'offres', 'carte', 'cases', 'fiche', 'journal', 'verbes'] as const;
+export const LECTURES = ['vue', 'choix', 'offres', 'carte', 'cases', 'fiche', 'journal', 'carnet', 'verbes'] as const;
 export type Lecture = (typeof LECTURES)[number];
 
 /** Les gestes d'un appel de `jouer`, au plus. */
@@ -89,6 +89,7 @@ export function outils({ scenarios, cadences, coeurs }: Enumerations) {
         'carte (les combattants, l’actif d’abord ; hors combat, les trajets depuis le lieu du groupe avec leurs modes, durées, gestes ou refus et les cadences offertes ; les héros du groupe et leur id, puis les entités de la scène) ;',
         'cases (les cases atteignables au tour de l’actif, avec leur coût) ;',
         'fiche (la fiche du combattant `id`) ; journal (ses dernières lignes ; `depuis` k ; `ligne` m pour une entrée longue) ;',
+        'carnet (les affaires et leurs indices, les rumeurs entendues, les objectifs du groupe avec leur poseur, leur échéance, leur montant et leur état, les Ambitions et leurs étapes franchies ou à faire) ;',
         'verbes (la signature du verbe `id`, ou les verbes dont le nom contient `id` ; sans partie).',
         'Toute liste se lit par pages, `depuis` k ; une sortie dit l’appel qui donne la suite.',
         'Exemples : {"quoi":"vue"} ; {"quoi":"offres","id":"<id d’offre>"} ; {"quoi":"verbes","id":"Roll"}.',

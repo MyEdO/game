@@ -3459,14 +3459,14 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
 }
 
 /** Le héros `id` désigné au journal (`{ id, nom }`), son id pour nom s'il n'a plus de place. MyEdO/game#7019 */
-const designeLeHerosPorteur = (s: Jeu, id: string): Designe => {
+const designeLeHerosPorteur = (s: Pick<Jeu, 'party' | 'compagnies'>, id: string): Designe => {
   const heros = placeDuHeros(s, id)?.heros;
   return { id, nom: heros ? nomDe(heros) : id };
 };
 
-/** Le porteur `p` d'un objectif désigné au journal : sa compagnie (`designeLaCompagnie`), ou son héros
- *  (`designeLeHerosPorteur`). MyEdO/game#7019 ; MyEdO/game#7020 */
-const designeLePorteur = (s: Jeu, p: PorteurDObjectif): Designe =>
+/** Le porteur `p` d'un objectif désigné au journal et au carnet (`carnetEnVue`) : sa compagnie (`designeLaCompagnie`),
+ *  ou son héros (`designeLeHerosPorteur`). MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7231 */
+export const designeLePorteur = (s: Pick<Jeu, 'party' | 'compagnies'>, p: PorteurDObjectif): Designe =>
   ('compagnie' in p ? designeLaCompagnie(s, p.compagnie) : designeLeHerosPorteur(s, p.heros));
 
 /** Relit chaque objectif de la pile au contexte de son porteur, dans l'ordre : son `quand` vrai, il est atteint, à tenue

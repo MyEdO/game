@@ -4,10 +4,13 @@ import { documentDuNarratif } from './monde/resolveursDuNarratif';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
-import { jouerLesClotures, refuserUnSecondGeste } from './combatEffects';
+import { designeLePorteur, jouerLesClotures, refuserUnSecondGeste } from './combatEffects';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
-import type { Jeu } from './etat';
+import { objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
+import { ambitionsDuPorteur } from './partyFlow';
+import { designeLaCompagnie, membresDeLaCompagnieDuGroupe } from './compagnies';
+import { dayIndex } from '../engine/clock';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -111,19 +114,43 @@ export function documentEnVue(s: Jeu): DocumentEnVue | null {
 }
 
 /**
- * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`) et les rumeurs commerciales que la compagnie du groupe a
- * entendues (`TradeRumour.porteur`), chacune son Lieu et ses biens désignés, son texte et le jour où elle l'a entendue.
- * MSRC 13 l.180 ; MyEdO/game#7023
+ * Carnet d'enquête (#4411) : ses affaires (`affairesDuCarnet`), les rumeurs commerciales que la compagnie du groupe a
+ * entendues (`TradeRumour.porteur`), chacune son Lieu et ses biens désignés, son texte et le jour où elle l'a entendue, et
+ * les objectifs que porte le groupe. Un objectif de la partie hors étape d'Ambition (contrat pris au tableau, que son
+ * poseur distingue, ou objectif de scène), à la pile (`en-cours`) ou à l'archive (`rempli`, `echoue` sous `issue`), désigné
+ * comme au journal, son poseur désigné, son échéance au jour et son montant au solde. Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
+ * désigné (`designeLePorteur`), chaque étape franchie hors de la pile, toutes posées d'un coup (`poserAmbition`).
+ * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231
  */
-export function carnetEnVue(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net' | 'tradeRumours' | 'compagnieDuGroupe' | 'worldMap'> & Partial<CatalogueDeLaPartie>) {
+export function carnetEnVue(s: Pick<Jeu, 'campaignNarratif' | 'clues' | 'net' | 'tradeRumours' | 'compagnieDuGroupe' | 'worldMap' | 'objectives' | 'objectifsSoldes' | 'party' | 'compagnies'> & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
+  const etapes = new Set((s.campaignNarratif?.ambitions ?? []).flatMap((a) => a.etapes.map((e) => e.id)));
+  const objectif = (o: Objective & { issue?: 'echoue' }, etat: 'en-cours' | 'rempli' | 'echoue') => ({
+    nature: 'objectif' as const,
+    objectif: { id: o.id, nom: o.text } satisfies Designe,
+    ...(o.poseur === undefined ? {} : { poseur: designeLaCompagnie(s, o.poseur) }),
+    ...(o.deadline === undefined ? {} : { echeance: dayIndex(o.deadline) }),
+    ...(o.montantAuSolde === undefined ? {} : { montantAuSolde: o.montantAuSolde }),
+    etat,
+  });
+  const objectifs = [
+    ...objectifsDeLaPartie(s.objectives).filter((o) => !etapes.has(o.id)).map((o) => objectif(o, 'en-cours')),
+    ...objectifsDeLaPartie(s.objectifsSoldes).filter((o) => !etapes.has(o.id)).map((o) => objectif(o, o.issue === 'echoue' ? 'echoue' : 'rempli')),
+  ];
+  const porteurs: (PorteurDObjectif | undefined)[] = [undefined, ...membresDeLaCompagnieDuGroupe(s).map((h) => ({ heros: h.id }))];
+  const ambitions = porteurs.flatMap((porteur) => ambitionsDuPorteur(s, porteur).map(({ ambition, enPile }) => ({
+    nature: 'ambition' as const,
+    ambition: { id: ambition.id, nom: ambition.desc ?? ambition.id } satisfies Designe,
+    ...(porteur ? { porteur: designeLePorteur(s, porteur) } : {}),
+    etapes: ambition.etapes.map((e) => ({ etape: { id: e.id, nom: e.desc ?? e.id } satisfies Designe, franchie: !enPile.includes(e) })),
+  })));
   const rumeurs = s.tradeRumours.filter((r) => r.porteur === s.compagnieDuGroupe).map((r) => ({
     lieu: { id: r.placeId, nom: (s.worldMap && placeById(s.worldMap, r.placeId)?.label) ?? r.placeId } satisfies Designe,
     biens: r.biens.map((id): Designe => ({ id, nom: findCargoById(id, cat)?.label ?? id })),
     texte: r.text,
     jour: r.heardDay,
   }));
-  return { affaires: affairesDuCarnet(s), rumeurs };
+  return { affaires: affairesDuCarnet(s), rumeurs, objectifs: [...objectifs, ...ambitions] };
 }
 
 /**
