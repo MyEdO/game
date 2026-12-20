@@ -136,25 +136,13 @@ export function longueurHorsDeLaMer(a: Point, b: Point, mer: Pick<MerDuDecor, 'c
   }, 0);
 }
 
-/** La portée, en unités du cadre, de la jambe d'un bout (`jambe`) : le rayon de son symbole (`RAYON_DU_LIEU`), où il
- *  touche la mer, plus la diagonale d'une cellule de la grille (`PAS_DE_LA_MER`). MyEdO/game#7300 */
-const PORTEE_DE_LA_JAMBE = RAYON_DU_LIEU + Math.SQRT2 * PAS_DE_LA_MER;
-
-/** La jambe du bout `p` dans la mer `mer` : les clés des cellules à sa portée (`PORTEE_DE_LA_JAMBE`) que le segment
- *  depuis `p` joint sans sortir de la mer hors du rayon de `p` (`longueurHorsDeLaMer`). Mémoïsée par bout dans
- *  `mer.jambes`. MyEdO/game#7300 */
+/** La jambe du bout `p` dans la mer `mer` : les clés des cellules que le segment depuis `p` joint sans sortir de la mer
+ *  hors du rayon de `p` (`longueurHorsDeLaMer`). Mémoïsée par bout dans `mer.jambes`. */
 function jambe(mer: MerDuDecor, p: Point): string[] {
   const cle = `${p.x},${p.y}`;
   const deja = mer.jambes.get(cle);
   if (deja) return deja;
-  const jointes: string[] = [];
-  const rang = (v: number) => v / PAS_DE_LA_MER;
-  for (let i = Math.ceil(rang(p.x - PORTEE_DE_LA_JAMBE)); i <= rang(p.x + PORTEE_DE_LA_JAMBE); i++) {
-    for (let j = Math.ceil(rang(p.y - PORTEE_DE_LA_JAMBE)); j <= rang(p.y + PORTEE_DE_LA_JAMBE); j++) {
-      const c = mer.cellules.get(`${i},${j}`);
-      if (c && Math.hypot(c.x - p.x, c.y - p.y) <= PORTEE_DE_LA_JAMBE && longueurHorsDeLaMer(p, c, mer, [p]) === 0) jointes.push(`${i},${j}`);
-    }
-  }
+  const jointes = [...mer.cellules].filter(([, c]) => longueurHorsDeLaMer(p, c, mer, [p]) === 0).map(([k]) => k);
   mer.jambes.set(cle, jointes);
   return jointes;
 }
