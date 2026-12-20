@@ -526,7 +526,7 @@
               },
               {
                "roleId": "mousse",
-               "count": 8
+               "count": 25
               }
              ]
             }
@@ -551,7 +551,7 @@
             "kind": "effet",
             "effet": {
              "type": "journal",
-             "desc": "Le Grimm est à vous. 43 âmes à bord sur 50 — un sous-effectif visible dès le départ, et une avance qui ne couvre pas le carénage."
+             "desc": "Le Grimm est à vous. Trente marins pour cinquante places, de quoi tenir la voilure et pas un bras de plus, et une avance qui ne couvre pas le carénage."
             }
            }
           ]

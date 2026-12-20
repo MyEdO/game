@@ -225,13 +225,13 @@ export function resolveCrewTest(
   return { contributions, baseTotal, moraleDR, total, lines };
 }
 
-/** Pénalité de MANQUE DE BRAS d'un grand vaisseau (MDG 14 l.55). */
+/** Pénalité de MANQUE DE BRAS d'un navire (MDG 14 l.55). */
 export interface UndercrewPenalty {
-  /** Nombre de tranches de 10 % d'équipage manquantes. */
+  /** Tranches de 10 % d'équipage manquantes d'un grand navire ; 1 pour un petit équipage à qui il manque un bras. */
   tranches: number;
-  /** −2 DR par tranche, appliqué au total du Test d'équipage. */
+  /** `UNDERCREW_DR` par tranche, appliqué au total du Test d'équipage. */
   dr: number;
-  /** Vrai dès la 1re tranche : « ne peuvent jamais être meilleurs qu'un Succès Minime » (DR total plafonné à 0). */
+  /** Vrai dès la 1re tranche : plafond au Succès Minime (`capToSuccesMinime`). */
   capSuccesMinime: boolean;
 }
 
@@ -252,16 +252,12 @@ export function crewTestSuccess(total: number, cat: Catalogue = catalogueDuProce
   return total >= (regle('equipage-zero-dr-succes', cat) ? 0 : 1);
 }
 
-/**
- * Manque de bras GLOBAL d'un grand vaisseau (MDG 14 l.55) : « le modificateur ne s'applique que pour chaque
- * tranche de 10 % de l'équipage manquante » → −2 DR par tranche de 10 % manquant (`nominal` = équipage nominal du
- * type ; `present` = membres encore en état). Dès qu'au moins une tranche manque, le Test « ne peut jamais être
- * meilleur qu'un Succès Minime » (plafond du DR total, cf. `capToSuccesMinime`). Aucune pénalité si l'effectif est
- * complet ou si moins de 10 % manque. PUR. */
-export function undercrewPenalty(nominal: number, present: number): UndercrewPenalty {
-  if (nominal <= 0 || present >= nominal) return { tranches: 0, dr: 0, capSuccesMinime: false };
-  const tranches = Math.floor(((nominal - present) * 10) / nominal); // tranches de 10 % manquantes (arith. entière, <10 % → 0)
-  return tranches >= 1 ? { tranches, dr: -2 * tranches, capSuccesMinime: true } : { tranches: 0, dr: 0, capSuccesMinime: false };
+/** Manque de bras d'un navire dont `present` gens tiennent un minimum requis de `minimum` : une tranche dès le premier
+ *  bras manquant d'un petit équipage, une par tranche de 10 % manquante d'un `grandNavire`. MDG 14 l.55 ; PUR. */
+export function undercrewPenalty(minimum: number, present: number, grandNavire: boolean): UndercrewPenalty {
+  const manquants = Math.max(0, minimum - present);
+  const tranches = !manquants ? 0 : grandNavire ? Math.floor((manquants * 10) / minimum) : 1;
+  return tranches ? { tranches, dr: UNDERCREW_DR * tranches, capSuccesMinime: true } : { tranches: 0, dr: 0, capSuccesMinime: false };
 }
 
 /** Un poste d'équipage SALARIÉ embauché (barème `crew-roles.json`) — `count` PNJ payés à ce rôle. #216 */

@@ -40,7 +40,7 @@ import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
 import type { PairedSense } from '../engine/ops';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { estNavire, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
+import { SHIP_SIZE_ORDER, estNavire, hullShipSize, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { postesRecrutables, type CarrierStateSlice } from './carriers';
 import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
@@ -321,13 +321,27 @@ export function contracterABord(
   return contraction;
 }
 
-/** Manque de bras d'un navire : `undercrewPenalty` de sa Caractéristique Équipage, moins ses `crewIds` hors d'état
- *  (`exposedCrew`). MDG 14 l.39, l.55 */
-export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
-  const nominal = profilNavalDe(ship, get().catalogue)?.crew ?? 0;
+/** Le minimum requis (É) de la propulsion du jour du navire `ship` et ses présents : le navire de campagne compte ses
+ *  héros aptes et ses inscrits, une autre coque sa Caractéristique Équipage moins ses `crewIds` hors d'état
+ *  (`exposedCrew`, #2853 lecture 4). MDG 12 l.41 ; MDG 13 l.77 ; MDG 14 l.39, l.55 */
+function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
+  const { vessel, party, travelPlan, catalogue } = get();
+  const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
+  const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
+  const propulsion = propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, campagne && travelPlan?.sea?.modeToday, catalogue);
+  const minimum = propulsion?.crew ?? 0;
+  if (campagne) return { minimum, presents: equipageApte(party).length + nombreDInscrits(campagne) };
+  const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
-  const deadNamed = named.length - exposedCrew(named).length;
-  return undercrewPenalty(nominal, Math.max(0, nominal - deadNamed));
+  return { minimum, presents: Math.max(0, nominal - (named.length - exposedCrew(named).length)) };
+}
+
+/** Manque de bras du navire `ship` (`effectifDuNavire`), petit équipage ou grand navire par sa Taille (#2853 lecture 1).
+ *  MDG 12 l.303 ; MDG 14 l.55 */
+export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
+  const { minimum, presents } = effectifDuNavire(get, ship, combatants);
+  const taille = hullShipSize(ship, get().catalogue);
+  return undercrewPenalty(minimum, presents, taille !== undefined && SHIP_SIZE_ORDER[taille] > SHIP_SIZE_ORDER.moyenne);
 }
 
 /** MDG 14 l.45-47 : « de -1 à -5 DR sur le Test d'équipage ». PUR. */
@@ -552,12 +566,12 @@ type MoraleRoll = { id: string; label: string; rolled: number };
  * paie + le procès-verbal ; le DÉBIT de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via
  * `payerLesGages`. La solde = `payChoiceCostBrass(barème, decision)` (le barème `wageMul` de chaque choix, en donnée) ;
  * un choix GRATUIT (`wageMul: 0`, ou un groupe insolvable qui s'y replie) cumule la solde due dans `wagesOwed`. Le facteur
- * de paie, sous `maladie` (`maladieFaitRage`, calculé par l'appelant) les facteurs `maladieFaitRage` de la donnée, et les
+ * de paie, les facteurs de la `situation` de la semaine (`facteursDeSituation`, calculés par l'appelant) et les
  * facteurs `ponctuels` du navire ne sont injectés que pour le recalcul de CETTE semaine, jamais persistés dans
  * `morale.factors` (édités par l'auteur) ; les `ponctuels` joués se vident. MDG 14 l.143, l.172, l.208 ; #216/#229/#4058.
  * RNG injecté.
  */
-export function resolveVesselWeek(vessel: CampaignVessel, coque: Pick<Combatant, 'id' | 'kind' | 'label'>, porteurs: readonly Combatant[], decision: string | null, week: number, maladie: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
+export function resolveVesselWeek(vessel: CampaignVessel, coque: Pick<Combatant, 'id' | 'kind' | 'label'>, porteurs: readonly Combatant[], decision: string | null, week: number, situation: readonly string[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
   const wageBrass = weeklyCrewWageBrass(vessel.crew, cat);
   let paidFactor: string | null = null;
   let paie: VesselWeekOutcome['paie'] = null;
@@ -585,7 +599,7 @@ export function resolveVesselWeek(vessel: CampaignVessel, coque: Pick<Combatant,
     }
   }
   const { ponctuels = [], ...morale } = vessel.morale;
-  const injectes = [...(paidFactor ? [paidFactor] : []), ...(maladie ? facteursDeMaladieFaitRage(cat) : []), ...ponctuels];
+  const injectes = [...(paidFactor ? [paidFactor] : []), ...situation, ...ponctuels];
   const factorsThisWeek = [...vessel.morale.factors, ...injectes.filter((f) => !vessel.morale.factors.includes(f))];
   const before = vessel.morale.score;
   const r = recalcMorale(before, factorsThisWeek, rng, cat);
@@ -648,17 +662,32 @@ export function semainesDuConseil(s: Jeu & Partial<CatalogueDeLaPartie>): number
   return p && s.vessel ? semainesCompletes(p.today, catalogueDu(s)) - s.vessel.morale.lastMoraleWeek : 0;
 }
 
+/** Facteur de Moral du navire qui manque de bras. MDG 14 l.160 */
+const MANQUE_DE_BRAS_FACTOR = 'manque-de-bras';
+
+/** Les facteurs de Moral de la situation du navire de campagne de coque `coque` : ceux `maladieFaitRage` quand une
+ *  maladie y fait rage (`maladieFaitRage`), et le Manque de bras quand ses présents n'atteignent pas son minimum requis
+ *  (`effectifDuNavire`). MDG 14 l.55, l.160, l.172 */
+function facteursDeSituation(get: Get, set: SetFn, coque: Combatant): string[] {
+  const { party, catalogue } = get();
+  const { minimum, presents } = effectifDuNavire(get, coque, []);
+  return [
+    ...(maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue) ? facteursDeMaladieFaitRage(catalogue) : []),
+    ...(presents < minimum ? [MANQUE_DE_BRAS_FACTOR] : []),
+  ];
+}
+
 /** Règle chaque semaine franchie, de `lastMoraleWeek + 1` à `week` (MDG 14 l.143, l.293-302) : une solde et un
  *  recalcul du Moral par semaine, sous la même `decision`. Débite le groupe semaine après semaine (la solvabilité de
  *  chaque semaine lit la bourse restante). Renvoie le procès-verbal cumulé du bloc. */
 function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: number, rng: RNG): Pick<VesselWeekOutcome, 'delta' | 'before' | 'after' | 'lines'> {
-  const { vessel: navire, party, catalogue } = get();
+  const { vessel: navire, catalogue } = get();
   let vessel = garanti(navire, week, 'navire de campagne');
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
-  const maladie = maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue);
+  const situation = facteursDeSituation(get, set, coque);
   const bloc = { delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
-    const out = resolveVesselWeek(vessel, coque, porteursDeLaCotisation(get()), decision, w, maladie, rng, catalogue);
+    const out = resolveVesselWeek(vessel, coque, porteursDeLaCotisation(get()), decision, w, situation, rng, catalogue);
     if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
     vessel = out.vessel;
     set({ vessel });
