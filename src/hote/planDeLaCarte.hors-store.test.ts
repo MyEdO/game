@@ -8,11 +8,15 @@ import {
   emptyNarratif,
   mondeEnVue,
   ouvrirLEdition,
+  planDuCadre,
+  tailleEcrite,
   type LieuDuPlan,
+  type PlanDeLaCarte,
   type WorldMap,
 } from '../noyau/index';
 import { emptyScene } from '../noyau/monde/scene';
-import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { carteEcrite } from '../noyau/worldMap';
 import { planDeLEdition } from './editeur';
 
 /** Une carte dont chaque lieu tient son symbole d'une source : sa Taille (un village, une ville), le sien (une capitale,
@@ -69,5 +73,56 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
     const { jeu, edition, catalogue } = plans();
     expect(jeu.decor.poses.length).toBeGreaterThan(1);
     expect([jeu.decor, edition.decor]).toEqual([decorDuPlan(CARTE, catalogue), decorDuPlan(CARTE, catalogue)]);
+  });
+});
+
+/** Une carte à une ville à plan, Altdorf, et un bourg hors d'elle : le palais et les docks d'Altdorf reliés par une rue,
+ *  une colline à son décor ; une route du bourg aux docks. */
+const CARTE_A_VILLE = carteEcrite({
+  id: 'carte', label: 'Carte',
+  regions: [
+    { id: 'reikland', label: 'Reikland' },
+    { id: 'altdorf', label: 'Altdorf', parent: { id: 'reikland' }, plan: { pos: { x: 30, y: 40 }, decor: { poses: [{ id: 'colline', motif: 'relief/colline', pos: { x: 60, y: 30 } }], zones: [], traces: [] } } },
+  ],
+  places: [
+    { id: 'bourg', label: 'Le Bourg', pos: { x: 10, y: 10 }, scene: { id: 'bourg' }, region: { id: 'reikland' } },
+    { id: 'palais', label: 'Le Palais', pos: { x: 20, y: 20 }, scene: { id: 'palais' }, region: { id: 'altdorf' } },
+    { id: 'docks', label: 'Les Docks', pos: { x: 80, y: 80 }, scene: { id: 'docks' }, region: { id: 'altdorf' } },
+  ],
+  routes: [
+    { id: 'rue', a: { id: 'palais' }, b: { id: 'docks' }, km: 1, modes: ['pied'] },
+    { id: 'bourg-docks', a: { id: 'bourg' }, b: { id: 'docks' }, km: 20, modes: ['pied'] },
+  ],
+  decor: { poses: [{ id: 'chene', motif: 'vegetation/feuillu', pos: { x: 50, y: 50 } }], zones: [], traces: [] },
+});
+
+/** Les lieux, les routes et le décor d'un plan. */
+const projection = (plan: PlanDeLaCarte) => ({ lieux: entrees(plan.lieux), routes: plan.routes.map((r) => [r.route, r.de, r.vers]), decor: plan.decor });
+
+describe('un cadre de la carte (`planDuCadre`) : la partie et l’éditeur le projettent une fois (MyEdO/game#4277)', () => {
+  function plans() {
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: CARTE_A_VILLE });
+    const monde = mondeEnVue(banc.getState())!;
+    banc.getState().changerDeCadre(regionDeTest('altdorf'));
+    const ville = mondeEnVue(banc.getState())!;
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const auCadreDeLaVille = planDuCadre(CARTE_A_VILLE, regionDeTest('altdorf'), CARTE_A_VILLE, tailleEcrite, session.catalogue);
+    return { monde, ville, edition: planDeLEdition(session), villeALEdition: { lieux: auCadreDeLaVille.noeuds.map((n) => n.l), routes: auCadreDeLaVille.routes, decor: auCadreDeLaVille.decor } };
+  }
+
+  it('au cadre du monde, la ville en un symbole d’où part sa route, sa rue retirée : les mêmes lieux, routes et décor', () => {
+    const { monde, edition } = plans();
+    expect(projection(edition)).toEqual(projection(monde));
+    expect(projection(monde).routes).toEqual([['bourg-docks', 'bourg', 'altdorf']]);
+    expect(projection(monde).lieux.map((l) => l.id)).toEqual(['bourg', 'altdorf']);
+  });
+
+  it('au cadre de la ville, ses lieux, sa rue, le bout dehors posé au bord et son décor : les mêmes', () => {
+    const { ville, villeALEdition } = plans();
+    expect(projection({ ...villeALEdition, symbole: 0 })).toEqual(projection(ville));
+    expect(projection(ville).routes).toEqual([['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks']]);
+    expect(projection(ville).lieux.map(({ id, y }) => [id, y])).toEqual([['palais', 0.2], ['docks', 0.8], ['bourg', 0]]);
+    expect(ville.decor.poses.length).toBeGreaterThan(0);
   });
 });

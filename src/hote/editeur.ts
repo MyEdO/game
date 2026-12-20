@@ -174,11 +174,10 @@ import {
   OUTILS_DU_PLAN_DU_LIEU,
   UNITES_DU_PLAN_DE_CARTE,
   LARGEUR_DU_SYMBOLE,
-  lieuDuPlan,
+  planDuCadre,
   tailleEcrite,
   DECOR_DU_PLAN_VIDE,
   EMPRISE_ENTIERE,
-  decorDuPlan,
   surligneDeLaRegion,
   surligneDuDecor,
   type DecorDeCarte,
@@ -202,6 +201,7 @@ import {
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
+import { garanti } from '../lib/garanti';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { attenteDuChoix, bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
@@ -2414,24 +2414,26 @@ function surligneDeLaSession(s: SessionDEdition): string | null {
 /** Le brouillon de la route tirée sur le plan de la carte : l'id de son bout et de son trait. */
 const BROUILLON_DE_ROUTE = 'brouillon/route';
 
-/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : chaque lieu (`lieuDuPlan`), le
- *  sélectionné « ici », chaque route, la sélectionnée « depuis ici », la route tirée en cours, de son lieu de départ à
- *  son bout, et le décor (`decorDuPlan`). */
+/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : sa projection au cadre du monde
+ *  (`planDuCadre`) sur tous ses lieux et toutes ses routes, chaque lieu à sa Taille écrite (`tailleEcrite`), le lieu
+ *  sélectionné « ici », la route sélectionnée « depuis ici », et la route tirée en cours, du nœud de son lieu de départ à
+ *  son bout. */
 export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const carte = projetEdite(s).worldMap!;
   const route = s.geste?.sorte === 'liaison' ? s.geste : null;
   const choisi = (type: 'place' | 'route', id: string) => s.sel?.type === type && s.sel.id === id;
+  const { noeuds, routes, auPlan, decor } = planDuCadre(carte, null, carte, tailleEcrite, s.catalogue);
   return {
     lieux: [
-      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id), tailleEcrite(p))),
+      ...noeuds.map(({ l }) => ({ ...l, ici: choisi('place', l.id) })),
       ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false }] : []),
     ],
     routes: [
-      ...carte.routes.map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: choisi('route', r.id) })),
-      ...(route ? [{ route: BROUILLON_DE_ROUTE, de: route.depuis, vers: BROUILLON_DE_ROUTE, depuisIci: true }] : []),
+      ...routes.map((r) => ({ ...r, depuisIci: choisi('route', r.route) })),
+      ...(route ? [{ route: BROUILLON_DE_ROUTE, de: garanti(auPlan(route.depuis), route.depuis, 'départ de la route tirée'), vers: BROUILLON_DE_ROUTE, depuisIci: true }] : []),
     ],
     symbole: LARGEUR_DU_SYMBOLE,
-    decor: decorDuPlan(carte, s.catalogue),
+    decor,
   };
 }
 

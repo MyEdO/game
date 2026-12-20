@@ -711,6 +711,7 @@ export {
   lieuDuPlan,
   mondeEnVue,
   montreAuNiveau,
+  planDuCadre,
   ECHELLE_DU_LIEU_SANS_NOM,
   tenueDuLieu,
   trajetsDepuis,
