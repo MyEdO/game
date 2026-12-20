@@ -49,7 +49,10 @@ function pilote(o: PartieDeLHote) {
       const z = zones(o);
       const gestes = [...z['fenetre.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements)]
         .filter((e): e is Bouton => e.type === 'bouton' && 'type' in e.jeu && !e.refus);
-      const b = gestes.find((x) => x.focus) ?? gestes[0];
+      const reglages = z['fenetre.reglages'].flatMap((e) => (e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'bouton' ? [e] : []))
+        .filter((e) => 'type' in e.jeu && !e.refus);
+      const defaut = JSON.stringify(choisirSansJoueur(fenetreDuJeu(s)!, s));
+      const b = gestes.find((x) => x.focus) ?? gestes[0] ?? reglages.find((x) => x.focus) ?? reglages.find((x) => JSON.stringify(x.jeu) === defaut);
       if (!b) throw Error('Aucun geste pour ' + fenetreDuJeu(s)?.cle);
       agir(b.jeu);
     }
