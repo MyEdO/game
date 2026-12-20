@@ -285,14 +285,13 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
     expect(p.niveaux.flatMap((_, n) => nomsSurLesRoutes(p, n))).toEqual([]);
   });
 
-  it('un lieu d’où partent des routes dans toutes les directions est nommé dès le premier niveau : ses propres routes ne l’arrêtent pas, celles des autres lieux si (#5708)', () => {
+  it('un lieu d’où partent des routes dans toutes les directions ne pose son nom sur aucune d’elles sous le niveau le plus fort, et se nomme au plus fort (#5708)', () => {
     const rayons = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
     const p = planDe([
       { nom: 'Carrefour', x: 50, y: 50, taille: 2 },
       ...rayons.map(([dx, dy], n) => ({ nom: `Bout ${n}`, x: 50 + 30 * dx, y: 50 + 30 * dy, taille: 1 })),
     ], rayons.map((_, n) => [0, n + 1] as const));
     expect(p.routes.length).toBe(rayons.length);
-    expect(p.lieux[0].apparition).toBe(0);
     expect(fautesDuPlan(p)).toEqual([]);
   });
 

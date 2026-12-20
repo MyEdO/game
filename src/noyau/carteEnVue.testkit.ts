@@ -5,7 +5,7 @@ import { boitesAuNiveau, coupe, coupeLeTrait, type Boite, type PlanMisEnPage } f
 const contient = (a: Boite, b: Boite) => a.x <= b.x && a.y <= b.y && b.x + b.l <= a.x + a.l && b.y + b.h <= a.y + a.h;
 
 /** Chaque faute du plan `p`, à chacun de ses niveaux : un texte hors du cadre à un niveau qui rapproche la carte, qui coupe un autre texte ou un symbole
- *  montré (celui de son lieu compris) ou, sous le niveau le plus fort, le trait d'une route d'un autre lieu (`nomsSurLesRoutes`), hors de l'emprise, un nom en cartouche hors de son ruban, ou un symbole hors de l'emprise ; un lieu sans nom au niveau le plus fort. Un lieu porte son étiquette et
+ *  montré (celui de son lieu compris) ou, sous le niveau le plus fort, le trait d'une route (`nomsSurLesRoutes`), hors de l'emprise, un nom en cartouche hors de son ruban, ou un symbole hors de l'emprise ; un lieu sans nom au niveau le plus fort. Un lieu porte son étiquette et
  *  son niveau d'apparition ensemble. */
 export function fautesDuPlan(p: PlanMisEnPage): string[] {
   const cadre = { x: 0, y: 0, l: p.cadre.w, h: p.cadre.h };
@@ -32,9 +32,8 @@ export function fautesDuPlan(p: PlanMisEnPage): string[] {
   ];
 }
 
-/** Chaque nom montré du plan `p` au niveau d'indice `n` qui coupe le trait d'une route qui ne part pas de son lieu
- *  (`coupeLeTrait`). MyEdO/game#5708 */
+/** Chaque nom montré du plan `p` au niveau d'indice `n` qui coupe le trait d'une route (`coupeLeTrait`). MyEdO/game#5708 */
 export function nomsSurLesRoutes(p: PlanMisEnPage, n: number): string[] {
   const { textes, traits } = boitesAuNiveau(p, n, 1);
-  return textes.flatMap((t) => p.routes.filter((r, j) => r.de !== t.id && r.vers !== t.id && t.boites.some((b) => coupeLeTrait(b, traits[j]))).map((r) => `z=${p.niveaux[n]} ${t.id} coupe la route ${r.route}`));
+  return textes.flatMap((t) => p.routes.filter((_, j) => t.boites.some((b) => coupeLeTrait(b, traits[j]))).map((r) => `z=${p.niveaux[n]} ${t.id} coupe la route ${r.route}`));
 }

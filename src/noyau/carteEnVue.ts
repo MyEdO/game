@@ -343,8 +343,8 @@ export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: bo
  *  sa marque et de ses armes (`boiteDeLaMarque`), puis sous et au-dessus calé à droite puis à gauche de son centre, puis en diagonale de ses coins, au plus petit des `niveaux` de zoom et
  *  au premier coin qui, à ce niveau et à chaque niveau plus fort, reste dans le cadre quand le niveau rapproche la carte
  *  (le premier montre l'emprise, qui s'étend à ce qu'elle montre), ne coupe ni un nom déjà posé à ce niveau, ni le
- *  symbole d'un lieu déjà nommé à ce niveau (`marques`), ni le trait d'une route tracée qui ne part pas du lieu (`traits`,
- *  `coupeLeTrait`, MyEdO/game#5708), ni au plus fort, où chaque lieu se nomme, aucun autre symbole,
+ *  symbole d'un lieu déjà nommé à ce niveau (`marques`), ni le trait d'une route tracée (`traits`, `coupeLeTrait`,
+ *  MyEdO/game#5708), ni au plus fort, où chaque lieu se nomme, aucun autre symbole,
  *  quand le symbole du lieu lui-même ne coupe ni ces noms ni ces symboles ; à chaque niveau, un coin qui ne coupe aucun
  *  autre symbole passe avant les autres. Sans un tel coin, au seul niveau le plus fort, le nom s'écarte de la marque
  *  d'une ligne de plus, puis passe sur une route plutôt que de manquer. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
@@ -393,12 +393,11 @@ function placerLesEtiquettes(lieux: readonly NoeudDuPlan[], groupe: string | und
         ]),
       ];
     };
-    const routesDAilleurs = traits.filter((t) => !(t.x1 === c.x && t.y1 === c.y) && !(t.x2 === c.x && t.y2 === c.y));
     const libre = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b)) && !marques[n].some((o) => coupe(o, b));
     const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
       const ici = aLEchelle(c, b, niveaux[n]);
       const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
-      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n) && (surLesRoutes || !routesDAilleurs.some((t) => coupeLeTrait(ici, t)));
+      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && libre(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
     };
     const dernier = niveaux.length - 1;
     const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < depuis ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
