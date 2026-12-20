@@ -1246,6 +1246,8 @@ export type RaisonSansObjet =
   | { op: 'embuscadeDeRoute' }
   /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.229 */
   | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
+  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.150-151, l.171-173 */
+  | { op: 'navireHostile' }
   /** Le repos ne rend aucune Blessure (`refusDeRecuperation`). LDB 16 l.74, l.105 ; LDB 18 l.338 */
   | { motif: 'sansRecuperation'; cause: MotifDeRefusDeRecuperation }
   /** La Blessure critique écartée : un véhicule routier n'en subit pas (EDOC 07 l.334), ou l'armure Impénétrable de la

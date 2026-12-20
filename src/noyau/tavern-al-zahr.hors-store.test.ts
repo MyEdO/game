@@ -8,6 +8,7 @@
  * le seul moyen d'exercer une PLAGE précise (2 = éliminé, 20 = rafle) sans dépendre d'une graine.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { entreeDeJalon } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -375,7 +376,7 @@ describe('Al-zahr — la partie au store', () => {
     expect(toBrass(bourseOf(get().party[0])), 'la mise du solvable n’est pas partie en fumée').toBe(avant);
     expect(get().tavernGames!.result!.netBrass).toBe(0);
     expect(journal.some((l) => l.includes(`${b.label} n’a pas de quoi miser`)), 'le journal nomme le fauché').toBe(true);
-    expect(journal.some((l) => l.includes('la partie s’arrête'))).toBe(true);
+    expect(get().journal).toContainEqual(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
   });
 
   it('D1 — manche impossible à ouvrir : une ligne par fauché, une d’arrêt, une de dénouement, écrites UNE fois', async () => {
@@ -397,7 +398,7 @@ describe('Al-zahr — la partie au store', () => {
       banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
       seedBattleRng(graine);
       const { attendu, res, avant, apres, journal } = await partieComptee([], { joueurs: 6 });
-      expect(journal.some((l) => l.includes('sur sa borne')), `graine ${graine} : partie coupée par l’anti-boucle`).toBe(false);
+      expect(get().journal.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), `graine ${graine} : partie coupée par l’anti-boucle`).toBe(false);
       expect(journal.some((l) => l.includes('Partie interrompue')), `graine ${graine} : pot resté sur la table`).toBe(false);
       expect(res.netBrass, `graine ${graine} : solde ≠ mouvements racontés`).toBe(attendu);
       expect(apres, `graine ${graine} : bourse ≠ solde`).toBe(avant + attendu);

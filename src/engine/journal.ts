@@ -5,7 +5,7 @@ import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
-import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
+import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
@@ -13,7 +13,11 @@ import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
 import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
-import type { TravelMode } from './travel';
+import type { Distance, TravelMode } from './travel';
+import type { MilieuDeNavigation } from './shipBuild';
+import type { Allure } from './mountTravel';
+import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
+import type { IssueDeLaBataille } from './massBattle';
 import type { Dir8 } from '../geometry/dir8';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
@@ -278,7 +282,8 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
- *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). */
+ *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). `jalon` : la
+ *  phase qu'un flux ouvre, titre ou clôt (`JalonDeFlux`). */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -333,7 +338,49 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
   /** Le geste `geste` que joue `acteur`, `null` : le groupe. */
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
+  /** Le jalon `jalon` d'un flux : la phase qu'il ouvre, titre ou clôt. */
+  | { sorte: 'jalon'; jalon: JalonDeFlux }
 );
+
+/** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, ou en mer, `jours`
+ *  la durée d'une traversée rapide. MDG 15 l.21-37 */
+export type MoyenDuDepart =
+  | { mode: TravelMode; allure?: Allure }
+  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'fluvial'> }
+  | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number };
+
+/** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
+ *  par sa donnée, les nombres bruts. */
+export type JalonDeFlux =
+  | { flux: 'combat'; moment: 'ouverture' }
+  | { flux: 'combat'; moment: 'round'; round: number }
+  | { flux: 'combat'; moment: 'cloture'; issue: IssueDuGroupe }
+  | { flux: 'interlude'; moment: 'ouverture'; semaines: number }
+  | { flux: 'repos'; moment: 'ouverture'; jours: number }
+  | { flux: 'voyage'; moment: 'depart'; vers: Designe; distance: Distance; moyen: MoyenDuDepart }
+  | { flux: 'voyage'; moment: 'reprise' }
+  | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<MilieuDeNavigation, 'fluvial'> }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number }
+  | { flux: 'voyage'; moment: 'naufrage' }
+  | { flux: 'naufrage'; moment: 'ouverture' }
+  | { flux: 'naufrage'; moment: 'cloture'; rescapes: readonly Designe[]; rivage: Designe }
+  | { flux: 'poursuite'; moment: 'ouverture'; role: RoleDansLaPoursuite; distance: number; evasion: number }
+  | { flux: 'poursuite'; moment: 'ouverture'; enMer: true; distance: number; evasion: number }
+  | { flux: 'poursuite'; moment: 'cloture'; role: RoleDansLaPoursuite; issue: IssueDePoursuite }
+  | { flux: 'poursuite'; moment: 'cloture'; enMer: true; issue: Exclude<IssueDePoursuite, 'abandon'> }
+  | { flux: 'sequence'; moment: 'borne'; tours: number }
+  | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable'; joueur: Designe }
+  | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'plusDeMiseur' }
+  | { flux: 'jeuDeTaverne'; moment: 'potVide' }
+  | { flux: 'tourbillon'; moment: 'ouverture'; tourbillon: Designe; cible: number }
+  | { flux: 'sceneDeBataille'; moment: 'ouverture'; scene: CodexTarget }
+  | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'victoire'; touches: number; neutralises: number }
+  | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'defaite'; touches: number }
+  | { flux: 'batailleDeMasse'; moment: 'cloture'; issue: IssueDeLaBataille; allie: Designe; ennemi: Designe; detruite: boolean };
+
+/** L'entrée du jalon de flux `jalon`. */
+export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });
 
 /** Le geste que joue un acteur, par verbe fermé ; cibles et objets en références. `degainer` : `armes` vide, les
  *  mains nues ; `courir` : `cases` 0, il trébuche. */
@@ -362,6 +409,8 @@ export type GesteJoue =
   | { verbe: 'transmettre'; objet: ObjetTenu; a: Designe }
   | { verbe: 'presenterLeBillet'; mode: TravelMode }
   | { verbe: 'accorderLaRelache'; accordee: boolean }
+  /** `levee` : la pause au prochain Round demandée, sinon retirée. */
+  | { verbe: 'demanderLaPause'; levee: boolean }
   | { verbe: 'renoncer'; dr: number }
   /** `chanson` : `{ category: 'seaShanties', id }`. */
   | { verbe: 'entonner'; chanson: CodexTarget }

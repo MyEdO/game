@@ -17,6 +17,7 @@ import { closeSequenceRound } from './sequenceCore';
 import type { EtatDeFamille, MancheClose } from './sequenceContract';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
+import type { RoleDansLaPoursuite } from '../engine/pursuit';
 import type { CascadeStep } from './pendings';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
@@ -68,7 +69,7 @@ function doneRound(h: Combatant, sl: number, skill = 'athletisme'): MancheClose 
 }
 
 /** Distance obtenue au bout d'une manche, groupe POURSUIVI, héros et adversaire à Mouvement 4. */
-function distanceAfterRound(h: Combatant, partyRole: 'fleeing' | 'pursuing'): number {
+function distanceAfterRound(h: Combatant, partyRole: RoleDansLaPoursuite): number {
   banc.getState().ensemencerLeTirage(7);
   banc.setState({
     sequence: {

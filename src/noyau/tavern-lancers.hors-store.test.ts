@@ -407,7 +407,7 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
     }
     const res = get().tavernGames!.result!;
     expect(get().sequence, 'la partie s’est close d’elle-même').toBeNull();
-    expect(get().journal.some((l) => texteDe(l).includes('sur sa borne')), 'aucune coupure par l’anti-boucle').toBe(false);
+    expect(get().journal.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), 'aucune coupure par l’anti-boucle').toBe(false);
     expect(vus.length, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
     expect(res.dr.joueur, 'le score final est le dernier montré au tableau').toBeGreaterThanOrEqual(0);
     expect(res.dr.joueur).toBeLessThanOrEqual(6);

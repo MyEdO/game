@@ -81,6 +81,15 @@
     "verrou": "geste-annonce.hors-store.test.ts"
   },
   {
+    "id": "jalonDeFlux",
+    "type": "primitives.manifest",
+    "label": "JalonDeFlux/entreeDeJalon/texteDuJalon",
+    "fichier": "src/engine/journal.ts",
+    "concept": "la phase qu'un flux ouvre, titre ou clôt, en données : une union fermée par `flux` et `moment`, lieux, navires, armées, joueurs et rescapés en `Designe`, une Scène de bataille en `CodexTarget`, les nombres bruts ; l'entrée `jalon` du journal la porte, l'évènement de combat qui la pousse garde son `kind`, `poserLIssueDuCombat` (`src/noyau/combatFlow.ts`) pose l'issue d'un combat avec son jalon, et seul `src/hote/journal.ts` la rédige (`texteDuJalon`)",
+    "perimetre": "combat, pause, interlude, repos, voyage, naufrage, poursuite, borne de séquence, jeu de taverne, tourbillon, Scène et issue d'une bataille de masse",
+    "verrou": "jalons-de-flux.hors-store.test.ts"
+  },
+  {
     "id": "raisonSansObjet",
     "type": "primitives.manifest",
     "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",

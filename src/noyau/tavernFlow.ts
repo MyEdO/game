@@ -150,7 +150,7 @@ import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeGeste, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 
 /**
@@ -1475,7 +1475,7 @@ function potOuvreManche(get: Get, seq: SequenceState<TavernPayload>, game: Taver
   const enJeu = seats.filter((s) => !out.includes(s.id));
   for (const ligne of log) get().ecrireAuJournal(ligneDeTexte(ligne));
   if (enJeu.length < 2) {
-    get().ecrireAuJournal(ligneDeTexte(t('tavern.potPlusDeJoueurs')));
+    get().ecrireAuJournal(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
     return potFin({ ...p, out, pot: 0, mises: {} });
   }
   // Le premier joueur d'une manche est celui du rang (chacun ouvre la sienne, l.17) ; s'il n'est pas
@@ -1594,7 +1594,7 @@ function potFinDeManche(seats: readonly TavernSeat[], m: MancheEnVol, log: Entre
     log.push(ligneDeTexte(t('tavern.potRafle', { who: gagnant.label, montant: formatMoney(fromBrass(m.pot)) })));
     return { ...m, gagnant, net: potMouvement(m.net, gagnant, m.pot), pot: 0 };
   }
-  if (!gagnant && m.pot <= 0) log.push(ligneDeTexte(t('tavern.potVide')));
+  if (!gagnant && m.pot <= 0) log.push(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'potVide' }));
   return { ...m, gagnant };
 }
 
@@ -2596,12 +2596,11 @@ function combinedVerdict(
   if (etat.echeances?.length) return { suite: 'poursuivre', cumuls, chargeUtile, log };
 
   const arret = regles.stopCondition;
-  const sousLaTable = !!arret && CAMPS_DE_TAVERNE.some((camp) => {
-    const porteur = combinedActor(get, p, camp);
-    return !!porteur && hasCondition(porteur, arret, get().catalogue);
-  });
+  const sousLaTable = arret
+    ? CAMPS_DE_TAVERNE.map((camp) => combinedActor(get, p, camp)).find((c) => c && hasCondition(c, arret, get().catalogue))
+    : undefined;
   if (!sousLaTable && etat.tour <= nombreDeToursCombines(regles)) return { suite: 'poursuivre', cumuls, chargeUtile, log };
-  if (sousLaTable) log.push(ligneDeTexte(t('tavern.cerevisSousLaTable')));
+  if (sousLaTable) log.push(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: sousLaTable.id, nom: nomDe(sousLaTable) } }));
   const mien = cumuls[CAMP_PLAYER] ?? 0;
   const sien = cumuls[CAMP_OPPONENT] ?? 0;
   const issue = mien < sien ? CAMP_PLAYER : sien < mien ? CAMP_OPPONENT : 'egalite';
