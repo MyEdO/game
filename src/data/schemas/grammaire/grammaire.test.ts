@@ -657,18 +657,18 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
    */
   const SOURCE_TEMOIN = premiereEntree('classes.json')!.source;
 
-  /**
-   * Entrée privée de `cle`. Les deux clés de PROVENANCE se compensent l'une l'autre : sans cela le
-   * refine `source ∨ maison` refuserait l'entrée amputée QUOI QUE déclare `exiges`, et la sonde
-   * serait INERTE (rouge dans les deux configurations, donc muette). Compensée, seule `exiges` peut
-   * encore refuser.
-   */
   /** La compensation de `source` pose un `maison` que chaque variante COMPLÈTE doit redéclarer (#7047) : elle le retire
    *  (`null`). Seconde lecture seulement, une variante d'un autre document ne déclarant pas `maison`. */
   const maisonRetireeParSesVariantes = (entree: Record<string, unknown>): Record<string, unknown> =>
     Array.isArray(entree.variants)
       ? { ...entree, variants: (entree.variants as Record<string, unknown>[]).map((v) => ('maison' in v ? v : { ...v, maison: null })) }
       : entree;
+  /**
+   * Entrée privée de `cle`. Les deux clés de PROVENANCE se compensent l'une l'autre : sans cela le
+   * refine `source ∨ maison` refuserait l'entrée amputée QUOI QUE déclare `exiges`, et la sonde
+   * serait INERTE (rouge dans les deux configurations, donc muette). Compensée, seule `exiges` peut
+   * encore refuser.
+   */
   const ampute = (entree: Record<string, unknown>, cle: Cle): Record<string, unknown> => {
     const { [cle]: _retire, ...reste } = entree;
     if (cle === 'source') return { ...reste, maison: 'sonde d’exigence — provenance satisfaite pour isoler `exiges`' };
