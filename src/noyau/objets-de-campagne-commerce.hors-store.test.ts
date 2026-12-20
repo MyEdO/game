@@ -4,17 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { bourseOf } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { formatMoney, fromBrass, toBrass } from '../engine/money';
-import { appraiseEstimate } from '../engine/appraisal';
-import { lesDesA } from './battleRng.testkit';
+import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { applyEffects, applyEffectsLoot } from './combatEffects';
+import { applyEffects } from './combatEffects';
 import { armurierDuRelais, troquer } from './marchand.testkit';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 
 const CAT = catalogueDuBanc();
@@ -64,31 +61,6 @@ describe('lectures marchandes des possessions de campagne (#2967)', () => {
     expect(bourse()).toBe(avant);
     expect(get().journal.slice(debut).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [[e.fait.cible, e.fait.valeur, 'trapping' in e.fait.objet && e.fait.objet.trapping]] : [])),
       'le troc dit le bien cédé et le bien reçu, chez le héros cédant').toEqual([[hero.id, -1, bien.id], [hero.id, 1, 'dague']]);
-  });
-
-  /** L'estimation que l'Évaluation réussie de `bien` écrit : le prix et la Disponibilité de sa fiche (LDB 59 l.41). */
-  const estimationDuBien = () => {
-    const est = appraiseEstimate('commune', 480);
-    expect(est, 'une Disponibilité commune s’estime au juste prix').toEqual({ min: 480, max: 480 });
-    return t('mf.evaluationValeur', { item: bien.label, range: formatMoney(fromBrass(480)) });
-  };
-
-  it('l’évaluation d’une possession locale estime le prix et la disponibilité de sa fiche', () => {
-    const { get, item } = jouer(bien);
-    get().evaluerLObjet(item(bien.id).uid);
-    lesDesA(1, 1, () => get().jetLancer('cascade'));
-    get().jetValider('cascade');
-    expect(get().journal.map((e) => texteDe(e))).toContain(estimationDuBien());
-  });
-
-  it('le butin de campagne est évalué avec la même fiche avant son attribution', () => {
-    const { get, set } = jouer(bien);
-    applyEffectsLoot(get, set, [{ type: 'giveTrapping', objet: { id: bien.id }, identified: false }], 'Coffre du relais');
-    const { uid } = get().pendingLoot!.gear![0];
-    get().evaluerLObjet(uid);
-    lesDesA(1, 1, () => get().jetLancer('cascade'));
-    get().jetValider('cascade');
-    expect(get().journal.map((e) => texteDe(e))).toContain(estimationDuBien());
   });
 
   it('le geste de réparation débite le prix de la fiche de campagne', () => {

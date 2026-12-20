@@ -3639,12 +3639,12 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     expect(banc.getState().refus?.texte).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
   });
 
-  it('l’Évaluation réussie : identified=true (révèle l’objet) (#2e)', () => {
+  it('l’Évaluation réussie identifie l’objet : le champ `identified` disparaît (LDB 59 l.41 ; #4880)', () => {
     banc.setState({ party: [appraiser()], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     jeterLEvaluation(10);
-    expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!.identified).toBe(true);
+    expect(banc.getState().party[0].items!.find((i) => i.uid === 'm')!).not.toHaveProperty('identified');
     expect(etapeDuGenre(banc.getState, 'marchand-evaluation')).toBeUndefined();
   });
 
