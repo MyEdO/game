@@ -813,7 +813,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   const volets = [
     entite('etat', t('ecran.bien.etat'), etatDuBien),
     ...(n ? [entite('equipage', t('ecran.bien.equipage'), [
-      puce('equipage', t('ecran.bien.equipage'), b.gensABord === undefined ? String(n.crew) : t('ecran.groupe.places.texte', { courant: String(b.gensABord), max: String(n.crew) })),
+      puce('equipage', t('ecran.bien.equipage'), b.espacesOccupes === undefined ? String(n.crew) : t('ecran.groupe.places.texte', { courant: String(b.espacesOccupes), max: String(n.crew) })),
       ...(n.sail ? [puce('voiles', t('ecran.bien.voiles'), String(n.sail.crew))] : []),
       ...b.equipage.map((x, i) => puce('role/' + i, x.nom ?? t('ecran.bien.equipage'), String(x.nombre))),
     ])] : []),

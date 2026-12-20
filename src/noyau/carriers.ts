@@ -109,6 +109,12 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vess
   return { occupants, portee };
 }
 
+/** Les espaces d'Équipage qu'occupent les occupants du navire de campagne `vessel` (`aBordDuNavire`), un par Enc de
+ *  Taille Moyenne, l'espace entamé compté entier. MDG 12 l.21-35 */
+export function espacesDEquipageOccupes(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+  return Math.ceil(aBordDuNavire(s, vessel, cat).occupants / sizeShipboardEnc(cat).moyenne);
+}
+
 /** L'Enc hors cale du navire de campagne `vessel` : le surnombre de ses occupants (`aBordDuNavire`) au-delà de sa
  *  Caractéristique Équipage, plus ce qu'ils portent. MDG 12 l.21-35, l.77 */
 function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {

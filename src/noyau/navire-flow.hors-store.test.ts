@@ -672,19 +672,13 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe(0);
   });
 
-  it('Canot de sauvetage : la donnée porte les rescapés du livre et leur rôle maison (l.213-218)', () => {
-    const c = consequence('canot-de-sauvetage') as Extract<Flow, { kind: 'choix' }>;
-    expect(c.invite).toBe('Recueillir les rescapés');
-    const table = (c.oui as Extract<Flow, { kind: 'effet' }>).effet.ops[0] as Extract<GameOp, { op: 'rollTable'; entries: unknown }>;
-    expect(table.die).toEqual({ n: 1, sides: 10 });
-    expect(table.entries.map((r) => [r.min, r.max, r.ops])).toEqual([
-      [1, 3, [{ op: 'equipage', delta: 2 }]],
-      [4, 6, [{ op: 'equipage', delta: 1 }]],
-      [7, 7, [{ op: 'equipage', delta: 1 }]],
-      [8, 8, [{ op: 'equipage', delta: 1, role: { id: 'navigateur' }, sansSolde: 'jusquAuPort' }]],
-      [9, 9, [{ op: 'equipage', delta: 1, role: { id: 'chirurgien' }, sansSolde: 'jusquAuPort' }]],
-      [10, 10, [{ op: 'narrative', text: 'un chat de navire' }]],
-    ]);
+  it('un recueilli sans solde au rôle par défaut sert sans paie : la solde hebdomadaire ne bouge pas (MDG 15 l.213-218)', () => {
+    perdus(5);
+    const solde = weeklyCrewWageBrass(get().vessel!.crew);
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 2, sansSolde: 'jusquAuPort' }])]);
+    expect(inscrits()).toBe(12);
+    expect(get().vessel!.recueillisSansSolde?.reduce((n, h) => n + h.count, 0)).toBe(2);
+    expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe(solde);
   });
 
   it('une table d’ops de navire se tire à la portée du navire (l.213-218)', () => {

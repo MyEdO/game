@@ -1961,7 +1961,8 @@
                       "ops": [
                         {
                           "op": "equipage",
-                          "delta": 2
+                          "delta": 2,
+                          "sansSolde": "jusquAuPort"
                         }
                       ]
                     },
@@ -1971,7 +1972,8 @@
                       "ops": [
                         {
                           "op": "equipage",
-                          "delta": 1
+                          "delta": 1,
+                          "sansSolde": "jusquAuPort"
                         }
                       ]
                     },
@@ -1981,7 +1983,8 @@
                       "ops": [
                         {
                           "op": "equipage",
-                          "delta": 1
+                          "delta": 1,
+                          "sansSolde": "jusquAuPort"
                         }
                       ]
                     },
