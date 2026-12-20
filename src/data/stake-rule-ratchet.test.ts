@@ -9,6 +9,7 @@
  * `src/data/schemas/grammaire/valeurs.ts`).
  */
 import { describe, it, expect } from 'vitest';
+import { OPTIONAL_RULES } from '../engine/policy';
 import {
   STAKES,
   regles,
@@ -75,7 +76,7 @@ const PROBE_ID: Record<string, string> = {
   regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id,
   imparfaiteMineure: 'mineure-signe-de-sorciere', imparfaiteMajeure: 'majeure-voix-fantomatiques',
   imparfaiteMineureVdm: 'mineure-vdm-signe-de-sorciere', imparfaiteMajeureVdm: 'majeure-vdm-voix-fantomatiques',
-  colereDesDieux: 'colere-purifier-la-chair',
+  colereDesDieux: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id,
 };
 
 describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
