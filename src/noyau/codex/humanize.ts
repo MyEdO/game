@@ -16,6 +16,7 @@
  * (`humanizeRefus`) : une phrase nommée, sujet compris, et non un fragment de logique authorée.
  */
 import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
+import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
@@ -910,7 +911,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
           : t('codex.op.cargaison', { enc: humanizeFormula(o.enc, cat) });
     case 'equipage': return o.perdusPct !== undefined
       ? t('codex.op.equipage.perdusEnPourcentage', { pct: o.perdusPct })
-      : `${t('codex.op.equipage', { delta: humanizeFormula(o.delta, cat) })}${o.role ? t('codex.op.equipage.role', { role: refLabel('crewRoles', o.role, undefined, cat) }) : ''}${o.sansSolde ? t('codex.op.equipage.sansSolde') : ''}`;
+      : `${t('codex.op.equipage', { delta: humanizeFormula(o.delta, cat) })}${o.role ? t('codex.op.equipage.role', { role: refLabel('crewRoles', o.role, undefined, cat) }) : ''}${o.sansSolde ? t('codex.op.equipage.sansSolde', { terme: o.sansSolde === 'jusquAuPort' ? t('codex.op.equipage.jusquAuPort') : t('codex.op.pendantJours', { n: Math.ceil(dureeEnJours(o.sansSolde, cat)) }) }) : ''}`;
     case 'provisions': return o.gateesPct !== undefined
       ? t('codex.op.provisions.gatees', { pct: o.gateesPct })
       : o.rations !== undefined
@@ -1193,7 +1194,34 @@ const CLE_DU_MOTIF = {
   entretienSansNavire: 'sact.entretienSansNavire',
   entretienIndisponible: 'sact.entretienIndisponible',
   offreRetiree: 'lm.offreAbsente',
-} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise' | 'contenance'>, MsgKey>;
+  petitesPrieresEteintes: 'eff.petitePriereOptionEteinte',
+  sansPriant: 'eff.petitePriereSansPriant',
+  batailleEnCombat: 'mbf.inCombat',
+  poursuiteSansParticipant: 'pursuit.none',
+} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown } | { porteur: unknown }>['motif'], MsgKey>;
+
+/** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
+const CLE_DU_NOMME = {
+  sansMise: 'sact.tradeNoStake',
+  priantBeni: 'eff.petitePriereBeni',
+  sansCompetenceDeSoin: 'eff.medecinSansCompetenceDeSoin',
+  sansActeDeSoin: 'eff.medecinSansActe',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never }>['motif'], MsgKey>;
+
+/** La clé de chaque motif de refus d'un id introuvable. */
+const CLE_DE_L_ID = {
+  herosInconnu: 'eff.herosInconnu',
+  lanceurAbsent: 'eff.lanceurAbsent',
+  cibleAbsente: 'eff.cibleAbsente',
+  sortAbsent: 'eff.sortAbsent',
+  medecinAbsent: 'eff.medecinSansPnj',
+} as const satisfies Record<Extract<RaisonDuRefus, { id: string }>['motif'], MsgKey>;
+
+/** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
+const CLE_DU_SORT_DU_NOMME = {
+  sortDejaConnu: 'pf.spellAlreadyKnown',
+  sortInapprenable: 'pf.spellCannotLearn',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort: { id: string } }>['motif'], MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1208,7 +1236,10 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
-    case 'sansMise': return t('sact.tradeNoStake', { name: r.qui });
+    case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': return t(CLE_DU_NOMME[r.motif], { name: r.qui });
+    case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent': return t(CLE_DE_L_ID[r.motif], { id: r.id });
+    case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }

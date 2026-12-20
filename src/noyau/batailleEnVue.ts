@@ -8,7 +8,7 @@
  */
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
-import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -106,13 +106,14 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     return { camp, nom: a.label, puissance: armyMight(a), depart: armyStartMight(a), max: MIGHT_MAX, bonus };
   };
   const deAlea = enRound && !mb.hazard && !mb.awaitingNext ? deDAleaDeBataille(cat) : undefined;
+  const alea = mb.hazard === undefined ? undefined : garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille');
   return {
     round: mb.phase === 'over' ? null : t('mbf.round', { n: mb.round, total: mb.plannedRounds }),
     armees: [armee('allie', enRound ? mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0) : 0), armee('ennemi', 0)],
     terrain: enRound ? mb.terrain ?? null : null,
     menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
-    alea: mb.hazard ? { libelle: mb.hazard.label, texte: mb.hazard.text } : null,
+    alea: alea ? { libelle: alea.label, texte: alea.desc } : null,
     tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,
     choisirAlea: deAlea ? collectionDuCatalogue('massBattleHazards', cat).map((h) => gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] })) : [],
     gestes: !enRound ? [] : mb.awaitingNext

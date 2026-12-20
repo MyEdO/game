@@ -243,7 +243,7 @@ function sousLesFlammesPortees(c: Combatant, etat: string): Combatant {
 }
 
 /** Les faits de l'État `etat` que les entrées `log` portent. */
-const faitsDesFlammes = (log: CombatEvent[], etat: string) => log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === etat ? [e.entree.fait.valeur] : []));
+const faitsDesFlammes = (log: readonly CombatEvent[], etat: string) => log.flatMap((e) => (e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.id === etat ? [e.entree.fait.valeur] : []));
 
 /** L'État que l'IA décide de retirer est keyé par son id réel (`chooseEnemyAction`, `monde/ai.ts`) : son cas le porte. */
 const EN_FLAMMES = 'en-flammes';

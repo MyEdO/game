@@ -22,7 +22,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
     case 'ligne': case 'narration': return e.texte;
     case 'plaie': return '';
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'zone': case 'geste': case 'jalon': case 'compte': case 'etapeDuSort': return '';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return '';
     case 'chirurgie': return '';
     default: { const jamais: never = e; return jamais; }
   }
@@ -75,7 +75,7 @@ export const entreeDeMaladie = (cible: string, id: string, nom: string) =>
   expect.objectContaining({ sorte: 'fait', nom, fait: expect.objectContaining({ genre: 'maladie', cible, id, valeur: 1 }) });
 
 /** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne` ou d'une `narration`, le nom que porte
- *  un `fait`, l'id de la donnée d'une entrée `donnee`, l'acteur et la cible d'un `geste`, les désignés d'un `jalon` ou d'un `compte`, le lanceur ou la cible d'une `etapeDuSort`, les noms des camps d'un dé et ce
+ *  un `fait`, l'id de la donnée d'une entrée `donnee`, l'acteur et la cible d'un `geste`, les désignés d'un `jalon`, d'un `compte` ou d'une `piste`, le lanceur ou la cible d'une `etapeDuSort`, les noms des camps d'un dé et ce
  *  qu'ils jettent, l'id de la rangée d'un tirage. */
 export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
@@ -133,10 +133,12 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'lancer': return c.lanceur.nom;
         case 'prises': return `${c.prises.joueur.cote.nom} ${c.prises.adversaire.cote.nom}`;
         case 'gorgee': case 'totalDuPot': case 'pot': return c.joueur.nom;
-        case 'mise': case 'rendu': return '';
+        case 'sanction': return c.lanceur.nom;
+        case 'mise': case 'rendu': case 'balayage': return '';
         default: { const jamais: never = c; return jamais; }
       }
     }
+    case 'piste': return e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.lieu.nom;
   }
 }
 

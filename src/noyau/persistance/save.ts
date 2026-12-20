@@ -14,11 +14,10 @@
  */
 import type { RuleValue } from '../../engine/policy';
 import type { Coeur } from '../../engine/modeleDeProgression';
-import { weeklyCrewWageBrass } from '../../engine/crewMorale';
+import { rangeeDeRumeur } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { bornerLesRegistresDuBord } from '../shipCrew';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
@@ -353,16 +352,17 @@ function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
 /** Une rumeur commerciale (`TradeRumour`) à la frontière de la save : son porteur jugé par sa forme seule, comme l'auteur
  *  d'un grief. MSRC 13 l.180 ; MyEdO/game#7023 */
 const rumeurSchema = z.strictObject({
-  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(), text: z.string(), heardDay: jourSchema,
+  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(), rangee: z.string(), heardDay: jourSchema,
 });
 
 /** Les rumeurs commerciales de `data` (`EtatDeJeu.tradeRumours`) sont-elles refusées : par leur porte (`rumeurSchema`), un
- *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), ou entendue après le jour de la
+ *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), une rangée absente du Tableau des
+ *  rumeurs (`rangeeDeRumeur`), ou entendue après le jour de la
  *  save ? MSRC 13 l.180 ; MyEdO/game#7023 */
 function rumeursRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const lues = z.array(rumeurSchema).safeParse(data.tradeRumours);
   return !lues.success || lues.data.some((r) => !data.worldMap?.places.some((p) => p.id === r.placeId)
-    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || r.heardDay > dayIndex(data.gameTime));
+    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || !rangeeDeRumeur(r.rangee, cat) || r.heardDay > dayIndex(data.gameTime));
 }
 
 /** Un lot du fret d'un lieu (`EtatDeJeu.fretDesLieux`) à la frontière de la save : sa marchandise, jugée sous le
@@ -720,16 +720,12 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }
     : data.scene;
-  const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel, cat) : null;
-  const conseil = vessel && vessel !== data.vessel && data.pendingCouncil?.phase === 'choix'
-    ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew, cat) }
-    : data.pendingCouncil ?? null;
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(save.gameTime),
     ...data,
     ...(scene ? { scene } : {}),
-    vessel,
-    pendingCouncil: conseil,
+    vessel: data.vessel ?? null,
+    pendingCouncil: data.pendingCouncil ?? null,
     screen: 'campaign',
     net: initialNet(),
     ...narratifDuPaquet(data.campaignDoc),

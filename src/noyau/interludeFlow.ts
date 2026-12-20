@@ -4,7 +4,6 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
-import { avecSigne } from '../lib/avecSigne';
 import { membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
@@ -14,6 +13,7 @@ import { entreeDeFait, faitDAcquis, faitDArgent, faitDePossession, objetPossede,
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { roll, rollDice } from '../engine/dice';
+import { facteurDePrixALaNaissance } from '../engine/size';
 import {
   isImpressiveSuccess,
   isImpressiveFailure,
@@ -133,6 +133,7 @@ import {
   inversionOfferte,
   tableQuiRemplace,
   libelleDuModificateur,
+  entreeDuModificateur,
   tablesDIntermedeDe,
   type AxeDuBrouillon,
   type CibleDeDressage,
@@ -483,6 +484,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   for (const h of party) {
     const { budget: left, devoirElfique: elfDuty } = budgetDActivites(h, w, cat);
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(elfDuty && { elfDuty }) };
+    if (elfDuty) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -1 }, { entite: { kind: 'regleOptionnelle', id: 'interlude-devoir-elfique' } })); // LDB 23 l.54-56 ; CRB 048 l.35
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
@@ -532,8 +534,6 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   const st = itl?.perHero[hero.id];
   if (!itl || !st) return [];
   const ev = evenementDuJet(evenement.tableId, evenement.roll, get().catalogue);
-  const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), label: ev.label })];
-  if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
   itl.perHero[hero.id] = { ...st, evenement };
   set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
   const ref = entrepriseDuHeros(get(), hero.id);
@@ -541,7 +541,10 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   const rangee = jouerLaRangee(get, set, ev, [hero], 'chaqueHeros');
   for (const x of suites) pushStep(set, etapeDeLaSuite(hero, x.rangee), INTERLUDE_PURPOSE);
   pousserLeHerosSuivant(get, set, hero);
-  return [...lines.map((x) => ligneDeTexte(x)), ...rangee];
+  return [
+    entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom: nomDe(hero) }),
+    ...rangee,
+  ];
 }
 
 /** Le choix du héros `hero` dont le jet d'intermède `evenement` est tombé, quand l'inverser lui est offert (`inverse`) :
@@ -591,7 +594,7 @@ function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): Ent
   const heros = (heroId: string) => garanti(s.party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
     ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct })),
-    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => ligneDeTexte(msg('if.activitesDeLaPeriode', { name: nomDe(heros(heroId)), n: avecSigne(m.delta), event: libelleDuModificateur(m) })))),
+    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => entreeDeFait(heros(heroId), { genre: 'activites', cible: heroId, camp: campOf(heros(heroId)), valeur: m.delta }, { libelle: libelleDuModificateur(m) }))),
   ];
 }
 
@@ -739,7 +742,7 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, trappi
   const id = idDObjet(trappingId, cat);
   const t = entreeDe('trappings', trappingId, cat);
   // Gamme/Disponibilité/matériaux : dérivation PARTAGÉE avec le catalogue UI (craftSpecOf).
-  const spec = t && craftSpecOf(t);
+  const spec = t && craftSpecOf(t, facteurDePrixALaNaissance(t, h?.size, cat));
   if (!st || !h || !metier || !id || !t || !spec) return;
   const { tier, avail, materialsBrass: materials } = spec;
   const target = craftTarget(tier, avail, atouts.length, defauts.length);
@@ -938,7 +941,7 @@ interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHe
  *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
 function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status, sourceId?: IdDeSource): ResolverResult {
   const { brass, effets } = gainDesRevenus(get(), h, pct, battleRng(), statut, sourceId);
-  const lines: EntreeDuJournal[] = effets.flatMap((m) => (m.pct === undefined ? [] : [ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), pct: avecSigne(m.pct) }))]));
+  const lines: EntreeDuJournal[] = effets.filter((m): m is typeof m & { pct: number } => m.pct !== undefined).map((m) => entreeDuModificateur(m, 'revenus', get().catalogue));
   lines.push({ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) });
   return { lines, patch: { revenueBrass: st.revenueBrass + brass } };
 }
@@ -1203,17 +1206,9 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
-      // Semer la dissension, 2ᵉ Activité (Charme) : consomme `dissensionReady` dans TOUS les cas.
-      // « Pendant votre prochaine aventure, vous pouvez tenter un Test de Charme pour rassembler une
-      // foule contre la même cible » (l.244) — capacité NARRATIVE (aucune Difficulté chiffrée, « fixée
-      // par le MJ selon la constitution de la foule ») : AUCUNE Scène de mobilisation de foule n'existe
-      // dans le moteur pour porter cet appel à une future Scène — mesuré, non fabriqué (#508).
+      // LDB 23 l.242-248
       const revenus = revenusDeLActivite(get, set, pa, h, st, pa.success);
-      if (!pa.success) return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
-      return {
-        lines: [ligneDeTexte(msg('if.dissensionRiotNote', { name: nomDe(h) })), ...revenus.lines],
-        patch: { ...revenus.patch, dissensionReady: false },
-      };
+      return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
     }
     case 'contremaitre': {
       // Remaniement du contremaître (AA 12 l.51-61) : Test de Ragot pour localiser l'ancien associé —
@@ -1518,7 +1513,7 @@ function constituerLeDepot(get: Get, set: Set, h: Combatant, kind: GenreDeDepot,
   const heroId = h.id;
   const { debite: amount, depose: deposited } = devisDeDepot(get(), heroId, kind, amountBrass);
   const lines: EntreeDuJournal[] = [];
-  for (const m of depotsDeLaPeriode(get(), heroId).effets) lines.push(ligneDeTexte(msg('if.eventBankPct', { pct: m.pct, event: libelleDuModificateur(m) })));
+  for (const m of depotsDeLaPeriode(get(), heroId).effets) lines.push(entreeDuModificateur(m, 'depots', get().catalogue));
   const debits = soloPayer(heroId, fromBrass(amount));
   payWithAllocation(get, set, { debits, motif: 'depot' });
   const uid = get().forgerUnId('it');
@@ -1982,10 +1977,9 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
-    /** Ce que les bourses vont perdre, et la vérification de faillite que les placements vont passer. */
+    /** Ce que les bourses vont perdre. */
     bourseDInterlude: (s) => {
-      const d = denouementDuTirage(s);
-      const entrees = [...entreesDesPertes(s, d), ...(d.faillite ? [ligneDeTexte(msg('if.bankCrashDue'))] : [])];
+      const entrees = entreesDesPertes(s, denouementDuTirage(s));
       return entrees.length ? entrees : [entreeDeSansObjet(msg('step.bourseDInterlude'), { motif: 'bourseIntacte' })];
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,

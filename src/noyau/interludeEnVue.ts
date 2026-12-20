@@ -114,7 +114,8 @@ function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
   const favors = (s.favors ?? []).filter((f) => f.heroId === h.id && f.sens === 'due');
   const invention = inventionPlanifiee(h, cat)?.resultat;
   const inventee = invention ? garanti(entreeDe('trappings', invention, cat), invention, 'invention planifiée') : undefined;
-  const aCommander = [...(inventee ? [{ id: inventee.id, label: inventee.label, priceBrass: prixDeLaCommande(h, inventee, cat) }] : []), ...orderCatalog(cat).filter((o) => o.id !== invention)];
+  const aCommander = [...(inventee ? [inventee] : []), ...orderCatalog(cat).filter((o) => o.id !== invention).map((o) => garanti(entreeDe('trappings', o.id, cat), o.id, 'objet à commander'))]
+    .map((o) => ({ id: o.id, label: o.label, priceBrass: prixDeLaCommande(h, o, cat) }));
   return [
     parCible('order', t('interlude.commande'), aCommander.map((o) => ({
       libelle: o.label, cout: { prix: fromBrass(o.priceBrass) }, geste: { verbe: 'commanderLObjet', args: [h.id, o.id] }, refus: refusDeCommande(s, h.id, o.id),

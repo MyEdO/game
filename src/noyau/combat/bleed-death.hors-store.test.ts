@@ -6,7 +6,7 @@ import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { resolveRoundBoundary } from '../combatFlow';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { ev } from '../combatLog';
+import { ev, prolonger } from '../combatLog';
 import { hasCondition, loseWounds, stacks, COND, poserLEtat } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
@@ -55,7 +55,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   /** Joue la séquence de fin de Round (hooks `onRoundEnd` puis finalisation des morts/Destin). */
   function endRound() {
     const battle = banc.getState().battle!;
-    const sink: CombatHookCtx['sink'] = (entree, c) => battle.log.push(ev('etat', entree, c?.id));
+    const sink: CombatHookCtx['sink'] = (entree, c) => { const vivante = banc.getState().battle!; vivante.log = prolonger(banc.getState(), vivante.log, [ev('etat', entree, c?.id)]); };
     const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink };
     runCombatHooks('onRoundEnd', ctx);
     resolveRoundBoundary(banc.getState, banc.setState);

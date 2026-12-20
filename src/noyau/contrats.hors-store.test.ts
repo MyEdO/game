@@ -39,6 +39,7 @@ import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
 import { lireSave, snapshotSave } from './persistance/save';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { entreeDePiste } from '../engine/journal';
 import type { IdDeCompagnie } from './designations';
 import type { Objective } from './etat';
 import type { WorldMap } from './worldMap';
@@ -350,12 +351,13 @@ describe('le solde se dit au journal', () => {
     expect(typeof lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-16T00:00:00Z')), null, CATALOGUE), 'la save garde ces faits').not.toBe('string');
   });
 
-  it('sans tour ouvert : la ligne du solde, accompli ou manqué', () => {
+  it('sans tour ouvert : la piste du solde, accompli ou manqué', () => {
     const { banc, bande, autre } = ouvrir();
     const entrees = solder(banc, bande, autre);
     relire(banc);
-    expect(entrees.flatMap((e) => (e.sorte === 'ligne' ? [e.texte] : []))).toEqual([
-      t('eff.objectifAccompli', { text: 'Livrer' }), t('eff.objectifEchoue', { text: 'Escorter' }),
+    expect(entrees.filter((e) => e.sorte === 'piste')).toEqual([
+      entreeDePiste({ genre: 'objectif', issue: 'accompli', objectif: { id: 'livraison', nom: 'Livrer' }, porteur: { id: bande, nom: 'Bande' } }),
+      entreeDePiste({ genre: 'objectif', issue: 'echoue', objectif: { id: 'escorte', nom: 'Escorter' }, porteur: { id: autre, nom: 'Autre' } }),
     ]);
     expect(banc.getState().faitsDuTour).toEqual([]);
   });

@@ -146,6 +146,8 @@ export const scenario: TestScenario = {
       morale: { score: 75, lastMoraleWeek: 0, factors: [] },
       wounds: { current: 15, max: 50 }, // coque mal en point : entretien chaque nuit, encore à réparer à l'arrivée
       waterLitres: 2900, // 20 tonneaux de 145 L (MDG 14 l.242) — 19 hommes à 3 L/jour, soit ~50 jours d'eau
+      // Valeur d'adaptation (#2853) : quinze inscrits et leurs rôles. MDG 14 l.287, l.293-302
+      crew: [{ roleId: 'timonier', count: 2 }, { roleId: 'vigie', count: 2 }, { roleId: 'cuisinier', count: 1 }, { roleId: 'mousse', count: 10 }],
       // Valeur d'adaptation (#1652) : une journée de frais pour les 15 PNJ, puis ~50 jours de biscuits de mer ;
       // la traversée passe aux biscuits dès le deuxième jour, avant le premier recalcul hebdomadaire du Moral.
       // Lots embarqués au lancement (`demarrerLeLancement` les date). MDG 14 l.143, l.166, l.250

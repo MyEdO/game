@@ -65,8 +65,9 @@ export function pagesDuPort(z: ZonesDeLEcran, d: DessinsDeLHote, selection: stri
   }
   if (service === 'recrutement') {
     const roles = registre(entites.filter((e) => e.id.startsWith('escale/role/')), selection, d);
-    const centre = entete('nautique/equipage', 'Taverne des marins', 'Solde hebdomadaire · à bord') + roles.liste + bord(['places', 'solde']);
-    const detail = titre('Les salariés du bord') + roles.corps + glose({ texte: 'La solde se règle chaque semaine.' }) + autres;
+    const centre = entete('nautique/equipage', 'Taverne des marins', 'Solde hebdomadaire · à bord') + roles.liste + bord(['places', 'sansSurcharge', 'solde']);
+    const detail = titre('Les salariés du bord') + roles.corps
+      + dessinerLesElements(navire.elements.filter((e) => e.type === 'ligne'), d) + glose({ texte: 'La solde se règle chaque semaine.' }) + autres;
     return { ...commun, centre, detail, ruban: 'L’équipage' };
   }
   const centre = entete('objet/tonneau', 'L’avitailleur', 'Vivres et eau douce') + bord(['vivres', 'eau'])

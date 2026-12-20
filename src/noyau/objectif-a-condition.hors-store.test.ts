@@ -14,7 +14,7 @@ import { emptyScene } from './monde/scene';
 import { cleActionJouee } from './monde/usable';
 import { creerPartie, type Partie, type ResultatDeLAppel } from './partie';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
-import { t } from '../i18n';
+import { entreeDePiste, type EntreeDuJournal } from '../engine/journal';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import type { EtatDeJeu } from './etat';
@@ -63,9 +63,9 @@ function jouer(partie: Partie, ...effets: Effect[]): ResultatDeLAppel {
   return resultat;
 }
 
-const textes = (resultat: ResultatDeLAppel): string[] =>
-  resultat.journal.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'ligne' ? [l.entree.texte] : []));
-const ACCOMPLI = t('eff.objectifAccompli', { text: TEXTE });
+const pistes = (resultat: ResultatDeLAppel): EntreeDuJournal[] =>
+  resultat.journal.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'piste' ? [l.entree] : []));
+const ACCOMPLI = entreeDePiste({ genre: 'objectif', issue: 'accompli', objectif: { id: 'herse', nom: TEXTE } });
 
 describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie (#5213)', () => {
   it('drapeau posé par un Effet : soldé, archivé, dit au journal', () => {
@@ -75,7 +75,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     const resultat = jouer(partie, poser('herse-levee'));
     expect(partie.etat().objectives).toEqual([]);
     expect(partie.etat().objectifsSoldes).toEqual([{ id: 'herse', titre: TEXTE, text: TEXTE, quand: drapeau('herse-levee') }]);
-    expect(textes(resultat)).toContain(ACCOMPLI);
+    expect(pistes(resultat)).toContainEqual(ACCOMPLI);
   });
 
   it('drapeau posé hors Effet, par la clôture du verbe (`marquerActionJouee`) : soldé à la fin du verbe', () => {
@@ -92,7 +92,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
     jouer(partie, poser('herse-levee'));
     const resultat = jouer(partie, objectif(drapeau('herse-levee')));
     expect(partie.etat().objectives).toEqual([]);
-    expect(textes(resultat)).toContain(ACCOMPLI);
+    expect(pistes(resultat)).toContainEqual(ACCOMPLI);
   });
 
   it('faux : l’objectif reste dans la pile', () => {
@@ -118,7 +118,7 @@ describe('un objectif à Condition se solde à la fin du verbe qui la rend vraie
 
   it('`clearObjective` d’un id absent de la pile : rien ne s’écrit', () => {
     const partie = ouvrir(enSalle(false));
-    expect(textes(jouer(partie, { type: 'clearObjective', id: 'absent' }))).toEqual([]);
+    expect(pistes(jouer(partie, { type: 'clearObjective', id: 'absent' }))).toEqual([]);
   });
 });
 

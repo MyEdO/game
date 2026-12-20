@@ -8,12 +8,16 @@ import { Combatant } from './types';
 import type { OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import { resolveQualities, qualitySocMods } from './qualities/dispatch';
-import type { GabaritDObjet } from './items';
+import { isWearable, type GabaritDObjet } from './items';
+import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
+import { possessionASaTaille } from './size';
+import { isHeld } from './weaponLoad';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 type PorteurDePieces = { items?: readonly GabaritDObjet[] };
+type CompetenceVisee = NonNullable<Extract<OpPassive, { op: 'testMod' }>['skills']>[number];
 
 type PenaliteDePort = NonNullable<GabaritDObjet['penalitesDePort']>[number];
 /** Une pénalité de port en vigueur : sa Compétence, son montant (≤ 0) dans son unité, la pièce qui la nomme. */
@@ -70,6 +74,34 @@ export function qualityWearMods(c: PorteurDePieces, cat: Catalogue = catalogueDu
   return penalitesEnVigueur(c, cat).map((e) => {
     const op: OpPassive = e.unite === 'dr' ? { op: 'testMod', amount: e.value, unite: 'dr', skills: [e.competence] } : { op: 'skillMod', skill: e.competence, mod: e.value };
     return { op, kind: 'intrinseque', label: e.label, ...(e.src ? { src: e.src } : {}) };
+  });
+}
+
+/** `c` porte-t-il une pièce qui n'est pas faite pour sa Taille ? ADE II 02 l.753 */
+export const porteHorsDeSaTaille = (c: Pick<Combatant, 'items' | 'size'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  (c.items ?? []).some((i) => i.equipped && !i.inside && isWearable(i, cat) && !possessionASaTaille(i.sizeFor, c.size));
+
+/** Les Compétences que servent les outils tenus par `c` hors de sa Taille : celles que leur passif modifie. */
+function competencesDesOutilsHorsDeSaTaille(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue): CompetenceVisee[] {
+  const ids = (c.items ?? []).filter((i) => isHeld(c, i) && !possessionASaTaille(i.sizeFor, c.size))
+    .flatMap((i) => (i.passive ?? []).flatMap((op) => ((op.op === 'skillMod' || op.op === 'skillDRBonus') && 'skill' in op && op.skill ? [op.skill.id] : [])));
+  return [...new Set(ids)].flatMap((id) => { const s = entreeDe('skills', id, cat); return s ? [{ id: s.id }] : []; });
+}
+
+/** La pénalité de qui utilise des possessions hors de sa Taille, dans l'unité de sa rangée en vigueur : à tous les Tests,
+ *  une seule quel que soit le nombre de pièces, quand il en porte une ; sinon aux Tests des Compétences que servent les
+ *  outils qu'il tient ainsi. ADE II 02 l.753 */
+export function horsDeSaTailleMods(c: Pick<Combatant, 'items' | 'size' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+  const portee = porteHorsDeSaTaille(c, cat);
+  const competences = portee ? [] : competencesDesOutilsHorsDeSaTaille(c, cat);
+  const ligne = portee || competences.length ? ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat) : null;
+  if (!ligne) return [];
+  const mod = { kind: 'intrinseque' as const, label: ligne.label, src: refDeRegle('possession-pas-a-sa-taille') };
+  const valeur = 'value' in ligne ? ligne.value : 0;
+  if (portee) return [{ op: 'dr' in ligne ? { op: 'testMod', amount: ligne.dr, unite: 'dr' } : { op: 'testMod', amount: valeur }, ...mod }];
+  return competences.map((skill): PassiveMod => {
+    const op: OpPassive = 'dr' in ligne ? { op: 'testMod', amount: ligne.dr, unite: 'dr', skills: [skill] } : { op: 'skillMod', skill, mod: valeur };
+    return { op, ...mod };
   });
 }
 

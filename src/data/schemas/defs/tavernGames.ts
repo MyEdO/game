@@ -163,26 +163,12 @@ const doc = document(
       points: z.number().optional(),
       ops: executeesDe().optional(),
       sobrietyPoints: z.number().optional(),
-      /** RÉCIT de la sanction (gabarits `{who}`/`{points}`/`{s}`/`{mien}`… interpolés par le socle) —
-       *  sans eux, un second jeu à lanceurs raconterait la pinte du premier. */
-      lines: nommerChamps(z.strictObject({
-        manque: z.string().optional(),
-        reussite: z.string().optional(),
-        echec: z.string().optional(),
-        balayage: z.string().optional(),
-      }), {
-        manque: { label: 'Manque' },
-        reussite: { label: 'Réussite' },
-        echec: { label: 'Échec' },
-        balayage: { label: 'Balayage' },
-      }).optional(),
     }), 'difficulty'), {
       test: { label: 'Test' },
       label: { label: 'Libellé' },
       points: { label: 'Points' },
       ops: { label: 'Opérations' },
       sobrietyPoints: { label: 'Points de sobriété' },
-      lines: { label: 'Lignes' },
     }).optional(),
     /** Unité de ce que le jeu compte, au pluriel (affichage : « quilles », « points »…). */
     scoreUnit: z.string().optional(),

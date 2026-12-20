@@ -151,6 +151,8 @@ import {
   redigerLEntree,
   redigerSansRattache,
   texteDeDuree,
+  texteDeLaMeteoEnMer,
+  texteDuVentDuFleuve,
   tonDeLEntree,
 } from './journal';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
@@ -1002,7 +1004,8 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
         ] });
     }),
   }));
-  return [...(salle.bilan ? [ligne('taverne/bilan', salle.bilan)] : []), ...tables];
+  const bilan = salle.bilan && redigerLEntree(salle.bilan);
+  return [...(bilan ? [ligne('taverne/bilan', bilan)] : []), ...tables];
 }
 
 type Recit = NonNullable<Projection['recit']>;
@@ -1031,13 +1034,13 @@ function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
 }
 
 /** Instantané de la journée close. La variation de coque est celle de cette journée, indépendamment de toute
- *  réparation ultérieure. Les lignes déjà consignées par la navigation ne sont présentées qu'une fois. */
+ *  réparation ultérieure. */
 function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
   const lignes = j.lignes.flatMap((l, k) => {
     const texte = redigerLEntree(l.entree);
     return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))];
   });
-  return [...navigationDuJour(j).filter((n) => !lignes.some((l) => l.texte === n.texte)), ...evenementsDeRoute(j.evenements), ...lignes];
+  return [...navigationDuJour(j), ...evenementsDeRoute(j.evenements), ...lignes];
 }
 
 /** Le dernier vent consigné, lisible aussi en cours de traversée. */
@@ -1046,7 +1049,7 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
   const navigation: Ligne[] = [];
   if (mer) {
     navigation.push(
-      ligne('mer/temps', t('sv.weatherOfDay', { weather: j.tempsEnMer ?? mer.meteo.vent, from: mer.windFrom, heading: mer.heading })),
+      ligne('mer/temps', texteDeLaMeteoEnMer({ meteo: mer.meteo, ventDe: mer.windFrom, cap: mer.heading })),
     );
     if (meteoSeule) return navigation;
     const p = mer.progression;
@@ -1067,8 +1070,7 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
     if (mer.waterLitres !== undefined) navigation.push(ligne('mer/eau', t('ecran.voyage.eau', { litres: mer.waterLitres })));
   }
   if (fleuve) {
-    const dir = t(fleuve.vent.direction === 'arriere' ? 'fleuve.ventArriere' : fleuve.vent.direction === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire');
-    navigation.push(ligne('fleuve/vent', t('fleuve.ventDuJour', { force: j.forceDuVent ?? fleuve.vent.force, dir })),
+    navigation.push(ligne('fleuve/vent', texteDuVentDuFleuve(fleuve.vent)),
       ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
     if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
     if (fleuve.echoue) navigation.push(ligne('fleuve/echoue', t('recap.fleuve.echoue'), 'alerte'));
@@ -1366,6 +1368,7 @@ function marche(p: Projection): Element[] {
         ...(o.qualite ? [{ ...puce('qualite', t('ecran.marche.qualite'), o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom })), ton: o.qualite.fiable ? 'neutre' : 'alerte' } satisfies Puce] : []),
         ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') })] : []),
         puce('estimation', t('ecran.marche.estimation', { enc: o.acheter.enc }), formatMoney(o.acheter.estimation)),
+        ...(o.acheter.surcharge ? [ligne('surcharge', t('ecran.marche.surcharge'), 'alerte')] : []),
         ...(o.acheter.compose && o.acheter.refus ? [ligne('refus', o.acheter.refus, 'alerte')] : []),
         boutonDeGeste('acheter', t('ecran.marche.acheter'), o.acheter.geste, null, o.acheter.compose),
       ],
@@ -1541,6 +1544,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
+    case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);
     case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, refLabel('trappings', f.ouvrage),
       f.etape === 'engage' ? t('ecran.ouvrage.engage', { dr: f.dr }) : f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),

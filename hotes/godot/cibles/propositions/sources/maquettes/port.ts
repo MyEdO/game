@@ -83,20 +83,23 @@ export default {
     gestes: [{ libelle: 'Réparer la coque', principal: true }],
     note: 'Le temps du travail passe à quai.',
   }),
-  services('recrutement', 'port-recrutement', [
-    { role: 'service', id: 'marins', nom: 'Taverne des marins', sous: 'Recruter l’équipage' },
-    { ...COGUE, equipage: { abord: 13, sur: 15, ajout: 2 } }], {
-    titre: 'L’équipage', nom: 'Les salariés du bord', sous: 'Solde par semaine · à bord',
-    blocs: [
-      { bloc: 'lignes', lignes: [
-        { nom: 'Capitaine', prix: 1200, nombre: 0 }, { nom: 'Timonier', prix: 864, nombre: 1 }, { nom: 'Vigie', prix: 864, nombre: 1 },
-        { nom: 'Mousse', prix: 288, nombre: 6, prise: true }, { nom: 'Navigateur', prix: 1200, nombre: 0 }, { nom: 'Artilleur', prix: 864, nombre: 0 },
-        { nom: 'Cuisinier', prix: 288, nombre: 1 }, { nom: 'Chirurgien', prix: 1200, nombre: 0 }, { nom: 'Chansonnier', prix: 864, nombre: 0 }] },
-      { bloc: 'nombre', libelle: 'Mousses à embaucher', valeur: 2 },
-      { bloc: 'compte', lignes: [{ libelle: 'Solde ajoutée', detail: { nombre: 2, a: 288 }, valeur: { prix: 576 } }], total: { libelle: 'Solde de l’équipage', prix: 4320 } }],
-    gestes: [{ libelle: 'Embaucher', principal: true }, { libelle: 'Débarquer' }],
-    note: 'Rien n’est débité à l’embauche : la solde se règle chaque semaine.',
-  }),
+  ...([['port-recrutement', { embarquables: 82, sansSurcharge: 57 }, ['Aucun Capitaine à bord.']],
+    ['port-recrutement-surcharge', { embarquables: 27, sansSurcharge: 7 }, ['Aucun Capitaine à bord.', 'Cale SURCHARGÉE (110 % de la Contenance) : Surchargé — -1 M, -1 DR Manœuvre.']]] as const)
+    .map(([nom, recrues, alertes]) => services('recrutement', nom, [
+      { role: 'service', id: 'marins', nom: 'Taverne des marins', sous: 'Recruter l’équipage' },
+      { ...COGUE, recrues, solde: 3744 }], {
+      titre: 'L’équipage', nom: 'Les salariés du bord', sous: 'Solde par semaine · à bord',
+      blocs: [
+        { bloc: 'lignes', lignes: [
+          { nom: 'Capitaine', prix: 1200, nombre: 0 }, { nom: 'Timonier', prix: 864, nombre: 1 }, { nom: 'Vigie', prix: 864, nombre: 1 },
+          { nom: 'Mousse', prix: 288, nombre: 6, prise: true }, { nom: 'Navigateur', prix: 1200, nombre: 0 }, { nom: 'Artilleur', prix: 864, nombre: 0 },
+          { nom: 'Cuisinier', prix: 288, nombre: 1 }, { nom: 'Chirurgien', prix: 1200, nombre: 0 }, { nom: 'Chansonnier', prix: 864, nombre: 0 }] },
+        { bloc: 'nombre', libelle: 'Mousses à embaucher', valeur: 2 },
+        { bloc: 'compte', lignes: [{ libelle: 'Solde ajoutée', detail: { nombre: 2, a: 288 }, valeur: { prix: 576 } }], total: { libelle: 'Solde de l’équipage', prix: 4320 } }],
+      gestes: [{ libelle: 'Embaucher', principal: true }, { libelle: 'Débarquer' }],
+      alertes: [...alertes],
+      note: 'Rien n’est débité à l’embauche : la solde se règle chaque semaine.',
+    })),
   services('avitaillement', 'port-avitaillement', [
     { role: 'service', id: 'avitailleur', nom: 'L’avitailleur', sous: 'Vivres et eau douce' },
     cale({ ajout: 72, vivres: { rations: 40, eau: 290 } })], {

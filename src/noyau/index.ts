@@ -56,7 +56,7 @@ export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatu
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
 export { texteDeLIssueDuPot } from './sequenceCore';
-export { activiteDeMecenat } from './verdictsDInterlude';
+export { activiteDeMecenat, libelleDeLEvenement } from './verdictsDInterlude';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 export {
@@ -95,6 +95,7 @@ export {
   type EffetDeBataille,
   type GesteJoue,
   type JalonDeFlux,
+  type Piste,
   type RecapTone,
   type SourceDuFait,
   type SujetDuCamp,
@@ -126,7 +127,8 @@ export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
-export { dailyWaterLitres } from '../engine/seaWeather';
+export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
+export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export { makeRNG, type RNG } from '../engine/dice';
 export { COND, hasCondition, isConditionLocked, isOutOfAction, limiteDeCritiques, raisonVerrouEtat, refusDeDetermination } from '../engine/conditions';

@@ -143,7 +143,7 @@ const valeur = (c: Combatant, id: string, spec?: string) => {
   const s = c.skills.find((x) => x.id === id && (x.spec ?? undefined) === spec)!;
   return c.characteristics[s.characteristic] + s.advances;
 };
-const indice = (c: Combatant, trait: string) => effectiveWeaponDamage(weaponFromTrait(c.traits!.find((t) => t.id === trait)!, undefined, cat)!, forceDuPorteur(c, cat), cat);
+const indice = (c: Combatant, trait: string) => effectiveWeaponDamage(weaponFromTrait(c.traits!.find((t) => t.id === trait)!, undefined, undefined, cat)!, forceDuPorteur(c, cat), cat);
 /** Les chemins des fautes de l'entité de scène de créature `ref` aux gabarits `gabarits`. */
 const refusDeLEntite = (ref: string, gabarits: object[]): string[] => {
   const r = parserSousCatalogue(sceneEntitySchema, { id: 'e', kind: 'personnage', pos: { x: 0, y: 0 }, creature: { id: ref }, combat: { gabarits } }, cat);

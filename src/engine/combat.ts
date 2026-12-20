@@ -101,6 +101,7 @@ import { sansEsquive } from './jambes';
 import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
+import { porteHorsDeSaTaille } from './wearPenalty';
 import {
   possessionASaTaille,
   sizeGap,
@@ -1001,10 +1002,7 @@ export function attackModifiers(
   // Frappe assommante / Tir mortel : LDB 10.
   if (opts.location && !(target && sizeGap(target.size, attacker.size, cat) >= 2)
       && !ignoresCalledShotPenalty(attacker, opts.kind, opts.location, weapon, cat)) verser(out, ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat));
-  // ADE II 2 l.651 ; ADE II 2 l.753. Arme naturelle ou sizeless : jamais (`Weapon.natural`, `Weapon.sizeless`).
-  if (!weapon.natural && !weapon.sizeless && !possessionASaTaille(weapon.sizeFor, attacker.size)) {
-    verser(out, ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat));
-  }
+  verser(out, ligneDArmeHorsDeSaTaille(attacker, weapon, cat));
   // Main secondaire (LDB 14 l.78 ; CRB 036 l.170) ; Ambidextre la réduit via le registre combatFeatures.
   if (weapon.hand === 'secondaire') verser(out, penaliteDeMainSecondaire(attacker, cat, opts.kind));
   // AA 08 l.236 : la retenue du gantelet compte au DR quand sa rangée en vigueur est de DR.
@@ -1106,6 +1104,14 @@ function parryPenalty(defender: Combatant, weapon: Weapon | undefined, cat: Cata
   return penaliteDeParadeSecondaire(defender, cat);
 }
 
+/** La pénalité de l'arme `w` que `c` manie hors de sa Taille, sauf pour une arme naturelle ou sans Taille
+ *  (`Weapon.natural`, `Weapon.sizeless`) et quand une pièce portée hors de sa Taille la lui retire déjà à tous les Tests
+ *  (`porteHorsDeSaTaille`). ADE II 02 l.651, l.753 */
+function ligneDArmeHorsDeSaTaille(c: Combatant, w: Weapon, cat: Catalogue): LigneDeModificateur | null {
+  if (w.natural || w.sizeless || possessionASaTaille(w.sizeFor, c.size) || porteHorsDeSaTaille(c, cat)) return null;
+  return ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat);
+}
+
 /** Modificateurs étiquetés d'un Test de défense, rangés par colonne, les lignes de contexte du mode (`defenseEnv`)
  *  comprises ; la table des modificateurs d'attaque n'y entre pas. LDB 14 l.79, l.82, l.184. LDB 62 l.151 ;
  *  CRB 024 l.31 ; CRB 036 l.151 */
@@ -1125,11 +1131,12 @@ export function defenseModifiers(
   if (mode !== 'social') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {
     verser(out, parryPenalty(defender, weapon, cat));
+    const parante = weapon ?? defaultParryWeapon(defender, cat);
+    if (parante) verser(out, ligneDArmeHorsDeSaTaille(defender, parante, cat));
     // LDB 18 l.251 l.263
     const amp = weapon ? amputationCombatPenalty(defender, weapon) : 0;
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
-    const parante = weapon ?? defaultParryWeapon(defender, cat);
     if (parante) out.modsDR.push(...drDePrise(defender, parante));
     if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }));
   }

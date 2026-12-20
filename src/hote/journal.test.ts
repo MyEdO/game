@@ -1,6 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
-import { campDuJet, entreeDeCompte, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon, entreeDEtapeDuSort, type CompteDeFlux } from '../engine/journal';
+import {
+  campDuJet,
+  entreeDeCompte,
+  entreeDePiste,
+  entreeDeConsequencePerdue,
+  entreeDeDonnee,
+  entreeDeJalon,
+  entreeDEtapeDuSort,
+  type CompteDeFlux,
+  type Piste,
+} from '../engine/journal';
 import {
   entreeDeFait,
   faitDeChargement,
@@ -41,7 +51,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { humanizeRefus, jourImperial, libelleDeLEntite, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -61,8 +71,10 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { RESERVES, redigerLEntree, texteDeDuree, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
+import { RESERVES, redigerLEntree, texteDeDuree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
+import type { TavernGameResult } from '../engine/tavernGame';
+import type { CodexTarget } from '../engine/ruleRefs';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
@@ -1043,15 +1055,16 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
     ['Moral, facteur et bande', faitDeJauge(coque(), 'moral', -12, 63, { facteur: PAS_DE_PAIE, bande: { id: 'satisfait', nom: 'Satisfait' } }), 'La Sirène : Moral −12 (63) (Pas de paie) — « Satisfait ».', 'echec'],
     ['Humeur de Manann en hausse', faitDeJauge(coque(), 'manann', 4, 14), 'La Sirène : Humeur de Manann +4 (14).', 'reussite'],
     ['Salissures en hausse, une perte', faitDeJauge(coque(), 'salissures', 1, 2), 'La Sirène : Salissures +1 (niveau 2).', 'echec'],
-    ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (reste 13/15).', 'echec'],
-    ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (reste 14/15).', 'echec'],
-    ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marin(s) ne sont pas revenus à bord (reste 12/15).', 'echec'],
-    ['tribut', faitDEquipage(coque(), 'tribut', -1, 14, 15), 'La Sirène : 1 marin(s) livré(s) au tribut (reste 14/15).', 'echec'],
-    ['recrue, sa solde', faitDEquipage(coque(), 'recrue', 2, 15, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 576 }), 'La Sirène : 2 recrue(s) à l’équipage (« Mousse ») (effectif 15/15) ; solde hebdomadaire 2 CO 8/–.', 'reussite'],
-    ['recueilli', faitDEquipage(coque(), 'recueilli', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au prochain port (effectif 15/15).', 'reussite'],
-    ['engagé', faitDEquipage(coque(), 'engage', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) rejoignent l’équipage pour une paie normale (effectif 15/15).', 'reussite'],
-    ['congédié, sa solde', faitDEquipage(coque(), 'congedie', -1, 14, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 0 }), 'La Sirène : 1 membre(s) débarqué(s) (« Mousse ») (effectif 14/15) ; solde hebdomadaire 0 sc.', 'echec'],
-    ['ajustement', faitDEquipage(coque(), 'ajustement', 3, 15, 15), 'La Sirène : registre de l’équipage +3 (effectif 15/15).', 'reussite'],
+    ['perte', faitDEquipage(coque(), 'perte', -2, 13, 15), 'La Sirène : l’équipage perd 2 membre(s) (à bord 13 sur 15).', 'echec'],
+    ['mort, au rôle', faitDEquipage(coque(), 'mort', -1, 14, 15, { role: { id: 'navigateur', nom: 'Navigateur' } }), 'La Sirène : 1 membre(s) de l’équipage mort(s) (« Navigateur ») (à bord 14 sur 15).', 'echec'],
+    ['désertion', faitDEquipage(coque(), 'desertion', -3, 12, 15), 'La Sirène : 3 marin(s) ne sont pas revenus à bord (à bord 12 sur 15).', 'echec'],
+    ['tribut', faitDEquipage(coque(), 'tribut', -1, 14, 15), 'La Sirène : 1 marin(s) livré(s) au tribut (à bord 14 sur 15).', 'echec'],
+    ['recrue, sa solde', faitDEquipage(coque(), 'recrue', 2, 15, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 576 }), 'La Sirène : 2 recrue(s) à l’équipage (« Mousse ») (à bord 15 sur 15) ; solde hebdomadaire 2 CO 8/–.', 'reussite'],
+    ['recueilli', faitDEquipage(coque(), 'recueilli', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au prochain port (à bord 15 sur 15).', 'reussite'],
+    ['recueilli à terme', faitDEquipage(coque(), 'recueilli', 1, 15, 15, { jusqua: 0 }), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au Hexenstag 2512 CI (à bord 15 sur 15).', 'reussite'],
+    ['engagé', faitDEquipage(coque(), 'engage', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) rejoignent l’équipage pour une paie normale (à bord 15 sur 15).', 'reussite'],
+    ['congédié, sa solde', faitDEquipage(coque(), 'congedie', -1, 14, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 0 }), 'La Sirène : 1 membre(s) débarqué(s) (« Mousse ») (à bord 14 sur 15) ; solde hebdomadaire 0 sc.', 'echec'],
+    ['ajustement', faitDEquipage(coque(), 'ajustement', 3, 15, 15), 'La Sirène : registre de l’équipage +3 (à bord 15 sur 15).', 'reussite'],
     ['solde impayée', faitDeGages(coque(), 0), 'Les gages de La Sirène ne sont pas payés.', 'neutre'],
   ])('%s', (_, fait, phrase, ton) => {
     const e = entreeDeFait(coque(), fait);
@@ -1149,8 +1162,8 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     commission: [[{ op: 'commission' }, t('eff.commissionSansPort', { label: 'Cobaye' })]],
     provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eauDouce' }, t('eff.eauSansSuivi')]],
     equipage: [
-      [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : l’effectif nominal est déjà au complet, aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
-      [{ op: 'equipage' }, 'Cobaye : l’effectif nominal est déjà au complet.'],
+      [{ op: 'equipage', role: 'role-du-banc' }, `Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge : aucun « ${refLabel('crewRoles', { id: 'role-du-banc' })} » de plus.`],
+      [{ op: 'equipage' }, 'Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.'],
     ],
     manann: [[{ op: 'manann' }, 'Cobaye : ce facteur de l’Humeur de Manann est déjà appliqué, sans effet.']],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
@@ -1338,6 +1351,25 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     flux: 'jeuDeTaverne', quoi: 'prises', jeu: { category: 'tavernGames', id: jeu },
     prises: { joueur: { cote: nom('Défenseurs'), prises: mien }, adversaire: { cote: nom('Assaillants'), prises: 1 } },
   }) as const;
+  const source = { book: 'livre-de-base', page: 1 };
+  const torchon = { category: 'tavernGames', id: 'torchon-de-fixture' } as const;
+  const SANCTION = { flux: 'jeuDeTaverne', quoi: 'sanction', jeu: torchon, lanceur: { id: 's0', nom: fixtureText('Siège zéro') } } as const;
+  const cat = catalogueDeTest({
+    'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+    'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
+      id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
+      tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
+    })),
+    'tavernGames.json': [
+      { id: equipe.id, type: 'tavernGames', label: 'Équipe de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' } },
+      { id: 'cotes-de-fixture', type: 'tavernGames', label: 'Côtés de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, scoreUnit: 'pièces prises', scoreUnitSingular: 'pièce prise' },
+      {
+        id: torchon.id, type: 'tavernGames', label: 'Torchon de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, roundShape: 'thrower',
+        team: { size: 2 }, dancers: 2, campScore: 'sum', table: [{ min: 0, max: null, points: 1, label: 'Touche (fixture)' }],
+        throwerPenalty: { test: { skill: { id: 'competence-de-fixture' }, difficulty: 'intermediaire' }, label: 'Vider la chope (fixture)', points: 2, sobrietyPoints: 1 },
+      },
+    ],
+  });
   it.each<[string, CompteDeFlux, string]>([
     ['manche perdue', { flux: 'poursuite', quoi: 'manche', manche: 2, ecart: -4, distance: 0, evasion: 10 }, 'Manche 2 : les poursuivants gagnent du terrain (−4 → Distance 0/10).'],
     ['manche gagnée', { flux: 'poursuite', quoi: 'manche', manche: 1, ecart: 3, distance: 5, evasion: 10 }, 'Manche 1 : les poursuivis creusent l’écart (+3 → Distance 5/10).'],
@@ -1376,23 +1408,120 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['reprise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'reprise', joueur: nom('Anna'), montant: 10 }, `Anna reprend ${argent(10)} dans le pot.`],
     ['remise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'remise', joueur: nom('Anna'), montant: 10 }, `Anna remet ${argent(10)} au pot.`],
     ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
+    ['sanction ratée', SANCTION, 'Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.'],
+    ['balayage', { flux: 'jeuDeTaverne', quoi: 'balayage', jeu: torchon, sobres: { joueur: 1, adversaire: 1 } }, 'Trop sobres : 1 de votre équipe, 1 en face — 1 et 1 points perdus.'],
   ])('%s', (_cas, compte, texte) => {
-    const source = { book: 'livre-de-base', page: 1 };
-    const cat = catalogueDeTest({
-      'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
-        id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
-        tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
-      })),
-      'tavernGames.json': [
-        { id: equipe.id, type: 'tavernGames', label: 'Équipe de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' } },
-        { id: 'cotes-de-fixture', type: 'tavernGames', label: 'Côtés de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, scoreUnit: 'pièces prises', scoreUnitSingular: 'pièce prise' },
-      ],
-    });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
     try {
       expect({ texte: texteDuCompte(compte), entree: redigerLEntree(entreeDeCompte(compte)), ton: tonDeLEntree(entreeDeCompte(compte)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+
+  it('la sanction se relit dans l’entrée déclarée du jeu, même sous les jeux de taverne rapides (#7082)', () => {
+    const livre = livreDe(cat);
+    const rapides = catalogueDeTest({ ...livre, regles: { ...livre.regles, 'jeux-de-taverne-rapides': true } });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => rapides);
+    try {
+      expect(redigerLEntree(entreeDeCompte(SANCTION))).toBe('Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.');
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+});
+
+describe('le journal rédige une piste (#7082)', () => {
+  const indice = (issue: 'revele' | 'precise' | 'reactive' | 'ecarte'): Piste => ({ genre: 'indice', issue, indice: { id: 'indice-de-fixture', nom: fixtureText('Le sceau brisé') } });
+  const objectif = (issue: 'pose' | 'accompli' | 'echoue'): Extract<Piste, { genre: 'objectif' }> => ({ genre: 'objectif', issue, objectif: { id: 'gue-fixture', nom: fixtureText('Tenir le gué.') } });
+  it.each<[string, Piste, string]>([
+    ['indice révélé', indice('revele'), '« Le sceau brisé » — nouvel indice au carnet.'],
+    ['indice précisé', indice('precise'), '« Le sceau brisé » — l\'indice se précise.'],
+    ['indice réactivé', indice('reactive'), '« Le sceau brisé » — la piste écartée refait surface.'],
+    ['indice écarté', indice('ecarte'), '« Le sceau brisé » — fausse piste écartée.'],
+    ['objectif posé', objectif('pose'), 'Objectif : Tenir le gué.'],
+    ['objectif posé à son porteur', { ...objectif('pose'), porteur: { id: 'bande-fixture', nom: fixtureText('Bande') } }, 'Objectif de Bande : Tenir le gué.'],
+    ['objectif accompli', objectif('accompli'), 'Objectif accompli : Tenir le gué.'],
+    ['objectif manqué', objectif('echoue'), 'Objectif manqué : Tenir le gué.'],
+    ['rumeur à deux biens', { genre: 'rumeur', biens: [{ category: 'cargoes', id: 'vin-fixture' }, { category: 'cargoes', id: 'laine-fixture' }], lieu: { id: 'bourg-fixture', nom: fixtureText('Bourg (fixture)') } },
+      'Rumeur au marché : Vin (fixture), Laine (fixture) se vendraient le double à Bourg (fixture).'],
+  ])('%s', (_cas, piste, texte) => {
+    const source = { book: 'livre-de-base', page: 1 };
+    const bien = (id: string, label: string) => ({ id, type: 'cargoes' as const, label, voie: 'terre' as const, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source });
+    const cat = catalogueDeTest({ 'cargoes.json': [bien('vin-fixture', 'Vin (fixture)'), bien('laine-fixture', 'Laine (fixture)')] });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect({ texte: texteDeLaPiste(piste), entree: redigerLEntree(entreeDePiste(piste)), ton: tonDeLEntree(entreeDePiste(piste)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+});
+
+describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, nature par nature et forme par forme (#7079)', () => {
+  const cat = catalogueDuProcessus();
+  const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
+  const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
+  it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
+    ['météo en mer (MDG 13 l.164)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'seaWeather' },
+      t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, cat), from: 'nord', heading: 'est' })],
+    ['vent du fleuve (MSRC 07 l.21-33)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
+      t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
+    ['repères au signal (MDG 13 l.335, l.351)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
+      'Orientation (DR +3, Clocher +2) : Le cap tient.'],
+    ['repères sans signal (MDG 13 l.307-331)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
+    ['changement de cap (MDG 13 l.322)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
+      'Changement de cap (dérive bâbord) : Le navire pique.'],
+  ])('%s', (_cas, detail, cible, texte) => {
+    expect(redigerLEntree(entreeDeDonnee(cible, detail))).toEqual(texte);
+  });
+
+  const source = { book: 'livre-de-base', page: 1 };
+  const jeu = (id: string, label: string, unite?: [string, string]) => ({
+    id, type: 'tavernGames' as const, label, source, mode: 'oppose' as const, skill: { id: 'competence-de-fixture' },
+    ...(unite ? { scoreUnit: unite[0], scoreUnitSingular: unite[1] } : {}),
+  });
+  const livre = catalogueDeTest({
+    'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+    'tavernGames.json': [
+      jeu('pot-de-fixture', 'Pot de fixture'), jeu('torchon-de-fixture', 'Torchon de fixture'), jeu('equipe-de-fixture', 'Équipe de fixture'),
+      jeu('camps-de-fixture', 'Camps de fixture', ['marques', 'marque']), jeu('volee-de-fixture', 'Volée de fixture', ['pièces prises', 'pièce prise']),
+      jeu('etendu-de-fixture', 'Étendu de fixture'), jeu('oppose-de-fixture', 'Opposé de fixture'),
+    ],
+  });
+  type Cloture = Extract<JalonDeFlux, { flux: 'jeuDeTaverne'; moment: 'cloture' }>;
+  const cloture = (id: string, partie: Cloture['partie'], resultat: TavernGameResult, abandon?: true): Cloture => ({
+    flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id }, joueur: { id: 'anna', nom: fixtureText('Anna') },
+    adversaire: { id: 'berthold', nom: fixtureText('Berthold') }, resultat, partie, ...(abandon ? { abandon } : {}),
+  });
+  const gagne = (joueur: number, adversaire: number, rounds: number): TavernGameResult => ({ winner: 'joueur', dr: { joueur, adversaire }, rounds });
+  it.each<[string, Cloture, string]>([
+    ['pot (NADJ 16 l.17)', cloture('pot-de-fixture', { forme: 'pot', mise: 10 }, gagne(2, 0, 3)),
+      `Pot de fixture — Anna contre Berthold, gagné : 3 manches à ${formatMoney(fromBrass(10))} la mise.`],
+    ['torchon', cloture('torchon-de-fixture', { forme: 'torchon' }, gagne(1, 0, 2)), 'Torchon de fixture — Anna contre Berthold, gagné : 1 point contre 0 en 2 lancers.'],
+    ['équipe', cloture('equipe-de-fixture', { forme: 'equipe' }, gagne(2, 1, 6)), 'Équipe de fixture — Anna contre Berthold, gagné : 2 buts contre 1 en 6 tours.'],
+    ['camps, l’unité du jeu au singulier', cloture('camps-de-fixture', { forme: 'camps' }, gagne(1, 3, 1)), 'Camps de fixture — Anna contre Berthold, gagné : 1 marque contre 3 en 1 tour.'],
+    ['volée, l’unité du jeu au pluriel', cloture('volee-de-fixture', { forme: 'volee' }, gagne(3, 1, 2)), 'Volée de fixture — Anna contre Berthold, gagné : 3 pièces prises contre 1 en 2 manches.'],
+    ['étendu', cloture('etendu-de-fixture', { forme: 'etendu' }, gagne(10, 4, 3)), 'Étendu de fixture — Anna contre Berthold, gagné : 10 DR cumulés contre 4 en 3 manches'],
+    ['opposé', cloture('oppose-de-fixture', { forme: 'oppose' }, gagne(3, 1, 1)), 'Opposé de fixture — Anna contre Berthold, gagné : DR 3 contre 1'],
+    ['opposé au départage (NADJ 16 l.105)', cloture('oppose-de-fixture', { forme: 'oppose', departage: { mien: 2, sien: 7 } }, gagne(2, 2, 1)),
+      'Opposé de fixture — Anna contre Berthold, gagné : DR 2 contre 2 — À DR égal, dé d’unités 2 contre 7 : le plus bas l’emporte'],
+    ['abandon', cloture('etendu-de-fixture', { forme: 'etendu' }, { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 2 }, true),
+      'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne. 1 DR cumulés contre 0 en 2 manches'],
+    ['abandon sans manche jouée', cloture('etendu-de-fixture', { forme: 'etendu' }, { winner: 'adversaire', dr: { joueur: 0, adversaire: 0 }, rounds: 0 }, true),
+      'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne.'],
+    ['égalité', cloture('oppose-de-fixture', { forme: 'oppose' }, { winner: 'egalite', dr: { joueur: 1, adversaire: 1 }, rounds: 1 }),
+      'Opposé de fixture — Anna contre Berthold, égalité : DR 1 contre 1'],
+  ])('clôture de taverne : %s', (_cas, jalon, texte) => {
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => livre);
+    try {
+      expect({ texte: texteDuJalon(jalon), entree: redigerLEntree(entreeDeJalon(jalon)), ton: tonDeLEntree(entreeDeJalon(jalon)) })
         .toEqual({ texte, entree: texte, ton: 'neutre' });
     } finally {
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);

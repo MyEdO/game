@@ -190,3 +190,23 @@ it('à quai, Entrée reste sur la fermeture du port malgré les formulaires de r
   expect([...zones['fenetre.gestes'], ...services].filter((e) => 'focus' in e && e.focus).map((e) => e.id))
     .toEqual(['fenetreFermer@port']);
 });
+
+it.each([
+  { cas: 'quatre héros Moyens, leur cheval Grand et 11 inscrits', petits: 0, cheval: true, attendu: '18 sur 15' },
+  { cas: 'un héros Petit, trois Moyens et 11 inscrits, l’espace entamé compté entier', petits: 1, cheval: false, attendu: '15 sur 15' },
+])('la puce Équipage du navire compte les espaces occupés à bord : $cas (MDG 12 l.21-35)', ({ petits, cheval, attendu }) => {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(scenario, idsDeTest, getState().catalogue));
+  const [capitaine] = getState().party;
+  setState({
+    party: getState().party.map((h, i) => (i < petits ? { ...h, size: 'petite' } : h)),
+    vessel: { ...getState().vessel!, crew: [{ roleId: 'mousse', count: 11 }] },
+  });
+  if (cheval) actions.ajouterLaPossession({ ownerId: capitaine.id, location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'bete',
+    ref: { custom: { type: 'statblock', label: 'Cheval', char: {}, traits: [{ id: 'taille', arg: 'Grande' }] } } } as never);
+  const s = getState();
+  const p = projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
+  const equipage = zonesDeLEcran(s, p, fenetreADessiner(s), { fiche: { porteur: capitaine.id, objet: `bien/${s.vessel!.uid}/equipage` } }, null, [])['fiche.objet'][0]
+    .elements.find((e): e is Entite => e.type === 'entite' && e.id === 'contenu')!.elements;
+  expect(equipage).toContainEqual(expect.objectContaining({ id: 'equipage', valeur: attendu }));
+});

@@ -132,6 +132,13 @@ describe('heroDeFiche — le héros d\'une fiche imprimée', () => {
     expect(() => heroDeFiche(fiche(5), idsDeTest, cat)).toThrow(/Maxi/);
   });
 
+  it('les possessions d’une fiche naissent à la Taille de son héros (ADE II 02 l.751 ; #4091)', () => {
+    const h = heroDeFiche({ ...HALFLING_HERBORISTE, talents: [...HALFLING_HERBORISTE.talents.filter((t) => t.id !== 'petit'), { id: 'massif', times: 1 }] }, idsDeTest, cat);
+    expect(h.size).toBe('grande');
+    expect(h.items?.find((i) => i.trappingId === 'fronde')?.sizeFor).toBe('grande');
+    expect(heroDeFiche(HALFLING_HERBORISTE, idsDeTest, cat).items?.find((i) => i.trappingId === 'fronde')?.sizeFor).toBeUndefined();
+  });
+
   it('une possession hors catalogue devient autant d\'objets sans stats que sa quantité imprimée', () => {
     const h = heroDeFiche({ ...HALFLING_HERBORISTE, trappings: [...HALFLING_HERBORISTE.trappings, { text: 'Gamelles', qte: 2 }] }, idsDeTest, cat);
     const gamelles = (h.items ?? []).filter((i) => i.label === 'Gamelles');

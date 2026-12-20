@@ -52,39 +52,39 @@ const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc
 /** Traits d'arme FR vérifiés dans L'ennemi dans l'Ombre ch.2 (Knud Cratinx & co). */
 describe('weaponFromTrait — armement des monstres dans les Traits (FR)', () => {
   it('Arme +7 (sans type) → mêlée générique', () => {
-    expect(weaponFromTrait({ id: 'arme', value: 7 }, undefined, cat)).toMatchObject({ label: 'Arme', type: 'melee', damage: { plusBF: false, flat: 7 } });
+    expect(weaponFromTrait({ id: 'arme', value: 7 }, undefined, undefined, cat)).toMatchObject({ label: 'Arme', type: 'melee', damage: { plusBF: false, flat: 7 } });
   });
   it('Arme (Épée) +7 → arme tenue « Épée »', () => {
-    const w = weaponFromTrait({ id: 'arme', value: 7, arg: 'Épée' }, undefined, cat)!;
+    const w = weaponFromTrait({ id: 'arme', value: 7, arg: 'Épée' }, undefined, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 7 } });
   });
   it('Arme (Dague) +4 → dague', () => {
-    expect(weaponFromTrait({ id: 'arme', value: 4, arg: 'dague' }, undefined, cat)).toMatchObject({ trappingId: 'dague', label: 'Dague', type: 'melee', damage: { plusBF: false, flat: 4 } });
+    expect(weaponFromTrait({ id: 'arme', value: 4, arg: 'dague' }, undefined, undefined, cat)).toMatchObject({ trappingId: 'dague', label: 'Dague', type: 'melee', damage: { plusBF: false, flat: 4 } });
   });
   it('À distance (Arbalète) +9 (60) → arbalète à distance, portée 60', () => {
-    const w = weaponFromTrait({ id: 'a-distance', value: 9, arg: 'arbalete', range: 60 }, undefined, cat)!;
+    const w = weaponFromTrait({ id: 'a-distance', value: 9, arg: 'arbalete', range: 60 }, undefined, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60 });
   });
   it('À distance +8 (50) (sans type) → distance générique', () => {
-    expect(weaponFromTrait({ id: 'a-distance', value: 8, range: 50 }, undefined, cat)).toMatchObject({ type: 'distance', damage: { plusBF: false, flat: 8 }, range: 50 });
+    expect(weaponFromTrait({ id: 'a-distance', value: 8, range: 50 }, undefined, undefined, cat)).toMatchObject({ type: 'distance', damage: { plusBF: false, flat: 8 }, range: 50 });
   });
   it('Arme (griffes) marquée natural (donnée) → attaque NATURELLE, aucune arme dessinée', () => {
     // La détection naturelle vit dans la DONNÉE (flag `natural`), pas dans une regex au runtime →
     // le trait porte `natural: true`.
-    const w = weaponFromTrait({ id: 'arme', arg: 'griffes', natural: true }, undefined, cat)!;
+    const w = weaponFromTrait({ id: 'arme', arg: 'griffes', natural: true }, undefined, undefined, cat)!;
     expect(w.type).toBe('melee');
     expect(w.natural).toBe(true);
   });
   it('Morsure +9 → attaque naturelle (pas d’arme tenue)', () => {
-    const w = weaponFromTrait({ id: 'morsure', value: 9 }, undefined, cat)!;
+    const w = weaponFromTrait({ id: 'morsure', value: 9 }, undefined, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Morsure', type: 'melee', damage: { plusBF: false, flat: 9 } });
   });
   it('un trait non-arme → null', () => {
-    expect(weaponFromTrait({ id: 'corruption', arg: 'mineure' }, undefined, cat)).toBeNull();
-    expect(weaponFromTrait({ id: 'mutation', arg: 'Écailles épineuses' }, undefined, cat)).toBeNull();
+    expect(weaponFromTrait({ id: 'corruption', arg: 'mineure' }, undefined, undefined, cat)).toBeNull();
+    expect(weaponFromTrait({ id: 'mutation', arg: 'Écailles épineuses' }, undefined, undefined, cat)).toBeNull();
   });
   it('« 8 Tentacules +9 » (Pieuvre) → UNE arme naturelle Tentacules +9 (pas d’« Arme +BF »)', () => {
-    const w = weaponFromTrait({ id: 'tentacules', count: 8, value: 9 }, undefined, cat)!;
+    const w = weaponFromTrait({ id: 'tentacules', count: 8, value: 9 }, undefined, undefined, cat)!;
     expect(w).toMatchObject({ label: 'Tentacules', type: 'melee', damage: { plusBF: false, flat: 9 } });
   });
 });
@@ -137,7 +137,7 @@ describe('spawnEnemy — l’objet réel fait céder le Trait qui le résumait (
   it('un PNJ sans inventaire garde les armes et l’armure de ses Traits, sans objet', () => {
     const c = spawnEnemy({ statblock: tireur }, 'e-nu', { x: 0, y: 0 }, undefined, cat);
     expect(c.items).toBeUndefined();
-    expect(c.weapons).toEqual(weaponsFromTraits(c.traits ?? [], cat).map((w) => expect.objectContaining({ uid: w.uid, label: w.label })));
+    expect(c.weapons).toEqual(weaponsFromTraits(c.traits ?? [], undefined, cat).map((w) => expect.objectContaining({ uid: w.uid, label: w.label })));
     expect(paDuCombattant(c)).toEqual({ tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 });
   });
 

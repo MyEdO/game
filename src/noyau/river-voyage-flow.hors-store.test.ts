@@ -1,5 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { redigerLEntree } from '../hote/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -254,7 +255,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
     expect(get().catalogue).toBe(cat);
     expect(catalogueDu({})).toBe(origine);
     const second = cat === b;
-    const vent = { force: second ? 'leger' : 'modere', direction: second ? 'contraire' : 'arriere' };
+    const vent = { force: second ? 'leger' : 'modere', direction: second ? 'contraire' as const : 'arriere' as const };
     const des = vi.spyOn(battleRng(), 'int');
     try {
       des.mockImplementation(desEnSuite([5, 1]).int);
@@ -264,8 +265,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
       set({ travelPlan: plan });
       des.mockClear().mockImplementation(aucunDe.int);
       runRiverDays(get, set);
-      const annonce = t('fleuve.ventDuJour', { force: second ? 'Léger B' : 'Modéré A', dir: t(second ? 'fleuve.ventContraire' : 'fleuve.ventArriere') });
-      expect(get().journal.map((e) => texteDe(e))).toEqual([annonce]);
+      expect(get().journal).toEqual([entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', force: vent.force, direction: vent.direction })]);
       const cascade = get().pendingCascade!;
       expect(cascade.purpose).toBe('travelDay');
       expect(cascade.participants).toHaveLength(1);
@@ -565,7 +565,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     const effectifNominal = entreeDe('vehicles', vehicleId, get().catalogue)!.ship!.crew;
     set({
       party: [pilote],
-      vessel: { uid: 'navire-1', vehicleId, crewLost: effectifNominal, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     });
     expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, total: 1 });
     expect(effectifNominal).toBeGreaterThan(1);
@@ -591,7 +591,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
   it('le jour affiche le vent + le Test de Navigation une fois la cascade déroulée', () => {
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     draineCascade(get);
-    const j = get().journal.map((e) => texteDe(e)).join('\n');
+    const j = get().journal.map((e) => redigerLEntree(e) ?? '').join('\n');
     expect(j).toContain('Vent du jour'); // table des vents (l.21)
     expect(j).toMatch(/cap|barre|contrôle/); // conséquence de Navigation de l'étape (l.15), #295 Lot 1
     // ENCHAÎNEMENT : la journée s'achève sur une halte de nuit OU l'arrivée (45 km ≈ une journée de barge).

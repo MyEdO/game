@@ -6,7 +6,7 @@
  *
  * Données règles (cranCRB, shipboardEnc) : document `sizes.json` du catalogue.
  */
-import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type * as sizesDef from '../data/schemas/defs/sizes';
 import { datasetDe } from '../data/schemas/datasets';
 import { garanti } from '../lib/garanti';
@@ -78,6 +78,75 @@ export const cranDeTaille = (s: SizeCategory | undefined, cat: Catalogue): numbe
 /** Écart de Taille attaquant − défenseur sur l'échelle du cœur de `cat` (> 0 si l'attaquant est plus grand). */
 export const sizeGap = (a: SizeCategory | undefined, b: SizeCategory | undefined, cat: Catalogue): number =>
   cranDeTaille(a, cat) - cranDeTaille(b, cat);
+
+/** Ce qu'une armure gagne à chaque cran de Taille sous chaque cœur : rien au `4e`, où elle suit la version des possessions
+ *  (ADE II 02 l.751), le barème par cran au `5e`. CRB 087 l.56 */
+const ARMURE_PAR_CRAN: Record<Coeur, (cat: Catalogue) => { enc: number; prix: number } | undefined> = {
+  '4e': () => undefined,
+  '5e': (cat) => taillesDe(cat).versionDePossession?.armureParCran,
+};
+
+/** Ce qui situe une possession face aux versions de Taille : est-elle une armure, quelle est sa famille (`subType`), et pour
+ *  quelle Taille son entrée est-elle faite. */
+export interface PossessionVersionnable { armure: boolean; famille: string | undefined; sizeFor?: SizeCategory }
+
+/** La version à la Taille `taille` d'une possession ordinaire : son Encombrement à cette Taille et le facteur de son prix ;
+ *  `undefined` quand cette Taille n'en a pas, dont la Moyenne, pour qui la possession ordinaire est faite. ADE II 02 l.751 ;
+ *  CRB 087 l.56 */
+function versionALaTaille(taille: SizeCategory, armure: boolean, cat: Catalogue): { enc: (enc: number) => number; prix: number } | undefined {
+  if (taille === 'moyenne') return undefined;
+  const parCran = armure ? ARMURE_PAR_CRAN[coeurDeLaPartie(cat)](cat) : undefined;
+  if (parCran) {
+    const n = cranDeTaille(taille, cat) - cranDeTaille('moyenne', cat);
+    return n ? { enc: (enc) => Math.max(0, enc + n * parCran.enc), prix: parCran.prix ** n } : undefined;
+  }
+  const f = taillesDe(cat).versionDePossession?.facteurs[taille];
+  return f && { enc: (enc) => enc * f.enc, prix: f.prix };
+}
+
+/** La Taille pour laquelle naît, chez un porteur de Taille `porteur`, un objet de l'entrée `entree` : celle de son entrée
+ *  quand elle est faite pour une Taille, sinon celle du porteur quand une version existe pour elle et pour sa famille, sinon
+ *  aucune (objet ordinaire). ADE II 02 l.649, l.651, l.751 ; CRB 087 l.56 ; #4091 */
+export function tailleALaNaissance(entree: PossessionVersionnable, porteur: SizeCategory | undefined, cat: Catalogue): SizeCategory | undefined {
+  if (entree.sizeFor) return entree.sizeFor;
+  const taille = effectiveSize(porteur);
+  if (!versionALaTaille(taille, entree.armure, cat)) return undefined;
+  const sauf = (taillesDe(cat).versionDePossession?.sauf ?? []) as readonly string[];
+  return entree.famille !== undefined && sauf.includes(entree.famille) ? undefined : taille;
+}
+
+/** La version de Taille que porte un objet fait pour `sizeFor` quand son entrée `entree` ne l'est pas pour cette Taille :
+ *  son Encombrement et le facteur de son prix ; `undefined` pour un objet de la Taille de son entrée. ADE II 02 l.751 ;
+ *  CRB 087 l.56 */
+export function versionDeLObjet(sizeFor: SizeCategory | undefined, entree: PossessionVersionnable, cat: Catalogue): { enc: (enc: number) => number; prix: number } | undefined {
+  return sizeFor && sizeFor !== entree.sizeFor ? versionALaTaille(sizeFor, entree.armure, cat) : undefined;
+}
+
+/** Ce qui situe la fiche d'objet `t` face aux versions de Taille. */
+export const versionnable = (t: { categorie: string; subType?: { id: string } | null; sizeFor?: SizeCategory }): PossessionVersionnable =>
+  ({ armure: t.categorie === 'armor', famille: t.subType?.id, sizeFor: t.sizeFor });
+
+/** La version de Taille de l'objet `i`, lue sur sa fiche au catalogue `cat` (`versionDeLObjet`). ADE II 02 l.751 ; CRB 087 l.56 */
+export function versionDeLInstance(i: { trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue): ReturnType<typeof versionDeLObjet> {
+  const t = i.sizeFor && i.trappingId ? entreeDe('trappings', i.trappingId, cat) : undefined;
+  return t && versionDeLObjet(i.sizeFor, versionnable(t), cat);
+}
+
+/** Le facteur de prix de la version de Taille de l'objet `i` ; 1 sans version. ADE II 02 l.751 ; CRB 087 l.56 */
+export const facteurDePrixDeLObjet = (i: { trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue): number => versionDeLInstance(i, cat)?.prix ?? 1;
+
+/** Le facteur de prix de l'objet de la fiche `t` qui naît chez un porteur de Taille `porteur` (`tailleALaNaissance`) ; 1 pour
+ *  un objet ordinaire. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+export function facteurDePrixALaNaissance(t: Parameters<typeof versionnable>[0], porteur: SizeCategory | undefined, cat: Catalogue): number {
+  const v = versionnable(t);
+  return versionDeLObjet(tailleALaNaissance(v, porteur, cat), v, cat)?.prix ?? 1;
+}
+
+/** L'objet `i` est-il impossible à utiliser pour un porteur de Taille `porteur` : hors de sa Taille (`possessionASaTaille`)
+ *  et de ceux que le catalogue `cat` dit impossibles ainsi. ADE II 02 l.753 */
+export const impossibleHorsDeSaTaille = (i: { trappingId?: string; sizeFor?: SizeCategory }, porteur: SizeCategory | undefined, cat: Catalogue): boolean =>
+  i.trappingId !== undefined && !possessionASaTaille(i.sizeFor, porteur)
+  && ((taillesDe(cat).versionDePossession?.impossiblesHorsDeTaille ?? []) as readonly string[]).includes(i.trappingId);
 
 /** Le compte au Surnombre de chaque Taille sous chaque cœur. LDB 14 l.110 ; CRB 115 l.246-252 */
 const COMPTE_AU_SURNOMBRE: Record<Coeur, (s: SizeCategory, cat: Catalogue) => number> = {

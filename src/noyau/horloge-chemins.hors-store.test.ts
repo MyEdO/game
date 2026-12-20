@@ -135,11 +135,11 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
 /** L'équipage collectif (`CampaignVessel.porteurDeLEquipage`) avance avec l'horloge, sans cycle de fiche, au port comme
  *  en mer ; à quai, chaque journée franchie compte un repas frais. MDG 14 l.39, l.232 ; #4243 */
 describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
-  /** La cogue de campagne, à quai à `escale` ou en mer, dont l'équipage porte `equipage`. */
+  /** La cogue de campagne à 15 inscrits, à quai à `escale` ou en mer, dont l'équipage porte `equipage`. */
   function navire(equipage: CampaignVessel['porteurDeLEquipage'], escale?: string): void {
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), scene: emptyScene('scene-test', 10, 10), gameTime: campaignStart(),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, porteurDeLEquipage: equipage, ...(escale ? { escale: lieuDeTest(escale) } : {}) },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }], porteurDeLEquipage: equipage, ...(escale ? { escale: lieuDeTest(escale) } : {}) },
     });
   }
 

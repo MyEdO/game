@@ -12,7 +12,7 @@ import { idDansLaSequence, rollSansPilote, surfaceOf, choiceStep, pushMono, mono
 import type { PendingCascade } from '../pendings';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
-import { ev } from '../combatLog';
+import { ev, prolonger } from '../combatLog';
 import {
   isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
 } from '../../engine/conditions';
@@ -76,7 +76,8 @@ function rompreLaFocalisationEnFinDeTour(get: Get, set: SetFn, c: Combatant): vo
   if (!battle || isOutOfAction(c, cat) || !focalisationRompueParLeTour(c, battle.acted, battle.reserveTenue, cat)) return;
   checkFocusInterruption(get, set, c);
   const extra = drainPendingLog(get, set);
-  get().battle?.log.push(...extra);
+  const b = get().battle;
+  if (b) b.log = prolonger(get(), b.log, extra);
 }
 
 /** `c`, en action, est-il au contact (`distanceDeContact` de sa géométrie de combat, `combatGeomOf`) d'un cadavre récent
@@ -107,7 +108,8 @@ function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, tr
   const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
   const entrees = fireTriggers(get, c, trigger, { rng: battleRng(), set, onOpposingAdvantage });
   const suite = drainPendingLog(get, set);
-  get().battle?.log.push(...entrees.map((entree) => ev('detail', entree, c.id)), ...suite);
+  const b = get().battle;
+  if (b) b.log = prolonger(get(), b.log, [...entrees.map((entree) => ev('detail', entree, c.id)), ...suite]);
 }
 
 const RESISTANCE: TestDesigne = { skill: { id: 'resistance' } };
@@ -146,7 +148,8 @@ function ouvrirLesTestsDePerteDeSang(
     const test = testDePerteDeSang(get, c, reprise ? 'crb' : 'aa');
     if (!test) continue;
     if (!Array.isArray(test)) { steps.push(test); continue; }
-    for (const entree of test) get().battle?.log.push(ev(entree.sorte === 'jet' ? 'detail' : 'etat', entree, c.id));
+    const b = get().battle;
+    if (b) b.log = prolonger(get(), b.log, test.map((entree) => ev(entree.sorte === 'jet' ? 'detail' : 'etat', entree, c.id)));
     if (reprise && c.kind === 'heros') reprise.lignes.push(...test);
   }
   if (!steps.length) return false;

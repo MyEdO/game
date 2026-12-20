@@ -57,6 +57,18 @@ const MAISON = {
   },
 };
 
+/** Le `maison` que chaque raison REMPLACE, posé par `2026-11-07-1652-mj-et-port.mjs` ; une rangée absente n'en
+ *  portait aucun. Un autre texte n'appartient pas à cette migration : elle le laisse. */
+const MAISON_REMPLACEE = {
+  boardEvents: {
+    'autres-voyageurs': `MDG 15 l.205-208 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.259), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.229), car un péril se heurte PENDANT un événement de bord ; le commerce et la menace ne sont pas joués (${CONSIGNE}).`,
+  },
+  portEvents: {
+    'controle-a-quai': `Toute la cargaison est déclarée (aucune mécanique ne la cache, l.247) ; les droits de 10 % s'arrondissent à l'inférieur (${CONSIGNE}).`,
+    'passager-clandestin': `Mousse → mousse, Nautonier → navigateur, Médecin de bord → chirurgien ; Marin, Mercenaire expérimenté et Officier accroissent l'effectif anonyme ; le passager non repéré rejoint l'équipage tout de suite (${CONSIGNE}).`,
+  },
+};
+
 const arrets = [];
 let gestes = 0;
 
@@ -92,7 +104,7 @@ if (!arrets.length) {
   for (const [table, raisons] of Object.entries(MAISON)) {
     for (const [id, raison] of Object.entries(raisons)) {
       const e = rangee(table, id);
-      if (e && e.maison !== raison) { e.maison = raison; gestes++; }
+      if (e && e.maison === MAISON_REMPLACEE[table][id]) { e.maison = raison; gestes++; }
     }
   }
 

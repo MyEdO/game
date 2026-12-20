@@ -10,7 +10,9 @@ import { garanti } from '../lib/garanti';
 import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { tirerSigne, type RNG } from '../engine/dice';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
+import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
+import type { CrewHireATerme } from '../engine/crewMorale';
 import {
   estOpDuNavire,
   estTableDuNavire,
@@ -57,7 +59,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { applyShipMoraleDelta, applyVesselCrewLoss, shipboardSouls } from './shipCrew';
+import { applyShipMoraleDelta, applyVesselCrewLoss, nombreDInscrits, roleParDefaut, shipboardSouls } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
 import {
   applyVesselCritical,
@@ -212,8 +214,8 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       return ajouterDesRations(get, set, joursTires(o.jours) * shipboardSouls(get()).crew, o.vivre.id, source);
     case 'equipage':
       return o.perdusPct !== undefined
-        ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng, sourceDuLot(ctx))
-        : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng, sourceDuLot(ctx));
+        ? changerLEquipage(get, set, coque, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng, sourceDuLot(ctx), cat)
+        : changerLEquipage(get, set, coque, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng, sourceDuLot(ctx), cat);
     case 'perilDeMer':
       return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id, ctx.rng) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
@@ -249,15 +251,17 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
   }
 }
 
-/** Change l'effectif de `delta` marins (`applyVesselCrewLoss`, borné à l'effectif nominal) ; un recueilli au
- *  rôle `roleId` entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port. MDG 15 l.202-204,
- *  l.213-218, l.258 ; MDG 14 l.293-302 */
-function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | undefined, rng: RNG, source: SourceDuFait | undefined): EntreeDuJournal[] {
-  const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 || roleId === undefined ? (postes) => indiceDeMembreDuBord(rng, postes) : {
-    roleId, registre: sansSolde ? 'recueillisSansSolde' : 'crew',
+/** Change l'effectif de `delta` marins (`applyVesselCrewLoss`) ; un gain au rôle `roleId`, au rôle par défaut
+ *  (`roleParDefaut`) sans lui, entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port ou au terme
+ *  de la durée `sansSolde` (`jusqua`) ; un gain que les places ne portent pas en entier le dit (`entreeSansObjet`).
+ *  MDG 15 l.202-204, l.213-218, l.258 ; MDG 14 l.15, l.293-302 */
+function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | DureeEnJours | undefined, rng: RNG, source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
+  const terme = sansSolde === undefined || sansSolde === 'jusquAuPort' ? {} : { jusqua: Math.round(get().gameTime + dureeEnJours(sansSolde, cat) * MINUTES_PER_DAY) };
+  const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 ? (postes) => indiceDeMembreDuBord(rng, postes) : {
+    roleId: roleId ?? garanti(roleParDefaut(get().catalogue), 'parDefaut', 'rôle d’équipage par défaut').id, registre: sansSolde ? 'recueillisSansSolde' : 'crew', ...terme,
   }, delta <= 0 ? 'perte' : sansSolde ? 'recueilli' : 'recrue', source);
-  if (delta > 0 && variation === 0) return [entreeSansObjet(coque, { op: 'equipage', ...(roleId !== undefined ? { role: roleId } : {}) })];
-  return applique;
+  if (delta <= 0 || -variation >= delta) return applique;
+  return [...applique, entreeSansObjet(coque, { op: 'equipage', ...(roleId !== undefined ? { role: roleId } : {}) })];
 }
 
 const idDeRoleABord = idDe('crewRole');
@@ -276,8 +280,8 @@ function verifierLeRetourDesMarins(suite: Flow, cle: string): void {
   if (nonLies.length) throw new Error(`Liaison d’équipage « ${cle} » : valeurs sans définition (${nonLies.join(', ')}).`);
 }
 
-/** Ce que le retour des marins lit du navire : ses registres et son effectif perdu. */
-type RegistresDuRetour = Pick<CampaignVessel, RegistreDuBord | 'crewLost'>;
+/** Ce que le retour des marins lit du navire : ses registres. */
+type RegistresDuRetour = Pick<CampaignVessel, RegistreDuBord>;
 
 /** SCINDE un événement à liaison d'équipage `cle` : le `retrait` (première étape, qui définit les marins enlevés) et
  *  la `suite`, dont les retours relisent `cle`. Refuse, avant que rien ne s'applique, une forme que les retours ne
@@ -300,33 +304,35 @@ export function scinderLeRetourDesMarins(flow: Flow, cle: string): { retrait: Fl
   return { retrait: { kind: 'sequence', etapes: [premier] }, suite };
 }
 
-/** Les retours `{tire: cle}` de `suite` liés aux postes perdus entre les registres `avant` et `apres` le retrait. Immuable.
- *  MDG 15 l.245 */
-export function lierLesRetoursDesMarins(suite: Flow, cle: string, avant: RegistresDuRetour, apres: RegistresDuRetour | null, cat: Catalogue): Flow {
-  const pertes = Math.max(0, (apres?.crewLost ?? 0) - (avant.crewLost ?? 0));
-  const retours = opsDeRetourDEquipage(avant, apres, pertes, cat);
+/** Les retours `{tire: cle}` de `suite` liés aux postes perdus entre les registres `avant` et `apres` le retrait, à la
+ *  minute `maintenant`. Immuable. MDG 15 l.245 */
+export function lierLesRetoursDesMarins(suite: Flow, cle: string, avant: RegistresDuRetour, apres: RegistresDuRetour | null, maintenant: number, cat: Catalogue): Flow {
+  const pertes = Math.max(0, nombreDInscrits(avant) - (apres ? nombreDInscrits(apres) : 0));
+  const retours = opsDeRetourDEquipage(avant, apres, pertes, maintenant, cat);
   return reecrireLesOps(suite, (o) => estRetourLie(o, cle) ? retours : o);
 }
 
-/** Les rôles débités entre les deux registres, puis les marins génériques, à hauteur du retour, chaque rôle jugé sous
- *  `cat`. MDG 15 l.245 */
-export function opsDeRetourDEquipage(avant: RegistresDuRetour | null, apres: RegistresDuRetour | null, nombre: number, cat: Catalogue): GameOp[] {
+/** Les postes (rôle, terme) débités entre les deux registres, puis les marins génériques, à hauteur du retour, chaque
+ *  rôle jugé sous `cat` ; un recueilli à terme revient pour les jours qui lui restent à `maintenant`. MDG 15 l.204, l.245 */
+export function opsDeRetourDEquipage(avant: RegistresDuRetour | null, apres: RegistresDuRetour | null, nombre: number, maintenant: number, cat: Catalogue): GameOp[] {
   const retours: GameOp[] = [];
   let restants = nombre;
   for (const registre of REGISTRES_DU_BORD) {
-    const pertes = new Map<string, number>();
-    for (const { roleId, count } of avant?.[registre] ?? []) {
-      pertes.set(roleId, (pertes.get(roleId) ?? 0) + count);
+    const pertes = new Map<string, Omit<CrewHireATerme, 'count'> & { perdus: number }>();
+    for (const [lignes, signe] of [[avant?.[registre], 1], [apres?.[registre], -1]] as const) {
+      for (const { roleId, jusqua, count } of (lignes ?? []) as readonly CrewHireATerme[]) {
+        const cle = `${roleId}@${jusqua ?? ''}`;
+        pertes.set(cle, { roleId, jusqua, perdus: (pertes.get(cle)?.perdus ?? 0) + signe * count });
+      }
     }
-    for (const { roleId, count } of apres?.[registre] ?? []) {
-      pertes.set(roleId, (pertes.get(roleId) ?? 0) - count);
-    }
-    for (const [roleId, perdus] of pertes) {
+    for (const { roleId, jusqua, perdus } of pertes.values()) {
       const id = parserSousCatalogue(idDeRoleABord, roleId, cat);
       if (!id.success) continue;
       const delta = Math.min(restants, perdus);
       if (delta <= 0) continue;
-      retours.push({ op: 'equipage', delta, role: { id: id.data }, ...(registre === 'recueillisSansSolde' ? { sansSolde: 'jusquAuPort' } : {}) });
+      const sansSolde = registre !== 'recueillisSansSolde' ? undefined
+        : jusqua === undefined ? 'jusquAuPort' as const : jusqua > maintenant ? (jusqua - maintenant) / MINUTES_PER_DAY : undefined;
+      retours.push({ op: 'equipage', delta, role: { id: id.data }, ...(sansSolde === undefined ? {} : { sansSolde }) });
       restants -= delta;
     }
   }

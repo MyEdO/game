@@ -26,6 +26,7 @@ import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import { ligneDeTexte } from './journal';
 import { faitsDe } from './faits';
+import { finDEffet } from './conditions';
 import { nomDe } from './nom';
 import { texteDe } from './journal.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
@@ -721,7 +722,7 @@ describe('applyOps — opérations unitaires', () => {
     });
 
     // AA 08 l.236
-    it('gantelet verrouillé : le 1ᵉʳ évènement pose la retenue, dite par son seul fait `effet` ; le 2ᵉ fait lâcher', () => {
+    it('gantelet verrouillé : le 1ᵉʳ évènement pose la retenue, dite par son seul fait `effet` ; le 2ᵉ la lève, dite par sa fin, et fait lâcher', () => {
       const c = hero({ items: [{ ...itemFromTrappingById(lame, idsDeTest, undefined, undefined, cat)!, uid: 'w1', equipped: true }, { ...itemFromTrappingById(gantelet, idsDeTest, undefined, undefined, cat)!, uid: 'g1', equipped: true }] });
       c.loadouts = [{ id: 'l1', main: 'w1' }];
       c.activeLoadoutId = 'l1';
@@ -733,9 +734,11 @@ describe('applyOps — opérations unitaires', () => {
         fait: { genre: 'effet', cible: c.id, camp: 'groupe', op: { op: 'testMod', amount: -15, characteristic: 'capacite-de-combat', weaponHand: 'main' }, valeur: 1 },
       }]);
       expect(c.loadouts![0].main).toBe('w1');
+      const retenue = c.activeEffects!.find((e) => e.testModHand === 'main')!;
       const second = applyOps(c, [{ op: 'disarm' }], ctx);
-      expect(faitsDe(second)).toMatchObject([{ genre: 'objet', objet: { id: lame }, issue: 'lachee' }]);
-      expect(second.map((e) => e.sorte)).toEqual(['fait']);
+      expect(second[0]).toEqual(finDEffet(c, retenue));
+      expect(faitsDe(second.slice(1))).toMatchObject([{ genre: 'objet', objet: { id: lame }, issue: 'lachee' }]);
+      expect(second.map((e) => e.sorte)).toEqual(['fait', 'fait']);
     });
   });
 

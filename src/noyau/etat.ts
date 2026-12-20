@@ -31,7 +31,7 @@ import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
-import type { CombatEvent, ActorAim } from './combatLog';
+import type { ActorAim, JournalDeCombat } from './combatLog';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { t } from '../i18n';
@@ -248,7 +248,7 @@ export interface BattleState {
    *  (`openAttackCascade`), le tir et le changement de Tour la vident. Les champs sont ceux du
    *  `PendingAttack` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
-  log: CombatEvent[];
+  log: JournalDeCombat;
   over: null | IssueDuGroupe;
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
@@ -445,10 +445,6 @@ export interface CampaignVessel {
   /** Milles de la DERNIÈRE traversée accomplie — vente à un port PRODUCTEUR : « Si le bateau a
    *  parcouru plus de 100 milles » (MDG 15 l.366). Absent = navire à quai depuis sa mise à l'eau. */
   lastVoyageMilles?: number;
-  /** Effectif PNJ perdu CUMULÉ (Embrigadement, MDG 15 l.245 : « Vous perdez 2d10 membres d'équipage »),
-   *  plafonné au complément nominal du type (`vehicles.json` ship.crew — `applyVesselCrewLoss`). Absent
-   *  = aucune perte. #150. */
-  crewLost?: number;
   /** L'équipage PNJ, un porteur de maladies collectif lu et écrit par `porteursABord`.
    *  LDB 20 l.127-129 ; MDG 14 l.172, l.208-209, l.230-232 */
   porteurDeLEquipage?: import('../engine/disease').MaladiesDuPorteur;
@@ -458,9 +454,10 @@ export interface CampaignVessel {
   /** #216 — Solde hebdomadaire NON payée cumulée (sous de cuivre) : bourse insuffisante au tick →
    *  `pas-de-paie` et dette accumulée ici. Absent = aucune dette. */
   wagesOwed?: number;
-  /** Recueillis à un rôle d'équipage qui servent SANS SOLDE jusqu'au prochain port, où ils rejoignent
-   *  `crew` (op `equipage`, `sansSolde: 'jusquAuPort'`). MDG 15 l.213-218 */
-  recueillisSansSolde?: import('../engine/crewMorale').CrewHire[];
+  /** Recueillis à un rôle d'équipage qui servent SANS SOLDE (op `equipage`, `sansSolde`) : jusqu'au prochain port, où ils
+   *  rejoignent `crew` (`accosterLeNavire`), ou jusqu'à la minute `jusqua` de `gameTime`, où ils le rejoignent
+   *  (`purgeSurAvanceDHorloge`). MDG 15 l.204, l.213-218 */
+  recueillisSansSolde?: import('../engine/crewMorale').CrewHireATerme[];
   /** Lieu de la carte où stationne la coque, posé à l'accostage et levé à l'appareillage.
    *  MDG 15 l.129 ; MSRC 7 l.109-111 */
   escale?: IdDeLieu;

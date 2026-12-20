@@ -29,7 +29,7 @@ import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMais
 import { unpackHouseRules } from './persistance/save';
 import { ditParLAppel, lignesDeLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
-import { entiteDeLaLigne, evDAction } from './combatLog';
+import { entiteDeLaLigne } from './combatLog';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -286,18 +286,6 @@ describe('creerPartie — le geste d’une ligne de combat (#5876)', () => {
       const log = partie.etat().battle!.log;
       expect(log.filter((l) => entiteDeLaLigne(l) !== undefined).length, 'aucune ligne ne nomme son entité').toBeGreaterThan(0);
       expect(log.filter((l) => entiteDeLaLigne(l) !== undefined && l.actorId === undefined && l.entree.sorte !== 'fait')).toEqual([]);
-    } finally {
-      partie.fermer();
-    }
-  });
-
-  it('une ligne poussée en place avant un événement émis pousse son geste avant lui (`capter` avant chaque émission)', () => {
-    const { H, partie } = duel();
-    try {
-      partie.relever();
-      partie.etat().battle!.log.push(evDAction('defensive', 'defensive', ligneDeTexte('Geste.'), H.id));
-      bus.emit(EVT.SCENE_DIRTY);
-      expect(partie.relever().evenements.map((e) => e.type)).toEqual(['geste', 'emis']);
     } finally {
       partie.fermer();
     }

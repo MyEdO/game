@@ -50,6 +50,8 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { redigerLEntree } from '../hote/journal';
+import { entreeDeJalon } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -209,8 +211,8 @@ describe('La Bête parmi les Tailleurs — l’écrêtage aux quilles restantes 
     get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { kind: 'profil', id: 'humain' } });
     poseLancer(5, 20); // réussite à +60, DR posé bien au-delà des 16 quilles
     const res = get().tavernGames!.result!;
-    expect(res.dr.joueur, 'seize quilles, pas une de plus (l’écrêtage)').toBe(16);
-    expect(res.detail.startsWith('16 quilles contre'), res.detail).toBe(true);
+    expect(res.resultat.dr.joueur, 'seize quilles, pas une de plus (l’écrêtage)').toBe(16);
+    expect(redigerLEntree(entreeDeJalon(res))).toContain(' : 16 quilles contre');
     expect(get().sequence, 'la partie est close : plus rien à abattre des deux côtés').toBeNull();
   });
 
@@ -218,7 +220,7 @@ describe('La Bête parmi les Tailleurs — l’écrêtage aux quilles restantes 
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'bete-tailleurs', opponent: { kind: 'profil', id: 'humain' } });
     poseLancer(11, 0); // double sur une réussite = Critique (l.7), DR nul
-    expect(get().tavernGames!.result!.dr.joueur).toBe(16);
+    expect(get().tavernGames!.result!.resultat.dr.joueur).toBe(16);
   });
 });
 
@@ -331,7 +333,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     expect(gain.amount).toBe(1);
     saisir('taverneLancerGain', 1);
     const res = get().tavernGames!.result!;
-    expect([res.winner, res.dr.joueur]).toEqual(['joueur', 501]);
+    expect([res.resultat.winner, res.resultat.dr.joueur]).toEqual(['joueur', 501]);
     expect(get().sequence).toBeNull();
   });
 
@@ -378,7 +380,7 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
     expect(volley().gains.joueur).toEqual([2, 5]);
     poseLancer(14, 1);
     const res = get().tavernGames!.result!;
-    expect(res.dr.joueur, 'la meilleure des trois (5), pas leur somme (8)').toBe(5);
+    expect(res.resultat.dr.joueur, 'la meilleure des trois (5), pas leur somme (8)').toBe(5);
   });
 
   it('une boule RATÉE est hors-jeu (elle ne compte pas), et le DR est plafonné à 6', () => {
@@ -408,9 +410,9 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
     expect(get().sequence, 'la partie s’est close d’elle-même').toBeNull();
     expect(get().journal.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), 'aucune coupure par l’anti-boucle').toBe(false);
     expect(vus.length, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
-    expect(res.dr.joueur, 'le score final est le dernier montré au tableau').toBeGreaterThanOrEqual(0);
-    expect(res.dr.joueur).toBeLessThanOrEqual(6);
-    expect(['joueur', 'adversaire', 'egalite']).toContain(res.winner);
+    expect(res.resultat.dr.joueur, 'le score final est le dernier montré au tableau').toBeGreaterThanOrEqual(0);
+    expect(res.resultat.dr.joueur).toBeLessThanOrEqual(6);
+    expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
   });
 });
 
@@ -455,8 +457,8 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     // Critique sur 11 : dé des unités 1 ≤ 1 prise, la partie est emportée sur une seule pièce.
     closeSequenceRound(get, banc.setState, manche(a.id, { roll: 11, sl: drFixe(1 - bonusInt) }, { roll: 41, sl: drFixe(0) }));
     const res = get().tavernGames!.result!;
-    expect(res.dr.joueur).toBe(1);
-    expect(res.detail.startsWith('1 pièce prise contre'), res.detail).toBe(true);
+    expect(res.resultat.dr.joueur).toBe(1);
+    expect(redigerLEntree(entreeDeJalon(res))).toContain(' : 1 pièce prise contre');
   });
 
   it('le CRITIQUE emporte la partie quand la condition du camp est remplie — et PAS quand elle ne l’est pas', () => {
@@ -469,7 +471,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     expect(prises(assez), 'ce DR donne bien trois prises').toBe(3);
     banc.setState({ tavernGames: null, sequence: partie('nain', {}, a.id) });
     closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: drFixe(assez) }, { roll: 41, sl: drFixe(0) }));
-    expect(get().tavernGames?.result?.winner, '3 ≤ 3 prises : la partie est emportée').toBe('joueur');
+    expect(get().tavernGames?.result?.resultat.winner, '3 ≤ 3 prises : la partie est emportée').toBe('joueur');
 
     const trop = 4 - bonusInt; // prises = 1, condition 3 ≤ 1 fausse
     expect(prises(trop)).toBe(1);
@@ -492,8 +494,8 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     // Camp ELFE : ses prises sont son total ENTIER (div 1) ; l'exemple du RAW donne 4 × 3 = 12.
     banc.setState({ tavernGames: null, sequence: partie('elfe', {}, a.id) });
     closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: drFixe(12 - bonusInt) }, { roll: 41, sl: drFixe(0) }));
-    expect(get().tavernGames?.result?.winner, '12 ≤ 12 pièces naines prises : partie emportée').toBe('joueur');
-    expect(get().tavernGames?.result?.dr.joueur, 'et ce sont bien 12 pièces').toBe(12);
+    expect(get().tavernGames?.result?.resultat.winner, '12 ≤ 12 pièces naines prises : partie emportée').toBe('joueur');
+    expect(get().tavernGames?.result?.resultat.dr.joueur, 'et ce sont bien 12 pièces').toBe(12);
 
     banc.setState({ tavernGames: null, sequence: partie('elfe', {}, a.id) });
     closeSequenceRound(get, banc.setState, manche(a.id, { roll: 33, sl: drFixe(11 - bonusInt) }, { roll: 41, sl: drFixe(0) }));
@@ -507,8 +509,8 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     // Camp NAIN à 6 pièces elfes prises (la moitié pile) : il lui en faut UNE de plus.
     banc.setState({ tavernGames: null, sequence: partie('nain', { joueur: 6, adversaire: 0 }, a.id) });
     closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: drFixe(1 - bonusInt) }, { roll: 42, sl: drFixe(0) }));
-    expect(get().tavernGames?.result?.winner, '7 > 6 : plus de la moitié des 12 pièces elfes').toBe('joueur');
-    expect(get().tavernGames?.result?.dr.joueur, 'le score annoncé est le compte de PIÈCES prises').toBe(7);
+    expect(get().tavernGames?.result?.resultat.winner, '7 > 6 : plus de la moitié des 12 pièces elfes').toBe('joueur');
+    expect(get().tavernGames?.result?.resultat.dr.joueur, 'le score annoncé est le compte de PIÈCES prises').toBe(7);
 
     banc.setState({ tavernGames: null, sequence: partie('nain', { joueur: 4, adversaire: 0 }, a.id) });
     closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: drFixe(1 - bonusInt) }, { roll: 42, sl: drFixe(0) }));
@@ -521,7 +523,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
     banc.setState({ tavernGames: null, sequence: partie('nain', { joueur: 6, adversaire: 24 }, a.id) });
     // Le camp elfe prend son total ENTIER (div 1) : +1 pièce naine lui suffit pour passer 24.
     closeSequenceRound(get, banc.setState, manche(a.id, { roll: 41, sl: drFixe(1 - bonusInt) }, { roll: 42, sl: drFixe(1 - bonusInt) }));
-    expect(get().tavernGames?.result?.winner).toBe('egalite');
+    expect(get().tavernGames?.result?.resultat.winner).toBe('egalite');
   });
 });
 
@@ -553,8 +555,8 @@ describe('Plafond de DR et départage — les deux juges', () => {
     banc.setState({ sequence: { ...get().sequence!, parametres: { ...get().sequence!.parametres, tieBreak: cleDeFixture('test-le-defiant-gagne') } } });
     for (let i = 0; i < 6; i++) poseLancer(12, 4); // six boules à 4 DR : les deux camps à égalité
     const res = get().tavernGames!.result!;
-    expect([res.dr.joueur, res.dr.adversaire], 'même score des deux côtés').toEqual([4, 4]);
-    expect(res.winner, 'le départage déclaré tranche l’égalité').toBe('joueur');
+    expect([res.resultat.dr.joueur, res.resultat.dr.adversaire], 'même score des deux côtés').toEqual([4, 4]);
+    expect(res.resultat.winner, 'le départage déclaré tranche l’égalité').toBe('joueur');
   });
 
   it('le départage RAW des boules reste le match nul (l.57)', () => {
@@ -562,7 +564,7 @@ describe('Plafond de DR et départage — les deux juges', () => {
     banc.setState({ battle: null, party: [a, b], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
     get().jouerALaTaverne(a.id, { gameId: 'boules', opponent: { kind: 'heros', id: b.id } });
     for (let i = 0; i < 6; i++) poseLancer(12, 4);
-    expect(get().tavernGames!.result!.winner).toBe('egalite');
+    expect(get().tavernGames!.result!.resultat.winner).toBe('egalite');
   });
 });
 

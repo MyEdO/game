@@ -161,7 +161,9 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
     expect(banc.getState().pendingActivity?.activityId).toBe('semer-dissension-emeute');
     banc.getState().jetLancer('activite');
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
+    const emeute = capterLesEntrees(banc);
     banc.getState().jetValider('activite');
+    expect(emeute, 'la fenêtre a montré le verdict, et la carrière ne la compte pas aux Revenus : rien au journal (LDB 23 l.242-248)').toEqual([]);
     expect(banc.getState().interlude!.perHero[heroId].dissensionReady).toBe(false); // consommé
   });
 });

@@ -19,7 +19,16 @@
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
 import { avecSigne } from '../lib/avecSigne';
-import { entreeDeCompte, entreeDeJalon, ligneDeTexte, type EffetDeBataille, type EntreeDuJournal } from '../engine/journal';
+import {
+  entreeDeCompte,
+  entreeDeJalon,
+  entreeDeRefus,
+  ligneDeTexte,
+  type EffetDeBataille,
+  type EntreeDuJournal,
+  type RaisonDuRefus,
+  entreeDeDonnee,
+} from '../engine/journal';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
@@ -59,8 +68,9 @@ import {
 } from '../engine/massBattle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import type { IdDAleaDeBataille } from './designations';
 import { refusDActivite, type EtatDInterlude } from './verdictsDInterlude';
-import { refusEnCombat, refuseSi } from './verrousDeFiche';
+import { refuseSi } from './verrousDeFiche';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -164,7 +174,7 @@ export interface MassBattleState {
   planningBonus: number;
   // ── Round courant ──
   /** ADE II 08 l.309-322 */
-  hazard?: { label: string; text: string };
+  hazard?: IdDAleaDeBataille;
   /** Catalogue des Scènes disponibles (pioche des situations). */
   pool: string[];
   /** Situations AUTHORÉES par Round (l.128) : `situations[round-1]` sinon la dernière ; à défaut, tirage. */
@@ -276,12 +286,12 @@ export function nomDArmee(spec: MassBattleSpec, camp: 'allie' | 'ennemi'): strin
 
 /** Pourquoi la bataille de masse ne s'amorce pas : en plein combat tactique ; `null` sinon. Verdict
  *  d'`amorcerLaBataille` et de l'effet `startMassBattle`. PUR. */
-export const refusDAmorcerLaBataille = (s: Pick<Jeu, 'battle'>): string | null => refusEnCombat('mbf.inCombat')(s);
+export const refusDAmorcerLaBataille = (s: Pick<Jeu, 'battle'>): RaisonDuRefus | null => (s.battle ? { motif: 'batailleEnCombat' } : null);
 
 /** Ouvre une bataille de masse et bascule sur sa vue. */
 export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): void {
   const refus = refusDAmorcerLaBataille(get());
-  if (refus) return void get().ecrireAuJournal(ligneDeTexte(refus));
+  if (refus) return void get().ecrireAuJournal(entreeDeRefus(refus));
   const allyMight = clampMight(spec.puissanceAlliee);
   const enemyMight = clampMight(spec.puissanceEnnemie);
   const cat = get().catalogue;
@@ -330,15 +340,7 @@ export function engagerLaBataille(get: Get, set: Set): void {
   if (!mb || mb.phase !== 'prep') return;
   const cat = get().catalogue;
   const { situation, activeThreats, imposed } = composeSituation(mb, battleRng(), cat);
-  const threatLine = describeThreats(activeThreats, cat);
   set({ massBattle: { ...mb, phase: 'round', situation, activeThreats, imposed } });
-  if (threatLine) get().ecrireAuJournal(ligneDeTexte(threatLine));
-}
-
-function describeThreats(threats: string[], cat: Catalogue): string | null {
-  if (!threats.length) return null;
-  const names = threats.map((id) => battleSceneById(id, cat)?.label ?? id).join(', ');
-  return t('mbf.threats', { names });
 }
 
 // ── Les Tests de la bataille : des étapes de la cascade (ADE II 08 l.65-122 ; LDB 12 l.187-206) ─────────
@@ -852,18 +854,18 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
 // ── Aléa, Test spectaculaire, Rounds, issue (l.120-124/309) ──────────────────────────────────────
 
 /** Refus de poser le facteur environnemental du Round, tiré ou choisi : la raison, ou `null`. ADE II 08 l.309 */
-export function refusDAlea(s: Pick<Jeu, 'massBattle'>): string | null {
+export function refusDAlea(s: Pick<Jeu, 'massBattle'>, cat: Catalogue): string | null {
   const mb = s.massBattle;
   if (!mb || mb.phase !== 'round') return t('mbf.aleaHorsRound');
   if (mb.awaitingNext) return t('mbf.roundJoue');
-  return mb.hazard ? t('mbf.aleaDejaPose', { label: mb.hazard.label }) : null;
+  return mb.hazard ? t('mbf.aleaDejaPose', { label: garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille').label }) : null;
 }
 
 /** Pose le facteur environnemental `h` du Round, que `refusDAlea` admet. */
 function poserLAlea(get: Get, set: Set, h: HazardRow): void {
   const mb = get().massBattle!;
-  set({ massBattle: { ...mb, hazard: { label: h.label, text: h.desc } } });
-  get().ecrireAuJournal(ligneDeTexte(t('mbf.hazard', { label: h.label })));
+  set({ massBattle: { ...mb, hazard: h.id } });
+  get().ecrireAuJournal(entreeDeDonnee({ category: 'massBattleHazards', id: h.id }, { nature: 'aleaDeBataille' }));
 }
 
 /** Tire le facteur environnemental du Round au RNG de la partie (ADE II 08 l.309-311). */
@@ -941,7 +943,6 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
   const advanced: MassBattleState = { ...mb, round: mb.round + 1 };
   const cat = get().catalogue;
   const { situation, activeThreats, imposed } = composeSituation(advanced, battleRng(), cat);
-  const threatLine = describeThreats(activeThreats, cat);
   const next: MassBattleState = {
     ...advanced,
     situation, activeThreats, imposed,
@@ -949,7 +950,6 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
     hazard: undefined, awaitingNext: false,
   };
   set({ massBattle: next });
-  if (threatLine) get().ecrireAuJournal(ligneDeTexte(threatLine));
 }
 
 /** La validation de la bataille : le Round suivant (`fermetureDuRoundSuivant`). ADE II 08 l.124 */

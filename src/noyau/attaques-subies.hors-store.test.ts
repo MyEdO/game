@@ -796,13 +796,13 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   /** L'attaque qui touche (5) contre la Défense d'office perdue (99), autant de fois que la série en joue. */
   const touches = Array.from({ length: 20 }, (_, i) => [5, 99][i % 2]);
 
-  /** Le héros du groupe à bord d'une Cogue (15 marins) aux `registres` ; l'op `o` sur `membreAuHasard`, le membre tiré
-   *  au d100 `tirage` (100 : le dernier poste de l'effectif), puis le dé `nombre` posé à `nombre` et les d100 de la série
+  /** Le héros du groupe à bord d'une Cogue aux `registres` ; l'op `o` sur `membreAuHasard`, le membre tiré
+   *  au d100 100 (le dernier inscrit), puis le dé `nombre` posé à `nombre` et les d100 de la série
    *  imposés. Rend le banc, le héros et le membre à son dernier état dans la série. */
-  function serieSurLeMembre(registres: Partial<CampaignVessel>, des: number[], nombre: number, o = op, { catalogue, tirage = 100 }: { catalogue?: EntreesDuBanc['catalogue']; tirage?: number } = {}) {
+  function serieSurLeMembre(registres: Partial<CampaignVessel>, des: number[], nombre: number, o = op, { catalogue }: { catalogue?: EntreesDuBanc['catalogue'] } = {}) {
     const { banc, H } = horsBataille(testScene(), catalogue);
     banc.setState({ vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
-    imposerLesD100(tirage);
+    imposerLesD100(100);
     applyEffects(banc.getState, banc.setState, [auHasard(o)]);
     const etape = banc.getState().pendingCascade!.participants[0];
     expect(etape).toMatchObject({ kind: 'nombreDAttaquesSubies', worldOwner: true });
@@ -828,7 +828,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(s.journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
-  it('chaque âme présente pèse une part égale du tirage, un héros comme un membre de l’effectif ; parmi l’effectif, un rôle pèse son compte parmi les postes, que les inscrits soient moins ou plus nombreux que l’effectif présent (MDG 15 l.161, l.176 ; MDG 14 l.15)', () => {
+  it('chaque personne à bord pèse une part égale du tirage, un héros comme un inscrit ; parmi les inscrits, un rôle pèse son compte (MDG 15 l.161, l.176 ; MDG 14 l.293-302)', () => {
     const { banc } = horsBataille(testScene());
     /** Le tirage du membre aux `registres`, énuméré sur tous ses indices : combien de fois chaque cible est atteinte. */
     const avant = banc.getState();
@@ -852,26 +852,22 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
       }
       return n;
     };
-    // 1 héros, 15 présents, 4 inscrits : 15 postes.
+    // 1 héros, 4 inscrits : 4 postes.
     expect(repartition({ crew: [{ roleId: 'timonier', count: 3 }, { roleId: 'chirurgien', count: 1 }] }))
-      .toEqual({ heros: 15, 'timonier@crew': 3 * 15, 'chirurgien@crew': 15, 'mousse@': 11 * 15 });
-    // 1 héros, 10 présents, 14 inscrits : 14 postes.
-    expect(repartition({ crewLost: 5, crew: [{ roleId: 'timonier', count: 10 }, { roleId: 'vigie', count: 3 }, { roleId: 'chirurgien', count: 1 }] }))
-      .toEqual({ heros: 14, 'timonier@crew': 10 * 10, 'vigie@crew': 3 * 10, 'chirurgien@crew': 10 });
-    // 1 héros, 10 présents, 30 inscrits dont le chirurgien en tête : 30 postes.
-    expect(repartition({ crewLost: 5, crew: [{ roleId: 'chirurgien', count: 1 }, { roleId: 'timonier', count: 29 }] }))
-      .toEqual({ heros: 30, 'chirurgien@crew': 10, 'timonier@crew': 29 * 10 });
-    // Les recueillis sans solde après les salariés : 15 postes.
+      .toEqual({ heros: 4, 'timonier@crew': 3 * 4, 'chirurgien@crew': 4 });
+    // 1 héros, 30 inscrits dont le chirurgien en tête : 30 postes.
+    expect(repartition({ crew: [{ roleId: 'chirurgien', count: 1 }, { roleId: 'timonier', count: 29 }] }))
+      .toEqual({ heros: 30, 'chirurgien@crew': 30, 'timonier@crew': 29 * 30 });
+    // Les recueillis sans solde après les salariés : 3 postes.
     expect(repartition({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] }))
-      .toEqual({ heros: 15, 'timonier@crew': 2 * 15, 'navigateur@recueillisSansSolde': 15, 'mousse@': 12 * 15 });
+      .toEqual({ heros: 3, 'timonier@crew': 2 * 3, 'navigateur@recueillisSansSolde': 3 });
   });
 
   it.each<[string, Partial<CampaignVessel> | null, [number, number], string]>([
-    ['sans effectif ni inscrit, l’effectif perdu : un poste, le héros', { crewLost: 15 }, [0, 0], 'heros'],
+    ['sans inscrit : un poste, le héros', {}, [0, 0], 'heros'],
     ['sans navire : un poste, le héros', null, [0, 0], 'heros'],
-    ['sans effectif, 3 inscrits : 3 postes, le héros', { crewLost: 15, crew: [{ roleId: 'timonier', count: 3 }] }, [0, 2], 'heros'],
-    ['15 présents sans inscrit : 15 postes, le dernier tient le rôle par défaut', {}, [0, 16 * 15 - 1], 'mousse'],
-  ])('bornes du tirage, %s (MDG 15 l.161 ; MDG 14 l.15)', (_, registres, bornes, cible) => {
+    ['3 inscrits : 3 postes, le dernier inscrit', { crew: [{ roleId: 'timonier', count: 3 }] }, [0, 4 * 3 - 1], 'timonier'],
+  ])('bornes du tirage, %s (MDG 15 l.161 ; MDG 14 l.293-302)', (_, registres, bornes, cible) => {
     const { banc } = horsBataille(testScene());
     banc.setState({ vessel: registres && { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...registres, uid: 'navire-1' } });
     imposerLesD100(100);
@@ -881,18 +877,12 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(etape.actorId ? 'heros' : etape.meta?.roleDuMembre).toBe(cible);
   });
 
-  it('un membre hors registre tient le rôle par défaut : un Mousse (MDG 14 l.15)', () => {
-    const { membre } = serieSurLeMembre({ crew: [{ roleId: 'chirurgien', count: 1 }] }, touches, 1);
-    expect(membre()).toMatchObject({ creatureId: 'mousse', label: 'Mousse' });
-  });
-
   it('`combat-mort-subite` figurants : le membre tombe Inconscient et revient à l’équipage, effectif et registre inchangés (LDB 18 l.46)', () => {
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 15 }] }, touches, 10);
     expect(membre().conditions, 'l’Inconscient a pour source l’assaillant (#5347)').toContainEqual({ id: 'inconscient', value: 1, sourceId: expect.stringMatching(/^assaillant-/) });
     expect(membre().dead).toBeFalsy();
     const s = banc.getState();
     expect(s.vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 15 }] });
-    expect(s.vessel!.crewLost).toBeUndefined();
     expect(s.journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.membreDuBordRevient', { role: 'Timonier' }));
   });
 
@@ -906,11 +896,11 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     expect(membre().dead).toBe(true);
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
-    expect(s.vessel).toMatchObject({ crewLost: 1, crew: [{ roleId: 'navigateur', count: 14 }] });
+    expect(s.vessel).toMatchObject({ crew: [{ roleId: 'navigateur', count: 14 }] });
     const coque = navireVise(s)!.coque;
     expect(faitsDe(s.journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage'), 'I-L3.4 : la mort du membre une fois, l’effectif du bord une fois').toEqual([
       expect.objectContaining({ genre: 'mort', cible: membre().id }),
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 14, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } },
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
     ]);
   });
 
@@ -929,19 +919,18 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const coque = navireVise(banc.getState())!.coque;
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage')).toEqual([
       { genre: 'mort', cible: membre.id, camp: 'neutre', cause: 'agonie', valeur: -1 },
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 14, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } },
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
     ]);
     expect(membre.dead).toBe(true);
   });
 
   it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 15 l.258)', () => {
-    // d100 21 : l'indice 49 des 240 (1 héros et 15 présents, 15 postes), le troisième poste, le navigateur recueilli.
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] },
-      [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }), tirage: 21 });
+      [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }) });
     expect(membre()).toMatchObject({ label: 'Navigateur' });
     expect(draineCascade(banc.getState)).toEqual(['deviation']);
     expect(membre().dead).toBe(true);
-    expect(banc.getState().vessel).toMatchObject({ crewLost: 1, crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [] });
+    expect(banc.getState().vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [] });
   });
 
   it('rats géants : la touche qui blesse expose le membre, l’équipage revenu ouvre sa bande de Contraction (MDG 15 l.164 ; LDB 20 l.25)', () => {

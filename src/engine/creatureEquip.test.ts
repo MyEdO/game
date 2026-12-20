@@ -43,8 +43,8 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
   it('admet une arme locale dans l’univers déclaré de son trait, et refuse l’autre univers', () => {
     const objet = entreeDe('trappings', 'arc-de-campagne', cat)!;
     const resolveTrapping = (id: string) => entreeDe('trappings', id, cat);
-    expect(weaponFromTrait(t({ id: 'a-distance', arg: objet.id, value: 9 }), resolveTrapping, cat)?.trappingId).toBe(objet.id);
-    expect(weaponFromTrait(t({ id: 'arme', arg: objet.id, value: 7 }), resolveTrapping, cat)?.trappingId).toBeUndefined();
+    expect(weaponFromTrait(t({ id: 'a-distance', arg: objet.id, value: 9 }), undefined, resolveTrapping, cat)?.trappingId).toBe(objet.id);
+    expect(weaponFromTrait(t({ id: 'arme', arg: objet.id, value: 7 }), undefined, resolveTrapping, cat)?.trappingId).toBeUndefined();
   });
 
   it('dérive l’arc privé uniquement quand le catalogue déclare le Trait comme arme à distance', () => {
@@ -55,40 +55,40 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
     const a = catalogueDeTest({ ...commun, 'traits.json': [{ ...definition, specsSource: 'weaponsRanged' }] });
     const b = catalogueDeTest({ ...commun, 'traits.json': [definition] });
 
-    expect([a, b, a].map((catalogue) => weaponFromTrait(instance, undefined, catalogue)?.trappingId))
+    expect([a, b, a].map((catalogue) => weaponFromTrait(instance, undefined, undefined, catalogue)?.trappingId))
       .toEqual([arc.id, undefined, arc.id]);
   });
 
   it('trait « Arme (Épée) +7 » → arme de mêlée nommée', () => {
-    const w = weaponFromTrait(t({ id: 'arme', arg: 'Épée', value: 7 }), undefined, cat);
+    const w = weaponFromTrait(t({ id: 'arme', arg: 'Épée', value: 7 }), undefined, undefined, cat);
     expect(w).not.toBeNull();
     expect(w!.label).toBe('Épée');
     expect(w!.type).toBe('melee');
   });
 
   it('l’arme d’un Trait d’attaque porte les Traits qu’il confère (ZI 06 l.32)', () => {
-    expect(weaponFromTrait(t({ id: 'arme', arg: 'Serres', value: 7, confere: [{ id: 'venin', arg: 'difficile' }] }), undefined, cat)!.traitsConferes).toEqual([{ id: 'venin', arg: 'difficile' }]);
-    expect(weaponFromTrait(t({ id: 'arme', arg: 'Serres', value: 7 }), undefined, cat)!.traitsConferes).toBeUndefined();
+    expect(weaponFromTrait(t({ id: 'arme', arg: 'Serres', value: 7, confere: [{ id: 'venin', arg: 'difficile' }] }), undefined, undefined, cat)!.traitsConferes).toEqual([{ id: 'venin', arg: 'difficile' }]);
+    expect(weaponFromTrait(t({ id: 'arme', arg: 'Serres', value: 7 }), undefined, undefined, cat)!.traitsConferes).toBeUndefined();
   });
 
   it('trait « Arme » sans type ni Indice → arme de mêlée générique', () => {
-    const w = weaponFromTrait(t({ id: 'arme' }), undefined, cat);
+    const w = weaponFromTrait(t({ id: 'arme' }), undefined, undefined, cat);
     expect(w?.label).toBe('Arme');
     expect(w?.type).toBe('melee');
   });
 
   it('trait « À distance (Arbalète) +9 (60) » → arme à distance nommée', () => {
-    const w = weaponFromTrait(t({ id: 'a-distance', arg: 'Arbalète', value: 9, range: 60 }), undefined, cat);
+    const w = weaponFromTrait(t({ id: 'a-distance', arg: 'Arbalète', value: 9, range: 60 }), undefined, undefined, cat);
     expect(w?.label).toBe('Arbalète');
     expect(w?.type).toBe('distance');
   });
 
   it('trait « À distance » SANS Indice de Dégâts → pas une arme jouable (RAW) → null', () => {
-    expect(weaponFromTrait(t({ id: 'a-distance' }), undefined, cat)).toBeNull();
+    expect(weaponFromTrait(t({ id: 'a-distance' }), undefined, undefined, cat)).toBeNull();
   });
 
   it('trait « Arme » d\'arg NATUREL hors catalogue (« Griffes ») → aucun crash, aucune forme de catalogue posée', () => {
-    const w = weaponFromTrait(t({ id: 'arme', arg: 'Griffes', value: 5, natural: true }), undefined, cat);
+    const w = weaponFromTrait(t({ id: 'arme', arg: 'Griffes', value: 5, natural: true }), undefined, undefined, cat);
     expect(w).not.toBeNull();
     expect(w?.label).toBe('Griffes');
     expect(formeResolue(w!, cat)).toBeUndefined();
@@ -96,14 +96,14 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
 
   it('l’arme générique d’un Trait d’arme porte la forme du Trait, sauf l’attaque naturelle (#5409)', () => {
     const shape = { id: forme } as const;
-    expect(formeResolue(weaponFromTrait(t({ id: 'arme', value: 7, shape }), undefined, cat)!, cat)).toBe(forme);
-    expect(formeResolue(weaponFromTrait(t({ id: 'arme', arg: 'Arme de sonde', value: 7, shape }), undefined, cat)!, cat)).toBe(forme);
-    expect(formeResolue(weaponFromTrait(t({ id: 'a-distance', value: 8, range: 50, shape }), undefined, cat)!, cat)).toBe(forme);
-    expect(apparencesCandidates(weaponFromTrait(t({ id: 'arme', arg: 'Griffes de sonde', value: 5, natural: true, shape }), undefined, cat)!, cat)).toEqual([]);
+    expect(formeResolue(weaponFromTrait(t({ id: 'arme', value: 7, shape }), undefined, undefined, cat)!, cat)).toBe(forme);
+    expect(formeResolue(weaponFromTrait(t({ id: 'arme', arg: 'Arme de sonde', value: 7, shape }), undefined, undefined, cat)!, cat)).toBe(forme);
+    expect(formeResolue(weaponFromTrait(t({ id: 'a-distance', value: 8, range: 50, shape }), undefined, undefined, cat)!, cat)).toBe(forme);
+    expect(apparencesCandidates(weaponFromTrait(t({ id: 'arme', arg: 'Griffes de sonde', value: 5, natural: true, shape }), undefined, undefined, cat)!, cat)).toEqual([]);
   });
 
   it('trait non-armement (ex. Vol) → null', () => {
-    expect(weaponFromTrait(t({ id: 'vol' }), undefined, cat)).toBeNull();
+    expect(weaponFromTrait(t({ id: 'vol' }), undefined, undefined, cat)).toBeNull();
   });
 
   it('renderWeaponsFromTraits : AUCUNE arme de repli (un PNJ sans trait d’arme reste mains libres)', () => {
@@ -112,10 +112,10 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
   });
 
   it('weaponsFromTraits : sans trait d’arme, les Mains nues (LDB 85 l.31, LDB 62 l.28)', () => {
-    const fallback = weaponsFromTraits([], cat);
+    const fallback = weaponsFromTraits([], undefined, cat);
     expect(fallback).toHaveLength(1);
     expect(fallback[0]).toMatchObject({ builtinId: 'mains-nues', damage: { plusBF: true, flat: 0 } });
-    expect(weaponsFromTraits([t({ id: 'arme', arg: 'Hache', value: 6 })], cat)).toHaveLength(1);
+    expect(weaponsFromTraits([t({ id: 'arme', arg: 'Hache', value: 6 })], undefined, cat)).toHaveLength(1);
   });
 });
 
@@ -145,8 +145,8 @@ describe('PA du Trait Armure identifié par id stable', () => {
 
 describe('matière de l’arme d’un Trait d’arme (LDB 48 l.134 ; LRCC 23 l.245)', () => {
   it('la matière posée sur le Trait passe à l’arme générique ; l’attaque naturelle n’en porte aucune', () => {
-    expect(weaponFromTrait(t({ id: 'arme', value: 7, matiere: 'metal' }), undefined, cat)?.matiere).toBe('metal');
-    const naturelle = weaponFromTrait(t({ id: 'arme', value: 6, natural: true }), undefined, cat);
+    expect(weaponFromTrait(t({ id: 'arme', value: 7, matiere: 'metal' }), undefined, undefined, cat)?.matiere).toBe('metal');
+    const naturelle = weaponFromTrait(t({ id: 'arme', value: 6, natural: true }), undefined, undefined, cat);
     expect(naturelle?.natural).toBe(true);
     expect(naturelle?.matiere).toBeUndefined();
   });

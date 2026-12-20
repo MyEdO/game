@@ -105,7 +105,7 @@ export function fautesDuPorteur(p: Porteur): string[] {
   // (d) les armes des traits accordés sont dans `weapons`.
   for (const t of c.traits ?? []) {
     if (t.src?.kind !== 'mutation') continue;
-    const w = weaponFromTrait(t, undefined, cat);
+    const w = weaponFromTrait(t, undefined, undefined, cat);
     if (w && !c.weapons.some((x) => x.label === w.label)) fautes.push(`${p.ou} : (d) arme « ${w.label} » du trait « ${t.id} » absente de weapons`);
   }
   // (g) un plancher de `charMod` est résolu à l'attache : aucune instance ne le porte (EDO 11 l.190).

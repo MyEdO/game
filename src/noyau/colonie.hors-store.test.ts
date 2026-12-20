@@ -37,7 +37,9 @@ import { lesDesA } from './battleRng.testkit';
 import { jetsEnVue } from './jetsEnVue';
 import { etapeCourante, marchander, poserLeDeDuMarchandeur, prixEnVue, trancher } from './cargaison.testkit';
 import { echoppesDInterlude } from './interludeFlow';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeRefus } from '../engine/journal';
+import { refusPersonneNePeutTenter } from '../engine/skills';
+import { MARCHANDAGE } from '../engine/bargain';
 import { refusDuRepos } from './restFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { autrePortAuHasard, currentPort, refusDuPort } from './portFlow';
@@ -444,7 +446,7 @@ describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.
   const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
   const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, morale: { score: 75, lastMoraleWeek: 0, factors: [] }, cargo: [] } });
   const ici = (banc: Banc) => banc.getState().worldMap!.places[0];
-  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => texteDe(e).startsWith('Événement de port'));
+  const evenementDePort = (banc: Banc) => banc.getState().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaPortEvents');
   const aLArrivee = (banc: Banc) => {
     navire(banc);
     openPortAt(banc.getState, banc.setState, ici(banc));
@@ -591,7 +593,6 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     banc.getState().jetValider('cascade');
     banc.reprendreLesEnAttente();
   }
-  const journal = (banc: Banc) => banc.getState().journal.map(texteDe);
 
   it('le marchandeur choisit : l’opposition du marchand est figée dès le choix, qui marchande par défaut, ou prend au prix écrit', () => {
     const achat = ouvrir(colonie(), 'importer-du-bois', 100);
@@ -604,12 +605,18 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const [importe, exporte] = [colonie(), colonie()];
     const avant = [bourseDuColon(importe), bourseDuColon(exporte)];
     ouvrir(importe, 'importer-du-bois', 100);
+    const n = importe.getState().journal.length;
     trancher(importe.getState, 'acheter');
+    // C11 (#7079) — MUTATION : rétablir une entrée du prix tel quel (`negoceDeCargaison.ts`, `entreesDuPrixTelQuel`).
+    expect(importe.getState().journal.slice(n), 'au prix écrit, l’argent, le geste et le fret, rien d’autre').toEqual([
+      { sorte: 'fait', fait: { genre: 'argent', cible: 'colon', camp: 'groupe', valeur: -2400 }, nom: 'Colon', source: { libelle: 'Port de fixture' } },
+      { sorte: 'geste', acteur: null, geste: { verbe: 'accepterLOffre', offre: 'Importer', lieu: 'Port de fixture' } },
+      { sorte: 'donnee', cible: { category: 'cargoes', id: 'bois-de-fixture' }, detail: { nature: 'fretApporte', enc: 10 } },
+    ]);
     ouvrir(exporte, 'exporter-du-bois', 100);
     trancher(exporte.getState, 'conclure');
     expect([avant[0] - bourseDuColon(importe), boisIci(importe), bourseDuColon(exporte) - avant[1], boisIci(exporte), importe.getState().pendingCascade, exporte.getState().pendingCascade])
       .toEqual([2400, 40, 120, 20, null, null]);
-    expect([journal(importe), journal(exporte)]).toEqual([expect.arrayContaining([t('cargo.sansMarchanderPrixPlein')]), expect.arrayContaining([t('cargo.sansMarchanderPrixDOffre')])]);
   });
 
   it('un import marchandé gagné se paie moins, perdu plus, au prix écrit que la variation prévue module', () => {
@@ -667,7 +674,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     const avant = bourseDuColon(banc);
     banc.getState().prendreLOffre(portIci(banc).id, 'importer-du-bois');
     expect([banc.getState().pendingCascade, avant - bourseDuColon(banc), boisIci(banc)]).toEqual([null, 2400, 40]);
-    expect(journal(banc)).toContain(t('cargo.sansMarchandeurPrixPlein'));
+    expect(banc.getState().journal, 'personne ne peut marchander : le refus le dit').toContainEqual(entreeDeRefus(refusPersonneNePeutTenter(MARCHANDAGE)));
   });
 
   it('la prise se rejuge à la conclusion : l’excédent vendu entre le jet et la conclusion, la vente se refuse sans rien prendre', () => {

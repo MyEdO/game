@@ -182,7 +182,7 @@ describe('les cases de la fin de séance : celles du groupe sans héros, celles 
 
   it('pendant le récap de chapitre, la fin de séance se joue par lui : sa validation et sa sortie sont fermées et le disent', () => {
     seance();
-    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] } });
+    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] } });
     banc.getState().fenetreValider('finDeSeance');
     expect(dernierTexte()).toBe(libelleDeLaFermeture('seanceDuChapitre'));
     banc.getState().fenetreFermer('finDeSeance');

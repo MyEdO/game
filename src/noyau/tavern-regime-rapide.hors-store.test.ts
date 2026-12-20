@@ -102,8 +102,9 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
       expect(ouverture.participants[0].difficulty, `${entree.id} : « Test opposé de Compétence Intermédiaire (+0) »`).toBe('intermediaire');
       drain();
       const res = get().tavernGames!.result!;
-      expect(res.rounds, `${entree.id} : « Celui qui obtient le nombre le plus élevé de DR remporte la partie »`).toBe(1);
-      expect([res.stakeBrass, res.netBrass], `${entree.id} : aucune mise ne se joue au régime rapide`).toEqual([0, 0]);
+      expect(res.resultat.rounds, `${entree.id} : « Celui qui obtient le nombre le plus élevé de DR remporte la partie »`).toBe(1);
+      expect(res.partie, `${entree.id} : aucune mise ne se joue au régime rapide`).toEqual({ forme: 'oppose' });
+      expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'argent'), `${entree.id} : aucun fait d’argent`).toEqual([]);
       expect(toBrass(bourseOf(get().party[0])), `${entree.id} : la bourse n’a pas bougé`).toBe(avant);
       expect(get().sequence, `${entree.id} : la partie est dénouée`).toBeNull();
     }
@@ -149,10 +150,10 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     expect(get().sequence, 'la séquence est ouverte').toBeTruthy();
     drain();
     const res = get().tavernGames!.result!;
-    expect(res.rounds, 'une seule manche : le plus de DR l’emporte').toBe(1);
-    expect(res.stakeBrass).toBe(0);
-    expect(res.netBrass, 'aucun mouvement de bourse : il n’y a pas de mise').toBe(0);
-    expect(['joueur', 'adversaire', 'egalite']).toContain(res.winner);
+    expect(res.resultat.rounds, 'une seule manche : le plus de DR l’emporte').toBe(1);
+    expect(res.partie, 'le jeu rapide ne connaît pas de pot').toEqual({ forme: 'oppose' });
+    expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'argent'), 'aucun mouvement de bourse : il n’y a pas de mise').toEqual([]);
+    expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
     expect(get().sequence, 'la partie est dénouée').toBeNull();
   });
 
@@ -164,7 +165,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     const kinds = get().pendingCascade!.participants.map((s) => s.kind);
     expect(kinds).toEqual(['taverneRound']);
     drain();
-    expect(get().tavernGames!.result!.rounds).toBe(1);
+    expect(get().tavernGames!.result!.resultat.rounds).toBe(1);
   });
 
   it('LE CEREVIS au régime rapide : aucun Test combiné — la fenêtre n’annonce qu’une lecture', () => {
