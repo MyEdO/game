@@ -1219,11 +1219,13 @@ const CLE_DU_MOTIF = {
   pasUnEtablissement: 'eff.developper.pasUnEtablissement',
   prerequisNonRempli: 'refus.prerequisNonRempli',
   sansRepos: 'repos.refus.aucunIci',
+  campSansCompagnie: 'combat.refus.campSansCompagnie',
+  groupeEngage: 'combat.refus.groupeEngage',
   offreRetiree: 'lm.offreAbsente',
   sansPriant: 'eff.petitePriereSansPriant',
   poursuiteSansParticipant: 'pursuit.none',
 } as const satisfies Record<Exclude<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
-  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown }>['motif'],
+  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }>['motif'],
   'etapesDues'>, MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
@@ -1240,9 +1242,14 @@ const CLE_DU_NOMME = {
   echoppeFermee: 'lieu.echoppeFermee',
   sansCommerce: 'lieu.sansCommerce',
   etablissementAcheve: 'eff.developper.acheve',
+  compagnieEnDouble: 'combat.refus.compagnieEnDouble',
+  compagnieTenueParUnSiege: 'combat.refus.compagnieTenueParUnSiege',
+  compagnieSansMembre: 'combat.refus.compagnieSansMembre',
+  membreEnDouble: 'combat.refus.membreEnDouble',
+  membreMort: 'combat.refus.membreMort',
 } as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never }>['motif'], MsgKey>;
 
-/** La clé de chaque motif de refus d'un id introuvable. */
+/** La clé de chaque motif de refus qui désigne une entrée par son id. */
 const CLE_DE_L_ID = {
   herosInconnu: 'eff.herosInconnu',
   lanceurAbsent: 'eff.lanceurAbsent',
@@ -1257,7 +1264,10 @@ const CLE_DE_L_ID = {
   compagnieInconnue: 'combat.refus.compagnieInconnue',
   factionInconnue: 'op.tenue.factionInconnue',
   etablissementInconnu: 'lieu.serviceInconnu',
-} as const satisfies Record<Extract<RaisonDuRefus, { id: string }>['motif'], MsgKey>;
+  rencontreInconnue: 'combat.refus.rencontreInconnue',
+  adversaireAttendu: 'combat.refus.adversaireAttendu',
+  adversaireSansEmplacement: 'combat.refus.adversaireSansEmplacement',
+} as const satisfies Record<Extract<RaisonDuRefus, { id: string; compagnie?: never }>['motif'], MsgKey>;
 
 /** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
 const CLE_DU_SORT_DU_NOMME = {
@@ -1280,11 +1290,13 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
     case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
     case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
-    case 'etablissementAcheve':
+    case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
+    case 'membreEnDouble': case 'membreMort':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
+    case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
     case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
@@ -1296,6 +1308,8 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'maladieDejaPortee': return t('eff.maladieDejaPortee', { name: r.qui, disease: refLabel('maladies', r.maladie, undefined, cat) });
     case 'sansNiveau': return t('eff.batir.sansNiveau', { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) });
     case 'accesReserve': return r.texte;
+    case 'adversaireTropNombreux': return t('combat.refus.adversaireTropNombreux', { engages: r.engages, max: r.max });
+    case 'membreHorsReserve': return t('combat.refus.membreHorsReserve', { id: r.id, compagnie: r.compagnie });
     case 'etapesDues': return libelleDeLaFermeture('etapesDues');
     default: return t(CLE_DU_MOTIF[r.motif]);
   }

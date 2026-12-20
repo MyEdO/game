@@ -279,12 +279,15 @@ export type RaisonDuRefus =
   | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte'
       | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
   | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'etapesDues' | 'sansRepos' }
+  | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
       | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
-      | 'etablissementAcheve'; qui: PlayerText }
+      | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
+      | 'membreMort'; qui: PlayerText }
   | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
-      | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'; id: string }
+      | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
+      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement'; id: string }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable'; qui: PlayerText; sort: { id: string } }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
@@ -296,7 +299,9 @@ export type RaisonDuRefus =
   | { motif: 'roleSansTitulaire'; role: { id: string } }
   | { motif: 'maladieDejaPortee'; qui: PlayerText; maladie: { id: string } }
   | { motif: 'sansNiveau'; sorte: { id: string } }
-  | { motif: 'accesReserve'; texte: PlayerText };
+  | { motif: 'accesReserve'; texte: PlayerText }
+  | { motif: 'adversaireTropNombreux'; engages: number; max: number }
+  | { motif: 'membreHorsReserve'; id: string; compagnie: string };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
