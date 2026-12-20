@@ -30,7 +30,7 @@ import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { cibleMesuree } from '../engine/tests';
 import type { RollBreakdown } from '../engine/combat';
-import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
+import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -111,6 +111,7 @@ import { expositionDeLaNuit } from './combatFlow';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
+import { refusDit } from './codex/humanize';
 
 type SceneRestPlaces = z.output<typeof restPlacesSchema>;
 
@@ -957,16 +958,16 @@ export function reposDuLieu(get: Get, hebergementId?: string): OpenRestOpts | nu
 }
 
 /** Le repos ne s'ouvre ni en combat ni sur une nuit qui attend encore son règlement : la garde de toute ouverture
- *  (`ouvrirLeRepos`), et le premier motif du refus du verbe (`refusDuRepos`). PUR. */
-export const motifDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): MsgKey | null =>
-  (s.battle ? 'repos.refus.enCombat' : s.pendingRest ? 'repos.refus.nuitARegler' : null);
+ *  (`ouvrirLeRepos`), le verdict de l'effet `rest`, et le premier refus du verbe (`refusDuRepos`). PUR. */
+export const refusDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): RaisonDuRefus | null =>
+  (s.battle ? { motif: 'enCombat', effet: 'rest' } : s.pendingRest ? { motif: 'nuitARegler' } : null);
 
-/** Refus du verbe `ouvrirLeRepos` : le repos clos (`motifDuReposClos`), l'hébergement `hebergementId` fermé
+/** Refus du verbe `ouvrirLeRepos` : le repos clos (`refusDuReposClos`), l'hébergement `hebergementId` fermé
  *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou, hors lieu, aucun repos là où se tient le groupe
  *  (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
 export function refusDuRepos(s: Jeu, hebergementId?: string): string | null {
-  const clos = motifDuReposClos(s);
-  if (clos) return t(clos);
+  const clos = refusDit(refusDuReposClos(s));
+  if (clos) return clos;
   const ferme = refusDuServiceFerme(s, hebergementId);
   if (ferme) return ferme;
   if (lieuDuGroupe(s)) return hebergementsDuLieu(s).some((svc) => svc.id === hebergementId) ? null : t('lieu.hebergementInconnu', { service: hebergementId ?? '' });
@@ -983,7 +984,7 @@ export function gesteDuRepos(s: Jeu): GesteFermable {
  *  LDB 22 l.64 ; CRB 046 l.89 ; LDB 66 l.12-16 */
 export function ouvrirLeRepos(get: Get, set: Set, opts: OpenRestOpts): void {
   const st = get();
-  if (motifDuReposClos(st)) return;
+  if (refusDuReposClos(st)) return;
   const places = { ...(opts.places ?? { maison: true, camp: true }) }; // #2097
   const quality = opts.quality ?? 'normale';
   const couchages = places.auberge ? structuredClone(opts.couchages ?? couchagesDeLAubergeDeScene(st.catalogue)) : [];

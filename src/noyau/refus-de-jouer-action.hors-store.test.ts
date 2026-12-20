@@ -24,6 +24,7 @@ import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { humanizeRefus } from './codex/humanize';
+import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Jeu } from './etat';
@@ -161,16 +162,16 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['openWorldMap', { type: 'openWorldMap' }, () => ({ worldMap: null }), () => t('carte.refus.sansCarte')],
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), () => t('combat.refus.rencontreInconnue', { id: 'embuscade' })],
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), () => t('eff.portInconnu', { lieu: 'altdorf' })],
-    ['openTavernGames', { type: 'openTavernGames' }, () => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false })); return {}; }, () => t('tavern.optionEteinte')],
+    ['openTavernGames', { type: 'openTavernGames' }, () => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false })); return {}; }, () => humanizeRefus({ motif: 'regleEteinte', regle: { id: 'jeux-de-taverne' } })],
     ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => humanizeRefus(refusPersonneNePeutTenter({ skill: { id: 'crochetage' } }))],
-    ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), () => t('eff.porteSansHeros')],
+    ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), () => humanizeRefus({ motif: 'sansHerosVivant' })],
     ['openMerchant', { type: 'openMerchant', entityId: { id: SOEUR } }, () => ({}), () => t('mf.marchandAbsent', { id: SOEUR })],
-    ['interlude', { type: 'interlude', weeks: 1 }, () => { banc.recomposer(catalogueDuBanc({ 'interlude-actif': false })); return {}; }, () => t('if.optionEteinte')],
+    ['interlude', { type: 'interlude', weeks: 1 }, () => { banc.recomposer(catalogueDuBanc({ 'interlude-actif': false })); return {}; }, () => humanizeRefus({ motif: 'regleEteinte', regle: { id: 'interlude-actif' } })],
     ['startPursuit', { type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [] }, () => ({}), () => t('pursuit.none')],
-    ['petitePriere', { type: 'petitePriere', reward: { kind: 'sequence', etapes: [] } }, () => { reglerLaPartie('priere-petites', false); return {}; }, () => t('eff.petitePriereOptionEteinte')],
+    ['petitePriere', { type: 'petitePriere', reward: { kind: 'sequence', etapes: [] } }, () => { reglerLaPartie('priere-petites', false); return {}; }, () => humanizeRefus({ motif: 'regleEteinte', regle: { id: 'priere-petites' } })],
     ['document', { type: 'document', documentId: 'lettre-perdue' }, () => ({}), () => t('eff.documentInconnu', { id: 'lettre-perdue' })],
-    ['designerHeros', { type: 'designerHeros', etat: 'elu' }, () => ({ party: [mort()] }), () => t('eff.designationSansHeros')],
-    ['transition', { type: 'transition', scene: { id: 'nulle-part' } }, () => ({}), () => t('store.sceneMissing', { scene: 'nulle-part' })],
+    ['designerHeros', { type: 'designerHeros', etat: 'elu' }, () => ({ party: [mort()] }), () => humanizeRefus({ motif: 'sansHerosVivant' })],
+    ['transition', { type: 'transition', scene: { id: 'nulle-part' } }, () => ({}), () => humanizeRefus({ motif: 'sceneInconnue', id: 'nulle-part' })],
     ['transitionBack', { type: 'transitionBack' }, () => ({ previousScene: null }), () => t('eff.aucuneSceneDOrigine')],
     ['fall', { type: 'fall', target: 'groupe', metres: 3, to: { x: 40, y: 40 } }, () => ({}), () => t('eff.chuteAtterrissageRefuse')],
   ];
@@ -190,10 +191,10 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
   const SANS_EFFET: [string, Effect, () => Partial<Jeu>, (() => void) | null, () => string][] = [
     ['corruptionExposure', { type: 'corruptionExposure', level: 'mineure', nature: 'physique' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['learnSpell', { type: 'learnSpell', sort: { id: 'arme-aethyrique' } }, () => ({}), null, () => t('eff.sortSansApprenti', { spell: 'Arme aethyrique' })],
-    ['adjustVessel', { type: 'adjustVessel', morale: 5 }, () => ({ vessel: null }), null, () => t('eff.sansNavire')],
+    ['adjustVessel', { type: 'adjustVessel', morale: 5 }, () => ({ vessel: null }), null, () => humanizeRefus({ motif: 'sansNavire' })],
     ['grantFavor', { type: 'grantFavor', level: 'mineure', owedTo: 'x', desc: 'y' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['ops (rôle sans titulaire)', { type: 'ops', on: { role: { id: 'navigateur' } }, ops: [{ op: 'wounds', amount: 1 }] }, () => ({}), null, () => t('eff.roleSansTitulaire', { role: 'Navigateur' })],
-    ['ops (navire absent)', { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ vessel: null }), null, () => t('eff.navireAbsent')],
+    ['ops (navire absent)', { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ vessel: null }), null, () => humanizeRefus({ motif: 'sansNavire' })],
     ['ops (groupe sans vivant)', { type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['zoneBlast', { type: 'zoneBlast', center: { x: 7, y: 7 }, radius: 0, ops: [{ op: 'wounds', amount: 1 }] }, () => ({}), null, () => t('eff.aucuneCible')],
     ['inflictDisease', { type: 'inflictDisease', disease: 'infection-mineure' }, () => ({}), () => { banc.getState().jouerAction(SOEUR, 'soigner'); draineCascade(banc.getState); }, () => t('eff.maladieDejaPortee', { name: 'Héros', disease: 'Infection Mineure' })],
@@ -202,9 +203,9 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['exposureNight', { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['waterExposure', { type: 'waterExposure', mode: 'ingestion', target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['inflictPsychology', { type: 'inflictPsychology', kind: 'peur', indice: 1, label: 'Vision', target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
-    ['ambitionLost', { type: 'ambitionLost' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': false })); return {}; }, null, () => t('eff.ambitionOptionEteinte')],
-    ['revealClue', revelee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [revelee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
-    ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), () => t('eff.indiceSansNouveau', { titre: 'La lettre' })],
+    ['ambitionLost', { type: 'ambitionLost' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': false })); return {}; }, null, () => humanizeRefus({ motif: 'regleEteinte', regle: { id: 'psycho-acquisition-optionnelle' } })],
+    ['revealClue', revelee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [revelee]), () => humanizeRefus({ motif: 'indiceSansNouveau', qui: fixtureText('La lettre') })],
+    ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), () => humanizeRefus({ motif: 'indiceSansNouveau', qui: fixtureText('La lettre') })],
     ['moveEntity', { type: 'moveEntity', id: { id: 'statue' }, to: { x: 3, y: 3 } }, () => ({}), null, () => t('eff.entiteAbsente', { id: 'statue' })],
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, () => t('eff.aucunDialogue')],
     ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, () => t('eff.aucuneCible')],
@@ -228,7 +229,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
 
   it('les refus que le verdict de `jouerAction` couvre avant eux (combat, nuit à régler) : lus au registre', () => {
     const s = banc.getState();
-    expect(EFFECT_HANDLERS.startMassBattle.refusDOuverture({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, plannedRounds: 3 } }, { ...s, battle: {} as Jeu['battle'] })).toBe(t('mbf.inCombat'));
+    expect(EFFECT_HANDLERS.startMassBattle.refusDOuverture({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, plannedRounds: 3 } }, { ...s, battle: {} as Jeu['battle'] })).toBe(humanizeRefus({ motif: 'enCombat', effet: 'startMassBattle' }));
     expect(EFFECT_HANDLERS.rest.refusDOuverture({ type: 'rest', days: 1 }, { ...s, pendingRest: {} as Jeu['pendingRest'] })).toBe(t('repos.refus.nuitARegler'));
   });
 
