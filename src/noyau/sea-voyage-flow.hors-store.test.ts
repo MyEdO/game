@@ -1364,7 +1364,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
   ])('Changement de cap 12 (demi-tour) : parti au km %s avec %s milles du jour, la journée finit au km %s', (matin, milles, soir) => {
     premierJourDeMer(1000);
     const plan = get().travelPlan!;
-    set({ pendingCascade: null, travelPlan: { ...plan, kmDone: matin, sea: { ...plan.sea!, milesToday: milles } } });
+    set({ pendingCascade: null, travelPlan: { ...plan, kmDone: matin, sea: { ...plan.sea!, milesToday: milles, causeDuJour: { cause: 'test' } } } });
     const de = vi.spyOn(battleRng(), 'int').mockReturnValue(10);
     try {
       const derive: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 99, target: 40, sl: drFixe(-6), success: verdictFixe(false) } };
@@ -1382,6 +1382,22 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(journees).toHaveLength(1);
     expect(journees[0]).toMatchObject({ kmFrom: matin, kmTo: soir });
     expect(get().travelPlan!.kmDone).toBe(soir);
+  });
+
+  // MDG 13 l.294, l.331
+  it('Changement de cap 12 (demi-tour) un jour de voiles affalées : la dérive sous le vent ne s’inverse pas', () => {
+    premierJourDeMer(1000);
+    const plan = get().travelPlan!;
+    set({ pendingCascade: null, travelPlan: { ...plan, kmDone: 100, sea: { ...plan.sea!, milesToday: -30, causeDuJour: { cause: 'affale', derive: 30, vent: -1 } } } });
+    const de = vi.spyOn(battleRng(), 'int').mockReturnValue(10);
+    try {
+      const derive: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 99, target: 40, sl: drFixe(-6), success: verdictFixe(false) } };
+      const sortie = applierDe('equipage-orientation')!(get, set, derive, undefined, { steps: [], index: 0 });
+      expect(lignesDeLApplier(sortie).join(' ')).toContain('12');
+    } finally {
+      de.mockRestore();
+    }
+    expect(get().travelPlan!.sea!.milesToday).toBe(-30);
   });
 });
 

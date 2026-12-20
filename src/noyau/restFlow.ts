@@ -485,7 +485,6 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   return [...drops];
 });
 
-/** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
 /** Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
  *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Une Durée encore écoulée
  *  doit son Test, inséré à l'issue du précédent (MDG 14 l.220). */
@@ -500,6 +499,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
+/** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'plaie-ouverte': 'medical/infection', 'infection-plaie': 'medical/infection',
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',

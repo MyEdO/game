@@ -243,6 +243,17 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.diseases).toEqual([]);
   });
 
+  it.each([
+    ['mal-de-mer-temporaire', 24, 60],
+    ['mal-de-mer', 1, MINUTES_PER_DAY],
+  ] as const)('%s, un jour tout en échec : %i Test(s) de fin, puis une Durée pleine devant elle (MDG 14 l.220)', (id, tests, reste) => {
+    const c = sick({ diseases: [contracter(id, seq([]))!] });
+    const { specs, defer } = porteEntretien();
+    avancer(c, MINUTES_PER_DAY, seq([]), defer);
+    expect(chaineDesTestsDeFin(c, specs[0], [])).toBe(tests);
+    expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([[id, reste, undefined]]);
+  });
+
   it('incubation → active : les symptômes se déclarent, puis comptent', () => {
     // L'État *Exténué* du Malaise (LDB 20 l.188) est un op `condition` du canal PASSIF du symptôme :
     // il n'est émis que lorsque la maladie est ACTIVE. C'est ce que le collecteur montre ici ; sa

@@ -1854,7 +1854,7 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
     const bande = buildBand(get, {
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
       stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
-      difficulty: maladies[diseaseId]?.contractDifficulty ?? DIFFICULTE_PAR_DEFAUT,
+      difficulty: garanti(maladies[diseaseId], diseaseId, 'maladie').contractDifficulty,
       porteurs: aBord.filter(({ porteur }) => contractionDue(porteur, diseaseId, catalogue)).map((p) => p.contraction(diseaseId)),
     });
     return bande ? [bande] : [];
@@ -1885,7 +1885,7 @@ function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[
   const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => buildBand(get, {
     id, kind: 'mer-mal-de-mer', label,
     stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
-    difficulty: diseaseDefs(catalogue)[diseaseId]?.contractDifficulty ?? DIFFICULTE_PAR_DEFAUT,
+    difficulty: garanti(diseaseDefs(catalogue)[diseaseId], diseaseId, 'maladie').contractDifficulty,
     meta: { diseaseId },
     porteurs: party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, diseaseId, catalogue))
       .map((h) => ({ actor: h, ligne: ligneDeContraction(h, diseaseId, catalogue), menace: 'maladie' })),
@@ -3524,7 +3524,7 @@ export const TABLES = {
         const plan2 = get().travelPlan!;
         const remaining = plan2.km - plan2.kmDone;
         if (cc.outcome === 'retard') set({ travelPlan: { ...plan2, km: plan2.km + remaining * (cc.delayPct / 100) } });
-        if (cc.outcome === 'demi-tour') patchSea(get, set, { milesToday: Math.max(-plan2.kmDone, -plan2.sea!.milesToday) }); // MDG 13 l.331
+        if (cc.outcome === 'demi-tour' && (plan2.sea!.causeDuJour?.cause === 'test' || plan2.sea!.causeDuJour?.cause === 'manqueDeBras')) patchSea(get, set, { milesToday: Math.max(-plan2.kmDone, -plan2.sea!.milesToday) }); // MDG 13 l.294, l.331
         if (cc.outcome === 'quart-de-tour') {
           const turn: Record<WindDirection, WindDirection> = { nord: cc.side === 'tribord' ? 'est' : 'ouest', sud: cc.side === 'tribord' ? 'ouest' : 'est', est: cc.side === 'tribord' ? 'sud' : 'nord', ouest: cc.side === 'tribord' ? 'nord' : 'sud' };
           patchSea(get, set, { heading: turn[sea.heading] });

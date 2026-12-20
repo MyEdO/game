@@ -747,7 +747,7 @@
     "form": "descripteur",
     "source": {
       "book": "mer-des-griffes",
-      "page": 132,
+      "page": 105,
       "note": "MDG 13 l.109-111"
     }
   },
@@ -760,7 +760,7 @@
     "form": "descripteur",
     "source": {
       "book": "mer-des-griffes",
-      "page": 143,
+      "page": 125,
       "note": "MDG 14 l.230"
     }
   },
@@ -769,11 +769,11 @@
     "type": "stakes",
     "label": "Mal de mer",
     "cascade": "voyage",
-    "template": "Échec : contracte {disease}.",
+    "template": "Échec : contracte {disease}. Réussite : y échappe ; réussir le Test du mal de mer du premier voyage en immunise pour toujours.",
     "form": "descripteur",
     "source": {
       "book": "mer-des-griffes",
-      "page": 142,
+      "page": 125,
       "note": "MDG 14 l.211-222"
     }
   },
@@ -786,7 +786,7 @@
     "form": "descripteur",
     "source": {
       "book": "mer-des-griffes",
-      "page": 142,
+      "page": 125,
       "note": "MDG 14 l.209"
     }
   },
@@ -799,7 +799,7 @@
     "form": "descripteur",
     "source": {
       "book": "mer-des-griffes",
-      "page": 142,
+      "page": 125,
       "note": "MDG 14 l.209"
     }
   },
