@@ -716,6 +716,7 @@ export {
   boitesAuNiveau,
   carteEnVue,
   coupe,
+  lieuDuNoeud,
   mondeEnVue,
   montreAuNiveau,
   planDuCadre,

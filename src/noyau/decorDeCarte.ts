@@ -96,7 +96,7 @@ export interface MerDuDecor {
   cellules: ReadonlyMap<string, Point>;
   jambes: Map<string, string[]>;
   chemins: Map<string, ReturnType<typeof distancesDepuis<string, string>>>;
-  traces: Map<string, Point[]>;
+  traces: Map<string, readonly Point[]>;
 }
 
 /** La mer du décor `decor` (`MerDuDecor`). Mémoïsée par décor (`memoByRef`). PUR. MyEdO/game#7300 */
@@ -136,13 +136,25 @@ export function longueurHorsDeLaMer(a: Point, b: Point, mer: Pick<MerDuDecor, 'c
   }, 0);
 }
 
-/** La jambe du bout `p` dans la mer `mer` : les clés des cellules que le segment depuis `p` joint sans sortir de la mer
- *  hors du rayon de `p` (`longueurHorsDeLaMer`). Mémoïsée par bout dans `mer.jambes`. */
+/** La portée, en unités du cadre, de la jambe d'un bout (`jambe`) : le rayon de son symbole (`RAYON_DU_LIEU`), où il
+ *  touche la mer, plus la diagonale d'une cellule de la grille (`PAS_DE_LA_MER`). MyEdO/game#7300 */
+const PORTEE_DE_LA_JAMBE = RAYON_DU_LIEU + Math.SQRT2 * PAS_DE_LA_MER;
+
+/** La jambe du bout `p` dans la mer `mer` : les clés des cellules à sa portée (`PORTEE_DE_LA_JAMBE`) que le segment
+ *  depuis `p` joint sans sortir de la mer hors du rayon de `p` (`longueurHorsDeLaMer`). Mémoïsée par bout dans
+ *  `mer.jambes`. MyEdO/game#7300 */
 function jambe(mer: MerDuDecor, p: Point): string[] {
   const cle = `${p.x},${p.y}`;
   const deja = mer.jambes.get(cle);
   if (deja) return deja;
-  const jointes = [...mer.cellules].filter(([, c]) => longueurHorsDeLaMer(p, c, mer, [p]) === 0).map(([k]) => k);
+  const jointes: string[] = [];
+  const rang = (v: number) => v / PAS_DE_LA_MER;
+  for (let i = Math.ceil(rang(p.x - PORTEE_DE_LA_JAMBE)); i <= rang(p.x + PORTEE_DE_LA_JAMBE); i++) {
+    for (let j = Math.ceil(rang(p.y - PORTEE_DE_LA_JAMBE)); j <= rang(p.y + PORTEE_DE_LA_JAMBE); j++) {
+      const c = mer.cellules.get(`${i},${j}`);
+      if (c && Math.hypot(c.x - p.x, c.y - p.y) <= PORTEE_DE_LA_JAMBE && longueurHorsDeLaMer(p, c, mer, [p]) === 0) jointes.push(`${i},${j}`);
+    }
+  }
   mer.jambes.set(cle, jointes);
   return jointes;
 }
@@ -168,34 +180,31 @@ function parcoursDansLaMer(mer: MerDuDecor, a: Point) {
 /** Le tracé de la route de mer du bout `a` au bout `b` dans la mer du décor `decor`, en points du cadre de `a` à `b` : le
  *  plus court chemin de `a` à la jambe de `b` par la grille (`parcoursDansLaMer`), puis tendu, chaque sommet joint au plus
  *  lointain qu'il atteint sans sortir de la mer hors du rayon des deux bouts (`longueurHorsDeLaMer`) ; `[a, b]` sans
- *  chemin. Le Dijkstra part du bout dont il est déjà calculé. Mémoïsé par décor et par bouts. PUR. MyEdO/game#7300 */
-export function traceDansLaMer(decor: DecorDeCarte, a: Point, b: Point): Point[] {
+ *  chemin. Mémoïsé par décor et par bouts. PUR. MyEdO/game#7300 */
+export function traceDansLaMer(decor: DecorDeCarte, a: Point, b: Point): readonly Point[] {
   const mer = merDuDecor(decor);
   const cle = `${a.x},${a.y}>${b.x},${b.y}`;
   const deja = mer.traces.get(cle);
   if (deja) return deja;
-  const inverse = mer.chemins.has(`${b.x},${b.y}`) && !mer.chemins.has(`${a.x},${a.y}`);
-  const [de, vers] = inverse ? [b, a] : [a, b];
-  const { distance, precedent } = parcoursDansLaMer(mer, de);
-  const arrivee = jambe(mer, vers)
+  const { distance, precedent } = parcoursDansLaMer(mer, a);
+  const arrivee = jambe(mer, b)
     .filter((k) => distance.has(k))
-    .map((k) => ({ k, d: distance.get(k)! + Math.hypot(vers.x - mer.cellules.get(k)!.x, vers.y - mer.cellules.get(k)!.y) }))
+    .map((k) => ({ k, d: distance.get(k)! + Math.hypot(b.x - mer.cellules.get(k)!.x, b.y - mer.cellules.get(k)!.y) }))
     .sort((x, y) => x.d - y.d || (x.k < y.k ? -1 : 1))[0];
-  const brut = [de];
+  const brut = [a];
   if (arrivee) {
     const cellules: Point[] = [];
     for (let k = arrivee.k; k !== DEPART; k = precedent.get(k)!) cellules.unshift(mer.cellules.get(k)!);
     brut.push(...cellules);
   }
-  brut.push(vers);
-  const tendu = [de];
+  brut.push(b);
+  const trace = [a];
   for (let i = 0; i < brut.length - 1;) {
     let j = brut.length - 1;
-    while (j > i + 1 && longueurHorsDeLaMer(brut[i], brut[j], mer, [de, vers]) > 0) j--;
-    tendu.push(brut[j]);
+    while (j > i + 1 && longueurHorsDeLaMer(brut[i], brut[j], mer, [a, b]) > 0) j--;
+    trace.push(brut[j]);
     i = j;
   }
-  const trace = inverse ? tendu.reverse() : tendu;
   mer.traces.set(cle, trace);
   return trace;
 }

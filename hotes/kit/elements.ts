@@ -202,7 +202,8 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
 }
 
 /** Le lieu que désigne le point `id` parmi `points` : celui où mène sa sortie (`LieuDuPlan.sortie`), sinon lui-même ;
- *  deux sorties vers le même lieu, l'une par piste, l'autre par mer, le désignent toutes deux. MyEdO/game#7300 */
+ *  deux sorties vers le même lieu, l'une par piste, l'autre par mer, le désignent toutes deux. Le pendant au kit de
+ *  `lieuDuNoeud` (`src/noyau/carteEnVue.ts`), que les `COUCHES` lui interdisent d'importer. MyEdO/game#7300 */
 export const lieuDesigne = (points: readonly { id: string; sortie?: { lieu: string } }[], id: string): string =>
   points.find((p) => p.id === id)?.sortie?.lieu ?? id;
 

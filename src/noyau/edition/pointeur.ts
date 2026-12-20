@@ -41,7 +41,7 @@ import {
 } from '../sceneEditLecture';
 import { provenanceDesNavires } from '../planDeNavire';
 import { RAYON_DU_LIEU, auCadre, type WorldMap } from '../worldMap';
-import { planDuCadre } from '../carteEnVue';
+import { lieuDuNoeud, planDuCadre } from '../carteEnVue';
 import type { IdDeRegion } from '../../lib/idDeLieu';
 import {
   ajouterPose,
@@ -366,14 +366,14 @@ type CadreVu = ReturnType<typeof planDuCadre>;
 const cadreVu = (carte: WorldMap, cadre: IdDeRegion | null, cat: Catalogue): CadreVu => planDuCadre(carte, cadre, carte, () => undefined, cat);
 
 /** Le nœud du cadre `vu` que touche le point `f`, le plus proche (`pointSous`), et sa sorte : `lieu`, un lieu du cadre ;
- *  `dehors`, un lieu d'un autre cadre posé au bord, bout d'une route qui sort de la ville, son id celui du lieu où mène
- *  la sortie (`LieuDuPlan.sortie`) ; `symbole`, le symbole d'une ville, son id celui de sa région. MyEdO/game#4277,
+ *  `dehors`, un lieu d'un autre cadre posé au bord, bout d'une route qui sort de la ville, son id celui du lieu que
+ *  désigne sa sortie (`lieuDuNoeud`) ; `symbole`, le symbole d'une ville, son id celui de sa région. MyEdO/game#4277,
  *  MyEdO/game#7300 */
 function noeudSous(vu: CadreVu, f: Pt): { sorte: 'lieu' | 'dehors' | 'symbole'; id: string } | undefined {
   const n = pointSous(vu.noeuds, f);
   if (!n) return undefined;
   if (!('pos' in n.porteur)) return { sorte: 'symbole', id: n.id };
-  return n.l.sortie ? { sorte: 'dehors', id: n.l.sortie.lieu } : { sorte: vu.carte.places.some((x) => x.id === n.id) ? 'lieu' : 'dehors', id: n.id };
+  return { sorte: !n.l.sortie && vu.carte.places.some((x) => x.id === n.id) ? 'lieu' : 'dehors', id: lieuDuNoeud(n.l) };
 }
 
 /** La distance, en unités du cadre, du point `c` du cadre au segment du plan de `a` à `b`. */

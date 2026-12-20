@@ -175,6 +175,7 @@ import {
   OUTILS_DU_PLAN_DU_LIEU,
   UNITES_DU_PLAN_DE_CARTE,
   LARGEUR_DU_SYMBOLE,
+  lieuDuNoeud,
   planDuCadre,
   tailleEcrite,
   DECOR_DU_PLAN_VIDE,
@@ -2427,7 +2428,7 @@ const BROUILLON_DE_ROUTE = 'brouillon/route';
 
 /** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : sa projection au cadre montré
  *  (`cadreMontre`, `planDuCadre`) sur tous ses lieux et toutes ses routes, chaque lieu à sa Taille écrite (`tailleEcrite`), le lieu
- *  sélectionné « ici », la route sélectionnée « depuis ici », chaque tracé (`RouteDuPlan.trace`) et chaque position en
+ *  sélectionné « ici » sur chaque nœud qui le désigne (`lieuDuNoeud`), sa sortie comprise, la route sélectionnée « depuis ici », chaque tracé (`RouteDuPlan.trace`) et chaque position en
  *  fractions du plan (÷ `UNITES_DU_PLAN_DE_CARTE`), et la route tirée en cours, du nœud de son lieu de départ à son bout,
  *  tracée entre eux deux. MyEdO/game#7300 */
 export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
@@ -2439,7 +2440,7 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const depart = route && garanti(noeuds.find((n) => n.id === auPlan(route.depuis)), route.depuis, 'départ de la route tirée');
   return {
     lieux: [
-      ...noeuds.map(({ l }) => ({ ...l, ici: choisi('place', l.id) })),
+      ...noeuds.map(({ l }) => ({ ...l, ici: choisi('place', lieuDuNoeud(l)) })),
       ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', ...auPlanDeLaCarte(route.bout), ici: false }] : []),
     ],
     routes: [

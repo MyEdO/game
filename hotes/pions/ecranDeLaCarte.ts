@@ -89,13 +89,23 @@ const ouEst = (monde: MondeAMontrer, c: CompagnieAMontrer): string => ('lieu' in
 const apercuDeLaCompagnie = (monde: MondeAMontrer, c: CompagnieAMontrer): Apercu =>
   ({ nom: c.nom, nature: `${c.faction?.nom ?? 'Sans faction'} · ${membres(c.membres.length)}`, texte: ouEst(monde, c) });
 
-/** L'aperçu du lieu `l` au survol : sa Taille et son tenant, ses établissements, les compagnies qui s'y tiennent ou y
- *  marchent, et au pied le geste qui ouvre son panneau. */
+/** Les compagnies du plan `monde` qui se tiennent au lieu `id` (`ici`) et celles qui y marchent (`viennent`), chaque point du
+ *  plan lu au lieu qu'il désigne (`lieuDesigne`), une sortie à celui où elle mène. MyEdO/game#7300 */
+function compagniesDuLieu(monde: MondeAMontrer, id: string): { ici: CompagnieAMontrer[]; viennent: CompagnieAMontrer[] } {
+  const designe = (n: string) => lieuDesigne(monde.lieux, n);
+  return {
+    ici: monde.compagnies.filter((c) => 'lieu' in c.ou && designe(c.ou.lieu) === id),
+    viennent: monde.compagnies.filter((c) => 'marche' in c.ou && designe(c.ou.marche.vers) === id),
+  };
+}
+
+/** L'aperçu du lieu `l` au survol : sa Taille et son tenant, ses établissements, les compagnies qui se tiennent au lieu
+ *  qu'il désigne ou y marchent (`compagniesDuLieu`), et au pied le geste qui ouvre son panneau. MyEdO/game#7300 */
 function apercuDuLieu(monde: MondeAMontrer, l: MondeAMontrer['lieux'][number]): Apercu {
   const nature = [l.taille, l.tenant?.nom ? `tenu par ${l.tenant.nom}` : ''].filter(Boolean).join(' · ');
-  const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === l.id).map((c) => c.nom);
-  const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === l.id).map((c) => c.nom);
-  const texte = [l.etablissements.length ? `Établissements : ${l.etablissements.join(', ')}.` : '', ici.length ? `Ici : ${ici.join(', ')}.` : '', viennent.length ? `En route vers lui : ${viennent.join(', ')}.` : ''].filter(Boolean).join(' ');
+  const { ici, viennent } = compagniesDuLieu(monde, lieuDesigne(monde.lieux, l.id));
+  const noms = (cs: CompagnieAMontrer[]) => cs.map((c) => c.nom).join(', ');
+  const texte = [l.etablissements.length ? `Établissements : ${l.etablissements.join(', ')}.` : '', ici.length ? `Ici : ${noms(ici)}.` : '', viennent.length ? `En route vers lui : ${noms(viennent)}.` : ''].filter(Boolean).join(' ');
   return { nom: l.nom, ...(nature ? { nature: enTete(nature) } : {}), ...(texte ? { texte } : {}), pied: 'Un clic ouvre sa fiche.' };
 }
 
@@ -148,8 +158,8 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
     + `${centrerLaVue(m)}${ligne({ libelle: 'Effectif', valeur: membres(c.membres.length) })}${ou}${rubrique({ texte: 'Membres' })}<div class="membres">${liste}</div></div>`;
 }
 
-/** Le panneau du lieu `id` : sa Taille, son tenant, ses établissements, les compagnies qui s'y tiennent et celles qui y marchent, chacune
- *  qu'un clic choisit, les lieux où mènent ses routes, chacun qu'un clic choisit, et les rencontres qui s'y sont
+/** Le panneau du lieu `id` : sa Taille, son tenant, ses établissements, les compagnies qui s'y tiennent et celles qui y marchent
+ *  (`compagniesDuLieu`), chacune qu'un clic choisit, les lieux où mènent ses routes, chacun qu'un clic choisit, et les rencontres qui s'y sont
  *  tenues ; chaque point du plan s'y lit au lieu qu'il désigne (`lieuDesigne`), une sortie à celui où elle mène.
  *  MyEdO/game#7300 */
 function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions): string {
@@ -161,8 +171,7 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
   });
   const liste = (titre: string, cs: CompagnieAMontrer[]) => (cs.length ? `${rubrique({ texte: titre })}${cs.map(ligneDeCompagnie).join('')}` : '');
   const designe = (n: string) => lieuDesigne(monde.lieux, n);
-  const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && designe(c.ou.lieu) === id);
-  const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && designe(c.ou.marche.vers) === id);
+  const { ici, viennent } = compagniesDuLieu(monde, id);
   const rencontres = m.rencontres.filter((r) => 'lieu' in r.ou && r.ou.lieu === id);
   const voisins = [...new Set(monde.routes.flatMap((r) => (designe(r.de) === id ? [designe(r.vers)] : designe(r.vers) === id ? [designe(r.de)] : [])))]
     .map((v) => monde.lieux.find((x) => x.id === v)!).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));

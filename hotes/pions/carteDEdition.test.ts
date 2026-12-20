@@ -136,3 +136,16 @@ it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d�
   expect([bout.querySelector('use, circle:not([class])'), trait, pointe.slice(0, 2), sommets.filter(([x, y]) => x < 0 || x > 100 || y < 0 || y > 64)])
     .toEqual([null, [98, 32, 100, 32], [100, 32], []]);
 });
+
+it('dessine chaque route par sa trace, ses sommets du milieu compris, et pose sa distance au milieu du tronçon médian (#7300)', () => {
+  ouvrir();
+  const zone: Plan = {
+    ...plan,
+    points: [{ ...plan.points[0], x: .2, y: .2 }, { ...plan.points[0], id: 'gare', ton: 'neutre', nom: 'Gare', x: .8, y: .2 }],
+    traits: [{ id: 'voie', de: 'port', vers: 'gare', trace: [{ x: .2, y: .2 }, { x: .5, y: .8 }, { x: .8, y: .2 }], ton: 'neutre' }],
+  };
+  carte.rendre([zone], null, undefined, { routes: [{ id: 'voie', km: 35 }] });
+  const cartouche = svg().querySelector('.distance-du-plan text')!;
+  expect([svg().querySelector('polyline[data-id="voie"]')!.getAttribute('points'), ['x', 'y'].map((a) => Math.round(Number(cartouche.getAttribute(a)) * 100) / 100)])
+    .toEqual(['20,12.8 50,51.2 80,12.8', [67.6, 34.22]]);
+});

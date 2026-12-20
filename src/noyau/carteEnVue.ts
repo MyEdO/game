@@ -83,6 +83,10 @@ type RangDuCartouche = 'ville' | 'capitale';
  *  emblème ni cartouche. MyEdO/game#5638, MyEdO/game#4277, MyEdO/game#7024, MyEdO/game#7300 */
 export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string; embleme?: string; ville?: GesteDuNoyau; sortie?: { dx: number; dy: number; lieu: IdDeLieu } }
 
+/** Le lieu que désigne le nœud `l` du plan : celui où mène sa sortie (`LieuDuPlan.sortie`), sinon le sien. PUR.
+ *  MyEdO/game#7300 */
+export const lieuDuNoeud = (l: Pick<LieuDuPlan, 'id' | 'sortie'>): string => l.sortie?.lieu ?? l.id;
+
 /** Une route sur le plan, de l'un de ses lieux à l'autre, et son tracé (`trace`), ses sommets de `de` à `vers` en
  *  fractions du plan comme la position d'un lieu (`planDuCadre`) ; `depuisIci` : un trajet ouvert depuis le lieu du
  *  groupe. MyEdO/game#7300 */

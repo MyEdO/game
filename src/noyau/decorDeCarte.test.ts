@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DESSINS_DES_MOTIFS, SEMIS_DES_MOTIFS } from '../data/schemas/motifs';
-import { DECOR_DU_PLAN_VIDE, decorDuPlan, semerLaZone, type ZoneSemee } from './decorDeCarte';
+import { DECOR_DU_PLAN_VIDE, decorDuPlan, semerLaZone, traceDansLaMer, type ZoneSemee } from './decorDeCarte';
+import type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 import { CADRE } from './worldMap';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -95,5 +96,29 @@ describe('le décor sur le plan (`decorDuPlan`)', () => {
   it('une carte sans décor a son sol seul ; un plan qui n’est pas une carte, ni sol ni rien', () => {
     expect(decorDuPlan({ places: [] }, CAT)).toEqual({ fragments: [SOL], poses: [] });
     expect(DECOR_DU_PLAN_VIDE).toEqual({ fragments: [], poses: [] });
+  });
+});
+
+describe('la route de mer tracée dans la mer (`traceDansLaMer`)', () => {
+  /** Une mer à la côte découpée autour d'une île de sapins, en unités du plan, et trois bouts dans cette mer, au cadre. */
+  const MER: DecorDeCarte = {
+    poses: [], traces: [],
+    zones: [
+      {
+        id: 'mer', motif: 'eau/mer', graine: 1, contour: [
+          { x: 87, y: 50 }, { x: 78, y: 64 }, { x: 78, y: 84 }, { x: 58, y: 84 }, { x: 43, y: 82 }, { x: 25, y: 81 }, { x: 22, y: 64 },
+          { x: 27, y: 50 }, { x: 17, y: 34 }, { x: 29, y: 24 }, { x: 40, y: 7 }, { x: 56, y: 24 }, { x: 74, y: 20 }, { x: 85, y: 33 },
+        ],
+      },
+      { id: 'ile', motif: 'vegetation/sapin', graine: 2, contour: [{ x: 67, y: 50 }, { x: 60, y: 58 }, { x: 51, y: 58 }, { x: 45, y: 50 }, { x: 52, y: 45 }, { x: 59, y: 43 }] },
+    ],
+  };
+  const [A, B, C] = [{ x: 29, y: 27 }, { x: 66, y: 33 }, { x: 90, y: 7 }];
+
+  it('ne dépend que de ses bouts et du décor, pas des tracés calculés avant lui (MyEdO/game#7300)', () => {
+    const frais = traceDansLaMer(structuredClone(MER), A, B);
+    const apres = structuredClone(MER);
+    traceDansLaMer(apres, B, C);
+    expect(traceDansLaMer(apres, A, B)).toEqual(frais);
   });
 });
