@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -533,6 +533,14 @@ describe('jour fluvial sans personne qui sache : les refus sont des entrées `re
 
 describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose travelDay)', () => {
   beforeEach(() => launch());
+
+  it('C9 — le départ fluvial nomme le bateau du trajet, en eaux fluviales (#7051)', () => {
+    get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
+    expect(get().journal.filter((e) => e.sorte === 'jalon')).toEqual([entreeDeJalon({
+      flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('B'), nom: 'Altdorf' }, distance: { valeur: 45, unite: 'km' },
+      moyen: { navire: { id: 'vehicle-barge-fluviale', nom: 'Barge fluviale' }, eaux: 'fluvial' },
+    })]);
+  });
 
   it('partirEnVoyage(barge) OUVRE une cascade travelDay dont les étapes-jet sont influençables', () => {
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
@@ -1648,6 +1656,12 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
   expect(get().gameTime).toBe(MINUTES_PER_DAY + (issue === 'halte' ? 18 * 60 : debut));
   if (issue === 'halte') expect(get().pendingRest?.travelHalt).toBe(true);
   else expect(get().travelPlan).toBeNull();
+  // C11c, C12 (#7051)
+  expect(get().journal.filter((e) => e.sorte === 'jalon'), 'l’accostage fluvial, ou le naufrage, a son jalon').toEqual({
+    'arrivée': [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('B'), nom: 'Altdorf' }, eaux: 'fluvial' })],
+    naufrage: [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })],
+    halte: [],
+  }[issue]);
 });
 
 // MSRC 07 l.38-41, l.72-105 ; #4574 L2

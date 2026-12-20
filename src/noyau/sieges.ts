@@ -6,7 +6,7 @@ import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
 import { estReservisteHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
-import { compagnieDeTenue, compagnieParId, compagnieTenante, placeDuHeros, refusDeLaTenue } from './compagnies';
+import { compagnieDeTenue, compagnieParId, compagnieTenante, effectifDeLaCompagnie, placeDuHeros, refusDeLaTenue, type EtatDesCompagnies } from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { t } from '../i18n';
@@ -182,6 +182,21 @@ export function siegeDeLaCompagnie(s: Pick<Jeu, 'net'>, id: IdDeCompagnie): numb
 export const estTenueParUnSiege = (s: Pick<Jeu, 'net' | 'compagnieDuGroupe'>, id: IdDeCompagnie): boolean =>
   id === s.compagnieDuGroupe || siegeDeLaCompagnie(s, id) !== worldSeat(s);
 
+/** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
+ *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
+ *  MyEdO/game#7015 ; MyEdO/game#7022 */
+export const detachesDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] =>
+  effectifDeLaCompagnie(s, id).filter((h) => !h.dead && h.gages?.detacheDe !== undefined);
+
+/** Les sièges présents (`net.presence`), autres que celui du monde (`worldSeat`), qui tiennent une des compagnies
+ *  `compagnies` d'une affaire de `s` (`siegeDeLaCompagnie`) ou un de leurs membres détachés (`detachesDeLaCompagnie`,
+ *  `siegeDe`), dans l'ordre de leur numéro. PUR. MyEdO/game#5221 ; MyEdO/game#7015 */
+export function siegesDeLaRencontre(s: Jeu, compagnies: readonly IdDeCompagnie[]): number[] {
+  const detaches = compagnies.flatMap((id) => detachesDeLaCompagnie(s, id));
+  const sieges = new Set([...compagnies.map((id) => siegeDeLaCompagnie(s, id)), ...detaches.map((h) => siegeDe(s, h.id))]);
+  return [...sieges].filter((siege) => siege !== worldSeat(s) && s.net.presence[siege] !== 'absent').sort((a, b) => a - b);
+}
+
 /** Le réseau après la pose du RÔLE MJ au siège `seat` (`null` : IA) — UNIQUE, le désigner le retire à tout
  *  autre siège. Décidé par l'hôte, ou en solo pour le siège unique, refusé par `refusDuSiegeMJ` ; chez un invité,
  *  `net` inchangé. */
@@ -304,7 +319,8 @@ export function worldSeat(s: Pick<Jeu, 'net'>): number {
 /**
  * LE PORTEUR EST-IL CONDUIT PAR LE SIÈGE DU MONDE ? (#1479) — les deux routes que `seatOwns`
  * distingue depuis toujours, NOMMÉES : un porteur de l'ENVIRONNEMENT (sentinelle `WORLD_STEP_OWNER` :
- * désertion, Moral, météo) et un ennemi du bac-à-sable MJ reviennent au `worldSeat` ; tout autre
+ * désertion, Moral, météo ; ou la compagnie qu'une étape de monde nomme, `cascade.porteurDe`, MyEdO/game#7138) et un
+ * ennemi du bac-à-sable MJ reviennent au `worldSeat` ; tout autre
  * porteur est ATTRIBUÉ à un siège par `net.ownership` (réservé aux héros ; une possession en jeu suit son
  * propriétaire, `siegeDe`).
  *
@@ -312,9 +328,9 @@ export function worldSeat(s: Pick<Jeu, 'net'>): number {
  * qui VOIT (un héros dont le siège est aussi le siège MJ — hôte-MJ solo — reste tenu par SON joueur,
  * il n'est pas « conduit par le monde »).
  */
-export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net'>, combatantId: string | undefined): boolean {
-  if (combatantId === WORLD_STEP_OWNER) return true;
+export function conduitParLeSiegeDuMonde(s: Pick<Jeu, 'battle' | 'net' | 'compagnies'>, combatantId: string | undefined): boolean {
   if (!combatantId) return false;
+  if (combatantId === WORLD_STEP_OWNER || compagnieParId(s, combatantId)) return true;
   const c = inBattleId(s.battle, combatantId);
   return !!c && c.kind === 'ennemi' && s.net.gmSeat != null;
 }
@@ -361,8 +377,8 @@ export function jetSurfaced(s: Jeu, c: Combatant): boolean {
 
 /**
  * UN SIÈGE HUMAIN TIENT-IL CE PORTEUR ? (#1426) — LE prédicat de possession HUMAINE, keyé par ID, pour
- * TOUT porteur de dé : héros (en combat COMME hors combat), ennemi, le MONDE (`WORLD_STEP_OWNER`), et le
- * porteur sans fiche de la création en cours (`porteurDeLaCreation`). C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
+ * TOUT porteur de dé : héros (en combat COMME hors combat), ennemi, le MONDE (`WORLD_STEP_OWNER`), la compagnie
+ * qu'une étape de monde nomme (`cascade.porteurDe`), et le porteur sans fiche de la création en cours (`porteurDeLaCreation`). C'est `jetSurfaced` ci-dessus, atteint par id plutôt que par objet ; le surfaçage d'un jet
  * (`rollSeam.surfaceOf`) n'y ajoute que la cadence.
  *
  * « TENU PAR UN HUMAIN » N'EST PAS « POSSÉDÉ » : sans siège MJ, un ennemi est au siège du monde (`siegeDe`),
@@ -370,13 +386,19 @@ export function jetSurfaced(s: Jeu, c: Combatant): boolean {
  * et hors de la création en cours ne tiennent donc aucune fenêtre : leur étape se résout d'office et se montre au bilan.
  * Le MONDE fait exception par construction : `worldSeat` existe TOUJOURS et est humain — la
  * résolution de ce siège reste ici (`seatOwns` route déjà la sentinelle vers lui), jamais recopiée
- * chez un appelant.
+ * chez un appelant. Une COMPAGNIE est tenue quand un siège présent autre que celui du monde la tient
+ * (`siegesDeLaRencontre`) ou que la compagnie du groupe tient un de ses membres vivants (`compagnieDeTenue`) : l'étape
+ * de monde qui la nomme se montre au siège du monde (`conduitParLeSiegeDuMonde`), sinon se joue d'office, comme
+ * l'affaire qui la nomme (`rencontreAuxDesDuMonde`). MyEdO/game#7015 ; MyEdO/game#7138
  */
 export function tenuParUnHumain(s: Jeu, porteurId: string | undefined): boolean {
   if (!porteurId) return false;
   if (porteurId === WORLD_STEP_OWNER) return seatOwns(s, worldSeat(s), porteurId);
   const c = porteurParId(s, porteurId);
-  return c ? jetSurfaced(s, c) : porteurDeLaCreation(s, porteurId);
+  if (c) return jetSurfaced(s, c);
+  if (!compagnieParId(s, porteurId)) return porteurDeLaCreation(s, porteurId);
+  return siegesDeLaRencontre(s, [porteurId]).length > 0
+    || effectifDeLaCompagnie(s, porteurId).some((h) => !h.dead && compagnieDeTenue(s, placeDuHeros(s, h.id)!) === s.compagnieDuGroupe);
 }
 
 /** Le porteur sans fiche `porteurId` est-il celui de la création en cours (`Jeu.creation`, sauvé) ? Il l'est, son siège

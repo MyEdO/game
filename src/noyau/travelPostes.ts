@@ -74,6 +74,7 @@ import { refuserGesteDuSiege } from './refusVisible';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
+import { tenuParUnHumain } from './sieges';
 import { ecrireLEtatDEtape, metaDesVoyageurs, trajetDEtape, voyageursDuMeta, type TrajetDEtape } from './voyageursDuTrajet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -540,18 +541,24 @@ function choixDuCamp(
   const campeur = garanti(porteurParId(s, actorId), actorId, 'campeur');
   const dr = restant ?? sl;
   const options = [];
+  // Le campeur qu'aucun humain ne tient prend le défaut qui ne gaspille pas le DR : un Exténué à retirer, sinon le patient
+  // qui reçoit le plus de Blessures (`tenuParUnHumain`). MyEdO/game#7138 ; MyEdO/game#4158
+  let extenue: string | undefined;
+  let soin = { key: 'renoncer', pb: 0 };
   for (const patient of voyageursEnRoute(s, voyageurs)) {
     if (pionsRetirables(patient, 'extenue', false, s.catalogue) > 0) {
       options.push({ key: `extenue:${patient.id}`, label: t('tp.campRemoveFatigue', { name: nomDe(patient) }) });
+      extenue ??= `extenue:${patient.id}`;
     }
     const pb = soinDuCamp(campeur, patient, soignes, s.catalogue);
     if (pb > 0) options.push({ key: `guerison:${patient.id}`, label: t('tp.campHeal', { name: nomDe(patient), n: pb }) });
+    if (pb > soin.pb) soin = { key: `guerison:${patient.id}`, pb };
   }
   options.push({ key: 'renoncer', label: t('tp.campPass') });
   return choiceStep({
     id: `camp-${actorId}-${index}-${dr}${suffixeDEtape(trajetDEtape(s, voyageurs)?.stage?.index)}`, kind: 'etapePosteCamp', actorId, icon: 'repos/campement',
     label: t('tp.campChoice', { name: nomDe(campeur), n: dr }),
-    options, meta: { indexCamp: index, drDuCamp: dr, soignesAuCamp: soignes, ...metaDesVoyageurs(voyageurs) },
+    options, ...(tenuParUnHumain(s, actorId) ? {} : { defaultChoice: extenue ?? soin.key }), meta: { indexCamp: index, drDuCamp: dr, soignesAuCamp: soignes, ...metaDesVoyageurs(voyageurs) },
   });
 }
 

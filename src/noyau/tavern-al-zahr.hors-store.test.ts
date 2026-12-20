@@ -24,9 +24,9 @@ import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { tableSpec, tableStepNaturalRange } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
-import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
+import { texteOuNomDe } from '../engine/journal.testkit';
+import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,25 +42,30 @@ interface Trace { id: string; kind: string; manche: number; round: number; actor
  * plus qu'il n'en garde. Cette fusion recolle les tranches vues à chaque tour de boucle — sans elle,
  * une assertion sur le début de partie mesurerait l'éviction, pas le jeu.
  */
-function fusionne(vues: string[], courant: string[]): string[] {
+function fusionne(vues: EntreeDuJournal[], courant: readonly EntreeDuJournal[]): EntreeDuJournal[] {
+  const cle = (e: EntreeDuJournal) => JSON.stringify(e);
   for (let k = Math.min(vues.length, courant.length); k >= 0; k--) {
     let recouvre = true;
-    for (let i = 0; i < k; i++) if (vues[vues.length - k + i] !== courant[i]) { recouvre = false; break; }
+    for (let i = 0; i < k; i++) if (cle(vues[vues.length - k + i]) !== cle(courant[i])) { recouvre = false; break; }
     if (recouvre) return [...vues, ...courant.slice(k)];
   }
   return [...vues, ...courant];
 }
 
+/** Le compte de jeu de taverne d'une entrée, à défaut `undefined`. */
+const compteDe = (e: EntreeDuJournal | undefined): Extract<CompteDeFlux, { flux: 'jeuDeTaverne' }> | undefined =>
+  e?.sorte === 'compte' && e.compte.flux === 'jeuDeTaverne' ? e.compte : undefined;
+
 /**
  * Joue la partie jusqu'au bout. `des` = les dés POSÉS pour les tours du héros, consommés dans
  * l'ordre (au-delà, le dé est tiré). `choix` = la clé tranchée sur chaque étape de choix.
  */
-async function drain(opts: { des?: number[]; choix?: string } = {}): Promise<{ trace: Trace[]; journal: string[] }> {
+async function drain(opts: { des?: number[]; choix?: string } = {}): Promise<{ trace: Trace[]; entrees: EntreeDuJournal[]; journal: string[] }> {
   const trace: Trace[] = [];
-  let journal: string[] = [];
+  let journal: EntreeDuJournal[] = [];
   const des = [...(opts.des ?? [])];
   for (let i = 0; i < 400; i++) {
-    journal = fusionne(journal, get().journal.map((e) => texteOuNomDe(e)));
+    journal = fusionne(journal, get().journal);
     const p = get().pendingCascade;
     if (p) {
       const cur = p.participants[p.cursor];
@@ -74,10 +79,11 @@ async function drain(opts: { des?: number[]; choix?: string } = {}): Promise<{ t
       avanceEtapeCascade(get, (st) => (st.table && !st.table.result ? des.shift() : undefined), () => opts.choix);
     }
     await tick();
-    journal = fusionne(journal, get().journal.map((e) => texteOuNomDe(e)));
+    journal = fusionne(journal, get().journal);
     if (!get().pendingCascade && !get().sequence) break;
   }
-  return { trace, journal: fusionne(journal, get().journal.map((e) => texteOuNomDe(e))) };
+  const entrees = fusionne(journal, get().journal);
+  return { trace, entrees, journal: entrees.map((e) => texteOuNomDe(e)) };
 }
 
 function heros(): Combatant {
@@ -95,8 +101,7 @@ function tableDeJeu(brass = 2000): Combatant {
 /**
  * Joue une partie complète et RECOMPTE le solde du héros depuis ce que le journal RACONTE (mise de
  * chaque manche, pot empoché, mise reprise, remise payée) : le solde annoncé et la bourse doivent
- * tomber sur ce compte-là. Chaque montant est un multiple de la mise — on le retrouve en cherchant
- * le plus grand multiple dont le libellé figure dans la ligne (« 1 CO 5/– » plutôt que « 1 CO »).
+ * tomber sur ce compte-là.
  */
 async function partieComptee(des: number[], opts: { ante?: number; joueurs?: number } = {}) {
   const ante = opts.ante ?? 100;
@@ -106,20 +111,14 @@ async function partieComptee(des: number[], opts: { ante?: number; joueurs?: num
     gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' },
     stakeBrass: ante, tablePlayers: opts.joueurs ?? 3,
   });
-  const { journal, trace } = await drain({ des });
-  const sousDe = (ligne: string): number => {
-    for (let k = 40; k >= 1; k--) if (ligne.includes(formatMoney(fromBrass(k * ante)))) return k * ante;
-    return 0;
-  };
+  const { entrees, journal, trace } = await drain({ des });
   let attendu = 0;
-  for (const ligne of journal) {
-    if (/^Manche \d+ : chacun mise/.test(ligne)) attendu -= ante; // le héros est solvable : il mise
-    else if (ligne.startsWith(`${a.label} remporte la manche et empoche `)) attendu += sousDe(ligne);
-    else if (ligne.startsWith(`${a.label} reprend `)) attendu += sousDe(ligne);
-    else if (ligne.startsWith(`${a.label} remet `)) attendu -= sousDe(ligne);
+  for (const c of entrees.map(compteDe)) {
+    if (c?.quoi === 'mise') attendu -= c.mise; // le héros est solvable : il mise
+    else if (c?.quoi === 'pot' && c.joueur.id === a.id) attendu += c.mouvement === 'remise' ? -c.montant : c.montant;
   }
   return {
-    a, attendu, journal, trace, avant,
+    a, attendu, entrees, journal, trace, avant,
     apres: toBrass(bourseOf(get().party[0])),
     res: get().tavernGames!.result!,
   };
@@ -244,7 +243,7 @@ describe('Al-zahr — la partie au store', () => {
     get().jetRegler('cascade', 'abandon', true);
     expect(get().sequence).toBeNull();
     expect(toBrass(bourseOf(get().party[0])) - avant, 'aucune mise prise').toBe(0);
-    expect(get().journal.some((l) => texteDe(l).startsWith('Manche 1 : chacun mise')), 'la manche n’est pas ouverte').toBe(false);
+    expect(get().journal.some((l) => compteDe(l)?.quoi === 'mise'), 'la manche n’est pas ouverte').toBe(false);
     const res = get().tavernGames!.result!;
     expect(res.winner, 'abandonner, c’est perdre').toBe('adversaire');
     expect(res.rounds, 'aucune manche jouée').toBe(0);
@@ -285,8 +284,8 @@ describe('Al-zahr — la partie au store', () => {
     expect(Object.values(payload().mises ?? {}).reduce((x, y) => x + y, 0), 'Σ mises = pot').toBe(300);
     expect(payload().target).toBe(9);
     const journal = get().journal;
-    const mise = journal.findIndex((l) => texteDe(l).startsWith('Manche 1 : chacun mise'));
-    expect(mise, 'la mise est journalisée').toBeGreaterThanOrEqual(0);
+    const mise = journal.findIndex((l) => compteDe(l)?.quoi === 'mise');
+    expect(journal[mise], 'la mise est journalisée').toEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'mise', manche: 1, mise: 100, pot: 300 } });
     expect(journal[mise + 1], 'puis la cible').toEqual({ sorte: 'geste', acteur: { id: a.id, nom: a.label }, geste: { verbe: 'annoncerLeNombre', nombre: 9 } });
   });
 
@@ -306,7 +305,7 @@ describe('Al-zahr — la partie au store', () => {
       avanceEtapeCascade(get, (st) => (st.table && !st.table.result ? 17 : undefined), (st) => (st.kind === 'tavernePotCible' ? '15' : undefined));
     }
     expect(sousSaMise, 'le héros a repris plus qu’il n’avait mis').toBe(true);
-    expect(get().journal.some((l) => texteDe(l).startsWith('Partie interrompue')), 'la partie est interrompue manche en vol').toBe(true);
+    expect(get().journal.some((l) => compteDe(l)?.quoi === 'rendu'), 'la partie est interrompue manche en vol').toBe(true);
     expect(toBrass(bourseOf(get().party[0])) - avant, 'la manche annulée : la bourse revient à son état d’avant').toBe(0);
   });
 
@@ -329,14 +328,17 @@ describe('Al-zahr — la partie au store', () => {
     const a = tableDeJeu();
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     // Cible annoncée par le héros (il ouvre la manche), puis son 1ᵉʳ lancer POSÉ à 2.
-    const { trace, journal } = await drain({ des: [2] });
+    const { trace, entrees, journal } = await drain({ des: [2] });
     const sien = trace.filter((s) => s.kind === 'tavernePotTour' && s.manche === 1 && s.actorId === a.id);
     expect(sien, 'un seul lancer du héros dans la manche : le 2 l’en a sorti').toHaveLength(1);
-    const quitte = journal.findIndex((l) => l === t('tavern.potTotal', { who: nomDe(a), total: 2, quoi: t('seqPot.issueSort') }));
+    const quitte = entrees.findIndex((e) => {
+      const c = compteDe(e);
+      return c?.quoi === 'totalDuPot' && c.joueur.nom === nomDe(a) && c.total === 2 && 'issue' in c && c.issue.out === true;
+    });
     expect(quitte, 'le journal dit la sortie').toBeGreaterThanOrEqual(0);
     // La manche CONTINUE sans lui : les autres joueurs enchaînent leurs tours après sa sortie, et
     // jusqu'à la manche SUIVANTE (où il remise), plus une seule ligne ne le nomme.
-    const manche2 = journal.findIndex((l) => l.startsWith('Manche 2'));
+    const manche2 = entrees.findIndex((e) => { const c = compteDe(e); return c?.quoi === 'mise' && c.manche === 2; });
     const apres = journal.slice(quitte + 1, manche2 > quitte ? manche2 : undefined);
     expect(apres.some((l) => l.includes('habitué') || l.includes('adversaire de la salle'))).toBe(true);
     expect(apres.some((l) => l.startsWith(a.label)), 'aucun tour du sorti dans la manche').toBe(false);
@@ -345,9 +347,8 @@ describe('Al-zahr — la partie au store', () => {
   it('le POT va au vainqueur : un 20 rafle les mises de la table', async () => {
     const a = tableDeJeu();
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
-    const { journal } = await drain({ des: [20] });
-    const potEntier = formatMoney(fromBrass(300)); // 3 mises de 100 sous
-    expect(journal.some((l) => l === `${a.label} remporte la manche et empoche ${potEntier}.`)).toBe(true);
+    const { entrees } = await drain({ des: [20] });
+    expect(entrees).toContainEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: { id: a.id, nom: nomDe(a) }, montant: 300 } });
   });
 
   it('GAGNANT : le solde de la bourse est EXACTEMENT la somme des mouvements racontés', async () => {
@@ -371,11 +372,11 @@ describe('Al-zahr — la partie au store', () => {
     const avant = toBrass(bourseOf(get().party[0]));
     // Le vis-à-vis est un COMPAGNON sans le sou : la table ne peut pas s'ouvrir à deux.
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
-    const { journal } = await drain();
+    const { entrees, journal } = await drain();
     expect(toBrass(bourseOf(get().party[0])), 'la mise du solvable n’est pas partie en fumée').toBe(avant);
     expect(get().tavernGames!.result!.netBrass).toBe(0);
     expect(journal.some((l) => l.includes(`${b.label} n’a pas de quoi miser`)), 'le journal nomme le fauché').toBe(true);
-    expect(journal.some((l) => l.includes('la partie s’arrête'))).toBe(true);
+    expect(entrees).toContainEqual(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
   });
 
   it('D1 — manche impossible à ouvrir : une ligne par fauché, une d’arrêt, une de dénouement, écrites UNE fois', async () => {
@@ -396,9 +397,9 @@ describe('Al-zahr — la partie au store', () => {
     for (let graine = 1; graine <= 10; graine++) {
       banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
       seedBattleRng(graine);
-      const { attendu, res, avant, apres, journal } = await partieComptee([], { joueurs: 6 });
-      expect(journal.some((l) => l.includes('sur sa borne')), `graine ${graine} : partie coupée par l’anti-boucle`).toBe(false);
-      expect(journal.some((l) => l.includes('Partie interrompue')), `graine ${graine} : pot resté sur la table`).toBe(false);
+      const { attendu, res, avant, apres, entrees } = await partieComptee([], { joueurs: 6 });
+      expect(entrees.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), `graine ${graine} : partie coupée par l’anti-boucle`).toBe(false);
+      expect(entrees.some((e) => compteDe(e)?.quoi === 'rendu'), `graine ${graine} : pot resté sur la table`).toBe(false);
       expect(res.netBrass, `graine ${graine} : solde ≠ mouvements racontés`).toBe(attendu);
       expect(apres, `graine ${graine} : bourse ≠ solde`).toBe(avant + attendu);
     }
@@ -410,9 +411,9 @@ describe('Al-zahr — la partie au store', () => {
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     const avant = toBrass(bourseOf(get().party[0]));
     banc.setState({ sequence: { ...get().sequence!, parametres: { ...get().sequence!.parametres, maxRounds: 2 } } });
-    const { journal } = await drain();
+    const { entrees } = await drain();
     const res = get().tavernGames!.result!;
-    expect(journal.some((l) => l.includes('Partie interrompue')), 'la reprise est dite').toBe(true);
+    expect(entrees.some((e) => compteDe(e)?.quoi === 'rendu'), 'la reprise est dite').toBe(true);
     expect(res.netBrass, 'sa mise lui est revenue').toBe(0);
     expect(toBrass(bourseOf(get().party[0]))).toBe(avant);
   });
@@ -431,10 +432,9 @@ describe('Al-zahr — la partie au store', () => {
     get().jetImposerLeResultat('cascadeTirage', 7, tour.id);
     const pose = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(pose.table!.result!.lines[0], 'la rafle est annoncée à l’écran du jet').toBe('la manche est remportée, le pot est raflé');
-    // 3) même vérité que le journal : la ligne de récit dit la même issue.
+    // 3) le journal dit le mouvement : la rafle, par la clôture seule (le lancer la tait).
     get().jetValider('cascade');
-    expect(get().journal.map((e) => texteDe(e)).concat(get().pendingCascade?.participants.flatMap((s) => s.outcome?.map((o) => texteDe(o.entree)) ?? []) ?? [])
-      .some((l) => typeof l === 'string' && l.includes('la manche est remportée, le pot est raflé'))).toBe(true);
+    expect(get().journal).toContainEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: { id: a.id, nom: nomDe(a) }, montant: 300 } });
   });
 
   it('le tour se tire au dé de la donnée, 2d10 : naturels de 2 à 20, porté par la seule table (NADJ 16 l.17 ; #1667)', () => {

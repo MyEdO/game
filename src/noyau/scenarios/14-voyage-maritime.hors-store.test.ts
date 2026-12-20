@@ -11,7 +11,6 @@ import { knowsCastingSkill, isArcaneSpell, isMagicMissile } from '../../engine/m
 import { spellEffectOps } from '../../engine/flowCore';
 import { avanceEtapeCascade, draineCascade } from '../../noyau/cascade.testkit';
 import { lotPerime, rationsDuVivre } from '../../engine/provisions';
-import { texteDe } from '../../engine/journal.testkit';
 import { positionDuGroupe } from '../compagnies';
 
 const CAT = catalogueDuBanc();
@@ -150,7 +149,8 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     expect(kinds).toContain('equipage-orientation');
     // La coque partie endommagée a fait l’objet d’un entretien du soir (Test d’équipage d’entretien).
     expect(kinds).toContain('equipage-entretien');
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Accostage|Marienburg/);
+    const arrivees = get().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'voyage' && e.jalon.moment === 'arrivee' ? [e.jalon] : []));
+    expect(arrivees.map((j) => ['lieu' in j ? j.lieu.id : null, 'eaux' in j ? j.eaux : null])).toEqual([['p-marienburg', 'maritime']]);
   });
 
   it('MDG 14 l.238 — la cale part fraîche : aucun lot n’a pourri à l’heure du lancement', () => {

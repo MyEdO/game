@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee } from '../engine/journal';
+import { campDuJet, entreeDeCompte, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon, entreeDEtapeDuSort, type CompteDeFlux } from '../engine/journal';
 import {
   entreeDeFait,
   faitDeChargement,
@@ -41,7 +41,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { humanizeRefus, jourImperial, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, libelleDeLEntite, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -49,8 +49,10 @@ import type {
   ContexteDuJet,
   EntreeDuCoup,
   EntreeDuJournal,
+  EtapeDuSort,
   IssueDeLaFocalisation,
   IssueDeLIncantation,
+  JalonDeFlux,
   SourceDuFait,
   SujetDuCamp,
 } from '../engine/journal';
@@ -59,7 +61,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, tonDeLEntree } from './journal';
+import { RESERVES, redigerLEntree, texteDeDuree, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -397,12 +399,27 @@ describe('le journal rédige une incantation et une Focalisation (#4574)', () =>
   const focalisation = (issue: IssueDeLaFocalisation): EntreeDuJournal => ({ sorte: 'focalisation', lanceur, sort, issue });
   const langue = { skill: { id: 'langue', spec: 'magick' } } as const;
 
-  it('chaque issue d’incantation a sa phrase (LDB 46 l.22-24, l.31 ; VDM 02 l.55)', () => {
+  it('chaque issue d’incantation a sa phrase (LDB 46 l.22-24, l.28-32 ; VDM 02 l.55 ; #98)', () => {
     expect(redigerLEntree(incantation({ id: 'echec' }))).toBe(`Elsa échoue à incanter ${nomDuSort}.`);
     expect(redigerLEntree(incantation({ id: 'sousLeNi', dr: 2, ni: 6 }))).toBe(`Elsa incante ${nomDuSort} mais sans assez de puissance (DR 2 < NI 6).`);
     expect(redigerLEntree(incantation({ id: 'lance', dr: 4 }))).toBe(`Elsa lance ${nomDuSort} (DR 4).`);
     expect(redigerLEntree(incantation({ id: 'puissanceTotale' }))).toBe(`Elsa lance ${nomDuSort} (Puissance totale — Critique).`);
     expect(redigerLEntree(incantation({ id: 'nonMaitrisee', competence: langue }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(langue)} et ne peut pas incanter ${nomDuSort}.`);
+    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, garanti: true }))).toBe(`Elsa lance ${nomDuSort} (DR 4, réussite garantie, sans jet).`);
+    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, critique: 'critique' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), effet Incantation Critique choisi.`);
+    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, critique: 'puissance' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Puissance totale.`);
+    expect(redigerLEntree(incantation({ id: 'lance', dr: 4, critique: 'ineluctable' }))).toBe(`Elsa — Incantation CRITIQUE : ${nomDuSort} (DR 4), Force inéluctable : le Sort ne peut pas être Dissipé.`);
+  });
+
+  it('chaque étape du déroulé d’un Sort a sa phrase, de ton neutre (LDB 46 l.111 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36)', () => {
+    const elsa = { id: 'e', nom: lanceur };
+    const cas: readonly (readonly [EtapeDuSort, string])[] = [
+      [{ etape: 'imparfaiteDegradee', lanceur: elsa }, "Elsa : le composant ramène l'Incantation Imparfaite Majeure à Mineure."],
+      [{ etape: 'resistanceALaMagie', cible: elsa, reduction: 2 }, 'Elsa résiste à la magie (−2 DR de Sort).'],
+      [{ etape: 'rebond', sort, cible: elsa }, `${nomDuSort} rebondit sur Elsa !`],
+      [{ etape: 'colere', lanceur: elsa, unites: 2, peche: 3 }, 'Le dé des unités (2) trahit les Péchés de Elsa (3) : Colère des dieux !'],
+    ];
+    expect(cas.map(([etape]) => [redigerLEntree(entreeDEtapeDuSort(etape)), tonDeLEntree(entreeDEtapeDuSort(etape))])).toEqual(cas.map(([, phrase]) => [phrase, 'neutre']));
   });
 
   it('chaque issue de Focalisation a sa phrase (LDB 46 l.128-132)', () => {
@@ -1138,6 +1155,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     manann: [[{ op: 'manann' }, 'Cobaye : ce facteur de l’Humeur de Manann est déjà appliqué, sans effet.']],
     embuscadeDeRoute: [[{ op: 'embuscadeDeRoute' }, 'Route de Cobaye : aucune embuscade ne s’y tient, l’alerte reste sans suite.']],
     perilDeMer: [[{ op: 'perilDeMer', peril: PERIL.id, evitePar: fixtureText('Talisman') }, `Cobaye évite ${PERIL.label} (Talisman).`]],
+    navireHostile: [[{ op: 'navireHostile' }, 'Cobaye : le navire ne lui paraît pas une cible vulnérable, il passe son chemin.']],
   } as const satisfies { [O in Extract<RaisonSansObjet, { op: string }>['op']]: readonly (readonly [RaisonSansObjet & { op: O }, string])[] };
   const sort = (id: string) => refLabel('spells', { id });
   const MOTIFS = {
@@ -1151,9 +1169,15 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'tete' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('tete') })],
       [{ motif: 'critiqueEcartee', cause: 'impenetrable', localisation: 'brasG', forme: 'quadrupede' }, t('cf.critiqueImpenetrable', { name: 'Cobaye', loc: locationLabel('brasG', 'quadrupede') })],
     ],
-    imparfaiteAbsorbee: [[{ motif: 'imparfaiteAbsorbee' }, t('cf.composanteAbsorbe', { name: 'Cobaye' })]],
+    imparfaiteAbsorbee: [
+      [{ motif: 'imparfaiteAbsorbee' }, t('cf.composanteAbsorbe', { name: 'Cobaye' })],
+      [{ motif: 'imparfaiteAbsorbee', par: { kind: 'talent', id: 'talent-du-banc' } }, `Cobaye : ${libelleDeLEntite({ kind: 'talent', id: 'talent-du-banc' })}, aucune Incantation Imparfaite sur le double réussi.`],
+    ],
     immuniteAuDomaine: [[{ motif: 'immuniteAuDomaine', sort: 'sort-du-banc' }, t('cf.immuniteAuDomaine', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
     priereInterdite: [[{ motif: 'priereInterdite', sort: 'sort-du-banc' }, t('cf.priereInterdite', { name: 'Cobaye', spell: sort('sort-du-banc') })]],
+    sortResiste: [[{ motif: 'sortResiste', sort: 'sort-du-banc' }, `Cobaye résiste à ${sort('sort-du-banc')} (Test opposé).`]],
+    sortSousLeNi: [[{ motif: 'sortSousLeNi', sort: 'sort-du-banc', dr: 3, ni: 4 }, `${sort('sort-du-banc')} n’atteint plus le NI sur Cobaye : DR 3 < NI 4 — le Sort ne l’affecte pas.`]],
+    souffleSansType: [[{ motif: 'souffleSansType' }, 'Cobaye : Souffle sans Type.']],
     meteoConjuree: [
       [{ motif: 'meteoConjuree', volet: 'froid' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('eff.protectionDuFroid') })],
       [{ motif: 'meteoConjuree', volet: 'chaleur' }, t('eff.meteoConjuree', { name: 'Cobaye', what: t('rf.heat') })],
@@ -1227,5 +1251,151 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
 
   it('une donnée que le Codex ne connaît pas se dit par son libellé, sans lever', () => {
     expect(redigerLEntree(entreeDeDonnee({ category: 'seaPortEvents', id: 'evenement-supprime' }, { nature: 'prose' }))).toBe(refLabel('seaPortEvents', { id: 'evenement-supprime' }));
+  });
+});
+
+describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
+  const lieu = (nom: string) => ({ id: `lieu-${nom}`, nom: fixtureText(nom) });
+  const navire = { id: 'navire', nom: fixtureText('La Mouette') };
+  const scene = { category: 'activities', id: 'scene-de-fixture' } as const;
+  const allie = { id: 'allie', nom: fixtureText('L’Ost') }, ennemi = { id: 'ennemi', nom: fixtureText('La Horde') };
+  it.each<[string, JalonDeFlux, string]>([
+    ['combat, ouverture', { flux: 'combat', moment: 'ouverture' }, 'Le combat commence ! (Round 1)'],
+    ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
+    ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
+    ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
+    ['interlude, une semaine', { flux: 'interlude', moment: 'ouverture', semaines: 1 }, '— Entre deux aventures : 1 semaine —'],
+    ['interlude, trois semaines', { flux: 'interlude', moment: 'ouverture', semaines: 3 }, '— Entre deux aventures : 3 semaines —'],
+    ['repos, une nuit', { flux: 'repos', moment: 'ouverture', jours: 1 }, '— Le groupe dort jusqu’à l’aube —'],
+    ['repos, trois jours', { flux: 'repos', moment: 'ouverture', jours: 3 }, '— Le groupe se repose 3 jours —'],
+    ['départ à pied', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 12, unite: 'km' }, moyen: { mode: 'pied' } }, '— En route vers Altdorf (12 km, à pied) —'],
+    ['départ en selle, au trot', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 12, unite: 'km' }, moyen: { mode: 'monture', allure: 'trot' } }, '— En route vers Altdorf (12 km, en selle, trot) —'],
+    ['départ par le fleuve', { flux: 'voyage', moment: 'depart', vers: lieu('Altdorf'), distance: { valeur: 30, unite: 'km' }, moyen: { navire, eaux: 'fluvial' } }, '— La Mouette descend le fleuve vers Altdorf (30 km, navigation fluviale) —'],
+    ['départ en mer', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'maritime' } }, '— La Mouette appareille vers Marienburg (80 milles) —'],
+    ['départ en mer, traversée rapide', { flux: 'voyage', moment: 'depart', vers: lieu('Marienburg'), distance: { valeur: 80, unite: 'milles' }, moyen: { navire, eaux: 'maritime', jours: 2 } }, '— La Mouette appareille vers Marienburg (traversée rapide, ~2 jour(s), 80 milles) —'],
+    ['reprise', { flux: 'voyage', moment: 'reprise' }, '— Le voyage reprend —'],
+    ['interruption', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf') }, '(Voyage vers Altdorf interrompu — il pourra reprendre depuis la carte.)'],
+    ['interruption de la traversée rapide', { flux: 'voyage', moment: 'interruption', vers: lieu('Altdorf'), rapide: true }, "La traversée rapide est rompue : une voile hostile surgit sans que la vigie l'ait vue venir (Surprise) !"],
+    ['arrivée', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf') }, '— Arrivée à Altdorf —'],
+    ['arrivée par le fleuve', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'fluvial' }, '— Altdorf : la barge accoste —'],
+    ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'maritime' }, '— Accostage à Marienburg —'],
+    ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'maritime', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
+    ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
+    ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],
+    ['naufrage, rescapés', { flux: 'naufrage', moment: 'cloture', rescapes: [lieu('Anna'), lieu('Berthold')], rivage: lieu('la grève') }, "Les rescapés (Anna, Berthold) s'échouent à la grève."],
+    ['naufrage, nul rescapé', { flux: 'naufrage', moment: 'cloture', rescapes: [], rivage: lieu('la grève') }, 'Nul rescapé ne touche terre.'],
+    ['poursuite, le groupe fuit', { flux: 'poursuite', moment: 'ouverture', role: 'fleeing', distance: 4, evasion: 10 }, 'Poursuite — le groupe prend la fuite (Distance 4, évasion à 10).'],
+    ['poursuite, le groupe poursuit', { flux: 'poursuite', moment: 'ouverture', role: 'pursuing', distance: 4, evasion: 10 }, 'Poursuite — le groupe se lance à la poursuite (Distance 4, évasion à 10).'],
+    ['poursuite en mer', { flux: 'poursuite', moment: 'ouverture', enMer: true, distance: 4, evasion: 10 }, 'Le navire prend la fuite — Poursuite (Distance de départ 4, évasion à 10).'],
+    ['semés', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'escaped' }, 'Le groupe a semé ses poursuivants — fuite réussie.'],
+    ['proie échappée', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'escaped' }, 'La proie s’est échappée — la poursuite est perdue.'],
+    ['rattrapés', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'caught' }, 'Rattrapés ! Les poursuivants fondent sur le groupe.'],
+    ['proie rejointe', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'caught' }, 'Le groupe rejoint sa proie.'],
+    ['fuite abandonnée', { flux: 'poursuite', moment: 'cloture', role: 'fleeing', issue: 'abandon' }, 'Le groupe cesse de fuir et fait face.'],
+    ['poursuite abandonnée', { flux: 'poursuite', moment: 'cloture', role: 'pursuing', issue: 'abandon' }, 'Le groupe abandonne la poursuite.'],
+    ['navire échappé', { flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'escaped' }, "Le poursuivant abandonne : le navire s'est échappé."],
+    ['navire rattrapé', { flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'caught' }, "Rattrapés ! Le poursuivant vient à l'abordage."],
+    ['borne de séquence', { flux: 'sequence', moment: 'borne', tours: 50 }, '— Borne atteinte : 50 tours, sans issue —'],
+    ['joueur sous la table', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: lieu('Anna') }, 'Anna roule sous la table : la partie s’arrête là.'],
+    ['plus de miseur', { flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }, 'Il ne reste personne pour miser : la partie s’arrête.'],
+    ['pot vide', { flux: 'jeuDeTaverne', moment: 'potVide' }, 'Le pot est vide : la manche s’arrête.'],
+    ['tourbillon', { flux: 'tourbillon', moment: 'ouverture', tourbillon: lieu('Le Maelström'), cible: 6 }, 'Le Maelström : Évasion = Test étendu de Manœuvre pour 6 DR.'],
+    ['Scène de bataille, ouverture', { flux: 'sceneDeBataille', moment: 'ouverture', scene }, "Scène « Duel de fixture » : les Personnages s'engagent dans la mêlée."],
+    ['Scène de bataille remportée', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'victoire', touches: 4, neutralises: 3 }, 'Combat « Duel de fixture » remporté : 4 touche(s), 3 ennemi(s) neutralisé(s).'],
+    ['Scène de bataille perdue', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'defaite', touches: 1 }, 'Combat « Duel de fixture » perdu : les Personnages sont repoussés (1 touche(s) portée(s)).'],
+    ['bataille sans vainqueur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'egalite', allie, ennemi, detruite: false }, "La bataille s'achève sans vainqueur clair."],
+    ['ennemi anéanti', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: true }, "La Horde est anéantie ! L’Ost l'emporte."],
+    ['allié supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: false }, "L’Ost l'emporte (Puissance supérieure). La Horde doit fuir sous peine d'être détruite."],
+    ['ennemi supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'ennemi', allie, ennemi, detruite: false }, "La Horde l'emporte (Puissance supérieure). L’Ost doit fuir sous peine d'être détruite."],
+    ['Test d’Exposition dû', { flux: 'corruption', moment: 'ouverture', porteur: lieu('Hilde'), test: 'exposition', niveau: 'moderee' }, "Hilde doit réaliser un Test d'Exposition Modérée à la Corruption."],
+    ['Test de seuil de Corruption dû', { flux: 'corruption', moment: 'ouverture', porteur: lieu('Hilde'), test: 'seuil', sujet: { teste: { skill: { id: 'competence-de-fixture' } }, difficulte: 'difficile', precision: { entite: { kind: 'regle', id: 'corrompu' } } } }, 'Hilde : la Corruption déborde son seuil — Test de Compétence de fixture.'],
+  ])('%s', (_cas, jalon, texte) => {
+    const source = { book: 'livre-de-base', page: 1 };
+    const cat = catalogueDeTest({
+      'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+      'activities.json': [{ id: scene.id, type: 'activities', label: 'Duel de fixture', icon: 'scenario/opera', contexts: ['interlude'], tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source }],
+    });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect({ texte: texteDuJalon(jalon), entree: redigerLEntree(entreeDeJalon(jalon)), ton: tonDeLEntree(entreeDeJalon(jalon)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+});
+
+describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
+  const nom = (n: string) => ({ id: `id-${n}`, nom: fixtureText(n) });
+  const scene = { category: 'activities', id: 'tenue-de-fixture' } as const;
+  const activite = { category: 'activities', id: 'harangue-de-fixture' } as const;
+  const suite = { category: 'activities', id: 'motivation-de-fixture' } as const;
+  const equipe = { category: 'tavernGames', id: 'equipe-de-fixture' } as const;
+  const argent = (sous: number) => formatMoney(fromBrass(sous));
+  const tour = { flux: 'jeuDeTaverne', quoi: 'tour', jeu: equipe, tour: 1, dr: { joueur: 1, adversaire: 4 } } as const;
+  const prises = (jeu: string, mien: number) => ({
+    flux: 'jeuDeTaverne', quoi: 'prises', jeu: { category: 'tavernGames', id: jeu },
+    prises: { joueur: { cote: nom('Défenseurs'), prises: mien }, adversaire: { cote: nom('Assaillants'), prises: 1 } },
+  }) as const;
+  it.each<[string, CompteDeFlux, string]>([
+    ['manche perdue', { flux: 'poursuite', quoi: 'manche', manche: 2, ecart: -4, distance: 0, evasion: 10 }, 'Manche 2 : les poursuivants gagnent du terrain (−4 → Distance 0/10).'],
+    ['manche gagnée', { flux: 'poursuite', quoi: 'manche', manche: 1, ecart: 3, distance: 5, evasion: 10 }, 'Manche 1 : les poursuivis creusent l’écart (+3 → Distance 5/10).'],
+    ['recalcul', { flux: 'poursuite', quoi: 'recalcul', sans: nom('Alix'), ecart: 2, distance: 3, evasion: 10 }, 'Distance recalculée sans Alix : +2 → Distance 3/10.'],
+    ['manche en mer gagnée', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: 2 }, "Poursuite : le navire creuse l'écart (+2)."],
+    ['manche en mer perdue', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: -1 }, 'Poursuite : le poursuivant gagne du terrain (−1).'],
+    ['Scène résolue', { flux: 'batailleDeMasse', quoi: 'resolution', scene, effets: [{ target: 'might', side: 'ennemi', amount: -10 }, { target: 'allyTestMod', amount: 10 }], enchaine: [] },
+      'Scène « Tenue de fixture » résolue : Puissance ennemie −10 ; +10 aux Tests de Puissance alliés.'],
+    ['Activité réussie sans effet', { flux: 'batailleDeMasse', quoi: 'resolution', activite, effets: [], reussie: true, enchaine: [] }, 'Activité « Harangue de fixture » réussie — aucun effet chiffré.'],
+    ['Scène échouée qui enchaîne', { flux: 'batailleDeMasse', quoi: 'resolution', scene, effets: [], reussie: false, enchaine: [suite] },
+      "Scène « Tenue de fixture » échouée — aucun effet. Enchaînement : la Scène « Motivation de fixture » s'impose au prochain Round."],
+    ['choc', { flux: 'batailleDeMasse', quoi: 'choc', round: 2, pertes: { allie: 5, ennemi: 7 } },
+      "Round 2 — Test spectaculaire de Puissance : les Personnages réduisent l'ennemi de 7, l'ennemi réduit les Personnages de 5."],
+    ['position tenue, l’ennemi redouble', { flux: 'batailleDeMasse', quoi: 'tenue', scene, effets: [{ target: 'startMight', side: 'allie', amount: 2 }], bonus: 10 },
+      "Tenue de fixture : la position tient — Puissance de départ alliée +2. L'ennemi redoublera d'efforts (opposition +10 au prochain Round)."],
+    ['position tenue sans effet', { flux: 'batailleDeMasse', quoi: 'tenue', scene, effets: [] }, 'Tenue de fixture : la position tient.'],
+    ['rupture', { flux: 'batailleDeMasse', quoi: 'rupture', scene, pointDeRupture: 12, seuil: 10 },
+      'Tenue de fixture : la position CÈDE (Point de rupture 12/10) — les Personnages sont submergés, déroute.'],
+    ['touche d’un point', { flux: 'jeuDeTaverne', quoi: 'touche', lanceur: nom('Anna'), rangee: fixtureText('à la jambe'), points: 1, dr: 2 }, 'Anna touche à la jambe : 1 point (2 DR).'],
+    ['touche de deux points', { flux: 'jeuDeTaverne', quoi: 'touche', lanceur: nom('Anna'), rangee: fixtureText('au corps'), points: 2, dr: 3 }, 'Anna touche au corps : 2 points (3 DR).'],
+    ['tour sans but', tour, 'Équipe de fixture — tour 1 : 1 DR contre 4'],
+    ['but du groupe', { ...tour, but: 'joueur' }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour votre équipe !'],
+    ['but adverse', { ...tour, but: 'adversaire', adversaire: nom('Les Rouges') }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour Les Rouges !'],
+    ['lancer qui marque', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), gain: 2 }, 'Anna marque 2.'],
+    ['lancer qui dépasse', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), depasse: 501 }, 'Anna dépasse 501 : son tour est terminé, ce dernier lancer ne compte pas.'],
+    ['prises, l’unité du jeu au pluriel', prises('cotes-de-fixture', 3), 'Défenseurs : 3 pièces prises — Assaillants : 1.'],
+    ['prise, l’unité du jeu au singulier', prises('cotes-de-fixture', 1), 'Défenseurs : 1 pièce prise — Assaillants : 1.'],
+    ['prises d’un jeu sans unité : des DR', prises('equipe-de-fixture', 3), 'Défenseurs : 3 DR — Assaillants : 1.'],
+    ['gorgée', { flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: nom('Anna') }, 'Anna lâche le nom d’une carte : grosse gorgée.'],
+    ['mise', { flux: 'jeuDeTaverne', quoi: 'mise', manche: 1, mise: 10, pot: 30 }, `Manche 1 : chacun mise ${argent(10)} — le pot est de ${argent(30)}.`],
+    ['total qui sort', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 2, issue: { out: true }, plage: fixtureText('Sortie') }, 'Anna obtient 2 — sortie de la manche.'],
+    ['total qui fixe la cible', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 9, issue: { target: 9 }, plage: fixtureText('Cible') }, 'Anna obtient 9 — raté : 9 devient le nombre cible du suivant.'],
+    ['total sans issue annoncée : la plage', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 8, issue: {}, plage: fixtureText('Passe') }, 'Anna obtient 8 — Passe.'],
+    ['total que la clôture dit', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 7 }, 'Anna obtient 7.'],
+    ['rafle', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: nom('Anna'), montant: 30 }, `Anna remporte la manche et empoche ${argent(30)}.`],
+    ['reprise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'reprise', joueur: nom('Anna'), montant: 10 }, `Anna reprend ${argent(10)} dans le pot.`],
+    ['remise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'remise', joueur: nom('Anna'), montant: 10 }, `Anna remet ${argent(10)} au pot.`],
+    ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
+  ])('%s', (_cas, compte, texte) => {
+    const source = { book: 'livre-de-base', page: 1 };
+    const cat = catalogueDeTest({
+      'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+      'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
+        id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
+        tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
+      })),
+      'tavernGames.json': [
+        { id: equipe.id, type: 'tavernGames', label: 'Équipe de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' } },
+        { id: 'cotes-de-fixture', type: 'tavernGames', label: 'Côtés de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, scoreUnit: 'pièces prises', scoreUnitSingular: 'pièce prise' },
+      ],
+    });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect({ texte: texteDuCompte(compte), entree: redigerLEntree(entreeDeCompte(compte)), ton: tonDeLEntree(entreeDeCompte(compte)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
   });
 });

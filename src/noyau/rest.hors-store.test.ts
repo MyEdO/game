@@ -193,7 +193,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const after = banc.getState();
     expect(dayPhase(after.gameTime).id).toBe('aube'); // réveil à l’aube
     expect(hasCondition(after.party[0], 'extenue')).toBe(false);
-    expect(after.journal.map((e) => texteDe(e)).some((l) => /dort jusqu|aube/i.test(l))).toBe(true);
+    expect(after.journal.filter((e) => e.sorte === 'jalon')).toEqual([{ sorte: 'jalon', jalon: { flux: 'repos', moment: 'ouverture', jours: 1 } }]);
   });
 
   it.each(['Anne', 'Anne-Marie'])('attribue la pitance au héros « %s » par son id', (label) => {
@@ -258,7 +258,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
     const after = banc.getState();
     expect(after.gameTime - t0).toBeGreaterThanOrEqual(2 * 24 * 60); // au moins 2 jours pleins + la 1re nuit
     expect(after.party[0].wounds.current).toBeGreaterThan(2 + 4); // bien plus qu’un seul +BE
-    expect(after.journal.map((e) => texteDe(e)).some((l) => /se repose 3 jours/i.test(l))).toBe(true);
+    expect(after.journal.filter((e) => e.sorte === 'jalon')).toEqual([{ sorte: 'jalon', jalon: { flux: 'repos', moment: 'ouverture', jours: 3 } }]);
   });
 
   it('le repos fait avancer la convalescence des traumas (cascade #T3 — via l’entretien quotidien)', () => {

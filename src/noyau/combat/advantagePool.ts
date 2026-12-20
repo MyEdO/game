@@ -26,7 +26,7 @@ import {
   groupAdvantage, advantageCampOf, emptyPools, addToPool, mirrorPools, dominationTransfer,
   initialAdvantagePools, type AdvantageCamp, type AdvantagePools, type InitialAdvantageCircumstances,
 } from '../../engine/advantagePool';
-import { advantageTransferWeight, shieldAdvantageLevel, sourceDuVolDeTousLesAvantages, sourceDuVolDUnAvantage } from '../../engine/combatFeatures/dispatch';
+import { advantageTransferWeight, shieldAdvantageLevel, sourceDeLaCapacite } from '../../engine/combatFeatures/dispatch';
 import type { EncounterDef } from '../monde/scene';
 import { nomDe } from '../../engine/nom';
 import { ligneDeTexte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
@@ -79,12 +79,13 @@ export function appliquerLAvantage(get: Get, faits: readonly (FaitDAvantage | nu
 }
 
 /**
- * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle` ; rend son fait. Sans bataille
- * (tests unitaires du moteur), le gain est celui du combattant.
+ * SEUL point de GAIN d'Avantage en combat (`gainDeCamp`, appliqué), par la règle `regle` ; rend son fait, et un gain marque
+ * `c` d'Avantage gagné ce Round. Sans bataille (tests unitaires du moteur), le gain est celui du combattant. LDB 14 l.219
  */
 export function campGain(get: Get, c: Combatant, n: number, regle: RegleDElan): FaitDAvantage | null {
   const f = gainDeCamp(reserveDe(get().battle), c, elanDe(c), n, regle, catalogueDu(get()));
   appliquerLAvantage(get, [f], [c]);
+  if (f) c.gainedAdvThisRound = true;
   return f;
 }
 
@@ -141,7 +142,7 @@ export function avantageDuCoup(
       vol();
       renversement = { source, faits: faits.slice(debut) };
     };
-    const volDUn = renverse ? sourceDuVolDUnAvantage(gagnant) : undefined;
+    const volDUn = renverse ? sourceDeLaCapacite(gagnant, 'stealOne') : undefined;
     if (volDUn) {
       const reserve = e.reserve;
       if (!reserve) return poser(gainDeCamp(null, gagnant, avantDe(gagnant), 1, regle, cat));
@@ -157,7 +158,7 @@ export function avantageDuCoup(
       return gagner();
     }
     const pris = avantDe(perdant);
-    const volTotal = renverse && pris > 1 ? sourceDuVolDeTousLesAvantages(gagnant) : undefined;
+    const volTotal = renverse && pris > 1 ? sourceDeLaCapacite(gagnant, 'stealAdvantage') : undefined;
     if (volTotal) {
       return voler(volTotal, () => {
         poser(variation(gagnant, avantDe(gagnant), elanApresGain(avantDe(gagnant), pris, plafondDElan(gagnant, cat), regle, gagnant, cat), cat));

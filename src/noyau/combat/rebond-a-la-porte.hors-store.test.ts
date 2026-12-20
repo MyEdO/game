@@ -23,7 +23,6 @@ import { emptyScene } from '../monde/scene';
 import { findSpellById } from '../../data';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 
 let banc: Banc;
@@ -75,8 +74,9 @@ function poserLeDe(actorId: string, n: number): void {
   banc.getState().jetImposerLeResultat('cascadeTirage', n, st!.id);
 }
 
-const lu = (): string => (banc.getState().battle?.log ?? []).map((e) => texteDe(e.entree)).join(' | ');
-const rebonds = (): number => lu().match(/rebondit sur/g)?.length ?? 0;
+/** Les cibles des rebonds que dit le journal du combat, dans leur ordre (étape `rebond`). */
+const rebonds = (): string[] => (banc.getState().battle?.log ?? [])
+  .flatMap(({ entree: e }) => (e.sorte === 'etapeDuSort' && e.etape.etape === 'rebond' ? [e.etape.cible.id] : []));
 
 describe('LDB 47 l.340 — le rebond attend la fenêtre de SAUVEGARDE de la cible', () => {
   /** Dard chaîné sur une cible qui SAUVE (`LDB 85 l.98`, Indice 6) ; la voisine est à 1 case. */
@@ -95,7 +95,7 @@ describe('LDB 47 l.340 — le rebond attend la fenêtre de SAUVEGARDE de la cibl
     expect(etapes.map((s) => `${s.kind}:${s.actorId}`), 'la seule fenêtre ouverte est la sauvegarde de la cible touchée').toEqual(['sauvegarde:c1']);
     expect(c1.wounds.current, 'aucune mutation avant le dé').toBe(1);
     expect(c2.wounds.current, 'le rebond n’a pas été joué par-dessus la fenêtre').toBe(30);
-    expect(rebonds()).toBe(0);
+    expect(rebonds()).toHaveLength(0);
   });
 
   it('(a) dé posé 6 — le coup est IGNORÉ : la cible n’est pas réduite à 0, AUCUN rebond', () => {
@@ -104,7 +104,7 @@ describe('LDB 47 l.340 — le rebond attend la fenêtre de SAUVEGARDE de la cibl
     draineCascade(banc.getState);
     expect(c1.wounds.current, '1d10 ≥ 6 : le coup est ignoré').toBe(1);
     expect(c2.wounds.current, 'personne n’a été réduit à 0 : rien ne rebondit').toBe(30);
-    expect(rebonds()).toBe(0);
+    expect(rebonds()).toHaveLength(0);
   });
 
   it('(a) dé posé 5 — le coup porte : la cible tombe à 0 et le Projectile rebondit UNE fois', () => {
@@ -113,7 +113,7 @@ describe('LDB 47 l.340 — le rebond attend la fenêtre de SAUVEGARDE de la cibl
     draineCascade(banc.getState);
     expect(c1.wounds.current, '1d10 < 6 : le coup porte').toBe(0);
     expect(c2.wounds.current, 'le rebond a frappé la voisine APRÈS la fenêtre').toBeLessThan(30);
-    expect(rebonds(), 'une seule fois — la voisine survit, la chaîne s’arrête').toBe(1);
+    expect(rebonds(), 'une seule fois — la voisine survit, la chaîne s’arrête').toHaveLength(1);
   });
 });
 
@@ -137,7 +137,7 @@ describe('LDB 63 l.30 — le rebond attend l’issue de la DÉVIATION CRITIQUE d
     expect(etapes.some((s) => s.kind === 'deviation'), `une Déviation Critique est offerte : ${etapes.map((s) => s.kind).join(',')}`).toBe(true);
     expect(h1.wounds.current, 'aucune mutation avant la dernière décision de Critique').toBe(1);
     expect(h2.wounds.current, 'le rebond attend l’issue').toBe(30);
-    expect(rebonds()).toBe(0);
+    expect(rebonds()).toHaveLength(0);
   });
 
   it('(b) la fenêtre tranchée : le Projectile rebondit sur la voisine', () => {
@@ -145,7 +145,7 @@ describe('LDB 63 l.30 — le rebond attend l’issue de la DÉVIATION CRITIQUE d
     draineCascade(banc.getState);
     expect(banc.getState().pendingCascade, 'la fenêtre est close').toBeNull();
     expect(h2.wounds.current, 'le rebond a frappé APRÈS la décision').toBeLessThan(30);
-    expect(rebonds()).toBe(1);
+    expect(rebonds()).toHaveLength(1);
   });
 });
 
@@ -158,14 +158,13 @@ describe('LDB 47 l.340 — la chaîne complète survit à une fenêtre en son mi
     setBattle([mage, c1, c2, c3]);
     lancerLaChaine(mage, c1);
     expect(c1.wounds.current, 'la 1ʳᵉ cible tombe sans fenêtre').toBe(0);
-    expect(rebonds(), 'le 1ᵉʳ rebond est parti').toBe(1);
+    expect(rebonds(), 'le 1ᵉʳ rebond est parti').toEqual(['c2']);
     expect(c3.wounds.current, 'la 3ᵉ attend : la 2ᵉ a une sauvegarde en vol').toBe(30);
     poserLeDe('c2', 5);
     draineCascade(banc.getState);
     expect(c2.wounds.current, 'le coup porte : la 2ᵉ tombe à 0').toBe(0);
     expect(c3.wounds.current, 'la chaîne reprend là où la fenêtre l’avait laissée').toBeLessThan(30);
-    expect(rebonds(), 'deux rebonds, jamais le même maillon deux fois').toBe(2);
-    expect(lu().match(/rebondit sur .*c2/g)?.length ?? 0, 'la 2ᵉ cible n’est touchée qu’une fois').toBe(1);
+    expect(rebonds(), 'deux rebonds, jamais le même maillon deux fois').toEqual(['c2', 'c3']);
   });
 
   it('(c) « un nombre maximum de fois égal à votre Bonus de Force Mentale » : BFM 1 → un seul rebond', () => {
@@ -178,7 +177,7 @@ describe('LDB 47 l.340 — la chaîne complète survit à une fenêtre en son mi
     expect(c1.wounds.current).toBe(0);
     expect(c2.wounds.current, 'le rebond unique a frappé').toBe(0);
     expect(c3.wounds.current, 'le plafond est atteint : la chaîne s’arrête').toBe(1);
-    expect(rebonds()).toBe(1);
+    expect(rebonds()).toHaveLength(1);
   });
 });
 
@@ -195,7 +194,7 @@ describe('LDB 85 l.302 / LDB 10 l.1026 — « infligeant de nouveau les MÊMES D
       lancerLaChaine(mage, c1);
       draineCascade(banc.getState);
       expect(c1.wounds.current, 'la 1ʳᵉ cible tombe dans les deux cas').toBe(0);
-      expect(rebonds(), 'le rebond a bien eu lieu').toBe(1);
+      expect(rebonds(), 'le rebond a bien eu lieu').toHaveLength(1);
       return c2.wounds.current;
     };
     expect(jouer(true), 'le DR réduit CONTRE la 1ʳᵉ cible ne suit pas le Projectile').toBe(jouer(false));
@@ -210,7 +209,7 @@ describe('LDB 85 l.302 / LDB 10 l.1026 — « infligeant de nouveau les MÊMES D
       const c2 = mk('ennemi', 'c2', { pos: { x: 3, y: 0 } });
       setBattle([mage, c1, c2]); lancerLaChaine(mage, c1);
       poserLeDe('c1', 5); draineCascade(banc.getState);
-      expect(c1.wounds.current).toBe(0); expect(rebonds()).toBe(1);
+      expect(c1.wounds.current).toBe(0); expect(rebonds()).toHaveLength(1);
       return c2.wounds.current;
     };
     expect(jouer(true), 'la touche cuite par la fenêtre ne contamine pas le maillon').toBe(jouer(false));

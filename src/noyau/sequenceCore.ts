@@ -23,7 +23,7 @@
  * (`findTableEntry`, `engine/tables.ts`) et les effets par manche (`applyOps`, `engine/ops.ts`). Elles
  * s'ajoutent à `SequenceParams` avec le système qui les exerce — le socle ne porte que du vocabulaire vivant.
  */
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { openSequence } from './rollSeam';
@@ -142,10 +142,10 @@ export function resolveSequencePotTurn(
  * L'ISSUE d'un tour, en une phrase — ce que le lancer vient de PRODUIRE, pas la plage où il tombe.
  * La distinction est nécessaire : une même plage peut porter deux issues (atteindre la cible, ou la
  * passer au suivant), et une fenêtre qui n'annonce que la plage laisse le joueur découvrir sa
- * victoire à l'écran d'après. Rendue par le SOCLE (l'issue appartient à la famille), affichée par
- * qui veut ; `undefined` = aucune conséquence nommable, l'appelant garde le libellé de sa plage.
+ * victoire à l'écran d'après. La seule rédaction de l'issue, lue par l'encart du lancer et par le journal
+ * (`texteDuCompte`) ; `undefined` = aucune conséquence nommable, l'appelant garde le libellé de sa plage.
  */
-export function sequencePotIssue(outcome: SequencePotOutcome): string | undefined {
+export function texteDeLIssueDuPot(outcome: SequencePotOutcome): string | undefined {
   if (outcome.wins) return t('seqPot.issueRafle');
   if (outcome.out) return t('seqPot.issueSort');
   if (outcome.takes) return t('seqPot.issueReprend');
@@ -486,7 +486,7 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
     openSequenceRound(get, set);
     return;
   }
-  if (outcome === SEQUENCE_BORNE) get().ecrireAuJournal(ligneDeTexte(t('seq.borne', { max: borneOf(apres.parametres) })));
+  if (outcome === SEQUENCE_BORNE) get().ecrireAuJournal(entreeDeJalon({ flux: 'sequence', moment: 'borne', tours: borneOf(apres.parametres) }));
   clearSequence(set);
   def.denouer?.(get, set, apres, outcome);
 }

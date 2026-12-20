@@ -16,6 +16,10 @@ function lignesDuNaufrage(doc: DocumentDeNaufrage): string[] {
     ...doc.heros.map((h) => (h.issue === 'inconscient'
       ? t('wreck.unconscious', { name: h.nom })
       : t('wreck.applierLine', { name: h.nom, test: swimTestLabel(h.test.difficulty), issue: t(h.issue === 'nage' ? 'wreck.issueSwims' : 'wreck.issueDrowns') }))),
-    ...(doc.rivage ? [rescapes.length ? t('wreck.survivors', { names: rescapes.join(', '), place: doc.rivage.nom }) : t('wreck.noSurvivor')] : []),
+    ...(doc.rivage ? [phraseDesRescapes(rescapes, doc.rivage.nom)] : []),
   ];
 }
+
+/** La phrase des rescapés `noms` échoués au rivage `rivage`, ou de l'absence de rescapé. */
+export const phraseDesRescapes = (noms: readonly string[], rivage: string): string =>
+  (noms.length ? t('wreck.survivors', { names: noms.join(', '), place: rivage }) : t('wreck.noSurvivor'));

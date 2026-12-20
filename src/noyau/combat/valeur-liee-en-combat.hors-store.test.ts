@@ -17,6 +17,7 @@ import { chargerLaSave, snapshotSave } from '../persistance/save';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings';
+import { dropBattleSequences } from '../cascade';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -89,5 +90,14 @@ describe('valeur liée d’un Flow de combat — dé de monde, puis le Flow lié
     expect(courante().kind).toBe('valeurLieeDe');
     pose(10);
     expect([pions(E.id, 'extenue'), pions(E.id, 'a-terre')]).toEqual([10 - bfm, 1]);
+  });
+});
+
+describe('valeur liée d’un Flow de combat — séquence de l’arène (MyEdO/game#7138)', () => {
+  it('en bataille sans cascade, le dé s’ouvre dans la séquence `combat` et quitter la scène le retire', () => {
+    lancer();
+    expect([get().pendingCascade?.purpose, courante().kind]).toEqual(['combat', 'valeurLieeDe']);
+    dropBattleSequences(get, banc.setState);
+    expect(get().pendingCascade).toBeNull();
   });
 });

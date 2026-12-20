@@ -11,7 +11,7 @@ import { BUFFER_MAX, type ReponseDuRelais } from '../../../src/hote/coop/salon';
 import { PROTOCOL_VERSION, parseMessage, serializeMessage } from '../../../src/hote/coop/protocol';
 import { buildDeLaCoop, type LigneDuJournal } from '../../../src/noyau/index';
 import type { ZonesDuSalon } from '../../../src/hote/salon';
-import type { Bouton } from '../../../src/hote/elements';
+import { ligne, type Bouton } from '../../../src/hote/elements';
 import { redigerLEntree } from '../../../src/hote/journal';
 import { t } from '../../../src/i18n';
 
@@ -279,11 +279,13 @@ describe('S5 — quitter, sans socket ouverte ni minuterie restante', () => {
     expect(heberger?.refus).toBeNull();
   });
 
-  it('le lien perdu : la ligne sort à la `Suite` de `nouvelles`, les zones reviennent aux formulaires', async () => {
+  it('le lien perdu : l’avis sort à la `Suite` de `nouvelles`, hors du journal de la partie ; les zones reviennent aux formulaires', async () => {
     const { appel, ws } = await enSession();
     ws.open();
     ws.dropFromServer(4404, 'room inconnue');
-    expect(textesDuJournal(suiteDe(appel('nouvelles')).journal)).toEqual([t('coop.hote.lienPerdu')]);
+    const s = suiteDe(appel('nouvelles'));
+    expect(s.journal).toEqual([]);
+    expect(s.zones['journal.lignes']).toEqual([ligne('avis/0', t('coop.hote.lienPerdu'))]);
     expect(gestes(zonesDe(appel))).toEqual(['heberger', 'rejoindre', 'fermer']);
     expect(vi.getTimerCount()).toBe(0);
   });

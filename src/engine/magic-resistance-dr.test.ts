@@ -11,7 +11,7 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  evaluateMissile, applyFullPower, spellDRModFor, spellSLFor, spellLandsOn, traitSpellDRMod, talentSpellDRMod,
+  evaluateMissile, applyFullPower, spellDRModFor, spellSLFor, spellLandsOn, sousLeNi, traitSpellDRMod, talentSpellDRMod,
   zoneTalentSpellDRMod, type CastResult,
 } from './magic';
 import type { Combatant } from './types';
@@ -154,6 +154,11 @@ describe('#1007 — sonde du juge : les 6 divergences mesurées (BFM 4 / BE 3 / 
     const pleine = applyFullPower({ ...fort, cast: false, isCritical: true }, VDM_ACTIF);
     expect(pleine.niRequired).toBeUndefined();
     expect(spellLandsOn(pleine, trait2(), undefined, VDM_ACTIF)).toBe(true);
+  });
+
+  it('`sousLeNi` rend le DR réduit et le NI sous lequel il retombe, `null` sans NI ou sans réduction (LDB 46 l.24 ; LDB 85 l.302)', () => {
+    expect([sousLeNi(cast(3, 2), trait2(), undefined, CATALOGUE), sousLeNi({ ...cast(3, 2), niRequired: undefined }, trait2(), undefined, CATALOGUE), sousLeNi(cast(3, 2), nu(), undefined, CATALOGUE)])
+      .toEqual([{ dr: 1, ni: 2 }, null, null]);
   });
 
   it('#1007 DIVERGENCE 5 — le TALENT de la zone s’applique à une cible qui ne le porte pas', () => {

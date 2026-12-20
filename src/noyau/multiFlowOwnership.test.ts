@@ -64,7 +64,7 @@ const FIXTURES: Record<string, Partial<Jeu>> = {
   opposition: { ...groupCascade, pendingCastOpposition: { test: { characteristic: 'force-mentale' }, participants: parts } } as unknown as Partial<Jeu>,
   enfoncerLaPorte: {
     ...groupCascade,
-    pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, doorBmax: 10, participants: parts },
+    pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, participants: parts },
   } as unknown as Partial<Jeu>,
   manoeuvreDuNavire: { pendingShipManeuver: { shipId: 'ship1', participants: parts } } as unknown as Partial<Jeu>,
   tirDeBatterie: { pendingShipBattery: { shipId: 'ship1', targetId: 'e1', side: 'babord', participants: parts } } as unknown as Partial<Jeu>,

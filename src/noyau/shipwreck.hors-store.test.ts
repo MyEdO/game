@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
@@ -16,7 +16,6 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { seedBattleRng } from './battleRng';
 import { setRule, resetRule } from '../engine/policy';
 import { poserLEtat } from '../engine/conditions';
-import type { WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { DocumentDeNaufrage } from './shipwreck';
@@ -24,8 +23,8 @@ import type { Possession, PossessionInput } from '../engine/possession';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { draineCascade } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
-import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
 import { ajouterLaPossession, sinistrerLesCoques } from './possessionsFlow';
 import { applyEffects } from './combatEffects';
@@ -47,15 +46,6 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
  */
 const get = () => banc.getState();
 const set: Banc['setState'] = (p) => banc.setState(p);
-
-const seaMap: WorldMap = {
-  id: 'm', label: 'Mer des Griffes',
-  places: [
-    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
-  ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
-};
 
 /** Fixe la valeur de Natation d'un héros par sa Force (Natation non possédée → carac F, cf. `testValue`). */
 function swim(h: Combatant, f: number): Combatant {
@@ -93,7 +83,7 @@ function freshState() {
   banc.setState({
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     battle: null,
-    worldMap: seaMap,
+    worldMap: carteDeMer,
     ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }),
     lieuOuvert: false,
     travelPlan: null,
@@ -142,7 +132,11 @@ describe('beginShipwreck — cascade de survie (héros pilotés par un humain, d
     const [a, b, c] = get().party;
     expect(documentDeNaufrage()?.heros.map((h) => [h.id, h.issue])).toEqual([[a.id, 'nage'], [b.id, 'inconscient'], [c.id, 'nage']]);
     expect(documentDeNaufrage()?.rivage).not.toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('— NAUFRAGE —');
+    // C13 (#7051) : l'ouverture, puis la clôture qui nomme les seuls nageurs rescapés et le rivage.
+    expect(get().journal.filter((e) => e.sorte === 'jalon')).toEqual([
+      entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }),
+      entreeDeJalon({ flux: 'naufrage', moment: 'cloture', rescapes: [{ id: a.id, nom: 'Soldat' }, { id: c.id, nom: 'Sorcier' }], rivage: { id: lieuDeTest('B'), nom: 'Erengrad' } }),
+    ]);
     expect(get().partyWiped).toBeFalsy();             // au moins un rescapé
   });
 
@@ -202,6 +196,10 @@ describe('beginShipwreck — cascade de survie (héros pilotés par un humain, d
     expect(get().party.every((h) => h.dead)).toBe(true);
     expect(get().vessel).toBeNull();
     expect(get().partyWiped).toBe(true);
+    expect(get().journal.filter((e) => e.sorte === 'jalon'), 'C13 : tous noyés, aucun rescapé').toEqual([
+      entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }),
+      entreeDeJalon({ flux: 'naufrage', moment: 'cloture', rescapes: [], rivage: { id: lieuDeTest('A'), nom: 'Salzenmund' } }),
+    ]);
   });
 
   it('n’intervient que sur l’équipage désigné (aboardIds) — aucun nageur conscient, pas de cascade', () => {
@@ -319,7 +317,7 @@ describe('beginShipwreck — repli IA/rafale (aucun pilote humain à bord) : inl
     expect(get().pendingCascade).toBeNull(); // pas de cascade : résolu inline, comme aujourd'hui
     expect(get().party[0].dead).toBeFalsy();
     expect(documentDeNaufrage()?.genre).toBe('naufrage');
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('— NAUFRAGE —');
+    expect(get().journal).toContainEqual(entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }));
   });
 });
 
@@ -329,19 +327,19 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
   it('runSeaDay déroule la journée sur une coque à 0 : ni naufrage ni perte du navire', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: get().party.map((h) => swim(h, 200)) } as never);
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     plan.vehicle!.wounds.current = 0;
     set({ travelPlan: plan });
     runSeaDay(get, set);
     expect(get().vessel).not.toBeNull();
     expect(documentDeNaufrage()).toBeNull();
-    expect(get().journal.map((e) => texteDe(e)).join('\n')).not.toContain('— NAUFRAGE —');
+    expect(get().journal).not.toContainEqual(entreeDeJalon({ flux: 'naufrage', moment: 'ouverture' }));
     expect(get().travelPlan, 'la traversée continue').not.toBeNull();
   });
 
   it('buildSeaPlan arme une traversée sur un navire de campagne à 0 Blessure', () => {
     set({ vessel: { ...get().vessel!, wounds: { current: 0, max: 30 } } });
-    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0]);
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0]);
     expect(plan).not.toBeNull();
     expect(plan!.vehicle!.wounds.current).toBe(0);
   });
