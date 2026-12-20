@@ -106,6 +106,7 @@ import {
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import { humanizeRefus } from './codex/humanize';
+import { fixtureText } from '../i18n/fixtureText';
 
 const VIDE = catalogueDeTest({});
 /** La chaîne de `carte`, ses compagnies de départ déclarées sous le profil `profil` : deux de la guilde en B, une de la
@@ -2496,7 +2497,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect(rencontresDuMonde(o.partie.etat()), 'la bande de Bruno attend la rencontre d’Anna et de l’IA').toEqual([{ lieu: { lieu: C }, camps: [[anna], [ia]] }]);
       const avant = o.partie.etat();
       const combat = { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: ia, membres: ['r1'] }], adverses: [{ compagnie: anna, membres: ['a1'] }] } };
-      expect(() => o.partie.entrer({ scene: sceneDu(C), combat })).toThrow(t('combat.refus.compagnieTenueParUnSiege', { nom: 'Bande d’Anna' }));
+      expect(() => o.partie.entrer({ scene: sceneDu(C), combat })).toThrow(humanizeRefus({ motif: 'compagnieTenueParUnSiege', qui: fixtureText('Bande d’Anna') }));
       expect(o.partie.etat()).toBe(avant);
     } finally {
       o.partie.fermer();

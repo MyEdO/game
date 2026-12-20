@@ -2171,33 +2171,34 @@ export function refusDeLancerLeCombat(
   s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan' | 'net'>,
   encounterId: string,
   camps?: CampsDeLaRencontre,
-): string | null {
+): RaisonDuRefus | null {
   const rencontre = rencontreDeLaScene(s, encounterId);
-  if (!rencontre) return t('combat.refus.rencontreInconnue', { id: encounterId });
-  if (!camps) return rencontre.adversaire ? t('combat.refus.adversaireAttendu', { id: encounterId }) : null;
-  if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
+  if (!rencontre) return { motif: 'rencontreInconnue', id: encounterId };
+  if (!camps) return rencontre.adversaire ? { motif: 'adversaireAttendu', id: encounterId } : null;
+  if (!rencontre.adversaire) return { motif: 'adversaireSansEmplacement', id: encounterId };
   const { groupe, adverses } = camps;
-  if (!adverses.length || groupe?.length === 0) return t('combat.refus.campSansCompagnie');
-  if (groupe && s.party.length && !groupe.some((e) => e.compagnie === s.compagnieDuGroupe)) return t('combat.refus.groupeEngage');
+  if (!adverses.length || groupe?.length === 0) return { motif: 'campSansCompagnie' };
+  if (groupe && s.party.length && !groupe.some((e) => e.compagnie === s.compagnieDuGroupe)) return { motif: 'groupeEngage' };
   const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
-  if (!groupe && nombre > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: nombre, max: s.tailleDuGroupe });
+  if (!groupe && nombre > s.tailleDuGroupe) return { motif: 'adversaireTropNombreux', engages: nombre, max: s.tailleDuGroupe };
   const nommees = [...(groupe ?? []), ...adverses];
   const vues = new Set<string>();
   const vus = new Set<string>();
   for (const engagee of nommees) {
     const compagnie = compagnieParId(s, engagee.compagnie);
-    if (!compagnie) return humanizeRefus({ motif: 'compagnieInconnue', id: engagee.compagnie });
-    if (vues.has(compagnie.id)) return t('combat.refus.compagnieEnDouble', { nom: compagnie.label });
+    if (!compagnie) return { motif: 'compagnieInconnue', id: engagee.compagnie };
+    const qui = dataLabel(compagnie.label);
+    if (vues.has(compagnie.id)) return { motif: 'compagnieEnDouble', qui };
     vues.add(compagnie.id);
-    if (adverses.includes(engagee) && estTenueParUnSiege(s, compagnie.id)) return t('combat.refus.compagnieTenueParUnSiege', { nom: compagnie.label });
+    if (adverses.includes(engagee) && estTenueParUnSiege(s, compagnie.id)) return { motif: 'compagnieTenueParUnSiege', qui };
     const ailleurs = groupe ? refusAutreLieu(s, nommees[0].compagnie, compagnie.id) : refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
-    if (ailleurs) return humanizeRefus(ailleurs);
-    if (!engagee.membres.length) return t('combat.refus.compagnieSansMembre', { nom: compagnie.label });
+    if (ailleurs) return ailleurs;
+    if (!engagee.membres.length) return { motif: 'compagnieSansMembre', qui };
     for (const id of engagee.membres) {
       const membre = effectifDeLaCompagnie(s, compagnie.id).find((h) => h.id === id);
-      if (!membre) return t('combat.refus.membreHorsReserve', { id, compagnie: compagnie.id });
-      if (vus.has(id)) return t('combat.refus.membreEnDouble', { name: nomDe(membre) });
-      if (membre.dead) return t('combat.refus.membreMort', { name: nomDe(membre) });
+      if (!membre) return { motif: 'membreHorsReserve', id, compagnie: compagnie.id };
+      if (vus.has(id)) return { motif: 'membreEnDouble', qui: nomDe(membre) };
+      if (membre.dead) return { motif: 'membreMort', qui: nomDe(membre) };
       vus.add(id);
     }
   }
@@ -3148,7 +3149,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startCombat: {
     group: 'Combat & social', label: libelleEffet('startCombat'), icon: 'action/attaquer',
     make: () => ({ type: 'startCombat', encounter: { id: '' } }),
-    refusDOuverture: (e, s) => refusDeLancerLeCombat(s, e.encounter.id),
+    refusDOuverture: (e, s) => refusDit(refusDeLancerLeCombat(s, e.encounter.id), catalogueDu(s)),
     apply: (e, env) => { env.get().lancerLeCombat(e.encounter.id); },
   },
   startPursuit: {
