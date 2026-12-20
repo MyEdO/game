@@ -5,7 +5,7 @@ import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { fromBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
 import { t } from '../i18n';
-import { nomDuNavire, postesRecrutables, recruesSansSurcharge } from './carriers';
+import { nomDuNavire, postesRecrutables, recruesSansSurcharge, surchargeDuNavireDeCampagne } from './carriers';
 import { refusDit } from './codex/humanize';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -26,6 +26,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const eau = vessel.waterLitres == null ? null : { prix: tarifs.tonneau, litres: LITRES_PAR_TONNEAU, reserve: vessel.waterLitres };
   return {
     nom: nomDuNavire(vessel, cat),
+    cale: surchargeDuNavireDeCampagne(s, cat),
     chantier: {
       coque: chantier.current, max: chantier.max, salissures: chantier.foulLevel,
       reparation: { prix: toMoney({ gold: chantier.reparationGold }), refus: chantier.refusReparation },

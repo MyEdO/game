@@ -41,7 +41,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PatchDeFlux } from './flowTypes';
 import { estBateauFluvial } from './worldMap';
-import { overloadMaxEnc, overloadNominalMaxEnc } from '../engine/seaVoyage';
+import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc, type CargoOverload } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -136,6 +136,12 @@ function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | und
 export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   const porteur = vesselCarrier(s, cat);
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
+}
+
+/** Le palier de surcharge (`cargoOverload`) du navire de campagne sous sa charge (`chargeDuNavireDeCampagne`) et `embarque`
+ *  Enc de plus. MDG 12 l.68-77 */
+export function surchargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue, embarque = 0): CargoOverload {
+  return cargoOverload(chargeDuNavireDeCampagne(s, cat) + embarque, s.vessel ? capaciteDeLaCoque(s.vessel.vehicleId, cat) : 0, cat);
 }
 
 /** Enc EMBARQUABLE avant le plafond DUR de surcharge (`overloadMaxEnc`) sous la charge du navire de campagne

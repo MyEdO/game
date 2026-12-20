@@ -11,6 +11,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { buildSeaPlan } from './seaVoyageFlow';
 import { encEmbarquable, encLibreNominale } from './carriers';
+import { cargoOverload } from '../engine/seaVoyage';
 import { seaActivityBlocked } from './seaActivities';
 import { activityById } from '../engine/activities';
 import { activityStakeRef } from '../data';
@@ -382,6 +383,24 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     expect(alerte(navire().elements)).toBe(true);
     cale(282); // la Contenance est pleine : l'achat de défaut d'1 Enc la passe
     expect(achatEnSurcharge().every((a) => a), 'un achat au-delà de la Contenance surcharge la cale').toBe(true);
+  });
+
+  it('l’escale dit au navire déjà surchargé son palier, même quand ses places d’Équipage libres prennent encore des recrues (MDG 12 l.68-77)', () => {
+    seedBattleRng(2);
+    // 5 inscrits et les 3 héros laissent 7 places d'Équipage libres, hors cale.
+    const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 5 }], cargo: [{ uid: 'lot-c', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
+    const enSurcharge = () => escale(get()).find((e) => e.id === 'escale/navire')!.elements.find((e) => e.type === 'ligne' && e.id === 'cale' && e.ton === 'alerte');
+    get().ouvrirLePort();
+    if (get().pendingEtalLot) get().jetValider('etalLot');
+    cale(300);
+    expect(escaleEnVue(get())!.cale.palierId).toBeNull();
+    expect(enSurcharge()).toBeUndefined();
+    cale(301);
+    const vue = escaleEnVue(get())!;
+    expect(vue.equipage.sansSurcharge).toBe(7);
+    expect(vue.cale).toEqual(cargoOverload(301, 300, get().catalogue));
+    expect(vue.cale.palierId).not.toBeNull();
+    expect(enSurcharge()).toMatchObject({ texte: t('port.overloaded', { pct: vue.cale.ratioPct, label: vue.cale.label, m: vue.cale.mMod, dr: vue.cale.drDeManoeuvre }) });
   });
 
   it('#243 — l’achat au-delà de la Contenance surcharge (jusqu’à 150 %) et l’avertit ; jamais au-delà du plafond dur', async () => {
