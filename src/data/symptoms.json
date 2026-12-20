@@ -177,6 +177,7 @@
             }
           ]
         },
+        "maison": "CRB 039 l.153 conditionne le -1 DR aux Tests de Sociabilité à « if the Buboes can be seen or smelled » ; aucune règle ne dit quand ils le sont, aucun champ ne le modélise : les Bubons sont tenus pour visibles ou sentis, le malus s’applique toujours.",
         "source": {
           "book": "core-rulebook-5e",
           "page": 181,
@@ -323,6 +324,7 @@
             }
           ]
         },
+        "maison": null,
         "source": {
           "book": "core-rulebook-5e",
           "page": 181,
@@ -783,7 +785,42 @@
           ]
         },
         "effects": null,
-        "onTick": null,
+        "onTick": {
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "aggravateSymptom",
+                    "symptom": {
+                      "id": "toxine"
+                    },
+                    "severity": "grave",
+                    "otherwise": [
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null

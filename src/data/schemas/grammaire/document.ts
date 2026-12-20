@@ -731,7 +731,7 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     }
   }
   const complet = declarees.length
-    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(entree, declarees, exigees)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
+    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(entree, declarees, exigees, completes ? ['maison'] : [])).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
   // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,
@@ -773,9 +773,19 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   const avecProvenance = !provenanceExclusive && exigeSource(type)
     ? corps.superRefine((v, ctx) => refuserSansProvenance(v, ctx, 'de l’entrée'))
     : corps;
+  // Variante COMPLÈTE : la variante seule ne voit pas la base, le refus d'un `maison` hérité vit donc à l'entrée. #7047
+  const avecMaison = completes
+    ? avecProvenance.superRefine((v, ctx) => {
+      const { maison, variants } = v as { maison?: unknown; variants?: readonly object[] };
+      if (maison === undefined) return;
+      (variants ?? []).forEach((variante, i) => {
+        if (!('maison' in variante)) ctx.addIssue({ code: 'custom', path: ['variants', i, 'maison'], message: 'variante complète d’une entrée à `maison` : déclare `maison` (sa valeur, ou `null` : absent de l’entrée effective)' });
+      });
+    })
+    : avecProvenance;
   // PROSE : les verrous du texte et de son adresse (`grammaire/prose.ts`, V1-V5), au même stade et
   // pour la même raison que le refine de provenance ci-dessus — PRÉ-sceau, sur l'entrée entière.
-  const avecProse = avecProvenance.check(
+  const avecProse = avecMaison.check(
     refineProse({ type, exigeProse: exiges.includes('desc'), porteurs: porteursDeProse }),
   ) as z.ZodObject<z.ZodRawShape>;
   // CHARGE par discriminant (`espace.chargeParDiscriminant`) : bornée au parse de l'entrée d'une liste,

@@ -5849,6 +5849,7 @@ export const fr = {
   'codex.op.modificateurDeTestDeMaladie.cible': ' ({noms})',
   'codex.op.suppressionDeSymptome': 'voit le symptôme {nom} suspendu',
   'codex.op.symptomeAggrave': 'voit le symptôme {nom} devenir {severite}',
+  'codex.op.symptomeAggrave.maladieQuiLePorte': 'voit le symptôme {nom} de la maladie qui le porte devenir {severite}',
   'codex.op.symptomeAttenue': "voit le symptôme {nom} s'atténuer",
   'codex.op.octroiDeSymptome': 'développe le symptôme {nom}',
   'codex.op.octroiDeSymptome.echelon': 'développe le symptôme {nom} ({severite})',

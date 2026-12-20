@@ -21,6 +21,7 @@
  *    (Blessé/Gangrène), `amputation` (Gangrène), `contagious` (Toux),
  *    `nausea` (combat), `endTest` (Persistant).
  */
+import type { Id } from '../data/schemas/grammaire/ref';
 import { Combatant, Difficulty, UpkeepDeferTest, HitLocation, effectRef, type DiseaseExposure, type EffectSource, type ModLine, type TestIds } from './types';
 import type { Duration } from './duration';
 import { RNG, roll, rollDice, formatDice } from './dice';
@@ -312,6 +313,9 @@ function idsDuNoeud(node: FlowTestNode): TestIds {
 function opsDeLEchec(node: FlowTestNode): GameOp[] {
   return spellOps(node.echec, 'target');
 }
+/** Ops d'un cycle de `maladieId` dont l'`aggravateSymptom` sans maladie vise la maladie du cycle. #7047 */
+const dansLaMaladie = (ops: readonly GameOp[], maladieId: string): GameOp[] =>
+  ops.map((op) => op.op === 'aggravateSymptom' ? { ...op, disease: op.disease ?? { id: maladieId as Id<'maladie'> } } : op);
 /** Interprète INLINE le sous-ensemble d'ops `onFail`/inconditionnelles que le cycle de maladie peut
  *  appliquer SANS `applyOps` (contrainte sans-cycle ops↔disease de l'en-tête) : contraction, mort (Destin,
  *  MSRC 16 l.101), Blessure directe + État (éclatement du Vers du Reik, l.142). Les ops RICHES à dés/table
@@ -322,7 +326,7 @@ function applyOnFailInline(
 ): void {
   const log = sortie;
   const source: SourceDuFait = { entite: { kind: 'maladie', id: maladieId } };
-  for (const op of onFail) {
+  for (const op of dansLaMaladie(onFail, maladieId)) {
     if (op.op === 'aggravateSymptom') {
       if (aggravateDiseaseSymptom(c, op, source, log) === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie, cat);
     } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op, source));
@@ -352,7 +356,9 @@ const entreeDeSymptome = (c: Combatant, op: OpAppliquee, source: SourceDuFait | 
 export function aggravateDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
 ): IssueAggravation {
-  const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
+  if (!o.disease) throw new Error(`aggravateSymptom « ${o.symptom.id} » sans maladie hors du cycle d'une maladie : le cycle la résout avant d'appliquer (\`dansLaMaladie\`).`);
+  const maladie = o.disease.id;
+  const dz = (c.diseases ?? []).find((d) => d.id === maladie);
   const inst = dz?.symptoms.find((s) => s.symptomId === o.symptom.id);
   if (!dz || !inst) return 'absent';
   if (inst.severity === o.severity) return 'deja';
@@ -760,7 +766,7 @@ export function tickDisease(
             test: tick.test,
             difficulty: tick.difficulty,
             ...(mods.length ? { mods } : {}),
-            meta: { diseaseName: dz.id, symptomId: inst.symptomId, opsEchec: tick.onFail },
+            meta: { diseaseName: dz.id, symptomId: inst.symptomId, opsEchec: dansLaMaladie(tick.onFail, dz.id) },
           });
         }
       }
@@ -786,7 +792,7 @@ export function tickDisease(
           test: idsDuNoeud(daily.test),
           difficulty,
           ...(mods.length ? { mods } : {}),
-          meta: { diseaseName: dz.id, symptomId: daily.symptomId, opsEchec: onFail },
+          meta: { diseaseName: dz.id, symptomId: daily.symptomId, opsEchec: dansLaMaladie(onFail, dz.id) },
         });
       }
     },

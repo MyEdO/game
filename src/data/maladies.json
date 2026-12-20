@@ -230,46 +230,7 @@
         "immuneAfterCure": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
-        "dailyTest": {
-          "test": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "accessible"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "ops": [
-                  {
-                    "op": "aggravateSymptom",
-                    "disease": {
-                      "id": "infection-du-sang"
-                    },
-                    "symptom": {
-                      "id": "toxine"
-                    },
-                    "severity": "grave",
-                    "otherwise": [
-                      {
-                        "op": "kill"
-                      }
-                    ]
-                  }
-                ],
-                "on": "target"
-              }
-            }
-          },
-          "symptomId": "toxine"
-        },
+        "dailyTest": null,
         "mutation": null,
         "dureeAuFrais": null,
         "reExposition": null,
@@ -713,46 +674,7 @@
         "immuneAfterCure": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": true,
-        "dailyTest": {
-          "test": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "accessible"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "ops": [
-                  {
-                    "op": "aggravateSymptom",
-                    "disease": {
-                      "id": "peste-noire"
-                    },
-                    "symptom": {
-                      "id": "toxine"
-                    },
-                    "severity": "grave",
-                    "otherwise": [
-                      {
-                        "op": "kill"
-                      }
-                    ]
-                  }
-                ],
-                "on": "target"
-              }
-            }
-          },
-          "symptomId": "toxine"
-        },
+        "dailyTest": null,
         "mutation": null,
         "dureeAuFrais": null,
         "reExposition": null,
