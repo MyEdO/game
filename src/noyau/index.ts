@@ -708,7 +708,6 @@ export {
   boitesAuNiveau,
   carteEnVue,
   coupe,
-  lieuDuPlan,
   mondeEnVue,
   montreAuNiveau,
   planDuCadre,
