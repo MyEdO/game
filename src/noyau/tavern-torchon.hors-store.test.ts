@@ -271,8 +271,8 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     expect(sobresAuBalayage(), 'le balayage se compte').toEqual({ joueur: 11, adversaire: 12 });
     // Le balayage RETIRE : les deux totaux passent sous zéro après 24 lancers.
     const res = get().tavernGames!.result!;
-    expect(res.dr.joueur, 'les points d’un camp de 12 sobres passent sous zéro').toBeLessThan(0);
-    expect(res.dr.adversaire).toBeLessThan(0);
+    expect(res.resultat.dr.joueur, 'les points d’un camp de 12 sobres passent sous zéro').toBeLessThan(0);
+    expect(res.resultat.dr.adversaire).toBeLessThan(0);
   });
 
   /** NADJ 16 l.111 : c'est l'ÉTAT du personnage qui répond, sans borne de partie. */
@@ -304,8 +304,8 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     }
     expect(get().sequence, 'la séquence est retirée').toBeNull();
     const res = get().tavernGames!.result!;
-    expect(res.rounds).toBe(24);
-    expect(['joueur', 'adversaire', 'egalite']).toContain(res.winner);
+    expect(res.resultat.rounds).toBe(24);
+    expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
   });
 });
 

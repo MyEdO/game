@@ -52,6 +52,7 @@ export const MONDE: MondeAMontrer = {
     fragments: ['<path class="fixture-lac" d="M10 10L20 10L15 20Z"/>'],
     poses: [{ x: 0.3, y: 0.4, symbole: 'fixture/tour/1', echelle: 1, miroir: false }, { x: 0.6, y: 0.5, symbole: 'fixture/tour/1', echelle: 0.5, miroir: true }],
   },
+  ville: null,
   cadre: { w: 100, h: 64 },
   niveaux: [1, 2, 4],
   corps: 0.014,

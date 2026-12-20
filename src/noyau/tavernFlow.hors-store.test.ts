@@ -30,7 +30,8 @@ import { tavernGameValue } from './tavernFlow';
 import type { Combatant } from '../engine/types';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeJalon } from '../engine/journal';
+import { redigerLEntree } from '../hote/journal';
 import { jetsEnVue } from './jetsEnVue';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
@@ -87,11 +88,10 @@ describe('jouerALaTaverne', () => {
     await drain();
     const res = get().tavernGames?.result;
     expect(res).toBeTruthy();
-    expect(res!.gameLabel).toBe('Les dominos');
-    expect(['joueur', 'adversaire', 'egalite']).toContain(res!.winner);
-    // Mise ignorée entre compagnons (aucune bourse ne bouge).
-    expect(res!.stakeBrass).toBe(0);
-    expect(res!.netBrass).toBe(0);
+    expect(res!.jeu).toEqual({ category: 'tavernGames', id: 'dominos' });
+    expect(['joueur', 'adversaire', 'egalite']).toContain(res!.resultat.winner);
+    // Mise ignorée entre compagnons : aucune bourse ne bouge, aucun fait d'argent ne s'écrit.
+    expect(get().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'argent')).toEqual([]);
     expect(toBrass(partyMoneyTotal(get))).toBe(purseBefore);
   });
 
@@ -101,8 +101,8 @@ describe('jouerALaTaverne', () => {
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     await drain();
     const res = get().tavernGames!.result!;
-    expect(res.rounds).toBeGreaterThanOrEqual(1);
-    expect(Math.max(res.dr.joueur, res.dr.adversaire)).toBeGreaterThanOrEqual(10); // cible atteinte
+    expect(res.resultat.rounds).toBeGreaterThanOrEqual(1);
+    expect(Math.max(res.resultat.dr.joueur, res.resultat.dr.adversaire)).toBeGreaterThanOrEqual(10); // cible atteinte
   });
 
   it('Test opposé RÉEL (#579) : contre la SALLE, le jet adverse est roulé et FIGÉ AVANT que le joueur ne lance', () => {
@@ -209,7 +209,7 @@ describe('jouerALaTaverne', () => {
     const pose = (r: typeof rb) => ({ ...r, result: { roll: 11, target: r.target, sl: drFixe(2), success: verdictFixe(true) } });
     banc.setState({ pendingCascade: { ...pc, participants: [{ ...band, participants: [pose(rb), pose(ra)] }] } });
     get().jetValider('cascade');
-    expect(get().tavernGames!.result!.winner, 'la nue la plus haute l’emporte').toBe('adversaire');
+    expect(get().tavernGames!.result!.resultat.winner, 'la nue la plus haute l’emporte').toBe('adversaire');
   }
 
   /** Au régime RAPIDE (NADJ 16 l.11) : aucune clause d'égalité déclarée, `resolveOpposed` juge seul. */
@@ -227,10 +227,10 @@ describe('jouerALaTaverne', () => {
     const res = get().tavernGames!.result!;
     // Recompose le verdict SEUL depuis le jet adverse figé + le DR final connu du joueur (`res.dr.joueur`) —
     // même comparaison que `resolveOpposed` côté moteur (`engine/tavernGame.resolveTavernRound`).
-    const opp = resolveOpposed({ roll: 0, target: 0, sl: drFixe(res.dr.joueur), success: verdictFixe(res.dr.joueur > 0), isDouble: false }, aT);
+    const opp = resolveOpposed({ roll: 0, target: 0, sl: drFixe(res.resultat.dr.joueur), success: verdictFixe(res.resultat.dr.joueur > 0), isDouble: false }, aT);
     const expectedWinner = opp.winner === 'attaquant' ? 'joueur' : opp.winner === 'defenseur' ? 'adversaire' : 'egalite';
-    expect(res.winner).toBe(expectedWinner);
-    expect(res.dr.adversaire).toBe(aT.sl); // aucun plafond déclaré : le DR adverse passe entier
+    expect(res.resultat.winner).toBe(expectedWinner);
+    expect(res.resultat.dr.adversaire).toBe(aT.sl); // aucun plafond déclaré : le DR adverse passe entier
   }
 });
 
@@ -348,8 +348,8 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     for (let manche = 1; manche < beA; manche++) poseManche({ [a.id]: 0, [b.id]: 0 });
     poseManche({ [a.id]: 10, [b.id]: 0 });
     expect(get().sequence, 'la partie est finie sur cette manche').toBeNull();
-    expect(get().tavernGames!.result!.winner).toBe('joueur');
-    expect(get().tavernGames!.result!.rounds).toBe(beA);
+    expect(get().tavernGames!.result!.resultat.winner).toBe('joueur');
+    expect(get().tavernGames!.result!.resultat.rounds).toBe(beA);
     expect(hasCondition(get().party.find((h) => h.id === a.id)!, COND.extenue), 'le vainqueur ne s’exténue pas du tour qu’il gagne').toBe(false);
     expect(hasCondition(get().party.find((h) => h.id === b.id)!, COND.extenue), 'ni le perdant : ce tour ne « passe » pas').toBe(false);
   });
@@ -363,10 +363,11 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     poseManche({ [a.id]: 6, [b.id]: 0 });
     expect(get().sequence, 'cible atteinte : la séquence est retirée').toBeNull();
     const res = get().tavernGames!.result!;
-    expect(res.winner).toBe('joueur');
-    expect(res.dr.joueur).toBeGreaterThanOrEqual(10);
-    expect(res.rounds).toBe(2);
-    expect(res.detail).toBe(`${res.dr.joueur} DR cumulés contre ${res.dr.adversaire} en 2 manches`);
+    expect(res.resultat.winner).toBe('joueur');
+    expect(res.resultat.dr.joueur).toBeGreaterThanOrEqual(10);
+    expect(res.resultat.rounds).toBe(2);
+    expect(res.partie).toEqual({ forme: 'etendu' });
+    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, gagné : ${res.resultat.dr.joueur} DR cumulés contre ${res.resultat.dr.adversaire} en 2 manches`);
   });
 
   it('une partie emportée en UNE manche le dit au singulier', () => {
@@ -375,7 +376,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     poseManche({ [a.id]: 10, [b.id]: 0 });
     const res = get().tavernGames!.result!;
-    expect(res.detail).toBe(`${res.dr.joueur} DR cumulés contre ${res.dr.adversaire} en 1 manche`);
+    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, gagné : ${res.resultat.dr.joueur} DR cumulés contre ${res.resultat.dr.adversaire} en 1 manche`);
   });
 
   /**
@@ -462,7 +463,7 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(adv(a.id)).toBe(1);
     poseManche({ [a.id]: 10, [b.id]: -3 });
     expect(get().sequence, 'partie dénouée').toBeNull();
-    expect(get().tavernGames!.result!.winner).toBe('joueur');
+    expect(get().tavernGames!.result!.resultat.winner).toBe('joueur');
     expect(adv(a.id)).toBe(0);
   });
 
@@ -478,8 +479,8 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(get().sequence).toBeNull();
     expect(get().pendingCascade).toBeNull();
     const res = get().tavernGames!.result!;
-    expect(res.winner, 'abandonner, c’est perdre').toBe('adversaire');
-    expect(res.detail.startsWith(`${a.label} abandonne.`), res.detail).toBe(true);
+    expect(res.resultat.winner, 'abandonner, c’est perdre').toBe('adversaire');
+    expect(res.abandon).toBe(true);
     expect(adv(a.id)).toBe(0);
   });
 
@@ -493,8 +494,8 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(cum.joueur, 'le total ne descend jamais sous 0').toBeGreaterThanOrEqual(0);
     get().jetRegler('cascade', 'abandon', true);
     const res = get().tavernGames!.result!;
-    expect([res.dr.joueur, res.dr.adversaire]).toEqual([cum.joueur, cum.adversaire]);
-    expect(res.detail).toBe(`${a.label} abandonne. ${cum.joueur} DR cumulés contre ${cum.adversaire} en 2 manches`);
+    expect([res.resultat.dr.joueur, res.resultat.dr.adversaire]).toEqual([cum.joueur, cum.adversaire]);
+    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, perdu : ${a.label} abandonne. ${cum.joueur} DR cumulés contre ${cum.adversaire} en 2 manches`);
   });
 
   it('ABANDON avant toute manche jouée : le détail se réduit à l’abandon, et le journal dit le MÊME texte et l’issue', () => {
@@ -502,8 +503,9 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     banc.setState({ party: [a, b] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'heros', id: b.id } });
     get().jetRegler('cascade', 'abandon', true);
-    expect(get().tavernGames!.result!.detail).toBe(`${a.label} abandonne.`);
-    expect(texteDe(get().journal[get().journal.length - 1])).toBe(`Le bras de fer — ${a.label} contre ${b.label}, perdu : ${a.label} abandonne.`);
+    const res = get().tavernGames!.result!;
+    expect(get().journal[get().journal.length - 1]).toEqual(entreeDeJalon(res));
+    expect(redigerLEntree(entreeDeJalon(res))).toBe(`Le bras de fer — ${a.label} contre ${b.label}, perdu : ${a.label} abandonne.`);
   });
 
   it('un État reçu en cours de partie fait perdre tout l’Avantage, et le journal le dit (LDB 16 l.7)', () => {

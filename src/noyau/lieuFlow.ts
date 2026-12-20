@@ -69,7 +69,7 @@ import {
   etapeDeConclusion,
   etapeDeMarchandage,
   issueDuNegoce,
-  ligneDuPrixTelQuel,
+  entreesDuPrixTelQuel,
   oppositionDuMarchand,
   porteurDuChoix,
   refusDuNegoce,
@@ -354,9 +354,6 @@ const OFFRE_VENTE_CHOIX = 'offre-vente-choix';
 const OFFRE_VENTE_MARCHANDAGE = 'offre-vente-marchandage';
 /** Le genre de l'étape de Marchandage d'une offre, par sens. */
 const GENRE_DU_MARCHANDAGE = { achat: OFFRE_ACHAT_MARCHANDAGE, vente: OFFRE_VENTE_MARCHANDAGE } as const satisfies Record<SensDuPrix, string>;
-/** La ligne du prix écrit pris sans marchander, et sans marchandeur, par sens. */
-const SANS_MARCHANDER = { achat: 'cargo.sansMarchanderPrixPlein', vente: 'cargo.sansMarchanderPrixDOffre' } as const satisfies Record<SensDuPrix, string>;
-const SANS_MARCHANDEUR = { achat: 'cargo.sansMarchandeurPrixPlein', vente: 'port.noBargainerSell' } as const satisfies Record<SensDuPrix, string>;
 
 /** L'identité de la prise que porte le `meta` d'une étape de choix ou de Marchandage. */
 const identiteDuMeta = (meta: CascadeStepMeta | undefined): IdentiteDeLaPrise => ({
@@ -382,23 +379,23 @@ const prixDeLaPrise = (prise: Pick<PriseDOffre, 'offre' | 'flow'>): PrixAu => (p
 const issueDeLOffre = (s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, sens: SensDuPrix) => issueDuNegoce(s, step, sens, !!step.meta?.merchantNegotiator, catalogueDu(s));
 
 /** L'issue du prix écrit que le marchandeur de l'étape de choix `step` prend sans marchander, dans le sens `sens`. */
-const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => sansMarchander(porteurDuChoix(s, step), t(SANS_MARCHANDER[sens]));
+const sansMarchanderAuChoix = (s: Jeu, step: CascadeStep) => sansMarchander(porteurDuChoix(s, step));
 
 /** Le dénouement d'une prise : refusé, avec le motif que dit `refuserGeste` ; sinon la prise et son prix. */
 type DecisionDeLaPrise = { applique: Applique } & ({ refus: true; motif: string } | { refus: false; prise: PriseDOffre; prix: Money });
 
 /** Le dénouement de la prise `id` dans le sens `sens` à l'issue `issue` de son Marchandage, lu sur l'état `s` : la prise
  *  résolue de nouveau (`priseDuService`) et son refus rejugé à la variation de l'issue (`refusDeLOffreDuService`), son
- *  prix, la ligne du prix tel quel et le fait de prix (`entreesDuNegoce`). SOURCE UNIQUE du choix, de l'annonce de
+ *  prix, le refus du prix tel quel faute de marchandeur et le fait de prix (`entreesDuNegoce`). SOURCE UNIQUE du choix, de l'annonce de
  *  l'étape de Marchandage, de leurs appliers et du chemin sans marchandeur. PUR. Lustria 86 l.40 ; LDB 59 l.43 */
 function decisionDeLaPrise(
   s: Jeu & Partial<CatalogueDeLaPartie>, id: IdentiteDeLaPrise, sens: SensDuPrix, issue: IssueDuNegoce,
 ): DecisionDeLaPrise {
   const motif = refusDeLOffreDuService(s, id.etablissement, id.offre, id.compagnie, issue.pct);
-  if (motif) return { ...refusDuNegoce(ligneDuPrixTelQuel(issue)), motif };
+  if (motif) return { ...refusDuNegoce(entreesDuPrixTelQuel(issue)), motif };
   const prise = priseDuService(s, id);
   const prixAu = prixDeLaPrise(prise);
-  return { refus: false, prise, prix: prixAu(issue.pct), applique: [...ligneDuPrixTelQuel(issue), ...entreesDuNegoce(issue, sens, prixAu)] };
+  return { refus: false, prise, prix: prixAu(issue.pct), applique: [...entreesDuPrixTelQuel(issue), ...entreesDuNegoce(issue, sens, prixAu)] };
 }
 
 /** Conclut la prise `id` que `decisionDeLaPrise` laisse passer à l'issue `issue`, à sa variation (`conclureLaPrise`) ;
@@ -420,7 +417,7 @@ function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDu
   const cat = catalogueDu(s);
   const genre = GENRE_DU_MARCHANDAGE[sens];
   const id = identiteDuMeta(meta);
-  const issue = sansMarchander(porteur, t(SANS_MARCHANDER[sens]));
+  const issue = sansMarchander(porteur);
   const decision = decisionDeLaPrise(s, id, sens, issue);
   const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'))] };
   return etapeDeMarchandage(s, marchandeursDe(s, id), genre, priseDuService(s, id).libelle, combatStakeRef(genre, undefined, cat), meta, annulable, cat);
@@ -447,12 +444,12 @@ function prendreLOffreDuService(get: Get, set: Set, id: IdentiteDeLaPrise): void
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const marchand = rollMerchantSkill(false, battleRng(), cat);
   if (!best) {
-    const applique = conclureAuNegoce(get, set, id, sens, sansMarchandeur(t(SANS_MARCHANDEUR[sens])));
+    const applique = conclureAuNegoce(get, set, id, sens, sansMarchandeur());
     if (applique.length) get().ecrireAuJournal(applique);
     return;
   }
   const opposition = { merchantNegotiator: marchand.negotiator, opposed: oppositionDuMarchand(rollMerchantOpposition(marchand.value, battleRng()), t(sens === 'achat' ? 'cargo.leMarchand' : 'cargo.lAcheteur')) };
-  const issue = sansMarchander(best.actor, t(SANS_MARCHANDER[sens]));
+  const issue = sansMarchander(best.actor);
   const decision = decisionDeLaPrise(get(), id, sens, issue);
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit');
   ouvrirLEtape(get, set, sens === 'achat'
@@ -479,7 +476,7 @@ export const GENRES_D_ETAPE = [OFFRE_ACHAT_CHOIX, OFFRE_ACHAT_MARCHANDAGE, OFFRE
 /** L'application du choix de négoce `step` dans le sens `sens` : l'option `cle` prend au prix écrit, « Marchander »
  *  insère l'étape de Marchandage (`appliqueDuChoixDeNegoce`). */
 const appliqueDuChoix = (get: Get, set: Set, step: CascadeStep, sens: SensDuPrix, cle: 'acheter' | 'conclure') => appliqueDuChoixDeNegoce(step, cle,
-  () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step, sens)),
+  () => conclureAuNegoce(get, set, identiteDuMeta(step.meta), sens, sansMarchanderAuChoix(get(), step)),
   (meta) => marchandageDeLOffre(get(), sens, meta, porteurDuChoix(get(), step)));
 
 /** L'application de l'étape de Marchandage jetée `step` dans le sens `sens` : la prise conclue à son issue, sauf le

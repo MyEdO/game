@@ -117,7 +117,7 @@ l'échelle où le livre le pose :
 |---|---|---|
 | Région (§ 3.8) | région de la carte, imbriquée (province, domaine, fief) | tenant (la maison noble), milieux, décalage de la météo, mer chaude, saturation des Vents, événements d'interlude « dans la région », zone dessinée sur la carte |
 | Agglomération | `MapPlace` (hameau, village, ville, colonie, port) | Taille et Richesse (MSRC, MDG, Lustria), Disponibilité, commerce, tenant (Dirigeant, Ruler), offres du lieu |
-| Quartier | quartier d'un `MapPlace` (#4277 D2) | tenant, factions présentes, passage (#4277 D3) |
+| Quartier | `MapPlace` d'une région à plan, la ville (`Region.plan`, #4277 D2) | tenant, factions présentes ; passage d'un quartier à l'autre par une route entre eux (#4277 D3) |
 | Établissement | `PlaceService` (auberge, temple, forge, ferme de colonie, taverne d'entreprise, maison) | qualité (LDB 66), offres, niveau, tenant, sa scène |
 
 Et une entité à part, la **faction**, qui tient des lieux à n'importe quelle échelle, a un chef et peut avoir un
@@ -130,8 +130,8 @@ en ruine de Malepierre a des quartiers pour lieux. Une compagnie se pose toujour
 
 ### 3.1 Une désignation unique : `RefDeLieu` [B1, C8]
 
-`RefDeLieu = { lieu: IdDeLieu; etablissement?: IdDEtablissement }`, et `quartier?: IdDeQuartier` avec #4277 D2,
-qui crée le quartier.
+`RefDeLieu = { lieu: IdDeLieu; etablissement?: IdDEtablissement }`. Un quartier est un lieu de la région à plan de sa
+ville (#4277 D2) : `lieu` le désigne, sans champ de plus.
 
 - `IdDeLieu` est la marque de l'id d'un `MapPlace` ; `RefDeLieu` la compose. Tout champ qui nomme un lieu prend
   l'une ou l'autre.
@@ -415,7 +415,7 @@ merChaude?: true; terreTenue?: true; etendue?: 'localite' | 'province' | 'grande
 |---|---|---|
 | Lieu de la carte (MSRC, MDG) | agglomération | `MapPlace` avec Taille, Richesse, tenant (Dirigeant) |
 | Établissements (#4277) | établissement | `PlaceService`, plus la tenue, le niveau et sa scène |
-| Quartier de Bögenhafen (#4277 D2) | quartier | quartier avec la tenue, créé par D2 |
+| Quartier de Bögenhafen (#4277 D2) | quartier | `MapPlace` de la région à plan de Bögenhafen, avec la tenue |
 | Maison ou bâtiment d'une scène (#5212) | établissement | `PlaceService` qui mène à sa scène ; tenu par un PNJ, une faction ou un héros |
 | Bâtiment possédé par un héros (variante `immeuble`) | établissement | établissement tenu par le héros |
 | Quartier contesté de Malepierre (#5215) | agglomération de la carte de la cité | `MapPlace` tenu par une faction, compagnies posées, rencontre au même lieu |
@@ -478,7 +478,7 @@ O2 #5476, O3 #5477, O4 et suivants #5478 ; hors périmètre : les postes #5483, 
 
 **Ordre.** L1 et L2 en parallèle (L1 d'abord sur les fichiers de lieu communs), puis L3. L4 après L3, O2 et #5218.
 L5 à L7 sont indépendants entre eux. La table d'événements par sorte et `suspendu` naissent avec le premier de ces
-lots qui fusionne. La tenue des quartiers entre avec #4277 D2.
+lots qui fusionne. Un quartier est un `MapPlace` : il porte sa tenue comme tout lieu (#4277 D2).
 
 ## 6. Hors périmètre
 

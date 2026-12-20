@@ -96,14 +96,14 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
     expect(jour).toHaveBeenCalledTimes(5);
   });
 
-  it('nomme le document absent avant le tirage et rend un id inconnu sous le document présent', () => {
+  it('nomme le document absent avant le tirage, et la force inconnue sous le document présent', () => {
     const vide = catalogueDeTest({});
     expect(() => rollRiverWind(aucunDe, vide)).toThrow('document river-navigation.json');
     expect(() => riverForces(vide)).toThrow('document river-navigation.json');
     expect(() => riverForceLabel('inconnu', vide)).toThrow('document river-navigation.json');
     expect(() => tickRiverWind('modere', aucunDe, vide)).toThrow('document river-navigation.json');
     expect(() => tickRiverWindDay('modere', aucunDe, vide)).toThrow('document river-navigation.json');
-    expect(riverForceLabel('inconnu', catVent)).toBe('inconnu');
+    expect(() => riverForceLabel('inconnu', catVent)).toThrow('[force du vent fluvial] « inconnu »');
   });
 });
 

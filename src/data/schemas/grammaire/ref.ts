@@ -40,12 +40,15 @@ import type { Catalogue } from '../catalogue/catalogue';
 import { entreeOuverte, marqueurDeLaForme, porteLeMarqueur, specPoseeEnJeu, type FormeDeMarqueur, type MarqueurDe } from '../catalogue/marqueurs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
-/** Clé générée (`IdsParEspace`) de la sous-liste DISCRIMINÉE `S` de l'espace de `T` (`<espace>?<champ>=<S>`), `never` pour
- *  une sous-liste que le type ne connaît pas (une chaîne non littérale, une `SousListeMarquee`). */
-type CleDeLaSousListe<T extends TypeEntite, S> = S extends string ? (string extends S ? never : Extract<keyof IdsParEspace, `${(typeof TYPES)[T]['espace']}?${string}=${S}`>) : never;
+/** Clé générée (`IdsParEspace`) de la sous-liste `S` de l'espace de `T`, MARQUÉE (`<espace>?<S>`) ou DISCRIMINÉE
+ *  (`<espace>?<champ>=<S>`), `never` pour une sous-liste que le type ne connaît pas (une chaîne non littérale, une
+ *  `SousListeMarquee`). */
+type CleDeLaSousListe<T extends TypeEntite, S> = S extends string
+  ? (string extends S ? never : Extract<keyof IdsParEspace, `${(typeof TYPES)[T]['espace']}?${S}` | `${(typeof TYPES)[T]['espace']}?${string}=${S}`>)
+  : never;
 
 /** Id d'une référence de `type` : l'union GÉNÉRÉE (`IdsParEspace`), instantané au commit, de l'espace qui fait autorité
- *  sur son type (`TYPES`), de sa sous-liste discriminée `S` quand elle est nommée — un id absent ne compile pas. Un id
+ *  sur son type (`TYPES`), de sa sous-liste marquée ou discriminée `S` quand elle est nommée — un id absent ne compile pas. Un id
  *  frappé à l'exécution passe par la porte zod (`idDe`), jugé sous le catalogue du parse, livre d'un jeu compris : il
  *  peut sortir de l'union, et une table totale sur `Id<T>` y mentirait (`IdDuJeu`, MyEdO/game#5849). */
 export type Id<T extends TypeEntite, S = undefined> = IdsParEspace[[CleDeLaSousListe<T, S>] extends [never] ? (typeof TYPES)[T]['espace'] : CleDeLaSousListe<T, S>];
@@ -316,33 +319,36 @@ const catalogueDeLaFenetre = (): Catalogue => {
 /** Un raffinement de catalogue juge-t-il ? Pas sous la fenêtre de forme. */
 const jugeLeCatalogue = (): boolean => fenetreCourante().cat !== undefined;
 
-/** Les champs DISCRIMINANTS que le plan généré (`ESPACES_DU_FICHIER`) déclare à l'espace `espace` (paramètre
- *  `espace.discriminant` de son def). */
-function discriminantsDuPlan(espace: string): readonly string[] {
+/** Les champs DISCRIMINANTS et les MARQUEURS que le plan généré (`ESPACES_DU_FICHIER`) déclare à l'espace `espace`
+ *  (paramètres `espace.discriminant` et `espace.marqueurs` de son def). */
+function filtresDuPlan(espace: string): { readonly discriminants: readonly string[]; readonly marqueurs: readonly string[] } {
   const lue = lireCleDEspace(espace);
   const pas = JSON.stringify(pasDeLaSuite(lue.niche ?? ''));
   const site = (ESPACES_DU_FICHIER[lue.fichier] ?? []).find((e) => JSON.stringify(e.pas) === pas);
-  return site?.forme === 'liste' ? (site.discriminant ?? []) : [];
+  return site?.forme === 'liste' ? { discriminants: site.discriminant ?? [], marqueurs: site.marqueurs ?? [] } : { discriminants: [], marqueurs: [] };
 }
 
 /**
- * Clé d'espace de la sous-liste `valeur` d'un type discriminé (`<espace>?<champ>=<valeur>`) : le champ discriminant du
- * plan dont la sous-liste `valeur`, lue par `lire`, porte un id ; aucun, le premier (sous-liste vide). Un espace à
- * plusieurs champs discriminants (`weaponGroups.json` : `combat`, `kind`) désigne une sous-liste par une valeur qu'UN
- * SEUL de ses champs porte.
+ * Clé d'espace de la sous-liste `valeur` d'un type, parmi ses filtres candidats : la sous-liste MARQUÉE (`<espace>?<valeur>`)
+ * quand le plan déclare le marqueur `valeur`, et la sous-liste DISCRIMINÉE (`<espace>?<champ>=<valeur>`) de chacun de ses
+ * champs discriminants. Le candidat dont la sous-liste, lue par `lire`, porte un id ; aucun, le premier (sous-liste vide).
+ * Une valeur que plusieurs filtres portent (`weaponGroups.json` : `combat`, `kind` ; un marqueur homonyme d'une valeur
+ * discriminée) lève : une sous-liste se désigne par une valeur qu'UN SEUL filtre porte.
  */
 function cleDeSousListe(lire: LectureDIds, type: TypeEntite, valeur: string, site: string): string {
   const espace = espaceDe(type);
-  const cles = discriminantsDuPlan(espace).map((champ) => cleFiltree(espace, { champ, vaut: valeur }));
-  if (!cles.length) throw new Error(`${site} : ${espace} n'a aucun champ discriminant (paramètre \`espace.discriminant\` de son def).`);
+  const { discriminants, marqueurs } = filtresDuPlan(espace);
+  const cles = [...(marqueurs.includes(valeur) ? [cleFiltree(espace, { champ: valeur })] : []), ...discriminants.map((champ) => cleFiltree(espace, { champ, vaut: valeur }))];
+  if (!cles.length) throw new Error(`${site} : ${espace} n'a aucun champ discriminant ni marqueur « ${valeur} » (paramètres \`espace.discriminant\` et \`espace.marqueurs\` de son def).`);
   const portees = cles.filter((cle) => (lire(cle)?.size ?? 0) > 0);
-  if (portees.length > 1) throw new Error(`${site} : ${espace} porte la valeur « ${valeur} » sous ${portees.length} champs discriminants (${portees.join(', ')}).`);
+  if (portees.length > 1) throw new Error(`${site} : ${espace} porte la valeur « ${valeur} » sous ${portees.length} filtres (${portees.join(', ')}).`);
   return portees[0] ?? cles[0];
 }
 
 /**
  * SOUS-LISTE qu'une feuille `idDe` retient de l'espace de son type : une chaîne, la sous-liste
- * DISCRIMINÉE de cette valeur (`idDe('material', 'prop')`) ; une `SousListeMarquee`, l'espace PRIVÉ des
+ * MARQUÉE par ce marqueur (`idDe('crewTestType', 'heuresParTest')`) ou DISCRIMINÉE de cette valeur
+ * (`idDe('material', 'prop')`) ; une `SousListeMarquee`, l'espace PRIVÉ des
  * sous-listes MARQUÉES qu'elle nomme — `idDe('trapping', INSTANCIABLE_PAR_ID)`.
  */
 export type SousListe = string | SousListeMarquee;
@@ -361,25 +367,26 @@ function refusDuMarqueur(lire: LectureDIds, type: TypeEntite, sousListe: SousLis
   return refusDeMarqueur(type, id, sousListe.horsMarqueurs.find((m) => idsDesignes(lire, cleDuMarqueur(type, m), site).has(id)));
 }
 
-/** Le refus d'un id par une sous-liste DISCRIMINÉE, lu par `lire` — `null` s'il est ADMIS. */
-const refusDeLaDiscriminee = (lire: LectureDIds, type: TypeEntite, sousListe: string, site: string, id: string): string | null =>
+/** Le refus d'un id par une sous-liste NOMMÉE par une chaîne, marquée ou discriminée (`cleDeSousListe`), lu par `lire` —
+ *  `null` s'il est ADMIS. */
+const refusDeLaSousListeNommee = (lire: LectureDIds, type: TypeEntite, sousListe: string, site: string, id: string): string | null =>
   idsDesignes(lire, cleDeSousListe(lire, type, sousListe, site), site).has(id)
     ? null
     : `« ${id} » est hors de la sous-liste « ${sousListe} » du catalogue des ${TYPES[type].catalogue} (${espaceDe(type)}).`;
 
 /** Le refus d'une sous-liste, jugé sur l'ENTRÉE résolue (objet du catalogue ou de la campagne) — la
- *  marquée sur ses champs (`marqueurPorte`), la discriminée sur son id, lue par `lire` —, lu par le sélecteur qui
+ *  `SousListeMarquee` sur ses champs (`marqueurPorte`), la sous-liste nommée sur son id, lue par `lire` —, lu par le sélecteur qui
  *  résout une saisie hors du registre. */
 function refusDeLEntree(lire: LectureDIds, type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }): string | null {
   return typeof sousListe === 'string'
-    ? refusDeLaDiscriminee(lire, type, sousListe, `refusDeLEntree('${type}')`, entree.id)
+    ? refusDeLaSousListeNommee(lire, type, sousListe, `refusDeLEntree('${type}')`, entree.id)
     : refusDeMarqueur(type, entree.id, marqueurPorte(sousListe, entree));
 }
 
 /** Le refus d'un id par une feuille `idDe(type, sousListe?)`, lu par `lire` — `null` s'il est ADMIS —, lu à chaque
  *  validation. */
 function refusDe(lire: LectureDIds, type: TypeEntite, sousListe: SousListe | undefined, site: string, id: string): string | null {
-  if (typeof sousListe === 'string') return refusDeLaDiscriminee(lire, type, sousListe, site, id);
+  if (typeof sousListe === 'string') return refusDeLaSousListeNommee(lire, type, sousListe, site, id);
   if (!idsDesignes(lire, espaceDe(type), site).has(id)) return refMorte(type, id);
   return sousListe === undefined ? null : refusDuMarqueur(lire, type, sousListe, site, id);
 }
@@ -636,11 +643,11 @@ export const typeDeFeuilleDId = (noeud: unknown): TypeEntite | undefined => type
 export const estFeuilleDId = (noeud: unknown): boolean => feuilleLue(noeud);
 
 /** Les espaces que les feuilles `idDe` et les `lire.catalogue(…).porteLeMarqueur` construits désignent : une clé d'espace
- *  (sous-liste marquée comprise), ou `<espace>\0<valeur>` pour une sous-liste discriminée — la cible que
+ *  (`SousListeMarquee` comprise), ou `<espace>\0<valeur>` pour une sous-liste nommée, marquée ou discriminée — la cible que
  *  `espaces-contrat.test.ts` exige à l'INDEX DES IDS. */
 const DESIGNATIONS = new Set<string>();
 
-/** Chaque désignation construite, en clé d'espace (la valeur discriminée résolue par `cleDeSousListe`). */
+/** Chaque désignation construite, en clé d'espace (la valeur nommée résolue par `cleDeSousListe`). */
 export function espacesDesignes(lire: LectureDIds): string[] {
   return [...DESIGNATIONS].map((d) => {
     const [espace, valeur] = d.split('\u0000');
