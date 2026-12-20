@@ -25,7 +25,7 @@ import { TRAINEES, VISUELS } from '../kit/effets';
 import { CADRES } from '../kit/ecran';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
-import { libelleDeLEntite, texteDeLaMarque } from '../../src/hote/journal';
+import { libelleDeLaSource, texteDeLaMarque } from '../../src/hote/journal';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
@@ -433,7 +433,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.advanceTimersByTime(400);
     const plateau = poserLePas(document.createElement('div'), base);
     expect(toile.appels.filter((x) => x.startsWith('fillText(')).map((x) => x.split(',')[0]), 'la vignette porte le nom de l’entité')
-      .toContain(`fillText(${libelleDeLEntite(geste.entite)}`);
+      .toContain(`fillText(${libelleDeLaSource({ entite: geste.entite })}`);
     expect(fureur.mock.calls.map(([x, y, o]) => [x, y, o.couleur])).toEqual([[...plateau.centre(a.pos![0], a.pos![1], 1, a.pos![2]), '#c0392b']]);
     expect(dureeDesEffets([geste])).toBeGreaterThan(0);
     fureur.mockRestore();

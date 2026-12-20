@@ -9,7 +9,7 @@ import { avanceEtapeCascade, draineCascade, type ChoisitCle } from './cascade.te
 import { createHero } from '../engine/character';
 import { rederivePassiveAttack, coupAuJet, coupAApplique, causeDuCoupCritique, type AttackResult } from '../engine/combat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { evaluateMissile, type CastResult, type MissileResult } from '../engine/magic';
+import { entreeDIncantation, evaluateMissile, type CastResult, type MissileResult } from '../engine/magic';
 import { bus, EVT } from './bus';
 import { type SpellData, findSpellById } from '../data';
 import { hasCondition } from '../engine/conditions';
@@ -578,8 +578,9 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
 describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LDB 46 l.30 ; AA 07 l.36, l.67 ; #1595 c.6219992594)", () => {
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
 
-  /** Le Projectile en Incantation critique sur la cible debout à 20 PB, PA 0, `choix` = l'effet choisi. */
-  function projectileDebout(chanceux: boolean, choix: 'critique') {
+  /** Le Projectile en Incantation critique sur la cible debout à 20 PB, PA 0, `choix` = l'effet choisi : la cible après
+   *  la touche, le lanceur et le jet. */
+  function lancerSurLaCibleDebout(chanceux: boolean, choix: CritChoice) {
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
@@ -588,11 +589,14 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
     const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
     applyCast(banc.getState, banc.setState, mage, [cible], findSpellById('carreau')!, res, true, choix);
     draineCascade(banc.getState, 200, () => 50);
-    return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
+    return { apres: banc.getState().battle!.combatants.find((c) => c.id === cible.id)!, mage, res };
   }
+  /** Les voix du critique au journal : les entrées d'incantation, et la marque Critique de chaque coup. */
+  const voixDuCritique = () => banc.getState().battle!.log.flatMap((l): (EntreeDuJournal | { coupCritique: boolean })[] =>
+    l.entree.sorte === 'incantation' ? [l.entree] : l.entree.sorte === 'coup' && 'chiffres' in l.entree ? [{ coupCritique: l.entree.chiffres.critique }] : []);
 
   it('cible Chanceux, Blessure Critique choisie : une Blessure critique, sur la table AA', () => {
-    const apres = projectileDebout(true, 'critique');
+    const { apres } = lancerSurLaCibleDebout(true, 'critique');
     expect(apres.wounds.current, 'la cible reste debout').toBeGreaterThan(0);
     expect(apres.criticalWounds).toBe(1);
     expect(apres.critEntriesSuffered).toHaveLength(1);
@@ -600,16 +604,31 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
   });
 
   it('cible sans Chanceux : la Mort subite refuse la Blessure critique, au Projectile comme au double de mêlée', () => {
-    expect(projectileDebout(false, 'critique').criticalWounds ?? 0).toBe(0);
+    expect(lancerSurLaCibleDebout(false, 'critique').apres.criticalWounds ?? 0).toBe(0);
     const { auJet, cible } = coup({ current: 20 });
     expect(auJet.critical, 'le double fait le Coup Critique au jet').toBe(true);
     expect(cible.criticalWounds ?? 0).toBe(0);
   });
 
-  it("cible sans Chanceux : le journal dit l'effet choisi, jamais une Blessure critique", () => {
-    projectileDebout(false, 'critique');
-    expect(journal()).toContain(tr('cf.incantationCritique'));
+  it("cible sans Chanceux : la touche sans Blessure critique, l'issue dit l'Incantation Critique, une seule fois (LDB 46 l.30 ; AA 07 l.36, l.67)", () => {
+    const { mage, res } = lancerSurLaCibleDebout(false, 'critique');
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { id: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
     expect(journal().filter((l) => /blessure critique/i.test(l))).toEqual([]);
+  });
+
+  it('cible Chanceux : la touche dit la Blessure critique, seule voix du critique (LDB 46 l.30)', () => {
+    lancerSurLaCibleDebout(true, 'critique');
+    expect(voixDuCritique()).toEqual([{ coupCritique: true }]);
+  });
+
+  it('Force inéluctable : l’issue la dit avant la touche (LDB 46 l.32)', () => {
+    const { mage, res } = lancerSurLaCibleDebout(false, 'ineluctable');
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { id: 'lance', dr: res.sl, critique: 'ineluctable' }), { coupCritique: false }]);
+  });
+
+  it('Puissance totale sur le Sort déjà lancé : l’issue la dit avant la touche, au DR du jet (LDB 46 l.31)', () => {
+    const { mage, res } = lancerSurLaCibleDebout(false, 'puissance');
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { id: 'lance', dr: res.sl, critique: 'puissance' }), { coupCritique: false }]);
   });
 });
 

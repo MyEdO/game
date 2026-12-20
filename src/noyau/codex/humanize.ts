@@ -55,12 +55,14 @@ import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/
 import type { QuoiRefuse, RaisonDuRefus, RaisonDuRefusDePose } from '../../engine/journal';
 import type { Camp, Relation } from '../../engine/relations';
 import {
+  CATEGORY_BY_SOURCE_KIND,
   CHAR_LABELS,
   libelleDeDifficulte,
   HIT_LOCATION_LABELS,
   montantAffiche,
   type CharKey,
   type ArmourBypass,
+  type EffectSource,
   locationLabel,
 } from '../../engine/types';
 import type { MotifDeRefusDeRecuperation } from '../../engine/rest';
@@ -96,6 +98,9 @@ import { libelleDElan } from '../../engine/elan';
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
 }
+
+/** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
+export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id }, undefined, cat);
 
 /** Nom d'affichage d'un État nommé, en *italique* (convention des desc : `*Hémorragique*`). */
 const stateItal = (id: string, cat: Catalogue): string => `*${refLabel('etats', { id }, undefined, cat)}*`;
@@ -1141,9 +1146,12 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
   switch (r.motif) {
     case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
     case 'critiqueEcartee': return r.cause === 'vehiculeRoutier' ? t('cf.coqueSansCritique', { name }) : t('cf.critiqueImpenetrable', { name, loc: locationLabel(r.localisation, r.forme) });
-    case 'imparfaiteAbsorbee': return t('cf.composanteAbsorbe', { name });
+    case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });
     case 'immuniteAuDomaine': return t('cf.immuniteAuDomaine', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
     case 'priereInterdite': return t('cf.priereInterdite', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'sortResiste': return t('cf.sortResiste', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'sortSousLeNi': return t('cf.resistanceALaMagieNI', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat), dr: r.dr, ni: r.ni });
+    case 'souffleSansType': return t('cf.souffleSansGenre', { name });
     case 'meteoConjuree': return t('eff.meteoConjuree', { name, what: t(r.volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') });
     case 'zoneSansCible': return t('cf.zoneSansCible', { spell: name });
     case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });

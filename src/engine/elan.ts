@@ -140,9 +140,6 @@ export const libelleDeLUnite = (sorte: SorteDeLibelleDElan, params: Parameters<t
 export const libelleDElan = (sorte: SorteDeLibelleDElan, params: Parameters<typeof t>[1], cat: Catalogue): PlayerText =>
   libelleDeLUnite(sorte, params, uniteDElan(cat));
 
-/** Le gain que dit le fait `f` (« +1 Avantage »), dans son unité. */
-export const fragmentDuGain = (f: FaitDAvantage): PlayerText => libelleDeLUnite('fragmentDeGain', { n: f.valeur }, f.unite);
-
 /** Le plafond de l'élan sans règle de plafond offerte. CRB 037 l.11 */
 const PLAFOND_SANS_REGLE = 1;
 

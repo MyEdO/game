@@ -89,7 +89,7 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     });
   });
 
-  it('C5 — la pause demandée puis retirée est le geste `leverLaMain` sans acteur, `information`', () => {
+  it('C5 — la pause demandée puis retirée est le geste `demanderLaPause` sans acteur, `information`', () => {
     const h = heros(), e = ennemi();
     poser(banc, [h, e], h.id);
     banc.setState({ net: { ...initialNet(), mode: 'hote' } });
@@ -97,8 +97,8 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     banc.getState().leverLaMain(true);
     banc.getState().leverLaMain(false);
     expect(banc.getState().battle!.log.slice(avant)).toEqual([
-      EV('information', entreeDeGeste(null, { verbe: 'leverLaMain', levee: true })),
-      EV('information', entreeDeGeste(null, { verbe: 'leverLaMain', levee: false })),
+      EV('information', entreeDeGeste(null, { verbe: 'demanderLaPause', levee: true })),
+      EV('information', entreeDeGeste(null, { verbe: 'demanderLaPause', levee: false })),
     ]);
   });
 });
