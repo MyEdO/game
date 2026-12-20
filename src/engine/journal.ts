@@ -410,7 +410,7 @@ export type GesteJoue =
   | { verbe: 'presenterLeBillet'; mode: TravelMode }
   | { verbe: 'accorderLaRelache'; accordee: boolean }
   /** `levee` : la pause au prochain Round demandée, sinon retirée. */
-  | { verbe: 'leverLaMain'; levee: boolean }
+  | { verbe: 'demanderLaPause'; levee: boolean }
   | { verbe: 'renoncer'; dr: number }
   /** `chanson` : `{ category: 'seaShanties', id }`. */
   | { verbe: 'entonner'; chanson: CodexTarget }

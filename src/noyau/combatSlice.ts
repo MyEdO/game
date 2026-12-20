@@ -1768,7 +1768,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (deja.includes(seat) === levee) return;
       const handRaisedBy = levee ? [...deja, seat] : deja.filter((s) => s !== seat);
       set({ battle: { ...b, handRaisedBy } });
-      journaliser(get, set, [entreeDeGeste(null, { verbe: 'leverLaMain', levee })], 'information');
+      journaliser(get, set, [entreeDeGeste(null, { verbe: 'demanderLaPause', levee })], 'information');
     },
 
     /** Reprise après un CHANGEMENT DE CADENCE en plein combat. Le passage en Auto/Rapide ne traverse NI la boucle de tours NI la
