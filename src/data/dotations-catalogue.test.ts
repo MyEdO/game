@@ -12,7 +12,8 @@
  * PÉRIMÈTRE : les TROIS datasets qui portent des dotations — `careerLevels.json` et `classes.json`
  * (dotations de PERSONNAGE), `creatures.json` (les Possessions d'un statbloc, MDG `16 - Bestiaire.md`
  * l.407 pour `long-drong-silver`). Le catalogue et les trois portes sont les mêmes pour les trois :
- * une possession NOMMÉE est une référence, quel que soit son porteur.
+ * une possession NOMMÉE est une référence, quel que soit son porteur. Une carrière propre au 5e ne donne que des objets
+ * que le 5e offre (`entreeDeLEdition`).
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -29,6 +30,9 @@ import {
 } from './index';
 import { replier } from '../lib/ordre.mjs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import {
+  bibliothequeDe, coeurDeLEntree, collectionDuCatalogue, composer, entreeDe, entreeDeLEdition,
+} from './schemas/catalogue/catalogue';
 import type { JokerDArme } from './schemas/catalogue/objets';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 import { desDuTest } from '../engine/dice.testkit';
@@ -198,5 +202,22 @@ describe('choix de dotation dans le corpus', () => {
     careerLevels.forEach((l) => lire(l.trappings));
     expect(groupes.size).toBeGreaterThan(0);
     for (const g of groupes) expect(valeursDeLEmplacement({ adresse: adresseDeCreation.dotation([0]), chemin: [0], sorte: 'joker', ref: { wildcard: 'arme', groupe: { id: g } } }, { size: 'moyenne' }, cat).length, g).toBeGreaterThan(0);
+  });
+});
+
+describe('les dotations d’une carrière propre au 5e ne donnent que des objets du 5e (CRB 116 l.3-35 ; #6981)', () => {
+  const SOUS_5E = composer(bibliothequeDe(catalogueDuProcessus()), { ...catalogueDuProcessus().composition, coeur: '5e' });
+  const objets = collectionDuCatalogue('trappings', SOUS_5E);
+  const ids = (refs: readonly BrancheDeDotation[]): string[] =>
+    refs.flatMap((r) => [...('lot' in r ? ids(r.lot) : []), ...('pick' in r ? ids(r.of) : []), ...('id' in r && r.id ? [r.id] : [])]);
+  const niveaux = careerLevels.filter((l) => coeurDeLEntree(entreeDe('careers', l.career.id, SOUS_5E)!, SOUS_5E) === '5e');
+
+  it.each(niveaux.map((l) => l.id))('%s', (niveau) => {
+    const l = niveaux.find((x) => x.id === niveau)!;
+    const horsEdition = ids(l.trappings).filter((id) => {
+      const objet = entreeDe('trappings', id, SOUS_5E);
+      return objet !== undefined && !entreeDeLEdition(objet, objets, '5e', SOUS_5E);
+    });
+    expect(horsEdition).toEqual([]);
   });
 });

@@ -11,7 +11,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { currentSeason } from '../engine/travelStages';
 import type { Availability } from '../engine/types';
 import { isTradable } from '../engine/disponibilite';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { t } from '../i18n';
 
 /** La dépense en cours d'une récolte : le DR qui reste, les herbes encore offertes, le coût en DR de chaque
@@ -46,13 +47,14 @@ export function zonesDeRecolte(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLaCa
   return [...atteints.map((lieu) => ({ lieu })), ...routes.map((r) => ({ route: r.id }))];
 }
 
-/** Les herbes que les zones `zones` offrent : chaque objet à `milieux` et `saisons`, de la saison courante, dont un
- *  milieu se trouve dans ceux des zones (`trouveDans`), et qui a une Disponibilité marchande (`isTradable`). MSRC 04 l.17, l.61 */
+/** Les herbes que les zones `zones` offrent : chaque objet offert (`trappingsEnVente`) à `milieux` et `saisons`, de la
+ *  saison courante, dont un milieu se trouve dans ceux des zones (`trouveDans`), et qui a une Disponibilité marchande
+ *  (`isTradable`). MSRC 04 l.17, l.61 */
 export function herbesARecolter(s: Jeu & Partial<CatalogueDeLaPartie>, zones: readonly OuSurLaCarte[]): string[] {
   const cat = catalogueDu(s);
   const saison = currentSeason(s.gameTime, cat);
   const milieux = zones.flatMap((z) => milieuxDe(s.worldMap, regionDe(s.worldMap, z)));
-  return collectionDuCatalogue('trappings', cat)
+  return trappingsEnVente(cat)
     .filter((o) => o.milieux && isTradable(o.availability) && o.saisons?.includes(saison) && trouveDans(milieux, o.milieux, cat))
     .map((o) => o.id);
 }

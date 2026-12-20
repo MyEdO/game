@@ -1371,10 +1371,10 @@ const typeDegatsParId = indexParId('damageTypes', damageTypes);
 export function findDamageTypeById(id: string | null | undefined): DamageTypeData | undefined {
   return typeDegatsParId(id);
 }
-const creatureParId = indexParId('creatures', creatures);
-/** Résout une créature par son `id` STABLE — référence runtime/données (scènes, encounters). */
+/** Résout une créature par son `id` STABLE, sous sa forme EFFECTIVE (`composer`), comme `findSpellById` — référence
+ *  runtime/données (scènes, encounters). */
 export function findCreatureById(id: string | undefined): CreatureData | undefined {
-  return creatureParId(id);
+  return entreeDe('creatures', id, catalogueDuProcessus());
 }
 export { isNamed } from './schemas/catalogue/porteurs';
 export { groupeDeLArme } from './schemas/catalogue/objets';
