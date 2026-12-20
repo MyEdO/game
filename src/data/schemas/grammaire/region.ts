@@ -2,12 +2,14 @@
  * LA RÉGION D'UNE CARTE (MyEdO/game#5490, plan `docs/plans/2026-12-01-lieu-unique.md` § 3.8) : un nœud de la carte du
  * monde au-dessus des lieux et des routes, imbriqué par `parent`.
  *
- * Structure du domaine (`structureDuDomaine`) : la carte du monde seule la compose, comme son décor (`decor.ts`).
+ * Structure du domaine (`structureDuDomaine`) : la carte du monde seule la compose, comme son décor (`decor.ts`), que le
+ * plan d'une ville (`plan`) porte aussi.
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
-import { contourSchema } from './decor';
+import { contourSchema, decorSchema } from './decor';
+import { pointDuPlanSchema } from './valeurs';
 import { tenantDeFactionSchema } from './faction';
 import { idDeRegionSchema } from './lieu';
 import { provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
@@ -27,6 +29,41 @@ const provenancesExigees = exigerLesProvenances([
   ['profilDeVoyage', 'provenanceDuProfilDeVoyage', 'du profil de voyage de la région'],
   ['savoir', 'provenanceDuSavoir', 'du Savoir de la région'],
 ]);
+
+/** Le plan d'une ville : son symbole dans le cadre parent (`pos`), la carte du monde ou la région à plan qui la contient,
+ *  et son dessin (`decor`) ; les lieux de la région posent leur `pos` dans ce plan, et son `contour` aussi.
+ *  MyEdO/game#4277 */
+export const planDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  pos: pointDuPlanSchema,
+  decor: decorSchema.optional(),
+}), { pos: { label: 'position' }, decor: { label: 'décor' } }), { raison: 'le plan d\'une ville de la carte du monde (`Region.plan`), que seule la carte compose', ticket: 4277 });
+
+/** La région `depart` puis ses régions parentes dans `regions`, de la plus interne à la plus large. La marche s'arrête
+ *  avant la première région déjà vue : une imbrication fautive (`fautesDImbrication`) la boucle. */
+export function ligneeDeRegion<R extends { id: string; parent?: { id: string } }>(regions: readonly R[], depart: R | undefined): R[] {
+  const parId = new Map(regions.map((r) => [r.id, r]));
+  const lignee: R[] = [];
+  for (let r = depart; r !== undefined && !lignee.some((v) => v.id === r?.id); r = r.parent && parId.get(r.parent.id)) lignee.push(r);
+  return lignee;
+}
+
+/** Les villes de la région `depart` dans `regions` : les régions à plan (`Region.plan`) de sa lignée (`ligneeDeRegion`),
+ *  elle comprise, de la plus proche à la plus large. MyEdO/game#4277 */
+export function villesDe<R extends { id: string; parent?: { id: string }; plan?: unknown }>(regions: readonly R[], depart: R | undefined): R[] {
+  return ligneeDeRegion(regions, depart).filter((r) => r.plan !== undefined);
+}
+
+/** La ville de la région `depart` dans `regions` : la plus proche de ses villes (`villesDe`) ; `undefined` hors de toute
+ *  ville. MyEdO/game#4277 */
+export function villeDe<R extends { id: string; parent?: { id: string }; plan?: unknown }>(regions: readonly R[], depart: R | undefined): R | undefined {
+  return villesDe(regions, depart)[0];
+}
+
+/** Les villes parentes de la région `region` dans `regions` : les villes de sa région parente (`villesDe`), de la plus
+ *  proche à la plus large ; la première est le cadre où se pose son symbole de ville, aucune au monde. MyEdO/game#4277 */
+export function villesParentesDe<R extends { id: string; parent?: { id: string }; plan?: unknown }>(regions: readonly R[], region: R | undefined): R[] {
+  return villesDe(regions, regions.find((r) => r.id === region?.parent?.id));
+}
 
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 05 l.23,
  *  l.38, l.67, l.73 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
@@ -53,4 +90,5 @@ export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   provenanceDuSavoir: provenanceDeValeurSchema.optional(),
   /** La zone de la région sur la carte, tracée par l'auteur ; sans elle, la zone de ses lieux. */
   contour: contourSchema.optional(),
-}).superRefine(provenancesExigees), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' } }), DE_LA_CARTE);
+  plan: planDeVilleSchema.optional(),
+}).superRefine(provenancesExigees), { id: { label: 'identifiant', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, parent: { label: 'région parente', texte: { regime: 'technique' } }, tenant: { label: 'tenant' }, presences: { label: 'factions présentes', texte: { regime: 'technique' } }, decalageMeteo: { label: 'décalage de météo' }, provenanceDuDecalage: { label: 'provenance du décalage' }, merChaude: { label: 'mer chaude' }, nouveauMonde: { label: 'Nouveau Monde' }, milieux: { label: 'milieux' }, provenanceDesMilieux: { label: 'provenance des milieux' }, profilDeVoyage: { label: 'profil de voyage' }, provenanceDuProfilDeVoyage: { label: 'provenance du profil de voyage' }, savoir: { label: 'Savoir de la région' }, provenanceDuSavoir: { label: 'provenance du Savoir' }, contour: { label: 'contour' }, plan: { label: 'plan de la ville' } }), DE_LA_CARTE);
