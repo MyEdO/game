@@ -58,7 +58,7 @@ import {
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
-import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
+import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
@@ -2923,17 +2923,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       return corruptionTarget(s, e.heroId, cat) ? null : t('eff.aucuneCible');
     },
     apply: (e, env) => {
-      // Influence corruptrice (LDB 19 l.23-75) : ouvre le Test différé par modale
-      // (Lancer → Chance → Appliquer) ; le gain dépendra du niveau et du DR.
-      const s = env.get();
-      const cat = s.catalogue;
-      const hero = corruptionTarget(s, e.heroId, cat);
-      // `e.nature` présente = imposée par la source ; absente = indéterminée → le joueur choisira un
-      // Test de `influences-corruptrices` dans la modale (`expositionPending`).
-      // Test d'Exposition = « résister à la Corruption » → Résistance (Menace : Corruption) offerte (LDB 10).
-      // La pose passe par LA PORTE du slot (#1282) : une fenêtre de Corruption déjà ouverte n'est pas
-      // écrasée — l'Exposition prend rang (`corruptionQueue`).
-      if (hero) poseCorruptionPending(env.get, env.set, expositionPending(hero.id, e.level, e.nature, e.align, undefined, cat));
+      // LDB 19 l.29 ; VDM 05 l.269
+      const hero = corruptionTarget(env.get(), e.heroId, env.get().catalogue);
+      if (!hero) return;
+      const issue = applyLeafOps(env.get, env.set, hero, { type: 'ops', ops: [{ op: 'corruptionExposure', level: e.level, nature: e.nature }] },
+        { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
+      if (issue !== MAIN_RENDUE && issue.length) {
+        env.set(touchActors(env.get()));
+        issue.forEach((l) => env.get().ecrireAuJournal(l));
+      }
     },
   },
   giveSin: {

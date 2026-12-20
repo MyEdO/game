@@ -927,10 +927,10 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([ligneDeTexte('ouvert')]);
   });
-  it('sans contexte (moteur pur) : journalisée inerte, niveau libellé, aucune Corruption ajoutée', () => {
+  it('sans crochet (moteur pur) : le Test dû est dit par le jalon `corruption`, au niveau, sans être joué', () => {
     const c = hero();
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'moderee' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    expect(lines).toEqual(["Cobaye doit réaliser un Test d'Exposition Modérée à la Corruption."].map((x) => ligneDeTexte(x)));
+    expect(lines).toEqual([{ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: c.id, nom: nomDe(c) }, test: 'exposition', niveau: 'moderee' } }]);
     expect(c.corruption ?? 0).toBe(0);
   });
 });
