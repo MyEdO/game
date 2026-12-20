@@ -110,6 +110,7 @@ import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corru
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaFermeture } from './libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
@@ -1109,7 +1110,7 @@ export function refusComposition(s: Pick<Jeu, 'battle'>): string | null {
 
 /** Raison du refus d'un geste de compagnie tant qu'une cascade d'entretien attend (`suspendedCascades`), ou `null`. */
 export function refusDEntretienDu(s: Pick<Jeu, 'suspendedCascades'>): string | null {
-  return s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? t('jet.ferme.etapesDues') : null;
+  return s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? libelleDeLaFermeture('etapesDues') : null;
 }
 
 /** Raison du refus d'AJOUTER un héros au groupe pour `seat` : composition close (`refusComposition`),

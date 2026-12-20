@@ -11,6 +11,8 @@ import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
+import { refusDuRepos } from './restFlow';
+import { refusDeLaBoutique } from './merchantFlow';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MEMBRE = 'membre-du-club';
@@ -59,6 +61,8 @@ describe('un club fermé tant que le groupe n’en est pas membre', () => {
     expect([dernier(), g().pendingCascade]).toEqual([REFUS, null]);
     g().ouvrirLaBoutique('forge');
     expect([dernier(), g().merchant]).toEqual([PARRAINE, null]);
+    expect([refusDuRepos(g(), 'club'), refusDeLaBoutique(g(), 'forge')])
+      .toEqual([{ motif: 'accesReserve', texte: REFUS }, { motif: 'accesReserve', texte: PARRAINE }]);
   });
 
   it('la Condition devenue vraie, il s’ouvre : ses gestes se jouent', () => {

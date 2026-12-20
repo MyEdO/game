@@ -278,11 +278,13 @@ export type RaisonDuRefus =
       | 'enRoute' }
   | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte'
       | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
+  | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'etapesDues' | 'sansRepos' }
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
-      | 'compagnieAilleurs' | 'meceneDejaPose'; qui: PlayerText }
+      | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
+      | 'etablissementAcheve'; qui: PlayerText }
   | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
-      | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue'; id: string }
+      | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'; id: string }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable'; qui: PlayerText; sort: { id: string } }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
@@ -292,7 +294,9 @@ export type RaisonDuRefus =
   | { motif: 'regleEteinte'; regle: { id: RegleOptionnelleId } }
   | { motif: 'poseurAbsent'; faction: { id: string } }
   | { motif: 'roleSansTitulaire'; role: { id: string } }
-  | { motif: 'maladieDejaPortee'; qui: PlayerText; maladie: { id: string } };
+  | { motif: 'maladieDejaPortee'; qui: PlayerText; maladie: { id: string } }
+  | { motif: 'sansNiveau'; sorte: { id: string } }
+  | { motif: 'accesReserve'; texte: PlayerText };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 

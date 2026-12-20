@@ -133,16 +133,16 @@ export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; mar
  *  (`rollCargoQuantity`). Un Emplacement « Commerce » ajoute une cargaison ALÉATOIRE de la table saisonnière. */
 export function ouvrirLeMarche(get: Get, set: Set): void {
   const refus = refusDuMarche(get());
-  if (refus) return void refuserGeste(get, set, refus);
+  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
   ouvrirEtal(get, set, 'land', `Halle — ${garanti(currentMarket(get), 'marche', 'marché du lieu').label}`);
 }
 
 /** Refus de `ouvrirLeMarche` : le lieu où se tient le groupe n'a pas de marché (`MapPlace.market`), ou ne commerce pas
  *  avec l'extérieur (`commerceDuLieu`) ; `null` : il s'ouvre. PUR. Lustria 86 l.52, l.74 */
-export function refusDuMarche(s: Jeu): string | null {
+export function refusDuMarche(s: Jeu): RaisonDuRefus | null {
   const ici = lieuDuGroupe(s);
-  if (!ici?.market) return t('lieu.sansMarche');
-  return commerceDuLieu(ici, conditionCtxDe(s)) ? null : t('lieu.sansCommerce', { lieu: ici.label });
+  if (!ici?.market) return { motif: 'sansMarche' };
+  return commerceDuLieu(ici, conditionCtxDe(s)) ? null : { motif: 'sansCommerce', qui: dataLabel(ici.label) };
 }
 
 /** Le GÉNÉRATEUR de la halle : tout son aléa vient du `rng` reçu, et chaque dé DIT ce qu'il décide

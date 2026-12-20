@@ -2038,7 +2038,7 @@ type EffectHandlerMap = {
 
 /** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus de l'ouvrir pour la compagnie `compagnie` (par
  *  défaut celle du groupe ; seule l'échoppe la lit, #5477), et ce qui l'ouvre. */
-const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): string | null; ouvrir(get: Get, set: SetFn, etablissement: string, compagnie?: string): void }>> = {
+const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): RaisonDuRefus | null; ouvrir(get: Get, set: SetFn, etablissement: string, compagnie?: string): void }>> = {
   repos: { refus: refusDuRepos, ouvrir: (get, _set, id) => get().ouvrirLeRepos(id) },
   rumeurs: { refus: refusDesRumeurs, ouvrir: (get, set, id) => recueillirLesRumeurs(get, set, id) },
   boutique: { refus: (s, id, compagnie) => refusDeLaBoutique(s, id, compagnie), ouvrir: (get, _set, id, compagnie) => get().ouvrirLaBoutique(id, compagnie) },
@@ -3185,7 +3185,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Combat & social', label: libelleEffet('ouvrirLEtablissement'), icon: 'navigation/point-d-entree',
     make: () => ({ type: 'ouvrirLEtablissement', ecran: 'repos' }),
     refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
-    refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : humanizeRefus({ motif: 'etablissementNonDesigne' }, catalogueDu(s))),
+    refusDOuverture: (e, s) => refusDit(e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : { motif: 'etablissementNonDesigne' }, catalogueDu(s)),
     apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
   },
   developper: {
@@ -3193,14 +3193,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'developper', cible: { lieu: { id: LIEU_NEUF } } }),
     refs: (e) => (e.cible ? [] : [{ level: 'error', message: 'Effet → aucun établissement à développer désigné' }]),
     // Sans `cible` : la composition de l'interlude la remplit et juge son refus (`refusDeLaComposition`).
-    refusDOuverture: (e, s) => (e.cible ? refusDeDevelopper(s, refDeLieuDe(e.cible)) : null),
+    refusDOuverture: (e, s) => (e.cible ? refusDit(refusDeDevelopper(s, refDeLieuDe(e.cible)), catalogueDu(s)) : null),
     apply: (e, env) => { if (e.cible) developper(env.get, env.set, refDeLieuDe(e.cible), e.entreprise, e.releve?.source); },
   },
   batir: {
     group: 'Narration', label: libelleEffet('batir'), icon: 'navigation/atelier',
     make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
     // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
-    refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
+    refusDOuverture: (e, s) => (e.sorte ? refusDit(refusDeBatir(s, e.sorte.id), catalogueDu(s)) : null),
     apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, { ...(e.benediction ? { benediction: e.benediction } : {}), ...(e.dieu ? { dieu: e.dieu } : {}) }, e.entreprise)) env.get().ecrireAuJournal(entree); },
   },
   recolter: {

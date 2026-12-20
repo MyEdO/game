@@ -6,6 +6,7 @@
  * sans établissement, il y a le gîte et le couvert au train de vie (`nuitDuLogement`, LDB 57 l.36, MyEdO/game#6083).
  */
 import type { Combatant } from '../engine/types';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat';
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
@@ -200,7 +201,7 @@ export function logerLaCompagnieASonLieu(get: Get, set: Set, id: IdDeCompagnie, 
 
 /** Le refus de changer ce que l'établissement `ref` sert à ses logés tant qu'une borne d'entretien d'un membre logé à ce
  *  nœud, ou qui l'a quitté, reste due ; `null` sinon. LDB 09 l.265 ; LDB 66 l.12-16 */
-export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): string | null {
+export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const cle = cleDuNoeud(ref);
   for (const { reserve } of s.compagnies) for (const { heros, lieu, sejoursPasses } of reserve) {
@@ -209,7 +210,7 @@ export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: R
     for (const sejour of sejours) {
       if (cleDuNoeud(sejour.noeud) !== cle) continue;
       const couchage = serviceDuLieu(heros, sejour.noeud, s).couchage !== null;
-      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return t('jet.ferme.etapesDues');
+      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return { motif: 'etapesDues' };
     }
   }
   return null;
