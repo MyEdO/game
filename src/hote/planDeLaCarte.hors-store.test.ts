@@ -147,3 +147,18 @@ describe('la bascule de cadre à l’inspecteur d’une ville (MyEdO/game#4277)'
     expect(bascule(editer(session, { geste: 'selectionner', porteur: { sorte: 'region', id: 'reikland' } })), 'une région sans plan n’en offre pas').toBeUndefined();
   });
 });
+
+describe('donner et retirer le plan d’une région à son inspecteur (MyEdO/game#4277)', () => {
+  it('une région sans plan offre « Donner un plan », qui le lui donne ; une ville, « Retirer le plan », qui dit jeter son décor, et le retire', () => {
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const bouton = (s: typeof session, id: string) => zonesDeLEditeur(s)['editeur.inspecteur'].find((e) => e.id === id) as Bouton | undefined;
+    const presser = (s: typeof session, id: string) => editer(s, (bouton(s, id)!.jeu as { edition: Parameters<typeof editer>[1] }).edition);
+    const region = (s: typeof session, id: string) => s.historique.present.projet.worldMap!.regions!.find((r) => r.id === id)!;
+    const reikland = editer(session, { geste: 'selectionner', porteur: { sorte: 'region', id: 'reikland' } });
+    const altdorf = editer(session, { geste: 'selectionner', porteur: { sorte: 'region', id: 'altdorf' } });
+    expect([bouton(reikland, 'region/plan/donner')?.libelle, bouton(reikland, 'region/plan/retirer'), bouton(altdorf, 'region/plan/retirer')?.libelle, bouton(altdorf, 'region/plan/donner')])
+      .toEqual(['Donner un plan', undefined, 'Retirer le plan (son décor est jeté)', undefined]);
+    expect(region(presser(reikland, 'region/plan/donner'), 'reikland').plan).toBeDefined();
+    expect(region(presser(altdorf, 'region/plan/retirer'), 'altdorf').plan).toBeUndefined();
+  });
+});

@@ -78,6 +78,7 @@ import {
   editEntity,
   editEntry,
   ECRITURES_DES_PORTEURS,
+  CENTRE_DE_CARTE,
   projetSansLePorteur,
   pasteEntity,
   sansVide,
@@ -614,7 +615,8 @@ export interface SessionDEdition {
  *  table offre (`avecs`), sélectionné ; orienter la route sélectionnée depuis l'une de ses extrémités, ou dans les deux
  *  sens (`null`, `orienterRoute`) ; donner à l'état sélectionné du narratif la forme neuve `kind` (`formeChangee`) ; ouvrir le plan du lieu `lieu` de la carte du monde ouverte, sélectionné, ou le fermer (`null`, `planDuLieu`) ; montrer de la
  *  carte du monde ouverte le cadre `cadre` (`null` : le monde ; sinon une ville à plan), sans cran, la ville ouverte
- *  sélectionnée, ou au retour vers un cadre qui la contient la ville quittée (`cadreMontre`) ; retirer le point
+ *  sélectionnée, ou au retour vers un cadre qui la contient la ville quittée (`cadreMontre`) ; donner à la région sélectionnée, sans plan, un
+ *  plan, par la table de sa sorte, son symbole au centre de la carte que l'écriture reprojette (`reprojeter`) ; retirer le point
  *  d'intérêt désigné sur ce plan (`retirerPoi`), ou le faire viser la scène `scene` ou le service `service` du lieu (`ciblerPoi`) ; ajouter au lieu
  *  sélectionné un établissement du type `kind` (`typesDEtablissement`, `etablissementAjoute`), faire vendre à son établissement
  *  d'hébergement `etablissement` le couchage du livre `couchage` ou le lui retirer (`couchageAjoute`, `couchageRetire`) ; ouvrir le document `document` du projet (`ouvrirLeDocument`) ; écrire
@@ -658,6 +660,7 @@ export type GesteDEdition =
   | { geste: 'forme'; kind: FormeDEtatKind }
   | { geste: 'planDuLieu'; lieu: string | null }
   | { geste: 'cadreMontre'; cadre: IdDeRegion | null }
+  | { geste: 'donnerUnPlan' }
   | { geste: 'retirerPoi' }
   | { geste: 'ciblerPoi'; cible: { scene: string } | { service: string } }
   | { geste: 'ajouterEtablissement'; kind: string }
@@ -1412,6 +1415,12 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const retour = quittee && (g.cadre === null || villesDe(regions, quittee).some((r) => r.id === g.cadre));
       const ville = retour ? quittee.id : g.cadre;
       return ville === null ? s : { ...s, cadreMontre: g.cadre, sel: selDuPorteur('region', ville), geste: null, brouillon: null, outil: { mode: 'selection' } };
+    }
+    case 'donnerUnPlan': {
+      const id = s.sel && 'id' in s.sel && s.sel.type === FORMULAIRES.region.sel ? s.sel.id : undefined;
+      const region = projetEdite(s).worldMap?.regions?.find((r) => r.id === id);
+      const ecrite = region && !region.plan && ECRITURES_DES_PORTEURS.region.ecrire(projetEdite(s), idDeLaSceneEditee(s), region, { ...region, plan: { pos: CENTRE_DE_CARTE } }, s.catalogue);
+      return ecrite && ecrite.ok ? ecrireSurLesPorteurs(s, 'region', ecrite.valeur) : s;
     }
     case 'retirerPoi': {
       const plan = planDuLieuOuvert(s);

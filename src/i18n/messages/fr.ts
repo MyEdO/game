@@ -1419,6 +1419,8 @@ export const fr = {
   'ecran.editeur.region.contour.retirer': 'Retirer le contour',
   'ecran.editeur.region.plan.ouvrir': 'Ouvrir le plan',
   'ecran.editeur.region.plan.revenir': 'Revenir à {nom}',
+  'ecran.editeur.region.plan.donner': 'Donner un plan',
+  'ecran.editeur.region.plan.retirer': 'Retirer le plan (son décor est jeté)',
   'ecran.editeur.logique.affaires': 'Affaires ({n})',
   'ecran.editeur.logique.affaires.choisir': 'Affaire',
   'ecran.editeur.logique.affaires.ajouter': 'Ajouter une affaire',

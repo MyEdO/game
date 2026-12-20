@@ -1924,7 +1924,8 @@ function propresDeLEtat(s: SessionDEdition, etat: DonneeDuPorteur['etats']): (Ch
 
 /** Les éléments propres d'une région `region` de la carte, dans la session `s` : à plan, « Ouvrir le plan » qui montre
  *  son cadre, ou ce cadre montré, pressé, « Revenir à » son cadre parent (`villesDe`, la carte au monde), qui le montre
- *  (`{ geste: 'cadreMontre', cadre }`) ; son contour, tracé à l'outil region et glissé à la sélection, qu'il retire (son
+ *  (`{ geste: 'cadreMontre', cadre }`), et « Retirer le plan », qui dit jeter son décor (son retrait déclaré) ; sans
+ *  plan, « Donner un plan » (`{ geste: 'donnerUnPlan' }`) ; son contour, tracé à l'outil region et glissé à la sélection, qu'il retire (son
  *  retrait déclaré, `retraitsDuPorteur`), ou dit absent. MyEdO/game#5490 MyEdO/game#4277 */
 function propresDeLaRegion(s: SessionDEdition, region: DonneeDuPorteur['region']): (Choix | Ligne | Bouton | Formulaire)[] {
   const carte = projetEdite(s).worldMap!;
@@ -1933,8 +1934,9 @@ function propresDeLaRegion(s: SessionDEdition, region: DonneeDuPorteur['region']
   const plan = region.plan
     ? [ouvert
       ? boutonDEdition('region/plan', t('ecran.editeur.region.plan.revenir', { nom: parent?.label ?? (carte.label || carte.id) }), { geste: 'cadreMontre', cadre: parent?.id ?? null }, true)
-      : boutonDEdition('region/plan', t('ecran.editeur.region.plan.ouvrir'), { geste: 'cadreMontre', cadre: region.id }, false)]
-    : [];
+      : boutonDEdition('region/plan', t('ecran.editeur.region.plan.ouvrir'), { geste: 'cadreMontre', cadre: region.id }, false),
+    boutonDEdition('region/plan/retirer', t('ecran.editeur.region.plan.retirer'), { geste: 'valeur', porteur: { sorte: 'region', id: region.id }, chemin: ['plan'] })]
+    : [boutonDEdition('region/plan/donner', t('ecran.editeur.region.plan.donner'), { geste: 'donnerUnPlan' })];
   if (!region.contour) return [...plan, ligne('region/contour', t('ecran.editeur.region.sansContour'))];
   return [...plan, boutonDEdition('region/contour/retirer', t('ecran.editeur.region.contour.retirer'), { geste: 'valeur', porteur: { sorte: 'region', id: region.id }, chemin: ['contour'] })];
 }

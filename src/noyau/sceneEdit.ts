@@ -79,6 +79,7 @@ import {
   retirerDuDecor,
   ajouterRegion,
   supprimerRegion,
+  reprojeter,
   type CollectionDuDecor,
   type PatchDeCarte,
   type PatchDeRoute,
@@ -1534,20 +1535,24 @@ function regionRenommee(projet: ProjetDEdition, de: string, vers: string, cat: C
   return DOCUMENTS.carte.ecrire(projet, '', { ...copie, regions: copie.regions!.map((r) => (r.id === de ? { ...r, id: idDeRegionSchema.parse(next) } : r)) });
 }
 
-/** L'écriture d'une région de la carte : son remplacement (`remplace`), sa création, sans contour, au cadre montré (`regionNeuve`), son
- *  renommage propagé (`regionRenommee`) et son retrait en cascade (`supprimerRegion`). MyEdO/game#5490 */
+/** L'écriture d'une région de la carte : son remplacement (`remplace`), ce qui y change de cadre reprojeté (`reprojeter`) ;
+ *  sa création, sans contour, au cadre montré (`regionNeuve`), son renommage propagé (`regionRenommee`) et son retrait en
+ *  cascade (`supprimerRegion`), reprojeté de même. MyEdO/game#5490 MyEdO/game#4277 */
 const ECRITURE_DE_LA_REGION: EcritureDuPorteur<DonneeDuPorteur['region']> = {
-  ecrire: remplace('region'),
+  ecrire: (projet, sceneId, avant, apres, cat) => {
+    const ecrite = remplace('region')(projet, sceneId, avant, apres, cat);
+    return ecrite.ok ? { ok: true, valeur: surLaCarte(ecrite.valeur, (carte) => reprojeter(projet.worldMap!, carte)) } : ecrite;
+  },
   creer: (projet, _sceneId, _depuis, _avec, _entrees, _cat, cadre) => {
     const neuve = projet.worldMap && regionNeuve(projet.worldMap, cadre);
     return neuve && { projet: DOCUMENTS.carte.ecrire(projet, '', neuve.carte), id: neuve.id };
   },
   renommer: (projet, _sceneId, de, vers, _entrees, cat) => regionRenommee(projet, de, vers, cat),
-  retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerRegion(carte, id)),
+  retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => reprojeter(carte, supprimerRegion(carte, id))),
 };
 
 /** Le centre des bornes de la carte (`BORNES_DE_CARTE`). */
-const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2, y: (BORNES_DE_CARTE.y.min + BORNES_DE_CARTE.y.max) / 2 };
+export const CENTRE_DE_CARTE = { x: (BORNES_DE_CARTE.x.min + BORNES_DE_CARTE.x.max) / 2, y: (BORNES_DE_CARTE.y.min + BORNES_DE_CARTE.y.max) / 2 };
 
 /** Le projet `projet` où un lieu neuf est posé au centre des bornes du cadre `cadre` de sa carte (`lieuNeuf`) ;
  *  `undefined` sans carte. Le pointeur, lui, le pose au point appuyé. #3606 MyEdO/game#4277 */
@@ -1713,7 +1718,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
   },
   scene: { ecrire: remplace('scene') },
   lieu: {
-    ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => majLieu(carte, avant.id, patchEntre(avant, apres))) }),
+    ecrire: (projet, _sceneId, avant, apres) => ({ ok: true, valeur: surLaCarte(projet, (carte) => reprojeter(carte, majLieu(carte, avant.id, patchEntre(avant, apres)))) }),
     creer: (projet, _sceneId, _depuis, _avec, _entrees, cat, cadre) => lieuCree(projet, cadre, cat),
     retirer: (projet, _sceneId, id) => surLaCarte(projet, (carte) => supprimerLieu(carte, id)),
     retirerElement: (projet, _sceneId, id, element) => surLaCarte(projet, (carte) => {

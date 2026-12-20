@@ -798,15 +798,15 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
 const DECALAGE_AU_NORD = 10;
 
 /** Les écritures des régions de la carte du monde de la session `s`, dans des coins du plan sans lieu ni décor : une
- *  région ajoutée à la zone Logique et jouée à son inspecteur, qui lui donne un plan, son contour tracé à l'outil Région
+ *  région ajoutée à la zone Logique et jouée à son inspecteur, puis « Donner un plan » (`region/plan/donner`), son contour tracé à l'outil Région
  *  dans son cadre, ouvert par « Ouvrir le plan » puis quitté par « Revenir à » (`region/plan`), une seconde tracée à cet outil, fermée sur son premier sommet, renommée
  *  (`renommer`) et jouée à son inspecteur, la provenance du décalage de météo d'abord, qu'il exige, puis son décalage, au
  *  nord (`DECALAGE_AU_NORD`) : le pas d'une saisie de nombre n'atteint aucune valeur qu'il admet ; sa parente la
- *  première, dont le plan s'ouvre ; à la sélection, un sommet de son contour glissé, et,
+ *  première, qui emmène son contour dans son plan, porté sur [10, 90] (`reprojeter`), plan qui s'ouvre, où un motif posé va au décor de la ville ; à la sélection, un sommet de ce contour glissé, et,
  *  à côté, son contour retiré (« Retirer le contour ») ; la session où elles vivent, contour gardé, revenue au monde (« Revenir à »), que jouent ensuite
  *  les lieux et les routes. MyEdO/game#5490 */
 function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionDEdition {
-  const province = jouerLInspecteur(ajouter(presser(s, 'outil/select'), 'region', out), out);
+  const province = consigner(jouerLInspecteur(ajouter(presser(s, 'outil/select'), 'region', out), out), 'region/plan/donner', ['plan'], out);
   const tracee0 = cliquerChaque(presser(presser(province, 'region/plan'), 'outil/region'), [[5, 40], [30, 40], [15, 60], [5, 40]]);
   expect([porteurDu(tracee0, { sorte: 'region', id: selectionne(province) })?.donnee, tracee0.cadreMontre]).toMatchObject([{ contour: expect.any(Array) }, selectionne(province)]);
   const contournee = presser(presser(tracee0, 'region/plan'), 'outil/region');
@@ -815,8 +815,12 @@ function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionD
   const decalee = ecrire(provenue, { geste: 'valeur', porteur: { sorte: 'region', id: 'fief-joue' }, chemin: ['decalageMeteo'], valeur: DECALAGE_AU_NORD }, 'saisieNombre', out);
   const villeDuFief = { geste: 'selectionner', porteur: { sorte: 'region', id: selectionne(province) } } as const;
   let r = presser(jouer(jouerLInspecteur(decalee, out), villeDuFief), 'region/plan');
-  r = presser(r, 'outil/select');
-  r = glisse(r, glisserDe(r, 30, 5, 35, 8), ['contour'], out);
+  const aMotif = presser(r, 'outil/motif');
+  const avecPose = cliquer(presser(aMotif, boutonsDe(aMotif, 'motif/')[1]), 50, 80);
+  const ville = porteurDu(avecPose, { sorte: 'region', id: selectionne(province) })!;
+  out.push({ avant: documentDu(r, 'carte'), apres: documentDu(avecPose, 'carte'), chemin: [...ville.chemin, 'plan', 'decor'], valeur: (ville.donnee as { plan?: { decor?: unknown } }).plan?.decor, saisie: 'bouton' });
+  r = presser(avecPose, 'outil/select');
+  r = glisse(r, glisserDe(r, 90, 10, 95, 13), ['contour'], out);
   consigner(r, 'region/contour/retirer', ['contour'], out);
   return presser(jouer(r, villeDuFief), 'region/plan');
 }
