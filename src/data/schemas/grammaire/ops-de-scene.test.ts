@@ -157,7 +157,8 @@ describe('#7079 — l’op `infestation` vise un type de Test d’équipage qui 
     expect(fautesDuType(AVEC)).toEqual([]);
   });
 
-  it('un type sans heures par Test : refusée au chargement, à son `crewTestType`', () => {
-    expect(fautesDuType(SANS)).toEqual([`test.crewTestType « ${SANS} » ne déclare pas ses « heures par Test » (crew-test-types.json) : une infestation ne s'extermine pas sans elles.`]);
+  /** MUTATION : typer le `crewTestType` du Test fixe d'équipage par l'espace entier (`testFixeDEquipageSchema`). */
+  it('un type sans heures par Test : refusée au parse, à son `crewTestType`', () => {
+    expect(fautesDuType(SANS)).toEqual([`test.crewTestType « ${SANS} » est hors de la sous-liste « heuresParTest » du catalogue des types de Test d’équipage (crew-test-types.json#types).`]);
   });
 });

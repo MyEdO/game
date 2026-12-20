@@ -40,8 +40,9 @@ const doc = document(
       source: { label: 'source' },
     }),
     'id',
-    // L'espace des types : le `crewTestType` d'un Test de Flow (`flowTestSchema`) y résout AU PARSE.
-    { espace: {} },
+    // L'espace des types : le `crewTestType` d'un Test de Flow (`flowTestSchema`) y résout AU PARSE ; celui d'une
+    // infestation, dans la sous-liste `heuresParTest` (`testFixeDEquipageSchema`).
+    { espace: { marqueurs: ['heuresParTest'] } },
   ),
   },
   {

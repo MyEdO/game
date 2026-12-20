@@ -58,6 +58,8 @@ const distanceDite = (p: { distance: number; escapeAt: number }): PlayerText =>
  * aucune prose écrite au call-site (cliquet 3, `player-text-ratchet.test.ts`), et un test ne s'exempte
  * pas d'une règle qu'il sert. */
 const JEU_OPTION = 'Bras de fer', HEROS = 'Sigrid', ADVERSAIRE = 'Brandt';
+/** La rangée de la table de changement de cap qu'une dérive tire (MDG 13 l.322-331). */
+const RANGEE_DE_CAP = 'Le navire pique vers la côte.';
 const CAMP_MIEN = 'les Assiégeants', CAMP_SIEN = 'les Assiégés';
 
 const SEQUENCE: Site[] = [
@@ -377,8 +379,8 @@ const V8C3: Site[] = [
   {
     // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.322 écrit « bâbord ».
     site: 'hote/journal.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 13 l.322)',
-    avant: `Changement de cap (dérive ${'bâbord'}) : ${'Le navire pique vers la côte.'}`,
-    apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel('Le navire pique vers la côte.') }))!,
+    avant: `Changement de cap (dérive ${'bâbord'}) : ${RANGEE_DE_CAP}`,
+    apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
   },
   {
     site: 'voyageCadence.ts — résumé DR d’un Test d’équipage (signe + issue en 2ᵉ clé)',

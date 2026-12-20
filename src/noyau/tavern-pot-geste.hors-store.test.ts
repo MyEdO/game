@@ -5,7 +5,8 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { creditBourse } from './bourseFlow';
@@ -218,7 +219,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
     adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, abandon: true, partie: { forme: 'pot', mise: 10 },
   });
-  const argent = (id: string, valeur: number) => entreeDeFait(get().party.find((h) => h.id === id)!, faitDArgent(get().party.find((h) => h.id === id)!, valeur), { libelle: dataLabel('Pot (fixture)') });
+  const argent = (id: string, valeur: number) => entreeDeFait(get().party.find((h) => h.id === id)!, faitDArgent(get().party.find((h) => h.id === id)!, valeur), { libelle: dataLabel(garanti(entreeDe('tavernGames', POT, catalogue), POT, 'jeu de taverne').label) });
 
   /** C14b, C14c (#7079) — MUTATIONS : omettre le fait de crédit ou de débit, ou écrire les faits avant le jalon (`tavernFlow.ts`, `finalizeTavernGame`). */
   it('C14b, C14c — la clôture d’un pot dit le jalon, puis le crédit du gagnant et le débit du perdant', () => {
