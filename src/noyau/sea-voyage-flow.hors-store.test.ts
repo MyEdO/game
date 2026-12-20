@@ -619,7 +619,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
     const plan = get().travelPlan!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: 'avirons' } } });
     const step = garanti(buildVoyageCrewStep(get, 'progression', 'equipage-progression'), 'langskip', 'étape aux avirons');
-    expect(manqueDeBras(step as CascadeStep)).toEqual({ dr: -2, plafond: 1 }); // avirons (É) 30
+    expect(manqueDeBras(step)).toEqual({ dr: -2, plafond: 1 }); // avirons (É) 30
   });
 
   /** Un PJ ÉPINGLÉ (`shipRole`) à la barre sans Voile — Compétence Avancée sans Augmentation (LDB 09 l.30). */
