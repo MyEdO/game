@@ -8,13 +8,12 @@ import { describe, it, beforeEach, afterEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { flowFromEffects } from './monde/flow';
-import { EMPTY_FLOW } from '../engine/flowCore';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { hasTalent } from '../engine/magic';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
-import { campDuJet, type EntreeDuJournal } from '../engine/journal';
-import { texteDe } from '../engine/journal.testkit';
+import { campDuJet, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
@@ -75,14 +74,12 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
     expect(banc.getState().journal).toHaveLength(0);
   });
 
-  it('un Béni est renvoyé à la prière normale (pas de Petite Prière)', () => {
+  it('un Béni est renvoyé à la prière normale : le refus `priantBeni` au journal, sans récompense', () => {
     reglerLaPartie('priere-petites', true);
-    const beni = tousLesHerosDeScenario(idsDeTest).find((h) => hasTalent(h as Combatant, 'beni', banc.getState().catalogue)) as Combatant | undefined;
-    if (!beni) return; // aucun Béni dans les pregens → cas non applicable
-    beni.xp = 0;
+    const beni = combattantDeTest({ id: 'beni', label: 'Ulrike', kind: 'heros', xp: 0, talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] });
     banc.setState({ party: [beni], journal: [] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: beni.id, reward: EMPTY_FLOW }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: beni.id, reward }]);
     expect(banc.getState().party[0].xp).toBe(0);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/est Béni/);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'priantBeni', qui: nomDe(beni) })]);
   });
 });

@@ -19,7 +19,7 @@
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
 import { avecSigne } from '../lib/avecSigne';
-import { entreeDeCompte, entreeDeJalon, ligneDeTexte, type EffetDeBataille, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeCompte, entreeDeJalon, entreeDeRefus, ligneDeTexte, type EffetDeBataille, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
@@ -60,7 +60,7 @@ import {
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { refusDActivite, type EtatDInterlude } from './verdictsDInterlude';
-import { refusEnCombat, refuseSi } from './verrousDeFiche';
+import { refuseSi } from './verrousDeFiche';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -276,12 +276,12 @@ export function nomDArmee(spec: MassBattleSpec, camp: 'allie' | 'ennemi'): strin
 
 /** Pourquoi la bataille de masse ne s'amorce pas : en plein combat tactique ; `null` sinon. Verdict
  *  d'`amorcerLaBataille` et de l'effet `startMassBattle`. PUR. */
-export const refusDAmorcerLaBataille = (s: Pick<Jeu, 'battle'>): string | null => refusEnCombat('mbf.inCombat')(s);
+export const refusDAmorcerLaBataille = (s: Pick<Jeu, 'battle'>): RaisonDuRefus | null => (s.battle ? { motif: 'batailleEnCombat' } : null);
 
 /** Ouvre une bataille de masse et bascule sur sa vue. */
 export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): void {
   const refus = refusDAmorcerLaBataille(get());
-  if (refus) return void get().ecrireAuJournal(ligneDeTexte(refus));
+  if (refus) return void get().ecrireAuJournal(entreeDeRefus(refus));
   const allyMight = clampMight(spec.puissanceAlliee);
   const enemyMight = clampMight(spec.puissanceEnnemie);
   const cat = get().catalogue;

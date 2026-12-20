@@ -20,6 +20,13 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
 import type { Combatant } from '../engine/types';
+import { applyEffects } from './combatEffects';
+import { amorcerLaBataille } from './massBattleFlow';
+import { startGroundPursuit } from './pursuitFlow';
+import { poser as poserLeCombat } from './combatDeTest.testkit';
+import { emptyScene } from './monde/scene';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { premierOffert } from '../data/schemas/catalogue/semences';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -84,5 +91,43 @@ describe('la cascade sans fenêtre trace le refus d’une ligne non tentable en 
     startCascade(banc.getState, banc.setState, { title: 'X', purpose: 'test', steps: [step] });
     banc.getState().jetValider('cascade');
     expect(journalApres(avant)).toEqual([entreeDeRefus(refus)]);
+  });
+});
+
+describe('un Effet ou un flux refusé écrit au journal sa raison typée, jamais une chaîne', () => {
+  const MIRA = combattantDeTest({ id: 'mira', label: 'Mira', kind: 'heros' });
+  const poserLeGroupe = () =>
+    banc.setState({ party: [MIRA], journal: [], battle: null, scene: emptyScene('vide', 6, 6, banc.getState().catalogue), pendingCascade: null });
+
+  it('`learnSpell` sur un héros absent du groupe : `herosInconnu`', () => {
+    poserLeGroupe();
+    const sort = premierOffert(collectionDuCatalogue('spells', banc.getState().catalogue), 'sort de l’apprentissage');
+    applyEffects(banc.getState, banc.setState, [{ type: 'learnSpell', sort: { id: sort }, heroId: 'absent' }]);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'herosInconnu', id: 'absent' })]);
+  });
+
+  it('`castSpell` d’un lanceur absent : `lanceurAbsent`', () => {
+    poserLeGroupe();
+    applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: 'absent', sort: { id: 'sort-absent' }, mode: 'jet' }]);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'lanceurAbsent', id: 'absent' })]);
+  });
+
+  it('`medicalAid` d’un médecin absent de la scène : `medecinAbsent`', () => {
+    poserLeGroupe();
+    applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'absent' } }]);
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'medecinAbsent', id: 'absent' })]);
+  });
+
+  it('bataille de masse amorcée en plein combat tactique : `batailleEnCombat`', () => {
+    poserLeCombat(banc, [MIRA], MIRA.id);
+    banc.setState({ journal: [] });
+    amorcerLaBataille(banc.getState, banc.setState, { puissanceAlliee: 50, puissanceEnnemie: 50 });
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'batailleEnCombat' })]);
+  });
+
+  it('poursuite sans adversaire : `poursuiteSansParticipant`', () => {
+    poserLeGroupe();
+    startGroundPursuit(banc.getState, banc.setState, { foes: [], distance: 3, skill: 'athletisme' });
+    expect(banc.getState().journal).toEqual([entreeDeRefus({ motif: 'poursuiteSansParticipant' })]);
   });
 });
