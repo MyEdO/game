@@ -2221,8 +2221,8 @@ function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect
 }
 
 /** Un Projectile magique hors combat n'a pas de cible à viser. PUR. */
-const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): string | null =>
-  (!s.battle && isMagicMissile(spell) ? t('cs.magicMissileNeedsTarget', { spell: spell.label }) : null);
+const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): RaisonDuRefus | null =>
+  (!s.battle && isMagicMissile(spell) ? { motif: 'projectileSansCible', sort: { id: spell.id } } : null);
 
 /** Les soutiens possibles du meneur `a` : en bataille non terminée, son camp (`campOf`) ; après le report et hors
  *  combat, le groupe engagé (`groupeEnJeu`). LDB 12 l.187-196 ; PUR. */
@@ -3270,7 +3270,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const lancer = lancerDeLEffet(s, e);
       if ('refus' in lancer) return humanizeRefus(lancer.refus, catalogueDu(s));
       if (e.mode === 'forcerLaReussite') return null;
-      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell, false);
+      return refusDit(refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell, false), catalogueDu(s));
     },
     apply: (e, env) => {
       const { get, set } = env;
@@ -3279,7 +3279,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const { spell, target } = lancer;
       const forcer = e.mode === 'forcerLaReussite';
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
-      if (missile) return void refuserGeste(get, set, missile);
+      if (missile) return void refuserGeste(get, set, humanizeRefus(missile, get().catalogue));
       // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
       const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
       if (forcer) {

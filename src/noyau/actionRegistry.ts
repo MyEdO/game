@@ -17,6 +17,7 @@
 import { elanDe, libelleDElan } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
+import { refusDit } from './codex/humanize';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
@@ -189,7 +190,7 @@ function actionLibre(ctx: ActionCtx): ActionGate {
 function prierePourLAction(ctx: ActionCtx): string | null {
   const sort = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
   const { active } = ctx;
-  return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(active);
+  return sort && castInfoIsPrayer(sort) ? null : refusDit(refusPriereImposee(active), catalogueDu(ctx));
 }
 
 /** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —

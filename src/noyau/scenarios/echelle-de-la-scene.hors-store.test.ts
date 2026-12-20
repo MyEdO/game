@@ -100,7 +100,7 @@ describe('#4127 — une scène à 10 m par case', () => {
     poser(E, { x: 5, y: 5 });
     expect(castTargetBlock(banc.getState, H, flechette, E)).toBeNull();
     poser(E, { x: 6, y: 5 });
-    expect(castTargetBlock(banc.getState, H, flechette, E)?.reason).toBe('range');
+    expect(castTargetBlock(banc.getState, H, flechette, E)).toEqual({ reason: 'range', refus: { motif: 'sortHorsDePortee', sort: { id: 'flechette' }, portee: 3 } });
   });
 
   it('témoin à 2 m par case : la même Fléchette porte à 17 cases, la cible à 4 cases est à portée', () => {

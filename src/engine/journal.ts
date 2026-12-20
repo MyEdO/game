@@ -289,7 +289,7 @@ export type RaisonDuRefus =
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement'; id: string }
   | { motif: 'sansApprenti'; sort: { id: string } }
-  | { motif: 'sortDejaConnu' | 'sortInapprenable'; qui: PlayerText; sort: { id: string } }
+  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse'; qui: PlayerText; sort: { id: string } }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   | { motif: 'offreRetiree' }
   | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number }
@@ -301,7 +301,13 @@ export type RaisonDuRefus =
   | { motif: 'sansNiveau'; sorte: { id: string } }
   | { motif: 'accesReserve'; texte: PlayerText }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'membreHorsReserve'; id: string; compagnie: string };
+  | { motif: 'membreHorsReserve'; id: string; compagnie: string }
+  | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
+  | { motif: 'sortHorsDePortee'; sort: { id: string }; portee: number }
+  | { motif: 'incantationBloquee' | 'priereBloquee'; qui: PlayerText; par: PlayerText }
+  | { motif: 'talentDePriereManquant'; qui: PlayerText; talent: 'beni' | 'invocation' }
+  | { motif: 'talentRetireParLePeche'; qui: PlayerText; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
+  | { motif: 'priereImposee'; qui: PlayerText; source: PlayerText };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 
