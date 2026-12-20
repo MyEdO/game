@@ -17,6 +17,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
 import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
+import { ROLES_DANS_LA_POURSUITE } from '../../../engine/pursuit';
 import { avecApparenceDObjetDonne, favorLevelSchema, jourDuCalendrierSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
@@ -573,7 +574,7 @@ export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
 /** LDB 15 l.88-108 */
 export const startPursuitSchema = nommerChamps(z.strictObject({
   type: z.literal('startPursuit'),
-  partyRole: z.enum(['fleeing', 'pursuing']).optional(),
+  partyRole: z.enum(ROLES_DANS_LA_POURSUITE).optional(),
   distance: z.number(),
   escapeAt: z.number().optional(),
   skill: refOuSpec('skill'),

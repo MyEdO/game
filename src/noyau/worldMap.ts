@@ -199,9 +199,6 @@ export function refusDAcces(acces: Pick<Offre, 'when' | 'refus'>, ctx: Condition
     : null;
 }
 
-/** Le lieu de `ref` désigné au journal : son id, et son nom sur la carte de `s` (son id hors de la carte). */
-export const designeLeLieu = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): Designe => ({ id: ref.lieu, nom: (s.worldMap && placeById(s.worldMap, ref.lieu)?.label) ?? ref.lieu });
-
 /** La route `route` dessert-elle le mode `mode` : un de ses modes, ou la selle là où elle offre la marche. Source
  *  unique du verdict d'un trajet (`refusDuTrajet`) et de la save du tour. EDOC 07 l.140 ; PUR. */
 export const modeDesservi = (route: Pick<MapRoute, 'modes'>, mode: TravelMode): boolean =>
@@ -372,6 +369,9 @@ export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
 export function nomDuLieu(map: WorldMap | null | undefined, id: IdDeLieu) {
   return libelleOuAbsence(map ? placeById(map, id) : undefined, 'lieu', id);
 }
+
+/** Le lieu `id` de la carte `map` désigné au journal, nommé par `nomDuLieu`. */
+export const designeLeLieu = (map: WorldMap | null | undefined, id: IdDeLieu): Designe => ({ id, nom: nomDuLieu(map, id) });
 
 /** Le nom de la route `route` de la carte `map` : « Départ – Arrivée », chaque bout nommé par `nomDuLieu`. */
 export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRouteTrace, 'a' | 'b'>) {

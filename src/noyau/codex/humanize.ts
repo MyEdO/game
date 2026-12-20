@@ -1136,6 +1136,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'manann': return t('sansObjet.manannDejaApplique', { name });
     case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
     case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });
+    case 'navireHostile': return t('sv.hostilePasse', { label: name });
   }
   return assertNever(r);
 }

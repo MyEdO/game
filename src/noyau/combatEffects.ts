@@ -3532,7 +3532,7 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
   if (!tour || !neufs.length) return;
   get().ecrireAuJournal(neufs.map((c) => ({ sorte: 'tour' as const, fait: {
     genre: 'contrat-offert' as const, numero: tour.numero, contrat: { id: c.offre.id, nom: libelleDAction(c.offre) },
-    etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s, { lieu: c.lieu }),
+    etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s.worldMap, c.lieu),
   } })));
 }
 
