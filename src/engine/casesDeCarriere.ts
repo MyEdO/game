@@ -7,7 +7,7 @@ import type { CasesDuNiveau, Combatant } from './types';
 import { modeleDe } from './modeleDeProgression';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { armesChoisissables, bandeDe, type BrancheDeDotation } from '../data/schemas/catalogue/objets';
+import { armesChoisissables, bandesDe, type BrancheDeDotation } from '../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import type { DotationDePossession, ObjetDeCatalogue, TrappingRef } from '../data/schemas/grammaire/reference';
 
@@ -38,13 +38,13 @@ export function cocherUnAchat(hero: Combatant): void {
 }
 
 /** La dotation `ref` couvre-t-elle l'objet ou la possession d'id de catalogue `id` : son id, l'armure d'une pièce qui
- *  remplace la sienne (`bandeDe`, #4208), une branche d'un « 1 parmi » ou d'un lot, ou une arme choisissable du joker
+ *  peut l'absorber (`bandesDe`, #4208), une branche d'un « 1 parmi » ou d'un lot, ou une arme choisissable du joker
  *  (`armesChoisissables`, son Groupe s'il en nomme un) ? */
 export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   if ('pick' in ref) return ref.of.some((b) => couvre(b, id, cat));
   if ('lot' in ref) return ref.lot.some((b) => couvre(b, id, cat));
   if ('wildcard' in ref) return armesChoisissables(cat).some((a) => a.id === id && (ref.groupe === undefined || a.groupe === ref.groupe.id));
-  return 'id' in ref && (ref.id === id || bandeDe(ref.id, cat)?.id === id);
+  return 'id' in ref && (ref.id === id || bandesDe(ref.id, cat).some((b) => b.id === id));
 }
 
 /** Les dotations du niveau SUIVANT de la carrière courante de `hero`. */

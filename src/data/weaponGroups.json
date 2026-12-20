@@ -511,7 +511,8 @@
       "brassards": {
         "id": "brassards-cloutes"
       }
-    }
+    },
+    "sousToute": true
   },
   {
     "id": "cuir-bouilli",

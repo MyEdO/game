@@ -105,7 +105,7 @@ export interface Disease {
   minutesLeft: number;
   /** Durée active EN MINUTES (mémorisée pendant l'incubation pour la basculer une fois l'incubation finie). */
   durationMinutes: number;
-  /** Difficulté du Test « persistant » de fin de durée (dérivée des symptômes). */
+  /** Difficulté du Test de fin de Durée (`difficulteDePersistance`). */
   persistDifficulty?: Difficulty;
   /** Gangrène (l.135+) : échecs cumulés du Test journalier — au-delà du BE, la Localisation est perdue. */
   gangreneFails?: number;
@@ -168,9 +168,10 @@ export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDu
   return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
 }
 
-/** La difficulté du Test de fin de Durée que portent les symptômes `symptoms` (capacité `endTest`). LDB 20 l.200 */
-const difficulteDePersistance = (symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
-  symptoms.find((s) => symptomHasCapability(s.symptomId, 'endTest', cat))?.difficulty;
+/** La difficulté du Test de fin de Durée de la maladie `id` : celle que portent ses symptômes `symptoms` (capacité
+ *  `endTest`), sinon celle qu'elle déclare (`endTestDifficulty`). LDB 20 l.200 ; MDG 14 l.220 */
+const difficulteDePersistance = (id: string, symptoms: readonly DiseaseSymptom[], cat: Catalogue): Difficulty | undefined =>
+  symptoms.find((s) => symptomHasCapability(s.symptomId, 'endTest', cat))?.difficulty ?? entreeDe('maladies', id, cat)?.endTestDifficulty;
 
 /** LDB 20 l.10-14, l.27 */
 export function contractDisease(
@@ -188,7 +189,7 @@ export function contractDisease(
 }
 
 function maladieAuxTempsConnus(def: EntreeDuDataset<'maladies'>, incub: number, dur: number, cat: Catalogue): Disease {
-  const persist = difficulteDePersistance(def.symptoms, cat);
+  const persist = difficulteDePersistance(def.id, def.symptoms, cat);
   return {
     id: def.id,
     symptoms: def.symptoms.map((s) => ({ ...s })),
@@ -535,15 +536,20 @@ export function applyDiseaseGangrene(c: Combatant, diseaseName: string, success:
   return [entreeDeMaladie(c, dz.id, { issue: 'gangrene', valeur: 1, echecs, ...(perdue ? { perdue: true } : {}) })];
 }
 
+/** L'immunité de `p` à la maladie `id`, quand elle en pose une (`immuneAfterCure`). Mute `p`. LDB 20 l.127-129 ;
+ *  MDG 14 l.220 */
+export function immuniser(p: PorteurDeMaladies, id: string, cat: Catalogue): void {
+  if (entreeDe('maladies', id, cat)?.immuneAfterCure) p.diseaseImmunities = [...(p.diseaseImmunities ?? []), id];
+}
+
 /** La guérison de `dz` par `p`, l'immunité qu'elle pose comprise ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129 */
 export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, source?: SourceDuFait): EntreeDuJournal {
-  if (entreeDe('maladies', dz.id, cat)?.immuneAfterCure) {
-    p.diseaseImmunities = [...(p.diseaseImmunities ?? []), dz.id];
-  }
+  immuniser(p, dz.id, cat);
   return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
 }
 
-/** LDB 20 l.200 ; paliers du cœur, CRB 024 l.97-108 */
+/** Échec au Test de fin que déclare la maladie : une Durée de plus, chaque Durée déjà écoulée devant le sien. MDG 14 l.220.
+ *  Échec au Test de Persistant : LDB 20 l.200, paliers du cœur, CRB 024 l.97-108 */
 export function applyDiseasePersist(
   c: Combatant, diseaseName: string, success: boolean, sl: number, rng: RNG, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
@@ -555,7 +561,10 @@ export function applyDiseasePersist(
   const cure = () => { remove(); log.push(guerison(c, dz, cat)); };
   const seuils = getTestPolicy(cat).paliers;
   if (success) cure();
-  else if (sl <= -seuils.stupefiant) {
+  else if (entreeDe('maladies', dz.id, cat)?.endTestDifficulty) {
+    dz.minutesLeft += dz.durationMinutes;
+    if (dz.minutesLeft <= 0) dz.endTestPending = true;
+  } else if (sl <= -seuils.stupefiant) {
     remove();
     log.push(entreeDeMaladie(c, dz.id, { issue: 'aggravee', valeur: 1, vers: 'infection-du-sang' }));
     log.push(...contractDiseaseOnce(c, 'infection-du-sang', rng, undefined, cat));
@@ -675,7 +684,7 @@ export function avancerLesMaladies(
         dz.symptoms = phase.symptoms.map((symptomId) => ({ symptomId }));
         dz.durationMinutes = rollDiseaseTime(phase.duree, rng, cat);
         dz.minutesLeft += dz.durationMinutes;
-        dz.persistDifficulty = difficulteDePersistance(dz.symptoms, cat);
+        dz.persistDifficulty = difficulteDePersistance(dz.id, dz.symptoms, cat);
         survivors.push(dz);
         continue;
       }
@@ -782,24 +791,31 @@ export function tickDisease(
       }
     },
     finDeDuree(dz) {
-      // LDB 20 l.200
+      if (dz.endTestPending) return true;
       if (dz.persistDifficulty) {
-        const mods = diseaseTestModLines(c, dz.id, cat);
-        dz.endTestPending = true;
-        defer({
-          kind: 'maladie-persistance',
-          label: t('dz.endStep', { disease: diseaseLabel(dz.id, cat) }),
-          test: TEST_RESISTANCE,
-          difficulty: dz.persistDifficulty,
-          ...(mods.length ? { mods } : {}),
-          meta: { diseaseName: dz.id, symptomId: 'persistant' },
-        });
+        differerLeTestDeFin(c, dz, defer, cat);
         return true;
       }
       snapshotInfectionResidual(c, dz, cat); // MSRC 16 l.138
       return false;
     },
   }, cat);
+}
+
+/** Le Test de fin de Durée de `dz`, que `c` doit : celui que déclare la maladie (MDG 14 l.220), sinon celui de son
+ *  symptôme Persistant (LDB 20 l.200). `dz` l'attend jusqu'à son issue (`applyDiseasePersist`). */
+export function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDeferTest, cat: Catalogue): void {
+  const mods = diseaseTestModLines(c, dz.id, cat);
+  const declare = entreeDe('maladies', dz.id, cat)?.endTestDifficulty !== undefined;
+  dz.endTestPending = true;
+  defer({
+    kind: declare ? 'maladie-fin-de-duree' : 'maladie-persistance',
+    label: t('dz.endStep', { disease: diseaseLabel(dz.id, cat) }),
+    test: TEST_RESISTANCE,
+    difficulty: garanti(dz.persistDifficulty, dz.id, 'difficulté du Test de fin de Durée'),
+    ...(mods.length ? { mods } : {}),
+    meta: declare ? { diseaseName: dz.id } : { diseaseName: dz.id, symptomId: 'persistant' },
+  });
 }
 
 /** CRB 039 l.173-175. La plaie porte sa propre Infection. Celle d'une maladie cesse
