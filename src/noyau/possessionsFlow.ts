@@ -19,6 +19,7 @@ import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
 import { entreeDeDonnee, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, rencontreEngagee } from './monde/combatants';
@@ -113,7 +114,7 @@ function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
 const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePossession, { kind: K }>> } = {
   laisser: {
     condition: (p, s) =>
-      p.location.kind !== 'avec-son-proprietaire' ? t('pos.pasAvecLeGroupe') : positionDuGroupe(s) === null ? t('pos.aucunLieu') : null,
+      p.location.kind !== 'avec-son-proprietaire' ? t('pos.pasAvecLeGroupe') : positionDuGroupe(s) === null ? humanizeRefus({ motif: 'horsDesLieux' }) : null,
   },
   reprendre: {
     condition: (p) => {

@@ -8,12 +8,12 @@ import { poserCapDuGroupe } from './monde/combatants';
 import { etatInitialDuJeu, type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
-import { entreeDeNarration } from '../engine/journal';
+import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { pushReveal } from './combatEffects';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
@@ -45,8 +45,8 @@ function compteursDeRencontreBornesALaScene(s: Pick<Jeu, 'party' | 'fichesDesPnj
 
 /** Pourquoi le groupe ne quitte pas la scène pour `sceneId` : elle n'est pas au registre ; `null` sinon. Verdict de
  *  `quitterLaScene` et de l'effet `transition`. PUR. */
-export const refusDeQuitterLaScene = (sceneId: string): string | null =>
-  (sceneDuRegistre(sceneId) ? null : t('store.sceneMissing', { scene: sceneId }));
+export const refusDeQuitterLaScene = (sceneId: string): RaisonDuRefus | null =>
+  (sceneDuRegistre(sceneId) ? null : { motif: 'sceneInconnue', id: sceneId });
 
 /** Le départ d'une carte est-il déjà posé dans la partie `s` : une compagnie pilotée (`Compagnie.pilotage`) s'y tient,
  *  ce que seules la pose des compagnies de départ (`poserLesCompagniesDeDepart`) et les levées du tour qui la suit
@@ -153,7 +153,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
      *  `pos` force la case d'arrivée (utilisé par `transitionBack`). */
     quitterLaScene: (sceneId, entry, pos) => {
       const refus = refusDeQuitterLaScene(sceneId);
-      if (refus) return void refuserGeste(get, set, refus);
+      if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
       const target = garanti(sceneDuRegistre(sceneId), sceneId, 'scène d’arrivée');
       const heroStart = target.entities.find((e) => e.kind === 'heroStart');
       const start = pos || (entry && target.entryPoints?.[entry]) || startOf(target) || findFreeTile(target);

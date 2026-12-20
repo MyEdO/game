@@ -407,7 +407,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
   it('ouvrirLaCarte refuse et ne propose pas la carte quand le groupe ne se tient à aucun lieu ni en route (MyEdO/game#5474)', () => {
     setup(map());
     banc.setState(avecLaPosition(banc.getState(), null));
-    expect(refusDOuvrirLaCarte(banc.getState())).toBe(t('carte.refus.horsDesLieux'));
+    expect(refusDOuvrirLaCarte(banc.getState())).toEqual({ motif: 'niLieuNiRoute' });
     banc.getState().ouvrirLaCarte();
     expect(banc.getState().worldMapOpen).toBe(false);
   });

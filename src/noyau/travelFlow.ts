@@ -84,7 +84,7 @@ import { peutTenter, supportSplit, type TestDesigne } from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import type { Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant } from './bourseFlow';
-import { refusEnCombat, refuseSi } from './verrousDeFiche';
+import { refuseSi } from './verrousDeFiche';
 import { rollDice } from '../engine/dice';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
@@ -143,6 +143,7 @@ import {
   entreeDeSansObjet,
   ligneDeTexte,
   type EntreeDuJournal,
+  type RaisonDuRefus,
   campDuJet,
 } from '../engine/journal';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
@@ -1481,9 +1482,9 @@ export function prendreUnJourDeRetard(get: Get, set: Set): EntreeDuJournal[] {
 
 /** Pourquoi la carte du monde ne s'ouvre pas : en combat, sans carte, ou le groupe ni à un lieu ni en route ; `null`
  *  sinon. Verdict de `ouvrirLaCarte`, de l'effet `openWorldMap` et du geste d'exploration (`gestesSansScene`). PUR. */
-export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travelPlan' | 'compagnies' | 'compagnieDuGroupe'>): string | null {
-  return refusEnCombat('carte.refus.enCombat')(s)
-    ?? (!s.worldMap ? t('carte.refus.sansCarte') : positionDuGroupe(s) || s.travelPlan ? null : t('carte.refus.horsDesLieux'));
+export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travelPlan' | 'compagnies' | 'compagnieDuGroupe'>): RaisonDuRefus | null {
+  if (s.battle) return { motif: 'enCombat', effet: 'openWorldMap' };
+  return !s.worldMap ? { motif: 'sansCarte' } : positionDuGroupe(s) || s.travelPlan ? null : { motif: 'niLieuNiRoute' };
 }
 
 export function creerActionsDuVoyage(get: Get, set: Set) {
