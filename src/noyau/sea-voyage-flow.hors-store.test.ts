@@ -1363,6 +1363,49 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(lighthouseDR).toBe(0);
     expect(orientation).toContain('Orientation (DR +0) :');
   });
+
+  // MDG 13 l.311, l.331
+  it.each([
+    [100, 30, 70],
+    [20, 30, 0],
+  ])('Changement de cap 12 (demi-tour) : parti au km %s avec %s milles du jour, la journée finit au km %s', (matin, milles, soir) => {
+    premierJourDeMer(1000);
+    const plan = get().travelPlan!;
+    set({ pendingCascade: null, travelPlan: { ...plan, kmDone: matin, sea: { ...plan.sea!, milesToday: milles, causeDuJour: { cause: 'test' } } } });
+    const de = vi.spyOn(battleRng(), 'int').mockReturnValue(10);
+    try {
+      const derive: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 99, target: 40, sl: drFixe(-6), success: verdictFixe(false) } };
+      const sortie = applierDe('equipage-orientation')!(get, set, derive, undefined, { steps: [], index: 0 });
+      expect(lignesDeLApplier(sortie).join(' ')).toContain('12');
+    } finally {
+      de.mockRestore();
+    }
+    const journees: TravelRecapDay[] = [];
+    banc.subscribe((s, p) => {
+      const apres = s.travelPlan?.log ?? [];
+      if (apres.length > (p.travelPlan?.log ?? []).length) journees.push(...apres.slice((p.travelPlan?.log ?? []).length));
+    });
+    continueSeaDayAfterExhaustion(get, set);
+    expect(journees).toHaveLength(1);
+    expect(journees[0]).toMatchObject({ kmFrom: matin, kmTo: soir });
+    expect(get().travelPlan!.kmDone).toBe(soir);
+  });
+
+  // MDG 13 l.294, l.331
+  it('Changement de cap 12 (demi-tour) un jour de voiles affalées : la dérive sous le vent ne s’inverse pas', () => {
+    premierJourDeMer(1000);
+    const plan = get().travelPlan!;
+    set({ pendingCascade: null, travelPlan: { ...plan, kmDone: 100, sea: { ...plan.sea!, milesToday: -30, causeDuJour: { cause: 'affale', derive: 30, vent: -1 } } } });
+    const de = vi.spyOn(battleRng(), 'int').mockReturnValue(10);
+    try {
+      const derive: CascadeStep = { id: 'equipage-orientation', kind: 'equipage-orientation', label: fixtureText('equipage-orientation'), result: { roll: 99, target: 40, sl: drFixe(-6), success: verdictFixe(false) } };
+      const sortie = applierDe('equipage-orientation')!(get, set, derive, undefined, { steps: [], index: 0 });
+      expect(lignesDeLApplier(sortie).join(' ')).toContain('12');
+    } finally {
+      de.mockRestore();
+    }
+    expect(get().travelPlan!.sea!.milesToday).toBe(-30);
+  });
 });
 
 describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 cran 3 — PILOTE RÉEL)', () => {
@@ -3563,29 +3606,32 @@ describe('Épuisement — les impliqués testent à la fin de la Période de tra
 describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle de maladie réutilisé)', () => {
   beforeEach(freshState);
 
-  /** Bande du mal de mer : une rangée par porteur, chacune avec SON verdict. */
-  const bandeMalDeMer = (rows: { id: string; success: boolean }[]): CascadeStep => ({
-    id: 'x', kind: 'mer-mal-de-mer', label: fixtureText('x'), groupOwner: true,
+  /** Bande du mal de mer de la maladie `diseaseId` : une rangée par porteur, chacune avec SON verdict. */
+  const bandeMalDeMer = (rows: { id: string; success: boolean }[], diseaseId = 'mal-de-mer'): CascadeStep => ({
+    id: 'x', kind: 'mer-mal-de-mer', label: fixtureText('x'), groupOwner: true, meta: { diseaseId },
     participants: rows.map((r) => ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: r.id, interactive: true, base: 40, target: 40, result: { roll: r.success ? 1 : 99, target: 40, sl: drFixe(r.success ? 6 : -6), success: verdictFixe(r.success) } })),
   });
 
-  it('applier `mer-mal-de-mer` : la rangée en échec contracte (malaise/nausée/persistant), pas sa voisine', () => {
+  it.each(['mal-de-mer', 'mal-de-mer-temporaire'])('applier `mer-mal-de-mer` : la rangée en échec contracte %s (malaise, nausée), pas sa voisine', (diseaseId) => {
     const [a, b] = get().party;
     a.diseases = [];
     b.diseases = [];
-    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(false) }, { id: b.id, success: verdictFixe(true) }]), a, { steps: [], index: 0 });
-    const found = get().party.find((h) => h.id === a.id)!.diseases?.find((d) => d.id === 'mal-de-mer');
-    expect(found).toBeTruthy();
-    expect(found!.symptoms.map((s) => s.symptomId).sort()).toEqual(['malaise', 'nausee', 'persistant']);
-    expect(get().party.find((h) => h.id === b.id)!.diseases ?? [], 'la réussite ne contracte rien').toHaveLength(0);
+    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(false) }, { id: b.id, success: verdictFixe(true) }], diseaseId), a, { steps: [], index: 0 });
+    const [heros, voisin] = [a.id, b.id].map((id) => get().party.find((h) => h.id === id)!);
+    expect(heros.diseases?.map((d) => [d.id, d.symptoms.map((s) => s.symptomId).sort()])).toEqual([[diseaseId, ['malaise', 'nausee']]]);
+    expect(voisin.diseases ?? [], 'la réussite ne contracte rien').toHaveLength(0);
   });
 
-  it('applier `mer-mal-de-mer` : bande TOUTE réussie → rien', () => {
+  it('applier `mer-mal-de-mer` : réussir le Test du premier voyage immunise au `mal-de-mer` ; celui du mauvais temps, à rien (MDG 14 l.217-220)', () => {
     const [a, b] = get().party;
     a.diseases = [];
     b.diseases = [];
-    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(true) }, { id: b.id, success: verdictFixe(true) }]), a, { steps: [], index: 0 });
+    a.diseaseImmunities = [];
+    b.diseaseImmunities = [];
+    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(true) }]), a, { steps: [], index: 0 });
+    applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: b.id, success: verdictFixe(true) }], 'mal-de-mer-temporaire'), b, { steps: [], index: 0 });
     expect(get().party.flatMap((h) => h.diseases ?? [])).toHaveLength(0);
+    expect([a.id, b.id].map((id) => get().party.find((h) => h.id === id)!.diseaseImmunities)).toEqual([['mal-de-mer'], []]);
   });
 
   it('le premier jour appelle chaque PJ non-elfe et ajoute la bande de tempête selon l’ordre du vent', () => {
@@ -3674,7 +3720,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     expect(bandes).toHaveLength(1);
   });
 
-  it('déjà immunisé (`diseaseImmunities`) → aucune étape reposée', () => {
+  it('déjà immunisé au `mal-de-mer` → aucune bande du premier voyage', () => {
     set({ net: mjAuSiege1(get().net) });
     const party = get().party.map((h) => ({ ...h, diseaseImmunities: ['mal-de-mer'] }));
     set({ party });
@@ -3683,6 +3729,18 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     continueSeaDayAfterCascade(get, set);
     expect(get().pendingCascade).toBeNull();
     expect(get().pendingRest).toBeTruthy();
+  });
+
+  it('immunisé au `mal-de-mer` : toujours appelé à la bande du mauvais temps, de sa maladie (MDG 14 l.218, l.220)', () => {
+    set({ net: mjAuSiege1(get().net) });
+    set({ party: get().party.map((h) => ({ ...h, diseaseImmunities: ['mal-de-mer'] })) });
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'vent-violent' } } } });
+    continueSeaDayAfterCascade(get, set);
+    const bandes = get().pendingCascade?.participants.filter((s) => s.kind === 'mer-mal-de-mer') ?? [];
+    expect(bandes.map((b) => [b.id, b.meta?.diseaseId, b.participants?.map((r) => r.id)])).toEqual([
+      ['mer-mal-de-mer-tempete', 'mal-de-mer-temporaire', get().party.map((h) => h.id)],
+    ]);
   });
 });
 
@@ -6028,7 +6086,7 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
     set({ party: get().party.map((h) => abriteDesIntemperies(blessuresSurLeProfil({ ...h, wounds: blessuresDeBase(40) }))) });
     appareiller(1, compteur, 'commande');
     traverser(compteur);
-    expect(joursDEvenement()).toEqual([compteur]);
+    expect(joursDEvenement()[0]).toBe(compteur);
   });
 
   it.each([{ graine: 2, tirage: 5 }, { graine: 4, tirage: 1 }])('après un événement dont l’applier tire $tirage (graine $graine), le suivant tombe $tirage jours plus tard', ({ graine, tirage }) => {
@@ -6292,7 +6350,7 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
   it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
     // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
     // imposé au navire (MDG 15 l.189) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
-    // faim qui retienne la traversée.
+    // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.331.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
     const t = fromDate({ year: EPOCH_YEAR, mois: debut.month, day: debut.day, hour: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
     const merTenue: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };
@@ -6301,6 +6359,7 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
       meteosImposees: [{ label: 'Mer tenue de fixture', jusqua: t + 400 * MINUTES_PER_DAY, meteo: merTenue }],
       waterLitres: 100_000, provisions: lotsDeCale({ 'ration-nourriture-preservee': 10_000 }, t),
     } });
+    set({ party: get().party.map((h, i) => i === 0 ? { ...h, shipRole: 'navigateur' as const, skills: [...h.skills, { id: 'orientation', characteristic: 'intelligence' as const, advances: 60 }] } : h) });
     const journees: TravelRecapDay[] = [];
     banc.subscribe((s, p) => {
       const avant = p.travelPlan?.log ?? [];

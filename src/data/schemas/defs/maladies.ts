@@ -3,7 +3,8 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
-import { idDe, ref } from '../grammaire/ref';
+import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
+import { entreeDe } from '../catalogue/catalogue';
 import { difficultySchema, symptomSeveritySchema } from '../grammaire/valeurs';
 import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
 
@@ -20,6 +21,21 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
   severity: { label: 'gravité' },
   difficulty: { label: 'difficulté' },
   spec: { label: 'spécialisation' },
+});
+
+type TestsDeFin = { id: string; endTestDifficulty?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };
+
+/** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`) ou un symptôme à capacité `endTest`
+ *  (Persistant). LDB 20 l.200 ; MDG 14 l.220 */
+const unSeulTestDeFin = raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('symptome');
+  return (v, ctx) => {
+    const { id, endTestDifficulty, symptoms, suite } = v as TestsDeFin;
+    if (endTestDifficulty === undefined) return;
+    const ids = [...symptoms.map((s) => s.symptomId), ...(suite ?? []).flatMap((p) => p.symptoms)];
+    const persistant = ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.endTest);
+    if (persistant) ctx.addIssue({ code: 'custom', path: ['endTestDifficulty'], message: `${file} › ${id} : le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.` });
+  };
 });
 
 const champs = {
@@ -48,6 +64,8 @@ const champs = {
   neToucheQue: hasConditionSchema.optional(),
   /** Lustria 79 l.17-19. */
   suite: z.array(phaseDeMaladieSchema).min(1).optional(),
+  /** MDG 14 l.220. */
+  endTestDifficulty: difficultySchema.optional(),
 };
 
 const doc = document(
@@ -70,6 +88,7 @@ const doc = document(
     reExposition: { label: 'Ré-exposition', hint: 'Ré-exposé à la cause de contraction alors qu’il la porte déjà : la durée se prolonge (EDOC 08 l.122)' },
     neToucheQue: { label: 'Ne touche que', hint: 'Seul le porteur exposé qui répond à cette Condition contracte la maladie' },
     suite: { label: 'Phases suivantes', hint: 'Au terme de la Durée, les symptômes cèdent la place à ceux de la phase suivante, pour sa propre durée, dans l’ordre' },
+    endTestDifficulty: { label: 'Test de fin de Durée', hint: 'Difficulté du Test de Résistance qui clôt chaque Durée : réussi, la maladie guérit ; raté, elle dure une Durée de plus' },
   },
   {
     codex: { keys: ['maladies'] },
@@ -81,7 +100,7 @@ const doc = document(
       ({ testDeContraction }: { testDeContraction?: SujetDuJet }) =>
         !testDeContraction || testDeContraction.skill != null || testDeContraction.characteristic != null,
       { path: ['testDeContraction'], message: 'Nommer la Compétence ou la Caractéristique du Test de Contraction.' },
-    ),
+    ).check(unSeulTestDeFin),
   },
 );
 
