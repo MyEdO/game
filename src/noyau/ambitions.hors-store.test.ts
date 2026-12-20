@@ -25,6 +25,7 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { initialNet, type Objective } from './etat';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { entreeDePiste } from '../engine/journal';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { WorldMap } from './worldMap';
 
@@ -192,14 +193,15 @@ describe('une Ambition de groupe va au porteur du Flow (MyEdO/game#7020)', () =>
     expect(posees(banc)).toEqual([[b, 'carte'], ['partie', 'monuments'], ['m1', 'second'], ['m1', 'premier']]);
   });
 
-  it('la ligne de pose désigne la compagnie porteuse', () => {
+  it('la piste de pose désigne la compagnie porteuse', () => {
     const banc = ouvrir();
-    bande(banc);
+    const b = bande(banc);
     const entrees = capterLesEntrees(banc);
     poserAuFlowDe(banc, 'huatl', 'm1');
     poserAuFlowDe(banc, 'tlaxtlan', 'a1');
-    expect(entrees.flatMap((e) => (e.sorte === 'ligne' ? [e.texte] : []))).toEqual([
-      t('eff.objectifPoseAuPorteur', { porteur: 'Bande', text: 'Tenir la carte.' }), t('eff.objectifPose', { text: 'Abattre les monuments.' }),
+    expect(entrees.filter((e) => e.sorte === 'piste')).toEqual([
+      entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'carte', nom: 'Tenir la carte.' }, porteur: { id: b, nom: 'Bande' } }),
+      entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'monuments', nom: 'Abattre les monuments.' } }),
     ]);
   });
 });

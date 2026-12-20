@@ -134,6 +134,7 @@ import {
   inversionOfferte,
   tableQuiRemplace,
   libelleDuModificateur,
+  entreeDuModificateur,
   tablesDIntermedeDe,
   type AxeDuBrouillon,
   type CibleDeDressage,
@@ -533,8 +534,6 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   const st = itl?.perHero[hero.id];
   if (!itl || !st) return [];
   const ev = evenementDuJet(evenement.tableId, evenement.roll, get().catalogue);
-  const lines: string[] = [msg('if.eventLine', { name: nomDe(hero), label: ev.label })];
-  if (st.elfDuty) lines.push(msg('if.elfDuty', { name: nomDe(hero) }));
   itl.perHero[hero.id] = { ...st, evenement };
   set({ interlude: { ...itl, ...(inverse ? { inversion: hero.id } : {}) }, party: [...get().party] });
   const ref = entrepriseDuHeros(get(), hero.id);
@@ -542,7 +541,11 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   const rangee = jouerLaRangee(get, set, ev, [hero], 'chaqueHeros');
   for (const x of suites) pushStep(set, etapeDeLaSuite(hero, x.rangee), INTERLUDE_PURPOSE);
   pousserLeHerosSuivant(get, set, hero);
-  return [...lines.map((x) => ligneDeTexte(x)), ...rangee];
+  return [
+    entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom: nomDe(hero) }),
+    ...(st.elfDuty ? [ligneDeTexte(msg('if.elfDuty', { name: nomDe(hero) }))] : []),
+    ...rangee,
+  ];
 }
 
 /** Le choix du héros `hero` dont le jet d'intermède `evenement` est tombé, quand l'inverser lui est offert (`inverse`) :
@@ -939,7 +942,7 @@ interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHe
  *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
 function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: Status, sourceId?: IdDeSource): ResolverResult {
   const { brass, effets } = gainDesRevenus(get(), h, pct, battleRng(), statut, sourceId);
-  const lines: EntreeDuJournal[] = effets.flatMap((m) => (m.pct === undefined ? [] : [ligneDeTexte(msg('if.eventRevenue', { event: libelleDuModificateur(m), pct: avecSigne(m.pct) }))]));
+  const lines: EntreeDuJournal[] = effets.filter((m): m is typeof m & { pct: number } => m.pct !== undefined).map((m) => entreeDuModificateur(m, 'revenus', get().catalogue));
   lines.push({ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) });
   return { lines, patch: { revenueBrass: st.revenueBrass + brass } };
 }
@@ -1204,17 +1207,9 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       return { lines: [], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
-      // Semer la dissension, 2ᵉ Activité (Charme) : consomme `dissensionReady` dans TOUS les cas.
-      // « Pendant votre prochaine aventure, vous pouvez tenter un Test de Charme pour rassembler une
-      // foule contre la même cible » (l.244) — capacité NARRATIVE (aucune Difficulté chiffrée, « fixée
-      // par le MJ selon la constitution de la foule ») : AUCUNE Scène de mobilisation de foule n'existe
-      // dans le moteur pour porter cet appel à une future Scène — mesuré, non fabriqué (#508).
+      // LDB 23 l.242-248
       const revenus = revenusDeLActivite(get, set, pa, h, st, pa.success);
-      if (!pa.success) return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
-      return {
-        lines: [ligneDeTexte(msg('if.dissensionRiotNote', { name: nomDe(h) })), ...revenus.lines],
-        patch: { ...revenus.patch, dissensionReady: false },
-      };
+      return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
     }
     case 'contremaitre': {
       // Remaniement du contremaître (AA 12 l.51-61) : Test de Ragot pour localiser l'ancien associé —
@@ -1519,7 +1514,7 @@ function constituerLeDepot(get: Get, set: Set, h: Combatant, kind: GenreDeDepot,
   const heroId = h.id;
   const { debite: amount, depose: deposited } = devisDeDepot(get(), heroId, kind, amountBrass);
   const lines: EntreeDuJournal[] = [];
-  for (const m of depotsDeLaPeriode(get(), heroId).effets) lines.push(ligneDeTexte(msg('if.eventBankPct', { pct: m.pct, event: libelleDuModificateur(m) })));
+  for (const m of depotsDeLaPeriode(get(), heroId).effets) lines.push(entreeDuModificateur(m, 'depots', get().catalogue));
   const debits = soloPayer(heroId, fromBrass(amount));
   payWithAllocation(get, set, { debits, motif: 'depot' });
   const uid = get().forgerUnId('it');

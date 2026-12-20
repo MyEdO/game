@@ -15,7 +15,7 @@ import type { FenetreAValider } from './modalArbiter';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { t } from '../i18n';
 
-const RECAP = { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] };
+const RECAP = { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] };
 /** La fin de séance qu'ouvre le récap de chapitre avec lui (`armChapterRecap`). */
 const SEANCE = { heros: {}, groupe: {} };
 

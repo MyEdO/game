@@ -81,6 +81,15 @@ type DetailDeDonnee =
   | { nature: 'sourceInventee'; source: PlayerText }
   /** Le modificateur `mod` posé aux Tests de gain par les Sources d'une Entreprise. ADE3 09 l.67 */
   | { nature: 'modDeGain'; mod: number }
+  /** La rangée d'Événement tirée pour le héros `nom`. LDB 22 l.5 */
+  | { nature: 'evenementDuHeros'; nom: PlayerText }
+  /** Le facteur environnemental du Round d'une bataille de masse. ADE II 08 l.309 */
+  | { nature: 'aleaDeBataille' }
+  /** Un modificateur de la période de `pct` pour cent `sur` les revenus ou l'argent placé, `rangee` la rangée d'intermède
+   *  qui l'a posé quand on la connaît. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
+  | { nature: 'modDeLaPeriode'; sur: 'revenus' | 'depots'; pct: number; rangee?: CodexTarget }
+  /** Le dé de rencontre du jour, `survenue` quand il tombe sur la face de la route. LDB 51 l.208 */
+  | { nature: 'rencontreDuJour'; survenue: boolean }
   /** La météo du jour en mer (`cible` : seaWeather), le vent `ventDe`, le `cap`. MDG 13 l.164 */
   | { nature: 'meteoEnMer'; meteo: SeaWeather; ventDe: WindDirection; cap: WindDirection }
   /** Le vent du jour sur le fleuve (`cible` : riverNavigation), sa `force` (id de `windForces`) et sa `direction`. MSRC 07 l.21-33 */
@@ -318,7 +327,7 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
  *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). `jalon` : la
  *  phase qu'un flux ouvre, titre ou clôt (`JalonDeFlux`). `etapeDuSort` : une étape du déroulé d'un Sort
- *  (`EtapeDuSort`). */
+ *  (`EtapeDuSort`). `piste` : une piste que le groupe suit (`Piste`). */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -378,7 +387,21 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'jalon'; jalon: JalonDeFlux }
   /** Le mouvement `compte` d'un compteur de séquence. */
   | { sorte: 'compte'; compte: CompteDeFlux }
+  /** La piste `piste` que le groupe suit. */
+  | { sorte: 'piste'; piste: Piste }
 );
+
+/** Une piste du groupe que le journal garde. */
+export type Piste =
+  /** revealClue, discreditClue */
+  | { genre: 'indice'; issue: 'revele' | 'precise' | 'reactive' | 'ecarte'; indice: Designe }
+  /** MSRC 13 l.180 */
+  | { genre: 'rumeur'; biens: readonly CodexTarget[]; lieu: Designe }
+  /** setObjective, poserAmbition ; CRB 101 l.5 */
+  | { genre: 'objectif'; issue: 'pose' | 'accompli' | 'echoue'; objectif: Designe; porteur?: Designe };
+
+/** L'entrée de la piste `piste`. */
+export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste', piste });
 
 /** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, ou en mer, `jours`
  *  la durée d'une traversée rapide. MDG 15 l.21-37 */
@@ -464,6 +487,9 @@ export type CompteDeFlux =
   | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; depasse: number }
   | { flux: 'jeuDeTaverne'; quoi: 'prises'; jeu: CodexTarget; prises: Readonly<Record<CampDeTaverne, { cote: Designe; prises: number }>> }
   | { flux: 'jeuDeTaverne'; quoi: 'gorgee'; joueur: Designe }
+  /** NADJ 16 l.111 */
+  | { flux: 'jeuDeTaverne'; quoi: 'sanction'; jeu: CodexTarget; lanceur: Designe }
+  | { flux: 'jeuDeTaverne'; quoi: 'balayage'; jeu: CodexTarget; sobres: Readonly<Record<CampDeTaverne, number>> }
   /** NADJ 16 l.17 */
   | { flux: 'jeuDeTaverne'; quoi: 'mise'; manche: number; mise: number; pot: number }
   | { flux: 'jeuDeTaverne'; quoi: 'totalDuPot'; joueur: Designe; total: number; issue: IssueAnnoncee; plage: PlayerText }

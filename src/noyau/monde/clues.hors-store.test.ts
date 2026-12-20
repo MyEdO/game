@@ -9,10 +9,11 @@ import { estNouveauPour } from './clues';
 import { affichés, narratif, hero, fixtureScene } from './clues.fixture';
 import { applyEffects } from '../combatEffects';
 import { withActingSeat } from '../netOwnership';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { entreeDePiste } from '../../engine/journal';
+import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { t } from '../../i18n';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -40,20 +41,23 @@ describe('clues — câblage noyau (#670)', () => {
     expect(banc.getState().document).toBeNull();
   });
 
-  it('applyEffects « revealClue » pose state.clues et journalise une ligne', () => {
+  /** MUTATION : `refute` et `before` permutés dans l'issue de `revealClue` (`noyau/combatEffects.ts`) — rouge. */
+  it('révéler, préciser, écarter puis révéler l’indice : chaque geste désigne la piste et son issue, une entrée chacun', () => {
     banc.setState({ party: [hero()] });
     banc.getState().chargerLeProjet({ scenes: [fixtureScene('scene-a')], entryId: 'scene-a', narratif, projet: null });
-    applyEffects(banc.getState, banc.setState, [{ type: 'revealClue', indiceId: 'ind-lettre' }]);
+    const indice = { id: 'ind-lettre', nom: 'La lettre scellée' };
+    const piste = (issue: 'revele' | 'precise' | 'reactive' | 'ecarte') => [entreeDePiste({ genre: 'indice', issue, indice })];
+    const capte = (effet: Effect) => {
+      const entrees = capterLesEntrees(banc);
+      applyEffects(banc.getState, banc.setState, [effet]);
+      return [...entrees];
+    };
+    expect(capte({ type: 'revealClue', indiceId: 'ind-lettre' })).toEqual(piste('revele'));
     expect(banc.getState().clues['ind-lettre'].stadeCourant).toBe('s1');
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('nouvel indice au carnet'))).toBe(true);
-  });
-
-  it('applyEffects « discreditClue » passe l’indice réfuté et journalise', () => {
-    banc.setState({ party: [hero()] });
-    banc.getState().chargerLeProjet({ scenes: [fixtureScene('scene-b')], entryId: 'scene-b', narratif, projet: null });
-    applyEffects(banc.getState, banc.setState, [{ type: 'discreditClue', indiceId: 'ind-lettre' }]);
+    expect(capte({ type: 'revealClue', indiceId: 'ind-lettre', stade: 's2' })).toEqual(piste('precise'));
+    expect(capte({ type: 'discreditClue', indiceId: 'ind-lettre' })).toEqual(piste('ecarte'));
     expect(banc.getState().clues['ind-lettre'].statut).toBe('refute');
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('fausse piste écartée'))).toBe(true);
+    expect(capte({ type: 'revealClue', indiceId: 'ind-lettre', stade: 's2' })).toEqual(piste('reactive'));
   });
 
   it('state.clues SURVIT à une transition de scène (campagne-scopé, pas de reset scène)', () => {

@@ -407,6 +407,9 @@ const ORPHELINS: string[] = [
   // ce que le Codex expose, ce sont leurs RANGÉES, jamais le document porteur. Un document sans item
   // Codex propre n'est donc pas un manque, c'est la charge qui compte.
   "criticals.json#0",
+  // Les rangées du Tableau des rumeurs (#7082) : identifiées pour que la rumeur entendue désigne sa rangée, que le
+  // carnet relit ; une table nichée, même angle mort que celles de `sea-navigation.json`.
+  "land-cargo.json#0",
   "miscast.json#0",
   "reseau-routier.json#0",
   "river-navigation.json#1",

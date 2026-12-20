@@ -288,14 +288,4 @@ export interface SequenceThrowerPenalty {
    *  Tableau d'Ivresse à la fin de la partie. Le PRÉDICAT reste au moteur (`engine/drunkenness`) :
    *  ce nombre en est le prix, et son absence éteint le balayage. */
   sobrietyPoints?: number;
-  /** LE RÉCIT de la sanction, en DONNÉE — gabarits interpolés par le socle i18n (`interpolate`), au
-   *  même titre que les `label` des autres familles (`SequencePotRow`, `SequenceVolleyRow`). Sans
-   *  eux, un second jeu à lanceurs raconterait la pinte de bière du premier. Chaque gabarit reçoit
-   *  les paramètres de SA situation :
-   *   · `manque`   — le coup manqué : `{who}` ;
-   *   · `reussite` — le Test de sanction RÉUSSI : `{who}` ;
-   *   · `echec`    — le Test ÉCHOUÉ : `{who}`, `{points}`, `{s}` (marque du pluriel) ;
-   *   · `balayage` — le balayage final : `{mien}`, `{sien}`, `{perteMien}`, `{perteSien}`.
-   *  Un gabarit absent : la situation ne se raconte pas (aucune ligne inventée). */
-  lines?: { manque?: string; reussite?: string; echec?: string; balayage?: string };
 }

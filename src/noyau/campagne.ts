@@ -21,6 +21,7 @@ import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import type { DocumentDeNaufrage } from './shipwreck';
 import type { Designe } from '../engine/journal';
 import { findCargoById } from '../engine/cargo';
+import { rangeeDeRumeur } from '../engine/landCargo';
 import { nomDuLieu, placeById } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -151,7 +152,7 @@ export function carnetEnVue(s: Pick<Jeu, 'gameTime' | 'campaignNarratif' | 'clue
   const rumeurs = s.tradeRumours.filter((r) => r.porteur === s.compagnieDuGroupe).map((r) => ({
     lieu: { id: r.placeId, nom: (s.worldMap && placeById(s.worldMap, r.placeId)?.label) ?? r.placeId } satisfies Designe,
     biens: r.biens.map((id): Designe => ({ id, nom: findCargoById(id, cat)?.label ?? id })),
-    texte: r.text,
+    texte: garanti(rangeeDeRumeur(r.rangee, cat), r.rangee, 'rangée du Tableau des rumeurs').desc,
     jour: r.heardDay,
   }));
   return { affaires: affairesDuCarnet(s), rumeurs, objectifs: [...objectifs, ...ambitions] };
@@ -201,9 +202,8 @@ export function chapitreEnVue(s: Jeu, cle: FenetreDuJeu['cle']) {
     }
     case 'finDeChapitre': {
       const r = s.pendingChapterRecap;
-      // deriveChapterRecap range les objectifs puis les tombés dans la même chronique.
       return r && { genre: 'bilan' as const, titre: r.titre, sousTitre: r.sousTitre, px: r.px,
-        objectifs: r.chronique.slice(0, r.chronique.length - r.tombes.length), tombes: r.tombes.map((h) => h.label), lieux: r.lieux };
+        objectifs: r.objectifs, tombes: r.tombes.map((h) => h.label), lieux: r.lieux };
     }
     default: return null;
   }
