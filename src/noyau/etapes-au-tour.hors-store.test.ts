@@ -382,3 +382,22 @@ describe('la save de l’état d’Étape (MyEdO/game#7127)', () => {
   }, 120_000);
 });
 
+describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
+  it('le campeur qui réussit rend ses Blessures au blessé, d’office, au journal ; le tour continue', () => {
+    const o = lancerAuxEtapes();
+    const c = defricheurs(o, false);
+    const r = rouverte(o, JEU, (data) => avecLeHeros(data, 'd1', (h) => ({
+      ...h, travelRole: { activityId: 'monter-camp' }, wounds: { ...h.wounds, current: 3 }, skills: [...(h.skills ?? []), { id: 'survie-en-exterieur', advances: 90 } as never],
+    })));
+    const blessures = (x: Jeu) => effectifDeLaCompagnie(x, c)[0].wounds.current;
+    const relevees = espionnerLesEtapes(r, blessures);
+    const avant = r.partie.etat().journal.length;
+    auSiege(r, 'resoudreLeTour');
+    const s = r.partie.etat() as Jeu;
+    expect({ sequence: s.pendingCascade, tour: s.tourDeCampagne?.numero }, 'aucune étape parquée, le tour suivant ouvert').toEqual({ sequence: null, tour: 2 });
+    const camp = relevees.filter((x) => x.kind === 'etapePosteCamp');
+    expect(camp.length, 'prémisse : le campeur réussit, son camp se joue').toBeGreaterThan(0);
+    expect(camp[0].releve, 'le premier DR rend des Blessures à d1').toBeGreaterThan(3);
+    expect(s.journal.slice(avant).some((e) => e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === 'd1'), 'au journal').toBe(true);
+  }, 120_000);
+});
