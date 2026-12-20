@@ -68,7 +68,7 @@ describe('la fiche en données (#4574)', () => {
       const [s1, s2] = [objet('besace'), objet('besace')];
       const rangee = { ...objet('dague'), inside: s2.uid };
       const [a, c] = [objet('dague'), objet('dague')];
-      const nonIdentifiee = { ...objet('dague'), identified: false };
+      const nonIdentifiee = { ...objet('dague'), identified: false as const };
       const sansCatalogue = { ...objet('dague'), trappingId: undefined };
       h.items = [bourse, s1, s2, rangee, a, nonIdentifiee, sansCatalogue, c];
       const f = ficheDuCombattant(h, () => undefined, etat.catalogue)!;

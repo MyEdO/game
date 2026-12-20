@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, objetALaTaille, trappingDuCatalogue, objetTenu, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, objetALaTaille, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -19,7 +19,19 @@ import {
 } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { entreeDeFait, faitDArgent, faitDObjet, faitDePossession, faitDePrix, objetPossede, type Applique, type ObjetPossede } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDArgent,
+  faitDeConnaissance,
+  faitDObjet,
+  faitDePossession,
+  faitDePrix,
+  objetPossede,
+  type Applique,
+  type ConnaissanceDObjet,
+  type ObjetPossede,
+  type ObjetTenu,
+} from '../engine/faits';
 import { prixDeLaFiche, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
@@ -96,7 +108,6 @@ import { piloteIAAgit } from './netOwnership';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { nomEnVue } from './visionDuGroupe';
 import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
 import { etapeDeMarchandage, oppositionDuMarchand, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
 import { rollMerchantOpposition } from '../engine/seaVoyage';
@@ -1737,7 +1748,7 @@ const ligneDuButin = (s: Jeu, scope: 'butin' | 'victoire', uid: string) => (scop
 
 /** Patch la cible de l'Évaluation/Détection — objet porté par un héros (`objetDUnMembre`) ou ligne de butin en fenêtre. */
 function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: { scope: 'butin' | 'victoire'; uid: IdDeLigneDeButin } },
-  { detecteur, ...patch }: { identified?: boolean; magicKnown?: boolean; detecteur?: readonly string[]; appraiseTriedDay?: number }): void {
+  { detecteur, revele, ...patch }: { revele?: true; magicKnown?: boolean; detecteur?: readonly string[]; appraiseTriedDay?: number }): void {
   /** La Détection tentée par chaque participant de `detecteur` s'ajoute à la liste de sa cible. LDB 10 l.336 */
   const avecDetecteur = (cible: { detectTriedBy?: string[] }) => (detecteur ? { detectTriedBy: [...(cible.detectTriedBy ?? []), ...detecteur] } : {});
   if (pa.gear) {
@@ -1751,12 +1762,12 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
         const magic = g.magic || !!patch.magicKnown;
         if (g.transfert) {
           const [objet, ...contenu] = g.transfert.lot;
-          const revele = { ...objet, ...patch, ...avecDetecteur(objet) };
-          if (patch.identified) delete revele.suspectedQualities; // la vraie révélation dissipe les fausses certitudes
-          return { ...g, magic, transfert: { ...g.transfert, lot: [revele, ...contenu] } };
+          const tete = { ...objet, ...patch, ...avecDetecteur(objet) };
+          if (revele) revelerLObjet(tete);
+          return { ...g, magic, transfert: { ...g.transfert, lot: [tete, ...contenu] } };
         }
         const effect = { ...g.effect, ...patch, ...avecDetecteur(g.effect) };
-        if (patch.identified) delete (effect as { identified?: boolean }).identified; // identifié = champ absent
+        if (revele) revelerLObjet(effect);
         return { ...g, magic, effect };
       });
       return { [key]: { ...bucket, gear } } as PatchDeFlux;
@@ -1770,7 +1781,7 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
     const it = clone.items?.find((i) => i.uid === pa.itemUid);
     if (it) {
       Object.assign(it, patch, avecDetecteur(it));
-      if (patch.identified) delete it.suspectedQualities; // la vraie révélation dissipe les fausses certitudes
+      if (revele) revelerLObjet(it);
     }
     return clone;
   }));
@@ -1780,11 +1791,13 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
  *  LDB 10 l.336 */
 export const porteUneAura = (item: Pick<ItemInstance, 'identified' | 'magicKnown'>): boolean => item.identified === false || !!item.magicKnown;
 
-/** L'application de l'Évaluation jetée `step` (révèle `identified` + estimation, LDB 59 l.41) ou de la Détection
- *  d'artefact, que chacun de ses participants a tentée (LDB 10 l.336), sur sa cible `evaluee` ; ce qu'elle écrit. */
+/** L'application de l'Évaluation jetée `step` (LDB 59 l.41) ou de la Détection d'artefact (LDB 10 l.336) sur sa cible
+ *  `evaluee` : ce qu'elle écrit, et ce que le jeteur en apprend. */
 function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, evaluee: NonNullable<ReturnType<typeof cibleAEvaluer>>): Applique {
   const { target, cible, fiche, objet } = evaluee;
-  const item = cible.label;
+  const qui = garanti(step.actorId ? membreParId(get(), step.actorId) : undefined, step.actorId, 'jeteur de l’Évaluation');
+  const designe: ObjetTenu = objet ? objetTenu(objet) : { id: fiche?.id ?? garanti(target.gear, undefined, 'ligne de butin évaluée').uid, nom: dataLabel(cible.label) };
+  const apprend = (x: ConnaissanceDObjet): Applique => [entreeDeFait(qui, faitDeConnaissance(qui, designe, x))];
   const { success, sl } = step.result;
   if (step.meta?.mode === 'detection') {
     // Qualités MAGIQUES de la cible : sur une ligne de butin on les connaît (effet) ; sur un objet
@@ -1793,30 +1806,25 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
     const porte = target.itemUid ? objetDUnMembre(get(), target.itemUid)?.item : undefined;
     const isMagic = line ? line.magic : !!porte && porteUneAura(porte);
     const rules = line?.effect ? (line.effect.qualities?.length ?? (line.effect.identified === false ? 1 : 0)) : 1;
-    const actor = garanti(step.actorId ? nomEnVue(get(), step.actorId) : undefined, step.actorId, 'détecteur de la Détection');
     const detecteur = participantsDuJet(step);
     if (!success || !isMagic) {
       patchAppraiseTarget(get, set, target, { detecteur });
-      return [ligneDeTexte(t(success ? 'mf.detectionSansAura' : 'mf.detectionVaine', { actor, item }))];
+      return success ? apprend({ issue: 'sansAura', valeur: 0 }) : [];
     }
-    // Succès : aura sentie ; chaque DR apprend une règle → tout révélé quand DR couvre les règles.
+    // LDB 10 l.336
     const allKnown = sl >= Math.max(1, rules);
-    patchAppraiseTarget(get, set, target, { detecteur, magicKnown: true, ...(allKnown ? { identified: true } : {}) });
-    return [ligneDeTexte(t(allKnown ? 'mf.detectionComplete' : 'mf.detectionPartielle', { actor, item, dr: sl }))];
+    patchAppraiseTarget(get, set, target, { detecteur, magicKnown: true, ...(allKnown ? { revele: true } : {}) });
+    return apprend(allKnown ? { issue: 'identifiee', valeur: 1, magie: true } : { issue: 'magique', valeur: 1 });
   }
   if (!success) {
     // LDB 12 l.94
     if (sl < 0) patchAppraiseTarget(get, set, target, { appraiseTriedDay: dayIndex(get().gameTime) });
-    return [ligneDeTexte(t('mf.evaluationRatee', { item }))];
+    return [];
   }
-  patchAppraiseTarget(get, set, target, { identified: true });
+  patchAppraiseTarget(get, set, target, { revele: true });
   const truePriceBrass = fiche ? toBrass(priceToMoney(fiche.price)) * (objet ? facteurDePrixDeLObjet(objet, get().catalogue) : 1) : 0;
-  if (truePriceBrass <= 0) return [ligneDeTexte(t('mf.evaluationPieceUnique', { item }))];
-  const est = appraiseEstimate((fiche?.availability ?? null) as Parameters<typeof appraiseEstimate>[0], truePriceBrass);
-  const range = est.min === est.max
-    ? formatMoney(fromBrass(est.min))
-    : t('mf.fourchetteDEstimation', { min: formatMoney(fromBrass(est.min)), max: formatMoney(fromBrass(est.max)) });
-  return [ligneDeTexte(t('mf.evaluationValeur', { item, range }))];
+  if (truePriceBrass <= 0) return apprend({ issue: 'evaluee', valeur: 1 });
+  return apprend({ issue: 'evaluee', valeur: 1, estimation: appraiseEstimate((fiche?.availability ?? null) as Parameters<typeof appraiseEstimate>[0], truePriceBrass) });
 }
 
 export function creerActionsDuMarchand(get: Get, set: Set) {

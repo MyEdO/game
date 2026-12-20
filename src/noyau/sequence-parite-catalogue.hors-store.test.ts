@@ -231,7 +231,7 @@ const V8C1: Site[] = [
     apres: redigerLEntree(entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: 2, pertes: { allie: 5, ennemi: 7 } }))!,
   },
   {
-    site: 'merchantFlow.ts — fourchette d’estimation (le séparateur est de la typographie, pas du code)',
+    site: 'hote/journal.ts — texteDeLEstimation (le séparateur est de la typographie, pas du code)',
     avant: `${'2 CO'} – ${'3 CO'}`,
     apres: t('mf.fourchetteDEstimation', { min: '2 CO', max: '3 CO' }),
   },
@@ -239,11 +239,6 @@ const V8C1: Site[] = [
     site: 'interludeFlow.ts — MALADRESSE d’Activité (jumeau de `cf.oups`, V8c₀)',
     avant: `${HEROS3} — MALADRESSE (${99}) !`,
     apres: t('if.fumble', { name: HEROS3, roll: String(99) }),
-  },
-  {
-    site: 'interludeFlow.ts — fausses Particularités CITÉES (jointure au catalogue)',
-    avant: `${HEROS3} confond ${OBJET} avec un objet similaire et le croit doté de « ${['Fiable', 'Précise'].join(' » et « ')} » — certitude(s) erronée(s).`,
-    apres: t('if.identifyFakes', { name: HEROS3, item: OBJET, fakes: ['Fiable', 'Précise'].join(t('if.fakesJoin')) }),
   },
   {
     site: 'interludeFlow.ts — libellé d’Activité composé (la fabrique remplace le gabarit inline)',
@@ -577,12 +572,12 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(SEQUENCE.length, 'les 8 positions de séquence migrées (V8b)').toBe(8);
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
-    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(10);
+    expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(9);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(12);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(9);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(80);
+    expect(TOUS.length).toBe(79);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

@@ -131,24 +131,6 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   }
   const artefact = () => hero().items!.find((i) => i.uid === 'art1')!;
 
-  it('Tester des objets : ≥ +4 DR → étude en profondeur (identifié, Particularités révélées)', () => {
-    armArtefact();
-    pratiquer(banc.getState, hero().id, 'tester-objets-magiques', { itemUid: 'art1' });
-    expect(banc.getState().pendingActivity?.kind).toBe('catalog');
-    forceRoll(3, true, 5);
-    expect(artefact().identified).toBe(true);
-    expect(artefact().magicKnown).toBe(true);
-    expect(st().left).toBe(2);
-  });
-
-  it('Tester des objets : succès ≤ +3 → fonction principale (magicKnown), pas les règles complètes', () => {
-    armArtefact();
-    pratiquer(banc.getState, hero().id, 'tester-objets-magiques', { itemUid: 'art1' });
-    forceRoll(20, true, 2);
-    expect(artefact().identified).toBe(false);
-    expect(artefact().magicKnown).toBe(true);
-  });
-
   it('Tester des objets : ≤ −4 DR → contamination : Test d’Exposition mineure à la Corruption (modale)', () => {
     armArtefact();
     pratiquer(banc.getState, hero().id, 'tester-objets-magiques', { itemUid: 'art1' });

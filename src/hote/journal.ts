@@ -50,9 +50,9 @@ import {
   type FaitDeDureeDeMaladie,
   type FaitDIvresse,
   type FaitDObjet,
+  type IssueDObjet,
   type ChampDeReserve,
   type IconId,
-  type ObjetTenu,
   penaliteDIvresse,
   rangeeDIvresse,
   humanizeLevee,
@@ -1151,15 +1151,37 @@ function texteDIvresse(f: FaitDIvresse, name: string): string {
 const TEXTE_DE_L_OBJET_TENU = {
   usee: 'journal.objet.usee', brisee: 'journal.objet.brisee', lachee: 'journal.objet.lachee', perdue: 'journal.objet.perdue',
   intacte: 'journal.objet.intacte', sauvee: null, imperdable: 'journal.objet.imperdable', reparee: 'mf.reparationFaite',
-} as const satisfies Record<Extract<FaitDObjet, { objet: ObjetTenu }>['issue'], MsgKey | null>;
+} as const satisfies Record<IssueDObjet | 'reparee', MsgKey | null>;
 
 /** La phrase d'un fait d'objet : la pièce d'armure par sa Localisation, l'objet tenu par son nom ; `null` pour un objet
  *  sauvé par son dé. */
 function texteDObjet(f: FaitDObjet, name: string): string | null {
   if (surUnePieceDArmure(f)) return t(`journal.objet.armure.${f.issue}`, { name, lieu: locationLabel(f.objet.armure, f.forme) });
-  const cle = TEXTE_DE_L_OBJET_TENU[f.issue];
-  return cle && t(cle, { name, objet: f.objet.nom });
+  const objet = f.objet.nom;
+  switch (f.issue) {
+    case 'identifiee': return t(f.magie ? 'journal.objet.identifiee.magie' : 'journal.objet.identifiee', { name, objet });
+    case 'evaluee': return f.estimation
+      ? t('journal.objet.evaluee', { name, objet, estimation: texteDeLEstimation(f.estimation) })
+      : t('journal.objet.evaluee.sansPrix', { name, objet });
+    case 'magique': return t('journal.objet.magique', { name, objet });
+    case 'sansAura': return t('journal.objet.sansAura', { name, objet });
+    case 'meprise': return f.soupcons
+      ? t('journal.objet.meprise.soupcons', { name, objet, soupcons: texteDesSoupcons(f.soupcons) })
+      : t('journal.objet.meprise', { name, objet });
+    default: {
+      const cle = TEXTE_DE_L_OBJET_TENU[f.issue];
+      return cle && t(cle, { name, objet });
+    }
+  }
 }
+
+/** L'estimation d'une Évaluation : sa valeur, ou sa fourchette. LDB 59 l.41 */
+export const texteDeLEstimation = ({ min, max }: { min: number; max: number }): string =>
+  (min === max ? argent(min) : t('mf.fourchetteDEstimation', { min: argent(min), max: argent(max) }));
+
+/** Les Particularités soupçonnées `soupcons`, citées et énumérées. */
+export const texteDesSoupcons = (soupcons: readonly { id: string }[]): string =>
+  listeEt(soupcons.map((q) => t('codex.guillemets', { nom: refLabel('qualities', q) })));
 
 /** La phrase d'une désignation : l'option d'un emplacement de carrière, le Sort d'un composant lié, la personne désignée
  *  par ce qui applique son lot. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327 */

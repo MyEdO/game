@@ -367,15 +367,30 @@ export interface ObjetTenu {
   nom: PlayerText;
 }
 
-/** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu. LDB 63 l.19, l.21, l.64 ; LDB 62 l.135,
- *  l.280 ; LDB 60 l.30, l.50 */
+/** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 */
+export type ConnaissanceDObjet =
+  /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
+  | { issue: 'identifiee'; valeur: 1; magie?: true }
+  /** Objet révélé par l'Évaluation ; `estimation` en sous de cuivre, absente pour un objet sans prix de catalogue. */
+  | { issue: 'evaluee'; valeur: 1; estimation?: { min: number; max: number } }
+  /** `magicKnown` posé, l'objet reste non identifié. */
+  | { issue: 'magique'; valeur: 1 }
+  | { issue: 'sansAura'; valeur: 0 }
+  /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 04 l.50-52 */
+  | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] };
+
+/** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu ; ou ce que sa cible en apprend.
+ *  LDB 63 l.19, l.21, l.64 ; LDB 62 l.135, l.280 ; LDB 60 l.30, l.50 ; ADE II 04 l.45-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ;
+ *  LDB 59 l.41 */
 export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. `valeur` −1 : un point d'arme ou de PA perdu, ou
    *  l'objet brisé ou perdu ; 0 sinon. */
   | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee'; valeur: -1 | 0 }
   | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
   /** L'objet remis en état chez un artisan. */
-  | { objet: ObjetTenu; issue: 'reparee'; valeur: 1 });
+  | { objet: ObjetTenu; issue: 'reparee'; valeur: 1 }
+  /** Ce que la cible apprend de l'objet. */
+  | ({ objet: ObjetTenu } & ConnaissanceDObjet));
 
 /** Le fait d'objet `f` porte-t-il sur une pièce d'armure ? */
 export const surUnePieceDArmure = (f: FaitDObjet): f is Extract<FaitDObjet, { objet: { armure: HitLocation } }> => 'armure' in f.objet;
@@ -549,6 +564,10 @@ export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, 
   const valeur = issue === 'reparee' ? 1 : issue === 'usee' || issue === 'brisee' || issue === 'perdue' ? -1 : 0;
   return { genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...forme, valeur, issue } as FaitDObjet;
 }
+
+/** Le fait d'objet de ce que `cible` apprend de `objet`. */
+export const faitDeConnaissance = (cible: Pick<Combatant, 'id' | 'kind'>, objet: ObjetTenu, appris: ConnaissanceDObjet): FaitDObjet =>
+  ({ genre: 'objet', cible: cible.id, camp: campOf(cible), objet, ...appris });
 
 /** Le fait de prix de `valeur` points de pourcentage (signée) dans le sens `sens`, marchandé par `cible`, du `prix`
  *  avant Marchandage au prix conclu s'il en porte un. */

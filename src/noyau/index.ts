@@ -72,6 +72,7 @@ export {
   type ChampDeReserve,
   type FaitDEtat,
   type FaitDObjet,
+  type IssueDObjet,
   type ObjetTenu,
 } from '../engine/faits';
 export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, libelleDeLEntite, refusDit } from './codex/humanize';

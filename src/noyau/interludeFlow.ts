@@ -10,7 +10,16 @@ import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
-import { entreeDeFait, faitDAcquis, faitDArgent, faitDePossession, objetPossede, type Applique } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitDAcquis,
+  faitDArgent,
+  faitDeConnaissance,
+  faitDePossession,
+  objetPossede,
+  type Applique,
+  type ConnaissanceDObjet,
+} from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { roll, rollDice } from '../engine/dice';
@@ -78,7 +87,15 @@ import {
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { evalCondition, lierLesTirages } from '../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, niveauEnVue, structuresVacantes } from '../engine/croissances';
-import { contexteDeNaissanceDObjet, itemFromTrappingRef, itemFromTrappingById, recevoirLObjet, unitesDeLObjet } from '../engine/items';
+import {
+  contexteDeNaissanceDObjet,
+  itemFromTrappingRef,
+  itemFromTrappingById,
+  objetTenu,
+  recevoirLObjet,
+  revelerLObjet,
+  unitesDeLObjet,
+} from '../engine/items';
 import type { IdDeDepot } from './designations';
 import { sleepParty } from './restFlow';
 import { reglerLesGages } from './gages';
@@ -1106,38 +1123,31 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       };
     }
     case 'identify': {
-      // ADE II 4 l.43-52 ; paliers du cœur, CRB 024 l.97-108
+      // ADE II 04 l.43-52 ; paliers du cœur, CRB 024 l.97-108
       const { paliers } = getTestPolicy(cat);
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
+      const activite = activitySource(pa);
+      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), activite ? { entite: activite } : undefined)] });
       if (pa.success) {
-        it.identified = true; // « le Personnage est capable d'identifier l'objet » (tout succès l'identifie)
-        if (isImpressiveSuccess(pa.success, pa.sl, paliers)) {
+        if (isImpressiveSuccess(pa.success, pa.sl, paliers) || pa.sl < paliers.normal) { // ADE II 04 l.45-46, l.48
+          revelerLObjet(it);
           it.magicKnown = true;
-          delete it.suspectedQualities;
-          return { lines: [ligneDeTexte(msg(isAstoundingSuccess(pa.success, pa.sl, paliers) ? 'if.identifyAstounding' : 'if.identifyImpressive', { name: nomDe(h), item: it.label }))] };
+          return apprend({ issue: 'identifiee', valeur: 1, magie: true });
         }
-        if (pa.sl < paliers.normal) {
-          it.magicKnown = true;
-          delete it.suspectedQualities;
-          return { lines: [ligneDeTexte(msg('if.identifyMinimal', { name: nomDe(h), item: it.label }))] };
-        }
-        return { lines: [ligneDeTexte(msg('if.identifySuccess', { name: nomDe(h), item: it.label }))] };
+        delete it.identified; // ADE II 04 l.47
+        return apprend({ issue: 'identifiee', valeur: 1 });
       }
-      if (isImpressiveFailure(pa.success, pa.sl, paliers)) {
+      if (isImpressiveFailure(pa.success, pa.sl, paliers)) { // ADE II 04 l.51-52
         const fakes = falseQualities(it, isAstoundingFailure(pa.success, pa.sl, paliers) ? 2 : 1, cat);
-        if (fakes.length) {
+        const [premier, ...autres] = fakes;
+        if (premier !== undefined) {
           it.suspectedQualities = [...new Set([...(it.suspectedQualities ?? []), ...fakes])];
-          return { lines: [ligneDeTexte(msg('if.identifyFakes', { name: nomDe(h), item: it.label, fakes: fakes.join(msg('if.fakesJoin')) }))] };
+          return apprend({ issue: 'meprise', valeur: 0, soupcons: [{ id: premier }, ...autres.map((id) => ({ id }))] });
         }
-        return { lines: [ligneDeTexte(msg('if.identifyConfusedWeek', { name: nomDe(h), item: it.label }))] };
       }
-      // -2 à -3 (Échec, l.50) : confond l'artefact avec un type d'objet SIMILAIRE (méprise sur sa nature ; pas de fausse Particularité).
-      if (pa.sl <= -2) {
-        return { lines: [ligneDeTexte(msg('if.identifyConfusedType', { name: nomDe(h), item: it.label }))] };
-      }
-      // 0 à -1 (Échec Minime, l.49) : incapable d'identifier, mais conscient de son échec, sans se tromper sur la nature.
-      return { lines: [ligneDeTexte(msg('if.identifyFailAware', { name: nomDe(h), item: it.label }))] };
+      if (pa.sl <= -2) return apprend({ issue: 'meprise', valeur: 0 }); // ADE II 04 l.50-52
+      return { lines: [] }; // ADE II 04 l.49
     }
     case 'wrathOfTheGods':
       // Point d'entrée hors-Prière sur la table existante (engine/miscast). ACE 12 l.15
@@ -1152,15 +1162,16 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // ACE 12 l.33-42 ; paliers du cœur, CRB 024 l.97-108
       const it = (h.items ?? []).find((i) => i.uid === pa.itemUid);
       if (!it) return { lines: [] };
+      const activite = activitySource(pa);
+      const apprend = (x: ConnaissanceDObjet) => ({ lines: [entreeDeFait(h, faitDeConnaissance(h, objetTenu(it), x), activite ? { entite: activite } : undefined)] });
       if (pa.sl >= getTestPolicy(cat).paliers.impressionnant) {
-        it.identified = true;
+        revelerLObjet(it);
         it.magicKnown = true;
-        delete it.suspectedQualities;
-        return { lines: [ligneDeTexte(msg('if.researchDeep', { name: nomDe(h), item: it.label }))] };
+        return apprend({ issue: 'identifiee', valeur: 1, magie: true });
       }
       if (pa.success) {
         it.magicKnown = true;
-        return { lines: [ligneDeTexte(msg('if.researchMain', { name: nomDe(h), item: it.label }))] };
+        return apprend({ issue: 'magique', valeur: 1 });
       }
       return { lines: [] };
     }
@@ -1261,16 +1272,15 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
   }
 }
 
-/** Fausses Particularités (ADE II : échec Impressionnant/Stupéfiant — « soupçonne que l'objet possède
- *  une/au moins deux Particularité(s) qu'il n'a pas réellement ») : Atouts plausibles du registre,
- *  hors qualités réellement portées par l'objet. */
+/** Les ids de `count` Atouts du catalogue, plausibles pour le genre de `item` et qu'il ne porte pas, tirés au hasard.
+ *  ADE II 04 l.51-52 */
 function falseQualities(item: { kind: string; qualities: QualityInstance[]; subType?: string | null; weaponGroup?: string | null }, count: number, cat: Catalogue): string[] {
   const have = new Set(resolveQualities(item, cat).map((r) => r.id)); // qualités RÉELLEMENT portées (propres + de FAMILLE), par id
   const pool = collectionDuCatalogue('qualities', cat)
     .filter((q) => q.polarite === 'atout')
     .filter((q) => (item.kind === 'armor' ? q.subType !== 'arme' : q.subType !== 'armure'))
-    .filter((q) => !have.has(q.id)) // dédup par ID (corrige le bug : comparait un libellé à un tableau d'ids)
-    .map((q) => q.label);
+    .filter((q) => !have.has(q.id))
+    .map((q) => q.id);
   const out: string[] = [];
   while (out.length < count && pool.length) {
     const i = roll(1, pool.length, battleRng()) - 1;
