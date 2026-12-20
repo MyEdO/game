@@ -118,9 +118,9 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   await p.click('.emplacement[data-k="main"]'); await p.click('[data-a="arme"][data-k="pique-d-armes"]');
   await p.click('.emplacement[data-k="tir"]'); await p.click('[data-a="arme"][data-k="arbalete"]');
   const porte = await p.$$eval('.emplacement .nom-objet', (e) => e.map((x) => x.textContent));
-  constater(porte.includes('Pique d\'armes') && porte.includes('Armure légère, Armure moyenne'), `la forge équipe le héros servi, l’armure moyenne Flexible sous sa légère (${porte.join(' · ')})`); // CRB 087 l.26, l.93-94
+  constater(porte.includes('Pique d\'armes') && porte.includes('Armure moyenne'), `la forge équipe le héros servi, l’armure moyenne à la place de sa légère (${porte.join(' · ')})`); // CRB 087 l.89, l.94
   const pa = await p.textContent('.emplacement[data-k="armure"] .resume');
-  constater(/Tête 4 · Bras 4 · Corps 4 · Jambes 4/.test(pa), `la légère et la moyenne portent 1 + 3 PA sur chaque Localisation (${pa})`); // CRB 087 l.93-94
+  constater(/Tête 3 · Bras 3 · Corps 3 · Jambes 3/.test(pa), `l’armure moyenne porte 3 PA sur chaque Localisation (${pa})`); // CRB 087 l.89, l.94
   constater(porte.includes('Pique d\'armes') && porte.includes('Arbalète'), 'l’arme à distance a son emplacement : l’arme de mêlée reste en main');
 
   await geste(p, 'fermer-panneau'); await geste(p, 'batiment', 'salle'); await p.click('.tete-service [data-a="ameliorer"]');

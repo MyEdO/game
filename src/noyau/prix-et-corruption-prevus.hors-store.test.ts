@@ -13,6 +13,8 @@ import { applyEffects } from './combatEffects';
 import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { createHero } from '../engine/character';
 import { type FaitDeCorruption } from '../engine/faits';
+import { entreeDeJalon } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import { bargainBuyFactor } from '../engine/bargain';
 import { sellGain } from './merchantFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -93,7 +95,7 @@ describe('la fenêtre de Corruption prévoit le gain que sa validation applique 
     expect(consequences()).toEqual([]);
     get().jetValider('corruption');
     expect(sansRegles.corruption ?? 0).toBe(0);
-    expect(get().journal.filter((l) => (l.sorte === 'fait' ? l.fait.genre === 'corruption' : l.sorte === 'ligne' && l.texte.includes('Corruption')))).toEqual([]);
+    expect(get().journal, 'l’annonce de l’Exposition, et rien de la validation').toEqual([entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: h.id, nom: nomDe(h) }, test: 'exposition', niveau: 'mineure' })]);
   });
 });
 

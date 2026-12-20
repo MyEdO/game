@@ -4,7 +4,7 @@
  * (1) collecter la spec — c'est ce que la porte reçoit — puis (2) INJECTER l'issue qu'il veut juger.
  *
  * `applique` est le miroir STRICT des appliers de nuit (`bandeDeNuit`, appliers `'maladie-test-quotidien' |
- * 'maladie-gangrene' | 'maladie-persistance')`, `src/noyau/restFlow.ts`) : mêmes trois routes, même lecture du
+ * 'maladie-gangrene' | 'maladie-persistance' | 'maladie-fin-de-duree')`, `src/noyau/restFlow.ts`) : mêmes trois routes, même lecture du
  * `meta`, et surtout LES MÊMES FONCTIONS — chaque route appelle l'unique foyer de sa conséquence
  * (`applyOps` ancré à la maladie, `applyDiseaseGangrene`, `applyDiseaseEnd` qui porte la guérison ET la
  * réconciliation des États portés par un passif). Le kit ne peut donc pas dériver de l'applier réel : il n'y a
@@ -39,7 +39,7 @@ export function applique(
 ): EntreeDuJournal[] {
   const sl = res.sl ?? 0;
   const meta = spec.meta ?? {};
-  if (spec.kind === 'maladie-persistance') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
+  if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
   if (spec.kind === 'maladie-gangrene') return applyDiseaseGangrene(c, String(meta.diseaseName ?? ''), res.success, Number(meta.be ?? 0));
   if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
   // MÊME ancrage que l'applier de nuit : la maladie est l'entité SOURCE de ce que son échec inflige.

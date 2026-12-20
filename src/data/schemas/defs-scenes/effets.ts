@@ -28,7 +28,6 @@ import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
   availabilitySchema,
   cell2Schema,
-  chaosAlignSchema,
   enumNomme,
   exposureLevelSchema,
   hitLocationSchema,
@@ -84,9 +83,6 @@ export const effectTargetSchema = z.enum(['groupe', 'heros']);
 const statblocDeVivantSchema = nommerChamps(z.strictObject({ custom: customStatblockSchema }), { custom: { label: "profil personnalisé" } });
 /** Source de `LivingRef` (`engine/possession.ts`) : le bestiaire (édition Codex vivante) OU un statbloc custom. */
 export const livingRefSchema: z.ZodType<{ id: string } | z.infer<typeof statblocDeVivantSchema>> = z.union([ref('creature'), statblocDeVivantSchema]);
-/** `ChaosAlign` (`engine/corruption.ts`) — Puissance du Chaos d'une table de mutation alignée. MÊME
- *  vocabulaire que la charge de l'op `corruption` : la const NOMMÉE de la grammaire est partagée (#1694). */
-export { chaosAlignSchema };
 /** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 16` : boire, ou être immergé. MÊME vocabulaire
  *  que `waterExposure.modifiers[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
 export const waterExposureModeSchema = waterAppliesToSchema;
@@ -501,9 +497,8 @@ export const corruptionExposureSchema = nommerChamps(z.strictObject({
   type: z.literal('corruptionExposure'),
   level: exposureLevelSchema,
   nature: natureDInfluenceSchema.optional(),
-  align: chaosAlignSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, align: { label: "Puissance du Chaos"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Exposition HYDRIQUE (`MSRC 16` p.91 — « Maladies transmises par l'eau ») : Test de **Résistance
  *  Intermédiaire (+0)** modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone

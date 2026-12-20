@@ -116,6 +116,7 @@ import { type AuteurDuGeste, journaliser } from './combatLog';
 import { tablesPosees } from './tablesPosees';
 import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert, MAIN_RENDUE } from './combatEffects';
 import { siegeDe, tenuParUnHumain } from './sieges';
+import { voyageursDuMeta } from './voyageursDuTrajet';
 import { FENETRE_DU_JET, jouerLaPaireDuJet, jouerLeDrive, prendreLesReglagesDeLaDecision, TOUT_RESOUDRE } from './combatAuto';
 import { declarationDuReglageNomme, estFluxRegle } from './reglagesDuJet';
 import { fermetureDuReglage } from './rollFlowSpecs';
@@ -1890,11 +1891,13 @@ export function dropSceneEntrySteps(get: Get, set: Set): void {
 
 /**
  * LE PORTEUR d'une étape — l'id qui route sa possession, sa surface et son affordance d'influence.
- * Une étape sans acteur nommé est portée par le MONDE (`WORLD_STEP_OWNER`, `worldOwner` posé au mint) :
+ * Une étape sans acteur nommé est portée par la compagnie que son `meta` nomme (`voyageursDuMeta`), tenue comme elle
+ * (`sieges.tenuParUnHumain`, MyEdO/game#7138), sinon par le MONDE (`WORLD_STEP_OWNER`, `worldOwner` posé au mint) :
  * c'est la MÊME convention que `netOwnership.seatInfluences`/`canFixDie`, jamais un cas à part.
  */
 function porteurDe(st: CascadeStep): string {
-  return st.actorId ?? WORLD_STEP_OWNER;
+  const voyageurs = voyageursDuMeta(st.meta);
+  return st.actorId ?? (voyageurs === 'groupe' ? WORLD_STEP_OWNER : voyageurs.compagnie);
 }
 
 /**

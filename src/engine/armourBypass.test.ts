@@ -275,7 +275,7 @@ it('calcule la pénalité d’Incantation selon les couches du catalogue reçu',
     'reglesOptionnelles.json': reglesDIncantation,
     'qualities.json': [{
       id: 'flexible', type: 'qualities', label: 'Flexible', desc: 'Atout de la fixture.',
-      polarite: 'atout', subType: 'armure', source: { ...source, page: 300 },
+      polarite: 'atout', subType: 'armure', source: { ...source, page: 300 }, capabilities: { layerable: true },
     }],
     'weaponGroups.json': [interieure, coucheExterieure],
   });

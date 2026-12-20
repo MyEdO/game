@@ -60,7 +60,7 @@ const catalogue = catalogueDeTest({
     group: 'Social', kind: 'flag', default: false,
   }],
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
-  'stakes.json': ['maladie-persistance', 'maladie-gangrene', 'recuperation', 'faim', 'soif'].map((id) => ({
+  'stakes.json': ['maladie-persistance', 'maladie-fin-de-duree', 'maladie-gangrene', 'recuperation', 'faim', 'soif'].map((id) => ({
     type: 'stakes', id, label: id, cascade: 'nuit', template: 'Enjeu de fixture.', form: 'descripteur', source,
   }) as const),
   'skills.json': [{ type: 'skills', id: 'resistance', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
@@ -70,6 +70,7 @@ const catalogue = catalogueDeTest({
   ],
   'maladies.json': [
     maladie('tenace-du-banc', { symptoms: [{ symptomId: persistant, difficulty: 'intermediaire' }] }),
+    maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' }, endTestDifficulty: 'intermediaire' }),
     maladie('pourriture-du-banc', { symptoms: [{ symptomId: 'gangrene' }] }),
     maladie('infection-du-sang'),
     maladie('blessure-purulente'),
@@ -142,5 +143,22 @@ describe('mue : la maladie se transforme, puis l’autre se contracte (EDOC 08 l
     const journal = capterLesEntrees(banc);
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);
     expect(journal).toEqual([E(banc, { genre: 'maladie', ...H, id: 'mue-bis-du-banc', issue: 'muee', vers: 'suite-du-banc', valeur: 1 })]);
+  });
+});
+
+describe('Test de fin que déclare la maladie : un Test par Durée écoulée, jusqu’au succès (MDG 14 l.220)', () => {
+  it('Durée d’une heure, un jour d’un bloc : chaque échec ouvre le Test suivant, le succès guérit et clôt la chaîne', () => {
+    const banc = bancDuMalade([{ id: 'roulis-du-banc', jours: 1 / 24 }]);
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    const tests: string[] = [];
+    for (const d100 of [100, 100, 1]) {
+      const courante = () => garanti(banc.getState().pendingCascade, 'roulis-du-banc', 'fenêtre de l’entretien');
+      while (courante().participants[courante().cursor].kind !== 'maladie-fin-de-duree') avanceEtapeCascade(banc.getState);
+      tests.push(String(courante().participants[courante().cursor].meta?.diseaseName));
+      avanceEtapeCascade(banc.getState, () => d100);
+    }
+    expect(tests).toEqual(['roulis-du-banc', 'roulis-du-banc', 'roulis-du-banc']);
+    expect(banc.getState().party[0].diseases ?? []).toEqual([]);
+    expect(banc.getState().pendingCascade?.participants.slice(banc.getState().pendingCascade!.cursor).some((p) => p.kind === 'maladie-fin-de-duree') ?? false).toBe(false);
   });
 });

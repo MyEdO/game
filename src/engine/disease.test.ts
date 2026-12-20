@@ -16,6 +16,7 @@ import {
   diseasePsychTraits,
   applyContraction,
   applyDiseasePersist,
+  differerLeTestDeFin,
   symptomOnTick,
 } from './disease';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
@@ -59,8 +60,11 @@ const catalogue = catalogueDeTest({
     maladie('blessure-purulente', [manifestation('fievre'), manifestation('persistant', 'intermediaire'), manifestation('malaise'), manifestation('blesse')]),
     maladie('infection-du-sang', [manifestation('toxine')], { incubation: fixe(0, 'hours') }),
     maladie('courante-galopante', [manifestation('malaise')], { incubation: { dice: unDix, unit: 'hours' } }),
-    maladie('mal-de-mer', [manifestation('persistant', 'intermediaire')], {
-      incubation: fixe(0, 'hours'), duration: fixe(1, 'hours'), immuneAfterCure: true,
+    maladie('mal-de-mer', [manifestation('malaise')], {
+      incubation: fixe(0, 'hours'), duration: fixe(1, 'days'), endTestDifficulty: 'intermediaire', immuneAfterCure: true,
+    }),
+    maladie('mal-de-mer-temporaire', [manifestation('malaise')], {
+      incubation: fixe(0, 'hours'), duration: fixe(1, 'hours'), endTestDifficulty: 'intermediaire',
     }),
     maladie('vers-de-carie', [manifestation('vers-de-carie')], { duration: fixe(1, 'weeks') }),
     maladie('mal-mortel', [manifestation('mort-certaine')]),
@@ -173,18 +177,81 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     expect(c.diseases![0].minutesLeft).toBe(5 * MINUTES_PER_DAY);
   });
 
-  it('durée en HEURES (Mal de mer « par heure », MDG 14) : la maladie s’achève DANS la journée', () => {
-    const dz = contracter('mal-de-mer', seq([]))!; // incubation instantanée (0) ; durée fixe 1 heure
+  it('durée en HEURES (MDG 14 l.220, « par heure ») : le Test de fin que déclare la maladie part DANS la journée', () => {
+    const dz = contracter('mal-de-mer-temporaire', seq([]))!; // incubation instantanée (0) ; durée fixe 1 heure
     expect(dz.phase).toBe('active');
     expect(dz.minutesLeft).toBe(60);
     const c = sick({ diseases: [dz] });
     const { specs, defer } = porteEntretien();
     avancer(c, 60, seq([]), defer); // 1 h écoulée → fin de durée → le Test de fin part À LA PORTE
-    expect(specs.map((s) => s.kind)).toEqual(['maladie-persistance']);
+    expect(specs.map((s) => [s.kind, s.difficulty, s.meta])).toEqual([['maladie-fin-de-duree', 'intermediaire', { diseaseName: 'mal-de-mer-temporaire' }]]);
     const log = consequence(c, specs[0], { success: true }, desDuTest); // issue INJECTÉE : réussite
-    expect(c.diseases).toHaveLength(0); // guérie en moins d’une journée — plus de durée « ≈ 1 jour » parasite
-    expect(c.diseaseImmunities).toContain('mal-de-mer');
-    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'mal-de-mer', issue: 'guerie', valeur: -1 }]);
+    expect(c.diseases).toHaveLength(0);
+    expect(c.diseaseImmunities ?? [], 'la forme temporaire n’immunise pas').toEqual([]);
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: c.id, camp: campOf(c), id: 'mal-de-mer-temporaire', issue: 'guerie', valeur: -1 }]);
+  });
+
+  it('Test de fin déclaré par la maladie, raté même d’un échec Stupéfiant : une Durée de plus, rien de Persistant (MDG 14 l.220)', () => {
+    const c = sick({ diseases: [contracter('mal-de-mer-temporaire', seq([]))!] });
+    const { specs, defer } = porteEntretien();
+    avancer(c, 60, seq([]), defer);
+    const log = consequence(c, specs[0], { success: false, sl: -10 }, seq([5]));
+    expect(faitsDe(log).filter((f) => f.genre === 'maladie' || f.genre === 'dureeDeMaladie'), 'ni aggravation, ni contraction, ni durée tirée (LDB 20 l.200)').toEqual([]);
+    expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['mal-de-mer-temporaire', 60, undefined]]);
+  });
+
+  /** Joue jusqu'au succès la chaîne des Tests de fin de `c` : chaque Test raté dont la maladie attend encore en doit un
+   *  autre, du même producteur que l'applier de nuit (`differerLeTestDeFin`). Rend le nombre de Tests joués. */
+  const chaineDesTestsDeFin = (c: Combatant, premier: Parameters<typeof applique>[1], issues: boolean[]): number => {
+    let spec: Parameters<typeof applique>[1] | undefined = premier;
+    let joues = 0;
+    while (spec) {
+      consequence(c, spec, { success: issues[joues++] ?? false, sl: -1 }, seq([]));
+      const dz = c.diseases?.find((d) => d.endTestPending);
+      const { specs, defer } = porteEntretien();
+      if (dz) differerLeTestDeFin(c, dz, defer, catalogue);
+      spec = specs[0];
+    }
+    return joues;
+  };
+
+  it('trois jours d’un bloc pour la forme d’un jour : un seul Test dû au pas, puis un Test par Durée écoulée (MDG 14 l.220)', () => {
+    const c = sick({ diseases: [contracter('mal-de-mer', seq([]))!] });
+    const { specs, defer } = porteEntretien();
+    avancer(c, 3 * MINUTES_PER_DAY, seq([]), defer);
+    expect(specs.map((s) => s.kind), 'le Test en attente ne se redemande pas').toEqual(['maladie-fin-de-duree']);
+    expect(c.diseases![0].minutesLeft).toBe(-2 * MINUTES_PER_DAY);
+    expect(chaineDesTestsDeFin(c, specs[0], [false, false, false]), 'trois Durées écoulées, trois Tests').toBe(3);
+    expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([['mal-de-mer', MINUTES_PER_DAY, undefined]]);
+  });
+
+  it('trois jours d’un bloc, succès au deuxième Test : guérie et immunisée (MDG 14 l.220)', () => {
+    const c = sick({ diseases: [contracter('mal-de-mer', seq([]))!] });
+    const { specs, defer } = porteEntretien();
+    avancer(c, 3 * MINUTES_PER_DAY, seq([]), defer);
+    expect(chaineDesTestsDeFin(c, specs[0], [false, true])).toBe(2);
+    expect(c.diseases).toEqual([]);
+    expect(c.diseaseImmunities).toEqual(['mal-de-mer']);
+  });
+
+  it('forme d’une heure sur un jour : les Tests s’enchaînent jusqu’au succès (MDG 14 l.220, « par heure »)', () => {
+    const c = sick({ diseases: [contracter('mal-de-mer-temporaire', seq([]))!] });
+    const { specs, defer } = porteEntretien();
+    avancer(c, MINUTES_PER_DAY, seq([]), defer);
+    expect(specs.map((s) => s.kind)).toEqual(['maladie-fin-de-duree']);
+    expect(chaineDesTestsDeFin(c, specs[0], [false, false, false, false, true])).toBe(5);
+    expect(c.diseases).toEqual([]);
+  });
+
+  it.each([
+    ['mal-de-mer-temporaire', 24, 60],
+    ['mal-de-mer', 1, MINUTES_PER_DAY],
+  ] as const)('%s, un jour tout en échec : %i Test(s) de fin, puis une Durée pleine devant elle (MDG 14 l.220)', (id, tests, reste) => {
+    const c = sick({ diseases: [contracter(id, seq([]))!] });
+    const { specs, defer } = porteEntretien();
+    avancer(c, MINUTES_PER_DAY, seq([]), defer);
+    expect(chaineDesTestsDeFin(c, specs[0], [])).toBe(tests);
+    expect(c.diseases!.map((d) => [d.id, d.minutesLeft, d.endTestPending])).toEqual([[id, reste, undefined]]);
   });
 
   it('incubation → active : les symptômes se déclarent, puis comptent', () => {

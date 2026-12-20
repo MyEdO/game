@@ -27,7 +27,7 @@ import { engage } from './creation/engagement.testkit';
 import { visiterLeSite } from './sites';
 import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { auSiege } from '../hote/geste.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
@@ -165,13 +165,12 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     }
   }, 60_000);
 
-  it('deux compagnies posées sur le même site inconnu au but `explorer`, au même tour : une seule rangée tirée, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7201)', () => {
+  it('deux compagnies de l’IA posées sur le même site inconnu au but `explorer`, au même tour, le dé de la table à 10 : une seule rangée tirée d’office, la seconde visite la suit, ses fouilles closes restées closes (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const o = lancer(carteAuSite({}), jeuDeLExpedition());
     try {
       const c1 = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const c2 = poserSous(o, 'Arpenteurs', ['d2'], RUINES, GUILDE, 'explorateurs');
-      auSiege(o, 'resoudreLeTour');
-      draineCascade(() => o.partie.etat(), 200, (etape) => (etape.table ? 1 : undefined));
+      lesDesA(1, 10, () => auSiege(o, 'resoudreLeTour'));
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
       const trouvailles: readonly (string | undefined)[] = Object.values(OBJETS);
@@ -181,19 +180,21 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
         visitees: [c1, c2].map((c) => compagnieParId(s, c)?.pilotage?.expedition?.visitee),
         butin: [c1, c2].map((c) => objets(effectifDeLaCompagnie(s, c)[0]).filter((x) => trouvailles.includes(x))),
         file: s.tourDeCampagne!.rencontres,
-      }, 'une table tirée, la fouille close par la première restée close, le butin chez elle seule, la file vidée').toEqual({
+        montree: s.pendingCascade,
+      }, 'une table tirée d’office, la fouille close par la première restée close, le butin chez elle seule, la file vidée, rien montré').toEqual({
         tirees: [RANGEES.profanee],
         site: { lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] },
         visitees: [true, true],
         butin: [[OBJETS.or, OBJETS.stele, OBJETS.plaque], []],
         file: [],
+        montree: null,
       });
     } finally {
       o.partie.fermer();
     }
   }, 60_000);
 
-  it('trois compagnies posées sur deux sites inconnus, au même tour : la visite sortie de la file qui ouvre sa découverte retient la suivante jusqu’à sa fin, une rangée tirée par site, le butin jamais en double (MyEdO/game#7201)', () => {
+  it('trois compagnies de l’IA posées sur deux sites inconnus, au même tour, le dé de la table à 10 : une rangée tirée d’office par site, la seconde visite d’un site sur la rangée de la première, le butin jamais en double (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const base = carteAuSite({});
     const autre = lieuDeTest('expedition-tertre');
     const o = lancer({ ...base, places: [...base.places, { id: autre, label: 'Tertre', pos: { x: 10, y: 10 }, scene: { id: `scene-${autre}` }, site: {} }] }, jeuDeLExpedition());
@@ -201,8 +202,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
       const x = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const y = poserSous(o, 'Arpenteurs', ['d2'], autre, GUILDE, 'explorateurs');
       const z = poserSous(o, 'Fouisseurs', ['d3'], autre, GUILDE, 'explorateurs');
-      auSiege(o, 'resoudreLeTour');
-      draineCascade(() => o.partie.etat(), 200, (etape) => (etape.table ? 1 : undefined));
+      lesDesA(1, 10, () => auSiege(o, 'resoudreLeTour'));
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
       const trouvailles: readonly (string | undefined)[] = Object.values(OBJETS);
@@ -212,12 +212,14 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
         visitees: [x, y, z].map((c) => compagnieParId(s, c)?.pilotage?.expedition?.visitee),
         butin: [x, y, z].map((c) => objets(effectifDeLaCompagnie(s, c)[0]).filter((v) => trouvailles.includes(v))),
         file: s.tourDeCampagne!.rencontres,
-      }, 'une table par site, chaque fouille close une fois, le butin chez la première visite de chaque site, la file vidée').toEqual({
+        montree: s.pendingCascade,
+      }, 'une table par site tirée d’office, chaque fouille close une fois, le butin chez la première visite de chaque site, la file vidée, rien montré').toEqual({
         tirees: [RANGEES.profanee, RANGEES.profanee],
         sites: [RUINES, autre].map((lieu) => ({ lieu, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] })),
         visitees: [true, true, true],
         butin: [[OBJETS.or, OBJETS.stele, OBJETS.plaque], [OBJETS.or, OBJETS.stele, OBJETS.plaque], []],
         file: [],
+        montree: null,
       });
     } finally {
       o.partie.fermer();

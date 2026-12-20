@@ -380,8 +380,71 @@
     "id": "mal-de-mer",
     "type": "maladies",
     "label": "Mal de mer",
-    "desc": "La plupart des gens ont le mal de mer la première fois qu'ils naviguent, mais tous ceux qui le font régulièrement en guérissent après un certain temps. Les elfes ont tendance à être immunisés contre ce mal, au grand agacement des marins nains. Contraction : les Personnages elfes sont immunisés au mal de mer. Pour les autres Personnages, éviter le mal de mer nécessite de réussir un Test de Résistance Complexe (-10) s'ils entreprennent pour la première fois un voyage en mer, ou un Test de Résistance Intermédiaire (+0) par mauvais temps (Vent violent ou plus). Durée : pour le mal de mer venant du manque d'expérience sur les vagues, effectuez un Test de Résistance Intermédiaire (+0) après chaque jour passé en mer. En cas de succès, le Personnage ne souffrira plus jamais de cette forme de mal de mer. Pour le mal de mer parce que l'océan est déchaîné ou à cause d'un autre effet temporaire, effectuez un Test de Résistance Intermédiaire (+0) par heure. Symptômes : malaise, nausée.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mal-de-mer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "24b1e0111a360296"
+        }
+      ]
+    },
     "contractDifficulty": "complexe",
+    "incubation": {
+      "dice": {
+        "n": 0,
+        "sides": 0
+      },
+      "unit": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 0,
+        "sides": 0,
+        "plus": 1
+      },
+      "unit": "days"
+    },
+    "symptoms": [
+      {
+        "symptomId": "malaise"
+      },
+      {
+        "symptomId": "nausee"
+      }
+    ],
+    "endTestDifficulty": "intermediaire",
+    "immuneAfterCure": true,
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 125,
+      "note": "MDG 14 l.213-222"
+    }
+  },
+  {
+    "id": "mal-de-mer-temporaire",
+    "type": "maladies",
+    "label": "Mal de mer (temporaire)",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mal-de-mer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "24b1e0111a360296"
+        }
+      ]
+    },
+    "contractDifficulty": "intermediaire",
     "incubation": {
       "dice": {
         "n": 0,
@@ -403,17 +466,13 @@
       },
       {
         "symptomId": "nausee"
-      },
-      {
-        "symptomId": "persistant",
-        "difficulty": "intermediaire"
       }
     ],
-    "immuneAfterCure": true,
+    "endTestDifficulty": "intermediaire",
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
-      "note": "MDG 14 (Navigation à bord de grands vaisseaux), maladies liées au voyage en mer."
+      "note": "MDG 14 l.213-222"
     }
   },
   {

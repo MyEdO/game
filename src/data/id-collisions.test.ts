@@ -54,6 +54,8 @@
  *           folio 138, qui la RENVOIE), chute (les Dégâts de chute, LDB 15 l.78 folio 166, vs le Sort
  *           d'Arcane « Chute », LDB 47 l.380 folio 243), mouvement (le Mouvement au cours d'un combat,
  *           LDB 15 l.14 folio 165, vs l'Attribut « Mouvement (M) », LDB 05 l.447 folio 35).
+ *       • règle↔sort : mal-de-mer — la maladie de bord (MDG 14 l.211-222 folio 125), que la fiche de RÈGLE adresse,
+ *           vs le Miracle homonyme (MDG folio 91), qui y renvoie.
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 14 l.255, l.281)
  *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.418, l.434).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
@@ -73,7 +75,7 @@ const KNOWN_CROSS = [
   'arme', 'beni', 'bourse', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'chute', 'coffre',
   'cornes', 'corruption', 'effrayant', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
-  'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'marmite', 'maudit', 'mauvais-oeil',
+  'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'marmite', 'maudit', 'mauvais-oeil',
   'morsure', 'mouvement', 'ogre', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy',
   'protection', 'rapide', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',

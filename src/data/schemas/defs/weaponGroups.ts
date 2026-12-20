@@ -23,7 +23,7 @@ type Kind = keyof typeof KINDS;
 const chargeParDiscriminant = {
   weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees'],
   ammo: ['poudre'],
-  armour: ['matiere', 'couche', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort'],
+  armour: ['matiere', 'couche', 'sousToute', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort'],
   inventory: [],
 } as const satisfies Record<Kind, readonly string[]>;
 /** Clés EXIGÉES de la charge (`espace.requisesParDiscriminant`). */
@@ -48,6 +48,8 @@ const doc = document(
     qualities: z.array(qualityRefSchema).optional(),
     /** Rang de couche d'un Groupe d'armure : la pièce de rang le plus haut s'affiche par-dessus. */
     couche: z.number().int().min(0).optional(),
+    /** LDB 63 l.60 ; CRB 087 l.83 */
+    sousToute: z.literal(true).optional(),
     /** PALIER (`palierSchema`) de PA d'une armure de statbloc portée : à partir de `seuil` PA, elle est de la matière du
      *  Groupe ; absent, aucune armure de statbloc n'en est (#2948, #3456). */
     ...palierSchema.partial().shape,
@@ -97,6 +99,7 @@ const doc = document(
     },
     qualities: { label: 'Qualités communes', hint: 'Qualités communes à toute la famille, fusionnées à celles de l’objet' },
     couche: { label: 'Rang de couche (armure)', hint: 'Deux armures portées qui revêtent une même pièce : celle de rang le plus haut la donne' },
+    sousToute: { label: 'Se porte sous toute armure', hint: 'Une pièce du type se porte sous n’importe quelle autre armure, sans conflit de couche' },
     seuil: { label: 'Palier de PA (armure)', hint: 'PA à partir desquels une armure de statbloc portée est de cette matière, et en prend la teinte — vide : jamais' },
     teinte: { label: 'Teinte (armure)', hint: 'Teinte d’objet que prend une pièce d’armure du Groupe, à défaut de la sienne' },
     penalitesDePort: { label: 'Pénalités de port du type (armure)', hint: 'Pénalités que donne le port de toute pièce du type, en plus de celles de la pièce' },

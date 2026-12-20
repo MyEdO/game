@@ -7,7 +7,7 @@
 > Rédigé pour #6165 ; chaque citation est recopiée de `Source/`. Le champ **Implémente** est un lien manuscrit vers
 > le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre les chapitres **ENCUMBRANCE** (`CRB 085 l.1-51`, folio 299), **CRAFTSMANSHIP** (`CRB 084 l.1-51`, folios 298-299) et les règles d'**ARMOUR** (`CRB 087 l.11-56`, l.83-85, folio 306-307) du CRB. Le reste de l'aire (catalogue des Trappings, armes, prix, disponibilité) reste à extraire dans cette fiche (#1825).
+Cette fiche couvre les chapitres **ENCUMBRANCE** (`CRB 085 l.1-51`, folio 299), **CRAFTSMANSHIP** (`CRB 084 l.1-51`, folios 298-299) et les règles d'**ARMOUR** (`CRB 087 l.11-56`, l.83-95, folio 306-307) du CRB. Le reste de l'aire (catalogue des Trappings, armes, prix, disponibilité) reste à extraire dans cette fiche (#1825).
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM ou au bon sens est marqué **[au MJ]** ; aucun arbitrage de ces renvois n'est consigné dans cette fiche.
 
@@ -24,6 +24,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [CRAFTSMANSHIP — Item Qualities et Item Flaws](#craftsmanship--item-qualities-et-item-flaws)
 - [ARMOUR — pénalités de port](#armour--pénalités-de-port)
 - [Armour Qualities et Armour Flaws](#armour-qualities-et-armour-flaws)
+- [QUICK ARMOUR — trois bandes cumulées](#quick-armour--trois-bandes-cumulées)
 - [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
 
 ---
@@ -113,6 +114,7 @@ Silence RAW : le chapitre ne définit pas « Travel Fatigue » hors de son titre
 - [CRAFTSMANSHIP — Item Qualities et Item Flaws](#craftsmanship--item-qualities-et-item-flaws)
 - [ARMOUR — pénalités de port](#armour--pénalités-de-port)
 - [Armour Qualities et Armour Flaws](#armour-qualities-et-armour-flaws)
+- [QUICK ARMOUR — trois bandes cumulées](#quick-armour--trois-bandes-cumulées)
 - [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
 - aire [`tests`](tests.md) — Advantage et Disadvantage
 
@@ -210,6 +212,26 @@ Lecture consignée à #6986 : le mot *each* compte une fois chaque type porté (
 La qualité *Shield* (`CRB 087 l.32-40`) relève de #6163.
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-qualities-et-armour-flaws)
+
+---
+
+## QUICK ARMOUR — trois bandes cumulées
+
+Option du livre : trois bandes d'armure, Light, Medium et Heavy, chacune portée à toutes les Localisations, AP 1, 3 et 5 (`CRB 087 l.89-95`). La phrase de tête dit chaque bande comme la précédente augmentée : Medium ajoute la maille au cuir, Heavy la plate à la maille.
+
+> « For those who want fast, simple rules for armour, use the following. Armour is split into three bands: Light (equivalent to a suit of leather), Medium (with added mail), and Heavy (with added plate). » — `CRB 087 l.89`
+
+Les chiffres de la table le confirment, sommés depuis les pièces du tableau **ARMOUR** (`CRB 087 l.67-81`) avec la réduction de 1 du port (`CRB 085 l.30`) :
+
+| Bande | Pièces | Price | Enc when worn | AP | Penalty |
+|---|---|---|---|---|---|
+| Light (`l.93`) | Leather Coif, Jack, Leggings | 2 + 3 + 3 = **8 GC** | 0 + 0 + 0 = **0** | **1** | aucune |
+| Medium (`l.94`) | Light, Mail Chausses, Coat, Coif | 8 + 10 + 20 + 6 = **44 GC** | 0 + 2 + 2 + 0 = **4** | 1 + 2 = **3** | −1 SL Stealth, la maille (`l.85`) |
+| Heavy (`l.95`) | Medium, Bracers, Breastplate, Helm, Plate Leggings | 44 + 12 + 15 + 5 + 12 = **88 GC** | 4 + 1 + 2 + 1 + 2 = **10** | 3 + 2 = **5** | −2 SL Perception, le Helm (`l.79`) ; −2 SL Stealth, maille et plate (`l.85`) |
+
+Lecture consignée à #6986, révisable : au cœur 5e, une bande remplace les types de toutes les bandes plus légères, une seule bande se porte à la fois, et la fonte des possessions va à la bande qui couvre le plus des types portés. Au cœur 4e, chaque armure d'une pièce ne remplace que son type et se superpose aux autres ([fiche 4e](../4e/combat.md#option--armure-règles-rapides-ldb-63-l95-103)). Une bande garde la matière de chaque strate : Medium compte 1 PA de cuir et 2 de maille, Heavy 1 de cuir et 4 de métal, pour les armes et les Vents qui lisent la matière (`CRB 070 l.143`). La colonne *Enc when worn* imprime l'Encombrement porté ; l'Encombrement transporté d'une bande, que le livre n'imprime pas, se déduit de `CRB 085 l.30` : 1, 5 et 11, valeur maison de l'entrée.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementquick-armour-trois-bandes-cumulees)
 
 ---
 

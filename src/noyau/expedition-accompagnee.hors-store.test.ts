@@ -240,7 +240,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     }
   }, 120_000);
 
-  it('une visite aux dés du monde en file derrière la visite tenue par le siège : le pas s’arrête sur la première ; rendue, la seconde se joue hors scène, sur la rangée déjà tirée (MyEdO/game#7201)', () => {
+  it('une visite aux dés du monde et la visite tenue par le siège au même site inconnu : la première se joue d’office et tire la rangée, le pas s’arrête sur celle du siège ; rendue, une seule table tirée, la rangée inchangée (MyEdO/game#7138 ; MyEdO/game#7201)', () => {
     const o = lancer(carteAuSite({}), JEU);
     try {
       const c = defricheurs(o);
@@ -248,15 +248,16 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       const z = poserSous(o, 'Fouisseurs', ['d3'], COMPTOIR, GUILDE, 'explorateurs');
       resoudreLeTour(o);
       const visitees = () => [c, w, z].map((x) => compagnieParId(o.partie.etat(), x)?.pilotage?.expedition?.visitee);
-      expect([o.partie.etat().tourDeCampagne!.rencontres.map((r) => 'visite' in r && r.visite), visitees()], 'le pas arrêté sur la visite du siège, la visite aux dés du monde derrière elle')
-        .toEqual([[c, z], [undefined, true, undefined]]);
+      const rangee = o.partie.etat().sitesVisites[RUINES]?.rangee;
+      expect([o.partie.etat().tourDeCampagne!.rencontres.map((r) => 'visite' in r && r.visite), visitees(), rangee !== undefined], 'le pas arrêté sur la visite du siège, celle aux dés du monde jouée d’office, sa rangée tirée')
+        .toEqual([[c], [undefined, true, true], true]);
       const { derivee } = enScene(o, () => null);
       rendreLaRencontreJouee(o, derivee);
       draineCascade(() => o.partie.etat());
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
-      expect([s.tourDeCampagne!.rencontres, visitees(), s.journal.filter((e) => e.sorte === 'donnee' && rangees.includes(e.cible.id)).length], 'rendue, la seconde jouée hors scène ; une seule table tirée')
-        .toEqual([[], [true, true, true], 1]);
+      expect([s.tourDeCampagne!.rencontres, visitees(), s.journal.filter((e) => e.sorte === 'donnee' && rangees.includes(e.cible.id)).length, s.sitesVisites[RUINES]?.rangee], 'rendue, la visite du siège jouée sur la rangée déjà tirée ; une seule table tirée')
+        .toEqual([[], [true, true, true], 1, rangee]);
     } finally {
       o.partie.fermer();
     }
