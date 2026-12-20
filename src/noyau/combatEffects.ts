@@ -217,6 +217,7 @@ import {
   confierALaSequenceDeLaFenetre,
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
+  ancreDeLaCascade,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
@@ -267,6 +268,7 @@ import { possessionLabel, type Possession, type PossessionInput, type Possession
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
+import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -876,8 +878,8 @@ function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx,
 }
 
 /**
- * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol,
- * posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`). La grappe se reconnaît par
+ * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol
+ * (`ancreDeLaCascade`, celle d'un pilote immédiat comprise, sinon l'arène en bataille, MyEdO/game#7138), posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`). La grappe se reconnaît par
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
 function pousserUnDeDuMonde(set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe', demande: DemandeDe, meta: CascadeStepMeta, groupe?: string): void {
@@ -890,18 +892,21 @@ function pousserUnDeDuMonde(set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLie
     worldOwner: true,
     ...(demande.unite ? { unite: demande.unite } : {}),
     meta: { ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) },
-  }, revealPurpose('sequence', false));
+  }, (s) => ancreDeLaCascade(s) ?? (s.battle ? 'combat' : 'sequence'));
 }
 
 /**
  * OUVRE à la porte UN dé demandé par une op du MONDE (#1508, `demandesDeDesDuMonde`) ; l'applier `operationsDuMondeDe`
  * enchaîne le dé suivant de la grappe, ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du
- * monde (libellé, héros visés, rangée source) est porté en ids. CRB 046 l.9
+ * monde (libellé, héros visés, rangée source) est porté en ids, avec les voyageurs du premier héros visé
+ * (`voyageursDuHeros`, `metaDesVoyageurs`), dont le dé suit la tenue (`cascade.porteurDe`). CRB 046 l.9 ; MyEdO/game#7138
  */
-export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+  const heros = ctx.heros();
   pousserUnDeDuMonde(set, 'operationsDuMondeDe', demande, {
+    ...(heros[0] === undefined ? {} : metaDesVoyageurs(voyageursDuHeros(get(), heros[0]))),
     operationsDe: [o],
-    mondeHeros: [...ctx.heros()],
+    mondeHeros: [...heros],
     ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
     ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
   }, groupe);
@@ -3640,7 +3645,7 @@ export const TABLES = {
         ...(source !== undefined ? { source } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupeDe(step)); return; }
+      if (reste.length) { ouvrirLeDeDuMonde(get, set, o, ctx, reste[0], groupeDe(step)); return; }
       return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };
     },
     /** APPLIER du dé d'une valeur liée (`lierLaSuite`) : la grappe relue, le dé suivant ouvert s'il en reste, sinon la

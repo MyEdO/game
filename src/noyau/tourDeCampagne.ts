@@ -44,7 +44,6 @@ import { nomDe } from '../engine/nom';
 import {
   avecLaCompagnie,
   avecLaReserve,
-  compagnieDeTenue,
   compagnieParId,
   compagniesQuiTiennent,
   estUnePlaceDeLaCompagnie,
@@ -59,9 +58,8 @@ import {
   videeParLaMort,
   type EtatDesCompagnies,
   membresARefaire,
-  placeDuHeros,
 } from './compagnies';
-import { estTenueParUnSiege, nomDuSiege, siegeDe, siegeDeLaCompagnie, worldSeat } from './sieges';
+import { detachesDeLaCompagnie, estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   distancesDepuis,
   otherEnd,
@@ -79,7 +77,6 @@ import { estUneAgglomeration } from '../engine/croissances';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import {
   baseHoursPerDay,
-  compterLesEtapesSansJet,
   declareArrivalDiseases,
   devisDeTrajet,
   etapesDuJour,
@@ -943,22 +940,15 @@ function minuteDuProchainPas(s: Jeu): number {
 const sequenceEnAttente = (s: Jeu): boolean => !!s.pendingCascade || s.suspendedCascades.length > 0;
 
 /** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
- *  `etapesDuJour` : jouées au monde par sa chaîne quand la compagnie du groupe ou un siège tient le trajet
- *  (`rencontreAuxDesDuMonde`), sinon comptées sans jet (`compterLesEtapesSansJet`). Rend `true` quand la séquence d'une
- *  Étape attend ; rien quand une séquence attend déjà. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 */
+ *  `etapesDuJour`, jouées par sa chaîne, tenue ou non (`tenuParUnHumain`). Rend `true` quand la séquence d'une Étape
+ *  attend ; rien quand une séquence attend déjà. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
   for (const { id } of get().compagnies) {
     if (sequenceEnAttente(get())) return false;
     const tr = get().tourDeCampagne!.trajets[id];
     const trajet = trajetDEtape(get(), { compagnie: id });
     if (!tr || !trajet || trajet.etapes === undefined || tr.arrivee <= get().gameTime) continue;
-    const voyageurs = { compagnie: id };
-    const kmFin = partFaite(tr, get().gameTime) * trajet.km;
-    if (rencontreAuxDesDuMonde(get(), [id])) {
-      compterLesEtapesSansJet(get, set, voyageurs, kmFin);
-      continue;
-    }
-    openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, voyageurs, kmFin) });
+    openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, partFaite(tr, get().gameTime) * trajet.km) });
     if (sequenceEnAttente(get())) return true;
   }
   return false;
@@ -1192,10 +1182,9 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
 }
 
 /** Les arrivées échues à la minute du temps du tour. Un trajet sous la règle `voyage-etapes` (`EtatDEtape`), aucune séquence
- *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), jouée au monde quand la compagnie du
- *  groupe ou un siège le tient (`rencontreAuxDesDuMonde`), à qui il confie sa fin (`finirLeTrajet`) ; une séquence
- *  attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin (`finirLeTrajet`). EDOC 08 l.90 ; Lustria 83 l.9 ;
- *  MyEdO/game#6083 ; MyEdO/game#7127 */
+ *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), tenue ou non (`tenuParUnHumain`), à qui
+ *  il confie sa fin (`finirLeTrajet`) ; une séquence attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin
+ *  (`finirLeTrajet`). EDOC 08 l.90 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 function arriverALaMinute(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
@@ -1204,7 +1193,7 @@ function arriverALaMinute(get: Get, set: Set): void {
     if (!etapes) { finirLeTrajet(get, set, id); continue; }
     if (sequenceEnAttente(get())) return;
     const avant = comptePorteursDeSuite(get());
-    if (!rencontreAuxDesDuMonde(get(), [id])) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, etapes.km) });
+    openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, etapes.km) });
     cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'finirLeTrajet', compagnie: id }]);
   }
 }
@@ -1572,28 +1561,11 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
   };
 }
 
-/** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
- *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
- *  MyEdO/game#7015 ; MyEdO/game#7022 */
-const detachesDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] =>
-  effectifDeLaCompagnie(s, id).filter((h) => !h.dead && h.gages?.detacheDe !== undefined);
-
-/** Les sièges présents (`net.presence`), autres que celui du monde (`worldSeat`), qui tiennent une des compagnies
- *  `compagnies` d'une affaire de `s` (`siegeDeLaCompagnie`) ou un de leurs membres détachés (`detachesDeLaCompagnie`,
- *  `siegeDe`), dans l'ordre de leur numéro. PUR. MyEdO/game#5221 ; MyEdO/game#7015 */
-function siegesDeLaRencontre(s: Jeu, compagnies: readonly IdDeCompagnie[]): number[] {
-  const detaches = compagnies.flatMap((id) => detachesDeLaCompagnie(s, id));
-  const sieges = new Set([...compagnies.map((id) => siegeDeLaCompagnie(s, id)), ...detaches.map((h) => siegeDe(s, h.id))]);
-  return [...sieges].filter((siege) => siege !== worldSeat(s) && s.net.presence[siege] !== 'absent').sort((a, b) => a - b);
-}
-
 /** L'affaire des compagnies `compagnies` de `s`, par défaut la première en attente, se joue-t-elle en `auto` aux dés du
- *  monde : aucun siège présent autre que celui du monde ne la tient (`siegesDeLaRencontre`), et aucun membre vivant de
- *  ses compagnies n'est tenu par la compagnie du groupe (`compagnieDeTenue`). PUR. MyEdO/game#5221, plan du lot B
- *  § « Hôte du tour » ; MyEdO/game#7015 */
+ *  monde : aucune n'est tenue (`tenuParUnHumain`). PUR. MyEdO/game#5221, plan du lot B § « Hôte du tour » ;
+ *  MyEdO/game#7015 ; MyEdO/game#7138 */
 export const rencontreAuxDesDuMonde = (s: Jeu, compagnies: readonly IdDeCompagnie[] = compagniesDe(s.tourDeCampagne!.rencontres[0])): boolean =>
-  siegesDeLaRencontre(s, compagnies).length === 0
-  && !compagnies.some((id) => effectifDeLaCompagnie(s, id).some((h) => !h.dead && compagnieDeTenue(s, placeDuHeros(s, h.id)!) === s.compagnieDuGroupe));
+  !compagnies.some((id) => tenuParUnHumain(s, id));
 
 /** Refus d'ouvrir la première affaire en attente de `s` à une table à room (`net.roomCode`) : un siège présent autre que
  *  celui du monde qui la tient (`siegesDeLaRencontre`) et que le siège 0 local ; `null` sinon. PUR. MyEdO/game#5221,
