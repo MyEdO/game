@@ -66,6 +66,8 @@ import {
   type FaitDEtat,
   type FaitDuGrappin,
   type FaitDuTour,
+  type CompteDeFlux,
+  type EffetDeBataille,
   type GesteJoue,
   type JalonDeFlux,
   type CampDuJet,
@@ -80,6 +82,9 @@ import {
   libelleDeLUnite,
   catalogueDu,
   coeurDeLaPartie,
+  entreeDe,
+  texteDeLIssueDuPot,
+  uniteDeScore,
   travelModeLabels,
   allureLabel,
   libelleDeDistance,
@@ -197,6 +202,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       : t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
     case 'geste': return texteDuGeste(e.acteur, e.geste);
     case 'jalon': return texteDuJalon(e.jalon);
+    case 'compte': return texteDuCompte(e.compte);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -238,7 +244,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'refuserLeTribut': case 'abandonnerLaManche':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
@@ -331,6 +337,89 @@ export function texteDuJalon(j: JalonDeFlux): string {
       return t(j.detruite ? 'journal.jalon.batailleDeMasse.cloture.detruite' : 'journal.jalon.batailleDeMasse.cloture.superieure', { vainqueur, vaincu });
     }
     default: { const jamais: never = j; return jamais; }
+  }
+}
+
+/** La phrase de l'effet de bataille `e`. */
+function texteDeLEffetDeBataille(e: EffetDeBataille): string {
+  const amount = avecSigne(e.amount);
+  switch (e.target) {
+    case 'might': return t('mbf.outMight', { side: t(e.side === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount });
+    case 'startMight': return t('mbf.outStartMight', { side: t(e.side === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount });
+    case 'allyTestMod': return t('mbf.outAllyTestMod', { amount });
+    case 'firstRoundBonus': return t('mbf.outFirstRound', { amount });
+    case 'planningBonus': return t('mbf.outPlanning', { amount });
+    default: { const jamais: never = e; return jamais; }
+  }
+}
+
+/** Une somme en sous de cuivre, à l'écran. */
+const argent = (sous: number): string => formatMoney(fromBrass(sous));
+
+/** La phrase du mouvement de compteur `c`. */
+export function texteDuCompte(c: CompteDeFlux): string {
+  switch (c.flux) {
+    case 'poursuite': {
+      const ecart = avecSigne(c.ecart);
+      if ('enMer' in c) return t(c.ecart >= 0 ? 'journal.compte.poursuite.mer.gain' : 'journal.compte.poursuite.mer.perte', { ecart });
+      const params = { ecart, distance: c.distance, evasion: c.evasion };
+      if (c.quoi === 'recalcul') return t('journal.compte.poursuite.recalcul', { ...params, sans: c.sans.nom });
+      return t(c.ecart >= 0 ? 'journal.compte.poursuite.manche.gain' : 'journal.compte.poursuite.manche.perte', { ...params, manche: c.manche });
+    }
+    case 'batailleDeMasse':
+      switch (c.quoi) {
+        case 'resolution': {
+          const [noun, ref] = 'scene' in c ? [t('mbf.nounScene'), c.scene] : [t('mbf.nounActivity'), c.activite];
+          const label = refLabel(ref.category, { id: ref.id });
+          const resolue = 'reussie' in c
+            ? t(c.reussie ? 'journal.compte.batailleDeMasse.resolution.reussie' : 'journal.compte.batailleDeMasse.resolution.echouee', { noun, label })
+            : t('journal.compte.batailleDeMasse.resolution', { noun, label, effets: c.effets.map(texteDeLEffetDeBataille).join(' ; ') });
+          const enchainements = c.enchaine.map((s) => t('journal.compte.batailleDeMasse.enchainement', { scene: refLabel(s.category, { id: s.id }) }));
+          return [resolue, ...enchainements].join(' ');
+        }
+        case 'choc': return t('journal.compte.batailleDeMasse.choc', { round: c.round, allie: c.pertes.allie, ennemi: c.pertes.ennemi });
+        case 'tenue': {
+          const scene = refLabel(c.scene.category, { id: c.scene.id });
+          const relance = 'bonus' in c ? t('journal.compte.batailleDeMasse.tenue.relance', { bonus: c.bonus }) : '';
+          return c.effets.length
+            ? t('journal.compte.batailleDeMasse.tenue', { scene, effets: c.effets.map(texteDeLEffetDeBataille).join(' ; '), relance })
+            : t('journal.compte.batailleDeMasse.tenue.sansEffet', { scene, relance });
+        }
+        case 'rupture': return t('journal.compte.batailleDeMasse.rupture', {
+          scene: refLabel(c.scene.category, { id: c.scene.id }), pointDeRupture: c.pointDeRupture, seuil: c.seuil,
+        });
+        default: { const jamais: never = c; return jamais; }
+      }
+    case 'jeuDeTaverne':
+      switch (c.quoi) {
+        case 'touche': return t('journal.compte.jeuDeTaverne.touche', { who: c.lanceur.nom, rangee: c.rangee, points: c.points, s: pluriel(c.points), dr: c.dr });
+        case 'tour': {
+          const params = { jeu: refLabel(c.jeu.category, { id: c.jeu.id }), tour: c.tour, mien: c.dr.joueur, sien: c.dr.adversaire };
+          if (!('but' in c)) return t('journal.compte.jeuDeTaverne.tour', params);
+          return c.but === 'joueur'
+            ? t('journal.compte.jeuDeTaverne.tour.butDuGroupe', params)
+            : t('journal.compte.jeuDeTaverne.tour.butAdverse', { ...params, adversaire: c.adversaire.nom });
+        }
+        case 'lancer': return 'depasse' in c
+          ? t('journal.compte.jeuDeTaverne.lancer.depasse', { who: c.lanceur.nom, depasse: c.depasse })
+          : t('journal.compte.jeuDeTaverne.lancer', { who: c.lanceur.nom, gain: c.gain });
+        case 'prises': {
+          const { joueur, adversaire } = c.prises;
+          return t('journal.compte.jeuDeTaverne.prises', {
+            mien: joueur.cote.nom, prisesMien: joueur.prises, sien: adversaire.cote.nom, prisesSien: adversaire.prises,
+            unite: uniteDeScore(entreeDe('tavernGames', c.jeu.id, catalogueDu({})) ?? {}, joueur.prises),
+          });
+        }
+        case 'gorgee': return t('journal.compte.jeuDeTaverne.gorgee', { who: c.joueur.nom });
+        case 'mise': return t('journal.compte.jeuDeTaverne.mise', { manche: c.manche, mise: argent(c.mise), pot: argent(c.pot) });
+        case 'totalDuPot': return 'issue' in c
+          ? t('journal.compte.jeuDeTaverne.totalDuPot', { who: c.joueur.nom, total: c.total, issue: texteDeLIssueDuPot(c.issue) ?? c.plage })
+          : t('journal.compte.jeuDeTaverne.totalDuPot.seul', { who: c.joueur.nom, total: c.total });
+        case 'pot': return t(`journal.compte.jeuDeTaverne.pot.${c.mouvement}`, { who: c.joueur.nom, montant: argent(c.montant) });
+        case 'rendu': return t('journal.compte.jeuDeTaverne.rendu', { montant: argent(c.montant) });
+        default: { const jamais: never = c; return jamais; }
+      }
+    default: { const jamais: never = c; return jamais; }
   }
 }
 
@@ -798,7 +887,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'mefiance': case 'recolteVide': return 'echec';

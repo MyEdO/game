@@ -8,7 +8,7 @@
  *
  * L'INVARIANT DU RECALCUL, mesuré sans connaître le jet adverse (roulé au RNG semé) : retirer le
  * retardataire décale la variation de Distance d'EXACTEMENT (DR du deuxième plus lent − DR du plus
- * lent). Les deux lignes de journal (manche, puis recalcul) le donnent à l'unité près.
+ * lent). Les deux comptes du journal (manche, puis recalcul) le donnent à l'unité près.
  */
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -21,9 +21,7 @@ import { closeSequenceRound } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
-import { texteDe } from '../engine/journal.testkit';
-import { ligneDeTexte } from '../engine/journal';
-import { t } from '../i18n';
+import type { CompteDeFlux, EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 
@@ -75,15 +73,15 @@ function doneRound(rows: { id: string; sl: number }[]): MancheClose {
   return { participants };
 }
 
+/** L'entrée du compte `compte`. */
+const C = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });
+
 /** Les variations de Distance journalisées : celle de la manche, puis celle du recalcul (l.100-102). */
 function deltas(): { manche: number; recalcul: number } {
-  const j = banc.getState().journal;
-  const manche = j.find((l) => texteDe(l).startsWith('Manche '));
-  const recalc = j.find((l) => texteDe(l).includes('Distance recalculée'));
-  const nb = (l: string | undefined, re: RegExp) => Number(re.exec(l ?? '')?.[1]?.replace('−', '-') ?? NaN);
+  const comptes = banc.getState().journal.flatMap((l) => (l.sorte === 'compte' && l.compte.flux === 'poursuite' ? [l.compte] : []));
   return {
-    manche: nb(texteDe(manche), /\(([+−]\d+) →/),
-    recalcul: nb(texteDe(recalc), /: ([+−]\d+) →/),
+    manche: comptes.find((c) => c.quoi === 'manche')?.ecart ?? NaN,
+    recalcul: comptes.find((c) => c.quoi === 'recalcul')?.ecart ?? NaN,
   };
 }
 
@@ -120,7 +118,7 @@ describe('Poursuite — l’exemple canonique du Source (LDB 15 l.98-102)', () =
     closeSequenceRound(banc.getState, banc.setState, doneRound([{ id: sigrid.id, sl: drFixe(3) }, { id: eichengard.id, sl: drFixe(2) }]));
 
     // Étape 3 : 0 − 3 = −3 → Distance −1, les Personnages rattrapent (l.100).
-    expect(deltas().manche).toBe(-3);
+    expect(banc.getState().journal).toContainEqual(C({ flux: 'poursuite', quoi: 'manche', manche: 1, ecart: -3, distance: -1, evasion: 10 }));
     // Le camp PNJ poursuivi sacrifie son plus lent (DR 0) — pas de fenêtre : il est tenu par le jeu.
     expect(banc.getState().journal).toContainEqual({
       sorte: 'geste', acteur: null, geste: { verbe: 'poursuite', choix: 'abandonner', camp: 'adversaires', retardataire: { id: 'foe-1', nom: 'Cultiste 1' } },
@@ -133,7 +131,7 @@ describe('Poursuite — l’exemple canonique du Source (LDB 15 l.98-102)', () =
 
     const p = pursuitOf(banc.getState())!;
     // (d) l'étape 3 rejouée sans le sacrifié : 2 − 3 = −1 sur la Distance d'AVANT la manche → 1.
-    expect(deltas().recalcul).toBe(-1);
+    expect(banc.getState().journal).toContainEqual(C({ flux: 'poursuite', quoi: 'recalcul', sans: { id: 'foe-1', nom: 'Cultiste 1' }, ecart: -1, distance: 1, evasion: 10 }));
     expect(p.distance, '« Au début du Round suivant, les cultistes ont Distance 1 »').toBe(1);
     expect(p.retires, '« Sigrid s’arrête pour s’occuper de cette anormalité »').toEqual([sigrid.id]);
     expect(p.foes.map((f) => f.label), 'le sacrifié quitte le pool des fuyards').toEqual(['Cultiste 2', 'Cultiste 3']);
@@ -185,7 +183,7 @@ describe('Poursuite — sacrifier le plus lent (LDB 15 l.94)', () => {
     expect(banc.getState().journal.slice(n)).toEqual([
       { sorte: 'geste', acteur: null, geste: { verbe: 'poursuite', choix: 'abandonner', camp: 'groupe', retardataire: alix } },
       { sorte: 'geste', acteur: { id: 'foe-1', nom: 'Cavalier' }, geste: { verbe: 'poursuite', choix: 'affronter', camp: 'adversaires', retardataire: alix } },
-      ligneDeTexte(t('pursuit.recompute', { who: 'Alix', delta: '+2', distance: 3, evasion: 10 })),
+      C({ flux: 'poursuite', quoi: 'recalcul', sans: alix, ecart: 2, distance: 3, evasion: 10 }),
     ]);
   });
 

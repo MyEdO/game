@@ -37,8 +37,7 @@ import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { texteDe } from '../engine/journal.testkit';
-import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import * as tests from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
@@ -161,7 +160,7 @@ const catalogueDeBataille = catalogueDeTest({
     }),
     scene('compte-a-rebours', 'Compte à rebours', 'test', {
       rounds: 3, tests: [testDe('corps-a-corps'), testDe('athletisme')],
-      outcomes: [reussite(effet('might', -10, 'ennemi')), { on: 'echec', chains: [sceneId('motivation')] }],
+      outcomes: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
     }),
     scene('percee', 'Percée', 'combat', {
       rounds: 3, outcomes: [
@@ -299,6 +298,11 @@ const jeterAuDR = (dr: number): void => jeter(deAuDR(dr));
 
 const mbState = (): MassBattleState => banc.getState().massBattle!;
 
+/** L'entrée du compte `compte`, la Scène ou l'Activité `id` par sa donnée, et les seules entrées `compte` d'un relevé. */
+const C = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });
+const A = (id: string) => ({ category: 'activities', id }) as const;
+const comptes = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'compte');
+
 /** La préparation close, la bataille engage son Round 1 sur son écran, comme la clôture de l'interlude l'engage. */
 const auRound = () => {
   banc.getState().engagerLaBataille();
@@ -380,20 +384,26 @@ describe('Situation par Round (l.114-116) — sous-ensemble, pas tout le catalog
 });
 
 describe('Discours inspirant (l.71)', () => {
-  it('un succès accorde +10 au Test de Puissance du premier Round', () => {
+  it('un succès accorde +10 au Test de Puissance du premier Round, que le journal dit', () => {
     start();
     prep('inspire');
+    const entrees = capterLesEntrees(banc);
     jeterAuDR(2);
     expect(mbState().firstRoundBonus).toBe(10);
     expect(mbState().activitiesDone).toContain('inspire');
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'resolution', activite: A('inspire'), effets: [{ target: 'firstRoundBonus', amount: 10 }], enchaine: [],
+    })]);
   });
 
-  it('un échec ne donne aucun bonus', () => {
+  it('un échec ne donne aucun bonus, et le journal dit l’Activité échouée', () => {
     start();
     prep('inspire');
+    const entrees = capterLesEntrees(banc);
     jeterAuDR(-3);
     expect(mbState().firstRoundBonus).toBe(0);
     expect(mbState().activitiesDone).toContain('inspire');
+    expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'resolution', activite: A('inspire'), effets: [], reussie: false, enchaine: [] })]);
   });
 
   it('sa Difficulté est DÉRIVÉE de l’écart de Puissance (l.71), par le canal générique des Activités', () => {
@@ -704,7 +714,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     expect(etape()?.meta?.activite).toBe(idSurvol);
     jeterAuDR(-6);
     expect(mbState().imposed).toContain(idCharge);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('mbf.chain', { scene: nomCharge }));
+    expect(banc.getState().journal).toContainEqual(expect.objectContaining({ sorte: 'compte', compte: expect.objectContaining({ enchaine: [A(idCharge)] }) }));
     seedBattleRng(7);
     banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
     expect(fermetureDuRoundSuivant(banc.getState())).toBeNull();
@@ -737,17 +747,34 @@ describe('Scène MENACE (Intrus l.219)', () => {
 });
 
 describe('Enchaînement de Scènes (l.169) : Compte à rebours échoué → Motivation imposée', () => {
-  it('impose la Scène de Motivation au Round suivant', () => {
+  it('impose la Scène de Motivation au Round suivant, que le journal dit avec l’échec', () => {
     start({ situations: [['compte-a-rebours'], ['ligne-de-mire']] });
     auRound();
     engager('compte-a-rebours');
+    const entrees = capterLesEntrees(banc);
     jeterAuDR(-2);
     expect(mbState().imposed).toContain('motivation');
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'resolution', scene: A('compte-a-rebours'), effets: [], reussie: false, enchaine: [A(sceneId('motivation'))],
+    })]);
     seedBattleRng(7);
     banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
     banc.getState().fenetreValider('batailleDeMasse');
     expect(mbState().situation).toContain('motivation');
     expect(mbState().imposed).toEqual([]);
+  });
+});
+
+describe('Compte à rebours réussi (l.169)', () => {
+  it('le journal dit l’effet appliqué, son camp résolu, sans enchaînement', () => {
+    start({ situations: [['compte-a-rebours']] });
+    auRound();
+    engager('compte-a-rebours');
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(2);
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'resolution', scene: A('compte-a-rebours'), effets: [{ target: 'might', side: 'ennemi', amount: -10 }], enchaine: [],
+    })]);
   });
 });
 
@@ -1029,6 +1056,32 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     expect(mb.sceneState['tenez-votre-position']).toMatchObject({ breakpoint: 12, broken: true });
     expect(mb.imposed).not.toContain('tenez-votre-position');
     expect(armyMight(mb.ennemi)).toBe(51); // pas de −2 : la position n'a pas tenu
+  });
+
+  it('une tenue dit l’effet appliqué et la relance du Round suivant, sans le Point de rupture', () => {
+    const { aT } = openHold();
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(aT.sl - 3);
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'tenue', scene: A('tenez-votre-position'), effets: [{ target: 'might', side: 'ennemi', amount: -2 }], bonus: 10,
+    })]);
+  });
+
+  it('une rupture dit le Point de rupture et son seuil', () => {
+    const { aT } = openHold(2, 8);
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(aT.sl - 4);
+    expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'rupture', scene: A('tenez-votre-position'), pointDeRupture: 12, seuil: 10 })]);
+  });
+
+  it('le 5e Round tenu vaut −2, puis la déroute, sans relance promise (ADE II 08 l.163)', () => {
+    const { aT } = openHold(4, 0);
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(aT.sl - 3);
+    expect(comptes(entrees)).toEqual([
+      C({ flux: 'batailleDeMasse', quoi: 'tenue', scene: A('tenez-votre-position'), effets: [{ target: 'might', side: 'ennemi', amount: -2 }] }),
+      C({ flux: 'batailleDeMasse', quoi: 'rupture', scene: A('tenez-votre-position'), pointDeRupture: 3, seuil: 10 }),
+    ]);
   });
 });
 
@@ -1431,11 +1484,9 @@ describe('Aléa & fermeture', () => {
       regles: { ...livre.regles, 'test-plus-de-100': true, 'test-bandes-auto': 'off' },
     }));
     start({ modificateurAllie: 60 }, undefined, { interludeLeft: 0 });
+    const entrees = capterLesEntrees(banc);
     lesDesA(1, 96, () => banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true));
-    expect(mbState().lastClash).toMatchObject({
-      allyTest: { roll: 96, target: 110, success: verdictFixe(true) },
-      enemyTest: { roll: 96, target: 55, success: verdictFixe(false) },
-    });
+    expect(entrees).toEqual([C({ flux: 'batailleDeMasse', quoi: 'choc', round: 1, pertes: { allie: 6, ennemi: 12 } })]);
   });
 
   it.each(['lancé', 'fixé', 'inversé'])('le dé %s d’une Scène utilise les bandes de la partie', (geste) => {

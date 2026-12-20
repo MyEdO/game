@@ -33,7 +33,6 @@ import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { setCadence } from '../engine/cadence';
 import { cleDeFixture } from './noyau.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
-import { texteDe } from '../engine/journal.testkit';
 import { isDeepStrictEqual } from 'node:util';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
@@ -392,7 +391,7 @@ describe('Poursuite terrestre (#95)', () => {
     expect(sequenceAbandonOf(banc.getState), 'manche résolue : abandon offert').not.toBeNull();
     banc.getState().jetRegler('cascade', 'abandon', true);
     const journal = banc.getState().journal;
-    const manche = journal.findIndex((l) => texteDe(l).startsWith('Manche 1 :'));
+    const manche = journal.findIndex((l) => l.sorte === 'compte' && l.compte.flux === 'poursuite' && l.compte.quoi === 'manche' && 'manche' in l.compte && l.compte.manche === 1);
     const renonce = journal.findIndex((l) => isDeepStrictEqual(l, cloture('fleeing', 'abandon')));
     expect(manche, 'la manche tirée est appliquée').toBeGreaterThanOrEqual(0);
     expect(renonce, 'puis le groupe renonce').toBeGreaterThan(manche);

@@ -90,6 +90,15 @@
     "verrou": "jalons-de-flux.hors-store.test.ts"
   },
   {
+    "id": "compteDeFlux",
+    "type": "primitives.manifest",
+    "label": "CompteDeFlux/entreeDeCompte/texteDuCompte",
+    "fichier": "src/engine/journal.ts",
+    "concept": "le mouvement d'un compteur de séquence, en données : une union fermée par `flux` et `quoi`, les nombres bruts, acteurs, côtés et camps en `Designe`, Scène, activité et jeu en `CodexTarget`, l'effet d'une issue de bataille en `EffetDeBataille` au camp résolu (`campDeLIssue`) ; l'entrée `compte` du journal le porte à la place de la ligne qu'il remplace, et seul `src/hote/journal.ts` le rédige (`texteDuCompte`)",
+    "perimetre": "poursuite terrestre et en mer, bataille de masse (résolution, choc, tenue, rupture), jeux de taverne (touche, tour d'équipe, lancer, prises, gorgée) et jeu de mise (mise, total, mouvements du pot, rendu)",
+    "verrou": "comptes-de-sequence.hors-store.test.ts"
+  },
+  {
     "id": "raisonSansObjet",
     "type": "primitives.manifest",
     "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",

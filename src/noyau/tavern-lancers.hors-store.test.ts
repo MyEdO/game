@@ -49,7 +49,6 @@ import { pnjAuProfil } from './monde/sceneNpc';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { avanceEtapeCascade, TESTE_DE_TEST } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -306,7 +305,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
   });
 
   it('DÉPASSER 501 annule le lancer ET TERMINE LE TOUR : les fléchettes restantes ne sont pas lancées', () => {
-    aDeuxDoigts(500);
+    const a = aDeuxDoigts(500);
     poseLancer(12, 2); // réussite : 1, 2, 10 ou 20 au choix
     trancher('taverneLancerGain', '20'); // 520 > 501
     // Le passage du lanceur s'arrête là : la main passe au vis-à-vis, qui joue le sien d'office — la
@@ -317,7 +316,7 @@ describe('Les fléchettes — le total EXACT, et le dépassement qui TERMINE LE 
     expect(volley().manche, 'la manche a été jouée jusqu’au bout et la suivante s’ouvre').toBe(2);
     expect(volley().jet, 'ses deux fléchettes restantes n’ont pas été lancées').toBe(1);
     expect(volley().seat).toBe(0);
-    expect(get().journal.some((l) => texteDe(l).includes('son tour est terminé'))).toBe(true);
+    expect(get().journal).toContainEqual({ sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: { id: a.id, nom: nomDe(a) }, depasse: 501 } });
   });
 
   it('marquer EXACTEMENT 501 remporte la partie — le gain libre se SAISIT (l.97)', () => {
@@ -407,7 +406,7 @@ describe('Les boules — la MEILLEURE boule décide, plafonnée à 6 DR (l.57)',
     }
     const res = get().tavernGames!.result!;
     expect(get().sequence, 'la partie s’est close d’elle-même').toBeNull();
-    expect(get().journal.some((l) => texteDe(l).includes('sur sa borne')), 'aucune coupure par l’anti-boucle').toBe(false);
+    expect(get().journal.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), 'aucune coupure par l’anti-boucle').toBe(false);
     expect(vus.length, 'les trois boules du héros ont bien été jouées une à une').toBe(3);
     expect(res.dr.joueur, 'le score final est le dernier montré au tableau').toBeGreaterThanOrEqual(0);
     expect(res.dr.joueur).toBeLessThanOrEqual(6);

@@ -18,6 +18,10 @@ import type { MilieuDeNavigation } from './shipBuild';
 import type { Allure } from './mountTravel';
 import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
 import type { IssueDeLaBataille } from './massBattle';
+import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool } from './activities';
+import type { Equipe } from './relations';
+import type { CampDeTaverne, TavernRoundOutcome } from './tavernGame';
+import type { SequencePotOutcome } from './sequenceVocab';
 import type { Dir8 } from '../geometry/dir8';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
@@ -340,6 +344,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
   /** Le jalon `jalon` d'un flux : la phase qu'il ouvre, titre ou clôt. */
   | { sorte: 'jalon'; jalon: JalonDeFlux }
+  /** Le mouvement `compte` d'un compteur de séquence. */
+  | { sorte: 'compte'; compte: CompteDeFlux }
 );
 
 /** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, ou en mer, `jours`
@@ -382,6 +388,56 @@ export type JalonDeFlux =
 /** L'entrée du jalon de flux `jalon`. */
 export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });
 
+/** L'effet chiffré qu'une issue de bataille a appliqué, son camp résolu. ADE II 08 l.65-225 */
+export type EffetDeBataille = Omit<BattleOutcome, 'scale' | 'side'> & (
+  | { target: Extract<BattleOutcomeTarget, 'might' | 'startMight'>; side: Equipe }
+  | { target: BattleTestModPool }
+);
+
+/** Ce que dit le lancer au pot quand la clôture ne dit aucun mouvement. NADJ 16 l.17 */
+export type IssueAnnoncee = Omit<SequencePotOutcome, 'wins' | 'takes'>;
+
+type ResolueEnBataille = { scene: CodexTarget } | { activite: CodexTarget };
+
+type EffetsDeLaResolution =
+  | { effets: readonly [EffetDeBataille, ...EffetDeBataille[]] }
+  | { effets: readonly []; reussie: boolean };
+
+/** Le mouvement d'un compteur de séquence, par flux et sujet fermés ; joueurs, côtés et lanceurs désignés, scènes,
+ *  activités et jeux par leur donnée, les nombres bruts, l'argent en sous de cuivre. Un total courant n'y figure que
+ *  là où aucune surface ne le montre, ou là où une maquette validée le montre au journal. */
+export type CompteDeFlux =
+  /** LDB 15 l.93, l.100-102 */
+  | { flux: 'poursuite'; quoi: 'manche'; manche: number; ecart: number; distance: number; evasion: number }
+  | { flux: 'poursuite'; quoi: 'recalcul'; sans: Designe; ecart: number; distance: number; evasion: number }
+  /** MDG 13 l.354-370 */
+  | { flux: 'poursuite'; quoi: 'manche'; enMer: true; ecart: number }
+  /** ADE II 08 */
+  | ({ flux: 'batailleDeMasse'; quoi: 'resolution'; enchaine: readonly CodexTarget[] } & ResolueEnBataille & EffetsDeLaResolution)
+  | { flux: 'batailleDeMasse'; quoi: 'choc'; round: number; pertes: Readonly<Record<Equipe, number>> }
+  /** ADE II 08 l.161-163 */
+  | { flux: 'batailleDeMasse'; quoi: 'tenue'; scene: CodexTarget; effets: readonly EffetDeBataille[] }
+  | { flux: 'batailleDeMasse'; quoi: 'tenue'; scene: CodexTarget; effets: readonly EffetDeBataille[]; bonus: number }
+  | { flux: 'batailleDeMasse'; quoi: 'rupture'; scene: CodexTarget; pointDeRupture: number; seuil: number }
+  /** NADJ 16 */
+  | { flux: 'jeuDeTaverne'; quoi: 'touche'; lanceur: Designe; rangee: PlayerText; points: number; dr: number }
+  | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']> }
+  | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']>; but: Extract<CampDeTaverne, 'joueur'> }
+  | { flux: 'jeuDeTaverne'; quoi: 'tour'; jeu: CodexTarget; tour: number; dr: Readonly<TavernRoundOutcome['dr']>; but: Extract<CampDeTaverne, 'adversaire'>; adversaire: Designe }
+  | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; gain: number }
+  | { flux: 'jeuDeTaverne'; quoi: 'lancer'; lanceur: Designe; depasse: number }
+  | { flux: 'jeuDeTaverne'; quoi: 'prises'; jeu: CodexTarget; prises: Readonly<Record<CampDeTaverne, { cote: Designe; prises: number }>> }
+  | { flux: 'jeuDeTaverne'; quoi: 'gorgee'; joueur: Designe }
+  /** NADJ 16 l.17 */
+  | { flux: 'jeuDeTaverne'; quoi: 'mise'; manche: number; mise: number; pot: number }
+  | { flux: 'jeuDeTaverne'; quoi: 'totalDuPot'; joueur: Designe; total: number; issue: IssueAnnoncee; plage: PlayerText }
+  | { flux: 'jeuDeTaverne'; quoi: 'totalDuPot'; joueur: Designe; total: number }
+  | { flux: 'jeuDeTaverne'; quoi: 'pot'; mouvement: 'rafle' | 'reprise' | 'remise'; joueur: Designe; montant: number }
+  | { flux: 'jeuDeTaverne'; quoi: 'rendu'; montant: number };
+
+/** L'entrée du mouvement de compteur `compte`. */
+export const entreeDeCompte = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });
+
 /** Le geste que joue un acteur, par verbe fermé ; cibles et objets en références. `degainer` : `armes` vide, les
  *  mains nues ; `courir` : `cases` 0, il trébuche. */
 export type GesteJoue =
@@ -402,7 +458,7 @@ export type GesteJoue =
   | { verbe: 'virerDeBord'; cap: Dir8 }
   | { verbe: 'avancer'; cases: number; cap: Dir8 }
   | { verbe: 'accepterLOffre'; offre: PlayerText; lieu?: PlayerText }
-  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'refuserLeTribut' | 'abandonnerLaManche' }
+  | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'continuerAPied' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' }
   | { verbe: 'troquer'; objet: ObjetTenu; contre: readonly [ObjetTenu, ...ObjetTenu[]] }
   | { verbe: 'ranger'; objet: ObjetTenu; dans?: ObjetTenu }
   | { verbe: 'sortir'; objet: ObjetTenu }

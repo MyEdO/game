@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon } from '../engine/journal';
+import { campDuJet, entreeDeCompte, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon, type CompteDeFlux } from '../engine/journal';
 import {
   entreeDeFait,
   faitDeChargement,
@@ -60,7 +60,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, texteDuJalon, tonDeLEntree } from './journal';
+import { libelleDeLEntite, RESERVES, redigerLEntree, texteDeDuree, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -1295,6 +1295,80 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     brancherLeCatalogue(() => cat);
     try {
       expect({ texte: texteDuJalon(jalon), entree: redigerLEntree(entreeDeJalon(jalon)), ton: tonDeLEntree(entreeDeJalon(jalon)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+});
+
+describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
+  const nom = (n: string) => ({ id: `id-${n}`, nom: fixtureText(n) });
+  const scene = { category: 'activities', id: 'tenue-de-fixture' } as const;
+  const activite = { category: 'activities', id: 'harangue-de-fixture' } as const;
+  const suite = { category: 'activities', id: 'motivation-de-fixture' } as const;
+  const equipe = { category: 'tavernGames', id: 'equipe-de-fixture' } as const;
+  const argent = (sous: number) => formatMoney(fromBrass(sous));
+  const tour = { flux: 'jeuDeTaverne', quoi: 'tour', jeu: equipe, tour: 1, dr: { joueur: 1, adversaire: 4 } } as const;
+  const prises = (jeu: string, mien: number) => ({
+    flux: 'jeuDeTaverne', quoi: 'prises', jeu: { category: 'tavernGames', id: jeu },
+    prises: { joueur: { cote: nom('Défenseurs'), prises: mien }, adversaire: { cote: nom('Assaillants'), prises: 1 } },
+  }) as const;
+  it.each<[string, CompteDeFlux, string]>([
+    ['manche perdue', { flux: 'poursuite', quoi: 'manche', manche: 2, ecart: -4, distance: 0, evasion: 10 }, 'Manche 2 : les poursuivants gagnent du terrain (−4 → Distance 0/10).'],
+    ['manche gagnée', { flux: 'poursuite', quoi: 'manche', manche: 1, ecart: 3, distance: 5, evasion: 10 }, 'Manche 1 : les poursuivis creusent l’écart (+3 → Distance 5/10).'],
+    ['recalcul', { flux: 'poursuite', quoi: 'recalcul', sans: nom('Alix'), ecart: 2, distance: 3, evasion: 10 }, 'Distance recalculée sans Alix : +2 → Distance 3/10.'],
+    ['manche en mer gagnée', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: 2 }, "Poursuite : le navire creuse l'écart (+2)."],
+    ['manche en mer perdue', { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: -1 }, 'Poursuite : le poursuivant gagne du terrain (−1).'],
+    ['Scène résolue', { flux: 'batailleDeMasse', quoi: 'resolution', scene, effets: [{ target: 'might', side: 'ennemi', amount: -10 }, { target: 'allyTestMod', amount: 10 }], enchaine: [] },
+      'Scène « Tenue de fixture » résolue : Puissance ennemie −10 ; +10 aux Tests de Puissance alliés.'],
+    ['Activité réussie sans effet', { flux: 'batailleDeMasse', quoi: 'resolution', activite, effets: [], reussie: true, enchaine: [] }, 'Activité « Harangue de fixture » réussie — aucun effet chiffré.'],
+    ['Scène échouée qui enchaîne', { flux: 'batailleDeMasse', quoi: 'resolution', scene, effets: [], reussie: false, enchaine: [suite] },
+      "Scène « Tenue de fixture » échouée — aucun effet. Enchaînement : la Scène « Motivation de fixture » s'impose au prochain Round."],
+    ['choc', { flux: 'batailleDeMasse', quoi: 'choc', round: 2, pertes: { allie: 5, ennemi: 7 } },
+      "Round 2 — Test spectaculaire de Puissance : les Personnages réduisent l'ennemi de 7, l'ennemi réduit les Personnages de 5."],
+    ['position tenue, l’ennemi redouble', { flux: 'batailleDeMasse', quoi: 'tenue', scene, effets: [{ target: 'startMight', side: 'allie', amount: 2 }], bonus: 10 },
+      "Tenue de fixture : la position tient — Puissance de départ alliée +2. L'ennemi redoublera d'efforts (opposition +10 au prochain Round)."],
+    ['position tenue sans effet', { flux: 'batailleDeMasse', quoi: 'tenue', scene, effets: [] }, 'Tenue de fixture : la position tient.'],
+    ['rupture', { flux: 'batailleDeMasse', quoi: 'rupture', scene, pointDeRupture: 12, seuil: 10 },
+      'Tenue de fixture : la position CÈDE (Point de rupture 12/10) — les Personnages sont submergés, déroute.'],
+    ['touche d’un point', { flux: 'jeuDeTaverne', quoi: 'touche', lanceur: nom('Anna'), rangee: fixtureText('à la jambe'), points: 1, dr: 2 }, 'Anna touche à la jambe : 1 point (2 DR).'],
+    ['touche de deux points', { flux: 'jeuDeTaverne', quoi: 'touche', lanceur: nom('Anna'), rangee: fixtureText('au corps'), points: 2, dr: 3 }, 'Anna touche au corps : 2 points (3 DR).'],
+    ['tour sans but', tour, 'Équipe de fixture — tour 1 : 1 DR contre 4'],
+    ['but du groupe', { ...tour, but: 'joueur' }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour votre équipe !'],
+    ['but adverse', { ...tour, but: 'adversaire', adversaire: nom('Les Rouges') }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour Les Rouges !'],
+    ['lancer qui marque', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), gain: 2 }, 'Anna marque 2.'],
+    ['lancer qui dépasse', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), depasse: 501 }, 'Anna dépasse 501 : son tour est terminé, ce dernier lancer ne compte pas.'],
+    ['prises, l’unité du jeu au pluriel', prises('cotes-de-fixture', 3), 'Défenseurs : 3 pièces prises — Assaillants : 1.'],
+    ['prise, l’unité du jeu au singulier', prises('cotes-de-fixture', 1), 'Défenseurs : 1 pièce prise — Assaillants : 1.'],
+    ['prises d’un jeu sans unité : des DR', prises('equipe-de-fixture', 3), 'Défenseurs : 3 DR — Assaillants : 1.'],
+    ['gorgée', { flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: nom('Anna') }, 'Anna lâche le nom d’une carte : grosse gorgée.'],
+    ['mise', { flux: 'jeuDeTaverne', quoi: 'mise', manche: 1, mise: 10, pot: 30 }, `Manche 1 : chacun mise ${argent(10)} — le pot est de ${argent(30)}.`],
+    ['total qui sort', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 2, issue: { out: true }, plage: fixtureText('Sortie') }, 'Anna obtient 2 — sortie de la manche.'],
+    ['total qui fixe la cible', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 9, issue: { target: 9 }, plage: fixtureText('Cible') }, 'Anna obtient 9 — raté : 9 devient le nombre cible du suivant.'],
+    ['total sans issue annoncée : la plage', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 8, issue: {}, plage: fixtureText('Passe') }, 'Anna obtient 8 — Passe.'],
+    ['total que la clôture dit', { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: nom('Anna'), total: 7 }, 'Anna obtient 7.'],
+    ['rafle', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'rafle', joueur: nom('Anna'), montant: 30 }, `Anna remporte la manche et empoche ${argent(30)}.`],
+    ['reprise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'reprise', joueur: nom('Anna'), montant: 10 }, `Anna reprend ${argent(10)} dans le pot.`],
+    ['remise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'remise', joueur: nom('Anna'), montant: 10 }, `Anna remet ${argent(10)} au pot.`],
+    ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
+  ])('%s', (_cas, compte, texte) => {
+    const source = { book: 'livre-de-base', page: 1 };
+    const cat = catalogueDeTest({
+      'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+      'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
+        id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
+        tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
+      })),
+      'tavernGames.json': [
+        { id: equipe.id, type: 'tavernGames', label: 'Équipe de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' } },
+        { id: 'cotes-de-fixture', type: 'tavernGames', label: 'Côtés de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, scoreUnit: 'pièces prises', scoreUnitSingular: 'pièce prise' },
+      ],
+    });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect({ texte: texteDuCompte(compte), entree: redigerLEntree(entreeDeCompte(compte)), ton: tonDeLEntree(entreeDeCompte(compte)) })
         .toEqual({ texte, entree: texte, ton: 'neutre' });
     } finally {
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);

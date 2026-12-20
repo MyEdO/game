@@ -44,8 +44,7 @@ import { issueEntiere } from './cascade';
 import { garanti } from '../lib/garanti';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
-import { entreeDeJalon } from '../engine/journal';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -57,6 +56,8 @@ beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 const NOM_HABITUE = nomDe(pnjAuProfil('humain', HABITUE)!);
 
 const get = () => banc.getState();
+/** L'entrée d'une gorgée de cérévis (NADJ 16 l.90). */
+const estUneGorgee = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'jeuDeTaverne' && e.compte.quoi === 'gorgee';
 const CEREVIS = findTavernGameById('cerevis')!;
 const OPPONENT = 40;
 const RESISTANCE_A_L_ALCOOL = { id: 'resistance-a-l-alcool' } as const;
@@ -252,13 +253,15 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     // Dé ENTRE les deux cibles : le Pari passe (cible 95), l'Initiative lâche.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: cibleInit + 1, target: 95, sl: 5 }, { roll: 10, sl: 1 }));
     expect(compte().echecs.joueur, 'l’échec de la seconde lecture est compté').toBe(1);
-    expect(get().journal.some((l) => texteDe(l).includes(a.label) && texteDe(l).includes('grosse gorgée'))).toBe(true);
+    expect(get().journal.filter(estUneGorgee), 'la gorgée de qui a lâché le nom d’une carte').toEqual([
+      { sorte: 'compte', compte: { flux: 'jeuDeTaverne', quoi: 'gorgee', joueur: { id: a.id, nom: a.label } } },
+    ]);
 
     banc.setState({ tavernGames: null, journal: [], sequence: partie(a.id) });
     // Dé sous les DEUX cibles : rien à boire.
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: Math.max(1, cibleInit - 5), target: 95, sl: 5 }, { roll: 10, sl: 1 }));
     expect(compte().echecs.joueur, 'les deux lectures réussissent').toBe(0);
-    expect(get().journal.some((l) => texteDe(l).includes('grosse gorgée'))).toBe(false);
+    expect(get().journal.filter(estUneGorgee)).toEqual([]);
   });
 
   it.each([0, 1])('avec %i échec préalable, une gorgée compte sans ouvrir de Test', (avant) => {

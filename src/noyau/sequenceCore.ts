@@ -142,10 +142,10 @@ export function resolveSequencePotTurn(
  * L'ISSUE d'un tour, en une phrase — ce que le lancer vient de PRODUIRE, pas la plage où il tombe.
  * La distinction est nécessaire : une même plage peut porter deux issues (atteindre la cible, ou la
  * passer au suivant), et une fenêtre qui n'annonce que la plage laisse le joueur découvrir sa
- * victoire à l'écran d'après. Rendue par le SOCLE (l'issue appartient à la famille), affichée par
- * qui veut ; `undefined` = aucune conséquence nommable, l'appelant garde le libellé de sa plage.
+ * victoire à l'écran d'après. La seule rédaction de l'issue, lue par l'encart du lancer et par le journal
+ * (`texteDuCompte`) ; `undefined` = aucune conséquence nommable, l'appelant garde le libellé de sa plage.
  */
-export function sequencePotIssue(outcome: SequencePotOutcome): string | undefined {
+export function texteDeLIssueDuPot(outcome: SequencePotOutcome): string | undefined {
   if (outcome.wins) return t('seqPot.issueRafle');
   if (outcome.out) return t('seqPot.issueSort');
   if (outcome.takes) return t('seqPot.issueReprend');

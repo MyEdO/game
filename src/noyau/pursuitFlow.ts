@@ -25,7 +25,6 @@
  * Un camp tenu par un joueur y ouvre une étape de CHOIX ; un camp PNJ tranche par sa POLITIQUE
  * (`PursuitPolicy`, valeur maison éditable à l'Effet `startPursuit` — règle 7, jamais un MJ implicite).
  */
-import { avecSigne } from '../lib/avecSigne';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
@@ -58,7 +57,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeCompte, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
@@ -386,10 +385,7 @@ function pursuitClose(ctx: { get: Get; seq: PursuitSequence; mancheClose: Manche
   const camps = campsOf(get, p, mancheClose, rng, log);
   const delta = deltaOf(seq, camps);
   const distance = p.distance + delta;
-  log.push(ligneDeTexte(t('pursuit.round', {
-    round: p.manche, mouvement: t(delta >= 0 ? 'pursuit.roundGain' : 'pursuit.roundLoss'),
-    delta: avecSigne(delta), distance, evasion: p.escapeAt,
-  })));
+  log.push(entreeDeCompte({ flux: 'poursuite', quoi: 'manche', manche: p.manche, ecart: delta, distance, evasion: p.escapeAt }));
   const outcome = pursuitOutcome(distance, p.escapeAt);
   if (outcome === 'ongoing') return { suite: 'poursuivre', chargeUtile: { ...p, distance, phase: 'course' }, log };
   if (outcome === 'escaped') return { suite: 'fin', issue: 'escaped', chargeUtile: { ...p, distance }, log };
@@ -472,9 +468,7 @@ function recalcul(seq: PursuitSequence, p: PursuitPayload, arreteId: string | un
   const delta = deltaOf(seq, { fleeing, pursuers: pris.pursuers });
   const distance = pris.distanceAvant + delta;
   // LDB 15 l.100-102
-  log.push(ligneDeTexte(t('pursuit.recompute', {
-    who: pris.laggard.label, delta: avecSigne(delta), distance, evasion: p.escapeAt,
-  })));
+  log.push(entreeDeCompte({ flux: 'poursuite', quoi: 'recalcul', sans: { id: pris.laggard.id, nom: pris.laggard.label }, ecart: delta, distance, evasion: p.escapeAt }));
   // Sorties de course : le sacrifié, et le poursuivant qui s'est arrêté.
   const sortis = [pris.laggard, ...(arreteId ? pris.pursuers.filter((r) => r.id === arreteId) : [])];
   const retires = [...p.retires, ...sortis.filter((r) => estHeros(p, r)).map((r) => r.id)];

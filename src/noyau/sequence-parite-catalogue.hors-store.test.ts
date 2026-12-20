@@ -32,7 +32,9 @@ import { traitArgSkeleton } from '../engine/traits/dispatch';
 import { validateCareerChange } from '../engine/advancement';
 import { talentMaxLabel } from '../engine/careerSlots';
 import type { Combatant } from '../engine/types';
-import { entreeDeJalon } from '../engine/journal';
+import { entreeDeCompte, entreeDeJalon } from '../engine/journal';
+import { uniteDeScore } from '../engine/tavernGame';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { redigerLEntree } from '../hote/journal';
 
 /** Un site migré : ce que le flux écrivait AVANT, ce que le catalogue rend APRÈS. */
@@ -108,6 +110,9 @@ const SEQUENCE: Site[] = [
 
 const JEU_EQUIPE = 'Middenball', HEROS2 = 'Kurt', ADVERSAIRE2 = 'Otto';
 const TOUR = { n: 2, mien: 27, sien: 14 };
+const TOUR_D_EQUIPE = {
+  flux: 'jeuDeTaverne', quoi: 'tour', jeu: { category: 'tavernGames', id: 'middenball' }, tour: TOUR.n, dr: { joueur: TOUR.mien, adversaire: TOUR.sien },
+} as const;
 
 const MARQUAGE: Site[] = [
   {
@@ -116,19 +121,19 @@ const MARQUAGE: Site[] = [
     apres: stepDetail(dataLabel(JEU_OPTION), t('tavern.contre', { who: HEROS2, adversaire: ADVERSAIRE2 })),
   },
   {
-    site: 'tavernFlow.ts — ligne de journal d’un tour d’équipe (sans but)',
+    site: 'hote/journal.ts — compte d’un tour d’équipe (sans but)',
     avant: `${JEU_EQUIPE} — tour ${TOUR.n} : ${TOUR.mien} DR contre ${TOUR.sien}`,
-    apres: t('tavern.equipeTour', { jeu: JEU_EQUIPE, ...TOUR }),
+    apres: redigerLEntree(entreeDeCompte(TOUR_D_EQUIPE))!,
   },
   {
-    site: 'tavernFlow.ts — ligne de journal d’un tour d’équipe (but du GROUPE)',
+    site: 'hote/journal.ts — compte d’un tour d’équipe (but du GROUPE)',
     avant: `${JEU_EQUIPE} — tour ${TOUR.n} : ${TOUR.mien} DR contre ${TOUR.sien} — BUT pour votre équipe !`,
-    apres: t('tavern.equipeTourBut', { jeu: JEU_EQUIPE, ...TOUR, qui: t('tavern.equipeQui') }),
+    apres: redigerLEntree(entreeDeCompte({ ...TOUR_D_EQUIPE, but: 'joueur' }))!,
   },
   {
-    site: 'tavernFlow.ts — ligne de journal d’un tour d’équipe (but de l’ADVERSAIRE)',
+    site: 'hote/journal.ts — compte d’un tour d’équipe (but de l’ADVERSAIRE)',
     avant: `${JEU_EQUIPE} — tour ${TOUR.n} : ${TOUR.mien} DR contre ${TOUR.sien} — BUT pour ${ADVERSAIRE2} !`,
-    apres: t('tavern.equipeTourBut', { jeu: JEU_EQUIPE, ...TOUR, qui: ADVERSAIRE2 }),
+    apres: redigerLEntree(entreeDeCompte({ ...TOUR_D_EQUIPE, but: 'adversaire', adversaire: { id: 'habitue', nom: ADVERSAIRE2 } }))!,
   },
   {
     site: 'tavernFlow.ts — SequenceBoard.phase (fraction PUREMENT numérique)',
@@ -151,9 +156,9 @@ const MARQUAGE: Site[] = [
     apres: t('seqPanel.manchePhase', { n: stepFraction(3, 6), phase: stepFraction(1, 2) }),
   },
   {
-    site: 'SequencePanel.tsx — format de jauge : fraction du seam + repli d’unité (des DR)',
-    avant: `${3}/${10} DR`,
-    apres: `${stepFraction(3, 10)} ${t('seqPanel.uniteDr')}`,
+    site: 'tavernGame.ts — uniteDeScore, repli d’unité d’un jeu sans scoreUnit (des DR)',
+    avant: 'DR',
+    apres: uniteDeScore(entreeDe('tavernGames', 'bras-de-fer', catalogueDuBanc())!, 3),
   },
 ];
 
@@ -212,14 +217,16 @@ const V8C1: Site[] = [
     apres: t('mbf.outMight', { side: t('mbf.sideEnemy'), amount: `${''}${-3}` }),
   },
   {
-    site: 'massBattleFlow.ts — « Tenez votre position » tenue (signe MOINS typographique)',
-    avant: `Tenez votre position : la position tient (Point de rupture ${2}/${5}) — Puissance ennemie −2. L'ennemi redoublera d'efforts (opposition +${10} au prochain Round).`,
-    apres: t('mbf.holdHeld', { bp: 2, max: 5, bonus: 10 }),
+    site: 'hote/journal.ts — « Tenez votre position » tenue (signe MOINS typographique)',
+    avant: `Tenez votre position : la position tient — Puissance ennemie −2. L'ennemi redoublera d'efforts (opposition +${10} au prochain Round).`,
+    apres: redigerLEntree(entreeDeCompte({
+      flux: 'batailleDeMasse', quoi: 'tenue', scene: { category: 'activities', id: 'tenez-votre-position' }, effets: [{ target: 'might', side: 'ennemi', amount: -2 }], bonus: 10,
+    }))!,
   },
   {
-    site: 'massBattleFlow.ts — Test spectaculaire de Puissance du Round',
-    avant: `Round ${2}/${4} — Test spectaculaire de Puissance : les Personnages réduisent l'ennemi de ${7}, l'ennemi réduit les Personnages de ${5}.`,
-    apres: t('mbf.clash', { n: 2, total: 4, enemyLoss: 7, allyLoss: 5 }),
+    site: 'hote/journal.ts — Test spectaculaire de Puissance du Round',
+    avant: `Round ${2} — Test spectaculaire de Puissance : les Personnages réduisent l'ennemi de ${7}, l'ennemi réduit les Personnages de ${5}.`,
+    apres: redigerLEntree(entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: 2, pertes: { allie: 5, ennemi: 7 } }))!,
   },
   {
     site: 'merchantFlow.ts — fourchette d’estimation (le séparateur est de la typographie, pas du code)',
