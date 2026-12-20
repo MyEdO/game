@@ -201,14 +201,21 @@ func _draw() -> void:
 		_dessiner_l_esquisse()
 
 
-## La sortie du point `p` posé au bord du plan en `vers` : sa pointe sur ce point (`MiseEnPage.aile_de_la_fleche`), son
-## trait large d'un symbole vers l'intérieur, contre le sens de sa `sortie`. MyEdO/game#7024
+## La sortie du point `p` posé au bord du plan en `vers`, au ton du point (`_fleche_de_la_sortie`). MyEdO/game#7024
 func _dessiner_la_sortie(p: Dictionary, vers: Vector2) -> void:
+	var fleche := _fleche_de_la_sortie(p, vers)
+	var couleur := _couleur(p.ton)
+	draw_line(fleche[3], fleche[0], couleur, get_theme_constant(&"epaisseur", &"Plan"), true)
+	draw_colored_polygon(fleche.slice(0, 3), couleur)
+
+
+## La flèche de la sortie du point `p` posé au bord du plan en `vers` : sa pointe sur ce point, ses deux ailes
+## (`MiseEnPage.aile_de_la_fleche`), puis le départ de son trait, large d'un symbole vers l'intérieur, contre le sens de
+## sa `sortie`. MyEdO/game#7024
+func _fleche_de_la_sortie(p: Dictionary, vers: Vector2) -> PackedVector2Array:
 	var l := MiseEnPage.cote_du_symbole(_echelle_au_niveau().x, symbole, _famille().largeur, _famille().hauteur).x
 	var de := vers - Vector2(float(p.sortie.dx), float(p.sortie.dy)) * l
-	var couleur := _couleur(p.ton)
-	draw_line(de, vers, couleur, get_theme_constant(&"epaisseur", &"Plan"), true)
-	draw_colored_polygon(PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, -1.0)]), couleur)
+	return PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, -1.0), de])
 
 
 ## La marque du point `p` dans le contrôle : son symbole (`MiseEnPage.cote_du_symbole`) à son `echelle` (1 sans elle,
