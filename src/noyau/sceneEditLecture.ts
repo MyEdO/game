@@ -1116,7 +1116,8 @@ const CHAMPS_DE_LA_ROUTE = champsSauf(mapRouteSchema, ['id', 'a', 'b', 'from']);
 const CHAMPS_POSES_DE_LA_REGION = ['contour', 'plan'] as const satisfies readonly (keyof Region)[];
 
 /** Les champs qu'offre le formulaire d'une région : chacun de son schéma, hors de son identifiant, que change son
- *  renommage, et de ses champs posés au pointeur (`CHAMPS_POSES_DE_LA_REGION`). MyEdO/game#5490 MyEdO/game#4277 */
+ *  renommage, et de ses champs posés au pointeur (`CHAMPS_POSES_DE_LA_REGION`) ; d'une région à plan, s'y ajoute le motif
+ *  de son symbole (`plan.motif`). MyEdO/game#5490 MyEdO/game#4277 MyEdO/game#7024 */
 const CHAMPS_DE_LA_REGION = champsSauf(regionSchema, ['id', ...CHAMPS_POSES_DE_LA_REGION]);
 
 /** Les choix du contexte d'une région `region` au chemin `chemin` : de sa parente, chaque région de la carte qui ne la
@@ -1404,7 +1405,7 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
  *  (`champsDesCouchages`), le couchage s'ajoutant et se retirant par son écrivain (`PatchDeScene.repos.couchage`) ; d'un lieu, ses champs (`champsDuLieu`), aux
  *  choix de son contexte (`choixDuLieu`) ; d'une route, les siens (`CHAMPS_DE_LA_ROUTE`), aux choix de son contexte
  *  (`choixDeLaRoute`) ; d'une pose, d'une zone et d'un tracé de chaque décor de la carte, le sien et celui du plan de chaque ville, porteurs que le plan désigne et que la zone Logique liste, leur motif et leur
- *  lieu, et la densité d'une zone semée ou la largeur d'un tracé ; d'une région, les siens (`CHAMPS_DE_LA_REGION`), aux
+ *  lieu, et la densité d'une zone semée ou la largeur d'un tracé ; d'une région, les siens (`CHAMPS_DE_LA_REGION`) et, à plan, le motif de son symbole, aux
  *  choix de son contexte (`choixDeLaRegion`), son contour retiré par son retrait déclaré ; de la carte, porteur singulier de son document, son libellé, ses réglages et son lieu de départ ; de ses
  *  réglages, porteur singulier de leur document, ses axes actifs ; d'une entrée de chaque registre créable du narratif,
  *  le sien (`formulairesDesRegistres`) ; d'un écart, son motif, son entrée se changeant par le renommage ; du narratif,
@@ -1433,7 +1434,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   pose: { acces: { document: 'carte', collection: ['decor.poses', 'regions.plan.decor.poses'] }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['lieu']] },
   etendue: { acces: { document: 'carte', collection: ['decor.zones', 'regions.plan.decor.zones'] }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['lieu']] },
   trace: { acces: { document: 'carte', collection: ['decor.traces', 'regions.plan.decor.traces'] }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['largeur'], ['lieu']] },
-  region: { acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_REGION, retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]), choix: choixDeLaRegion },
+  region: { acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, champs: (region) => [...CHAMPS_DE_LA_REGION, ...(region.plan ? [['plan', 'motif']] : [])], retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]), choix: choixDeLaRegion },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['params'], ['depart']] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres,

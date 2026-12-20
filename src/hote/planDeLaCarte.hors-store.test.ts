@@ -125,6 +125,26 @@ describe('un cadre de la carte (`planDuCadre`) : la partie et l’éditeur le pr
   });
 });
 
+describe('le symbole d’une région à plan dit ce qu’elle est : le motif de son plan, sinon celui d’une ville (MyEdO/game#7024)', () => {
+  it('au cadre du monde, la ville sans motif a le symbole et le cartouche d’une ville, la côte à motif de contrée le sien sans cartouche, en partie et à l’éditeur', () => {
+    const carte = carteEcrite({
+      id: 'carte', label: 'Carte', routes: [],
+      places: [{ id: 'palais', label: 'Le Palais', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: 'altdorf' } }, { id: 'colonie', label: 'La Colonie', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: 'cote' } }],
+      regions: [{ id: 'altdorf', label: 'Altdorf', plan: { pos: { x: 30, y: 40 } } }, { id: 'cote', label: 'La Côte', plan: { pos: { x: 70, y: 20 }, motif: 'lieu/contree' } }],
+    });
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: carte });
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: carte } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const [jeu, edition] = [entrees(mondeEnVue(banc.getState())!.lieux), entrees(planDeLEdition(session).lieux)];
+    expect(edition).toEqual(jeu);
+    expect(jeu).toEqual([
+      { id: 'altdorf', x: 0.3, y: 0.4, symbole: expect.stringMatching(/^lieu\/ville\/\d+$/), bandeau: 'ville' },
+      { id: 'cote', x: 0.7, y: 0.2, symbole: expect.stringMatching(/^lieu\/contree\/\d+$/), bandeau: undefined },
+    ]);
+    expect(jeu.every((l) => l.symbole! in DESSINS_DES_MOTIFS), 'chaque symbole a son dessin').toBe(true);
+  });
+});
+
 describe('le surlignage de l’élément du décor sélectionné, quel que soit le décor qui le porte (MyEdO/game#4277)', () => {
   it('la colline du décor d’Altdorf sélectionnée se surligne, comme le chêne du décor du monde', () => {
     const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });

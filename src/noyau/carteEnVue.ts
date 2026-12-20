@@ -527,10 +527,12 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     const t = taille(p);
     return { id: p.id, pos: p.pos, taille: t, l: lieuDuPlan(p, false, t), porteur: p };
   };
-  /** Le symbole de la ville `v`, au symbole d'une Taille de ville (`MOTIF_DE_LA_TAILLE`). */
+  /** Le symbole de la région à plan `v` : le motif de son plan, sinon celui d'une Taille de ville (`MOTIF_DE_LA_TAILLE`), le
+   *  cartouche de son nom au rang de ce motif (`RANG_DU_MOTIF`). */
   const villeEnNoeud = (v: Region) => {
-    const pos = garanti(v.plan, v.id, 'plan de la ville').pos;
-    const l: LieuDuPlan = { id: v.id, nom: v.label, x: pos.x / UNITES_DU_PLAN_DE_CARTE, y: pos.y / UNITES_DU_PLAN_DE_CARTE, ici: false, symbole: symboleDuMotif(MOTIF_DE_LA_TAILLE[3], hash32(v.id)), bandeau: 'ville', ville: { verbe: 'changerDeCadre', args: [v.id] } };
+    const { pos, motif = MOTIF_DE_LA_TAILLE[3] } = garanti(v.plan, v.id, 'plan de la ville');
+    const bandeau = RANG_DU_MOTIF[motif];
+    const l: LieuDuPlan = { id: v.id, nom: v.label, x: pos.x / UNITES_DU_PLAN_DE_CARTE, y: pos.y / UNITES_DU_PLAN_DE_CARTE, ici: false, symbole: symboleDuMotif(motif, hash32(v.id)), ...(bandeau && { bandeau }), ville: { verbe: 'changerDeCadre', args: [v.id] } };
     return { id: v.id, pos, taille: undefined, l, porteur: v };
   };
   const carte = {
