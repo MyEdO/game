@@ -47,7 +47,7 @@ const cat = catalogueDeTest({
     },
     ragot: { difficulty: 'complexe', source },
     qualiteDuVin: { die: d10, entries: [{ min: 1, max: 10, label: 'Vin de test', price: 1, source }] },
-    rumeurs: { die: d10, entries: [{ min: 1, max: 10, biens: [], desc: 'Rumeur de test', source }] },
+    rumeurs: { die: d10, entries: [{ id: 'rumeur-de-test', min: 1, max: 10, biens: [], desc: 'Rumeur de test', source }] },
   },
 });
 

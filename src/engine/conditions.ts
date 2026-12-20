@@ -1036,6 +1036,17 @@ export function avantagesPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue)
     : []));
 }
 
+/** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
+ *  porté, mutation, séquelle, maladie) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
+ *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
+export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
+  return passiveMods(c, cat).flatMap((m) => {
+    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
+    const { label, ref } = passivePartLine(m, m.op.amount, cat);
+    return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
+  });
+}
+
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
  *  OCTROYEUR, jamais par sa famille — tous les émetteurs d'État/symptôme posent leur `src`, ce chemin
  *  passe donc toujours par `refLabel`. Le repli `nature` ne subsiste que pour la SEULE famille sans

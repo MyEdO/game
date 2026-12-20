@@ -86,7 +86,7 @@ import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, jetDe, faitDEtat, donneeDe } from '../engine/journal.testkit';
-import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDePossession, faitsDe } from '../engine/faits';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, entreeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -1053,7 +1053,9 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     ] }), [h]);
     get().partirEnVoyage('r1', 'pied');
   };
-  const lignes = (texte: string) => get().journal.filter((l) => texteDe(l).startsWith(texte)).length;
+  /** Les traces du dé du péril `libelle` au verdict `verdict` (`unwitnessedTraceLines`). */
+  const traces = (libelle: string, verdict: string) => get().journal
+    .filter((l) => l.sorte === 'jet' && l.contexte?.id === 'seuil' && l.contexte.verdict === verdict && 'libelle' in l.camp.sujet && l.camp.sujet.libelle === libelle).length;
   const exaucee = () => get().journal.filter((l) => l.sorte === 'jet' && l.contexte?.id === 'petitePriere' && l.reussi).length;
   const jours = () => get().travelPlan?.log?.length ?? 0;
 
@@ -1064,7 +1066,7 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
     expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour en vol est parqué derrière son péril, sous le nœud (${noeud})`).toEqual([['travelDay', 1]]);
 
     expect(get().suspendedCascades[0]!.participants[1]!.committed, `la suite du jour attend le nœud (${noeud})`).toBeFalsy();
-    expect(lignes(t('tf.perilEvite', { label: 'Rien' })), `le péril suivant n’est pas joué par-dessus (${noeud})`).toBe(0);
+    expect(traces('Rien', t('seuil.evite')), `le péril suivant n’est pas joué par-dessus (${noeud})`).toBe(0);
     expect(jours(), `aucune journée comptée sous le nœud (${noeud})`).toBe(0);
     expect(get().pendingRest, `aucune halte sous le nœud (${noeud})`).toBeNull();
     for (let i = 0; i < 20 && (get().pendingTest || get().pendingCascade); i++) {
@@ -1075,8 +1077,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
 
     expect(get().pendingCascade, `le jour repris va au bout (${noeud})`).toBeNull();
     expect(get().suspendedCascades, `la pile est vide (${noeud})`).toEqual([]);
-    expect(lignes(t('tf.perilEvite', { label: 'Rien' })), `la suite du jour jouée une fois, après le nœud (${noeud})`).toBe(1);
-    expect(lignes(t('tf.perilDAuteur', { label: 'Sanctuaire' })), `le péril ouvrant n’est pas rejoué (${noeud})`).toBe(1);
+    expect(traces('Rien', t('seuil.evite')), `la suite du jour jouée une fois, après le nœud (${noeud})`).toBe(1);
+    expect(traces('Sanctuaire', t('seuil.survient')), `le péril ouvrant n’est pas rejoué (${noeud})`).toBe(1);
     expect(exaucee(), `son effet n’est pas rejoué (${noeud})`).toBe(1);
     expect(jours(), `une journée comptée (${noeud})`).toBe(1);
     expect(get().pendingRest, `la halte de nuit s’ouvre après la clôture (${noeud})`).toBeTruthy();
@@ -1369,8 +1371,8 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   });
 
   /** Le dénouement « arrivée », que le témoin sans nœud fixe : plan clos au lieu d'arrivée, sans halte. */
-  const arrivee = () => [get().travelPlan, positionDuGroupe(get())?.lieu, get().pendingRest, get().scene?.id, get().journal.map((e) => texteDe(e)).slice(-1)[0]];
-  const ARRIVEE = [null, 'pb', null, 'lieu-a-scene', t('tf.arrivee', { to: 'B' })];
+  const arrivee = () => [get().travelPlan, positionDuGroupe(get())?.lieu, get().pendingRest, get().scene?.id, get().journal.slice(-1)[0]];
+  const ARRIVEE = [null, 'pb', null, 'lieu-a-scene', entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('pb'), nom: 'B' } })];
   it('témoin sans nœud, 12 km : le jour de la Rencontre finit sur l’arrivée', () => {
     const passages = rencontreQuiOuvre(null);
     partir(12, 7);

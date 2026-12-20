@@ -25,6 +25,7 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { initialNet, type Objective } from './etat';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { entreeDePiste } from '../engine/journal';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { WorldMap } from './worldMap';
 
@@ -192,14 +193,15 @@ describe('une Ambition de groupe va au porteur du Flow (MyEdO/game#7020)', () =>
     expect(posees(banc)).toEqual([[b, 'carte'], ['partie', 'monuments'], ['m1', 'second'], ['m1', 'premier']]);
   });
 
-  it('la ligne de pose désigne la compagnie porteuse', () => {
+  it('la piste de pose désigne la compagnie porteuse', () => {
     const banc = ouvrir();
-    bande(banc);
+    const b = bande(banc);
     const entrees = capterLesEntrees(banc);
     poserAuFlowDe(banc, 'huatl', 'm1');
     poserAuFlowDe(banc, 'tlaxtlan', 'a1');
-    expect(entrees.flatMap((e) => (e.sorte === 'ligne' ? [e.texte] : []))).toEqual([
-      t('eff.objectifPoseAuPorteur', { porteur: 'Bande', text: 'Tenir la carte.' }), t('eff.objectifPose', { text: 'Abattre les monuments.' }),
+    expect(entrees.filter((e) => e.sorte === 'piste')).toEqual([
+      entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'carte', nom: 'Tenir la carte.' }, porteur: { id: b, nom: 'Bande' } }),
+      entreeDePiste({ genre: 'objectif', issue: 'pose', objectif: { id: 'monuments', nom: 'Abattre les monuments.' } }),
     ]);
   });
 });
@@ -213,7 +215,7 @@ describe('la fin de séance constate la case du groupe d’une Ambition de group
   it('5e : l’Ambition à court terme accomplie remplit la case longue, constatée, que personne ne coche ; +1 Destin chacun, son solde consommé, l’objectif libre gardé', () => {
     const banc = ouvrir();
     poserAuFlowDe(banc, 'huatl', 'a1');
-    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'libre', desc: 'Un objectif libre.', quand: { kind: 'flag', expr: 'carte' } }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'setObjective', id: 'libre', titre: 'Un objectif libre.', desc: 'Un objectif libre.', quand: { kind: 'flag', expr: 'carte' } }]);
     applyEffects(banc.getState, banc.setState, [{ type: 'setFlag', flag: 'carte' }]);
     relire(banc);
     banc.setState({ net: { ...initialNet(), gmSeat: 0 } });

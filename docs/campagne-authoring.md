@@ -334,8 +334,9 @@ Réponse à « je fais quoi maintenant ? » (#238) : une PILE d’objectifs (`Je
 `id`) (`memeCleDObjectif`). Le porteur est la compagnie du héros qui porte le Flow (`porteurDuFlow`) ; la compagnie du
 groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `objectifsDeLaPartie`.
 
-- `setObjective { id, desc, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
-  à jour (re-poser la même clé remplace l’objectif et le remonte en fin de pile). `desc` = consigne joueur verbatim (`Prose`-safe : pas d'id de
+- `setObjective { id, titre, desc, quand?, poseur?, montantAuSolde?, auSolde?, pendantJours? } & ScheduleSpec` — pose OU met
+  à jour (re-poser la même clé remplace l’objectif et le remonte en fin de pile). `titre` = nom court de l’affaire, que
+  le rail du carnet affiche (`Objective.titre`) ; `desc` = consigne joueur verbatim, son récit (`Prose`-safe : pas d'id de
   code ni de réf RAW brute). `quand` : soldé, atteint, dès que vraie au contexte de son porteur. Une `ScheduleSpec`
   optionnelle (#668) pose `Objective.deadline` (minute absolue) : passée, l’objectif échoue. `poseur` (`{ faction }`,
   résolu quand l’Effet s’applique en la compagnie de cette faction qui se tient au lieu de la compagnie du porteur,

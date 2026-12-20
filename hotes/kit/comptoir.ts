@@ -1,7 +1,7 @@
-/** Le comptoir, sa carte et la compagnie. Le jeu ne livre que des données et ses actions. MyEdO/game#5236, #6508 */
+/** Le comptoir, la carte de la partie et la compagnie. Le jeu ne livre que des données et ses actions. MyEdO/game#5236, #6508 */
 import type { DomaineEnVue } from '../../src/hote/domaines';
 import type { Entite, Ligne } from '../../src/hote/elements';
-import { carteDeLaCote, panoramaDeLaColonie } from './cote';
+import { panoramaDeLaColonie } from './cote';
 import { menuDePartie } from './menuDePartie';
 import { champ } from './saisies';
 import { type DessinsDeLHote, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
@@ -54,8 +54,8 @@ interface Tableau {
   jouer: boolean;
   page: string;
   depart: number;
-  plan?: Parameters<typeof carteDeLaCote>[0];
-  domaines: DomaineEnVue[];
+  /** La carte de la partie que l'hôte dessine, sur la page de la carte. */
+  plan?: string;
   base?: DomaineEnVue;
   ici?: DomaineEnVue;
   lieu?: DomaineEnVue;
@@ -68,11 +68,11 @@ interface Tableau {
 }
 
 export function tableauDuComptoir({
-  nom, introduction, aide, accueil, fondee, fin, jouer, page, depart, plan, domaines, base, ici, lieu, carte,
+  nom, introduction, aide, accueil, fondee, fin, jouer, page, depart, plan, base, ici, lieu, carte,
   batiment, commandes, lignes, heros, refus,
 }: Tableau, dessins: DessinsDeLHote) {
   const service = !carte && lieu?.etablissements.find((e) => e.id === batiment);
-  const dessin = plan ? carteDeLaCote(plan, domaines, lieu?.id) : base ? panoramaDeLaColonie(base, batiment) : '';
+  const dessin = plan ?? (base ? panoramaDeLaColonie(base, batiment) : '');
   const action = (c: Action) => plaque(esc(c.titre), `data-commande="${esc(c.id)}"`, { fermee: c.refus !== null, titre: esc(c.refus ?? '') })
     + (c.refus ? glose({ texte: esc(c.refus) }) : '');
   const disponibles = commandes.filter((c) => c.destination ? carte && c.destination === lieu?.id : !ici || ici === lieu);
@@ -102,7 +102,7 @@ export function tableauDuComptoir({
     ? `<details class="itineraire"><summary>Consulter la carte</summary>${dessin}</details>`
     : dessin + glose({ texte: legende });
   const contenu = page === 'journal' ? cadre('<div class="gestes">' + lien('jeu', 'Retour à la partie') + '</div>' + (dessinerLesElements(lignes, dessins) || glose({ texte: 'Aucun événement consigné.', variante: 'vide' })), { ruban: 'Journal', fond: 'parchemin' })
-    : `<div class="paysage-colonie${surPlace ? ' escale' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte de la côte' : 'La colonie', fond: 'bois' })}
+    : `<div class="paysage-colonie${surPlace ? ' escale' : ''}">${cadre(paysage + consulter, { ruban: carte ? 'Carte' : 'La colonie', fond: 'bois' })}
       ${cadre(texte + graineDuDepart + '<div class="gestes">' + boutons + '</div>' + detail, { ruban: esc(lieu?.nom ?? nom), fond: 'parchemin' })}</div>`;
   const cartes = heros.map((h) => carteDeLEntite({
     ...h, elements: h.elements.filter((e) => dansLaCarte(e) && (e.type !== 'bouton' || (!accueil && !fin && !jouer))),

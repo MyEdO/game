@@ -11,6 +11,7 @@ import type { ActionId } from '../data/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EffectSource } from '../engine/types';
 import { fixedJetOpen } from './fixedDieMark';
+import type { Jeu } from './etat';
 // Alias LOCAL du `set` de Zustand : ce fichier déclare déjà un `Set<CombatEventKind>` (le Set global),
 // que le nom importé masquerait.
 import type { Get, Set as SetFn } from './flowTypes';
@@ -97,14 +98,12 @@ export function evLines(
  * Pourquoi ici et une seule fois : une ligne jouée pendant un combat qui n'atterrit que dans
  * `state.journal` « finit en rien » (le journal d'exploration n'est pas ouvrable en combat).
  *
- * Consommateurs : `cascade.ts` `commitStep`, `corruptionFlow.ts` `resolveRenounce`, et la sortie
- * `finishPlayerAction` de `noyau/combatFlow.ts` (qui garde `markActed` / `action:null` au site et passe le
- * drain de `pendingLogQueue` en `extra`).
+ * Consommateurs : tout site qui verse au journal sans réutiliser une `battle` capturée ni en écrire un autre champ dans
+ * le même `set` ; les deux autres formes sont à `prolonger`.
  *
- * PROVENANCE `deFixe` sur les DEUX branches : `ecrireAuJournal` la pose pour le journal, ce puits la
- * pose ici pour le `battle.log` — une conséquence de dé POSÉ garde sa provenance, combat ouvert ou
- * non. Le DRAIN de `pendingLogQueue` n'est PAS fait ici (il vit dans `noyau/combatEffects.ts`,
- * module lourd) : le site qui en a besoin le passe en `extra`, écrit après `lines` sous le genre de chaque
+ * PROVENANCE `deFixe` sur les DEUX branches : `ecrireAuJournal` la pose pour le journal, `prolonger` pour le
+ * `battle.log` — une conséquence de dé POSÉ garde sa provenance, combat ouvert ou non. Le DRAIN de
+ * `pendingLogQueue` n'est PAS fait ici (il vit dans `noyau/combatEffects.ts`, module lourd) : le site qui en a besoin le passe en `extra`, écrit après `lines` sous le genre de chaque
  * évènement, ou en texte au journal d'exploration.
  */
 export function journaliser(
@@ -122,8 +121,29 @@ export function journaliser(
     get().ecrireAuJournal(evenements.map((e) => e.entree));
     return;
   }
-  const dits = fixedJetOpen(get()) ? evenements.map((e) => ({ ...e, entree: { ...e.entree, deFixe: true as const } })) : evenements;
-  set({ battle: { ...b, log: [...b.log, ...dits] } });
+  set({ battle: { ...b, log: prolonger(get(), b.log, evenements) } });
+}
+
+declare const verse: unique symbol;
+
+/**
+ * Le `battle.log` : un journal versé par `prolonger`, seul producteur, ou le journal vide d'un combat qui s'ouvre. En
+ * lecture seule et marqué : ni `push`, ni `[...log, e]`, ni `concat`/`slice` ne produisent un journal. Sur l'union,
+ * `includes`, `indexOf`, `lastIndexOf` et `concat` ne compilent pas ; `Object.assign(b, { log })` reste un trou connu.
+ */
+export type JournalDeCombat = readonly [] | (readonly CombatEvent[] & { readonly [verse]: true });
+
+/**
+ * Le journal `log` prolongé des `evenements`, marqués `deFixe` sous un jet saisi (`fixedJetOpen`) : la seule écriture du
+ * `battle.log`. Trois formes : `journaliser` ; `log: prolonger(get(), b.log, …)` dans un `set` qui écrit d'autres champs
+ * de `battle` (`drainPendingLog`) ; `vivante.log = prolonger(get(), vivante.log, …)` sur la bataille du store au moment
+ * de l'écriture (`get().battle`), qu'un appelant publie ensuite. Sans évènement, le journal est rendu tel quel.
+ */
+export function prolonger(jeu: Jeu, log: JournalDeCombat, evenements: readonly CombatEvent[]): JournalDeCombat {
+  if (!evenements.length) return log;
+  const dits = fixedJetOpen(jeu) ? evenements.map((e) => ({ ...e, entree: { ...e.entree, deFixe: true as const } })) : evenements;
+  // eslint-disable-next-line murs/marques -- #7071 : l'unique cast de la marque — verser au journal EST le corps de métier de `prolonger` (cf. JSDoc de `JournalDeCombat`).
+  return [...log, ...dits] as readonly CombatEvent[] as JournalDeCombat;
 }
 
 /**
@@ -165,7 +185,7 @@ export function isImportantEvent(e: CombatEvent, cat: Catalogue): boolean {
 /** Ton du DERNIER évènement important du journal (ou `'normal'` si aucun / journal vide) — SOURCE
  *  UNIQUE de cadence pour `combatDirector.beatHold` (le bandeau, lui, garde
  *  l'icône/la coloration par camp). */
-export function lastEventTone(events: CombatEvent[], cat: Catalogue): CombatTone {
+export function lastEventTone(events: readonly CombatEvent[], cat: Catalogue): CombatTone {
   for (let i = events.length - 1; i >= 0; i--) if (isImportantEvent(events[i], cat)) return toneOf(events[i].kind);
   return 'normal';
 }

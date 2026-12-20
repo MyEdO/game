@@ -630,7 +630,7 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
   function dormirABord(party: Combatant[], places: { bord?: boolean; camp?: boolean }, equipage?: { diseases: ReturnType<typeof verole>[] }): void {
     banc.setState({
       party, scene: emptyScene('scene-test', 6, 6),
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, porteurDeLEquipage: equipage },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }], porteurDeLEquipage: equipage },
     } as never);
     ouvrirLeCouchage(places, 61);
     banc.getState().fenetreValider('repos');

@@ -88,6 +88,7 @@ import {
   diceSpecSchema,
   difficultySchema,
   dir8Schema,
+  dureeEnJoursSchema,
   effetSigneSchema,
   idDIconeSchema,
   enumNomme,
@@ -1312,7 +1313,7 @@ const DECLARATIONS_D_OPS = {
       ...nomDOpEquipage,
       delta: formulaSchema,
       role: ref('crewRole').optional(),
-      sansSolde: z.literal('jusquAuPort').optional(),
+      sansSolde: z.union([variante('Jusqu’au prochain port', z.literal('jusquAuPort')), ...dureeEnJoursSchema.options]).optional(),
     }), { op: { label: "opération"  }, delta: { label: "variation" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, role: { label: "rôle" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, sansSolde: { label: "sans solde" } }),
     nommerChamps(z.strictObject({ ...nomDOpEquipage, perdusPct: z.number().int().min(1).max(100) }), { op: { label: "opération"  }, perdusPct: { label: "part perdue (%)" } }),
   ], {
@@ -2842,9 +2843,9 @@ export const testFixeSchema = testDeDonnee(stakeRefSchema, {}, {});
 
 const metaDuTestFixe = metaDesChamps(testFixeSchema, { exigees: true });
 
-/** Test fixe d'équipage dont la cadence pose l'enjeu. */
+/** Test fixe d'équipage dont la cadence pose l'enjeu : son type déclare ses heures par Test (MDG 14 l.100). */
 export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
-  crewTestType: testFixeSchema.shape.crewTestType.unwrap(),
+  crewTestType: idDe('crewTestType', 'heuresParTest'),
   difficulty: testFixeSchema.shape.difficulty.unwrap(),
 }), {
   crewTestType: metaDuTestFixe.crewTestType,

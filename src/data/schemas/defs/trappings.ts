@@ -35,7 +35,14 @@ import { DECLENCHEURS_DE_L_HORLOGE, flowHasFreeAttack, flowHasTest } from '../..
 import { hasQuality } from '../../../engine/qualities/dispatch';
 import { estObjet } from '../../../lib/objet.mjs';
 import { effetsDArmeDe, flowDeConsommableSchema, mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES, triggeredEffectSchema } from '../grammaire/mecanique';
-import { consequenceDeManiementSchema, manieAussiSchema, qualiteDObjetRefSchema, weaponSchema, type QualiteDObjetRef } from '../grammaire/reference';
+import {
+  consequenceDeManiementSchema,
+  manieAussiSchema,
+  penaliteDePortSchema,
+  qualiteDObjetRefSchema,
+  weaponSchema,
+  type QualiteDObjetRef,
+} from '../grammaire/reference';
 import {
   affinerAvecCatalogues,
   idDe,
@@ -49,7 +56,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'reglesIgnorees', 'onHitEffects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -73,6 +80,7 @@ export const trappingCategorieSchema = enumNomme({
 });
 
 type Categorie = z.infer<typeof trappingCategorieSchema>;
+
 
 const chargeParDiscriminant = {
   melee: ['qualitesAuChoix'],
@@ -185,7 +193,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType'>>)[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
 
 function affinerLesQualites(
@@ -258,6 +266,7 @@ const doc = document(
     manieAussi: manieAussiSchema.optional(),
     /** LDB 62 l.101 ; CRB 086 l.198 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
+    editionExclusive: z.literal(true).optional(),
     /** LDB 73 l.19/23 */
     prosthesisTraining: z.array(entrainementDeProtheseSchema).optional(),
     /** LDB 61 l.5 */
@@ -273,6 +282,7 @@ const doc = document(
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
     loc: z.string().nullable().optional(),
     pa: z.number().nullable().optional(),
+    penalitesDePort: z.array(penaliteDePortSchema).optional(),
     consumable: effetDeConsommation.optional(),
     consumableDuration: consumableDurationSchema.optional(),
     /** LDB 72 l.22-30 ; #4839 */
@@ -356,6 +366,7 @@ const doc = document(
       hint: 'Par Groupe d’arme dont la Spécialisation manie aussi l’arme : ses Atouts et Défauts, son DR, ses Dégâts, ses mains, à pied seulement',
     },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas à l’arme' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre cet objet.' },
     prosthesisTraining: {
       label: 'Paliers d’entraînement (prothèse)',
       hint: 'Paliers d’achat qui réduisent ou lèvent la pénalité de la prothèse, dans l’ordre',
@@ -363,7 +374,7 @@ const doc = document(
     enc: { label: 'Encombrement' },
     sizeFor: {
       label: 'Taille prévue',
-      hint: 'Version grande taille d’une possession ordinaire (ex. équipement pour Ogre)',
+      hint: 'Taille pour laquelle l’objet est fait (ex. massue ogre) ; vide : une possession ordinaire, qui naît à la Taille de son porteur',
     },
     reserveeA: { label: 'Réservée à', hint: 'Groupe seul à qui une arme au choix de carrière l’offre' },
     groups: { label: 'Groupes de l’objet', hint: 'Groupes perçus lorsque l’objet est porté ou tenu en vue' },
@@ -374,6 +385,7 @@ const doc = document(
     },
     loc: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
     pa: { label: 'Points d’armure' },
+    penalitesDePort: { label: 'Pénalités de port', hint: 'Pénalités propres à la pièce portée, en plus de celles de son type d’armure' },
     consumable: { label: 'Effets à la consommation', hint: 'Effets déclenchés à l’usage de l’objet (potion, remède…)' },
     consumableDuration: {
       label: 'Durée de l’effet consommé',
@@ -462,7 +474,8 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
-          if (e.remplace !== undefined && (e.gatedByRule === undefined || e.categorie !== 'armor'))
+          const remplaceHorsDArmure = (r: unknown, categorie: string | undefined) => r !== undefined && (e.gatedByRule === undefined || categorie !== 'armor');
+          if (remplaceHorsDArmure(e.remplace, e.categorie) || e.variants?.some((v) => remplaceHorsDArmure(v.remplace, v.categorie ?? e.categorie)))
             ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });
         };
       }),

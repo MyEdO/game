@@ -2956,7 +2956,7 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
       const ligue = laLigue(o);
       const s = o.partie.etat();
       expect(ordreDeLIA(s, ligue), 'sans objectif, son profil : explorer le site le plus proche').toEqual({ ordre: marche(3, D), motif: vise('explorer', C) });
-      const objectif = { id: 'reprendre', text: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, quand: GRIEF_DETENU };
+      const objectif = { id: 'reprendre', titre: 'L’idole', text: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, quand: GRIEF_DETENU };
       expect(ordreDeLIA({ ...s, objectives: [...s.objectives, objectif] }, ligue), 'A, que lèse la prise, plutôt que C').toEqual({ ordre: marche(3, D), motif: vise('explorer', A) });
     } finally {
       o.partie.fermer();
@@ -2983,7 +2983,7 @@ describe('un objectif de position d’une compagnie de l’IA la fait tenir son 
       const ligue = laLigue(o);
       const s = o.partie.etat();
       expect(ordreDeLIA(s, ligue), 'sans objectif, rien à commercer ni explorer').toEqual({ ordre: { verbe: 'tenir' } });
-      const objectif = { id: 'tenir-c', text: 'Tenir C.', porteur: { compagnie: ligue as never }, quand: { kind: 'position', lieu: { lieu: { id: C as never } } } } as const;
+      const objectif = { id: 'tenir-c', titre: 'C', text: 'Tenir C.', porteur: { compagnie: ligue as never }, quand: { kind: 'position', lieu: { lieu: { id: C as never } } } } as const;
       const avecLObjectif = { ...s, objectives: [...s.objectives, objectif] };
       expect(ordreDeLIA(avecLObjectif, ligue), 'vers C').toEqual({ ordre: marche(3, D), motif: vise('defendre', C) });
       const enC = { ...avecLObjectif, compagnies: avecLObjectif.compagnies.map((c) => (c.id === ligue ? { ...c, position: { lieu: C as never } } : c)) };

@@ -6,6 +6,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
+import type { IssueDuGroupe } from '../engine/combat';
 import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { Formula } from '../engine/ops';
@@ -30,7 +31,7 @@ import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
-import type { CombatEvent, ActorAim } from './combatLog';
+import type { ActorAim, JournalDeCombat } from './combatLog';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { t } from '../i18n';
@@ -247,8 +248,8 @@ export interface BattleState {
    *  (`openAttackCascade`), le tir et le changement de Tour la vident. Les champs sont ceux du
    *  `PendingAttack` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
-  log: CombatEvent[];
-  over: null | 'victoire' | 'defaite';
+  log: JournalDeCombat;
+  over: null | IssueDuGroupe;
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
@@ -331,6 +332,8 @@ export type PorteurDObjectif = { compagnie: IdDeCompagnie } | { heros: IdDeHeros
  *  ce qu'elle paie en sous de cuivre au solde atteint, figés par l'Effet `setObjective` qui le pose. MyEdO/game#7017 */
 export interface Objective {
   id: string;
+  /** Le nom de l'affaire, court, figé par l'Effet qui le pose comme `text`, son récit. MyEdO/game#7024 */
+  titre: string;
   text: string;
   /** Échéance absolue `gameTime`, posée par `setObjective` avec une `ScheduleSpec` (#668) ; passée, l'objectif échoue
    *  (`relireLesConditionsDEtat`). MyEdO/game#7017 */
@@ -442,10 +445,6 @@ export interface CampaignVessel {
   /** Milles de la DERNIÈRE traversée accomplie — vente à un port PRODUCTEUR : « Si le bateau a
    *  parcouru plus de 100 milles » (MDG 15 l.366). Absent = navire à quai depuis sa mise à l'eau. */
   lastVoyageMilles?: number;
-  /** Effectif PNJ perdu CUMULÉ (Embrigadement, MDG 15 l.245 : « Vous perdez 2d10 membres d'équipage »),
-   *  plafonné au complément nominal du type (`vehicles.json` ship.crew — `applyVesselCrewLoss`). Absent
-   *  = aucune perte. #150. */
-  crewLost?: number;
   /** L'équipage PNJ, un porteur de maladies collectif lu et écrit par `porteursABord`.
    *  LDB 20 l.127-129 ; MDG 14 l.172, l.208-209, l.230-232 */
   porteurDeLEquipage?: import('../engine/disease').MaladiesDuPorteur;
@@ -455,9 +454,10 @@ export interface CampaignVessel {
   /** #216 — Solde hebdomadaire NON payée cumulée (sous de cuivre) : bourse insuffisante au tick →
    *  `pas-de-paie` et dette accumulée ici. Absent = aucune dette. */
   wagesOwed?: number;
-  /** Recueillis à un rôle d'équipage qui servent SANS SOLDE jusqu'au prochain port, où ils rejoignent
-   *  `crew` (op `equipage`, `sansSolde: 'jusquAuPort'`). MDG 15 l.213-218 */
-  recueillisSansSolde?: import('../engine/crewMorale').CrewHire[];
+  /** Recueillis à un rôle d'équipage qui servent SANS SOLDE (op `equipage`, `sansSolde`) : jusqu'au prochain port, où ils
+   *  rejoignent `crew` (`accosterLeNavire`), ou jusqu'à la minute `jusqua` de `gameTime`, où ils le rejoignent
+   *  (`purgeSurAvanceDHorloge`). MDG 15 l.204, l.213-218 */
+  recueillisSansSolde?: import('../engine/crewMorale').CrewHireATerme[];
   /** Lieu de la carte où stationne la coque, posé à l'accostage et levé à l'appareillage.
    *  MDG 15 l.129 ; MSRC 7 l.109-111 */
   escale?: IdDeLieu;
@@ -1010,6 +1010,10 @@ export interface EtatDeJeu {
   jungle: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
+  /** Le cadre que montre la carte (`mondeEnVue`), posé par `changerDeCadre` : `cadre`, l'id d'une ville à plan
+   *  (`Region.plan`) ou `null` au monde, choisi quand le groupe se tenait au cadre `duGroupe` ; le cadre du groupe
+   *  (`cadreDuGroupe`) quand il en a changé depuis, ou sans choix (`null`). MyEdO/game#4277 */
+  cadreDeLaCarte: { cadre: import('../lib/idDeLieu').IdDeRegion | null; duGroupe: import('../lib/idDeLieu').IdDeRegion | null } | null;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
   lieuOuvert: boolean;
   /** Minute de jeu (`gameTime`) depuis laquelle le groupe se tient dans la scène courante ; `null` en route ou entré
@@ -1104,6 +1108,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     blocus: {},
     jungle: {},
     worldMapOpen: false,
+    cadreDeLaCarte: null,
     lieuOuvert: false,
     enSceneDepuis: null,
     travelPlan: null,

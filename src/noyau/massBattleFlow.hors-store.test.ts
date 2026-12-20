@@ -37,7 +37,7 @@ import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeDonnee, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import * as tests from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
@@ -46,6 +46,7 @@ import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
 import { garanti } from '../lib/garanti';
+import { redigerLEntree } from '../hote/journal';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 type Activite = Extract<NonNullable<LivreDeTest['activities.json']>[number], { flow?: undefined }>;
@@ -160,7 +161,7 @@ const catalogueDeBataille = catalogueDeTest({
     }),
     scene('compte-a-rebours', 'Compte à rebours', 'test', {
       rounds: 3, tests: [testDe('corps-a-corps'), testDe('athletisme')],
-      outcomes: [reussite(effet('might', -10, 'ennemi')), { on: 'echec', chains: [sceneId('motivation')] }],
+      outcomes: [reussite(effet('might', -10)), { on: 'echec', chains: [sceneId('motivation')] }],
     }),
     scene('percee', 'Percée', 'combat', {
       rounds: 3, outcomes: [
@@ -298,6 +299,11 @@ const jeterAuDR = (dr: number): void => jeter(deAuDR(dr));
 
 const mbState = (): MassBattleState => banc.getState().massBattle!;
 
+/** L'entrée du compte `compte`, la Scène ou l'Activité `id` par sa donnée, et les seules entrées `compte` d'un relevé. */
+const C = (compte: CompteDeFlux): EntreeDuJournal => ({ sorte: 'compte', compte });
+const A = (id: string) => ({ category: 'activities', id }) as const;
+const comptes = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'compte');
+
 /** La préparation close, la bataille engage son Round 1 sur son écran, comme la clôture de l'interlude l'engage. */
 const auRound = () => {
   banc.getState().engagerLaBataille();
@@ -379,20 +385,26 @@ describe('Situation par Round (l.114-116) — sous-ensemble, pas tout le catalog
 });
 
 describe('Discours inspirant (l.71)', () => {
-  it('un succès accorde +10 au Test de Puissance du premier Round', () => {
+  it('un succès accorde +10 au Test de Puissance du premier Round, que le journal dit', () => {
     start();
     prep('inspire');
+    const entrees = capterLesEntrees(banc);
     jeterAuDR(2);
     expect(mbState().firstRoundBonus).toBe(10);
     expect(mbState().activitiesDone).toContain('inspire');
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'resolution', activite: A('inspire'), effets: [{ target: 'firstRoundBonus', amount: 10 }], enchaine: [],
+    })]);
   });
 
-  it('un échec ne donne aucun bonus', () => {
+  it('un échec ne donne aucun bonus, et le journal dit l’Activité échouée', () => {
     start();
     prep('inspire');
+    const entrees = capterLesEntrees(banc);
     jeterAuDR(-3);
     expect(mbState().firstRoundBonus).toBe(0);
     expect(mbState().activitiesDone).toContain('inspire');
+    expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'resolution', activite: A('inspire'), effets: [], reussie: false, enchaine: [] })]);
   });
 
   it('sa Difficulté est DÉRIVÉE de l’écart de Puissance (l.71), par le canal générique des Activités', () => {
@@ -703,7 +715,7 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
     expect(etape()?.meta?.activite).toBe(idSurvol);
     jeterAuDR(-6);
     expect(mbState().imposed).toContain(idCharge);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('mbf.chain', { scene: nomCharge }));
+    expect(banc.getState().journal).toContainEqual(expect.objectContaining({ sorte: 'compte', compte: expect.objectContaining({ enchaine: [A(idCharge)] }) }));
     seedBattleRng(7);
     banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
     expect(fermetureDuRoundSuivant(banc.getState())).toBeNull();
@@ -713,6 +725,15 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
 });
 
 describe('Scène MENACE (Intrus l.219)', () => {
+  /** C12 (#7079) — MUTATION : rétablir l'annonce des menaces au journal (`massBattleFlow.ts`, `engagerLaBataille`). */
+  it('l’engagement sous une Menace n’écrit rien au journal : la Vue de bataille porte sa pénalité', () => {
+    start({ situations: [['intrus', 'ligne-de-mire']], sceneEncounters: { intrus: { id: 'enc-x' } } });
+    const ecrites = capterLesEntrees(banc);
+    auRound();
+    expect(ecrites).toEqual([]);
+    expect(batailleEnVue(banc.getState())!.menace).toBe(-20);
+  });
+
   it('applique −20 aux Tests des autres Scènes, que le jet garde, et est levée par le combat', () => {
     start({ situations: [['intrus', 'ligne-de-mire']], sceneEncounters: { intrus: { id: 'enc-x' } } });
     auRound();
@@ -736,17 +757,34 @@ describe('Scène MENACE (Intrus l.219)', () => {
 });
 
 describe('Enchaînement de Scènes (l.169) : Compte à rebours échoué → Motivation imposée', () => {
-  it('impose la Scène de Motivation au Round suivant', () => {
+  it('impose la Scène de Motivation au Round suivant, que le journal dit avec l’échec', () => {
     start({ situations: [['compte-a-rebours'], ['ligne-de-mire']] });
     auRound();
     engager('compte-a-rebours');
+    const entrees = capterLesEntrees(banc);
     jeterAuDR(-2);
     expect(mbState().imposed).toContain('motivation');
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'resolution', scene: A('compte-a-rebours'), effets: [], reussie: false, enchaine: [A(sceneId('motivation'))],
+    })]);
     seedBattleRng(7);
     banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
     banc.getState().fenetreValider('batailleDeMasse');
     expect(mbState().situation).toContain('motivation');
     expect(mbState().imposed).toEqual([]);
+  });
+});
+
+describe('Compte à rebours réussi (l.169)', () => {
+  it('le journal dit l’effet appliqué, son camp résolu, sans enchaînement', () => {
+    start({ situations: [['compte-a-rebours']] });
+    auRound();
+    engager('compte-a-rebours');
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(2);
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'resolution', scene: A('compte-a-rebours'), effets: [{ target: 'might', side: 'ennemi', amount: -10 }], enchaine: [],
+    })]);
   });
 });
 
@@ -883,6 +921,59 @@ describe('combat tactique d’une bataille de masse (#4235)', () => {
   });
 });
 
+describe('jalons de la bataille de masse (C18, #7051)', () => {
+  const jalonsDe = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
+  const DUEL = { category: 'activities', id: 'duel' } as const;
+
+  it('la Scène de combat engagée s’ouvre sur son jalon, puis le combat de sa rencontre', () => {
+    const party = groupeDeBataille();
+    banc.getState().fixerLeGroupe(party);
+    banc.getState().lancerLaScene(buildScene({
+      id: 'champ-de-bataille', label: 'Champ de bataille', size: [12, 8], heroStart: [1, 2],
+      encounters: [{ id: 'enc-champion', enemies: [{ creature: { id: 'troll' }, pos: { x: 8, y: 4 } }] }],
+    }, banc.getState().catalogue));
+    start({ situations: [['duel']], sceneEncounters: { duel: { id: 'enc-champion' } } }, party);
+    auRound();
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'duel');
+    expect({ jalons: jalonsDe(entrees), combat: !!banc.getState().battle }).toEqual({ jalons: [entreeDeJalon({ flux: 'sceneDeBataille', moment: 'ouverture', scene: DUEL })], combat: true });
+  });
+
+  it('la reprise en victoire dit les touches et les neutralisés ; en défaite, les seules touches', () => {
+    start({ situations: [['duel']] });
+    auRound();
+    const mb = mbState();
+    banc.setState({
+      massBattle: { ...mb, combatScene: { sceneId: 'duel', hits: 3, hitters: ['h1'] } },
+      pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [{ nom: fixtureText('Général'), count: 2, enVue: true }] } as any,
+      battle: null,
+    });
+    const victoire = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('victoire');
+    expect(jalonsDe(victoire)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: DUEL, issue: 'victoire', touches: 3, neutralises: 2 })]);
+    banc.setState({
+      massBattle: { ...mbState(), combatScene: { sceneId: 'duel', hits: 3, hitters: ['h1'] } },
+      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+    });
+    const defaite = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('repli');
+    expect(jalonsDe(defaite)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: DUEL, issue: 'defaite', touches: 3 })]);
+  });
+
+  it('le dernier Test spectaculaire clôt la bataille : l’issue, les deux armées et la destruction', () => {
+    start({ plannedRounds: 5, puissanceEnnemie: 5 });
+    auRound();
+    seedBattleRng(9);
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    const mb = mbState();
+    expect(jalonsDe(entrees)).toEqual([entreeDeJalon({
+      flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie',
+      allie: { id: mb.allie.combatant.id, nom: mb.allie.label }, ennemi: { id: mb.ennemi.combatant.id, nom: mb.ennemi.label }, detruite: true,
+    })]);
+  });
+});
+
 describe('Percée (l.173) — vraie Scène de COMBAT + enchaînement sur DÉFAITE', () => {
   it('VICTOIRE : allié +10 (plafonné au départ), pas de Charge imposée', () => {
     start({ situations: [['percee']], sceneEncounters: { percee: { id: 'enc-x' } } });
@@ -975,6 +1066,32 @@ describe('Tenez votre position (l.161) — Point de rupture + bonus cumulatif', 
     expect(mb.sceneState['tenez-votre-position']).toMatchObject({ breakpoint: 12, broken: true });
     expect(mb.imposed).not.toContain('tenez-votre-position');
     expect(armyMight(mb.ennemi)).toBe(51); // pas de −2 : la position n'a pas tenu
+  });
+
+  it('une tenue dit l’effet appliqué et la relance du Round suivant, sans le Point de rupture', () => {
+    const { aT } = openHold();
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(aT.sl - 3);
+    expect(comptes(entrees)).toEqual([C({
+      flux: 'batailleDeMasse', quoi: 'tenue', scene: A('tenez-votre-position'), effets: [{ target: 'might', side: 'ennemi', amount: -2 }], bonus: 10,
+    })]);
+  });
+
+  it('une rupture dit le Point de rupture et son seuil', () => {
+    const { aT } = openHold(2, 8);
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(aT.sl - 4);
+    expect(comptes(entrees)).toEqual([C({ flux: 'batailleDeMasse', quoi: 'rupture', scene: A('tenez-votre-position'), pointDeRupture: 12, seuil: 10 })]);
+  });
+
+  it('le 5e Round tenu vaut −2, puis la déroute, sans relance promise (ADE II 08 l.163)', () => {
+    const { aT } = openHold(4, 0);
+    const entrees = capterLesEntrees(banc);
+    jeterAuDR(aT.sl - 3);
+    expect(comptes(entrees)).toEqual([
+      C({ flux: 'batailleDeMasse', quoi: 'tenue', scene: A('tenez-votre-position'), effets: [{ target: 'might', side: 'ennemi', amount: -2 }] }),
+      C({ flux: 'batailleDeMasse', quoi: 'rupture', scene: A('tenez-votre-position'), pointDeRupture: 3, seuil: 10 }),
+    ]);
   });
 });
 
@@ -1341,17 +1458,21 @@ describe('Aléa & fermeture', () => {
       enRound();
       seedBattleRng(41);
       banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
-      return mbState().hazard?.label;
+      return mbState().hazard;
     };
     const premier = tire();
-    expect(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).map((h) => h.label)).toContain(premier);
+    expect(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).map((h) => h.id)).toContain(premier);
     expect(tire()).toBe(premier);
   });
 
-  it('le facteur se choisit par l’id de sa ligne (`fenetreChoisir`, ADE II 08 l.309)', () => {
+  it('le facteur se choisit par l’id de sa ligne, que l’état, le journal et la Vue désignent (`fenetreChoisir`, ADE II 08 l.309)', () => {
     enRound();
+    const entrees = capterLesEntrees(banc);
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
-    expect(mbState().hazard?.label).toBe('Peur');
+    expect(entrees).toEqual([entreeDeDonnee({ category: 'massBattleHazards', id: 'peur' }, { nature: 'aleaDeBataille' })]);
+    expect(mbState().hazard).toBe('peur');
+    expect(batailleEnVue(banc.getState())?.alea).toEqual({ libelle: 'Peur', texte: 'La troupe vacille.' });
+    expect(redigerLEntree(entrees[0]!)).toBe(t('mbf.hazard', { label: 'Peur' }));
   });
 
   it.each([null, 'pluie-de-fixture'])('l’aléa offert et posé provient de la table de la partie (%s)', (valeur) => {
@@ -1367,7 +1488,7 @@ describe('Aléa & fermeture', () => {
     expect(vue?.tirerAlea).toMatchObject({ libelle: t('mbf.tirerAlea', { die: '1d4' }), refus: null });
     expect(vue?.choisirAlea).toMatchObject([{ libelle: pluie.label, refus: null }]);
     lesDesA(10, 100, () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', valeur));
-    expect(mbState().hazard).toEqual({ label: pluie.label, text: pluie.desc });
+    expect(mbState().hazard).toBe(pluie.id);
   });
 
   it('le Test spectaculaire utilise les règles de d100 de la partie', () => {
@@ -1377,11 +1498,9 @@ describe('Aléa & fermeture', () => {
       regles: { ...livre.regles, 'test-plus-de-100': true, 'test-bandes-auto': 'off' },
     }));
     start({ modificateurAllie: 60 }, undefined, { interludeLeft: 0 });
+    const entrees = capterLesEntrees(banc);
     lesDesA(1, 96, () => banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true));
-    expect(mbState().lastClash).toMatchObject({
-      allyTest: { roll: 96, target: 110, success: verdictFixe(true) },
-      enemyTest: { roll: 96, target: 55, success: verdictFixe(false) },
-    });
+    expect(entrees).toEqual([C({ flux: 'batailleDeMasse', quoi: 'choc', round: 1, pertes: { allie: 6, ennemi: 12 } })]);
   });
 
   it.each(['lancé', 'fixé', 'inversé'])('le dé %s d’une Scène utilise les bandes de la partie', (geste) => {
@@ -1412,7 +1531,7 @@ describe('Aléa & fermeture', () => {
     enRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
     geste();
-    expect([mbState().hazard?.label, banc.getState().refus?.texte]).toEqual(['Peur', raison()]);
+    expect([mbState().hazard, banc.getState().refus?.texte]).toEqual(['peur', raison()]);
   });
 
   it('coop : le choix de l’aléa est au siège du monde, refusé à l’invité, dans son état comme à la route', () => {
@@ -1445,5 +1564,65 @@ describe('Aléa & fermeture', () => {
     expect(banc.getState().massBattle, 'l’étape lit la bataille jusqu’à son issue').not.toBeNull();
     expect(etape()).toEqual(e);
     expect(derniereLigne()).toBe(t('jet.ferme.etapesDues'));
+  });
+});
+
+describe('C18 — les jalons d’une bataille de masse (#7051)', () => {
+  const jalons = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
+  const scene = (id: string) => ({ category: 'activities', id }) as const;
+
+  it('la Scène de combat s’ouvre sur son jalon, avant la rencontre', () => {
+    const party = groupeDeBataille();
+    banc.getState().fixerLeGroupe(party);
+    banc.getState().lancerLaScene(buildScene({
+      id: 'champ-de-bataille', label: 'Champ de bataille', size: [12, 8], heroStart: [1, 2],
+      encounters: [{ id: 'enc-champion', enemies: [{ creature: { id: 'troll' }, pos: { x: 8, y: 4 } }] }],
+    }, banc.getState().catalogue));
+    start({ situations: [['duel']], sceneEncounters: { duel: { id: 'enc-champion' } } }, party);
+    auRound();
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'duel');
+    expect(jalons(entrees)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'ouverture', scene: scene('duel') })]);
+  });
+
+  it('la Scène de combat remportée se clôt sur ses touches et ses ennemis neutralisés', () => {
+    start({ situations: [['percee']], sceneEncounters: { percee: { id: 'enc-x' } } });
+    auRound();
+    banc.setState({
+      massBattle: { ...mbState(), combatScene: { sceneId: 'percee', hits: 4, hitters: ['h1'] } },
+      pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [{ nom: fixtureText('Garde'), count: 3, enVue: true }] } as any,
+      battle: null,
+    });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('victoire');
+    expect(jalons(entrees)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: scene('percee'), issue: 'victoire', touches: 4, neutralises: 3 })]);
+  });
+
+  it('la Scène de combat perdue se clôt sur ses touches', () => {
+    start({ situations: [['percee'], ['motivation']], sceneEncounters: { percee: { id: 'enc-x' } } });
+    auRound();
+    banc.setState({
+      massBattle: { ...mbState(), combatScene: { sceneId: 'percee', hits: 1, hitters: ['h1'] } },
+      mode: 'battle', battle: { over: 'defaite', combatants: [] } as any,
+    });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreFermer('repli');
+    expect(jalons(entrees)).toEqual([entreeDeJalon({ flux: 'sceneDeBataille', moment: 'cloture', scene: scene('percee'), issue: 'defaite', touches: 1 })]);
+  });
+
+  it.each([
+    { cas: 'une armée détruite', spec: { plannedRounds: 5, puissanceEnnemie: 5 }, graine: 9, issue: 'allie', detruite: true },
+    { cas: 'le dernier Round prévu', spec: { plannedRounds: 1 }, graine: 7, issue: undefined, detruite: false },
+  ] as const)('$cas clôt la bataille sur son issue et ses deux armées', ({ spec, graine, issue, detruite }) => {
+    start(spec);
+    auRound();
+    seedBattleRng(graine);
+    const entrees = capterLesEntrees(banc);
+    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
+    const { allie, ennemi, outcome } = mbState();
+    expect(jalons(entrees)).toEqual([entreeDeJalon({
+      flux: 'batailleDeMasse', moment: 'cloture', issue: issue ?? garanti(outcome, 'bataille', 'issue de la bataille'),
+      allie: { id: allie.combatant.id, nom: allie.label }, ennemi: { id: ennemi.combatant.id, nom: ennemi.label }, detruite,
+    })]);
   });
 });

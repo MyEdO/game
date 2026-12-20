@@ -68,6 +68,7 @@ import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
+import { OPTIONAL_RULES } from '../engine/policy';
 import {
   ouvertParSaRegle as ouvertSousLeCatalogue,
   offertASonEdition as offertSousLeCatalogue,
@@ -441,6 +442,8 @@ const STAKE_ENTRY_POOLS = {
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
+  // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
+  reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -785,8 +788,8 @@ export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciabl
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
 /** `offertASonEdition` du catalogue sur `catalogueDuProcessus()`. */
 export const offertASonEdition = (e: { readonly source: { readonly book: string } }, edition: string): boolean => offertSousLeCatalogue(e, edition, catalogueDuProcessus());
-export function bandeDe(trappingId: string): TrappingData | undefined {
-  return objetsSousCatalogue.bandeDe(trappingId, catalogueDuProcessus());
+export function bandesDe(trappingId: string): readonly TrappingData[] {
+  return objetsSousCatalogue.bandesDe(trappingId, catalogueDuProcessus());
 }
 
 export const trappingsEnVente = (): TrappingData[] => objetsSousCatalogue.trappingsEnVente(catalogueDuProcessus());
@@ -1368,10 +1371,10 @@ const typeDegatsParId = indexParId('damageTypes', damageTypes);
 export function findDamageTypeById(id: string | null | undefined): DamageTypeData | undefined {
   return typeDegatsParId(id);
 }
-const creatureParId = indexParId('creatures', creatures);
-/** Résout une créature par son `id` STABLE — référence runtime/données (scènes, encounters). */
+/** Résout une créature par son `id` STABLE, sous sa forme EFFECTIVE (`composer`), comme `findSpellById` — référence
+ *  runtime/données (scènes, encounters). */
 export function findCreatureById(id: string | undefined): CreatureData | undefined {
-  return creatureParId(id);
+  return entreeDe('creatures', id, catalogueDuProcessus());
 }
 export { isNamed } from './schemas/catalogue/porteurs';
 export { groupeDeLArme } from './schemas/catalogue/objets';

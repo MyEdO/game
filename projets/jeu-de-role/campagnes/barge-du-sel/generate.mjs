@@ -79,7 +79,7 @@ function marine(id, x, y, label, skills, tenue) {
 }
 
 /** Objectif courant (#238, doc §10) — id STABLE UNIQUE : re-poser met à jour le texte et le remonte en tête. */
-const OBJ = (desc) => ({ type: 'setObjective', id: 'barge-du-sel-mission', desc });
+const OBJ = (titre, desc) => ({ type: 'setObjective', id: 'barge-du-sel-mission', titre, desc });
 
 /** Drapeaux de CHAPITRE (graphie kebab, comme les drapeaux narratifs des autres paquets) : le cap
  *  donné au quai RÉVÈLE l'îlot et sa route (`MapPlace.when`/`MapRoute.when`), l'accostage à l'îlot
@@ -118,10 +118,10 @@ scenes.push(scene({
         {
           type: 'setVessel', navire: { id: 'loup-imperial' }, label: 'La Louve grise',
           morale: 70, hullCurrent: 120, hullMax: 120,
-          crew: [{ roleId: 'mousse', count: 2 }],
+          crew: [{ roleId: 'vigie', count: 1 }, { roleId: 'artilleur', count: 2 }, { roleId: 'mousse', count: 27 }],
         },
-        OBJ("Convoyer le sel jusqu'à l'îlot, malgré les pirates qui infestent la route."),
-        { type: 'journal', desc: "La Louve grise appareille, la cale pleine de sel, deux matelots à son bord — son canon servi, poudre et boulets en soute." },
+        OBJ("Convoyer le sel à l’îlot", "Convoyer le sel jusqu'à l'îlot, malgré les pirates qui infestent la route."),
+        { type: 'journal', desc: "La Louve grise appareille, la cale pleine de sel, trente matelots à son bord — son canon servi, poudre et boulets en soute." },
       ]),
     },
     {
@@ -205,7 +205,7 @@ scenes.push(scene({
         { type: 'setFlag', flag: 'sel-embuscade-vaincue' },
         { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
         effetDArgentDuGroupe({ gold: 10 }),
-        OBJ("Rallier l'îlot avec le sel — la cogue pirate écartée."),
+        OBJ("Rallier l’îlot avec le sel", "Rallier l'îlot avec le sel — la cogue pirate écartée."),
         { type: 'journal', desc: "La cogue pirate amène son pavillon à mi-coque et rompt le combat." },
         // Pas de transition en dur : l'embuscade n'est qu'une INTERRUPTION de la traversée (patron
         // loup-et-saumure) — le voyage REPREND vers l'îlot une fois le combat gagné.

@@ -102,7 +102,7 @@ function marinDuGrimm(id, x, y, label, skills, appearance) {
 
 /** Objectif d'acte (surface « je fais quoi ? », #238) sur la pile `store.objectives`, keyé par id STABLE
  *  UNIQUE `ls-mission` : re-poser met à jour le texte et le remonte en tête (doc §10). */
-const OBJ = (desc) => ({ type: 'setObjective', id: 'ls-mission', desc });
+const OBJ = (titre, desc) => ({ type: 'setObjective', id: 'ls-mission', titre, desc });
 
 const KRAMER_APPEARANCE = { species: 'humains-reiklander', tenue: 'marchand', sex: 'F' };
 const KOHLER_APPEARANCE = { species: 'humains-reiklander', tenue: 'noble', sex: 'M' };
@@ -194,7 +194,7 @@ scenes.push(scene({
                 // saboteurDR: -2 [maison] — le sabotage discret de l'affréteuse Kramer pèse sur les Tests
                 // d'équipage de COMBAT dès le départ (MDG 14 l.45-47), posé par cette MÊME commission qui
                 // embarque Kramer à bord. Levé au démasquage (nuit du chat) via `adjustVessel { saboteurDR: 0 }`.
-                // crew : roster SALARIÉ d'un petit caboteur (paie hebdo `tickCampaignVesselWeek`, `crew-roles.json`). #216
+                // crew : roster SALARIÉ du Grimm, Loup impérial de 55 m, grand navire (paie hebdo `tickCampaignVesselWeek`, `crew-roles.json`). MDG 12 l.97, l.122-129 ; #216
                 {
                   type: 'setVessel', navire: { id: 'loup-imperial' }, label: 'Le Grimm',
                   morale: 75, hullCurrent: 180, hullMax: 180, saboteurDR: -2, waterLitres: GRIMM_WATER_LITRES,
@@ -204,12 +204,12 @@ scenes.push(scene({
                     { roleId: 'cuisinier', count: 1 },
                     { roleId: 'chansonnier', count: 1 },
                     { roleId: 'vigie', count: 1 },
-                    { roleId: 'mousse', count: 8 },
+                    { roleId: 'mousse', count: 25 },
                   ],
                 },
                 { type: 'setFlag', flag: 'ls_commission_acceptee' },
-                OBJ('Livrer le fret de Dame Kramer à Erengrad avant les glaces.'),
-                { type: 'journal', desc: 'Le Grimm est à vous. 43 âmes à bord sur 50 — un sous-effectif visible dès le départ, et une avance qui ne couvre pas le carénage.' },
+                OBJ('Livrer le fret à Erengrad', 'Livrer le fret de Dame Kramer à Erengrad avant les glaces.'),
+                { type: 'journal', desc: 'Le Grimm est à vous. Trente marins pour cinquante places, de quoi tenir la voilure et pas un bras de plus, et une avance qui ne couvre pas le carénage.' },
               ]),
               next: { id: 'k1' },
             },
@@ -433,7 +433,7 @@ scenes.push(scene({
         { type: 'setFlag', flag: 'ls_cogue_vaincue' },
         { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 150 }] },
         effetDArgentDuGroupe({ gold: 15 }),
-        OBJ('Rallier Erengrad avec le fret — la Dent de Manann écartée.'),
+        OBJ('Rallier Erengrad avec le fret', 'Rallier Erengrad avec le fret — la Dent de Manann écartée.'),
         { type: 'journal', desc: 'La Dent de Manann amène son pavillon à mi-coque — la cogue se rend. Des épaves flottent : Séquestre à faire valoir à quai.' },
         // Pas de transition en dur : l'abordage n'est qu'une INTERRUPTION de la traversée. Le combat gagné,
         // le voyage REPREND (bouton carte « voyage interrompu ») vers SA destination (Erengrad) — accostage
@@ -474,7 +474,7 @@ scenes.push(scene({
   triggers: [
     { id: 'obj-erengrad', rect: { x: 0, y: 0, w: 16, h: 8 }, once: true, flow: flowOf([
       { type: 'setFlag', flag: 'ls_fret_livre' },
-      OBJ('Vendre la laine kislevite et découvrir qui en veut à la cargaison.'),
+      OBJ('Vendre la laine kislevite', 'Vendre la laine kislevite et découvrir qui en veut à la cargaison.'),
     ]) },
   ],
   entities: [
@@ -484,7 +484,7 @@ scenes.push(scene({
     NPC('charpentier', 9, 6, 'Charpentier de bord', { facing: 'N', dialogueId: { id: 'dlg-reparation' }, appearance: { species: 'humains-reiklander', tenue: 'artisan', sex: 'M' } }),
     P(2, 7, 'tonneau', {
       label: 'Reprendre la mer vers Salzenmund',
-      usable: { actions: [{ id: 'fouiller', flow: flowOf([OBJ('Ramener le Grimm et sa cargaison à Salzenmund.'), { type: 'openWorldMap' }]), unique: true }] },
+      usable: { actions: [{ id: 'fouiller', flow: flowOf([OBJ('Ramener le Grimm à Salzenmund', 'Ramener le Grimm et sa cargaison à Salzenmund.'), { type: 'openWorldMap' }]), unique: true }] },
     }),
   ],
   dialogues: [

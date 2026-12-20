@@ -51,6 +51,7 @@ const construireAuberge = (cat: Catalogue): Scene => buildScene({
         {
           type: 'setObjective',
           id: 'ech-obj',
+          titre: 'Le rituel de minuit',
           desc: 'Empêcher le rituel avant minuit',
           afterDays: 2, atHour: 0,
         },

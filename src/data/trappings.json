@@ -497,6 +497,44 @@
     ]
   },
   {
+    "id": "epee",
+    "type": "trappings",
+    "label": "Épée",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [],
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 301,
+      "note": "CRB 086 l.65"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "editionExclusive": true
+  },
+  {
     "id": "bouclier",
     "type": "trappings",
     "label": "Bouclier",
@@ -2493,7 +2531,8 @@
     "rangement": {
       "id": "dos"
     },
-    "organicProjectile": true
+    "organicProjectile": true,
+    "editionExclusive": true
   },
   {
     "id": "arc-long",
@@ -3286,7 +3325,8 @@
     },
     "rangement": {
       "id": "ceinture_d"
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "hache-de-lancer",
@@ -4783,7 +4823,8 @@
     },
     "shape": {
       "id": "plastron"
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "chausses-de-mailles",
@@ -4803,10 +4844,6 @@
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -4857,10 +4894,6 @@
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -4908,6 +4941,14 @@
     "reach": null,
     "loc": "Tête",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -4915,14 +4956,6 @@
       },
       {
         "id": "partielle"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
-      },
-      {
-        "id": "en-perception",
-        "value": -10
       }
     ],
     "price": {
@@ -4952,7 +4985,8 @@
           "silver": 0,
           "brass": 0
         },
-        "enc": 1
+        "enc": 1,
+        "penalitesDePort": []
       }
     ]
   },
@@ -4974,10 +5008,6 @@
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5032,10 +5062,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5083,6 +5109,14 @@
     "reach": null,
     "loc": "Tête",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -5090,14 +5124,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
-      },
-      {
-        "id": "en-perception",
-        "value": -20
       }
     ],
     "price": {
@@ -5126,7 +5152,15 @@
           "gold": 5,
           "silver": 0,
           "brass": 0
-        }
+        },
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "perception"
+            },
+            "dr": -2
+          }
+        ]
       }
     ]
   },
@@ -5144,18 +5178,18 @@
     "reach": null,
     "loc": "Tête",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
         "id": "partielle"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
-      },
-      {
-        "id": "en-perception",
-        "value": -10
       }
     ],
     "price": {
@@ -5184,7 +5218,8 @@
           "gold": 3,
           "silver": 0,
           "brass": 0
-        }
+        },
+        "penalitesDePort": []
       }
     ]
   },
@@ -5202,6 +5237,14 @@
     "reach": null,
     "loc": "Jambes",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -5209,10 +5252,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5241,7 +5280,8 @@
           "gold": 12,
           "silver": 0,
           "brass": 0
-        }
+        },
+        "penalitesDePort": []
       }
     ]
   },
@@ -5266,10 +5306,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5350,7 +5386,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.93"
+          "note": "CRB 087 l.89, l.93"
         },
         "qualities": [],
         "price": {
@@ -5358,7 +5394,12 @@
           "silver": 0,
           "brass": 0
         },
-        "enc": 0
+        "enc": 1,
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 0 (CRB 087 l.93), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 1, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -5376,18 +5417,24 @@
     "reach": null,
     "loc": "Tous",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      },
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-perception",
-        "value": -10
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5417,15 +5464,29 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.94"
+          "note": "CRB 087 l.89, l.94"
         },
         "price": {
           "gold": 44,
           "silver": 0,
           "brass": 0
         },
-        "enc": 4,
-        "pa": 3
+        "enc": 5,
+        "pa": 3,
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "discretion"
+            },
+            "dr": -1
+          }
+        ],
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli",
+          "mailles"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 4 (CRB 087 l.94), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 5, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -5443,6 +5504,20 @@
     "reach": null,
     "loc": "Tous",
     "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      },
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -20
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -5450,14 +5525,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-perception",
-        "value": -20
-      },
-      {
-        "id": "en-discretion",
-        "value": -20
       }
     ],
     "price": {
@@ -5487,15 +5554,36 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.95"
+          "note": "CRB 087 l.89, l.95"
         },
         "price": {
           "gold": 88,
           "silver": 0,
           "brass": 0
         },
-        "enc": 10,
-        "pa": 5
+        "enc": 11,
+        "pa": 5,
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "perception"
+            },
+            "dr": -2
+          },
+          {
+            "competence": {
+              "id": "discretion"
+            },
+            "dr": -2
+          }
+        ],
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli",
+          "mailles",
+          "plate"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 10 (CRB 087 l.95), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 11, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -5684,7 +5772,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 301
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 088 l.16"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 7,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "cruche",
@@ -5714,7 +5819,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 301
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 088 l.15"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 3,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "etui-a-parchemin",
@@ -5865,7 +5987,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 301
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 088 l.23"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 1,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "sac",
@@ -5925,7 +6064,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 301
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 088 l.11"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 5,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "tonneau",
@@ -6132,7 +6288,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.12"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "canne-de-marche",
@@ -6191,7 +6364,58 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.13"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "cape-de-velours",
+    "type": "trappings",
+    "label": "Cape de velours",
+    "accord": "feminin",
+    "shape": {
+      "id": "cape"
+    },
+    "capabilities": {
+      "weatherProtection": true
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 308,
+      "note": "CRB 089 l.20"
+    },
+    "editionExclusive": true
   },
   {
     "id": "capuchon",
@@ -6270,7 +6494,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.21"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 10,
+          "brass": 6
+        }
+      }
+    ]
   },
   {
     "id": "chaussures",
@@ -6296,7 +6537,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.29"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "chevaliere",
@@ -6376,7 +6634,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.25"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "gants",
@@ -6402,33 +6673,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
-  },
-  {
-    "id": "gants-en-cuir",
-    "type": "trappings",
-    "label": "Gants en cuir",
-    "accord": "masculinPluriel",
-    "categorie": "trapping",
-    "subType": {
-      "id": "vetements-et-accessoires"
     },
-    "enc": 0,
-    "availability": "commune",
-    "reach": null,
-    "loc": null,
-    "pa": null,
-    "damage": null,
-    "qualities": [],
-    "price": {
-      "gold": 0,
-      "silver": 4,
-      "brass": 0
-    },
-    "source": {
-      "book": "livre-de-base",
-      "page": 302
-    }
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.19"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 8,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "costume-de-cour",
@@ -6455,7 +6717,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.17"
+        },
+        "price": {
+          "gold": 16,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "manteau",
@@ -6485,7 +6764,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.15"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "parfum",
@@ -6563,7 +6859,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.27"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "sceptre",
@@ -6677,7 +6990,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.32"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "vetements",
@@ -6703,7 +7033,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 302
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 308,
+          "note": "CRB 089 l.14"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "tablier",
@@ -6779,7 +7126,25 @@
       "book": "livre-de-base",
       "page": 64,
       "note": "LDB 08 l.816"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 309,
+          "note": "CRB 089 l.41"
+        },
+        "price": {
+          "gold": 8,
+          "silver": 0,
+          "brass": 0
+        },
+        "maison": "Prix lu sur CRB 089 l.41 : moitié du prix de la Tenue de cour, CRB 089 l.17 (16 CO)."
+      }
+    ]
   },
   {
     "id": "insigne",
@@ -7652,7 +8017,35 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.21"
+        },
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "langue"
+            },
+            "bonus": 2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "perception"
+            },
+            "bonus": 2
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "binette",
@@ -7808,7 +8201,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.51"
+        },
+        "price": {
+          "gold": 1,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "clou",
@@ -8046,7 +8456,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.54"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "miroir-a-main",
@@ -8072,7 +8499,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.49"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "necessaire-antipoison",
@@ -8156,7 +8596,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.73"
+        },
+        "price": {
+          "gold": 4,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "necessaire-de-deguisement",
@@ -8183,7 +8640,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.43"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 6,
+          "brass": 6
+        }
+      }
+    ]
   },
   {
     "id": "outils-de-crochetage",
@@ -8213,7 +8687,24 @@
     },
     "capabilities": {
       "lockpicks": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.53"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "peigne",
@@ -8307,7 +8798,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.61"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 5,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "pied-de-biche",
@@ -8361,6 +8869,34 @@
       "book": "livre-de-base",
       "page": 303
     }
+  },
+  {
+    "id": "piege-a-homme",
+    "type": "trappings",
+    "label": "Piège à homme",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 310,
+      "note": "CRB 091 l.55"
+    },
+    "editionExclusive": true
   },
   {
     "id": "pilon-et-mortier",
@@ -8493,7 +9029,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 310,
+          "note": "CRB 091 l.60"
+        },
+        "price": {
+          "gold": 2,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "plume-d-oie",
@@ -10012,7 +10565,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-apothicaire",
@@ -10039,7 +10605,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-charpentier",
@@ -10066,7 +10645,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-forgeron",
@@ -10093,7 +10685,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-graveur",
@@ -10120,7 +10725,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-artiste",
@@ -10147,7 +10765,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-herboriste",
@@ -10174,7 +10805,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-ingenieur",
@@ -10201,7 +10845,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "atelier-medecin",
@@ -10228,7 +10885,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.12"
+        },
+        "availability": "rare"
+      }
+    ]
   },
   {
     "id": "outils-professionnels",
@@ -10255,7 +10925,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-apothicaire",
@@ -10282,7 +10965,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-charpentier",
@@ -10309,7 +11005,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-forgeron",
@@ -10336,7 +11045,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-graveur",
@@ -10363,7 +11085,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-artiste",
@@ -10390,7 +11125,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-herboriste",
@@ -10417,7 +11165,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-ingenieur",
@@ -10444,7 +11205,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-medecin",
@@ -10471,7 +11245,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "outils-professionnels-navigateur",
@@ -10498,7 +11285,20 @@
     "source": {
       "book": "livre-de-base",
       "page": 305
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 312,
+          "note": "CRB 093 l.11"
+        },
+        "availability": "limitee"
+      }
+    ]
   },
   {
     "id": "presse-a-imprimer",
@@ -10707,7 +11507,8 @@
           ]
         }
       }
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "bonnet-de-fou",
@@ -10825,7 +11626,8 @@
           "sides": 10
         }
       }
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "brise-coeur",
@@ -10894,7 +11696,8 @@
           ]
         }
       }
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "delice-de-ranald",
@@ -10987,7 +11790,8 @@
     },
     "consumableDuration": {
       "hours": 3
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "fleur-de-lune",
@@ -11100,7 +11904,8 @@
           "plus": 5
         }
       }
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "lotus-noir",
@@ -11431,7 +12236,8 @@
           "factor": 10
         }
       }
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "belladone",
@@ -11600,6 +12406,19 @@
     ],
     "saisons": [
       "printemps"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 314,
+          "note": "CRB 097 l.12"
+        },
+        "availability": "rare"
+      }
     ]
   },
   {
@@ -11657,7 +12476,8 @@
     "shape": {
       "id": "fiole"
     },
-    "dose": "rencontre"
+    "dose": "rencontre",
+    "editionExclusive": true
   },
   {
     "id": "potion-de-vitalite",
@@ -11763,6 +12583,14 @@
     ],
     "saisons": [
       "ete"
+    ],
+    "alsoIn": [
+      {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 9,
+        "note": "MSRC 04 l.43",
+        "quote": "Racine de terre"
+      }
     ]
   },
   {
@@ -12137,6 +12965,160 @@
     ]
   },
   {
+    "id": "juck",
+    "type": "trappings",
+    "label": "Juck",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 14,
+      "note": "MSRC 04 l.207"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 313,
+          "note": "CRB 096 l.16 ; CRB 031 l.94"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 1,
+          "brass": 0
+        },
+        "availability": "rare"
+      }
+    ]
+  },
+  {
+    "id": "schlafenkraut",
+    "type": "trappings",
+    "label": "Schlafenkraut",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 15,
+      "note": "MSRC 04 l.254"
+    },
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 313,
+          "note": "CRB 096 l.18 ; CRB 031 l.96"
+        },
+        "price": {
+          "gold": 0,
+          "silver": 1,
+          "brass": 0
+        },
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "complexe",
+            "gate": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "menace": "poison",
+            "label": "Schlafenkraut"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1,
+                  "valuePerSL": {
+                    "every": 1,
+                    "amount": 1,
+                    "onFailure": true
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "assortiment-d-herbes",
     "type": "trappings",
     "label": "Assortiment d'herbes",
@@ -12252,7 +13234,20 @@
     },
     "shape": {
       "id": "gantelet_pointes"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 098 l.26"
+        },
+        "prosthesisTraining": []
+      }
+    ]
   },
   {
     "id": "dents-en-bois",
@@ -12318,7 +13313,31 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 098 l.22"
+        },
+        "prosthesisTraining": [
+          {
+            "px": 50,
+            "grants": "movement",
+            "label": "récupérer le dernier Point de Mouvement perdu"
+          },
+          {
+            "px": 100,
+            "grants": "all",
+            "label": "réapprendre à utiliser Esquive"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "merveille-d-ingenierie",
@@ -12345,7 +13364,8 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "nez-dore",
@@ -12567,7 +13587,34 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.44"
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "removeCondition",
+                "id": {
+                  "id": "hemorragique"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "batonnet-de-fusain",
@@ -12681,7 +13728,28 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.48"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "casserole",
@@ -13029,6 +14097,19 @@
           "id": "lanterne"
         }
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.29, l.56"
+        },
+        "passive": []
+      }
     ]
   },
   {
@@ -13065,7 +14146,28 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.60"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 10,
+            "tone": {
+              "id": "lanterne"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "lanterne",
@@ -13101,7 +14203,86 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.58"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 10,
+            "tone": {
+              "id": "lanterne"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "torche",
+    "type": "trappings",
+    "label": "Torche",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "flamme"
+        }
+      }
+    ],
+    "derivedWeapon": {
+      "label": "Torche",
+      "type": "melee",
+      "damage": {
+        "plusBF": true,
+        "flat": 1
+      },
+      "reach": "Variable",
+      "qualities": [
+        {
+          "id": "desequilibree"
+        },
+        {
+          "id": "inoffensive"
+        }
+      ],
+      "subType": {
+        "id": "base"
+      },
+      "hands": 1
+    },
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 2
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 316,
+      "note": "CRB 100 l.42, l.64 ; CRB 086 l.63"
+    },
+    "editionExclusive": true
   },
   {
     "id": "marmite",
@@ -13434,7 +14615,24 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.40"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "epee-d-entrainement-en-bois",
@@ -17910,10 +19108,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "enc": 8,
@@ -19496,7 +20690,25 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 151
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.16"
+        },
+        "price": {
+          "gold": 3,
+          "silver": 0,
+          "brass": 0
+        },
+        "availability": "exotique"
+      }
+    ]
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -19528,7 +20740,24 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 151
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.17"
+        },
+        "price": {
+          "gold": 9,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -19560,7 +20789,25 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 151
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.18"
+        },
+        "price": {
+          "gold": 27,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 3
+      }
+    ]
   },
   {
     "id": "baton-enchante",
@@ -19607,7 +20854,36 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.15, l.20 ; CRB 086 l.87"
+        },
+        "enc": 0,
+        "availability": "exotique",
+        "damage": {
+          "plusBF": true,
+          "flat": 3
+        },
+        "qualities": [
+          {
+            "id": "defensive"
+          },
+          {
+            "id": "assommante"
+          },
+          {
+            "id": "inoffensive"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "parchemin-de-sort",
@@ -21302,7 +22578,309 @@
       "book": "core-rulebook-5e",
       "page": 313,
       "note": "CRB 096 l.17"
-    }
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "racine-vipere",
+    "type": "trappings",
+    "label": "Racine-vipère",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 5
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 313,
+      "note": "CRB 096 l.11 ; CRB 031 l.89"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "intermediaire",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Racine-vipère"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 0,
+              "valuePerSL": {
+                "every": 1,
+                "amount": 1,
+                "onFailure": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "lotus-noir-en-feuilles",
+    "type": "trappings",
+    "label": "Lotus noir en feuilles",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 6,
+      "brass": 0
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 313,
+      "note": "CRB 096 l.12 ; CRB 031 l.90"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "complexe",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Lotus noir en feuilles"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 2,
+              "valuePerSL": {
+                "every": 1,
+                "amount": 1,
+                "onFailure": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "dent-de-demon",
+    "type": "trappings",
+    "label": "Dent-de-démon",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 5
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 313,
+      "note": "CRB 096 l.14 ; CRB 031 l.92"
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "bile-de-nain",
+    "type": "trappings",
+    "label": "Bile de nain",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 4,
+      "brass": 0
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 313,
+      "note": "CRB 096 l.15 ; CRB 031 l.93"
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "crachat-d-araignee",
+    "type": "trappings",
+    "label": "Crachat d'araignée",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 0
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 313,
+      "note": "CRB 096 l.19 ; CRB 031 l.97"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "empoisonne"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "editionExclusive": true
   },
   {
     "id": "remede",
@@ -21402,7 +22980,8 @@
           }
         }
       }
-    ]
+    ],
+    "editionExclusive": true
   },
   {
     "id": "panier",
@@ -21425,7 +23004,8 @@
       "book": "core-rulebook-5e",
       "page": 79,
       "note": "CRB 018 l.2145"
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "hache-runique",
@@ -21448,7 +23028,8 @@
       "book": "core-rulebook-5e",
       "page": 94,
       "note": "CRB 018 l.3089"
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "carte-de-visite",
@@ -21471,7 +23052,8 @@
       "book": "core-rulebook-5e",
       "page": 99,
       "note": "CRB 018 l.3395"
-    }
+    },
+    "editionExclusive": true
   },
   {
     "id": "or-plat-decoratif",

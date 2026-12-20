@@ -20,7 +20,9 @@ import { redigerLEntree } from '../../src/hote/journal';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { RencontreJouee, TourJoue } from '../../src/hote/tour';
 import type { IssueDuCombat } from '../../src/hote/combat';
-import { motifsDesPlans } from '../../src/hote/elements';
+import { motifsDesPlans, type Appel } from '../../src/hote/elements';
+import { jeuDuClic } from '../kit/elements';
+import { jouerLAppel } from '../../src/hote/geste';
 import { dessinDeLIcone } from '../../src/hote/icones';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
@@ -56,13 +58,16 @@ const chronique = (tours: readonly ChroniqueDuTour[]): string =>
  *  combats des rencontres jouées depuis le rendu précédent, dans l'ordre, que la page garde pour les revoir. Il passe
  *  d'un fil à l'autre par clonage (`postMessage`). */
 interface RenduDeLaPartie { modele: EcranDeLaCarte; combats: IssueDuCombat[] }
-/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, puis jouer le tour suivant. */
-type DemandeALaPartie = { ouvrir: string } | 'tour';
+/** Ce que la page demande à sa partie : l'ouvrir, sous le titre de la page, puis jouer le tour suivant, ou l'appel
+ *  qu'un élément de la carte porte (`data-jeu`), celui qui montre sa carte au cadre d'une ville ou du monde
+ *  (`changerDeCadre`). MyEdO/game#4277 */
+type DemandeALaPartie = { ouvrir: string } | 'tour' | Appel;
 
 /** Ouvre une partie du jeu de campagne `partie` à la graine 1, montrée sur l'écran de la carte de `titre` : son premier
- *  rendu, et `tourSuivant`, qui joue le tour, garde ses rencontres jouées et les faits de sa chronique et rend le rendu
- *  qui suit ; un tour refusé se dit sous le cartouche. Le choix et la vue sont à la page. */
-function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: PartieDeCampagne, titre: string): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie } {
+ *  rendu, `tourSuivant`, qui joue le tour, garde ses rencontres jouées et les faits de sa chronique et rend le rendu
+ *  qui suit, et `jouer`, qui joue l'appel `appel` (`jouerLAppel`) et rend le rendu qui suit ; un tour refusé se dit
+ *  sous le cartouche. Le choix et la vue sont à la page. */
+function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: PartieDeCampagne, titre: string): { rendu: RenduDeLaPartie; tourSuivant(): RenduDeLaPartie; jouer(appel: Appel): RenduDeLaPartie } {
   const o = ouvrir(1);
   const rencontres: RencontreDuTour[] = [];
   const tours: ChroniqueDuTour[] = [];
@@ -103,6 +108,10 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLeTour, projeterLaPartie }: Parti
       for (const jouee of jouees) rencontres.push({ numero, jouee });
       return { modele: modele(), combats: jouees.map((j) => j.combat) };
     },
+    jouer: (appel) => {
+      jouerLAppel(o.partie, appel);
+      return { modele: modele(), combats: [] };
+    },
   };
 }
 
@@ -111,6 +120,7 @@ export function servirLaPartie(partie: PartieDeCampagne): (demande: DemandeALaPa
   let ouverte: ReturnType<typeof ouvrirLaPartieDeLaPage>;
   return (demande) => {
     if (demande === 'tour') return ouverte.tourSuivant();
+    if ('type' in demande) return ouverte.jouer(demande);
     ouverte = ouvrirLaPartieDeLaPage(partie, demande.ouvrir);
     return ouverte.rendu;
   };
@@ -187,7 +197,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const demander = (demande: DemandeALaPartie) => {
     racine.setAttribute('aria-busy', 'true');
     try {
-      if (demande !== 'tour') envoyer = enFond(partie, adresse, rendre, interrompre);
+      if (typeof demande === 'object' && 'ouvrir' in demande) envoyer = enFond(partie, adresse, rendre, interrompre);
       envoyer(demande);
     } catch {
       interrompre();
@@ -226,6 +236,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       demander('tour');
       if (enCours) ecran!.redessiner();
       return;
+    }
+    const appel = jeuDuClic(cible);
+    if (appel && 'type' in appel) {
+      if (enCours) return;
+      enCours = true;
+      return demander(appel);
     }
     const revoir = cible.closest<HTMLElement | SVGElement>('[data-revoir]');
     if (!revoir) return;

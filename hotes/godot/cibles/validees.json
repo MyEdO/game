@@ -46,8 +46,18 @@
   },
   "carnet-carnet": {
     "date": "2026-12-19",
-    "empreinte": "f637033ed4d153fce22d5228b7baeec79663c96ba3284e4f59b606a4fa9ad420",
-    "accord": "https://github.com/MyEdO/game/issues/7160#issuecomment-7865461205"
+    "empreinte": "b846d762f410c173cf64a74770245500e5906592b3c09001940b1e0761e57146",
+    "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7871118742"
+  },
+  "carnet-objectifs": {
+    "date": "2026-12-19",
+    "empreinte": "8c6e22880aef9fe16e3915fc939f46c60fb2d1f783337bcffa169457ac755d36",
+    "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7871118742"
+  },
+  "carnet-ambition": {
+    "date": "2026-12-19",
+    "empreinte": "581bc734e65cfb7ad06d300e55a1ad4a8fa71881f9eb808505ff04ee18c5b6bf",
+    "accord": "https://github.com/MyEdO/game/issues/7025#issuecomment-7871118742"
   },
   "carte-du-monde-carte-du-monde-depart-de-nuit": {
     "date": "2026-12-17",
@@ -780,9 +790,14 @@
     "accord": "https://github.com/MyEdO/game/issues/5742#issuecomment-7459000684"
   },
   "port-port-recrutement": {
-    "date": "2026-12-17",
-    "empreinte": "08f2575c3b20381a25a5bfc2d819b03e7f063a3e8ea4f96f81a088e0b29bec6d",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-20",
+    "empreinte": "38f5e08fa8d3d70a6a62322959953d87fa2519a1906bb4bf76ce35178bd9aa3b",
+    "accord": "https://github.com/MyEdO/game/issues/2853#issuecomment-7890003390"
+  },
+  "port-port-recrutement-surcharge": {
+    "date": "2026-12-20",
+    "empreinte": "6e172b6af906534696143c7378714900033e5a6f374284534e297b26edc50a53",
+    "accord": "https://github.com/MyEdO/game/issues/2853#issuecomment-7890003390"
   },
   "port-port": {
     "date": "2026-12-06",

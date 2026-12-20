@@ -526,7 +526,7 @@
               },
               {
                "roleId": "mousse",
-               "count": 8
+               "count": 25
               }
              ]
             }
@@ -543,6 +543,7 @@
             "effet": {
              "type": "setObjective",
              "id": "ls-mission",
+             "titre": "Livrer le fret à Erengrad",
              "desc": "Livrer le fret de Dame Kramer à Erengrad avant les glaces."
             }
            },
@@ -550,7 +551,7 @@
             "kind": "effet",
             "effet": {
              "type": "journal",
-             "desc": "Le Grimm est à vous. 43 âmes à bord sur 50 — un sous-effectif visible dès le départ, et une avance qui ne couvre pas le carénage."
+             "desc": "Le Grimm est à vous. Trente marins pour cinquante places, de quoi tenir la voilure et pas un bras de plus, et une avance qui ne couvre pas le carénage."
             }
            }
           ]
@@ -1912,6 +1913,7 @@
         "effet": {
          "type": "setObjective",
          "id": "ls-mission",
+         "titre": "Rallier Erengrad avec le fret",
          "desc": "Rallier Erengrad avec le fret — la Dent de Manann écartée."
         }
        },
@@ -2207,6 +2209,7 @@
            "effet": {
             "type": "setObjective",
             "id": "ls-mission",
+            "titre": "Ramener le Grimm à Salzenmund",
             "desc": "Ramener le Grimm et sa cargaison à Salzenmund."
            }
           },
@@ -2436,6 +2439,7 @@
         "effet": {
          "type": "setObjective",
          "id": "ls-mission",
+         "titre": "Vendre la laine kislevite",
          "desc": "Vendre la laine kislevite et découvrir qui en veut à la cargaison."
         }
        }

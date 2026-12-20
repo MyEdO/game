@@ -24,7 +24,7 @@ import type { QualityRef, TrappingRef } from '../data/schemas/grammaire/referenc
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { atoutsMinimaux } from './qualities/craftEconomy';
 import { groupsFor } from './groups';
-import { possessionASaTaille } from './size';
+import { possessionASaTaille, tailleALaNaissance } from './size';
 import type { Combatant } from './types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
@@ -210,9 +210,11 @@ export const porteurDeLEspece = (sp: EntreeDuDataset<'species'>, cat: Catalogue 
 /** Le porteur d'arme d'un profil du bestiaire `cr` (`tailleDuProfil`, `groupsFor`). */
 export const porteurDuProfil = (cr: Parameters<typeof tailleDuProfil>[0] & NonNullable<Parameters<typeof groupsFor>[0]['creature']>, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => ({ size: tailleDuProfil(cr, cat), groups: groupsFor({ creature: cr }, cat) });
 
-/** ADE II 2 l.651, l.753 ; #4110 (2026-11-15, 2026-11-16) */
-const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: PorteurDArme): boolean =>
-  possessionASaTaille(a.sizeFor, p.size) && (a.reserveeA === undefined || (p.groups ?? []).includes(a.reserveeA));
+/** L'arme `a` est offerte au porteur `p` quand elle naîtrait à sa Taille chez lui (`tailleALaNaissance`) et qu'elle n'est pas
+ *  réservée à un autre peuple. ADE II 2 l.649, l.651, l.753 ; #4110 (2026-11-15, 2026-11-16) ; #4091 (2026-12-20) */
+const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: PorteurDArme, cat: Catalogue): boolean =>
+  possessionASaTaille(tailleALaNaissance({ armure: false, famille: a.groupe, sizeFor: a.sizeFor }, p.size, cat), p.size)
+  && (a.reserveeA === undefined || (p.groups ?? []).includes(a.reserveeA));
 
 /** Les valeurs qu'un choix peut poser sur l'emplacement `e` du porteur `porteur` : l'index de chaque branche
  *  d'un `{pick, of}`, chaque arme choisissable d'un `{wildcard}` (`armesChoisissables`) offerte au porteur
@@ -222,7 +224,7 @@ export function valeursDeLEmplacement(e: EmplacementDeDotation, porteur: Porteur
   if (e.sorte === 'branches') return e.ref.of.map((_, j) => j);
   if (e.sorte === 'atout') return combinaisonsDAtouts(e, cat).map((c) => c.cle);
   const groupe = e.ref.groupe?.id;
-  return armesChoisissables(cat).filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur)).map((a) => a.id);
+  return armesChoisissables(cat).filter((a) => (groupe === undefined || a.groupe === groupe) && offerteAuPorteur(a, porteur, cat)).map((a) => a.id);
 }
 
 /** Le nom de la valeur `v` de l'emplacement à branches ou joker `e` (`valeursDeLEmplacement`) : sa branche ou son arme. */

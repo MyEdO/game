@@ -123,6 +123,10 @@
 .sol-de-la-carte .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu circle { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu.ici > circle:not([class]) { fill: var(--or-eclat); }
+.carte-du-monde .lieu .sortie line { stroke: var(--rouille); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.carte-du-monde .lieu .sortie path { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.carte-du-monde .lieu.ici .sortie line { stroke: var(--or-eclat); }
+.carte-du-monde .lieu.ici .sortie path { fill: var(--or-eclat); }
 .carte-du-monde .lieu .prise { fill: transparent; stroke: none; }
 .carte-du-monde .lieu.ici .prise { stroke: var(--or-eclat); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu .embleme-du-lieu circle { fill: var(--ivoire); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -134,8 +138,8 @@
 .carte-du-monde .lieu.ville .nom, .carte-du-monde .lieu.capitale .nom { font-family: "Fell SC", serif; text-transform: uppercase; stroke: none; }
 .carte-du-monde .lieu.ville .nom { fill: var(--carte-encre); }
 .carte-du-monde .lieu.capitale .nom { fill: var(--carte-parchemin); }
-.carte-du-monde .lieu[data-apercu] { cursor: pointer; }
-.carte-du-monde .lieu[data-apercu]:hover use.symbole, .carte-du-monde .lieu[data-apercu]:hover circle { filter: drop-shadow(0 0 3px var(--or-eclat)); }
+.carte-du-monde .lieu[role=button] { cursor: pointer; }
+.carte-du-monde .lieu[data-apercu]:hover use.symbole, .carte-du-monde .lieu[data-apercu]:hover circle, .carte-du-monde .lieu[data-apercu]:hover .sortie { filter: drop-shadow(0 0 3px var(--or-eclat)); }
 /* les compagnies et les tenants des lieux : la teinte de chaque faction (jetons `--carte-teinte-<n>` du kit), l'écu et son effectif, le trajet fléché, la marque d'une rencontre */
 .carte-teinte-0 { --teinte: var(--carte-teinte-0); } .carte-teinte-1 { --teinte: var(--carte-teinte-1); } .carte-teinte-2 { --teinte: var(--carte-teinte-2); } .carte-teinte-3 { --teinte: var(--carte-teinte-3); } .carte-teinte-4 { --teinte: var(--carte-teinte-4); } .carte-teinte-5 { --teinte: var(--carte-teinte-5); } .carte-teinte-6 { --teinte: var(--carte-teinte-6); } .carte-teinte-7 { --teinte: var(--carte-teinte-7); } .carte-teinte-8 { --teinte: var(--carte-teinte-8); } .carte-teinte-9 { --teinte: var(--carte-teinte-9); } .carte-teinte-10 { --teinte: var(--carte-teinte-10); } .carte-teinte-11 { --teinte: var(--carte-teinte-11); } .carte-sans-faction { --teinte: var(--carte-sans-faction); }
 .pion-de-compagnie { cursor: pointer; }
@@ -163,6 +167,8 @@
 .plan-de-la-carte { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .plan-de-la-carte > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .plan-de-la-carte > .sol-de-la-carte { pointer-events: none; }
+/* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
+.carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
 .ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
 .ecran-de-la-carte .ronds-du-zoom { position: absolute; justify-content: flex-end; }
 .avertissement-de-la-carte { position: absolute; }

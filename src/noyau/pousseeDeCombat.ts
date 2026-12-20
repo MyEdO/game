@@ -4,7 +4,7 @@ import { chebyshev } from '../engine/grid';
 import { mannedPosteWeapon } from '../engine/items';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { evDAction, evLines } from './combatLog';
+import { evDAction, evLines, prolonger } from './combatLog';
 import { applyOps } from '../engine/ops';
 import { battleRng } from './battleRng';
 import type { BattleState } from './etat';
@@ -52,7 +52,7 @@ export function executerPoussee(get: Get, set: Set, active: Combatant, to: Pt): 
   });
   const faits = servants.map((servant) => evLines(applyOps(servant, [{ op: 'loseTurn', what: 'movement' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, source: POUSSEE }), 'detail', servant.id));
   const dist = chebyshev(delta, { x: 0, y: 0 });
-  const log = [...battle.log, evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id), ...faits.flat()];
+  const log = prolonger(get(), battle.log, [evDAction('deplacement', 'poussee', ligneDeTexte(t('cs.pushEngine', { name: nomDe(active), weapon: nomDe(plan.hull), n: dist, s: dist > 1 ? 's' : '' })), active.id), ...faits.flat()]);
   set({
     battle: {
       ...get().battle!,

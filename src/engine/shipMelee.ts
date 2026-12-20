@@ -22,14 +22,11 @@ import type { Combatant, Weapon } from './types';
 import type { ShipSize } from '../data';
 import { ammoFamily } from './items';
 import { hullShipSize } from './shipBuild';
+import { SHIP_SIZE_ORDER } from './coque';
 import { bonus, effectiveChar } from './characteristics';
 import { SIZE_ORDER, effectiveSize, type SizeCategory } from './size';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-
-const SHIP_SIZE_ORDER: Record<ShipSize, number> = {
-  minuscule: 0, 'tres-petite': 1, petite: 2, moyenne: 3, grande: 4, enorme: 5, monstrueuse: 6,
-};
 
 /** Ajustement de BE du TABLEAU DE COMPARAISON DES TAILLES (MDG 13 l.618-637) : `null` = case « – »
  *  (aucun Dégât possible) ; `{ mult }` = « N × BE » ; `{ flat }` = « BE−N » (0 = « BE » tel quel).

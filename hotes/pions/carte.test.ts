@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
+import { regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
@@ -21,7 +22,6 @@ function solA() {
   racine.innerHTML = dessinerLeSol(MONDE, MOTIFS);
   return racine;
 }
-const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
 /** Le nœud de la marque du lieu `id`, et celui de son nom. */
 const lieuDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.lieux > .lieu[data-lieu="${id}"]`)!;
 const nomDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.noms > .lieu[data-lieu="${id}"]`)!;
@@ -53,6 +53,16 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   it('cadre son dessin sur la fenêtre de la vue et dit son niveau', () => {
     const svg = carteA({ niveau: 2, centre: { x: 0.5, y: 0.5 } }).querySelector('svg.carte-du-monde')!;
     expect([boite(svg.getAttribute('viewBox')!), svg.getAttribute('data-niveau')]).toEqual([proches([50 - 10, 32 - 6.4, 20, 12.8]), '2']);
+  });
+
+  it('se nomme du cadre qu’elle montre : le plan d’une ville par son nom, sinon la carte du monde (#7024)', () => {
+    const nom = (monde: typeof MONDE) => {
+      const racine = document.createElement('div');
+      racine.innerHTML = dessinerLaCarte(monde, MOTIFS, VUE_D_ENSEMBLE);
+      return racine.querySelector('svg.carte-du-monde')!.getAttribute('aria-label');
+    };
+    const ville = { id: regionDeTest('tour'), nom: 'La Tour', sortie: { verbe: 'changerDeCadre' as const, args: [null] } };
+    expect([nom(MONDE), nom({ ...MONDE, ville })]).toEqual(['Carte du monde', 'La Tour']);
   });
 
   it('dessine un nœud par lieu du plan, lisible au survol', () => {
@@ -114,6 +124,33 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect(nombres(lieuDe(racine, 'tour').querySelector('use.symbole')!, ['x', 'y', 'width', 'height'])).toEqual(proches([80 - cote / 2, 12.8 - haut / 2, cote, haut]));
     expect([cite('tour').querySelector('path.dessin-tour'), cite('fort'), cite('cite').querySelector('rect.dessin-cite')]).toEqual([expect.anything(), cite('tour'), expect.anything()]);
     expect([lieuDe(racine, 'gue').querySelector('use'), nombres(lieuDe(racine, 'gue').querySelector('circle')!, ['cx', 'r'])]).toEqual([null, proches([50, cote / 4])]);
+  });
+
+  it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole au niveau, sa pointe sur sa position, son trait vers l’intérieur, et son nom ; sans l’écu du tenant de sa destination (#7024)', () => {
+    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'tour' ? (({ symbole: _s, bandeau: _b, ...bout }) => ({ ...bout, sortie: { dx: 0.6, dy: -0.8 } }))(l) : l)) };
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLaCarte(monde, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
+    const sortie = lieuDe(racine, 'tour').querySelector('.sortie')!;
+    expect([
+      lieuDe(racine, 'tour').querySelector('use.symbole, circle:not(.prise)'),
+      nombres(sortie.querySelector('line')!, ['x1', 'y1', 'x2', 'y2']),
+      sortie.querySelector('path')!.getAttribute('d')!.startsWith('M80 12.8L'),
+      nomDe(racine, 'tour').textContent,
+      [monde.lieux[2].tenant !== null, lieuDe(racine, 'tour').querySelector('.tenant-du-lieu')],
+    ]).toEqual([null, proches([80 - 0.6 * cote, 12.8 + 0.8 * cote, 80, 12.8]), true, 'La Tour', [true, null]]);
+  });
+
+  it('chaque lieu choisissable du dessin commun porte la main au survol (`pions.css`), quelle que soit la page qui le pose, aperçu ou non (#7024)', () => {
+    const style = document.createElement('style');
+    style.textContent = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'pions.css'), 'utf8');
+    const racine = carteA(VUE_D_ENSEMBLE);
+    document.head.append(style);
+    document.body.append(racine);
+    const lieux = [...racine.querySelectorAll<SVGGElement>('.lieux > .lieu[role="button"]')];
+    expect([lieux.length, lieux.filter((g) => getComputedStyle(g).cursor !== 'pointer').map((g) => g.dataset.lieu)]).toEqual([MONDE.lieux.length, []]);
+    style.remove();
+    racine.remove();
   });
 
   it('un lieu à symbole qui n’est pas nommé au niveau y est son symbole réduit, centré sur sa position ; entier à partir de son apparition (#5728)', () => {

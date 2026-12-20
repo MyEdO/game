@@ -77,12 +77,7 @@ export const FOLIO_LINE_ALIGN_RATCHET = [
   { fichier: 'src/data/stakes.json', ref: 'fleuve-peril-detection', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'fleuve-preserver-greement', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'fleuve-redressement', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'mer-epuisement', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'mer-forcer-le-rythme', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'mer-mal-de-mer', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'mer-scorbut', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'mer-tonneau-contamine', occurrence: 1 },
-  { fichier: 'src/data/stakes.json', ref: 'mer-tonneau-expose', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'rencontre-psychologie', occurrence: 1 },
   { fichier: 'src/data/stakes.json', ref: 'structure-critique', occurrence: 1 },
 ]

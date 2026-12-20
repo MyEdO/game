@@ -57,7 +57,7 @@ describe('le marché de cargaison par le pont', () => {
     expect(reglages[CHOIX_PORTEUR], 'chaque porteur de vrac et sa place, la barge retenue').toMatchObject({ valeurs: [
       { libelle: 'Charrette · 25/25 Enc libres', presse: false },
       { libelle: 'Mule · 14/14 Enc libres', presse: false },
-      { libelle: 'Barge fluviale · 260/300 Enc libres', presse: true },
+      { libelle: 'Barge fluviale · 284/300 Enc libres', presse: true },
     ] });
     expect(Object.keys(reglages), 'le porteur, l’Enc, la conclusion').toEqual([CHOIX_PORTEUR, 'fenetreChoisir@marcheDeTerre#encombrement', 'fenetreChoisir@marcheDeTerre#acheter']);
   });
@@ -121,7 +121,7 @@ describe('le marché de cargaison par le pont', () => {
     expect(recompose.vue.zones['fenetre.reglages'].find((e) => e.id === CHOIX_PORTEUR), 'charrette pleine, la barge reste disponible par défaut').toMatchObject({ valeurs: [
       { libelle: 'Charrette · 0/25 Enc libres', presse: false },
       { libelle: 'Mule · 14/14 Enc libres', presse: false },
-      { libelle: 'Barge fluviale · 235/300 Enc libres', presse: true },
+      { libelle: 'Barge fluviale · 259/300 Enc libres', presse: true },
     ] });
     expect(dans(lot, 'vendre'), 'il se vend').toMatchObject({ jeu: { type: 'fenetreChoisir', args: ['marcheDeTerre', 'vendre', lot.id.slice('lot/'.length)] }, refus: null });
     expect(dans(lot, 'brader'), 'son bradage dit sa raison').toMatchObject({ jeu: { type: 'fenetreChoisir', args: ['marcheDeTerre', 'jeter', lot.id.slice('lot/'.length)] } });
@@ -129,7 +129,7 @@ describe('le marché de cargaison par le pont', () => {
     expect(deplacer, 'il passe sur la mule').toMatchObject({ verbe: 'deplacerLaCargaison', refus: null });
     expect(champ(deplacer, 'vers'), 'porteurs co-localisés').toMatchObject({ valeurs: [
       { libelle: 'Mule · 14/14 Enc libres', presse: true },
-      { libelle: 'Barge fluviale · 235/300 Enc libres', presse: false },
+      { libelle: 'Barge fluviale · 259/300 Enc libres', presse: false },
     ] });
   });
 

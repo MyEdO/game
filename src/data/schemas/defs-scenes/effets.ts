@@ -17,6 +17,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
 import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
+import { ROLES_DANS_LA_POURSUITE } from '../../../engine/pursuit';
 import { avecApparenceDObjetDonne, favorLevelSchema, jourDuCalendrierSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
@@ -27,7 +28,6 @@ import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
   availabilitySchema,
   cell2Schema,
-  chaosAlignSchema,
   enumNomme,
   exposureLevelSchema,
   hitLocationSchema,
@@ -83,9 +83,6 @@ export const effectTargetSchema = z.enum(['groupe', 'heros']);
 const statblocDeVivantSchema = nommerChamps(z.strictObject({ custom: customStatblockSchema }), { custom: { label: "profil personnalisé" } });
 /** Source de `LivingRef` (`engine/possession.ts`) : le bestiaire (édition Codex vivante) OU un statbloc custom. */
 export const livingRefSchema: z.ZodType<{ id: string } | z.infer<typeof statblocDeVivantSchema>> = z.union([ref('creature'), statblocDeVivantSchema]);
-/** `ChaosAlign` (`engine/corruption.ts`) — Puissance du Chaos d'une table de mutation alignée. MÊME
- *  vocabulaire que la charge de l'op `corruption` : la const NOMMÉE de la grammaire est partagée (#1694). */
-export { chaosAlignSchema };
 /** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 16` : boire, ou être immergé. MÊME vocabulaire
  *  que `waterExposure.modifiers[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
 export const waterExposureModeSchema = waterAppliesToSchema;
@@ -500,9 +497,8 @@ export const corruptionExposureSchema = nommerChamps(z.strictObject({
   type: z.literal('corruptionExposure'),
   level: exposureLevelSchema,
   nature: natureDInfluenceSchema.optional(),
-  align: chaosAlignSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, align: { label: "Puissance du Chaos"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Exposition HYDRIQUE (`MSRC 16` p.91 — « Maladies transmises par l'eau ») : Test de **Résistance
  *  Intermédiaire (+0)** modifié (tableau 1 « Source d'eau » = `source`, choix d'auteur de la zone
@@ -573,7 +569,7 @@ export const grantFavorSchema = proseNommee(nommerChamps(z.strictObject({
 /** LDB 15 l.88-108 */
 export const startPursuitSchema = nommerChamps(z.strictObject({
   type: z.literal('startPursuit'),
-  partyRole: z.enum(['fleeing', 'pursuing']).optional(),
+  partyRole: z.enum(ROLES_DANS_LA_POURSUITE).optional(),
   distance: z.number(),
   escapeAt: z.number().optional(),
   skill: refOuSpec('skill'),
@@ -668,6 +664,7 @@ export type PetitePriere = { type: 'petitePriere'; heroId?: string; reward: Flow
 export type SetObjective = {
   type: 'setObjective';
   id: string;
+  titre: string;
   quand?: z.output<typeof conditionCondCtxSchema>;
   poseur?: z.output<typeof tenantDeFactionSchema>;
   montantAuSolde?: z.output<typeof montantSansTirageSchema>;
@@ -855,6 +852,8 @@ export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.numb
 export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
   id: z.string(),
+  /** Le nom de l'affaire, court, qu'affiche le rail du carnet ; le récit est `desc`. MyEdO/game#7024 */
+  titre: z.string().min(1, 'titre vide.'),
   ...scheduleShape,
   /** Soldé dès que vraie, relue à la fin de chaque verbe (`relireLesConditionsDEtat`, #5213). */
   quand: conditionCondCtxSchema.optional(),
@@ -864,7 +863,7 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   auSolde: sceneFlowSchema.optional(),
   /** Jours pendant lesquels `quand` doit rester vrai à chaque relecture avant le solde (`Objective.tenue`). MyEdO/game#7216 */
   pendantJours: z.number().positive().optional(),
-}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
 
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {

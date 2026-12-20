@@ -33,19 +33,20 @@ const carte: WorldMap = {
 };
 
 function preparerVoyage(options: {
-  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean;
+  fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean; plaies?: boolean; egratigne?: boolean; campeurIA?: boolean;
 }) {
   const catalogue = composer(livreDe(avecLesProfils(catalogueDuBanc())), { coeur: options.plaies ? '5e' : '4e', regles: { 'voyage-etapes': true } });
   const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
-    id: 'campeur', label: 'Campeur', kind: 'heros',
+    id: 'campeur', label: 'Campeur', kind: 'heros', aiControlled: options.campeurIA,
     skills: [{ id: options.competence, characteristic: 'intelligence', advances: 20 }],
   });
   const marcheur = combattantDeTest({
     id: 'marcheur', label: 'Marcheur', kind: 'heros', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }],
   });
+  if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
   if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
   if (options.malaise) {
     contractDiseaseOnce(marcheur, 'rhume-commun', deFixe(5), undefined, catalogue);
@@ -148,6 +149,20 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
     avanceEtapeCascade(get, undefined, () => 'renoncer');
     draineCascade(get);
     expect(positionDuGroupe(get())?.lieu).toBe('arrivee');
+  });
+
+  it.each([
+    ['un Exténué à retirer, avant un blessé', { fatigue: true, blessures: true }, { genre: 'etat', cible: 'marcheur', id: 'extenue', valeur: -1 }],
+    ['le plus blessé, sans Exténué', { fatigue: false, blessures: true, egratigne: true }, { genre: 'blessures', cible: 'blesse' }],
+  ] as const)('le campeur qu’aucun humain ne tient dépense d’office son premier DR sans le gaspiller : %s (MyEdO/game#7138)', (_, etat, premier) => {
+    const get = preparerVoyage({ ...etat, competence: 'guerison', campeurIA: true });
+    get().ensemencerLeTirage(1);
+    const avant = get().journal.length;
+    get().partirEnVoyage('route-du-camp', 'pied', { cadence: 'commande' });
+    const cascade = get().pendingCascade;
+    expect(cascade?.participants[cascade.cursor]?.kind, 'aucun choix de camp parqué').not.toBe('etapePosteCamp');
+    const soins = get().journal.slice(avant).flatMap((e) => (e.sorte === 'fait' && (e.fait.genre === 'blessures' || (e.fait.genre === 'etat' && e.fait.id === 'extenue')) ? [e.fait] : []));
+    expect(soins[0], 'le premier DR du camp').toMatchObject(premier);
   });
 
   it('le renoncement du premier campeur laisse le second répartir ses propres DR', () => {

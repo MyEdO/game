@@ -133,13 +133,13 @@ import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
   etiquetteAuNiveau,
-  factionDuTenant,
   LARGEUR_DU_PION,
   marqueAuNiveau,
   ordreEnVue,
   piedsDesPions,
   pointDuLieuDuPlan,
   teintesDesFactions,
+  teinteDeLEcu,
   type Projection,
 } from './projection';
 import { type FenetreADessiner } from './gestes';
@@ -151,6 +151,8 @@ import {
   redigerLEntree,
   redigerSansRattache,
   texteDeDuree,
+  texteDeLaMeteoEnMer,
+  texteDuVentDuFleuve,
   tonDeLEntree,
 } from './journal';
 import { domainesDeLaPartie, type DomaineEnVue } from './domaines';
@@ -670,19 +672,23 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
 });
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
- *  sa position, son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
+ *  sa position, son symbole ou sa sortie, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
  *  symbole à son échelle (`marqueAuNiveau`) et son nom posé (`etiquetteAuNiveau`, quand il porte un nom), son emblème et
- *  la teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`). */
-const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
-  type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
-  ...(l.symbole && { symbole: l.symbole }),
-  ...(l.bandeau && nom && { bandeau: l.bandeau }),
-  ...(l.embleme && { embleme: l.embleme }),
-  ...('echelleSansNom' in plan && 'apparition' in l && {
-    auNiveau: plan.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(plan, l, n)?.echelle ?? 1, etiquette: nom ? etiquetteAuNiveau(l, n) : null })),
-    ...(l.tenant && { tenant: teintesDesFactions(plan)(factionDuTenant(plan, l)) }),
-  }),
-});
+ *  la teinte de l'écu de sa marque (`teinteDeLEcu`). */
+const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => {
+  const ecu = 'echelleSansNom' in plan && 'apparition' in l ? teinteDeLEcu(plan, l) : null;
+  return {
+    type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
+    ...(l.symbole && { symbole: l.symbole }),
+    ...(l.bandeau && nom && { bandeau: l.bandeau }),
+    ...(l.embleme && { embleme: l.embleme }),
+    ...(l.sortie && { sortie: l.sortie }),
+    ...('echelleSansNom' in plan && 'apparition' in l && {
+      auNiveau: plan.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(plan, l, n)?.echelle ?? 1, etiquette: nom ? etiquetteAuNiveau(l, n) : null })),
+    }),
+    ...(ecu && { tenant: ecu }),
+  };
+};
 
 /** Le pion de chaque compagnie du plan mis en page `plan` (`piedsDesPions`, les noms au corps que le plan leur donne) :
  *  sa teinte, son effectif, son emblème, sa pointe à chaque niveau et le lieu qu'elle vise en marche. */
@@ -998,7 +1004,8 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
         ] });
     }),
   }));
-  return [...(salle.bilan ? [ligne('taverne/bilan', salle.bilan)] : []), ...tables];
+  const bilan = salle.bilan && redigerLEntree(salle.bilan);
+  return [...(bilan ? [ligne('taverne/bilan', bilan)] : []), ...tables];
 }
 
 type Recit = NonNullable<Projection['recit']>;
@@ -1027,13 +1034,13 @@ function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
 }
 
 /** Instantané de la journée close. La variation de coque est celle de cette journée, indépendamment de toute
- *  réparation ultérieure. Les lignes déjà consignées par la navigation ne sont présentées qu'une fois. */
+ *  réparation ultérieure. */
 function detailsDeLaJournee(j: Recit['journees'][number]): Ligne[] {
   const lignes = j.lignes.flatMap((l, k) => {
     const texte = redigerLEntree(l.entree);
     return texte === null ? [] : [ligne(String(k), texte, tonDeLEntree(l.entree), proseDeLaRangee(l.entree))];
   });
-  return [...navigationDuJour(j).filter((n) => !lignes.some((l) => l.texte === n.texte)), ...evenementsDeRoute(j.evenements), ...lignes];
+  return [...navigationDuJour(j), ...evenementsDeRoute(j.evenements), ...lignes];
 }
 
 /** Le dernier vent consigné, lisible aussi en cours de traversée. */
@@ -1042,7 +1049,7 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
   const navigation: Ligne[] = [];
   if (mer) {
     navigation.push(
-      ligne('mer/temps', t('sv.weatherOfDay', { weather: j.tempsEnMer ?? mer.meteo.vent, from: mer.windFrom, heading: mer.heading })),
+      ligne('mer/temps', texteDeLaMeteoEnMer({ meteo: mer.meteo, ventDe: mer.windFrom, cap: mer.heading })),
     );
     if (meteoSeule) return navigation;
     const p = mer.progression;
@@ -1063,8 +1070,7 @@ function navigationDuJour(j: Recit['journees'][number], meteoSeule = false): Lig
     if (mer.waterLitres !== undefined) navigation.push(ligne('mer/eau', t('ecran.voyage.eau', { litres: mer.waterLitres })));
   }
   if (fleuve) {
-    const dir = t(fleuve.vent.direction === 'arriere' ? 'fleuve.ventArriere' : fleuve.vent.direction === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire');
-    navigation.push(ligne('fleuve/vent', t('fleuve.ventDuJour', { force: j.forceDuVent ?? fleuve.vent.force, dir })),
+    navigation.push(ligne('fleuve/vent', texteDuVentDuFleuve(fleuve.vent)),
       ligne('fleuve/effet', t('ecran.voyage.effetDuVent', { effet: avecSigne(fleuve.pourcentageDuVent) })));
     if (fleuve.derive) navigation.push(ligne('fleuve/derive', t('fleuve.modificateurDeDerive'), 'alerte'));
     if (fleuve.echoue) navigation.push(ligne('fleuve/echoue', t('recap.fleuve.echoue'), 'alerte'));
@@ -1362,6 +1368,7 @@ function marche(p: Projection): Element[] {
         ...(o.qualite ? [{ ...puce('qualite', t('ecran.marche.qualite'), o.qualite.fiable ? o.qualite.nom : t('ecran.marche.incertaine', { qualite: o.qualite.nom })), ton: o.qualite.fiable ? 'neutre' : 'alerte' } satisfies Puce] : []),
         ...(o.evaluer ? [boutonDuNoyau('evaluer', { ...o.evaluer, libelle: t('ecran.marche.evaluer') })] : []),
         puce('estimation', t('ecran.marche.estimation', { enc: o.acheter.enc }), formatMoney(o.acheter.estimation)),
+        ...(o.acheter.surcharge ? [ligne('surcharge', t('ecran.marche.surcharge'), 'alerte')] : []),
         ...(o.acheter.compose && o.acheter.refus ? [ligne('refus', o.acheter.refus, 'alerte')] : []),
         boutonDeGeste('acheter', t('ecran.marche.acheter'), o.acheter.geste, null, o.acheter.compose),
       ],
@@ -1537,6 +1544,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.peche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
+    case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);
     case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, refLabel('trappings', f.ouvrage),
       f.etape === 'engage' ? t('ecran.ouvrage.engage', { dr: f.dr }) : f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
@@ -1923,8 +1931,9 @@ export function refaireLesZones<Z extends { [K in keyof Z]: Element[] }>(zones: 
 }
 
 /** La dernière lecture d'abord, les indices épinglés en tête. Chaque document révélé se relit une seule fois
- * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`,
- * son poseur, son échéance au jour impérial, son montant et son état) et chaque Ambition (`ambition/<id>`, son porteur,
+ * dans le volet des pièces, même quand il croise plusieurs pistes. Après les affaires, chaque objectif (`objectif/<id>`
+ * nommé par son titre : son récit, son poseur, son montant, son échéance au jour impérial et les jours qui restent avant
+ * elle, son état, puis le lieu que vise sa condition de solde) et chaque Ambition (`ambition/<id>`, son porteur,
  * ses étapes `etape/<id>`, franchies dites) du groupe ; le carnet a un titre dès qu'il a l'un ou l'autre.
  * MyEdO/game#4411 ; MyEdO/game#7024 */
 function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> {
@@ -1935,10 +1944,13 @@ function zonesDuCarnet(etat: Jeu & { readonly catalogue?: Catalogue }): Pick<Zon
     ? {
       type: 'entite', id: `objectif/${o.objectif.id}`, nom: o.objectif.nom, ton: 'neutre',
       elements: [
+        ligne('recit', o.texte),
         ...(o.poseur ? [puce('poseur', t('carnet.poseur'), o.poseur.nom)] : []),
-        ...(o.echeance === undefined ? [] : [puce('echeance', t('carnet.echeance'), formatJourImperial(o.echeance * MINUTES_PER_DAY, catalogueDu(etat)))]),
         ...(o.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(o.montantAuSolde)))]),
+        ...(o.echeance === undefined ? [] : [puce('echeance', t('carnet.echeance'), formatJourImperial(o.echeance * MINUTES_PER_DAY, catalogueDu(etat)))]),
+        ...(o.restant === undefined ? [] : [puce('restant', t('carnet.restant'), t('op.frag.jours', { n: o.restant, s: pluriel(o.restant) }))]),
         puce('etat', t(`carnet.etat.${o.etat}`), null),
+        ...(o.lieu ? [puce('lieu', t('carnet.lieu'), o.lieu.nom)] : []),
       ],
     }
     : {

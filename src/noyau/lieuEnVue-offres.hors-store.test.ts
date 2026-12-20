@@ -38,7 +38,7 @@ const CONTRAT: OffreDEtablissement = {
   id: 'contrat', label: 'Le contrat',
   flow: { kind: 'sequence', etapes: [
     { kind: 'effet', effet: { type: 'setFlag', flag: 'pris', value: true } },
-    { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', desc: 'Livrer', afterDays: 12, quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: 30 } } },
+    { kind: 'effet', effet: { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', afterDays: 12, quand: { kind: 'flag', expr: 'livre' }, poseur: { faction: { id: GUILDE } }, montantAuSolde: { brass: 30 } } },
   ] },
 };
 /** L'offre qui pose l'Ambition `huatl`. */

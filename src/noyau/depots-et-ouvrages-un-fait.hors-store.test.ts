@@ -1,8 +1,8 @@
 /**
  * Dépôts, Revenus et ouvrages de l'interlude, des données (#4574, #6846) : sur le flux réel, un dépôt posé est le fait
  * d'argent débité puis le fait `depot` du montant déposé, les Revenus d'une semaine l'entrée `differe` de leur argent, versé
- * à la clôture, et un ouvrage engagé l'argent des matériaux puis le fait `ouvrage` ; aucune ligne rédigée par le noyau hormis
- * l'Événement de la période.
+ * à la clôture, et un ouvrage engagé l'argent des matériaux puis le fait `ouvrage` ; l'Événement de la période se désigne
+ * sous sa règle, et aucune ligne n'est rédigée par le noyau.
  * LDB 23 l.76, l.164-172, l.191 ; CRB 048 l.59, l.64
  */
 import { describe, it, expect } from 'vitest';
@@ -13,9 +13,12 @@ import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { entreeDeFait } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import { ligneDeTexte } from '../engine/journal';
+import { entreeDeDonnee } from '../engine/journal';
+import { RULE_REF } from '../engine/ruleRefs';
+import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
 import { tirerSansEffet, pratiquer } from './interlude.testkit';
+import { draineCascade } from './cascade.testkit';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -26,7 +29,10 @@ const CARRIERE = 'carriere-des-revenus-de-fixture';
 const REVENUS = 'revenus-de-fixture';
 const ARTISANAT = 'artisanat-de-fixture';
 const OUVRAGE = 'ouvrage-de-fixture-6846';
-const CATALOGUE = catalogueAvec({
+/** Une rangée d'intermède de fixture, dans une table qui ne remplace jamais celle du héros. */
+const FASTE = 'faste-fixture';
+const R = RULE_REF['evenements-d-intermede'];
+const AJOUTS = {
   'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière de fixture', desc: 'Carrière de fixture.', class: { id: 'citadins' }, source: sourceDuCoeur('4e') }],
   'careerLevels.json': [{
     id: `${CARRIERE}-1`, type: 'careerLevels', label: 'Niveau 1', source: sourceDuCoeur('4e'), career: { id: CARRIERE }, level: 1,
@@ -43,7 +49,13 @@ const CATALOGUE = catalogueAvec({
     id: OUVRAGE, type: 'trappings', label: 'Ouvrage de fixture', accord: 'masculin', categorie: 'trapping', subType: null,
     availability: 'commune', qualities: [], price: { gold: 0, silver: 0, brass: 8 }, source: sourceDuCoeur('4e'),
   }],
-} as never);
+  'tables.json': [{
+    id: 'table-faste-fixture', type: 'tables', kind: 'tiree', label: 'Table faste de fixture', source: sourceDuCoeur('4e'), die: { n: 1, sides: 1 },
+    remplace: { tables: ['tableau-des-evenements'], quand: { kind: 'flag', expr: 'jamais-de-fixture' } },
+    entries: [{ id: FASTE, min: 1, max: 1, label: 'Faste de fixture', ops: [{ op: 'revenusDIntermede', pct: 10 }] }],
+  }],
+};
+const CATALOGUE = catalogueAvec(AJOUTS as never);
 
 const sur = (h: Combatant) => ({ cible: h.id, camp: 'groupe' } as const);
 
@@ -61,6 +73,31 @@ function interlude(): { banc: Banc; h: Combatant } {
   return { banc, h: banc.getState().party[0] };
 }
 
+describe('C10 — l’Événement tiré pour un héros se désigne par sa rangée et le nom du héros (LDB 22 l.5)', () => {
+  /** MUTATION : `nom` du héros suivant dans `finishInterludeEvent` (`noyau/interludeFlow.ts`) — rouge. */
+  it('une rangée sans conséquence : son entrée seule', () => {
+    const VIEIL_AMI = 'vieil-ami-fixture';
+    const catalogue = catalogueAvec({
+      ...AJOUTS,
+      'tables.json': [...AJOUTS['tables.json'], {
+        id: 'table-vieil-ami-fixture', type: 'tables', kind: 'tiree', label: 'Table du vieil ami de fixture', source: sourceDuCoeur('4e'), die: { n: 1, sides: 1 },
+        enjeu: { key: { dataset: 'combat', kind: 'interlude-evenement' } },
+        remplace: { tables: ['tableau-des-evenements'], quand: { kind: 'always' } },
+        entries: [{ id: VIEIL_AMI, min: 1, max: 1, label: 'Vieil ami de fixture', ops: [] }],
+      }],
+    } as never);
+    const h0 = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1 });
+    const banc = ouvrirLeBanc({ catalogue, graine: 7, desFixes: false, etat: { party: [h0], screen: 'interlude' } });
+    banc.actions.ouvrirLInterlude(1);
+    const journal = capterLesEntrees(banc);
+    draineCascade(banc.getState);
+    expect(journal, 'la rangée du héros, puis le dénouement de groupe').toEqual([
+      entreeDeDonnee({ category: 'effectTableRows', id: VIEIL_AMI }, { nature: 'evenementDuHeros', nom: nomDe(h0) }),
+      expect.objectContaining({ sorte: 'sansObjet', raison: { motif: 'bourseIntacte' } }),
+    ]);
+  });
+});
+
 describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du montant déposé (LDB 23 l.170 ; LDB 22)', () => {
   /** MUTATION : `montant: amount` (le débité) au lieu de `deposited` dans `bankDeposit` (`noyau/interludeFlow.ts`) — rouge. */
   it('+10 % sur l’argent placé, 1000 sous planqués : l’Événement, −1000 sous, puis une planque de 1100 sous', () => {
@@ -70,10 +107,11 @@ describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du mon
     banc.actions.deposerALaBanque(h.id, 'planque', 1000);
     const src = { libelle: t('if.deBancaireTitre') };
     expect(journal).toEqual([
-      ligneDeTexte(t('if.eventBankPct', { pct: 10, event: t('if.eventGeneric') })),
+      entreeDeDonnee(R, { nature: 'modDeLaPeriode', sur: 'depots', pct: 10 }),
       entreeDeFait(h, { genre: 'argent', ...sur(h), valeur: -1000 }, src),
       entreeDeFait(h, { genre: 'depot', ...sur(h), depot: 'planque', montant: 1100, valeur: 1 }, src),
     ]);
+    expect(redigerLEntree(journal[0]!)).toBe(t('if.eventBankPct', { pct: 10, event: t('if.eventGeneric') }));
   });
 });
 
@@ -90,6 +128,28 @@ describe('C17 — les Revenus d’une semaine : leur argent, différé à la cl�
     const revenus = banc.getState().interlude!.perHero[h.id].revenueBrass - avant;
     expect(revenus, 'témoin : les Revenus sont crédités au différé').toBeGreaterThan(0);
     expect(journal).toEqual([{ sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur(h), valeur: revenus }, nom: nomDe(h) }]);
+  });
+
+  /** MUTATION : `sur: 'depots'` posé par `gagnerLesRevenus` (`noyau/interludeFlow.ts`) — rouge. */
+  it('Revenus sous +10 % d’une rangée d’intermède : la rangée désignée sous la règle, puis l’argent majoré, différé', () => {
+    const gain = (avecLaRangee: boolean) => {
+      const { banc, h } = interlude();
+      if (avecLaRangee) jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 10 }, [h.id], FASTE);
+      const avant = banc.getState().interlude!.perHero[h.id].revenueBrass;
+      pratiquer(banc.getState, h.id, REVENUS);
+      banc.actions.jetLancer('activite');
+      banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
+      const journal = capterLesEntrees(banc);
+      banc.actions.jetValider('activite');
+      return { h, journal, revenus: banc.getState().interlude!.perHero[h.id].revenueBrass - avant };
+    };
+    const base = gain(false).revenus;
+    const { h, journal } = gain(true);
+    expect(journal).toEqual([
+      entreeDeDonnee(R, { nature: 'modDeLaPeriode', sur: 'revenus', pct: 10, rangee: { category: 'effectTableRows', id: FASTE } }),
+      { sorte: 'differe', echeance: 'cloture', fait: { genre: 'argent', ...sur(h), valeur: Math.floor(base * 110 / 100) }, nom: nomDe(h) },
+    ]);
+    expect(redigerLEntree(journal[0]!)).toBe(t('if.eventRevenue', { event: 'Faste de fixture', pct: '+10' }));
   });
 });
 

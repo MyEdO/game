@@ -41,7 +41,7 @@ describe('le carnet à l’hôte texte', () => {
     g().recruterLeHeros(engage('a1'));
     const jour = dayIndex(g().gameTime) + JOURS;
     applyEffects(g, banc.setState, [
-      { type: 'setObjective', id: 'livraison', desc: 'Livrer', afterDays: JOURS, montantAuSolde: { brass: MONTANT } },
+      { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', afterDays: JOURS, montantAuSolde: { brass: MONTANT } },
       { type: 'poserAmbition', ambitionId: 'vengeance', heroId: 'a1' },
     ]);
     relireLesConditionsDEtat(g, banc.setState);

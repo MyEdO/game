@@ -73,10 +73,11 @@ export type LanceurDeSort = (get: Get, set: Set, caster: Combatant, target: Comb
 /** Le lancer GARANTI de l'Effet `castSpell` `mode:'forcerLaReussite'` (#98) : rend ses lignes de journal. */
 export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Combatant, spellId: string) => EntreeDuJournal[];
 
-/** Un départage d'égalité déclaré, et le récit de ce qu'il a lu quand il en tient un. */
+/** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
+ *  compare, l'hôte la dit. */
 export interface Departage {
   departage: SequenceTieBreak;
-  recit?: (a: SequenceTieSide, b: SequenceTieSide) => string;
+  lu?: (cote: SequenceTieSide) => number;
 }
 
 /** Le générateur d'un étal, et ce qui le suit une fois posé. */
@@ -134,6 +135,7 @@ export type GenreHote =
   | (typeof combatFlow.GENRES_HOTES)[number]
   | (typeof testsDeScene.GENRES_HOTES)[number]
   | (typeof travelPostes.GENRES_HOTES)[number]
+  | (typeof seaVoyageFlow.GENRES_HOTES)[number]
   | RevealEntry['kind'];
 
 /** `A | B`, à condition que `A` et `B` soient DISJOINTES : un genre partagé rend `B` inassignable. */

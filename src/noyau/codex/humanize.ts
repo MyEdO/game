@@ -16,8 +16,9 @@
  * (`humanizeRefus`) : une phrase nommée, sujet compris, et non un fragment de logique authorée.
  */
 import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
+import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
-import type { Flow } from '../../data/schemas/defs-scenes/effets';
+import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import {
@@ -55,12 +56,14 @@ import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/
 import type { QuoiRefuse, RaisonDuRefus, RaisonDuRefusDePose } from '../../engine/journal';
 import type { Camp, Relation } from '../../engine/relations';
 import {
+  CATEGORY_BY_SOURCE_KIND,
   CHAR_LABELS,
   libelleDeDifficulte,
   HIT_LOCATION_LABELS,
   montantAffiche,
   type CharKey,
   type ArmourBypass,
+  type EffectSource,
   locationLabel,
 } from '../../engine/types';
 import type { MotifDeRefusDeRecuperation } from '../../engine/rest';
@@ -96,6 +99,9 @@ import { libelleDElan } from '../../engine/elan';
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
 }
+
+/** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
+export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id }, undefined, cat);
 
 /** Nom d'affichage d'un État nommé, en *italique* (convention des desc : `*Hémorragique*`). */
 const stateItal = (id: string, cat: Catalogue): string => `*${refLabel('etats', { id }, undefined, cat)}*`;
@@ -905,7 +911,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
           : t('codex.op.cargaison', { enc: humanizeFormula(o.enc, cat) });
     case 'equipage': return o.perdusPct !== undefined
       ? t('codex.op.equipage.perdusEnPourcentage', { pct: o.perdusPct })
-      : `${t('codex.op.equipage', { delta: humanizeFormula(o.delta, cat) })}${o.role ? t('codex.op.equipage.role', { role: refLabel('crewRoles', o.role, undefined, cat) }) : ''}${o.sansSolde ? t('codex.op.equipage.sansSolde') : ''}`;
+      : `${t('codex.op.equipage', { delta: humanizeFormula(o.delta, cat) })}${o.role ? t('codex.op.equipage.role', { role: refLabel('crewRoles', o.role, undefined, cat) }) : ''}${o.sansSolde ? t('codex.op.equipage.sansSolde', { terme: o.sansSolde === 'jusquAuPort' ? t('codex.op.equipage.jusquAuPort') : t('codex.op.pendantJours', { n: Math.ceil(dureeEnJours(o.sansSolde, cat)) }) }) : ''}`;
     case 'provisions': return o.gateesPct !== undefined
       ? t('codex.op.provisions.gatees', { pct: o.gateesPct })
       : o.rations !== undefined
@@ -1131,6 +1137,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'manann': return t('sansObjet.manannDejaApplique', { name });
     case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
     case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });
+    case 'navireHostile': return t('sv.hostilePasse', { label: name });
   }
   return assertNever(r);
 }
@@ -1140,9 +1147,12 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
   switch (r.motif) {
     case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
     case 'critiqueEcartee': return r.cause === 'vehiculeRoutier' ? t('cf.coqueSansCritique', { name }) : t('cf.critiqueImpenetrable', { name, loc: locationLabel(r.localisation, r.forme) });
-    case 'imparfaiteAbsorbee': return t('cf.composanteAbsorbe', { name });
+    case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });
     case 'immuniteAuDomaine': return t('cf.immuniteAuDomaine', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
     case 'priereInterdite': return t('cf.priereInterdite', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'sortResiste': return t('cf.sortResiste', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'sortSousLeNi': return t('cf.resistanceALaMagieNI', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat), dr: r.dr, ni: r.ni });
+    case 'souffleSansType': return t('cf.souffleSansGenre', { name });
     case 'meteoConjuree': return t('eff.meteoConjuree', { name, what: t(r.volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') });
     case 'zoneSansCible': return t('cf.zoneSansCible', { spell: name });
     case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });
@@ -1183,8 +1193,51 @@ const CLE_DU_MOTIF = {
   aucuneBlessureARestaurer: 'sv.aucuneBlessureARestaurer',
   entretienSansNavire: 'sact.entretienSansNavire',
   entretienIndisponible: 'sact.entretienIndisponible',
+  aucuneCible: 'eff.aucuneCible',
+  sansHerosVivant: 'refus.sansHerosVivant',
+  aucunDialogue: 'eff.aucunDialogue',
+  aucuneSceneDOrigine: 'eff.aucuneSceneDOrigine',
+  atterrissageImpossible: 'eff.chuteAtterrissageRefuse',
+  etablissementNonDesigne: 'eff.etablissementAbsent',
+  interludeDejaOuvert: 'if.dejaOuvert',
+  nuitARegler: 'repos.refus.nuitARegler',
+  sansCarte: 'carte.refus.sansCarte',
+  niLieuNiRoute: 'carte.refus.horsDesLieux',
+  horsDesLieux: 'refus.horsDesLieux',
   offreRetiree: 'lm.offreAbsente',
-} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise' | 'contenance'>, MsgKey>;
+  sansPriant: 'eff.petitePriereSansPriant',
+  poursuiteSansParticipant: 'pursuit.none',
+} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown } | { porteur: unknown }
+  | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown }>['motif'], MsgKey>;
+
+/** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
+const CLE_DU_NOMME = {
+  sansMise: 'sact.tradeNoStake',
+  priantBeni: 'eff.petitePriereBeni',
+  sansCompetenceDeSoin: 'eff.medecinSansCompetenceDeSoin',
+  sansActeDeSoin: 'eff.medecinSansActe',
+  indiceSansNouveau: 'eff.indiceSansNouveau',
+  testFerme: 'eff.testEtenduFerme',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never }>['motif'], MsgKey>;
+
+/** La clé de chaque motif de refus d'un id introuvable. */
+const CLE_DE_L_ID = {
+  herosInconnu: 'eff.herosInconnu',
+  lanceurAbsent: 'eff.lanceurAbsent',
+  cibleAbsente: 'eff.cibleAbsente',
+  sortAbsent: 'eff.sortAbsent',
+  medecinAbsent: 'eff.medecinSansPnj',
+  documentInconnu: 'eff.documentInconnu',
+  entiteAbsente: 'eff.entiteAbsente',
+  sceneInconnue: 'store.sceneMissing',
+  marchandAbsent: 'mf.marchandAbsent',
+} as const satisfies Record<Extract<RaisonDuRefus, { id: string }>['motif'], MsgKey>;
+
+/** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
+const CLE_DU_SORT_DU_NOMME = {
+  sortDejaConnu: 'pf.spellAlreadyKnown',
+  sortInapprenable: 'pf.spellCannotLearn',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort: { id: string } }>['motif'], MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1199,8 +1252,19 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
-    case 'sansMise': return t('sact.tradeNoStake', { name: r.qui });
+    case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
+      return t(CLE_DU_NOMME[r.motif], { name: r.qui });
+    case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
+    case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
+      return t(CLE_DE_L_ID[r.motif], { id: r.id });
+    case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
+    case 'enCombat': return t('refus.enCombat', { effet: libelleEffet(r.effet) });
+    case 'regleEteinte': return t('refus.regleEteinte', { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) });
+    case 'poseurAbsent': return t('eff.poseurAbsent', { faction: refLabel('factions', r.faction, undefined, cat) });
+    case 'roleSansTitulaire': return t('eff.roleSansTitulaire', { role: refLabel('crewRoles', r.role, undefined, cat) });
+    case 'maladieDejaPortee': return t('eff.maladieDejaPortee', { name: r.qui, disease: refLabel('maladies', r.maladie, undefined, cat) });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }

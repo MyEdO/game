@@ -20,6 +20,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
+import { versionDeLInstance, type SizeCategory } from '../size';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 
@@ -197,18 +198,15 @@ export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean,
   return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.dr, 0);
 }
 
-/** Somme des modificateurs de Sociabilité (Laid -10, LDB 60 l.54) des qualités du porteur — lus dans la DONNÉE
- *  éditable (`qualities.json` → `QualityData.passive`, op `testMod{Soc}`), extraits comme `traitCharMods`. */
-export function qualitySocMods(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): { id: string; amount: number }[] {
-  const out: { id: string; amount: number }[] = [];
+/** Les modificateurs de Sociabilité des qualités du porteur, en pourcentage ou en DR (Laid, LDB 60 l.54 ; CRB 084 l.47) —
+ *  lus dans la DONNÉE éditable (`qualities.json` → `QualityData.passive`, op `testMod{Soc}`), extraits comme `traitCharMods`. */
+export function qualitySocMods(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): { id: string; amount: number; unite?: 'dr' }[] {
+  const out: { id: string; amount: number; unite?: 'dr' }[] = [];
   for (const r of resolveQualities(w, cat))
-    for (const op of passiveOf(r.id, cat)) if (op.op === 'testMod' && op.characteristic === 'sociabilite') out.push({ id: r.id, amount: op.amount });
+    for (const op of passiveOf(r.id, cat))
+      if (op.op === 'testMod' && op.characteristic === 'sociabilite' && op.unite !== 'avantage' && op.unite !== 'desavantage')
+        out.push({ id: r.id, amount: op.amount, ...(op.unite ? { unite: op.unite } : {}) });
   return out;
-}
-
-/** Somme de `qualitySocMods` — SOURCE UNIQUE, pour les sites qui n'ont qu'un nombre à porter. */
-export function qualitySocMod(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return qualitySocMods(w, cat).reduce((s, q) => s + q.amount, 0);
 }
 
 /** Indice d'équipage requis d'une Arme d'équipe (la valeur de la qualité `crewedTeam`), 0 si l'arme n'en a
@@ -313,6 +311,13 @@ function indiceDeBouclier(w: QualityCarrier, cat: Catalogue): number {
   return qualiteACapacite(w, 'paDeBouclier', cat)?.indice ?? 0;
 }
 
+/** L'Encombrement de l'objet `i` : celui de sa fiche à sa Taille (`versionDeLInstance`), puis son artisanat. SEULE somme de
+ *  l'Encombrement d'un objet. LDB 60 l.18, l.62 ; ADE II 02 l.751 ; CRB 087 l.56 */
+export function encDeLObjet(i: QualityCarrier & { enc?: number; trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue = catalogueDuProcessus()): number {
+  const enc = i.enc || 0;
+  return (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat);
+}
+
 /** LDB 60 l.18, l.62 */
 export function craftEncDelta(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return resolveQualities(c, cat).reduce((s, r) => s + (r.caps?.encDelta ?? 0), 0);
@@ -334,7 +339,7 @@ export const bouclierSangle = (c: Pick<Combatant, 'items'>, cat: Catalogue): Ite
 /** La main secondaire avec une targe sanglée. CRB 086 l.74 ; CRB 087 l.38, l.63 */
 export function secondaireAvecSangle(bouclier: ItemInstance, objet: ItemInstance, cat: Catalogue): boolean {
   const sangle = sangleDe(bouclier, cat);
-  return !!sangle && bouclier.shape?.id === sangle.targe.id && objet.enc + craftEncDelta(objet, cat) <= 0;
+  return !!sangle && bouclier.shape?.id === sangle.targe.id && encDeLObjet(objet, cat) <= 0;
 }
 
 /** `armesDuSet` a déjà résolu les mains par `weaponHands` pour ce porteur. CRB 087 l.38 */

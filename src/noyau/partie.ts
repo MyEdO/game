@@ -202,9 +202,9 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
   });
   const { get, set } = proprietaire;
   // Le journal de la partie se capte à ses écrivains (`EVT.LIGNE_AU_JOURNAL`) ; celui du combat, dont chaque
-  // entrée est un objet neuf et qui se pousse aussi en place (`battle.log.push`), par comparaison à une copie,
-  // après chaque écriture, avant chaque événement émis et après chaque appel : une ligne poussée en place avant un
-  // événement le précède. Chaque ligne qui nomme son entité y pousse son geste, à son rang parmi les événements émis.
+  // entrée est un objet neuf et qu'un flux prolonge aussi sur la bataille qu'il publie plus tard (`battle.log =
+  // prolonger(…)`), par comparaison à une copie, après chaque écriture, avant chaque événement émis et après chaque
+  // appel : une ligne versée avant un événement le précède. Chaque ligne qui nomme son entité y pousse son geste, à son rang parmi les événements émis.
   let vuAuCombat = [...(etatInitial.battle?.log ?? [])];
   /** Les comptes du dernier instantané reçu (`recevoir`). */
   let dernierRecu: { lignesAuJournal: number; combatsOuverts: number; longueurDuCombat: number } | null = null;

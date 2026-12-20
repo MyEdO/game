@@ -216,9 +216,12 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, armeDuCatalogue(c, trapping))).toBeUndefined();
   });
 
-  it('une dague de taille ordinaire inflige encore le malus à un grand porteur (ADE II 02 l.753)', () => {
+  it('une dague reçue par un grand porteur naît à sa Taille ; une dague faite pour un humain lui inflige le malus (ADE II 02 l.751, l.753 ; #4091)', () => {
     const c = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll-dague', undefined, { inventaire: { dague: true } });
-    expect(modDeTaille(c, armeDuCatalogue(c, 'dague'))).toBe(-20);
+    const dague = armeDuCatalogue(c, 'dague');
+    expect(dague.sizeFor).toBe(c.size);
+    expect(modDeTaille(c, dague)).toBeUndefined();
+    expect(modDeTaille(c, { ...dague, sizeFor: undefined })).toBe(-20);
   });
 
   // ZI 02 l.163 ; ZI 04 l.174-176 ; LDB 62 l.39/127

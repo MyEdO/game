@@ -4,15 +4,21 @@
  * (`dessinerLeSol`), le même à tous les niveaux de zoom : le décor du plan (`DecorDuPlan`), ses fragments tels que le
  * noyau les compose, son sol d'abord, ses poses à l'échelle de la carte, et chaque route en segment d'un lieu à l'autre.
  * Les lieux (`dessinerLaCarte`), à l'un des niveaux : chaque lieu du plan à sa position, son symbole entier et son nom au
- * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le nom dessiné après toutes
- * les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne (`DessinsDeLaCarte`), posé
+ * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le bout d'une route qui sort
+ * du plan en flèche de sortie (`LieuDuPlan.sortie`), le nom dessiné après toutes les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne (`DessinsDeLaCarte`), posé
  * une fois ; un lieu à emblème, le sien, en pastille au coin de sa marque (MyEdO/game#5638) ; un lieu tenu, l'écu de son
  * tenant à la teinte de sa faction, à l'autre coin (MyEdO/game#5989). Un nom en cartouche s'écrit sur le ruban que le
  * plan pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
  * MyEdO/game#5652, MyEdO/game#5728
  */
-import { etiquetteAuNiveau, factionDuTenant, HERALDIQUE_DE_LA_CARTE, marqueAuNiveau, teintesDesFactions, type Projection } from '../../src/hote/projection';
-import { groupeDuDecor, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
+import {
+  etiquetteAuNiveau,
+  HERALDIQUE_DE_LA_CARTE,
+  marqueAuNiveau,
+  teinteDeLEcu,
+  type Projection,
+} from '../../src/hote/projection';
+import { flecheDeSortie, groupeDuDecor, joue, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -50,6 +56,9 @@ export const ecu = (l: number) => {
  *  en fractions du plan. */
 export interface VueDeLaCarte { niveau: number; centre: { x: number; y: number } }
 
+/** La vue d'ensemble du plan : son premier niveau, centrée. */
+export const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
+
 /** La vue `vue` du plan `monde` bornée : son niveau parmi ceux du plan, son centre tel que sa fenêtre (l'emprise réduite
  *  du zoom du niveau) reste dans l'emprise. */
 export function bornerLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): VueDeLaCarte {
@@ -76,9 +85,10 @@ export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string 
  *  pour sa boîte, `Plan.ecran`), et le lieu choisi, cerclé (`choisi`). */
 export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; calque?: string; echelle?: number; choisi?: string | null }
 
-/** Le `<svg>` du sol du plan `monde`, au repère de son cadre, sans `viewBox` (l'écran la pose) : son décor, ses symboles
- *  dessinés par `motifs`, et chaque route en segment d'un lieu à l'autre. Il ne change pas d'un niveau de zoom à l'autre. */
-export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet): string {
+/** Le `<svg>` du sol du plan `monde`, au repère de son cadre : son décor, ses symboles dessinés par `motifs`, et chaque
+ *  route en segment d'un lieu à l'autre. Il ne change pas d'un niveau de zoom à l'autre : sans `vue`, sans `viewBox`
+ *  (l'écran qui glisse la pose) ; avec, à la `viewBox` de cette vue, sous la carte figée qu'elle montre. */
+export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet, vue?: VueDeLaCarte): string {
   const { w: L, h: H } = monde.cadre;
   const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
   const ref = refDesMotifs(monde.decor.poses.map((p) => p.symbole), 'sol-');
@@ -87,7 +97,7 @@ export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet): str
     const [x2, y2] = point.get(r.vers)!;
     return `<line class="route" data-route="${esc(r.route)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   });
-  return `<svg class="sol-de-la-carte" aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
+  return `<svg class="sol-de-la-carte"${vue ? ` viewBox="${viewBoxDeLaVue(monde, vue)}"` : ''} aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
 }
 
 /** Le `<svg>` des lieux du plan `monde` à la vue `vue`, au repère de son cadre, par-dessus son sol (`dessinerLeSol`) :
@@ -99,7 +109,6 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
   const z = monde.niveaux[niveau];
   const k = o.echelle ?? 1;
   const cote = (monde.symbole * L) / z;
-  const teinte = teintesDesFactions(monde);
   const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
   const ref = refDesMotifs(monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])), '');
   const refEmblemes = refDesMotifs(monde.lieux.flatMap((l) => (l.embleme ? [l.embleme] : [])), 'embleme-');
@@ -119,36 +128,38 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const [ox, oy] = [x + (e.pivot.dx * L) / z, y + (e.pivot.dy * H) / z];
     return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ox * (1 - k)} ${oy * (1 - k)})">${nom}</g>`;
   };
-  /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
-  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
-  /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
-   *  sans symbole, la pastille de son emblème au coin haut droit de sa marque, l'écu de son tenant à la teinte de sa
-   *  faction (`factionDuTenant`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large
-   *  d'un symbole qui reçoit le pointeur, cerclée au lieu choisi. */
+  /** Le nœud du lieu `l`, sa classe, son id et ses `attrs`, autour de `contenu`. */
+  const noeud = (l: LieuAMontrer, contenu: string, attrs = '') => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${attrs}${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
+  /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), la flèche
+   *  d'une sortie (`flecheDeSortie`) large d'un symbole, son cercle sans l'un ni l'autre, la pastille de son emblème au coin haut droit de sa marque, l'écu de sa marque à sa teinte
+   *  (`teinteDeLEcu`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large
+   *  d'un symbole qui reçoit le pointeur, cerclée au lieu choisi ; un bouton qui se choisit aussi au clavier
+   *  (`cliquerAuClavier`). */
   const marques = monde.lieux.map((l) => {
     const [x, y] = point.get(l.id)!;
     const m = marqueAuNiveau(monde, l, niveau);
     const marque = m
       ? poseDuSymbole(ref.get(m.symbole)!, motifs, x, y, cote * m.echelle)
-      : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
-    const large = m ? cote * m.echelle : cote / 2;
+      : l.sortie ? flecheDeSortie(x, y, l.sortie, cote) : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
+    const large = m ? cote * m.echelle : l.sortie ? cote : cote / 2;
     const p = large * ARMES.pastille;
     const [px, py] = [x + large / 2, y - large / 2];
     const embleme = l.embleme
       ? `<g class="embleme-du-lieu" data-embleme="${esc(l.embleme)}"><circle cx="${px}" cy="${py}" r="${p * ARMES.disque}"/><use href="#${esc(refEmblemes.get(l.embleme)!)}" x="${px - p / 2}" y="${py - p / 2}" width="${p}" height="${p}"/></g>`
       : '';
     const lEcu = large * ARMES.ecu;
-    const tenant = l.tenant
-      ? `<g class="tenant-du-lieu ${teinte(factionDuTenant(monde, l))}" data-tenant="${esc(l.tenant.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
+    const teinte = teinteDeLEcu(monde, l);
+    const tenant = teinte
+      ? `<g class="tenant-du-lieu ${teinte}" data-tenant="${esc(l.tenant!.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
       : '';
     const anneau = l.id === o.choisi ? `<circle class="anneau-du-lieu" cx="${x}" cy="${y}" r="${cote * 0.62}"/>` : '';
-    return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`);
+    return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`, ` role="button" tabindex="0" aria-label="${esc(l.nom)}"`);
   });
   /** Le nom de chaque lieu nommé au niveau (`etiquetteAuNiveau`), au-dessus de toutes les marques. */
   const noms = monde.lieux.flatMap((l) => {
     const e = etiquetteAuNiveau(l, niveau);
     return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
-  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
+  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="group" aria-label="${esc(monde.ville?.nom ?? 'Carte du monde')}">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}${symbolesDesEmblemes(refEmblemes, motifs.emblemes)}</defs><g class="lieux">${marques.join('')}</g>${o.calque ?? ''}<g class="noms">${noms.join('')}</g></svg>`;
 }

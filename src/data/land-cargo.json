@@ -158,6 +158,7 @@
     },
     "entries": [
       {
+        "id": "rumeur-mariage",
         "min": 1,
         "max": 5,
         "biens": [
@@ -173,6 +174,7 @@
         }
       },
       {
+        "id": "rumeur-rival-arme",
         "min": 6,
         "max": 10,
         "biens": [
@@ -186,6 +188,7 @@
         }
       },
       {
+        "id": "rumeur-incendie-d-entrepot",
         "min": 11,
         "max": 15,
         "biens": [
@@ -201,6 +204,7 @@
         }
       },
       {
+        "id": "rumeur-temple-de-sigmar",
         "min": 16,
         "max": 20,
         "biens": [
@@ -215,6 +219,7 @@
         }
       },
       {
+        "id": "rumeur-verole-bleue",
         "min": 21,
         "max": 25,
         "biens": [
@@ -229,6 +234,7 @@
         }
       },
       {
+        "id": "rumeur-concours-de-tartes",
         "min": 26,
         "max": 30,
         "biens": [
@@ -242,6 +248,7 @@
         }
       },
       {
+        "id": "rumeur-fanatique-du-metal",
         "min": 31,
         "max": 35,
         "biens": [
@@ -256,6 +263,7 @@
         }
       },
       {
+        "id": "rumeur-sorcier-en-amont",
         "min": 36,
         "max": 40,
         "biens": [
@@ -271,6 +279,7 @@
         }
       },
       {
+        "id": "rumeur-bandits",
         "min": 41,
         "max": 45,
         "biens": [
@@ -285,6 +294,7 @@
         }
       },
       {
+        "id": "rumeur-bois-hantes",
         "min": 46,
         "max": 50,
         "biens": [
@@ -299,6 +309,7 @@
         }
       },
       {
+        "id": "rumeur-communaute-etrange",
         "min": 51,
         "max": 55,
         "biens": [
@@ -313,6 +324,7 @@
         }
       },
       {
+        "id": "rumeur-elfe",
         "min": 56,
         "max": 60,
         "biens": [
@@ -327,6 +339,7 @@
         }
       },
       {
+        "id": "rumeur-repurgateur",
         "min": 61,
         "max": 65,
         "biens": [
@@ -341,6 +354,7 @@
         }
       },
       {
+        "id": "rumeur-famine",
         "min": 66,
         "max": 70,
         "biens": [
@@ -356,6 +370,7 @@
         }
       },
       {
+        "id": "rumeur-artiste",
         "min": 71,
         "max": 75,
         "biens": [
@@ -370,6 +385,7 @@
         }
       },
       {
+        "id": "rumeur-nains-en-aval",
         "min": 76,
         "max": 80,
         "biens": [
@@ -385,6 +401,7 @@
         }
       },
       {
+        "id": "rumeur-hommes-betes",
         "min": 81,
         "max": 85,
         "biens": [
@@ -399,6 +416,7 @@
         }
       },
       {
+        "id": "rumeur-ogre-de-la-milice",
         "min": 86,
         "max": 90,
         "biens": [
@@ -413,6 +431,7 @@
         }
       },
       {
+        "id": "rumeur-naine-forgeron",
         "min": 91,
         "max": 95,
         "biens": [
@@ -426,6 +445,7 @@
         }
       },
       {
+        "id": "rumeur-puines-desherites",
         "min": 96,
         "max": 100,
         "biens": [

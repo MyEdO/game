@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyMutation, gainCorruption, mutationTableIdFor } from './corruptionFlow';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { stepInteraction, rollTableStep, tableStepDef } from './cascade';
@@ -19,6 +19,12 @@ import { canFixDie } from './netOwnership';
 import { draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import { desEnSuite } from '../engine/dice.testkit';
+import { entreeDeFait } from '../engine/faits';
+import { campOf } from '../engine/relations';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
+import { redigerLEntree } from '../hote/journal';
 
 let banc: Banc;
 beforeEach(() => {
@@ -345,6 +351,48 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
     expect(nature.stake).toMatchObject({ key: { entryId: 'physique', entryCategory: 'mutationTables' } });
     draineCascade(banc.getState);
     expect(banc.getState().party[1].mutations).toEqual([expect.objectContaining({ id: 'corpulent', label: 'Source propre à la partie' })]);
+  });
+});
+
+describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#7082)', () => {
+  const OEIL = { id: 'oeil-fixture', type: 'mutations', label: 'Œil (fixture)', kind: 'physique', desc: '', note: 'Note (fixture).' } as const;
+  const catalogueDeLOeil = () => catalogueDeCorruption({
+    'mutation-nature.json': [{ ...natureDeMutationDe(HUMAIN, catalogueDeCorruption()), entries: [{ id: 'physique', min: 1, max: 100 }] }],
+    'mutationTables.json': [{ id: 'physique', type: 'mutationTables', label: 'Table (fixture)', die: { n: 1, sides: 100 }, entries: [{ id: OEIL.id as 'corpulent', min: 1, max: 100 }] }],
+    'mutations.json': [OEIL as unknown as Omit<typeof OEIL, 'id'> & { id: 'corpulent' }],
+  });
+  const fait = (h: Combatant) => entreeDeFait(h, { genre: 'mutation', cible: h.id, camp: campOf(h), id: OEIL.id, valeur: 1 });
+  const TEXTE = 'Siège zéro mute : Œil (fixture). Note (fixture).';
+
+  it('au dernier dé de la séquence de Corruption', () => {
+    const h = combattantDeTest({ id: 's0', kind: 'heros', species: HUMAIN, label: 'Siège zéro' });
+    h.corruption = 6;
+    banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], catalogue: catalogueDeLOeil() });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat());
+    try {
+      const entrees = capterLesEntrees(banc);
+      applyMutation(banc.getState, banc.setState, banc.getState().party[0]);
+      draineCascade(banc.getState);
+      expect(entrees).toEqual([fait(h)]);
+      expect(redigerLEntree(entrees[0])).toBe(TEXTE);
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+
+  it('par l’op `rollMutation`', () => {
+    const h = combattantDeTest({ id: 's0', kind: 'heros', species: HUMAIN, label: 'Siège zéro' });
+    const catalogue = catalogueDeLOeil();
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => catalogue);
+    try {
+      const entrees = applyOps(h, [{ op: 'rollMutation', table: { id: 'physique' }, duration: 'permanent' }], { catalogue, auteurId: null, idNeuf: idsDeTest, rng: scripted([7]) });
+      expect(entrees).toEqual([fait(h)]);
+      expect(redigerLEntree(entrees[0])).toBe(TEXTE);
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
   });
 });
 

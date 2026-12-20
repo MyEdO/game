@@ -157,7 +157,8 @@ function port(): string {
   return eau + quai + entrepot + grue + bateau;
 }
 
-/* Les symboles des lieux : les lieux habités, du hameau à la grande ville, puis les bâtis isolés, le port, les lieux anciens. */
+/* Les symboles des lieux : les lieux habités, du hameau à la grande ville, puis les bâtis isolés, le port, les lieux anciens,
+ * enfin la contrée, symbole d'une région à plan qui n'est pas une ville (`Region.plan.motif`, MyEdO/game#7024). */
 export const motifs: FamilleDeMotifs = [
   {
     id: 'lieu/hameau',
@@ -301,5 +302,12 @@ export const motifs: FamilleDeMotifs = [
         + ombre(53, 67, 13, 4.5) + bloc(iso(50, 64, 2), -3.4, -2, 3.4, 2, 0, 2.2, PIERRE, W)
         + pierres.filter(([, y]) => y >= 64).map(pose).join('');
     }),
+  },
+  {
+    id: 'lieu/contree',
+    nature: 'symbole',
+    label: 'Contrée',
+    variantes: variantes(415, 1, (r) => butte(70, 86, 24, 22, W) + feuillu(20, 88, 26, W, r)
+      + butte(46, 84, 34, 36, W) + fanion(46, 46, 22) + feuillu(80, 94, 20, W, r)),
   },
 ];

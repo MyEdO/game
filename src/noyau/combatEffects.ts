@@ -58,7 +58,7 @@ import {
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
-import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
+import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
@@ -98,6 +98,7 @@ import {
   applyShipMoraleDelta,
   clampSaboteurDR,
   contracterABord,
+  effectifNominal,
   perdreUnMembreDuBord,
   porteursABord,
   posteDuMembre,
@@ -141,7 +142,7 @@ import { surLeDRDuJeteur } from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
-import { motifDuReposClos, ouvrirLeRepos, placesOfKind, refusDuRepos, sceneLieu } from './restFlow';
+import { ouvrirLeRepos, placesOfKind, refusDuRepos, refusDuReposClos, sceneLieu } from './restFlow';
 import { recueillirLesRumeurs, refusDesRumeurs } from './innFlow';
 import { refusDuMarche } from './landMarketFlow';
 import { refusDuPort } from './portFlow';
@@ -217,6 +218,7 @@ import {
   confierALaSequenceDeLaFenetre,
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
+  ancreDeLaCascade,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
@@ -259,14 +261,16 @@ import {
   rencontreEngagee,
 } from './monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
+import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
-import { humanizeFlowSentence, humanizeRefus } from './codex/humanize';
+import { humanizeFlowSentence, humanizeRefus, refusDit } from './codex/humanize';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
+import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -298,10 +302,13 @@ import {
   campDuJet,
   entreeDeConsequencePerdue,
   entreeDeNarration,
+  entreeDeRefus,
   entreeDeSansObjet,
   ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
+  type RaisonDuRefus,
+  entreeDePiste,
 } from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
@@ -876,8 +883,8 @@ function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx,
 }
 
 /**
- * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol,
- * posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`). La grappe se reconnaît par
+ * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol
+ * (`ancreDeLaCascade`, celle d'un pilote immédiat comprise, sinon l'arène en bataille, MyEdO/game#7138), posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`). La grappe se reconnaît par
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
 function pousserUnDeDuMonde(set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe', demande: DemandeDe, meta: CascadeStepMeta, groupe?: string): void {
@@ -890,18 +897,21 @@ function pousserUnDeDuMonde(set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLie
     worldOwner: true,
     ...(demande.unite ? { unite: demande.unite } : {}),
     meta: { ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) },
-  }, revealPurpose('sequence', false));
+  }, (s) => ancreDeLaCascade(s) ?? (s.battle ? 'combat' : 'sequence'));
 }
 
 /**
  * OUVRE à la porte UN dé demandé par une op du MONDE (#1508, `demandesDeDesDuMonde`) ; l'applier `operationsDuMondeDe`
  * enchaîne le dé suivant de la grappe, ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du
- * monde (libellé, héros visés, rangée source) est porté en ids. CRB 046 l.9
+ * monde (libellé, héros visés, rangée source) est porté en ids, avec les voyageurs du premier héros visé
+ * (`voyageursDuHeros`, `metaDesVoyageurs`), dont le dé suit la tenue (`cascade.porteurDe`). CRB 046 l.9 ; MyEdO/game#7138
  */
-export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+  const heros = ctx.heros();
   pousserUnDeDuMonde(set, 'operationsDuMondeDe', demande, {
+    ...(heros[0] === undefined ? {} : metaDesVoyageurs(voyageursDuHeros(get(), heros[0]))),
     operationsDe: [o],
-    mondeHeros: [...ctx.heros()],
+    mondeHeros: [...heros],
     ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
     ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
   }, groupe);
@@ -1342,7 +1352,7 @@ function membreDuBordAuHasard(get: Get, set: SetFn, rng: RNG): { heros: Combatan
   const postes = postesDuTirage(s);
   const i = indiceDeMembreDuBord(rng, (heros.length + presents) * postes);
   if (i < heros.length * postes) return { heros: heros[Math.floor(i / postes)] };
-  return { equipage: equipageABord(get, set), poste: posteDuMembre(s, Math.floor((i - heros.length * postes) / presents), s.catalogue) };
+  return { equipage: equipageABord(get, set), poste: posteDuMembre(s, Math.floor((i - heros.length * postes) / presents)) };
 }
 
 /** L'équipage collectif à bord (`porteursABord`). */
@@ -2042,10 +2052,10 @@ const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEt
 const sansRefus = (): null => null;
 
 /** Une affliction sans cible ne fait rien : son refus. PUR. */
-const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.length ? null : t('eff.aucuneCible'));
+const refusSansCible = (cibles: readonly Combatant[]): RaisonDuRefus | null => (cibles.length ? null : { motif: 'aucuneCible' });
 
 /** Un effet sur le héros `heroId` (`choisirHeros`, celui que lit son `apply`) ne fait rien sans lui : son refus. PUR. */
-const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
+const refusSansHeros = (s: Jeu, heroId?: string): RaisonDuRefus | null => (choisirHeros(s, heroId) ? null : { motif: 'aucuneCible' });
 
 /** Les cibles des ops `e`, le héros `heroId` pour `heros`, sinon celles du Flow (`cibles`, `EffectEnv.targets`) ; la
  *  compagnie se choisit explicitement pour un effet hors scène ; `porteurs`, les porteurs de la compagnie de la place du
@@ -2072,22 +2082,22 @@ function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp): string
   if (refus !== undefined) return refus;
   if (e.ops.some((o) => estOpDuMonde(o) && !seJoueSurLesHerosVises(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
-  if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
-  if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role, undefined, catalogueDu(s)) });
-  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => effectTargets(s, o, h))) : null;
+  if (on === 'navire') return navireVise(s) ? null : humanizeRefus({ motif: 'sansNavire' }, catalogueDu(s));
+  if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : humanizeRefus({ motif: 'roleSansTitulaire', role: { id: on.role.id } }, catalogueDu(s));
+  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusDit(refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => effectTargets(s, o, h))), catalogueDu(s)) : null;
 }
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
  *  sort au catalogue. LDB 46 l.14-20 ; PUR. */
-function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'learnSpell' }>): { sp: SpellData; who: Combatant } | { refus: string } | null {
+function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'learnSpell' }>): { sp: SpellData; who: Combatant } | { refus: RaisonDuRefus } | null {
   const cat = catalogueDu(s);
   const sp = entreeDe('spells', e.sort.id, cat);
   if (!sp) return null;
   const who = choisirHeros(s, e.heroId, (heros) => heros.findIndex((h) => verdictApprentissage(h, sp, cat) === 'eligible'));
-  if (!who) return { refus: e.heroId ? t('eff.herosInconnu', { id: e.heroId }) : t('eff.sortSansApprenti', { spell: sp.label }) };
+  if (!who) return { refus: e.heroId ? { motif: 'herosInconnu', id: e.heroId } : { motif: 'sansApprenti', sort: { id: sp.id } } };
   const verdict = verdictApprentissage(who, sp, cat);
   if (verdict === 'eligible') return { sp, who };
-  return { refus: t(verdict === 'dejaConnu' ? 'pf.spellAlreadyKnown' : 'pf.spellCannotLearn', { name: nomDe(who), spell: sp.label }) };
+  return { refus: { motif: verdict === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(who), sort: { id: sp.id } } };
 }
 
 /** Les cibles du souffle `e` dans le disque (Chebyshev, `combatantsWithinRadius`) : en combat par position de chaque
@@ -2132,9 +2142,8 @@ function poseurDeLObjectif(s: Jeu, poseur: TenantDAuteur, porteurId: string | un
 
 /** Le refus de l'Effet `setObjective` à poseur `poseur`, porté par le héros `porteurId` : aucune compagnie de sa faction
  *  au lieu du porteur (`poseurDeLObjectif`) ; `null` sans poseur ou quand elle s'y tient. PUR. MyEdO/game#7115 */
-const refusDuPoseur = (s: Jeu & Partial<CatalogueDeLaPartie>, poseur: TenantDAuteur | undefined, porteurId: string | undefined): string | null =>
-  !poseur || poseurDeLObjectif(s, poseur, porteurId) !== undefined ? null
-    : t('eff.poseurAbsent', { faction: garanti(entreeDe('factions', poseur.faction.id, catalogueDu(s)), poseur.faction.id, 'faction du poseur').label });
+const refusDuPoseur = (s: Jeu, poseur: TenantDAuteur | undefined, porteurId: string | undefined): RaisonDuRefus | null =>
+  !poseur || poseurDeLObjectif(s, poseur, porteurId) !== undefined ? null : { motif: 'poseurAbsent', faction: { id: poseur.faction.id } };
 
 /** Le montant au solde de l'Effet `setObjective` `e` porté par le héros `porteurId`, en sous de cuivre : sa formule lue
  *  (`valeurSansTirage`, sous le catalogue de la partie) sur ce héros placé, sinon sur le référent de la scène
@@ -2197,16 +2206,16 @@ export function refusDeLancerLeCombat(
 
 /** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
  *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
-function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
+function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: RaisonDuRefus } {
   const caster = acteurOuPnjDeScene(s, e.casterId);
-  if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
+  if (!caster) return { refus: { motif: 'lanceurAbsent', id: e.casterId } };
   const { targetId = e.casterId } = e;
   const target = targetId === e.casterId ? caster : actorIn(s, targetId);
-  if (!target) return { refus: t('eff.cibleAbsente', { id: targetId }) };
+  if (!target) return { refus: { motif: 'cibleAbsente', id: targetId } };
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', e.sort.id, cat);
-  if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
-  if (!peutTenter(caster, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(caster, { action: dataLabel(spell.label) }), cat) };
+  if (!spell) return { refus: { motif: 'sortAbsent', id: e.sort.id } };
+  if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: dataLabel(spell.label) }) };
   return { caster, spell, target };
 }
 
@@ -2223,7 +2232,7 @@ function soutiensPossibles(s: EtatDeJeu, a: Combatant): Combatant[] {
 /** Les candidats du Test étendu `e` dans le groupe engagé (`groupeEnJeu`), soutenus par `soutiensPossibles`, chacun à sa
  *  Difficulté, et le meneur proposé, ou la raison qu'il ne se joue pas : personne ne peut le tenter, ou sa `gate` le
  *  ferme au proposé (`resoudreFlowTest`). LDB 12 l.170-200 ; PUR. */
-function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: string } {
+function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'extendedTest' }>): { propose: JetDuGroupe; candidats: CandidatDuTest[] } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const decisionDe = (sujet: Combatant) => resoudreFlowTest(e, { cc: conditionCtxDe(s), sujet, groupe: s.party, catalogue: cat });
   const groupe = candidatsDuTest({
@@ -2232,8 +2241,8 @@ function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract
     eligible: (aidant, jeteur) => adjacentAuMeneur(s, jeteur, cat)?.(aidant) ?? true,
     etendu: true,
   }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty }, cat);
-  if (!groupe) return { refus: humanizeRefus(refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }), cat) };
-  if (!decisionDe(groupe.acteur).joue) return { refus: t('eff.testEtenduFerme', { label: e.label }) };
+  if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
+  if (!decisionDe(groupe.acteur).joue) return { refus: { motif: 'testFerme', qui: dataLabel(e.label) } };
   return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };
 }
 
@@ -2244,33 +2253,33 @@ const enfonceursDeLaPorte = (s: Pick<Jeu, 'party'>): string[] => s.party.filter(
 const lieuDuPort = (s: Pick<Jeu, 'worldMap'>, lieu: IdDeLieu) => (s.worldMap ? placeById(s.worldMap, lieu) : undefined);
 
 /** L'atterrissage de la chute `e` refusé : un `to` où le groupe ne se pose pas. PUR. */
-const refusDeLaChute = (s: Pick<Jeu, 'scene'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'fall' }>): string | null =>
-  (e.to && s.scene && !groupePosable(s.scene, e.to, catalogueDu(s)) ? t('eff.chuteAtterrissageRefuse') : null);
+const refusDeLaChute = (s: Pick<Jeu, 'scene'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'fall' }>): RaisonDuRefus | null =>
+  (e.to && s.scene && !groupePosable(s.scene, e.to, catalogueDu(s)) ? { motif: 'atterrissageImpossible' } : null);
 
 const estBeni = (h: Combatant, cat: Catalogue) => effectiveTalents(h, cat).some((x) => x.talentId === 'beni' && (x.times ?? 1) >= 1);
 
 /** Le héros qui fait la Petite Prière `e`, ou la raison qu'elle ne se fasse pas : option éteinte, personne pour prier,
  *  ou un Béni, qui prie normalement (`dite` : seul refus que l'effet dit au journal). LDB 25 l.22-24 ; PUR. */
-function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'petitePriere' }>): { priant: Combatant } | { refus: string; dite?: true } {
+function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'petitePriere' }>): { priant: Combatant } | { refus: RaisonDuRefus; dite?: true } {
   const cat = catalogueDu(s);
-  if (!regle('priere-petites', cat)) return { refus: t('eff.petitePriereOptionEteinte') };
+  if (!regle('priere-petites', cat)) return { refus: { motif: 'regleEteinte', regle: { id: 'priere-petites' } } };
   const priant = e.heroId ? s.party.find((h) => h.id === e.heroId && !h.dead) : s.party.find((h) => !h.dead && !estBeni(h, cat));
-  if (!priant) return { refus: t('eff.petitePriereSansPriant') };
-  return estBeni(priant, cat) ? { refus: t('eff.petitePriereBeni', { name: nomDe(priant) }), dite: true } : { priant };
+  if (!priant) return { refus: { motif: 'sansPriant' } };
+  return estBeni(priant, cat) ? { refus: { motif: 'priantBeni', qui: nomDe(priant) }, dite: true } : { priant };
 }
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence, les actes qu'il pratique
  *  (`pratiqueLActe`), leur tarif résolu (`prixHorsChoix`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ;
  *  LDB 10 l.184 ; LDB 75 ; PUR. */
-function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
+function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: RaisonDuRefus } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id);
-  if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
+  if (!npc) return { refus: { motif: 'medecinAbsent', id: e.entityId.id || '(aucun)' } };
   const cat = catalogueDu(s);
-  if (!peutTenter(npc, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }), cat) };
-  if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
+  if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
+  if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: { motif: 'sansCompetenceDeSoin', qui: nomDe(npc) } };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))
     .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));
-  if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };
+  if (!acts.length) return { refus: { motif: 'sansActeDeSoin', qui: nomDe(npc) } };
   return {
     id: e.entityId.id,
     label: nomDe(npc),
@@ -2287,7 +2296,7 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
  *  (`refusDeLActeALInfirmerie`), sans l'ouvrir ; sinon la raison que le soigneur ne soigne pas. PUR. */
 export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): (MedicNpc['acts'][number] & { refus: string | null })[] | { refus: string } {
   const npc = soigneurDuSoinPayant(s, e);
-  if ('refus' in npc) return npc;
+  if ('refus' in npc) return { refus: humanizeRefus(npc.refus, catalogueDu(s)) };
   const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
   return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
 }
@@ -2306,7 +2315,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   document: {
     group: 'Narration', label: libelleEffet('document'), icon: 'fichier/document',
     make: () => ({ type: 'document', documentId: '' }),
-    refusDOuverture: (e, s) => (documentDuNarratif(s.campaignNarratif)(e.documentId) ? null : t('eff.documentInconnu', { id: e.documentId })),
+    refusDOuverture: (e, s) => (documentDuNarratif(s.campaignNarratif)(e.documentId) ? null : humanizeRefus({ motif: 'documentInconnu', id: e.documentId }, catalogueDu(s))),
     // EDO 02 l.89-95 : chaque document remis se lit avant la suite, refermé par sa sortie (`fenetreFermer('document')`) qui la rejoue.
     apply: (e, env) => {
       const doc = documentDuNarratif(env.get().campaignNarratif)(e.documentId);
@@ -2319,7 +2328,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'revealClue', indiceId: '' }),
     refusDOuverture: (e, s) => {
       const ind = indiceDuNarratif(s.campaignNarratif)(e.indiceId);
-      return ind && revealClue(s.clues, ind, s.gameTime, e.stade) === s.clues ? t('eff.indiceSansNouveau', { titre: ind.titre }) : null;
+      return ind && revealClue(s.clues, ind, s.gameTime, e.stade) === s.clues ? humanizeRefus({ motif: 'indiceSansNouveau', qui: dataLabel(ind.titre) }, catalogueDu(s)) : null;
     },
     apply: (e, env) => {
       const ind = indiceDuNarratif(env.get().campaignNarratif)(e.indiceId);
@@ -2328,8 +2337,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const clues = revealClue(env.get().clues, ind, env.get().gameTime, e.stade);
       if (clues === env.get().clues) return;
       env.set({ clues });
-      const key = before?.statut === 'refute' ? 'eff.indiceReactive' : before ? 'eff.indicePrecise' : 'eff.indiceRevele';
-      env.get().ecrireAuJournal(ligneDeTexte(t(key, { titre: ind.titre })));
+      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: before?.statut === 'refute' ? 'reactive' : before ? 'precise' : 'revele', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }));
     },
   },
   discreditClue: {
@@ -2337,7 +2345,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'discreditClue', indiceId: '' }),
     refusDOuverture: (e, s) => {
       const ind = indiceDuNarratif(s.campaignNarratif)(e.indiceId);
-      return ind && discreditClue(s.clues, ind, s.gameTime) === s.clues ? t('eff.indiceSansNouveau', { titre: ind.titre }) : null;
+      return ind && discreditClue(s.clues, ind, s.gameTime) === s.clues ? humanizeRefus({ motif: 'indiceSansNouveau', qui: dataLabel(ind.titre) }, catalogueDu(s)) : null;
     },
     apply: (e, env) => {
       const ind = indiceDuNarratif(env.get().campaignNarratif)(e.indiceId);
@@ -2345,7 +2353,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const clues = discreditClue(env.get().clues, ind, env.get().gameTime);
       if (clues === env.get().clues) return;
       env.set({ clues });
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.indiceEcarte', { titre: ind.titre })));
+      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: 'ecarte', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }));
     },
   },
   startDialogue: {
@@ -2362,7 +2370,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   endDialogue: {
     group: 'Narration', label: libelleEffet('endDialogue'), icon: 'interface/fermer',
     make: () => ({ type: 'endDialogue' }),
-    refusDOuverture: (_e, s) => (s.dialogue ? null : t('eff.aucunDialogue')),
+    refusDOuverture: (_e, s) => (s.dialogue ? null : humanizeRefus({ motif: 'aucunDialogue' }, catalogueDu(s))),
     apply: (_e, env) => {
       if (env.get().dialogue) env.get().avancerLeTemps(TIME_COST.dialogue); // clôture d'une conversation ≈ dialogue min
       env.set({ dialogue: null });
@@ -2386,13 +2394,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'designerHeros', etat: '' }),
     // EDO 02 l.91 : décision de GROUPE (`pendingDesignationHeros`, modale `designationHeros`) refermée
     // par son choix (`designationHeros.heros`) ou, sans héros vivant, par sa sortie, qui rejouent la suite.
-    refusDOuverture: (_e, s) => refusDeLaDesignation(s),
+    refusDOuverture: (_e, s) => refusDit(refusDeLaDesignation(s), catalogueDu(s)),
     apply: (e, env) => { env.get().ouvrirLaDesignation({ etat: e.etat, ...(e.invite ? { invite: e.invite } : {}) }); },
   },
   setObjective: {
     group: 'Narration', label: libelleEffet('setObjective'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'setObjective', id: '', desc: '' }),
-    refusDOuverture: (e, s, porteurId) => refusDuPoseur(s, e.poseur, porteurId),
+    make: () => ({ type: 'setObjective', id: '', titre: '', desc: '' }),
+    refusDOuverture: (e, s, porteurId) => refusDit(refusDuPoseur(s, e.poseur, porteurId), catalogueDu(s)),
     apply: (e, env) => {
       // Le patron de `document` : la même résolution que le refus, rien de posé sans elle. MyEdO/game#7115
       const poseur = e.poseur && poseurDeLObjectif(env.get(), e.poseur, env.porteurId);
@@ -2409,14 +2417,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
       const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
-      poserLObjectif(env, { id: e.id, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
+      poserLObjectif(env, { id: e.id, titre: e.titre, text: texte, deadline, ...(e.quand ? { quand: e.quand } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue });
     },
   },
   poserAmbition: {
     group: 'Narration', label: libelleEffet('poserAmbition'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'poserAmbition', ambitionId: '' }),
     // Une Ambition de groupe va au porteur du Flow, la partie sans héros. LDB 05 l.816 ; MyEdO/game#7020
-    refusDOuverture: (e, s) => (ambitionDuNarratif(s.campaignNarratif)(e.ambitionId)?.groupe === undefined ? refusSansHeros(s, e.heroId) : null),
+    refusDOuverture: (e, s) => (ambitionDuNarratif(s.campaignNarratif)(e.ambitionId)?.groupe === undefined ? refusDit(refusSansHeros(s, e.heroId), catalogueDu(s)) : null),
     apply: (e, env) => {
       // Toutes les étapes d'un coup, la première au sommet de la pile : chacune se solde par son `quand`. MyEdO/game#7019
       const ambition = garanti(ambitionDuNarratif(env.get().campaignNarratif)(e.ambitionId), e.ambitionId, 'Ambition du narratif');
@@ -2424,7 +2432,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const heros = ambition.groupe === undefined ? env.hero(designe) : undefined;
       if (ambition.groupe === undefined && !heros) return;
       const porteur = heros ? { heros: heros.id } : porteurDuFlow(env.get(), designe);
-      for (const etape of [...ambition.etapes].reverse()) poserLObjectif(env, { id: etape.id, text: garanti(etape.desc, etape.id, 'texte de l’étape matérialisé'), quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
+      // Une étape n'a qu'une phrase : elle lui sert de titre et de texte. MyEdO/game#7024
+      for (const etape of [...ambition.etapes].reverse()) {
+        const texte = garanti(etape.desc, etape.id, 'texte de l’étape matérialisé');
+        poserLObjectif(env, { id: etape.id, titre: texte, text: texte, quand: structuredClone(etape.quand), ...(porteur ? { porteur } : {}) });
+      }
     },
   },
   clearObjective: {
@@ -2460,7 +2472,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   moveEntity: {
     group: 'Narration', label: libelleEffet('moveEntity'), icon: 'voyage/a-pied',
     make: () => ({ type: 'moveEntity', id: { id: '' } }),
-    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.id.id) ? null : t('eff.entiteAbsente', { id: e.id.id })),
+    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.id.id) ? null : humanizeRefus({ motif: 'entiteAbsente', id: e.id.id }, catalogueDu(s))),
     apply: (e, env) => {
       const sc = env.get().scene;
       if (!sc) return;
@@ -2490,7 +2502,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   giveTrapping: {
     group: 'Récompenses', label: libelleEffet('giveTrapping'), icon: 'objet/divers',
     make: () => ({ type: 'giveTrapping', custom: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s) => refusDit(refusSansHeros(s, e.heroId), catalogueDu(s)),
     apply: (e, env) => {
       const destinataire = env.hero(e.heroId);
       const etat = env.get();
@@ -2515,7 +2527,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   givePossession: {
     group: 'Récompenses', label: libelleEffet('givePossession'), icon: 'objet/divers',
     make: (cat) => ({ type: 'givePossession', nature: 'bete', ref: { id: creatureSemee(cat), type: 'creature' } }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId) ?? (e.auLieu && positionDuGroupe(s) === null ? t('pos.aucunLieu') : null),
+    refusDOuverture: (e, s) => refusDit(refusSansHeros(s, e.heroId) ?? (e.auLieu && positionDuGroupe(s) === null ? { motif: 'horsDesLieux' } : null), catalogueDu(s)),
     apply: (e, env) => {
       const owner = env.hero(e.heroId ?? env.porteurId);
       // Le navire au choix se résout à la composition de l'Activité (`flowDeLActivite`).
@@ -2558,12 +2570,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   learnSpell: {
     group: 'Récompenses', label: libelleEffet('learnSpell'), icon: 'magie/puissance',
     make: () => ({ type: 'learnSpell', sort: { id: '' }, heroId: '' }),
-    refusDOuverture: (e, s) => { const a = apprentiDuSort(s, e); return a && 'refus' in a ? a.refus : null; },
+    refusDOuverture: (e, s) => { const a = apprentiDuSort(s, e); return a && 'refus' in a ? humanizeRefus(a.refus, catalogueDu(s)) : null; },
     apply: (e, env) => {
       // LDB 46 l.14-20, #1702, #2312.
       const a = apprentiDuSort(env.get(), e);
       if (!a) return;
-      if ('refus' in a) return void env.get().ecrireAuJournal(ligneDeTexte(a.refus));
+      if ('refus' in a) return void env.get().ecrireAuJournal(entreeDeRefus(a.refus));
       const { sp, who } = a;
       env.mutateHero(who.id, (h) => ({ ...h, spells: [...(h.spells ?? []), sp.id] }));
       env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)));
@@ -2572,11 +2584,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   petitePriere: {
     group: 'Récompenses', label: libelleEffet('petitePriere'), icon: 'foi/priere',
     make: () => ({ type: 'petitePriere', reward: EMPTY_FLOW }),
-    refusDOuverture: (e, s) => { const p = priantDeLaPetitePriere(s, e); return 'refus' in p ? p.refus : null; },
+    refusDOuverture: (e, s) => { const p = priantDeLaPetitePriere(s, e); return 'refus' in p ? humanizeRefus(p.refus, catalogueDu(s)) : null; },
     apply: (e, env) => {
       // LDB 25 l.22-24
       const p = priantDeLaPetitePriere(env.get(), e);
-      if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(ligneDeTexte(p.refus)));
+      if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus)));
       const target = p.priant;
       const priereAdv = target.skills.find((sk) => sk.id === 'priere')?.advances ?? 0;
       const threshold = 1 + Math.max(0, priereAdv) * Number(regle('priere-petites-bonus-par-avance', env.get().catalogue));
@@ -2618,7 +2630,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   grantFavor: {
     group: 'Récompenses', label: libelleEffet('grantFavor'), icon: 'interface/balance',
     make: () => ({ type: 'grantFavor', level: 'mineure', owedTo: '', desc: '' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, 'heros', e.heroId)),
+    refusDOuverture: (e, s) => refusDit(refusSansCible(effectTargets(s, 'heros', e.heroId)), catalogueDu(s)),
     apply: (e, env) => {
       // Faveur de départ de campagne ou octroi narratif (#509) — cible : héros désigné, sinon le
       // premier héros vivant (`env.targets` : même défaut que les autres Effets `hero`).
@@ -2708,7 +2720,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   zoneBlast: {
     group: 'Afflictions', label: libelleEffet('zoneBlast'), icon: 'magie/zone',
     make: () => ({ type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 2, ops: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 15 } } }] }),
-    refusDOuverture: (e, s) => refusSansCible(ciblesDuSouffle(s, e)),
+    refusDOuverture: (e, s) => refusDit(refusSansCible(ciblesDuSouffle(s, e)), catalogueDu(s)),
     apply: (e, env) => {
       const etat = env.get();
       const targets = ciblesDuSouffle(etat, e);
@@ -2732,7 +2744,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   fall: {
     group: 'Afflictions', label: libelleEffet('fall'), icon: 'journal/chute',
     make: () => ({ type: 'fall', target: 'groupe', metres: 4 }),
-    refusDOuverture: (e, s) => refusDeLaChute(s, e),
+    refusDOuverture: (e, s) => refusDit(refusDeLaChute(s, e), catalogueDu(s)),
     apply: (e, env) => {
       // Chute (LDB 15 l.80-84) : 3 Dégâts/mètre + 1d10, réduits par le Bonus d'Endurance mais
       // PAS par les PA ; si les Blessures subies > BE → État À Terre. `to` repose le groupe (hors
@@ -2744,7 +2756,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // Hors combat, l'atterrissage du groupe est une POSE : `poserLeGroupe` (déclencheurs, cap du groupe).
       // Un `to` où le groupe ne se pose pas (faute d'authoring, levée par `refs`) REFUSE l'Effet entier.
       const refus = refusDeLaChute(env.get(), e);
-      if (refus) return void refuserGeste(env.get, env.set, refus);
+      if (refus) return void refuserGeste(env.get, env.set, humanizeRefus(refus, env.get().catalogue));
       const sc = env.get().scene;
       const surLaFile = !!env.get().battle && !apresLeReport(env.get());
       if (e.to && surLaFile && sc) for (const c of targets) placerLeCouple(env.get().battle, sc, c, e.to, env.get().catalogue);
@@ -2766,10 +2778,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: (cat) => ({ type: 'inflictDisease', disease: collectionDuCatalogue('maladies', cat)[0]?.id ?? '', heroId: '' }),
     refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) => {
       const cible = choisirHeros(s, e.heroId);
-      if (!cible) return t('eff.aucuneCible');
-      return porteLaMaladie(cible, e.disease)
-        ? t('eff.maladieDejaPortee', { name: nomDe(cible), disease: refLabel('maladies', { id: e.disease }, undefined, catalogueDu(s)) })
-        : null;
+      if (!cible) return humanizeRefus({ motif: 'aucuneCible' }, catalogueDu(s));
+      return porteLaMaladie(cible, e.disease) ? humanizeRefus({ motif: 'maladieDejaPortee', qui: nomDe(cible), maladie: { id: e.disease } }, catalogueDu(s)) : null;
     },
     apply: (e, env) => {
       // LDB 20 l.10-14, l.127-129
@@ -2790,7 +2800,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictHunger: {
     group: 'Afflictions', label: libelleEffet('inflictHunger'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictHunger', days: 1, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s) => refusDit(refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)), catalogueDu(s)),
     apply: (e, env) => {
       // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
       const heroes = env.targets(e.target ?? 'groupe', e.heroId);
@@ -2807,7 +2817,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictThirst: {
     group: 'Afflictions', label: libelleEffet('inflictThirst'), icon: 'drapeau/affame',
     make: () => ({ type: 'inflictThirst', days: 1, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s) => refusDit(refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)), catalogueDu(s)),
     apply: (e, env) => {
       // Échecs imposés par l'aventure. LDB 18 l.340-342, CRB 037 l.65-67
       const heroes = env.targets(e.target ?? 'groupe', e.heroId);
@@ -2824,7 +2834,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   exposureNight: {
     group: 'Afflictions', label: libelleEffet('exposureNight'), icon: 'repos/froid',
     make: () => ({ type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)),
+    refusDOuverture: (e, s) => refusDit(refusSansCible(effectTargets(s, e.target ?? 'groupe', e.heroId)), catalogueDu(s)),
     apply: (e, env) => {
       // LDB 18 l.326-334
       const kind = e.kind;
@@ -2840,7 +2850,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictTrauma: {
     group: 'Afflictions', label: libelleEffet('inflictTrauma'), icon: 'journal/critique',
     make: () => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s) => refusDit(refusSansHeros(s, e.heroId), catalogueDu(s)),
     apply: (e, env) => {
       // Blessure Critique posée rétroactivement par l'éditeur (LDB 18) : déchirure/fracture via `traumaAvecConvalescence`
       // (fiche `traumas.json` résolue par `dechirureFractureFicheId`, effets en-combat + convalescence),
@@ -2872,7 +2882,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictNightmares: {
     group: 'Afflictions', label: libelleEffet('inflictNightmares'), icon: 'drapeau/peur',
     make: () => ({ type: 'inflictNightmares', heroId: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s) => refusDit(refusSansHeros(s, e.heroId), catalogueDu(s)),
     apply: (e, env) => {
       // Trauma « Cauchemars » (LDB 21 l.95) posé sur un héros (défaut : le premier).
       const who = env.mutateHero(e.heroId, (h) => ({ ...h, nightmares: true }));
@@ -2883,7 +2893,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Afflictions', label: libelleEffet('ambitionLost'), icon: 'journal/ambition-brisee',
     make: () => ({ type: 'ambitionLost', heroId: '' }),
     refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) =>
-      (acquisitionPsychoActive(catalogueDu(s)) ? refusSansHeros(s, e.heroId) : t('eff.ambitionOptionEteinte')),
+      refusDit(acquisitionPsychoActive(catalogueDu(s)) ? refusSansHeros(s, e.heroId) : { motif: 'regleEteinte', regle: { id: 'psycho-acquisition-optionnelle' } }, catalogueDu(s)),
     apply: (e, env) => {
       // ADE II 09 l.21
       const cible = env.hero(e.heroId);
@@ -2902,7 +2912,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   inflictPsychology: {
     group: 'Afflictions', label: libelleEffet('inflictPsychology'), icon: 'drapeau/peur',
     make: () => ({ type: 'inflictPsychology', kind: 'peur', indice: 1, label: 'Une vision terrifiante', target: 'groupe' }),
-    refusDOuverture: (e, s) => refusSansCible(exposesALaPsychologie(effectTargets(s, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
+    refusDOuverture: (e, s) => refusDit(refusSansCible(exposesALaPsychologie(effectTargets(s, e.target ?? 'groupe', e.heroId), catalogueDu(s))), catalogueDu(s)),
     apply: (e, env) => {
       // Source de Peur/Terreur SCÉNIQUE (apparition, présage) : MÊME cascade de Tests de Calme que la
       // Psychologie de rencontre (`openScriptedPsych`, applier 'psychologieDeRencontre' partagé) — jamais un jet
@@ -2916,26 +2926,24 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: '' }),
     refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>) => {
       const cat = catalogueDu(s);
-      return corruptionTarget(s, e.heroId, cat) ? null : t('eff.aucuneCible');
+      return corruptionTarget(s, e.heroId, cat) ? null : humanizeRefus({ motif: 'aucuneCible' }, cat);
     },
     apply: (e, env) => {
-      // Influence corruptrice (LDB 19 l.23-75) : ouvre le Test différé par modale
-      // (Lancer → Chance → Appliquer) ; le gain dépendra du niveau et du DR.
-      const s = env.get();
-      const cat = s.catalogue;
-      const hero = corruptionTarget(s, e.heroId, cat);
-      // `e.nature` présente = imposée par la source ; absente = indéterminée → le joueur choisira un
-      // Test de `influences-corruptrices` dans la modale (`expositionPending`).
-      // Test d'Exposition = « résister à la Corruption » → Résistance (Menace : Corruption) offerte (LDB 10).
-      // La pose passe par LA PORTE du slot (#1282) : une fenêtre de Corruption déjà ouverte n'est pas
-      // écrasée — l'Exposition prend rang (`corruptionQueue`).
-      if (hero) poseCorruptionPending(env.get, env.set, expositionPending(hero.id, e.level, e.nature, e.align, undefined, cat));
+      // LDB 19 l.29 ; VDM 05 l.269
+      const hero = corruptionTarget(env.get(), e.heroId, env.get().catalogue);
+      if (!hero) return;
+      const issue = applyLeafOps(env.get, env.set, hero, { type: 'ops', ops: [{ op: 'corruptionExposure', level: e.level, nature: e.nature }] },
+        { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
+      if (issue !== MAIN_RENDUE && issue.length) {
+        env.set(touchActors(env.get()));
+        issue.forEach((l) => env.get().ecrireAuJournal(l));
+      }
     },
   },
   giveSin: {
     group: 'Afflictions', label: libelleEffet('giveSin'), icon: 'interface/balance',
     make: () => ({ type: 'giveSin', amount: 1, heroId: '' }),
-    refusDOuverture: (e, s) => refusSansHeros(s, e.heroId),
+    refusDOuverture: (e, s) => refusDit(refusSansHeros(s, e.heroId), catalogueDu(s)),
     apply: (e, env) => {
       // Points de Péché (LDB 40 l.25) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
       // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
@@ -2955,7 +2963,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   waterExposure: {
     group: 'Afflictions', label: libelleEffet('waterExposure'), icon: 'voyage/vague',
     make: () => ({ type: 'waterExposure', mode: 'ingestion', target: 'heros' }),
-    refusDOuverture: (e, s) => refusSansCible(effectTargets(s, e.target ?? 'heros', e.heroId)),
+    refusDOuverture: (e, s) => refusDit(refusSansCible(effectTargets(s, e.target ?? 'heros', e.heroId)), catalogueDu(s)),
     apply: (e, env) => openWaterExposure(env.get, env.set, env.targets(e.target ?? 'heros', e.heroId), e),
   },
 
@@ -2963,7 +2971,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   rest: {
     group: 'Temps & repos', label: libelleEffet('rest'), icon: 'repos/lit',
     make: () => ({ type: 'rest', days: 1 }),
-    refusDOuverture: (_e, s) => { const clos = motifDuReposClos(s); return clos && t(clos); },
+    refusDOuverture: (_e, s) => refusDit(refusDuReposClos(s), catalogueDu(s)),
     apply: (e, env) => {
       // Repos déclenché par l'éditeur (trigger/dialogue) : ouvre la MODALE DE NUIT (couchage +
       // pitance par héros, prix RAW, bilan globalisé). `lodging` non renseigné dans l'effet ⇒
@@ -2990,7 +2998,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   interlude: {
     group: 'Temps & repos', label: libelleEffet('interlude'), icon: 'temps/calendrier',
     make: () => ({ type: 'interlude', weeks: 1 }),
-    refusDOuverture: (_e, s) => refusDeLInterlude(s),
+    refusDOuverture: (_e, s) => refusDit(refusDeLInterlude(s), catalogueDu(s)),
     apply: (e, env) => {
       // « Entre deux aventures » (LDB 22-23) — via l'action store (pas d'import direct : cycle).
       env.get().ouvrirLInterlude(e.weeks ?? 1);
@@ -3026,7 +3034,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   transition: {
     group: 'Navigation', label: libelleEffet('transition'), icon: 'navigation/point-d-entree',
     make: () => ({ type: 'transition', scene: { id: '' }, entry: '' }),
-    refusDOuverture: (e) => refusDeQuitterLaScene(e.scene.id),
+    refusDOuverture: (e, s) => refusDit(refusDeQuitterLaScene(e.scene.id), catalogueDu(s)),
     apply: (e, env) => {
       const cur = env.get();
       if (cur.scene && !refusDeQuitterLaScene(e.scene.id)) env.set({ previousScene: { id: cur.scene.id, pos: { ...cur.partyPos } } });
@@ -3037,7 +3045,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   transitionBack: {
     group: 'Navigation', label: libelleEffet('transitionBack'), icon: 'interface/revenir',
     make: () => ({ type: 'transitionBack' }),
-    refusDOuverture: (_e, s) => (s.previousScene ? null : t('eff.aucuneSceneDOrigine')),
+    refusDOuverture: (_e, s) => (s.previousScene ? null : humanizeRefus({ motif: 'aucuneSceneDOrigine' }, catalogueDu(s))),
     apply: (_e, env) => {
       const prev = env.get().previousScene;
       if (prev) {
@@ -3049,7 +3057,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   openWorldMap: {
     group: 'Navigation', label: libelleEffet('openWorldMap'), icon: 'voyage/cosmopolite',
     make: () => ({ type: 'openWorldMap' }),
-    refusDOuverture: (_e, s) => refusDOuvrirLaCarte(s),
+    refusDOuverture: (_e, s) => refusDit(refusDOuvrirLaCarte(s), catalogueDu(s)),
     apply: (_e, env) => { env.get().ouvrirLaCarte(); }, // « Partir en voyage » depuis une porte/route de la scène (#T2)
   },
   setVessel: {
@@ -3086,7 +3094,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   adjustVessel: {
     group: 'Navigation', label: libelleEffet('adjustVessel'), icon: 'voyage/ancre',
     make: () => ({ type: 'adjustVessel' }),
-    refusDOuverture: (_e, s) => (s.vessel ? null : t('eff.sansNavire')),
+    refusDOuverture: (_e, s) => (s.vessel ? null : humanizeRefus({ motif: 'sansNavire' }, catalogueDu(s))),
     apply: (e, env) => {
       const vessel = env.get().vessel;
       if (!vessel) { env.get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: libelleEffet('adjustVessel') }, 'navire')); return; }
@@ -3119,8 +3127,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (coque && e.morale != null) env.get().ecrireAuJournal(applyShipMoraleDelta(env.get, env.set, coque, e.morale - vessel.morale.score, source));
       const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
       if (coque && ajustement) {
-        const effectif = shipboardSouls(env.get()).crew;
-        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, effectif, effectif + (vessel.crewLost ?? 0)), source));
+        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, espacesDEquipageOccupes(env.get(), next, env.get().catalogue), effectifNominal(next, env.get().catalogue)), source));
       }
       if (hasHullWrite) {
         const cible = Math.max(0, Math.min(e.hullCurrent ?? hullMax, hullMax));
@@ -3147,7 +3154,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startPursuit: {
     group: 'Combat & social', label: libelleEffet('startPursuit'), icon: 'voyage/a-pied',
     make: (cat) => ({ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: creatureSemee(cat) }] }),
-    refusDOuverture: (e, s) => refusDeLaPoursuite(s, e.foes),
+    refusDOuverture: (e, s) => refusDit(refusDeLaPoursuite(s, e.foes), catalogueDu(s)),
     apply: (e, env) => { startGroundPursuit(env.get, env.set, { partyRole: e.partyRole, distance: e.distance, escapeAt: e.escapeAt, skill: e.skill.id, foes: e.foes, encounter: e.encounter?.id, policy: e.policy }); },
     refs: (e, ctx) => {
       const cat = catalogueDu(ctx);
@@ -3166,20 +3173,20 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startMassBattle: {
     group: 'Combat & social', label: libelleEffet('startMassBattle'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, plannedRounds: 3 } }),
-    refusDOuverture: (_e, s) => refusDAmorcerLaBataille(s),
+    refusDOuverture: (_e, s) => refusDit(refusDAmorcerLaBataille(s), catalogueDu(s)),
     apply: (e, env) => { env.get().amorcerLaBataille(e.battle); }, // ouvre l'écran de bataille sur le spec authoré (ADE II 08)
   },
   openMerchant: {
     group: 'Combat & social', label: libelleEffet('openMerchant'), icon: 'marchand/panier',
     make: () => ({ type: 'openMerchant', entityId: { id: '' } }),
-    refusDOuverture: (e, s) => refusDuMarchand(s, e.entityId.id),
+    refusDOuverture: (e, s) => refusDit(refusDuMarchand(s, e.entityId.id), catalogueDu(s)),
     apply: (e, env) => { env.get().ouvrirLeMarchand(e.entityId.id); }, // ouvre la boutique de l'entité (Marchand inclus dans un dialogue, #2)
   },
   ouvrirLEtablissement: {
     group: 'Combat & social', label: libelleEffet('ouvrirLEtablissement'), icon: 'navigation/point-d-entree',
     make: () => ({ type: 'ouvrirLEtablissement', ecran: 'repos' }),
     refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
-    refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : t('eff.etablissementAbsent')),
+    refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : humanizeRefus({ motif: 'etablissementNonDesigne' }, catalogueDu(s))),
     apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e.compagnie?.id); },
   },
   developper: {
@@ -3224,7 +3231,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   openTavernGames: {
     group: 'Combat & social', label: libelleEffet('openTavernGames'), icon: 'navigation/des',
     make: () => ({ type: 'openTavernGames' }),
-    refusDOuverture: (_e, s: Jeu & Partial<CatalogueDeLaPartie>) => refusDOuvrirLaTaverne(catalogueDu(s)),
+    refusDOuverture: (_e, s: Jeu & Partial<CatalogueDeLaPartie>) => refusDit(refusDOuvrirLaTaverne(catalogueDu(s)), catalogueDu(s)),
     // Option facultative : sans effet si éteinte (comme interlude). Le PROPOSEUR est celui qui PARLE
     // (`state.dialogue.speakerId`, posé par l'interaction ou `startDialogue`) quand son entité offre
     // une partie (`SceneEntity.tavernGame`) : la table s'ouvre alors sur SON offre. Aucun PNJ n'est
@@ -3241,7 +3248,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Combat & social', label: libelleEffet('medicalAid'), icon: 'medical/soins-payants',
     // tarif par défaut : « aide médicale 4-6 pistoles » (LDB 75) → 5 pa
     make: () => ({ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: '' } }),
-    refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? soigneur.refus : refusDeSoins(s, undefined, soigneur); },
+    refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? humanizeRefus(soigneur.refus, catalogueDu(s)) : refusDeSoins(s, undefined, soigneur); },
     apply: (e, env) => { openMedicalAidEffect(env.get, env.set, e); }, // soins payants d'un PNJ : ouvre son infirmerie (actes tarifés)
     // Le soigneur PORTE ses stats (LDB 09 l.30) ; un soigneur absent de la scène, le parse le refuse
     // (`PERSONNAGES_DE_LA_SCENE`).
@@ -3260,14 +3267,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     // Le lancer garanti ne passe pas par `refusDuLancer` (`lancerLeSortGaranti`). #98
     refusDOuverture: (e, s) => {
       const lancer = lancerDeLEffet(s, e);
-      if ('refus' in lancer) return lancer.refus;
+      if ('refus' in lancer) return humanizeRefus(lancer.refus, catalogueDu(s));
       if (e.mode === 'forcerLaReussite') return null;
       return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell, false);
     },
     apply: (e, env) => {
       const { get, set } = env;
       const lancer = lancerDeLEffet(get(), e);
-      if ('refus' in lancer) return void env.get().ecrireAuJournal(ligneDeTexte(lancer.refus));
+      if ('refus' in lancer) return void env.get().ecrireAuJournal(entreeDeRefus(lancer.refus));
       const { spell, target } = lancer;
       const forcer = e.mode === 'forcerLaReussite';
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
@@ -3277,7 +3284,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
-        env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
       libererLesPnjsHeberges(get, set);
     },
@@ -3303,7 +3309,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   extendedTest: {
     group: 'Tests', label: libelleEffet('extendedTest'), icon: 'interface/cle',
     make: (cat) => ({ type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter la serrure', drCible: 5, flag: '', stake: enjeuDuTestEtendu(cat) }),
-    refusDOuverture: (e, s) => { const groupe = candidatsDuTestEtendu(s, e); return 'refus' in groupe ? groupe.refus : null; },
+    refusDOuverture: (e, s) => { const groupe = candidatsDuTestEtendu(s, e); return 'refus' in groupe ? humanizeRefus(groupe.refus, catalogueDu(s)) : null; },
     apply: (e, env) => {
       // LDB 12 l.170-200 ; CRB 076 l.115
       const groupe = candidatsDuTestEtendu(env.get(), e);
@@ -3322,7 +3328,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   forceDoor: {
     group: 'Tests', label: libelleEffet('forceDoor'), icon: 'action/enfoncer',
     make: () => ({ type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: '' }),
-    refusDOuverture: (_e, s) => (enfonceursDeLaPorte(s).length ? null : t('eff.porteSansHeros')),
+    refusDOuverture: (_e, s) => (enfonceursDeLaPorte(s).length ? null : humanizeRefus({ motif: 'sansHerosVivant' }, catalogueDu(s))),
     apply: (e, env) => {
       // Enfoncer une PORTE/objet à plusieurs (EDO Append. 2) : tout le groupe vivant frappe.
       const heroes = enfonceursDeLaPorte(env.get());
@@ -3372,13 +3378,7 @@ const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => 
   const cat = get().catalogue;
   const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng(), cat);
   const sans = contractionSansObjet(hero, draw.disease, cat);
-  const rollTxt = draw.modified !== draw.roll ? `${draw.roll} (+${draw.modified - draw.roll} → ${draw.modified})` : String(draw.roll);
-  return {
-    applique: [
-      ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: refLabel('maladies', { id: draw.disease }, undefined, cat) })),
-      ...(sans ? [entreeDeSansObjet(nomDe(hero), sans)] : applyContraction(hero, draw.disease, false, battleRng(), undefined, cat)),
-    ],
-  };
+  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : applyContraction(hero, draw.disease, false, battleRng(), undefined, cat) };
 };
 
 /**
@@ -3414,9 +3414,10 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
 function poserLObjectif(env: EffectEnv, objectif: Objective): void {
   env.set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
   const s = env.get();
-  s.ecrireAuJournal(ligneDeTexte(objectif.porteur
-    ? t('eff.objectifPoseAuPorteur', { porteur: designeLePorteur(s, objectif.porteur).nom, text: objectif.text })
-    : t('eff.objectifPose', { text: objectif.text })));
+  s.ecrireAuJournal(entreeDePiste({
+    genre: 'objectif', issue: 'pose', objectif: { id: objectif.id, nom: objectif.text },
+    ...(objectif.porteur ? { porteur: designeLePorteur(s, objectif.porteur) } : {}),
+  }));
 }
 
 /** Le héros vivant qui porte l'objectif `o` porté par un héros placé (`placeDuHeros`) ; `undefined` mort, sans place ou
@@ -3432,7 +3433,7 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
  *  premier membre vivant de la compagnie porteuse ; sans
  *  poseur, crédité sans débit. Puis joue l'`auSolde` de chaque atteint au contexte de son porteur : son héros, sinon le
  *  premier de la cotisation de sa compagnie, le groupe pour la partie. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
- *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en ligne. Sans objectif soldé, l'état ne change pas.
+ *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en piste. Sans objectif soldé, l'état ne change pas.
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
 function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], echoue?: true): void {
   if (!soldes.length) return;
@@ -3454,7 +3455,7 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     const tour = s.tourDeCampagne;
     const objectif = { id: o.id, nom: o.text };
     const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
-    if (!tour) get().ecrireAuJournal(ligneDeTexte(t(echoue ? 'eff.objectifEchoue' : 'eff.objectifAccompli', { text: o.text })));
+    if (!tour) get().ecrireAuJournal(entreeDePiste({ genre: 'objectif', issue: echoue ? 'echoue' : 'accompli', objectif, ...porteur }));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }
       : { genre: 'objectif-rempli', numero: tour.numero, objectif, paye, enEntier: paye >= (o.montantAuSolde ?? 0), ...porteur } });
   }
@@ -3529,7 +3530,7 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
   if (!tour || !neufs.length) return;
   get().ecrireAuJournal(neufs.map((c) => ({ sorte: 'tour' as const, fait: {
     genre: 'contrat-offert' as const, numero: tour.numero, contrat: { id: c.offre.id, nom: libelleDAction(c.offre) },
-    etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s, { lieu: c.lieu }),
+    etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s.worldMap, c.lieu),
   } })));
 }
 
@@ -3552,7 +3553,7 @@ export function relireLesConditionsDEtat(get: Get, set: SetFn): void {
  */
 function openMedicalAidEffect(get: Get, set: SetFn, e: Extract<Effect, { type: 'medicalAid' }>): void {
   const soigneur = soigneurDuSoinPayant(get(), e);
-  if ('refus' in soigneur) return void get().ecrireAuJournal(ligneDeTexte(soigneur.refus));
+  if ('refus' in soigneur) return void get().ecrireAuJournal(entreeDeRefus(soigneur.refus));
   ouvrirLeMedecin(get, set, undefined, soigneur);
 }
 
@@ -3637,7 +3638,7 @@ export const TABLES = {
         ...(source !== undefined ? { source } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupeDe(step)); return; }
+      if (reste.length) { ouvrirLeDeDuMonde(get, set, o, ctx, reste[0], groupeDe(step)); return; }
       return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };
     },
     /** APPLIER du dé d'une valeur liée (`lierLaSuite`) : la grappe relue, le dé suivant ouvert s'il en reste, sinon la

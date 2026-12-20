@@ -61,7 +61,7 @@ export function grantTrait(
   c: Combatant, accorde: TraitInstance, idNeuf: FabriqueDId | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TraitInstance {
   const t = structuredClone(accorde); // #2097, #379
-  const arme = armesDUnTrait(t, undefined, cat).length > 0;
+  const arme = armesDUnTrait(t, c.size, undefined, cat).length > 0;
   if (idNeuf && (arme || armureDuTrait([t], cat))) t.uid = idNeuf('trait');
   c.traits = [...(c.traits ?? []), t];
   if (arme) synchroniserArmesDuProfil(c, undefined, cat);
@@ -127,7 +127,7 @@ export function removeGrantedTrait(c: Combatant, t: TraitInstance, cat: Catalogu
   const i = dernierIndex(traitsAvant, (x) => sameInstance(x, t));
   if (i < 0) return;
   c.traits = [...traitsAvant.slice(0, i), ...traitsAvant.slice(i + 1)];
-  if (armesDUnTrait(traitsAvant[i], undefined, cat).length) synchroniserArmesDuProfil(c, traitsAvant, cat);
+  if (armesDUnTrait(traitsAvant[i], c.size, undefined, cat).length) synchroniserArmesDuProfil(c, traitsAvant, cat);
   const li = dernierIndex(c.liveTraits ?? [], (x) => sameInstance(x, t)); // retire l'occurrence accordée des modificateurs de profil en direct
   if (li >= 0) c.liveTraits = [...c.liveTraits!.slice(0, li), ...c.liveTraits!.slice(li + 1)];
   resyncPsychScalars(c, cat);

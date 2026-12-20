@@ -28,7 +28,7 @@ import { aPorteeDe } from './monde/exploreNav';
 import { meneurDuMonde } from './monde/combatants';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
-import { entiteDAction, ev, evLines, journaliser } from './combatLog';
+import { entiteDAction, ev, evLines, journaliser, prolonger } from './combatLog';
 import { bouclierDuBinome } from './combat/surnombre';
 import { bus, EVT } from './bus';
 import { nomDe } from '../engine/nom';
@@ -127,7 +127,8 @@ export function lacherLeBouclierDuBinome(get: Get, set: Set, c: Combatant): void
   if (!bouclier || !c.weapons.includes(bouclier)) return;
   const chute: Applique = [];
   const fait = lacherLaTenue(c, bouclier, jeu.forgerUnId, crochetDuSol(get, set).onLacher, chute, jeu.catalogue);
-  get().battle!.log.push(ev('fuite', entreeDeFait(c, fait), c.id), ...evLines(chute, 'etat', c.id));
+  const b = get().battle!;
+  b.log = prolonger(get(), b.log, [ev('fuite', entreeDeFait(c, fait), c.id), ...evLines(chute, 'etat', c.id)]);
 }
 
 /** Remet le lot du décor `entityId` au combattant `receveurId` (`patchDuTransfert` : une Bourse rejoint la sienne) et

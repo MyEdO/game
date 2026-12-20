@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte } from './ecranDeLaCarte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
+import { regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 
 /** Le modèle de fixture, la ligne du cartouche à `sous`. */
 const modele = (sous: string): EcranDeLaCarte => ({
@@ -68,6 +69,16 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
   });
 
+  it('chaque lieu se choisit au clavier comme au clic : Tab l’atteint sous son nom, Entrée ou Espace le choisit', () => {
+    const lieux = [...racine.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieux .lieu')];
+    expect(lieux.map((g) => [g.getAttribute('role'), g.getAttribute('tabindex'), g.getAttribute('aria-label')])).toEqual(MONDE.lieux.map((l) => ['button', '0', l.nom]));
+    const touche = (id: string, key: string) => $(`.lieux .lieu[data-lieu="${id}"]`)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    touche('gue', 'Enter');
+    expect(panneau()).toBe('Le Gué');
+    touche('bourg', ' ');
+    expect(panneau()).toBe('Le Bourg');
+  });
+
   it('l’aperçu d’un lieu au survol nomme son tenant et ses établissements ; celui d’un lieu sans établissement n’en dit rien (#5906, #5989)', () => {
     const apercu = (id: string) => JSON.parse($(`.lieux .lieu[data-lieu="${id}"]`)!.dataset.apercu!);
     expect([apercu('bourg').nature, apercu('gue').nature]).toEqual(['Tenu par La Guilde du Sel', undefined]);
@@ -126,6 +137,21 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     autre.querySelector('[data-zoom="1"]')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const cadres = [...autre.querySelectorAll('.carte-du-monde symbol > svg, .pion-de-compagnie svg.embleme > svg')].map((e) => e.getAttribute('viewBox'));
     expect([autre.querySelectorAll('.plan-de-la-carte > svg').length, cadres]).toEqual([2, ['0 0 10 10', '0 0 10 10']]);
+    autre.remove();
+  });
+
+  it('le symbole d’une ville porte le geste qui y entre, sans ouvrir de panneau ; le plan d’une ville porte celui qui en sort (#4277)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    const entrer = { verbe: 'changerDeCadre' as const, args: ['cite'] };
+    const sortir = { verbe: 'changerDeCadre' as const, args: [null] };
+    const monde = { ...MONDE, ville: { id: regionDeTest('tour'), nom: 'La Tour', sortie: sortir }, lieux: MONDE.lieux.map((l) => (l.id === 'cite' ? { ...l, ville: entrer } : l)) };
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde }));
+    autre.querySelector('.lieux .lieu[data-lieu="cite"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const entrees = [...autre.querySelectorAll<SVGGElement>('.lieux .lieu[data-jeu]')].map((g) => [g.dataset.lieu, JSON.parse(g.dataset.jeu!)]);
+    const sortie = autre.querySelector<HTMLElement>('.gestes [data-jeu]')!;
+    expect([entrees, autre.querySelector('.panneau-de-la-carte'), JSON.parse(sortie.dataset.jeu!), sortie.textContent])
+      .toEqual([[['cite', { type: 'changerDeCadre', args: ['cite'] }]], null, { type: 'changerDeCadre', args: [null] }, 'Sortir de La Tour']);
     autre.remove();
   });
 });

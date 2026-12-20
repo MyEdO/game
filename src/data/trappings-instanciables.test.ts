@@ -31,6 +31,7 @@ import { poserLeDataset } from './datasetDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 import { dotationsDuHeros, dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from '../engine/trappingChoices';
 import { craftCatalog, orderCatalog } from '../engine/activities';
+import { tailleALaNaissance, versionnable } from '../engine/size';
 import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
 import { idsDeLaSousListe } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -197,7 +198,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   });
 });
 
-describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.753 ; arbitrage #4110)', () => {
+describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.751 ; ADE II 2 l.753 ; arbitrage #4110 ; #4091)', () => {
   const jokers = careers
     .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros(c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');
@@ -207,16 +208,19 @@ describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l
     for (const e of jokers) expect(valeursDeLEmplacement(e, { size: 'moyenne' }).filter((v) => findTrappingById(String(v))!.sizeFor === 'grande'), e.adresse).toEqual([]);
   });
 
-  it('un ogre se voit offrir les armes d’ogre du Groupe du joker, et elles seules', () => {
+  it('un ogre se voit offrir les armes d’ogre du Groupe du joker, et chaque arme qui naît à sa Taille', () => {
+    const cat = catalogueDuProcessus();
     const ogre = porteurDeLEspece(findSpeciesById('ogres')!);
     expect(ogre.size).toBe('grande');
     expect(armesDOgre.length).toBeGreaterThan(0);
     for (const e of jokers) {
       const groupe = e.ref.groupe?.id;
-      const attendues = armesDOgre.filter((t) => groupe === undefined || groupeDeLArme(t, catalogueDuProcessus()) === groupe).map((t) => t.id);
-      expect(new Set(valeursDeLEmplacement(e, ogre)), e.adresse).toEqual(new Set(attendues));
+      const offertes = valeursDeLEmplacement(e, ogre).map((v) => findTrappingById(String(v))!);
+      for (const t of offertes) expect(tailleALaNaissance(versionnable(t), ogre.size, cat), `${e.adresse} ${t.id}`).toBe('grande');
+      const dOgre = armesDOgre.filter((t) => groupe === undefined || groupeDeLArme(t, cat) === groupe).map((t) => t.id);
+      expect(offertes.map((t) => t.id), e.adresse).toEqual(expect.arrayContaining(dOgre));
     }
-    expect(jokers.some((e) => valeursDeLEmplacement(e, ogre).length > 0)).toBe(true);
+    expect(jokers.some((e) => valeursDeLEmplacement(e, ogre).some((v) => findTrappingById(String(v))!.sizeFor === undefined))).toBe(true);
   });
 });
 

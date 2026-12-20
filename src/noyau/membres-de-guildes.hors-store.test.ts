@@ -17,6 +17,7 @@ import { applyEffects } from './combatEffects';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { catalogEntryOf } from './merchantFlow';
+import { marchandEnVue } from './marchandEnVue';
 import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
@@ -201,6 +202,33 @@ describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46-48)', () =
       g().fenetreChoisir('marchand', 'ajouterAuPanier', id);
     }
     expect(g().pendingCascade).toBeNull();
+  });
+
+  /** C9 (#7079) — MUTATION : agréger le tirage local en une entrée (`merchantFlow.ts`, `rollFreshStock`). */
+  it('l’ouverture locale dit chaque article tiré par son entrée, comme le réassort au siège du monde le dit du même tirage (LDB 59 l.50)', () => {
+    const tirage = (g: Lire) => g().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'disponibilite');
+    const local = tirage(monterMarche({ coop: true }));
+    expect(local.length, 'plusieurs articles tirés').toBeGreaterThan(1);
+    expect(local).toEqual(tirage(monterMarche({ coop: true, gmSeat: 2 })));
+  });
+
+  /** C16 (#7079) — MUTATION : rétablir une ligne de quantité au journal (`merchantFlow.ts`, `stockApresRecours`). */
+  it('le recours de Guilde réussi, quantité fixe : l’article entre à l’étal que la Vue montre, sans rien dire au journal hors son jet', () => {
+    const g = monterMarche();
+    const { id, target } = echecRare(g);
+    imposerLesD100(4, 20);
+    const rang = ouvrirChoix(g, id);
+    g().jetRegler('cascade', 'choix', 'consulter', rang);
+    g().jetValider('cascade');
+    jouerDe(g);
+    g().jetValider('cascade');
+    expect(etape(g)).toMatchObject({ kind: 'marchand-contact-relance', target });
+    jouerDe(g);
+    const n = g().journal.length;
+    g().jetValider('cascade');
+    expect(g().journal.slice(n).filter((e) => e.sorte !== 'jet')).toEqual([]);
+    fermerBilan(g);
+    expect(marchandEnVue(g())!.etal.flatMap((f) => f.articles)).toContainEqual(expect.objectContaining({ id, stock: 1 }));
   });
 
   it.each([undefined, 2])('les sièges pilotent l’achat, le choix, le Ragot et le monde (siège MJ %s)', (gmSeat) => {

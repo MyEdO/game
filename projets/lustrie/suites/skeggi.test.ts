@@ -351,7 +351,7 @@ const puces = (e: Element) => [...e.querySelectorAll<HTMLElement>('[data-id]')].
  *  chaque offre du tableau dit ce qu'elle engage et se prend par « Prendre » ; prises, l'objectif et l'Ambition entrent
  *  au carnet. */
 describe('le tableau de la place et le carnet du groupe, montés par le kit', () => {
-  it('l’écran du lieu montre la chasse (poseur, échéance, montant) et la carte (Ambition), chacune prise par « Prendre » ; prises, le carnet montre l’objectif et l’Ambition', () => {
+  it('l’écran du lieu montre la chasse (poseur, échéance, montant) et la carte (Ambition), chacune prise par « Prendre » ; prises, le carnet montre l’objectif (titre au rail, récit et contrat sur la page) et l’Ambition', () => {
     const x = leGroupeALaTour();
     try {
       x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] } as never);
@@ -375,9 +375,11 @@ describe('le tableau de la place et le carnet du groupe, montés par le kit', ()
       const carnet = dansLeDom(monterLeGabarit('carnet', zones(x), DESSINS, { pressee: 'objectif/chasse-au-butin' }));
       expect(x.partie.etat().campaignNarratif?.affaires ?? [], 'aucune affaire d’enquête : le titre vient des engagements').toEqual([]);
       expect(carnet.querySelector('[data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
-      expect(carnet.textContent).toContain(formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat));
-      expect(carnet.textContent).toContain(t('carnet.etat.en-cours'));
-      expect(carnet.querySelector('[data-id="objectif/chasse-au-butin"]'), 'l’objectif au rail').not.toBeNull();
+      const pris = x.partie.etat().objectives.find((o) => o.id === 'chasse-au-butin')!;
+      expect(carnet.querySelector('#rail [data-id="objectif/chasse-au-butin"]')?.textContent, 'l’objectif au rail, à son titre').toBe(pris.titre);
+      expect(carnet.querySelector('#affaire .bloc.recit')?.textContent, 'son récit sur la page').toBe(pris.text);
+      const contrat = carnet.querySelector('#affaire .bloc.contrat')?.textContent;
+      for (const texte of [formatJourImperial((debut + 64) * MINUTES_PER_DAY, cat), t('op.frag.jours', { n: 64, s: 's' }), t('carnet.etat.en-cours')]) expect(contrat).toContain(texte);
       const ouverte = dansLeDom(monterLeGabarit('carnet', zones(x), DESSINS, { pressee: `ambition/${ambition.id}` }));
       expect(puces(ouverte).filter((id) => id?.startsWith('etape/'))).toEqual(ambition.etapes.map((e) => `etape/${e.id}`));
     } finally {

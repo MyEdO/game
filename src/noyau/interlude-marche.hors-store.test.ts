@@ -5,13 +5,14 @@
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { composerLeJeu } from '../hote/catalogue';
+import type { Applique } from '../engine/faits';
 import { zonesDeLEcran } from '../hote/ecran';
 import { envoyerLIntention, intentionDuGeste, lireGeste } from '../hote/geste';
 import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
-import { effetActif } from '../engine/conditions';
+import { effetActif, finDEffet } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -22,7 +23,7 @@ import { draineCascade, poseSansEffet } from './cascade.testkit';
 import type { ArgumentsDuChoix } from './choixDesFenetres';
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { interludeEnVue } from './interludeEnVue';
-import { contexteDAchat, devisDeTroc, devisDuPanier, lignesDAchat, prixDeLigne, type DemandeDeTroc } from './merchantFlow';
+import { contexteDAchat, devisDeTroc, devisDuPanier, lignesDAchat, prixDeLigne, sansRabaisDIntermede, type DemandeDeTroc } from './merchantFlow';
 import { marchandEnVue } from './marchandEnVue';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
@@ -147,6 +148,17 @@ describe('rabais personnel du marché d’intermède', () => {
       }
       expect(partie.etat().interlude?.phase).toBe('activities');
       expect(droit(partie)).toBeUndefined();
+    } finally {
+      partie.fermer();
+    }
+  });
+  it('le retrait du droit dit sa fin au recueil (CRB 044 l.23 ; #6994)', () => {
+    const { partie } = preparerLaPartie();
+    try {
+      tirerLeRabais(partie);
+      const recueil: Applique = [];
+      sansRabaisDIntermede(partie.etat(), [TITULAIRE], recueil, partie.etat().catalogue);
+      expect(recueil).toEqual([finDEffet(titulaire(partie), droit(partie)!)]);
     } finally {
       partie.fermer();
     }

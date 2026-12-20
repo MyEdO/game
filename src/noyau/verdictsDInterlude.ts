@@ -10,6 +10,7 @@ import type { IdDEtablissement } from '../lib/idDeLieu';
 import { refusDeBatir, refusDeDevelopper } from './developpement';
 import { fretDuLieu } from './etatsDesLieux';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
+import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -76,7 +77,8 @@ import { buildWeapon } from '../engine/items';
 import { classesDeCarriere } from '../engine/groups';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
 import { focusSkillFor, focusValueOf } from '../engine/magic';
-import { RULE_REF } from '../engine/ruleRefs';
+import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
 import { learnableSpells } from '../engine/grimoire';
@@ -339,12 +341,22 @@ export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new
   ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace || table.auChoix).map((table) => table.id),
 ])];
 
-/** Le libellé de la rangée qui a posé le modificateur `m`, cherchée dans les tables d'intermède. */
-export const libelleDuModificateur = (m: ModificateurDIntermede): string => {
-  const cat = catalogueDuProcessus();
-  return (m.source && tablesDIntermedeDe(cat)
-    .map((id) => entreeDe('effectTables', id, cat)?.entries.find((r) => r.id === m.source)?.label)
-    .find(Boolean)) || t('if.eventGeneric');
+/** La rangée d'intermède qui a posé le modificateur `m`, désignée ; `undefined` hors de toute table d'intermède. LDB 22 l.5 */
+export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): CodexTarget | undefined =>
+  m.source !== undefined && tablesDIntermedeDe(cat).some((id) => entreeDe('effectTables', id, cat)?.entries.some((r) => r.id === m.source))
+    ? { category: 'effectTableRows', id: m.source } : undefined;
+
+/** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */
+export const libelleDeLEvenement = (rangee?: CodexTarget): PlayerText =>
+  rangee ? refLabel(rangee.category, { id: rangee.id }, undefined, catalogueDuProcessus()) : t('if.eventGeneric');
+
+/** Le libellé de la rangée qui a posé le modificateur `m`. LDB 22 l.5 */
+export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => libelleDeLEvenement(rangeeDuModificateur(m));
+
+/** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
+export const entreeDuModificateur = (m: ModificateurDIntermede & { pct: number }, sur: 'revenus' | 'depots', cat: Catalogue): EntreeDuJournal => {
+  const rangee = rangeeDuModificateur(m, cat);
+  return entreeDeDonnee(RULE_REF['evenements-d-intermede'], { nature: 'modDeLaPeriode', sur, pct: m.pct, ...(rangee ? { rangee } : {}) });
 };
 
 /** Les modificateurs de la période qui valent pour le héros : à l'entre-deux `s.interlude` où il est, les siens et ceux
@@ -488,7 +500,7 @@ export function refusDArtisanat(s: EtatDInterlude, heroId: string, def: Pick<Act
   if (trappingId == null) return null;
   const tr = findTrappingEnVente(trappingId, catalogueDu(s));
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
-  const spec = craftSpecOf(tr);
+  const spec = craftSpecOf(tr, facteurDePrixALaNaissance(tr, h.size, catalogueDu(s)));
   if (!spec) return t('trade.craftRefused', { reason: outOfTradeReason(tr.label) });
   return refusDeBourse(h, fromBrass(spec.materialsBrass), 'if.craftMaterialsKo');
 }
@@ -517,10 +529,11 @@ export function inventionPlanifiee(h: Combatant, cat: Catalogue = catalogueDuPro
 }
 
 /** Le prix de la Commande de la Trapping `t` par `h`, en sous de cuivre : celui de la Construction de son invention
- *  planifiée, sinon son prix listé. LDB 23 l.182 ; CRB 048 l.170 */
-export function prixDeLaCommande(h: Combatant, t: Pick<TrappingData, 'id' | 'price'>, cat: Catalogue = catalogueDuProcessus()): number {
+ *  planifiée, sinon son prix listé à la version de Taille où l'objet naît chez `h` (`facteurDePrixALaNaissance`).
+ *  LDB 23 l.182 ; CRB 048 l.170 ; ADE II 02 l.751 */
+export function prixDeLaCommande(h: Combatant, t: Pick<TrappingData, 'id' | 'price' | 'categorie' | 'subType' | 'sizeFor'>, cat: Catalogue = catalogueDuProcessus()): number {
   const inv = inventionPlanifiee(h, cat);
-  return inv?.resultat === t.id ? inv.commande : toBrass(priceToMoney(t.price));
+  return inv?.resultat === t.id ? inv.commande : toBrass(priceToMoney(t.price)) * facteurDePrixALaNaissance(t, h.size, cat);
 }
 
 /** Refus du Plan de l'invention `resultat` de `def` : celui de l'Activité, un Artisanat déjà en cours, puis une recette
@@ -1500,7 +1513,7 @@ export function preJetDActivite(
 ): PreJetDActivite | undefined {
   const h = herosDe(s, heroId);
   const voies = h ? voiesDuTest(s, h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
-  const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: m.source === undefined ? undefined : { category: 'effectTableRows', id: m.source } }));
+  const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: rangeeDuModificateur(m, catalogueDu(s)) }));
   const derivees = voies && parLaPeriode.length ? { ...voies, mods: [...(voies.mods ?? []), ...parLaPeriode] } : voies;
   const cat = catalogueDu(s);
   const spec = h && derivees ? travelActivitySpec(h, def, derivees, cat) : null;

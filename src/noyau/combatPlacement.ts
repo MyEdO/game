@@ -17,7 +17,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
 import { crossZones, zoneCovers, zoneSansEffetSur } from './monde/zones';
 import { battleRng } from './battleRng';
-import { ev } from './combatLog';
+import { ev, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
 import { occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
@@ -200,13 +200,17 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
   const { forgerUnId, campaignNarratif, catalogue } = get();
   const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue);
-  for (const l of lines) battle.log.push(ev('etat', l, mover.id));
+  battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   if (mover.dead || isOutOfAction(mover, catalogue)) return;
   for (const z of battle.zones) {
     if (!z.crossTest || !path.some((p) => zoneCovers(z, p))) continue;
     const sansEffet = zoneSansEffetSur(z, mover, catalogue);
-    if (sansEffet) { get().battle?.log.push(ev('information', entreeDeSansObjet(nomDe(mover), sansEffet), mover.id)); continue; }
+    if (sansEffet) {
+      const b = get().battle;
+      if (b) b.log = prolonger(get(), b.log, [ev('information', entreeDeSansObjet(nomDe(mover), sansEffet), mover.id)]);
+      continue;
+    }
     bus.emit(EVT.SCENE_DIRTY);
     const caster = resolveCaster(z.casterId) ?? mover;
     const flow: CoreFlow<EffectOp> = {

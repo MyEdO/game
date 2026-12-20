@@ -1,7 +1,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { isPersistentCondition, carryOverState, entreeEnRencontre, sortieDeRencontre } from './persistence';
-import { releaseConditionLocks } from './conditions';
+import { finDEffet, releaseConditionLocks } from './conditions';
+import type { Applique } from './faits';
 import type { Condition } from './flowCore';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -73,6 +74,14 @@ describe('persistence — carryOverState', () => {
     poser([{ op: 'ap', amount: 2 }], 3);
     expect(c.activeEffects!.map((e) => e.duration.scale), 'prémisse : quatre effets posés').toEqual(['rounds', 'tours', 'tours', 'rounds']);
     expect(carryOverState(c, [], cat).activeEffects?.map((e) => [e.apAll, e.duration])).toEqual([[2, { scale: 'rounds', left: 3 }]]);
+  });
+  it('dit la fin des effets que la fin de la rencontre retire (CRB 021 l.63 ; #6994)', () => {
+    const c = baseCombatant({ activeEffects: [] });
+    applyOps(c, [{ op: 'ap', amount: 1, jusquALaFinDuProchainTour: true }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, label: 'Garde' });
+    applyOps(c, [{ op: 'ap', amount: 2 }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, rng: desDuTest, label: 'Armure de sort', defaultDurationRounds: 3 });
+    const a: Applique = [];
+    carryOverState(c, a, cat);
+    expect(a).toEqual([finDEffet(c, { label: 'Garde' })]);
   });
   it('reporte la mort ; l’éjection de la RENCONTRE n’en fait pas partie (LDB 17 l.31/l.35)', () => {
     expect(carryOverState(baseCombatant({ dead: true }), [], cat).dead).toBe(true);

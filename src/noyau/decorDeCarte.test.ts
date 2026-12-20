@@ -102,6 +102,16 @@ describe('le décor sur le plan (`decorDuPlan`)', () => {
     }
   });
 
+  it('sème une jungle : le fond de son motif sous des poses aux variantes dessinées de `vegetation/jungle`, d’un autre dessin que le feuillu', () => {
+    const decor = decorDuPlan({ places: [], decor: { poses: [], zones: [{ ...FORET, id: 'jungle', motif: 'vegetation/jungle' }], traces: [] } }, CAT);
+    expect(decor.fragments).toEqual([SOL, expect.stringContaining(` ${SEMIS_DES_MOTIFS['vegetation/jungle'].fond}/>`)]);
+    expect(decor.poses.length).toBeGreaterThan(10);
+    for (const p of decor.poses) expect(p.symbole in DESSINS_DES_MOTIFS && p.symbole.startsWith('vegetation/jungle/'), p.symbole).toBe(true);
+    const dessins = (motif: string) => Object.entries(DESSINS_DES_MOTIFS).filter(([cle]) => cle.startsWith(`${motif}/`)).map(([, svg]) => svg);
+    expect(dessins('vegetation/jungle')).toHaveLength(4);
+    expect(new Set([...dessins('vegetation/jungle'), ...dessins('vegetation/feuillu')]).size).toBe(8);
+  });
+
   it('range ses poses du haut vers le bas du plan, posées et semées ensemble', () => {
     const { poses } = decorDuPlan({ places: [], decor: { poses: [{ id: 'p', motif: 'relief/colline', pos: { x: 30, y: 40 } }], zones: [FORET], traces: [] } }, CAT);
     expect(poses.map((p) => p.y)).toEqual(poses.map((p) => p.y).sort((a, b) => a - b));
