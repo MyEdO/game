@@ -3375,13 +3375,7 @@ const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => 
   const cat = get().catalogue;
   const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng(), cat);
   const sans = contractionSansObjet(hero, draw.disease, cat);
-  const rollTxt = draw.modified !== draw.roll ? `${draw.roll} (+${draw.modified - draw.roll} → ${draw.modified})` : String(draw.roll);
-  return {
-    applique: [
-      ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: refLabel('maladies', { id: draw.disease }, undefined, cat) })),
-      ...(sans ? [entreeDeSansObjet(nomDe(hero), sans)] : applyContraction(hero, draw.disease, false, battleRng(), undefined, cat)),
-    ],
-  };
+  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : applyContraction(hero, draw.disease, false, battleRng(), undefined, cat) };
 };
 
 /**

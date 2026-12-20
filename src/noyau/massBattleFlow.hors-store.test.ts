@@ -724,6 +724,15 @@ describe('Scènes cinématiques — les PJ postés y participent (l.116-118)', (
 });
 
 describe('Scène MENACE (Intrus l.219)', () => {
+  /** C12 (#7079) — MUTATION : rétablir l'annonce des menaces au journal (`massBattleFlow.ts`, `engagerLaBataille`). */
+  it('l’engagement sous une Menace n’écrit rien au journal : la Vue de bataille porte sa pénalité', () => {
+    start({ situations: [['intrus', 'ligne-de-mire']], sceneEncounters: { intrus: { id: 'enc-x' } } });
+    const ecrites = capterLesEntrees(banc);
+    auRound();
+    expect(ecrites).toEqual([]);
+    expect(batailleEnVue(banc.getState())!.menace).toBe(-20);
+  });
+
   it('applique −20 aux Tests des autres Scènes, que le jet garde, et est levée par le combat', () => {
     start({ situations: [['intrus', 'ligne-de-mire']], sceneEncounters: { intrus: { id: 'enc-x' } } });
     auRound();

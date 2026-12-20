@@ -12,7 +12,12 @@ import { creditBourse } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
 import { entreeDeJalon, ligneDeTexte, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
-import { formatMoney, fromBrass } from '../engine/money';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { bourseOf } from '../engine/bourse';
+import { formatMoney, fromBrass, toBrass } from '../engine/money';
+import { redigerLEntree } from '../hote/journal';
+import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { fixtureText } from '../i18n/fixtureText';
 
 /** L'entrée du compte `compte`. */
@@ -168,13 +173,14 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
 
   it('C23 — un siège insolvable à l’ouverture de la manche : plus de miseur, la partie s’arrête', () => {
     tableDeDeux([3000, 0], 10);
-    expect({ jalons: jalonsDe(get().journal), sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
-      jalons: [entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' })],
+    const cloture = {
+      flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
+      adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'egalite', dr: { joueur: 0, adversaire: 0 }, rounds: 1 }, partie: { forme: 'pot', mise: 10 },
+    } as const;
+    expect({ journal: get().journal.filter((e) => e.sorte !== 'ligne'), sequence: get().sequence, resultat: get().tavernGames?.result }).toEqual({
+      journal: [entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }), entreeDeJalon(cloture)],
       sequence: null,
-      resultat: {
-        winner: 'egalite', dr: { joueur: 0, adversaire: 0 }, rounds: 1, gameLabel: 'Pot (fixture)', challengerName: 'Siège zéro',
-        opponentName: 'Siège un', stakeBrass: 10, netBrass: 0, detail: t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)), s: '' }),
-      },
+      resultat: cloture,
     });
   });
 
@@ -192,6 +198,53 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     get().jetImposerLeResultat('cascadeTirage', 4, cur().id);
     get().jetValider('cascade');
     expect(jalonsDe(get().journal)).toEqual([entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'potVide' })]);
+  });
+
+  /** `s0` rafle la manche 1 (il atteint le nombre cible qu'il annonce), puis renonce à l'ouverture de la manche 2 : la partie se
+   *  clôt sur les soldes, et rend ce que le journal reçoit depuis le renoncement, ses lignes ôtées. */
+  function raflepuisRenonce(avantDeRenoncer: () => void = () => {}): EntreeDuJournal[] {
+    tableDeDeux([3000, 3000], 10);
+    get().jetRegler('cascade', 'choix', '7', cur().id);
+    get().jetValider('cascade');
+    get().jetImposerLeResultat('cascadeTirage', 7, cur().id);
+    get().jetValider('cascade');
+    avantDeRenoncer();
+    const n = get().journal.length;
+    get().jetRegler('cascade', 'abandon', true);
+    expect(get().sequence, 'la partie est close').toBeNull();
+    return get().journal.slice(n).filter((e) => e.sorte !== 'ligne');
+  }
+  const cloturePot = entreeDeJalon({
+    flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: POT }, joueur: { id: 's0', nom: 'Siège zéro' },
+    adversaire: { id: 's1', nom: 'Siège un' }, resultat: { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 1 }, abandon: true, partie: { forme: 'pot', mise: 10 },
+  });
+  const argent = (id: string, valeur: number) => entreeDeFait(get().party.find((h) => h.id === id)!, faitDArgent(get().party.find((h) => h.id === id)!, valeur), { libelle: dataLabel('Pot (fixture)') });
+
+  /** C14b, C14c (#7079) — MUTATIONS : omettre le fait de crédit ou de débit, ou écrire les faits avant le jalon (`tavernFlow.ts`, `finalizeTavernGame`). */
+  it('C14b, C14c — la clôture d’un pot dit le jalon, puis le crédit du gagnant et le débit du perdant', () => {
+    expect(raflepuisRenonce()).toEqual([cloturePot, argent('s0', 10), argent('s1', -10)]);
+  });
+
+  /** C14d (#7079) — MUTATION : écrire le fait de débit sans tester `payWithAllocation` (`tavernFlow.ts`, `finalizeTavernGame`). */
+  it('C14d — un perdant insolvable à la clôture : aucun fait de débit, sa bourse inchangée', () => {
+    const vide = () => banc.setState({ party: get().party.map((h) => (h.id === 's1' ? { ...h, items: (h.items ?? []).map((it) => (it.money ? { ...it, money: { gold: 0, silver: 0, brass: 0 } } : it)) } : h)) });
+    expect(raflepuisRenonce(vide)).toEqual([cloturePot, argent('s0', 10)]);
+    expect(toBrass(bourseOf(get().party.find((h) => h.id === 's1')!)), 'la bourse vide reste vide').toBe(0);
+  });
+
+  /** C14e (#7079) — MUTATION : relire la forme de la partie par `findTavernGameById` à la rédaction (`hote/journal.ts`). */
+  it('C14e — la clôture d’un pot se rédige à l’identique une fois le jeu rapide posé', () => {
+    const [jalon] = raflepuisRenonce();
+    const avant = redigerLEntree(jalon);
+    banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), 'reglesOptionnelles.json': livreDe(catalogue)['reglesOptionnelles.json']!.map((r) => (r.id === 'jeux-de-taverne-rapides' ? { ...r, default: true } : r)) }));
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => get().catalogue);
+    try {
+      expect(redigerLEntree(jalon)).toEqual(avant);
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+    expect(avant).toEqual(`Pot (fixture) — Siège zéro contre Siège un, perdu : Siège zéro abandonne. ${t('tavern.potFinal', { manches: 1, mise: formatMoney(fromBrass(10)), s: '' })}`);
   });
 
   it('C24 — fin de manche avec un gagnant : rien n’est dit du pot', () => {

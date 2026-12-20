@@ -29,7 +29,6 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Jeu } from './etat';
 import type { Combatant } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setRule('test-bandes-auto', 'off'); });
@@ -57,7 +56,6 @@ interface Lieu {
   achat: { offre: string; porteur: string; enc: number };
   prixPlein: (s: Jeu) => number;
   charge: (s: Jeu) => number;
-  sansMarchander: string;
   acheteurRare: () => void;
 }
 
@@ -71,7 +69,6 @@ const LIEUX: Lieu[] = [
     achat: { offre: 'bois-mer', porteur: NAVIRE_DE_TEST, enc: 20 },
     prixPlein: (s) => toBrass(toMoney({ gold: devisDAchatEnPort(s, NAVIRE_DE_TEST, 'bois-mer', 20).estimationGold })),
     charge: (s) => (s.vessel?.cargo ?? []).filter((l) => l.uid !== 'lot-1').reduce((n, l) => n + l.enc, 0),
-    sansMarchander: t('cargo.sansMarchanderPrixDOffre'),
     acheteurRare: () => set({ port: { ...get().port!, port: { ...structuredClone(PORT_DE_TEST), taille: 5 } } }),
   },
   {
@@ -83,7 +80,6 @@ const LIEUX: Lieu[] = [
     achat: { offre: 'vin-eau-de-vie', porteur: CONVOI_DE_TEST, enc: 10 },
     prixPlein: (s) => toBrass(fromBrass(devisDAchatDeCargaison(s, CONVOI_DE_TEST, 'vin-eau-de-vie', 10).estimationGold * PA_PER_CO)),
     charge: (s) => (carrierById(s, CONVOI_DE_TEST)?.cargo ?? []).filter((l) => l.uid !== 'lot-2').reduce((n, l) => n + l.enc, 0),
-    sansMarchander: t('cargo.sansMarchanderMiseAPrix'),
     acheteurRare: () => set({ landMarket: { ...get().landMarket!, market: { ...get().landMarket!.market, taille: 4 } } }),
   },
 ];
@@ -116,7 +112,7 @@ for (const lieu of LIEUX) {
       expect(offre.actorId).toBe(marchandeur().id);
     });
 
-    it('« Conclure » encaisse au prix proposé, sans fait de prix ; la ligne dit qu’on n’a pas marchandé', () => {
+    it('« Conclure » encaisse au prix proposé, sans fait de prix', () => {
       jusquALOffre();
       const avant = bourse();
       get().jetRegler('cascade', 'choix', 'conclure', etapeCourante(get).id);
@@ -124,7 +120,6 @@ for (const lieu of LIEUX) {
       get().jetValider('cascade');
       expect(bourse() - avant).toBe(lieu.recette(get(), 0));
       expect(lieu.encTenu(get())).toBe(0);
-      expect(get().journal.some((e) => texteDe(e).includes(lieu.sansMarchander))).toBe(true);
       expect(auBilan()).toBe(true);
     });
 

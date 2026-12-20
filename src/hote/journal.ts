@@ -89,7 +89,14 @@ import {
   allureLabel,
   libelleDeDistance,
   type JalonDeFlux,
+  seaWeatherLabel,
+  riverForceLabel,
+  type SeaWeather,
+  type WindDirection,
 } from '../noyau/index';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { signalDuPortSchema } from '../data/schemas/defs/naval-ports';
+import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { avecSigne } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
 
@@ -316,10 +323,15 @@ export function texteDuJalon(j: JalonDeFlux): string {
       return 'enMer' in j ? t(`journal.jalon.poursuite.mer.${j.issue}`) : t(`journal.jalon.poursuite.${j.issue}.${j.role}`);
     case 'sequence': return t('journal.jalon.sequence.borne', { tours: j.tours });
     case 'jeuDeTaverne':
-      if (j.moment === 'potVide') return t('journal.jalon.jeuDeTaverne.potVide');
-      switch (j.cause) {
-        case 'sousLaTable': return t('journal.jalon.jeuDeTaverne.arret.sousLaTable', { nom: j.joueur.nom });
-        case 'plusDeMiseur': return t('tavern.potPlusDeJoueurs');
+      switch (j.moment) {
+        case 'potVide': return t('journal.jalon.jeuDeTaverne.potVide');
+        case 'cloture': return texteDeLaClotureDeTaverne(j);
+        case 'arret':
+          switch (j.cause) {
+            case 'sousLaTable': return t('journal.jalon.jeuDeTaverne.arret.sousLaTable', { nom: j.joueur.nom });
+            case 'plusDeMiseur': return t('tavern.potPlusDeJoueurs');
+            default: { const jamais: never = j; return jamais; }
+          }
         default: { const jamais: never = j; return jamais; }
       }
     case 'tourbillon': return t('journal.jalon.tourbillon.ouverture', { tourbillon: j.tourbillon.nom, cible: j.cible });
@@ -337,6 +349,36 @@ export function texteDuJalon(j: JalonDeFlux): string {
     }
     default: { const jamais: never = j; return jamais; }
   }
+}
+
+/** La phrase de la partie de taverne close `j` : le jeu, ses camps, l'issue, et le score dans la forme jouée (`partie`)
+ *  ou l'abandon du joueur. NADJ 16 l.11 */
+function texteDeLaClotureDeTaverne(j: Extract<JalonDeFlux, { flux: 'jeuDeTaverne'; moment: 'cloture' }>): string {
+  const { joueur: mien, adversaire: sien } = j.resultat.dr;
+  const { rounds } = j.resultat;
+  const who = j.joueur.nom;
+  const p = j.partie;
+  let score: string;
+  switch (p.forme) {
+    case 'pot': score = t('tavern.potFinal', { manches: rounds, mise: formatMoney(fromBrass(p.mise)), s: pluriel(rounds) }); break;
+    case 'torchon': score = t('tavern.torchonFinal', { mien, sien, lancers: rounds, sm: pluriel(mien), sl: pluriel(rounds) }); break;
+    case 'equipe': score = t('tavern.equipeFinal', { mien, sien, tours: rounds, sm: pluriel(mien), st: pluriel(rounds) }); break;
+    case 'camps': case 'volee': {
+      const unite = uniteDeScore(garanti(entreeDe('tavernGames', j.jeu.id, catalogueDu({})), j.jeu.id, 'jeu de taverne'), mien);
+      score = p.forme === 'camps'
+        ? t('tavern.sideFinal', { mien, sien, tours: rounds, unite, st: pluriel(rounds) })
+        : t('tavern.volleyFinal', { mien, sien, manches: rounds, unite, sm: pluriel(rounds) });
+      break;
+    }
+    case 'etendu': score = t('tavern.extendedDetail', { mien, sien, rounds, s: pluriel(rounds) }); break;
+    case 'oppose': score = p.departage
+      ? t('tavern.departageDetail', { mien, sien, departage: t('sequence.departageUnites', p.departage) })
+      : t('tavern.opposedDetail', { mien, sien }); break;
+    default: { const jamais: never = p; return jamais; }
+  }
+  const texte = !j.abandon ? score : rounds > 0 ? t('tavern.abandonDetail', { who, detail: score }) : t('tavern.abandonSeul', { who });
+  const issue = t(j.resultat.winner === 'joueur' ? 'tavern.issueWon' : j.resultat.winner === 'adversaire' ? 'tavern.issueLost' : 'tavern.issueTie');
+  return t('tavern.finDePartie', { jeu: refLabel(j.jeu.category, { id: j.jeu.id }), who, adversaire: j.adversaire.nom, issue, texte });
 }
 
 /** La phrase de l'effet de bataille `e`. */
@@ -406,7 +448,7 @@ export function texteDuCompte(c: CompteDeFlux): string {
           const { joueur, adversaire } = c.prises;
           return t('journal.compte.jeuDeTaverne.prises', {
             mien: joueur.cote.nom, prisesMien: joueur.prises, sien: adversaire.cote.nom, prisesSien: adversaire.prises,
-            unite: uniteDeScore(entreeDe('tavernGames', c.jeu.id, catalogueDu({})) ?? {}, joueur.prises),
+            unite: uniteDeScore(garanti(entreeDe('tavernGames', c.jeu.id, catalogueDu({})), c.jeu.id, 'jeu de taverne'), joueur.prises),
           });
         }
         case 'gorgee': return t('journal.compte.jeuDeTaverne.gorgee', { who: c.joueur.nom });
@@ -840,49 +882,70 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
 
 function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
   const { cible, detail } = e;
-  if (detail?.nature === 'evenementRegional') return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
-  if (detail?.nature === 'rangeeCommune') return t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle });
-  if (detail?.nature === 'recolteSansRegion') return t('if.marcheRegionInconnue');
-  if (detail?.nature === 'prixDesAlimentsSansRegion') return t('if.prixDesAlimentsRegionInconnue');
-  const libelle = refLabel(cible.category, { id: cible.id });
-  if (detail?.nature === 'prose') return codexLookupById(cible.category, cible.id)?.desc ?? libelle;
-  if (detail?.nature === 'especeTiree') return t('crea.journal.especeTiree', { jet: detail.jet, espece: libelle });
-  if (detail?.nature === 'carriereTiree') return t('crea.journal.carriereTiree', { jet: detail.jet, carriere: libelle });
-  if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });
-  if (detail?.nature === 'prophetieDeDestinee') return t('instructionDestinee.prophetie', { prediction: detail.prediction });
-  if (detail?.nature === 'causeDeDestinee') {
-    const source = detail.source && refLabel(detail.source.category, { id: detail.source.id });
-    const { genre, auteur } = detail;
-    const cause = genre === 'coup' && auteur ? t('instructionDestinee.coupAuteur', { auteur })
-      : genre === 'maladie' ? t('instructionDestinee.maladie', { nom: source ?? '' })
-        : genre === 'effet' && source ? t('instructionDestinee.effetSource', { nom: source }) : t(`instructionDestinee.${genre}`);
-    return t('instructionDestinee.cause', { cause });
+  const libelle = (): string => refLabel(cible.category, { id: cible.id });
+  switch (detail?.nature) {
+    case undefined: return libelle();
+    case 'evenementRegional': return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
+    case 'rangeeCommune': return t('eff.tirageCommun.ligne', { roll: detail.jet, label: detail.libelle });
+    case 'recolteSansRegion': return t('if.marcheRegionInconnue');
+    case 'prixDesAlimentsSansRegion': return t('if.prixDesAlimentsRegionInconnue');
+    case 'prose': return codexLookupById(cible.category, cible.id)?.desc ?? libelle();
+    case 'especeTiree': return t('crea.journal.especeTiree', { jet: detail.jet, espece: libelle() });
+    case 'carriereTiree': return t('crea.journal.carriereTiree', { jet: detail.jet, carriere: libelle() });
+    case 'destinee': return t('if.destineePredite', { name: detail.nom, label: libelle() });
+    case 'prophetieDeDestinee': return t('instructionDestinee.prophetie', { prediction: detail.prediction });
+    case 'causeDeDestinee': {
+      const source = detail.source && refLabel(detail.source.category, { id: detail.source.id });
+      const { genre, auteur } = detail;
+      const cause = genre === 'coup' && auteur ? t('instructionDestinee.coupAuteur', { auteur })
+        : genre === 'maladie' ? t('instructionDestinee.maladie', { nom: source ?? '' })
+          : genre === 'effet' && source ? t('instructionDestinee.effetSource', { nom: source }) : t(`instructionDestinee.${genre}`);
+      return t('instructionDestinee.cause', { cause });
+    }
+    case 'disciplineApprise': return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle() });
+    case 'beteEnFuite': return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
+    case 'sequelleDeMonte': return t('mt.incident', { mount: detail.animal, label: libelle() });
+    case 'fretApporte': return t('op.fretApporte', { enc: detail.enc, cargo: libelle() });
+    case 'etablissementBati': return t('eff.batir.bati', { sorte: libelle(), lieu: detail.lieu });
+    case 'etablissementDetruit': return t('eff.destructions.detruit', { sorte: libelle(), lieu: detail.lieu });
+    case 'ravitaillementEnPlus': return t('eff.ravitaillementEnPlus', { sorte: libelle(), lieu: detail.lieu });
+    case 'coqueSinistree': return t('eff.sinistreDesCoques.detruite', { nom: detail.nom });
+    case 'detteRemboursee': return t(detail.reste > 0 ? 'entreprise.remboursee' : 'entreprise.detteSoldee', { name: detail.nom, entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
+    case 'interetPaye': return t('entreprise.interetPaye', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier });
+    case 'interetMajore': return t('entreprise.interetMajore', { entreprise: libelle(), facteur: detail.facteur, creancier: detail.creancier });
+    case 'entrepriseSaisie': return t('entreprise.saisie', { entreprise: libelle(), creancier: detail.creancier });
+    case 'interetMultiplie': return t('entreprise.interetMultiplie', { entreprise: libelle(), facteur: detail.facteur, creancier: detail.creancier });
+    case 'niveauPerdu': return t(detail.suspendu ? 'entreprise.niveauSuspendu' : 'entreprise.niveauPerdu', { entreprise: libelle() });
+    case 'detteReduite': return t(detail.reste > 0 ? 'entreprise.detteReduite' : 'entreprise.detteEffacee', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
+    case 'entrepriseRachetee': return t('entreprise.rachetee', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)) });
+    case 'creancierChange': return t('entreprise.creancierChange', { entreprise: libelle(), ancien: detail.ancien, creancier: detail.creancier });
+    case 'statutDeSource': return t(detail.source === undefined ? 'entreprise.statutDesSources' : 'entreprise.statutDeSource', { entreprise: libelle(), source: detail.source ?? '', standing: avecSigne(detail.standing) });
+    case 'sourceInventee': return t('entreprise.sourceInventee', { entreprise: libelle(), source: detail.source });
+    case 'modDeGain': return t('entreprise.modDeGainPose', { entreprise: libelle(), mod: avecSigne(detail.mod) });
+    case 'interetManque': return t('entreprise.interetManque', { entreprise: libelle(), montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier, impayes: detail.impayes });
+    case 'diviniteTiree': return detail.devots.length
+      ? t('op.tirageDeDivinite', { dieu: libelle(), devots: detail.devots.join(', ') })
+      : t('op.tirageDeDivinite.sansDevot', { dieu: libelle() });
+    case 'meteoEnMer': return texteDeLaMeteoEnMer(detail);
+    case 'ventDuFleuve': return texteDuVentDuFleuve(detail);
+    case 'reperes': return detail.phare
+      ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
+      : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
+    case 'changementDeCap': return t('sv.courseChange', { side: t(detail.cote === 'tribord' ? 'sv.sideTribord' : 'sv.sideBabord'), desc: detail.rangee });
+    default: { const jamais: never = detail; return jamais; }
   }
-  if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
-  if (detail?.nature === 'beteEnFuite') return t('if.montureEnFuite', { animal: detail.animal, proprietaire: detail.proprietaire });
-  if (detail?.nature === 'sequelleDeMonte') return t('mt.incident', { mount: detail.animal, label: libelle });
-  if (detail?.nature === 'fretApporte') return t('op.fretApporte', { enc: detail.enc, cargo: libelle });
-  if (detail?.nature === 'etablissementBati') return t('eff.batir.bati', { sorte: libelle, lieu: detail.lieu });
-  if (detail?.nature === 'etablissementDetruit') return t('eff.destructions.detruit', { sorte: libelle, lieu: detail.lieu });
-  if (detail?.nature === 'ravitaillementEnPlus') return t('eff.ravitaillementEnPlus', { sorte: libelle, lieu: detail.lieu });
-  if (detail?.nature === 'coqueSinistree') return t('eff.sinistreDesCoques.detruite', { nom: detail.nom });
-  if (detail?.nature === 'detteRemboursee') return t(detail.reste > 0 ? 'entreprise.remboursee' : 'entreprise.detteSoldee', { name: detail.nom, entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
-  if (detail?.nature === 'interetPaye') return t('entreprise.interetPaye', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier });
-  if (detail?.nature === 'interetMajore') return t('entreprise.interetMajore', { entreprise: libelle, facteur: detail.facteur, creancier: detail.creancier });
-  if (detail?.nature === 'entrepriseSaisie') return t('entreprise.saisie', { entreprise: libelle, creancier: detail.creancier });
-  if (detail?.nature === 'interetMultiplie') return t('entreprise.interetMultiplie', { entreprise: libelle, facteur: detail.facteur, creancier: detail.creancier });
-  if (detail?.nature === 'niveauPerdu') return t(detail.suspendu ? 'entreprise.niveauSuspendu' : 'entreprise.niveauPerdu', { entreprise: libelle });
-  if (detail?.nature === 'detteReduite') return t(detail.reste > 0 ? 'entreprise.detteReduite' : 'entreprise.detteEffacee', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), reste: formatMoney(fromBrass(detail.reste)) });
-  if (detail?.nature === 'entrepriseRachetee') return t('entreprise.rachetee', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)) });
-  if (detail?.nature === 'creancierChange') return t('entreprise.creancierChange', { entreprise: libelle, ancien: detail.ancien, creancier: detail.creancier });
-  if (detail?.nature === 'statutDeSource') return t(detail.source === undefined ? 'entreprise.statutDesSources' : 'entreprise.statutDeSource', { entreprise: libelle, source: detail.source ?? '', standing: avecSigne(detail.standing) });
-  if (detail?.nature === 'sourceInventee') return t('entreprise.sourceInventee', { entreprise: libelle, source: detail.source });
-  if (detail?.nature === 'modDeGain') return t('entreprise.modDeGainPose', { entreprise: libelle, mod: avecSigne(detail.mod) });
-  if (detail?.nature === 'interetManque') return t('entreprise.interetManque', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier, impayes: detail.impayes });
-  if (detail?.nature === 'diviniteTiree') return detail.devots.length
-    ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
-    : t('op.tirageDeDivinite.sansDevot', { dieu: libelle });
-  return libelle;
+}
+
+/** La phrase de la météo du jour en mer `meteo`, le vent venant de `ventDe` au cap `cap` : le journal et l'écran du voyage. */
+export function texteDeLaMeteoEnMer({ meteo, ventDe, cap }: { meteo: SeaWeather; ventDe: WindDirection; cap: WindDirection }): string {
+  return t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, catalogueDu({})), from: ventDe, heading: cap });
+}
+
+/** La phrase du vent du jour sur le fleuve, de force `force` (id de `windForces`) et de direction `direction` : le journal
+ *  et l'écran du voyage. */
+export function texteDuVentDuFleuve({ force, direction }: { force: string; direction: RiverWindDirId }): string {
+  const dir = t(direction === 'arriere' ? 'fleuve.ventArriere' : direction === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire');
+  return t('fleuve.ventDuJour', { force: riverForceLabel(force, catalogueDu({})), dir });
 }
 
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,

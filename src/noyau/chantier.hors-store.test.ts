@@ -21,6 +21,7 @@ import {
   ameliorationsAuChantier,
   devisDeChantier,
   devisDAmelioration,
+  voyageShip,
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
 import { refusAQuai, rolesRecrutables } from './portFlow';
@@ -30,6 +31,7 @@ import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
 import { findCargoById, type CargoLot } from '../engine/cargo';
 import { garanti } from '../lib/garanti';
+import { nomDe } from '../engine/nom';
 import {
   capterLesEntrees,
   catalogueDuBanc,
@@ -583,9 +585,11 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     expect(texteDeLEnjeu(cle, get().catalogue)?.texte).toBeTruthy();
     imposerLesD100(1, 30);
     expect(draineCascade(get, 10)).toEqual(['mer-reparation-du-groupe', 'mer-reparation-du-groupe-duree']);
-    expect(journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat')).toEqual([
-      expect.objectContaining({ source: { libelle: t('sv.reparationDuGroupe') }, fait: expect.objectContaining({ genre: 'etat', id: 'reparation-temporaire', camp: 'groupe', valeur: -1 }) }),
-    ]);
+    // C17 (#7079) — MUTATION : rétablir la ligne des heures (`seaVoyageFlow.ts`, applier `mer-reparation-du-groupe-duree`).
+    expect(journal, 'le marqueur levé, rien d’autre : les heures sont au dé de leur étape').toEqual([{
+      sorte: 'fait', nom: nomDe(garanti(voyageShip(get), 'navire-1', 'navire').hull), source: { libelle: t('sv.reparationDuGroupe') },
+      fait: { genre: 'etat', cible: get().vessel!.uid, camp: 'groupe', id: 'reparation-temporaire', valeur: -1, tous: true },
+    }]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
     expect(get().vessel!.wounds).toEqual({ current: B, max: B });
   });

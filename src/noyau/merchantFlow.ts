@@ -45,7 +45,6 @@ import {
 } from '../engine/disponibilite';
 import { currentSeason } from '../engine/travelStages';
 import { difficultySchema, settlementSchema, type Settlement } from '../data/schemas/grammaire/valeurs';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { AVAILABILITIES, type Availability } from '../engine/types';
 import { t, t as msg } from '../i18n';
  // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans ce flux
@@ -614,7 +613,7 @@ function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lire
     merchant: { ...m, stock: lignes },
     merchantStocks: { ...s.merchantStocks, [m.entityId]: { ...stock, stock: lignes } },
   }));
-  return { applique: [ligneDeTexte(t('mf.quantiteDisponible', { qty }))] };
+  return { applique: [] };
 }
 
 /** Carrières « cohérentes » pour la recherche de Disponibilité (LDB 59 l.50) — ids STABLES, pas des
@@ -705,7 +704,7 @@ function rollFreshStock(
   compagnie: IdDeCompagnie,
 ): LigneDeStock[] {
   const { stock, tested, echecs } = computeFreshStockLines(get(), ent, arch, entityId, settlement, now, restockPeriod, gossipDay, compagnie);
-  if (tested.length) get().ecrireAuJournal(ligneDeTexte(t('mf.tirageDuMarche', { settlement: libelleDeValeur(settlementSchema, settlement), lignes: tested.map((l) => t('mf.ligneDeStock', { label: l.label, qty: l.qty })).join(', ') })));
+  if (tested.length) get().ecrireAuJournal(tested.map(entreeDeDisponibilite));
   persistStock(set, entityId, now, stock, echecs);
   return stock;
 }

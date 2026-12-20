@@ -330,15 +330,7 @@ export function engagerLaBataille(get: Get, set: Set): void {
   if (!mb || mb.phase !== 'prep') return;
   const cat = get().catalogue;
   const { situation, activeThreats, imposed } = composeSituation(mb, battleRng(), cat);
-  const threatLine = describeThreats(activeThreats, cat);
   set({ massBattle: { ...mb, phase: 'round', situation, activeThreats, imposed } });
-  if (threatLine) get().ecrireAuJournal(ligneDeTexte(threatLine));
-}
-
-function describeThreats(threats: string[], cat: Catalogue): string | null {
-  if (!threats.length) return null;
-  const names = threats.map((id) => battleSceneById(id, cat)?.label ?? id).join(', ');
-  return t('mbf.threats', { names });
 }
 
 // ── Les Tests de la bataille : des étapes de la cascade (ADE II 08 l.65-122 ; LDB 12 l.187-206) ─────────
@@ -941,7 +933,6 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
   const advanced: MassBattleState = { ...mb, round: mb.round + 1 };
   const cat = get().catalogue;
   const { situation, activeThreats, imposed } = composeSituation(advanced, battleRng(), cat);
-  const threatLine = describeThreats(activeThreats, cat);
   const next: MassBattleState = {
     ...advanced,
     situation, activeThreats, imposed,
@@ -949,7 +940,6 @@ function passerAuRoundSuivant(get: Get, set: Set): void {
     hazard: undefined, awaitingNext: false,
   };
   set({ massBattle: next });
-  if (threatLine) get().ecrireAuJournal(ligneDeTexte(threatLine));
 }
 
 /** La validation de la bataille : le Round suivant (`fermetureDuRoundSuivant`). ADE II 08 l.124 */

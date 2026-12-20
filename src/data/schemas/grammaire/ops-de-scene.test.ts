@@ -12,6 +12,7 @@ import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/e
 import { rangee, schema as tablesSchema } from '../defs/tables';
 import { schema as lieuxServicesSchema } from '../defs/lieux-services';
 import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDeTest, livreDe } from '../catalogue/catalogueDeTest.testkit';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
 
@@ -129,5 +130,34 @@ describe('#5663 — `attaquesSubies` n’est exprimable que seule dans une feuil
   ])('$conteneur : admet une op jouée, refuse `attaquesSubies` à son `op`', ({ schema, valeur }) => {
     expect(fautes(schema, valeur(JOUEE))).toEqual([]);
     expect(fautes(schema, valeur(ATTAQUES)).some((f) => /^(\S+\.)?op /.test(f) && f.endsWith('« attaquesSubies » est une op de feuille de scène : ce conteneur ne la joue pas.'))).toBe(true);
+  });
+});
+
+describe('#7079 — l’op `infestation` vise un type de Test d’équipage qui déclare ses heures par Test (MDG 14 l.100)', () => {
+  const ROLE = 'role-de-l-equipage-de-la-fixture-7079';
+  const AVEC = 'type-a-heures-de-la-fixture-7079';
+  const SANS = 'type-sans-heures-de-la-fixture-7079';
+  const CAT_DES_TYPES = (() => {
+    const base = livreDe(CAT);
+    const types = base['crew-test-types.json']!;
+    const type = (id: string) => ({ id, label: id, roles: [ROLE], essential: { id: ROLE }, source: SOURCE });
+    return catalogueDeTest({
+      ...base,
+      'crew-roles.json': [...(base['crew-roles.json'] ?? []), { id: ROLE, type: 'crew-roles', label: 'Rôle de la fixture', skills: [{ id: COMPETENCE }], desc: 'Texte.' }] as never,
+      'crew-test-types.json': { ...types, types: [...types.types, { ...type(AVEC), heuresParTest: { dice: { n: 1, sides: 10 } } }, type(SANS)] } as never,
+    });
+  })();
+  const infestation = (crewTestType: string) => ({ op: 'infestation', test: { crewTestType, difficulty: 'intermediaire' }, drCible: 10, chaqueNuit: effet([JOUEE], 'heros') });
+  const fautesDuType = (crewTestType: string): string[] => {
+    const r = parserSousCatalogue(OP_DEFS.infestation as Schema, infestation(crewTestType), CAT_DES_TYPES);
+    return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
+  };
+
+  it('un type qui déclare ses heures par Test : admise', () => {
+    expect(fautesDuType(AVEC)).toEqual([]);
+  });
+
+  it('un type sans heures par Test : refusée au chargement, à son `crewTestType`', () => {
+    expect(fautesDuType(SANS)).toEqual([`test.crewTestType « ${SANS} » ne déclare pas ses « heures par Test » (crew-test-types.json) : une infestation ne s'extermine pas sans elles.`]);
   });
 });

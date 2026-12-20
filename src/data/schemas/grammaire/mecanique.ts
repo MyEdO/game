@@ -1871,14 +1871,23 @@ const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P,
     otherwise: executeesDe(liens.op()).optional(),
   }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, otherwise: { label: "sinon" } }), 'declarationsDOpsRecursives', 'attenuateSymptom'),
   /** `infestation` — MDG 15 l.159-164, l.174-178 ; MDG 14 l.98-104 */
-  infestation: marquerProduit(nommerChamps(z.strictObject({
+  infestation: marquerProduit(affinerAvecCatalogues(nommerChamps(z.strictObject({
     op: z.literal('infestation'),
     test: z.lazy(() => testFixeDEquipageSchema),
     ...cibleEtendueSchema.shape,
     chaqueNuit: liens.flowJoueEnScene(),
     /** MDG 15 l.161, l.176 */
     surDRNegatif: liens.flowJoueEnScene().optional(),
-  }), { op: { label: "opération"  }, test: { label: "Test d’équipage" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), chaqueNuit: { label: "chaque nuit" }, surDRNegatif: { label: "sur une étape à DR négatif" } }), 'declarationsDOpsRecursives', 'infestation'),
+  }), { op: { label: "opération"  }, test: { label: "Test d’équipage" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), chaqueNuit: { label: "chaque nuit" }, surDRNegatif: { label: "sur une étape à DR négatif" } }), (lire) => {
+    const cat = lire.catalogueLu('crew-test-types.json');
+    // MDG 14 l.100
+    return (o, ctx) => {
+      const { crewTestType } = o.test;
+      if (!entreeDe('crewTestTypes', crewTestType, cat())?.heuresParTest) {
+        ctx.addIssue({ code: 'custom', path: ['test', 'crewTestType'], message: `« ${crewTestType} » ne déclare pas ses « heures par Test » (crew-test-types.json) : une infestation ne s'extermine pas sans elles.` });
+      }
+    };
+  }), 'declarationsDOpsRecursives', 'infestation'),
   /** `combatEnMer` — MDG 15 l.136-139, l.142-143, l.165-168 */
   combatEnMer: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('combatEnMer'),

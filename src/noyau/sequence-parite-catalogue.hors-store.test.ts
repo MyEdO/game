@@ -32,7 +32,7 @@ import { traitArgSkeleton } from '../engine/traits/dispatch';
 import { validateCareerChange } from '../engine/advancement';
 import { talentMaxLabel } from '../engine/careerSlots';
 import type { Combatant } from '../engine/types';
-import { entreeDeCompte, entreeDeJalon } from '../engine/journal';
+import { entreeDeCompte, entreeDeDonnee, entreeDeJalon } from '../engine/journal';
 import { uniteDeScore } from '../engine/tavernGame';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { redigerLEntree } from '../hote/journal';
@@ -376,9 +376,9 @@ const V8C3: Site[] = [
   },
   {
     // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 13 l.322 écrit « bâbord ».
-    site: 'seaVoyageFlow.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 13 l.322)',
-    avant: `Changement de cap (${'1d10'} ${3}, dérive ${'bâbord'}) : ${'Le navire pique vers la côte.'}`,
-    apres: t('sv.courseChange', { die: '1d10', roll: 3, side: t('sv.sideBabord'), desc: 'Le navire pique vers la côte.' }),
+    site: 'hote/journal.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 13 l.322)',
+    avant: `Changement de cap (dérive ${'bâbord'}) : ${'Le navire pique vers la côte.'}`,
+    apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel('Le navire pique vers la côte.') }))!,
   },
   {
     site: 'voyageCadence.ts — résumé DR d’un Test d’équipage (signe + issue en 2ᵉ clé)',

@@ -1827,7 +1827,7 @@ export function worldStep(spec: WorldStepSpec): BuiltCascadeStep {
  */
 export interface DieStepSpec {
   id: string;
-  kind: GenreDEtape;
+  kind: GenreDeCascade;
   label: PlayerText;
   icon?: IconId;
   /** Les DÉS — REQUIS : un dé nu n'a aucune table où les prendre, et sans dés il serait une étape

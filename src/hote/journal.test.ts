@@ -41,7 +41,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { humanizeRefus, jourImperial, libelleDeLEntite, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, swimTestLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -63,6 +63,8 @@ import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
 import { RESERVES, redigerLEntree, texteDeDuree, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
+import type { TavernGameResult } from '../engine/tavernGame';
+import type { CodexTarget } from '../engine/ruleRefs';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
@@ -1391,6 +1393,72 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     brancherLeCatalogue(() => cat);
     try {
       expect({ texte: texteDuCompte(compte), entree: redigerLEntree(entreeDeCompte(compte)), ton: tonDeLEntree(entreeDeCompte(compte)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+});
+
+describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, nature par nature et forme par forme (#7079)', () => {
+  const cat = catalogueDuProcessus();
+  const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
+  const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
+  it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
+    ['météo en mer (MDG 13 l.164)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'seaWeather' },
+      t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, cat), from: 'nord', heading: 'est' })],
+    ['vent du fleuve (MSRC 07 l.21-33)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
+      t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
+    ['repères au signal (MDG 13 l.335, l.351)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
+      'Orientation (DR +3, Clocher +2) : Le cap tient.'],
+    ['repères sans signal (MDG 13 l.307-331)', { nature: 'reperes', dr: 2, repere: fixtureText('Le cap tient.') }, navigation, 'Orientation (DR +2) : Le cap tient.'],
+    ['changement de cap (MDG 13 l.322)', { nature: 'changementDeCap', cote: 'babord', rangee: fixtureText('Le navire pique.') }, navigation,
+      'Changement de cap (dérive bâbord) : Le navire pique.'],
+  ])('%s', (_cas, detail, cible, texte) => {
+    expect(redigerLEntree(entreeDeDonnee(cible, detail))).toEqual(texte);
+  });
+
+  const source = { book: 'livre-de-base', page: 1 };
+  const jeu = (id: string, label: string, unite?: [string, string]) => ({
+    id, type: 'tavernGames' as const, label, source, mode: 'oppose' as const, skill: { id: 'competence-de-fixture' },
+    ...(unite ? { scoreUnit: unite[0], scoreUnitSingular: unite[1] } : {}),
+  });
+  const livre = catalogueDeTest({
+    'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+    'tavernGames.json': [
+      jeu('pot-de-fixture', 'Pot de fixture'), jeu('torchon-de-fixture', 'Torchon de fixture'), jeu('equipe-de-fixture', 'Équipe de fixture'),
+      jeu('camps-de-fixture', 'Camps de fixture', ['marques', 'marque']), jeu('volee-de-fixture', 'Volée de fixture', ['pièces prises', 'pièce prise']),
+      jeu('etendu-de-fixture', 'Étendu de fixture'), jeu('oppose-de-fixture', 'Opposé de fixture'),
+    ],
+  });
+  type Cloture = Extract<JalonDeFlux, { flux: 'jeuDeTaverne'; moment: 'cloture' }>;
+  const cloture = (id: string, partie: Cloture['partie'], resultat: TavernGameResult, abandon?: true): Cloture => ({
+    flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id }, joueur: { id: 'anna', nom: fixtureText('Anna') },
+    adversaire: { id: 'berthold', nom: fixtureText('Berthold') }, resultat, partie, ...(abandon ? { abandon } : {}),
+  });
+  const gagne = (joueur: number, adversaire: number, rounds: number): TavernGameResult => ({ winner: 'joueur', dr: { joueur, adversaire }, rounds });
+  it.each<[string, Cloture, string]>([
+    ['pot (NADJ 16 l.17)', cloture('pot-de-fixture', { forme: 'pot', mise: 10 }, gagne(2, 0, 3)),
+      `Pot de fixture — Anna contre Berthold, gagné : 3 manches à ${formatMoney(fromBrass(10))} la mise.`],
+    ['torchon', cloture('torchon-de-fixture', { forme: 'torchon' }, gagne(1, 0, 2)), 'Torchon de fixture — Anna contre Berthold, gagné : 1 point contre 0 en 2 lancers.'],
+    ['équipe', cloture('equipe-de-fixture', { forme: 'equipe' }, gagne(2, 1, 6)), 'Équipe de fixture — Anna contre Berthold, gagné : 2 buts contre 1 en 6 tours.'],
+    ['camps, l’unité du jeu au singulier', cloture('camps-de-fixture', { forme: 'camps' }, gagne(1, 3, 1)), 'Camps de fixture — Anna contre Berthold, gagné : 1 marque contre 3 en 1 tour.'],
+    ['volée, l’unité du jeu au pluriel', cloture('volee-de-fixture', { forme: 'volee' }, gagne(3, 1, 2)), 'Volée de fixture — Anna contre Berthold, gagné : 3 pièces prises contre 1 en 2 manches.'],
+    ['étendu', cloture('etendu-de-fixture', { forme: 'etendu' }, gagne(10, 4, 3)), 'Étendu de fixture — Anna contre Berthold, gagné : 10 DR cumulés contre 4 en 3 manches'],
+    ['opposé', cloture('oppose-de-fixture', { forme: 'oppose' }, gagne(3, 1, 1)), 'Opposé de fixture — Anna contre Berthold, gagné : DR 3 contre 1'],
+    ['opposé au départage (NADJ 16 l.105)', cloture('oppose-de-fixture', { forme: 'oppose', departage: { mien: 2, sien: 7 } }, gagne(2, 2, 1)),
+      'Opposé de fixture — Anna contre Berthold, gagné : DR 2 contre 2 — À DR égal, dé d’unités 2 contre 7 : le plus bas l’emporte'],
+    ['abandon', cloture('etendu-de-fixture', { forme: 'etendu' }, { winner: 'adversaire', dr: { joueur: 1, adversaire: 0 }, rounds: 2 }, true),
+      'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne. 1 DR cumulés contre 0 en 2 manches'],
+    ['abandon sans manche jouée', cloture('etendu-de-fixture', { forme: 'etendu' }, { winner: 'adversaire', dr: { joueur: 0, adversaire: 0 }, rounds: 0 }, true),
+      'Étendu de fixture — Anna contre Berthold, perdu : Anna abandonne.'],
+    ['égalité', cloture('oppose-de-fixture', { forme: 'oppose' }, { winner: 'egalite', dr: { joueur: 1, adversaire: 1 }, rounds: 1 }),
+      'Opposé de fixture — Anna contre Berthold, égalité : DR 1 contre 1'],
+  ])('clôture de taverne : %s', (_cas, jalon, texte) => {
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => livre);
+    try {
+      expect({ texte: texteDuJalon(jalon), entree: redigerLEntree(entreeDeJalon(jalon)), ton: tonDeLEntree(entreeDeJalon(jalon)) })
         .toEqual({ texte, entree: texte, ton: 'neutre' });
     } finally {
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);

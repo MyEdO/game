@@ -65,7 +65,7 @@ import {
   driftNavPenalty, driftPctOfSpeed, horsDeControleDe,
   riverControlKept, capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, findRiverPeril,
   resolveRiverImpact, rollBarrage, rollBarrageClearing, echouageDamage, navBaseDifficulty, tackDifficulty,
-  chavirageDe, navigationFluviale, riverForceLabel, type RiverPerilDef,
+  chavirageDe, navigationFluviale, type RiverPerilDef,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
@@ -89,7 +89,16 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
-import { campDuJet, entreeDeGeste, entreeDeJalon, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import {
+  campDuJet,
+  entreeDeDonnee,
+  entreeDeGeste,
+  entreeDeJalon,
+  entreeDeRefus,
+  ligneDeTexte,
+  type EntreeDuJournal,
+  type SourceDuFait,
+} from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (l.107-117) — ids STABLES de
@@ -349,10 +358,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const { catalogue } = get();
   const eff = riverWindEffect(river.windForce, river.windDir, catalogue);
   // MSRC 07 l.21-33
-  logs.push(ligneDeTexte(t('fleuve.ventDuJour', {
-    force: riverForceLabel(river.windForce, catalogue),
-    dir: t(river.windDir === 'arriere' ? 'fleuve.ventArriere' : river.windDir === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire'),
-  })));
+  logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', force: river.windForce, direction: river.windDir }));
 
   const baseKm = vitesseDeDescente(route, plan.mode, coque, catalogue) * baseHoursPerDay(worldMap);
   const competence = barreDuJour(get).test.skill;

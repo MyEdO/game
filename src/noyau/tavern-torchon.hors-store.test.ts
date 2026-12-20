@@ -308,8 +308,8 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     // les deux totaux sont négatifs après 24 lancers — un barème qui ajouterait, ou un compte inversé,
     // ne les produirait pas.
     const res = get().tavernGames!.result!;
-    expect(res.dr.joueur, 'les points d’un camp de 12 sobres passent sous zéro').toBeLessThan(0);
-    expect(res.dr.adversaire).toBeLessThan(0);
+    expect(res.resultat.dr.joueur, 'les points d’un camp de 12 sobres passent sous zéro').toBeLessThan(0);
+    expect(res.resultat.dr.adversaire).toBeLessThan(0);
   });
 
   /**
@@ -357,8 +357,8 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     }
     expect(get().sequence, 'la séquence est retirée').toBeNull();
     const res = get().tavernGames!.result!;
-    expect(res.rounds).toBe(24);
-    expect(['joueur', 'adversaire', 'egalite']).toContain(res.winner);
+    expect(res.resultat.rounds).toBe(24);
+    expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
   });
 });
 

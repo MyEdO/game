@@ -56,6 +56,13 @@ function fusionne(vues: EntreeDuJournal[], courant: readonly EntreeDuJournal[]):
 const compteDe = (e: EntreeDuJournal | undefined): Extract<CompteDeFlux, { flux: 'jeuDeTaverne' }> | undefined =>
   e?.sorte === 'compte' && e.compte.flux === 'jeuDeTaverne' ? e.compte : undefined;
 
+/** Ce que la clôture verse au héros `id` : la somme de ses faits d'argent écrits après le jalon de clôture. */
+function verseALaCloture(entrees: readonly EntreeDuJournal[], id: string): number {
+  const i = entrees.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'jeuDeTaverne' && e.jalon.moment === 'cloture');
+  expect(i, 'la partie se clôt au journal').toBeGreaterThanOrEqual(0);
+  return entrees.slice(i + 1).reduce((n, e) => n + (e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.cible === id ? e.fait.valeur : 0), 0);
+}
+
 /**
  * Joue la partie jusqu'au bout. `des` = les dés POSÉS pour les tours du héros, consommés dans
  * l'ordre (au-delà, le dé est tiré). `choix` = la clé tranchée sur chaque étape de choix.
@@ -120,7 +127,7 @@ async function partieComptee(des: number[], opts: { ante?: number; joueurs?: num
   return {
     a, attendu, entrees, journal, trace, avant,
     apres: toBrass(bourseOf(get().party[0])),
-    res: get().tavernGames!.result!,
+    verse: verseALaCloture(entrees, a.id),
   };
 }
 
@@ -187,11 +194,11 @@ describe('Al-zahr — la partie au store', () => {
     const avant = toBrass(bourseOf(get().party[0]));
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'humain' }, stakeBrass: 100, tablePlayers: 3 });
     expect(get().sequence?.definition).toBe('tavern');
-    await drain();
+    const { entrees } = await drain();
     const res = get().tavernGames!.result!;
-    expect(res.gameLabel).toBe('L\'Al-zahr');
-    expect(res.stakeBrass).toBe(100);
-    expect(toBrass(bourseOf(get().party[0]))).toBe(avant + res.netBrass);
+    expect(res.jeu).toEqual({ category: 'tavernGames', id: 'al-zahr' });
+    expect(res.partie).toEqual({ forme: 'pot', mise: 100 });
+    expect(toBrass(bourseOf(get().party[0]))).toBe(avant + verseALaCloture(entrees, a.id));
     expect(get().sequence).toBeNull();
   });
 
@@ -245,8 +252,8 @@ describe('Al-zahr — la partie au store', () => {
     expect(toBrass(bourseOf(get().party[0])) - avant, 'aucune mise prise').toBe(0);
     expect(get().journal.some((l) => compteDe(l)?.quoi === 'mise'), 'la manche n’est pas ouverte').toBe(false);
     const res = get().tavernGames!.result!;
-    expect(res.winner, 'abandonner, c’est perdre').toBe('adversaire');
-    expect(res.rounds, 'aucune manche jouée').toBe(0);
+    expect(res.resultat.winner, 'abandonner, c’est perdre').toBe('adversaire');
+    expect(res.resultat.rounds, 'aucune manche jouée').toBe(0);
   });
 
   it('ABANDON à l’ouverture d’une manche SUIVANTE annoncée par un autre : fenêtre du challenger, la manche jouée reste soldée', () => {
@@ -266,7 +273,7 @@ describe('Al-zahr — la partie au store', () => {
     get().jetRegler('cascade', 'abandon', true);
     expect(get().sequence).toBeNull();
     expect(toBrass(bourseOf(get().party[0])) - avant, 'la manche 1 raflée : +200, la 2 n’a rien coûté').toBe(200);
-    expect(get().tavernGames!.result!.rounds).toBe(1);
+    expect(get().tavernGames!.result!.resultat.rounds).toBe(1);
   });
 
   it('la MISE puis la CIBLE (l.17) : l’ouverture ne prend rien ; sa clôture prélève la mise de chacun, puis la cible est annoncée', () => {
@@ -352,16 +359,16 @@ describe('Al-zahr — la partie au store', () => {
   });
 
   it('GAGNANT : le solde de la bourse est EXACTEMENT la somme des mouvements racontés', async () => {
-    const { attendu, res, avant, apres } = await partieComptee([20]);
+    const { attendu, verse, avant, apres } = await partieComptee([20]);
     expect(attendu, 'ce run se solde par un gain (sinon le crédit n’est pas exercé)').toBeGreaterThan(0);
-    expect(res.netBrass, 'le solde annoncé suit les mouvements du journal').toBe(attendu);
+    expect(verse, 'le solde versé suit les mouvements du journal').toBe(attendu);
     expect(apres, 'et la bourse a réellement bougé d’autant').toBe(avant + attendu);
   });
 
   it('PERDANT : la mise perdue sort réellement de la bourse', async () => {
-    const { attendu, res, avant, apres } = await partieComptee([2, 2, 2]);
+    const { attendu, verse, avant, apres } = await partieComptee([2, 2, 2]);
     expect(attendu, 'ce run se solde par une perte (sinon le débit n’est pas exercé)').toBeLessThan(0);
-    expect(res.netBrass).toBe(attendu);
+    expect(verse).toBe(attendu);
     expect(apres).toBe(avant + attendu);
   });
 
@@ -374,7 +381,7 @@ describe('Al-zahr — la partie au store', () => {
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { kind: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
     const { entrees, journal } = await drain();
     expect(toBrass(bourseOf(get().party[0])), 'la mise du solvable n’est pas partie en fumée').toBe(avant);
-    expect(get().tavernGames!.result!.netBrass).toBe(0);
+    expect(verseALaCloture(entrees, a.id)).toBe(0);
     expect(journal.some((l) => l.includes(`${b.label} n’a pas de quoi miser`)), 'le journal nomme le fauché').toBe(true);
     expect(entrees).toContainEqual(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'plusDeMiseur' }));
   });
@@ -390,17 +397,18 @@ describe('Al-zahr — la partie au store', () => {
     expect(get().lignesAuJournal - avant, 'fauchés + arrêt de la manche + dénouement de la partie').toBe(fauches + 1 + 1);
     expect(get().sequence, 'la séquence est close').toBeNull();
     expect(get().pendingCascade, 'aucune étape ne reste en attente').toBeNull();
-    expect(get().tavernGames!.result, 'la partie se dénoue sans mouvement').toMatchObject({ rounds: 1, netBrass: 0, winner: 'egalite' });
+    expect(get().tavernGames!.result!.resultat, 'la partie se dénoue à égalité').toEqual({ winner: 'egalite', dr: { joueur: 0, adversaire: 0 }, rounds: 1 });
+    expect(verseALaCloture(get().journal, a.id), 'sans mouvement').toBe(0);
   });
 
   it('D2 — 6 joueurs, 10 graines : aucune borne, aucun pot évaporé, solde exact', async () => {
     for (let graine = 1; graine <= 10; graine++) {
       banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
       seedBattleRng(graine);
-      const { attendu, res, avant, apres, entrees } = await partieComptee([], { joueurs: 6 });
+      const { attendu, verse, avant, apres, entrees } = await partieComptee([], { joueurs: 6 });
       expect(entrees.some((e) => e.sorte === 'jalon' && e.jalon.flux === 'sequence'), `graine ${graine} : partie coupée par l’anti-boucle`).toBe(false);
       expect(entrees.some((e) => compteDe(e)?.quoi === 'rendu'), `graine ${graine} : pot resté sur la table`).toBe(false);
-      expect(res.netBrass, `graine ${graine} : solde ≠ mouvements racontés`).toBe(attendu);
+      expect(verse, `graine ${graine} : solde ≠ mouvements racontés`).toBe(attendu);
       expect(apres, `graine ${graine} : bourse ≠ solde`).toBe(avant + attendu);
     }
   });
@@ -412,9 +420,8 @@ describe('Al-zahr — la partie au store', () => {
     const avant = toBrass(bourseOf(get().party[0]));
     banc.setState({ sequence: { ...get().sequence!, parametres: { ...get().sequence!.parametres, maxRounds: 2 } } });
     const { entrees } = await drain();
-    const res = get().tavernGames!.result!;
     expect(entrees.some((e) => compteDe(e)?.quoi === 'rendu'), 'la reprise est dite').toBe(true);
-    expect(res.netBrass, 'sa mise lui est revenue').toBe(0);
+    expect(verseALaCloture(entrees, a.id), 'sa mise lui est revenue').toBe(0);
     expect(toBrass(bourseOf(get().party[0]))).toBe(avant);
   });
 

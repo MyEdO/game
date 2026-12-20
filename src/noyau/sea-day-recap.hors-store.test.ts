@@ -29,7 +29,8 @@ const carte: WorldMap = {
 
 const panne = 'Fuite de vapeur du banc';
 const lignePanne = t('sv.steamBreakdown', { label: panne });
-const prefixeMeteo = t('sv.weatherOfDay', { weather: '§', from: '§', heading: '§' }).split('§')[0];
+/** La clé d'identité d'une entrée du journal, pour compter ses occurrences. */
+const cle = (e: unknown): string => JSON.stringify(e);
 
 it.each([
   { voie: 'sans vigie', vapeur: false },
@@ -138,10 +139,11 @@ it.each([
     .toEqual(vapeur ? ['equipage-progression', 'equipage-orientation'] : []);
   expect(entreesDuPremierJour.slice(0, pvAuCombat.length)).toEqual(pvAuCombat);
   expect(premierSoir.procesVerbal ?? []).toEqual([]);
-  for (const ligne of new Set(lignesAuCombat)) {
-    expect(premierJour.lines.filter((l) => texteDe(l.entree) === ligne)).toHaveLength(lignesAuCombat.filter((l) => l === ligne).length);
+  const entreesAuCombat = interrompu.sea!.lines.map(cle);
+  for (const entree of new Set(entreesAuCombat)) {
+    expect(premierJour.lines.filter((l) => cle(l.entree) === entree)).toHaveLength(entreesAuCombat.filter((e) => e === entree).length);
   }
-  expect(premierJour.lines.filter((l) => texteDe(l.entree).startsWith(prefixeMeteo))).toHaveLength(1);
+  expect(premierJour.sea, 'le jour porte sa météo, une fois').toMatchObject({ meteo: expect.any(Object), windFrom: expect.any(String), heading: 'est' });
 
   get().fenetreValider('repos');
   banc.reprendreTout();
@@ -151,7 +153,7 @@ it.each([
   expect([deuxiemeSoir.sea!.daysAtSea, get().vessel?.daysToEvent, deuxiemeSoir.log?.length]).toEqual([2, compteur - 2, 2]);
   const [jourConserve, lendemain] = deuxiemeSoir.log!;
   expect(jourConserve).toEqual(premierJour);
-  expect(lendemain.lines.filter((l) => texteDe(l.entree).startsWith(prefixeMeteo))).toHaveLength(1);
+  expect(lendemain.sea, 'le lendemain porte sa propre météo').toMatchObject({ meteo: expect.any(Object), windFrom: expect.any(String), heading: 'est' });
   expect(lendemain.lines.filter((l) => texteDe(l.entree) === lignePanne)).toEqual([]);
   for (const entree of entreesDuPremierJour) expect(lendemain.entries).not.toContainEqual(entree);
 });

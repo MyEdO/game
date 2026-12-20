@@ -99,10 +99,13 @@ export interface SequenceTieSide {
 }
 export type SequenceTieBreak = (a: SequenceTieSide, b: SequenceTieSide) => 'a' | 'b' | 'egalite';
 
-/** Le récit du départage DÉCLARÉ (ce qu'il a lu de chaque camp) — `undefined` s'il n'en tient pas. */
-export function recitDuDepartage(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): string | undefined {
-  const recit = departage ? tablesPosees().departages[departage]?.recit : undefined;
-  return recit ? recit(a, b) : undefined;
+/** Le chiffre des unités du d100 d'un camp, son « dé d'unités » : 100 → 0. NADJ 16 l.105 */
+const chiffreDesUnites = (c: SequenceTieSide): number => c.roll % 10;
+
+/** Ce que le départage DÉCLARÉ a lu de chaque camp, `mien` pour `a`, `sien` pour `b` — `undefined` s'il ne lit rien. */
+export function departageLu(departage: string | undefined, a: SequenceTieSide, b: SequenceTieSide): { mien: number; sien: number } | undefined {
+  const lu = departage ? tablesPosees().departages[departage]?.lu : undefined;
+  return lu ? { mien: lu(a), sien: lu(b) } : undefined;
 }
 
 /** Départage une égalité selon le nom DÉCLARÉ. Aucun (ou inconnu) : l'égalité reste. */
@@ -571,13 +574,12 @@ export const TABLES = {
   departages: {
     /** L'égalité reste une égalité. */
     nul: { departage: () => 'egalite' },
-    /** « les joueurs comparent le résultat de leur dé d'unités pour ce Test. Celui qui a le nombre le
-     *  plus bas gagne » (NADJ 16 l.105). Le chiffre des unités d'un d100 : 100 → 0. */
-    'units-lowest': { departage: (a, b) => {
-      const ua = a.roll % 10;
-      const ub = b.roll % 10;
+    /** NADJ 16 l.105 */
+    'units-lowest': { lu: chiffreDesUnites, departage: (a, b) => {
+      const ua = chiffreDesUnites(a);
+      const ub = chiffreDesUnites(b);
       return ua < ub ? 'a' : ub < ua ? 'b' : 'egalite';
-    }, recit: (a, b) => t('sequence.departageUnites', { mien: a.roll % 10, sien: b.roll % 10 }) },
+    } },
   } satisfies PartDeTable<'departages', typeof DEPARTAGES>,
   effetsDePot: {
     /** Le joueur RAFLE le pot et remporte la manche (`NADJ 16 l.17`). */

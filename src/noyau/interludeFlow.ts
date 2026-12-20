@@ -1982,10 +1982,9 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
-    /** Ce que les bourses vont perdre, et la vérification de faillite que les placements vont passer. */
+    /** Ce que les bourses vont perdre. */
     bourseDInterlude: (s) => {
-      const d = denouementDuTirage(s);
-      const entrees = [...entreesDesPertes(s, d), ...(d.faillite ? [ligneDeTexte(msg('if.bankCrashDue'))] : [])];
+      const entrees = entreesDesPertes(s, denouementDuTirage(s));
       return entrees.length ? entrees : [entreeDeSansObjet(msg('step.bourseDInterlude'), { motif: 'bourseIntacte' })];
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,

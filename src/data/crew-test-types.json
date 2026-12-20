@@ -159,6 +159,12 @@
         "id": "test-equipage-extermination-nuisibles",
         "type": "regle"
       },
+      "heuresParTest": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 123,

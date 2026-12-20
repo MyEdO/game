@@ -27,6 +27,8 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { libelleDeRangee } from './jetsEnVue';
 import { testSkillLabel } from '../data';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
+import { redigerLEntree } from '../hote/journal';
+import { entreeDeJalon } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -298,11 +300,12 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     expect(tours).toEqual([1, 2, 3, 4, 5, 6]);
     expect(get().sequence, 'les deux mi-temps consommées, la séquence est retirée').toBeNull();
     const res = get().tavernGames!.result!;
-    expect(res.winner).toBe('joueur');
-    expect(res.dr.joueur, 'le score final EST le compte de buts').toBe(6);
-    expect(res.dr.adversaire).toBe(0);
-    expect(res.rounds).toBe(6);
-    expect(res.detail, 'des buts et des tours, accordés').toBe('6 buts contre 0 en 6 tours.');
+    expect(res.resultat.winner).toBe('joueur');
+    expect(res.resultat.dr.joueur, 'le score final EST le compte de buts').toBe(6);
+    expect(res.resultat.dr.adversaire).toBe(0);
+    expect(res.resultat.rounds).toBe(6);
+    expect(res.partie).toEqual({ forme: 'equipe' });
+    expect(redigerLEntree(entreeDeJalon(res)), 'des buts et des tours, accordés').toMatch(/ : 6 buts contre 0 en 6 tours\.$/);
   });
 
   it('le dénouement accorde ses unités au compte : 1 but', () => {
@@ -317,7 +320,7 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     choisir(0); poseTour(1, 1, 1);
     choisir(0); poseTour(1, 1, 1);
     expect(get().sequence).toBeNull();
-    expect(get().tavernGames!.result!.detail).toBe('1 but contre 0 en 6 tours.');
+    expect(redigerLEntree(entreeDeJalon(get().tavernGames!.result!))).toMatch(/ : 1 but contre 0 en 6 tours\.$/);
   });
 
   it('GRAINE RÉELLE (aucun DR posé) : une partie entière se déroule, six tours, un vainqueur nommé', () => {
@@ -334,8 +337,8 @@ describe('Middenball — les camps, le tour, la somme (NADJ 16 l.117-119)', () =
     }
     expect(get().sequence).toBeNull();
     const res = get().tavernGames!.result!;
-    expect(res.rounds).toBe(6);
-    expect(['joueur', 'adversaire', 'egalite']).toContain(res.winner);
-    expect(res.dr.joueur + res.dr.adversaire, 'des buts ont pu tomber, jamais des DR bruts').toBeLessThanOrEqual(6);
+    expect(res.resultat.rounds).toBe(6);
+    expect(['joueur', 'adversaire', 'egalite']).toContain(res.resultat.winner);
+    expect(res.resultat.dr.joueur + res.resultat.dr.adversaire, 'des buts ont pu tomber, jamais des DR bruts').toBeLessThanOrEqual(6);
   });
 });

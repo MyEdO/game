@@ -29,7 +29,6 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
-import { avecSigne } from '../lib/avecSigne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
@@ -133,11 +132,11 @@ import { currentSeason, temperatureDef } from '../engine/travelStages';
 import { distanceDeRoute } from '../engine/travel';
 import {
   rollSeaWeather, rollWindDirection, directionOpposee, VENT_DOMINANT, windAspect, tickWindForceDay, windEffect, windAdjustedM,
-  seaWeatherLabel, dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
+  dailyWaterLitres, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
 import {
-  seaMilesPerDay, orientationOutcome, rollCourseChange, deDuChangementDeCap, foulingEffects, weeklyFoulingLevel,
+  seaMilesPerDay, orientationOutcome, rollCourseChange, foulingEffects, weeklyFoulingLevel,
   lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain,
   pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, reparationMaritime, overspeedRow, overspeedDamage,
 } from '../engine/seaNavigation';
@@ -155,7 +154,7 @@ import {
   type SeaHazardDef,
 } from '../engine/seaPerils';
 import {
-  evenementsDeBord, deDesEvenementsDeBord, deDesEvenementsDePort, deDuVoyageRapide, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
+  evenementsDeBord, deDesEvenementsDeBord, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
   cargoOverload, resolveFastVoyage,
   meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
   type SeaEventDef, type ManannMood, type PortProfile,
@@ -171,8 +170,7 @@ import {
 } from '../engine/navalTraits';
 import { navigationFluviale } from '../engine/riverNavigation';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { signalDuPortSchema, type SignalDuPort } from '../data/schemas/defs/naval-ports';
+import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import { groupsFor } from '../engine/groups';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageOrders, type VoyageCadence } from './voyageCadence';
 import {
@@ -1539,12 +1537,7 @@ function finalizeFastVoyage(get: Get, set: Set): void {
   const { catalogue } = get();
   const palier = entreeDe('seaFastVoyage', fast.palierId, catalogue);
   if (palier) {
-    const crewDR = fast.crewDR ?? 0;
-    const manannTens = fast.manannTens ?? 0;
-    tell(get, set, [
-      ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide(catalogue)), roll: String(fast.roll), weeks: fast.weeks, crewDR: avecSigne(crewDR), manann: avecSigne(manannTens), result: String(fast.result), palier: palier.label })),
-      entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' }),
-    ]);
+    tell(get, set, [entreeDeDonnee({ category: 'seaFastVoyage', id: palier.id }, { nature: 'prose' })]);
     if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
   }
   patchSea(get, set, { fast: { ...fast, pendingFinalize: false } });
@@ -1803,7 +1796,7 @@ export function runSeaDay(get: Get, set: Set): void {
     return;
   }
   // MDG 13 l.164
-  tell(get, set, [ligneDeTexte(t('sv.weatherOfDay', { weather: seaWeatherLabel(sea.weather, get().catalogue), from: sea.windFrom, heading: sea.heading }))]);
+  log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: sea.weather, ventDe: sea.windFrom, cap: sea.heading })]);
   decompterLEvenementDeBord(get, set);
   jouerLesEtapesDuJour(get, set, buildSeaDayCascade(get, set));
 }
@@ -3016,7 +3009,6 @@ const acheverLaReparationFluviale: CascadeApplier = (get, set, step, _hero, { st
 ...soin,
 ...levee,
 ...faitsDuMouvement(get(), debits, -1, { libelle: t('fleuve.caleSeche') }),
-ligneDeTexte(t('sv.dureeHeures', { n: heures })),
 ] };
 };
 
@@ -3131,11 +3123,11 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
  *  Passager clandestin, Rumeurs commerciales, Offre de mission, Bonne pêche, Saturation de produits…) ne
  *  mentionnent pas la relâche à terre — vérifié entrée par entrée (MDG 15 l.243-263) — donc non gatées. */
 export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undefined, rng: RNG, shoreLeave = true): void {
-  if (!port) return; // MDG 15 l.127
+  if (!port) return; // MDG 15 l.129
   const { vessel, catalogue } = get();
   const mood = vesselManann(vessel, catalogue);
-  const { roll, hours, event } = rollPortEvent(mood.score, rng, catalogue);
-  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
+  const { event } = rollPortEvent(mood.score, rng, catalogue);
+  log(get, set, [entreeDeDonnee({ category: 'seaPortEvents', id: event.id }, { nature: 'prose' })]);
   if (event.relache && !shoreLeave) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' })]); return; }
   // MDG 15 l.249
   if (event.taillePortMax !== undefined && port.taille > event.taillePortMax) { log(get, set, [entreeDeSansObjet(dataLabel(event.label), { motif: 'evenementDePortEcarte', cause: 'portTropGrand', tailleMax: event.taillePortMax })]); return; }
@@ -3258,6 +3250,8 @@ export const GENRES_D_ETAPE = [
   'mer-degagement', 'mer-degagement-debris', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merDesertion',
 ] as const;
+/** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
+export const GENRES_HOTES = ['equipage-extermination-duree'] as const;
 /** Les règles de succès que ce module déclare (table `reglesDeSucces`). */
 export const REGLES_DE_SUCCES = [CREW_TEST_SUCCESS_RULE] as const;
 /** Les interruptions de péril que ce module déclare (table `interruptionsDePeril`). */
@@ -3470,7 +3464,7 @@ export const TABLES = {
       if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
       const heures = step.de.result.total;
       get().avancerLeTemps(heures * 60);
-      return { applique: [ligneDeTexte(t('sv.dureeHeures', { n: heures }))] };
+      return { applique: [] };
     },
     [TEST_DE_REPARATION_FLUVIALE]: (get, _set, step) => {
       if (!step.result) return;
@@ -3522,11 +3516,12 @@ export const TABLES = {
       const cat = get().catalogue;
       const out = orientationOutcome(dr, !!sea.minorDrift, cat);
       const signal = signalDuPortDArrivee(get);
-      const j = [ligneDeTexte(`Orientation (DR ${avecSigne(dr)}${sea.lighthouseDR && signal ? `, ${libelleDeValeur(signalDuPortSchema, signal)} +${sea.lighthouseDR}` : ''}) : ${out.desc}`)];
+      const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
+      const j = [entreeDeDonnee(navigation, { nature: 'reperes', dr, ...(sea.lighthouseDR && signal ? { phare: { signal, dr: sea.lighthouseDR } } : {}), repere: dataLabel(out.desc) })];
       if (out.outcome === 'derive-mineure') patchSea(get, set, { minorDrift: true });
       if (out.rollCourseChange) {
         const cc = rollCourseChange(rng, out.courseChangeBonus, cat);
-        j.push(ligneDeTexte(t('sv.courseChange', { die: formatDice(deDuChangementDeCap(cat)), roll: cc.roll, side: t(cc.side === 'tribord' ? 'sv.sideTribord' : 'sv.sideBabord'), desc: cc.desc })));
+        j.push(entreeDeDonnee(navigation, { nature: 'changementDeCap', cote: cc.side, rangee: dataLabel(cc.desc) }));
         const plan2 = get().travelPlan!;
         const remaining = plan2.km - plan2.kmDone;
         if (cc.outcome === 'retard') set({ travelPlan: { ...plan2, km: plan2.km + remaining * (cc.delayPct / 100) } });
@@ -3581,17 +3576,19 @@ export const TABLES = {
       const vessel = get().vessel;
       const inf = vessel?.infestation;
       if (!vessel || !inf) return;
-      const rng = battleRng();
       const need = garanti(step.extendedDrTarget, step.id, 'total DR de l\'extermination');
+      const { heuresParTest } = garanti(entreeDe('crewTestTypes', inf.crewTestType, get().catalogue), inf.crewTestType, 'type de Test d’extermination');
       const { total, done, echoue, sl } = extendedTestStep(inf.progres, { ...step.result, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) }, need, getTestPolicy(get().catalogue));
       const progres = echoue ? 0 : total; // CRB 076 l.113
-      const heures = rollDice(1, 10, rng);
       const { infestation: _exterminee, ...sansInfestation } = vessel;
       set({ vessel: done ? sansInfestation : { ...vessel, infestation: { ...inf, progres, ...(sl < 0 ? { assaillie: true as const } : {}) } } });
       const extermination = { sorte: 'etendu', test: 'extermination', objet: dataLabel(inf.label), cumul: progres, cible: need } as const;
-      const j: EntreeDuJournal[] = [echoue ? { ...extermination, echoue: true } : extermination, ligneDeTexte(t('sv.dureeHeures', { n: heures }))];
+      const j: EntreeDuJournal[] = [echoue ? { ...extermination, echoue: true } : extermination];
       noteSeaLine(get, set, j);
-      return { applique: j };
+      const duree = garanti(heuresParTest, inf.crewTestType, 'heures par Test d’extermination');
+      return { applique: j, insert: [garanti(dieStep({
+        id: `${step.id}-duree`, kind: 'equipage-extermination-duree', worldOwner: true, label: t('sv.exterminationDuree'), spec: { ...duree.dice }, unite: 'h', meta: step.meta,
+      }), step.id, 'dé des heures d’extermination')] };
     },
     /** Renflouage d'un ÉCHOUAGE (#444). MDG 13 l.471-473 */
     'mer-degagement': (get, set, step) => {

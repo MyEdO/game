@@ -2,7 +2,7 @@ import { nommerChamps } from '../grammaire/meta';
 /** MDG 14. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { foyerDeRegleSchema, sourceRefSchema } from '../grammaire/valeurs';
+import { foyerDeRegleSchema, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
 import { listeCle } from '../grammaire/collection-cle';
 import { ref, refs } from '../grammaire/ref';
 
@@ -25,6 +25,8 @@ const doc = document(
       moraleOnNegativeDR: z.boolean().optional(),
       /** MSRC 12 l.66/140. */
       steering: z.boolean().optional(),
+      /** MDG 14 l.100. */
+      heuresParTest: tirageSchema.optional(),
       source: sourceRefSchema,
     }), {
       id: { label: 'identifiant' },
@@ -34,6 +36,7 @@ const doc = document(
       rule: { label: 'règle' },
       moraleOnNegativeDR: { label: 'moral sur DR négatifs' },
       steering: { label: 'gouverne' },
+      heuresParTest: { label: 'heures par Test' },
       source: { label: 'source' },
     }),
     'id',

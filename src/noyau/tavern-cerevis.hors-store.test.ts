@@ -48,6 +48,7 @@ import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { redigerLEntree } from '../hote/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -488,8 +489,8 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
     });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
     const res = get().tavernGames!.result!;
-    expect(res.winner, '1 chouette contre 3 : le plus sobre gagne').toBe('joueur');
-    expect([res.dr.joueur, res.dr.adversaire], 'ce qui se compte, ce sont les chouettes').toEqual([1, 3]);
+    expect(res.resultat.winner, '1 chouette contre 3 : le plus sobre gagne').toBe('joueur');
+    expect([res.resultat.dr.joueur, res.resultat.dr.adversaire], 'ce qui se compte, ce sont les chouettes').toEqual([1, 3]);
     expect(get().sequence).toBeNull();
   });
 
@@ -501,7 +502,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
     const a = seul();
     banc.setState({ sequence: partie(a.id, { tour: CEREVIS.combined!.tours! }, { joueur: 1, adversaire: 3 }) });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
-    expect(get().tavernGames!.result!.detail).toContain('1 marque contre 3 en');
+    expect(redigerLEntree(entreeDeJalon(get().tavernGames!.result!))).toContain(': 1 marque contre 3 en');
   });
 
 });
@@ -539,10 +540,13 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
     const close = tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 });
     close.participants[0].meta = { ...close.participants[0].meta, gameId: JEU };
     closeSequenceRound(get, banc.setState, close);
-    expect({ jalons: get().journal.filter((e) => e.sorte === 'jalon'), gagnant: get().tavernGames!.result!.winner }).toEqual({
-      jalons: [entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: 'a', nom: 'A (fixture)' } })],
-      gagnant: 'joueur',
-    });
+    expect(get().journal.filter((e) => e.sorte === 'jalon')).toEqual([
+      entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: 'a', nom: 'A (fixture)' } }),
+      entreeDeJalon({
+        flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: JEU }, joueur: { id: 'a', nom: 'A (fixture)' },
+        adversaire: { id: 'habitue', nom: NOM_HABITUE }, resultat: { winner: 'joueur', dr: { joueur: 0, adversaire: 1 }, rounds: 1 }, partie: { forme: 'camps' },
+      }),
+    ]);
   });
 
   it('(b) l’État posé par la sanction : la clôture dit l’arrêt après le fait de l’État', () => {
@@ -571,13 +575,14 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
     const n = get().journal.length;
     poserLeDe('cascade', etapeCourante().id, 99);
     get().jetValider('cascade');
-    expect({ suite: get().journal.slice(n).filter((e) => e.sorte !== 'ligne'), gagnant: get().tavernGames!.result!.winner }).toEqual({
-      suite: [
-        { sorte: 'fait', fait: { genre: 'etat', cible: 'a', camp: 'groupe', id: ARRET, valeur: 1 }, nom: 'A (fixture)', source: { entite: { kind: 'jeuDeTaverne', id: JEU_SANCTION } }, deFixe: true },
-        entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: 'a', nom: 'A (fixture)' } }),
-      ],
-      gagnant: 'joueur',
-    });
+    expect(get().journal.slice(n).filter((e) => e.sorte !== 'ligne')).toEqual([
+      { sorte: 'fait', fait: { genre: 'etat', cible: 'a', camp: 'groupe', id: ARRET, valeur: 1 }, nom: 'A (fixture)', source: { entite: { kind: 'jeuDeTaverne', id: JEU_SANCTION } }, deFixe: true },
+      entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: 'a', nom: 'A (fixture)' } }),
+      entreeDeJalon({
+        flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: JEU_SANCTION }, joueur: { id: 'a', nom: 'A (fixture)' },
+        adversaire: { id: 'habitue', nom: NOM_HABITUE }, resultat: { winner: 'joueur', dr: { joueur: 0, adversaire: 1 }, rounds: 1 }, partie: { forme: 'camps' },
+      }),
+    ]);
   });
 });
 
