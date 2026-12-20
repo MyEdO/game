@@ -11,8 +11,10 @@ import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyOps } from '../engine/ops';
 import { deFixe } from '../engine/dice.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
+import { offresDeLActif } from './actionRegistry';
 
 import { t } from '../i18n';
+import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { createHero } from '../engine/character';
 import { hasCondition, poserLEtat } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
@@ -121,6 +123,20 @@ describe('le Point de Détermination dépensé ou regagné est un fait `reserve`
     expect(faitsDe(entrees).filter((f) => f.genre === 'etat' && f.id === 'assourdi')).toEqual([{ genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: -1 }]);
     expect(entrees.filter((e) => e.sorte === 'ligne')).toEqual([]);
     expect(vivant(h.id).conditions.find((x) => x.id === 'assourdi')!.value).toBe(1);
+  });
+
+  // LDB 17 l.61 ; LDB 85
+  it('un marqueur narratif porté (Pétrifié) n’est pas un État : ni candidat au retrait, ni retiré par la dépense', () => {
+    const h = preparer();
+    poserLEtat(vivant(h.id), 'petrifie', 1, catalogueDuProcessus());
+    const s = banc.getState();
+    const offres = offresDeLActif({ active: vivant(h.id), battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s });
+    expect(offres.filter((o) => o.actionId === 'determination-etat').map((o) => o.porteurId), 'les seuls États portés').toEqual(['inconscient']);
+    const offre = zonesDeLEtat(s)['combat.offres'].find((c) => c.id === 'offre/determination-etat');
+    expect([offre?.place, offre?.valeurs.map((b) => b.sur)], 'l’écran ancre l’offre à l’État de l’actif qu’elle retire').toEqual(['etat', ['inconscient']]);
+    banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'petrifie');
+    expect(hasCondition(vivant(h.id), 'petrifie'), 'le marqueur reste').toBe(true);
+    expect(vivant(h.id).resolve, 'le point n’est pas dépensé').toBe(1);
   });
 
   it('agir selon sa Motivation regagne un point jusqu’au maximum, en fait à sa source ; au maximum, aucun fait', () => {

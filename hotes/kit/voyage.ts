@@ -53,7 +53,7 @@ interface CarnetDuHameau extends Carnet {
 export interface ActionDuSac {
   icone: string;
   nom: string;
-  apercu: Apercu;
+  apercu?: Apercu;
   geste?: { action: string; id: string; cible?: string; choisi?: boolean };
   refus?: string | null;
 }

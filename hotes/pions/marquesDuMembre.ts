@@ -2,6 +2,8 @@
 import type { ApercuDAventure as Apercu } from './renduDAventure';
 import { dessinDeLIcone as icone } from '../../src/hote/icones';
 import { apercuDe, esc, medaillon, type DessinDIcone } from '../kit/kit';
+import { mention } from '../kit/listes';
+import { etiquette } from '../kit/textes';
 
 /** Le signe d'une voie de lanceur, par spécialisation (un Collège, un dieu) : sa teinte et son emblème, dessin 24 × 24
  *  qu'il peint au trait 2 quand c'est un tracé nu. */
@@ -32,18 +34,20 @@ export const portraitMarque = (portrait: string, sejour?: DessinDIcone, progress
 export const sejourDuMembre = (id: string, contenu: string) =>
   `<button type="button" class="sejour" data-a="heros" data-id="${esc(id)}">${contenu}</button>`;
 
-type Marque = { libelle: string; apercu: Apercu; permanente?: boolean; defaut?: boolean };
-/** Les étiquettes d'une même nature. Un groupe vide ne prend aucune place dans la fiche. */
-export function marquesDuMembre(nature: 'etat' | 'qualite' | 'sequelles' | 'souillure', marques: readonly Marque[]): string {
+type Marque = { libelle: string; apercu?: Apercu; defaut?: boolean };
+/** Une marque de la souillure : une Mutation ou une maladie (`genre`), sinon le compte de la Corruption, à la cire
+ *  au-delà de son seuil (`depasse`). */
+type Souillure = Marque & { genre?: 'mutation' | 'maladie'; depasse?: boolean };
+/** Les marques d'une même nature, chacune la mention de sa chose de règle. Un groupe vide ne prend aucune place dans la fiche. */
+export function marquesDuMembre(nature: 'etat' | 'qualite' | 'sequelles' | 'souillure', marques: readonly Souillure[]): string {
   if (!marques.length) return '';
-  const liste = marques.map((m) => {
-    const classe = nature === 'etat' ? 'rectangle cire' : nature === 'qualite' ? `rectangle qualite${m.defaut ? ' defaut' : ''}`
-      : `sequelle${m.permanente ? ' permanente' : ''}`;
-    return `<span class="etiquette ${classe}"${apercuDe(m.apercu)}>${esc(m.libelle)}</span>`;
-  }).join('');
+  const liste = marques.map((m) => (nature === 'etat' ? mention({ genre: 'etat', nom: esc(m.libelle), apercu: m.apercu })
+    : nature === 'qualite' ? mention({ genre: 'trait', nom: esc(m.libelle), malus: m.defaut, apercu: m.apercu })
+      : nature === 'sequelles' ? mention({ genre: 'sequelle', nom: esc(m.libelle), apercu: m.apercu })
+        : m.genre ? mention({ genre: m.genre, nom: esc(m.libelle), apercu: m.apercu })
+          : etiquette({ texte: esc(m.libelle), variante: 'compte', teinte: m.depasse ? 'cire' : '', attrs: apercuDe(m.apercu).trim() }))).join('');
   if (nature === 'qualite') return liste;
-  if (nature === 'etat') return `<div class="etats">${liste}</div>`;
-  return `<div class="etiquettes-sequelles" aria-label="${nature === 'sequelles' ? 'Séquelles' : 'Corruption et maladies'}">${liste}</div>`;
+  return `<div class="etats" aria-label="${{ etat: 'États', sequelles: 'Séquelles', souillure: 'Corruption et maladies' }[nature]}">${liste}</div>`;
 }
 
 type EtatDuMembre = { texte: string; marque?: 'revient' | 'marque' } | { texte: string; chances: number };

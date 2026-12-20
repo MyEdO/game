@@ -6,9 +6,9 @@
  * d'une autre compagnie à jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474) ; la prise d'une offre
  * d'établissement et le Marchandage de celle qui le déclare (`negoce`, Lustria 86 l.40).
  */
-import type { IdDEtablissement } from '../lib/idDeLieu';
+import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
-import type { Jeu } from './etat';
+import { memeCleDObjectif, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -16,13 +16,16 @@ import {
   avecLaPosition,
   compagnieDeLOp,
   compagnieParId,
+  compagnieQuiTientLeNoeud,
   compagnieTenante,
+  porteurDuFlow,
   positionDuGroupe,
   refusDeLaCompagnieDeLOp,
   refusDeLaTenue,
   refusEnRoute,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
+import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
   lieuDuGroupe,
@@ -35,10 +38,12 @@ import {
   type PlacePoi,
   type ResolvedPlaceService,
   type ServiceDHebergement,
+  type WorldMap,
 } from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { conditionCtxDe, porteursDeLaCotisation } from './bourseFlow';
 import { enFonction } from '../engine/croissances';
+import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
@@ -79,6 +84,8 @@ import type { Combatant } from '../engine/types';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { libelleDAction } from './monde/usable';
 import { catalogueDu } from '../engine/catalogueDu';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { nomDuSiege, siegeDeLaCompagnie, worldSeat } from './sieges';
 import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/lieu';
@@ -123,6 +130,7 @@ function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu,
 
 /** Joue l'op `o` sur l'état de la partie. */
 export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
+  if (refusDuDeplacement(o, get()) === null) quitterLeTravail(get, set, compagnieDeLOp(o, get()));
   set(apresLeDeplacement(o, get()));
   return [];
 }
@@ -135,13 +143,19 @@ export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<Pick<Jeu, 'entrep
 }
 
 /** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
- *  vacant (`enFonction`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la compagnie ; `null` : il
- *  lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 */
+ *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
+ *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
+ *  compagnie ; `null` : il lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
 export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): string | null {
   const ctx = conditionCtxDe(s, compagnie);
   const ici = lieuDuGroupe(s, compagnie);
   const etablissement = ici?.services?.find((e) => e.id === svc.id);
   if (ici && etablissement && ctx.monde && !enFonction(ici, etablissement, ctx.monde)) return t('lieu.serviceVacant', { service: svc.label });
+  const noeud = ici && etablissement && { lieu: ici.id, etablissement: etablissement.id };
+  const tenant = noeud ? tenantDe(s, noeud) : null;
+  if (noeud && svc.merchantArchetype !== undefined && tenant !== null && 'faction' in tenant && compagnieQuiTientLeNoeud(s, noeud) === undefined) {
+    return t('lieu.echoppeFermee', { service: svc.label });
+  }
   return svc.acces ? refusDAcces(svc.acces, ctx) : null;
 }
 
@@ -240,10 +254,46 @@ export function avecLEtablissement(flow: Flow, etablissement: string, compagnie?
     : n));
 }
 
+/** Les ids des objectifs que pose le Flow de l'offre `offre` (Effet `setObjective`) : une offre qui en pose est un
+ *  contrat. Lu par le refus d'une offre tenue (`refusDeLOffreDuService`) et par les contrats ouverts (`contratsOuverts`).
+ *  PUR. MyEdO/game#7017 ; MyEdO/game#7018 */
+export function objectifsDeLOffre(offre: Pick<OffreDEtablissement, 'flow'>): ReadonlySet<string> {
+  const ids = new Set<string>();
+  walkFlow(offre.flow, (n) => void (n.kind === 'effet' && n.effet.type === 'setObjective' && ids.add(n.effet.id)));
+  return ids;
+}
+
+/** L'offre `offre` est-elle un contrat : à `when`, son Flow pose un objectif (`objectifsDeLOffre`). MyEdO/game#7018 */
+const estUnContrat = (offre: OffreDEtablissement): boolean => offre.when !== undefined && objectifsDeLOffre(offre).size > 0;
+
+/** Les lieux de la carte dont un établissement déclaré (`placeServices`, sous le catalogue) offre un contrat
+ *  (`estUnContrat`) : lecture statique, une fois par carte et par catalogue. MyEdO/game#7018 */
+const lieuxAContrats = memoParIdentite((carte: WorldMap) => memoParIdentite((cat: Catalogue) =>
+  carte.places.filter((p) => placeServices(p, undefined, cat).some((e) => e.offres.some(estUnContrat))).map((p) => p.id)));
+
+/** Les lieux de la carte de `s` où un contrat peut s'ouvrir (`lieuxAContrats`) ; aucun sans carte. Les seuls que jugent
+ *  le fait `contrat-offert` et le but `servir`. MyEdO/game#7018 */
+export const lieuxDesContrats = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>): readonly IdDeLieu[] =>
+  (s.worldMap ? lieuxAContrats(s.worldMap)(catalogueDu(s)) : []);
+
+/** Les contrats ouverts au lieu `lieu` à la compagnie `compagnie` (par défaut celle du groupe), chacun à son lieu, son
+ *  établissement et son offre, jugés comme si elle s'y tenait (`avecLaPosition`) : chaque offre à `when` d'un
+ *  établissement du lieu dont le Flow pose un objectif (`objectifsDeLOffre`) et que le refus de l'offre
+ *  (`refusDeLOffreDuService`) laisse prendre, dans l'ordre des établissements puis de leurs offres. Lu par le fait
+ *  `contrat-offert`, le but `servir` et sa prise. PUR. MyEdO/game#7018 */
+export function contratsOuverts(s: Jeu, lieu: IdDeLieu, compagnie?: IdDeCompagnie): { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }[] {
+  const la = { ...s, ...avecLaPosition(s, { lieu }, compagnie) };
+  return servicesDuLieu(la, compagnie).flatMap((etablissement) => etablissement.offres
+    .filter((offre) => estUnContrat(offre) && refusDeLOffreDuService(la, etablissement.id, offre.id, compagnie) === null)
+    .map((offre) => ({ lieu, etablissement, offre })));
+}
+
 /** Pourquoi l'offre `offreId` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie` (par défaut
  *  celle du groupe) ne se prend pas, quelle que soit la fenêtre, à la variation `pct` de son Marchandage
  *  (`offreAuNegoce`), dans l'ordre : l'établissement absent du lieu (`servicesDuLieu`) ou fermé (`refusDuService`),
- *  l'offre absente de ses offres, puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. Le refus de
+ *  l'offre absente de ses offres ou tenue : un objectif que pose son Flow dans la pile, à tout porteur pour l'offre
+ *  `exclusif`, sinon au porteur de la prise (`porteurDuFlow` de son premier membre vivant, le référent de
+ *  `conclureLaPrise`), puis le refus de l'offre (`refusDeLOffre`) ; `null` : elle se prend. MyEdO/game#7017. Le refus de
  *  l'offre que le verbe (`refusDePrendreLOffre`), les achats d'interlude, la délégation et la conclusion de son
  *  Marchandage lisent, chacun sous sa fenêtre. PUR. #5477 */
 export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie, pct = 0): string | null {
@@ -252,9 +302,13 @@ export function refusDeLOffreDuService(s: Jeu, etablissement: string, offreId: s
   const ferme = refusDuService(s, svc, compagnie);
   if (ferme) return ferme;
   const offre = svc.offres.find((o) => o.id === offreId);
-  if (!offre) return t('jouerAction.refus.offreAbsente', { action: offreId });
+  const ids: ReadonlySet<string> = offre ? objectifsDeLOffre(offre) : new Set();
+  const preneur = compagnie === undefined ? undefined : porteursDeLaCotisation(s, { compagnie }).find((h) => !h.dead);
+  const porteur = porteurDuFlow(s, preneur?.id);
+  const tenue = s.objectives.some((o) => ids.has(o.id) && (offre?.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
+  if (!offre || tenue) return t('jouerAction.refus.offreAbsente', { action: offreId });
   const prise = offreAuNegoce(offre, avecLEtablissement(offre.flow, svc.id, compagnie), pct);
-  return refusDeLOffre(s, prise.offre, prise.flow);
+  return refusDeLOffre(s, prise.offre, prise.flow, preneur);
 }
 
 /** L'offre `offreId` de l'établissement `etablissement` est-elle un achat d'interlude : la phase des achats tient la main

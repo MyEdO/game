@@ -3,8 +3,8 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
  * Avec la feuille `ops` (`EffectOp`, possédée par le moteur), l'union porte le compte de membres
  * du doc généré `docs/campagne-effects.md`. C'est la DÉFINITION : l'union `Effect`
- * ci-dessous compose ses variantes par `z.infer` ; seules les deux variantes qui portent un `Flow`
- * (`delayedEffect`, `petitePriere`) gardent un corps manuscrit, parce qu'`Effect` et `Flow<Effect>` sont MUTUELLEMENT récursifs et
+ * ci-dessous compose ses variantes par `z.infer` ; seules les trois variantes qui portent un `Flow`
+ * (`delayedEffect`, `petitePriere`, `setObjective`) gardent un corps manuscrit, parce qu'`Effect` et `Flow<Effect>` sont MUTUELLEMENT récursifs et
  * qu'une récursion mutuelle en deux `discriminatedUnion` inférés ne compile pas (TS7022) : le
  * montage qui tient est `z.ZodType<T> = z.lazy(…)`, où le type manuscrit est l'ANNOTATION.
  *
@@ -24,7 +24,7 @@ import { controlerSousPortee } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
-import { proseNommee } from '../grammaire/prose';
+import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
   availabilitySchema,
   cell2Schema,
@@ -66,6 +66,7 @@ import {
 } from './communs';
 import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
+import { tenantDeFactionSchema } from '../grammaire/faction';
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { participantsHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
@@ -146,19 +147,13 @@ export const scheduleShape = {
 
 export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional() }), { type: { label: "type"  }, flag: { label: "drapeau" , texte: { regime: "technique"} }, value: { label: "valeur" } });
 
-/** Pose/met à jour un OBJECTIF courant (surface « je fais quoi maintenant ? », #238) sur la pile
- *  `store.objectives`, keyé par `id` STABLE : re-poser le même `id` MET À JOUR sa prose (`desc`). Le HUD
- *  affiche le plus récent. Archivé aussi au journal. Échéance optionnelle (même `ScheduleSpec` que
- *  `delayedEffect`) → pose `Objective.deadline` (minute absolue) → compte à rebours dans le bandeau. */
-export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
-  type: z.literal('setObjective'),
-  id: z.string(),
-  ...scheduleShape,
-  /** Soldé dès que vraie, relue à la fin de chaque verbe (`relireLesConditionsDEtat`, #5213). */
-  quand: conditionCondCtxSchema.optional(),
-}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" } }), 'setObjective.desc');
+/** Pose TOUTES les étapes de l'Ambition `ambitionId` du catalogue du paquet (`narratif.ambitions`), chacune un objectif
+ *  de la pile : une Ambition personnelle au héros `heroId`, par défaut le porteur du Flow, sinon le premier ; une Ambition
+ *  de groupe au porteur du Flow de ce héros (`porteurDuFlow`), la partie pour le groupe. MyEdO/game#7019 ; MyEdO/game#7020 */
+export const poserAmbitionSchema = nommerChamps(z.strictObject({ type: z.literal('poserAmbition'), ambitionId: z.string(), heroId: z.string().optional() }), { type: { label: "type"  }, ambitionId: { label: "Ambition" , texte: { regime: "technique"} }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
-/** Retire un objectif de la pile : `id` précis, ou TOUS si absent (fin d'acte). */
+/** Solde un objectif du porteur du Flow (`porteurDuFlow`), la partie pour le groupe : celui d'`id`, ou tous les siens si
+ *  absent ; ceux d'un autre porteur restent. MyEdO/game#7017 ; MyEdO/game#7105 */
 export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
 
 /** Donne un objet à un héros (défaut : le premier). `objet` désigne un objet à stats de la campagne
@@ -633,7 +628,7 @@ export const adjustVesselSchema = nommerChamps(z.strictObject({
 
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 
-// ── Les deux variantes RÉCURSIVES (elles portent un `Flow<Effect>`) ──────────────────────────────
+// ── Les variantes RÉCURSIVES (elles portent un `Flow<Effect>`) ──────────────────────────────
 
 /** Effet PROGRAMMÉ (Lot 0, étendu #668) : `flow` est appliqué quand l'horloge atteint l'échéance,
  *  résolue par `scheduleAt` (`engine/clock`) selon la `ScheduleSpec` fournie — priorité `atDate`
@@ -660,7 +655,7 @@ export const petitePriereSchema = z.strictObject({
   },
 });
 
-/** Effet PROGRAMMÉ (Lot 0, étendu #668) — l'une des DEUX variantes dont le corps reste manuscrit :
+/** Effet PROGRAMMÉ (Lot 0, étendu #668) — l'une des TROIS variantes dont le corps reste manuscrit :
  *  elle porte un `Flow`, donc elle est MUTUELLEMENT récursive avec l'union `Effect`, et ce
  *  corps est l'ANNOTATION de `delayedEffectSchema`. */
 export type DelayedEffect = { type: 'delayedEffect'; flow: FlowDeScene; cancelFlag?: string } & ScheduleSpec;
@@ -668,6 +663,19 @@ export type DelayedEffect = { type: 'delayedEffect'; flow: FlowDeScene; cancelFl
 /** « Petites Prières » — seconde variante récursive (son `reward` est un `Flow`) ; ANNOTE
  *  `petitePriereSchema`. */
 export type PetitePriere = { type: 'petitePriere'; heroId?: string; reward: FlowDeScene };
+
+/** Objectif posé — troisième variante récursive (son `auSolde` est un `Flow`) ; ANNOTE `setObjectiveSchema`, chaque
+ *  champ à la sortie de son sous-schéma. MyEdO/game#7093 */
+export type SetObjective = {
+  type: 'setObjective';
+  id: string;
+  titre: string;
+  quand?: z.output<typeof conditionCondCtxSchema>;
+  poseur?: z.output<typeof tenantDeFactionSchema>;
+  montantAuSolde?: z.output<typeof montantSansTirageSchema>;
+  auSolde?: FlowDeScene;
+  pendantJours?: number;
+} & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
 /** Flow JOUABLE de la couche monde : feuille `Effect` complète, Test et coût du moteur (`FlowTest`, enjeu de
  *  catalogue ; `$indice`). Un `FlowDeScene` en est une instance ; l'inverse n'est pas vrai. */
@@ -684,15 +692,16 @@ export type TestEtendu = z.infer<typeof extendedTestSchema>;
 
 /**
  * Union des variantes d'effet de scène + la feuille `ops`. Chaque variante est le
- * `z.infer` de son schéma ci-dessus, hors `DelayedEffect`/`PetitePriere` (manuscrites). `EffectOp` (`type:'ops'`) est le membre POSSÉDÉ par le moteur
+ * `z.infer` de son schéma ci-dessus, hors `DelayedEffect`/`PetitePriere`/`SetObjective` (manuscrites). `EffectOp` (`type:'ops'`) est le membre POSSÉDÉ par le moteur
  * (feuille par défaut du `Flow<E>` générique).
  */
 export type Effect =
   | z.infer<typeof setFlagSchema>
   | z.infer<typeof poserEtatSchema>
   | z.infer<typeof designerHerosSchema>
-  | z.infer<typeof setObjectiveSchema>
+  | SetObjective
   | z.infer<typeof clearObjectiveSchema>
+  | z.infer<typeof poserAmbitionSchema>
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
   | z.infer<typeof startCombatSchema>
@@ -766,6 +775,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     designerHerosSchema,
     setObjectiveSchema,
     clearObjectiveSchema,
+    poserAmbitionSchema,
     giveTrappingSchema,
     givePossessionSchema,
     startCombatSchema,
@@ -836,6 +846,30 @@ export const sceneFlowSchema = arbreDeFlow(effectSchema, conditionSchema, z.numb
   for (const chemin of participantsHorsDeLeurTest(flow)) ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
 });
 
+/** Pose ou met à jour un OBJECTIF de la pile (`EtatDeJeu.objectives`, #238), porté par la compagnie du porteur du Flow
+ *  (`porteurDuFlow`), par la partie pour le groupe : re-poser la même clé (porteur, `id`) met à jour sa prose (`desc`).
+ *  Dit au journal. Échéance optionnelle (même `ScheduleSpec` que `delayedEffect`) : `Objective.deadline`, minute
+ *  absolue, passée l'objectif échoue (`relireLesConditionsDEtat`). `poseur`, la faction dont la compagnie paie, résolue en
+ *  celle qui se tient au lieu de la compagnie du porteur (`compagnieDeLaFactionAuLieu`), l'Effet refusé sans elle, et
+ *  `montantAuSolde`, ce qu'elle paie au solde atteint, résolus et figés sur l'objectif quand l'Effet s'applique ;
+ *  `pendantJours`, la tenue de `quand` avant le solde (`Objective.tenue`), refusée sans `quand`.
+ *  CRB 101 l.5 (maison) ; MyEdO/game#7017 ; MyEdO/game#7115 ; MyEdO/game#7216 */
+export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
+  type: z.literal('setObjective'),
+  id: z.string(),
+  /** Le nom de l'affaire, court, qu'affiche le rail du carnet ; le récit est `desc`. MyEdO/game#7024 */
+  titre: z.string().min(1, 'titre vide.'),
+  ...scheduleShape,
+  /** Soldé dès que vraie, relue à la fin de chaque verbe (`relireLesConditionsDEtat`, #5213). */
+  quand: conditionCondCtxSchema.optional(),
+  poseur: tenantDeFactionSchema.optional(),
+  montantAuSolde: montantSansTirageSchema.optional(),
+  /** Joué au solde atteint, au contexte de son porteur (`solderLesObjectifs`). MyEdO/game#7093 */
+  auSolde: sceneFlowSchema.optional(),
+  /** Jours pendant lesquels `quand` doit rester vrai à chaque relecture avant le solde (`Objective.tenue`). MyEdO/game#7216 */
+  pendantJours: z.number().positive().optional(),
+}).refine((v) => v.pendantJours === undefined || v.quand !== undefined, { path: ['pendantJours'], message: '« pendantJours » tient la condition de solde : sans « quand », rien à tenir.' }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, ...scheduleMeta, quand: { label: "condition de solde" }, poseur: { label: "poseur" }, montantAuSolde: { label: "montant au solde" }, auSolde: { label: "au solde" }, pendantJours: { label: "pendant (jours)" } }), 'setObjective.desc');
+
 /** Refuse, au champ `champ`, toute feuille d'une liste d'effets jouée hors de tout Test qui vise ses participants. */
 export function refuserLesParticipantsHorsDuTest(effets: readonly Effect[], ctx: z.RefinementCtx, champ: string): void {
   effets.forEach((e, i) => {
@@ -858,6 +892,7 @@ nommerEffet(poserEtatSchema, "Poser un état de campagne");
 nommerEffet(designerHerosSchema, "Désigner un héros");
 nommerEffet(setObjectiveSchema, "Objectif courant");
 nommerEffet(clearObjectiveSchema, "Retirer un objectif");
+nommerEffet(poserAmbitionSchema, "Poser une Ambition");
 nommerEffet(setLightSchema, "Lumière de scène");
 nommerEffet(setDoorSchema, "Porte");
 nommerEffet(moveEntitySchema, "Déplacer une entité");

@@ -254,6 +254,7 @@ import {
   poseDeterminationCanceller,
   isActionLocked,
   retirerLEtat,
+  retirerLesPions,
   raisonVerrouEtat,
   removeActiveEffects,
 } from '../engine/conditions';
@@ -345,6 +346,7 @@ import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import { capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBattleId, porteurParId } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
+import { quitterLeTravail } from './travailDesCompagnies';
 import { refusDImmunite } from './determinationDuJet';
 import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
@@ -1852,6 +1854,20 @@ export function createCombatSlice(get: Get, set: Set) {
       const recharge = rechargeDuTour(active, battle, weaponUid, get().catalogue);
       if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     },
+    // LDB 62 l.258 ; CRB 086 l.238
+    mettreFinALEntrave: (weaponUid: string) => {
+      const battle = get().battle;
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active?.weapons.some((w) => w.uid === weaponUid)) return;
+      const journal: EntreeDuJournal[] = [];
+      for (const c of battle.combatants) retirerLesPions(c, (p) => p.armeQuiEntrave === weaponUid, journal, get().catalogue);
+      if (!journal.length) return;
+      set(touchActors(get()));
+      const b = get().battle!;
+      set({ battle: { ...b, action: null, log: [...b.log, ...evLines(journal, 'etat', active.id, undefined, entiteDAction('liberation-de-l-arme'))] } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
     seRemettreDeLEtat: (etat: string) => {
       const { battle } = get();
       if (!battle || battle.over || battle.acted) return;
@@ -2008,6 +2024,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const { scene, party, partyPos, catalogue: cat } = get();
       const camps = opts?.camps;
       if (!scene || refusDeLancerLeCombat(get(), encounterId, camps)) return;
+      quitterLeTravail(get, set, get().compagnieDuGroupe);
       const rencontre = garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène');
       const { enc, victoire } = structuredClone({ enc: rencontre, victoire: onVictory }); // #2097
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : un combat qui s'ouvre PENDANT une

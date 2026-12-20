@@ -1,13 +1,12 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
-import { beforeAll, describe, expect, it } from 'vitest';
-import { voiesTentables, combattreEnAuto, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
+import { describe, expect, it } from 'vitest';
+import { voiesTentables, combattreEnAuto, JEU_DU_ROGUELITE, type Epreuve, type IssueDEpreuve } from './index';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { EPREUVES } from '../jeu';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';
 import { testValue } from '../../../../src/noyau';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 const { fouiller, desarmer } = EPREUVES.tresor.actions;
 const FOUILLE = fouiller.epreuve;
@@ -63,11 +62,11 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
     expect(r.groupe).toEqual(seul());
   });
 
-  it('un combat joué après l’épreuve démarre propre : seules les Blessures de la victime ont changé', () => {
+  it('un combat joué après l’épreuve démarre propre : seules les Blessures de la victime et l’état de leur perte ont changé (CRB 038 l.17, l.31)', () => {
     const seul = () => [groupe()[0]];
     const rendu = jouerLEpreuve(seul(), FOUILLE, graineOu(false, (g) => jouerLEpreuve(seul(), FOUILLE, g))).groupe;
-    const temoin = seul().map((c, i) => ({ ...c, wounds: rendu[i].wounds }));
-    expect(combattreEnAuto(rendu, ['gobelin'], 3)).toEqual(combattreEnAuto(temoin, ['gobelin'], 3));
+    const temoin = seul().map((c, i) => ({ ...c, wounds: rendu[i].wounds, plaieOuverte: rendu[i].plaieOuverte, soinRencontreUtilise: rendu[i].soinRencontreUtilise }));
+    expect(combattreEnAuto(rendu, ['gobelin'], 3, composerLeJeu(JEU_DU_ROGUELITE.composition))).toEqual(combattreEnAuto(temoin, ['gobelin'], 3, composerLeJeu(JEU_DU_ROGUELITE.composition)));
   });
 
   it('désarmer : chaque héros jette la meilleure des voies qu’il peut tenter, qui n’en tente aucune ne la tente pas (LDB 09 l.30 ; EDOC 08 l.27)', () => {

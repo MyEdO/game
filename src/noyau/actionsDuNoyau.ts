@@ -58,6 +58,9 @@ export interface VerbesDeLaBarre {
   /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`), par
    *  `ouvrirLaRecharge`. LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.462 */
   rechargerLArme: (weaponUid?: IdDObjet) => void;
+  /** Met fin à l'entrave que tient l'arme `weaponUid` de l'actif : ses pions quittent chaque combattant, sans Action.
+   *  LDB 62 l.258 ; CRB 086 l.238 */
+  mettreFinALEntrave: (weaponUid: IdDObjet) => void;
   /** Sélectionne la munition à tirer (uid d'un item `kind 'ammo'`). */
   approvisionnerLArme: (uid: IdDObjet, weaponUid?: IdDObjet) => void;
   /** Perturbante (LDB 62 l.272-274) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */

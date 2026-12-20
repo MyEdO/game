@@ -5,6 +5,7 @@ import {
   passer, CAPTURES,
   enSous,
   erreurs,
+  fenetreDuCombat,
   geste,
   GESTE_DU_RECIT,
   jouerLeCombat,
@@ -117,9 +118,9 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   await p.click('.emplacement[data-k="main"]'); await p.click('[data-a="arme"][data-k="pique-d-armes"]');
   await p.click('.emplacement[data-k="tir"]'); await p.click('[data-a="arme"][data-k="arbalete"]');
   const porte = await p.$$eval('.emplacement .nom-objet', (e) => e.map((x) => x.textContent));
-  constater(porte.includes('Pique d\'armes') && porte.includes('Armure moyenne'), `la forge équipe le héros servi (${porte.join(', ')})`);
+  constater(porte.includes('Pique d\'armes') && porte.includes('Armure légère, Armure moyenne'), `la forge équipe le héros servi, l’armure moyenne Flexible sous sa légère (${porte.join(' · ')})`); // CRB 087 l.26, l.93-94
   const pa = await p.textContent('.emplacement[data-k="armure"] .resume');
-  constater(/Tête 2 · Bras 2 · Corps 2 · Jambes 2/.test(pa), `l’armure moyenne porte 2 PA sur chaque Localisation (${pa})`);
+  constater(/Tête 4 · Bras 4 · Corps 4 · Jambes 4/.test(pa), `la légère et la moyenne portent 1 + 3 PA sur chaque Localisation (${pa})`); // CRB 087 l.93-94
   constater(porte.includes('Pique d\'armes') && porte.includes('Arbalète'), 'l’arme à distance a son emplacement : l’arme de mêlée reste en main');
 
   await geste(p, 'fermer-panneau'); await geste(p, 'batiment', 'salle'); await p.click('.tete-service [data-a="ameliorer"]');
@@ -129,7 +130,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   constater((await pxDe()) < px, 'la salle d’armes augmente une Caractéristique d’un pas de +5 contre des PX');
   await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte');
   const pxDeLaFiche = await pxDe();
-  await p.click('.progression .achat [data-a="pas"]:not(:disabled)');
+  await p.click('.progression .ligne-de-liste [data-a="pas"]:not(:disabled)');
   constater((await pxDe()) < pxDeLaFiche, 'la fiche augmente une Compétence contre des PX, en deux clics depuis le hameau');
   await p.click('.scene-fixe > .croix button'); await geste(p, 'batiment', 'salle');
   // « Suivre le plan » : un clic dépense des PX et coche des cases de carrière (CRB 048 l.45).
@@ -162,7 +163,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   constater(!!auSacVide, 'la colonne d’un héros emmené au sac vide offre ses provisions');
   if (auSacVide) {
     const provision = `.emporte [data-a="provision"][data-id="${auSacVide}"]`;
-    const prix = enSous((await p.textContent(provision)).split('·')[1]);
+    const prix = enSous(await p.textContent(`${provision} > em.chiffres`));
     const orAvantProvision = await or();
     await p.click(provision);
     const sac = await p.$eval(provision, (x) => x.closest('.emporte').querySelectorAll('.cases-sac .case-objet').length);
@@ -186,7 +187,7 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
   // Un camp, une rencontre et un autel profané après la première salle, et un blessé à soigner après le premier combat.
   p = await recharger(p, (e) => {
     contenu(e).expedition.salles.splice(1, 0, { type: 'camp', ennemis: [], faite: false }, { type: 'rencontre', ennemis: [], faite: false }, { type: 'autel', ennemis: [], faite: false });
-    const blesse = membres(e).find((h) => h.career === 'soldat');
+    const blesse = membres(e).find((h) => h.career === 'soldat-5e');
     blesse.wounds.current = 2;
   }, '[data-a="avancer"]');
 
@@ -211,16 +212,17 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
     await p.click('[data-a="avancer"]');
     if (await p.isVisible('#combat')) {
       // Chaque fiche figure dans l'ordre du round. Les adversaires hors de vue n'y figurent pas.
-      const ordre = p.locator('#combat .ordre[aria-label="Ordre du round"]');
-      const heros = ordre.locator('li.heros[data-porteur]');
+      const ordre = p.locator('#combat .chrome-du-combat #ordre');
+      const heros = ordre.locator('[data-entite][data-id^="ordre/"]:has(.portrait.heros)');
+      for (let f; !(await heros.count()) && (f = await fenetreDuCombat(p)); await p.waitForTimeout(100)) await f.click();
       await heros.first().waitFor();
       const fiches = await heros.evaluateAll((rangs) => rangs.map((r) => ({
-        id: r.dataset.porteur, nom: r.querySelector('.nom-propre')?.innerText.trim(),
-        visible: ['.portrait', '.nom-propre', '.mesure .jauge'].every((s) => r.querySelector(s)?.checkVisibility()),
+        id: r.dataset.id.slice('ordre/'.length), nom: r.querySelector('.qui > :first-child')?.innerText.trim(),
+        visible: ['.portrait', '.qui > :first-child', '.jauge'].every((s) => r.querySelector(s)?.checkVisibility()),
       })));
-      constater(await ordre.isVisible() && fiches.length === engages.length && engages.every((h) =>
-        fiches.some((f) => f.id === h.id && f.nom === h.label && f.visible)),
-      'l’ordre du round montre le portrait, le nom et la jauge de Blessures de chaque héros engagé');
+      const montres = await ordre.isVisible() && fiches.length === engages.length && engages.every((h) =>
+        fiches.some((f) => f.id === h.id && f.nom === h.label && f.visible));
+      constater(montres, `l’ordre du round montre le portrait, le nom et la jauge de Blessures de chaque héros engagé${montres ? '' : ` → ${JSON.stringify({ fiches, engages: engages.map((h) => [h.id, h.label]) })}`}`);
       constater(await jouerLeCombat(p), 'le combat joué jusqu’à son issue rend la main à la page');
       constater(await p.isVisible('.carton [data-a="fermer"]'), 'la salle soldée se raconte au carton');
       if (!revu) {
@@ -262,7 +264,8 @@ const SANS_ETABLISSEMENT = (e) => poserLesNiveaux(e, { relais: 0, hospice: 0, sa
           'l’intimidation ratée se raconte d’abord, sans combat ni « Continuer » : le carton n’offre que « Combattre »');
         await p.click('.carton [data-a="avancer"]');
         constater(await p.isVisible('#combat'), '« Combattre » livre le combat de la rencontre');
-        await p.waitForTimeout(400); await jouerLeCombat(p);
+        await p.waitForTimeout(400);
+        constater(await jouerLeCombat(p), 'le combat de la rencontre joué jusqu’à son issue rend la main à la page');
       }
       if (k !== 'intimider') {
         await p.click(`.carton [data-a="action"][data-k="${k}"]`);

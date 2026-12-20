@@ -4,11 +4,16 @@
 // MyEdO/game#6695, MyEdO/game#5742
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { construireUnePage, construireUnePlanche } from './construire-une-page.mjs'
+import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
+import { auChemin } from '../../src/lib/objet.mjs'
+
+/** Les pas du `chemin` qu'`adressesDuDepot` rend (`a.b[0].c`). */
+const pasDuChemin = (chemin) => chemin.split(/\.|\[(\d+)\]/).filter(Boolean)
 
 test('la page et la façade lisent le même état d’un module qu’elles tirent toutes deux', async () => {
   const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
@@ -44,6 +49,22 @@ test('seul le module d’entrée de la page démarre, pas la page d’un autre p
     await construireUnePlanche({ racine, sortie, entree: 'page.ts', feuilles: ['page.css'] })
     const { demarres } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
     assert.deepEqual(demarres, ['page'])
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('la page sert la prose adressée de la donnée qu’elle tire, chaque adresse matérialisée en `desc`', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'construire-une-page-'))
+  try {
+    const [{ fichier, adresses }] = fichiersAdresses(['src/data']).sort((a, b) => statSync(cheminDuDepot(a.fichier)).size - statSync(cheminDuDepot(b.fichier)).size)
+    writeFileSync(join(racine, 'page.ts'), `export { default as donnee } from ${JSON.stringify(cheminDuDepot(fichier))};\n`)
+    writeFileSync(join(racine, 'facade.ts'), 'export const facade = true;\n')
+    const sortie = join(racine, 'dist')
+    await construireUnePage({ racine, sortie, facade: 'facade.ts', entree: 'page.ts', titre: 'Prose', theme: 'gestion' })
+    const { donnee } = await import(pathToFileURL(join(sortie, 'jeu.js')).href)
+    const sansProse = adresses.filter(({ chemin }) => typeof auChemin(donnee, [...pasDuChemin(chemin), 'desc']) !== 'string').map(({ id }) => id)
+    assert.deepEqual(sansProse, [], `${fichier} : prose adressée absente de la page`)
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }

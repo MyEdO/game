@@ -30,10 +30,11 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .ligne-de-liste .bulle-refus{left:auto;right:6px;top:calc(100% + 11px);bottom:auto;transform:none}
 .panneau-de-pieces .ligne-de-liste .bulle-refus::before{left:auto;right:24px;top:-5px;bottom:auto;box-shadow:-2px -2px 0 var(--contour)}
 .panneau-de-pieces .ligne-de-liste .raison{font-family:"Fell SC";font-size:10.5px;letter-spacing:.9px;color:var(--rouille)}
-.panneau-de-pieces :is(.ligne-de-liste,.competence)>.etiquette.rectangle{width:32px;justify-content:center}
+.panneau-de-pieces .ligne-de-liste>.etiquette.rectangle{width:32px;justify-content:center}
 .panneau-de-pieces .ligne-de-liste>:is(.pas,.moins-plus){flex:none}
 .panneau-de-pieces .val{flex:none;font-family:"Chiffres";font-size:14px;font-weight:600;color:var(--encre);min-width:24px;text-align:right}
-/* la prose d'une page ; les faits, deux par rang, trois ou quatre à leur largeur, au pied ; les étiquettes en rangée (les
+/* la prose d'une page ; les faits, deux par rang (`tenu` : le premier, d'une seule chose, garde sa ligne et prend sur
+   le second quand la moitié ne lui suffit pas), trois ou quatre à leur largeur, au pied ; les étiquettes en rangée (les
    pastilles, les comptes, les attributs d'un fait, les paliers d'une ligne) ; une bulle de refus à droite de ce qu'elle
    refuse */
 .panneau-de-pieces .prose{margin:6px 0 0;font-family:"Spectral";font-size:13px;line-height:18px;color:var(--encre);text-align:left;align-self:stretch}
@@ -47,6 +48,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces table.prose td{border-top:1px solid var(--filet-encre)}
 .panneau-de-pieces table.prose :is(th,td)+:is(th,td){border-left:1px solid var(--filet-encre)}
 .panneau-de-pieces .faits{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:6px 16px}
+.panneau-de-pieces .faits.tenu{grid-template-columns:minmax(max-content,1fr) minmax(0,1fr)}
 .panneau-de-pieces .faits:is(.trois,.quatre){justify-content:space-between}
 .panneau-de-pieces .faits.trois{grid-template-columns:repeat(3,auto)}
 .panneau-de-pieces .faits.quatre{grid-template-columns:repeat(4,auto)}
@@ -63,21 +65,26 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .bulles-a-droite .bulle-refus{left:calc(100% + 11px);bottom:auto;top:50%;transform:translateY(-50%)}
 .bulles-a-droite .bulle-refus::before{left:-5px;bottom:auto;top:calc(50% - 5px);box-shadow:-2px 2px 0 var(--contour)}
 /* un tirage au dé : avant lui, son dé, sa rubrique et le geste qui tire ; tombé, ses dés (`d10`), un par nombre, et ce
-   qu'il donne, sa somme ; les tirées en pastilles et le geste qui relance ; un tiré d'une liste à son dé ; la table
+   qu'il donne, sa somme, qui garde la moitié de la rangée, les dés passant à la ligne dans l'autre et la note de son
+   Statut sous lui quand la place manque ; les tirées en pastilles et le geste qui relance ; un tiré d'une liste à son dé ; la table
    d'un dé, ses valeurs à leur plage */
 .des-tires{flex:none;display:flex;align-items:center;gap:3px}
 .tirage-c{flex:none;display:flex;align-items:center;gap:10px;height:44px;margin-top:4px}
 .tirage-c>.l{flex:1}
 .tirage-c .plaque{flex:none;width:250px}
-/* la plaque d'un tirage : son libellé trop long passe à la ligne, la plaque à sa hauteur */
+/* la plaque d'un tirage : son libellé trop long passe à la ligne, la plaque à sa hauteur ; celle des tirées prend la
+   largeur de son libellé tant que leurs pastilles la lui laissent */
 :is(.tirage-c,.tirees)>.plaque{display:flex;height:auto}
 :is(.tirage-c,.tirees)>.plaque>div{flex:1;height:auto;white-space:normal;text-align:center}
 .panneau-de-pieces .tirage{display:flex;gap:18px;align-items:center}
-.panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.panneau-de-pieces .tirage>.des-tires{flex:0 1 auto;flex-wrap:wrap;min-width:0}
+.panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:50%}
+.panneau-de-pieces .tirage .col>.rub{white-space:normal}
+.panneau-de-pieces .tirage .col>.rub>.glose{display:inline-block}
 .panneau-de-pieces .tirage .col .somme{font-size:23px;line-height:26px;color:var(--encre)}
 .tirees{flex:none;height:52px;display:flex;align-items:flex-start;gap:10px;margin-top:6px}
-.tirees>.pills{flex:1;min-width:0}
-.tirees>.plaque{flex:none;min-width:214px;max-width:270px}
+.tirees>.pills{flex:1 1 auto;min-width:0}
+.tirees>.plaque{flex:0 1000 auto;min-width:214px}
 .panneau-de-pieces .tire{display:flex;align-items:center;gap:10px;height:44px}
 .panneau-de-pieces .tire>.ligne-de-liste{flex:1}
 .panneau-de-pieces .tire .plaque{flex:none}
@@ -89,17 +96,20 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .page-c>*{flex:none}
 .page-c>.titre{text-align:center;max-width:100%;overflow:hidden}
 .page-c>.sous-titre{white-space:nowrap}
-.page-c>:is(.pills,.tete-l){align-self:stretch}
+.page-c>:is(.pills,.tete-l,.lignes){align-self:stretch}
 .page-c>.glose{margin:6px 0 0;align-self:stretch;text-align:center}
 .page-c>.glose.consigne{margin-top:auto;margin-bottom:auto}
 /* la prose d'une page défile dans la hauteur que la page lui laisse, sa boîte débordant de 3 pour ne rogner aucun jambage */
 .page-c>.proses{flex:0 1 auto;align-self:stretch;min-height:0;margin:0 -3px -3px;padding:0 3px 3px}
+/* ce que le héros présenté a acquis défile de même, sous son profil */
+.page-c>.acquis{flex:0 1 auto;align-self:stretch;min-height:0}
 .page-c>.proses.pied{margin-top:auto}
 .page-c>.proses:not(:last-child){margin-bottom:6px}
 .panneau-de-pieces .vignette{align-self:stretch;flex:none;height:96px;padding:3px;border-radius:2px;box-shadow:0 3px 8px var(--brou),0 0 0 1px var(--contour)}
 .panneau-de-pieces .vignette>svg{display:block;width:100%;height:100%;box-shadow:inset 0 0 0 1px var(--noir)}
 .filigrane{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);opacity:.5}
-/* le profil en cases (`caseDeCarac`), six par rang : l'abréviation, ce qui porte la valeur, la valeur, son réglage ; la
+/* le profil en cases (`caseDeCarac`), six par rang : l'abréviation, ce qui porte la valeur, la valeur, son réglage, ce
+   qui la compose (l'initiale et ses Augmentations) ; la
    pressée cernée de laiton ; les jets qu'une Caractéristique échange, le pris cerné */
 .profil-en-cases{align-self:stretch;flex:none;display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.25)}
 .profil-en-cases .carac{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0}
@@ -110,6 +120,11 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .profil-en-cases .carac>*{position:relative}
 .profil-en-cases .carac .ab{font-family:"Fell SC";font-size:12px;line-height:14px;letter-spacing:1px;color:var(--rouille)}
 .profil-en-cases .carac .v{font-family:"Chiffres";font-size:19px;line-height:23px;color:var(--encre)}
+.profil-en-cases .carac .compose{font-size:9.5px;line-height:10px;font-weight:600;color:var(--encre-2);white-space:nowrap}
+.profil-en-cases .carac:has(>.compose){gap:0;padding:2px 0}
+.profil-en-cases .carac:has(>.compose) .ab{line-height:12px}
+.profil-en-cases .carac:has(>.compose) .v{line-height:19px}
+.profil-en-cases .carac .compose b{font-weight:600;color:var(--rouille)}
 .profil-en-cases .carac .pts{box-sizing:border-box;max-width:100%;padding:0 3px;height:22px;display:grid;place-items:center;font-family:"Fell SC";font-size:10px;letter-spacing:.6px;color:var(--rouille)}
 .profil-en-cases .carac .pts>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profil-en-cases .carac .pts.de{height:40px}
@@ -118,15 +133,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .jet{display:flex;flex-direction:column;align-items:center;padding:2px 8px;border:2px solid transparent;border-radius:3px}
 .panneau-de-pieces .jet i{font-family:"Fell SC";font-style:normal;font-size:11px;line-height:13px;letter-spacing:.8px;color:var(--rouille)}
 .panneau-de-pieces .jet.pris{border-color:var(--laiton);background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour)}
-/* une Compétence en carte, trois par rang : sa Caractéristique, son Test, son nom, ce qui le fait ; la place libre ; le
-   Test d'une Compétence ouverte */
-.panneau-de-pieces .rangee{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.panneau-de-pieces .competence{position:relative;min-height:74px;padding:6px 8px 7px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3);box-shadow:0 2px 5px var(--brou)}
-.panneau-de-pieces .competence .disque{position:absolute;right:6px;top:6px}
-.panneau-de-pieces .competence .n{margin-top:5px;font-family:"Fell";font-size:14.5px;line-height:17px;color:var(--encre);overflow:hidden}
-.panneau-de-pieces .competence .calc{font-size:11px;color:var(--encre-2)}
-.panneau-de-pieces .competence.vide{border:1.5px dashed var(--trait-encre);background:none;box-shadow:none;display:grid;place-items:center}
-.panneau-de-pieces .competence.vide span{font-family:"Fell SC";font-size:12px;letter-spacing:1px;color:var(--rouille)}
+/* le Test d'une Compétence ouverte */
 .panneau-de-pieces .test{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:2px}
 .panneau-de-pieces .test b{font-family:"Fell";font-weight:400;font-size:15px;color:var(--encre)}
 /* un objet : en vignette, quatre par rang, le choisi au halo ; en ligne d'une dotation, sa note au bout ; l'objet pris,
@@ -139,11 +146,6 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .panneau-de-pieces .objet.choisi .img{box-shadow:0 3px 6px var(--brou),0 0 0 1px var(--contour),0 0 14px var(--halo-vif)}
 .panneau-de-pieces .objet b{font-family:"Fell";font-weight:400;font-size:13px;line-height:15px;color:var(--encre);text-align:center}
 .panneau-de-pieces .objet i{font-family:"Fell SC";font-style:normal;font-size:11px;letter-spacing:.8px;line-height:13px;color:var(--rouille);white-space:nowrap}
-.dots{row-gap:0}
-.dot{display:flex;align-items:baseline;gap:8px;height:28px;padding-top:5px;font-family:"Fell";font-size:15px;color:var(--encre);border-bottom:1px solid var(--filet-encre);white-space:nowrap;min-width:0}
-.dot>span{min-width:0;overflow:hidden}
-.dot small{font-family:"Fell SC";font-size:11px;letter-spacing:.8px;color:var(--rouille)}
-.dot>span small{font-family:"Fell";font-size:13px;letter-spacing:0;color:var(--encre-2)}
 .objet-pris{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:auto;padding:8px 12px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.3)}
 .objet-pris .chiffres{flex:none;margin-left:auto;font-size:15px;color:var(--encre)}
 .objet-pris .sous-titre{white-space:normal}
@@ -154,7 +156,6 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .physique{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:6px}
 .physique .mesure{display:flex;align-items:center;gap:11px}
 .physique .mesure>.libelle-valeur{flex:1;min-width:0}
-[data-a="presse"]{cursor:pointer}
 .ligne-ecrite{align-self:stretch;margin-top:9px}
 .ligne-ecrite>[data-saisie="saisieTexte"]{margin-top:2px;height:30px;display:flex;align-items:flex-end;padding:0 4px 3px;border-bottom:1px solid var(--trait-encre);font-family:"Fell";font-style:italic;font-size:17px;line-height:23px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
 .ligne-ecrite:is(.saisi,:focus-within)>[data-saisie="saisieTexte"]{border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.7);box-shadow:0 0 0 1px var(--contour);padding:0 8px 2px}
@@ -166,11 +167,55 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .signature{align-self:stretch;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:auto}
 .motivation{margin-top:2px;font-family:"Fell";font-style:italic;font-size:16px;line-height:21px;color:#2b1a3a;white-space:nowrap;overflow:hidden}
 /* le porteur présenté dans un panneau d'identité (`ident`) : son portrait et, à côté de lui, son nom, ce qu'il est en
-   petites capitales, ses faits ; sa mesure, ses réserves sur la largeur */
-.panneau-de-pieces.ident .tete{display:flex;gap:14px}
-.panneau-de-pieces.ident .tete>.q{flex:1;min-width:0}
-.panneau-de-pieces.ident .l{font-family:"Fell SC";font-size:12.5px;line-height:19px;letter-spacing:1px;color:var(--rouille)}
-.panneau-de-pieces.ident .tete .faits{margin-top:10px}
-.panneau-de-pieces.ident .libelle-valeur.mesure{margin-top:14px}
+   petites capitales, ses faits ; sa mesure, ses réserves sur la largeur ; ses compteurs deux par rang sous le filet
+   (`identite/reserves`, `dossier.ts`) */
+.ident .tete{display:flex;gap:14px}
+.ident .tete>.q{flex:1;min-width:0}
+.ident .l{font-family:"Fell SC";font-size:12.5px;line-height:19px;letter-spacing:1px;color:var(--rouille);white-space:nowrap}
+.ident .tete .faits{margin-top:10px}
+.ident .libelle-valeur.mesure{margin-top:14px}
 .panneau-de-pieces.ident .faits.trois{margin-bottom:8px}
-.panneau-de-pieces.ident .en-reserve{justify-content:space-between}
+.ident .en-reserve{justify-content:space-between}
+.ident [data-place="identite/reserves"]{display:flex;flex-direction:column}
+.ident [data-place="identite/reserves"]>.reserves{flex:1;align-content:start}
+.ident .reserves{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.ident .reserve{display:flex;align-items:center;gap:9px}
+.ident .reserve .rub{white-space:normal}
+/* le profil en bande (`bande`) : une colonne par case, son abréviation, sa valeur, l'augmentation au coin haut-droit de
+   la valeur, décalée d'autant pour que les deux tiennent dans le cadre de laiton d'une case de carrière */
+.bande>.fond{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:0 6px}
+.bande .c{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.bande .c+.c{border-left:1px solid var(--filet-encre)}
+.bande .c .ab{font-family:"Fell SC";font-size:12.5px;line-height:15px;letter-spacing:1px;color:var(--rouille)}
+.bande .c .v{margin-right:16px;font-family:"Chiffres";font-size:23px;line-height:27px;color:var(--encre)}
+.bande .c .aug{position:absolute;top:32px;left:calc(50% + 9px);font-family:"Chiffres";font-size:10.5px;line-height:13px;color:var(--encre-2)}
+.bande .c>.etiquette{margin-top:1px}
+.bande .c.carr::before{content:"";position:absolute;inset:6px 3px 5px;border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.45);box-shadow:0 0 0 1px var(--contour)}
+.bande .c>*{position:relative}
+/* la figure dans sa niche (`figure`, `dossier.ts`) : la silhouette posée au bas du fond éclairé */
+.figure .niche{flex:none;width:100%;height:100%;padding:4px;border-radius:2px;box-shadow:0 4px 10px var(--ombre),0 0 0 1px var(--contour)}
+.figure .niche>div{width:100%;height:100%;display:grid;place-items:end center;padding-bottom:26px;background:radial-gradient(90% 70% at 50% 34%,#eadbb4,#d3bf90 60%,#b9a070);box-shadow:inset 0 0 0 1px var(--ombre),inset 0 0 22px var(--brou)}
+.figure .niche svg{display:block;width:100%;height:100%;filter:sepia(.4) saturate(.85) drop-shadow(0 4px 3px rgba(40,20,5,.45))}
+/* sur un écran étroit : les gestes d'un tirage et de la tête d'une liste à la largeur que le panneau leur laisse, à la
+   ligne quand le rang ne les tient pas, celui d'un tirage alors sur toute la largeur ; une ligne qui se règle à ses clous sur deux rangs, son nom sur le premier, ce
+   qui la règle au bout du second ; le compte au bout d'une ligne, sous son nom quand il ne tient pas à côté ; les
+   listes sur une colonne ; le physique serré, ses rubriques à la ligne */
+@media (max-width:899px){
+  .tirage-c{flex-wrap:wrap;row-gap:6px;height:auto;min-height:44px}
+  .tirage-c .plaque{flex:1 1 auto;width:auto;min-width:0}
+  .tirees{height:auto;flex-wrap:wrap}
+  .tirees>.plaque{min-width:0}
+  .panneau-de-pieces .tete-l{flex-wrap:wrap;row-gap:4px}
+  .panneau-de-pieces .tete-l>.plaque{flex:0 1 auto;min-width:0;max-width:100%}
+  .panneau-de-pieces .comptes{flex-wrap:wrap;row-gap:4px}
+  .ligne-de-liste:has(>.pas.clous){flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
+  .ligne-de-liste:has(>.pas.clous)>.n{flex:1 1 calc(100% - 48px)}
+  .ligne-de-liste:has(>.pas.clous)>.n:first-child{flex-basis:100%}
+  .ligne-de-liste:has(>.pas.clous)>:is(.n+:not(.pas:empty),.n+.pas:empty+*){margin-left:auto}
+  .panneau-de-pieces .ligne-de-liste:has(>.etiquette.compte:last-child){flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
+  .panneau-de-pieces .ligne-de-liste:has(>.etiquette.compte:last-child)>.n{flex:1 0 auto;max-width:100%}
+  .panneau-de-pieces .ligne-de-liste>.etiquette.compte:last-child{margin-left:auto}
+  .panneau-de-pieces .deux{grid-template-columns:minmax(0,1fr)}
+  .physique{column-gap:10px}
+  .physique .libelle-valeur>.rub{white-space:normal}
+}

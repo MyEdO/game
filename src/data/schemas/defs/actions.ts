@@ -9,33 +9,27 @@ import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marqu
 export const file = 'actions.json';
 export const famille = 'entite';
 
-/** RENDEUR d'accueil PAR DÉFAUT (spec §1a / §1c-bis / zone 4). Le placement joueur reste libre :
- *  ce champ dit d'où l'action NAÎT quand rien n'a été posé — et il nomme un rendeur RÉEL, mesuré au
- *  DOM par le contrat « surface ⇄ rendeur ». Correspondances :
- *   • `deduite-du-set` / `geste-d-etat` → la travée GAUCHE (`.cc-bay-left` : cases déduites du set,
- *     rubrique ACCÈS RAPIDE) ; `geste-d-etat` = la case G6bis (spec §1a) : ce que l'ÉTAT du porteur
- *     ouvre, pas ce que son arme offre ;
- *   • `grille` → la travée DROITE (`.cc-bay-right`), grille de capacités ;
- *   • `gouttiere-arche` → la GOUTTIÈRE de ressource de l'arche (`.cc-gutter`) : le geste adossé à la
- *     jauge qu'il défait (spec §1c) ;
- *   • `selecteur-de-sets` → la COLONNE de vignettes de sets (`.cc-sets`) : chaque vignette commute
- *     SON set ;
- *   • `coin-de-tour` → le coin de fin de tour (`.cc-corner`), isolé des deux travées ;
- *   • `bandeau-de-phase` → le bandeau `.cc-phase` HORS ciblage : la pause d'initiative de Round ;
- *   • `interlude` → le MÊME bandeau, pendant un ciblage par la carte : l'action s'affiche tant que
- *     le mode courant (`currentTargetingMode`) est celui de son `mode`, et SON geste est la
- *     SORTIE de ce ciblage. Elle exige donc `mode`, `run` et `exitSafe` ;
- *   • `pastille-etat` → la PASTILLE de l'État concerné dans la niche d'États (`StateChips`, slot
- *     `action`) : la réaction que cet État ouvre vit sur LUI (arbitrage HUD 2026-08-16) ;
- *   • `pastille-entite` → la pastille de l'ENTITÉ sur le champ (zone 4), hors console ;
- *   • `frise` → la frise d'initiative (`InitiativeStrip`), hors console ;
- *   • `geste-secondaire` → AUCUNE alvéole propre : l'action naît du GESTE SECONDAIRE de l'alvéole
- *     d'une AUTRE entrée, qu'elle nomme (`hote`) — clic droit, appui long, touche Menu, RB manette.
- *     Elle exige donc `hote` et `candidates` (la population qu'elle couvre : le geste n'est offert
- *     que sur les alvéoles dont le candidat en fait partie). Un seul geste offert = dispatch direct,
- *     plusieurs = panneau-paramètre ancré à l'alvéole hôte (`CombatConsole`). */
+/** Où l'action naît par défaut au combat ; le placement du joueur reste libre (`Combatant.barre`).
+ *   • `action`, `situation`, `gestes` → l'onglet de la barre de l'actif qui la range : les attaques et les déplacements
+ *     de base ; ce que la situation ouvre (un État, l'arme tenue, un adversaire, une pièce, un navire) ; ce qui ouvre un
+ *     choix parmi ce que l'actif possède ou connaît (sorts, objets, Compétences, soins) ;
+ *   • `geste-d-etat` → ce que l'ÉTAT du porteur ouvre, pas ce que son arme offre ;
+ *   • `gouttiere-arche` → le geste adossé à la jauge qu'il défait ;
+ *   • `selecteur-de-sets` → la commutation d'un set d'armes ;
+ *   • `coin-de-tour` → la fin du tour, isolée des onglets ;
+ *   • `bandeau-de-phase` → le bandeau de phase hors ciblage : la pause d'initiative de Round ;
+ *   • `interlude` → le même bandeau, pendant un ciblage par la carte : l'action s'affiche tant que le mode courant
+ *     (`currentTargetingMode`) est celui de son `mode`, et son geste est la sortie de ce ciblage. Elle exige donc
+ *     `mode`, `run` et `exitSafe` ;
+ *   • `pastille-etat` → la pastille de l'État concerné : la réaction que cet État ouvre vit sur lui (arbitrage HUD
+ *     2026-08-16) ;
+ *   • `pastille-entite` → la pastille de l'entité sur le champ ;
+ *   • `frise` → la frise d'initiative ;
+ *   • `geste-secondaire` → aucune case propre : l'action naît du geste secondaire de la case d'une autre entrée, qu'elle
+ *     nomme (`hote`). Elle exige donc `hote` et `candidates` (la population qu'elle couvre : le geste n'est offert que
+ *     sur les cases dont le candidat en fait partie). */
 const surfaceSchema = z.enum([
-  'deduite-du-set', 'geste-d-etat', 'grille', 'gouttiere-arche', 'selecteur-de-sets', 'coin-de-tour',
+  'action', 'situation', 'gestes', 'geste-d-etat', 'gouttiere-arche', 'selecteur-de-sets', 'coin-de-tour',
   'bandeau-de-phase', 'interlude', 'pastille-etat', 'pastille-entite', 'frise', 'geste-secondaire',
 ]);
 
@@ -46,7 +40,7 @@ export const GATES_D_ACTION = [
   'course-possible', 'depense-offerte', 'determination-en-reserve', 'attaque-libre-frenesie', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'coop', 'equipage-suffisant', 'navire-action',
-  'arme-a-recharger', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
+  'arme-a-recharger', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
@@ -58,7 +52,7 @@ export type GateDAction = (typeof GATES_D_ACTION)[number];
 export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
   'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'etats-retirables',
-  'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'munitions-compatibles', 'manoeuvres-sur-soi',
+  'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents',
 ] as const;
 export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
@@ -66,7 +60,7 @@ export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
 /** Les ENTRÉES d'offre qu'une action nomme (`run`), implémentées par `ENTREES_PAR_RUN` : chaque verbe de la barre
  *  (`VerbesDeLaBarre`, `src/noyau/actionsDuNoyau.ts`), puis les entrées hors de la barre. */
 export const RUNS_D_ACTION = [
-  'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme',
+  'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
   'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'rompreLEngagement',
   'gagnerLAvantage', 'seRemettreDeLEtat', 'seRelever', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
@@ -162,7 +156,7 @@ const doc = document(
   famille,
   champs,
   {
-    surface: { label: 'Surface d’accueil', hint: 'Zone de la console de combat où l’action naît par défaut' },
+    surface: { label: 'Surface d’accueil', hint: 'Onglet de la barre de l’actif ou zone du combat où l’action naît par défaut' },
     gate: {
       label: 'Prédicat d’autorisation',
       hint: 'Identifiant (ou liste, toutes devant passer) qui autorise ou refuse l’action',

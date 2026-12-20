@@ -1,5 +1,5 @@
 /** CRB 038 l.13, #6164 c.7655114408. La borne, le porteur et le reliquat de temps. */
-import { projeterLesEtats } from '../engine/conditions';
+import { poserInconscientDeSaignement, projeterLesEtats } from '../engine/conditions';
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -45,6 +45,18 @@ describe('Résistance en fin de journée', () => {
     },
   );
 
+  it('la nuit réveille l’Inconscient sans cause, pas celui d’un saignement qui dure (CRB 042 l.135, l.55)', () => {
+    const endormi = blesse();
+    projeterLesEtats(endormi, [{ id: 'inconscient', value: 1 }]);
+    applyRecoveryDay(endormi, null, [], cat);
+    expect(endormi.conditions.map((c) => c.id)).toEqual([]);
+    const saigne = blesse();
+    projeterLesEtats(saigne, [{ id: 'hemorragique', value: 1 }]);
+    poserInconscientDeSaignement(saigne, null, cat);
+    applyRecoveryDay(saigne, null, [], cat);
+    expect(saigne.conditions.map((c) => c.id).sort()).toEqual(['hemorragique', 'inconscient']);
+  });
+
   it('un saignement CRB cède au seul PB regagné, le régime AA exige un autre soin', () => {
     const h = blesse();
     projeterLesEtats(h, [{ id: 'hemorragique', value: 2 }]);
@@ -79,7 +91,7 @@ describe('Résistance en fin de journée', () => {
 
   it('le sommeil d’office entre minuit et l’aube ne donne rien de plus', () => {
     const { get, set } = banc(1);
-    const bilan = sleepParty(get, set, 1, { fedDaily: true });
+    const bilan = sleepParty(get, set, 1, { fedDaily: 'offert' });
     expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(0);
     expect(get().party[0].wounds.current).toBe(1);
     expect(get().gameTime).toBe(aube);
@@ -109,7 +121,7 @@ describe('Résistance en fin de journée', () => {
     const { get, set } = banc(aube);
     get().party[0].wounds.current = get().party[0].wounds.max - 1;
     lesDesA(5, 1, () => {
-      const bilan = sleepParty(get, set, 2, { fedDaily: true });
+      const bilan = sleepParty(get, set, 2, { fedDaily: 'offert' });
       expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(1);
     });
     expect(get().party[0].wounds.current).toBe(get().party[0].wounds.max);
@@ -119,7 +131,7 @@ describe('Résistance en fin de journée', () => {
   it('nuit d’office en deux jours, le bilan suit les seules clôtures utiles', () => {
     const { get, set } = banc(aube);
     lesDesA(5, 100, () => {
-      const bilan = sleepParty(get, set, 2, { fedDaily: true });
+      const bilan = sleepParty(get, set, 2, { fedDaily: 'offert' });
       expect(bilan.filter((e) => e.reKind === 'recuperation')).toHaveLength(2);
     });
     expect(get().gameTime).toBe(2 * minuit + aube);
@@ -141,7 +153,7 @@ describe('Résistance en fin de journée', () => {
 
   it('distingue la journée travaillée du repos malgré le couvert d’interlude', () => {
     const { get, set } = banc(aube);
-    lesDesA(5, 100, () => { sleepParty(get, set, 1, { fedDaily: true, travail: true }); });
+    lesDesA(5, 100, () => { sleepParty(get, set, 1, { fedDaily: 'offert', travail: true }); });
     expect(get().party[0].wounds.current).toBe(1);
     expect(get().gameTime).toBe(minuit + aube);
   });

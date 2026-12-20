@@ -213,7 +213,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'duree' | 'eau' | 'echap' | 'echec' | 'echelle' | 'echelon' | 'echouage' | 'ecran' | 'editeur' | 'effacement' | 'effet' | 'effets'
   | 'egalite' | 'eligible' | 'eloigne' | 'embuscade' | 'empetrer' | 'emplacement' | 'empoignade' | 'empoigne' | 'empoigner' | 'en' | 'encaisse'
   | 'encombrement' | 'endommage' | 'endommagee' | 'energie' | 'engage' | 'engages' | 'enjamber' | 'ennemi' | 'ennemis' | 'ensanglantee' | 'entite' | 'entrainement' | 'entree' | 'entreprise'
-  | 'entretien' | 'epargne' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escalade' | 'escale' | 'escalier' | 'espace'
+  | 'entretien' | 'epargne' | 'epuise' | 'epuisement' | 'equipage' | 'equipe' | 'equipement' | 'escalade' | 'escale' | 'escalier' | 'escarmouche' | 'espace'
   | 'espece' | 'esquive' | 'et' | 'etablissement' | 'etal' | 'etape' | 'etapes' | 'etat' | 'etendu' | 'etendue' | 'etreinte' | 'evacuation' | 'evaluation' | 'evenement'
   | 'eviter' | 'exact' | 'exclusion' | 'expedition' | 'expert' | 'exploration' | 'expose' | 'exposition' | 'extermination' | 'f' | 'facade' | 'facteur' | 'faction' | 'facultatifs'
   | 'faillite' | 'faim' | 'fatigue' | 'faveur' | 'feinte' | 'fer' | 'feu' | 'file' | 'fin' | 'financee' | 'financement' | 'financer' | 'fini' | 'fixe' | 'fleches' | 'fleuve' | 'flux' | 'focalisation' | 'fois' | 'force'
@@ -256,7 +256,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'supplementaire' | 'supplementaires' | 'suppression' | 'sur' | 'surincantation' | 'surplus' | 'survie' | 'survitesse' | 'survivre'
   | 'suspendre' | 'suspendu' | 'suspendue' | 'symptome' | 'systeme' | 'table' | 'tableau' | 'talent' | 'talents' | 'tapi' | 'tas' | 'taverne' | 'teleportation'
   | 'temporaire' | 'tenant' | 'tenir' | 'tentacules' | 'tenue' | 'terrain' | 'terre' | 'terreur' | 'test' | 'testeur' | 'tete' | 'tir' | 'tirage' | 'tire' | 'tireur' | 'toit'
-  | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'trajet' | 'transformation' | 'travail' | 'traumatisme'
+  | 'tonneau' | 'touche' | 'tour' | 'tourbillon' | 'tous' | 'tout' | 'toutes' | 'trace' | 'train' | 'trait' | 'trajet' | 'transformation' | 'travail' | 'travailler' | 'traumatisme'
   | 'tribut' | 'troc' | 'troquer' | 'trot' | 'trouve' | 'tuteur' | 'un' | 'unanime' | 'une' | 'unique' | 'unites' | 'usage' | 'usure' | 'utile' | 'vainqueurs' | 'validation' | 'valeur' | 'vapeur' | 'variable' | 'vdm' | 'vehicule' | 'vendre'
   | 'vendu' | 'vent' | 'vente' | 'victime' | 'victoire' | 'vider' | 'vie' | 'vin' | 'virage' | 'virement' | 'visee' | 'viser' | 'vision' | 'vivres' | 'voie' | 'vol'
   | 'volontaire' | 'volontaires' | 'vomi' | 'vote' | 'voyage' | 'vue' | 'zero' | 'zone';

@@ -1,0 +1,15 @@
+/* Le bandeau du groupe au socle (`bandeauDuGroupe`, `bandeau.ts`) : une case par héros, son portrait à gauche, son nom,
+   ce qu'il est, ses Blessures et ce que l'écran dit de lui ; celui dont la fiche est ouverte en lumière ; au-delà de
+   quatre, la rangée défile. Le portrait d'un héros prend le retrait de sa case. */
+.case-du-heros{position:relative;display:flex;gap:9px;min-width:0;height:100%;padding:11px 10px 0}
+.case-du-heros>.portrait.heros{padding:11px 10px 0}
+.place+.place>.case-du-heros{border-left:1px solid rgba(0,0,0,.6);box-shadow:inset 1px 0 0 rgba(255,220,160,.07)}
+.case-du-heros .qui{flex:1;min-width:0}
+.case-du-heros .nom-propre{white-space:nowrap}
+.case-du-heros .l2{display:flex;justify-content:space-between;align-items:baseline;margin-top:1px}
+.case-du-heros .sous-titre{white-space:nowrap}
+.case-du-heros .pv{font-size:10.5px;color:#e6dabd;white-space:nowrap}
+.case-du-heros .jauge{margin-top:5px}
+.case-du-heros.choisi{background:radial-gradient(120% 100% at 30% 40%,rgba(255,214,140,.16),rgba(255,214,140,0) 70%)}
+.cases-du-bandeau{display:flex;height:100%;overflow-x:auto;overflow-y:hidden}
+.cases-du-bandeau>.place{flex:none}

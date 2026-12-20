@@ -54,8 +54,8 @@ import {
 import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { IdDeHeros, IdDeRangee } from './designations';
-import { herosDeLaSeance } from './partyFlow';
-import type { AxeDuGroupe, AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
+import { casesConstatees, herosDeLaSeance } from './partyFlow';
+import { modeleDe, type AxeDuGroupe, type AxeDuHerosDeLaSeance } from '../engine/modeleDeProgression';
 import { recompenseDeLaSeance } from '../engine/session';
 import {
   BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, catalogEntryOf, contexteDAchat, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
@@ -148,11 +148,35 @@ const refusDeLaSeance = (s: Jeu): string | null => (s.net.gmSeat === undefined ?
 /** La raison de fermer une case d'Ambition personnelle : celle de la séance, ou un Homme de main. LDB 75 l.11 ; CRB 101 l.17 */
 const refusDAmbitionPersonnelle = (s: Jeu, _v: boolean, _cat: Catalogue, pid: IdDeHeros | undefined): string | null => refusDeLaSeance(s)
   ?? (pid !== undefined && s.party.find((h) => h.id === pid)?.patron !== undefined ? t('finDeSeance.refus.hommeDeMain') : null);
-/** La case `axe` du groupe de la fin de séance. */
-const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), refusDeLaSeance), (s) => s.finDeSeance?.groupe[axe] ?? false);
-/** La case `axe` du héros `pid` de la fin de séance, chaque valeur fermée par la raison de `refus`. */
+/** Les cases que le jeu constate au héros `pid` du groupe (`casesConstatees`), sous son modèle. */
+const constateesDuHeros = (s: Jeu, pid: IdDeHeros | undefined) => {
+  const h = pid === undefined ? undefined : herosDeLaSeance(s).find((x) => x.id === pid);
+  return h && casesConstatees(s, { heros: h.id }, modeleDe(h));
+};
+/** Les cases que le jeu constate à la partie (`casesConstatees`), sous le modèle du premier héros de la séance qui porte
+ *  la case `axe`. MyEdO/game#7020 */
+const constateesDuGroupe = (s: Jeu, axe: AxeDuGroupe) => {
+  const h = herosDeLaSeance(s).find((x) => recompenseDeLaSeance(x, axe) !== null);
+  return h && casesConstatees(s, undefined, modeleDe(h));
+};
+/** La raison de fermer une case d'Ambition personnelle que le jeu constate chez un héros à étapes (`casesConstatees`) : le
+ *  scénario en décide ; sinon celle d'une case d'Ambition personnelle. MyEdO/game#7019 */
+const refusDAmbitionConstatee = (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined): string | null =>
+  (constateesDuHeros(s, pid) ? t('finDeSeance.refus.sansMJ') : refusDAmbitionPersonnelle(s, v, cat, pid));
+/** La case `axe` du groupe de la fin de séance ; constatée à la partie (`constateesDuGroupe`), le scénario en décide :
+ *  sa valeur est le constat, chaque valeur fermée ; sinon la cochée, fermée par la raison de la séance. MyEdO/game#7020 */
+const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), (s) => (axe in (constateesDuGroupe(s, axe) ?? {}) ? t('finDeSeance.refus.sansMJ') : refusDeLaSeance(s))), (s) => {
+  const constatees = constateesDuGroupe(s, axe);
+  return constatees && axe in constatees ? constatees[axe]! : s.finDeSeance?.groupe[axe] ?? false;
+});
+/** La case `axe` du héros `pid` de la fin de séance, chaque valeur fermée par la raison de `refus` ; sa valeur, celle que
+ *  le jeu constate chez un héros à étapes (`casesConstatees`), sinon la cochée. */
 const caseDuHeros = (axe: AxeDuHerosDeLaSeance, refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => string | null = refusDeLaSeance) =>
-  reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), refus), (s, pid) => (pid === undefined ? null : s.finDeSeance?.heros[pid]?.[axe] ?? false));
+  reglage('finDeSeance', axe, ouiNon(caseOuverte(axe), refus), (s, pid) => {
+    if (pid === undefined) return null;
+    const constatees = constateesDuHeros(s, pid);
+    return constatees && axe in constatees ? constatees[axe]! : s.finDeSeance?.heros[pid]?.[axe] ?? false;
+  });
 
 /** L'article `id` du stock du marchand, nommé par son catalogue. */
 const article = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(catalogEntryOf(id, cat), id, 'article du marchand').label);
@@ -673,8 +697,8 @@ export const OUVERTS_DU_CHOIX = {
     ambitionCourte: caseDuGroupe('ambitionCourte'),
     ambitionLongue: caseDuGroupe('ambitionLongue'),
     ambitionPersonnelleCourte: caseDuHeros('ambitionPersonnelleCourte', refusDAmbitionPersonnelle),
-    ambitionPersonnelleProgres: caseDuHeros('ambitionPersonnelleProgres', refusDAmbitionPersonnelle),
-    ambitionPersonnelleLongue: caseDuHeros('ambitionPersonnelleLongue', refusDAmbitionPersonnelle),
+    ambitionPersonnelleProgres: caseDuHeros('ambitionPersonnelleProgres', refusDAmbitionConstatee),
+    ambitionPersonnelleLongue: caseDuHeros('ambitionPersonnelleLongue', refusDAmbitionConstatee),
     motivation: caseDuHeros('motivation'),
   },
 } as const satisfies OuvertsDuChoix;

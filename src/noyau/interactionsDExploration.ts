@@ -23,14 +23,14 @@ import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type Se
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { fromBrass } from '../engine/money';
+import { fromBrassParCle } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { ccDuTesteur, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
+import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { refusDAcces } from './worldMap';
-import { membreParId } from './compagnies';
+import { membreParId, placeDuHeros } from './compagnies';
 import type { OffreDEtablissement, TempsDActivite } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow, Suite } from './pendings';
@@ -163,22 +163,21 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
 
 /** Pourquoi l'offre `offre` ne se joue pas sur l'état `s`, jouant le Flow `flow` que son porteur en tire, prise par le
  *  héros `preneur` quand il est donné, dans l'ordre : son accès réservé (`refusDAcces`, jugé sur le preneur seul par
- *  `ccDuTesteur`), la Compétence du premier Test de `flow` que le preneur ne peut pas tenter (`peutTenter`), le refus
- *  d'ouverture de `flow` (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
+ *  `ccDuHeros`), la Compétence du premier Test de `flow` que le preneur ne peut pas tenter (`peutTenter`), le refus
+ *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): string | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
-    ?? refusDOuvrirLeFlow(s, flow) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
+    ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
 }
 
-/** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné
- *  (`ccDuTesteur`). PUR. */
+/** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
+ *  sous le contexte de sa compagnie (`ccDuHeros`). PUR. MyEdO/game#7105 */
 export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): string | null {
-  const cc = conditionCtxDe(s);
-  return refusDAcces(acces, preneur ? ccDuTesteur(cc, preneur, catalogueDu(s)) : cc);
+  return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
 /** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
@@ -217,28 +216,31 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
 }
 
 /** CONCLUT la prise `prise`, que `refusDeLOffre` a laissée passer, à la variation `pct` de son Marchandage (`0` : sans
- *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`), ou ses apports
+ *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`) par son preneur (sinon par
+ *  le premier membre vivant de sa compagnie, sinon par le meneur du monde), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
- *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de son preneur (sinon du premier membre vivant de sa
- *  compagnie, sinon du groupe), le Flow joué (`runFlow`), porté par le `preneur` quand il
- *  est donné, puis l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de
- *  `jouerAction`, de `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 */
+ *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, le Flow joué (`runFlow`), porté par
+ *  le `preneur`, sinon par ce membre, puis
+ *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
+ *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 ; MyEdO/game#7017 ; MyEdO/game#7105 */
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
-  const refus = prise.debits
-    ? (payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(prise.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
-    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId), { libelle: dataLabel(nom ?? libelle) }) : null;
-  if (refus) return void refuserGeste(get, set, refus);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
+  const refus = prise.debits
+    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
+    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
+  if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));
   const minutes = minutesDeLOffre(get(), offre, compagnie);
+  const porteur = preneur ?? (acteur ? { heroId: acteur.id } : undefined);
+  const signal = runFlow(get, set, flow, nom ?? libelle, undefined, porteur);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
-  cloturer(get, set, runFlow(get, set, flow, nom ?? libelle, undefined, preneur), [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
+  cloturer(get, set, signal, [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
 }
 
 /** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon

@@ -5,11 +5,12 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { DOSSIER_DES_ETALONS, MAQUETTES_VALIDEES, VALIDES, ecartsAuxValidees, empreinte } from '../../hotes/godot/planches.mjs'
+import { ecransDesMaquettes } from '../guards/lib/ecransDesMaquettes.mjs'
 import { listerEntrees } from '../guards/lib/lister.mjs'
 
 const racine = fileURLToPath(new URL('../../', import.meta.url))
 const matrice = join(racine, 'docs/plans/5236/cibles.md')
-const sources = join(dirname(MAQUETTES_VALIDEES), 'propositions/sources/maquettes')
+const sources = ecransDesMaquettes()
 const lire = (fichier) => readFileSync(fichier, 'utf8')
 const registre = JSON.parse(lire(MAQUETTES_VALIDEES))
 const etalonsValides = JSON.parse(lire(VALIDES))
@@ -27,7 +28,7 @@ for (const ligne of lire(matrice).split('\n')) {
   if (!ligne.startsWith('| [')) continue
   const [, cible, etats, preuve, jeu, captures] = ligne.split('|').map((part) => part.trim())
   const [{ label: ecran, fichier }] = liens(cible)
-  assert.equal(fichier, join(sources, ecran + '.ts'))
+  assert.equal(fichier, sources.get(ecran))
   assert.ok(!lignes.has(ecran), ecran + ' dupliqué dans la matrice')
   assert.ok(Object.hasOwn(qualifications, preuve), ecran + ' sans qualification')
   qualifications[preuve]++
@@ -48,10 +49,9 @@ for (const ligne of lire(matrice).split('\n')) {
 
 const ecrans = []
 const etats = new Set()
-for (const { nom } of listerEntrees(sources).entrees.filter((f) => f.nom.endsWith('.ts'))) {
-  const definition = (await import(pathToFileURL(join(sources, nom)).href)).default
+for (const [ecran, chemin] of sources) {
+  const definition = (await import(pathToFileURL(chemin).href)).default
   if (!definition?.etats) continue
-  const ecran = nom.slice(0, -3)
   ecrans.push(ecran)
   const noms = []
   for (const etat of definition.etats) {

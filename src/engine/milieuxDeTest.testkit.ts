@@ -14,15 +14,20 @@ const milieuDeTest = (id: string) => idDeFixtureSousCatalogue('milieu', id, unde
 export const FORET = milieuDeTest('foret-de-fixture');
 export const CONIFERES = milieuDeTest('coniferes-de-fixture');
 export const PRAIRIE = milieuDeTest('prairie-de-fixture');
+/** La ville, à l'id que lit `enVille` (`src/noyau/worldMap.ts`), et un quartier qu'elle contient. MyEdO/game#7191 */
+export const VILLE = milieuDeTest('ville');
+export const QUARTIER = milieuDeTest('quartier-de-fixture');
 
 const source = { book: 'mort-sur-le-reik-compagnon', page: 9 };
 
-/** Le document des milieux de la fixture : les conifères sont une forêt. */
+/** Le document des milieux de la fixture : les conifères sont une forêt, le quartier est la ville. */
 export const LIVRE_DES_MILIEUX = {
   'milieux.json': [
     { type: 'milieux', id: FORET, label: 'Forêt', source },
     { type: 'milieux', id: CONIFERES, label: 'Conifères', source, parent: { id: FORET } },
     { type: 'milieux', id: PRAIRIE, label: 'Prairie', source },
+    { type: 'milieux', id: VILLE, label: 'Ville', source },
+    { type: 'milieux', id: QUARTIER, label: 'Quartier', source, parent: { id: VILLE } },
   ],
 } as const satisfies LivreDeTest;
 

@@ -53,8 +53,8 @@ const CATALOGUE = catalogueDeTest({
     { id: 'fureur', type: 'rendus', label: 'Fureur', couleur: '#c0392b', impactVisuel: 'fureur', impactSon: { id: 'impact' } },
   ],
   'actions.json': [
-    { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'grille', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
-    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'grille', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
+    { id: 'course', type: 'actions', label: 'Course', icon: 'voyage/a-pied', surface: 'action', gate: 'course-possible', run: 'armerLIntention', coutAction: 'action', rendu: { id: 'course' } },
+    { id: 'mouvement', type: 'actions', label: 'Mouvement', icon: 'journal/mouvement', surface: 'action', gate: 'mouvement-restant-fantassin', run: 'armerLIntention', coutAction: 'mouvement', rendu: null },
   ],
   'psychology.json': [{ id: 'frenesie', type: 'psychology', marqueCouleur: '#c0301e', label: 'Frénésie', source: SOURCE, rendu: { id: 'fureur' } }],
   'traits.json': [{ id: 'stupide', type: 'traits', label: 'Stupide', desc: 'Stupide.', source: SOURCE, effects: [], rendu: null }],

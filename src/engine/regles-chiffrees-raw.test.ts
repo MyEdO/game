@@ -246,6 +246,10 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
   },
   corrompu: { contenir: { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 19 l.70' } },
   'temps-de-voyage': { 'marche-forcee': { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 51 l.195' } },
+  'bras-de-fer-en-ville': {
+    initier: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
+    'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
+  },
 };
 
 const CRB_TESTS: TestsDuCoeur = {

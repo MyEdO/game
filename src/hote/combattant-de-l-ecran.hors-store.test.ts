@@ -1,15 +1,20 @@
 /**
  * LE COMBATTANT QU'UNE ZONE DE L'ÉCRAN MONTRE (MyEdO/game#5236, lot B1.7e) : `combattantDeLEcran` trouve un membre du
  * groupe, un réserviste de la compagnie du groupe et un candidat d'une autre compagnie, que l'univers des jets
- * (`porteurParId`) ne compte pas.
+ * (`porteurParId`) ne compte pas, et le pré-tiré que la nouvelle partie offre, dont la page de la carte porte le
+ * portrait (MyEdO/game#7160).
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { placeDuHeros } from '../noyau/compagnies';
-import { porteurParId } from '../noyau/index';
+import { porteurParId, pretiresOfferts } from '../noyau/index';
 import { combattantDeLEcran } from './projection';
+import { zonesDeLaPartie } from './groupe';
+import type { Ligne, Portrait } from './elements';
+import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 
 /** Une partie dont la Bande, compagnie du groupe d'une place, tient `b1` au groupe et `r` en réserve, et dont la
  *  compagnie Candidats a `m` en réserve, au même lieu. */
@@ -35,5 +40,19 @@ describe('le combattant qu’une zone de l’écran montre', () => {
     const { etat } = partie();
     expect(porteurParId(etat, 'm'), 'le candidat n’est porteur d’aucun jet').toBeUndefined();
     expect(combattantDeLEcran(etat, 'm')).toBe(placeDuHeros(etat, 'm')!.heros);
+  });
+
+  it('le pré-tiré offert, hors de la partie, se résout du catalogue : la page de sa carte porte son portrait et sa carrière', () => {
+    poserLesPretires();
+    const etat = ouvrirLeBanc({ etat: { offreLesPretires: true } }).getState();
+    const carte = zonesDeLaPartie(etat, null, [])['groupe.pretires'].find((e) => e.id === `pretire/${PRETIRE_DE_TEST.id}`);
+    const portrait = carte?.page?.elements.find((x): x is Portrait => x.type === 'portrait');
+    const carriere = carte?.page?.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === 'carriere');
+    expect([carte?.page?.id, portrait?.combattant]).toEqual([`heros/${idDuPretire(PRETIRE_DE_TEST.id)}`, idDuPretire(PRETIRE_DE_TEST.id)]);
+    expect(carriere?.texte, 'la carrière seule, sans l’espèce').toBe(pretiresOfferts(etat).find((p) => p.id === PRETIRE_DE_TEST.id)?.carriere);
+    expect(porteurParId(etat, portrait!.combattant), 'le pré-tiré n’est porteur d’aucun jet').toBeUndefined();
+    const heros = combattantDeLEcran(etat, portrait!.combattant);
+    expect(heros?.label).toBe(PRETIRE_DE_TEST.label);
+    expect(combattantDeLEcran(etat, portrait!.combattant), 'bâti une fois par catalogue').toBe(heros);
   });
 });

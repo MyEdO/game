@@ -34,11 +34,11 @@ const DISTRAIRE = 'distraire-de-la-fixture-5876';
 const SOURCE = { book: 'livre-de-base', page: 1 };
 /** Les actions dont le test du coût joue l'étape, à leur `coutAction` déclaré : les étapes les nomment par leur id. */
 const ACTIONS_JOUEES = [
-  { id: 'frenesie', type: 'actions', label: 'Frénésie', surface: 'grille', gate: ['frenesie-possible', 'action-libre'], run: 'entrerEnFrenesie', coutAction: 'action', rule: { id: 'frenesie', type: 'talent' }, rendu: null },
-  { id: 'dissipation-sort', type: 'actions', label: 'Dissiper ce sort', surface: 'grille', gate: 'action-libre-hors-frenesie', run: 'dissiperLeSort', candidates: 'sorts-a-dissiper', coutAction: 'action', rule: { id: 'dissipation', type: 'regle' }, rendu: null },
-  { id: 'rechargement', type: 'actions', label: 'Recharger', surface: 'deduite-du-set', gate: ['action-libre-hors-frenesie', 'arme-a-recharger'], run: 'rechargerLArme', candidates: 'armes-a-recharge', coutAction: 'action', rule: { id: 'recharge', type: 'quality' }, rendu: null },
-  { id: LIBERATION, type: 'actions', label: 'Libération de la fixture', surface: 'grille', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null },
-  { id: 'distraire', type: 'actions', label: 'Distraire', surface: 'grille', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'], run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: DISTRAIRE, type: 'talent' }, rendu: null },
+  { id: 'frenesie', type: 'actions', label: 'Frénésie', surface: 'situation', gate: ['frenesie-possible', 'action-libre'], run: 'entrerEnFrenesie', coutAction: 'action', rule: { id: 'frenesie', type: 'talent' }, rendu: null },
+  { id: 'dissipation-sort', type: 'actions', label: 'Dissiper ce sort', surface: 'gestes', gate: 'action-libre-hors-frenesie', run: 'dissiperLeSort', candidates: 'sorts-a-dissiper', coutAction: 'action', rule: { id: 'dissipation', type: 'regle' }, rendu: null },
+  { id: 'rechargement', type: 'actions', label: 'Recharger', surface: 'situation', gate: ['action-libre-hors-frenesie', 'arme-a-recharger'], run: 'rechargerLArme', candidates: 'armes-a-recharge', coutAction: 'action', rule: { id: 'recharge', type: 'quality' }, rendu: null },
+  { id: LIBERATION, type: 'actions', label: 'Libération de la fixture', surface: 'situation', gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'], run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null },
+  { id: 'distraire', type: 'actions', label: 'Distraire', surface: 'situation', gate: ['distraire-connu', 'mouvement-intact', 'hors-verrou-d-etat', 'distraire-cible-eligible'], run: 'tenterDeDistraire', coutAction: 'mouvement', rule: { id: DISTRAIRE, type: 'talent' }, rendu: null },
 ] as const;
 
 function catalogueDesGestes() {

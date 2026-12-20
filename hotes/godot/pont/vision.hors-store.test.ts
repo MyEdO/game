@@ -124,7 +124,9 @@ describe('melee-dans-le-noir — les gobelins au contact, hors de la vue du grou
     expect(clic, 'sa case aux occupants : le champ la clique').not.toBeNull();
     jouer(clic!);
     expect(vue().projection.combat!.apercu?.cible, 'le premier clic vise l’ennemi').toBe(vise);
-    expect(vue().zones['combat.apercu'], 'l’aperçu ne dit pas son nom').toEqual([{ type: 'ligne', id: 'apercu', ton: 'neutre', texte: t('ecran.apercu.cible', { cible: INCONNU }), detail: null, touche: null }]);
+    const [apercu] = vue().zones['combat.apercu'] as Ligne[];
+    expect(apercu, 'l’aperçu ne dit pas son nom').toMatchObject({ type: 'ligne', id: 'apercu', texte: t('ecran.apercu.cible', { cible: INCONNU }), page: { nom: INCONNU } });
+    expect(apercu.page?.elements.filter((e) => e.type === 'jauge'), 'ni ses Blessures (la jauge de la cible en vue : `ecran.hors-store.test.ts`)').toEqual([]);
     jouer(clic!);
     expect(vue().projection.fenetre, 'le second clic ouvre la fenêtre d’attaque').toMatchObject({ cle: 'cascade', etape: { genre: 'jetDAttaque' } });
     expect((corpsDe(vue(), 'cible') as Ligne).texte, 'la fenêtre ne nomme pas sa cible').toBe(t('ecran.attaque.cible', { cible: INCONNU }));

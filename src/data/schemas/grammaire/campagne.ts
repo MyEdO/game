@@ -7,13 +7,16 @@ import { nommerChamps } from './meta';
  */
 import { z } from 'zod';
 import { alternationDe } from '../../../lib/regex';
-import { sexeSchema, sourceRefSchema } from './valeurs';
-import { idDe, refs } from './ref';
+import { enumNomme, sexeSchema, sourceRefSchema } from './valeurs';
+import { idDe, ref, refs } from './ref';
+import { LIEUX_DU_PROJET } from './route';
 import { structureDuDomaine } from './interne/domaine';
 import { conditionSchema } from './mecanique';
 import { listeCle } from './collection-cle';
 import { champAdapteDe, proseNommee, refineAdapteDe, META_ADAPTE_DE } from './prose';
 import type { Condition } from '../../../engine/flowCore';
+import type { ButDeCampagne } from '../../../engine/journal';
+import type { AxeDuGroupe } from '../../../engine/modeleDeProgression';
 
 /**
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,
@@ -28,7 +31,7 @@ import type { Condition } from '../../../engine/flowCore';
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
   'skill', 'career', 'species', 'status', 'effetDurable',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'faveurDue', 'gereUneEntreprise',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'grief', 'faveurDue', 'gereUneEntreprise',
   'all', 'any', 'not',
 ]);
 
@@ -69,6 +72,41 @@ export const remplacementDeTableSchema = structureDuDomaine(nommerChamps(z.stric
   quand: conditionCondCtxSchema,
 }), { tables: { label: 'tables remplacées' }, quand: { label: 'quand' } }), {
   raison: 'le remplacement d’une table d’intermède, que seul le document des tables compose', ticket: 5480,
+});
+
+/** Ce qu'un acteur conduit fait d'une étape : le but de campagne qu'il y poursuit (`but`, `BUTS_DE_CAMPAGNE` hors `replier`)
+ *  et le lieu de la carte qu'il vise (`lieu`, absent : tout lieu candidat du but), lus par l'ordre de l'IA (`ordreDeLIA`),
+ *  qui, sans elle, la dérive de la Condition de l'objectif (`conduiteDuQuand`). MyEdO/game#7020 ; MyEdO/game#7113 */
+export const conduiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  but: enumNomme({
+    conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir',
+  } satisfies Record<Exclude<ButDeCampagne, 'replier'>, string>),
+  lieu: ref(LIEUX_DU_PROJET).optional(),
+}), { but: { label: 'but' }, lieu: { label: 'lieu visé', texte: { regime: 'technique' } } }), {
+  raison: 'ce qu’un acteur conduit fait d’une étape d’Ambition, que seule l’étape compose', ticket: 7020,
+});
+
+/** Une étape d'une Ambition (`ambitionSchema`) : son id, unique parmi les étapes de toutes les Ambitions du narratif
+ *  (`raffineNarratif`), sa prose, la Condition qui la solde, relue au contexte de son porteur
+ *  (`solderLesObjectifsAtteints`), et ce qu'en fait un acteur conduit (`conduite`). MyEdO/game#7019 ; MyEdO/game#7020 */
+export const etapeDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+  id: z.string().min(1, 'id vide.'),
+  quand: conditionCondCtxSchema,
+  conduite: conduiteSchema.optional(),
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, quand: { label: "condition de solde" }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc'), {
+  raison: 'l’étape d’une Ambition, que seul le narratif du paquet compose', ticket: 7019,
+});
+
+/** Une Ambition du paquet : sa prose, la suite de ses étapes, que l'Effet `poserAmbition` pose toutes à son porteur, et,
+ *  pour une Ambition de groupe, son terme (`groupe`, la case du groupe qu'elle remplit sous la 4e) ; absent, elle est
+ *  personnelle. Le jeu en constate le progrès et l'accomplissement à la fin de séance (`casesConstatees`).
+ *  CRB 017 l.23, l.25, l.68 ; LDB 05 l.816 ; MyEdO/game#7019 ; MyEdO/game#7020 */
+export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+  id: z.string().min(1, 'id vide.'),
+  etapes: listeCle(etapeDAmbitionSchema, 'id'),
+  groupe: enumNomme({ ambitionCourte: 'de groupe, à court terme', ambitionLongue: 'de groupe, à long terme' } satisfies Record<AxeDuGroupe, string>).optional(),
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, etapes: { label: "étapes" }, groupe: { label: 'Ambition de groupe' } }), 'narratif.ambitions[].desc'), {
+  raison: 'l’Ambition en étapes, personnelle ou de groupe, que seul le narratif du paquet compose', ticket: 7019,
 });
 
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */

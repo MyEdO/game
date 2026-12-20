@@ -47,7 +47,7 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
-import { extendedTestStep } from '../engine/tests';
+import { estJete, extendedTestStep, isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { TIME_COST } from '../engine/timeCost';
 import { marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire } from '../engine/shipCritical';
@@ -621,7 +621,7 @@ function appliquerVoileImprovisee(get: Get, set: Set, step: CascadeStep, def: Ac
   }
   if (!step.result) return;
   const cible = garanti(step.extendedDrTarget, step.id, 'total DR de la voile improvisée');
-  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), step.result, cible, getTestPolicy(get().catalogue));
+  const resultat = extendedTestStep(Number(step.meta?.ouvrageDR ?? 0), { ...step.result, isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) }, cible, getTestPolicy(get().catalogue));
   get().avancerLeTemps(TIME_COST.combatRound);
   const voile = { sorte: 'etendu', test: 'voile', objet: nomDuNavire(vessel, get().catalogue), cible } as const;
   if (resultat.echoue) return reprendre(undefined, [{ ...voile, cumul: 0, echoue: true }]); // CRB 076 l.113

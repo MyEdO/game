@@ -24,7 +24,15 @@ import { ecrireLeCorpsDeLaBete } from '../../engine/possession';
 import { entreeDeFait, type FaitApplique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
-import { membreSoumisALEntretien, membresDeLaCompagnieDuGroupe, possessionLaOuEstLeGroupe, reserveDuHeros } from '../compagnies';
+import {
+  effectifDeLaCompagnie,
+  effectifDesVoyageurs,
+  membreSoumisALEntretien,
+  possessionLaOuEstLeGroupe,
+  reserveDuHeros,
+  type VoyageursDuTrajet,
+} from '../compagnies';
+import type { IdDeCompagnie } from '../designations';
 
 /** Le report de fin de rencontre est-il fait (`battle.over`, posé après `finalizeBattle`) ? #4860 */
 export function apresLeReport(s: Pick<Jeu, 'battle'>): boolean {
@@ -66,7 +74,9 @@ export function combattantsDeLaSerie(s: Partial<Pick<Jeu, 'serieSubie'>>): Comba
 /**
  * ÉCRITURE d'un acteur par id, jumelle d'`actorIn` (#2312) : `transformer` s'applique à la copie du
  * groupe (`party`), à celle d'une réserve de compagnie (#5251) ET, en combat, à celle de la file de combat (`battle.combatants`). Rend le patch
- * d'état, que l'appelant compose dans SON `set`. `qui` : un id, ou une liste d'ids.
+ * d'état, que l'appelant compose dans SON `set`. `qui` : un id, ou une liste d'ids. Seuls la compagnie qui porte un
+ * id visé et, en elle, le membre visé sont des objets neufs : tout autre membre et toute autre compagnie gardent le
+ * leur (`blessuresSuivies`).
  * `transformer` s'applique à CHAQUE copie : il ne tire aucun dé — un dé se tire AVANT, sur l'acteur lu,
  * et entre dans la transformation comme une valeur. Il ne mute pas la copie reçue. Le seul effet de bord
  * admis est une AFFECTATION idempotente (un message, un verdict) : chaque copie y écrit la même valeur.
@@ -79,10 +89,11 @@ export function ecrireActeur(
   const ids = new Set(typeof qui === 'string' ? [qui] : qui);
   const patch = (c: Combatant): Combatant => (ids.has(c.id) ? transformer(c) : c);
   const b = state.battle;
+  const visee = (c: Jeu['compagnies'][number]) => c.reserve.some((m) => ids.has(m.heros.id));
   return {
     party: state.party.map(patch),
-    compagnies: state.compagnies.some((c) => c.reserve.some((m) => ids.has(m.heros.id)))
-      ? state.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: patch(m.heros) })) }))
+    compagnies: state.compagnies.some(visee)
+      ? state.compagnies.map((c) => (visee(c) ? { ...c, reserve: c.reserve.map((m) => (ids.has(m.heros.id) ? { ...m, heros: transformer(m.heros) } : m)) } : c))
       : state.compagnies,
     ...(b ? { battle: { ...b, combatants: b.combatants.map(patch) } } : {}),
   };
@@ -136,7 +147,7 @@ export function avecLaBataille(s: Pick<Jeu, 'battle'>, hors: readonly Combatant[
 export function porteurParId(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): Combatant | undefined {
   return actorIn(s, id) ?? s.party.find((c) => c.id === id) ?? membreSoumisALEntretien(s, id)?.heros
     ?? s.pnjsHeberges?.find((h) => h.fiche.id === id)?.fiche
-    ?? betesALEntretien(s).find((c) => c.id === id);
+    ?? betesSuivies(s).find((c) => c.id === id);
 }
 
 /** MyEdO/game#5251 */
@@ -150,34 +161,51 @@ export function estReservisteHorsGroupe(s: Jeu, id: string): boolean {
 export const entreesDesFaits = (s: Jeu, faits: readonly FaitApplique[]): EntreeDuJournal[] =>
   faits.map((f) => entreeDeFait(garanti(porteurParId(s, f.cible), f.cible, 'cible d’un fait appliqué'), f));
 
-/** Hors combat, les bêtes possédées d'un propriétaire engagé au groupe, là où est le groupe (`possessionLaOuEstLeGroupe` :
- *  avec lui, au lieu où il se tient, ou à bord d'un hôte qui l'est), chacune par sa projection (`laBeteHorsRencontre`) :
- *  le repos les compte avec les héros. LDB 18 l.296 ; #4804 ; #6144 */
-export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>): Combatant[] {
-  return s.battle ? [] : betesALEntretien(s);
+/** Hors combat, les bêtes possédées des `voyageurs` (`betesALEntretien`) : le repos les compte avec les héros. LDB 18 l.296 ;
+ *  #4804 ; #6144 */
+export function betesHorsRencontre(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet = 'groupe'): Combatant[] {
+  return s.battle ? [] : betesALEntretien(s, voyageurs);
 }
 
-/** CRB 038 l.13+27. Les bêtes qui accompagnent le groupe, sur la copie présente dans la file de combat
- *  quand elle existe. Sans récupération en fin de jour, elles se reposent uniquement hors rencontre. */
-export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0]): Combatant[] {
-  const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && s.party.some((h) => h.id === p.ownerId) && possessionLaOuEstLeGroupe(s, p));
+/** CRB 038 l.13+27. Les bêtes qui accompagnent les `voyageurs`, sur la copie présente dans la file de combat quand elle
+ *  existe : celles d'un propriétaire engagé au groupe, là où est le groupe (`possessionLaOuEstLeGroupe` : avec lui, au lieu
+ *  où il se tient, ou à bord d'un hôte qui l'est), ou celles d'un propriétaire de l'effectif d'une compagnie
+ *  (`effectifDesVoyageurs`), là où est cette compagnie ; chacune par sa projection (`laBeteHorsRencontre`). Sans
+ *  récupération en fin de jour, elles se reposent uniquement hors rencontre. MyEdO/game#7127 */
+export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0], voyageurs: VoyageursDuTrajet = 'groupe'): Combatant[] {
+  const proprietaires = new Set(effectifDesVoyageurs(s, voyageurs).map((h) => h.id));
+  const compagnie = voyageurs === 'groupe' ? s.compagnieDuGroupe : voyageurs.compagnie;
+  const betes = s.possessions.filter((p): p is Possession & { nature: 'bete' } => p.nature === 'bete' && proprietaires.has(p.ownerId) && possessionLaOuEstLeGroupe(s, p, compagnie));
   if (!betes.length || (s.battle && momentDeLaRecuperation(catalogueDu(s)) !== 'finDuJour')) return [];
   return betes.map((p) => inBattleId(s.battle, p.uid) ?? tablesPosees().projeterLaBeteHorsRencontre(p, s.catalogue));
 }
 
-/** Les porteurs du groupe : hors rencontre, les membres de la compagnie du groupe (`membresDeLaCompagnieDuGroupe`), puis
- *  les bêtes qui le suivent (`betesHorsRencontre`) ; en rencontre, ses héros et ses bêtes en jeu. Les patients de
- *  l'infirmerie, et ceux qu'expose une feuille `porteurs`. LDB 09 l.521 ; Lustria 87 l.51 ; MyEdO/game#5251 ; #6145 */
-export function porteursDuGroupe(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>): Combatant[] {
-  if (!s.battle) return [...membresDeLaCompagnieDuGroupe(s), ...betesHorsRencontre(s)];
+/** Les bêtes à l'entretien du groupe (`betesALEntretien`), puis celles des voyageurs de chaque trajet du tour de campagne
+ *  (`TourDeCampagne.trajets`) : les bêtes qu'un porteur résout (`porteurParId`) et dont `touchActors` écrit le corps.
+ *  MyEdO/game#7127 */
+function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
+  const compagnies = Object.keys(s.tourDeCampagne?.trajets ?? {});
+  return [...betesALEntretien(s), ...compagnies.flatMap((compagnie) => betesALEntretien(s, { compagnie }))];
+}
+
+/** Les porteurs de la compagnie `compagnie` : hors rencontre, ses membres (`effectifDeLaCompagnie`), puis les bêtes qui la
+ *  suivent (`betesHorsRencontre`), celles du groupe pour la compagnie du groupe ; en rencontre, les héros du groupe et
+ *  leurs bêtes en jeu. Ceux qu'expose une feuille `porteurs` portée par un de ses membres. Lustria 87 l.51 ;
+ *  MyEdO/game#7127 */
+export function porteursDeLaCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie): Combatant[] {
+  if (!s.battle) return [...effectifDeLaCompagnie(s, compagnie), ...betesHorsRencontre(s, compagnie === s.compagnieDuGroupe ? 'groupe' : { compagnie })];
   const duGroupe = (id: string) => s.party.some((h) => h.id === id);
   return acteursEnJeu(s).filter((c) => duGroupe(c.id) || s.possessions.some((p) => p.uid === c.id && p.nature === 'bete' && duGroupe(p.ownerId)));
 }
 
-/** Le registre des possessions où chaque bête hors rencontre (`betesHorsRencontre`) a repris l'état de corps de sa
+/** Les porteurs du groupe (`porteursDeLaCompagnie` de la compagnie du groupe) : les patients de l'infirmerie. LDB 09 l.521 ;
+ *  MyEdO/game#5251 ; #6145 */
+export const porteursDuGroupe = (s: Parameters<typeof porteursDeLaCompagnie>[0]): Combatant[] => porteursDeLaCompagnie(s, s.compagnieDuGroupe);
+
+/** Le registre des possessions où chaque bête suivie hors rencontre (`betesSuivies`) a repris l'état de corps de sa
  *  projection (`ecrireLeCorpsDeLaBete`) ; le même tableau si aucune n'a bougé. Écrit par `touchActors`. #4804 #6143 */
-export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'> & Partial<CatalogueDeLaPartie>): Possession[] {
-  const projections = new Map(betesALEntretien(s).filter((c) => !inBattleId(s.battle, c.id)).map((c) => [c.id, c]));
+export function possessionsDesBetesTouchees(s: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'> & Partial<CatalogueDeLaPartie>): Possession[] {
+  const projections = new Map(betesSuivies(s).filter((c) => !inBattleId(s.battle, c.id)).map((c) => [c.id, c]));
   if (!projections.size) return s.possessions;
   const suivantes = s.possessions.map((p) => {
     const c = p.nature === 'bete' ? projections.get(p.uid) : undefined;

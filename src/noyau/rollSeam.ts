@@ -58,6 +58,7 @@ import {
   stepOpposedFreeze,
   pushStep,
   tableStepPosee,
+  tableStepResolved,
   clampStepAmount,
   porteursDeLEtape,
   compteurDeSequence,
@@ -908,8 +909,8 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
 
 /** LA QUEUE UNIQUE d'une étape ouverte SEULE : sa surface se dérive des porteurs de l'ÉTAPE
  *  (`porteursDeLEtape`) — I : pilote immédiat, dont le retour est rendu tel quel (contrat de
- *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. Une étape de CHOIX ouverte seule sous la surface de son
- *  porteur y passe aussi (`negoceDeCargaison.etapeDeConclusion`), là où `openChoice` ouvre toujours sa fenêtre. */
+ *  `runCascadeImmediate`) ; M/V : la fenêtre, `undefined`. Cette surface porte la cadence ; celle d'un choix
+ *  (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
 export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
   if (surfaceDeLEtape(get, step) === 'I') return runCascadeImmediate(get, set, [step]);
   startCascade(get, set, { title, purpose: 'test', steps: [step] });
@@ -1176,9 +1177,9 @@ export interface ChoiceSpec {
  * `groupOwner`, pas de `test: {}` de convenance (un choix ne lance aucun dé).
  *
  * DEV : une déclaration fautive THROW. PROD : elle se journalise et la décision se DÉGRADE au lieu de
- * disparaître — un porteur manquant laisse la fenêtre échoir au siège du monde (visible, jouable), un
- * `defaultChoice` étranger aux options est écarté (seule la résolution immédiate y perd son
- * raccourci). `undefined` dans le SEUL cas où il n'y a aucune décision à préserver : zéro option —
+ * disparaître — un porteur manquant ne tient aucun siège, la décision se résout sur place à son
+ * `defaultChoice` (`openChoice`), un `defaultChoice` étranger aux options est écarté (la résolution immédiate
+ * s'y arrête). `undefined` dans le SEUL cas où il n'y a aucune décision à préserver : zéro option —
  * la fenêtre serait alors une impasse (`stepReady` attend un `chosen` qu'aucun bouton ne pose).
  */
 export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
@@ -1187,7 +1188,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
     return undefined;
   }
   if (!spec.actorId) {
-    refusePorte(`choix « ${spec.id} » (${spec.kind}) sans PORTEUR — la fenêtre échoit au siège du monde, qui tranche pour autrui.`);
+    refusePorte(`choix « ${spec.id} » (${spec.kind}) sans PORTEUR — aucun siège ne le tient, il se résout à son défaut.`);
   }
   const defaut = spec.defaultChoice != null && spec.options.some((o) => o.key === spec.defaultChoice) ? spec.defaultChoice : undefined;
   if (spec.defaultChoice != null && defaut == null) {
@@ -1215,11 +1216,12 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
   } as BuiltCascadeStep;
 }
 
-/** PORTE DE CHOIX (#1262) — `choiceStep` + sa fenêtre. */
+/** PORTE DE CHOIX (#1262) — `choiceStep` ouvert par `openSequence`, dont la surface se dérive de son porteur, hors
+ *  cadence : la fenêtre au siège qui le tient, sinon la décision sur place à son `defaultChoice`. MyEdO/game#7060 */
 export function openChoice(get: Get, set: Set, spec: ChoiceSpec & { title: string; purpose: PendingCascade['purpose'] }): void {
   const step = choiceStep(spec);
   if (!step) return;
-  startCascade(get, set, {
+  openSequence(get, set, {
     title: spec.title,
     purpose: spec.purpose,
     ...(spec.icon ? { icon: spec.icon } : {}),
@@ -1363,7 +1365,11 @@ export type MonoSpec = (MonoBase & (
     /** `teste` : ce que teste la ligne montée, qui ne le porte pas (#4848). */
     | { montee: LigneMontee; ligne?: never; teste: TestDesigne }
   ))
-  | { monde: true; actor?: never; ligne: LigneMonde; montee?: never; teste?: never }
+  | ({ monde: true; actor?: never; montee?: never } & (
+    | { ligne: LigneMonde; teste?: never }
+    /** `teste` : la Puissance d'une armée, qu'aucun sujet de donnée ne nomme, à sa valeur POSÉE (ADE II 08 l.120). */
+    | { ligne: Omit<LigneMonde, 'test'>; teste: { puissance: true } }
+  ))
 ))
   /** Test de GROUPE (#6561) : le porteur est le proposé de `candidatsDuTest`, et l'étape porte les candidats parmi
    *  lesquels les joueurs retiennent les participants (réglage `participants`), chacun à sa Difficulté quand elle dépend de lui. */
@@ -1396,7 +1402,8 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
 export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
   if ('groupe' in spec) return etapeDuGroupe(spec, cat);
   const actor = spec.monde ? undefined : spec.actor;
-  const teste = spec.teste ?? designeDuSujet(spec.ligne?.test);
+  const sujet = spec.ligne && 'test' in spec.ligne ? spec.ligne.test : undefined;
+  const teste = spec.teste ?? designeDuSujet(sujet);
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const parts = spec.montee
     ?? rollStep({ ...(spec.ligne ?? {}), actor, difficulty: spec.difficulty } as RollLineSpec, cat);
@@ -1416,7 +1423,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(actor ? { actorId: actor.id } : { worldOwner: true }),
     difficulty: spec.difficulty,
-    rollLabel: spec.rollLabel ?? testSkillLabel(spec.ligne?.test ?? {}, cat) ?? spec.label,
+    rollLabel: spec.rollLabel ?? testSkillLabel(sujet ?? {}, cat) ?? spec.label,
     teste,
     ...parts,
     result: parts.result ?? null,
@@ -1436,8 +1443,9 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
   } as BuiltCascadeStep;
 }
 
-/** Le libellé de la ligne de jet d'un Test de groupe : ce que teste son testeur. */
-export const libelleDuTeste = (teste: TestDesigne, cat: Catalogue): string => garanti(testSkillLabel(teste, cat), teste.skill?.id ?? teste.characteristic, 'libellé du Test');
+/** Le libellé de la ligne de jet d'un Test : ce qu'il teste, Compétence, Caractéristique ou Puissance (ADE II 08 l.120). */
+export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
+  'puissance' in teste ? t('ecran.bataille.puissance') : garanti(testSkillLabel(teste, cat), teste.skill?.id ?? teste.characteristic, 'libellé du Test');
 
 /** L'étape d'un Test de groupe : le proposé jette, par la porte mono (`monoStep`), et les candidats suivent l'étape.
  *  `undefined` : personne ne peut tenter. */
@@ -1618,14 +1626,18 @@ export type PolitiqueDeGarde = (get: Get, etape: TableSpec, jets: DeuxJets) => 0
 /** La politique par défaut : le dé naturel le plus haut, le premier à égalité. */
 export const plusHaut = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll > a.roll ? 1 : 0);
 
+/** Le dé naturel le plus bas, le premier à égalité. CRB 086 l.304 */
+export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll < a.roll ? 1 : 0);
+
 /**
  * CONSTRUCTEUR de l'étape de GARDE (#6002) : l'étape à table ou à dé nu `etape` est DOUBLÉE. Ses deux jets sont tirés AU
  * MONTAGE par le résolveur unique (`rollTableStep` ou `roulerDe`, RNG des dés de la cascade `battleRng`, celui des pilotes de
  * `cascade.ts`), puis offerts en `choix` à `choisit` ; la politique du `kind` doublé pose le `defaultChoice` (à dé nu :
- * `plusHaut`). L'applicateur (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà
- * présent au montage : pas de garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141
+ * `plusHaut`). `impose` : la garde que la règle impose au lieu du choix, l'étape née tranchée à son jet (`chosen`). L'applicateur
+ * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
+ * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304
  */
-export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string): BuiltCascadeStep | undefined {
+export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, impose?: PolitiqueDeGarde): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
     const pose = dieStep(etape);
     if (!pose?.de || etape.forcedRoll != null) return pose;
@@ -1637,8 +1649,11 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const rng = battleRng();
   const jets: DeuxJets = [rollTableStep(etape.table, rng, { get }), rollTableStep(etape.table, rng, { get })];
-  const garde = (tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
-  return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id })), garde, { etape, jets });
+  const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
+  const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
+  const choix = etapeDeGarde(etape, choisit, options, garde, { etape, jets });
+  // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — la garde imposée naît tranchée (patron `monoStep` `issues`).
+  return impose && choix ? ({ ...choix, chosen: String(garde) } as BuiltCascadeStep) : choix;
 }
 
 /** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, la charge pour l'applicateur. */
@@ -1663,7 +1678,8 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé. MSRC 17 l.307 */
+    /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
+     *  unique de pose (`tableStepResolved`, pli post-dé compris). MSRC 17 l.307 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
@@ -1672,7 +1688,13 @@ export const TABLES = {
       const applique = charge.jets.map((j, i): EntreeDuJournal => ({
         sorte: 'de', nom, libelle: stepDetail(charge.etape.label, t(i === gardeAt ? 'step.jetGarde' : 'step.jetEcarte')), roll: j.roll, total: 'die' in j ? j.die : j.total,
       }));
-      const suivante = gardeADe(charge) ? deGarde(charge.etape, charge.jets[gardeAt]) : tableStepDone({ ...charge.etape, result: charge.jets[gardeAt] }, get().catalogue);
+      let suivante: BuiltCascadeStep | undefined;
+      if (gardeADe(charge)) suivante = deGarde(charge.etape, charge.jets[gardeAt]);
+      else {
+        const pose = tableStep(charge.etape);
+        // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — l'étape mintée par `tableStep` reçoit le jet gardé tiré par la porte.
+        suivante = pose && (tableStepResolved(pose, charge.etape.table, charge.jets[gardeAt], get) as BuiltCascadeStep);
+      }
       return { applique, ...(suivante ? { insert: [suivante] } : {}) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
@@ -1817,7 +1839,6 @@ export interface DieStepSpec {
   worldOwner?: boolean;
   mod?: number;
   modPerActor?: CascadeTableDecl['modPerActor'];
-  keepHighest?: number;
   /** Dé IMPOSÉ par le producteur (injection d'un résolveur moteur) — le tirage n'en est pas moins
    *  posé par la porte : l'étape naît NON RÉSOLUE, la fenêtre la joue. */
   forcedRoll?: number;
@@ -1861,7 +1882,6 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
       spec: spec.spec,
       ...(spec.mod != null ? { mod: spec.mod } : {}),
       ...(spec.modPerActor ? { modPerActor: spec.modPerActor } : {}),
-      ...(spec.keepHighest != null ? { keepHighest: spec.keepHighest } : {}),
       ...(spec.forcedRoll != null ? { forcedRoll: spec.forcedRoll } : {}),
       ...(spec.unite ? { unite: spec.unite } : {}),
       ...(spec.seuil ? { seuil: spec.seuil } : {}),

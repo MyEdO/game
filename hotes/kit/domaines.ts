@@ -51,7 +51,7 @@ export function registreDesDomaines({ domaines, entree, joueur, carte: avecCarte
   return `<section data-primitive="registreDesDomaines" data-registre-domaines>${champ('', 'data-recherche-domaine aria-label="Rechercher dans le registre"', {
     valeur: filtre, attente: lieux ? 'Rechercher un lieu' : 'Nom, activité ou lieu',
   })}${rubrique({ texte: titre, note: [lignes.length, ' · ', lieux ? 'Colonies ' : 'Entreprises ', actifs].join('') })}<div data-resultats>${lignes.join('')}</div>
-    <div role="status" data-aucun-domaine hidden>${glose({ texte: 'Aucun résultat.' })}</div></section>`;
+    <div role="status" data-aucun-domaine hidden>${glose({ texte: 'Aucun résultat.', variante: 'vide' })}</div></section>`;
 }
 
 export function filtrerLesDomaines(racine: HTMLElement, filtre: string): void {

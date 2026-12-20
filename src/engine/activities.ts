@@ -22,7 +22,7 @@ import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_S
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, offertASonEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specCatalogOf } from '../data/schemas/catalogue/ids';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -484,7 +484,7 @@ export const STAGE_OUTCOME_AGG: Record<StageOutcome, StageOutcomeAgg> = {
 export interface StagePosting { activityId: string; freeSkill?: RefDesignee }
 
 /** Un jet d'un Test ÉTENDU d'Étape : son auteur, son Activité et son issue. */
-export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'>;
+export type JetDEtendu = Pick<TravelActivityResult, 'actorId' | 'activityId' | 'success' | 'sl'> & Required<Pick<TravelActivityResult, 'roll'>>;
 
 /** Issues d'Étape agrégées pour l'appelant : portes de groupe, DR à répartir et issues individuelles. */
 export interface StageAggregation {
@@ -510,7 +510,7 @@ export function aggregateActivityOutcomes(results: TravelActivityResult[]): Stag
     if (!r.stageOutcome) continue;
     const mode = STAGE_OUTCOME_AGG[r.stageOutcome];
     if (mode === 'extended') {
-      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl });
+      if (r.roll != null) (etendus[r.stageOutcome] ??= []).push({ actorId: r.actorId, activityId: r.activityId, success: r.success, sl: r.sl, roll: r.roll });
       continue;
     }
     if (!r.success) continue;
@@ -802,7 +802,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
   return (t) => {
-    if (t.editionExclusive && !offertASonEdition(t, edition, cat)) return undefined;
+    if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (specCatalogOf(t, cat).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined, undefined, cat) != null) return undefined; // de carrière → Avancement
     if (talentMaxReached(hero, t.id, undefined, cat)) return undefined;

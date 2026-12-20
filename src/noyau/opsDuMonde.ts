@@ -46,7 +46,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
-import { creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets } from './bourseFlow';
+import { creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
@@ -88,7 +88,7 @@ import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { crediterLesPx } from './partyFlow';
-import { referentAuGroupe } from './compagnies';
+import { membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
 import { ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
@@ -224,14 +224,16 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): string | null =>
               : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
- *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de l'étape qui la
- *  joue (`bete`, UID de possession) que lisent les ops de la bête, et les dés déjà tombés à la porte pour ses ops (`des`,
- *  par `cleDeDe`). */
+ *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
+ *  la place de leur portée, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, la bête liée de
+ *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, et les dés déjà tombés à la porte pour
+ *  ses ops (`des`, par `cleDeDe`). MyEdO/game#7105 */
 export interface ContexteDuMonde {
   label?: string;
   rng: RNG;
   referent: (op: GameOp) => Referent | Combatant | undefined;
   heros: () => readonly string[];
+  cotisation?: Cotisation;
   source?: string;
   bete?: string;
   des?: ReadonlyMap<string, number>;
@@ -265,15 +267,14 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDuMarche(o)) {
     return alterLeMarche(get, set, o, nomDeSource({ label: ctx.label }), (f) => Math.max(0, Math.round(resolveFormula(f, ref, ctx.rng))), ctx.rng);
   }
-  if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), o.portee);
+  if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (!estOpDeLaBourseDuGroupe(o)) return [];
-  const portee = o.groupe === 'compagnie' ? o.groupe : undefined;
   const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));
-  const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, portee);
+  const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
   return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: ctx.label }));
 }
 
@@ -494,7 +495,7 @@ function poserLaMeteoDuProchainJet(get: Get, set: Set, mod: number): [] {
 function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageDeDivinite' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const [demande] = demandesDeDesDuMonde([o]);
   const dieu = o.dieux[ctx.des!.get(demande.cle)! - 1];
-  const devots = get().party.filter((h) => !h.dead && ctx.heros().includes(h.id) && priestCult(h) === dieu);
+  const devots = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []).filter((h) => !h.dead && priestCult(h) === dieu);
   for (const h of devots) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: o.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'gods', id: dieu }, { nature: 'diviniteTiree', devots: devots.map(nomDe) })];
 }
@@ -504,7 +505,7 @@ function jouerLeTirageDeDivinite(get: Get, set: Set, o: Extract<GameOp, { op: 't
 function jouerParChance(get: Get, set: Set, o: Extract<GameOp, { op: 'parChance' }>, ctx: ContexteDuMonde): [] {
   const [demande] = demandesDeDesDuMonde([o]);
   if (ctx.des!.get(demande.cle)! > o.chance) return [];
-  const vises = get().party.filter((h) => !h.dead && ctx.heros().includes(h.id));
+  const vises = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []).filter((h) => !h.dead);
   for (const h of vises) jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops: o.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId: h.id, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [];
 }
@@ -536,7 +537,8 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
 }
 
 /** UN tirage sur la table de l'op (son dé à la porte, clé `cleDeDe(0, 'tirage')`), puis les ops de la rangée tirée sur
- *  chaque porteur du groupe (`on: 'porteurs'`), ou sur le héros visé sous la cible `heros`. Lustria 87 l.51 ; ADE3 18 l.31 */
+ *  chaque porteur de la compagnie du héros visé (`on: 'porteurs'`), ou sur ce héros sous la cible `heros`. Lustria 87 l.51 ;
+ *  ADE3 18 l.31 ; MyEdO/game#7127 */
 function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirageCommun' }>, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const cle = cleDeDe(0, 'tirage');
@@ -545,7 +547,7 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   if (jet === undefined) return lignesOuDe(set, o, ctx, { cle, spec: effectTableDie(o.table.id, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
   const rangee = findTableEntry(table.entries, jet);
   const heroId = garanti(ctx.heros()[0], o.op, 'héros visé');
-  const cible = o.cible === 'heros' ? { on: 'heros' as const, heroId } : { on: 'porteurs' as const };
+  const cible = { on: o.cible === 'heros' ? 'heros' as const : 'porteurs' as const, heroId };
   jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', ...cible, ops: rangee.ops, ...(ctx.label ? { label: ctx.label } : {}) }], undefined, undefined, { heroId, ...(ctx.source ? { source: ctx.source } : {}) }));
   return [entreeDeDonnee({ category: 'effectTableRows', id: garanti(rangee.id, o.table.id, 'id de rangée') }, { nature: 'rangeeCommune', jet, libelle: dataLabel(garanti(rangee.label, o.table.id, 'libellé de rangée')) })];
 }

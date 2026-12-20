@@ -36,7 +36,7 @@ const catalogue = catalogueDeTest({
   'terrains.json': LIVRE_DE_SCENE['terrains.json'],
   'lightLevels.json': LIVRE_D_AMBIANCE['lightLevels.json'],
   'actions.json': [{
-    id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'grille',
+    id: 'liberation-du-temoin', type: 'actions', label: 'Se libérer', icon: 'action/se-liberer', surface: 'situation',
     gate: ['action-libre', 'etat-porte', 'etat-recuperable-par-test', 'remede-atteignable'],
     run: 'seRemettreDeLEtat', coutAction: 'action', rule: { id: 'empetre', type: 'etat' }, rendu: null,
   }],

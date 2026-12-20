@@ -898,7 +898,7 @@ function effetsDeLaSanction(
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
  *  l'issue d'opposition déjà portée par la rangée (`CascadeRoll.success`). */
 function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number): TestResult {
-  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: false };
+  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: isDoubleRoll(r.roll) };
 }
 
 /**
@@ -1808,8 +1808,8 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   }
 
   const { cumuls, atteints, perdants } = sequenceCumulsDeLaManche(seq, {
-    [CAMP_PLAYER]: { success: sides.joueur.success, sl: dr.joueur },
-    [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: dr.adversaire },
+    [CAMP_PLAYER]: { success: sides.joueur.success, sl: dr.joueur, isDouble: sides.joueur.isDouble },
+    [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: dr.adversaire, isDouble: sides.adversaire.isDouble },
   });
   if (perdants.length) {
     const issue: TavernGameResult['winner'] = perdants.length > 1 ? 'egalite' : perdants[0] === CAMP_PLAYER ? 'adversaire' : 'joueur';

@@ -3,48 +3,67 @@
  * dépensent, le même relancé par la Chance (LDB 17 l.23-25), puis le second coup des deux armes (LDB 10 l.767-773) et
  * l'enchaînement de la Frappe mortelle (LDB 14 l.5-9), sur la cour (`../../combat.md`).
  */
-import { apresLeDe, COMBATTANTS, DIT, RESERVES, reserves, TOUR, TOUR_D_ILYANWE, TOUR_DE_BERTA } from './dome.ts';
+import {
+  apresLeDe,
+  boutonsDuJet,
+  COMBATTANTS,
+  consequence,
+  DIT,
+  jetTombe,
+  RESERVES,
+  reservesDuJet,
+  TOUR,
+  TOUR_D_ILYANWE,
+  TOUR_DE_BERTA,
+  type Reserves,
+} from './dome.ts';
 import { bouton, jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, Etat, Testeur } from './maquette.ts';
+import type { Ecran, EntreeDuJournal, EtatDeLaFenetre } from './maquette.ts';
+import type { Bouton, Element } from '../../../../../../src/hote/elements.ts';
 
 /** La Parade de l'Orc, tombée. */
-const PARADE: Testeur = { role: 'testeur', qui: 'orc', test: 'Parade', seuil: 35, jet: { des: [70, 0], dr: -4, reussite: false } };
+const PARADE = jetTombe('defense', 'orc', 'Parade', 35, [70, 0], '−4', false);
 /** Berta, qui jette. */
 const BERTA = { qui: COMBATTANTS.berta.nom, combattant: 'berta' };
-const AVANTAGE = [{ nom: 'Avantage', valeur: 10 }];
 const APRES_RELANCE = { ...RESERVES.ilyanwe, chance: RESERVES.ilyanwe.chance - 1 };
 
-/** Le jet relancé par la Chance ; `chanceSurvolee` : le jeton de Chance sous le curseur, sa bulle ouverte. */
-const relance = (nom: string, chanceSurvolee: boolean): Etat => ({
-  nom, gabarit: 'fenetre-du-bas', cour: { etat: 'jet' }, combattants: COMBATTANTS,
-  combat: TOUR_D_ILYANWE([DIT.charge, 'Ilyanwe la Voilée rate son attaque (98).', 'Ilyanwe la Voilée relance son Test (Chance).']),
-  fenetre: {
-    titre: 'Attaque',
-    heros: { role: 'testeur', qui: 'ilyanwe', test: 'Corps à corps (Armes d’hast)', seuil: 48, modificateurs: AVANTAGE, jet: { des: [20, 7], dr: 2, reussite: true } },
-    centre: { role: 'issue', sorte: 'oppose', sur: 'Bâton de combat', cible: 'orc', relance: 98, verdict: 'reussite', dr: 2, drNet: 6, consequences: [{ genre: 'localisation', valeur: 'corps', cible: 'orc', ton: 'gain' }], phrase: 'Ilyanwe la Voilée touche Orc au corps.' },
-    autre: PARADE,
-    gestes: apresLeDe(APRES_RELANCE, { relance: true, ...(chanceSurvolee ? {} : { survol: 'relancer' }) }),
-    reserves: reserves(APRES_RELANCE).map((r) => (chanceSurvolee && r.id === 'chance' ? { ...r, survol: true } : r)),
-  },
+/** L'attaque d'Ilyanwe tombée sur `des` à `dr` DR, réussie ou non, ses réserves `r` sur son jet, ce que le corps dit de
+ *  plus avant le jet (`avant`) et après lui (`apres`), ses gestes, l'élément `survol` sous le curseur ; le journal dit
+ *  `journal`. */
+const attaque = (nom: string, journal: EntreeDuJournal[], des: [number, number], dr: string, reussite: boolean, r: Reserves, avant: Element[], apres: Element[], gestes: Bouton[], survol?: string): EtatDeLaFenetre => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'jet' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal),
+  zones: zonesDeLaFenetre({
+    'fenetre.titre': [ligne('titre', 'Attaque')],
+    'fenetre.corps': [
+      ligne('arme', 'Bâton de combat'), ligne('cible', 'Cible : Orc'), ...avant,
+      jetTombe('jet', 'ilyanwe', 'Corps à corps (Armes d’hast)', 48, des, dr, reussite, { modificateurs: [puce('avantage', 'Avantage', '+10')], reserves: reservesDuJet(r) }),
+      PARADE, ...apres,
+    ],
+    'fenetre.gestes': gestes,
+  }),
+  ...(survol ? { survol } : {}),
 });
+
+/** Le jet relancé par la Chance ; `chanceSurvolee` : le jeton de Chance sous le curseur, sa bulle ouverte, sinon la
+ *  raison du Relancer fermé. */
+const relance = (nom: string, chanceSurvolee: boolean): EtatDeLaFenetre => attaque(nom, [DIT.charge, 'Ilyanwe la Voilée rate son attaque (98).', 'Ilyanwe la Voilée relance son Test (Chance).'], [20, 7], '+2', true, APRES_RELANCE,
+  [puce('relance', 'relancé', '98')],
+  [consequence('localisation', 'Localisation', 'Corps', 'reussite', 'action/viser'), ligne('drNet', 'DR net +6'), ligne('issue', 'Ilyanwe la Voilée touche Orc au corps.')],
+  boutonsDuJet(apresLeDe(APRES_RELANCE, { relance: true }), 'attaque'), chanceSurvolee ? 'reserve/fortune' : 'jetRelancer@attaque');
+
+/** L'Orc touché par Berta. */
+const TOUCHE = { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 11 } };
 
 export default {
   etats: [
-    {
-      nom: 'combat-jet-d-attaque', gabarit: 'fenetre-du-bas', cour: { etat: 'jet' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(),
-      fenetre: {
-        titre: 'Attaque',
-        heros: { role: 'testeur', qui: 'ilyanwe', test: 'Corps à corps (Armes d’hast)', seuil: 48, modificateurs: AVANTAGE, jet: { des: [90, 8], dr: -5, reussite: false } },
-        centre: { role: 'issue', sorte: 'oppose', sur: 'Bâton de combat', cible: 'orc', verdict: 'echec', dr: -5, drNet: -1, consequences: [{ genre: 'avantage', valeur: 1, cible: 'orc', ton: 'perte' }], phrase: 'Ilyanwe la Voilée rate son attaque ; Orc gagne +1 Avantage.' },
-        autre: PARADE,
-        gestes: apresLeDe(RESERVES.ilyanwe, { echec: true }), reserves: reserves(RESERVES.ilyanwe),
-      },
-    },
+    attaque('combat-jet-d-attaque', [DIT.gobelin, DIT.orc, DIT.charge], [90, 8], '−5', false, RESERVES.ilyanwe, [],
+      [consequence('avantage', 'Avantage', '+1', 'echec', 'action/tester'), ligne('drNet', 'DR net −1'), ligne('issue', 'Ilyanwe la Voilée rate son attaque ; Orc gagne +1 Avantage.')],
+      boutonsDuJet(apresLeDe(RESERVES.ilyanwe, { echec: true }), 'attaque')),
     relance('relance-a-la-chance', false),
     relance('relance-chance-survolee', true),
     {
-      nom: 'seconde-frappe', gabarit: 'fenetreDeCombat', cour: { etat: 'seconde-frappe' }, combattants: { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 11 } },
-      combat: TOUR_DE_BERTA([DIT.orc, 'Berta attaque Orc.', 'Berta touche Orc (Corps) : 10 dégâts − 7 (BE+PA) = 3 Blessures']),
+      nom: 'seconde-frappe', gabarit: 'fenetreDeCombat', cour: { etat: 'seconde-frappe' }, combattants: TOUCHE,
+      combat: TOUR_DE_BERTA([DIT.orc, 'Berta attaque Orc.', 'Berta touche Orc (Corps) : 10 dégâts − 7 (BE+PA) = 3 Blessures'], TOUCHE),
       zones: zonesDeLaFenetre({
         'fenetre.titre': [ligne('titre', 'Second coup')],
         'fenetre.corps': [

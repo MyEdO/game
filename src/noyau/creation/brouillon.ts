@@ -47,6 +47,7 @@ import {
 import { listeEt, pluriel, t } from '../../i18n';
 import {
   createHero,
+  resolveSpeciesTalents,
   resolveSpeciesTalentsDetail,
   type TalentDEspece,
   competencesDeCarriere,
@@ -694,18 +695,29 @@ export function withStar(d: CreatorDraft, star: string | undefined): CreatorDraf
   if (star === d.star) return d;
   return { ...d, star, specChoices: horsAdresses(d.specChoices, (a) => deFamille(a, 'signe')) };
 }
-/** Spécialisation `spec` du Talent que le signe octroie par son op `k` (`adresseDeCreation.signe`) ; vide, l'efface. */
-export function withStarTalentSpec(d: CreatorDraft, k: number, spec: string): CreatorDraft {
-  const adresse = adresseDeCreation.signe(k);
+/** Utilisation `spec` du Talent octroyé à `adresse` (`specChoices`) : un Talent d'espèce (`adresseDeCreation.especeTalent`)
+ *  ou du signe (`adresseDeCreation.signe`) ; vide, l'efface. LDB 05 l.484 ; LDB 10 l.17 ; ADE II 03 l.53 */
+export function withGrantedTalentSpec(d: CreatorDraft, adresse: AdresseDeCreation, spec: string): CreatorDraft {
   return { ...d, specChoices: spec ? { ...d.specChoices, [adresse]: spec } : sansAdresse(d.specChoices, adresse) };
 }
 
-// ── 4) Compétences & Talents ──
-/** Talents d'espèce résolus (choix appliqués, tirages aléatoires FIGÉS par le seed) — les TIRÉS AU
- *  D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé (`talentsRolled`, #393). */
-export function resolvedSpeciesTalents(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+/** Les Talents octroyés dont l'utilisation est au choix (`withGrantedTalentSpec`), chacun à son adresse : ceux d'espèce,
+ *  l'option retenue d'une entrée « A ou B » comprise (`adresseDeCreation.especeTalent`), puis ceux du signe
+ *  (`adresseDeCreation.signe`). LDB 05 l.484 ; LDB 09 l.40 ; LDB 10 l.17 ; ADE II 03 l.53 */
+export function utilisationsOctroyees(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { adresse: AdresseDeCreation; ref: RefASpecialisation }[] {
   const sp = draftSpecies(d, cat);
-  return sp ? resolveSpeciesTalentsDetail(sp, d, cat).map((t) => t.ref) : [];
+  return [
+    ...(sp ? optionsDesTalentsDEspece(sp, d.speciesTalentChoices) : []).flatMap((o, i) => (o && 'id' in o && o.choix != null ? [{ adresse: adresseDeCreation.especeTalent(i), ref: o }] : [])),
+    ...(entreeDe('stars', d.star, cat)?.ops ?? []).flatMap((op, k) => (op.op === 'grantTalent' && op.talent.choix != null ? [{ adresse: adresseDeCreation.signe(k), ref: op.talent }] : [])),
+  ];
+}
+
+// ── 4) Compétences & Talents ──
+/** Les Talents d'espèce acquis (`resolveSpeciesTalents` : choix appliqués, tirages aléatoires FIGÉS par le seed) — les
+ *  TIRÉS AU D100 n'y figurent qu'une fois le geste « Tirer aux dés » posé (`talentsRolled`, #393). LDB 05 l.484 */
+export function speciesTalentsAcquis(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
+  const sp = draftSpecies(d, cat);
+  return sp ? resolveSpeciesTalents(sp, { ...d, choixSeuls: true }, cat) : [];
 }
 
 /** Geste « Tirer aux dés » des Talents d'espèce aléatoires (LDB 05 l.484, table l.514) — tirages figés
@@ -740,7 +752,11 @@ export function withSpeciesTalentChoice(d: CreatorDraft, adresse: AdresseDeCreat
  *  (`sp.talents`) : FIXES (acquis d'office) / À CHOISIR (« A ou B », par adresse) / ALÉATOIRES
  *  (nombre de tirages sur les tables désignées). */
 export function speciesTalentFixedEntries(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
-  return (draftSpecies(d, cat)?.talents ?? []).flatMap((a) => ('id' in a ? [designer('talent', a, undefined, undefined, undefined, cat)] : []));
+  return (draftSpecies(d, cat)?.talents ?? []).flatMap((a, i) => {
+    if (!('id' in a)) return [];
+    const spec = d.specChoices[adresseDeCreation.especeTalent(i)];
+    return a.choix != null && !spec ? [] : [designer('talent', a, spec, undefined, undefined, cat)]; // LDB 09 l.40 ; LDB 10 l.17
+  });
 }
 export function speciesTalentChoiceEntries(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { adresse: AdresseDeCreation; ref: AdvancementRef; options: AdvancementRef[] }[] {
   return (draftSpecies(d, cat)?.talents ?? []).flatMap((a, i) => ('of' in a ? [{ adresse: adresseDeCreation.especeTalent(i), ref: a, options: a.of }] : []));
@@ -777,8 +793,8 @@ export function tiragesSansUtilisation(d: CreatorDraft, cat: Catalogue = catalog
   return speciesTalentRandomDrawn(d, cat).filter((t) => t.utilisations.length > 0 && t.utilisationChoisie == null);
 }
 
-/** Probe : héros partiel (caracs + talents d'espèce + talent de carrière + effet du signe, dans l'ordre de
- *  `createHero`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
+/** Probe : héros partiel (caracs + talents d'espèce acquis (`speciesTalentsAcquis`) + talent de carrière + effet du signe, dans l'ordre de
+ *  `createHero` sous `choixSeuls`) pour Maxi/additions. `charsAlloc` compose `charAdvancesAlloc` aux Caractéristiques (BFM final requis
  *  par `pettySpellQuota`) — n'affecte QUE les Caractéristiques du probe, pas sa sémantique pour les autres appelants
  *  (Maxi de talent, additions de carrière). ADE II 03 l.38 */
 export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc = false, cat: Catalogue = catalogueDuProcessus()): Combatant {
@@ -787,10 +803,13 @@ export function probeHero(d: CreatorDraft, withCareerTalent = true, charsAlloc =
   const add = (ref: RefDesignee) => {
     acquerirTalent(acquis, ref, cat);
   };
-  for (const t of resolvedSpeciesTalents(d, cat)) add(t);
+  for (const t of speciesTalentsAcquis(d, cat)) add(t);
   if (withCareerTalent && d.careerTalent) add(d.careerTalent);
   const sp = draftSpecies(d, cat);
-  if (d.star && sp) applyStarOps(d.star, characteristics, caracteristiquesDeLEspece(sp), (ref, k) => add(designer('talent', ref, d.specChoices[adresseDeCreation.signe(k)], undefined, undefined, cat)), cat);
+  if (d.star && sp) applyStarOps(d.star, characteristics, caracteristiquesDeLEspece(sp), (ref, k) => {
+    const spec = d.specChoices[adresseDeCreation.signe(k)];
+    if (ref.choix == null || spec) add(designer('talent', ref, spec, undefined, undefined, cat));
+  }, cat);
   if (charsAlloc) for (const k of CHAR_KEYS) characteristics[k] += d.charAdvancesAlloc[k] ?? 0;
   return { characteristics, talents: acquis.talents ?? [], skills: [], movement: sp?.movement ?? 0 } as unknown as Combatant;
 }
@@ -946,6 +965,10 @@ export function withCareerTalentSpec(d: CreatorDraft, ref: RefASpecialisation, s
   if (spec) return withCareerTalent(d, { id: ref.id, spec });
   return d.careerTalent?.id === ref.id ? withCareerTalent(d, undefined) : d;
 }
+/** Le choix au dé d'une spécialisation que les défauts de la création posent sans choix, au flux des spécialisations
+ *  de la graine du brouillon, propre à `adresse`. LDB 10 l.17 */
+export const specialisationAuDe = (d: CreatorDraft, adresse: string) => auDe(fluxDeCreation(d.seed, 'specialisations', adresse));
+
 /** Le brouillon `d` au Talent de carrière que posent les défauts de la création : celui qu'il tient, désigné ; sinon le
  *  joker qu'il tient sans spécialisation, ou la première option dont le Maxi n'est pas atteint ; la spécialisation d'un
  *  joker tirée au flux des spécialisations de sa graine (`designer`) parmi celles dont le Maxi n'est pas atteint.
@@ -954,7 +977,7 @@ export function withDefaultCareerTalent(d: CreatorDraft, cat: Catalogue = catalo
   if (d.careerTalent?.spec) return d;
   const probe = probeHero(d, false, false, cat);
   const libre = (id: string) => (spec: string | undefined) => !talentMaxReached(probe, id, spec, cat);
-  const prendre = auDe(fluxDeCreation(d.seed, 'specialisations', 'talent-de-carriere'));
+  const prendre = specialisationAuDe(d, 'talent-de-carriere');
   for (const o of careerTalentOptions(d, cat)) {
     if (d.careerTalent && o.ref.id !== d.careerTalent.id) continue;
     if (!o.choices) {
@@ -1164,7 +1187,10 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (destin.total !== destin.quota) return t('crea.destinEtResilience', { n: destin.quota, actuel: destin.total });
     return null;
   },
-  star: () => null,
+  star: ({ d, cat }) => {
+    const sansUtilisation = utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, 'signe') && !d.specChoices[u.adresse]); // ADE II 03 l.53 ; LDB 09 l.40 ; LDB 10 l.17
+    return sansUtilisation ? t('crea.utilisationDuTalent', { nom: refLabel('talents', { id: sansUtilisation.ref.id }, undefined, cat) }) : null;
+  },
   skills: ({ d, sp, cat }) => {
     if (!sp) return t('crea.choisirRace');
     return messageDesCompetencesDeRace(d, cat) ?? messageDesTalentsDeRace(d, cat) ?? messageDesCompetencesDeCarriere(d, cat) ?? careerTalentMessage(d, cat) ?? messageDeMagieMineure(d, cat);
@@ -1195,18 +1221,17 @@ export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): string | null
  *  ses objets (`createHero`). */
 export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = draftSpecies(d, cat);
-  if (!sp) throw new Error('Aucune race choisie'); // page blanche : previewHero catch → fiche grisée
+  if (!sp) throw new Error('Aucune race choisie');
   const proc = procedureDe(d);
-  const quotas = quotasDEspece(d, cat);
   const { pas } = proc.competencesDeCarriere;
   const horsPas = Object.entries(d.skillAdvances).find(([, v]) => v % pas !== 0);
   if (horsPas) throw new Error(`Compétence de carrière « ${horsPas[0]} » : ${horsPas[1]} points, hors du pas de ${pas} (CRB 014 l.21 ; CRB 015 l.7).`);
-  const defauts = speciesSkillDefaults(sp, undefined, quotas, cat);
   const { base, augmentations } = ventilation(d);
   const chars = draftChars(d, cat);
   for (const [k, n] of Object.entries(base) as [CharKey, number][]) chars[k] += n;
   const ouvert = (champ: ChampDHistorique, texte: string) => (champDHistoriqueOuvert({ progression: proc.progression }, champ) ? texte.trim() || undefined : undefined);
   const hero = createHero({
+    choixSeuls: true,
     speciesId: d.speciesId,
     careerId: d.careerId,
     espece: sp,
@@ -1219,10 +1244,7 @@ export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | und
     charAdvancesAlloc: augmentations,
     careerTalent: d.careerTalent,
     skillAdvances: d.skillAdvances,
-    speciesSkillAdvances: {
-      plus5: d.speciesPlus5.length === quotas.plus5 ? d.speciesPlus5 : defauts.plus5,
-      plus3: d.speciesPlus3.length === quotas.plus3 ? d.speciesPlus3 : defauts.plus3,
-    },
+    speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 },
     seed: d.seed,
     speciesTalentChoices: d.speciesTalentChoices,
     randomSpecPicks: d.randomSpecPicks,
@@ -1359,10 +1381,13 @@ function messageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): string | 
   if (sansSpec) return t('crea.choisirSpecialisation', { nom: refLabel('skills', sansSpec, undefined, cat) });
   return null;
 }
-/** Entrées d'espèce « A ou B » : un choix requis quand il y en a (LDB 05 l.484). */
+/** Entrées d'espèce « A ou B » : un choix requis quand il y en a ; puis l'utilisation de chaque Talent d'espèce octroyé
+ *  qui la laisse au choix (`utilisationsOctroyees`). LDB 05 l.484 ; LDB 09 l.40 ; LDB 10 l.17 */
 function messageDesTalentsDeRace(d: CreatorDraft, cat: Catalogue): string | null {
   const ouvert = speciesTalentChoiceEntries(d, cat).find((e) => d.speciesTalentChoices[e.adresse] == null);
   if (ouvert) return t('crea.choisirOption', { option: advancementLabel('talents', ouvert.ref, cat) });
+  const sansUtilisationOctroyee = utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, 'espece') && !d.specChoices[u.adresse]);
+  if (sansUtilisationOctroyee) return t('crea.utilisationDuTalent', { nom: refLabel('talents', { id: sansUtilisationOctroyee.ref.id }, undefined, cat) });
   if (speciesTalentRandomCount(d, cat) > 0 && !d.talentsRolled) return t('crea.tirerTalents');
   const [sansUtilisation] = tiragesSansUtilisation(d, cat);
   if (sansUtilisation) return t('crea.utilisationDuTalentTire', { nom: refLabel('talents', { id: sansUtilisation.ref.id }, undefined, cat) });

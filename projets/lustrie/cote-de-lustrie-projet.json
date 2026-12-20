@@ -1,0 +1,4283 @@
+{
+ "type": "projet",
+ "id": "cote-de-lustrie",
+ "label": "La côte de Lustrie",
+ "icon": "scenario/voyage",
+ "versionContenu": 1,
+ "maison": "la carte, les lieux et les plans des sites de la côte de Lustrie du projet lustrie, MyEdO/game#6497, MyEdO/game#6502",
+ "narratif": {
+  "affaires": [],
+  "indices": [],
+  "presetsPnj": [],
+  "objets": [],
+  "etats": [],
+  "ambitions": [],
+  "documents": []
+ },
+ "scenes": [
+  {
+   "type": "scene",
+   "id": "cote-colonie-de-lustrie",
+   "label": "Le comptoir",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "desc": "Arène de test."
+  },
+  {
+   "type": "scene",
+   "id": "cote-skeggi",
+   "label": "Skeggi",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "desc": "Arène de test."
+  },
+  {
+   "type": "scene",
+   "id": "cote-port-reaver",
+   "label": "Port Reaver",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "desc": "Arène de test."
+  },
+  {
+   "type": "scene",
+   "id": "cote-swamp-town",
+   "label": "Swamp Town",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "desc": "Arène de test."
+  },
+  {
+   "type": "scene",
+   "id": "cote-santa-magritta",
+   "label": "Santa Magritta",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "desc": "Arène de test."
+  },
+  {
+   "type": "scene",
+   "id": "cote-citadelle-du-crepuscule",
+   "label": "Citadelle du Crépuscule",
+   "dimensions": {
+    "w": 8,
+    "h": 8
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 2,
+      "y": 4
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "desc": "Arène de test."
+  },
+  {
+   "type": "scene",
+   "id": "cote-pyramides-des-lianes",
+   "label": "Pyramides des Lianes",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "bois",
+      "bois",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sable",
+      "sable",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "bois",
+      "bois",
+      "bois",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sable",
+      "dalle",
+      "dalle",
+      "dalle",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "bois",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sable",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "dalle",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sable",
+      "dalle",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "dalle",
+      "dalle",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sable",
+      "sable",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "sable",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sable",
+      "sable",
+      "dalle",
+      "dalle",
+      "dalle",
+      "sable",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "cendre",
+      "cendre",
+      "bois",
+      "bois",
+      "cendre",
+      "cendre",
+      "cendre",
+      "bois",
+      "bois",
+      "cendre",
+      "cendre",
+      "dalle",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "bois",
+      "cendre",
+      "bois",
+      "bois",
+      "bois",
+      "cendre",
+      "cendre",
+      "sable",
+      "sable",
+      "sable",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "bois",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "sable",
+      "sable",
+      "sable",
+      "cendre",
+      "cendre",
+      "bois",
+      "bois",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre",
+      "cendre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "cote-bassins-de-jade",
+   "label": "Bassins de Jade",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "eau",
+      "eau",
+      "eau",
+      "eau",
+      "sable",
+      "sable",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "sable",
+      "sable",
+      "eau",
+      "eau",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    },
+    {
+     "id": "enemy-maitre-bassins-de-jade-0",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 1
+     },
+     "creature": {
+      "id": "kroxigor"
+     },
+     "facing": "S",
+     "combat": {
+      "hiddenUntilCombat": true
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "maitre-bassins-de-jade",
+     "members": [
+      {
+       "entityId": {
+        "id": "enemy-maitre-bassins-de-jade-0"
+       }
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "cote-terres-des-cendres",
+   "label": "Terres des Cendres",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "pierre",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "mur",
+      "pierre",
+      "pierre",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "mur",
+      "pierre",
+      "pierre",
+      "ossuaire",
+      "pierre",
+      "pierre",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "cendre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "pierre",
+      "pierre",
+      "pierre",
+      "cendre",
+      "pierre",
+      "pierre",
+      "cendre",
+      "cendre",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "cendre",
+      "cendre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "cendre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "cendre",
+      "pierre",
+      "pierre",
+      "mur",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "cendre",
+      "cendre",
+      "pierre",
+      "cendre",
+      "cendre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "mur",
+      "mur",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre",
+      "pierre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    },
+    {
+     "id": "enemy-maitre-terres-des-cendres-0",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 1
+     },
+     "creature": {
+      "id": "vermine-de-choc"
+     },
+     "facing": "S",
+     "combat": {
+      "hiddenUntilCombat": true
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "maitre-terres-des-cendres",
+     "members": [
+      {
+       "entityId": {
+        "id": "enemy-maitre-terres-des-cendres-0"
+       }
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "cote-terrasses-vides",
+   "label": "Terrasses vides",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "bois",
+      "bois",
+      "bois",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "bois",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "route",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "dalle",
+      "dalle",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "dalle",
+      "dalle",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "tourbe",
+      "tourbe",
+      "terre",
+      "terre",
+      "terre",
+      "mur",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "bois",
+      "terre",
+      "terre",
+      "mur",
+      "mur",
+      "mur",
+      "terre",
+      "terre",
+      "route",
+      "terre",
+      "terre",
+      "bois",
+      "bois",
+      "bois",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "bois",
+      "bois",
+      "bois",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "route",
+      "route",
+      "terre",
+      "terre",
+      "terre",
+      "bois",
+      "bois",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre",
+      "terre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    },
+    {
+     "id": "enemy-maitre-terrasses-vides-0",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 1
+     },
+     "creature": {
+      "id": "brigand"
+     },
+     "facing": "S",
+     "combat": {
+      "hiddenUntilCombat": true
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "maitre-terrasses-vides",
+     "members": [
+      {
+       "entityId": {
+        "id": "enemy-maitre-terrasses-vides-0"
+       }
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "cote-arche-des-fougeres",
+   "label": "Arche des Fougères",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "ossuaire",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "bois",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "bois",
+      "herbe",
+      "herbe",
+      "dalle",
+      "herbe",
+      "herbe",
+      "bois",
+      "herbe",
+      "herbe",
+      "dalle",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    },
+    {
+     "id": "enemy-maitre-arche-des-fougeres-0",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 1
+     },
+     "creature": {
+      "id": "razordon"
+     },
+     "facing": "S",
+     "combat": {
+      "hiddenUntilCombat": true
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "maitre-arche-des-fougeres",
+     "members": [
+      {
+       "entityId": {
+        "id": "enemy-maitre-arche-des-fougeres-0"
+       }
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "cote-tours-brisees",
+   "label": "Tours brisées",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "mur",
+      "dalle",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "herbe",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "bois",
+      "dalle",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "herbe",
+      "herbe",
+      "dalle",
+      "mur",
+      "dalle",
+      "dalle",
+      "bois",
+      "bois",
+      "bois",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "herbe",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "bois",
+      "bois",
+      "mur",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "mur",
+      "bois",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    },
+    {
+     "id": "enemy-maitre-tours-brisees-0",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 1
+     },
+     "creature": {
+      "id": "saurus"
+     },
+     "facing": "S",
+     "combat": {
+      "hiddenUntilCombat": true
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "maitre-tours-brisees",
+     "members": [
+      {
+       "entityId": {
+        "id": "enemy-maitre-tours-brisees-0"
+       }
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "cote-sanctuaire-du-soleil",
+   "label": "Sanctuaire du Soleil",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "mur",
+      "mur",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "mur",
+      "mur",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "eau",
+      "eau",
+      "eau",
+      "marbre",
+      "marbre",
+      "dalle",
+      "marbre",
+      "marbre",
+      "eau",
+      "eau",
+      "eau",
+      "marbre",
+      "marbre",
+      "eau",
+      "eau",
+      "eau",
+      "marbre",
+      "marbre",
+      "dalle",
+      "marbre",
+      "marbre",
+      "eau",
+      "eau",
+      "eau",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "mur",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "dalle",
+      "dalle",
+      "dalle",
+      "marbre",
+      "marbre",
+      "marbre",
+      "mur",
+      "mur",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre",
+      "marbre"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    },
+    {
+     "id": "enemy-maitre-sanctuaire-du-soleil-0",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 1
+     },
+     "creature": {
+      "id": "garde-du-temple-saurus"
+     },
+     "facing": "S",
+     "combat": {
+      "hiddenUntilCombat": true
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [
+    {
+     "id": "maitre-sanctuaire-du-soleil",
+     "members": [
+      {
+       "entityId": {
+        "id": "enemy-maitre-sanctuaire-du-soleil-0"
+       }
+      }
+     ]
+    }
+   ],
+   "flags": {}
+  },
+  {
+   "type": "scene",
+   "id": "cote-piste-inconnue",
+   "label": "Piste inconnue",
+   "dimensions": {
+    "w": 13,
+    "h": 14
+   },
+   "ambiance": "exterieur",
+   "metresPerTile": 2,
+   "ambientLight": "jour",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "route",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "bois",
+      "herbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "herbe",
+      "tourbe",
+      "tourbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "route",
+      "route",
+      "herbe",
+      "herbe",
+      "herbe",
+      "bois",
+      "bois",
+      "bois",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe",
+      "herbe"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 6,
+      "y": 10
+     }
+    }
+   ],
+   "dialogues": [],
+   "triggers": [],
+   "encounters": [],
+   "flags": {}
+  }
+ ],
+ "worldMap": {
+  "id": "cote-de-lustrie",
+  "label": "La côte de Lustrie",
+  "places": [
+   {
+    "id": "colonie-de-lustrie",
+    "label": "Le comptoir",
+    "pos": {
+     "x": 59,
+     "y": 52
+    },
+    "scene": {
+     "id": "cote-colonie-de-lustrie"
+    },
+    "croissance": {
+     "id": "colonie"
+    },
+    "port": {
+     "taille": 1,
+     "richesse": 1,
+     "production": [
+      "bois-mer"
+     ]
+    },
+    "services": [
+     {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "port-de-colonie-1",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "niveau": 1
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "skeggi",
+    "label": "Skeggi",
+    "pos": {
+     "x": 69,
+     "y": 10
+    },
+    "scene": {
+     "id": "cote-skeggi"
+    },
+    "port": {
+     "ref": "skeggi"
+    },
+    "market": {
+     "produits": [
+      "bois-terre",
+      "produits-de-luxe-terre",
+      "commerce-terre"
+     ],
+     "demande": [
+      "armement",
+      "vivres"
+     ]
+    },
+    "services": [
+     {
+      "id": "boutique",
+      "kind": {
+       "id": "boutique"
+      }
+     },
+     {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-3",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-4",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-5",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-6",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-7",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-8",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-9",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-10",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-1",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-2",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-3",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-4",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-5",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "port-de-colonie-1",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "lieu-de-divertissement-1",
+      "kind": {
+       "id": "lieu-de-divertissement"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "monument",
+      "kind": {
+       "id": "monument"
+      },
+      "niveau": 1,
+      "benediction": {
+       "id": "benediction-de-puissance"
+      },
+      "dieu": {
+       "id": "ulric"
+      }
+     },
+     {
+      "id": "capitole",
+      "label": "Le Haut Siège",
+      "kind": {
+       "id": "capitole"
+      },
+      "niveau": 1,
+      "when": {
+       "kind": "flag",
+       "expr": "audience-au-capitole"
+      },
+      "refus": {
+       "texte": "Le siège du pouvoir reste fermé aux visiteurs.",
+       "adapteDe": {
+        "book": "lustria",
+        "page": 210
+       }
+      }
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "port-reaver",
+    "label": "Port Reaver",
+    "pos": {
+     "x": 62,
+     "y": 25
+    },
+    "scene": {
+     "id": "cote-port-reaver"
+    },
+    "port": {
+     "ref": "port-reaver"
+    },
+    "market": {
+     "produits": [
+      "bois-terre",
+      "produits-de-luxe-terre"
+     ],
+     "demande": [
+      "armement"
+     ]
+    },
+    "services": [
+     {
+      "id": "boutique",
+      "kind": {
+       "id": "boutique"
+      }
+     },
+     {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-3",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-1",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "port-de-colonie-1",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "lieu-de-divertissement-1",
+      "kind": {
+       "id": "lieu-de-divertissement"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "lieu-de-divertissement-2",
+      "kind": {
+       "id": "lieu-de-divertissement"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "monument",
+      "kind": {
+       "id": "monument"
+      },
+      "niveau": 1,
+      "benediction": {
+       "id": "benediction-de-tenacite"
+      },
+      "dieu": {
+       "id": "manann"
+      }
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "swamp-town",
+    "label": "Swamp Town",
+    "pos": {
+     "x": 65,
+     "y": 39
+    },
+    "scene": {
+     "id": "cote-swamp-town"
+    },
+    "port": {
+     "ref": "swamp-town"
+    },
+    "market": {
+     "produits": [
+      "bois-terre",
+      "produits-de-luxe-terre"
+     ],
+     "demande": [
+      "vivres"
+     ]
+    },
+    "services": [
+     {
+      "id": "boutique",
+      "kind": {
+       "id": "boutique"
+      }
+     },
+     {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-3",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-1",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "port-de-colonie-1",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "monument",
+      "kind": {
+       "id": "monument"
+      },
+      "niveau": 1,
+      "benediction": {
+       "id": "benediction-de-chance"
+      },
+      "dieu": {
+       "id": "ranald"
+      }
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "santa-magritta",
+    "label": "Santa Magritta",
+    "pos": {
+     "x": 65,
+     "y": 70
+    },
+    "scene": {
+     "id": "cote-santa-magritta"
+    },
+    "port": {
+     "ref": "santa-magritta"
+    },
+    "market": {
+     "produits": [
+      "bois-terre",
+      "commerce-terre"
+     ],
+     "demande": [
+      "armement",
+      "vivres"
+     ]
+    },
+    "services": [
+     {
+      "id": "boutique",
+      "kind": {
+       "id": "boutique"
+      }
+     },
+     {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-1",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "port-de-colonie-1",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "lieu-de-divertissement-1",
+      "kind": {
+       "id": "lieu-de-divertissement"
+      },
+      "niveau": 1
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "citadelle-du-crepuscule",
+    "label": "Citadelle du Crépuscule",
+    "pos": {
+     "x": 72,
+     "y": 89
+    },
+    "scene": {
+     "id": "cote-citadelle-du-crepuscule"
+    },
+    "port": {
+     "ref": "citadelle-du-crepuscule"
+    },
+    "market": {
+     "produits": [
+      "commerce-terre"
+     ],
+     "demande": [
+      "bois-terre"
+     ]
+    },
+    "services": [
+     {
+      "id": "boutique",
+      "kind": {
+       "id": "boutique"
+      }
+     },
+     {
+      "id": "ferme-1",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-2",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-3",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-4",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-5",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "ferme-6",
+      "kind": {
+       "id": "ferme"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-1",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-2",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-3",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-4",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-5",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "fortification-6",
+      "kind": {
+       "id": "fortification"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "port-de-colonie-1",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "port-de-colonie-2",
+      "kind": {
+       "id": "port-de-colonie"
+      },
+      "niveau": 1
+     },
+     {
+      "id": "monument",
+      "kind": {
+       "id": "monument"
+      },
+      "niveau": 1,
+      "benediction": {
+       "id": "benediction-de-protection"
+      },
+      "dieu": {
+       "id": "myrmidia"
+      }
+     },
+     {
+      "id": "capitole",
+      "label": "Quartiers de l’amiral",
+      "kind": {
+       "id": "capitole"
+      },
+      "niveau": 1,
+      "when": {
+       "kind": "flag",
+       "expr": "audience-au-capitole"
+      },
+      "refus": {
+       "texte": "Le siège du pouvoir reste fermé aux visiteurs.",
+       "adapteDe": {
+        "book": "lustria",
+        "page": 210
+       }
+      }
+     }
+    ],
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "pyramides-des-lianes",
+    "label": "Pyramides des Lianes",
+    "pos": {
+     "x": 42,
+     "y": 51
+    },
+    "scene": {
+     "id": "cote-pyramides-des-lianes"
+    },
+    "site": {
+     "rangee": "cite-ensevelie",
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "bassins-de-jade",
+    "label": "Bassins de Jade",
+    "pos": {
+     "x": 40,
+     "y": 18
+    },
+    "scene": {
+     "id": "cote-bassins-de-jade"
+    },
+    "site": {
+     "rangee": "cite-engloutie",
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "terres-des-cendres",
+    "label": "Terres des Cendres",
+    "pos": {
+     "x": 18,
+     "y": 15
+    },
+    "scene": {
+     "id": "cote-terres-des-cendres"
+    },
+    "site": {
+     "rangee": "cite-profanee",
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "terrasses-vides",
+    "label": "Terrasses vides",
+    "pos": {
+     "x": 28,
+     "y": 35
+    },
+    "scene": {
+     "id": "cote-terrasses-vides"
+    },
+    "site": {
+     "rangee": "cite-pillee",
+     "surPiste": true,
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "arche-des-fougeres",
+    "label": "Arche des Fougères",
+    "pos": {
+     "x": 40,
+     "y": 77
+    },
+    "scene": {
+     "id": "cote-arche-des-fougeres"
+    },
+    "site": {
+     "rangee": "cite-abandonnee",
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "tours-brisees",
+    "label": "Tours brisées",
+    "pos": {
+     "x": 19,
+     "y": 84
+    },
+    "scene": {
+     "id": "cote-tours-brisees"
+    },
+    "site": {
+     "rangee": "cite-en-ruine",
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "sanctuaire-du-soleil",
+    "label": "Sanctuaire du Soleil",
+    "pos": {
+     "x": 10,
+     "y": 52
+    },
+    "scene": {
+     "id": "cote-sanctuaire-du-soleil"
+    },
+    "site": {
+     "rangee": "cite-vivante",
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-inconnue",
+    "label": "Piste inconnue",
+    "pos": {
+     "x": 27,
+     "y": 62
+    },
+    "scene": {
+     "id": "cote-piste-inconnue"
+    },
+    "site": {
+     "repli": {
+      "id": "colonie-de-lustrie"
+     }
+    },
+    "motif": "lieu/ruine",
+    "region": {
+     "id": "lustrie"
+    }
+   }
+  ],
+  "routes": [
+   {
+    "id": "piste-colonie-de-lustrie-skeggi",
+    "km": 80,
+    "etapes": 4,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "skeggi"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "mer-skeggi",
+    "modes": [
+     "mer"
+    ],
+    "sea": true,
+    "seaHeading": "nord",
+    "km": 60,
+    "etapes": 4,
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "skeggi"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-port-reaver",
+    "km": 60,
+    "etapes": 3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "port-reaver"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "mer-port-reaver",
+    "modes": [
+     "mer"
+    ],
+    "sea": true,
+    "seaHeading": "nord",
+    "km": 45,
+    "etapes": 3,
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "port-reaver"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-swamp-town",
+    "km": 20,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "swamp-town"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "mer-swamp-town",
+    "modes": [
+     "mer"
+    ],
+    "sea": true,
+    "seaHeading": "nord",
+    "km": 15,
+    "etapes": 1,
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "swamp-town"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-santa-magritta",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "santa-magritta"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "mer-santa-magritta",
+    "modes": [
+     "mer"
+    ],
+    "sea": true,
+    "seaHeading": "sud",
+    "km": 30,
+    "etapes": 2,
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "santa-magritta"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-citadelle-du-crepuscule",
+    "km": 80,
+    "etapes": 4,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "citadelle-du-crepuscule"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "mer-citadelle-du-crepuscule",
+    "modes": [
+     "mer"
+    ],
+    "sea": true,
+    "seaHeading": "sud",
+    "km": 60,
+    "etapes": 4,
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "citadelle-du-crepuscule"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-pyramides-des-lianes",
+    "km": 20,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "pyramides-des-lianes"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-pyramides-des-lianes-swamp-town",
+    "km": 20,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "pyramides-des-lianes"
+    },
+    "b": {
+     "id": "swamp-town"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-bassins-de-jade",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "bassins-de-jade"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-bassins-de-jade-skeggi",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "bassins-de-jade"
+    },
+    "b": {
+     "id": "skeggi"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-terres-des-cendres",
+    "km": 60,
+    "etapes": 3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "terres-des-cendres"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-terres-des-cendres-skeggi",
+    "km": 60,
+    "etapes": 3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "terres-des-cendres"
+    },
+    "b": {
+     "id": "skeggi"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-terrasses-vides",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "terrasses-vides"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-terrasses-vides-port-reaver",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "terrasses-vides"
+    },
+    "b": {
+     "id": "port-reaver"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-arche-des-fougeres",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "arche-des-fougeres"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-arche-des-fougeres-santa-magritta",
+    "km": 20,
+    "etapes": 1,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "arche-des-fougeres"
+    },
+    "b": {
+     "id": "santa-magritta"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-tours-brisees",
+    "km": 60,
+    "etapes": 3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "tours-brisees"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-tours-brisees-citadelle-du-crepuscule",
+    "km": 60,
+    "etapes": 3,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "tours-brisees"
+    },
+    "b": {
+     "id": "citadelle-du-crepuscule"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-sanctuaire-du-soleil",
+    "km": 80,
+    "etapes": 4,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "sanctuaire-du-soleil"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-sanctuaire-du-soleil-port-reaver",
+    "km": 80,
+    "etapes": 4,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "sanctuaire-du-soleil"
+    },
+    "b": {
+     "id": "port-reaver"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-colonie-de-lustrie-piste-inconnue",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "colonie-de-lustrie"
+    },
+    "b": {
+     "id": "piste-inconnue"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   },
+   {
+    "id": "piste-piste-inconnue-santa-magritta",
+    "km": 40,
+    "etapes": 2,
+    "modes": [
+     "pied"
+    ],
+    "provenances": {
+     "km": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     },
+     "etapes": {
+      "maison": "Distances et Étapes de la côte, valeurs d’adaptation MyEdO/game#6502."
+     }
+    },
+    "a": {
+     "id": "piste-inconnue"
+    },
+    "b": {
+     "id": "santa-magritta"
+    },
+    "region": {
+     "id": "lustrie"
+    }
+   }
+  ],
+  "regions": [
+   {
+    "id": "lustrie",
+    "label": "Lustrie",
+    "nouveauMonde": true,
+    "merChaude": true,
+    "savoir": "lustrie",
+    "provenanceDuSavoir": {
+     "maison": "La jungle de la côte lustrienne, MyEdO/game#6502."
+    },
+    "profilDeVoyage": {
+     "id": "lustrie"
+    },
+    "provenanceDuProfilDeVoyage": {
+     "source": {
+      "book": "lustria",
+      "page": 202,
+      "note": "Lignes 9 à 17"
+     }
+    }
+   }
+  ],
+  "depart": {
+   "id": "colonie-de-lustrie"
+  }
+ }
+}

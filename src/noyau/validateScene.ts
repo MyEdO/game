@@ -178,6 +178,7 @@ const PORTEE_DU_LIEU: Readonly<Record<string, (cles: readonly string[]) => Porte
   presetsPnj: () => ({ scope: 'narratif' }),
   documents: () => ({ scope: 'narratif' }),
   etats: () => ({ scope: 'narratif' }),
+  ambitions: () => ({ scope: 'narratif' }),
   ecartes: () => ({ scope: 'narratif' }),
 };
 

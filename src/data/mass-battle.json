@@ -2,6 +2,14 @@
   "id": "mass-battle",
   "type": "mass-battle",
   "label": "Bataille de masse",
+  "puissanceDeBase": 30,
+  "provenanceDeLaBase": {
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 82,
+      "note": "ch.8 « Théâtre de guerre » — Remarque de PUISSANCE DE BATAILLE (l.34)."
+    }
+  },
   "powerEstimate": [
     {
       "id": "insignifiante",
@@ -32,36 +40,42 @@
       "label": "De force égale",
       "allie": 50,
       "ennemi": 50,
+      "seuil": 100,
       "example": "Des armées provinciales qui s'affrontent sur le champ de bataille.",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — PUISSANCE DE BATAILLE (l.22-32)."
-      }
+      },
+      "maison": "Seuil maison (l.24, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
     },
     {
       "id": "avantagee",
       "label": "Avantagée",
       "allie": 60,
       "ennemi": 40,
+      "seuil": 125,
       "example": "Un château bien approvisionné se défendant contre une horde de guerriers de clans skavens mal organisés.",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — PUISSANCE DE BATAILLE (l.22-32)."
-      }
+      },
+      "maison": "Seuil maison (l.24, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
     },
     {
       "id": "ecrasante",
       "label": "Écrasante",
       "allie": 70,
       "ennemi": 30,
+      "seuil": 200,
       "example": "Une alliance d'humains et de nains prenant d'assaut un bivouac d'hommes-bêtes.",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — PUISSANCE DE BATAILLE (l.22-32)."
-      }
+      },
+      "maison": "Seuil maison (l.24, « le MJ doit décider ») : rapport des effectifs du camp le plus fort sur le plus faible, en pourcentage ; le camp le plus faible lit cette rangée en miroir."
     }
   ],
   "mightModifiers": [
@@ -69,100 +83,324 @@
       "id": "mal-equipee",
       "label": "Mal équipée",
       "mod": -10,
+      "when": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "armureDuCorps"
+            },
+            "op": "<=",
+            "value": 1
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "meilleureArme"
+            },
+            "op": "<=",
+            "value": 4
+          }
+        ]
+      },
+      "who": "all",
       "example": "Armure Légère (Armure 1) ou moins, Armes improvisées, Arme +4 ou moins",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : Armure portée au corps de 1 ou moins ET meilleure arme +4 ou moins, chez tous les membres ; un OU rendrait Mal équipée toute troupe à l'arme simple (+4)."
     },
     {
       "id": "bien-equipee",
       "label": "Bien équipée",
       "mod": 10,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "armureDuCorps"
+            },
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "armesAPoudre"
+            },
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "meilleureArme"
+            },
+            "op": ">=",
+            "value": 10
+          }
+        ]
+      },
+      "who": "any",
       "example": "Armure Lourde (Armure 3), Armes à Poudre noire, Arme +10 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de l.48, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice."
     },
     {
       "id": "lanceurs-de-sorts",
       "label": "Comprend des lanceurs de sorts",
       "mod": 10,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "magie"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "beni"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "invocation"
+            }
+          }
+        ]
+      },
+      "who": "any",
       "example": "Sorciers, prêtres, vampires",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : un membre du Groupe Magie (sorciers, vampires) ou porteur du Talent Béni ou Invocation (prêtres)."
     },
     {
       "id": "unites-veterans",
       "label": "Comprend des Unités Vétérans",
       "mod": 10,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "skill": {
+                    "id": "corps-a-corps"
+                  }
+                },
+                "op": ">=",
+                "value": 45
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "skill": {
+                    "id": "corps-a-corps"
+                  }
+                },
+                "op": "<",
+                "value": 60
+              }
+            ]
+          },
+          {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "skill": {
+                    "id": "projectiles"
+                  }
+                },
+                "op": ">=",
+                "value": 45
+              },
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "skill": {
+                    "id": "projectiles"
+                  }
+                },
+                "op": "<",
+                "value": 60
+              }
+            ]
+          }
+        ]
+      },
+      "who": "any",
       "example": "Compétence Corps à corps ou Projectiles de 45 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : Corps à corps ou Projectiles de 45 à 59, et non « de 45 ou plus » : Vétérans et Élites sont deux paliers, cumulables dans une armée qui a les deux. Une Compétence vaut sa meilleure spécialisation possédée."
     },
     {
       "id": "unites-elites",
       "label": "Comprend des Unités Élites",
       "mod": 20,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "skill": {
+                "id": "corps-a-corps"
+              }
+            },
+            "op": ">=",
+            "value": 60
+          },
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "skill": {
+                "id": "projectiles"
+              }
+            },
+            "op": ">=",
+            "value": 60
+          }
+        ]
+      },
+      "who": "any",
       "example": "Compétence Corps à corps ou Projectiles de 60 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : une Compétence vaut sa meilleure spécialisation possédée."
     },
     {
       "id": "taille-petite",
       "label": "Comprend des Unités de Taille Petite",
       "mod": -10,
+      "when": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "==",
+        "value": 2
+      },
+      "who": "any",
       "example": "Halflings, snotlings",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     },
     {
       "id": "taille-grande",
       "label": "Comprend des Unités de Taille Grande",
       "mod": 10,
+      "when": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "==",
+        "value": 4
+      },
+      "who": "any",
       "example": "Ogres, trolls, cavalerie à cheval",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     },
     {
       "id": "taille-enorme",
       "label": "Comprend des Unités de Taille Énorme",
       "mod": 20,
+      "when": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "==",
+        "value": 5
+      },
+      "who": "any",
       "example": "Griffons, vouivres",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     },
     {
       "id": "taille-monstrueuse",
       "label": "Comprend des Unités de Taille Monstrueuse",
       "mod": 30,
+      "when": {
+        "kind": "compare",
+        "subject": {
+          "who": "target",
+          "field": "size"
+        },
+        "op": "==",
+        "value": 6
+      },
+      "who": "any",
       "example": "Dragons, géants",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
-      }
+      },
+      "maison": "Lecture maison : la catégorie de Taille exacte, comparée à son rang dans l'ordre des Tailles (minuscule 0 à monstrueuse 6) ; une armée reçoit le palier de chacune de ses Tailles, comme Vétérans et Élites."
     }
   ],
   "warMachines": [

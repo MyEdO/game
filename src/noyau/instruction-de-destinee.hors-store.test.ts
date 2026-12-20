@@ -24,6 +24,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { lireSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaPosition } from './compagnies';
 
 const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
@@ -126,6 +127,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
   });
 
   it('un décès à la première aube garde les nuits et la clôture de l’interlude après rechargement', () => {
+    const [bourseDeDepart, revenus] = [500, 145];
     const victime = combattantDeTest({
       id: 'v', kind: 'heros', progression: '5e', fate: 0,
       talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
@@ -133,7 +135,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const allie = withBourseMoney({
       ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'tueur-5e', label: 'Allié', seed: 5277 }),
       careerLevel: 4, progression: '5e', fortune: 0, fortuneDeBase: 2,
-    }, fromBrass(500), idsDeTest);
+    }, fromBrass(bourseDeDepart), idsDeTest);
     const depart = 12 * 60;
     const premiereAube = aubeApresNuits(depart, 1);
     const banc = ouvrirLeBanc({ graine: 5277, etat: {
@@ -143,7 +145,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
       interlude: { phase: 'activities', weeks: 3 / joursParSemaine(), perHero: {
         v: { left: 0, granted: 0, revenueBrass: 0 },
         [allie.id]: {
-          left: 0, granted: 0, revenueBrass: 145,
+          left: 0, granted: 0, revenueBrass: revenus,
           closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null } }],
         },
       } },
@@ -157,13 +159,17 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const survivant = () => getState().party.find((h) => h.id === allie.id)!;
     const lotsPoses = () => survivant().activeEffects?.filter((e) => e.statusMod === 1).length ?? 0;
     const etape = () => fenetreDuJeu(getState())?.etape;
+    /** La bourse sans la règle `argent-a-gaspiller` : la sienne et ses Revenus, moins chaque jour de repos de clôture déjà
+     *  entretenu, payé par sa compagnie au coût d'un jour de son Statut d'avant les lots. LDB 57 l.36 ; MyEdO/game#7129 */
+    const coutDuJour = coutDUnJour(survivant(), getState().catalogue);
+    const bourseAttendue = () => bourseDeDepart + revenus - (getState().lastUpkeepDay - dayIndex(depart)) * coutDuJour;
 
     banc.actions.fenetreValider('interlude');
     expect(getState().scheduledEffects).toHaveLength(0);
     expect(getState().dossiersDeDestinee.v.issue).toBe('attente');
     expect(getState().gameTime).toBe(premiereAube);
     expect(etape()?.meta?.apresSuite).toContainEqual(expect.objectContaining({ verbe: 'reprendreLeRepos' }));
-    expect(toBrass(bourseOf(survivant()))).toBe(146);
+    expect(toBrass(bourseOf(survivant()))).toBe(bourseAttendue());
     expect(lotsPoses()).toBe(0);
     expect(getState().massBattle?.phase).toBe('prep');
 
@@ -174,7 +180,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     expect(getState().gameTime).toBe(aubeApresNuits(depart, 3));
     expect(getState().lastNightDay).toBe(dayIndex(getState().gameTime));
     expect(getState().lastUpkeepDay).toBe(getState().lastNightDay);
-    expect(toBrass(bourseOf(survivant()))).toBe(146);
+    expect(toBrass(bourseOf(survivant()))).toBe(bourseAttendue());
     expect(lotsPoses()).toBe(1);
     expect(getState().pendingCascade?.participants.map((e) => e.kind)).toContain('chargesDuPouvoir');
     expect(getState().massBattle?.phase).toBe('round');

@@ -125,7 +125,7 @@ const listes = () => [
   suite(piece("ligneDeListe({ marque: Kit.puce(), nom, fin })", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Apothicaire', fin: Kit.etiquette({ texte: '100 PX', variante: 'compte' }) }))),
     piece("{ precision }", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Garder les jets', precision: 'Intelligence · Ténacité' })))),
   suite(piece("{ marque: Kit.puce(dessin('coche')), choisie: true }", large(260, Kit.ligneDeListe({ marque: Kit.puce(dessin('coche')), nom: 'Lettrés', choisie: true }))),
-    piece("{ marque, refusee: true }", large(260, Kit.ligneDeListe({ marque: Kit.picto(dessin('epee'), 16), nom: 'Arme lourde', refusee: true })))),
+    piece("{ marque, refus }", large(260, Kit.ligneDeListe({ marque: Kit.picto(dessin('epee'), 16), nom: 'Arme lourde', refus: 'Trop lourde' })))),
   suite(piece("{ nom: Kit.nom({ taille: 'petit' }) }", large(260, Kit.ligneDeListe({ nom: Kit.nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
     piece("nom trop long : deux lignes", large(260, Kit.ligneDeListe({ marque: Kit.puce(), nom: 'Composant d’incantation · Mur de feu de Kaldor' })))),
   suite(piece("Kit.puce()", Kit.puce()), piece("Kit.puce(dessin('coche'))", Kit.puce(dessin('coche'))), piece("Kit.separateur()", `<span>Fer${Kit.separateur()}Bois</span>`)),

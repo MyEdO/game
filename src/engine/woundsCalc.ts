@@ -8,7 +8,8 @@ import type { Weapon, Combatant, HitLocation } from './types';
 import { bonus, bonusDeForce, effectiveChar, effectiveArmourAt, forceDuPorteur } from './characteristics';
 import { effectiveWeaponDamage } from './weaponDamage';
 import { bypassedAP } from './armourBypass';
-import { qualitySum, qualityArmourBypasses, hasQuality } from './qualities/dispatch';
+import { qualitySum, qualityArmourBypasses, weaponPassiveOps } from './qualities/dispatch';
+import type { GameOp } from './ops';
 import { talentDamageReduction } from './combatFeatures/dispatch';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import type { SizeCategory } from './size';
@@ -42,10 +43,9 @@ export function woundsFromHit(
     if (weapon) totalDamage *= siegeMultiplier(weapon, target, cat);
     minWounds = 0;
   }
-  // Inoffensive (LDB 62 l.327) : « Tous les PA sont doublés contre les armes Inoffensives. De plus, vous
-  // n'infligez pas automatiquement le minimum de 1 Blessure sur une touche réussie en combat. »
-  const inoffensive = !!weapon && hasQuality(weapon, 'inoffensive', cat);
-  if (inoffensive) minWounds = 0;
+  // LDB 62 l.327 ; CRB 086 l.304
+  const dommages = weaponPassiveOps(weapon, cat).filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
+  if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
   // Robuste (LDB 10) : « Vous réduisez tous les Dégâts subis de 1 par niveau […] toujours un minimum de 1 Blessure ».
   totalDamage -= talentDamageReduction(target, cat);
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
@@ -62,7 +62,7 @@ export function woundsFromHit(
     for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type));
   }
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
-  const effAP = inoffensive ? ap * 2 : ap; // LDB 62 l.327 — PA doublés contre cette arme
+  const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
   return Math.max(minWounds, totalDamage - (tb + effAP));
 }
 

@@ -76,6 +76,8 @@ describe('achats d’interlude depuis l’écran de jeu', () => {
       jouer(partie, bouton(zones['fenetre.corps'], FORGE.label));
       const magasin = partie.etat().merchant!;
       expect(rendre(partie).fenetre?.disposition).toBe('marchand');
+      const etal = rendre(partie).zones['fenetre.corps'].flatMap((e) => (e.type === 'entite' && e.id.startsWith('etal/') ? e.elements : []));
+      expect([etal.length > 0, etal.every((b) => b.type === 'bouton' && !!b.apercu?.pied)], 'chaque article de l’étal : l’aperçu de son entrée, sa source au pied').toEqual([true, true]);
       expect(magasin.entityId).toBe(placeServiceMerchantId({ lieu: LIEU, etablissement: FORGE.id }));
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('achats');

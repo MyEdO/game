@@ -17,7 +17,6 @@ import type { Scene } from './monde/scene';
 import type { CampaignVessel, EtatDeJeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { milieuDeLaCoque } from '../engine/coque';
-import type { Designe } from '../engine/journal';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { z } from 'zod';
@@ -38,6 +37,7 @@ import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schema
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
+import type { Designe } from '../engine/journal';
 import type { regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -54,7 +54,7 @@ import { type LandMarketProfile } from '../engine/landCargo';
 import { isTradeHubEntry } from '../engine/cargo';
 import type { RestPlaces } from './restFlow';
 import { catalogueDu } from '../engine/catalogueDu';
-import { evalCondition, type ConditionCtx } from '../engine/flowCore';
+import { evalCondition, objetsQuiCouvrent, type ConditionCtx } from '../engine/flowCore';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
@@ -227,7 +227,8 @@ export interface WorldMap {
   places: MapPlace[];
   routes: MapRoute[];
   regions?: Region[];
-  /** Le lieu où se tient le groupe au lancement quand la scène d'entrée n'est la scène d'aucun lieu. MyEdO/game#5490 */
+  /** Le lieu où se tient le groupe à l'ouverture d'une partie sur la carte, et au lancement quand la scène d'entrée n'est la
+   *  scène d'aucun lieu (`poserLeDepart`). MyEdO/game#5490, MyEdO/game#7148 */
   depart?: { id: IdDeLieu };
   decor?: DecorDeCarte;
 }
@@ -455,14 +456,15 @@ export function lieuDuGroupe(s: EtatDuLieuDuGroupe, compagnie: IdDeCompagnie = s
 /** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
 export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
 
-/** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon, pour le
- *  groupe en route, la route de son trajet (`travelPlan`). MyEdO/game#5490 */
+/** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
+ *  son trajet, celui du groupe (`travelPlan`) ou celui d'une autre compagnie au tour de campagne
+ *  (`TourDeCampagne.trajets`). MyEdO/game#5490, MyEdO/game#6501 */
 export function ouSeTient(
-  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
+  s: Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'travelPlan' | 'tourDeCampagne'>, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): OuSurLaCarte | undefined {
   const lieu = compagnieParId(s, compagnie)?.position?.lieu;
   if (lieu) return { lieu };
-  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : undefined;
+  const route = compagnie === s.compagnieDuGroupe ? s.travelPlan?.routeId : s.tourDeCampagne?.trajets[compagnie]?.route;
   return route === undefined ? undefined : { route };
 }
 
@@ -527,6 +529,13 @@ export function trouveDans(presents: readonly string[], demandes: readonly strin
   const englobes = (id: string | undefined): string[] => (id === undefined ? [] : [id, ...englobes(entreeDe('milieux', id, cat)?.parent?.id)]);
   const trouves = new Set(presents.flatMap((m) => englobes(m)));
   return demandes.some((m) => trouves.has(m));
+}
+
+/** `ou` est-il en ville sur la carte `carte` : les milieux de sa région (`regionDe`, `milieuxDe`) sont tous la ville ou
+ *  l'un de ses descendants (`trouveDans`), et il en a. MyEdO/game#7191 */
+export function enVille(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const milieux = milieuxDe(carte, regionDe(carte, ou));
+  return milieux.length > 0 && milieux.every((m) => trouveDans([m], ['ville'], cat));
 }
 
 /** MSRC 7 l.109-111 */
@@ -763,25 +772,43 @@ export function routesEtat(
     .map((r) => ({ route: r, ouverte: ctx == null || refusDAcces(r, ctx) === null }));
 }
 
-/** Lieux EXISTANTS de la carte (`MapPlace.when`) — frère NŒUD de `routesFrom` : source unique de la
- *  liste de lieux offerte au joueur (rendu, cadrage). `ctx` absent : aucune
- *  évaluation, tous les lieux sont rendus. */
+/** Lieux EXISTANTS de la carte pour l'acteur du contexte `ctx`, son brouillard — frère NŒUD de `routesFrom` : source
+ *  unique de la liste de lieux offerte au joueur (rendu, cadrage) et des lieux qu'un acteur connaît. Un lieu y est quand
+ *  son `MapPlace.when` est vrai, ou qu'un objet porté par l'effectif de sa compagnie (`ConditionCtx.compagnie.porteurs`)
+ *  le couvre (`objetsQuiCouvrent`) : une route dont il est un bout, une région de sa lignée. `ctx` absent : aucune
+ *  évaluation, tous les lieux sont rendus. EDOC 08 l.163 ; MyEdO/game#7023 */
 export function visiblePlaces(map: WorldMap, ctx?: ConditionCtx): MapPlace[] {
+  const porteurs = ctx?.compagnie?.porteurs ?? [];
+  const couvert = (p: MapPlace) => objetsQuiCouvrent(porteurs, {
+    routes: map.routes.filter((r) => r.a.id === p.id || r.b.id === p.id).map((r) => r.id),
+    regions: lignee(map, regionDe(map, { lieu: p.id })).map((r) => r.id),
+  }).some(({ items }) => items.length > 0);
   return map.places.filter((p) =>
-    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })),
+    p.when == null || ctx == null || evalCondition(p.when, ctx, catalogueDu({ catalogue: ctx.monde?.cat })) || couvert(p),
   );
 }
 
-/** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` :
- *  les deux extrémités parmi `visiblePlaces`, et offertes par `routesEtat` (ouvertes ou fermées-consultables).
- *  Lue par le rendu (`WorldMapView`) et l'outillage de recette (`__wfrp.routes`/`clickRoute`). */
-export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
+/** Le prédicat des routes du lieu `lieu` CONNUES de l'acteur du contexte `ctx` : leur autre bout (`otherEnd`) est dans
+ *  son brouillard (`visiblePlaces`) ; le lieu où il se tient lui est connu par sa présence. Seule règle de
+ *  `routesConnues` et de `routesCliquables`. MyEdO/game#7023 */
+function autreBoutConnu(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx | undefined): (r: MapRoute) => boolean {
   const visibles = new Set(visiblePlaces(map, ctx).map((p) => p.id));
-  const etats = new Map(routesEtat(map, placeId, ctx).map((e) => [e.route.id, e]));
-  return map.routes.flatMap((r) => {
-    const e = etats.get(r.id);
-    return e && visibles.has(r.a.id) && visibles.has(r.b.id) ? [e] : [];
-  });
+  return (r) => visibles.has(otherEnd(r, lieu));
+}
+
+/** Routes que l'acteur du contexte `ctx` emprunte depuis `lieu` (`routesFrom`) et qu'il connaît (`autreBoutConnu`).
+ *  Porte unique des routes qu'un acteur choisit : l'offre d'ordres et le Dijkstra de l'IA (`routesOuvertes`), le refus
+ *  d'ordonner (`tourDeCampagne.ts`) et le départ du groupe (`refusDeDepart`, `travelFlow.ts`). MyEdO/game#7023 */
+export function routesConnues(map: WorldMap, lieu: IdDeLieu, ctx: ConditionCtx): MapRoute[] {
+  return routesFrom(map, lieu, ctx).filter(autreBoutConnu(map, lieu, ctx));
+}
+
+/** Routes que la carte du monde TRACE et rend cliquables depuis `placeId`, dans l'ordre de `map.routes` : offertes par
+ *  `routesEtat` (ouvertes ou fermées-consultables) et connues (`autreBoutConnu`), la règle de `routesConnues`.
+ *  Lue par les vues de la carte et du lieu (`carteEnVue`, `lieuEnVue`). */
+export function routesCliquables(map: WorldMap, placeId: IdDeLieu, ctx?: ConditionCtx): { route: MapRoute; ouverte: boolean }[] {
+  const connue = autreBoutConnu(map, placeId, ctx);
+  return routesEtat(map, placeId, ctx).filter((e) => connue(e.route));
 }
 
 /** L'autre extrémité d'une route. */

@@ -1,0 +1,68 @@
+/**
+ * LES ZONES DU COMPENDIUM (#7066) : l'historique en gestes, les familles et les catégories comptées, le filtre de
+ * l'Index, la recherche dans tout le Compendium et son filtre de livre, les facettes et la liste à valeur et compte
+ * séparés, la fiche à son genre et ses renvois à part, chacun son livre quand il n'est pas celui de l'entrée ; l'ouverture
+ * sur une entrée hors de l'édition, dite.
+ */
+import { describe, expect, it } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesCompetences } from '../data/schemas/defs/skills';
+import { compendium, ouvrirLeCompendium, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/index';
+import { compendiumOuvert, zonesDuCompendium } from './compendium';
+import type { Bouton, Choix, Entite } from './elements';
+
+const livre = (id: string, abbr: string) => ({ id, type: 'books', label: `Livre ${abbr}`, abbr, language: null, folder: null }) as const;
+const competence = (id: string, label: string, book: string, coeur?: '4e' | '5e') =>
+  ({ id, type: 'skills', label, source: { book, page: 1 }, acces: 'base', characteristic: 'force', desc: 'Compétence de test.', ...(coeur ? { coeur } : {}) }) as const;
+const CAT = catalogueDeTest({
+  'books.json': [livre('livre-de-test', 'LDT'), livre('autre-livre', 'AL')],
+  'characteristics.json': [{ id: 'force', type: 'characteristics', label: 'Force', desc: 'Caractéristique de fixture.', abr: 'F', nature: 'roll', source: { book: 'livre-de-test', page: 1 } }],
+  [fichierDesCompetences]: [
+    competence('calibrage', 'Calibrage', 'livre-de-test'), competence('arrimage', 'Arrimage', 'livre-de-test'),
+    competence('marchandage', 'Marchandage', 'autre-livre', '4e'), competence('marchandage-5e', 'Marchandage (5e)', 'autre-livre', '5e'),
+  ],
+});
+const jouer = (...gestes: GesteDuCompendium[]): SessionDuCompendium => gestes.reduce(compendium, ouvrirLeCompendium(null, [], undefined, CAT, '4e'));
+const valeurs = (c: Choix | undefined) => (c?.valeurs ?? []).map((b) => [b.libelle, b.detail]);
+const boutons = (e: Entite | undefined) => (e?.elements ?? []).filter((x): x is Bouton => x.type === 'bouton');
+
+describe('les zones du Compendium', () => {
+  it('la liste et ses facettes : chaque entrée offerte dans l’ordre alphabétique et le sigle de son livre, chaque valeur et son compte, la plus fournie d’abord', () => {
+    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }));
+    expect(valeurs(z['compendium.liste'][0])).toEqual([['Arrimage', 'LDT'], ['Calibrage', 'LDT'], ['Marchandage', 'AL']]);
+    expect(valeurs(z['compendium.recherche'].find((e): e is Choix => e.id === 'facette/book'))).toEqual([['LDT', '2'], ['AL', '1']]);
+  });
+
+  it('la recherche : ses résultats par catégorie, chacun suivi ; le filtre de livre reste, ses cochées filtrent les résultats', () => {
+    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }));
+    expect(z['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Arrimage', 'LDT'], ['Marchandage', 'AL']]]]);
+    expect(z['compendium.liste'][0].valeurs[1].jeu).toEqual({ compendium: { geste: 'suivre', categorie: 'skills', id: 'marchandage' } });
+    expect(z['compendium.recherche'].map((e) => e.id)).toEqual(['recherche', 'facette/book']);
+    const cochee = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }, { geste: 'facette', cle: 'book', valeur: 'AL' }));
+    expect(cochee['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Marchandage', 'AL']]]]);
+  });
+
+  it('ouvert sur une entrée hors de l’édition, il le dit ; une entrée qu’il ne porte pas lève', () => {
+    const s = compendiumOuvert(null, [], { categorie: 'skills', id: 'marchandage-5e' }, CAT, '4e');
+    expect(zonesDuCompendium(s)['compendium.etat'].map((l) => l.texte)).toEqual(['« Marchandage (5e) » n’est pas de l’édition 4e de la partie.']);
+    expect(() => compendiumOuvert(null, [], { categorie: 'skills', id: 'inconnue' }, CAT, '4e')).toThrow('L’entrée « inconnue » n’est pas dans la catégorie « skills ».');
+  });
+
+  it('la fiche : son genre ; ses renvois à part de ses sections, le livre d’un renvoi d’un autre livre en détail', () => {
+    const fiche = zonesDuCompendium(jouer({ geste: 'suivre', categorie: 'characteristics', id: 'force' }))['compendium.fiche'];
+    const tete = fiche.find((e) => e.id === 'tete')!;
+    expect(tete.elements.find((x) => x.id === 'genre')).toMatchObject({ type: 'ligne', texte: 'Caractéristique' });
+    expect(fiche.filter((e) => e.id.startsWith('section/')).flatMap(boutons)).toEqual([]);
+    expect(boutons(fiche.find((e) => e.id === 'renvoi/skills')).map((b) => [b.libelle, b.detail])).toEqual([['Arrimage', null], ['Calibrage', null], ['Marchandage', 'AL']]);
+  });
+
+  it('l’historique en gestes, refusé à ses bords ; les familles et les catégories comptées ; le total des entrées', () => {
+    const s = jouer({ geste: 'suivre', categorie: 'skills', id: 'calibrage' }, { geste: 'suivre', categorie: 'skills', id: 'arrimage' });
+    expect(zonesDuCompendium(s)['compendium.historique'].map((b) => [b.id, b.refus === null])).toEqual([['precedent', true], ['suivant', false]]);
+    const z = zonesDuCompendium(s);
+    const familles = z['compendium.familles'].find((e): e is Choix => e.type === 'choix')!;
+    expect(familles.valeurs.find((b) => b.id === 'competences')!.detail).toBe(String(z['compendium.categories'].flatMap((c) => c.valeurs).length));
+    expect(z['compendium.categories'].flatMap((c) => c.valeurs).find((b) => b.id === 'skills')!.detail).toBe('3');
+    expect(z['compendium.familles'].find((e) => e.type === 'puce')).toMatchObject({ id: 'entrees' });
+  });
+});

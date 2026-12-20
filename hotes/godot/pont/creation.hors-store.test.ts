@@ -11,7 +11,7 @@ import { zonesDeLaCreation } from '../../../src/hote/creation';
 import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { chargerLaSave } from '../../../src/noyau/index';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
-import type { Pont, Suite } from './pont';
+import { bulleDeLApercu, type Pont, type Suite } from './pont';
 import type { Bouton, Choix, Element, Jet, Puce } from '../../../src/hote/elements';
 
 /** Le bouton d'id `id` d'une zone de la création, ou l'échec qui la dit. */
@@ -139,7 +139,7 @@ describe('la création d’un héros par le pont', () => {
     expect((s.vue.zones['creation.corps'] as Puce[]).slice(0, 3).map((p) => p.libelle), 'le héros se présente : son nom, sa race, sa carrière').toEqual([nom, espece, carriere]);
     expect(appel('sauvegarder', { sauvegarder: 1 }).ok, 'témoin : la partie sauvée').toBe(true);
     const { etat } = chargerLaSave(JSON.parse(stockage.getItem(cleDEmplacement(contenuDeTest, 1))!), catalogue);
-    expect(zonesDeLaCreation(etat, { page: 'presentation' })['creation.corps'], 'le brouillon de la création de la partie (#6048) est celui que la page montre')
+    expect(JSON.parse(JSON.stringify(zonesDeLaCreation(etat, { page: 'presentation' })['creation.corps'], bulleDeLApercu)), 'le brouillon de la création de la partie (#6048) est celui que la page montre')
       .toEqual(s.vue.zones['creation.corps']);
     const engager = boutonDe(s, 'creation.gestes', 'engager');
     expect([engager.refus, engager.focus], 'l’engagement se joue à l’Entrée').toEqual([null, true]);

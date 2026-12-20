@@ -1,5 +1,6 @@
 /** Types partagés du moteur de règles WFRP v4. */
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { AttackKind } from './creatureAttacks';
 import type { HitLocation } from './localisations';
 import { t } from '../i18n';
@@ -17,6 +18,7 @@ import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete'
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, ModeDeTouche, NatureDeMention } from '../data/schemas/grammaire/valeurs';
+import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
@@ -476,7 +478,11 @@ export interface ConditionInstance {
   /** Tous les critiques partageant ce pion non cumulable. CRB 038 l.202 */
   critiquesLies?: string[];
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
-  pionsLies?: (ConditionLocks & { rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true })[];
+  pionsLies?: (ConditionLocks & {
+    rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
+    /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
+    armeQuiEntrave?: string;
+  })[];
   /** id de l'État (slug d'etats.json) — ≠ libellé (résolu à l'affichage via `conditionLabel`). */
   id: ConditionId;
   value: number; // certains États s'empilent (ex. Hémorragique)
@@ -861,9 +867,9 @@ export interface ActiveEffect {
   competencesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
-  /** « Deux lancers, choisissez le meilleur » quand le PORTEUR inflige une Blessure Critique
-   *  (Bénédiction de Sauvagerie, LDB 41) — lu par `resolveCritique` via l'attaquant. */
-  critRollTwice?: boolean;
+  /** Les dés que le porteur lance deux fois pour garder l'un tant que l'effet dure (op `critTwice`), lus par
+   *  `lanceDeuxFois`. LDB 41 l.170 */
+  deuxJets?: GenreDeDeuxJets[];
   /** « Ne subit aucune pénalité causée par les États » (Endurance de l'anachorète, LDB 42) —
    *  lu par combatTestPenalty/testStatePenalty. */
   ignoreStatePenalties?: boolean;
@@ -1150,6 +1156,22 @@ export interface Trauma {
 
 export type ItemKind = 'melee' | 'distance' | 'armor' | 'ammo' | 'misc';
 
+/** Le grief d'un objet pris à un site : la puissance lésée (`lese`, absente : aucune, le monde ne répond pas), l'activité de
+ *  poursuite qu'il appelle (`poursuite`), le lieu du site (`site`, absent pour un site sans lieu), la minute de la prise
+ *  (`depuis`), sa sortie du site pour une poursuite d'expédition (`parti`), ses réponses déjà venues, Test de poursuite
+ *  ou levée (`levees`, absent : aucune), et la compagnie du héros qui l'a pris (`auteur`, l'id d'une compagnie,
+ *  `IdDeCompagnie` du noyau ; absente : un preneur hors de toute compagnie). Lustria 85 l.23-51 ; MyEdO/game#6501 ;
+ *  MyEdO/game#7023 */
+export interface GriefDeLObjet {
+  lese?: Id<'faction'>;
+  poursuite: Id<'activity'>;
+  site?: IdDeLieu;
+  depuis: number;
+  parti?: true;
+  levees?: number;
+  auteur?: string;
+}
+
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
 export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   uid: string;
@@ -1220,6 +1242,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   apparence?: string;
   /** Composant d'incantation (`isSpellComponent`) : id du Sort qu'il favorise ; absent, le composant reste à lier. LDB 46 l.113 */
   sortLie?: string;
+  /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
+   *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
+  grief?: GriefDeLObjet;
   /** Nombre de mains requises (1 ou 2), posé à la création par itemFromTrapping (marqueur `(2M)`). */
   hands?: 1 | 2;
   /** Quantité (paquet de munitions, ex. « (12) » → 12). */
@@ -1253,6 +1278,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Jour de jeu de la dernière Évaluation ratée à DR négatif, d'où court le délai de la règle maison
    *  `marche-evaluation-delai-jours`. */
   appraiseTriedDay?: number;
+  /** Jour de campagne (`dayIndex`) où l'objet a pris son sujet de lieu (`spec`) à sa naissance (`sujetALaNaissance`) :
+   *  la date du savoir qu'il porte. EDOC 08 l.163 ; MyEdO/game#7023 */
+  jourDuSujet?: number;
   /** FAUSSES Particularités soupçonnées (ADE II 4 : échec Impressionnant/Stupéfiant de
    *  l'identification — « soupçonne que l'objet possède une Particularité qu'il n'a pas
    *  réellement »). Affichées « soupçonné : … » tant que l'objet n'est pas identifié ; purgées
@@ -1500,9 +1528,11 @@ export interface Combatant {
   /** L'id du héros dont CE héros est l'Homme de main, son patron (`affecterAuPatron`, `src/noyau/partyFlow.ts`) : le siège du
    *  patron le tient (`siegeDuHeros`). LDB 75 l.11, CRB 101 l.17 */
   patron?: string;
-  /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), et la marque de la semaine
-   *  en cours devenue dangereuse, dont la paie double. LDB 75 l.5, l.7 ; CRB 101 l.13 */
-  gages?: { payeeJusqua: number; dangereuse?: true };
+  /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), la marque de la semaine
+   *  en cours devenue dangereuse, dont la paie double, et, pour un héros qui l'a pris en quittant la réserve de la
+   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`). LDB 75 l.5, l.7 ; CRB 101 l.13 ;
+   *  MyEdO/game#7018 */
+  gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string };
   species?: string;
   career?: string;
   /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène

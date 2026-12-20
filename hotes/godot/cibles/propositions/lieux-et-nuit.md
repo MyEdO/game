@@ -3,7 +3,7 @@
 Compte rendu des écrans dessinés depuis les images de lieu et de voyage (inspiration, non validées), la cible écrite
 `../ecrites/lieu.md` et le relevé de ce qui se joue la nuit (ci-dessous). Sources au dépôt : trois écrans de
 `sources/maquettes/`, chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
-`sources/rendu.html` (`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `nuit`
+`sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `nuit`
 (`nuit-a-l-auberge-pietre`, `nuit-a-l-auberge-normale`, `nuit-a-l-auberge-grande`, `jeux-de-taverne`, `bivouac`), `soins` (`services-du-lieu-medecin` ; `soins-entre-heros`, compte rendu dans `exploration-et-recit.md`) et `interlude`
 (`interlude-en-ville`). Les décors peints vivent dans `sources/lieux-et-nuit/` (`auberge.js`, `taverne.js`,
 `bivouac.js`, `cabinet.js`, `carte-de-la-ville.js`). Premières maquettes : rien n'est validé.

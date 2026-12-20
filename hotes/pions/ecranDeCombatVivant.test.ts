@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as combat from '../../src/hote/combat';
 import type { Pas } from '../../src/hote/combat';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import { redigerLEntree } from '../../src/hote/journal';
 import type { Entete } from '../../src/hote/partieDeTest';
 import { gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import type { RencontreClose } from '../../src/hote/rencontre';
@@ -43,7 +42,7 @@ function ouvrir(cadence: Entete['cadence'], graine = 3, variante: Variante = {})
 }
 
 /** Les lignes que le journal de l'écran de combat montre. */
-const lignesDuJournal = (ecran: HTMLElement) => [...ecran.querySelectorAll('.journal li')].map((li) => li.textContent!);
+const lignesDuJournal = (ecran: HTMLElement) => [...ecran.querySelectorAll('.chrome-du-combat #journal p')].map((p) => p.textContent!);
 
 describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’écran de combat des pions (#5209, #6036)', () => {
   sousLaCadence();
@@ -84,12 +83,12 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
         presserLaFenetre(t.racine);
         vi.runAllTimers();
       }
-      expect(t.racine.querySelector('.main [data-zone="combat.offres"] [data-id="fin-de-tour"]:not([disabled])'), 'le tour n’est pas celui d’un héros').toBeTruthy();
-      const barre = t.racine.querySelector('.main .barre-du-tour');
-      expect(barre?.querySelector('[data-zone="combat.actif"]')?.textContent).toBeTruthy();
-      expect(barre?.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
-      expect(barre?.querySelector('.gestes-du-tour [data-id="fin-de-tour"]')).toBeNull();
-      expect(barre?.querySelector('[data-id="attaque"]')).not.toBeNull();
+      expect(t.racine.querySelector('.main [data-id="fin-de-tour"]:not([disabled])'), 'le tour n’est pas celui d’un héros').toBeTruthy();
+      const tour = t.racine.querySelector('.main > .scene-fixe');
+      expect(tour?.querySelector('#actif-nom')?.textContent).toBeTruthy();
+      expect(tour?.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+      expect(tour?.querySelector('#barre [data-id="fin-de-tour"]')).toBeNull();
+      expect(tour?.querySelector('#barre [data-id="attaque"]')).not.toBeNull();
       expect(t.racine.querySelector('[data-v], [data-id^="preference/combat-cadence"]')).toBeNull();
       expect(ouvrirLesOptions(t.racine).querySelector('[data-v]')).toBeNull();
       basculer(t.racine, 'auto');
@@ -255,7 +254,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       const verifier = () => {
         if (!avant || avant.p !== pas[pas.length - 1]) return;
         const { p } = avant;
-        const lignes = p.journal.slice(avant.journal).flatMap((e) => redigerLEntree(e) ?? []);
+        const lignes = p['journal.lignes'].slice(avant.journal).map((l) => l.texte);
         const sons = p.effets.slice(avant.effets).flatMap((e) => (e.quoi === 'son' ? [e.son.fichiers] : []));
         if (lignes.length || p.effets.length > avant.effets) queues++;
         const ecrites = lignesDuJournal(t.ecran).slice(avant.lignes);
@@ -266,7 +265,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       t.ecran.addEventListener('click', () => {
         verifier();
         const p = pas[pas.length - 1];
-        avant = p ? { p, journal: p.journal.length, effets: p.effets.length, lignes: lignesDuJournal(t.ecran).length, sons: audio.lus.length } : null;
+        avant = p ? { p, journal: p['journal.lignes'].length, effets: p.effets.length, lignes: lignesDuJournal(t.ecran).length, sons: audio.lus.length } : null;
       }, { capture: true });
       try {
         jouerAuClic(t.ecran, () => !!t.close());
@@ -309,7 +308,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       const racine = ecran.firstElementChild as HTMLElement;
       expect(racine.querySelector('[data-v], .cadence, [data-id^="preference/"]')).toBeNull();
       ouvrirLesOptions(racine);
-      const presses = ['.main [data-jeu]', '.mode-de-jeu [data-jeu]', '.options-du-son [data-jeu]', '[data-coupure]', '[data-j]'].map((sel) => {
+      const presses = ['.main [data-jeu]', '.mode-de-jeu [data-jeu]', '.options-du-son [data-jeu]', '[data-coupure]', '.chrome-du-combat [data-id="journal"]'].map((sel) => {
         const el = racine.querySelector(sel);
         if (el) cliquer(el);
         vi.runAllTimers();

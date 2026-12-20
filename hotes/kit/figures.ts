@@ -1,8 +1,8 @@
 /**
- * Les figures du kit (#5220), une image et ses mots : le cartouche, la carte illustrée, le rang d'un personnage, la carte
+ * Les figures du kit (#5220), une image et ses mots : le cartouche, le choix des règles à son bout, la carte illustrée, le rang d'un personnage, la carte
  * de choix, la bourse et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
  */
-import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type DessinDIcone, type Reglage } from './kit';
+import { apercuDe, cadre, medaillon, moinsPlus, plaque, type Apercu, type DessinDIcone, type Reglage } from './kit';
 import { disque } from './marques';
 import { de, etiquette, nom, releve, rubrique, sousTitre } from './textes';
 
@@ -18,6 +18,12 @@ export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 
   const figure = `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
   return deTitre ? cadre(`${figure}${fin}`, { fond: 'bois', classe: 'de-titre', attrs }) : `${figure}${fin}`;
 };
+
+/** Le choix des règles de la nouvelle partie, au `fin` du cartouche de titre : sa rubrique (`libelle`), puis chacune de
+ *  ses `valeurs` en plaque petite, armée celle que la partie tient (`presse`), fermée celle que `refus` refuse, sa raison
+ *  en bulle ; la tenue refusée reste armée, inerte ; `attrs`, son geste. #6167, #7000, #7066 */
+export const choixDesRegles = ({ libelle, valeurs }: { libelle: string; valeurs: readonly { libelle: string; presse: boolean; refus: string | null; attrs?: string }[] }) =>
+  `<div class="choix-des-regles" data-primitive="choixDesRegles"><span class="rubrique">${libelle}</span><div class="deux">${valeurs.map((v) => plaque(v.libelle, `${v.attrs ?? ''}${v.presse && v.refus !== null ? ' disabled' : ''}`, { armee: v.presse, taille: 'petite', fermee: !v.presse && v.refus !== null, titre: v.refus ?? '' })).join('')}</div></div>`;
 
 /** La carte illustrée d'une arme : sa `vignette` (HTML rendu), son nom ; la valeur de son `test` en disque sous son
  *  libellé, ses `mesures` titrées, ses `atouts` (HTML rendu, des pastilles), son `corps` (HTML rendu) ; `attrs`, son geste. */
@@ -52,7 +58,7 @@ export interface Carte {
   armee?: boolean; fermee?: boolean; choisie?: boolean; hors?: boolean; retrait?: boolean; courte?: boolean; funeste?: boolean;
 }
 export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', titre = '', bulle = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false, courte = false, funeste = false }: Carte) =>
-  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercu ? apercuDe(apercu) : ''} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
+  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${courte ? ' courte' : ''}${funeste ? ' funeste' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''}${apercuDe(apercu)} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c" data-secondaire>${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}${bulle}</div></button>`;
 
 /** La part d'un héros dans un paiement commun : son nom, sa part, son avoir ; `reglage`, son −/+ si qui regarde la règle. */
 export interface Part { nom: string; part: string; avoir: string; reglage?: Reglage }

@@ -6,17 +6,29 @@
  * capture.
  */
 import type { ZonesDeLEditeur } from '../../../../../../src/hote/editeur.ts';
-import type { ZonesDuRecit } from '../../../../../../src/hote/recit.ts';
-import type { PlanDEdition } from '../../../../../kit/gabarits.ts';
-import type { ZonesDeLaCreation, ZonesDeLaFenetre, ZonesDeLaFiche } from './elements.ts';
+import type { monterLeGabarit } from '../../../../../kit/gabarits.ts';
+import type { GabaritDuKit, ZonesDuKit } from './elements.ts';
 
 /** Un écran : ses états, chacun à son nom. */
 export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat | EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Dossier | Exploration | CarteDuMonde | Carnet | CreationDuHeros | FicheDuHeros | DepenseDExperience | ChangementDeCarriere
-  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition;
+export type Etat = EtatDeLaFenetre | TourDeCombat | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
+  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
+
+/** Un état que le kit monte (`Kit.monterLeGabarit`, `poserAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
+ *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
+ *  `pressee`, l'`avis` que l'hôte dit, le `plan` d'une édition) ; `survol`, l'id de l'élément survolé, dont la raison de
+ *  refus ou le détail se lit en bulle ouverte. */
+export interface EtatDuKit<N extends GabaritDuKit, G extends string = N> {
+  nom: string;
+  gabarit: G;
+  kit: N;
+  zones: ZonesDuKit<N>;
+  tenue?: Parameters<typeof monterLeGabarit<N>>[3];
+  survol?: string;
+}
 
 /* ───────── le combat ───────── */
 
@@ -30,27 +42,19 @@ export interface Combattant {
   etats: EtatPorte[];
 }
 
-/** Un État porté (LDB 16) : son id, son nom, ses exemplaires cumulés ; `presse`, celui que le joueur vient de presser. */
+/** Un État porté (LDB 16) : son id, son nom, ses exemplaires cumulés. */
 export interface EtatPorte {
   etat: 'aTerre' | 'hemorragique';
   nom: string;
   n: number;
-  presse?: true;
 }
 
 /** Une ligne du journal : une phrase, ou la borne d'un round ; `commence`, celle du premier. */
 export type EntreeDuJournal = string | { round: number; commence?: true };
 
-/** Le combat sous une fenêtre : le round, le tour joué parmi les tours du round (`null` quand le round débute), les
- *  combattants à jouer (celui qui a la main en tête, s'il y a un tour), le début de l'ordre du round suivant, le journal,
- *  la plus récente en dernier. */
-export interface Combat {
-  round: number;
-  tour: { rang: number; sur: number } | null;
-  ordre: string[];
-  suivant: string[];
-  journal: EntreeDuJournal[];
-}
+/** Le chrome du combat sous une fenêtre ou un tour, en zones de l'hôte (`CHROME`, `hotes/kit/tour.ts`) : le round et le
+ *  tour, l'ordre du tour, le journal, la fin du tour. */
+export type ChromeDuCombat = Pick<ZonesDuKit<'fenetreDeCombat'>, 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes' | 'combat.offres'>;
 
 /** La cour du combat (`../combat/cour.js`), à l'état qu'elle dessine, et ce que la suite du combat y marque : la cible
  *  passée au Tireur gobelin, sa case cernée, le Dôme sur lui ; `videe`, sans ses adversaires ni le voile de fin. */
@@ -71,64 +75,34 @@ export interface MerDuCombat {
   batterie: Case[];
 }
 
-/** Ce qui s'ajoute au nom d'un testeur : un modificateur et sa valeur, un DR qui compte plusieurs fois. */
-export type Modificateur = { nom: string; valeur?: number };
-
 /** Les deux d10 : la dizaine, l'unité. */
 export type Des = [number, number];
 
-/** Un jet tombé : ses dés, son DR, réussi ou non ; `critique`, le double réussi ; `reglable`, les dés que la Résilience
- *  laisse choisir (LDB 17 l.68). */
+/** Un jet tombé : ses dés, son DR, réussi ou non. */
 export interface JetTombe {
   des: Des;
   dr: number;
   reussite: boolean;
-  critique?: true;
-  reglable?: true;
 }
 
-/** Celui qui teste : le combattant, le poste qu'il tient, son Test et son seuil (`null`, masqué au joueur), ses
- *  modificateurs ; tombé, son jet ; les dés déjà posés d'un jet que l'on reprend ; `parmi`, les héros qui peuvent porter le
- *  Test, à désigner ; `survol`, ce qui est sous le curseur : le seuil, qui montre ses modificateurs dans la bulle, ou le
- *  sceau, qui montre le verdict. */
+/** Celui qui teste : le combattant, le poste qu'il tient, son Test et son seuil (`null`, masqué au joueur) ; tombé, son
+ *  jet ; les dés déjà posés d'un jet que l'on reprend ; `parmi`, les héros qui peuvent porter le Test, à désigner. */
 export interface Testeur {
   role: 'testeur';
   qui: string;
   poste?: string;
   test: string;
   seuil: number | null;
-  modificateurs?: Modificateur[];
   jet?: JetTombe;
   des?: Des;
   parmi?: string[];
-  survol?: 'seuil';
 }
 
-/** Le héros d'une fenêtre sans dé : ce qui le met en jeu (une réserve, sa compétence et son seuil, le Critique qu'il
- *  porte, l'arme qu'il tient, son engagement : son Avantage contre celui de l'adversaire, ce qui le menace, ses Points de
- *  Corruption sur son seuil, le rôle qu'il tient pour le groupe, le Test que sa réponse portera), ce que son choix coûte,
- *  la marque de son mode. */
+/** Le héros d'une fenêtre sans dé : ce qui le met en jeu (celui pour qui il décide, le Test que sa réponse portera). */
 export interface HerosSansDe {
   role: 'heros';
   qui: string;
-  mise:
-    | { reserve: string; valeur: number }
-    | { test: string; seuil: number }
-    | { arme: string }
-    | { engagement: { avantage: number; contre: string; adverse: number } }
-    | { menace: string }
-    | { corruption: { points: number; seuil: number } }
-    | { decidePour: string }
-    | { testeur: true };
-  cout?: string;
-}
-
-/** Celle qu'une Influence corruptrice expose : la combattante, l'exposition, ses Points de Corruption sur son seuil. */
-export interface Expose {
-  role: 'expose';
-  qui: string;
-  exposition: string;
-  corruption: { points: number; seuil: number };
+  mise: { decidePour: string } | { testeur: true };
 }
 
 /** Celui à qui le héros parle : le combattant, ce qu'il est, ce qu'il dit. */
@@ -148,16 +122,8 @@ export interface Reponse {
   survol?: true;
 }
 
-/** Celui qu'un jet vise sans dé : le combattant, son rôle. */
-export interface Vise {
-  role: 'vise';
-  qui: string;
-  comme: string;
-}
-
-/** Une ligne du détail d'une carte : des mots, un Test et son seuil (contre un autre), un Niveau d'incantation, les DR
- *  d'un Test étendu, la distance d'un combattant et la portée, un prix, une mesure sur son maximum. */
-export type LigneDeCarte = string | { test: string; seuil: number; contre?: number } | { ni: number } | { aCumuler: number } | { qui: string; distance: number; portee: number } | { prix: Sous } | { mesure: string; valeur: number; sur: number };
+/** Une ligne du détail d'une carte : des mots, un Test et son seuil, un prix, une mesure sur son maximum. */
+export type LigneDeCarte = string | { test: string; seuil: number } | { prix: Sous } | { mesure: string; valeur: number; sur: number };
 
 /** Une carte de choix : son nom, ou le combattant qu'elle nomme ; son détail ligne à ligne et sa marque ; choisie ou
  *  non, sa raison de refus, lue au survol ; `funeste`, celle qui condamne. */
@@ -165,45 +131,32 @@ export interface Carte {
   nom?: string;
   qui?: string;
   detail: LigneDeCarte[];
-  marque?: { nom: string; valeur?: number };
+  marque?: { nom: string };
   choisie?: true;
   refus?: string;
   funeste?: true;
   survol?: true;
 }
 
-/** Un groupe de cartes, sous son libellé quand le choix en a plusieurs. */
+/** Un groupe de cartes. */
 export interface GroupeDeCartes {
-  libelle?: string;
   cartes: Carte[];
 }
 
-/** Ce qu'un Test décide : son libellé, une issue et son effet par ligne, celle que le dé désigne. */
-export interface Enjeu {
-  libelle: string;
-  issues: { issue: string; effet: string }[];
-  tombee: number | null;
-}
-
 /** Le verdict d'un Test, du point de vue de celui qui agit (LDB 12 l.105-117, l.124-127). */
-export type Verdict = 'reussite' | 'echec' | 'critique';
+export type Verdict = 'reussite' | 'echec';
 
 /** La sorte d'un Test : simple (LDB 12 l.5-7), opposé (LDB 12 l.152-169), étendu (LDB 12 l.171-180). */
 export type SorteDeTest = 'simple' | 'oppose' | 'etendu';
 
-/** Ce qu'une conséquence change : la Localisation touchée, des Blessures, de l'Avantage, un prix en pourcent, des Points
- *  de Corruption, un État, un Sort lancé ou dissipé, un retard en jours, un objet (arme ou armure) entamé, brisé ou
- *  lâché. */
-export type GenreDeConsequence = 'localisation' | 'blessures' | 'avantage' | 'prix' | 'corruption' | 'etat' | 'sort' | 'dissipation' | 'retard' | 'objet';
+/** Ce qu'une conséquence change : un prix en pourcent, un État, un retard en jours. */
+export type GenreDeConsequence = 'prix' | 'etat' | 'retard';
 
-/** Une conséquence d'un jet tombé, la forme que le noyau projette (#4574) : son genre, sa valeur (un nombre signé, ou
- *  l'id de ce qu'elle désigne), le combattant qu'elle vise, l'icône que la donnée lui donne, son ton pour celui qui
- *  agit, son détail lu au survol. */
+/** Une conséquence d'un jet tombé, la forme que le noyau projette (#4574) : son genre, sa valeur signée, son ton pour
+ *  celui qui agit, son détail (le nom de l'État qu'elle pose), lu au survol. */
 export interface Consequence {
   genre: GenreDeConsequence;
-  valeur?: number | string;
-  cible?: string;
-  icone?: string;
+  valeur: number;
   ton?: 'gain' | 'perte';
   detail?: string;
   /** Le prix qu'un prix en pourcent change, l'ancien barré, le nouveau visible : le chiffre qui décide de conclure. L'hôte
@@ -212,22 +165,18 @@ export interface Consequence {
   prix?: { de: Sous; vers: Sous };
 }
 
-/** Un jet tombé au centre : la sorte du Test, sur quoi il porte, sa cible, le jet relancé ; le verdict de celui qui
- *  agit, son DR, le DR net d'un Test opposé de son point de vue, le cumul d'un Test étendu sur le DR visé ; ses
- *  conséquences, la phrase d'issue ; ce que le Test décide ; `survol`, le rang de la conséquence sous le curseur. */
+/** Un jet tombé au centre : la sorte du Test, sur quoi il porte ; le verdict de celui qui agit, son DR, le DR net d'un
+ *  Test opposé de son point de vue ; ses conséquences, la phrase d'issue ; `survol`, le rang de la conséquence sous le
+ *  curseur. */
 export interface IssueDuJet {
   role: 'issue';
   sorte: SorteDeTest;
   sur: string;
-  cible?: string;
-  relance?: number;
   verdict: Verdict;
   dr: number;
   drNet?: number;
-  cumul?: { dr: number; vise: number };
   consequences: Consequence[];
   phrase: string;
-  enjeu?: Enjeu;
   survol?: number;
 }
 
@@ -235,20 +184,17 @@ export interface IssueDuJet {
 export type Centre =
   /** Un jet tombé, quelle que soit la situation qui l'ouvre. */
   | IssueDuJet
-  /** Un choix en cartes, sous l'annonce de ce qui l'ouvre : le round qui débute, le Sort qu'un lanceur incante. */
-  | { role: 'choix'; annonce?: { round: number; sous: string } | { sort: string; lanceur: string; cible: string }; groupes: GroupeDeCartes[] }
+  /** Un choix en cartes. */
+  | { role: 'choix'; groupes: GroupeDeCartes[] }
   /** La consigne d'un geste à poser sur le champ. */
   | { role: 'consigne'; consigne: string }
-  /** La nature d'une Influence corruptrice, à choisir avant le dé, et ce que le Test décide. */
-  | { role: 'nature'; libelle: string; cartes: Carte[]; enjeu: Enjeu }
   /** Les Tests de plusieurs testeurs, ligne à ligne : leur nom, leur Test commun, chaque ligne, la règle qui les départage ;
    *  `somme`, le cumul de leurs DR. */
   | { role: 'tests'; nom: string; test: string; lignes: LigneDeTest[]; regle?: { texte: string; effet: string }; somme?: true }
   /** Le Marchandage avant le dé : le lot, son estimation, ce que chaque issue du Test opposé fait au prix. */
   | { role: 'marchandage'; lot: LotMarchande; estimation: Sous; enjeux: EnjeuDuMarchandage[] }
-  /** Un Test simple avant le dé : ce qui le pose, sa difficulté, les cartes du choix qu'il porte, la phrase de ce qu'il
-   *  décide. */
-  | { role: 'simple'; sur: string; difficulte?: { nom: string; valeur: number }; cartes?: Carte[]; phrase: string }
+  /** Un Test simple avant le dé : ce qui le pose, la phrase de ce qu'il décide. */
+  | { role: 'simple'; sur: string; phrase: string }
   /** Les réponses d'un dialogue, la première en tête. */
   | { role: 'dialogue'; reponses: Reponse[] };
 
@@ -291,13 +237,12 @@ export interface Geste {
   survol?: true;
 }
 
-/** Une réserve que les gestes dépensent : son id, son nom, sa valeur ; `porteur`, le combattant qui la porte quand elle
- *  est seule ; `survol`, son jeton sous le curseur, qui montre son nom et sa valeur dans la bulle. */
+/** Une réserve que les gestes dépensent : son id, son nom, sa valeur ; `survol`, son jeton sous le curseur, qui montre
+ *  son nom et sa valeur dans la bulle. */
 export interface Reserve {
   id: 'destin' | 'chance' | 'resilience' | 'determination';
   nom: string;
   valeur: number;
-  porteur?: string;
   survol?: true;
 }
 
@@ -305,156 +250,53 @@ export interface Reserve {
  *  dépensent. */
 export interface Fenetre {
   titre: string;
-  heros?: Testeur | HerosSansDe | Expose;
-  autre?: Testeur | Vise | Interlocuteur;
+  heros?: Testeur | HerosSansDe;
+  autre?: Testeur | Interlocuteur;
   centre: Centre;
   gestes: Geste[];
   reserves: Reserve[];
 }
 
-/** Un état du combat : la fenêtre du bas posée sur la cour et, en combat, sur le tour qui se joue. */
-export interface EtatDeCombat {
-  nom: string;
-  gabarit: 'fenetre-du-bas';
-  cour: Cour | MerDuCombat;
-  combattants: Record<string, Combattant>;
-  combat: Combat | null;
-  fenetre: Fenetre;
-}
-
-/** Un état du combat sous la fenêtre de combat du kit, posée sur la cour et le tour qui se joue : les zones de l'écran
- *  que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`, `hotes/kit/gabarits.ts`). */
+/** Un état sous la fenêtre de combat du kit, posée sur la cour et, en combat, sur le chrome du tour qui se joue
+ *  (`combat`) : les zones de l'écran que l'hôte projette, que le kit monte (`GABARITS.fenetreDeCombat`,
+ *  `hotes/kit/gabarits.ts`) ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; `pressee`, l'id
+ *  du contrôle pressé (`monterLeGabarit`). */
 export interface EtatDeLaFenetre {
   nom: string;
   gabarit: 'fenetreDeCombat';
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
-  combat: Combat;
-  zones: ZonesDeLaFenetre;
+  combat: ChromeDuCombat | null;
+  zones: ZonesDuKit<'fenetreDeCombat'>;
+  survol?: string;
+  pressee?: string;
 }
 
-/** Une action de la barre : son id (`src/data/actions.json` quand le jeu la nomme), son libellé ; armée, sa liste
- *  ouverte ; fermée, sa raison de refus, lue au survol. */
-export interface ActionDuTour {
-  id: string;
-  libelle: string;
-  armee?: true;
-  ouverte?: true;
-  fermee?: true;
-  refus?: string;
-  survol?: true;
-}
-
-/** Une famille d'actions de la barre, un onglet : ce qui coûte l'Action, ce que la situation ouvre, les gestes qui
- *  ouvrent un choix. */
-export interface FamilleDActions { id: 'action' | 'situation' | 'gestes'; nom: string; actions: ActionDuTour[] }
-
-/** Les emplacements rapides de l'actif, toujours en vue (#6296) : un Sort ou libre chacun, celui qui est armé. */
-export interface Rapides { sorts: (string | null)[]; arme: number | null }
-
-/** La barre de l'actif : le combattant et son arme ; `adverse`, l'adversaire qui joue (rien ne se presse) ; ses pas
- *  restants sur ses pas, ou la charge de la pièce qu'il sert, son Action, son Avantage, sa Détermination ; ses familles
- *  d'actions, celle qui est ouverte ; les outils du tour. */
-export interface BarreDeLActif {
-  qui: string;
-  arme: string;
-  adverse?: true;
-  mouvement?: { reste: number; sur: number };
-  charge?: { reste: number; sur: number };
-  action?: boolean;
-  avantage?: number;
-  determination?: number;
-  familles: FamilleDActions[];
-  ouverte: FamilleDActions['id'];
-  rapides?: Rapides;
-  outils: ActionDuTour[];
-}
-
-/** Un Sort tel que son aperçu le dit : son nom, son Niveau d'incantation, sa portée calculée pour le lanceur (ses
- *  mètres et la Caractéristique qui les donne), ses cibles, sa durée, ce qu'il coûte, ce que le clic fait. */
-export interface FicheDeSort {
-  nom: string;
-  ni: number;
-  portee: { metres: number; selon: string };
-  cibles: number;
-  duree: string;
-  cout: string;
-  note: string;
-}
-
-/** Une arme de la fiche : son id (son dessin), son nom, son Test, ses Dégâts (le bonus au Bonus de Force et leur
- *  total), son allonge, ses atouts. */
-export interface ArmeDeLaFiche {
-  id: string;
-  nom: string;
-  test: number;
-  degats: { bonus: number; total: number };
-  allonge: string;
-  atouts: string[];
-}
-
-/** La fiche d'un combattant lue au clic de son portrait : qui, son peuple, sa carrière, ses réserves, ses
- *  Caractéristiques, ses sections et celle qui est ouverte, ses armes. */
-export interface FicheDeCombattant {
-  qui: string;
-  peuple: string;
-  carriere: string;
-  reserves: Reserve[];
-  caracteristiques: { nom: string; valeur: number }[];
-  sections: string[];
-  ouverte: string;
-  armes: ArmeDeLaFiche[];
-}
-
-/** Ce qui se pose sur le tour : l'aperçu du Sort survolé (depuis son emplacement rapide ou la liste ouverte), l'aperçu
- *  de la cible survolée (l'attaque qu'on y porterait), le journal entier par round, la fiche d'un combattant. */
-export type PoseSurLeTour =
-  | { role: 'sort'; sort: FicheDeSort; depuis: 'rapide' | 'liste' }
-  | { role: 'cible'; qui: string; arme: string; test: string; seuil: number; avantage: number; degats: number; oppose: string; note: string }
-  | { role: 'journal'; rounds: { round: number; lignes: string[] }[] }
-  | { role: 'fiche'; fiche: FicheDeCombattant };
-
-/** Une offre que porte une entité du champ : son id (`src/data/actions.json`), son libellé, l'entité. */
-export interface OffreDuChamp {
-  id: string;
-  libelle: string;
-  sur: 'monture' | 'piece';
-}
-
-/** Le tour d'un combattant : la cour, le combat, la barre de l'actif, la liste qu'une action ouvre (son titre, ses
- *  lignes, une munition et son stock en soute, la choisie), ce qui se pose par-dessus, les offres du champ. */
+/** Le tour d'un combattant sur la cour, au gabarit du kit (`GABARITS.combat`, `hotes/kit/gabarits.ts`) : le chrome du
+ *  combat (`combat`), les zones de l'écran que l'hôte projette (la barre de l'actif, ses offres, l'aperçu de la cible) ;
+ *  `pressee`, l'id du contrôle pressé (un onglet `onglet/<place>`, une liste, le journal) ; `survol`, l'id de l'élément
+ *  survolé ; `fiche`, la fiche ouverte au clic d'un rang (`GABARITS.fiche`), qui prend la place du tour. */
 export interface TourDeCombat {
   nom: string;
   gabarit: 'combat';
   cour: Cour | MerDuCombat;
   combattants: Record<string, Combattant>;
-  combat: Combat;
-  barre: BarreDeLActif;
-  liste?: { titre: string; lignes: (string | { nom: string; enSoute: number })[]; choisie: number };
-  pose?: PoseSurLeTour;
-  offres?: OffreDuChamp[];
+  combat: ChromeDuCombat;
+  zones: Partial<ZonesDuKit<'fenetreDeCombat'>>;
+  pressee?: string;
+  survol?: string;
+  fiche?: ZonesDuKit<'fiche'>;
 }
 
-/** L'issue d'un combat, sur la cour : les zones du récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`),
- *  que le kit monte (`GABARITS.recit`, `hotes/kit/gabarits.ts`). */
-export interface IssueDuCombat {
-  nom: string;
-  gabarit: 'recit';
-  cour: Cour;
-  zones: ZonesDuRecit;
-}
+/** L'issue d'un combat, sur la cour : le récit que l'hôte projette (`recitDeLaFenetre`, `src/hote/recit.ts`), monté par
+ *  le kit (`GABARITS.recit`). */
+export type IssueDuCombat = EtatDuKit<'recit'> & { cour: Cour };
 
 /** L'éditeur de campagne, sur son plan de travail : les zones de l'éditeur que l'hôte projette (`zonesDeLEditeur`,
- *  `src/hote/editeur.ts`), les repères du plan (`PlanDEdition`), que le kit monte (`GABARITS.edition`,
- *  `hotes/kit/gabarits.ts`) ; `decor`, ce que montre l'esquisse de la scène sous le plan : la porte choisie, le
- *  personnage choisi, le côté du pinceau sous le pointeur. */
-export interface EtatDEdition {
-  nom: string;
-  gabarit: 'edition';
-  zones: ZonesDeLEditeur;
-  plan: PlanDEdition;
-  decor?: { porte?: boolean; personnage?: string; pinceau?: number };
-}
+ *  `src/hote/editeur.ts`), sa carte (`editeur.carte`) que la maquette dessine sous le plan, et les repères du plan à sa
+ *  tenue (`PlanDEdition`), montés par le kit (`GABARITS.edition`) ; `decor`, ce que montre l'esquisse de la scène sous
+ *  le plan : la porte choisie, le personnage choisi, le côté du pinceau sous le pointeur. */
+export type EtatDEdition = EtatDuKit<'edition'> & { zones: Pick<ZonesDeLEditeur, 'editeur.carte'>; decor?: { porte?: boolean; personnage?: string; pinceau?: number } };
 
 /* ───────── les lieux et la route ───────── */
 
@@ -1134,50 +976,6 @@ export interface MainAilleurs {
   joueurs: Record<string, Joueur>;
 }
 
-/* ───────── les dossiers ───────── */
-
-/** Un bloc d'une section du dossier. */
-export type BlocDuDossier =
-  /** Les traits de la possession : leur id (leur pictogramme), leur nom, leur règle. */
-  | { bloc: 'traits'; traits: { id: string; nom: string; texte: string }[] }
-  /** Les réserves du navire : son eau douce en litres, ses vivres en rations, ses Salissures, ses avaries. */
-  | { bloc: 'reserves'; eau: number; vivres: number; salissures: number; avaries: number }
-  /** Le texte du livre. */
-  | { bloc: 'livre'; texte: string }
-  /** La cale : son Encombrement porté sur sa capacité. */
-  | { bloc: 'cale'; porte: number; capacite: number }
-  /** Les lots en cale : leur nom, leur Encombrement ; `choisi`. */
-  | { bloc: 'lots'; lots: { nom: string; enc: number; choisi?: true }[] }
-  /** Déplacer le lot choisi : vers quels porteurs (leur buste, leur maître, leur charge), combien, sur ce que le lot
-   *  compte. */
-  | { bloc: 'deplacer'; lot: string; vers: { genre: string; nom: string; de: string; porte: number; charge: number; choisi?: true }[]; quantite: { valeur: number; sur: number; place: number } }
-  /** Les possessions à bord : leur buste, leur nom, ce qu'elles sont et leur maître, leur Encombrement ; la place prise. */
-  | { bloc: 'aBord'; porte: number; capacite: number; possessions: { genre: string; nom: string; modele: string; de: string; enc: number }[] }
-  /** Où se trouve la possession, les gestes qui la déplacent. */
-  | { bloc: 'lieu'; ou: string; gestes: Geste[] }
-  /** Embarquer sur un navire du groupe qui a la place : les navires (leur nom, leur modèle, la place prise sur leur
-   *  capacité), ce qui embarque et son Encombrement. */
-  | { bloc: 'embarquer'; navires: { nom: string; modele: string; porte: number; capacite: number; choisi?: true }[]; charge: number }
-  /** L'abandon demandé, à confirmer. */
-  | { bloc: 'abandon'; nom: string };
-
-/** Le dossier d'une possession, au gabarit de la fiche : son buste, son nom (en saisie quand on le renomme), son modèle, sa
- *  nature et son maître, sa longueur, son prix ; ses mesures (sur leur maximum, ou sur cent), ses compteurs, son profil,
- *  ses sections et celle qui est ouverte, ses blocs ; les combattants qui le possèdent ; le groupe. */
-export interface Dossier {
-  nom: string;
-  gabarit: 'fiche';
-  possession: { genre: 'navire' | 'mule' | 'charrette'; nom: string; saisie?: true; modele: string; nature: string; de?: string; longueur?: number; prix: Sous };
-  mesures: { nom: string; valeur: number; sur?: number; teinte: 'cire' | 'or' }[];
-  compteurs: { nom: string; valeur: number }[];
-  profil: { titre: string; caracs: { ab: string; nom: string; valeur: number | null; signe?: true; unite?: string }[] };
-  sections: string[];
-  ouverte: string;
-  blocs: BlocDuDossier[];
-  combattants: Record<string, Combattant>;
-  groupe: HerosDuGroupe[];
-}
-
 /* ───────── l'exploration et le récit ───────── */
 
 /** Le regard tenu sur la scène (`REGARDS`, `src/noyau/monde/aretes.ts`) : isométrique, du dessus, par les yeux du meneur. */
@@ -1286,28 +1084,6 @@ export interface CarteDuMonde {
   fenetre?: Fenetre;
 }
 
-/** Une lecture d'un indice : le titre du document, ses lignes ; `manuscrite`, une lettre écrite à la main. */
-export interface Lecture {
-  titre: string;
-  lignes: string[];
-  manuscrite?: true;
-}
-
-/** Le carnet d'enquête, posé sur la salle : le titre, les indices épinglés, les affaires (leur id, leur nom, leurs indices
- *  visibles), l'affaire ouverte, les documents remis, les indices de l'affaire ouverte (leur nom ; `nouveau`, `epingle` ;
- *  leurs lectures, la dernière en tête). */
-export interface Carnet {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'salle';
-  titre: { nom: string; sous: string };
-  epingles: number;
-  affaires: { id: string; nom: string; indices: number }[];
-  ouverte: string;
-  documents: string[];
-  indices: { nom: string; nouveau?: true; epingle?: true; lectures: Lecture[] }[];
-}
-
 /* ───────── le héros : sa création, sa fiche, sa progression ───────── */
 
 /** Une Caractéristique du profil, par son abréviation. */
@@ -1326,31 +1102,6 @@ export interface Option {
   choisie?: true;
   refus?: string;
   survol?: true;
-}
-
-/** La fiche du héros : les zones de la fiche que le kit monte (`GABARITS.fiche`, `hotes/kit/fiche.ts`), la section
- *  `pressee` ouverte ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ; le groupe. */
-export interface FicheDuHeros {
-  nom: string;
-  gabarit: 'fiche';
-  kit: 'fiche';
-  zones: ZonesDeLaFiche;
-  pressee: string;
-  survol?: string;
-  groupe: HerosDuGroupe[];
-}
-
-/** La création d'un héros au kit : les zones de la création qu'il monte (`GABARITS.parcours`, `hotes/kit/creation.ts`),
- *  l'élément `pressee` ouvert au détail ; `survol`, l'id du bouton dont la raison de refus se lit en bulle ouverte ;
- *  `avis`, le refus que l'hôte dit. */
-export interface CreationDuHeros {
-  nom: string;
-  gabarit: 'fiche';
-  kit: 'parcours';
-  zones: ZonesDeLaCreation;
-  pressee: string;
-  survol?: string;
-  avis?: string;
 }
 
 /** L'identité du héros qui progresse : son buste, son nom, son espèce, son niveau, sa Classe et son rang ; ses PX et ce
@@ -1443,7 +1194,7 @@ export interface ChangementDeCarriere {
   gabarit: 'fiche';
   identite: IdentiteQuiProgresse;
   chemin: { carriere: string; classe: string; stations: Station[] };
-  vise: { ruban: string; nom: string; carriere: string; niveau: number; statut: string; ouvre: { rubrique: string; noms: string[] }[]; note: string; geste: string; px: number };
+  vise: { ruban: string; nom: string; carriere: string; niveau: number; statut: string; ouvre: { rubrique: string; genre: 'caracteristique' | 'competence' | 'talent' | 'objet'; noms: string[] }[]; note: string; geste: string; px: number };
   autre: { classes: { id: string; nom: string; px: number; choisie?: true; fermee?: true }[]; carrieres: Option[]; arrivee?: { valeurs: string[]; tenue: number }; note: string };
   groupe: HerosDuGroupe[];
 }
@@ -1570,8 +1321,8 @@ export interface Voyageur {
   vise?: true;
 }
 
-/** Le genre d'une campagne, que son pictogramme dit : la route, le fleuve, l'arène, l'enquête. */
-export type GenreDeCampagne = 'route' | 'fleuve' | 'arene' | 'enquete';
+/** Le genre d'une campagne, que son pictogramme dit : la route, le fleuve, l'arène. */
+export type GenreDeCampagne = 'route' | 'fleuve' | 'arene';
 
 /** La nouvelle partie, dans la salle de l'auberge-relais : le titre et les places du groupe ; l'onglet ouvert (les
  *  pré-tirés ou mes personnages), les voyageurs dans la salle sur leur total ; la campagne choisie et les autres ; le

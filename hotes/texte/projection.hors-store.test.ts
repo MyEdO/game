@@ -36,15 +36,15 @@ const CATALOGUE = catalogueDeLaPartie([]);
 
 /** La partie du scénario, sa pause de Round confirmée, puis `gestes` ; fermée après `faire`. */
 function auPremierTour(scenario: string, faire: (r: PartieRejouee) => void, ...gestes: Geste[]) {
-  const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
+  const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, scenario, { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }, ...gestes]);
   enPartie(r, faire);
 }
 
 /** La partie committée `nom`, rejouée jusqu'à sa ligne `lignes` (toutes par défaut) ; fermée après `faire`. */
 function aLaFixture(nom: string, faire: (r: PartieRejouee) => void, lignes?: number) {
   const texte = readFileSync(join(fileURLToPath(new URL('.', import.meta.url)), nom), 'utf8');
-  const { entete, gestes } = lireLeFichier(CATALOGUE, lignes === undefined ? texte : `${texte.split('\n').slice(0, lignes).join('\n')}\n`);
-  enPartie(rejouer(CATALOGUE, contenuDuCommun, entete, gestes), faire);
+  const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, lignes === undefined ? texte : `${texte.split('\n').slice(0, lignes).join('\n')}\n`);
+  enPartie(rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes), faire);
 }
 
 function enPartie(r: PartieRejouee, faire: (r: PartieRejouee) => void) {
@@ -155,7 +155,7 @@ describe('le champ et l’exploration se lisent', () => {
     }, { type: 'armerLIntention', args: ['course'] });
   });
   it('`carte` en exploration liste les entités et les PNJ de la scène', { timeout: 120_000 }, () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), []);
+    const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, 'fenetre-ecuries', { graine: 7 }), []);
     enPartie(r, () => {
       const p = projeter(r.partie.etat(), 0, r.journal.length);
       expect(rendreLaCarte(r.partie.etat(), p).join('\n')).toMatch(/homme-de-main · personnage · Homme de main · \(6,1\)/);

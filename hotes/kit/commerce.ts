@@ -1,7 +1,7 @@
 /** La halle, le port et l'échoppe sur la scène commune de lieu. MyEdO/game#4411, #5236, #6506 */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { halle } from './halle';
-import { CADRES, cadreA, cartoucheAuTitre, ecran, place } from './ecran';
+import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreAuRole, place } from './ecran';
 import { carteDeLEntite, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
 import { cadre, esc, retour } from './kit';
 import { decorDuMarche } from './decorDuMarche';
@@ -48,7 +48,7 @@ export function suiteDuCommerce(z: ZonesDeLEcran, d: DessinsDeLHote, disposition
   if (duel) return duel;
   if (!precedente || !disposition?.startsWith('cascade')) return '';
   if (z['fenetre.corps'].some((e) => e.type === 'jet')) {
-    return `<div class="place-cadre marchandage" ${place(CADRES.fenetre)}>${fenetreDeCombat(z, d)}</div>`;
+    return fenetreAuRole(fenetreDeCombat(z, d), 'marchandage');
   }
   const titre = z['fenetre.titre'].map((l) => esc(l.texte)).join(' ');
   const contenu = (['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'] as const).map((id) =>

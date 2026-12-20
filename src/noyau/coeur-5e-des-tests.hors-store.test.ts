@@ -5,7 +5,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { ouvrirLeBanc, catalogueDuJeu5e } from './banc.testkit';
+import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e } from './banc.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import {
   cibleBrute, cibleDuJetDeCombat, cibleDuTest, evaluateTest, extendedTestStep, opposedReasons, poserLeModulateurDesJets, resolveOpposed,
@@ -51,7 +51,7 @@ describe('issue d’un Test au 5e', () => {
   });
 
   it('la politique du cœur 5e ne lit aucune règle optionnelle du 4e', () => {
-    expect(p5()).toMatchObject({ autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY, etendu: { drMinimum: true, sousZero: 'echoue' } });
+    expect(p5()).toMatchObject({ autoSuccessMax: 5, autoFailMin: 96, targetMax: Number.POSITIVE_INFINITY, etendu: { drMinimum: true, critique: true, sousZero: 'echoue' } });
   });
 
   it('Markus : Discrétion 39, dé 41, Difficulté Moyenne (+2 DR) : réussite +1 (CRB 024 l.120)', () => {
@@ -128,12 +128,22 @@ describe('Test opposé au 5e', () => {
 
 describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
   it('une réussite apporte au moins +1, un échec retire au moins 1', () => {
-    expect(extendedTestStep(2, { success: true, sl: 0 }, 5, p5())).toMatchObject({ sl: 1, total: 3, echoue: false });
-    expect(extendedTestStep(2, { success: false, sl: 0 }, 5, p5())).toMatchObject({ sl: -1, total: 1, echoue: false });
+    expect(extendedTestStep(2, { success: true, sl: 0, isDouble: false }, 5, p5())).toMatchObject({ sl: 1, total: 3, echoue: false });
+    expect(extendedTestStep(2, { success: false, sl: 0, isDouble: false }, 5, p5())).toMatchObject({ sl: -1, total: 1, echoue: false });
+  });
+
+  it('un Round sur un double apporte au moins +5 réussi, retire au moins 5 raté (CRB 076 l.111)', () => {
+    expect(extendedTestStep(2, { success: true, sl: 2, isDouble: true }, 20, p5())).toMatchObject({ sl: 5, total: 7, echoue: false });
+    expect(extendedTestStep(4, { success: false, sl: -1, isDouble: true }, 20, p5())).toMatchObject({ sl: -5, total: -1, echoue: true });
+    expect(extendedTestStep(2, { success: true, sl: 2, isDouble: false }, 20, p5())).toMatchObject({ sl: 2, total: 4 });
+  });
+
+  it('au cœur 4e, un double ne change pas le DR du Round (LDB 12 l.170-185)', () => {
+    expect(extendedTestStep(2, { success: true, sl: 2, isDouble: true }, 20, getTestPolicy(catalogueDuBanc()))).toMatchObject({ sl: 2, total: 4 });
   });
 
   it('un cumul qui passe sous 0 fait échouer le Test', () => {
-    expect(extendedTestStep(1, { success: false, sl: -2 }, 5, p5())).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
+    expect(extendedTestStep(1, { success: false, sl: -2, isDouble: false }, 5, p5())).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
   });
 
   it('un Test étendu de scène qui échoue se ferme', () => {
@@ -165,7 +175,7 @@ describe('un Test étendu dont le cumul passe sous 0 échoue comme à court d’
   it('dans une séquence, le camp dont le cumul passe sous 0 perd la course', () => {
     ouvrirLeBanc({ catalogue: CAT_5E });
     const seq = { definition: 'course', manche: 1, cumuls: { joueur: 1, adversaire: 2 }, parametres: { target: 10 }, chargeUtile: {} };
-    const { perdants } = sequenceCumulsDeLaManche(seq, { joueur: { success: false, sl: -2 }, adversaire: { success: true, sl: 1 } });
+    const { perdants } = sequenceCumulsDeLaManche(seq, { joueur: { success: false, sl: -2, isDouble: false }, adversaire: { success: true, sl: 1, isDouble: false } });
     expect(perdants).toEqual(['joueur']);
   });
 });

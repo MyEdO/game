@@ -4,7 +4,7 @@
  * une POSSESSION (`state.possessions`, par `uid`). Les actions d'inventaire (équiper/ranger/transférer/
  * teinte) résolvent le porteur ICI plutôt que de dupliquer la recherche party/possessions à chaque site.
  */
-import type { Combatant, ItemInstance } from '../../engine/types';
+import type { Combatant, GriefDeLObjet, ItemInstance } from '../../engine/types';
 import type { Possession } from '../../engine/possession';
 import type { PorteurLocalise } from '../../engine/cargo';
 import type { Jeu } from '../etat';
@@ -16,7 +16,9 @@ import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { fromBrass, toBrass } from '../../engine/money';
 import { ecrireActeur } from './combatants';
-import { compagnieDeLaPlace, compagnieDeLaPossession, herosPlaces, placeDuHeros } from '../compagnies';
+import { compagnieDeLaPlace, compagnieDeLaPossession, factionDuMembre, herosPlaces, placeDuHeros } from '../compagnies';
+import { faitsDesGriefs, type GriefDetenu } from '../griefs';
+import { tableTotale } from '../../lib/tableTotale';
 
 export type Carrier = { kind: 'heros'; hero: Combatant } | { kind: 'possession'; possession: Possession };
 
@@ -111,14 +113,28 @@ export function ecrireLesPorteurs(
   return { ...patch, possessions: s.possessions.map((p) => (p.uid in ecritures ? { ...structuredClone(p), items: armuresRapides(ecritures[p.uid](structuredClone(p.items)), cat) } : p)) };
 }
 
+/** La faction du porteur `id` : celle dont est membre le héros, ou le propriétaire d'une possession (`factionDuMembre`). */
+function factionDuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, id: string) {
+  const c = resolveCarrier(s, id);
+  return c && factionDuMembre(s, c.kind === 'heros' ? c.hero : { id: c.possession.ownerId });
+}
+
+/** Le lot `lot` rendu au porteur `vers` : chaque objet dont le grief désigne lésée la faction de ce porteur
+ *  (`factionDuPorteur`) le perd. Seul lieu de l'extinction d'un grief. Lustria 85 l.23-51 ; MyEdO/game#6501 */
+function renduAuPorteur(s: Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vers: string, lot: readonly ItemInstance[]): ItemInstance[] {
+  const faction = factionDuPorteur(s, vers);
+  return lot.map(({ grief, ...objet }) => (grief && (grief.lese === undefined || grief.lese !== faction) ? { ...objet, grief } : objet));
+}
+
 /** Le patch qui fait passer chaque lot (`lotDeLObjet`) de `mouvements` de son porteur `de` (`sansLeLot` ; sans lui, le
- *  sol ou un porteur hors des héros) à son porteur `vers` (`avecLeLot` ; sans lui, le sol), et les faits de ce
- *  transfert, sous `source`, sur le propriétaire de chaque porteur (le héros, ou celui d'une possession) : `possession`
- *  ± les unités de l'objet de tête de chaque lot, sauf entre deux porteurs d'un même propriétaire ; d'une Bourse versée
- *  dans celle du receveur, le receveur ne gagne que son contenu ; `argent`, l'écart de la bourse de chaque héros touché
- *  sur tout le transfert. LDB 58 l.9 */
+ *  sol ou un porteur hors des héros) à son porteur `vers` (`avecLeLot`, son grief éteint s'il est rendu à sa puissance
+ *  lésée, `renduAuPorteur` ; sans lui, le sol), et les faits de ce transfert, sous `source`, sur le propriétaire de chaque
+ *  porteur (le héros, ou celui d'une possession) : `possession` ± les unités de l'objet de tête de chaque lot, sauf entre
+ *  deux porteurs d'un même propriétaire ; d'une Bourse versée dans celle du receveur, le receveur ne gagne que son
+ *  contenu ; `argent`, l'écart de la bourse de chaque héros touché sur tout le transfert ; et les faits du tour de ses
+ *  griefs déplacés ou éteints (`faitsDesGriefs`). LDB 58 l.9 ; MyEdO/game#6501 */
 export function patchDuTransfert(
-  s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>,
+  s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>,
   mouvements: readonly { de?: string; vers?: string; lot: readonly ItemInstance[] }[],
   cat: Catalogue,
   source?: SourceDuFait,
@@ -128,7 +144,7 @@ export function patchDuTransfert(
     const sortants = mouvements.filter((m) => m.de === id).flatMap((m) => m.lot);
     const entrants = mouvements.filter((m) => m.vers === id);
     const combattant = resolveCarrier(s, id)?.kind === 'heros';
-    ecritures[id] = (items) => entrants.reduce((acc, m) => avecLeLot(acc, m.lot, combattant), sansLeLot(items, sortants));
+    ecritures[id] = (items) => entrants.reduce((acc, m) => avecLeLot(acc, renduAuPorteur(s, id, m.lot), combattant), sansLeLot(items, sortants));
   }
   const patch = ecrireLesPorteurs(s, ecritures, cat);
   const apres = { ...s, ...patch };
@@ -165,7 +181,17 @@ export function patchDuTransfert(
     const ecart = toBrass(bourseOf(h)) - toBrass(bourseOf(avant));
     if (ecart) faits.push(entreeDeFait(h, faitDArgent(h, ecart), source));
   }
-  return { patch, faits };
+  return { patch, faits: [...faits, ...faitsDesGriefs(s, apres)] };
+}
+
+/** Le patch qui réécrit, chez son porteur (`ecrireLesPorteurs`), le grief de chaque objet de `detenus` en
+ *  `changer(grief)`. MyEdO/game#6501 */
+export function patchDesGriefs(
+  s: Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>, detenus: readonly GriefDetenu[], changer: (g: GriefDeLObjet) => GriefDeLObjet, cat: Catalogue,
+): Partial<Pick<Jeu, 'party' | 'battle' | 'possessions' | 'compagnies'>> {
+  const uids = new Set(detenus.map((g) => g.objet.uid));
+  const ecrire = (items: ItemInstance[]) => items.map((i) => (i.grief && uids.has(i.uid) ? { ...i, grief: changer(i.grief) } : i));
+  return ecrireLesPorteurs(s, tableTotale([...new Set(detenus.map((g) => g.porteur))], () => ecrire), cat);
 }
 
 /** Reprojette l'équipement des porteurs (`porteurALEquipementEffectif`, `armuresRapides`) lorsqu'une règle d'équipement

@@ -7,7 +7,19 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { groupesDe } from '../../engine/groups';
-import { newDraft, withSpecies, withCareer, buildHero, careerSkillEntries, careerAdvTotal, evenCareerSkillAdvances, type CreatorDraft } from './brouillon';
+import {
+  newDraft,
+  withSpecies,
+  withCareer,
+  withSpeciesSkillDefaults,
+  withRandomTalentSpec,
+  tiragesSansUtilisation,
+  buildHero,
+  careerSkillEntries,
+  careerAdvTotal,
+  evenCareerSkillAdvances,
+  type CreatorDraft,
+} from './brouillon';
 import { blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { avecLesFaces } from './remplir.testkit';
 
@@ -37,9 +49,13 @@ function empreinte(h: Combatant) {
   });
 }
 
-/** Un témoin sans `skillAdvances` porte la répartition par défaut (`evenCareerSkillAdvances`). */
+/** Un témoin sans `skillAdvances` porte la répartition par défaut (`evenCareerSkillAdvances`), sans Compétences
+ *  d'espèce celles par défaut (`withSpeciesSkillDefaults`), chaque Talent tiré l'utilisation que son tirage désigne
+ *  (`withRandomTalentSpec`). */
 const brouillon = (seed: number, speciesId: string, careerId: string, choix: Partial<CreatorDraft>): CreatorDraft => {
-  const d: CreatorDraft = { ...avecLesFaces(withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId)), talentsRolled: true, label: 'Témoin', ...choix };
+  const pose: CreatorDraft = { ...avecLesFaces(withCareer(withSpecies(newDraft(seed, cat), speciesId), careerId)), talentsRolled: true, label: 'Témoin', ...choix };
+  const tires = tiragesSansUtilisation(pose, cat).reduce((b, x) => withRandomTalentSpec(b, x.adresse, x.ref.spec ?? x.utilisations[0]), pose);
+  const d = choix.speciesPlus5 ? tires : withSpeciesSkillDefaults(tires, cat);
   return choix.skillAdvances ? d : { ...d, skillAdvances: evenCareerSkillAdvances(d, cat) };
 };
 

@@ -53,7 +53,10 @@ it('distingue la tentative impossible du passage sans test et traite les noms du
   ]);
   const racine = fragment(contenu.texte);
   expect(racine.querySelector('[data-k="examiner"]:disabled')?.getAttribute('data-bulle')).toBe('Aucun candidat');
-  expect(racine.querySelector('.passer:enabled')?.getAttribute('data-k')).toBe('passer');
+  expect(racine.querySelector('[data-k="passer"]')).toBeNull();
+  const pied = fragment(contenu.gestes);
+  expect(pied.querySelector('.plaque:enabled')?.getAttribute('data-k')).toBe('passer');
+  expect(pied.querySelector('.plaque + .glose')?.textContent).toBe('Sans Test');
   const recit = fragment(epreuveEnPieces({
     dr: '−2', reussite: false, nom: '<img>', test: 'Observation', difficulte: '', dit: 'Échec',
     victimes: [{ nom: 'A', marques: ['<img>'] }],

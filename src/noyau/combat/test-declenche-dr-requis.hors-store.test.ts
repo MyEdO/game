@@ -1,16 +1,19 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { testScene } from '../../scenes/test-fixture';
-import { bandeTriggeredTest, resolveFlowTest } from './triggeredTest';
+import { bandeTriggeredTest, resolveFlowTest, surLeDRDuJeteur } from './triggeredTest';
 import { runFlow } from '../combatEffects';
 import { startCascade } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../../engine/types';
 import { hasCondition } from '../../engine/conditions';
+import { applyTriggeredEffects } from '../triggeredEffects';
+import { imposerLesD100 } from '../battleRng.testkit';
+import type { TriggeredEffect } from '../../engine/flowCore';
 
 /** L'État de la fixture, que la branche `echec` pose sur son porteur. */
 const MARQUE = 'marque-de-la-fixture';
@@ -71,5 +74,41 @@ describe('Test de donnée à DR exigé (`FlowTest.requireSL`) : la branche suit 
     expect(etape?.requireSL, 'la bande porte le DR exigé de la donnée').toBe(3);
     expect(jouer()).toBe('testDeChacun');
     expect(marque(H), 'branche échec jouée').toBe(true);
+  });
+});
+
+/** Le Test de Force à DR +3 exigé et DR +2 accordé au jeteur : le d100 75 (DR +1) l'atteint. */
+const BONUS: FlowTest = { ...TEST, bonusSL: 2 };
+/** La branche `reussite` du Test : elle pose l'État de la fixture sur son porteur. */
+const REUSSITE = ECHEC;
+
+describe('Bonus de DR du jeteur (`FlowTest.bonusSL`) : chaque voie l’ajoute à son DR (LDB 62 l.280 ; CRB 086 l.272)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('la ligne du bonus renvoie à la fiche du foyer de l’enjeu du Test', () => {
+    expect(surLeDRDuJeteur(BONUS).surLeDR).toEqual([expect.objectContaining({ dr: 2, ref: { category: 'etats', id: MARQUE } })]);
+  });
+
+  it('Test de scène (`openSkillTest`) : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {
+    const H = heros();
+    imposerLesD100(75);
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW }, 'Bonus de DR');
+    expect(jouer()).toBe('jetDeTestDeScene');
+    expect(marque(H), 'branche réussite jouée').toBe(true);
+  });
+
+  it('Test de chacun : DR +1 et +2 accordés atteignent le DR exigé, branche réussite', () => {
+    const H = heros();
+    runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...BONUS, chacun: true }, reussite: REUSSITE, echec: EMPTY_FLOW }, 'Bonus de DR');
+    expect(jouer()).toBe('testDeChacun');
+    expect(marque(H), 'branche réussite jouée').toBe(true);
+  });
+
+  it('Test de fin de Round résolu sans fenêtre (porteur que personne ne tient) : branche réussite', () => {
+    const { E } = heroFaceAUnEnnemi(banc, testScene());
+    E.characteristics.force = 80;
+    const effet: TriggeredEffect = { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'test', test: BONUS, reussite: REUSSITE, echec: EMPTY_FLOW } as never };
+    applyTriggeredEffects(banc.getState, E, [effet], 'onRoundEnd', { rng: { int: () => 75 }, set: banc.setState, deferInteractiveTest: true });
+    expect(hasCondition(E, MARQUE, banc.getState().catalogue), 'branche réussite jouée').toBe(true);
   });
 });

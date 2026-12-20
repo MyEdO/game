@@ -109,6 +109,7 @@ import {
   auContactEligible,
   refusDEmpoignade,
   maneuverAttackerDifficulty,
+  refusDeCibleDeManoeuvre,
   type AttackOption,
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
@@ -123,13 +124,13 @@ export type HoverTargeting =
    *  qui la dit par `refuserGeste`. `engaged` = mêlée verrouillée par l'Engagement (Désengagement
    *  requis) ; `unloaded` = arme à Recharge non chargée (recharger d'abord) ; `noammo` = plus de
    *  munition ; `sous-effectif` = machine de guerre ADE II sous la moitié de l'Équipe requise
-   *  (ch.08 l.233) ; `approche-non-armee` = hors de portée ET la Charge n'est pas armée (spec HUD
-   *  § 2026-08-19) ; `sans-sort-dissipable` = mode Dissiper armé, mais la cible ne porte aucun Sort
+   *  (ch.08 l.233) ; `entrave` = l'arme entrave un combattant (LDB 62 l.258) ; `approche-non-armee` = hors de
+   *  portée ET la Charge n'est pas armée (spec HUD § 2026-08-19) ; `sans-sort-dissipable` = mode Dissiper armé, mais la cible ne porte aucun Sort
    *  permanent (LDB 46 l.158-162) ; `hors-d-etat` = le porteur ne peut agir (LDB 16 l.125) ou un État
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée. */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'sans-specialisation' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'unloaded' | 'noammo' | 'arc' | 'sous-effectif' | 'portee-min' | 'armeBannie' | 'interdite' | 'entrave' | 'sans-specialisation' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
   /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`modesDOuverture`). */
   | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
   | {
@@ -417,6 +418,8 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (option.freeKind && !freeAttackTargetOk(s.scene, battle, active, option.freeKind, target, cat)) {
     return { reason: 'cible-gratuite', texte: t('cs.refusCibleGratuite', { name: nomDe(target), attaque: option.label }) };
   }
+  const horsDAtteinte = option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
+  if (horsDAtteinte) return { reason: horsDAtteinte, texte: horsDAtteinte === 'interdite' ? t('cs.refusCibleNonVivante', { name: nomDe(target), attaque: option.label }) : t(horsDAtteinte === 'range' ? 'cf.horsDePortee' : 'attaque.sansLigneDeVue') };
   if (!plan) return null;
   const depensee = option.cost.action && plan.kind !== 'attaque' ? refusActionDepensee(battle) : null;
   if (depensee) return { reason: 'action-depensee', texte: depensee };
@@ -480,7 +483,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(intentionLocale(get)) });
   if (refus) return { kind: 'invalid', reason: refus.reason };
-  if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple (portée/LdV au résolveur moteur)
+  if (option.targeting === 'zone') // Souffle/Vomi/Langue/Regard/Étreinte : réticule simple
     return { kind: 'ok', line: 'dashed', title: option.label, skill: 'Capacité de Combat', base: 0, mod: 0, dmg: null };
   if (option.targeting === 'aucontact') // « Au Contact » (LDB 62 l.176) : Test opposé de Corps à corps, pas une frappe
     return auContactEligible(active, target)

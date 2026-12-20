@@ -16,8 +16,8 @@ import type { Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
 import { ACTIVITIES, offertASonEdition } from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes } from './cascade.testkit';
-import { confirmerLeTestDuFlow, offreALOp, pratiquer, jetSansEffet, tirerSansEffet } from './interlude.testkit';
+import { draineEtapes, jetSansEffet } from './cascade.testkit';
+import { confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { tableDIntermede, evenementDuJet, refusDeLActivite } from './verdictsDInterlude';
 

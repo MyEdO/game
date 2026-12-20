@@ -1,7 +1,7 @@
 import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { Combatant, ConditionLocks, ConditionUnlock } from './types';
+import type { Combatant, ConditionLocks, ConditionUnlock, ItemInstance } from './types';
 import type { Condition } from './flowCore';
 import {
   hasCondition,
@@ -22,7 +22,10 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { schema as etatsSchema } from '../data/schemas/defs/etats';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { desDuTest } from './dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { conditionLockCtx } from './actorView';
+import { evalCondition } from './flowCore';
+import { itemFromTrappingById, weaponFromItem } from './items';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -281,6 +284,13 @@ describe('la donnée ne peut pas authorer un verrou sur un sujet non garanti (#1
     }
   });
 
+  it('un verrou sur l’immunité à la Psychologie ou le terrain d’élection du porteur, que sa vue porte, passe le parse', () => {
+    for (const lockedUntil of [{ kind: 'immunitePsychologique', who: 'target' }, { kind: 'horsDeSonTerrain' }]) {
+      const res = parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, lockedUntil }, cat);
+      expect(res.success ? [] : res.error.issues.map((i) => i.message), lockedUntil.kind).toEqual([]);
+    }
+  });
+
   it('un verrou sur un DRAPEAU de scène est REFUSÉ, en nommant la famille fautive', () => {
     const res = parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'sonne' }, lockedUntil: { kind: 'flag', expr: 'porte-ouverte' } }, cat);
     expect(res.success).toBe(false);
@@ -381,5 +391,43 @@ describe('etats.json — verrou de type sans libellé, et soin de Détermination
     expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 1 }), cat).success).toBe(true);
     expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 0 }), cat).success, '0 n’est pas un soin : l’absence du champ le dit').toBe(false);
     expect(parserSousCatalogue(etatsSchema, etat({ resolveHeals: 1.5 }), cat).success).toBe(false);
+  });
+});
+
+/** `compare` lit, sur la vue du porteur, la valeur d'une Compétence et ce qu'il porte (Armure du corps, meilleure arme,
+ *  armes à poudre). LDB 09 l.17, l.25, l.30 ; LDB 63 l.13 ; LDB 62 l.135 ; LDB 14 l.34 */
+describe('compare sur une Compétence et sur l’équipement du porteur', () => {
+  const vaut = (c: Combatant, subject: Extract<Condition, { kind: 'compare' }>['subject'], value: number): boolean =>
+    evalCondition({ kind: 'compare', subject, op: '==', value }, conditionLockCtx(c, cat), cat);
+  const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
+
+  it('une Compétence de Base sans instance vaut sa Caractéristique ; la meilleure spécialisation possédée compte', () => {
+    const c = combattantDeTest({ characteristics: { 'capacite-de-combat': 40 } });
+    expect(vaut(c, { who: 'target', skill: { id: 'corps-a-corps' } }, 40)).toBe(true);
+    c.skills = [{ id: 'corps-a-corps', characteristic: 'capacite-de-combat', spec: 'base', advances: 5 }, { id: 'corps-a-corps', characteristic: 'capacite-de-combat', spec: 'escrime', advances: 12 }];
+    expect(vaut(c, { who: 'target', skill: { id: 'corps-a-corps' } }, 52)).toBe(true);
+  });
+
+  it('une Compétence Avancée vaut 0 tant qu’elle n’a aucune Augmentation', () => {
+    const c = combattantDeTest({ characteristics: { 'capacite-de-tir': 40 }, skills: [{ id: 'projectiles', characteristic: 'capacite-de-tir', spec: 'arc', advances: 0 }] });
+    expect(vaut(c, { who: 'target', skill: { id: 'projectiles' } }, 0)).toBe(true);
+    c.skills = [{ id: 'projectiles', characteristic: 'capacite-de-tir', spec: 'arc', advances: 3 }];
+    expect(vaut(c, { who: 'target', skill: { id: 'projectiles' } }, 43)).toBe(true);
+  });
+
+  it('l’Armure du corps somme les pièces portées au corps, ni la tête, ni une pièce rangée, ni l’Armure du Trait', () => {
+    const piece = (uid: string, pa: number, locs: ItemInstance['locs'], equipped = true) =>
+      ({ uid, label: uid, kind: 'armor', equipped, pa, locs, qualities: [], enc: 0 } as ItemInstance);
+    const c = combattantDeTest({ items: [piece('a', 2, ['corps']), piece('b', 1, ['corps', 'brasG']), piece('c', 3, ['tete']), piece('d', 4, ['corps'], false)], traits: [{ id: 'armure', value: 2 }] });
+    expect(vaut(c, { who: 'target', field: 'armureDuCorps' }, 3)).toBe(true);
+  });
+
+  it('la meilleure arme se lit hors Bonus de Force ; une arme à poudre se compte', () => {
+    const c = combattantDeTest({ characteristics: { force: 60 }, weapons: [weaponFromItem(objet('arme-simple'), undefined, undefined, undefined, cat)] });
+    expect(vaut(c, { who: 'target', field: 'meilleureArme' }, 4)).toBe(true);
+    expect(vaut(c, { who: 'target', field: 'armesAPoudre' }, 0)).toBe(true);
+    c.weapons.push(weaponFromItem(objet('arquebuse'), undefined, undefined, undefined, cat));
+    expect(vaut(c, { who: 'target', field: 'meilleureArme' }, 9)).toBe(true);
+    expect(vaut(c, { who: 'target', field: 'armesAPoudre' }, 1)).toBe(true);
   });
 });

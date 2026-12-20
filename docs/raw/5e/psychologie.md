@@ -193,7 +193,7 @@ La procédure générale de l'Extended Test (objectif de SL, fréquence, planche
 | Montures — `CRB 036 l.246` | « they may cause *Fear* … as explained on page 360 » | `combat` |
 | Talent *Frightening* — `CRB 021 l.288-290` | *Fear* Trait de Rating 1, ou 2 si Large | `talents` |
 | **Intimidate in Combat** — `CRB 037 l.31-37` | « treating you as having a *Fear* rating of 1, plus 1 more for each SL after the first » | `combat` |
-| **Intimidation Tactics** — `CRB 028 l.32`, `l.158` | « instill Fear (page 183) » par un Intimidate Test opposé à la Cool | `social` |
+| **Intimidation Tactics** — `CRB 028 l.32/158` | « instill Fear (page 183) » par un Intimidate Test opposé à la Cool | `social` |
 | Spells *Fearsome* (`CRB 070 l.513-519`), *Hunter's Hide* (`CRB 071 l.53-59`), *Wyssan's Wildform* (`CRB 071 l.67-73`), *Purple Pall of Shyish* (`CRB 071 l.97-103`), *Crown of Flame* (`CRB 071 l.161-167`), *The Evil Eye* (`CRB 072 l.154-158`), *Shadowsteed* (`CRB 071 l.549-553`, la monture gagne *Fear 1* hors de la lumière du soleil), Lore of Beasts (`CRB 071 l.7-9`) | *Fear*, *Fear 1*, Rating croissant par SL selon le Spell | `magie` |
 | Miracles *Death Mask* (`CRB 067 l.65-69`), *Beacon of Righteous Virtue* (`CRB 067 l.308-314`), *Hoarfrost's Chill* (`CRB 067 l.404-410`) | *Fear* | `religion` |
 
@@ -285,7 +285,7 @@ La *Fear* interdit de **gagner** la Momentum (`CRB 041 l.25`) ; elle n'est pas u
 - `CRB 042 l.7`, `l.15-29` — perte de Momentum à la Condition ; liste des Conditions, sans *Fear* — aire `etats`
 - `CRB 037 l.11-13`, `l.31-37` — Momentum ; **Intimidate in Combat** — aire `combat`
 - `CRB 036 l.246` — montures et *Fear* — aire `combat`
-- `CRB 028 l.32`, `l.158` — **Intimidation Tactics** — aire `social`
+- `CRB 028 l.32/158` — **Intimidation Tactics** — aire `social`
 - `CRB 043 l.113`, `l.129` — *Shaky Morale* — aire `corruption`
 - `CRB 070 l.513-519`, `CRB 071 l.7-9`, `l.53-59`, `l.67-73`, `l.97-103`, `l.161-167`, `l.549-553`, `CRB 072 l.154-158` — Spells conférant la *Fear* — aire `magie`
 - `CRB 076 l.113` — réussite et échec d'un Extended Test, conséquences de l'échec décidées par la GM — topic [EXTENDED TESTS](tests.md#extended-tests--les-tests-étendus)

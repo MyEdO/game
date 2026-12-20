@@ -6,9 +6,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../../../src/noyau';
 import { nomTire, personnageDuProfil } from '../atelier';
-import { coupe, LONGUEURS } from '../../../src/hote/ficheDePnj';
+import { coupe, LONGUEURS, termeDuCodex } from '../../../src/hote/ficheDePnj';
 import { ficheDuCatalogue } from '../../../hotes/pions/ficheDePnj';
-import { ficheDuCodex, termeDuCodex } from '../listes';
+import { ficheDuCodex } from '../listes';
 import { cat, choisir, cles, ecrite, ficheDuNoyau, gardes, garderEnTroupe, montreLaFiche, page, presser, recharger } from './page.testkit';
 
 beforeEach(() => localStorage.clear());
@@ -18,14 +18,14 @@ const nu = (md: string) => md.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*\
 /** Le premier Talent offert dont le texte du catalogue a trois longueurs distinctes. */
 const talentAuxTroisLongueurs = (racine: HTMLElement): { id: string; texte: string } => {
   for (const id of cles(racine, 'ajouterTalent')) {
-    const texte = termeDuCodex({ categorie: 'talents', id })?.texte;
+    const texte = termeDuCodex({ categorie: 'talents', id }, cat)?.texte;
     if (texte && new Set(LONGUEURS.map(([l]) => coupe(texte, l))).size === LONGUEURS.length) return { id, texte };
   }
   throw new Error('aucun Talent offert n’a trois longueurs de texte');
 };
 /** La ligne du Talent `id` dans l'encadré. */
 const ligneDuTalent = (racine: HTMLElement, id: string) =>
-  racine.querySelector(`.atelier-corps .fiche [data-section="talents"] .terme[data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
+  racine.querySelector(`.atelier-corps .fiche [data-section="talents"] [data-renvoi="talents:${id}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
 
 describe('l’encadré', () => {
   it('ses Attaques : l’arme au contact tenue, puis l’arme à distance rangée dans l’autre set', () => {
@@ -57,8 +57,8 @@ describe('l’encadré', () => {
     const racine = page();
     const { id, texte } = talentAuxTroisLongueurs(racine);
     choisir(racine, 'ajouterTalent', id);
-    const terme = ligneDuTalent(racine, id).querySelector<HTMLElement>('.terme')!;
-    expect(JSON.parse(terme.dataset.apercu!)).toMatchObject({ nom: terme.textContent, texte: nu(coupe(texte, 'paragraphe')) });
+    const terme = ligneDuTalent(racine, id).querySelector<HTMLElement>('[data-renvoi]')!;
+    expect(JSON.parse(terme.dataset.apercu!)).toMatchObject({ nom: terme.textContent, texte: coupe(texte, 'paragraphe') });
     terme.click();
     const dialogue = racine.querySelector('[role="dialog"]')!;
     expect(dialogue.querySelector('.corps')!.innerHTML).toBe(ficheDuCatalogue(ficheDuCodex('talents', id)!));

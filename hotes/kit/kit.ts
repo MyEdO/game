@@ -7,6 +7,7 @@
  * qui le porte. Elles composent le DOM que dessine `kit.css` ; chaque racine porte
  * `data-primitive`, le nom de sa primitive.
  */
+import type { Apercu as ApercuDeLaVue } from '../../src/hote/elements';
 import type { dessinDeLIcone } from '../../src/hote/icones';
 import type { Place } from './pages';
 import { nom, sousTitre } from './textes.ts';
@@ -48,7 +49,7 @@ export const ruban = (texte: string): string => `<div class="ruban gothique" dat
 
 /** Le cadre de chêne ferré du kit, son fond (`bois` sombre ou `parchemin`), sa tête (des onglets, des clous, posés sur le
  *  cadre) et son ruban de titre ; `attrs`, ceux de sa racine ; `ferre: false` : sans ses ferrures. Son fond est
- *  l'emplacement `contenu` du relevé `brut` des maquettes (`hotes/godot/cibles/propositions/sources/rendre.mjs`). */
+ *  l'emplacement `contenu` du relevé `brut` des maquettes (`scripts/maquettes/rendre.mjs`). */
 export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = '', tete = '', attrs = '', ferre = true } = {}): string =>
   `<section class="cadre bois ${classe}"${attrs ? ` ${attrs}` : ''} data-primitive="cadre"><div class="fond ${fond}" data-emplacement="contenu">${contenu}</div>${tete}${ferre ? FERRURES : ''}${titre ? ruban(titre) : ''}</section>`;
 
@@ -142,10 +143,11 @@ export function reposerLesRondsDuZoom(pile: Element, ronds: string): void {
 /** Le texte `s` échappé pour le HTML. */
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
-/** Ce qu'un aperçu montre : le nom, ce qu'il est, le texte (du livre, ou des chiffres), et au pied un refus ; ou, à la
- *  place du texte, une `planche` que l'interface compose elle-même (HTML déjà échappé), sur bois sombre. */
-export interface Apercu { nom: string; nature?: string; texte?: string; planche?: string; pied?: string }
-export const apercuDe = (a: Apercu) => ` data-apercu="${esc(JSON.stringify(a))}"`;
+/** Ce qu'un aperçu montre (`Apercu` des éléments de la vue) ; ou, à la place du texte, une `planche` que l'interface
+ *  compose elle-même (HTML déjà échappé), sur bois sombre. */
+export interface Apercu extends ApercuDeLaVue { planche?: string }
+/** Les attributs qui font porter l'aperçu `a` (aucun sans lui), que `./survols` pose au survol. */
+export const apercuDe = (a: Apercu | undefined) => (a ? ` data-apercu="${esc(JSON.stringify(a))}"` : '');
 /** L'aperçu d'une chose, en HTML : son nom, ce qu'elle est, son `corps` (un emplacement, que l'interface remplit), sa
  *  `planche` sur bois sombre, son pied ; `vers` : le bord dont la pointe montre ce qu'il qualifie ; `attrs`,
  *  ceux de sa racine. Ses textes sont du HTML (`esc` d'un texte brut). `./survols` le pose au survol. */
@@ -158,7 +160,7 @@ export const bulle = (texte: string, attrs = ''): string => `<span class="bulle-
 
 /** Une case d'objet : son pictogramme (`picto`), son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`
  *  le ferme et se dit au survol. Sans icône, la case est vide. */
-export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
+export function caseObjet(o: { icone?: DessinDIcone; nom: string; apercu?: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
   const vide = !o.icone;
   const corps = `${vide ? '' : picto(o.icone!, o.taille === 'grande' ? 30 : 22)}${o.compte && o.compte > 1 ? `<em class="chiffres">${o.compte}</em>` : ''}`;
   const porte = apercuDe(o.apercu);

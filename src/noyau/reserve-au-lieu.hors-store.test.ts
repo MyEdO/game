@@ -46,7 +46,7 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { findMutationById } from '../data';
 import { datasetArray, setDataset } from '../data/overrides';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { t } from '../i18n';
@@ -63,6 +63,20 @@ const HEBERGEMENT = 'hebergement-de-test';
 const ECHOPPE = 'echoppe-de-test';
 /** Un hébergement dont le niveau 1 sert une grande chambre. */
 const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
+/** Une maladie de fixture sans incubation dont le Test quotidien de Résistance, à la Difficulté `difficulty`, est sans
+ *  conséquence. */
+function maladieATestQuotidien(id: string, difficulty: 'difficile' | 'tresDifficile'): NonNullable<LivreDeTest['maladies.json']>[number] {
+  return {
+    id, type: 'maladies', label: id, contractDifficulty: 'intermediaire',
+    incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+    symptoms: [{ symptomId: 'fievre' }],
+    dailyTest: {
+      symptomId: 'fievre',
+      test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
+    },
+    source: SOURCE,
+  };
+}
 const CATALOGUE = catalogueAvec({
   'lieux-services.json': [
     { id: HEBERGEMENT, type: 'lieux-services', label: 'Hébergement de test', hebergement: true },
@@ -72,6 +86,7 @@ const CATALOGUE = catalogueAvec({
     },
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
   ],
+  'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
 });
 const ENTREES = { ...ENTREES_DU_BANC, catalogue: CATALOGUE };
 const sorte = (id: string) => ({ id: idDeFixtureSousCatalogue('serviceDeLieu', id, undefined, CATALOGUE) });
@@ -722,7 +737,7 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     const id = compagnieDeLIA(banc, [blesse('blesse'), saigne('saigne')]);
     banc.setState((s) => ({
       compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, position: null })),
-      tourDeCampagne: { ...premierTour(0, 1), trajets: { [id]: { route: 'route', mode: 'pied', depuis: { lieu: LIEU }, vers: { lieu: AUTRE_LIEU }, depart: 0, heures: 8, H: 8, arrivee: 10 * MINUTES_PER_DAY, aConfronterDepuis: 0, tranchesJugees: 0 } } },
+      tourDeCampagne: { ...premierTour(0, 1), trajets: { [id]: { route: 'route', mode: 'pied', depuis: { lieu: LIEU }, vers: { lieu: AUTRE_LIEU }, depart: 0, heures: 8, H: 8, arrivee: 10 * MINUTES_PER_DAY, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: 0 } } },
     }));
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);
     expect(herosDe(banc, 'blesse').wounds.current).toBeGreaterThanOrEqual(3 + 4);
@@ -922,6 +937,19 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: (c) => recues.push(c) });
     expect(recues, 'aucune Contraction remise à l’appelant').toEqual([]);
     expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-galopante']);
+  });
+
+  it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {
+    const banc = bancAuLieu([hero('temoin')], []);
+    seedBattleRng(3);
+    const maladie = (id: string) => contractDisease(id, deFixe(1), { incubation: 0, duration: 6 }, CATALOGUE)!;
+    const gages = { payeeJusqua: 10 * MINUTES_PER_DAY, detacheDe: banc.getState().compagnieDuGroupe };
+    compagnieDeLIA(banc, [hero('malade', { gages, diseases: [maladie('maladie-difficile-de-test'), maladie('maladie-tres-difficile-de-test')] })]);
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
+    const tests = banc.getState().pendingCascade?.participants.flatMap((st) =>
+      (st.kind === 'maladie-test-quotidien' ? st.participants?.map((r) => [r.id, r.difficulty]) ?? [] : [])) ?? [];
+    expect(tests).toEqual([['malade', 'difficile'], ['malade', 'tresDifficile']]);
+    expect(draineCascade(banc.getState).filter((k) => k === 'maladie-test-quotidien')).toHaveLength(2);
   });
 });
 

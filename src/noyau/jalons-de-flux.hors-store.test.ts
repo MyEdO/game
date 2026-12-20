@@ -116,14 +116,14 @@ describe('interlude et repos (sites 7 à 9)', () => {
     banc.setState({ party });
     const entrees = capterLesEntrees(banc);
     const pending = { places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup', perHero: { h: { lodging: 'chambre-1', food: 'repas' } } } as never;
-    buildNightCascade(banc.getState, banc.setState, pending, { fedDaily: true });
+    buildNightCascade(banc.getState, banc.setState, pending, { fedDaily: 'offert' });
     expect(jalons(entrees)).toEqual([J({ flux: 'repos', moment: 'ouverture', jours: 1 })]);
   });
 
   it('C7 — le repos de trois jours s’ouvre sur son jalon', () => {
     banc.setState({ party: [heros()] });
     const entrees = capterLesEntrees(banc);
-    sleepParty(banc.getState, banc.setState, 3, { fedDaily: true });
+    sleepParty(banc.getState, banc.setState, 3, { fedDaily: 'offert' });
     expect(jalons(entrees)).toEqual([J({ flux: 'repos', moment: 'ouverture', jours: 3 })]);
   });
 });

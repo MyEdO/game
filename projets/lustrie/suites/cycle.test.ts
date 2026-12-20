@@ -5,6 +5,7 @@ import type { Bouton, Jeu } from '../../../src/hote/elements';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
+import { reglerUneRegleMaison } from '../../../src/hote/reglesMaison';
 import {
   domainesEnVue,
   effetDArgentDuGroupe,
@@ -16,6 +17,8 @@ import {
   marchandEnVue,
   marcheEnVue,
   preferenceDef,
+  toBrass,
+  totalDesBourses,
   type ResultatDeLAppel,
 } from '../../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from '../cote';
@@ -61,11 +64,31 @@ function pilote(o: PartieDeLHote) {
   return { agir, passer, choisir };
 }
 
-it('annonce la perte réelle avant de clore la semaine et déduit la somme mise en planque', () => {
+it('sans « Argent à gaspiller », n’annonce aucune perte et la clôture ne retire des 30 CO du départ que les jours de repos payés, sans que personne ait faim (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+  const o = ouvrir(7);
+  const { passer } = pilote(o);
+  const bourse = () => toBrass(totalDesBourses(o.partie.etat().party));
+  try {
+    expect(cycle(o).objectif).toBe('La première semaine');
+    passer(() => o.partie.etat().interlude?.phase === 'activities');
+    expect(interludeEnVue(o.partie.etat())!.gaspille).toBeNull();
+    const avant = bourse();
+    expect(avant).toBe(toBrass({ gold: 30, silver: 0, brass: 0 }));
+    const ecrites: ResultatDeLAppel['journal'] = [];
+    const coup = jouerLeJeu(o, { type: 'fenetreValider', args: ['interlude'] }, null, (r) => ecrites.push(...r.journal));
+    expect(coup.resultats.find((r) => r.refus)?.refus).toBeFalsy();
+    const mouvements = ecrites.flatMap((l) => (l.de === 'journal' && l.entree.sorte === 'fait' && l.entree.fait.genre === 'argent' ? [l.entree.fait.valeur] : []));
+    expect(mouvements.filter((v) => v < 0).length).toBeGreaterThan(0);
+    expect(bourse()).toBe(avant + mouvements.reduce((n, v) => n + v, 0));
+    expect(o.partie.etat().party.filter((h) => !h.dead && (h.hunger?.days ?? 0) > 0).map((h) => h.id)).toEqual([]);
+  } finally { o.partie.fermer(); }
+}, 60_000);
+
+it('sous « Argent à gaspiller » cochée dans les réglages, annonce la perte réelle avant de clore et déduit la somme mise en planque (LDB 23 l.15, l.166)', () => {
   const o = ouvrir(7);
   const { passer, agir } = pilote(o);
   try {
-    expect(cycle(o).objectif).toBe('La première semaine');
+    expect(reglerUneRegleMaison(null, {}, o.partie, 'argent-a-gaspiller', true)).not.toBeNull();
     passer(() => o.partie.etat().interlude?.phase === 'activities');
     const vue = interludeEnVue(o.partie.etat())!;
     expect(vue.gaspille).toEqual({ gold: 30, silver: 0, brass: 0 });
@@ -82,14 +105,11 @@ it('annonce la perte réelle avant de clore la semaine et déduit la somme mise 
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('après la mise à l’abri des pièces, guide vers le relais puis propose une autre activité', () => {
+it('guide vers le relais puis propose une autre activité', () => {
   const o = ouvrir(7);
   const { passer, agir } = pilote(o);
   try {
     passer(() => o.partie.etat().interlude?.phase === 'activities');
-    const { depot } = interludeEnVue(o.partie.etat())!.heros.find((h) => h.depot.max > 0)!;
-    agir({ type: depot.geste.verbe, args: [...depot.geste.args, 'planque', depot.max] });
-    expect(interludeEnVue(o.partie.etat())!.gaspille).toBeNull();
     expect(cycle(o).aide).toContain('Bâtir un établissement');
     const { id } = interludeEnVue(o.partie.etat())!.heros.find((h) => h.restantes > 0)!;
     agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'batir-au-comptoir', id] });
@@ -115,8 +135,8 @@ it('garde le choix de Déforestation au premier plan tant que le double quart re
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('suspend la reprise quand un héros ne marche plus puis reprend après une nuit', () => {
-  const o = ouvrir(10);
+it('suspend la reprise quand un héros ne marche plus, puis reprend quand il se réveille', () => {
+  const o = ouvrir(48);
   const { passer, choisir } = pilote(o);
   try {
     choisir('terres-des-cendres');
@@ -126,8 +146,10 @@ it('suspend la reprise quand un héros ne marche plus puis reprend après une nu
     expect(halte.commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeTruthy();
     expect(halte.commandes.find((c) => c.id === 'ouvrirLeMedecin')?.refus).toBeTruthy();
     expect(halte.commandes.some((c) => c.id.startsWith('inventaire/') && !c.refus)).toBe(true);
-    choisir('ouvrirLeRepos');
-    passer();
+    for (let nuit = 0; nuit < 5 && cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus; nuit++) {
+      choisir('ouvrirLeRepos');
+      passer();
+    }
     expect(cycle(o).commandes.find((c) => c.id === 'reprendreLeVoyage')?.refus).toBeNull();
     choisir('reprendreLeVoyage');
     passer();
@@ -136,7 +158,7 @@ it('suspend la reprise quand un héros ne marche plus puis reprend après une nu
 }, 60_000);
 
 it('après l’épuisement du dernier marcheur sur la route, rapatrie la compagnie sans la recréer', () => {
-  const o = ouvrir(4);
+  const o = ouvrir(71);
   const { passer, choisir } = pilote(o);
   try {
     const ids = o.partie.etat().party.map((h) => h.id);
@@ -225,8 +247,8 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
   } finally { o.partie.fermer(); }
 }, 60_000);
 
-it('vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
-  const o = ouvrir(8);
+it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
+  const o = ouvrir(8, '4e');
   try {
     const { choisir, agir } = pilote(o);
     choisir('bassins-de-jade');
@@ -325,7 +347,7 @@ it.each([
 }, 60_000);
 
 it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#6506, MSRC 13)', () => {
-  const o = ouvrir(2);
+  const o = ouvrir(3);
   const { passer, choisir, agir } = pilote(o);
   const etat = o.partie.etat;
   const marche = () => marcheEnVue(etat(), etat().catalogue)!;
@@ -338,7 +360,7 @@ it('achète une partie du bois de Swamp Town et charge le lot sur la cogue (#650
   try {
     for (const id of ['pyramides-des-lianes', 'entrerAuSite', 'fouille/', 'quitterLeSite', 'swamp-town']) choisir(id);
     passer();
-    // L'interlude initial a dilapidé la bourse. Le financement ici isole l'achat d'une vente préalable.
+    // Le financement ici isole l'achat d'une vente préalable.
     agir(o.partie.jouerLeFlowDeScene({ label: 'Avance du marchand', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 100 })]) }));
     choisir('ouvrirLeMarche');
     passer(() => fenetreDuJeu(etat())?.cle === 'marcheDeTerre');

@@ -32,14 +32,14 @@ describe('le repos pose l’heure de `aubeApresNuits`', () => {
   const DEPARTS = [0, 120, 299, 300, 301, 720, 1439, MINUTES_PER_DAY + 300, 3 * MINUTES_PER_DAY + 1000];
   it.each(DEPARTS.flatMap((from) => [1, 3, 14].map((n) => [from, n])))('sleepParty depuis %d, %d nuit(s)', (from, n) => {
     const banc = ouvrirLeBanc({ etat: { party: groupe(), gameTime: from } });
-    sleepParty(banc.getState, banc.setState as never, n, { fedDaily: true });
+    sleepParty(banc.getState, banc.setState as never, n, { fedDaily: 'offert' });
     expect(banc.getState().gameTime).toBe(reveil(from, n));
   });
   it.each(DEPARTS)('buildNightCascade depuis %d', (from) => {
     const party = groupe();
     const banc = ouvrirLeBanc({ etat: { party, gameTime: from } });
     const pending = { places: { auberge: true }, quality: 'normale', days: 1, phase: 'setup', perHero: Object.fromEntries(party.map((h) => [h.id, { lodging: 'chambre-1', food: 'repas' }])) } as never;
-    buildNightCascade(banc.getState, banc.setState as never, pending, { fedDaily: true });
+    buildNightCascade(banc.getState, banc.setState as never, pending, { fedDaily: 'offert' });
     expect(banc.getState().gameTime).toBe(reveil(from, 1));
   });
 });

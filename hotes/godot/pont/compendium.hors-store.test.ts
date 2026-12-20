@@ -59,7 +59,7 @@ describe('compendium', () => {
     expect(erreurDe(appel('compendium', { compendium: { geste: 'montrer', id: 'nulle-part' } })).categorie).toBe('validation');
   });
 
-  it('une Compétence montre ses Races et ses Carrières par rang dans les deux séries de sections, à jour dès la première relecture après édition', async () => {
+  it('une Compétence montre ses Races et ses Carrières par rang en renvois, une seule fois, à jour dès la première relecture après édition', async () => {
     const { idDe, ref } = await import('../../../src/data/schemas/grammaire/ref');
     const source = { book: 'codex-test-livre-renvois', page: 1 };
     const desc = 'Entrée de recette du pont.';
@@ -110,24 +110,20 @@ describe('compendium', () => {
     const { appel } = table();
     const ouvert = zonesDe(appel('compendium', { ouvrir: true, categorie: 'skills', id: competence.id }));
     expect(ouvert['compendium.fiche'][0].nom).toBe(competence.label);
-    const ids = ['section/0/0', 'section/1/0', 'renvoi/especes', 'renvoi/careers'];
-    const sections = (zones: ZonesDuCompendium) => zones['compendium.fiche'].filter((e) => ids.includes(e.id));
+    const sections = (zones: ZonesDuCompendium) => zones['compendium.fiche'].filter((e) => e.id !== 'tete' && e.id !== 'prose');
     const attendues = [
-      ['section/0/0', 'Races'],
-      ['section/1/0', 'Carrières (par rang)'],
-      ['renvoi/especes', 'Races'],
-      ['renvoi/careers', 'Carrières (par rang)'],
+      ['renvoi/especes', 'Races', []],
+      ['renvoi/careers', 'Carrières', ['par rang']],
     ];
-    const [especes, carrieres, renvoiEspeces, renvoiCarrieres] = sections(ouvert);
-    expect(sections(ouvert).map(({ id, nom }) => [id, nom])).toEqual(attendues);
+    const notes = (e: Entite) => e.elements.flatMap((x) => (x.type === 'ligne' && x.id === 'note' ? [x.texte] : []));
+    const [renvoiEspeces, renvoiCarrieres] = sections(ouvert);
+    expect(sections(ouvert).map((e) => [e.id, e.nom, notes(e)])).toEqual(attendues);
     const liens = (section: Entite) => section.elements
       .filter((e): e is Bouton => e.type === 'bouton')
-      .map(({ libelle, jeu }) => ({ libelle, jeu }));
-    const lien = (categorie: string, id: string, libelle: string) => ({ libelle, jeu: { compendium: { geste: 'suivre', categorie, id } } });
-    expect(liens(especes)).toEqual([lien('especes', alizes.id, alizes.label), lien('especes', zephyrs.id, zephyrs.label)]);
-    expect(liens(renvoiEspeces)).toEqual(liens(especes));
-    expect(liens(carrieres)).toEqual([lien('careers', carriere.id, `${carriere.label} (N1, N4)`)]);
-    expect(liens(renvoiCarrieres)).toEqual(liens(carrieres));
+      .map(({ libelle, detail, jeu }) => ({ libelle, detail, jeu }));
+    const lien = (categorie: string, id: string, libelle: string, detail: string | null = null) => ({ libelle, detail, jeu: { compendium: { geste: 'suivre', categorie, id } } });
+    expect(liens(renvoiEspeces)).toEqual([lien('especes', alizes.id, alizes.label), lien('especes', zephyrs.id, zephyrs.label)]);
+    expect(liens(renvoiCarrieres)).toEqual([lien('careers', carriere.id, carriere.label, 'N1, N4')]);
     const suivie = zonesDe(appel('compendium', boutonDe(ouvert, `careers/${carriere.id}`).jeu));
     expect(suivie['compendium.fiche'][0].nom).toBe(carriere.label);
 
@@ -141,11 +137,8 @@ describe('compendium', () => {
     const competences = zonesDe(appel('compendium', boutonDe(famille, 'skills').jeu));
     const relu = zonesDe(appel('compendium', boutonDe(competences, competence.id).jeu));
     const relues = sections(relu);
-    expect(relues.map(({ id, nom }) => [id, nom])).toEqual(attendues);
-    const [, carrieresRelues, , renvoiCarrieresRelues] = relues;
-    for (const section of [carrieresRelues, renvoiCarrieresRelues]) {
-      expect(liens(section)).toEqual([lien('careers', carriere.id, `${carriere.label} (N4)`)]);
-    }
+    expect(relues.map((e) => [e.id, e.nom, notes(e)])).toEqual(attendues);
+    expect(liens(relues[1])).toEqual([lien('careers', carriere.id, carriere.label, 'N4')]);
   });
 
   it('la liste de bataille de masse ouvre la baliste ADE II dans l’atelier du catalogue d’engins', () => {

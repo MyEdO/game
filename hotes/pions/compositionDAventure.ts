@@ -15,7 +15,7 @@ import { vignetteDeSalle, type Vignette } from './vignettesDAventure';
 export type { ApercuDAventure } from './renduDAventure';
 export type { Mesure } from './servicesDeCompagnie';
 export type { ConditionDuNiveau } from './ficheDAventure';
-export type ActionDuSac = Omit<ActionInterne, 'apercu'> & { apercu: ApercuDAventure };
+export type ActionDuSac = Omit<ActionInterne, 'apercu'> & { apercu?: ApercuDAventure };
 
 import { configurer, dessin, rendre, type ApercuDAventure, type Configuration, type Piece } from './renduDAventure';
 export type { Piece } from './renduDAventure';
@@ -90,8 +90,7 @@ export const tuileDEquipement = configurer((o: Places<Options<typeof services.tu
   services.tuileDEquipement({ ...o, qualites: rendre(o.qualites) }));
 export const carteDArticle = configurer((o: Places<Options<typeof services.carteDArticle>, 'qualites' | 'acheter'>) =>
   services.carteDArticle({ ...o, qualites: rendre(o.qualites), acheter: rendre(o.acheter) }));
-export const provisionsEnVente = configurer((vente: Places<Options<typeof services.provisionsEnVente>[number], 'acheter'>[]) =>
-  services.provisionsEnVente(vente.map((p) => ({ ...p, acheter: rendre(p.acheter) }))));
+export const provisionsEnVente = configurer(services.provisionsEnVente);
 
 type Depart = Extract<services.PageDeService, { type: 'depart' }>;
 export type PageDeService =

@@ -210,7 +210,7 @@ export function sequenceVolleyRounds(rules: SequenceVolleyRules, lanceurs: numbe
 export function sequenceCumulDuCamp<P>(
   seq: SequenceState<P>,
   camp: string,
-  r: { success: boolean; sl: number },
+  r: { success: boolean; sl: number; isDouble: boolean },
 ): { total: number; done: boolean; echoue: boolean } {
   return extendedTestStep(seq.cumuls[camp] ?? 0, r, seq.parametres.target ?? Number.POSITIVE_INFINITY, getTestPolicy());
 }
@@ -218,7 +218,7 @@ export function sequenceCumulDuCamp<P>(
 /** Les cumuls de TOUS les camps après leur manche — un seul appel, un Record neuf. */
 export function sequenceCumulsDeLaManche<P>(
   seq: SequenceState<P>,
-  rounds: Record<string, { success: boolean; sl: number }>,
+  rounds: Record<string, { success: boolean; sl: number; isDouble: boolean }>,
 ): { cumuls: Record<string, number>; atteints: string[]; perdants: string[] } {
   const cumuls: Record<string, number> = { ...seq.cumuls };
   const atteints: string[] = [];

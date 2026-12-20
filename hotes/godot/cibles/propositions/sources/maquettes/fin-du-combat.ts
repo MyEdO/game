@@ -23,7 +23,7 @@ const COMPAGNIE = [{ id: 'ilyanwe', nom: 'Ilyanwe la Voilée', charge: 'Enc 4 / 
 const objet = (i: number, nom: string, a: string): Choix => choix(`ligne/${i}`, nom,
   COMPAGNIE.map((m) => ({ ...bouton(`ligne/${i}/${m.id}`, m.nom, { type: 'fenetreChoisir', args: ['victoire', 'ligne', { ligne: i, pid: m.id }] }, m.id === a), detail: m.charge })));
 const fermer = (cle: string, libelle: string): Bouton[] => [{ ...bouton('fermer', libelle, { type: 'fenetreFermer', args: [cle] }), focus: true }];
-const issue = (nom: string, zones: ZonesDuRecit): IssueDuCombat => ({ nom, gabarit: 'recit', cour: { etat: nom }, zones });
+const issue = (nom: string, zones: ZonesDuRecit): IssueDuCombat => ({ nom, gabarit: 'recit', kit: 'recit', cour: { etat: nom }, zones });
 /** Une fin sans victoire : son titre et sa suite, rien dans la fenêtre du bas. */
 const sansButin = (titres: Entite[], geste: Bouton[]): ZonesDuRecit => ({ 'recit.titre': titres, 'recit.pertes': [], 'recit.vaincus': [], 'recit.butin': [], 'recit.geste': geste });
 

@@ -20,7 +20,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './catalogue';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
-import { jouerLeTourDeCampagne, ouvrirLaRencontre, type RencontreJouee } from './tour';
+import { affaireEnAttente, jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport, type RencontreJouee } from './tour';
+import { jouerLeCombat } from './combat';
 import { compagniesDeLaRencontre } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
@@ -39,29 +40,13 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testk
 import { initialNet } from '../noyau/etat';
 import { preferenceDef } from '../noyau/preferences';
 import { t } from '../i18n';
-import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre, type ReglageDuTour } from '../noyau/tourDeCampagne';
+import { partieDeLaRencontre, rapportDeLaRencontre, type RapportDeRencontre } from '../noyau/tourDeCampagne';
 import type { GameOp } from '../engine/ops';
 import type { WorldMap } from '../noyau/worldMap';
 import type { Scene } from '../noyau/monde/scene';
-import type { ProfilDeCompagnie } from '../noyau/profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
-
-const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
-const LIEUX = [A, B, C, D, E];
-const REGLAGE: ReglageDuTour = { duree: 480, rencontre: 'rencontre' };
-/** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
-const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
-const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
-/** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
-const CONQUERANTS: ProfilDeCompagnie = {
-  effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
-  periode: 10_000_000, recompense: { bareme: 'seance/bonne' }, ordres: { buts: { conquerir: 1 }, portee: 10 },
-};
-const JEU: JeuOuvert = {
-  tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, offreLesPretires: true, tientUneReserve: false, richesseDeDepartDeCompagnie: null,
-  profilsDeCompagnie: { conquerants: CONQUERANTS }, reglageDuTour: REGLAGE, composition: { regles: {} },
-};
+import { A, B, COMBAT_DE_ROUTE, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, REGLAGE, poserSous } from '../noyau/tourDeCampagne.testkit';
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
  *  côté. */
@@ -88,13 +73,7 @@ afterAll(() => remplacerLaBibliotheque(bibliotheque));
  *  recrute `n` membres `<prefixe>1` à `<prefixe>n`, cinq par défaut, tirés sous `sous` (`engage`), la pose à `lieu` et la rallie à `faction`, par les ops
  *  du monde d'un Flow de la scène courante. */
 function poser(o: PartieOuverte, label: string, prefixe: string, lieu: string, faction: string, profil: string | null = 'conquerants', n = 5, sous?: Catalogue): string {
-  o.partie.etat().creerLaCompagnie(label, profil ?? undefined);
-  const { compagnies } = o.partie.etat();
-  const id = compagnies[compagnies.length - 1].id;
-  for (let i = 1; i <= n; i++) o.partie.etat().recruterLeHeros(engage(`${prefixe}${i}`, undefined, sous), id);
-  const ops = [{ op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } }, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } }] as GameOp[];
-  o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', ops } } });
-  return id;
+  return poserSous(o, label, Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`), lieu, faction, profil ?? undefined, sous);
 }
 
 /** La partie du jeu `jeu` lancée sur la carte à la cadence `cadence`, sous l'entrée de cœur `coeur`, qui tire ses recrues, le groupe vide : G1 (guilde) en B, G2 (guilde) en
@@ -221,7 +200,7 @@ describe('la rencontre de lieu qui se dénoue, jouée par l’hôte (MyEdO/game#
     try {
       jouerLeTourDeCampagne(o, JEU);
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
-      expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend en D').toEqual([{ lieu: { lieu: D }, camps: [[g1], [l1]] }]);
+      expect(o.partie.etat().tourDeCampagne?.rencontres, 'la rencontre attend en D').toEqual([{ lieu: { lieu: D }, camps: [[g1], [l1]], fait: expect.any(Number) }]);
       const save = snapshotSave(o.partie.etat(), '2026-12-03T00:00:00.000Z');
       const tombes = ['l1', 'l2'];
       const compagnies = save.data.compagnies!.map((c) => ({ ...c, reserve: c.reserve.map((m) => (tombes.includes(m.heros.id)
@@ -302,6 +281,71 @@ describe('le tour joue d’abord les fenêtres en attente (MyEdO/game#6002)', ()
   });
 });
 
+/** La partie du tour au jeu des recrues mutantes, sa rencontre du tour 2 en attente en D, et la recrue mutante `id` posée
+ *  par son recrutement dans la compagnie `G2`, en A, hors de la rencontre : le dé de son Niveau 1 attend
+ *  (MyEdO/game#6002). */
+function rencontreEtRecrueMutante() {
+  const jeu: JeuOuvert<Livre> = { ...JEU, composition: { regles: {}, livre: LIVRE_DE_LA_RECRUE_MUTANTE } };
+  const { o, g2 } = partieDuTour(ENTREES.graine, jeu);
+  jouerLeTourDeCampagne(o, jeu);
+  o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+  const recruter = () => {
+    const cat = o.partie.etat().catalogue;
+    o.partie.etat().recruterLeHeros({ brouillon: brouillonAuxJets(withCareer(withSpecies(newDraft(1, cat), ESPECE_DE_LA_RECRUE), CARRIERE_DE_LA_RECRUE), 'presentation', cat), id: 'mutant' }, g2);
+  };
+  return { o, recruter };
+}
+
+/** Le dé du Niveau 1 de la recrue mutante en attente au monde de `o`, ses participants. */
+const deDeLaRecrue = (o: PartieAuGroupe) => o.partie.etat().pendingCascade?.participants.map((e) => [e.kind, e.actorId]) ?? null;
+
+describe('l’affaire qui attend l’hôte (MyEdO/game#7230)', () => {
+  it('la rencontre en tête de file, le monde au repos ; rien quand une cascade attend', () => {
+    const { o, recruter } = rencontreEtRecrueMutante();
+    try {
+      const [tete] = o.partie.etat().tourDeCampagne!.rencontres;
+      expect(affaireEnAttente(o.partie.etat()), 'au repos').toBe(tete);
+      recruter();
+      expect(deDeLaRecrue(o), 'le dé de la recrue attend').toEqual([['mutationDeCarriere', 'mutant']]);
+      expect([o.partie.etat().tourDeCampagne!.rencontres[0], affaireEnAttente(o.partie.etat())], 'la rencontre en tête, une cascade en attente').toEqual([tete, undefined]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
+describe('le rendu du rapport au monde, sans ses fenêtres (MyEdO/game#7230)', () => {
+  it('`rendreLeRapport` rend le rapport par le seul appel `rendreLaRencontre` du monde, dont il rend le résultat : aucun geste joué, aucun jeton repris', () => {
+    const { o } = partieDuTour();
+    try {
+      jouerLeTourDeCampagne(o, JEU);
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      const derivee = ouvrirLaRencontre(o, JEU);
+      const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
+      const appels: string[] = [];
+      const rendus: unknown[] = [];
+      const ecoute = <T extends object>(cible: T, quoi: string): T => new Proxy(cible, {
+        get: (c, cle, r) => {
+          const v = Reflect.get(c, cle, r);
+          if (typeof v !== 'function' || cle === 'etat') return v;
+          return (...args: unknown[]) => {
+            appels.push(`${quoi}.${String(cle)}`);
+            const rendu = v.apply(c, args);
+            rendus.push(rendu);
+            return rendu;
+          };
+        },
+      });
+      const { resultat } = rendreLeRapport({ partie: ecoute(o.partie, 'partie'), jetons: ecoute(o.jetons, 'jetons') }, derivee, issue);
+      expect(appels, 'les appels au monde').toEqual(['partie.rendreLaRencontre']);
+      expect(resultat, 'le résultat de ce seul appel').toBe(rendus[0]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres, 'le rapport rendu').toEqual([]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+});
+
 /** Le profil des teneurs : sans ordres, la compagnie de l'IA tient son lieu. */
 const { ordres: _ordres, ...TENEURS } = CONQUERANTS;
 /** Le jeu de la rencontre du groupe : un groupe engagé d'un héros, une réserve, les teneurs et la bête de fixture. */
@@ -330,7 +374,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       const groupe = o.partie.etat().compagnieDuGroupe;
       expect([o.partie.etat().party.map((h) => h.id), compagnieParId(o.partie.etat(), groupe)!.reserve.map((m) => m.heros.id)], 'le meneur engagé, la recrue en réserve').toEqual([['meneur'], ['recrue']]);
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
-      expect(o.partie.etat().tourDeCampagne!.rencontres, 'le groupe au premier camp').toEqual([{ lieu: { lieu: A }, camps: [[groupe], [gardes]] }]);
+      expect(o.partie.etat().tourDeCampagne!.rencontres, 'le groupe au premier camp').toEqual([{ lieu: { lieu: A }, camps: [[groupe], [gardes]], fait: expect.any(Number) }]);
       const { data } = partieDeLaRencontre(snapshotSave(o.partie.etat(), '2026-12-06T00:00:00.000Z'));
       const derive = compagnieParId(data, groupe)!;
       expect([data.party.map((h) => h.id), derive.position, derive.reserve.map((m) => m.heros.id)], 'la partie dérivée').toEqual([['meneur'], { lieu: A }, ['recrue']]);
@@ -439,7 +483,7 @@ describe('la prise d’un lieu vaut l’offrande des compagnies qui la font (MyE
       expect(tenantDe(o.partie.etat(), { lieu: E }), 'la ligue, seule en E, le prend').toEqual({ faction: { id: LIGUE } });
       expect(offrandes(), 'la prise de E').toEqual([null, true]);
       o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
-      expect(o.partie.etat().tourDeCampagne?.rencontres.map((r) => ['lieu' in r && r.lieu, r.camps]), 'la rencontre de D').toEqual([[{ lieu: D }, [[g1], [l1]]]]);
+      expect(o.partie.etat().tourDeCampagne?.rencontres.map((r) => ['lieu' in r && r.lieu, 'camps' in r && r.camps]), 'la rencontre de D').toEqual([[{ lieu: D }, [[g1], [l1]]]]);
       expect(o.partie.rendreLaRencontre(rapportDeLaRencontre(o.partie.etat(), 'victoire')).issue).toBe('appliquee');
       expect(tenantDe(o.partie.etat(), { lieu: D }), 'la guilde victorieuse prend D').toEqual({ faction: { id: GUILDE } });
       expect(offrandes(), 'la prise de D').toEqual([true, true]);

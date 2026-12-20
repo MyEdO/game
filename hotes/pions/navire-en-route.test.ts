@@ -13,13 +13,12 @@ import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque } from '../../src/data/schemas/grammaire/svg';
 import { createHero } from '../../src/engine/character';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
-import type { Pas } from '../../src/hote/combat';
-import { plateauEnVue, terrainEnVue } from '../../src/hote/projection';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { buildScene } from '../../src/noyau/mapSpec';
 import type { SceneEntity } from '../../src/noyau/monde/scene';
 import { BARGE, bargeDuLivreDeTest } from '../../src/noyau/navireDuLivreDeTest.testkit';
 import { poserLePas } from './ecranDeCombat';
+import { pasDe } from './plateau.testkit';
 
 const DECOR = 'decor-du-livre-de-test';
 const PONT = 1;
@@ -45,8 +44,6 @@ const rade = () => buildScene({
     { id: 'depart', kind: 'heroStart', z: PONT, pos: { x: 11, y: 7 } },
   ] as SceneEntity[],
 } as never, CAT);
-
-const pasDe = (etat: Parameters<typeof terrainEnVue>[0]): Pas => ({ journal: [], plateau: plateauEnVue(etat), marques: {}, terrain: terrainEnVue(etat), round: 1, coups: [], etats: [], effets: [], actif: null, ordre: [] });
 
 /** Les groupes du navire `id` posés dans `conteneur`, dans l'ordre du document. */
 const groupes = (conteneur: HTMLElement, id: string) => [...conteneur.querySelectorAll<SVGGElement>(`.plateau-sol [data-navire="${id}"]`)];

@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../../src/engine/bourse';
 import { toBrass } from '../../src/engine/money';
 import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
-import type { CharKey, Combatant } from '../../src/engine/types';
+import type { Combatant } from '../../src/engine/types';
 import { COND } from '../../src/engine/conditions';
 import { poserLaCarriereDeTest } from '../../src/data/carriereDeTest.testkit';
 import { objetDeTest } from '../../src/engine/objetsDeTest.testkit';
@@ -31,6 +34,13 @@ import { monterLeGabarit } from '../kit/gabarits';
 import { menerLaCreation } from './creation.testkit';
 import { dessinerLesZones } from './elements';
 import { monterLaGestion } from './pageDeGestion';
+import { dessinsDeLaPage } from './page';
+import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
+import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
+import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-voyage-maritime';
+import { zonesDeLEcran } from '../../src/hote/ecran';
+import { projeter } from '../../src/hote/projection';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -43,6 +53,29 @@ const DESSINS: DessinsDeLHote = {
 };
 
 const LIEU = lieuDeTest('bourg');
+
+/** La racine du dépôt, d'où se lisent les feuilles du kit. */
+const RACINE = join(dirname(fileURLToPath(import.meta.url)), '../..');
+
+/** La feuille `chemin` et, à la place de chacun de ses `@import`, la feuille qu'il importe, comme la page la lit. */
+const feuilleAvecSesImports = (chemin: string): string => readFileSync(chemin, 'utf8')
+  .replace(/@import url\(([^)]+)\);/g, (_, url: string) => feuilleAvecSesImports(join(dirname(chemin), url)));
+
+/** La page de gestion montée sur une partie du voyage maritime dont le premier héros possède une bête : `vue(objet)`,
+ *  la vue de sa fiche que l'hôte pose (`zonesDeLEcran`), ouverte sur `objet` ; `dossier`, l'objet du dossier de la bête. */
+function gestionDUnBien() {
+  const { getState, setState, actions } = ouvrirLeBanc();
+  lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));
+  const porteur = getState().party[0].id;
+  const uid = actions.ajouterLaPossession({ ownerId: porteur, location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'bete', ref: { id: 'chien' }, label: 'Pistache' });
+  const vue = (objet?: string) => {
+    const s = getState();
+    const zones = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur, ...(objet ? { objet } : {}) } }, null, []);
+    return { type: 'panneau' as const, refus: null, zones };
+  };
+  const racine = document.createElement('div');
+  return { racine, vue, dossier: `bien/${uid}`, ...monterLaGestion(racine, DESSINS, () => {}) };
+}
 
 /** La partie au bourg : un héros riche (une besace, une dague, une cape) près du colporteur (`sceneDuColporteur`),
  *  l'auberge du lieu, l'écran du lieu ouvert ; `etat` complète l'état de départ, `conditions` les États du héros. */
@@ -68,7 +101,8 @@ function ecran(o: PartieDeLHote) {
   let pressee = '';
   const rendre = () => {
     const z = zonesDeLEtat(o.partie.etat(), panneau);
-    racine.innerHTML = z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
+    racine.innerHTML = z['compendium.familles'] ? monterLeGabarit('compendium', z, DESSINS)
+      : z['fiche.porteur'].length ? monterLeGabarit('fiche', z, DESSINS, { pressee })
       : z['creation.corps'].length && !z['fenetre.gestes'].length ? monterLeGabarit('parcours', z, DESSINS) : dessinerLesZones(z, DESSINS);
   };
   brancherLesElements(racine, (jeu) => {
@@ -102,23 +136,41 @@ function ecran(o: PartieDeLHote) {
 }
 
 describe('les éléments de la vue joués aux clics dans les pions (#5205)', () => {
-  it('le carnet affiche les pistes et pièces révélées et transmet les clics de lecture et d’épingle (#4411)', () => {
+  it('le carnet s’ouvre par sa pastille au gabarit du kit, montre les pistes et pièces révélées, transmet les clics de lecture et d’épingle et se ferme par sa croix (#4411, #7160)', () => {
     const dossier = structuredClone(narratif);
     dossier.documents.push({ id: 'pli', titre: 'Pli du soir', prose: 'Le rendez-vous est à minuit.' });
     const [indice, cache] = dossier.indices;
     indice.stades[0].documentId = 'pli';
     const o = auBourg({ lieuOuvert: false, campaignNarratif: dossier, clues: revealClue({}, indice, 0) });
-    const e = ecran(o);
-    const affaires = e.racine.querySelector('[data-zone="carnet.affaires"]')!;
-    expect(affaires.closest('.cadre')?.querySelector('.ruban')?.textContent).toContain(t('pont.carnetNouveau'));
-    expect(affaires.textContent).toContain(indice.titre);
-    expect(affaires.textContent).not.toContain(cache.titre);
-    expect(affaires.textContent).not.toContain(indice.stades[1].prose);
-    expect(e.racine.querySelector('[data-zone="carnet.documents"]')?.textContent).toContain(dossier.documents[0].prose);
-    e.cliquer(e.jouant(e.appel('epinglerLIndice', indice.id, true))[0]);
+    const racine = document.createElement('div');
+    const page = monterLaGestion(racine, DESSINS, () => {});
+    const afficher = () => page.afficher({ type: 'panneau', refus: null, zones: zonesDeLEtat(o.partie.etat(), null) });
+    page.brancher((jeu) => {
+      jouerLeJeu(o, jeu, null);
+      afficher();
+    });
+    afficher();
+    expect(racine.querySelector('[data-piece="affaire"]'), 'fermé, le carnet n’est que sa pastille').toBeNull();
+    racine.querySelector<HTMLElement>('[data-a="carnet"]')!.click();
+    expect(racine.querySelector('[data-piece="cartouche"]')?.textContent).toContain(t('pont.carnetNouveau'));
+    const affaire = () => racine.querySelector<HTMLElement>('[data-piece="affaire"]')!;
+    expect(affaire().textContent).toContain(indice.titre);
+    expect(affaire().textContent).not.toContain(cache.titre);
+    expect(affaire().textContent).not.toContain(indice.stades[1].prose);
+    expect(affaire().querySelector('.lu')?.textContent).toContain('Le rendez-vous est à minuit.');
+    expect(racine.querySelector('[data-place="colonne-gestion/documents"]')?.textContent).toContain('Pli du soir');
+    const z = zonesDeLEtat(o.partie.etat(), null);
+    const lu = z['carnet.affaires'].flatMap((a) => a.elements).find((x) => x.type === 'entite' && x.id === `indice/${indice.id}`);
+    const titre = lu?.type === 'entite' ? lu.elements.find((x) => x.type === 'ligne' && x.id.startsWith('titre/')) : undefined;
+    expect(titre?.type === 'ligne' && titre.page, 'le titre du stade lu porte le document qu’il nomme').toEqual(z['carnet.documents'].find((d) => d.id === 'document/pli'));
+    affaire().querySelector<HTMLElement>('[data-id="epingle"]')!.click();
     expect(o.partie.etat().clues[indice.id].épinglé).toBe(true);
-    e.cliquer(e.jouant(e.appel('marquerLesIndices'))[0]);
-    expect(e.jouant(e.appel('marquerLesIndices'))).toHaveLength(0);
+    expect(racine.querySelector('[data-place="colonne-gestion/plein"] .plaque .prix')?.textContent, 'le compte des épinglés suit l’hôte').toBe('1');
+    affaire().querySelector<HTMLElement>('[data-id="lecture"]')!.click();
+    expect(affaire().querySelector('[data-id="lecture"]')).toBeNull();
+    racine.querySelector<HTMLElement>('[data-piece="fermer"]')!.click();
+    expect(racine.querySelector('[data-piece="affaire"]')).toBeNull();
+    expect(racine.querySelector('[data-a="carnet"]')).not.toBeNull();
   });
 
   it('l’échoppe d’un marchand de la scène : acheter puis vendre, la bourse change', () => {
@@ -169,7 +221,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(() => e.cliquer(fixer.querySelector<HTMLElement>('[data-a="formulaire"]'))).toThrow(/jetImposerLeResultat : roll : /);
   });
 
-  it('la fiche d’un héros : ouverte, une possession choisie, sa nature et ses faits au Compendium, son nom qui l’y ouvre, ôtée puis portée, une autre rangée', () => {
+  it('la fiche d’un héros : ouverte, une possession choisie, sa nature et ses faits au Compendium, son renvoi qui l’y ouvre, ôtée puis portée, une autre rangée', () => {
     const o = auBourg({ lieuOuvert: false }, [{ id: COND.aTerre, value: 1 }]);
     const e = ecran(o);
     const id = o.partie.etat().party[0].id;
@@ -178,7 +230,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     /** Ce que la possession ouverte est, ses faits, son nom au Compendium. */
     const sous = () => e.racine.querySelector('.ouvert .sous-titre')?.textContent;
     const faits = () => [...e.racine.querySelectorAll('.ouvert .faits .rub')].map((x) => x.textContent);
-    const nomAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert .cartouche [data-id="renvoi"]');
+    const renvoiAuCompendium = () => e.racine.querySelector<HTMLElement>('.ouvert [data-id="renvoi"]');
     /** Où la ligne de la possession `uid` la dit. */
     const ou = (uid: string) => e.racine.querySelector(`[data-id="possession/${uid}"] .raison`)?.textContent;
     /** La première possession de la fiche dont le geste `gid` se joue, choisie. */
@@ -191,8 +243,9 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     };
     e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === id && j.fiche.objet === undefined)[0]);
     expect(e.panneau()).toEqual({ fiche: { porteur: id } });
-    const auSocle = [...e.racine.querySelectorAll<HTMLElement>(`[data-entite][data-id="heros/${id}"] [data-jeu]`)].map((x) => JSON.parse(x.dataset.jeu!));
-    expect(auSocle, 'au socle, sa carte n\'a qu\'un geste : celui de sa fiche').toEqual([{ fiche: null }]);
+    const caseDuHeros = e.racine.querySelector<HTMLElement>(`#bandeau [data-id="heros/${id}"]`)!;
+    const auBandeau = [caseDuHeros, ...caseDuHeros.querySelectorAll<HTMLElement>('[data-jeu]')].filter((x) => x.dataset.jeu).map((x) => JSON.parse(x.dataset.jeu!));
+    expect([auBandeau, caseDuHeros.getAttribute('aria-pressed')], 'au bandeau, sa case n\'a qu\'un geste, celui de sa fiche, pressé').toEqual([[{ fiche: null }], 'true']);
     e.presser('section/possessions');
     const portee = choisir('porter');
     const avant = objet(portee).equipped;
@@ -203,7 +256,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const rangee = choisir('ranger/0');
     const auCodex = codexLookupById('trappings', objet(rangee).trappingId);
     expect([sous(), faits()], 'la nature et les faits de sa fiche au Compendium').toEqual([auCodex?.sub, auCodex?.meta?.map((x) => x.label)]);
-    expect(JSON.parse(nomAuCompendium()!.dataset.jeu!), 'son nom ouvre le Compendium sur elle').toMatchObject({ compendium: { categorie: 'trappings', id: objet(rangee).trappingId } });
+    expect(JSON.parse(renvoiAuCompendium()!.dataset.jeu!), 'son renvoi ouvre le Compendium sur elle').toMatchObject({ compendium: { categorie: 'trappings', id: objet(rangee).trappingId } });
     e.cliquer(geste('ranger/0'));
     expect(e.panneau()).toEqual({ fiche: { porteur: id, objet: rangee } });
     expect(ou(rangee)).toContain(t('ecran.objet.contenant', { contenant: '' }).trim());
@@ -222,23 +275,25 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
   describe('une carrière de fixture', () => {
     const { carriere, talent } = poserLaCarriereDeTest('fiche-web');
 
-    it('la fiche d’un héros : sa progression montre ses offres, un clic achète', () => {
+    it('la fiche d’un héros : une Caractéristique pressée s’augmente au volet, une Compétence s’achète au bout de sa ligne, un Talent sous « À apprendre »', () => {
       const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, xp: 10_000, progression: '5e', pos: { x: 1, y: 1 } });
       const o = auBourg({ lieuOuvert: false, party: [heros] });
       const e = ecran(o);
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
-      e.presser('section/progression');
-      const section = () => e.racine.querySelector<HTMLElement>('[data-piece="sections-du-heros"]')!;
-      expect(['carac/', 'competence/', 'talent/'].map((p) => section().querySelectorAll(`[data-element="entite"][data-id^="${p}"]`).length > 0), 'ses Caractéristiques, Compétences et Talents').toEqual([true, true, true]);
-      const offre = section().querySelector<HTMLElement>('[data-element="entite"][data-id^="carac/"]')!;
-      const carac = offre.dataset.id!.slice('carac/'.length) as CharKey;
-      e.cliquer(offre.querySelector<HTMLElement>('[data-id="acheter"]'));
-      const h = o.partie.etat().party[0];
-      expect(h.xp).toBeLessThan(10_000);
-      expect(h.charAdvances?.[carac] ?? 0).toBeGreaterThan(0);
+      const carac = e.jouant((j) => 'fiche' in j && j.fiche?.objet === 'carac/sociabilite')[0];
+      e.cliquer(carac);
+      expect(e.panneau(), 'la case pressée s’ouvre au volet').toEqual({ fiche: { porteur: heros.id, objet: 'carac/sociabilite' } });
+      e.cliquer(e.racine.querySelector<HTMLElement>('.colonne-du-volet .ouvert [data-id="augmenter"]'));
+      expect([o.partie.etat().party[0].xp! < 10_000, o.partie.etat().party[0].charAdvances?.sociabilite ?? 0], 'augmentée, ses PX dépensés').toEqual([true, 5]);
+      e.presser('section/competences');
+      const xp = o.partie.etat().party[0].xp!;
+      e.cliquer(e.racine.querySelector<HTMLElement>('.termes [data-id="acheter"]'));
+      expect(o.partie.etat().party[0].xp, 'la Compétence achetée au bout de sa ligne').toBeLessThan(xp);
+      e.presser('section/talents');
+      expect([...e.racine.querySelectorAll('.termes > .rub')].map((r) => r.textContent), 'les Talents à apprendre sous leur intertitre').toEqual([t('ecran.progression.offertes')]);
     });
 
-    it('la fiche d’un héros au Compendium : une puce du profil ouvre son entrée, un renvoi se suit, « Fermer » rend la fiche', () => {
+    it('la fiche d’un héros au Compendium : une puce du profil s’ouvre au volet, d’où son entrée s’ouvre, un renvoi se suit, « Fermer » rend la fiche', () => {
       const heros = combattantDeTest({ id: 'porteur', label: 'Porteur', kind: 'heros', career: carriere, careerLevel: 1, pos: { x: 1, y: 1 } });
       const e = ecran(auBourg({ lieuOuvert: false, party: [heros] }));
       const fiche = { fiche: { porteur: heros.id } };
@@ -247,24 +302,29 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
       const suivant = (dans: string, id: string) => e.jouant((j) => 'compendium' in j && j.compendium?.geste === 'suivre' && j.compendium.id === id)
         .find((el) => el.closest(dans));
       const montree = () => (e.panneau() as { compendium: CompendiumOuvert }).compendium.session.montree?.id;
-      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-zone="compendium.gestes"] [data-id="fermer"]'));
+      const fermer = () => e.cliquer(e.racine.querySelector<HTMLElement>('[data-piece="barre-du-compendium"] [data-id="fermer"]'));
       e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.porteur === heros.id && j.fiche.objet === undefined)[0]);
 
-      const puce = e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]')!;
-      e.cliquer(puce);
-      expect(e.panneau()).toMatchObject({ compendium: { fiche: fiche.fiche } });
-      expect(montree(), 'l’entrée de la puce').toBe(renvoi(puce).id);
+      e.cliquer(e.racine.querySelector<HTMLElement>('[data-place="identite-du-heros/profil"] [data-jeu]'));
+      const ouverte = { fiche: { ...fiche.fiche, objet: 'profil/m' } };
+      expect(e.panneau(), 'la puce s’ouvre au volet').toEqual(ouverte);
+      const auCodex = e.racine.querySelector<HTMLElement>('.colonne-du-volet .ouvert [data-id="renvoi"]')!;
+      e.cliquer(auCodex);
+      expect(e.panneau()).toMatchObject({ compendium: { fiche: ouverte.fiche } });
+      expect(montree(), 'l’entrée de la puce').toBe(renvoi(auCodex).id);
+      expect((e.panneau() as { compendium: CompendiumOuvert }).compendium.session.edition, 'sous l’édition de la partie, sans cœur déclaré la 4e').toBe('4e');
       expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche cède la place').toBeNull();
-      expect(e.racine.querySelector('[data-zone="compendium.fiche"] [data-id="tete"]'), 'la fiche de l’entrée').not.toBeNull();
+      expect(e.racine.querySelector('[data-piece="fiche-du-compendium"] .tete'), 'la fiche de l’entrée').not.toBeNull();
       fermer();
-      expect(e.panneau()).toEqual(fiche);
+      expect(e.panneau()).toEqual(ouverte);
 
-      e.cliquer(suivant('[data-piece="identite-du-heros"]', carriere));
+      e.cliquer(e.jouant((j) => 'fiche' in j && j.fiche?.objet === 'carriere')[0]);
+      e.cliquer(suivant('.colonne-du-volet', carriere));
       expect(montree(), 'la carrière').toBe(carriere);
-      e.cliquer(suivant('[data-zone="compendium.fiche"]', talent));
+      e.cliquer(suivant('[data-piece="fiche-du-compendium"]', talent));
       expect(montree(), 'son Talent, renvoi suivi').toBe(talent);
       fermer();
-      expect(e.panneau()).toEqual(fiche);
+      expect(e.panneau()).toEqual({ fiche: { ...fiche.fiche, objet: 'carriere' } });
       expect(e.racine.querySelector('[data-place="identite-du-heros/profil"]'), 'la fiche rouverte').not.toBeNull();
     });
   });
@@ -297,6 +357,48 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(racine.querySelector('[data-piece="coins"] > .coin-de-partie #menu-de-partie [data-id="sauvegardes"]'), 'le menu de la partie au coin de l’écran').not.toBeNull();
     afficher({ type: 'panneau', refus: null, zones });
     expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
+  });
+
+  it('la page de gestion tient à part la section ouverte de la fiche et ce que le dossier d’un bien tient pressé : « Renommer » pressé au dossier, la fiche rouvre la section quittée (#7160)', () => {
+    const { racine, afficher, vue, dossier } = gestionDUnBien();
+    const ouverte = () => racine.querySelector('[data-piece="sections-du-heros"] .onglets .ruban')?.textContent?.trim();
+    afficher(vue());
+    racine.querySelector<HTMLElement>('[data-piece="sections-du-heros"] [data-a="onglet"][data-k="section/possessions"]')!.click();
+    const quittee = ouverte();
+    afficher(vue(dossier));
+    racine.querySelector<HTMLElement>('[data-zone="fiche.objet"] .renommer [data-a="presse"]')!.click();
+    const enSaisie = racine.querySelector('#identite .nom-propre form[data-verbe]') !== null;
+    afficher(vue());
+    expect([quittee, enSaisie, ouverte()]).toEqual(['Possessions', true, 'Possessions']);
+    afficher(vue(dossier));
+    expect(racine.querySelector('#identite .nom-propre form[data-verbe]'), 'le dossier rouvert ne tient plus rien pressé').toBeNull();
+  });
+
+  it('le dossier d’un bien de la page de gestion prend aux feuilles du kit, que toute page lit, sa tête, ses compteurs, son profil en douze colonnes et sa niche (#7160)', () => {
+    const { racine, afficher, vue, dossier } = gestionDUnBien();
+    const style = document.createElement('style');
+    style.textContent = feuilleAvecSesImports(join(RACINE, 'hotes/kit/kit.css'));
+    document.head.append(style);
+    document.body.append(racine);
+    afficher(vue(dossier));
+    const calcule = (selecteur: string) => getComputedStyle(racine.querySelector(selecteur)!);
+    expect([calcule('#bande > .fond').gridTemplateColumns, calcule('#identite .tete').display, calcule('#identite .reserves').display, calcule('#figure .niche').width])
+      .toEqual(['repeat(12, minmax(0px, 1fr))', 'flex', 'grid', '100%']);
+    style.remove();
+    racine.remove();
+  });
+
+  it('le bandeau de la page de gestion, au dessin de la page (`dessinsDeLaPage`), allume la case ET le portrait du héros dont la fiche est ouverte, comme la maquette (#7160)', () => {
+    const { getState, setState } = ouvrirLeBanc();
+    lancerLeScenario(getState, setState, lancementDuScenario(voyageMaritime, idsDeTest, getState().catalogue));
+    const porteur = getState().party[0].id;
+    const s = getState();
+    const zones = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur } }, null, []);
+    const racine = document.createElement('div');
+    monterLaGestion(racine, dessinsDeLaPage(() => getState()), () => {}).afficher({ type: 'panneau', refus: null, zones });
+    const releve = [...racine.querySelectorAll<HTMLElement>('#bandeau .case-du-heros')]
+      .map((c) => [c.dataset.id, c.classList.contains('choisi'), c.querySelector('.portrait.choisi') !== null]);
+    expect(releve.filter(([, choisi, portrait]) => choisi || portrait)).toEqual([[`heros/${porteur}`, true, true]]);
   });
 
   it('un appel qui demande un héros (`heros_a_creer`), le groupe plein : aucune création ne se montre, le refus d’ouvrir dit au bouton « Nouveau héros » (#6048)', () => {

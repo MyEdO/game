@@ -1,10 +1,12 @@
+import { INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../engine/indiceDeLInstance';
 import { nommerChamps } from '../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
-import { sangleDeBouclierSchema } from '../grammaire/valeurs';
+import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
 import { refs } from '../grammaire/ref';
+
 
 export const file = 'qualities.json';
 export const famille = 'entite';
@@ -16,16 +18,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   fastStrike: z.boolean().optional(),
   /** Lente : frappe en dernier. */
   slowStrike: z.boolean().optional(),
-  /** Bonus à l'Initiative de combat de l'arme de la main principale, hors paire tenue. CRB 086 l.224 */
-  bonusDInitiative: z.number().optional(),
   /** Dangereuse : Maladresse sur tout Test raté incluant un 9. */
   fumbleOn9: z.boolean().optional(),
   /** Chiffres de Maladresse (dizaines OU unités). AA 08 l.542 */
   fumbleDigits: z.array(z.number()).optional(),
   /** Perturbante : repousse au lieu de blesser. */
   pushback: z.boolean().optional(),
-  /** Piège-lame : piéger ou briser une lame sur un Critique défensif. */
-  piegeALame: z.boolean().optional(),
+  /** Piège-lame : ce qui suit le choix de piéger une lame sur un Critique défensif. LDB 62 l.280 ; CRB 086 l.270-272 */
+  piegeALame: enumNomme({ opposeDeForce: 'Test opposé de Force', arrachement: 'lame arrachée sans Test' }).optional(),
   /** CRB 086 l.246 */
   parade: z.boolean().optional(),
   /** Taille : endommage l'armure ou le bouclier frappé. */
@@ -34,14 +34,20 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   firearm: z.boolean().optional(),
   /** Pistolet : tir au contact. */
   canFireWhileEngaged: z.boolean().optional(),
+  /** CRB 086 l.254 */
+  sansModificateurDePorteeAuContact: z.boolean().optional(),
+  /** CRB 086 l.304 */
+  critiqueAuPlusBas: z.boolean().optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
   /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
   salvo: z.number().optional(),
   /** Tir de zone : nuage de projectiles (Indice). */
   areaFire: z.boolean().optional(),
-  /** À Explosion : la zone d'Indice mètres autour du point visé. LDB 62 l.254 */
-  explosion: z.boolean().optional(),
+  /** À Explosion : l'Indice chiffre le rayon ou le diamètre de l'aire autour du point visé. LDB 62 l.254 ; CRB 086 l.212 */
+  explosion: enumNomme({ radius: 'rayon', diameter: 'diamètre' }).optional(),
+  /** CRB 086 l.212 */
+  sansOpposition: z.boolean().optional(),
   /** Arme d'équipe : sous-effectif (Indice), pénalité par Défaut redoublé. */
   crewedTeam: z.number().optional(),
   /** Protectrice : Indice PA en opposant. */
@@ -79,19 +85,21 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
 }), {
   fastStrike: { label: 'Frappe rapide' },
   slowStrike: { label: 'Frappe lente' },
-  bonusDInitiative: { label: 'Bonus d’Initiative de combat' },
   fumbleOn9: { label: 'Maladresse sur un 9' },
   fumbleDigits: { label: 'Chiffres de maladresse' },
   pushback: { label: 'Repousse' },
-  piegeALame: { label: 'Piège-lame' },
+  piegeALame: { label: 'Piège-lame', hint: 'Ce que fait le choix de piéger la lame : un Test opposé de Force, ou l’arracher sans Test' },
   parade: { label: 'Parade', hint: 'Arme de parade du combat à deux armes' },
   damagesArmour: { label: 'Dommages à l’armure' },
   firearm: { label: 'Arme à feu' },
   canFireWhileEngaged: { label: 'Tir au contact' },
+  sansModificateurDePorteeAuContact: { label: 'Sans modificateur de portée au contact', hint: 'Au contact de la cible, le tir n’emploie pas le modificateur de sa bande de portée' },
+  critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme se tire deux fois, le résultat le plus bas gardé' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
-  explosion: { label: 'Explosion' },
+  explosion: { label: 'Explosion', hint: 'Ce que l’Indice chiffre de l’aire : son rayon ou son diamètre' },
+  sansOpposition: { label: 'Sans opposition', hint: 'L’attaque de l’arme n’offre aucun mode de défense' },
   crewedTeam: { label: 'Équipe de servants', hint: 'Pénalité par Défaut redoublé du sous-effectif' },
   parryAP: { label: 'Armure de parade' },
   sangle: { label: 'Port sanglé du bouclier' },
@@ -145,7 +153,15 @@ const doc = document(
     codex: { keys: ['qualities'] },
     edit: { dataset: 'qualities' },
   },
-  { exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] } },
+  {
+    exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] },
+    // MyEdO/game#6968
+    affinerEntree: (entree) =>
+      entree.superRefine((v, ctx) => {
+        if (!v.indice && litLIndiceDeLInstance([v.effects, (v as { variants?: unknown }).variants]))
+          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+      }),
+  },
 );
 
 export const schema = doc.schema;

@@ -91,7 +91,7 @@ try {
     await clic('[data-id=pratiquer]:enabled');
     await avancer(activites);
   };
-  const objectif = () => p.locator('h1').first().textContent();
+  const objectif = () => p.locator('.navigation-colonie .de-titre .sous-titre, .interlude .services .glose strong').first().textContent();
   try {
     await fonder(7);
     await avancer('.interlude');
@@ -135,8 +135,9 @@ try {
 
     // #6509. Depuis la fondation, sans modifier la sauvegarde, les ressources ou le résultat des dés.
     // Deux fermes, un port. Les deux coupes de bois financent les constructions avec le stock de départ.
+    // La graine 227, sous le cœur par défaut : le premier héros réussit l'excavation (Lustria 84 l.45).
     await p.setViewportSize({ width: 1280, height: 800 });
-    await recommencer(86);
+    await recommencer(227);
     await travailler(0, 'Déforestation');
     await travailler(1, 'Courtiser un mécène');
     await avancer();
@@ -159,10 +160,13 @@ try {
     const ornements = p.getByRole('button', { name: /Ajouter.*Ornements d’or/ });
     await ornements.click();
     const compte = p.locator('.compte');
-    assert.match(await compte.innerText(), /Vendre le lot · 9 CO/);
+    const couronnes = async () => Number((await compte.innerText()).match(/Bourse\s+(?:(\d+) CO)?/)[1] ?? 0);
+    const avant = await couronnes();
+    const prix = Number((await compte.innerText()).match(/Vendre le lot · (\d+) CO/)?.[1]);
+    assert.ok(prix >= 1 && prix <= 10, 'le lot vaut 1d10 CO');
     await capture('vente-butin');
     await clic('[data-id="vendre"]:enabled');
-    assert.match(await compte.innerText(), /Bourse\s+9 CO 2\/2/);
+    assert.equal(await couronnes(), avant + prix);
     assert.equal(await ornements.count(), 0);
     await clic('[data-id="fenetreFermer@marchand"]');
     await avancer();

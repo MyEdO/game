@@ -2,19 +2,28 @@
  * JOUER UNE CAMPAGNE PAR LE PONT (#3009) : une partie ouverte au groupe (`ouvrir`), son groupe composé par les boutons
  * des zones `groupe.pretires` et `groupe.heros`, ses places dites au titre (`groupe.titre`), une campagne remise par le jeu lancée par le bouton de `groupe.campagnes`
  * (`lancer`), la partie quittée (`quitter`), puis une autre ouverte sous le même pont ; `campagnes` rend les ids des
- * campagnes remises ; un candidat d'une autre compagnie porte son portrait, et la vue son corps (MyEdO/game#5236).
+ * campagnes remises ; un candidat d'une autre compagnie porte son portrait, et la vue son corps (MyEdO/game#5236) ; chaque
+ * campagne porte son affiche, l'ouverture de son paquet (MyEdO/game#7160).
  */
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { boursesDuGroupe, drainer, erreurDe, fenetresVidees, suiteDe, table } from './pont.testkit';
 import { t } from '../../../src/i18n';
-import { etatInitialDuJeu, pretiresOfferts } from '../../../src/noyau/index';
+import { campagneDuPaquet, etatInitialDuJeu, paquetDuJeu, pretiresOfferts } from '../../../src/noyau/index';
 import { campagneDeTest, contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
+import paquetDeTest from '../../../src/scenes/fixtures/paquet-de-test.json';
+import { ligne } from '../../../src/hote/elements';
 import { engage } from '../../../src/noyau/creation/engagement.testkit';
+import { PRETIRE_DE_TEST, poserLesPretires } from '../../../src/noyau/creation/pretireDeTest.testkit';
+import { idDuPretire } from '../../../src/lib/idDeHerosDuRoster';
 import type { Bouton, Element, Entite, Jauge, Jet } from '../../../src/hote/elements';
 import type { Pont, VueDuPont } from './pont';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; });
+
+/** Deux pré-tirés de fixture, posés au registre avant que la table ne compose sa partie. */
+const SECOND_PRETIRE = { ...PRETIRE_DE_TEST, id: 'second-pretire-de-test', label: 'Second prétiré de test' };
+const poserDeuxPretires = () => poserLesPretires([PRETIRE_DE_TEST, SECOND_PRETIRE]);
 
 /** Le bouton d'id `prefixe/…` de l'entité `id` de `entites`. */
 function bouton(entites: Entite[], id: string, prefixe: string): Bouton {
@@ -41,6 +50,7 @@ describe('jouer une campagne par le pont', () => {
     expect(s.vue.zones['groupe.heros']).toEqual([]);
     expect(s.vue.zones['groupe.titre'].map((e) => [e.id, e.nom]), 'la compagnie du groupe se compose').toEqual([['compagnie', t('compagnie.duGroupe')]]);
     expect(places(s.vue), 'aucune place tenue sur la taille du groupe que le jeu déclare').toEqual([0, contenu.tailleDuGroupe]);
+    expect(s.vue.zones['groupe.titre'][0].elements.find((e): e is Jauge => e.type === 'jauge')?.texte, 'les places dites « n sur total »').toBe(t('ecran.groupe.places.texte', { courant: 0, max: contenu.tailleDuGroupe }));
     expect(s.vue.zones['groupe.pretires'].map((e) => e.id), 'chaque pré-tiré de la donnée').toEqual(pretiresOfferts(etatInitialDuJeu()).map((p) => `pretire/${p.id}`));
     expect(s.vue.zones['groupe.pretires'].every((e) => e.elements.some((x) => x.type === 'bouton' && x.refus === null)), 'chacun se recrute').toBe(true);
     expect(s.vue.zones['groupe.campagnes'].map((e) => e.id), 'chaque campagne remise').toEqual(contenu.campagnes.map((c) => `campagne/${c.id}`));
@@ -50,6 +60,22 @@ describe('jouer une campagne par le pont', () => {
     expect(erreurDe(appel('lancer', { lancer: 'inconnue' })).categorie).toBe('validation');
     expect(erreurDe(appel('ouvrir', {})).message, 'une partie à la fois').toMatch(/quitter d’abord/);
     expect(erreurDe(appel('demarrer', { scenario: 'dome' })).message).toMatch(/quitter d’abord/);
+  });
+
+  it('chaque campagne remise porte son icône, et en page son affiche, l’ouverture de son paquet ; sans ouverture, aucune (MyEdO/game#7160)', () => {
+    const { ouverture: _, ...sansOuverture } = paquetDeTest.narratif;
+    const ouverture = { surtitre: 'Sur-titre de test', titre: 'Affiche de test', chapitre: 'Chapitre de test', pitch: 'Pitch de test.' };
+    const affichee = campagneDuPaquet({ ...paquetDeTest, id: 'campagne-affichee', narratif: { ...paquetDeTest.narratif, ouverture } }, 'campagne-affichee-projet.json');
+    const muette = campagneDuPaquet({ ...paquetDeTest, id: 'campagne-muette', narratif: sansOuverture }, 'campagne-muette-projet.json');
+    const { pont, appel } = table(undefined, null, { ...contenu, campagnes: [campagneDeTest, affichee, muette] });
+    ouvert = pont;
+    const s = suiteDe(appel('ouvrir', { graine: 7 }));
+    expect(s.vue.zones['groupe.campagnes'].map((e) => e.page)).toEqual([
+      { type: 'entite', id: `affiche/${campagneDeTest.id}`, ton: 'neutre', nom: paquetDuJeu(campagneDeTest).narratif.ouverture!.titre, elements: [] },
+      { type: 'entite', id: 'affiche/campagne-affichee', ton: 'neutre', nom: ouverture.titre, elements: [ligne('sur', ouverture.surtitre), ligne('chapitre', ouverture.chapitre)] },
+      undefined,
+    ]);
+    expect(s.vue.zones['groupe.campagnes'].map((e) => e.icone)).toEqual([campagneDeTest.icon, affichee.icon, muette.icon]);
   });
 
   it('le candidat d’une autre compagnie au lieu du groupe : sa carte porte son portrait, la vue son corps (MyEdO/game#5236)', () => {
@@ -67,33 +93,35 @@ describe('jouer une campagne par le pont', () => {
   });
 
   it('le groupe se compose aux boutons des zones : recruter, le doublon refusé, renvoyer', () => {
+    poserDeuxPretires();
     const { pont, appel } = table();
     ouvert = pont;
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
-    s = suiteDe(appel('jouer', recruter(s.vue, 'harbull-piedvelu').jeu));
-    s = suiteDe(appel('jouer', recruter(s.vue, 'werner-murrmann').jeu));
-    expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual(['heros/pretire-harbull-piedvelu', 'heros/pretire-werner-murrmann']);
+    s = suiteDe(appel('jouer', recruter(s.vue, PRETIRE_DE_TEST.id).jeu));
+    s = suiteDe(appel('jouer', recruter(s.vue, SECOND_PRETIRE.id).jeu));
+    expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual([`heros/${idDuPretire(PRETIRE_DE_TEST.id)}`, `heros/${idDuPretire(SECOND_PRETIRE.id)}`]);
     expect(places(s.vue), 'chaque recrue tient une place').toEqual([2, contenu.tailleDuGroupe]);
-    const doublon = recruter(s.vue, 'harbull-piedvelu');
+    const doublon = recruter(s.vue, PRETIRE_DE_TEST.id);
     expect(doublon.refus, 'le héros déjà au groupe ne se recrute plus').toBe(t('pf.partyDuplicate', { name: s.vue.zones['groupe.heros'][0].nom }));
     expect(erreurDe(appel('jouer', doublon.jeu)), 'le noyau dit son refus, une erreur de règle').toEqual({ categorie: 'regle', message: doublon.refus });
     const refuse = suiteDe(appel('nouvelles'));
     expect([refuse.journal, refuse.vue.zones['groupe.heros']], 'le refus n’écrit rien ni ne change le groupe').toEqual([[], s.vue.zones['groupe.heros']]);
     expect(lancer(s.vue, campagneDeTest.id).refus).toBeNull();
-    const renvoyer = bouton(s.vue.zones['groupe.heros'], 'heros/pretire-harbull-piedvelu', 'renvoyer');
+    const renvoyer = bouton(s.vue.zones['groupe.heros'], `heros/${idDuPretire(PRETIRE_DE_TEST.id)}`, 'renvoyer');
     expect(renvoyer.refus).toBeNull();
     s = suiteDe(appel('jouer', renvoyer.jeu));
-    expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual(['heros/pretire-werner-murrmann']);
+    expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual([`heros/${idDuPretire(SECOND_PRETIRE.id)}`]);
     expect(places(s.vue), 'le renvoyé rend sa place').toEqual([1, contenu.tailleDuGroupe]);
-    expect(recruter(s.vue, 'harbull-piedvelu').refus, 'renvoyé, il se recrute de nouveau').toBeNull();
+    expect(recruter(s.vue, PRETIRE_DE_TEST.id).refus, 'renvoyé, il se recrute de nouveau').toBeNull();
   });
 
   it('la campagne lancée entre en scène avec le groupe composé, ses zones de composition vidées', () => {
+    poserDeuxPretires();
     const { pont, appel } = table();
     ouvert = pont;
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
-    s = suiteDe(appel('jouer', recruter(s.vue, 'harbull-piedvelu').jeu));
-    s = suiteDe(appel('jouer', recruter(s.vue, 'werner-murrmann').jeu));
+    s = suiteDe(appel('jouer', recruter(s.vue, PRETIRE_DE_TEST.id).jeu));
+    s = suiteDe(appel('jouer', recruter(s.vue, SECOND_PRETIRE.id).jeu));
     const groupe = boursesDuGroupe(appel, s.vue);
     s = drainer(appel, appel('lancer', lancer(s.vue, campagneDeTest.id).jeu)).suite;
     expect(s.vue.projection.fenetre?.cle, 'la campagne s’ouvre sur sa fenêtre d’ouverture').toBe('ouverture');

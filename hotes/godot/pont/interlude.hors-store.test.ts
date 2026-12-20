@@ -9,9 +9,7 @@ import { describe, it, expect } from 'vitest';
 import { drainer, table, enFocus } from './pont.testkit';
 import type { Bouton, Choix, Element, Entite, Puce } from '../../../src/hote/elements';
 import type { Suite } from './pont';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { zonesDeLaScene } from '../scenes.testkit';
 import { pluriel, t } from '../../../src/i18n';
 import { RYTHME_DES_ACTIVITES } from '../../../src/noyau/interludeFlow';
 
@@ -54,8 +52,7 @@ describe('l’interlude par le pont', () => {
     expect(suite.vue.zones['fenetre.corps'].find((e) => e.id === 'repit/semaines'), 'la durée de l’interlude, son rythme au détail').toMatchObject({
       texte: '3 semaines de répit', detail: t('ecran.repit.rythme', { ...RYTHME_DES_ACTIVITES, s: pluriel(RYTHME_DES_ACTIVITES.parSemaine) }),
     });
-    const ecran = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../projet/ecrans/interlude.tscn'), 'utf8');
-    const semaines = [...ecran.matchAll(/source = "fenetre\.corps"\nids = PackedStringArray\(([^)]*)\)/g)].flatMap((m) => [...m[1].matchAll(/"([^"]*)"/g)].map((i) => i[1]));
+    const semaines = zonesDeLaScene('ecrans/interlude.tscn').filter((z) => z.source === 'fenetre.corps').flatMap((z) => z.ids ?? []);
     expect(suite.vue.zones['fenetre.corps'].filter((e) => e.type === 'ligne').map((e) => e.id).filter((id) => !semaines.includes(id)), 'chaque ligne du corps va à la zone « Semaines », aucune à un onglet des héros').toEqual([]);
     const recues = Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * 3);
     const sigmund = heros(suite, SIGMUND);

@@ -172,8 +172,8 @@ l'identique dans le nouveau projet.
   la partie de campagne (lot 0.5). Après A, `projets/lustrie` porte donc deux machineries de temps : le cycle
   d'interludes de la colonie et le tour de campagne de la tranche, contre M1 (« un seul calendrier, continu »). Cette
   dette a son ticket, T21 : « la colonie de Lustrie passe à la partie de campagne », débloqué par 0.3, porté au jalon 2.
-- La ligne `COUCHES` de A1 déclare `pions`. Le jalon 0 se joue dans l'hôte Godot (vision, jalon 0) : le lot 0.14
-  ajoute l'affichage `godot` à la ligne, comme `projets/jeu-de-role` (`couches.mjs:159-160`).
+- La ligne `COUCHES` de A1 déclare `pions`. Le jalon 0 se joue dans l'hôte 2D (vision, jalon 0 ; laurent, 2026-12-17, verbatim : « On reste sur l hôte 2D » (courrier sur #7024 et #7025)) :
+  la ligne garde son seul affichage `pions`, le lot 0.14 n'y ajoute pas `godot`.
 
 ## 3. Jalon 0 — « la tranche », en lots
 
@@ -356,10 +356,13 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
   réseau skink d'Hexoatl, bande du sterk, maisonnée du négociant, deux compagnies de Défricheurs) ; leurs profils,
   leurs levées (les navires de chaque semaine, Lustria 04 l.7) ; le réglage du tour à la semaine, rencontres
   résumées ; la composition (cœur 5e, groupe d'un héros).
-  Plus **les besoins attachés à un lieu fixe, en donnée** (audit 22) : la garde de la Dodvakt, la chasse placardée à
-  la tour d'Eriksson sont des offres d'établissement à accès conditionnel (`when` et `refus`, `champsDAcces`,
-  `src/data/schemas/grammaire/offre.ts:46`), ouvertes quand la puissance qui défend est là ou qu'un grief est posé
-  (Conditions `presente`, `attitude`, `tenant`, `etat`). Elles s'écrivent ici dès que 0.9a leur donne poseur et prix.
+  Plus **les besoins attachés à un lieu fixe, en donnée** (audit 22) : la chasse placardée à la tour d'Eriksson est
+  une offre d'établissement à accès conditionnel (`when` et `refus`, `champsDAcces`,
+  `src/data/schemas/grammaire/offre.ts:46`), ouverte quand un grief est posé (Conditions `presente`, `attitude`,
+  `tenant`, `etat`), écrite dès que 0.9a lui donne poseur et prix. La place que la garnison offre à son lieu
+  (`placesOffertes`, 0.9b), aux gages, reste ; la garde du Stockade est aussi une offre d'établissement de la Dodvakt à
+  `when`, objet de contrat « tenir un lieu une durée » (`setObjective` à `pendantJours`), dont la tenue lève l'objection
+  P8 de #7021 (#7216).
 - **Tests** : `projets/lustrie/suites/{partie,recette}.test.ts` sur le modèle de `projets/chroniques/suites/recette.test.ts`
   (deux tours, sauvegarde, rechargement, même tour suivant), chaque test sous le plafond de 60 s, son délai posé par
   le porteur unique de #6579 (section 4) ; garde des ouvertures.
@@ -594,8 +597,9 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
       groupe ; pour une compagnie de l'IA, la relecture a lieu à la clôture du tour.
     - Son cycle (offert, pris, rempli, échoué) se lit sur l'offre et sur les deux piles ; ses faits au journal ; sa
       ligne au carnet (`carnet.affaires`). Les objets de contrat de la tranche : atteindre un site avec une compagnie
-      (les places d'une expédition), tenir un lieu une durée (garde), escorter une compagnie (escorte), tuer ou
-      reprendre (chasse). L'inventaire des Conditions manquantes se fait contre `docs/vocabulaire-mecanique.md`.
+      (les places d'une expédition), tenir un lieu une durée (garde : la garde du Stockade, `quand: position` tenu
+      `pendantJours`, #7216 ; la place du Soldat reste en 0.9b), escorter une compagnie (escorte), tuer ou reprendre
+      (chasse). L'inventaire des Conditions manquantes se fait contre `docs/vocabulaire-mecanique.md`.
   - **0.9b, la fabrique et l'emploi** :
     - **le besoin attaché à un lieu fixe n'est pas du code** (audit 22) : c'est une offre authorée à `when`, écrite
       au paquet (0.5). Le fait `contrat offert` naît quand son `when` devient vrai, avec sa cause ;
@@ -632,7 +636,7 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
 
 ### 0.10 — Les Ambitions à conditions (N)
 
-- **But** : une Ambition est un arc d'étapes dont le jeu constate la condition (§ 6) ; celle d'un chef de compagnie
+- **But** : une Ambition est un arc d'étapes dont le jeu constate la condition (§ 6) ; celle d'une compagnie
   fixe son but (M3).
 - **Existe** : le texte libre ; **la fin de séance par le modèle du héros** (`ModeleDeProgression.finDeSeance`,
   `modeleDeProgression.ts:146` ; cases `ambitionPersonnelleProgres` et `ambitionPersonnelleLongue`, `:88` ;
@@ -649,14 +653,16 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
     étape soldée pendant l'affaire », la case « accomplie » vaut « la dernière étape soldée », au lieu de la coche du
     joueur ; les PX restent ceux de `pxDuBareme`. Sans catalogue (un jeu en 4e, un héros au texte libre), la coche du
     joueur reste. La ligne au carnet.
-  - **0.10b** : l'étape en cours d'un chef de compagnie de l'IA donne à `ordreDeLIA` son but et sa cible ; le profil
-    ne garde que la prudence (seuil de repli, portée).
+  - **0.10b** : l'Ambition de groupe est portée par la compagnie (Lustria 81 l.17 ; LDB 05 l.816), sans chef ;
+    l'étape en cours d'une compagnie de l'IA déclare sa conduite (`conduite: { but, lieu? }`), qui donne à
+    `ordreDeLIA` son but et sa cible ; sans étape qui en déclare, les poids du profil décident, et le repli passe
+    avant tout.
 - **Audit rejoué** : la clé (porteur, `id`) est auditée une fois, au début du premier des deux lots 0.9a et 0.10a qui
   part ; ce lot la pose et migre les quatre lecteurs, l'autre l'emploie.
 - **Tests** : `src/noyau/ambitions.hors-store.test.ts` (étape soldée quand la condition devient vraie, acquise
   ensuite, PX une fois par affaire, accomplissement à 250 PX, CRB 017 l.25 ; **deux héros à la même étape : chacun la
   solde à son tour, les deux soldes sont lus par `finDeSeance`** ; la fin de séance d'un héros sans catalogue
-  inchangée) ; `src/noyau/tour-de-campagne.hors-store.test.ts` : une compagnie dont le chef a pour étape « trouver une
+  inchangée) ; `src/noyau/tour-de-campagne.hors-store.test.ts` : une compagnie dont l'étape en cours est « trouver une
   carte » prend `explorer` vers le site.
 - **Dépendances** : 0.10a bloqué par 0.2 (le fait de l'étape soldée porte sa cause). 0.10b bloqué par 0.6a, 0.7,
   0.9b, 0.10a. **Prérequis partagé** : #4924 (saisie de l'Ambition au créateur, bloqué par #3009), #6918 (les
@@ -664,7 +670,8 @@ Détail en section 4. But : le critère d'acceptation devient une commande qui �
   du profil (`ordres.buts`).
 - **Tickets** : T19 (0.10a) et T12 (0.10b), à ouvrir. #4924 n'est pas repris.
 - **Valeurs maison** : la séance de la 5e vaut une affaire (M0) ; le catalogue initial des conditions. **Adaptation** :
-  les Ambitions de la tranche, tirées de Lustria 81 l.17-79, écrites au lot 0.12.
+  les Ambitions de la tranche, tirées de Lustria 81 l.11-27 ; seule « Find a map » est dans la tranche, écrite au
+  lot 0.12.
 
 ### 0.11 — retiré
 
@@ -675,44 +682,57 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
 
 - **But** : le critère de fini d'une carrière (§ 4) pour Soldat, Garde, Éclaireur, Pilleur de tombes, Médecin,
   Défricheur.
-- **Existe** : Revenus (`revenusDeLaPeriode`, `verdictsDInterlude.ts:374`, CRB 048 l.143-153) ; le poste payé par
-  son employeur (0.9b) ; soins hors combat ; défenses de site ; Activités de voyage, dont **« Établir des cartes »**
-  (`etablir-cartes`, `activities.json`, EDOC p.34 : son achèvement donne une `carte` dont le sujet est la route en
-  cours, qui rend l'Orientation Accessible par `hasItem.duTrajet`, livré par #6498 B2b) ; les lieux du paquet (0.5) ;
-  les six carrières offertes sous le cœur 5e.
-- **Construit**, en donnée du projet : pour chaque carrière sa place (un établissement du paquet), sa paie, et au
-  moins une affaire jouée : Soldat et Garde, un contrat de garde ou d'escorte de la Dodvakt ; Éclaireur, guider une
-  expédition et dresser la carte par l'Activité existante (Lustria 83 l.82-85, dont le chapitre repose sur les règles
-  de voyage d'EDOC, 83 l.5) ; Pilleur de tombes, passer les gardes de Pahuax ; Médecin, soigner au camp d'une
-  expédition ; Défricheur, mener sa compagnie (ordonner, embaucher, poser des places). Plus les annonces écrites et
-  les Ambitions du cadre *Colonial Settlement* (Lustria 81 l.17-79).
+- **Existe** : Revenus (`testDeGain`, `verdictsDInterlude.ts:1413` ; le gain unique `gainDesRevenus`,
+  `verdictsDInterlude.ts:391`, CRB 048 l.143-153), pris au tour par l'ordre `travailler` (#7147) ; la place qu'une
+  compagnie offre à son lieu et ses gages (`placesOffertes`, `src/noyau/creation/engagement.ts:334`, 0.9b) ; soins
+  hors combat ; défenses de site ; Activités de voyage, dont **« Établir des cartes »** (`etablir-cartes`,
+  `activities.json`, EDOC p.34 : son achèvement donne une `carte` dont le sujet est la route en cours ; sous le profil
+  `edoc`, elle rend l'Orientation Accessible par `hasItem.duTrajet`, livré par #6498 B2b ; sous `lustrie`, #6498) ; les
+  lieux du paquet (0.5) ; les six carrières offertes sous le cœur 5e.
+- **Construit** : la place n'est pas une donnée du projet, elle se dérive de la position de la compagnie qui embauche ;
+  l'employeur est la faction qui embauche, ou personne ; la paie, les gages (0.9b) ou les Revenus (#7147, ordre
+  `travailler`). L'affaire de chaque carrière :
+
+  | Carrière | Embauche | Affaire |
+  |---|---|---|
+  | Soldat | la garnison de la Dodvakt, au Stockade | ses rencontres, jouées en scène (`rencontreAuxDesDuMonde` faux) |
+  | Garde | les Défricheurs | l'escorte de leur expédition jusqu'à la visite de Pahuax (expédition accompagnée, #7015) |
+  | Éclaireur | les Défricheurs | `etablir-cartes`, Test étendu cumulé d'Étape en Étape |
+  | Pilleur de tombes | les Défricheurs | la visite de Pahuax en scène : `entrerAuSite`, ses défenses avant la fouille |
+  | Médecin | les Défricheurs | `monter-camp` : le bilan de l'Étape ouvre son camp |
+  | Défricheur | personne : il mène le groupe | recrue à gages (LDB 75), `ordonner` ; au travail, ses Revenus |
+
+  En donnée du projet, une annonce : l'Ambition de groupe « Find a map » (Lustria 81 l.20) au tableau de la tour
+  d'Eriksson (`poserAmbition`), sans prix.
 - **Preuve** :
-  - `projets/lustrie/suites/carrieres.test.ts` : pour **chaque carrière que le paquet déclare** (la suite boucle sur
-    la donnée du projet, elle ne nomme aucune entrée de `careers.json`), la place existe, la paie tombe de la bourse
-    de l'employeur, l'affaire s'ouvre et se solde ;
+  - `projets/lustrie/suites/carrieres.test.ts` : chaque cas déclaré par la suite (carrière, faction qui embauche ou
+    personne, affaire), sans entrée de `careers.json` nommée : la place offerte au lieu de la compagnie, les gages
+    (`gagesHebdo`) débités de l'employeur, ou les Revenus de la semaine ; l'affaire jouée ; l'annonce prise ;
   - une **sonde** collée au ticket, non committée : la création d'un Défricheur sous le cœur 5e par la procédure de
     `src/noyau/creation`, commande et sortie. Si la forme des carrières du CRB (CRB 018) exige ce qu'une carrière de
     supplément n'a pas, la sonde le montre : c'est alors la classe de toutes les carrières des livres sans cœur, à
     mesurer dans un ticket sous #5358, pas un cas Défricheur.
 - **Dépendances** : bloqué par 0.5, 0.6b (les affaires de l'Éclaireur et du Médecin se jouent dans l'expédition
-  accompagnée), 0.9, 0.10a. **Il n'attend plus #6581** (correction 7 du juge) : la carte de l'Éclaireur naît en jeu,
+  accompagnée), 0.9, 0.10a, #7148 (le groupe ouvert à la Playa), #7147 (Revenus), #7093 (PX d'étape). **Prérequis
+  partagé** avec #6498. **Il n'attend plus #6581** (correction 7 du juge) : la carte de l'Éclaireur naît en jeu,
   avec son sujet, par l'Activité existante ; #6581 n'apporte qu'un sujet écrit en donnée pour une carte vendue par un
   marchand ou posée dans un butin, ce que la tranche ne demande pas. Débloque 0.14.
-- **Ticket** : T14, à ouvrir. En relation avec #5358 (Lustria ch. X) et #6581.
-- **Valeurs d'adaptation** : place et employeur de chaque carrière (tableau des carrières) ; prix des annonces.
+- **Ticket** : #7021. En relation avec #5358 (Lustria ch. X) et #6581.
+- **Valeurs d'adaptation** : l'annonce de « Find a map » au tableau de la tour d'Eriksson.
 
 ### 0.13 — Le budget du monde : sources, puits, oubli (N puis L)
 
 - **But** : dix mois ne vident ni ne saturent le monde (M2).
-- **Existe** : `LeveeDeFaction.plafond` ; `dissolution` et `mort` au journal (`dissoudreLesCompagniesVideesParLaMort`,
+- **Existe** : `LeveeDeFaction.plafond` ; `dissolution` et `mort` au journal (`dissoudreLesCompagnies`,
   `tourDeCampagne.ts:821`, `:829`) ; `videeParLaMort` (`src/noyau/compagnies.ts:72`) ; l'entretien ; la dépense de fin
   d'entre-deux (0.3 c), qui est un puits d'or ; l'archive des faits du tour (0.2).
 - **Construit** : au noyau, l'oubli d'une compagnie pilotée, second motif de la dissolution existante, jugé à la
-  clôture du mois (M1), après un délai réglé. **Elle n'est pas oubliée tant qu'elle tient** (vision l.483-485) un
-  lieu, un objectif porté (contrat), un grief, une dette, **ou un lien avec un personnage** : elle emploie un héros ou
-  est employée par lui (0.9b), ou elle est partie à un contrat qu'un héros a pris ou posé. Elle sort de l'état par le
-  chemin de la dissolution, sous un fait dont la cause dit l'oubli. **Son nom reste à la chronique** parce que ce
-  fait, archivé (0.2), porte le nom de la compagnie et de ses membres nommés à sa naissance : il survit à la fenêtre
+  clôture du tour, après le délai que règle le jeu (`ReglageDuTour.oubli`, valeur d'adaptation du projet, jamais une
+  règle optionnelle). **Elle n'est pas oubliée tant qu'elle tient** (vision l.483-485) une place (un nœud de la carte
+  ou un poste), un objectif qu'elle porte ou pose (contrat), un grief, **ou un lien avec un personnage** : elle emploie
+  un héros détaché (0.9b) ; ni en expédition. La dette sort du lot : aucune ne désigne une compagnie. Elle sort de
+  l'état par le chemin de la dissolution, sous un fait dont la cause dit l'oubli. **Son nom reste à la chronique**
+  parce que ce fait, archivé (0.2), porte le nom de la compagnie et de ses membres vivants au moment du fait : il survit à la fenêtre
   de quarante entrées et au rechargement. La faire ressortir quand on la cherche (même phrase de la vision) n'est pas
   dans la table du jalon 0 : le fait garde ce qu'il faut pour le jalon 1. Au projet, le réglage des levées, des
   bourses et du délai jusqu'à tenir les bornes.
@@ -720,83 +740,68 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
   soldé son contrat n'est pas oubliée** ; le nom se relit à la chronique après cent entrées et un rechargement) ; les
   bornes du banc 0.1.
 - **Dépendances** : bloqué par 0.2, 0.5, 0.8, 0.9b. Débloque la mesure verte.
-- **Ticket** : T15, à ouvrir.
-- **Valeurs maison** : le délai d'oubli ; le budget (compagnies actives par théâtre, PNJ nommés par lieu).
+- **Ticket** : #7022.
+- **Valeurs d'adaptation** : le délai d'oubli (99 jours à Skeggi, #7129) ; le budget (compagnies actives par théâtre, PNJ nommés par lieu).
 
 ### 0.14 — La tranche jouée (L)
 
-- **But** : la dernière ligne du critère, d'abord à l'hôte texte, puis dans l'hôte Godot.
+- **But** : la dernière ligne du critère, d'abord à l'hôte texte, puis dans l'hôte 2D (`pions`).
 - **Existe** : l'hôte texte et ses parties rejouées (`hotes/texte/*.jsonl`, `hotes/texte/coeur.hors-store.test.ts`) ;
-  le pont Godot sur un contenu ; le carnet à l'écran ; les étalons (`.claude/rules/ecrans-godot.md`).
+  la page de colonie de l'hôte 2D (`projets/lustrie/page.ts`) ; le carnet à l'écran ; les gabarits du kit commun (`hotes/kit`).
 - **Construit** : (a) une partie rejouée à l'hôte texte, `projets/lustrie/recette/aventurier.jsonl` : débarquer à la
-  Playa, prendre un contrat au tableau de la tour d'Eriksson, partir avec une compagnie (0.6b), rentrer, lire au
-  carnet l'étape d'Ambition franchie ; (b) l'entrée Godot du projet (`projets/lustrie/godot.ts`, affichage `godot` à
-  sa ligne de `COUCHES`) et les deux écrans, carnet et tableau d'annonces, sur leurs maquettes validées.
-- **Tests** : `projets/lustrie/suites/joueur.test.ts` (rejoue le JSONL, même journal) ; planches et étalons des deux
-  écrans (`npm run godot:etalons`).
+  Playa (le groupe ouvert y est posé, #7148), prendre un contrat au tableau de la tour d'Eriksson, partir avec une compagnie (0.6b), rentrer, lire au
+  carnet l'étape d'Ambition franchie ; (b) les deux écrans, carnet et tableau d'annonces, dans l'hôte 2D (`pions`), montés par les gabarits
+  du kit commun sur leurs maquettes validées ; la ligne `COUCHES` du projet garde son seul affichage `pions`.
+- **Tests** : `projets/lustrie/suites/joueur.test.ts` (rejoue le JSONL, même journal) ; tests DOM des deux écrans de l'hôte 2D
+  et passe des maquettes (`npm run godot:maquettes`).
 - **Dépendances** : bloqué par 0.6b, 0.9, 0.10, 0.12, 0.15 ; (b) est **bloqué par T20** (les deux maquettes : aucune
   maquette de tableau d'annonces n'est dans `validees.json` ; `carnet-carnet` ne porte ni contrat ni Ambition). (a) ne
   l'attend pas.
 - **Ticket** : T16, à ouvrir ; T20 pour les maquettes.
 - **Ce que l'annonce peut dire** : le critère dit « voit sur son carnet », un attendu qui se juge à l'écran. Après
-  (a), l'annonce dit « mesuré et joué en texte, écran Godot en attente de T20 », jamais « fini » ; le jalon et T16
+  (a), l'annonce dit « mesuré et joué en texte, écran de l'hôte 2D en attente de T20 », jamais « fini » ; le jalon et T16
   restent ouverts jusqu'à (b) (fiche `user-doctrine-fini-sans-reste`).
 - **Valeurs** : aucune règle ; la maquette se valide sur carte.
 
 ### 0.15 — La connaissance par compagnie, la rumeur datée et la carte objet (N)
 
 - **But** : la ligne « Rumeurs, cartes, brouillard » de la table du jalon 0 (vision l.919 ; M6, l.566-572) : chaque
-  compagnie sait ce qu'elle sait, une rumeur est un fait daté qui voyage, **une carte est un objet qui révèle un lieu
-  à son porteur, avec sa date**.
-- **Existe** : `MapPlace.when` (`worldmap.ts:245`) ; le site connu ou à découvrir (`MapPlace.site`, `surPiste`) ; les
-  drapeaux par compagnie au contexte des Conditions (0.16) ; **la rumeur commerciale, qui porte déjà sa date**
-  (`TradeRumour.heardDay`, `landCargo.ts:218-226`), stockée en état sauvegardé (`tradeRumours`, `etat.ts:1009`), « non
-  consommée, sans expiration » (MSRC 13 l.180) ; **la carte, objet à sujet** : `carte` et `carte-marine`
-  (`specsSource: lieuxDeLaCarte`, une route ou une région de la carte du projet, `sourcesDeSpecs.ts:29-33`), sujet
-  posé à la naissance (`ItemInstance.spec`, `ContexteDeNaissanceDObjet`, `deciderALaNaissance`, `items.ts:141-159`),
-  née en jeu par `etablir-cartes`, lue par `hasItem.duTrajet` (`objetsDuTrajet`, `flowCore.ts:338`), transmise d'un
-  porteur à l'autre par `patchDuTransfert` ; l'archive des faits (0.2).
-- **Construit** :
-  - **la connaissance d'une compagnie** : ce qu'elle sait des lieux, des sites, et de qui détient ou a pris un objet à
-    grief, sur ses drapeaux (0.16). `MapPlace.when` et les candidats de `explorer` (0.6a) lisent ceux de la compagnie
-    qui regarde ; le groupe lit ceux de la sienne ;
-  - **la rumeur datée** (audit 29) : elle **se stocke comme `tradeRumours`**, un état sauvegardé qui gagne un porteur
-    (une compagnie), pas comme une entrée du journal, que sa fenêtre de quarante perdrait. Sa date existe déjà
-    (`heardDay`) ; elle gagne un lieu d'origine et un sujet (un prix, un site, un détenteur). Elle passe aux
-    compagnies croisées à un lieu, à la clôture du tour, et peut être fausse dès le départ. Le vieillissement est une
-    durée par sujet : la rumeur commerciale n'en a aucune, au RAW ; les sujets neufs ont la leur, maison. Une rumeur
-    de prix en est un cas, pas un tableau parallèle. Son passage laisse une trace, un fait archivé avec sa cause ;
-  - **la carte objet** (correction 1 du juge, bloquante) :
-    - **elle révèle** : une compagnie connaît les lieux que couvrent les cartes que portent ses membres, c'est-à-dire
-      les deux bouts de la route sujet, ou les lieux de la région sujet. C'est une **lecture des sacs**, au même
-      point que les drapeaux, jamais un drapeau recopié : la carte donnée, vendue ou volée emporte la connaissance
-      avec elle, « à son porteur ». Un lieu ainsi couvert est connu même si son `when` ne l'est pas encore ;
-    - **avec sa date** : `ItemInstance` n'en porte aucune. L'objet à sujet de lieu reçoit sa date à la naissance, par
-      le contexte de naissance existant. Elle se lit à l'écran de l'objet et au fait `carte dressée`, et c'est la
-      date de la connaissance qu'elle donne, la même notion que celle d'une rumeur. Elle ne fait rien expirer : le
-      livre ne donne aucune péremption à une carte (EDOC 08 l.163) ;
-    - **ce que #6581 apporte ou non** : il n'apporte ni « révèle un lieu », ni la date. Il apporte le sujet écrit en
-      donnée d'une carte vendue par un marchand ou trouvée dans un butin, et la carte de région du Gardechamps. La
-      tranche s'en passe : ses cartes naissent en jeu (l'Éclaireur, 0.12) et changent de mains par le transfert
-      existant. Une carte de Pahuax posée d'avance dans une boutique du paquet attendrait #6581 : le paquet 0.5 n'en
-      pose pas ;
-  - **la branche « à celui qui l'a pris si on le sait »** du grief (§ 2) : la réponse de 0.8 vise aussi l'auteur quand
-    le lésé le connaît, c'est-à-dire quand une rumeur le lui a porté. La réponse au détenteur, elle, ne l'attend pas.
-- **Audit rejoué au début du lot** : la carte qui révèle et la date de naissance d'un objet à sujet de lieu, le
-  porteur d'une rumeur (section 8, ligne 39). C'est l'un des trois symboles que le juge a demandé de réauditer.
-- **Tests** : `src/noyau/connaissance.hors-store.test.ts` : deux compagnies, deux brouillards ; une rumeur passe à un
-  lieu partagé, avec sa date, et se relit après cent entrées de journal et un rechargement ; une rumeur fausse envoie
-  une compagnie vers un site vide ; une rumeur de prix ne vieillit pas ; l'auteur connu reçoit la réponse, l'auteur
-  inconnu non. **La carte** : la compagnie dont un membre porte la carte d'une route connaît le lieu au bout, une
-  autre non ; la carte transmise, la connaissance suit le porteur et quitte le premier ; la carte porte la date de sa
-  naissance, relue après sauvegarde ; preuve par mutation (sans la lecture des sacs, le lieu reste dans le
-  brouillard) ; une carte sans date ne compile pas.
-- **Dépendances** : bloqué par 0.2, 0.6a, 0.8, 0.16. Hors du chemin critique de la mesure. Débloque 0.14.
+  compagnie sait ce qu'elle sait, une rumeur de prix est un fait daté à son porteur, **une carte est un objet qui révèle
+  un lieu à son porteur, avec sa date**.
+- **Existe** : `MapPlace.when` ; le site connu ou à découvrir (`MapPlace.site`, `surPiste`) ; les drapeaux par
+  compagnie au contexte des Conditions (0.16) ; la rumeur commerciale datée (`TradeRumour.heardDay`, état sauvegardé
+  `tradeRumours`), « non consommée, sans expiration » (MSRC 13 l.180) ; la carte, objet à sujet (`carte`,
+  `carte-marine`, `specsSource: lieuxDeLaCarte`), née en jeu par `etablir-cartes`, lue par `hasItem.duTrajet`,
+  transmise par `patchDuTransfert` ; l'archive des faits (0.2).
+- **Construit** (livré par #7023, design jugé) :
+  - **une seule porte des routes connues** (`routesConnues`) : une route n'est offerte que si son autre bout est dans
+    le brouillard de l'acteur. Elle est lue par l'offre d'ordres et le chemin de l'IA pour tous ses buts, le refus
+    d'ordonner, le départ du groupe et la carte cliquable ; les tirages d'un lieu (rumeur de marché, port au hasard) ne
+    tirent que dans le brouillard ;
+  - **le savoir d'un site reste un fait du monde** (`sitesVisites`) : une fouille close l'est pour tous (maison) ;
+  - **la carte révèle** : une compagnie connaît les lieux que couvrent les cartes que portent ses membres (les deux
+    bouts de la route sujet, ou les lieux de la région sujet), par la lecture des sacs, jamais un drapeau recopié ;
+    **avec sa date** : `ItemInstance.jourDuSujet`, posé à la naissance avec le sujet (un trajet sans jour ne compile
+    pas), validé à la save. Elle ne fait rien expirer (EDOC 08 l.163). #6581 apportera le sujet écrit en donnée d'une
+    carte vendue ou trouvée, par la même naissance datée ;
+  - **l'auteur d'une prise est poursuivi** (`GriefDeLObjet.auteur`) : la réponse vise le détenteur et l'auteur, chacun
+    dans sa portée, sans condition de savoir (Lustria 85 l.27, l.39, l.45) ;
+  - **la rumeur de prix a un porteur** (`TradeRumour.porteur`), n'agit que pour sa compagnie et se relit au carnet ;
+    elle ne vieillit pas et n'est jamais fausse (MSRC 13 l.180). La Demande accrue d'un port (MDG 15 l.259) reste un
+    fait du monde (`alterationsDuMarche`).
+- **Reporté au jalon 1** (laurent, 2026-12-17, sur carte : « Reporter au jalon 1 ») : les rumeurs de site et de
+  détenteur, leur passage aux compagnies co-présentes, leur vieillissement et leur fausseté (EDOC 08 l.149, l.151),
+  avec la vente d'une rumeur et son paiement en Faveur : #7128.
+- **Tests** : `src/noyau/connaissance.hors-store.test.ts` (deux compagnies, deux brouillards ; l'IA ne vise ni
+  n'atteint un lieu caché ; un départ caché se quitte ; les tirages ignorent un lieu caché ; la carte révèle, suit son
+  porteur, porte son jour relu après sauvegarde ; un trajet sans jour ne compile pas) ; `griefs.hors-store.test.ts`
+  (l'auteur poursuivi dans sa portée, pas hors d'elle ; la réponse levée quand seul l'auteur est dans la portée ; un
+  auteur dissous ne donne aucun lieu) ; la rumeur de prix à porteur au marché et au carnet, après rechargement.
+- **Dépendances** : bloqué par 0.2, 0.6a, 0.8, 0.16. Hors du chemin critique de la mesure. Débloque 0.14 et #7128.
   **En relation avec #6581**, qu'il n'attend pas.
-- **Ticket** : T18, à ouvrir.
-- **Valeurs maison** : la durée de vie d'une rumeur par sujet ; la part de rumeurs fausses ; ce qui se transmet à un
-  lieu partagé ; une carte ne se périme pas. La vente d'une rumeur et son paiement en Faveur attendent le jalon 1,
-  avec le deuxième port.
+- **Ticket** : #7023 ; suites #7122 (jouer une autre compagnie garde les drapeaux de l'ancienne) et #7128.
+- **Valeurs maison** : le savoir d'un site reste global ; une carte ne se périme pas et ne révèle que portée (les
+  possessions ne révèlent pas).
 
 ### 0.16 — Les drapeaux par compagnie au contexte des Conditions (N)
 
@@ -844,7 +849,8 @@ conversion, ni entrée `defricheur-5e`, ni ticket. La preuve de création est un
   son but en cours naît avec ce même pas mensuel complet.
 - **L'oubli** (l.483-485) retire la compagnie et garde son nom (0.13) ; la faire ressortir « si on le cherche » n'est
   pas une ligne de la table du jalon 0 et attend le jalon 1.
-- **La rumeur** voyage, vieillit et peut être fausse (0.15) ; elle se vend et se paie d'une Faveur au jalon 1.
+- **La rumeur** de prix est datée et à porteur (0.15) ; les rumeurs de site et de détenteur voyagent, vieillissent,
+  peuvent mentir, se vendent et se paient d'une Faveur au jalon 1 (#7128).
 
 ## 4. Le lot de mesure (0.1)
 
@@ -862,7 +868,7 @@ l'état, jamais dans le code des systèmes. Avant 0.2, le banc recueille les fai
 | PNJ nommés à Skeggi | membres des compagnies posées à un lieu de Skeggi | 40 au plus |
 | Or total | la fonction d'or de la partie du lot 0.7, sur tous les détenteurs, la même que son test de conservation | entre la moitié et le double du départ |
 | Expéditions | comptes de faits | 3 parties au moins, 1 rentrée au moins |
-| Durée | horloge autour des 40 tours d'une graine | moins d'une minute ; **bloquée par #5982** |
+| Durée | horloge autour des 40 tours d'une graine | trois minutes (décision du porteur, 2026-12-15, #5982) ; **bloquée par #5982** (lots 1 et 3) |
 | Sauvegarde | octets de `exporterLaSauvegarde(sauver(...))` au dernier tour, archive des faits comprise | moins de 2 Mo |
 
 **Le seuil par graines** : `bornes.ts` pose le seuil des quatre premières lignes comme une fraction, quatre
@@ -915,7 +921,7 @@ qu'on desserre pour passer est un défaut : le relevé des vingt graines est joi
 
 **Jalon 1, l'isthme.**
 - L'ordre complet des choix mensuels d'une puissance (M3), Hexoatl, Elfes noirs et Orques en puissances actives.
-- La rumeur qui se vend et se paie d'une Faveur (M6).
+- La rumeur de site et de détenteur qui voyage, vieillit, peut mentir, se vend et se paie d'une Faveur (M6, #7128).
 - Skeggi entier et le Cast Away en scènes ; Port Reaver et Swamp Town (#6499) ; les ruines voisines.
 - La dette, le défaut et le thrall (#5481 lots E et F, M5) ; la loi des Vakts et le Guet (DSLF 083-096).
 - Le gang du jakker (#5482, #5361) ; le négoce de cargaison entre ports et l'acheteur préféré (#5399).
@@ -957,10 +963,10 @@ qu'on desserre pour passer est un défaut : le relevé des vingt graines est joi
   règle.
 - **Deux fils sur le journal** : 0.2 touche `FaitDuTour` pendant que #6998, #6926, #6719 et #4574 sont tenus. Courrier
   avant design.
-- **Le profil de compagnie change de forme deux fois** (0.6a à 0.9b y ajoutent des poids, 0.10b les retire) pendant
+- **Le profil de compagnie change de forme deux fois** (0.6a à 0.9b y ajoutent des poids, 0.10b les surcharge par l'étape en cours) pendant
   que #5595 en redessine la forme. Parade : les quatre lots portent « Prérequis partagé avec #5595 », et le design de
   0.6a se fait contre son design arrêté.
-- **Maquettes** : la partie Godot de 0.14 attend T20 ; le jalon ne se dit pas fini sans elle.
+- **Maquettes** : la partie écran de 0.14 attend T20 ; le jalon ne se dit pas fini sans elle.
 - **Doublon avec Ubersreik et Chroniques** : même forme de paquet, mêmes lots `N` ; un lot `N` qui ne sert que Lustrie
   est un défaut de son design.
 - **Huit symboles sont réaudités au début de leur lot**, faute de troisième ronde (en-tête ; section 8, lignes 37 à
@@ -983,7 +989,7 @@ Deux décisions. Ni la vision, ni le dépôt, ni les livres ne les tranchent.
 - Rumeurs datées, carte objet et connaissance par compagnie : la vision les met dans la tranche (l.919). Lots 0.15 et
   0.16.
 - L'état de la puissance et sa réponse : la vision les met dans la tranche (l.917). Lot 0.8.
-- Annoncer le jalon sans l'écran Godot : le critère dit « voit sur son carnet ». Le lot 0.14 fixe ce que l'annonce
+- Annoncer le jalon sans l'écran de l'hôte 2D : le critère dit « voit sur son carnet ». Le lot 0.14 fixe ce que l'annonce
   peut dire.
 - Le nom : la vision nomme le théâtre « Lustrie » (partie III, partie IV). Le projet, son label et son épique le
   prennent.
@@ -1013,7 +1019,7 @@ Labels : `N` = `projet:noyau` + `type:système` (comme #6500, #6501, #5274) ; `L
 | T4 | Journal : chaque fait du tour de campagne porte sa cause, et la chronique se sauvegarde | #5580 | `N`, `domaine:campagne` | Lot 0.2. `cause` requise par le type : un `SourceDuFait` et une origine par rang (`lignesAuJournal`) ; archive sauvegardée des faits du tour sur le patron d'`objectifsSoldes`, la fenêtre de 40 reste l'affichage. Prérequis partagé avec #6998, #6926, #6719, #4574. Débloque T6, T8, T10, T15, T18, T19. |
 | T5 | Noyau : le tour d'une semaine, et la clôture d'entre-deux d'une compagnie à poste par le devis commun | #5580 | `N`, `domaine:campagne` | Lot 0.3 (b), (c), (d) ; #5221 B3 se reprend à #5221. `devisDeCloture` dégagé de `party` et de `Jeu.interlude`, l'état d'entre-deux par membre en paramètre ; la paie à poste vaut Revenus pris ; période de quatre semaines en règle optionnelle **maison**. Débloque T7, T21. Lien #5982. |
 | T6 | Noyau : l'issue d'une rencontre du tour sans siège se tire des forces relatives | #5580 | `N`, `domaine:campagne` | Lot 0.4. Puissance par `mightModifiers` à Condition par rangée ; dé par la porte du jet de monde, **sans nouvel appelant de `resolveClash`** (#1067) ; champ de `ReglageDuTour` : combat joué ou issue résumée. Bloqué par T4 ; débloque T8. Lien #5982. |
-| T7 | Lustrie : le paquet de la tranche (Skeggi réduit, Cast Away, Pahuax) sur la partie de campagne | `<E>` | `L` | Lot 0.5. Paquet JSON, factions, profils, levées, cœur 5e, groupe d'un héros ; butin de Pahuax avec un objet dont la réponse sort du territoire ; offres de garde et de chasse à `when`. Bloqué par T2, T5 ; ses offres de contrat attendent T10. |
+| T7 | Lustrie : le paquet de la tranche (Skeggi réduit, Cast Away, Pahuax) sur la partie de campagne | `<E>` | `L` | Lot 0.5. Paquet JSON, factions, profils, levées, cœur 5e, groupe d'un héros ; butin de Pahuax avec un objet dont la réponse sort du territoire ; offre de chasse à `when` ; la garde du Stockade, offre de la Dodvakt à `when` tenue une durée (#7216), la place de la garnison restant en 0.9b. Bloqué par T2, T5 ; ses offres de contrat attendent T10. |
 | T22 | Noyau : une Condition évaluée pour une compagnie lit les drapeaux de cette compagnie | #5580 | `N`, `domaine:campagne` | Lot 0.16. `Compagnie` gagne ses drapeaux ; `conditionCtxDe(s, compagnie)` les lit au point unique (`bourseFlow.ts:207`) ; le groupe garde ceux de la partie. Aucun bloqueur. **Débloque T8, #6501, T10, T18.** |
 | T8a | Compagnies de l'IA : le but et la cible d'une compagnie gardés d'un tour à l'autre | #5580 | `N`, `projet:chroniques` | Découpe de #6335 : `MotifDeLIA` passe à `Compagnie.pilotage`, sauvegardé. Preuve par mutation. Aucun bloqueur. **Débloque #6335** (`patrouiller`) et T8. |
 | T8 | Noyau : une compagnie de l'IA mène une expédition vers un site (but explorer, Étapes et site hors scène) | #5580 | `N`, `domaine:campagne` | Lot 0.6a. `EtatDeFouille` et `etapesDuTrajet` paramétrés sur `VoyageursDuTrajet`, durée d'Étape dans `devisDeTrajet` ; la rangée se lit et s'écrit à `sitesVisites`, déjà sur `main`. Bloqué par T4, T6, T8a, T22. Prérequis partagé avec #6498, #5274, **#5602**, **#5595** ; en relation avec **#6505**, #6500. |
@@ -1022,11 +1028,11 @@ Labels : `N` = `projet:noyau` + `type:système` (comme #6500, #6501, #5274) ; `L
 | T10 | Noyau : le contrat, un objectif porté dont une offre de lieu paie le solde | #5064 | `N`, `domaine:économie` | Lot 0.9a. `Objective` gagne un porteur, **clé (porteur, `id`)**, quatre lecteurs migrés ; échec à l'échéance ; poseur, prix, exclusif sur l'offre. Bloqué par T4, T22 ; débloque T11, T14 ; partage porteur et clé avec T19 : le premier parti les pose. |
 | T11 | Noyau : la fabrique de contrats, le but servir, l'engagement auprès d'une compagnie et l'employeur qui paie | #5064 | `N`, `domaine:campagne` | Lot 0.9b. Poseur dynamique seulement (le besoin d'un lieu fixe est une offre à `when`) ; `servir` par `prendreLOffre(…, compagnie)` ; engagement d'un héros, employeur à trancher au design ; paie à poste versée par l'employeur. Bloqué par T10, T8, #6501. Prérequis partagé avec **#5595**. |
 | T19 | Noyau : l'Ambition en étapes que le jeu constate | #5580 | `N` | Lot 0.10a. Une étape est un `Objective` porté par un héros, clé (porteur, `id`) ; `finDeSeance` lit le solde au lieu de la coche. Bloqué par T4. Prérequis partagé avec #4924 et #6918 ; partage porteur et clé avec T10. |
-| T12 | Noyau : l'Ambition d'un chef de compagnie fixe le but de l'IA | #5580 | `N`, `projet:chroniques` | Lot 0.10b. L'étape en cours donne but et cible à `ordreDeLIA`, le profil garde la prudence. Bloqué par T19, T8, T9, T11. Prérequis partagé avec **#5595**. |
-| T14 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire | `<E>` | `L` | Lot 0.12. Places, annonces écrites, Ambitions de Lustria 81 l.17-79 ; la carte de l'Éclaireur par `etablir-cartes` ; sonde de création d'un Défricheur en 5e collée. Bloqué par T7, T10, T11, T17, T19. En relation avec #5358, #6581. |
-| T15 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule | #5580 | `N`, `domaine:campagne` | Lot 0.13. Oubli réglé, jugé à la clôture du mois ; exemptions : lieu, contrat, grief, dette, lien avec un personnage ; nom gardé par le fait archivé. Bloqué par T4, T7, #6501, T11. |
-| T18 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu | #5580 | `N`, `domaine:campagne` | Lot 0.15. Brouillard par compagnie ; rumeur à porteur stockée comme `tradeRumours` ; la carte révèle les lieux de son sujet à qui la porte, avec sa date ; l'auteur connu d'un grief. Bloqué par T4, T8, #6501, T22 ; en relation avec #6581. |
-| T16 | Lustrie : la tranche jouée à l'hôte texte, puis dans Godot (carnet, tableau d'annonces) | `<E>` | `L` | Lot 0.14. Partie rejouée `aventurier.jsonl` ; entrée Godot et deux écrans. Bloqué par T10, T12, T14, T17, T18 ; **la part Godot est bloquée par T20**. |
+| T12 | Noyau : l'Ambition de groupe d'une compagnie de l'IA fixe son but | #5580 | `N`, `projet:chroniques` | Lot 0.10b. L'étape en cours donne but et cible à `ordreDeLIA`, les poids du profil décident sans elle. Bloqué par T19, T8, T9, T11. Prérequis partagé avec **#5595**. |
+| T14 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire | `<E>` | `L` | Lot 0.12, #7021. Places dérivées de la compagnie qui embauche, paie en gages (0.9b) ou Revenus (#7147, ordre `travailler`), annonce de l'Ambition de Lustria 81 l.11-27 ; la carte de l'Éclaireur par `etablir-cartes` ; sonde de création d'un Défricheur en 5e collée. Bloqué par T7, T10, T11, T17, T19, #7148, #7147. En relation avec #5358, #6581. |
+| T15 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule | #5580 | `N`, `domaine:campagne` | Lot 0.13. Oubli réglé au projet, jugé à la clôture du tour ; exemptions : place, contrat porté ou posé, grief, détaché employé, expédition ; nom gardé par le fait archivé. Bloqué par T4, T7, #6501, T11. |
+| T18 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu | #5580 | `N`, `domaine:campagne` | Lot 0.15. Brouillard par compagnie ; rumeur de prix à porteur ; la carte révèle les lieux de son sujet à qui la porte, avec sa date ; l'auteur d'une prise poursuivi. Ouvert : #7023 ; rumeurs de site au jalon 1, #7128. Bloqué par T4, T8, #6501, T22 ; en relation avec #6581. |
+| T16 | Lustrie : la tranche jouée à l'hôte texte, puis dans l'hôte 2D (carnet, tableau d'annonces) | `<E>` | `L` | Lot 0.14. Partie rejouée `aventurier.jsonl` ; deux écrans dans l'hôte 2D. Bloqué par T10, T12, T14, T17, T18 ; **la part écran est bloquée par T20**. |
 | T20 | Maquettes : le tableau d'annonces, et le carnet qui montre contrats et Ambition | `<E>` | `domaine:UX`, `domaine:primitives-UI` | Deux maquettes à valider sur carte par le fil de la maquette commune. Constat : `validees.json` n'a que `carnet-carnet`, sans contrat ni Ambition. **Débloque T16 (b).** |
 | T21 | Lustrie : la colonie passe à la partie de campagne (un seul calendrier) | `<E>` | `L`, `domaine:campagne` | Dette de A : après la séparation, le projet porte le cycle d'interludes de la colonie et le tour de la tranche, contre M1. Bloqué par T5 ; porté au jalon 2. |
 
@@ -1072,7 +1078,7 @@ verdict, et leur lot rejoue l'audit sur eux avant son codeur.
 | 24 | 0.10a | catalogue des étapes d'Ambition | NEUF (dataset) | une donnée sur `conditionCondCtxSchema` |
 | 25 | 0.10a | fin de séance qui lit le solde | ÉTENDRE | `finDeSeance` (`modeleDeProgression.ts:146`), cases (`:88`), `choixDeFenetre.ts:149` |
 | 26 | 0.10b | but de l'IA tiré de l'étape en cours | ÉTENDRE | `ordreDeLIA` (`tourDeCampagne.ts:429`), `ordres` (`profilsDeCompagnie.ts:53`) ; forme partagée avec #5595 |
-| 27 | 0.13 | oubli d'une compagnie | ÉTENDRE | second motif de `dissoudreLesCompagniesVideesParLaMort` (`tourDeCampagne.ts:821`, `:829`) ; le nom : ligne 40 |
+| 27 | 0.13 | oubli d'une compagnie | ÉTENDRE | second motif de `dissoudreLesCompagnies` (`tourDeCampagne.ts:821`, `:829`) ; le nom : ligne 40 |
 | 28 | 0.15 | drapeaux de connaissance d'une compagnie | ÉTENDRE | le point unique `conditionCtxDe` (`bourseFlow.ts:207`) ; porté par 0.16 (ligne 43) |
 | 29 | 0.15 | rumeur datée | ÉTENDRE, deux prémisses fausses | `tradeRumours` (`etat.ts:1009`) gagne un porteur ; `heardDay` est la date ; pas de vieillissement pour la rumeur de prix ; pas de stockage au journal |
 | 30 | 0.5, 0.1 | paquet et banc du projet | NEUF au projet | forme d'Ubersreik et de Chroniques ; voisin : `equilibrage-lustrie.ts` |
@@ -1228,10 +1234,10 @@ ronde 2 a confirmée.
 | T10 | #7017 | Noyau : le contrat, un objectif porté dont une offre de lieu paie le solde |
 | T11 | #7018 | Noyau : la fabrique de contrats, le but servir, l'engagement auprès d'une compagnie et l'employeur qui paie |
 | T19 | #7019 | Noyau : l'Ambition en étapes que le jeu constate |
-| T12 | #7020 | Noyau : l'Ambition d'un chef de compagnie fixe le but de l'IA |
+| T12 | #7020 | Noyau : l'Ambition de groupe d'une compagnie de l'IA fixe son but |
 | T14 | #7021 | Lustrie : les six carrières de la tranche, chacune sa place, sa paie et une affaire |
 | T15 | #7022 | Noyau : une compagnie de l'IA qui ne tient plus rien retourne à la foule |
 | T18 | #7023 | Noyau : la connaissance par compagnie, la rumeur datée et la carte qui révèle un lieu |
-| T16 | #7024 | Lustrie : la tranche jouée à l'hôte texte, puis dans Godot (carnet, tableau d'annonces) |
+| T16 | #7024 | Lustrie : la tranche jouée à l'hôte texte, puis dans l'hôte 2D (carnet, tableau d'annonces) |
 | T20 | #7025 | Maquettes : le tableau d'annonces, et le carnet qui montre contrats et Ambition |
 | T21 | #7026 | Lustrie : la colonie passe à la partie de campagne (un seul calendrier) |

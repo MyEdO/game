@@ -1,7 +1,9 @@
 /** Les biens porteurs du héros et la coque commune sur sa fiche. MyEdO/game#5236, #614, #267 */
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { carrierUsedEnc } from '../engine/cargo';
 import { catalogueDu } from '../engine/catalogueDu';
-import { possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
+import { nomDe } from '../engine/nom';
+import { ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc, type Possession } from '../engine/possession';
 import { bulkCarriers, chargeDuNavireDeCampagne, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { nomDeLaMarchandise } from './etatsDesLieux';
@@ -10,6 +12,7 @@ import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
+import { crewRoleAsPoste, postesOccupes } from './poste';
 import { ciblesDEmbarquement, ownedPossessions, refusGestePossession, type GesteDePossession } from './possessionsFlow';
 import { nomDuLieu } from './worldMap';
 
@@ -70,8 +73,16 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const bete = p?.nature === 'bete' ? ficheDuPorteur(s, uid) : null;
   const traitsNavals = (refs: readonly { id: string }[]) => refs.flatMap(({ id }) => {
     const trait = entreeDe('navalTraits', id, cat);
-    return trait ? [{ libelle: trait.label, desc: trait.desc }] : [];
+    return trait ? [{ libelle: trait.label, desc: trait.desc, icone: trait.icon }] : [];
   });
+  /** Le porteur `uid`, possession ou navire de campagne : sa nature, le dessin de son modèle et le nom de son propriétaire. */
+  const apercu = (uid: string) => {
+    const x = s.possessions.find((y) => y.uid === uid);
+    const coque = x ? ('vehicleId' in x ? x.vehicleId : undefined) : s.vessel?.vehicleId;
+    const proprietaire = x && porteurParId(s, x.ownerId);
+    return { nature: x?.nature ?? ('campagne' as const), icone: coque === undefined ? undefined : entreeDe('vehicles', coque, cat)?.icon, de: proprietaire ? nomDe(proprietaire) : undefined };
+  };
+  const heros = v ? s.party.filter((h) => !h.dead && !h.outOfRencontre) : [];
   const faire = (verbe: GesteDuNoyau['verbe'], geste: GesteDePossession) => ({
     action: geste.kind, refus: refusGestePossession(s, uid, geste),
     geste: { verbe, args: geste.kind === 'embarquer' ? [uid, geste.hostUid] : [uid] },
@@ -87,7 +98,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       nom: nomDeLaMarchandise(s, lot.cargoId), enc: lot.enc,
       destinations: !retenu ? [] : plan.dests.map((to) => {
         const { maxEnc, refus } = planDeTransfert(porteurs, { ...choix, toId: to.id });
-        return { nom: to.label, maxEnc, refus, geste: { verbe: 'deplacerLaCargaison', args: [lot.uid, to.id] } satisfies GesteDuNoyau };
+        return { nom: to.label, maxEnc, refus, geste: { verbe: 'deplacerLaCargaison', args: [lot.uid, to.id] } satisfies GesteDuNoyau,
+          ...apercu(to.id), charge: carrierUsedEnc(to), capacite: to.capacity };
       }),
     };
   });
@@ -95,7 +107,8 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     ...bien, modele: p ? possessionLabel({ ...p, label: undefined }, cat) : vehicule ? vehicule.label : bien.nom,
     vehicule, bete, coque, navire, prix: vehicule?.purchase?.price ?? creature?.purchase?.price,
     blessures: bien.blessures ?? (coque && { current: coque.B, max: coque.B }),
-    traits: bete?.traits ?? traitsNavals(navire?.traits ?? []),
+    traits: bete?.traits.map((x) => ({ ...x, icone: x.renvoi ? entreeDe('traits', x.renvoi.id, cat)?.icon : undefined }))
+      ?? traitsNavals(navire?.traits ?? []),
     ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
     pertes: v?.crewLost ?? 0, vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
@@ -105,14 +118,16 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       .map((x) => ({ nom: possessionLabel(x, cat), enc: possessionTotalEnc(x, s.possessions, cat),
         geste: { verbe: 'debarquer', args: [x.uid] } satisfies GesteDuNoyau, refus: refusGestePossession(s, x.uid, { kind: 'debarquer' }),
       })),
-    place: p && possessionTotalEnc(p, s.possessions, cat),
+    place: p && possessionTotalEnc(p, s.possessions, cat), encPropre: p && ownEnc(p, cat),
+    postes: v && heros.length - postesOccupes(heros, collectionDuCatalogue('crewRoles', cat).map(crewRoleAsPoste), (h) => h.shipRole).sansPoste.length,
     renommer: p && ({ verbe: 'renommerLaPossession', args: [uid] } satisfies GesteDuNoyau),
     lieuDuBien: !p ? null : emplacement === 'embarquee' ? faire('debarquer', { kind: 'debarquer' })
       : emplacement === 'au-lieu' ? faire('recupererLaPossession', { kind: 'reprendre' }) : faire('remiserLaPossession', { kind: 'laisser' }),
     selle: p?.nature !== 'bete' ? null : refusGestePossession(s, uid, { kind: 'descendre' }) === null
       ? faire('quitterLaSelle', { kind: 'descendre' }) : faire('monterLaBete', { kind: 'monter' }),
     embarquer: embarquer && { refus: embarquer.refus, choix: embarquer.cibles.map((x) => ({
-      nom: possessionLabel(x, cat), ...faire('embarquer', { kind: 'embarquer', hostUid: x.uid }),
+      nom: possessionLabel(x, cat), ...faire('embarquer', { kind: 'embarquer', hostUid: x.uid }), ...apercu(x.uid),
+      modele: possessionLabel({ ...x, label: undefined }, cat), charge: possessionLoadEnc(x, s.possessions, cat), capacite: possessionCapacity(x, cat),
     })) },
     abandon: p && faire('cederLaPossession', { kind: 'abandonner' }),
   };

@@ -16,7 +16,7 @@ import {
 } from './kit';
 import { clouer } from './marques';
 import { issue } from './pages';
-import { releve } from './textes';
+import { glose, releve } from './textes';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
 export type Rect = [number, number, number, number];
@@ -132,6 +132,24 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'choix/corps': [19, 15, 428, 424], 'choix/pied': [19, 447, 428, 53],
   'carton/choix': [184, 130, 734, 84], 'carton/paies': [184, 130, 354, 84], 'carton/parts': [552, 130, 366, 128], 'carton/geste': [211, 218, 300, 40],
   'carton/gestes': [20, 218, 902, 40],
+  /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
+     par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
+     surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */
+  ...Object.fromEntries(Array.from({ length: 3 }, (_, k) => [`socle/onglet-${k + 1}`, [470 + 114 * k, -18, 108, 32] as Rect])),
+  'socle/gestes': [470, 24, 450, 104],
+  ...Object.fromEntries(Array.from({ length: 27 }, (_, k) => [`socle/plaque-${k + 1}`, [470 + 153 * (k % 3), 24 + 46 * Math.floor(k / 3), 144, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 15 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * (k % 5), 24 + 76 * Math.floor(k / 5), 90, 72] as Rect])),
+  /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
+  'ordre/actif': [0, 458, 134, 158],
+  /* le bandeau du groupe (`bandeauDuGroupe`, `bandeau.ts`) : quatre cases égales */
+  ...Object.fromEntries(Array.from({ length: 4 }, (_, k) => [`socle/case-${k + 1}`, [235.5 * k, 0, 235.5, 134] as Rect])),
+  /* l'identité d'une possession (`dossier`, `dossier.ts`) : sa tête, ses mesures, ses compteurs ; les cinq onglets de
+     ses sections, une section absente laissant le sien vide */
+  'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
+  ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
+  /* le rail du carnet d'enquête (`carnet`, `carnet.ts`) : les affaires en plein, la note sous elles, les documents remis
+     sous la note */
+  'colonne-gestion/plein': [15, 20, 324, 228], 'colonne-gestion/note': [15, 254, 324, 17], 'colonne-gestion/documents': [12, 278, 330, 252],
 };
 
 /** Ce qu'un cadre étiré gagne au plus en largeur sur son rectangle. */
@@ -145,8 +163,9 @@ export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}"
 export const cadreA = (rect: Rect, contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean; attrs?: string } = {}) =>
   `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''} data-primitive="cadreA">${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, tete: o.tete ?? '', attrs: o.attrs ?? '' })}</div>`;
 
-/** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe. */
-export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string }) =>
+/** Le cartouche de titre de l'écran (`cartouche` du kit, `taille` `titre`), posé au rôle `cartouche` de la scène fixe ;
+ *  `attrs`, ceux du cadre, qui le nomment. */
+export const cartoucheAuTitre = (o: { icone: DessinDIcone; nom: string; sous: string | string[]; cle?: string; attrs?: string }) =>
   `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ ...o, taille: 'titre' })}</div>`;
 
 /** Ce qu'un cadre porte à ses places, par nom de place ; une place sans contenu n'est pas posée. */
@@ -182,6 +201,12 @@ export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly
   ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${rangee}</div>`}
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
+
+/** La fenêtre qui tient la main (`fenetreDeCombat`, `decisionDuGroupe`, `bandeauDeJet`) posée au rôle `fenetre` de la
+ *  scène fixe d'un écran, devant ses cadres et leurs rubans, centrée sur son pied : la même place sur tous les écrans ;
+ *  `classe` : celle de l'écran qui la pose. */
+export const fenetreAuRole = (fenetre: string, classe = ''): string =>
+  `<div class="fenetre-au-role${classe ? ` ${classe}` : ''}" ${place(CADRES.fenetre)} data-primitive="fenetreAuRole">${fenetre}</div>`;
 
 /** Chaque contenu `contenus` du cadre `cadre` à sa place (`<cadre>/<nom>`, `PLACES`), l'une sous l'autre dans leur
  *  ordre, en colonne posée au haut de la première, chacune dans son écart à la précédente : chacune au moins de sa
@@ -232,7 +257,7 @@ interface Socle { cartes: string[]; consigne?: string; vide?: string }
 function socleAuPied({ cartes, consigne, vide }: Socle): string {
   const rangee = cartes.length
     ? `<div class="rang-heros${cartes.length > 4 ? ' serre' : ''}" style="--n:${Math.min(6, Math.max(4, cartes.length))}">${cartes.join('')}</div>`
-    : `<p class="glose courante vide">${esc(vide ?? '')}</p>`;
+    : glose({ texte: esc(vide ?? ''), variante: 'vide' });
   return cadreA(CADRES.socle, rangee, { fond: '', classe: `socle-compagnie${consigne ? ' a-choisir' : ''}`, ruban: consigne ? esc(consigne) : '' });
 }
 

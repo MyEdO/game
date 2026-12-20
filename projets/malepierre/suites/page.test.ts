@@ -10,13 +10,13 @@ import {
   presserLaFenetre,
 } from '../../../hotes/pions/ecranDeCombat.testkit';
 import {
-  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
+  candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, interludeEnVue, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu, Puce } from '../../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre,
+  refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre, sauver,
 } from '../partie';
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
@@ -199,7 +199,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
 
   it('la bataille contre une bande adverse levée se joue dans l’écran de combat et se solde ; le mort du groupe renvoyé, son bien à la compagnie ; puis une nuit', () => {
     let mort = '';
-    const stockage = stockageDUneBande(11, MEMBRES_POUR_LIVRER + 1, (o) => {
+    const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER + 1, (o) => {
       expect(o.partie.entrer({ scene: bourg() }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
@@ -215,10 +215,14 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     expect(membresDeLaCompagnieDuGroupe(apres).map((h) => h.id), 'le mort renvoyé de la compagnie').not.toContain(mort);
     expect(apres.party.filter((h) => h.dead), 'un mort reste au groupe').toEqual([]);
     const bourseDe = (etat: Partie, id: string) => toBrass(totalDesBourses(etat.party.filter((h) => h.id === id)));
+    const vivants = membresDeLaCompagnieDuGroupe(apres);
+    const morts = avant.party.filter((h) => !vivants.some((v) => v.id === h.id)).map((h) => h.id);
+    expect(morts, 'le mort parmi les renvoyés, avec ceux que la bataille a tués').toContain(mort);
     const [preneur, ...autres] = apres.party;
     const parts = autres.map((h) => bourseDe(apres, h.id) - bourseDe(avant, h.id));
-    expect(parts, `sa bourse partagée par tête aux vivants de la compagnie, le reste à ${preneur!.label} qui prend aussi le butin`)
-      .toEqual(autres.map(() => Math.floor(bourseDe(avant, mort) / apres.party.length)));
+    const legs = morts.reduce((n, id) => n + bourseDe(avant, id), 0);
+    expect(parts, `les bourses des morts partagées par tête aux vivants de la compagnie, le reste à ${preneur!.label} qui prend aussi le butin`)
+      .toEqual(autres.map(() => Math.floor(legs / vivants.length)));
     const xp = (etat: Partie, id: string) => etat.party.find((h) => h.id === id)?.xp ?? 0;
     expect(apres.party.map((h) => xp(apres, h.id) > xp(avant, h.id)), 'le solde de la bataille aux survivants').toEqual(apres.party.map(() => true));
 
@@ -295,7 +299,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     p.cliquer(fin(p, 'Passer aux Activités'));
     expect(p.gardee().interlude?.phase).toBe('activities');
     expect(p.$('.vue [data-primitive="planDeVille"]')).not.toBeNull();
-    expect(p.$('.vue .perte')?.textContent).toContain('perdra');
+    expect(toBrass(totalDesBourses(p.gardee().party)), 'des pièces hors de la banque').toBeGreaterThan(0);
+    expect([interludeEnVue(p.gardee())?.gaspille, p.$('.vue .perte')], 'sans la règle `argent-a-gaspiller`, la clôture ne perd aucune bourse et le lieu ne l’annonce pas (MyEdO/game#7129)').toEqual([null, null]);
     const second = p.gardee().party[1]!.id;
     p.cliquer(p.$(`.vue .carte[data-membre-du-lieu="repit/${second}"]`));
     expect(revenus(p)).toBeUndefined();
@@ -394,7 +399,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(q.$('.preparation [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
   }, 60_000);
 
-  it('le chef créé puis quatre candidats engagés : la bourse payée de leurs gages, chacun lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {
+  it('le chef créé puis quatre candidats engagés : leurs gages versés par la bande à chacun, lié au chef ; « Livrer la bataille » se livre et la page quitte la fondation', () => {
     const p = page(stockageEnMemoire());
     p.creer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
     const avant = p.gardee();
@@ -407,8 +412,9 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(apres.party.map((h) => h.id), 'tous au groupe').toEqual([chef!.id, ...offerts.map((c) => c.id)]);
     expect(bande.slice(1).map((h) => [!!h.gages, h.patron]), 'à gages et liés au chef').toEqual(offerts.map(() => [true, chef!.id]));
     const engages = avant.compagnies.flatMap((c) => c.reserve).map((m) => m.heros).filter((h) => offerts.some((c) => c.id === h.id));
-    expect(toBrass(totalDesBourses([...avant.party, ...engages])) - toBrass(totalDesBourses(bande)), 'la première semaine payée de la bourse')
-      .toBe(offerts.reduce((n, c) => n + toBrass(c.gages), 0));
+    expect(toBrass(totalDesBourses(bande)), 'la première semaine versée à chaque engagé : l’or reste à la bande').toBe(toBrass(totalDesBourses([...avant.party, ...engages])));
+    expect(toBrass(totalDesBourses([chef!])) - toBrass(totalDesBourses([bande[0]!])), 'le chef, seul au groupe au premier engagement, paie au moins sa semaine')
+      .toBeGreaterThanOrEqual(toBrass(offerts[0]!.gages));
     expect(livrer(p)?.disabled, '« Livrer la bataille » jouable').toBe(false);
     p.bataille();
     expect([p.$('.vue [data-primitive="actionDeCoin"]'), !!p.$('.vue [data-a="onglet"]')], 'la page quitte la fondation').toEqual([null, true]);
@@ -539,6 +545,46 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect([p.gardee().creation, fermes([engager(), livrer(p)])], 'abandonnée, chacun au seul refus de sa règle : la bourse du candidat, l’effectif de la bande')
       .toEqual([null, [[refus !== null, refus ?? ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
   }, 60_000);
+
+  it('le choix des règles au bout du cartouche : la 5e du jeu tenue, sa création en procédure 5e ; la 4e rouvre la partie neuve à sa graine sous la 4e, sa création en procédure 4e, puis la 5e sous la 5e ; un membre à la bande, chaque valeur fermée, la raison dite, et refusée au clic (#7000)', () => {
+    const regles = (p: ReturnType<typeof page>) => [...p.racine.querySelectorAll<HTMLButtonElement>('.vue .cadre.de-titre [data-primitive="choixDesRegles"] .plaque')];
+    const tenues = (p: ReturnType<typeof page>) => regles(p).map((b) => [b.textContent, b.classList.contains('armee')]);
+    const valeur = (p: ReturnType<typeof page>, coeur: string) => regles(p).find((b) => b.textContent === coeur) ?? null;
+    const coeur = (stockage: Stockage) => {
+      const o = reprendre(stockage)!;
+      const { coeur: tenu } = sauver(o, DATE);
+      o.partie.fermer();
+      return tenu;
+    };
+    const procedure = (p: ReturnType<typeof page>) => {
+      p.cliquer(p.$('.vue [data-element="bouton"][data-id="creation"]'));
+      return p.gardee().creation?.brouillon.procedure;
+    };
+
+    const neuve = page(stockageEnMemoire());
+    expect(tenues(neuve), 'la partie neuve sous le cœur du jeu').toEqual([['4e', false], ['5e', true]]);
+    expect(procedure(neuve)).toBe('5e');
+
+    const s4 = stockageEnMemoire();
+    const p = page(s4);
+    p.cliquer(valeur(p, '4e'));
+    expect([tenues(p), coeur(s4), p.gardee().suiteDesBrouillons.graine], 'rouverte sous la 4e, à la graine de la page').toEqual([[['4e', true], ['5e', false]], '4e', 1]);
+    expect(p.racine.querySelectorAll('.vue [data-entite][data-id^="candidat/"]').length, 'ses candidats levés').toBe(9);
+    expect(procedure(p)).toBe('4e');
+    const s5 = stockageEnMemoire();
+    const q = page(s5);
+    q.cliquer(valeur(q, '4e'));
+    q.cliquer(valeur(q, '5e'));
+    expect([tenues(q), coeur(s5), procedure(q)], 'rouverte sous la 5e').toEqual([[['4e', false], ['5e', true]], '5e', '5e']);
+
+    const sb = stockageDUneBande(3, 1, (o) => leverLesCandidats(o, 2));
+    const bande = page(sb);
+    const raison = t('ecran.groupe.coeur.refus.groupe');
+    expect(regles(bande).map((b) => [b.disabled, b.dataset.bulle]), 'un membre à la bande, chaque valeur fermée, la raison dite').toEqual([[true, raison], [true, raison]]);
+    const membres = bande.gardee().party.map((h) => h.id);
+    expect(forcer(bande, valeur(bande, '4e')), 'la valeur reçue malgré tout, refusée au clic').toBe(raison);
+    expect([coeur(sb), bande.gardee().party.map((h) => h.id)], 'la partie inchangée').toEqual(['5e', membres]);
+  }, 60_000);
 });
 
 describe('la bataille de la page malepierre jouée au clic dans l’écran de combat, en cadence manuel (#5209, #6036)', () => {
@@ -595,10 +641,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
     const { p, avant, combat, racine, remontes, stockage } = livree();
     vi.runAllTimers();
-    for (let n = 0; n < 5 && !racine.querySelector('.pion.actif.camp-heros'); n++) {
-      presserLaFenetre(racine);
-      vi.runAllTimers();
-    }
+    jouerAuClic(combat, () => !!racine.querySelector('.pion.actif.camp-heros'));
     basculer(racine, 'auto');
     expect(avancerJusquALaMain(combat, racine), 'les pas ne se posent pas un à un').toBeGreaterThanOrEqual(3);
     expect(combat.hidden, 'la bataille saute à sa fin').toBe(false);

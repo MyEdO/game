@@ -37,6 +37,12 @@ export function baseWithTraits(c: Combatant, key: CharKey, cat: Catalogue = cata
   return c.characteristics[key] + (traitCharMods(c.liveTraits, cat)[key] ?? 0);
 }
 
+/** La Caractéristique initiale de `c` : sa base avec ses modificateurs de profil (`baseWithTraits`), ses Augmentations
+ *  (`charAdvances`) ôtées. LDB 09 l.44 */
+export function caracInitiale(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return baseWithTraits(c, key, cat) - (c.charAdvances?.[key] ?? 0);
+}
+
 /** Pool de NON-CUMUL d'une contribution, déduit de l'id STABLE de son entité source lu au catalogue :
  *  Prière → `priere:<id>` (LDB 40 l.19), Sort → `sort` (LDB 46 l.119), autre catégorie → hors pool,
  *  sommée (LDB 14 l.95). */

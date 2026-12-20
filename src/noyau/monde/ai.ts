@@ -167,9 +167,9 @@ export interface EnemyTurnInput {
   /** La cible que le geste d'attaque du joueur a refusée à une décision précédente du tour : ni mêlée ni tir sur elle.
    *  ABSENT = aucune. */
   attaqueRetenue?: (cibleId: string) => boolean;
-  /** Le tir de l'arme `w` sur `cible` que la porte du tir du joueur refuse (`firedAttackBlock` : munition, portée
-   *  minimale, arc, effectif). Posé par l'appelant ; ABSENT = aucun refus. */
-  tirRefuse?: (w: Weapon, cible: Combatant) => boolean;
+  /** L'attaque de l'arme `w` sur `cible` que la porte d'attaque du joueur refuse (`firedAttackBlock` : munition, portée
+   *  minimale, arc, effectif, arme qui entrave, attaque interdite). Posé par l'appelant ; ABSENT = aucun refus. */
+  attaqueRefusee?: (w: Weapon, cible: Combatant) => boolean;
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
@@ -248,15 +248,22 @@ export interface EnemyTurnInput {
 }
 
 /** Les mémos d'UNE décision, partagés par ses ré-énumérations d'approche (`aiApproachPlan`), qui gardent l'ennemi, les
- *  héros et la scène : les distances à fermer par cible (`distanceAFermer`), et les Blessures espérées de chaque coup
- *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir. */
+ *  héros et la scène : les distances à fermer par cible (`distanceAFermer`), les Blessures espérées de chaque coup
+ *  d'un héros sur l'ennemi (`dangerAt`), par héros, arme et distance de tir, la menace de chaque cible (`threatOf`), par
+ *  case le danger (`dangerAt`) et le couvert (`coverRank`), et le contact depuis une case avec une cible (`withinMelee`). */
 export interface MemoDeLaDecision {
   approches: MemoDesApproches;
   degatsSubis: Map<string, number>;
+  menaces: Map<string, number>;
+  dangers: Map<string, number>;
+  couverts: Map<string, number>;
+  contacts: Map<string, boolean>;
 }
 
 /** Des mémos vierges pour une décision neuve. */
-export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({ approches: new Map(), degatsSubis: new Map() });
+export const nouveauMemoDeLaDecision = (): MemoDeLaDecision => ({
+  approches: new Map(), degatsSubis: new Map(), menaces: new Map(), dangers: new Map(), couverts: new Map(), contacts: new Map(),
+});
 
 /** Distance qui reste à fermer depuis une case (clé) vers une cible, ou `null` sans route vers le contact. */
 export type MemoDesApproches = Map<string, ((k: string) => number | undefined) | null>;
@@ -630,9 +637,18 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // (Chebyshev). Source unique partagée avec le héros et la résolution → symétrie héros/ennemi.
   const mpt = sceneMetresPerTile(scene); // LDB 15 l.12
   const mr = meleeReachTiles(enemy.weapons, mpt);
+  const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
+  const cleCase = (t: Pt): string => `${t.x},${t.y},${t.z ?? 0}`;
   // Au contact depuis la case candidate `a`, l'ennemi posé là (`positionPosee`), mesuré par `distanceDeContact`.
-  const withinMelee = (a: Pt, h: Combatant) =>
-    distanceDeContact(scene, { ...corps, pos: positionPosee(scene, a) }, h) <= mr;
+  // Mémoïsé par décision (`MemoDeLaDecision.contacts`).
+  const withinMelee = (a: Pt, h: Combatant): boolean => {
+    const k = `${cleCase(a)}|${h.id}`;
+    const vu = memo.contacts.get(k);
+    if (vu !== undefined) return vu;
+    const v = distanceDeContact(scene, { ...corps, pos: positionPosee(scene, a) }, h) <= mr;
+    memo.contacts.set(k, v);
+    return v;
+  };
   // Au CONTACT par empreinte (LDB 15 l.12) : un grand ennemi touche depuis n'importe quelle de ses tuiles.
   // `distanceDeContact` plie empreinte ET Δhauteur à l'échelle de la scène → s'aligne sur la grille d'engagement de la résolution.
   const inMelee = (h: Combatant) => distanceDeContact(scene, corps, h) <= mr;
@@ -747,7 +763,6 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // de marche jusqu'au contact pour qui frappera en mêlée (l'instance sur plusieurs tours de `bestAdjacentReachable`, la
   // Charge ; vol : ligne directe, LDB 85 l.433), la distance droite pour qui tire ou lance. `null` : aucune route vers
   // le contact. Une passe par cible et par décision (`distancesDeMarcheVers`).
-  const memo = input.memoDeLaDecision ?? nouveauMemoDeLaDecision();
   const aFermer = memo.approches;
   const distanceAFermer = (target: Combatant): ((k: string) => number | undefined) | null => {
     const vue = aFermer.get(target.id);
@@ -907,7 +922,13 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
    *  + killSecure − overkill. Pour un SORT, la valeur EST `spellActionValue` (déjà = dégâts + contrôle ×
    *  fiabilité × opposition), passée précalculée ; le contrôle ne s'y ajoute pas à part (il est dedans).
    *  En MÊLÉE, le bonus de toucher de SURNOMBRE (feu concentré, Lot 4) est injecté dans l'espérance. */
-  const threatOf = (target: Combatant): number => finite(targetThreat(resolveTrapping, enemy, target, mpt), 0);
+  const threatOf = (target: Combatant): number => {
+    const vu = memo.menaces.get(target.id);
+    if (vu !== undefined) return vu;
+    const v = finite(targetThreat(resolveTrapping, enemy, target, mpt), 0);
+    memo.menaces.set(target.id, v);
+    return v;
+  };
   const attackUtility = (
     target: Combatant,
     src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number },
@@ -929,19 +950,14 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const heroThreatWeapons = heroes.map((h) => ({
     h, melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),
   }));
-  // Clé de CASE des mémos de position (`dangerAt`, `coverRank`) : ces deux grandeurs ne dépendent QUE
-  // de la case d'arrivée — les héros, l'escouade et la scène ne bougent pas pendant la décision. Elles
-  // étaient recalculées pour CHAQUE cible : l'énumération d'approche les redemande une fois par cible
-  // (668 structures ciblables sur La Diligence) et `aiApproachPlan` rejoue le tout à trois budgets.
-  const cleCase = (t: Pt): string => `${t.x},${t.y},${t.z ?? 0}`;
-  const memoDanger = new Map<string, number>();
-  const memoCover = new Map<string, number>();
+  // Mémos de position par case (`dangerAt`, `coverRank`) : ces deux grandeurs ne dépendent QUE de la case d'arrivée —
+  // les héros, l'escouade et la scène ne bougent pas pendant la décision ni ses ré-énumérations (`aiApproachPlan`).
   const dangerAt = (to: Pt): number => {
     const k = cleCase(to);
-    const vu = memoDanger.get(k);
+    const vu = memo.dangers.get(k);
     if (vu !== undefined) return vu;
     const v = dangerBrut(to);
-    memoDanger.set(k, v);
+    memo.dangers.set(k, v);
     return v;
   };
   // Le coup d'un héros ne dépend de la case d'arrivée que par sa distance de tir : `expectedDamage` ne lit pas la
@@ -978,7 +994,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Meilleur cran de couvert dont la case `from` bénéficie face aux héros (échelle UNIQUE `engine/cover.ts`).
   const coverRank = (from: Pt): number => {
     const k = cleCase(from);
-    const vu = memoCover.get(k);
+    const vu = memo.couverts.get(k);
     if (vu !== undefined) return vu;
     let meilleur = 0;
     for (const h of heroes) {
@@ -986,7 +1002,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       const rang = COVER_ORDER.indexOf(c.blocked ? c.cover : couvertDuTir(scene, c.cover, corpsDe(h)!, { pos: from, size: enemy.size, footprint: enemy.footprint }));
       if (rang > meilleur) meilleur = rang;
     }
-    memoCover.set(k, meilleur);
+    memo.couverts.set(k, meilleur);
     return meilleur;
   };
   // Couvert de la case COURANTE : référence commune à toutes les cases candidates (`pos` ne bouge pas
@@ -1171,7 +1187,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   if (canShoot) {
     const pool = restrict(fpick ? [fpick].filter((h) => shootPool.includes(h)) : shootPool);
     for (const w of armesTirables) for (const t of pool) {
-      if (!aPorteeDe(w, t) || input.tirRefuse?.(w, t)) continue;
+      if (!aPorteeDe(w, t) || input.attaqueRefusee?.(w, t)) continue;
       candidates.push({ action: { kind: 'tir', targetId: t.id, ...(w.uid ? { weaponUid: w.uid } : {}) }, kind: 'tir', utility: attackUtility(t, { kind: 'distance', weapon: w, dist: fpDist(t) }), targetId: t.id, coord: t.pos ?? null });
     }
   }
@@ -1185,8 +1201,10 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   // Une cible est ATTAQUABLE ce tour (mêlée au contact, tir, ou sort offensif en portée) → on ne s'en
   // APPROCHE pas (on la frappe sur place) — c'est ce qui fait kiter un tireur/lanceur (il n'avance que vers
   // l'inatteignable).
+  // LDB 62 l.258 ; CRB 086 l.238
+  const meleeLibreContre = (t: Combatant): boolean => enemy.weapons.some((w) => w.type === 'melee' && !input.attaqueRefusee?.(w, t));
   const attackableNow = (t: Combatant): boolean =>
-    (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t))
+    (hasMeleeWeapon && !!meleeWeapon && frappableAuContact(t) && meleeLibreContre(t))
     || (canShoot && shootPool.includes(t))
     || (canCast && shootableHeroes.includes(t) && offensiveSingles.some((sp) => sp.range == null || fpDist(t) <= sp.range));
 
@@ -1201,7 +1219,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
   const targetUtility = (t: Combatant): number =>
     meleeWeapon ? attackUtility(t, { kind: 'melee', weapon: meleeWeapon }) : (Weff.threat * threatOf(t) - (isNeutralized(t) ? Weff.overkill : 0));
   for (const t of vivier) {
-    if (hasMeleeWeapon && meleeWeapon && frappableAuContact(t)) {
+    if (hasMeleeWeapon && meleeWeapon && frappableAuContact(t) && meleeLibreContre(t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
       candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(t, { kind: 'melee', weapon: meleeWeapon }), targetId: t.id, coord: t.pos ?? null });
     } else if (!committingPrep && !attackableNow(t)) {
@@ -1212,7 +1230,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
 
   // AA 10 l.94-98, l.138 ; ADE II 08 l.249, l.258, l.292, l.296-300.
   if (tirPossible) for (const w of armesTirables) for (const st of shootableStructures) {
-    if (structureImmune(w, st) || !aPorteeDe(w, st) || input.tirRefuse?.(w, st)) continue;
+    if (structureImmune(w, st) || !aPorteeDe(w, st) || input.attaqueRefusee?.(w, st)) continue;
     candidates.push({
       action: { kind: 'tir', targetId: st.id, ...(w.uid ? { weaponUid: w.uid } : {}) },
       kind: 'tir', utility: attackUtility(st, { kind: 'distance', weapon: w, dist: fpDist(st) }),

@@ -47,15 +47,16 @@ const gainDe = (a: Entite | undefined) => {
 /** Une étape au registre : sa rubrique (celle de son acquis `a`, sinon son nom) et son gain, ce qu'elle a retenu
  *  dessous ; `etat` : faite, ouverte ou à venir. */
 const etapeAuRegistre = (b: Bouton, a: Entite | undefined, etat: 'faite' | 'ouverte' | 'a-venir') =>
-  `<div class="etape-du-registre ${etat}">${ligne({ libelle: `${esc(a?.nom ?? b.libelle)}${gainDe(a)}`, valeur: esc(parId(a?.elements, 'puce', 'valeur')?.libelle ?? ''), variante: 'empilee', cle: `acquis ${esc(b.libelle)}` })}</div>`;
+  `<div class="etape-du-registre ${etat}"${etat === 'ouverte' ? ' aria-current="step"' : ''}>${ligne({ libelle: `${esc(a?.nom ?? b.libelle)}${gainDe(a)}`, valeur: esc(parId(a?.elements, 'puce', 'valeur')?.libelle ?? ''), variante: 'empilee', cle: `acquis ${esc(b.libelle)}` })}</div>`;
 
 /** Le registre des étapes du `porteur` du parcours : son nom, le total de ses gains (`px`), puis chaque étape et ce
- *  qu'elle a acquis (`acquis/<étape>`), l'ouverte marquée, celles à venir éteintes. */
+ *  qu'elle a acquis (`acquis/<étape>`), l'ouverte marquée (`aria-current`), celles à venir éteintes ; les étapes défilent
+ *  quand elles dépassent sa hauteur (`defilerAuBesoin`). */
 export function registreDesEtapes(porteur: Entite | undefined, etapes: readonly Bouton[]): string {
   const total = parId(porteur?.elements, 'puce', 'px');
   const rang = etapes.findIndex((b) => b.presse);
   return `<div class="tete-du-registre">${nom({ texte: esc(porteur?.nom ?? ''), taille: 'grand', cle: 'nom du porteur' })}${total ? ligne({ libelle: esc(total.libelle), valeur: esc(total.valeur ?? ''), format: 'nombre', cle: 'total des gains' }) : ''}</div>${filet({ or: true })}
-    <div class="registre-d-etapes">${etapes.map((b, k) => etapeAuRegistre(b, parId(porteur?.elements, 'entite', `acquis/${b.id}`), k < rang ? 'faite' : k === rang ? 'ouverte' : 'a-venir')).join('')}</div>`;
+    <div class="registre-d-etapes defile-au-besoin">${etapes.map((b, k) => etapeAuRegistre(b, parId(porteur?.elements, 'entite', `acquis/${b.id}`), k < rang ? 'faite' : k === rang ? 'ouverte' : 'a-venir')).join('')}</div>`;
 }
 
 /** Les gestes de pas : ceux d'avant le dernier (le retour), petits, puis le dernier (l'étape suivante ou ce qui clôt
@@ -63,5 +64,5 @@ export function registreDesEtapes(porteur: Entite | undefined, etapes: readonly 
 export function gestesDePas(gestes: readonly Bouton[], d: DessinsDeLHote, avis = ''): string {
   const avance = gestes[gestes.length - 1];
   return `<div class="gestes-de-pas">${gestes.slice(0, -1).map((b) => plaque(`${picto(d.icone('interface/chevron-gauche'), 15, '', 2)} ${esc(b.libelle)}`, gesteDuBouton(b), { taille: 'petite' })).join('')}
-    ${avance ? plaque(`${esc(avance.libelle)} ${picto(d.icone('interface/chevron-droit'), 16, '', 2)}`, gesteDuBouton(avance), { armee: avance.refus === null, fermee: avance.refus !== null, bulle: avis }) : ''}</div>`;
+    ${avance ? plaque(`${esc(avance.libelle)} ${picto(d.icone('interface/chevron-droit'), 16, '', 2)}`, gesteDuBouton(avance), { armee: avance.refus === null, fermee: avance.refus !== null, titre: esc(avance.refus ?? ''), bulle: avis }) : ''}</div>`;
 }

@@ -13,7 +13,7 @@ const MODES = ['pied', 'diligence'];
 export default {
   etats: [
     {
-      nom: 'editeur-carte-du-monde', gabarit: 'edition',
+      nom: 'editeur-carte-du-monde', gabarit: 'edition', kit: 'edition',
       zones: {
         ...CADRE('carte', 'La route d’Altdorf'),
         'editeur.outils': [choix('outils', 'Outil', [
@@ -68,13 +68,15 @@ export default {
             .map(([id, de, vers]) => ({ id, de, vers, ton: 'neutre' })),
         }],
       },
-      plan: {
-        volet: 'lieu', taille: '4 lieux · 3 routes',
-        routes: [
-          { id: 'route-la-diligence-route-principale', km: 40, from: { id: 'la-diligence' }, modes: MODES },
-          { id: 'route-route-principale-sept-rayons', km: 35, from: { id: 'route-principale' }, modes: MODES },
-          { id: 'route-sept-rayons-altdorf', km: 115, from: { id: 'auberge-des-sept-rayons' }, modes: MODES },
-        ],
+      tenue: {
+        plan: {
+          volet: 'lieu', taille: '4 lieux · 3 routes',
+          routes: [
+            { id: 'route-la-diligence-route-principale', km: 40, from: { id: 'la-diligence' }, modes: MODES },
+            { id: 'route-route-principale-sept-rayons', km: 35, from: { id: 'route-principale' }, modes: MODES },
+            { id: 'route-sept-rayons-altdorf', km: 115, from: { id: 'auberge-des-sept-rayons' }, modes: MODES },
+          ],
+        },
       },
     },
   ],

@@ -265,7 +265,6 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/canari"
           node scripts/ops/fermetures-non-citees.mjs 2>&1 | tee "$RUNNER_TEMP/canari/fermetures.md"
-
       # VERDICT AGRÉGÉ : la seule place où `continue-on-error` se paie — le rapport est posté et le
       # job rougit si une mesure est rouge. `RESULTATS` nomme CHAQUE step de mesure : un step sans
       # `id`, ou absent d'ici, est rouge au test `scripts/ops/canari.test.mjs`.

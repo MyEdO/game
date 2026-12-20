@@ -10,7 +10,7 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
-import { commerceDuLieu, lieuDuGroupe, marcheDuLieu } from './worldMap';
+import { commerceDuLieu, lieuDuGroupe, marcheDuLieu, visiblePlaces } from './worldMap';
 import { testValue } from '../engine/skills';
 import { estJete } from '../engine/tests';
 import { rollMerchantOpposition } from '../engine/seaVoyage';
@@ -99,7 +99,7 @@ export interface LandOffer {
 
 /** État MARCHÉ TERRESTRE ouvert (généré une fois à l'arrivée — les d100 de disponibilité ne se re-tirent pas
  *  par rendu, comme l'écran Port). La rumeur commerciale n'est PAS ici : elle vit sur le board persistant
- *  `store.tradeRumours` (MSRC 13 l.180 : elle vise un AUTRE Lieu), consultée dans l'écran Marché. */
+ *  `store.tradeRumours` (MSRC 13 l.180 : elle vise un AUTRE Lieu), relue au carnet (`carnetEnVue`). */
 export interface LandMarketState {
   placeId: IdDeLieu;
   label: string;
@@ -196,21 +196,22 @@ function apresHalle(get: Get, set: Set): void {
 
 const LAND_GOSSIP_KIND = 'marche-rumeur';
 
-/** Génère une RUMEUR CROSS-LIEU (MSRC 13 l.180) : tire un AUTRE Lieu à `market` de la carte, puis une
- *  rumeur (Tableau des rumeurs) désignant les biens qui s'y vendent au double. Ajoutée au board persistant
- *  `store.tradeRumours` (dédupliquée : même Lieu + mêmes biens ne s'empile pas). Le RAW ne donne aucune
- *  échéance ni consommation par vente (« autant qu'ils le souhaitent ») → elle demeure sur le board.
+/** Génère une RUMEUR CROSS-LIEU (MSRC 13 l.180) : tire un AUTRE Lieu à `market` de la carte que la compagnie du groupe
+ *  connaît (`visiblePlaces`), puis une rumeur (Tableau des rumeurs) désignant les biens qui s'y vendent au double. Ajoutée
+ *  au board persistant `store.tradeRumours`, portée par la compagnie du groupe (`TradeRumour.porteur`), dédupliquée par
+ *  porteur : même Lieu + mêmes biens ne s'empile pas. MSRC 13 l.180 ; MyEdO/game#7023.
  *  EXPORTÉ : générateur commercial UNIQUE, réutilisé tel quel par le Ragot d'auberge du hub de ville
  *  (#352, `innFlow.ts`) — zéro prose de rumeur dupliquée. */
 export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu | null, rng: import('../engine/dice').RNG): void {
-  const { worldMap: map, catalogue: cat } = get();
-  const targets = (map?.places ?? []).filter((p) => p.market && p.id !== currentPlaceId);
+  const { worldMap: map, catalogue: cat, compagnieDuGroupe: porteur } = get();
+  const targets = (map ? visiblePlaces(map, conditionCtxDe(get())) : []).filter((p) => p.market && p.id !== currentPlaceId);
   if (targets.length === 0) return; // pas d'autre Lieu de commerce connu → aucune rumeur à raccrocher
   const target = targets[rng.int(0, targets.length - 1)];
   const row = rollTradeRumour(rng, cat);
   const board = get().tradeRumours ?? [];
-  if (board.some((r) => r.placeId === target.id && r.biens.join(',') === row.biens.join(','))) return; // doublon
+  if (board.some((r) => r.porteur === porteur && r.placeId === target.id && r.biens.join(',') === row.biens.join(','))) return; // doublon
   const rumour: TradeRumour = {
+    porteur,
     placeId: target.id,
     biens: row.biens,
     mult: 2, // l.180 : « le double du prix de base »
@@ -460,10 +461,10 @@ interface VenteALaHalle { lotId: IdDeCargaison; sellEnc: number }
 const venteDeLEtape = (step: Pick<CascadeStep, 'meta'>): VenteALaHalle => ({ lotId: String(step.meta?.lotId ?? ''), sellEnc: Number(step.meta?.sellEnc ?? 0) });
 
 /** Les termes de la vente `v` du lot `lot` à la halle `st` : la Mise à prix (MSRC 13 l.148-156), la rumeur du board
- *  qui vise ce Lieu et ce bien (l.180), et le prix à la variation `pct` du Marchandage (l.158). PUR. */
+ *  que la compagnie du groupe, qui vend, a entendue et qui vise ce Lieu et ce bien (l.180), et le prix à la variation `pct` du Marchandage (l.158). PUR. */
 function termesDeVenteALaHalle(s: Jeu, st: LandMarketState, v: VenteALaHalle, lot: CargoLot, cat: Catalogue) {
   const offerPct = sellOfferPct(st.market, cat);
-  const rumourMult = tradeRumourMult(s.tradeRumours ?? [], st.placeId, lot.cargoId);
+  const rumourMult = tradeRumourMult(s.tradeRumours ?? [], s.compagnieDuGroupe, st.placeId, lot.cargoId);
   const { facteur, refus } = prixDeCargaisonLocale(s, st.placeId, lot.cargoId, cat);
   const prixAu: PrixAu = (pct) => fromBrass(Math.max(0, Math.round(v.sellEnc * lot.basePriceGold * (offerPct / 100) * (1 + pct / 100) * rumourMult * facteur * PA_PER_CO)));
   return { offerPct, rumourMult, prixAu, refus };

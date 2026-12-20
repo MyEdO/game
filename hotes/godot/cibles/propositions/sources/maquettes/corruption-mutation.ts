@@ -3,24 +3,22 @@
  * Corruption au prix d'un Point de Résilience, ou mute (LDB 19 l.70, l.76 ; LDB 17 l.67)
  * (`../../combat-suite.md`, section `corruption-mutation`).
  */
-import { COMBATTANTS, RESERVES, TOUR_DE_BERTA } from './dome.ts';
+import { choixSansDe, COMBATTANTS, RESERVES, TOUR_DE_BERTA, valeurDuChoix, valider } from './dome.ts';
+import { entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran } from './maquette.ts';
 
 export default {
   etats: [{
-    nom: 'corruption-mutation', gabarit: 'fenetre-du-bas', cour: { etat: 'corruption-mutation' }, combattants: COMBATTANTS,
+    nom: 'corruption-mutation', gabarit: 'fenetreDeCombat', cour: { etat: 'corruption-mutation' }, combattants: COMBATTANTS,
     combat: TOUR_DE_BERTA(['Berta : +2 Points de Corruption (total 7).', 'Berta : la Corruption déborde son seuil.', 'Berta échoue à contenir sa Corruption.']),
-    fenetre: {
-      titre: 'La mutation menace', heros: { role: 'heros', qui: 'berta', mise: { corruption: { points: 7, seuil: 6 } } },
-      centre: {
-        role: 'choix', groupes: [{
-          cartes: [
-            { nom: 'Je te renie !', detail: ['−1 Résilience · aucune mutation', 'Les Points de Corruption restent'], choisie: true },
-            { nom: 'Muter', detail: ['−3 Points, le Bonus de Force Mentale', 'La mutation se tire au d100'], funeste: true },
-          ],
-        }],
-      },
-      gestes: [{ libelle: 'Confirmer', principal: true }], reserves: [{ id: 'resilience', nom: 'Résilience', valeur: RESERVES.berta.resilience }],
-    },
+    zones: zonesDeLaFenetre({
+      'fenetre.titre': [ligne('titre', 'La mutation menace')],
+      'fenetre.corps': [entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), ligne('corruption', 'Points de Corruption 7 / 6')], 'alerte')],
+      'fenetre.reglages': [choixSansDe('renier', 'renier', '', [
+        valeurDuChoix('renier', 'renier', 'renier', 'Je te renie !', ['−1 Résilience · aucune mutation', 'Les Points de Corruption restent'], { presse: true }),
+        valeurDuChoix('renier', 'renier', 'muter', 'Muter', ['−3 Points, le Bonus de Force Mentale', 'La mutation se tire au d100'], { funeste: true }),
+      ], entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), { ...puce('reserve/resilience', 'Résilience', String(RESERVES.berta.resilience)), icone: 'ressource/resilience' }]))],
+      'fenetre.gestes': [valider('renier', 'Confirmer')],
+    }),
   }],
 } satisfies Ecran;

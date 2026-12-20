@@ -17,9 +17,9 @@
 .interlude .visiteur .portrait { flex: none; width: 30px; height: 38px; }
 .interlude .visiteur > span { flex: 1; line-height: 1.15; }
 .interlude small { display: block; font-size: 13px; }
-.interlude .habitants > .fond { overflow-y: auto; scrollbar-width: thin; }
+.interlude .habitants > .fond { overflow-y: auto; }
 .interlude .rangs { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
-.interlude .habitant { display: block; width: 100%; padding: 2px; background: transparent; color: inherit; font: inherit; cursor: pointer; border: 1px solid transparent; text-align: left; }
+.interlude .habitant { display: block; width: 100%; padding: 2px; background: transparent; color: inherit; font: inherit; border: 1px solid transparent; text-align: left; }
 .interlude .habitant:is(:hover, [aria-pressed=true]) { border-color: var(--filet-or-vif); background: #e6b96818; }
 .interlude .habitant .rang .portrait { flex: none; width: 30px; height: 38px; }
 .interlude .habitant .r { margin-left: auto; padding-left: 8px; }
@@ -27,7 +27,8 @@
 .interlude .activite i { display: block; font-size: 12.5px; line-height: 16px; color: var(--creme-2); margin-top: 1px; white-space: pre-line; }
 .interlude .en-cours { display: flex; gap: 6px; align-items: center; min-width: 0; font-size: 12px; line-height: 14px; }
 .interlude .en-cours i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.interlude .carte .etiquette { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+/* l'étiquette d'une carte finit par une ellipse quand la carte est étroite : en bloc, son texte peut l'écrire */
+.interlude .carte .etiquette { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 17px; font-size: 10px; }
 .interlude .avis { display: flex; align-items: flex-start; gap: 10px; font-style: italic; margin-bottom: 5px; }
 .interlude .avis > :first-child { flex: none; }
 .interlude .services .titre { font-size: 24px; }
@@ -39,7 +40,7 @@
   max-width: 100%; height: auto; min-height: 19px; flex-wrap: wrap; row-gap: 1px; white-space: normal; overflow-wrap: anywhere;
 }
 .interlude .services [data-id^="etablissement/"] { margin-top: 7px; }
-.interlude .services summary { cursor: pointer; color: var(--or); padding: 10px; border: 1px solid var(--filet-or-vif); }
+.interlude .services summary { color: var(--or); padding: 10px; border: 1px solid var(--filet-or-vif); }
 .interlude .services summary span { color: var(--ivoire); font-size: 18px; }
 .interlude .services [data-id="pratiquer"] { margin-top: auto; }
 .interlude .services .plaque { height: auto; min-width: 0; max-width: 100%; }
@@ -54,16 +55,13 @@
   .interlude .retour { position: static; margin: 0 16px; }
   .interlude [data-zone="fenetre.gestes"] { order: 1; }
   .interlude .de-titre .n { font-size: clamp(18px, 6vw, 26px); }
-  .interlude .coins-de-l-ecran { position: static; height: auto !important; margin: 0 16px 12px; }
 }
 .interlude .ville .fond:has(.enseignes-colonie) { overflow:auto; background:var(--chene-nuit); }
 .interlude .ville .vue-cotiere { flex:none; }
 .enseignes-colonie { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:12px 4px; }
 .interlude .enseignes-colonie .enseigne { position:static; transform:none; }
 .interlude .enseignes-colonie .enseigne::after { display:none; }
-@media (max-width:899px) {
-  .interlude .ville:has(.enseignes-colonie) { height:auto !important; }
-}
+.interlude .ville:has(.enseignes-colonie) { height:auto !important; max-height:calc(100% - 200px); }
 
 /* Sur le terrain les pions portent une ombre, le halo de sélection reste au plateau. */
 :is(.route-voyage,.halte-de-nuit,.commerce,.silhouette) .figurine .halo { fill:var(--ombre); transform:scale(.7,.32); }

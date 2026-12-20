@@ -16,19 +16,24 @@ import {
   formatMoney,
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
+  memoByRef,
+  paquetDuJeu,
   partieEnCours,
   pretiresOfferts,
   refusDeLancer,
+  type BuiltinCampaign,
   type Catalogue,
   type Jeu as Partie,
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs';
 import { avecCout, bouton, choix, jauge, ligne, puce, type Bouton, type Choix, type Entite, type Ligne, type Portrait, type Puce } from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
+import { valider } from './partie';
 
 /**
  * @contrat Vue
@@ -38,7 +43,7 @@ import type { RosterMontre } from './roster';
 export interface ZonesDeLaPartie {
   /**
    * la compagnie du groupe en entité (`compagnieDuGroupe`) : son nom, ce que l'écran fait (« Composer le groupe »),
-   * ses places tenues sur la taille du groupe (`party`, `tailleDuGroupe`) en jauge, et sa bourse
+   * ses places tenues sur la taille du groupe (`party`, `tailleDuGroupe`) en jauge dite « 3 sur 4 », et sa bourse
    * (`bourseDeLaCompagnie`, ce que portent ses membres) en puce.
    */
   'groupe.titre': Entite[];
@@ -59,7 +64,8 @@ export interface ZonesDeLaPartie {
   /**
    * chaque pré-tiré de la donnée en entité (`pretiresOfferts`, surface du noyau) : son nom, son espèce et sa carrière,
    * et « Recruter », dont le `jeu` est l'intention du noyau qui le recrute, refusé avec sa raison (groupe plein, héros
-   * déjà au groupe).
+   * déjà au groupe) ; en `page`, son héros `heros/<id>` (`idDuPretire`) : son portrait (`Portrait`, le combattant que
+   * `combattantDeLEcran` résout) et sa carrière seule.
    */
   'groupe.pretires': Entite[];
   /**
@@ -78,9 +84,10 @@ export interface ZonesDeLaPartie {
    */
   'groupe.avis': Ligne[];
   /**
-   * chaque campagne du jeu en entité : son nom, sa description, et « Lancer », dont le `jeu` `{ lancer }` porte l'id
+   * chaque campagne du jeu en entité : son nom, son icône, sa description, et « Lancer », dont le `jeu` `{ lancer }` porte l'id
    * que la méthode `lancer` reçoit, refusé avec la raison du noyau (`refusDeLancer` : chez un invité, groupe vide,
-   * siège invité à pourvoir).
+   * siège invité à pourvoir) ; en `page`, quand son paquet porte une ouverture (`OuvertureBlock`), son affiche
+   * `affiche/<id>` : le titre de l'ouverture en nom, son sur-titre et son chapitre en lignes.
    */
   'groupe.campagnes': Entite[];
   /**
@@ -99,6 +106,22 @@ export interface ZonesDeLaPartie {
  *  boutons. */
 const carte = (id: string, h: { nom: string; espece: string | null; carriere: string | null }, elements: (Portrait | Puce | Bouton)[]): Entite => ({
   type: 'entite', id, ton: 'neutre', nom: h.nom, elements: [ligne('fiche', [h.espece, h.carriere].filter((x) => x !== null).join(t('ecran.separateur'))), ...elements],
+});
+
+/** Le héros du pré-tiré offert `p`, ouvert : son portrait et sa carrière. */
+const herosDuPretire = (p: { id: string; nom: string; carriere: string }): Entite => {
+  const id = idDuPretire(p.id);
+  return { type: 'entite', id: `heros/${id}`, ton: 'neutre', nom: p.nom, elements: [{ type: 'portrait', id: 'portrait', combattant: id }, ligne('carriere', p.carriere)] };
+};
+
+/** L'affiche de la campagne `c` : l'ouverture de son paquet (`paquetDuJeu`), son titre en nom, son sur-titre et son
+ *  chapitre en lignes ; `undefined` sans ouverture. */
+const afficheDeLaCampagne = memoByRef((c: BuiltinCampaign): Entite | undefined => {
+  const o = paquetDuJeu(c).narratif.ouverture;
+  return o && {
+    type: 'entite', id: `affiche/${c.id}`, ton: 'neutre', nom: o.titre,
+    elements: [...(o.surtitre ? [ligne('sur', o.surtitre)] : []), ...(o.chapitre ? [ligne('chapitre', o.chapitre)] : [])],
+  };
 });
 
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,
@@ -127,7 +150,7 @@ export function zonesDeLaPartie(
     'partie.menu': menu,
     'groupe.titre': [{
       type: 'entite', id: 'compagnie', ton: 'neutre', nom: garanti(compagnieParId(etat, etat.compagnieDuGroupe), etat.compagnieDuGroupe, 'compagnie du groupe').label,
-      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe]),
+      elements: [ligne('sous', t('ecran.groupe.composer')), jauge('places', t('ecran.groupe.places'), [etat.party.length, etat.tailleDuGroupe], t('ecran.groupe.places.texte', { courant: etat.party.length, max: etat.tailleDuGroupe })),
         puce('bourse', t('ecran.bourse'), formatMoney(bourseDeLaCompagnie(etat, etat.compagnieDuGroupe)))],
     }],
     'groupe.coeur': [choix('coeur', t('ecran.groupe.coeur'), coeurSchema.options.map((c) => bouton(`coeur/${c}`, c, { coeur: c }, c === coeur, refusDuCoeur)))],
@@ -136,7 +159,7 @@ export function zonesDeLaPartie(
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
       bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, c.refus),
     ])),
-    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)])),
+    'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)]), page: herosDuPretire(p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [
       bouton(`recruter/${h.id}`, t('ecran.groupe.recruter'), { roster: { recruter: h.id } }, false, h.refus),
       bouton(`retirer/${h.id}`, t('picker.hero.delete'), { roster: { retirer: h.id } }),
@@ -144,9 +167,13 @@ export function zonesDeLaPartie(
     ])),
     'groupe.import': roster ? [bouton('importer', t('picker.import.btn'), { roster: { importer: true } })] : [],
     'groupe.avis': roster?.avis == null ? [] : [ligne('roster', roster.avis, 'alerte')],
-    'groupe.campagnes': campagnes.map((c): Entite => ({
-      type: 'entite', id: `campagne/${c.id}`, ton: 'neutre', nom: c.label, elements: [...(c.desc ? [ligne('desc', c.desc)] : []), bouton(`lancer/${c.id}`, t('ecran.groupe.lancer'), { lancer: c.id }, false, refus)],
-    })),
+    'groupe.campagnes': campagnes.map((c): Entite => {
+      const page = afficheDeLaCampagne(c);
+      return {
+        type: 'entite', id: `campagne/${c.id}`, ton: 'neutre', nom: c.label, icone: c.icon, elements: [...(c.desc ? [ligne('desc', c.desc)] : []), bouton(`lancer/${c.id}`, t('ecran.groupe.lancer'), { lancer: c.id }, false, refus)],
+        ...(page ? { page } : {}),
+      };
+    }),
   };
 }
 
@@ -155,4 +182,14 @@ export function zonesDeLaPartie(
 export function boutonDuRoster(z: Pick<ZonesDeLaPartie, 'groupe.roster' | 'groupe.import'>, roster: unknown): Bouton | undefined {
   const joue = { roster };
   return [...z['groupe.import'], ...z['groupe.roster'].flatMap((e) => e.elements.filter((x): x is Bouton => x.type === 'bouton'))].find((b) => memeJsonCanonique(b.jeu, joue));
+}
+
+/** Ce que la valeur `coeur` de la zone `groupe.coeur` de la partie neuve `etat` demande : la graine des brouillons à
+ *  laquelle la rouvrir sous ce cœur, le refus de la valeur, ou `null` quand la partie l'a déjà ; erreur de validation
+ *  sur une valeur que la zone n'offre pas (la partie en cours ne l'offre plus). L'appelant ferme et rouvre. #7000 */
+export function coeurARouvrir(etat: Parameters<typeof zonesDeLaPartie>[0] & Pick<Partie, 'suiteDesBrouillons'>, coeur: unknown): { graine: number } | { refus: string } | null {
+  const b = zonesDeLaPartie(etat, null, [])['groupe.coeur'].flatMap((c) => c.valeurs).find((v) => 'coeur' in v.jeu && v.jeu.coeur === coeur);
+  valider(b, 'coeur : coeur, une valeur de la zone groupe.coeur que l’écran offre');
+  if (b!.refus) return { refus: b!.refus };
+  return b!.presse ? null : { graine: etat.suiteDesBrouillons.graine };
 }

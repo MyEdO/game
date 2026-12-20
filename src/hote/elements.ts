@@ -48,6 +48,11 @@ export interface Ligne {
   prix?: { de: string; vers: string };
   /** Le libellé qui accompagne le prix, notamment la classe du billet. */
   libellePrix?: string;
+  /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
+   *  nombre de tours de l'ordre, que le texte dit ensemble. Le kit les rend, Godot non (`ChampDuKit`). */
+  tour?: ChampDuKit<{ round: number; tour: number | null; tours: number }>;
+  /** ce qu'elle désigne, ouvert (`Bouton.page`). */
+  page?: Entite;
 }
 
 /** Les touches des emplacements rapides, rang par rang : des actions d'entrée de l'hôte. */
@@ -55,6 +60,10 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 
 /** Le nom d'une action d'entrée de l'hôte (son `InputMap`), qui dit la touche qu'il y lie. */
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
+
+/** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, le premier paragraphe de son texte au livre
+ *  (Markdown) et sa source au pied (`apercuDuTerme`, `src/hote/ficheDePnj.ts`). */
+export interface Apercu { nom: string; nature?: string; texte?: string; pied?: string }
 
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur
@@ -65,6 +74,8 @@ export interface Puce {
   icone?: string;
   /** ce qu'elle désigne, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'elle nomme, montrée au survol ; absent : elle n'en nomme aucune. */
+  apercu?: ChampDuKit<Apercu>;
 }
 
 /** Une jauge : sa valeur courante sur son maximum, et ce qu'elle dit. */
@@ -73,6 +84,9 @@ export interface Jauge { type: 'jauge'; id: string; ton: Ton; libelle: string; c
 /** Un champ que le kit rend et que Godot ne rend pas : sa recette n'en exige aucun texte (`Noyau.CHAMPS_DU_KIT`,
  *  `scripts/gen-noyau-godot.mjs`). */
 type ChampDuKit<T> = T;
+/** Une zone que le kit rend et que Godot ne rend pas : elle n'est pas une source du pont (`Noyau.SOURCES`,
+ *  `scripts/gen-noyau-godot.mjs`). */
+export type ZoneDuKit<T> = T;
 
 /**
  * @contrat Vue
@@ -104,6 +118,8 @@ export interface Jet {
   dr: string | null;
   /** la réussite ou l'échec, Succès ou Échec Stupéfiant à son palier, ou ce que la table ou le dé lit. */
   verdict: string | null;
+  /** le Test tombé est critique (`DeDuTest.critique`) ; absent sinon. Le kit le rend, Godot non (`ChampDuKit`). */
+  critique?: ChampDuKit<true>;
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
@@ -113,10 +129,27 @@ export interface Jet {
   reserves?: ChampDuKit<Puce[]>;
   /** ce qu'il a tiré, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue que son Test nomme (une Compétence, une Caractéristique), montrée au survol (`Puce.apercu`). */
+  apercu?: ChampDuKit<Apercu>;
 }
 
-/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). */
-export interface Entite { type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite }
+/** Une entité de jeu et ce qui la décrit ; `page` : ce qu'elle désigne, ouvert (`Bouton.page`). Le kit rend ses autres
+ *  champs, Godot non (`ChampDuKit`). */
+export interface Entite {
+  type: 'entite'; id: string; ton: Ton; nom: string; elements: Element[]; page?: Entite;
+  /** les armes qu'il tient, une puce par main ; absent : il n'en tient aucune. */
+  arme?: ChampDuKit<Puce[]>;
+  /** les réserves qu'il peut dépenser sur un Test (`Jet.reserves`). */
+  reserves?: ChampDuKit<Puce[]>;
+  /** ses États, une puce chacun ; absent : ils se lisent à ses éléments. */
+  etats?: ChampDuKit<Puce[]>;
+  /** le rechargement de l'arme que son tour recharge, son cumul sur son seuil ; absent : rien à recharger. */
+  charge?: ChampDuKit<Jauge>;
+  /** les contenances nommées d'une chose : ce qu'elle compte, avec son nom ; absent : elle n'en a pas. */
+  compteurs?: ChampDuKit<Puce[]>;
+  /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
+  icone?: ChampDuKit<string>;
+}
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -193,6 +226,14 @@ export interface Bouton {
   /** ce qu'il désigne, ouvert : son nom nu, ses parts et ses faits en éléments placés par leur id ; le libellé dit le
    *  même en mots, composé dans le même appel. Absent : rien à ouvrir. */
   page?: Entite;
+  /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
+  apercu?: ChampDuKit<Apercu>;
+  /** la place de la barre de l'actif où se dessine l'offre qu'il joue : l'un de ses trois onglets, ses outils, une
+   *  pastille posée sur le champ, un État de l'actif, la fin du tour. Le kit le rend, Godot non (`ChampDuKit`). */
+  place?: ChampDuKit<'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin'>;
+  /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
+   *  (`place` `etat`). Le kit le rend, Godot non (`ChampDuKit`). */
+  sur?: ChampDuKit<string>;
 }
 
 /**
@@ -218,6 +259,10 @@ export interface Choix {
   icone?: string;
   /** ce qu'il règle, ouvert (`Bouton.page`). */
   page?: Entite;
+  /** l'entrée du catalogue qu'il règle, montrée au survol (`Puce.apercu`) ; absent : il n'en règle aucune. */
+  apercu?: ChampDuKit<Apercu>;
+  /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
+  place?: ChampDuKit<NonNullable<Bouton['place']>>;
 }
 
 /** Une valeur d'une saisie à choix : ce qu'elle dit, ce qu'elle vaut, si elle est la valeur courante, pourquoi elle
@@ -237,7 +282,11 @@ export type Saisie =
 
 /** Un formulaire : ses saisies dans l'ordre des arguments du verbe, puis son bouton ; `refus` : pourquoi il ne se joue
  *  pas. Un formulaire `principal` se distingue dans sa section sans prendre le `focus` clavier de la fenêtre. */
-export interface Formulaire { type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[] }
+export interface Formulaire {
+  type: 'formulaire'; id: string; libelle: string; verbe: string; focus: boolean; principal?: boolean; refus: string | null; champs: Saisie[];
+  /** ce qu'il vise, ouvert (`Bouton.page`). */
+  page?: Entite;
+}
 
 /**
  * @contrat Vue
@@ -418,8 +467,9 @@ export const puce = (id: string, libelle: string, valeur: string | null, detail:
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
   (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : formatMoney(cout.prix) }));
 
-/** Une jauge de `courant` sur `max`. */
-export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number]): Jauge => ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte: t('ecran.jauge', { courant, max }) });
+/** Une jauge de `courant` sur `max`, dite `texte` (« courant / max » à défaut). */
+export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number], texte = t('ecran.jauge', { courant, max })): Jauge =>
+  ({ type: 'jauge', id, ton: 'neutre', libelle, courant, max, texte });
 
 /** Les arguments du geste `g`, l'argument `nom` valant `valeur` : chaque argument posé par la fenêtre, puis la valeur
  *  courante de chaque argument requis ; un argument optionnel sans valeur clôt la liste. */

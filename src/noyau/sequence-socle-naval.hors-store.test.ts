@@ -137,8 +137,8 @@ beforeEach(() => { avecLesTables({ sequences: { ...tablesDuJeu().sequences, [NAV
     const dr = mancheClose.participants[0]?.result?.sl ?? 0;
     // ACCUMULATEUR PAR CAMP du socle (aucun compteur local) + FORMULE DE SCORE en donnée.
     const { cumuls } = sequenceCumulsDeLaManche(seq, {
-      navire: { success: dr >= 0, sl: Math.abs(dr) + 1 },
-      poursuivant: { success: true, sl: 1 },
+      navire: { success: dr >= 0, sl: Math.abs(dr) + 1, isDouble: false },
+      poursuivant: { success: true, sl: 1, isDouble: false },
     });
     const avance = sequenceScoreOf(seq.parametres.score?.navire, [cumuls.navire, cumuls.poursuivant]);
     const chargeUtile: SeaCrisisPayload = { ...seq.chargeUtile, metres: seq.chargeUtile.metres + avance };
@@ -191,12 +191,12 @@ describe('Structure d’orchestrateur — instanciable par une crise NAVALE (2 m
       chargeUtile: { crise: 'poursuite-navale', vessel: { hullWounds: 0 }, metres: 0, manches: [] },
     };
     const { cumuls, atteints } = sequenceCumulsDeLaManche(seq, {
-      navire: { success: true, sl: 3 },
-      poursuivant: { success: false, sl: -2 },
+      navire: { success: true, sl: 3, isDouble: false },
+      poursuivant: { success: false, sl: -2, isDouble: false },
     });
     expect(cumuls).toEqual({ navire: 5, poursuivant: 3 });
     expect(atteints, 'aucun camp n’a atteint la cible de 6').toEqual([]);
-    const { atteints: atteint } = sequenceCumulsDeLaManche({ ...seq, cumuls: { navire: 5 } }, { navire: { success: true, sl: 1 } });
+    const { atteints: atteint } = sequenceCumulsDeLaManche({ ...seq, cumuls: { navire: 5 } }, { navire: { success: true, sl: 1, isDouble: false } });
     expect(atteint).toEqual(['navire']);
   });
 

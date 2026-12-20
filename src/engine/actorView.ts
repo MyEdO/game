@@ -11,7 +11,7 @@
  */
 import { elanDe } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
 import { type Combatant, CHAR_KEYS } from './types';
 import { effectiveChar } from './characteristics';
@@ -25,6 +25,19 @@ import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { estNavire } from './coque';
+import { possesses, skillBaseValue } from './skills';
+import { sourcesDArmureA } from './armourBypass';
+import { effectiveWeaponDamage } from './weaponDamage';
+import { armeAPoudre } from './oups';
+
+/** Pose le champ `cle` de la vue en PARESSEUX : `calcul` ne tourne qu'au premier accès, puis se mémoïse.
+ *  La vue se rebâtit à CHAQUE évaluation de Condition, et ces champs ne sont lus que par une famille.
+ *  `enumerable` : la vue reste copiable à plat (`{...vue}`) sans perdre le champ. */
+function paresseux<K extends keyof ActorView>(vue: ActorView, cle: K, calcul: () => ActorView[K]): void {
+  let memo: { v: ActorView[K] } | undefined;
+  Object.defineProperty(vue, cle, { get: () => (memo ??= { v: calcul() }).v, enumerable: true, configurable: true });
+}
+
 
 /** Vue d'un combattant pour les Conditions d'acteur (`compare`/`relation`/`has`/`capability`) : PB +
  *  Taille/Avantage + camp + appartenances (Groupes/Talents/Traits) + valeur d'États par nom + niveau des
@@ -45,23 +58,18 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     navire: estNavire(c, cat),
     horsDeSonTerrain: c.offTerrain === true,
   };
-  // `visiblePassive` est PARESSEUX : `aPassifVisible` rebalaie tout le collecteur `passiveMods`
-  // (séquelles, maladies, faim/soif, ivresse…), et une seule famille de `Condition` le lit. La vue se
-  // rebâtit à CHAQUE évaluation de Condition — l'accesseur ne balaie qu'au premier accès, et mémoïse
-  // pour les suivants. `enumerable` : la vue reste copiable à plat (`{...vue}`) sans perdre le champ.
-  let visible: boolean | undefined;
-  Object.defineProperty(vue, 'visiblePassive', {
-    get: () => (visible ??= aPassifVisible(c, cat)),
-    enumerable: true,
-    configurable: true,
-  });
-  // Paresseux pour la même raison : une seule famille de `Condition` le lit. CRB 115 l.136
-  let immunise: boolean | undefined;
-  Object.defineProperty(vue, 'immunitePsychologique', {
-    get: () => (immunise ??= isPsychImmune(c, undefined, cat)),
-    enumerable: true,
-    configurable: true,
-  });
+  // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
+  paresseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
+  paresseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
+  // La meilleure spécialisation POSSÉDÉE de chaque Compétence, 0 sans aucune. LDB 09 l.17, l.25, l.30
+  paresseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
+    const instances = c.skills.filter((s) => s.id === id);
+    const designees = instances.length > 0 ? instances.map((s) => ({ id, spec: s.spec })) : [{ id }];
+    return Math.max(0, ...designees.filter((r) => possesses(c, r, cat)).map((r) => skillBaseValue(c, { skill: r }, cat)));
+  }));
+  paresseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
+  paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
+  paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   return vue;
 }
 

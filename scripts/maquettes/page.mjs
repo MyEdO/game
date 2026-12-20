@@ -1,8 +1,8 @@
 // LA PAGE DE JUGEMENT DES MAQUETTES (#4585) : `kit-et-dispositions.html` et ses données, tirées d'une passe
-// (`sources/passe.mjs`) et des comptes rendus `../*.md`, sous `<sortie>` (`dist/maquettes-page` par défaut, vidé avant) :
+// (`passe.mjs`) et des comptes rendus `../*.md`, sous `<sortie>` (`dist/maquettes-page` par défaut, vidé avant) :
 //   - `donnees.json` : les familles (un compte rendu chacune, et `dispositions.md`, transverse), les écrans et leurs
 //     états (le journal de chaque écran de la passe), les « À valider » rattachés aux états de leur section, les
-//     gabarits des états (`sources/maquettes/<écran>.ts`), la table `CADRES` du kit (`hotes/kit/ecran.ts`), les planches du kit ;
+//     gabarits des états (l'écran `<écran>.ts` de `ecransDesMaquettes`), la table `CADRES` du kit (`hotes/kit/ecran.ts`), les planches du kit ;
 //   - `img/<écran>-<état>.jpg` (1600 de large), `min/` (320) et `kit/<planche>.jpg` (1600), réduits par le navigateur
 //     épinglé (`scripts/recette/navigateur.mjs`), depuis les captures de la passe (`png/`, `png/kit/`) :
 //   node scripts/maquettes/page.mjs [<passe>] [--sortie <dossier>]      `<passe>` : `dist/maquettes-passe` par défaut
@@ -11,6 +11,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ecransDesMaquettes } from '../guards/lib/ecransDesMaquettes.mjs'
 import { lancerLeNavigateurEpingle } from '../recette/navigateur.mjs'
 
 const P = fileURLToPath(new URL('../../hotes/godot/cibles/propositions/', import.meta.url))
@@ -96,10 +97,11 @@ let prof = 0, fin = debut
 for (; fin < src.length; fin++) { if (src[fin] === '{') prof++; if (src[fin] === '}' && --prof === 0) break }
 const cadres = Function(`return ${src.slice(debut, fin + 1)}`)()
 
-// les gabarits de chaque écran, dans l'ordre de ses états (`gabarit` de chaque état de `maquettes/<écran>.ts`)
+// les gabarits de chaque écran, dans l'ordre de ses états (`gabarit` de chaque état de son module, `ecransDesMaquettes`)
 const gabarits = {}
+const modules = ecransDesMaquettes()
 for (const e of Object.keys(ecrans)) {
-  const { default: m } = await import(pathToFileURL(join(P, 'sources', 'maquettes', `${e}.ts`)).href)
+  const { default: m } = await import(pathToFileURL(modules.get(e)).href)
   const parNom = Object.fromEntries(m.etats.map((x) => [x.nom, x.gabarit]))
   const manque = ecrans[e].filter((s) => !parNom[s])
   if (manque.length || m.etats.length !== ecrans[e].length) throw new Error(`${e} : journal et maquette divergent (${manque.join(', ')})`)

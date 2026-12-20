@@ -12,7 +12,7 @@ import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { codexLookupById } from './registry';
 
 const jouer = (s: SessionDuCompendium, ...gestes: GesteDuCompendium[]): SessionDuCompendium => gestes.reduce(compendium, s);
-const ouvert = (id?: string, cat: Catalogue = bibliothequeAvecLesFactions()): SessionDuCompendium => ouvrirLeCompendium(null, [], id ? { categorie: 'factions', id } : undefined, cat);
+const ouvert = (id?: string, cat: Catalogue = bibliothequeAvecLesFactions()): SessionDuCompendium => ouvrirLeCompendium(null, [], id ? { categorie: 'factions', id } : undefined, cat, null);
 
 describe('#5473 — les factions au Compendium', () => {
   it('créer une faction : identifiée, libellée, sourcée, elle s’enregistre', () => {

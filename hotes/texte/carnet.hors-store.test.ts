@@ -1,0 +1,64 @@
+/**
+ * Le carnet à l'hôte texte (`lire {"quoi":"carnet"}`, `rendreLeCarnet`, MyEdO/game#7231) : un objectif de la partie,
+ * son échéance au jour, son montant et son état, et l'Ambition d'un héros du groupe, ses étapes franchies ou à faire,
+ * nommés par le noyau (`carnetEnVue`). Aucun scénario de test ne porte d'Ambition : l'état se pose au banc du noyau, le
+ * narratif DÉCLARÉ, objectif et Ambition posés par leurs Effets ; la lecture passe par l'hôte sur un scénario sans objectif.
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { engage } from '../../src/noyau/creation/engagement.testkit';
+import { resetSceneRegistry } from '../../src/noyau/monde/registreDesScenes';
+import { emptyScene } from '../../src/noyau/monde/scene';
+import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
+import { applyEffects, designeLePorteur, relireLesConditionsDEtat } from '../../src/noyau/combatEffects';
+import { dayIndex } from '../../src/engine/clock';
+import { formatMoney, fromBrass } from '../../src/engine/money';
+import { rendreLeCarnet } from './vue';
+import { fermerLaTable, table } from './hote.testkit';
+import type { Ambition } from '../../src/data/schemas/defs-scenes/narratif';
+
+afterEach(fermerLaTable);
+
+const JOURS = 3;
+const MONTANT = 30;
+/** L'Ambition `vengeance` : l'étape `premier` tenue d'emblée (une bourse d'au moins 0 sou de cuivre), `second` au drapeau. */
+const VENGEANCE: Ambition = {
+  id: 'vengeance', desc: 'Venger les siens.',
+  etapes: [
+    { id: 'premier', desc: 'Réunir la prime.', quand: { kind: 'money', atLeast: { brass: 0 } } },
+    { id: 'second', desc: 'Abattre le dernier.', quand: { kind: 'flag', expr: 'second' } },
+  ],
+};
+
+describe('le carnet à l’hôte texte', () => {
+  it('rend l’objectif de la partie et l’Ambition d’un héros du groupe, ses étapes franchies ou à faire', () => {
+    resetSceneRegistry();
+    const banc = ouvrirLeBanc();
+    const g = banc.getState;
+    const scene = emptyScene('scene-carnet', 6, 6);
+    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+    g().chargerLeProjet({ scenes: [scene], entryId: 'scene-carnet', narratif: { ...emptyNarratif(), ambitions: [VENGEANCE] }, projet: null });
+    g().recruterLeHeros(engage('a1'));
+    const jour = dayIndex(g().gameTime) + JOURS;
+    applyEffects(g, banc.setState, [
+      { type: 'setObjective', id: 'livraison', titre: 'Livrer', desc: 'Livrer', afterDays: JOURS, montantAuSolde: { brass: MONTANT } },
+      { type: 'poserAmbition', ambitionId: 'vengeance', heroId: 'a1' },
+    ]);
+    relireLesConditionsDEtat(g, banc.setState);
+    const lignes = rendreLeCarnet(g());
+    expect(lignes).toContain(`objectif Livrer (livraison) · échéance jour ${jour} · ${formatMoney(fromBrass(MONTANT))} · en-cours`);
+    expect(lignes).toContain(`ambition Venger les siens. (vengeance) · ${designeLePorteur(g(), { heros: 'a1' }).nom}`);
+    expect(lignes.filter((l) => l.startsWith('  étape '))).toEqual([
+      '  étape Réunir la prime. (premier) · franchie',
+      '  étape Abattre le dernier. (second) · à faire',
+    ]);
+  });
+
+  it('`lire {"quoi":"carnet"}` lit le carnet de la partie', () => {
+    const t = table();
+    expect(t.nouvelle('echeance').erreur).toBeNull();
+    const r = t.lire('carnet');
+    expect(r.erreur).toBeNull();
+    expect(r.lignes).toEqual(['carnet vide']);
+  });
+});

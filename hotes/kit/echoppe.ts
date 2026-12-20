@@ -16,7 +16,7 @@ function article(b: Bouton, d: DessinsDeLHote, sens: 'achat' | 'vente' | 'retrai
   const libelle = esc([action + ' · ' + b.libelle, b.refus ?? b.detail].filter(Boolean).join(' · '));
   return ligneDeListe({
     marque: puce(b.presse ? d.icone('interface/fait') : undefined),
-    nom: esc(b.libelle), choisie: b.presse, refusee: !!b.refus,
+    nom: esc(b.libelle), choisie: b.presse, refus: b.refus,
     precision: esc(b.refus ?? b.detail ?? ''),
     fin: rond(d.icone(retirer ? 'interface/retirer' : 'interface/ajouter'), libelle,
       gesteDuBouton(b) + ' aria-pressed="' + b.presse + '"', 'petit', { ferme: b.refus !== null }),
@@ -57,8 +57,8 @@ export function pagesDeLEchoppe(z: Zones, d: DessinsDeLHote, selection: string) 
   const centre = service ? dessinerLesElements([service], d)
     : sujet ? titre({ texte: esc(sujet.nom) })
       + (articles(sujet).map((b) => article(b, d, vente ? 'vente' : 'achat')).join('')
-        || glose({ texte: 'Aucun objet à proposer.' }))
-      : glose({ texte: 'Aucun article disponible.' });
+        || glose({ texte: 'Aucun objet à proposer.', variante: 'vide' }))
+      : glose({ texte: 'Aucun article disponible.', variante: 'vide' });
 
   const conclure = (b: typeof payer) => b?.type === 'bouton'
     ? bouton(b, d) + (b.refus ? glose({ texte: esc(b.refus), variante: 'avertissement' }) : '') : '';

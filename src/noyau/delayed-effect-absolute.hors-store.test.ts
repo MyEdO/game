@@ -94,14 +94,14 @@ describe('setObjective — échéance posée sur Objective.deadline (#668)', () 
 
   it('afterDays:2, atHour:0 : pose deadline = (dayIndex(now)+2)*1440', () => {
     const now = banc.getState().gameTime;
-    const eff: Effect = { type: 'setObjective', id: 'obj', desc: 'Retrouver le Grimm', afterDays: 2, atHour: 0 };
+    const eff: Effect = { type: 'setObjective', id: 'obj', titre: 'Retrouver le Grimm', desc: 'Retrouver le Grimm', afterDays: 2, atHour: 0 };
     applyEffects(banc.getState, banc.setState, [eff]);
     const obj = banc.getState().objectives.find((o) => o.id === 'obj');
     expect(obj?.deadline).toBe((dayIndex(now) + 2) * MINUTES_PER_DAY);
   });
 
   it('sans ScheduleSpec : deadline reste undefined (compat #668)', () => {
-    const eff: Effect = { type: 'setObjective', id: 'obj2', desc: 'Sans échéance' };
+    const eff: Effect = { type: 'setObjective', id: 'obj2', titre: 'Sans échéance', desc: 'Sans échéance' };
     applyEffects(banc.getState, banc.setState, [eff]);
     const obj = banc.getState().objectives.find((o) => o.id === 'obj2');
     expect(obj?.deadline).toBeUndefined();
@@ -151,7 +151,7 @@ describe('effets de temps sous le catalogue de la partie', () => {
     applyEffects(get, banc.setState, [
       { type: 'setTime', phase: 'aube' },
       { type: 'delayedEffect', atDate, flow: flowFromEffects([{ type: 'setFlag', flag: 'rituel' }]) },
-      { type: 'setObjective', id: 'rituel', desc: 'Accomplir le rituel', atDate },
+      { type: 'setObjective', id: 'rituel', titre: 'Accomplir le rituel', desc: 'Accomplir le rituel', atDate },
     ]);
 
     const etat = banc.getState();

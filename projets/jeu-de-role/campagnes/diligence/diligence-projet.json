@@ -4255,6 +4255,7 @@
     }
    }
   ],
+  "ambitions": [],
   "documents": [
    {
     "id": "edo-document-1-on-recherche",
@@ -16384,6 +16385,7 @@
            "effet": {
             "type": "setObjective",
             "id": "edo-ch1-route",
+            "titre": "Se rendre à Altdorf",
             "desc": "Se rendre à Altdorf.",
             "adapteDe": {
              "book": "ennemi-dans-l-ombre",
@@ -16424,6 +16426,7 @@
         "effet": {
          "type": "setObjective",
          "id": "edo-ch1-place-a-bord",
+         "titre": "Une place pour Altdorf",
          "desc": "Trouver une place à bord d’une diligence pour Altdorf.",
          "adapteDe": {
           "book": "ennemi-dans-l-ombre",
@@ -32088,6 +32091,7 @@
         "effet": {
          "type": "setObjective",
          "id": "edo-ch1-embuscade",
+         "titre": "Les lieux de l’embuscade",
          "desc": "Examiner les lieux de l’embuscade.",
          "adapteDe": {
           "book": "ennemi-dans-l-ombre",
