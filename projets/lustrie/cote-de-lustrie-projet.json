@@ -2782,8 +2782,8 @@
     "id": "colonie-de-lustrie",
     "label": "Le comptoir",
     "pos": {
-     "x": 39.86,
-     "y": 70.55
+     "x": 32.25,
+     "y": 71.07
     },
     "scene": {
      "id": "cote-colonie-de-lustrie"
@@ -3427,8 +3427,8 @@
     "id": "pyramides-des-lianes",
     "label": "Pyramides des Lianes",
     "pos": {
-     "x": 34.13,
-     "y": 72.11
+     "x": 30.22,
+     "y": 63.04
     },
     "scene": {
      "id": "cote-pyramides-des-lianes"
@@ -3448,8 +3448,8 @@
     "id": "bassins-de-jade",
     "label": "Bassins de Jade",
     "pos": {
-     "x": 38.29,
-     "y": 52.86
+     "x": 30.5,
+     "y": 53.84
     },
     "scene": {
      "id": "cote-bassins-de-jade"
@@ -3469,8 +3469,8 @@
     "id": "terres-des-cendres",
     "label": "Terres des Cendres",
     "pos": {
-     "x": 38.29,
-     "y": 44.02
+     "x": 31.66,
+     "y": 44.83
     },
     "scene": {
      "id": "cote-terres-des-cendres"
@@ -3490,8 +3490,8 @@
     "id": "terrasses-vides",
     "label": "Terrasses vides",
     "pos": {
-     "x": 45.58,
-     "y": 54.94
+     "x": 36.61,
+     "y": 55.01
     },
     "scene": {
      "id": "cote-terrasses-vides"
@@ -3512,8 +3512,8 @@
     "id": "arche-des-fougeres",
     "label": "Arche des Fougères",
     "pos": {
-     "x": 45.58,
-     "y": 86.16
+     "x": 21.13,
+     "y": 69.55
     },
     "scene": {
      "id": "cote-arche-des-fougeres"
@@ -3533,8 +3533,8 @@
     "id": "tours-brisees",
     "label": "Tours brisées",
     "pos": {
-     "x": 46.62,
-     "y": 95
+     "x": 41.89,
+     "y": 92.58
     },
     "scene": {
      "id": "cote-tours-brisees"
@@ -3554,8 +3554,8 @@
     "id": "sanctuaire-du-soleil",
     "label": "Sanctuaire du Soleil",
     "pos": {
-     "x": 51.3,
-     "y": 39.86
+     "x": 33.03,
+     "y": 36.02
     },
     "scene": {
      "id": "cote-sanctuaire-du-soleil"
@@ -3575,8 +3575,8 @@
     "id": "piste-inconnue",
     "label": "Piste inconnue",
     "pos": {
-     "x": 40.38,
-     "y": 88.24
+     "x": 34.76,
+     "y": 88.07
     },
     "scene": {
      "id": "cote-piste-inconnue"
@@ -3595,14 +3595,14 @@
   "routes": [
    {
     "id": "piste-colonie-de-lustrie-skeggi",
-    "km": 650,
+    "km": 660,
     "etapes": 4,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3625,11 +3625,11 @@
     ],
     "sea": true,
     "seaHeading": "nord",
-    "km": 530,
+    "km": 490,
     "etapes": 4,
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converties en milles pour la mer (MDG 15 l.57), MyEdO/game#7024."
+      "maison": "Trajet en mer entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converti en milles (MDG 15 l.57) et arrondi à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3647,14 +3647,14 @@
    },
    {
     "id": "piste-colonie-de-lustrie-port-reaver",
-    "km": 180,
+    "km": 200,
     "etapes": 3,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3677,11 +3677,11 @@
     ],
     "sea": true,
     "seaHeading": "nord",
-    "km": 110,
+    "km": 170,
     "etapes": 3,
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converties en milles pour la mer (MDG 15 l.57), MyEdO/game#7024."
+      "maison": "Trajet en mer entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converti en milles (MDG 15 l.57) et arrondi à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3706,7 +3706,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3733,7 +3733,7 @@
     "etapes": 1,
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converties en milles pour la mer (MDG 15 l.57), MyEdO/game#7024."
+      "maison": "Trajet en mer entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converti en milles (MDG 15 l.57) et arrondi à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3756,11 +3756,11 @@
     ],
     "sea": true,
     "seaHeading": "sud",
-    "km": 2330,
+    "km": 2310,
     "etapes": 2,
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converties en milles pour la mer (MDG 15 l.57), MyEdO/game#7024."
+      "maison": "Trajet en mer entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converti en milles (MDG 15 l.57) et arrondi à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3783,11 +3783,11 @@
     ],
     "sea": true,
     "seaHeading": "sud",
-    "km": 7500,
+    "km": 7560,
     "etapes": 4,
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converties en milles pour la mer (MDG 15 l.57), MyEdO/game#7024."
+      "maison": "Trajet en mer entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), converti en milles (MDG 15 l.57) et arrondi à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3837,7 +3837,7 @@
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3880,14 +3880,14 @@
    },
    {
     "id": "piste-bassins-de-jade-skeggi",
-    "km": 610,
+    "km": 620,
     "etapes": 2,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3930,14 +3930,14 @@
    },
    {
     "id": "piste-terres-des-cendres-skeggi",
-    "km": 590,
+    "km": 600,
     "etapes": 3,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -3980,14 +3980,14 @@
    },
    {
     "id": "piste-terrasses-vides-port-reaver",
-    "km": 130,
+    "km": 160,
     "etapes": 2,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -4080,14 +4080,14 @@
    },
    {
     "id": "piste-sanctuaire-du-soleil-port-reaver",
-    "km": 90,
+    "km": 140,
     "etapes": 4,
     "modes": [
      "pied"
     ],
     "provenances": {
      "km": {
-      "maison": "Distances mesurées sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), MyEdO/game#7024."
+      "maison": "Ligne droite entre les deux lieux sur la carte de Lustria p. 6 (184,5 km par unité, Lustria 30 l.45), arrondie à la dizaine supérieure, MyEdO/game#7024."
      },
      "etapes": {
       "maison": "Étapes valeurs d’adaptation (Lustria 83 l.11), MyEdO/game#6502."
@@ -4284,40 +4284,52 @@
           "y": 63.4
          },
          {
-          "x": 39.4,
-          "y": 63.3
+          "x": 39.6,
+          "y": 63.7
          },
          {
-          "x": 37.2,
-          "y": 64.6
+          "x": 37.4,
+          "y": 65.1
          },
          {
-          "x": 36.9,
-          "y": 66.6
+          "x": 36.2,
+          "y": 67.6
          },
          {
-          "x": 38.4,
-          "y": 68.3
+          "x": 34.9,
+          "y": 69.8
          },
          {
-          "x": 40.4,
-          "y": 68.7
+          "x": 33.9,
+          "y": 71.6
+         },
+         {
+          "x": 34.3,
+          "y": 73.6
+         },
+         {
+          "x": 36.4,
+          "y": 75.6
+         },
+         {
+          "x": 39.5,
+          "y": 76.8
          },
          {
           "x": 43.5,
-          "y": 69.4
+          "y": 77.2
          },
          {
-          "x": 46.8,
-          "y": 71
+          "x": 47,
+          "y": 77.6
          },
          {
-          "x": 49.13,
-          "y": 73.2
+          "x": 50,
+          "y": 79.4
          },
          {
-          "x": 51.96,
-          "y": 79.6
+          "x": 52.3,
+          "y": 83.5
          },
          {
           "x": 54.32,
@@ -4407,80 +4419,84 @@
           "y": 58.54
          },
          {
-          "x": 53.66,
-          "y": 59.12
+          "x": 54.4,
+          "y": 59.9
          },
          {
-          "x": 49.8,
-          "y": 59.8
-         },
-         {
-          "x": 46.37,
-          "y": 60.39
-         },
-         {
-          "x": 43.4,
-          "y": 60.6
-         },
-         {
-          "x": 40.5,
+          "x": 51,
           "y": 58.2
          },
          {
+          "x": 47.5,
+          "y": 56.6
+         },
+         {
+          "x": 43,
+          "y": 56
+         },
+         {
+          "x": 39.5,
+          "y": 57.6
+         },
+         {
           "x": 36,
-          "y": 56.8
+          "y": 59.4
          },
          {
-          "x": 31.5,
-          "y": 58
+          "x": 33.7,
+          "y": 61.3
          },
          {
-          "x": 28.8,
-          "y": 61.5
+          "x": 33,
+          "y": 64
          },
          {
-          "x": 28.6,
-          "y": 65.5
+          "x": 33.4,
+          "y": 66.6
          },
          {
-          "x": 31,
-          "y": 68.4
+          "x": 34.8,
+          "y": 68.6
          },
          {
-          "x": 34.4,
-          "y": 69.6
+          "x": 34.88,
+          "y": 65.69
          },
          {
-          "x": 36.9,
-          "y": 70.6
+          "x": 32.14,
+          "y": 71.02
          },
          {
-          "x": 38.17,
-          "y": 71.09
+          "x": 32.88,
+          "y": 75.33
          },
          {
-          "x": 40.16,
-          "y": 71.49
+          "x": 35.71,
+          "y": 78.2
          },
          {
-          "x": 43.1,
-          "y": 72.14
+          "x": 39.22,
+          "y": 79.58
          },
          {
-          "x": 46.06,
-          "y": 73.57
+          "x": 43.38,
+          "y": 80.01
          },
          {
-          "x": 47.9,
-          "y": 75.25
+          "x": 46.61,
+          "y": 80.34
          },
          {
-          "x": 50.36,
-          "y": 80.88
+          "x": 48.97,
+          "y": 81.71
          },
          {
-          "x": 52.56,
-          "y": 90.49
+          "x": 50.8,
+          "y": 85.06
+         },
+         {
+          "x": 52.58,
+          "y": 90.64
          },
          {
           "x": 52.98,
@@ -4603,60 +4619,72 @@
         "motif": "eau/marais",
         "contour": [
          {
-          "x": 42.51,
+          "x": 53.79,
+          "y": 61.14
+         },
+         {
+          "x": 49.94,
+          "y": 61.82
+         },
+         {
+          "x": 46.46,
+          "y": 62.42
+         },
+         {
+          "x": 42.48,
           "y": 62.62
          },
          {
-          "x": 39.32,
-          "y": 62.53
+          "x": 39.49,
+          "y": 62.94
          },
          {
-          "x": 36.82,
-          "y": 64.09
+          "x": 37.09,
+          "y": 64.48
          },
          {
-          "x": 36.43,
-          "y": 66.87
+          "x": 35.8,
+          "y": 67.13
          },
          {
-          "x": 38.11,
-          "y": 68.93
+          "x": 34.8,
+          "y": 68.6
          },
          {
-          "x": 36.9,
-          "y": 70.6
+          "x": 33.4,
+          "y": 66.6
          },
          {
-          "x": 34.4,
-          "y": 69.6
+          "x": 33,
+          "y": 64
          },
          {
-          "x": 31,
-          "y": 68.4
-         },
-         {
-          "x": 28.6,
-          "y": 65.5
-         },
-         {
-          "x": 28.8,
-          "y": 61.5
-         },
-         {
-          "x": 31.5,
-          "y": 58
+          "x": 33.7,
+          "y": 61.3
          },
          {
           "x": 36,
-          "y": 56.8
+          "y": 59.4
          },
          {
-          "x": 40.5,
+          "x": 39.5,
+          "y": 57.6
+         },
+         {
+          "x": 43,
+          "y": 56
+         },
+         {
+          "x": 47.5,
+          "y": 56.6
+         },
+         {
+          "x": 51,
           "y": 58.2
          },
          {
-          "x": 43.4,
-          "y": 60.6
+          "x": 54.4,
+          "y": 59.9
          }
         ],
         "graine": 70245,
