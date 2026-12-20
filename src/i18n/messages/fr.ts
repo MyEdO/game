@@ -1606,6 +1606,7 @@ export const fr = {
   'ecran.escale.coque': 'Coque',
   'ecran.escale.salissures': 'Salissures',
   'ecran.escale.places': 'Recrues embarquables',
+  'ecran.escale.sansSurcharge': 'Recrues sans surcharge',
   'ecran.escale.solde': 'Solde par semaine',
   'ecran.escale.inscrits': 'À bord',
   'ecran.escale.rations': 'Rations-jour',

@@ -41,7 +41,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PatchDeFlux } from './flowTypes';
 import { estBateauFluvial } from './worldMap';
-import { overloadMaxEnc } from '../engine/seaVoyage';
+import { overloadMaxEnc, overloadNominalMaxEnc } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -145,11 +145,11 @@ export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueD
   return Math.max(0, overloadMaxEnc(capaciteDeLaCoque(s.vessel.vehicleId, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
-/** Contenance libre NOMINALE du navire de campagne (Contenance − sa charge, `chargeDuNavireDeCampagne`, min 0) — headroom
- *  SANS surcharge. PUR. */
+/** Enc embarquable SANS surcharge (`overloadNominalMaxEnc`) sous la charge du navire de campagne
+ *  (`chargeDuNavireDeCampagne`), min 0. MDG 12 l.70-75. PUR. */
 export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   if (!s.vessel) return 0;
-  return Math.max(0, capaciteDeLaCoque(s.vessel.vehicleId, cat) - chargeDuNavireDeCampagne(s, cat));
+  return Math.max(0, overloadNominalMaxEnc(capaciteDeLaCoque(s.vessel.vehicleId, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
 /** L'Enc des places d'Équipage libres du navire de campagne `vessel`, à la Taille Moyenne. MDG 12 l.21-35 */
@@ -165,11 +165,12 @@ export function postesRecrutables(s: CarrierStateSlice, cat: Catalogue): number 
   return Math.floor((placesDEquipageLibres(s, vessel, cat) + encEmbarquable(s, cat)) / sizeShipboardEnc(cat).moyenne);
 }
 
-/** Une recrue de Taille Moyenne de plus surcharge le navire de campagne : ses places d'Équipage libres et sa Contenance
- *  libre nominale (`encLibreNominale`) ne la portent pas. MDG 12 l.21-35, l.70-75 */
-export function recrueEnSurcharge(s: CarrierStateSlice, cat: Catalogue): boolean {
+/** Les recrues de Taille Moyenne que le navire de campagne prend SANS surcharge : ses places d'Équipage libres et son Enc
+ *  embarquable sans surcharge (`encLibreNominale`). MDG 12 l.21-35, l.70-75 */
+export function recruesSansSurcharge(s: CarrierStateSlice, cat: Catalogue): number {
   const { vessel } = s;
-  return !!vessel && placesDEquipageLibres(s, vessel, cat) + encLibreNominale(s, cat) < sizeShipboardEnc(cat).moyenne;
+  if (!vessel) return 0;
+  return Math.floor((placesDEquipageLibres(s, vessel, cat) + encLibreNominale(s, cat)) / sizeShipboardEnc(cat).moyenne);
 }
 
 /** Une coque à flot au lieu : le navire de campagne à quai, ou un navire possédé laissé au lieu. */

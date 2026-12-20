@@ -27,6 +27,8 @@ export function escale(etat: Jeu): Entite[] {
       puce('coque', t('ecran.escale.coque'), `${c.coque} / ${c.max}`),
       puce('salissures', t('ecran.escale.salissures'), String(c.salissures)),
       puce('places', t('ecran.escale.places'), String(e.places)),
+      puce('sansSurcharge', t('ecran.escale.sansSurcharge'), String(e.sansSurcharge)),
+      ...(e.sansSurcharge ? [] : [ligne('surcharge', t('ecran.escale.surcharge'), 'alerte')]),
       puce('solde', t('ecran.escale.solde'), formatMoney(e.solde)),
       ...(a.rations === null ? [] : [puce('vivres', t('ecran.escale.rations'), String(a.rations))]),
       ...(a.eau ? [puce('eau', t('ecran.escale.reserve'), String(a.eau.reserve))] : []),
@@ -46,7 +48,6 @@ export function escale(etat: Jeu): Entite[] {
     ...e.roles.map((r) => groupe('escale/role/' + r.id, r.nom, [
       puce('solde', t('ecran.escale.solde'), formatMoney(r.prix)),
       puce('inscrits', t('ecran.escale.inscrits'), String(r.inscrits)),
-      ...(r.surcharge ? [ligne('surcharge', t('ecran.escale.surcharge'), 'alerte')] : []),
       poste(r.id, NOM_DE_VERBE.recruterLEquipage, t('ecran.escale.embaucher'), e.places, r.embaucher),
       poste(r.id, NOM_DE_VERBE.renvoyerLEquipage, t('ecran.escale.renvoi'), r.inscrits, r.debarquer),
     ])),

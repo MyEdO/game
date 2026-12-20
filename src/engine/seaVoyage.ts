@@ -145,6 +145,13 @@ export function cargoOverload(enc: number, capacity: number, cat: Catalogue = ca
   };
 }
 
+/** Enc maximum SANS surcharge : Contenance × le seuil du premier palier (`cargoOverload`), au plus le plafond dur. MDG 12
+ *  l.70-75. PUR. */
+export function overloadNominalMaxEnc(capacity: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const { pctPlafond, paliers } = cargaisonsMaritimes(cat).surcharge;
+  return Math.floor(capacity * Math.min(pctPlafond, ...paliers.map((p) => p.pctDepuis)) / 100);
+}
+
 /** Enc maximum EMBARQUABLE avant le plafond dur (MDG 12 l.75) — Contenance × 150 %. PUR. */
 export function overloadMaxEnc(capacity: number, cat: Catalogue = catalogueDuProcessus()): number {
   return Math.floor(capacity * overloadHardCapPct(cat) / 100);
