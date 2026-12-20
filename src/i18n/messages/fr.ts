@@ -1604,7 +1604,7 @@ export const fr = {
   'ecran.bord.sansStation': 'Sans station',
   'ecran.escale.coque': 'Coque',
   'ecran.escale.salissures': 'Salissures',
-  'ecran.escale.places': 'Postes vacants',
+  'ecran.escale.places': 'Recrues embarquables',
   'ecran.escale.solde': 'Solde par semaine',
   'ecran.escale.inscrits': 'À bord',
   'ecran.escale.rations': 'Rations-jour',

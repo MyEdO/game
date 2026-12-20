@@ -14,6 +14,7 @@ import {
   persistCarriersCargo,
   chargeDuNavireDeCampagne,
   contenanceAFlot,
+  postesRecrutables,
   type CarrierStateSlice,
 } from './carriers';
 import { encEmbarquable } from './portFlow';
@@ -199,6 +200,15 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     const s = slice({ party: quatreHeros, vessel: navire({ cargo: [lot('sel', 50)], crew: [{ roleId: 'mousse', count: 15 }] }) });
     expect(carrierFreeEnc(primaryCargoCarrier(s, CAT)!)).toBe(26); // 100 − (50 + 24)
     expect(encEmbarquable(s, CAT)).toBe(76); // 150 − (50 + 24)
+  });
+
+  it('postesRecrutables : les restes des places d’Équipage et de la cale se cumulent, jusqu’à la Contenance (MDG 12 l.21)', () => {
+    const groupe = [...['a', 'b', 'c'].map((id) => hero(id)), { ...hero('d'), size: 'petite' as const }];
+    const s = (inscrits: number) => slice({ party: groupe, vessel: navire({ cargo: [lot('sel', 91)], crew: [{ roleId: 'mousse', count: inscrits }] }) });
+    // Occupants 18 + 3 : 69 places libres et 9 de cale, soit 78 Enc pour des recrues de 6.
+    expect(postesRecrutables(s(0), CAT)).toBe(13);
+    expect(chargeDuNavireDeCampagne(s(13), CAT)).toBe(100);
+    expect(chargeDuNavireDeCampagne(s(14), CAT)).toBeGreaterThan(100);
   });
 
   it('contenanceAFlot : un navire possédé au lieu, sous ce qu’il embarque', () => {

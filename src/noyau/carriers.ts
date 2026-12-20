@@ -131,15 +131,15 @@ export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = 
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
 }
 
-/** Les inscrits que le navire de campagne peut encore prendre : ses places d'Équipage libres, puis ce que sa cale libre
- *  (`carrierFreeEnc`) porte de gens de Taille Moyenne. MDG 12 l.21-35 ; MDG 14 l.293-302 */
+/** Les inscrits que le navire de campagne peut encore prendre : les gens de Taille Moyenne que portent ensemble ses places
+ *  d'Équipage libres et sa cale libre (`carrierFreeEnc`). MDG 12 l.21-35 ; MDG 14 l.293-302 */
 export function postesRecrutables(s: CarrierStateSlice, cat: Catalogue): number {
   const { vessel } = s;
   if (!vessel) return 0;
   const { moyenne } = sizeShipboardEnc(cat);
   const places = Math.max(0, effectifNominal(vessel, cat) * moyenne - aBordDuNavire(s, vessel, cat).occupants);
   const cale = carrierFreeEnc({ capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeDuNavireDeCampagne(s, cat), cargo: [] });
-  return Math.floor(places / moyenne) + Math.floor(cale / moyenne);
+  return Math.floor((places + cale) / moyenne);
 }
 
 /** Une coque à flot au lieu : le navire de campagne à quai, ou un navire possédé laissé au lieu. */
