@@ -19,7 +19,7 @@ import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
-import { entiteDAction, evDuGeste, evLines } from './combatLog';
+import { entiteDAction, evDuGeste, journaliser } from './combatLog';
 import type { RNG } from '../engine/dice';
 import {
   combatValue,
@@ -594,7 +594,7 @@ export function resolveManeuver(
   else campSpend(get, attacker, spent);
   const rng = battleRng();
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
-  set({ battle: { ...get().battle!, log: [...get().battle!.log, evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] } });
+  journaliser(get, set, [], 'information', { extra: [evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] });
   const lines: EntreeDuJournal[] = [];
   // Orientation du geste : l'attaquant vise le centre RÉELLEMENT résolu plus bas (la cible cliquée peut
   // être écartée — morte, hors portée — et le souffle recentré sur le plus proche). UNE écriture par
@@ -608,7 +608,7 @@ export function resolveManeuver(
     get().orienterVers(attacker.id, from, to);
   };
   const flushLog = () => {
-    set({ battle: { ...get().battle!, log: [...get().battle!.log, ...evLines(lines, 'attaque', attacker.id)] } });
+    journaliser(get, set, lines, 'attaque', { actorId: attacker.id });
     bus.emit(EVT.SCENE_DIRTY);
   };
 

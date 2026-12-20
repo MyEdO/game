@@ -71,6 +71,7 @@ import {
   evDuGeste,
   evLines,
   journaliser,
+  prolonger,
   type AuteurDuGeste,
   type CombatEvent,
   type CombatEventKind,
@@ -1353,7 +1354,7 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // Inline (embusqué ennemi / héros auto) : les lignes partent dans la file différée → on les folde dans le
   // journal de combat. Le héros manuel suspend (cascade) et n'en pousse aucune.
   const drained = drainPendingLog(get, set);
-  if (drained.length) set({ battle: { ...get().battle!, log: [...get().battle!.log, ...drained] } });
+  journaliser(get, set, [], 'information', { extra: drained });
 }
 
 /** « Plein air » réussi à l'Étape du jour : la nuit n'a pas d'Exposition due au mauvais temps (EDOC 08 l.141). */
@@ -1406,7 +1407,7 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
   const { temps } = meteoDuLieu(get());
   if (!temps || !weatherLightningNervous(temps, get().catalogue)) return;
   for (const c of battle.combatants) {
-    if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => battle.log.push(ev('etat', entree, c.id)), triggerCtx: { rng: battleRng(), startleCause: 'noise' } });
+    if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => { battle.log = prolonger(get(), battle.log, [ev('etat', entree, c.id)]); }, triggerCtx: { rng: battleRng(), startleCause: 'noise' } });
   }
 }
 
@@ -1415,7 +1416,7 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
 export function windsOfMagicAtCombatStart(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || regle('vents-tourbillonnants', get().catalogue) === 'off') return;
-  for (const { entree, porteur } of tirerLesVents(battle, get().catalogue)) battle.log.push(ev('information', entree, porteur.id));
+  battle.log = prolonger(get(), battle.log, tirerLesVents(battle, get().catalogue).map(({ entree, porteur }) => ev('information', entree, porteur.id)));
   set({ battle: { ...battle } });
 }
 
@@ -2158,7 +2159,7 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
   const libre = voieDeDepartLibre(ctx, get().catalogue);
   const couverts = libre === 'sans-desengagement' ? [] : adversairesCouverts(ctx, get().catalogue);
   for (const f of couverts) desengagerLeCouple(battle, mover, f);
-  if (libre || couverts.length) battle.log.push(evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: libre === 'sans-desengagement' ? 'plusPetits' : 'couvert' }));
+  if (libre || couverts.length) battle.log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: libre === 'sans-desengagement' ? 'plusPetits' : 'couvert' })]);
   const foes = adversairesEngages(ctx);
   if (!foes.length || libre) {
     if (libre) for (const f of foes) desengagerLeCouple(battle, mover, f);
@@ -2210,9 +2211,8 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   const fuite = laFuite(get(), moverId, foeId);
   if (!fuite) return [];
   const { battle, scene, mover, foe } = fuite;
-  const log = [...battle.log];
   const brise = poserLeBrise(mover, broken, get().catalogue);
-  for (const e of brise) log.push(ev('peur', e, mover.id));
+  const log = prolonger(get(), battle.log, brise.map((e) => ev('peur', e, mover.id)));
   for (const f of adversairesEngages({ active: mover, battle }, get().catalogue)) desengagerLeCouple(battle, mover, f);
   // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.68 ; LDB 15 l.18-31 ; LDB 14 l.179
   const geom = mountOf(battle, mover) ?? mover;
@@ -3257,16 +3257,16 @@ export function collapseStructure(get: Get, set: SetFn, target: Combatant): void
       .map((c) => ({ id: c.id, to, metres, sansSurface }));
   });
   set((s: Jeu) => {
-    const log = [...(s.battle?.log ?? []), ev('mort', { sorte: 'effondrementDeStructure', structure: nomDe(target) }, target.id)];
+    const chutes: CombatEvent[] = [];
     const combatants = (s.battle?.combatants.filter((c) => c.id !== target.id) ?? []).map((c) => {
       const tb = tombants.find((x) => x.id === c.id);
       if (!tb) return c;
       const fallen = { ...c, wounds: { ...c.wounds }, conditions: c.conditions.map((x) => ({ ...x })) };
       placeCombatant(fallen, sceneApres, tb.to, get().catalogue); // atterrit sur la surface d'en dessous + hauteur rafraîchie
-      log.push(ev('degats', { sorte: 'chuteDeLaPasserelle', nom: nomDe(c), sansSurface: tb.sansSurface }, c.id));
+      chutes.push(ev('degats', { sorte: 'chuteDeLaPasserelle', nom: nomDe(c), sansSurface: tb.sansSurface }, c.id));
       return fallen;
     });
-    return { scene: sceneApres, battle: s.battle ? { ...s.battle, combatants, log } : s.battle };
+    return { scene: sceneApres, battle: s.battle ? { ...s.battle, combatants, log: prolonger(s, s.battle.log, [ev('mort', { sorte: 'effondrementDeStructure', structure: nomDe(target) }, target.id), ...chutes]) } : s.battle };
   });
   for (const tb of tombants) {
     const c = inBattleId(get().battle, tb.id);
@@ -3843,7 +3843,7 @@ function delierLeHorsDeCombat(get: Get, cible: Combatant): void {
 /** Le journal d'un coup appliqué : sous bataille, son `battle.log`, Action scellée selon `acted` ;
  *  hors bataille, `journaliser` puis `touchActors` (le groupe muté en place). */
 function journaliserLeCoup(get: Get, set: SetFn, battle: BattleState | null, lignes: CombatEvent[], acted: boolean): void {
-  if (battle) set({ battle: { ...battle, acted, action: null, log: [...battle.log, ...lignes] } });
+  if (battle) set({ battle: { ...battle, acted, action: null, log: prolonger(get(), battle.log, lignes) } });
   else {
     journaliser(get, set, lignes.map((l) => l.entree));
     set(touchActors(get()));
@@ -4531,8 +4531,7 @@ export function payerLeTirRapide(get: Get, set: SetFn, tireur: Combatant): void 
   const { catalogue } = get();
   const source = garanti(tirRapideDe(tireur, catalogue), tireur.id, 'Tir rapide').source;
   const faits = applyOps(tireur, [{ op: 'loseTurn', cause: 'prise' }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue, source });
-  const battle = get().battle!;
-  set({ battle: { ...battle, log: [...battle.log, ...evLines(faits, 'tir', tireur.id)] } });
+  journaliser(get, set, faits, 'tir', { actorId: tireur.id });
 }
 
 /** La boucle des Tirs rapides que le Destin suspendait reprend à ses tireurs déjà passés (`runPreemptShots`), une fois
@@ -4584,7 +4583,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     const gate = resolveActGates(get, set, actif);
     const courant = get().battle;
     if (!courant || courant.over) return false;
-    for (const line of gate.lines) courant.log.push(ev('detail', line, actif.id));
+    courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
     if (gate.loseMovement && movementUsed === 0) movementUsed = mountMovement(courant, actif, sceneMetresPerTile(get().scene));
   }
   publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue });
@@ -4874,7 +4873,6 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
   if (!reactionsDuBouclier(cat).includes(kind) || (!defenseGagnee && reactionSurDefenseGagnee(kind, cat))) return false;
   payerLaReaction(get, defender, cost);
   if (kind === 'degats') return true;
-  const log = [...battle.log];
     // Le couple de l'attaquant recule sur la géométrie de sa monture (`mountOf`). LDB 14 l.179
     const repousse = mountOf(battle, attacker) ?? attacker;
     if (defender.pos && repousse.pos && !isOutOfAction(attacker, get().catalogue)) {
@@ -4887,8 +4885,7 @@ function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, attacker
       }
     }
     for (const d of corpsDuCouple(battle, defender)) desengagerLeCouple(battle, attacker, d); // « ne plus être considéré comme Engagé »
-    log.push(evDuGeste('detail', { id: defender.id, nom: nomDe(defender) }, { verbe: 'repousserAuBouclier', cible: { id: attacker.id, nom: nomDe(attacker) } }));
-  set({ battle: { ...get().battle!, log } });
+    journaliser(get, set, [], 'information', { extra: [evDuGeste('detail', { id: defender.id, nom: nomDe(defender) }, { verbe: 'repousserAuBouclier', cible: { id: attacker.id, nom: nomDe(attacker) } })] });
   bus.emit(EVT.SCENE_DIRTY);
   checkBattleOver(get, set);
   return false;
@@ -5289,10 +5286,10 @@ export function aiHandGate(get: Get, set: SetFn, attacker: Combatant, weaponUid?
   const jet: EntreeDuJournal = { sorte: 'jet', camp: campDuJet(nomDe(attacker), { teste: DEXTERITE, difficulte }, gt), reussi: gt.success, contexte: { id: 'mainEnsanglantee' } };
   if (!gt.success) {
     const { lignes, tient } = glisseDeLaMain(get, set, attacker, gHand);
-    if (bg) set({ battle: { ...touchActors(get()).battle!, log: [...bg.log, ev('information', jet, attacker.id), ...evLines(lignes, 'detail', attacker.id)] } });
+    if (bg) set({ battle: { ...touchActors(get()).battle!, log: prolonger(get(), bg.log, [ev('information', jet, attacker.id), ...evLines(lignes, 'detail', attacker.id)]) } });
     return tient;
   }
-  if (bg) set({ battle: { ...bg, log: [...bg.log, ev('information', jet, attacker.id)] } });
+  if (bg) journaliser(get, set, [], 'information', { extra: [ev('information', jet, attacker.id)] });
   return true;
 }
 
@@ -5307,8 +5304,7 @@ export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Comb
   // LDB 41 l.142. Refusé, le coup rend `undefined` sans après-coup ; la série d'attaques subies, à cible unique, le
   // décompte (`attaqueDeLaSerie`).
   const ward = attackWardGate(attacker, target, battleRng(), get().catalogue);
-  const b0 = get().battle;
-  if (ward.lines.length && b0) set({ battle: { ...b0, log: [...b0.log, ...evLines(ward.lines, 'information', attacker.id)] } });
+  if (get().battle) journaliser(get, set, ward.lines, 'information', { actorId: attacker.id });
   if (!ward.allowed) return undefined;
   // L'arme du coup, résolue une fois : `weaponUid` désigné par la décision, sinon auto-choix (`pickAttackWeaponList`).
   // Hors bataille aussi (série subie).
@@ -5328,8 +5324,7 @@ export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Comb
   if (maybeOpenDefense(get, set, attacker, target, arme, suite, attacker.chargedThisTurn, undefined, feinte)) return MAIN_RENDUE; // suspendu : reprise via jetValider('defense')/jetAnnuler('defense') ; `chargedThisTurn` = le MÊME `fromCharge` que le `resolveAttack` ci-dessous
   // Tir ennemi : annoncé dans le journal de COMBAT (battle.log → fil + tiroir) DÈS la décision (#12d).
   if (arme.type === 'distance') {
-    const b0 = get().battle;
-    if (b0) set({ battle: { ...b0, log: [...b0.log, evDuGeste('tir', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'action', id: 'attaque' }, cible: { id: target.id, nom: nomDe(target) } })] } });
+    if (get().battle) journaliser(get, set, [], 'information', { extra: [evDuGeste('tir', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'action', id: 'attaque' }, cible: { id: target.id, nom: nomDe(target) } })] });
   }
   applyIncomingMeleeAdvantage(get, attacker, target, arme); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
   // Charge montée (LDB 14 l.183) : si l'attaquant a chargé ce tour, ses dégâts utilisent la Force + la
@@ -5854,8 +5849,8 @@ export function accorderLAttaqueGratuite(get: Get, set: SetFn, actor: Combatant,
  *  ce que le geste fait. */
 function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: EffectSource): void {
   const enFile = drainPendingLog(get, set);
-  const b = garanti(get().battle, acteur.id, 'combat du geste');
-  set({ battle: { ...b, log: [...b.log, ...enFile, evDuGeste('information', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite })] } });
+  garanti(get().battle, acteur.id, 'combat du geste');
+  journaliser(get, set, [], 'information', { extra: [...enFile, evDuGeste('information', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite })] });
 }
 
 /** SEUL émetteur des Flows qui accordent une attaque gratuite (`flowHasFreeAttack`) de `actor` pour
@@ -7358,8 +7353,7 @@ export function applyCounterspellOutcome(get: Get, set: SetFn, counter: Combatan
   // Surincantation : le surplus a changé — re-plan IA (lanceur ennemi), remise à zéro sinon.
   const oc = surincantationDuMoteur(get(), pc, caster, spell, next, pc.critChoice);
   set({ pendingCast: { ...pc, result: next, ...overcastReset(), ...oc } });
-  const b = get().battle;
-  if (b) set({ battle: { ...b, log: [...b.log, ev('sort', out.log, counter.id, caster.id)] } });
+  if (get().battle) journaliser(get, set, [], 'information', { extra: [ev('sort', out.log, counter.id, caster.id)] });
   return true;
 }
 
@@ -9110,7 +9104,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   let balaye = false;
   const verser = (entrees: readonly EntreeDuJournal[]): void => {
     if (!entrees.length) return;
-    battle.log = [...battle.log, ...evLines([...entrees], 'detail')];
+    battle.log = prolonger(get(), battle.log, evLines([...entrees], 'detail'));
     balaye = true;
   };
   // AA 09 l.124 ; #6388
@@ -9135,7 +9129,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     const b = get().battle!;
     // MDG 13 l.420 ; MDG 15 l.150, l.171 ; MSRC 14 l.163-165
     const navires = balayerLesNavires(b);
-    set({ battle: { ...b, log: [...b.log, ...evLines(enFuite, 'fuite'), ...evLines(navires, 'detail')] } });
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines(navires, 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
   }
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
@@ -9447,7 +9441,8 @@ function ecoulerLeTour(get: Get, set: SetFn, parId: string, fin: 'tour' | 'sorti
   for (const c of battle.combatants) {
     const { journal, echus } = ecoulerLeTourDe(c, parId, fin, catalogue);
     const fins = jouerLesFinsDEffet(get, set, c, echus);
-    get().battle?.log.push(...evLines([...journal, ...fins], 'etat', c.id));
+    const b = get().battle;
+    if (b) b.log = prolonger(get(), b.log, evLines([...journal, ...fins], 'etat', c.id));
   }
 }
 
@@ -9488,7 +9483,7 @@ export function franchirLeTour(get: Get, set: SetFn): void {
         battle.baseOrder = combatOrder(battle.combatants, isMerScene(get().scene), battleRng(), get().catalogue);
         battle.order = ordreDuRound(battle.baseOrder, battle.combatants, catalogue);
       }
-      for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log.push(ev('detail', ligneDeTexte(tr('cf.agitEnDernier', { name: nomDe(c) })), c.id)); }
+      for (const c of battle.combatants) if (c.actLastNextRound) { c.actLastNextRound = false; battle.log = prolonger(get(), battle.log, [ev('detail', ligneDeTexte(tr('cf.agitEnDernier', { name: nomDe(c) })), c.id)]); }
       const reprise = { round, lignes: [] as EntreeDuJournal[] };
       jouerLesCrochetsDuRound(get, set, reprise.lignes, { avant: ORDRE_MORTALITE });
       if (!ouvrirLesTestsDuRound(get, set, reprise)) reprendreLaMortaliteDuRound(get, set, reprise);
@@ -9512,7 +9507,8 @@ function jouerLesCrochetsDuRound(get: Get, set: SetFn, lignes: EntreeDuJournal[]
   emitCombatEvent('onRoundEnd', {
     triggerCtx: { rng: battleRng() }, get, set, battle, ordreDuRound,
     sink: (entree, c) => {
-      get().battle?.log.push(ev('etat', entree, c?.id));
+      const b = get().battle;
+      if (b) b.log = prolonger(get(), b.log, [ev('etat', entree, c?.id)]);
       if (c?.kind === 'heros') lignes.push(entree);
     },
   });
@@ -9546,7 +9542,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     if (!inDeathCondition(c, catalogue)) continue;
     const a: Applique = [];
     constaterDeces(c, causeDeLaMortLente(c), null, a, catalogue);
-    battle.log.push(...evLines(a, 'mort', c.id));
+    battle.log = prolonger(get(), battle.log, evLines(a, 'mort', c.id));
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
   const doomedBleed = (battle.bleedDoomed ?? [])
@@ -9560,7 +9556,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   for (const d of doomedBleed) {
     const a: Applique = [];
     constaterDeces(d.c, { genre: 'hemorragie' }, sourceDeLEtat(d.c, COND.hemorragique), a, catalogue);
-    battle.log.push(...(d.annonce ? [ev('mort', d.annonce, d.c.id)] : []), ...evLines(a, 'mort', d.c.id));
+    battle.log = prolonger(get(), battle.log, [...(d.annonce ? [ev('mort', d.annonce, d.c.id)] : []), ...evLines(a, 'mort', d.c.id)]);
   }
   battle.bleedDoomed = undefined;
   // (3) Avantage : LDB 14 l.219 ; AA 11 l.44 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
@@ -9583,7 +9579,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
       loseWounds(c, 1, null, consequences, 'sans', catalogue);
       for (const e of consequences) {
         if (e.sorte !== 'fait') continue;
-        battle.log.push(e.fait.genre === 'etat' ? { kind: 'etat', entree: e, actorId: c.id, entite: { kind: 'etat', id: e.fait.id } } : { kind: 'degats', entree: e, actorId: c.id });
+        battle.log = prolonger(get(), battle.log, [e.fait.genre === 'etat' ? { kind: 'etat', entree: e, actorId: c.id, entite: { kind: 'etat', id: e.fait.id } } : { kind: 'degats', entree: e, actorId: c.id }]);
       }
     }
   decayEngagement(battle.combatants);
@@ -9591,7 +9587,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   if (battle.zones?.length) {
     const d = decayZones(battle.zones);
     battle.zones = d.zones;
-    for (const e of d.journal) battle.log.push(ev('information', e));
+    battle.log = prolonger(get(), battle.log, d.journal.map((e) => ev('information', e)));
   }
   // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
   if (battle.domainCasts?.length) battle.domainCasts = undefined;
@@ -9970,7 +9966,8 @@ export function emettreLApproche(battle: Pick<BattleState, 'combatants'>, acteur
 export function journaliserLEscalade(get: Get, mover: Combatant, path: readonly Pt[]): void {
   const scene = get().scene;
   if (scene && path.some((p, i) => i > 0 && climbEdgeBetween(scene, path[i - 1], p, get().catalogue)?.climb)) {
-    get().battle!.log.push(evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' }));
+    const b = get().battle!;
+    b.log = prolonger(get(), b.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })]);
   }
 }
 
@@ -10100,9 +10097,8 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;
-  const b = get().battle!;
   const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: cible.id, nom: nomDe(cible) } });
-  set({ battle: { ...b, log: [...b.log, geste, ...(gain ? [ev('detail', entreeDeFait(chargeur, gain), chargeur.id)] : [])] } });
+  journaliser(get, set, [], 'information', { extra: [geste, ...(gain ? [ev('detail', entreeDeFait(chargeur, gain), chargeur.id)] : [])] });
   return subirLaCharge(get, set, cible, chargeur);
 }
 
@@ -10112,7 +10108,7 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
 export function subirLaCharge(get: Get, set: SetFn, charge: Combatant, chargeur: Combatant): boolean {
   const lignes: EntreeDuJournal[] = [];
   const effets = emitCombatEvent('onCharged', { get, set, battle: get().battle!, self: charge, sink: (entree) => lignes.push(entree), triggerCtx: { victim: chargeur, rng: battleRng() } });
-  if (lignes.length) set({ battle: { ...get().battle!, log: [...get().battle!.log, ...evLines(lignes, 'etat', charge.id)] } });
+  journaliser(get, set, lignes, 'etat', { actorId: charge.id });
   return effets + resolveFreeAttacks(get, set, charge, 'onCharged', chargeur) > 0;
 }
 
@@ -10177,7 +10173,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
   }
   // Inline (mover ennemi → héros auto/ennemi craintif) : les lignes partent dans la file différée. Le héros
   // manuel suspend (cascade) et n'en pousse aucune. On les folde dans le `battle.log` que le `move` réécrit.
-  battle.log.push(...drainPendingLog(get, set));
+  battle.log = prolonger(get(), battle.log, drainPendingLog(get, set));
 }
 
 /** Enregistre le déplacement COMPLET de `c` (`from` → sa position d'arrivée) comme événement d'approche
@@ -10766,7 +10762,7 @@ function journaliserPsy(get: Get, set: SetFn, c: Combatant, psy: string, lines: 
   if (!lines.length) return;
   const b = touchActors(get()).battle;
   if (!b) { get().ecrireAuJournal(lines); return; }
-  set({ battle: { ...b, log: [...b.log, ...evLines(lines, 'peur', c.id, undefined, { kind: 'psychologie', id: psy })] } });
+  set({ battle: { ...b, log: prolonger(get(), b.log, evLines(lines, 'peur', c.id, undefined, { kind: 'psychologie', id: psy })) } });
 }
 
 /** DÉCLARATION COMMUNE d'une bande de Psychologie de combat — telle qu'elle vit sur l'ÉTAPE. */
@@ -11005,8 +11001,7 @@ function aiSelectLoadout(scene: Scene | null, set: SetFn, enemy: Combatant, batt
   if (enemy.activeLoadoutId === want.id) return; // déjà le bon set en main
   enemy.activeLoadoutId = want.id;
   recomputeLoadout(enemy, cat);
-  battle.log.push(evDuGeste('detail', { id: enemy.id, nom: nomDe(enemy) }, { verbe: 'degainer', armes: armesDuSet(enemy, want, cat).map(objetTenu) }, { kind: 'action', id: 'panoplie' }));
-  set({ battle: { ...battle } });
+  set((s: Jeu) => ({ battle: { ...battle, log: prolonger(s, battle.log, [evDuGeste('detail', { id: enemy.id, nom: nomDe(enemy) }, { verbe: 'degainer', armes: armesDuSet(enemy, want, cat).map(objetTenu) }, { kind: 'action', id: 'panoplie' })]) } }));
 }
 
 // ── IA DE COQUE (couche MER, navire-unité — MDG 13-14) ─────────────────────────────────────────────
@@ -11302,8 +11297,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       if (!poste || pieceServie || (poste.crewIds ?? []).includes(enemy.id)) break;
       pieceServie = true;
       serveAtPoste(enemy, poste, batailleCourante.combatants, get().catalogue);
-      batailleCourante.log.push(evDuGeste('detail', { id: enemy.id, nom: nomDe(enemy) }, { verbe: 'servirLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: 'service-poste' }));
-      set({ battle: { ...batailleCourante } });
+      set({ battle: { ...batailleCourante, log: prolonger(get(), batailleCourante.log, [evDuGeste('detail', { id: enemy.id, nom: nomDe(enemy) }, { verbe: 'servirLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: 'service-poste' })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     } else if (action.kind === 'franchir') {
       // Le geste d'arête du joueur (`franchirLArete`), puis l'IA re-décide sur le Mouvement qui reste.

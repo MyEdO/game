@@ -9,7 +9,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { runCombatFlow } from './triggeredTest';
 import { resolveRoundBoundary } from '../combatFlow';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
-import { ev } from '../combatLog';
+import { ev, prolonger } from '../combatLog';
 import { createHero } from '../../engine/character';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
@@ -60,7 +60,7 @@ function lancer(H: Combatant, E: Combatant, rounds: number): void {
 
 function finDeRound(): void {
   const battle = get().battle!;
-  const sink: CombatHookCtx['sink'] = (entree, c) => battle.log.push(ev('information', entree, c?.id));
+  const sink: CombatHookCtx['sink'] = (entree, c) => { battle.log = prolonger(get(), battle.log, [ev('information', entree, c?.id)]); };
   runCombatHooks('onRoundEnd', { get, set: banc.setState, battle, sink });
   resolveRoundBoundary(get, banc.setState);
 }
