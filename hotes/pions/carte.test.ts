@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
-import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type VueDeLaCarte } from './carte';
+import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
@@ -18,7 +18,6 @@ function solA() {
   racine.innerHTML = dessinerLeSol(MONDE, MOTIFS);
   return racine;
 }
-const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
 /** Le nœud de la marque du lieu `id`, et celui de son nom. */
 const lieuDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.lieux > .lieu[data-lieu="${id}"]`)!;
 const nomDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.noms > .lieu[data-lieu="${id}"]`)!;

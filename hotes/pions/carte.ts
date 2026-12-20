@@ -50,6 +50,9 @@ export const ecu = (l: number) => {
  *  en fractions du plan. */
 export interface VueDeLaCarte { niveau: number; centre: { x: number; y: number } }
 
+/** La vue d'ensemble du plan : son premier niveau, centrée. */
+export const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
+
 /** La vue `vue` du plan `monde` bornée : son niveau parmi ceux du plan, son centre tel que sa fenêtre (l'emprise réduite
  *  du zoom du niveau) reste dans l'emprise. */
 export function bornerLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): VueDeLaCarte {
@@ -76,9 +79,10 @@ export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string 
  *  pour sa boîte, `Plan.ecran`), et le lieu choisi, cerclé (`choisi`). */
 export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; calque?: string; echelle?: number; choisi?: string | null }
 
-/** Le `<svg>` du sol du plan `monde`, au repère de son cadre, sans `viewBox` (l'écran la pose) : son décor, ses symboles
- *  dessinés par `motifs`, et chaque route en segment d'un lieu à l'autre. Il ne change pas d'un niveau de zoom à l'autre. */
-export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet): string {
+/** Le `<svg>` du sol du plan `monde`, au repère de son cadre : son décor, ses symboles dessinés par `motifs`, et chaque
+ *  route en segment d'un lieu à l'autre. Il ne change pas d'un niveau de zoom à l'autre : sans `vue`, sans `viewBox`
+ *  (l'écran qui glisse la pose) ; avec, à la `viewBox` de cette vue, sous la carte figée qu'elle montre. */
+export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet, vue?: VueDeLaCarte): string {
   const { w: L, h: H } = monde.cadre;
   const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
   const ref = refDesMotifs(monde.decor.poses.map((p) => p.symbole), 'sol-');
@@ -87,7 +91,7 @@ export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet): str
     const [x2, y2] = point.get(r.vers)!;
     return `<line class="route" data-route="${esc(r.route)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   });
-  return `<svg class="sol-de-la-carte" aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
+  return `<svg class="sol-de-la-carte"${vue ? ` viewBox="${viewBoxDeLaVue(monde, vue)}"` : ''} aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
 }
 
 /** Le `<svg>` des lieux du plan `monde` à la vue `vue`, au repère de son cadre, par-dessus son sol (`dessinerLeSol`) :

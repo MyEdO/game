@@ -162,6 +162,9 @@
 .plan-de-la-carte { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .plan-de-la-carte > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .plan-de-la-carte > .sol-de-la-carte { pointer-events: none; }
+/* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
+.carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
+.carte-de-la-partie .lieu { cursor: pointer; }
 .ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
 .ecran-de-la-carte .ronds-du-zoom { position: absolute; justify-content: flex-end; }
 .avertissement-de-la-carte { position: absolute; }

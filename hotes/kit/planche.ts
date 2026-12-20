@@ -8,7 +8,7 @@
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
 import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
-import { carteDeLaCote, panoramaDeLaColonie } from './cote';
+import { panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 import {
   actionDeCoin,
@@ -110,17 +110,7 @@ const cote = () => {
     { id: 'moulin', nom: 'Ferme', sorte: 'Ferme', icone: 'marchand/grain' as const, entreprise: false, faits: [] },
     { id: 'tour', nom: 'Fortification', sorte: 'Fortification', icone: 'scenario/siege' as const, vacant: true, entreprise: false, faits: [] },
   ] };
-  const plan = {
-    lieux: [
-      { id: camp.id, nom: camp.nom, ici: true, x: .6, y: .52 },
-      { id: 'site', nom: 'Pyramides des Lianes', ici: false, x: .32, y: .25 },
-      { id: 'escale', nom: 'Santa Magritta', ici: false, x: .68, y: .76 },
-    ],
-    routes: ['site', 'escale'].map((vers) => ({ route: vers, de: camp.id, vers, depuisIci: true })),
-  };
-  return feuille('Côte et colonie', 'bois',
-    suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie))),
-      piece('carteDeLaCote(plan, domaines, selection)', large(556, carteDeLaCote(plan, [camp, { ...camp, id: 'escale', ici: false, colonie: false, port: true }], 'site')))));
+  return feuille('Colonie', 'bois', suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie)))));
 };
 
 const registre = () => feuille('Registre des domaines', 'parchemin',

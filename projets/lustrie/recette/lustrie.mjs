@@ -68,8 +68,10 @@ try {
   };
   const partir = async (lieu) => {
     if (await p.locator('.itineraire:not([open]) summary:visible').count()) await clic('.itineraire summary');
-    if (!await p.locator('[data-lieu-cotier]:visible').count()) await clic('[data-colonie=carte]');
-    await clic(`[data-lieu-cotier="${lieu}"]`);
+    if (!await p.locator('.carte-de-la-partie:visible').count()) await clic('[data-colonie=carte]');
+    // Un lieu d'un plan se choisit dans son plan, ouvert par son symbole sur la carte du monde.
+    if (!await p.locator(`.carte-de-la-partie .lieux [data-lieu="${lieu}"]`).count()) await clic('.carte-de-la-partie .lieux [data-jeu] .prise');
+    await clic(`.carte-de-la-partie .lieux [data-lieu="${lieu}"] .prise`);
     await commande('depart/');
   };
   const activites = '[data-service="activites"]:visible';
@@ -102,7 +104,7 @@ try {
     await capture('pause');
     await p.keyboard.press('Escape');
     await clic('[data-colonie=carte]');
-    assert.equal(await p.locator('[data-lieu-cotier]').count(), 14);
+    assert.ok(await p.locator('.carte-de-la-partie .lieux [data-jeu]').count(), 'la carte du monde montre le symbole d’un plan');
     await capture('carte');
     await partir('pyramides-des-lianes');
     await avancer();
