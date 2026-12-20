@@ -49,10 +49,7 @@ function pilote(o: PartieDeLHote) {
       const z = zones(o);
       const gestes = [...z['fenetre.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements)]
         .filter((e): e is Bouton => e.type === 'bouton' && 'type' in e.jeu && !e.refus);
-      const reglages = z['fenetre.reglages'].flatMap((e) => (e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'bouton' ? [e] : []))
-        .filter((e) => 'type' in e.jeu && !e.refus);
-      const defaut = JSON.stringify(choisirSansJoueur(fenetreDuJeu(s)!, s));
-      const b = gestes.find((x) => x.focus) ?? gestes[0] ?? reglages.find((x) => x.focus) ?? reglages.find((x) => JSON.stringify(x.jeu) === defaut);
+      const b = gestes.find((x) => x.focus) ?? gestes[0];
       if (!b) throw Error('Aucun geste pour ' + fenetreDuJeu(s)?.cle);
       agir(b.jeu);
     }
@@ -260,8 +257,7 @@ it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (L
     choisir('fouille/plonger-dans-les-ruines');
     choisir('fouille/fuir-la-patrouille');
     choisir('quitterLeSite');
-    choisir(COLONIE);
-    choisir('depart/mer-skeggi/');
+    choisir('skeggi');
     choisir('boutique');
     const boutique = () => marchandEnVue(o.partie.etat(), o.partie.etat().catalogue)!;
     const avant = boutique();
