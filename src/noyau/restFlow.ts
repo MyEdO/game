@@ -965,19 +965,17 @@ export const refusDuReposClos = (s: Pick<Jeu, 'battle' | 'pendingRest'>): Raison
 /** Refus du verbe `ouvrirLeRepos` : le repos clos (`refusDuReposClos`), l'hébergement `hebergementId` fermé
  *  (`refusDuServiceFerme`) ou inconnu au lieu de la carte, ou, hors lieu, aucun repos là où se tient le groupe
  *  (`restPlacesHere`) ; `null` : il s'ouvre. Verdict UNIQUE du verbe et de son offre (`gesteDuRepos`). PUR. */
-export function refusDuRepos(s: Jeu, hebergementId?: string): string | null {
-  const clos = refusDit(refusDuReposClos(s));
-  if (clos) return clos;
-  const ferme = refusDuServiceFerme(s, hebergementId);
+export function refusDuRepos(s: Jeu, hebergementId?: string): RaisonDuRefus | null {
+  const ferme = refusDuReposClos(s) ?? refusDuServiceFerme(s, hebergementId);
   if (ferme) return ferme;
-  if (lieuDuGroupe(s)) return hebergementsDuLieu(s).some((svc) => svc.id === hebergementId) ? null : t('lieu.hebergementInconnu', { service: hebergementId ?? '' });
-  return restPlacesHere(s) ? null : t('repos.refus.aucunIci');
+  if (lieuDuGroupe(s)) return hebergementsDuLieu(s).some((svc) => svc.id === hebergementId) ? null : { motif: 'etablissementInconnu', id: hebergementId ?? '' };
+  return restPlacesHere(s) ? null : { motif: 'sansRepos' };
 }
 
 /** L'offre de dormir là où se tient le groupe, porteur la scène (`restPlacesHere`, `ouvrirLeRepos`) : son refus,
  *  `refusDuRepos`. PUR. #5477 */
 export function gesteDuRepos(s: Jeu): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDuRepos(s) };
+  return { geste: { verbe: 'ouvrirLeRepos', args: [] }, refus: refusDit(refusDuRepos(s)) };
 }
 
 /** Ouvre la modale de Repos avec une OFFRE de lieux (effet, halte de voyage, bouton de Repos).
@@ -1281,7 +1279,7 @@ export function validationsDuRepos(get: Get, set: Set) {
 export function creerActionsDuRepos(get: Get, set: Set) {
   return {
     ouvrirLeRepos: (hebergementId) => {
-      const refus = refusDuRepos(get(), hebergementId);
+      const refus = refusDit(refusDuRepos(get(), hebergementId), get().catalogue);
       if (refus) return void refuserGeste(get, set, refus);
       ouvrirLeRepos(get, set, garanti(reposDuLieu(get, hebergementId), hebergementId, 'repos du lieu'));
     },

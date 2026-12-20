@@ -5,7 +5,7 @@ import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   COND, devisDeTrajet, encumbrancePenalties, flowFromEffects, gesteDuRepos, hasCondition, refusDeSoins,
-  domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort,
+  domainesEnVue, echoppesDuLieu, fenetreDuJeu, formatMoney, interludeEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, nomEnVue, poursuitesEnVue, refusDeLaBoutique, refusDuMarche, refusDuPort, refusDit,
   trajetsDepuis, vehiculeAuPas, type ResultatDeLAppel,
 } from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR, SALLE_DU_COMPTOIR } from './cote';
@@ -87,11 +87,11 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
   for (const e of echoppesDuLieu(s)) {
     offres.push({
       id: 'boutique/' + e.id, titre: ici.id === COLONIE ? e.label : 'Vendre le butin · ' + e.label,
-      refus: refusDeLaBoutique(s, e.id), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLaBoutique, args: [e.id] }),
+      refus: refusDit(refusDeLaBoutique(s, e.id)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLaBoutique, args: [e.id] }),
     });
   }
-  if (ici.market) offres.push(appel(NOM_DE_VERBE.ouvrirLeMarche, 'Marché de terre', refusDuMarche(s)));
-  if (ici.port) offres.push(appel(NOM_DE_VERBE.ouvrirLePort, 'Marché du port', refusDuPort(s)));
+  if (ici.market) offres.push(appel(NOM_DE_VERBE.ouvrirLeMarche, 'Marché de terre', refusDit(refusDuMarche(s))));
+  if (ici.port) offres.push(appel(NOM_DE_VERBE.ouvrirLePort, 'Marché du port', refusDit(refusDuPort(s))));
   if (ici.services?.length) offres.push(appel(NOM_DE_VERBE.ouvrirLeLieu, 'Services du lieu'));
   for (const trajet of trajetsDepuis(s, s.worldMap, ici)) {
     for (const { geste, mode, jours, refus } of trajet.modes) {

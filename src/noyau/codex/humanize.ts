@@ -78,6 +78,7 @@ import { axesImposes, seaWeatherLabel } from '../../engine/seaWeather';
 import { shipLocationLabel } from '../../engine/shipCritical';
 import { findSeaHazard, findWhirlpool } from '../../engine/seaPerils';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { libelleDeLaFermeture } from '../libelles';
 import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../engine/croissances';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
@@ -1178,7 +1179,7 @@ const CLE_DE_LA_POSE = {
   collision: 'shipManv.refusCollision',
 } as const satisfies Record<RaisonDuRefusDePose, MsgKey>;
 
-/** La clé de chaque motif de refus sans paramètre. */
+/** La clé de chaque motif de refus sans paramètre, hors `etapesDues` (`libelleDeLaFermeture`). */
 const CLE_DU_MOTIF = {
   prixSansPayeur: 'bourse.prixSansPayeur',
   calePleine: 'port.holdFull',
@@ -1213,11 +1214,17 @@ const CLE_DU_MOTIF = {
   sansBeteEnSelle: 'refus.sansBeteEnSelle',
   sansBeteEnFuite: 'refus.sansBeteEnFuite',
   tenantIndesigne: 'op.tenue.tenantIndesigne',
+  sansMarche: 'lieu.sansMarche',
+  sansPort: 'lieu.sansPort',
+  pasUnEtablissement: 'eff.developper.pasUnEtablissement',
+  prerequisNonRempli: 'refus.prerequisNonRempli',
+  sansRepos: 'repos.refus.aucunIci',
   offreRetiree: 'lm.offreAbsente',
   sansPriant: 'eff.petitePriereSansPriant',
   poursuiteSansParticipant: 'pursuit.none',
-} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown } | { porteur: unknown }
-  | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown }>['motif'], MsgKey>;
+} as const satisfies Record<Exclude<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
+  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown }>['motif'],
+  'etapesDues'>, MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1229,6 +1236,10 @@ const CLE_DU_NOMME = {
   testFerme: 'eff.testEtenduFerme',
   compagnieAilleurs: 'pf.autreLieu',
   meceneDejaPose: 'favor.mecene.deja',
+  etablissementVacant: 'lieu.serviceVacant',
+  echoppeFermee: 'lieu.echoppeFermee',
+  sansCommerce: 'lieu.sansCommerce',
+  etablissementAcheve: 'eff.developper.acheve',
 } as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus d'un id introuvable. */
@@ -1245,6 +1256,7 @@ const CLE_DE_L_ID = {
   lieuInconnu: 'carte.refus.lieuInconnu',
   compagnieInconnue: 'combat.refus.compagnieInconnue',
   factionInconnue: 'op.tenue.factionInconnue',
+  etablissementInconnu: 'lieu.serviceInconnu',
 } as const satisfies Record<Extract<RaisonDuRefus, { id: string }>['motif'], MsgKey>;
 
 /** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
@@ -1267,11 +1279,12 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
     case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
-    case 'compagnieAilleurs': case 'meceneDejaPose':
+    case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
+    case 'etablissementAcheve':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
-    case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue':
+    case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
     case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
@@ -1281,6 +1294,9 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'poseurAbsent': return t('eff.poseurAbsent', { faction: refLabel('factions', r.faction, undefined, cat) });
     case 'roleSansTitulaire': return t('eff.roleSansTitulaire', { role: refLabel('crewRoles', r.role, undefined, cat) });
     case 'maladieDejaPortee': return t('eff.maladieDejaPortee', { name: r.qui, disease: refLabel('maladies', r.maladie, undefined, cat) });
+    case 'sansNiveau': return t('eff.batir.sansNiveau', { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) });
+    case 'accesReserve': return r.texte;
+    case 'etapesDues': return libelleDeLaFermeture('etapesDues');
     default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }

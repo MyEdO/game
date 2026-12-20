@@ -227,15 +227,15 @@ export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compag
  *  Surplus)×1d10×10, 1 → rien), et une cargaison aléatoire par « commerce » (3× si cosmopolite, l.347). */
 export function ouvrirLePort(get: Get, set: Set): void {
   const refus = refusDuPort(get());
-  if (refus) return void refuserGeste(get, set, refus);
+  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
   ouvrirEtal(get, set, 'port', `Port — ${garanti(currentPort(get), 'port', 'port du lieu').label}`);
 }
 
 /** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de Port en fonction (`portDuLieu`), puis le navire
  *  n'y est pas à quai (`refusAQuai`) ; `null` : il s'ouvre. PUR. MDG 15 l.319 ; Lustria 86 l.30 */
-export function refusDuPort(s: EtatDesConditions & Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
+export function refusDuPort(s: EtatDesConditions & Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): RaisonDuRefus | null {
   const ici = lieuDuGroupe(s);
-  return ici && portDuLieu(ici, conditionCtxDe(s)) ? refusDit(refusAQuai(s)) : t('lieu.sansPort');
+  return ici && portDuLieu(ici, conditionCtxDe(s)) ? refusAQuai(s) : { motif: 'sansPort' };
 }
 
 /** Le GÉNÉRATEUR de l'étal portuaire : même contrat que la halle (aléa injecté, dés nommés). */

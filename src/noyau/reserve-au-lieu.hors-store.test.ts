@@ -32,7 +32,7 @@ import { hasCondition } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { installerLeReserviste, serviceDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
 import { niveauDe } from './developpement';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -670,6 +670,7 @@ describe('le niveau qui change le repos d’un établissement de la carte de l�
     banc.getState().installerLeMembre('blesse', a('village'));
     expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('grand-relais')]);
     expect(refusDOuvrirLeFlow(banc.getState(), developper)).toBe(t('jet.ferme.etapesDues'));
+    expect([refusDesSejoursDus(banc.getState(), a('grand-relais')), refusDesSejoursDus(banc.getState(), a('village'))]).toEqual([{ motif: 'etapesDues' }, null]);
     runFlow(banc.getState, banc.setState, developper);
     expect(niveauDe(banc.getState(), a('grand-relais'))).toBe(0);
   });

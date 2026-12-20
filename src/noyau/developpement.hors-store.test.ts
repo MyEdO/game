@@ -13,7 +13,9 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { OFFRE_QUI_DEVELOPPE, placeServices, type WorldMap } from './worldMap';
-import { niveauDe } from './developpement';
+import { niveauDe, refusDeDevelopper } from './developpement';
+import { humanizeRefus } from './codex/humanize';
+import { fixtureText } from '../i18n/fixtureText';
 import { refusDePrendreLOffre } from './lieuFlow';
 import { runFlow } from './combatEffects';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
@@ -94,7 +96,7 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
   it('un prérequis faux refuse l’offre avant tout paiement ; vrai, le coût court en objets la refuse encore, tout ou rien', () => {
     const banc = monter(1);
     developper(banc);
-    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toBe(t('eff.developper.prerequis'));
+    expect(refusDePrendreLOffre(banc.getState(), RELAIS, OFFRE_QUI_DEVELOPPE)).toBe(humanizeRefus({ motif: 'prerequisNonRempli' }));
     developper(banc);
     expect([niveauDe(banc.getState(), REF), bourse(banc), bois(banc)]).toEqual([1, 380, 1]);
     banc.setState((s) => ({ flags: { ...s.flags, [CHARTE]: true } }));
@@ -110,6 +112,16 @@ describe('le niveau d’un établissement, monté par l’offre qui le développ
     developper(banc);
     expect([niveauDe(banc.getState(), REF), relais(banc).rest?.quality, bourse(banc), bois(banc)]).toEqual([2, 'grande', 180, 0]);
     expect(relais(banc).offres.map((o) => o.id)).not.toContain(OFFRE_QUI_DEVELOPPE);
+  });
+
+  it('le refus de développer dit sa raison : prérequis faux, plus haut niveau atteint, lieu qui n’est pas un établissement', () => {
+    const banc = monter(2);
+    developper(banc);
+    const auPrerequis = refusDeDevelopper(banc.getState(), REF);
+    banc.setState((s) => ({ flags: { ...s.flags, [CHARTE]: true } }));
+    developper(banc);
+    expect([auPrerequis, refusDeDevelopper(banc.getState(), REF), refusDeDevelopper(banc.getState(), { lieu: BOURG })])
+      .toEqual([{ motif: 'prerequisNonRempli' }, { motif: 'etablissementAcheve', qui: fixtureText('Le relais') }, { motif: 'pasUnEtablissement' }]);
   });
 
   it('joué dans une séquence, l’Effet relit son refus : un prérequis faux ou le plus haut niveau laisse le niveau où il est', () => {

@@ -2,8 +2,8 @@
  * Le hameau : bâtir, engager, loger, renvoyer.
  */
 import {
-  entreeDe, etablissementDuHameau, nomDeCarriere, OFFRE_QUI_DEVELOPPE, PA_PER_CO, placeById, placeServices, SORTES_DU_HAMEAU, t, TROPHEE,
-  type IdEtablissement,
+  entreeDe, etablissementDuHameau, humanizeRefus, nomDeCarriere, OFFRE_QUI_DEVELOPPE, PA_PER_CO, placeById, placeServices, refLabel, SORTES_DU_HAMEAU,
+  TROPHEE, type IdEtablissement,
 } from '../noyau';
 
 import { ETABLISSEMENTS, phraseDuPalier, type Apport, type Etablissement } from './valeurs';
@@ -51,7 +51,7 @@ export function etablissementResolu(e: PartieDuRoguelite, id: IdEtablissement) {
 export function ameliorer(e: PartieDuRoguelite, id: IdEtablissement): string | null {
   const b = etablissementDe(id);
   const offre = etablissementResolu(e, id).offres.find((o) => o.id === OFFRE_QUI_DEVELOPPE);
-  if (!offre) return t('eff.developper.acheve', { etablissement: b.nom });
+  if (!offre) return humanizeRefus({ motif: 'etablissementAcheve', qui: refLabel('lieuxServices', { id: SORTES_DU_HAMEAU[id].id }, b.nom) });
   const atteint = e.niveaux[id] + 1;
   const refus = jouerLeFait(e, offre.flow, offre.label, offre.prix) ?? jouerLeFait(e, flowDuSolde(etapesQueSoldeLePalier(e, id, atteint)));
   if (refus) return refus;

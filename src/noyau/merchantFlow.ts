@@ -853,7 +853,7 @@ export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
  *  `openMerchantByArchetype`, keyé sur l'id virtuel `placeServiceMerchantId` (stock persistant propre au lieu+service).
  *  Extension du général, pas un fork. MyEdO/game#5214 */
 export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagnie: IdDeCompagnie = get().compagnieDuGroupe): void {
-  const refus = refusDeLaBoutique(get(), echoppeId, compagnie);
+  const refus = refusDit(refusDeLaBoutique(get(), echoppeId, compagnie), get().catalogue);
   if (refus) return void refuserGeste(get, set, refus);
   const ici = garanti(lieuDuGroupe(get(), compagnie), compagnie, 'lieu de la boutique');
   const svc = garanti(echoppesDuLieu(get(), compagnie).find((x) => x.id === echoppeId), echoppeId, 'échoppe du lieu');
@@ -862,10 +862,10 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
 
 /** Refus de `ouvrirLaBoutique` : la compagnie `compagnie` à aucun lieu, l'échoppe `echoppeId` absente de son lieu
  *  (`echoppesDuLieu`) ou fermée (`refusDuService`) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
-export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): string | null {
-  if (!lieuDuGroupe(s, compagnie)) return t('mf.boutiqueSansLieu');
+export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
+  if (!lieuDuGroupe(s, compagnie)) return { motif: 'horsDesLieux' };
   const svc = echoppesDuLieu(s, compagnie).find((x) => x.id === echoppeId);
-  return svc ? refusDuService(s, svc, compagnie) : t('mf.boutiqueInconnue', { service: echoppeId });
+  return svc ? refusDuService(s, svc, compagnie) : { motif: 'etablissementInconnu', id: echoppeId };
 }
 
 /** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`)

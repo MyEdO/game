@@ -16,6 +16,7 @@ import { poserLeNiveau } from './hameau.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
 import { t } from '../../../../src/i18n';
+import { fixtureText } from '../../../../src/i18n/fixtureText';
 import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques, reserveDuHeros } from '../../../../src/noyau';
 import { humanizeRefus } from '../noyau';
 
@@ -452,7 +453,7 @@ describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
       poserLesTrophees(e, trophees);
       expect(ameliorer(e, 'relais')).toBeNull();
       expect([couronnes(e.roster), e.trophees, e.niveaux.relais, reposDuRelais(e)?.quality]).toEqual([0, 0, 2, 'grande']);
-      expect(ameliorer(e, 'relais')).toBe(t('eff.developper.acheve', { etablissement: SORTES_DU_HAMEAU.relais.label }));
+      expect(ameliorer(e, 'relais')).toBe(humanizeRefus({ motif: 'etablissementAcheve', qui: fixtureText(SORTES_DU_HAMEAU.relais.label) }));
     } finally { e.session.partie.fermer(); }
   });
 });

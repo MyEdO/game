@@ -174,7 +174,7 @@ describe('ouvrirLaBoutique : chaque refus est dit', () => {
   it('sans lieu', () => {
     banc.setState({ party: [heros('a')] });
     g().ouvrirLaBoutique('forgeron');
-    expect([dernier(), g().merchant]).toEqual([t('mf.boutiqueSansLieu'), null]);
+    expect([dernier(), g().merchant]).toEqual([humanizeRefus({ motif: 'horsDesLieux' }), null]);
   });
 
   it('une échoppe que le lieu n’a pas', () => {
@@ -185,7 +185,7 @@ describe('ouvrirLaBoutique : chaque refus est dit', () => {
     g().fixerLeGroupe([heros('a')]);
     g().chargerLeProjet({ scenes: [place], entryId: 'place', worldMap, projet: null });
     g().ouvrirLaBoutique('forgeron');
-    expect([dernier(), g().merchant]).toEqual([t('mf.boutiqueInconnue', { service: 'forgeron' }), null]);
+    expect([dernier(), g().merchant]).toEqual([humanizeRefus({ motif: 'etablissementInconnu', id: 'forgeron' }), null]);
   });
 });
 

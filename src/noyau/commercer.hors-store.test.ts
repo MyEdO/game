@@ -48,6 +48,7 @@ import type { Tenant } from '../data/schemas/grammaire/faction';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { ItemInstance } from '../engine/types';
 import { t } from '../i18n';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ARCHETYPE = 'marchand-de-test';
 const SORTE = 'echoppe-de-test';
@@ -194,7 +195,7 @@ describe('la vente à l’étal tenu en contrepartie (MyEdO/game#7016)', () => {
     ({ B, C } = ouvrir(true));
     rallier(C);
     deplacer(C, Y);
-    expect(refusDeLaBoutique(g(), ECHOPPE, B), 'l’échoppe fermée').toBe(t('lieu.echoppeFermee', { service: 'L’échoppe' }));
+    expect(refusDeLaBoutique(g(), ECHOPPE, B), 'l’échoppe fermée').toEqual({ motif: 'echoppeFermee', qui: fixtureText('L’échoppe') });
     avant = releve('b1', 'c1');
     vendre(B, 'butin');
     expect(porteurDeLObjet(g(), 'butin'), 'invendue').toBe('b1');
