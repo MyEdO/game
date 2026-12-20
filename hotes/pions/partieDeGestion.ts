@@ -54,7 +54,8 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
   const disposition = !panneau ? fenetre?.disposition : undefined;
   const lieu = !!etat.interlude && fenetre?.disposition === 'interlude';
-  const zones = zonesDeLEcran(etat, projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE), fenetre, panneau, null, []);
+  const projection = projeter(etat, 0, o.lignes, PROJECTION_SANS_BORNE);
+  const zones = zonesDeLEcran(etat, projection, fenetre, panneau, null, []);
   if (etat.interlude) {
     zones['exploration.gestes'] = [];
     zones['groupe.gestes'] = [];
@@ -62,7 +63,7 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
       ? zones['groupe.heros'].map((h) => ({ ...h, elements: h.elements.filter(dansLaCarte) }))
       : [];
   }
-  return { lieu, disposition, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };
+  return { lieu, disposition, monde: projection.monde, zones: refaireLesZones(zones, (e) => (e.type === 'bouton' ? { ...e, refus: refusDuJeu(etat, e.jeu) ?? e.refus } : e)) };
 }
 
 export function pageDeGestion(config: GestionDeCompagnie) {

@@ -38,4 +38,5 @@
 .carte-d-edition .distance-du-plan > text { text-anchor: middle; font: 1.3px "DejaVu Sans", Arial, sans-serif; fill: var(--encre); }
 .carte-d-edition g[data-ton="alerte"] > .cartouche-du-plan { fill: var(--lie-sombre); stroke: var(--or); }
 .carte-d-edition g[data-ton="alerte"] > text { fill: var(--ivoire); }
+.carte-d-edition .sortie line { stroke: var(--sepia); stroke-width: .4; stroke-linecap: round; }
 .carte-d-edition .poteau-du-lieu { fill: none; stroke: var(--sepia); stroke-width: .25; }

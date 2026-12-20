@@ -18,10 +18,28 @@ import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catal
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
-  buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion, continuerLeTempsEnMer,
-  resolvePortArrival, damageVesselHull, healVesselHull, heurterLePeril,
-  buildOverspeedSteps, engineerOf, etapeDEquipage, entrerDansLeTourbillon, applyVesselCritical, type SeaVoyageState,
-  millesDeCroisiere, mDeCroisiere, SEA_BOARD_EVENT_TABLE, vesselManann,
+  buildSeaPlan,
+  portRepairVessel,
+  installerLAmelioration,
+  runSeaDay,
+  continueSeaDayAfterCascade,
+  continueSeaDayAfterExhaustion,
+  continuerLeTempsEnMer,
+  resolvePortArrival,
+  damageVesselHull,
+  healVesselHull,
+  heurterLePeril,
+  buildOverspeedSteps,
+  engineerOf,
+  etapeDEquipage,
+  entrerDansLeTourbillon,
+  applyVesselCritical,
+  type SeaVoyageState,
+  millesDeCroisiere,
+  mDeCroisiere,
+  SEA_BOARD_EVENT_TABLE,
+  buildVoyageCrewStep,
+  vesselManann,
 } from './seaVoyageFlow';
 import { noteDuCritiqueDeNavire, reparationDeVoile, rollShipCritical, shipCritEntryCodexCategory, type ShipCriticalResolved } from '../engine/shipCritical';
 import { jeuDesCritiquesMaritimes } from '../data/schemas/catalogue/shipCriticals';
@@ -48,13 +66,14 @@ import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { formatDice, type RNG } from '../engine/dice';
 import type { CascadeStep } from './pendings';
+import { garanti } from '../lib/garanti';
 import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
 import { noteEvent } from './evenementDuJour';
 import { voyageEnVue } from './voyageEnVue';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import { imposerLesD100 } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { applyVesselCrewLoss, navigationDuNavire, resolveVesselWeek, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, navigationDuNavire, nombreDInscrits, resolveVesselWeek, shipboardSouls } from './shipCrew';
 import { navireVise } from './navireOps';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
@@ -219,7 +238,7 @@ function freshState() {
     suspendedCascades: [],
     gameTime: 8 * 60, // 08:00 jour 0
     lastUpkeepDay: 0,
-    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+    vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] },
     journal: [],
   } as never);
 }
@@ -572,31 +591,35 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
     expect(r.success).toBe(true); // le bord qui manquait avant l'injection
   });
 
-  /**
-   * MANQUE DE BRAS en VOYAGE (MDG 14 l.55) : « les résultats du Test d'équipage subissent −2 DR et ne
-   * peuvent jamais être meilleurs qu'un Succès Minime » — la règle vise TOUT Test d'équipage, pas
-   * seulement ceux du combat. L'attrition de campagne (`vessel.crewLost`, MDG 15 l.245) est la couture
-   * qui la déclenche en mer ; le flux verse le −2/tranche ET le plafond CHIFFRÉ dans la `meta` neutre.
-   */
-  it('équipage décimé (crewLost) : la journée de mer subit −2 DR/tranche ET plafonne le total au Succès Minime', () => {
-    // Cogue : équipage nominal 15 (vehicles.json) — 5 perdus = 33 % → 3 tranches de 10 % (l.55).
-    set({ vessel: { ...get().vessel!, crewLost: 5 } });
+  /** Le navire de campagne `vehicleId` à `mousses` inscrits et 3 héros à bord prend la mer : l'étape de Progression du jour. */
+  function progressionAvec(vehicleId: string, mousses: number): CascadeStep {
+    set({ vessel: { ...get().vessel!, vehicleId, crew: [{ roleId: 'mousse', count: mousses }] } });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
-    const step = driveToCrewStep('equipage-progression');
-    expect(step).toBeTruthy();
-    expect(Number(step!.meta?.aggregateFlatDR ?? 0)).toBe(-6); // 3 tranches × −2 DR (l.55)
-    expect(step!.meta?.aggregateCapTo).toBe(1); // « jamais mieux qu'un Succès Minime »
+    return garanti(driveToCrewStep('equipage-progression'), vehicleId, 'étape de Progression');
+  }
+  /** Le Manque de bras que l'étape verse à l'agrégat : DR plat (Moral 75, sans saboteur ni trait : lui seul) et plafond. */
+  const manqueDeBras = (step: CascadeStep) => ({ dr: Number(step.meta?.aggregateFlatDR ?? 0), plafond: step.meta?.aggregateCapTo });
 
-    // Même avec des contributeurs excellents, le total ne dépasse pas le Succès Minime.
-    const p = get().pendingCascade!;
-    const strong = p.participants.map((s, i) => (i !== p.cursor ? s : {
-      ...s, participants: s.participants!.map((part) => ({ ...part, result: { roll: 5, target: 60, sl: drFixe(6), success: verdictFixe(true) } })),
-    }));
-    set({ pendingCascade: { ...p, participants: strong } });
-    get().jetValider('cascade');
-    const committed = get().pendingCascade?.participants.find((s) => s.kind === 'equipage-progression') ?? strong[p.cursor];
-    expect(committed.result!.sl).toBe(1); // plafonné (sans plafond : 6×N − 10)
-    expect(committed.result!.success).toBe(true); // un Succès Minime reste un succès (LDB 12 l.110)
+  it('petit équipage à qui manque un bras : −2 DR et jamais mieux qu’un Succès Minime (MDG 14 l.55)', () => {
+    expect(manqueDeBras(progressionAvec('cogue', 4))).toEqual({ dr: -2, plafond: 1 }); // 3 héros + 4 = 7, (É) 8
+  });
+
+  it('les héros comptent dans le minimum (MDG 13 l.77)', () => {
+    expect(manqueDeBras(progressionAvec('cogue', 5))).toEqual({ dr: 0, plafond: undefined }); // 3 héros + 5 = 8
+  });
+
+  it('grand navire : −2 DR par tranche de 10 % manquante, rien sous la première (MDG 14 l.55)', () => {
+    expect(manqueDeBras(progressionAvec('loup-imperial', 24))).toEqual({ dr: -2, plafond: 1 }); // 27/30 : 10 %
+    freshState();
+    expect(manqueDeBras(progressionAvec('loup-imperial', 25))).toEqual({ dr: 0, plafond: undefined }); // 28/30 : 6,7 %
+  });
+
+  it('le minimum est le (É) de la propulsion du jour : 5 bras tiennent les voiles d’un langskip, pas ses avirons (MDG 12 l.41)', () => {
+    expect(manqueDeBras(progressionAvec('langskip', 2))).toEqual({ dr: 0, plafond: undefined }); // voile (É) 4
+    const plan = get().travelPlan!;
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, modeToday: 'avirons' } } });
+    const step = garanti(buildVoyageCrewStep(get, 'progression', 'equipage-progression'), 'langskip', 'étape aux avirons');
+    expect(manqueDeBras(step)).toEqual({ dr: -2, plafond: 1 }); // avirons (É) 30
   });
 
   /** Un PJ ÉPINGLÉ (`shipRole`) à la barre sans Voile — Compétence Avancée sans Augmentation (LDB 09 l.30). */
@@ -1093,7 +1116,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
       suspendedCascades: [],
       gameTime: 8 * 60,
       lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, meteosImposees: [{ label: 'Visibilité du banc', jusqua: 8 * 60 + 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: visibilite } } }] },
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }], meteosImposees: [{ label: 'Visibilité du banc', jusqua: 8 * 60 + 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: visibilite } } }] },
       journal: [],
     } as never);
   }
@@ -1695,10 +1718,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [],
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
     } as never);
     get().chargerLeProjet({ scenes: [portScene('port-a', 'Port A'), portScene('port-b', 'Port B'), scene], entryId: 'port-a', worldMap, projet: null });
-    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } } as never); // lancerLaScene remet le vessel de campagne — repose-le
+    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] } } as never); // lancerLaScene remet le vessel de campagne — repose-le
   }
 
   function abordageAvecCoques(ecartEnCases: number, metresPerTile = 1, alliees: AuthoredEnemy[] = [
@@ -1782,6 +1805,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       'sea-events.json': origine['sea-events.json'],
       'sea-cargo.json': origine['sea-cargo.json'],
       'sizes.json': origine['sizes.json'],
+      'ship-construction.json': origine['ship-construction.json'],
       'stakes.json': origine['stakes.json'],
       'reglesOptionnelles.json': [
         ...REGLES_DES_FLUX,
@@ -2250,7 +2274,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   });
 
   // Manann élevé → palier de voyage rapide BÉNIN (aucune perte d’équipage) : la population de consommation
-  // reste l’effectif nominal, sans bruit d’un crewLost aléatoire du palier.
+  // reste les 15 inscrits, sans perte aléatoire du palier.
   const benign = { manann: { score: 1000, applied: [] } };
 
   // CRB 038 l.13. Même sans risque infectieux, le deuxième jour dépend du résultat du premier.
@@ -2340,19 +2364,19 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     }
   });
 
-  it('#245 — l’eau se consomme sur TOUTE la population (3 héros + 15 PNJ de la cogue) sur 7 jours', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 } }); // party = 3 héros, cogue = 15 PNJ nominaux → 18 âmes
+  it('#245 — l’eau se consomme sur TOUTE la population (3 héros + 15 inscrits) sur 7 jours', () => {
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 } }); // 3 héros + 15 inscrits → 18 âmes
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     // 18 âmes × 3 L (médiane) × 7 jours = 378 L.
     expect(get().vessel!.waterLitres).toBe(1000 - 18 * 3 * 7);
   });
 
-  it('#245 — l’effectif nominal perdu (crewLost) réduit la population qui consomme', () => {
-    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, crewLost: 10 } }); // 15 − 10 = 5 PNJ → 3 + 5 = 8 âmes
+  it('#245 — une cogue sans inscrit abreuve ses seuls héros, pas sa Caractéristique Équipage (MDG 12 l.21 ; MDG 14 l.287)', () => {
+    set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, crew: [] } }); // 3 héros, 0 inscrit
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.waterLitres).toBe(1000 - 8 * 3 * 7);
+    expect(get().vessel!.waterLitres).toBe(1000 - 3 * 3 * 7);
   });
 
   const FRAIS = 'nourriture-courses-journee', PRESERVEE = 'ration-nourriture-preservee', BISCUITS = 'ration-biscuits-de-mer';
@@ -2768,7 +2792,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
-    expect(v.crewLost).toBe(8); // l.33 : 50 % de 15 PNJ, 7,5 arrondi
+    expect(nombreDInscrits(v)).toBe(15 - 8); // l.33 : 50 % de 15 inscrits, 7,5 arrondi
     expect(v.cargo![0].enc).toBe(25); // l.33 : 75 % de 100 Enc
     expect(v.wounds!.current).toBe(13); // l.33 : 75 % de 50 Blessures, 37,5 arrondi à l'inférieur
     expect(v.criticals!.length).toBe(3); // l.33
@@ -2782,7 +2806,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
     const v = get().vessel!;
-    expect(v.crewLost ?? 0).toBe(0);
+    expect(nombreDInscrits(v)).toBe(15);
     expect(v.cargo![0].enc).toBe(100);
     expect(v.wounds!.current).toBe(50);
     expect(v.criticals!.length).toBe(0);
@@ -2811,10 +2835,10 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), battle: null, travelPlan: null, travelRecap: null,
       pendingRest: null, pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0,
-      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } }, journal: [],
+      vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] }, journal: [],
     } as never);
     get().chargerLeProjet({ scenes: [portScene('port-a', 'Port A'), portScene('port-b', 'Port B'), abordageScene()], entryId: 'port-a', worldMap: abordageMap, projet: null });
-    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } } as never);
+    set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] } } as never);
   });
 
   it('l’abordage ancré INTERROMPT le voyage rapide (cascade `purpose:test` suspendue) ; après le combat, la traversée se finit en rapide', () => {
@@ -2900,7 +2924,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       expect(contamines()).toEqual(pjs);
       const effectif = shipboardSouls(get()).crew;
       expect(effectif).toBeGreaterThan(0);
-      applyVesselCrewLoss(get, set, effectif, () => 1, 'perte');
+      applyVesselCrewLoss(get, set, effectif, () => 0, 'perte');
       expect(get().vessel!.porteurDeLEquipage).toBeUndefined();
     } finally {
       fermer();
@@ -3039,11 +3063,11 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
   it('« livrer » : UN fait d’équipage, sans jet de Moral ; le déplaisir de Manann joue au seul recalcul qui suit, une fois pour deux tributs (MDG 14 l.143, l.170)', () => {
     const tribut = livrerUnMarin();
     const coque = navireVise(get())!.coque;
-    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: 14, nominal: 15 }]);
+    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: get().party.length + 14, nominal: 15 }]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-35)
     expect(get().vessel!.morale).toEqual({ score: 75, lastMoraleWeek: 0, factors: [], ponctuels: ['deplaisir-de-manann'] });
     livrerUnMarin();
     expect(get().vessel!.morale.ponctuels, 'deux tributs la même semaine').toEqual(['deplaisir-de-manann']);
-    const semaine = (vessel: CampaignVessel, w: number) => resolveVesselWeek(vessel, coque, [], null, w, false, makeRNG(1), get().catalogue);
+    const semaine = (vessel: CampaignVessel, w: number) => resolveVesselWeek(vessel, coque, [], null, w, [], makeRNG(1), get().catalogue);
     const suivante = semaine(get().vessel!, 1);
     expect(suivante.factorRolls.map((r) => r.id), 'un seul jet au recalcul').toEqual(['deplaisir-de-manann']);
     expect(suivante.vessel.morale).not.toHaveProperty('ponctuels');
@@ -3291,7 +3315,7 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
   it('relâche REFUSÉE : Embrigadement (2d10 → 1) n\'a pas lieu — aucune perte d\'équipage, l’événement tiré reste sans objet', () => {
     moodMinus1();
     resolvePortArrival(get, set, PORT, seq(1, 1, 1, 1), false);
-    expect(get().vessel!.crewLost ?? 0).toBe(0);
+    expect(nombreDInscrits(get().vessel!)).toBe(15);
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: expect.any(String), raison: { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' } }]);
   });
 
@@ -3302,7 +3326,7 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     expect([enleves.kind, enleves.de?.spec], 'les 2d10 enlevés tombent à la porte').toEqual(['valeurLieeDe', { n: 2, sides: 10 }]);
     get().jetImposerLeResultat('cascadeTirage', 7, enleves.id);
     get().jetValider('cascade');
-    expect(get().vessel!.crewLost).toBe(7);
+    expect(nombreDInscrits(get().vessel!)).toBe(15 - 7);
   });
 
   it('relâche REFUSÉE : Fête de Manann (2d10 → 18) perd son bonus d\'Humeur (MDG 15 l.260)', () => {

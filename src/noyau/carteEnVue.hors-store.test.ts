@@ -259,10 +259,10 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
   type IdDEmbleme = NonNullable<MapPlace['embleme']>['id'];
   const EMBLEME_D_ESSAI = 'embleme-d-essai' as IdDEmbleme;
   /** Le plan du monde de la carte de lieux `places`, de Taille `taille`, de symbole `motif`, tenus par la faction
-   *  `tenant` et portant l'emblème `embleme`, le groupe nulle part. */
-  const planDe = (places: readonly { nom: string; x: number; y: number; taille: number; motif?: 'lieu/capitale'; tenant?: typeof GUILDE; embleme?: IdDEmbleme }[]) => {
+   *  `tenant` et portant l'emblème `embleme`, reliés par les `routes` (rangs de leurs deux bouts), le groupe nulle part. */
+  const planDe = (places: readonly { nom: string; x: number; y: number; taille: number; motif?: 'lieu/capitale'; tenant?: typeof GUILDE; embleme?: IdDEmbleme }[], routes: readonly (readonly [number, number])[] = []) => {
     const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
-    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: [], places: places.map(({ nom, x, y, taille, motif, tenant, embleme }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }), ...(tenant && { tenant: { faction: { id: tenant } } }), ...(embleme && { embleme: { id: embleme } }) })) } });
+    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: routes.map(([a, b], n) => ({ id: `r${n}`, a: { id: lieuDeTest(`l${a}`) }, b: { id: lieuDeTest(`l${b}`) }, km: 10, modes: ['pied'] })), places: places.map(({ nom, x, y, taille, motif, tenant, embleme }, n) => ({ id: lieuDeTest(`l${n}`), label: nom, pos: { x, y }, scene: { id: `s${n}` }, taille, ...(motif && { motif }), ...(tenant && { tenant: { faction: { id: tenant } } }), ...(embleme && { embleme: { id: embleme } }) })) } });
     return mondeEnVue(banc.getState())!;
   };
   /** Une capitale au centre, huit hameaux serrés autour d'elle, chacun tenu par `tenant` (absent : par personne) et
@@ -283,6 +283,16 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
     const p = plan();
     expect(p.routes.length, 'les routes du Reik').toBeGreaterThan(10);
     expect(p.niveaux.flatMap((_, n) => nomsSurLesRoutes(p, n))).toEqual([]);
+  });
+
+  it('un lieu d’où partent des routes dans toutes les directions ne pose son nom sur aucune d’elles sous le niveau le plus fort, et se nomme au plus fort (#5708)', () => {
+    const rayons = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+    const p = planDe([
+      { nom: 'Carrefour', x: 50, y: 50, taille: 2 },
+      ...rayons.map(([dx, dy], n) => ({ nom: `Bout ${n}`, x: 50 + 30 * dx, y: 50 + 30 * dy, taille: 1 })),
+    ], rayons.map((_, n) => [0, n + 1] as const));
+    expect(p.routes.length).toBe(rayons.length);
+    expect(fautesDuPlan(p)).toEqual([]);
   });
 
   it('un lieu de rang fort cerné de lieux serrés qui ne sont pas encore nommés est nommé dès le premier niveau : leurs symboles ne l’arrêtent pas (#5728)', () => {

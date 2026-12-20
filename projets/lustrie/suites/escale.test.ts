@@ -1,20 +1,18 @@
 /** Les services du port jouent leurs gestes dans la partie de Lustrie. MyEdO/game#6506 */
 import { expect, it } from 'vitest';
-import { zonesDeLEcran } from '../../../src/hote/ecran';
-import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
-import { fenetreADessiner } from '../../../src/hote/gestes';
+import type { Entite, Jeu } from '../../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat } from '../../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe } from '../../../src/hote/partie';
-import { projeter, PROJECTION_SANS_BORNE } from '../../../src/hote/projection';
 import { escaleEnVue, fenetreDuJeu, lancementDuProjet, paquetDuJeu } from '../../../src/noyau';
 import { colons } from '../colons';
 import { COTE } from '../cote';
 import { JEU } from '../partie';
+import { pilote } from '../pilote.testkit';
 
 it('à Swamp Town les devis du port suivent la pose, les salariés et les réserves de la cogue', () => {
   const o = { ...ouvrirAuGroupe(entreesDuJeu(3, JEU.composition.regles), JEU, () => {}), lignes: 0, jour: null };
   const etat = o.partie.etat;
-  const zones = () => zonesDeLEcran(etat(), projeter(etat(), 0, o.lignes, PROJECTION_SANS_BORNE), fenetreADessiner(etat()), null, null, []);
+  const { zones, passer } = pilote(o);
   const jouer = (jeu: Jeu) => expect(jouerLeJeu(o, jeu, null).resultats.filter((r) => r.refus)).toEqual([]);
   const service = (id: string) => zones()['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === 'escale/' + id)!;
   try {
@@ -31,12 +29,7 @@ it('à Swamp Town les devis du port suivent la pose, les salariés et les réser
     }), null);
     expect(escaleEnVue(etat())).toBeNull();
     jouer({ type: 'ouvrirLePort', args: [] });
-    for (let i = 0; i < 50 && fenetreDuJeu(etat())?.cle !== 'port'; i++) {
-      const z = zones();
-      const gestes = [...z['fenetre.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements)]
-        .filter((e): e is Bouton => e.type === 'bouton' && 'type' in e.jeu && !e.refus);
-      jouer((gestes.find((e) => e.focus) ?? gestes[0]).jeu);
-    }
+    passer(() => fenetreDuJeu(etat())?.cle === 'port');
     const role = () => service('role/mousse').elements.filter((e) => e.type === 'formulaire');
     const [embaucher, debarquer] = role();
     expect(debarquer.refus).toBeTruthy();

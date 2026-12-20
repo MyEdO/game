@@ -14,12 +14,10 @@
  */
 import type { RuleValue } from '../../engine/policy';
 import type { Coeur } from '../../engine/modeleDeProgression';
-import { weeklyCrewWageBrass } from '../../engine/crewMorale';
 import { rangeeDeRumeur } from '../../engine/landCargo';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { bornerLesRegistresDuBord } from '../shipCrew';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
@@ -722,16 +720,12 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }
     : data.scene;
-  const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel, cat) : null;
-  const conseil = vessel && vessel !== data.vessel && data.pendingCouncil?.phase === 'choix'
-    ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew, cat) }
-    : data.pendingCouncil ?? null;
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(save.gameTime),
     ...data,
     ...(scene ? { scene } : {}),
-    vessel,
-    pendingCouncil: conseil,
+    vessel: data.vessel ?? null,
+    pendingCouncil: data.pendingCouncil ?? null,
     screen: 'campaign',
     net: initialNet(),
     ...narratifDuPaquet(data.campaignDoc),

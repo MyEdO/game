@@ -6,17 +6,20 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { mondeEnVue, planDuCadre } from './carteEnVue';
+import { boiteDeLaMarque, boitesAuNiveau, mondeEnVue, planDuCadre } from './carteEnVue';
+import { fautesDuPlan } from './carteEnVue.testkit';
+import { chebyshev } from '../engine/grid';
 import { voyageEnVue } from './voyageEnVue';
 import { decorDuPlan } from './decorDeCarte';
 import { lieuEnVue } from './lieuEnVue';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
-import { carteEcrite } from './worldMap';
+import { CADRE, LARGEUR_DU_SYMBOLE, carteEcrite } from './worldMap';
 import { avecLaPosition } from './compagnies';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -137,6 +140,53 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
       routes: [['quai-bourg', 'quai', 'bourg'], ['quai-docks', 'quai', 'docks']],
     });
     expect(plan.ville).toEqual({ id: 'port', nom: 'Le Port', sortie: { verbe: 'changerDeCadre', args: ['altdorf'] } });
+  });
+
+  it('le bout d’une route qui sort s’y montre en sortie : la direction où elle sort, sans le symbole ni le cartouche du lieu, son nom posé dans le cadre (#7024)', () => {
+    const c = carte();
+    charger({ ...c, places: c.places.map((p) => (p.id === 'bourg' ? { ...p, motif: 'lieu/ville' as const } : p)) }, 'palais');
+    const plan = auCadre('port');
+    const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
+    const sortie = (dx: number, dy: number) => ({ dx: dx / Math.hypot(dx, dy), dy: dy / Math.hypot(dx, dy) });
+    expect((({ id, nom, x, y, ici, symbole, bandeau, embleme, ville, sortie }) => ({ id, nom, x, y, ici, symbole, bandeau, embleme, ville, sortie }))(lieu('bourg')))
+      .toEqual({ id: 'bourg', nom: 'Le Bourg', ...auBord(-20, -30), ici: false, sortie: sortie(-20, -30) });
+    expect([lieu('docks').sortie, lieu('docks').etiquette?.ancre], 'sortie au coin haut gauche : le nom à droite, dans le cadre').toEqual([sortie(-10, -10), 'debut']);
+  });
+
+  it('une sortie dit les faits de sa destination, ceux que le lieu montre à son propre cadre : sa Taille, son tenant, ses établissements ; sa marque, la flèche seule, ne porte pas l’écu du tenant (#7024)', () => {
+    const c = carte();
+    charger({ ...c, places: c.places.map((p) => (p.id === 'bourg' ? { ...p, taille: 3, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' as const }, label: 'L’Auberge' }] } : p)) }, 'palais');
+    banc.setState({ tenants: { [cleDuNoeud({ lieu: lieuDeTest('bourg') })]: { compagnie: { id: g().compagnieDuGroupe } } } });
+    const fiche = (cadre: string | null) => (({ taille, tenant, etablissements }) => ({ taille, tenant, etablissements }))(auCadre(cadre).lieux.find((l) => l.id === 'bourg')!);
+    const [auMonde, enSortie] = [fiche(null), fiche('port')];
+    expect([enSortie, !!auMonde.taille && !!auMonde.tenant && auMonde.etablissements.length > 0]).toEqual([auMonde, true]);
+    const plan = auCadre('port');
+    const i = plan.lieux.findIndex((l) => l.id === 'bourg');
+    const cote = plan.symbole * plan.cadre.w / plan.niveaux[0];
+    const marque = boitesAuNiveau(plan, 0, 1).symboles[i];
+    expect([plan.lieux[i].sortie !== undefined, marque.l, marque.h], 'la marque de la sortie sans les armes du lieu (`boiteDeLaMarque`)')
+      .toEqual([true, ...(({ l, h }) => [l, h])(boiteDeLaMarque(cote, { embleme: false, tenant: false }))]);
+  });
+
+  it('des sorties dans presque la même direction s’écartent le long du bord, au coin d’un côté à l’autre, chacune à une largeur de symbole des autres, dans l’ordre de leurs directions, chacune nommée (#7024)', () => {
+    const c = carte();
+    const dehors = { a1: { x: 31, y: 90 }, a2: { x: 31.4, y: 90 }, a3: { x: 30.6, y: 90 }, c1: { x: 70, y: 0 }, c2: { x: 70, y: 0.5 }, c3: { x: 69.5, y: 0 } };
+    charger(carteEcrite({
+      ...c,
+      places: [...c.places, ...Object.entries(dehors).map(([id, pos]) => ({ id, label: `Vers ${id}`, pos, scene: { id }, region: { id: 'reikland' } }))],
+      routes: [...c.routes, ...Object.keys(dehors).map((id) => ({ id: `palais-${id}`, a: { id: 'palais' }, b: { id }, km: 20, modes: ['pied' as const] }))],
+    }), 'palais');
+    const plan = auCadre('altdorf');
+    const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
+    const ids = Object.keys(dehors);
+    const auCadreDe = (id: string) => ({ x: lieu(id).x * CADRE.w, y: lieu(id).y * CADRE.h });
+    const ecarts = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => chebyshev(auCadreDe(a), auCadreDe(b))));
+    const direction = ({ x, y }: { x: number; y: number }) => ({ dx: (x - 30) / Math.hypot(x - 30, y - 40), dy: (y - 40) / Math.hypot(x - 30, y - 40) });
+    expect(Math.min(...ecarts), 'chaque sortie à une largeur de symbole au moins des autres').toBeGreaterThanOrEqual(LARGEUR_DU_SYMBOLE * CADRE.w - 1e-9);
+    expect(ids.map((id) => lieu(id).sortie), 'chacune garde sa direction').toEqual(Object.values(dehors).map(direction));
+    expect([['a3', 'a1', 'a2'].map((id) => lieu(id).y), ['a3', 'a1', 'a2'].every((id, i, t) => i === 0 || lieu(t[i - 1]).x < lieu(id).x)], 'au bas du plan, dans l’ordre de leurs directions').toEqual([[1, 1, 1], true]);
+    expect([lieu('c3').y, lieu('c2').x, lieu('c3').x < lieu('c1').x || lieu('c1').y < lieu('c2').y], 'au coin, de part et d’autre, dans l’ordre').toEqual([0, 1, true]);
+    expect(fautesDuPlan(plan)).toEqual([]);
   });
 
   it('un lieu au bord, où se tient le groupe, y est ici et y montre sa compagnie', () => {

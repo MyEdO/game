@@ -38,7 +38,7 @@ import { severiteDExposition } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 import { meteoDuLieu } from './meteoDuLieu';
 import { battleRng } from './battleRng';
-import { porteursABord, tickCampaignVesselWeek } from './shipCrew';
+import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
 import { payerLeTravail } from './travailDesCompagnies';
@@ -252,8 +252,16 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   dissipationsEnAttente(get).push(
     ...purgeClockEffects(get, set),
     ...lignesDEntretien(jeterLesVivresPourris(get, set)),
+    ...lignesDEntretien(engagerLesRecueillisEchus(get, set)),
     ...lignesDEntretien(avancerLEquipage(get, set, minutes)),
   );
+}
+
+/** MDG 15 l.204 */
+function engagerLesRecueillisEchus(get: Get, set: Set): EntreeDuJournal[] {
+  const lignes = engagerLesRecueillis(get, set, (jusqua) => jusqua !== undefined && jusqua <= get().gameTime);
+  get().ecrireAuJournal(lignes);
+  return lignes;
 }
 
 /** MDG 14 l.39, l.208, l.232 */

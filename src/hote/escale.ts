@@ -1,7 +1,7 @@
 /** Les services d'escale dans le corps du port, à côté du marché de cargaison. MyEdO/game#6506 */
 import { t } from '../i18n';
 import { escaleEnVue, formatMoney, type Jeu } from '../noyau/index';
-import { bouton, puce, SANS_BORNE, type Element, type Entite, type Formulaire, type Saisie } from './elements';
+import { bouton, ligne, puce, SANS_BORNE, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 const nombre = (nom: string, libelle: string, min: number, max = SANS_BORNE.max): Saisie => ({
@@ -12,7 +12,7 @@ const groupe = (id: string, nom: string, elements: Element[]): Entite => ({ type
 export function escale(etat: Jeu): Entite[] {
   const bord = escaleEnVue(etat);
   if (!bord) return [];
-  const { chantier: c, equipage: e, avitaillement: a } = bord;
+  const { cale, chantier: c, equipage: e, avitaillement: a } = bord;
   const poste = (role: string, verbe: string, libelle: string, max: number, refus: string | null): Formulaire => ({
     type: 'formulaire', id: verbe + '/' + role, verbe, libelle, refus, focus: false, principal: verbe === NOM_DE_VERBE.recruterLEquipage,
     champs: [{ type: 'fixe', id: 'roleId', nom: 'roleId', valeur: role, optionnel: false },
@@ -27,6 +27,9 @@ export function escale(etat: Jeu): Entite[] {
       puce('coque', t('ecran.escale.coque'), `${c.coque} / ${c.max}`),
       puce('salissures', t('ecran.escale.salissures'), String(c.salissures)),
       puce('places', t('ecran.escale.places'), String(e.places)),
+      puce('sansSurcharge', t('ecran.escale.sansSurcharge'), String(e.sansSurcharge)),
+      ...(cale.palierId ? [ligne('cale', t('port.overloaded', { pct: cale.ratioPct, label: cale.label, m: cale.mMod, dr: cale.drDeManoeuvre }), 'alerte')] : []),
+      ...(e.sansSurcharge ? [] : [ligne('surcharge', t('ecran.escale.surcharge'), 'alerte')]),
       puce('solde', t('ecran.escale.solde'), formatMoney(e.solde)),
       ...(a.rations === null ? [] : [puce('vivres', t('ecran.escale.rations'), String(a.rations))]),
       ...(a.eau ? [puce('eau', t('ecran.escale.reserve'), String(a.eau.reserve))] : []),

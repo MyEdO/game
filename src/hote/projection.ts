@@ -120,6 +120,7 @@ import {
   type Etiquette,
   type LieuMisEnPage,
   montreAuNiveau,
+  tenantDeLaMarque,
   type Catalogue,
   marquesDuCombattant,
   type MarqueDEtat,
@@ -184,23 +185,32 @@ const TEINTES = Array.from({ length: 12 }, (_, n) => `carte-teinte-${n}`);
 const SANS_FACTION = 'carte-sans-faction';
 export const JETONS_DES_FACTIONS: readonly string[] = [...TEINTES, SANS_FACTION];
 
-/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants de ses lieux : le jeton
- *  `carte-teinte-<n>` de son rang parmi elles triées par id ; sans faction, `carte-sans-faction`. Le même pour tout hôte
+/** La teinte de chaque faction du plan `monde`, celles de ses compagnies et des tenants que portent ses marques
+ *  (`tenantDeLaMarque`) : le jeton `carte-teinte-<n>` de son rang parmi elles triées par id ; sans faction, `carte-sans-faction`. Le même pour tout hôte
  *  (`hotes/pions/carte.ts`, `planDeLaCarte`). MyEdO/game#5858, MyEdO/game#5989, MyEdO/game#5985 PUR. */
 export function teintesDesFactions(monde: Pick<PlanMisEnPage, 'compagnies' | 'lieux'>): (faction: { id: string } | null) => string {
   const ids = [...new Set([
     ...monde.compagnies.flatMap((c) => (c.faction ? [c.faction.id] : [])),
-    ...monde.lieux.flatMap((l) => (l.tenant?.genre === 'faction' ? [l.tenant.id] : [])),
+    ...monde.lieux.flatMap((l) => {
+      const t = tenantDeLaMarque(l);
+      return t?.genre === 'faction' ? [t.id] : [];
+    }),
   ])].sort();
   return (f) => (f ? TEINTES[ids.indexOf(f.id) % TEINTES.length] : SANS_FACTION);
 }
 
 /** La faction du tenant du lieu `l` du plan `monde` : la sienne, celle de la compagnie qui le tient ; `null` : aucune.
  *  PUR. */
-export function factionDuTenant(monde: Pick<PlanMisEnPage, 'compagnies'>, l: Pick<LieuMisEnPage, 'tenant'>): { id: string } | null {
+function factionDuTenant(monde: Pick<PlanMisEnPage, 'compagnies'>, l: Pick<LieuMisEnPage, 'tenant'>): { id: string } | null {
   const t = l.tenant;
   if (t?.genre === 'faction') return { id: t.id };
   return t?.genre === 'compagnie' ? monde.compagnies.find((c) => c.id === t.id)?.faction ?? null : null;
+}
+
+/** La teinte de l'écu que porte la marque du lieu `l` du plan `monde` (`tenantDeLaMarque`), celle de la faction de son
+ *  tenant (`teintesDesFactions`, `factionDuTenant`) ; `null` : aucun écu. Le même pour tout hôte. MyEdO/game#7024 PUR. */
+export function teinteDeLEcu(monde: Pick<PlanMisEnPage, 'compagnies' | 'lieux'>, l: Pick<LieuMisEnPage, 'tenant' | 'sortie'>): string | null {
+  return tenantDeLaMarque(l) ? teintesDesFactions(monde)(factionDuTenant(monde, l)) : null;
 }
 
 /** Le point du lieu `id` du plan `monde`, en fractions du plan. PUR. */

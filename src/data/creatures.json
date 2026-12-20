@@ -1373,7 +1373,30 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré au village et en ville."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "purchase": {
+          "price": {
+            "gold": 0,
+            "silver": 1,
+            "brass": 0
+          },
+          "availability": "limitee"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 312,
+            "note": "CRB 094 l.18",
+            "quote": "Homing Pigeon"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rat-geant",
@@ -6378,7 +6401,30 @@
     },
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "purchase": {
+          "price": {
+            "gold": 600,
+            "silver": 0,
+            "brass": 0
+          },
+          "availability": "limitee"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 312,
+            "note": "CRB 094 l.15",
+            "quote": "Destrier"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "demigriffon-adulte",
@@ -14275,7 +14321,8 @@
         "spec": "Gaffe"
       },
       {
-        "id": "gants-en-cuir"
+        "id": "gants",
+        "spec": "en cuir"
       },
       {
         "id": "bourse"
@@ -23794,7 +23841,30 @@
         "note": "EDOC 07 l.9"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "purchase": {
+          "price": {
+            "gold": 20,
+            "silver": 0,
+            "brass": 0
+          },
+          "availability": "commune"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 312,
+            "note": "CRB 094 l.17",
+            "quote": "Draught Horse"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "cheval-de-trait-lourd",
@@ -24045,7 +24115,30 @@
         "note": "EDOC 07 l.9"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "purchase": {
+          "price": {
+            "gold": 60,
+            "silver": 0,
+            "brass": 0
+          },
+          "availability": "commune"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 312,
+            "note": "CRB 094 l.24",
+            "quote": "Riding Horse"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "cheval-de-guerre-leger",
@@ -24139,7 +24232,30 @@
     ],
     "provenanceDesMilieux": {
       "maison": "Monture de guerre dressée, menée par son cavalier : jamais rencontrée au hasard."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "purchase": {
+          "price": {
+            "gold": 150,
+            "silver": 0,
+            "brass": 0
+          },
+          "availability": "commune"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 312,
+            "note": "CRB 094 l.20",
+            "quote": "Light Warhorse"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "mule",
@@ -24220,7 +24336,30 @@
         "note": "EDOC 07 l.9"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "purchase": {
+          "price": {
+            "gold": 10,
+            "silver": 0,
+            "brass": 0
+          },
+          "availability": "commune"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 312,
+            "note": "CRB 094 l.22",
+            "quote": "Mule"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "ane",
@@ -24378,7 +24517,30 @@
         "note": "EDOC 07 l.9"
       },
       "maison": "Animal élevé par les communautés humaines (LDB 78 l.19, l.32, l.65) : rencontré aussi au village et en ville."
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "purchase": {
+          "price": {
+            "gold": 40,
+            "silver": 0,
+            "brass": 0
+          },
+          "availability": "commune"
+        },
+        "alsoIn": [
+          {
+            "book": "core-rulebook-5e",
+            "page": 312,
+            "note": "CRB 094 l.23",
+            "quote": "Pony"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "blaireau",
@@ -79853,12 +80015,7 @@
       {
         "id": "arme",
         "value": 9,
-        "arg": "Épée",
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [
@@ -84320,10 +84477,7 @@
       {
         "id": "arme",
         "value": 18,
-        "arg": "Épée",
-        "shape": {
-          "id": "epee"
-        }
+        "arg": "arme-simple"
       }
     ],
     "optionals": [],
@@ -84650,12 +84804,7 @@
       {
         "id": "arme",
         "value": 7,
-        "arg": "Épée",
-        "shape": {
-          "id": "epee"
-        },
-        "matiere": "metal",
-        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+        "arg": "arme-simple"
       }
     ],
     "optionals": [

@@ -70,6 +70,7 @@ import {
   resolveShoreLeaveDesertion,
   shipboardSouls,
   shipUndercrew,
+  engagerLesRecueillis,
   porteursABord,
   porteursDesBetes,
   contracterABord,
@@ -175,7 +176,6 @@ import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import { groupsFor } from '../engine/groups';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageOrders, type VoyageCadence } from './voyageCadence';
 import {
-  ajouterAuRoster,
   crewRoleValue,
   crewTestModParts,
   facteurDuVivreSeul,
@@ -293,7 +293,7 @@ import {
   type RefusNonTentable,
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
-import { entreeDeFait, faitDAmelioration, faitDEquipage, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDAmelioration, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { recapDe } from './recapLine';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
@@ -823,9 +823,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const traitDR = navalTestTypeDR(hullNavalTraits(ship, catalogue), testTypeId, catalogue);
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185
   const navDirDR = testType?.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0;
-  // MANQUE DE BRAS (MDG 14 l.55) — s'applique à TOUT Test d'équipage, voyage compris : −2 DR par tranche de
-  // 10 % manquante ET plafond au Succès Minime. En campagne l'attrition vient des pertes d'équipage
-  // (`vessel.crewLost`, MDG 15 l.245) — MÊME couture que le combat (`shipUndercrew`).
+  // MDG 14 l.55
   const undercrew = shipUndercrew(get, ship, party);
   // Le naval verse ses paramètres de formule DÉJÀ chiffrés en `meta` NEUTRE (bande de Moral + sabotage +
   // traits + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
@@ -1977,7 +1975,7 @@ export function continueSeaDayAfterCascade(get: Get, set: Set): void {
     const coque = navireVise(get())?.coque;
     if (coque && left !== vessel0.waterLitres) tell(get, set, [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', left - vessel0.waterLitres, left), { libelle: t('sv.sourceEauBue') })]);
   }
-  // Vivres de l'équipage PNJ (MDG 14 l.238/250) : l'effectif nominal mange sur les vivres de la cale.
+  // Vivres de l'équipage PNJ (MDG 14 l.238/250) : les inscrits mangent sur les vivres de la cale.
   tell(get, set, consumeCrewProvisions(get, set, 1));
 
   // Maladies embarquées (MDG 14 l.209-230) : Tonneau d'eau contaminé (l.209, `buildBarrelSteps`) + Mal de
@@ -3130,8 +3128,8 @@ export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undef
   const cle = event.liaisonEquipage;
   if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
   const { retrait, suite } = scinderLeRetourDesMarins(event.consequence ?? EMPTY_FLOW, cle);
-  const { crewLost, crew, recueillisSansSolde } = get().vessel ?? {};
-  const avant = { crewLost, crew, recueillisSansSolde };
+  const { crew, recueillisSansSolde } = get().vessel ?? {};
+  const avant = { crew, recueillisSansSolde };
   cloturer(get, set, runFlow(get, set, retrait, event.label), [{ verbe: 'ramenerLesMarins', cle, suite, avant, label: event.label }]);
 }
 
@@ -3178,24 +3176,22 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   arriverAuLieu(get, set, to);
 }
 
-/** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde rejoignent
- *  l'équipage pour une paie normale, la perte au déchargement est levée. MDG 15 l.129, l.213-218, l.250 */
+/** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde jusqu'au prochain port
+ *  rejoignent l'équipage pour une paie normale (`engagerLesRecueillis`), la perte au déchargement est levée.
+ *  MDG 15 l.129, l.213-218, l.250 */
 function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJournal[] {
   const vessel = get().vessel;
   if (!vessel) return [];
-  const recueillis = vessel.recueillisSansSolde ?? [];
-  const crew = recueillis.reduce((roster, h) => ajouterAuRoster(roster, h.roleId, h.count), vessel.crew ?? []);
-  const { recueillisSansSolde: _r, perteAuDechargement: _p, commissions = [], ...reste } = vessel;
+  const { perteAuDechargement: _p, commissions = [], ...reste } = vessel;
   const livrees = commissions.filter((c) => c.placeId === placeId);
   const enCours = commissions.filter((c) => c.placeId !== placeId);
-  set({ vessel: { ...reste, escale: placeId, ...(recueillis.length ? { crew } : {}), ...(enCours.length ? { commissions: enCours } : {}) } });
-  const n = recueillis.reduce((s, h) => s + h.count, 0);
+  set({ vessel: { ...reste, escale: placeId, ...(enCours.length ? { commissions: enCours } : {}) } });
+  const engages = engagerLesRecueillis(get, set, (jusqua) => jusqua === undefined);
   const port = nomDuLieu(get().worldMap, placeId);
-  const coque = n || livrees.length ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
-  const { crew: effectif } = shipboardSouls(get());
+  const coque = livrees.length ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
   const lieu = { id: placeId, nom: port };
   return [
-    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectif + (vessel.crewLost ?? 0)))] : []),
+    ...engages,
     ...(coque ? livrees.flatMap((c) => {
       const source = { libelle: dataLabel(c.label) };
       return [
@@ -3258,7 +3254,7 @@ export const TABLES = {
   clotures: {
     reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, apresLesRounds }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, apresLesRounds),
     ramenerLesMarins: (get, set, { cle, suite, avant, label }) =>
-      jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().catalogue), label)),
+      jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().gameTime, get().catalogue), label)),
   },
   appliers: {
     [SEA_BOARD_EVENT_KIND]: (get, set, step, _hero, { steps }) => {

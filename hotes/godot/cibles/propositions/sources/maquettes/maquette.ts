@@ -849,7 +849,8 @@ export interface Porteur {
   choisi?: true;
 }
 
-/** Le navire du groupe : son nom, ce qu'il est, sa coque, ses Salissures, sa cale, son équipage et l'embauche prévue. */
+/** Le navire du groupe : son nom, ce qu'il est, sa coque, ses Salissures, sa cale, les recrues qu'il embarque encore
+ *  et celles qu'il embarque sans surcharge, la solde de son équipage par semaine. */
 export interface NavireAQuai {
   role: 'navire';
   nom: string;
@@ -857,7 +858,8 @@ export interface NavireAQuai {
   coque?: { blessures: number; max: number };
   salissures?: number;
   cale?: { porte: number; charge: number };
-  equipage?: { abord: number; sur: number; ajout: number };
+  recrues?: { embarquables: number; sansSurcharge: number };
+  solde?: Sous;
 }
 
 /** Un service sur son bâtiment : son id (son pictogramme et sa place), son nom, ce qu'on y fait ; déplié, ce que dit
@@ -912,14 +914,15 @@ export type BlocDePage =
   /** Un nombre à régler. */
   | { bloc: 'nombre'; libelle: string; valeur: number };
 
-/** La page d'un service, sur parchemin à droite : son titre, son nom et ce qu'elle traite, ses blocs, ses gestes, sa
- *  note. */
+/** La page d'un service, sur parchemin à droite : son titre, son nom et ce qu'elle traite, ses blocs, ses gestes, ses
+ *  alertes, sa note. */
 export interface PageDeService {
   titre: string;
   nom: string;
   sous: string;
   blocs: BlocDePage[];
   gestes: Geste[];
+  alertes?: string[];
   note?: string;
 }
 

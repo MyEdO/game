@@ -2,7 +2,8 @@
 ## ses armes, tel que la sonde le fige (`hotes/godot/recettes/ecran.ts`, sa vue `TITRE` sous `VUES`), posé par `Plan`
 ## (`projet/scripts/plan.gd`) à la taille du panneau de la carte : l'emblème de chaque lieu qui en porte un se trace
 ## (`Dessin.embleme`), la teinte du tenant de chaque lieu tenu est un jeton des teintes de la carte, l'écu de chaque pion
-## tient dans le plan et dit au survol le nom de sa compagnie ; la molette autour d'un point rapproche d'un niveau, la
+## tient dans le plan et dit au survol le nom de sa compagnie ; la flèche d'un point à `sortie` posé au bord, droite ou
+## oblique (`_fleche_de_la_sortie`, #7024), a sa pointe sur ce point et son trait dans le plan ; la molette autour d'un point rapproche d'un niveau, la
 ## fenêtre réduite du facteur du niveau et le point pointé gardé sous le pointeur, les marques gardant leur taille à
 ## l'écran ; le glissé déplace la fenêtre de ce que le pointeur a parcouru ; éloigner au-delà du premier niveau rend
 ## l'emprise entière. Chaque geste passe par l'entrée du plan (`_gui_input`), sans `pointeur`.
@@ -47,6 +48,7 @@ func _recetter() -> void:
 	await process_frame
 	_recetter_les_armes(element)
 	_recetter_les_pions(plan, element)
+	_recetter_les_sorties(plan)
 	await _recetter_le_zoom(plan, element)
 	plan.queue_free()
 	await process_frame
@@ -79,6 +81,20 @@ func _recetter_les_pions(plan: Plan, element: Dictionary) -> void:
 		_verifier(cadre.encloses(ecu), "le pion de %s %s hors du plan %s" % [pion.id, ecu, cadre])
 		_verifier(plan._get_tooltip(ecu.get_center()) == pion.nom, "le survol du pion de %s ne dit pas « %s »" % [pion.id, pion.nom])
 	print("[marques-de-la-carte] %d pions" % element.pions.size())
+
+
+func _recetter_les_sorties(plan: Plan) -> void:
+	var cadre := Rect2(Vector2.ZERO, plan.size).grow(ECART)
+	var sorties := {
+		droite = [Vector2(plan.size.x, plan.size.y / 2.0), {dx = 1.0, dy = 0.0}],
+		oblique = [Vector2(plan.size.x * 0.3, plan.size.y), {dx = 0.6, dy = 0.8}],
+	}
+	for nom in sorties:
+		var vers: Vector2 = sorties[nom][0]
+		var fleche := plan._fleche_de_la_sortie({id = nom, ton = "", sortie = sorties[nom][1]}, vers)
+		_verifier(fleche[0].distance_to(vers) < ECART, "la sortie %s : sa pointe %s n'est pas sur le point %s" % [nom, fleche[0], vers])
+		_verifier(cadre.has_point(fleche[0]) and cadre.has_point(fleche[3]), "la sortie %s : son trait %s → %s hors du plan %s" % [nom, fleche[3], fleche[0], cadre])
+		print("[marques-de-la-carte] sortie %s : pointe %s, trait depuis %s, ailes %s et %s %s" % [nom, fleche[0], fleche[3], fleche[1], fleche[2], "dans le plan" if cadre.has_point(fleche[1]) and cadre.has_point(fleche[2]) else "débordant du plan"])
 
 
 func _recetter_le_zoom(plan: Plan, element: Dictionary) -> void:

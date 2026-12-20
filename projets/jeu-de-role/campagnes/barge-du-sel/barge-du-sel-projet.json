@@ -236,8 +236,16 @@
          "hullMax": 120,
          "crew": [
           {
-           "roleId": "mousse",
+           "roleId": "vigie",
+           "count": 1
+          },
+          {
+           "roleId": "artilleur",
            "count": 2
+          },
+          {
+           "roleId": "mousse",
+           "count": 27
           }
          ]
         }
@@ -255,7 +263,7 @@
         "kind": "effet",
         "effet": {
          "type": "journal",
-         "desc": "La Louve grise appareille, la cale pleine de sel, deux matelots à son bord — son canon servi, poudre et boulets en soute."
+         "desc": "La Louve grise appareille, la cale pleine de sel, trente matelots à son bord — son canon servi, poudre et boulets en soute."
         }
        }
       ]

@@ -15,7 +15,7 @@
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
  */
 import {
-  bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
+  bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type DessinsDeLaCarte, type MondeAMontrer, type VueDeLaCarte,
 } from './carte';
 import {
   dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
@@ -23,14 +23,14 @@ import {
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
 import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
-import { joue } from '../kit/elements';
+import { cliquerAuClavier, joue } from '../kit/elements';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
-import { enTete } from '../../src/i18n';
+import { deElide, enTete } from '../../src/i18n';
 
 /** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit). */
 export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre }
@@ -126,10 +126,10 @@ function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactio
     + `<rect class="cadre-de-vue" x="${vx}" y="${vy}" width="${vl}" height="${vh}"/></svg>`;
 }
 
-/** Le geste qui sort du plan de la ville montrée (`PlanMisEnPage.ville.sortie`, `data-jeu`) ; rien sur la carte du
- *  monde. MyEdO/game#4277 */
-const sortirDeLaVille = (m: EcranDeLaCarte) => (m.monde.ville
-  ? `<div class="gestes">${plaque(`Sortir de ${esc(m.monde.ville.nom)}`, joue({ type: m.monde.ville.sortie.verbe, args: m.monde.ville.sortie.args }), { taille: 'petite' })}</div>`
+/** Le geste qui sort du plan de la ville montrée par `monde` (`PlanMisEnPage.ville.sortie`, `data-jeu`) ; rien sur la
+ *  carte du monde. MyEdO/game#4277 */
+export const sortirDeLaVille = ({ ville }: Pick<MondeAMontrer, 'ville'>) => (ville
+  ? `<div class="gestes">${plaque(`Sortir ${esc(deElide(ville.nom))}`, joue({ type: ville.sortie.verbe, args: ville.sortie.args }), { taille: 'petite' })}</div>`
   : '');
 /** Le geste qui centre la vue sur le choix du joueur. */
 const centrerLaVue = (m: EcranDeLaCarte) => `<div class="gestes">${plaque('Centrer la vue', 'data-centrer', { icone: m.icones.centrer, taille: 'petite' })}</div>`;
@@ -193,7 +193,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   const fond = racine.querySelector<HTMLElement>('.fond-de-carte')!;
   const hud = racine.querySelector<HTMLElement>('.hud')!;
   let m = modele();
-  let vue: VueDeLaCarte = bornerLaVue(m.monde, { niveau: 0, centre: { x: 0.5, y: 0.5 } });
+  let vue: VueDeLaCarte = bornerLaVue(m.monde, VUE_D_ENSEMBLE);
   let choix: Choix = null;
   let sol = '';
   const svg = () => fond.querySelector<SVGSVGElement>('svg.carte-du-monde')!;
@@ -261,7 +261,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     }));
     hud.innerHTML = ecran({
       nom: m.titre.nom, classe: 'lieu',
-      cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}${sortirDeLaVille(m)}</div>`
+      cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}${sortirDeLaVille(m.monde)}</div>`
         + (m.avertissement ? `<div class="avertissement-de-la-carte" ${place(PLACES.avertissement)}>${glose({ texte: esc(m.avertissement), variante: 'avertissement' })}</div>` : '')
         + `<div class="ronds-de-la-carte" ${place(PLACES.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${p.id === ouvert}"`, 'grand', { arme: p.id === ouvert })).join('')}</div>`
         + panneau()
@@ -412,6 +412,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       filtrerLesDomaines(hud, choix.filtre);
     }
   });
+  cliquerAuClavier(racine);
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
     if (surLaMiniCarte) return;

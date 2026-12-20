@@ -14,4 +14,14 @@ const erreurs = [];
 /** Une page de la recette dans un contexte neuf (`pageServie`), sur le stockage `entrees`, prête quand `attendre` paraît. */
 const page = (navigateur, taille, entrees, attendre) => pageServie(navigateur, { sortie: SORTIE, origine: BASE, erreurs }, taille, entrees, attendre);
 
-export { CAPTURES, erreurs, lancer, page, polices };
+/** Le lieu `lieu` choisi sur la carte de la partie de la page `p`, sans partir : la carte ouverte, puis, s'il est au plan
+ *  d'une région, ce plan ouvert par le symbole de la région sur la carte du monde. MyEdO/game#7024 */
+const choisirSurLaCarte = async (p, lieu) => {
+  const clic = (s) => p.locator(s + ':visible').first().click();
+  if (await p.locator('.itineraire:not([open]) summary:visible').count()) await clic('.itineraire summary');
+  if (!await p.locator('.carte-de-la-partie:visible').count()) await clic('[data-colonie=carte]');
+  if (!await p.locator(`.carte-de-la-partie .lieux [data-lieu="${lieu}"]`).count()) await clic('.carte-de-la-partie .lieux [data-jeu] .prise');
+  await clic(`.carte-de-la-partie .lieux [data-lieu="${lieu}"] .prise`);
+};
+
+export { CAPTURES, choisirSurLaCarte, erreurs, lancer, page, polices };

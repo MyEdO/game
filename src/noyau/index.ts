@@ -720,6 +720,7 @@ export {
   montreAuNiveau,
   planDuCadre,
   ECHELLE_DU_LIEU_SANS_NOM,
+  tenantDeLaMarque,
   tenueDuLieu,
   trajetsDepuis,
   type CarteEnVue,
