@@ -31,7 +31,7 @@ import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
-import type { CombatEvent, ActorAim } from './combatLog';
+import type { ActorAim, JournalDeCombat } from './combatLog';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { t } from '../i18n';
@@ -248,7 +248,7 @@ export interface BattleState {
    *  (`openAttackCascade`), le tir et le changement de Tour la vident. Les champs sont ceux du
    *  `PendingAttack` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
-  log: CombatEvent[];
+  log: JournalDeCombat;
   over: null | IssueDuGroupe;
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */

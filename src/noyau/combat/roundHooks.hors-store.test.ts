@@ -10,6 +10,7 @@ import { windsOfMagicAtCombatStart } from '../combatFlow';
 import { hasCondition, COND, pendingPlusExtensions } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { ActiveEffect, Combatant } from '../../engine/types';
+import type { BattleState } from '../etat';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { faitsDe } from '../../engine/faits';
 import { PROL } from '../../engine/journal.testkit';
@@ -72,7 +73,7 @@ const combatant = (over: SurchargeDeCombattant = {}): Combatant => combattantDeT
 });
 
 const ctx = (combatants: Combatant[], catalogue = catalogueDeBase, dits: EntreeDuJournal[] = []): CombatHookCtx => {
-  const battle = {
+  const battle: BattleState = {
     combatants, order: combatants.map(({ id }) => id), turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };

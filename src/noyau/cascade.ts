@@ -156,8 +156,7 @@ import { faitsDe } from '../engine/faits';
  *
  * `dejaDites` : l'applier DÉCLARE avoir déjà écrit les entrées de son `applique` au journal, par la voie unique
  * (`journaliser`), et le goulot ne les ré-écrit pas — elles restent AFFICHÉES sur l'étape (`outcome`).
- * Il compense la dette #1881 (les écritures NUES de `battle.log` que des appliers font encore) ; il
- * EXIGE des lignes à désigner (`assertDejaDitesPorteSesLignes`).
+ * Il EXIGE des lignes à désigner (`assertDejaDitesPorteSesLignes`).
  * La classe : un applier qui déclenche LUI-MÊME une continuation écrivante (une reprise) doit dire ce
  * que son dé a DÉCIDÉ avant ce que la continuation en FAIT ; le goulot, qui journalise après l'applier,
  * arriverait derrière. Sépare « affiché sur l'étape » de « journalisé », sans second canal de texte.

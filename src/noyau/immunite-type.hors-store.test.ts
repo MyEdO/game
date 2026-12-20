@@ -16,7 +16,7 @@ import { applyZoneCrossings } from './combatPlacement';
 import { crossZones, zonesRoundTick, type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
 import { avanceEtapeCascade, draineEtLit } from './cascade.testkit';
-import { ev } from './combatLog';
+import { ev, prolonger } from './combatLog';
 import { createHero } from '../engine/character';
 import { hasCondition, COND, poserLEtat } from '../engine/conditions';
 import { catalogueDuBanc } from './banc.testkit';
@@ -98,7 +98,7 @@ function souffler(H: Combatant, E: Combatant) {
 
 function finDeRound() {
   const battle = banc.getState().battle!;
-  const sink: CombatHookCtx['sink'] = (entree, c) => battle.log.push(ev('information', entree, c?.id));
+  const sink: CombatHookCtx['sink'] = (entree, c) => { const vivante = banc.getState().battle!; vivante.log = prolonger(banc.getState(), vivante.log, [ev('information', entree, c?.id)]); };
   const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink };
   runCombatHooks('onRoundEnd', ctx);
 }

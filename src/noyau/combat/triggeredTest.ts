@@ -937,7 +937,7 @@ export function testerLaTraverseeDeZone(get: Get, set: SetFn, mover: Combatant, 
   const battle = get().battle;
   if (!battle) return;
   const drained = drainPendingLog(get, set);
-  if (drained.length) set({ battle: { ...get().battle!, log: [...get().battle!.log, ...drained] } });
+  journaliser(get, set, [], 'information', { extra: drained });
 }
 
 const etatsEnNotification = new WeakMap<Combatant, Set<string>>();

@@ -7,7 +7,7 @@ import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE 
 import { fireOwnTestFailed } from './triggeredEffects';
 import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
-import { evDuGeste, journaliser } from './combatLog';
+import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
 import type { BuiltCascadeStep } from './stepBrand';
 import { pousseSi, hostStep, idDansLaSequence, openSequence, participantsDuJet } from './rollSeam';
@@ -183,7 +183,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
           const c = inBattleId(battle, ca.combatantId);
           if (c && pt.success && elanDe(c) < ca.cap) campGain(get, c, 1, 'contenu');
           const b = markActed(get, set);
-          set({ battle: { ...b, action: null, log: c ? [...b.log, evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })] : b.log } });
+          set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
         }
         // Branche choisie, jouée par le marcheur qui parle SON vocabulaire — même aiguillage que
         // `reprendreFlow`/`reprendreFlowDeCombat` : un Test SUBI (`pt.subi`) parle `target`/`caster` et repart chez
