@@ -123,12 +123,13 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const [ox, oy] = [x + (e.pivot.dx * L) / z, y + (e.pivot.dy * H) / z];
     return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ox * (1 - k)} ${oy * (1 - k)})">${nom}</g>`;
   };
-  /** Le nœud du lieu `l`, sa classe et son id, autour de `contenu`. */
-  const noeud = (l: LieuAMontrer, contenu: string) => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
+  /** Le nœud du lieu `l`, sa classe, son id et ses `attrs`, autour de `contenu`. */
+  const noeud = (l: LieuAMontrer, contenu: string, attrs = '') => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${attrs}${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
   /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
    *  sans symbole, la pastille de son emblème au coin haut droit de sa marque, l'écu de son tenant à la teinte de sa
    *  faction (`factionDuTenant`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large
-   *  d'un symbole qui reçoit le pointeur, cerclée au lieu choisi. */
+   *  d'un symbole qui reçoit le pointeur, cerclée au lieu choisi ; un bouton qui se choisit aussi au clavier
+   *  (`cliquerAuClavier`). */
   const marques = monde.lieux.map((l) => {
     const [x, y] = point.get(l.id)!;
     const m = marqueAuNiveau(monde, l, niveau);
@@ -146,13 +147,13 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
       ? `<g class="tenant-du-lieu ${teinte(factionDuTenant(monde, l))}" data-tenant="${esc(l.tenant.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
       : '';
     const anneau = l.id === o.choisi ? `<circle class="anneau-du-lieu" cx="${x}" cy="${y}" r="${cote * 0.62}"/>` : '';
-    return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`);
+    return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`, ` role="button" tabindex="0" aria-label="${esc(l.nom)}"`);
   });
   /** Le nom de chaque lieu nommé au niveau (`etiquetteAuNiveau`), au-dessus de toutes les marques. */
   const noms = monde.lieux.flatMap((l) => {
     const e = etiquetteAuNiveau(l, niveau);
     return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
-  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
+  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="group" aria-label="Carte du monde">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}${symbolesDesEmblemes(refEmblemes, motifs.emblemes)}</defs><g class="lieux">${marques.join('')}</g>${o.calque ?? ''}<g class="noms">${noms.join('')}</g></svg>`;
 }

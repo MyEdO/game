@@ -497,7 +497,18 @@ export function jeuDuCurseur(champ: EventTarget | null): Jeu | null {
   return { type, args: [...args, Number((champ as HTMLInputElement).value)] };
 }
 
-/** Branche sur `racine` les clics et les réglages de ses éléments, chaque jeu remis à `jouer`. */
+/** Branche sur `racine` le clic au clavier d'une pièce dessinée de rôle bouton (une partie de la silhouette, un lieu de
+ *  la carte) : Entrée ou Espace la cliquent comme le pointeur, une fois sous des racines emboîtées. */
+export function cliquerAuClavier(racine: HTMLElement): void {
+  racine.addEventListener('keydown', (ev) => {
+    if (ev.defaultPrevented || (ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
+    ev.preventDefault();
+    ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+}
+
+/** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
+ *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
     const jeu = jeuDuClic(ev.target);
@@ -506,15 +517,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
       jouer(jeu);
     }
   });
-  // Une pièce dessinée de rôle bouton (une partie de la silhouette) se joue au clavier comme un bouton.
-  racine.addEventListener('keydown', (ev) => {
-    if ((ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
-    const jeu = jeuDuClic(ev.target);
-    if (jeu) {
-      ev.preventDefault();
-      jouer(jeu);
-    }
-  });
+  cliquerAuClavier(racine);
   // Entrée dans une saisie unique soumet le formulaire HTML, sans cliquer la plaque du kit.
   racine.addEventListener('submit', (ev) => {
     const form = ev.target;

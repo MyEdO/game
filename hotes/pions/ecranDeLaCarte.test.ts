@@ -69,6 +69,16 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
     expect($('.panneau-de-la-carte .nom-propre')!.textContent).toBe('La Colonne');
   });
 
+  it('chaque lieu se choisit au clavier comme au clic : Tab l’atteint sous son nom, Entrée ou Espace le choisit', () => {
+    const lieux = [...racine.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieux .lieu')];
+    expect(lieux.map((g) => [g.getAttribute('role'), g.getAttribute('tabindex'), g.getAttribute('aria-label')])).toEqual(MONDE.lieux.map((l) => ['button', '0', l.nom]));
+    const touche = (id: string, key: string) => $(`.lieux .lieu[data-lieu="${id}"]`)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    touche('gue', 'Enter');
+    expect(panneau()).toBe('Le Gué');
+    touche('bourg', ' ');
+    expect(panneau()).toBe('Le Bourg');
+  });
+
   it('l’aperçu d’un lieu au survol nomme son tenant et ses établissements ; celui d’un lieu sans établissement n’en dit rien (#5906, #5989)', () => {
     const apercu = (id: string) => JSON.parse($(`.lieux .lieu[data-lieu="${id}"]`)!.dataset.apercu!);
     expect([apercu('bourg').nature, apercu('gue').nature]).toEqual(['Tenu par La Guilde du Sel', undefined]);

@@ -23,7 +23,7 @@ import {
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
 import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
-import { joue } from '../kit/elements';
+import { cliquerAuClavier, joue } from '../kit/elements';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
@@ -412,6 +412,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       filtrerLesDomaines(hud, choix.filtre);
     }
   });
+  cliquerAuClavier(racine);
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
     if (surLaMiniCarte) return;
