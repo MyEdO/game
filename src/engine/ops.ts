@@ -53,7 +53,7 @@ import { applyFall } from './movement';
 import { ALL_MAGIC, type Difficulty, type Main } from './types';
 import type { TermeDeBareme } from './modeleDeProgression';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { effetDurableSchema, exposureLevelSchema, type MatiereDArmure, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
+import { effetDurableSchema, type MatiereDArmure, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type {
   GameOp,
@@ -183,6 +183,7 @@ import {
 } from './types';
 import {
   entreeDeDonnee,
+  entreeDeJalon,
   ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
@@ -753,7 +754,7 @@ export interface OpsCtx {
    *  `chooseForm`) — fixe Groupe/allonge/mains. Défaut (absent) : la 1ʳᵉ forme proposée. */
   conjureForm?: ConjureForm;
   /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible`, au niveau déjà atténué — fourni par
-   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans hook (moteur pur/tests), l'op est journalisée inerte. */
+   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
   onCorruptionExposure?: (cible: Combatant, level: ExposureLevel, nature?: NatureDInfluence, difficulty?: Difficulty) => EntreeDuJournal[];
   /** Libellé de la source (sort/table) — ActiveEffect.label + journal ; se LIT par `nomDeSource`. */
   label?: string;
@@ -1369,11 +1370,6 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
   }
 }
 
-/** La ligne de journal d'un Test d'Exposition dû par `c`, niveau libellé. LDB 19 l.29 */
-export function ligneDExposition(c: Combatant, level: ExposureLevel): string {
-  return t('op.expositionALaCorruption', { name: nomDe(c), level: libelleDeValeur(exposureLevelSchema, level) });
-}
-
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
  *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon. */
 export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
@@ -1809,7 +1805,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           break;
         }
         if (ctx.onCorruptionExposure) lines.push(...ctx.onCorruptionExposure(target, level, o.nature, o.difficulty));
-        else lines.push(ligneDeTexte(ligneDExposition(target, level)));
+        else lines.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
         break;
       }
       case 'gainResource': {

@@ -2108,7 +2108,6 @@ export const fr = {
   'op.corruptionAjoutee': '{name} : +{amount} Point{s} de Corruption (total {total}).',
   'op.pecheAjoute': '{name} a péché contre son dieu : +{n} Point{s} de Péché (total {total}).',
   'op.pecheRetire': '{name} : −{n} Point{s} de Péché (total {total}).',
-  'op.expositionALaCorruption': "{name} doit réaliser un Test d'Exposition {level} à la Corruption.",
   'op.ressourceGagnee': '{name} : +{n} Point{s} de {res}{duree}{src} (total {total}).',
   'op.ressourcePerdue': '{name} : −{n} Point{s} de {res}{src} (total {total}).',
   'op.px': '{name} {sens} {n} PX ({src}).',
@@ -4170,7 +4169,6 @@ export const fr = {
 
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
-  'cor.threshold': '{name} : la Corruption déborde son seuil — Test {de}.',
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
   'cor.mutationNote': '{label} : {note}',
   'cor.damned': '{name} a BASCULÉ dans le Chaos — damné, perdu pour le groupe.',
@@ -4804,6 +4802,8 @@ export const fr = {
   'journal.compte.jeuDeTaverne.pot.reprise': '{who} reprend {montant} dans le pot.',
   'journal.compte.jeuDeTaverne.pot.remise': '{who} remet {montant} au pot.',
   'journal.compte.jeuDeTaverne.rendu': 'Partie interrompue : {montant} de mises reprises sur la table.',
+  'journal.jalon.corruption.exposition': "{name} doit réaliser un Test d'Exposition {level} à la Corruption.",
+  'journal.jalon.corruption.seuil': '{name} : la Corruption déborde son seuil — Test {de}.',
   'journal.effet.arme': '{name} {effet} ({arme}){duree} ({src}).',
   'journal.objet.armure.usee': '{name} : son armure perd 1 PA ({lieu}).',
   'journal.objet.armure.brisee': '{name} : son armure devient inutilisable ({lieu}).',

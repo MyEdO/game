@@ -90,7 +90,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onDesarmement: 'En désarmant un adversaire', onSaisieEnLAir: 'En saisissant au vol l’arme d’un adversaire désarmé',
     onToucheMalgreLaDefense: 'Touché malgré sa défense réussie', onOwnTestFailed: 'En échouant à un Test',
   }],
-  ['op corruption.align + effet de scène corruption.align', chaosAlignSchema, {
+  ['op corruption.align', chaosAlignSchema, {
     toute: 'Toute Puissance', khorne: 'Khorne', nurgle: 'Nurgle', slaanesh: 'Slaanesh', tzeentch: 'Tzeentch',
   }],
   ['op corruptionExposure.level + effet de scène corruptionExposure.level', exposureLevelSchema, {

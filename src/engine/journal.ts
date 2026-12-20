@@ -23,6 +23,7 @@ import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool } from './ac
 import type { Equipe } from './relations';
 import type { CampDeTaverne, TavernRoundOutcome } from './tavernGame';
 import type { SequencePotOutcome } from './sequenceVocab';
+import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
@@ -372,7 +373,7 @@ export type MoyenDuDepart =
   | { navire: Designe; eaux: Extract<MilieuDeNavigation, 'maritime'>; jours?: number };
 
 /** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
- *  par sa donnée, les nombres bruts. */
+ *  par sa donnée, les nombres bruts. Corruption : LDB 19 l.29 ; LDB 19 l.70 */
 export type JalonDeFlux =
   | { flux: 'combat'; moment: 'ouverture' }
   | { flux: 'combat'; moment: 'round'; round: number }
@@ -399,7 +400,9 @@ export type JalonDeFlux =
   | { flux: 'sceneDeBataille'; moment: 'ouverture'; scene: CodexTarget }
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'victoire'; touches: number; neutralises: number }
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'defaite'; touches: number }
-  | { flux: 'batailleDeMasse'; moment: 'cloture'; issue: IssueDeLaBataille; allie: Designe; ennemi: Designe; detruite: boolean };
+  | { flux: 'batailleDeMasse'; moment: 'cloture'; issue: IssueDeLaBataille; allie: Designe; ennemi: Designe; detruite: boolean }
+  | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'exposition'; niveau: ExposureLevel }
+  | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'seuil'; sujet: SujetDuCamp };
 
 /** L'entrée du jalon de flux `jalon`. */
 export const entreeDeJalon = (jalon: JalonDeFlux): EntreeDuJournal => ({ sorte: 'jalon', jalon });

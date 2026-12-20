@@ -301,9 +301,9 @@ export const attackKindSchema = enumNomme({
 });
 
 /**
- * Alignement d'une source de Corruption (`ChaosAlign`, `src/engine/corruption.ts`) — UNE déclaration
- * pour les deux nœuds qui portent ce vocabulaire : la charge de l'op `corruption`
- * (`grammaire/mecanique.ts`) et l'effet de scène `corruption.align` (`defs-scenes/effets.ts`).
+ * Alignement d'une source de Corruption (`ChaosAlign`, `src/engine/corruption.ts`) — UNE déclaration pour les nœuds
+ * qui portent ce vocabulaire : la charge de l'op `corruption` (`grammaire/mecanique.ts`), les colonnes d'une mutation à
+ * l'entrée de Niveau (`grammaire/avancement.ts`) et l'`alignement` d'un Trait (`grammaire/reference.ts`).
  */
 export const chaosAlignSchema = enumNomme({
   toute: 'Toute Puissance',

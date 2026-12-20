@@ -19,6 +19,14 @@ import { jetsEnVue } from './jetsEnVue';
 import { FLOWS } from './rollFlowSpecs';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { nomDe } from '../engine/nom';
+import { entreeDeFait } from '../engine/faits';
+import { campOf } from '../engine/relations';
+import { corruptionThreshold } from '../engine/corruption';
+import type { ActiveEffect } from '../engine/types';
+import type { ExposureLevel } from '../engine/corruption';
+import type { EntreeDuJournal } from '../engine/journal';
+import { actorIn } from './monde/combatants';
 
 const REGLES_DE_CORRUPTION = LIVRE_DE_CORRUPTION['regles.json'].map((r) => r.id === 'influences-corruptrices'
   ? { ...r, tests: r.tests?.map((test) => test.id === 'spirituelle' ? { ...test, label: 'Test du catalogue de la partie' } : test) }
@@ -117,11 +125,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     expect(banc.getState().pendingCorruption!.test).toEqual(avant);
   });
 
-  /**
-   * #1282 — LA PORTE du slot. Les deux producteurs d'Exposition (effet de scène `corruptionExposure`,
-   * Activité d'interlude) ÉCRASAIENT `pendingCorruption` sans le tester : un Test de SEUIL affiché
-   * (LDB 19 l.70) disparaissait avec sa fenêtre. La rafale croisée le prouve.
-   */
+  /** Un Test de SEUIL affiché (LDB 19 l.70) garde sa fenêtre quand une Exposition arrive : la porte du slot. #1282 */
   it('Exposition ouverte PENDANT un Test de SEUIL affiché : le seuil SURVIT, l’Exposition prend rang', () => {
     const { a, b, party } = party2();
     a.corruption = 99; // au-delà du seuil (BFM+BE) : le prochain gain fait déborder
@@ -151,6 +155,84 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     banc.setState({ pendingCorruption: { ...banc.getState().pendingCorruption!, roll: 5, target: 45, sl: drFixe(4), success: verdictFixe(true) } });
     banc.getState().jetValider('corruption');
     expect(banc.getState().party.find((h) => h.id === a.id)!.corruption ?? 0).toBe(0);
+  });
+});
+
+describe('le Test de Corruption dû s’annonce par le jalon `corruption` (#7074)', () => {
+  const jalonDExposition = (h: Combatant, niveau: ExposureLevel): EntreeDuJournal =>
+    ({ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: h.id, nom: nomDe(h) }, test: 'exposition', niveau } });
+
+  // LDB 19 l.29
+  it('le crochet, porteur tenu : la fenêtre s’ouvre et le jalon `exposition` l’annonce', () => {
+    const { a, party } = party2();
+    banc.setState({ party });
+    expect(crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(a, 'mineure', 'physique')).toEqual([jalonDExposition(a, 'mineure')]);
+    expect(banc.getState().pendingCorruption).toMatchObject({ heroId: a.id, level: 'mineure' });
+  });
+
+  // LDB 19 l.70
+  it('le seuil franchi, porteur tenu : le fait du gain, puis le jalon `seuil` qui désigne le Test de `corrompu`', () => {
+    const { a, party } = party2();
+    const cat = banc.getState().catalogue;
+    const seuil = corruptionThreshold(a, cat);
+    a.corruption = seuil;
+    banc.setState({ party });
+    const test = testDeRegle('corrompu', 'contenir', cat);
+    expect(gainCorruption(banc.getState, banc.setState, a, 1)).toEqual([
+      entreeDeFait(a, { genre: 'corruption', cible: a.id, camp: campOf(a), valeur: 1, total: seuil + 1 }),
+      { sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: a.id, nom: nomDe(a) }, test: 'seuil', sujet: { teste: { skill: test.skill }, difficulte: test.difficulty, precision: { entite: { kind: 'regle', id: 'corrompu' } } } } },
+    ]);
+  });
+
+  describe('l’Effet de scène `corruptionExposure` passe par la porte de l’op', () => {
+    const jouer = (heroId: string, level: ExposureLevel): EntreeDuJournal[] => {
+      const avant = banc.getState().journal;
+      applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level, nature: 'physique', heroId }]);
+      return banc.getState().journal.slice(avant.length);
+    };
+    const ABRI: ActiveEffect[] = [{ label: 'abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 2 }];
+
+    it('porteur tenu, sans abri : la fenêtre, annoncée par le jalon (LDB 19 l.29)', () => {
+      const { a, party } = party2();
+      banc.setState({ party });
+      expect(jouer(a.id, 'mineure')).toEqual([jalonDExposition(a, 'mineure')]);
+      expect(banc.getState().pendingCorruption).toMatchObject({ heroId: a.id, level: 'mineure' });
+    });
+
+    it('sous un abri de deux crans, une Majeure s’ouvre en Mineure (VDM 05 l.269)', () => {
+      const { a, party } = party2();
+      a.activeEffects = ABRI;
+      banc.setState({ party });
+      expect(jouer(a.id, 'majeure')).toEqual([jalonDExposition(a, 'mineure')]);
+      expect(banc.getState().pendingCorruption).toMatchObject({ level: 'mineure' });
+    });
+
+    it('sous un abri de deux crans, une Modérée est écartée par la protection (VDM 05 l.269)', () => {
+      const { a, party } = party2();
+      a.activeEffects = ABRI;
+      banc.setState({ party });
+      expect(jouer(a.id, 'moderee')).toEqual([entreeDeFait(a, { genre: 'corruption', cible: a.id, camp: campOf(a), valeur: 0, contre: 'protection' })]);
+      expect(banc.getState().pendingCorruption).toBeNull();
+    });
+
+    it('porteur que personne ne tient : le Test se joue sans fenêtre, comme par le crochet', () => {
+      const ennemi = () => combattantDeTest({ id: 'e', label: 'Kurt', kind: 'ennemi', followsCharacterRules: true });
+      const surLaBataille = (b: Banc, e: Combatant) => {
+        b.setState({ battle: { combatants: [e], log: [] } as never });
+        b.getState().ensemencerLeTirage(21);
+      };
+      surLaBataille(banc, ennemi());
+      const tranche = jouer('e', 'mineure');
+      expect(banc.getState().pendingCorruption).toBeNull();
+      expect(tranche.length, 'l’oracle n’est pas vide').toBeGreaterThan(0);
+
+      const jumeau = ouvrirLeBanc();
+      jumeau.setState({ catalogue: banc.getState().catalogue, party: [], journal: [], pendingCorruption: null, pendingTest: null, pendingRenounce: null, corruptionQueue: [] });
+      const e = ennemi();
+      surLaBataille(jumeau, e);
+      expect(tranche).toEqual(crochetsDeCorruption(jumeau.getState, jumeau.setState).onCorruptionExposure(e, 'mineure', 'physique'));
+      expect(actorIn(banc.getState(), 'e')!.corruption ?? 0).toEqual(actorIn(jumeau.getState(), 'e')!.corruption ?? 0);
+    });
   });
 });
 
