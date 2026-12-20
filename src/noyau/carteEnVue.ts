@@ -77,8 +77,8 @@ type RangDuCartouche = 'ville' | 'capitale';
  *  emblème (`MapPlace.embleme`, une entrée `embleme` de la garde-robe ; absent : aucun) ; `ville` : le symbole d'une
  *  ville (`Region.plan`), son id celui de sa région, et le geste qui y entre, la carte montrée à son plan
  *  (`changerDeCadre`) ; `sortie` : le bout, posé au bord du plan, d'une route qui en sort (`planDuCadre`), la direction
- *  unitaire où il sort, sans symbole, emblème, Taille ni cartouche. MyEdO/game#5638, MyEdO/game#4277,
- *  MyEdO/game#7024 */
+ *  unitaire où il sort ; ce bout porte la Taille de sa destination, sans symbole, emblème ni cartouche.
+ *  MyEdO/game#5638, MyEdO/game#4277, MyEdO/game#7024 */
 export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string; embleme?: string; ville?: GesteDuNoyau; sortie?: { dx: number; dy: number } }
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
@@ -104,7 +104,7 @@ export type Etiquette = NomPose | (NomPose & { cartouche: Ruban });
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré avec son symbole entier à partir du niveau d'indice
  *  `apparition` de `PlanMisEnPage.niveaux`, son symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) avant lui, ou son point
  *  s'il n'a pas de symbole (`null` tous deux : ainsi à tous les niveaux), son tenant (`tenueDuLieu`, `null` : aucun),
- *  que l'hôte marque sur son symbole et dont l'écu arrête les noms (`boiteDeLaMarque`), et le nom de chacun de ses établissements
+ *  que l'hôte marque sur son symbole (`tenantDeLaMarque`) et dont l'écu arrête les noms (`boiteDeLaMarque`), et le nom de chacun de ses établissements
  *  (`placeServices`). MyEdO/game#5728, MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#5989 */
 export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; tenant: TenantEnVue | null; etablissements: string[] }
 
@@ -321,6 +321,10 @@ export const ARMES_DU_LIEU = { pastille: 0.5, disque: 0.62, ecu: 0.36, pointe: 0
  *  deux courbes jusqu'à sa pointe, leur contrôle sur chaque flanc à `courbe` de sa hauteur au-dessus d'elle. */
 export const ECU = { hauteur: 1.2, flanc: 0.45, courbe: 0.12 } as const;
 
+/** Le tenant que la marque du lieu `l` porte en écu : le sien ; aucun sur une sortie (`LieuDuPlan.sortie`), dont la
+ *  flèche n'a pas d'armes. MyEdO/game#7024 PUR. */
+export const tenantDeLaMarque = (l: Pick<LieuMisEnPage, 'tenant' | 'sortie'>): TenantEnVue | null => (l.sortie ? null : l.tenant);
+
 /** La boîte de la marque d'un lieu large de `cote` et de ses armes (`ARMES_DU_LIEU`) : celle de son emblème quand
  *  `embleme`, celle de l'écu de son tenant quand `tenant`, en décalage de sa position. Un nom ne la coupe pas. PUR. */
 export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: boolean; tenant: boolean }): Boite {
@@ -358,7 +362,7 @@ export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: bo
  *  cadre quand `auxProportions`, aux siennes sinon. MyEdO/game#5728 PUR. */
 function placerLesEtiquettes(lieux: readonly NoeudDuPlan[], groupe: string | undefined, bouts: ReadonlySet<string>, decor: readonly Boite[], traits: readonly Trait[], auxProportions: boolean, niveaux: readonly number[], corpsDesLignes: number) {
   const centres = lieux.map(({ pos }) => auCadre(pos));
-  const boites = lieux.map(({ l, tenant }) => boiteDeLaMarque(LARGEUR_DU_SYMBOLE * CADRE.w, { embleme: !!l.embleme, tenant: !!tenant }));
+  const boites = lieux.map(({ l, tenant }) => boiteDeLaMarque(LARGEUR_DU_SYMBOLE * CADRE.w, { embleme: !!l.embleme, tenant: !!tenantDeLaMarque({ sortie: l.sortie, tenant }) }));
   const symboles = niveaux.map((z) => centres.map((c, i) => aLEchelle(c, boites[i], z)));
   const rang = ({ id, l, taille }: NoeudDuPlan) => {
     return [id === groupe ? 0 : 1, bouts.has(id) ? 0 : 1, l.bandeau ? ORDRE_DU_RANG[l.bandeau] : 2, taille === undefined ? 1 : 0, -(taille ?? 0)];
@@ -601,10 +605,12 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     const t = taille(p);
     return { id: p.id, pos: p.pos, taille: t, l: lieuDuPlan(p, false, t), porteur: p };
   };
-  /** Le bout `p` posé au bord, en sortie vers `sortie` sous son nom. */
+  /** Le bout `p` posé au bord, en sortie vers `sortie` : le lieu `p` (`lieuDuPlan`) sans son symbole, son cartouche ni
+   *  son emblème. */
   const sortieEnNoeud = ({ p, sortie }: Parameters<typeof dehors.set>[1]) => {
-    const l: LieuDuPlan = { id: p.id, nom: p.label, x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ici: false, sortie };
-    return { id: p.id, pos: p.pos, taille: taille(p), l, porteur: p };
+    const t = taille(p);
+    const { symbole: _symbole, bandeau: _bandeau, embleme: _embleme, ...l } = lieuDuPlan(p, false, t);
+    return { id: p.id, pos: p.pos, taille: t, l: { ...l, sortie }, porteur: p };
   };
   /** Le symbole de la région à plan `v` : le motif de son plan, sinon celui d'une Taille de ville (`MOTIF_DE_LA_TAILLE`), le
    *  cartouche de son nom au rang de ce motif (`RANG_DU_MOTIF`). */
@@ -636,7 +642,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
  *  tracées, vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), mis en page sur ce qu'il montre.
  *  Chaque lieu visible aux proportions du cadre, ou les seuls lieux `montres` et les routes qui les relient, sans le
  *  décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres proportions ;
- *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), aucun pour une sortie (`LieuDuPlan.sortie`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
@@ -655,7 +661,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const lieux = projete.noeuds.map(({ porteur, ...n }): NoeudDuPlan => ({
     ...n,
     l: { ...n.l, ici: n.id === iciAuPlan },
-    ...('pos' in porteur && !n.l.sortie
+    ...('pos' in porteur
       ? { tenant: tenueDuLieu(s, porteur.id).tenant, etablissements: placeServices(porteur, undefined, cat).map((sv) => sv.label) }
       : { tenant: null, etablissements: [] }),
   }));
@@ -746,7 +752,7 @@ export function boitesAuNiveau(p: PlanMisEnPage, n: number, k: number) {
   const z = p.niveaux[n];
   const cote = (p.symbole * w) / z;
   const symboles = p.lieux.map((l): Boite => {
-    const b = boiteDeLaMarque(cote, { embleme: !!l.embleme, tenant: !!l.tenant });
+    const b = boiteDeLaMarque(cote, { embleme: !!l.embleme, tenant: !!tenantDeLaMarque(l) });
     return { ...b, x: l.x * w + b.x, y: l.y * h + b.y };
   });
   const textes = p.lieux.flatMap((l): TexteDuPlan[] => {

@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { mondeEnVue, planDuCadre } from './carteEnVue';
+import { boiteDeLaMarque, boitesAuNiveau, mondeEnVue, planDuCadre } from './carteEnVue';
 import { fautesDuPlan } from './carteEnVue.testkit';
 import { voyageEnVue } from './voyageEnVue';
 import { decorDuPlan } from './decorDeCarte';
@@ -147,17 +147,24 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
     const plan = auCadre('port');
     const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
     const sortie = (dx: number, dy: number) => ({ dx: dx / Math.hypot(dx, dy), dy: dy / Math.hypot(dx, dy) });
-    expect((({ id, nom, x, y, ici, symbole, bandeau, taille, embleme, ville, sortie }) => ({ id, nom, x, y, ici, symbole, bandeau, taille, embleme, ville, sortie }))(lieu('bourg')))
+    expect((({ id, nom, x, y, ici, symbole, bandeau, embleme, ville, sortie }) => ({ id, nom, x, y, ici, symbole, bandeau, embleme, ville, sortie }))(lieu('bourg')))
       .toEqual({ id: 'bourg', nom: 'Le Bourg', ...auBord(-20, -30), ici: false, sortie: sortie(-20, -30) });
     expect([lieu('docks').sortie, lieu('docks').etiquette?.ancre], 'sortie au coin haut gauche : le nom à droite, dans le cadre').toEqual([sortie(-10, -10), 'debut']);
   });
 
-  it('une sortie ne porte ni le tenant ni les établissements de sa destination, que le lieu montre à son propre cadre (#7024)', () => {
+  it('une sortie dit les faits de sa destination, ceux que le lieu montre à son propre cadre : sa Taille, son tenant, ses établissements ; sa marque, la flèche seule, ne porte pas l’écu du tenant (#7024)', () => {
     const c = carte();
-    charger({ ...c, places: c.places.map((p) => (p.id === 'bourg' ? { ...p, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' as const }, label: 'L’Auberge' }] } : p)) }, 'palais');
+    charger({ ...c, places: c.places.map((p) => (p.id === 'bourg' ? { ...p, taille: 3, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' as const }, label: 'L’Auberge' }] } : p)) }, 'palais');
     banc.setState({ tenants: { [cleDuNoeud({ lieu: lieuDeTest('bourg') })]: { compagnie: { id: g().compagnieDuGroupe } } } });
-    const tenue = (cadre: string | null) => (({ tenant, etablissements }) => ({ tenu: !!tenant, etablissements }))(auCadre(cadre).lieux.find((l) => l.id === 'bourg')!);
-    expect([tenue(null), tenue('port')]).toEqual([{ tenu: true, etablissements: ['L’Auberge'] }, { tenu: false, etablissements: [] }]);
+    const fiche = (cadre: string | null) => (({ taille, tenant, etablissements }) => ({ taille, tenant, etablissements }))(auCadre(cadre).lieux.find((l) => l.id === 'bourg')!);
+    const [auMonde, enSortie] = [fiche(null), fiche('port')];
+    expect([enSortie, !!auMonde.taille && !!auMonde.tenant && auMonde.etablissements.length > 0]).toEqual([auMonde, true]);
+    const plan = auCadre('port');
+    const i = plan.lieux.findIndex((l) => l.id === 'bourg');
+    const cote = plan.symbole * plan.cadre.w / plan.niveaux[0];
+    const marque = boitesAuNiveau(plan, 0, 1).symboles[i];
+    expect([plan.lieux[i].sortie !== undefined, marque.l, marque.h], 'la marque de la sortie sans les armes du lieu (`boiteDeLaMarque`)')
+      .toEqual([true, ...(({ l, h }) => [l, h])(boiteDeLaMarque(cote, { embleme: false, tenant: false }))]);
   });
 
   it('des sorties dans presque la même direction s’écartent le long du bord, au coin d’un côté à l’autre, chacune à une largeur de symbole des autres, dans l’ordre de leurs directions, chacune nommée (#7024)', () => {

@@ -3,8 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
+import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { dansLeContour } from '../../../src/noyau/decorDeCarte';
-import { CADRE, RAYON_DU_LIEU, UNITES_DU_PLAN_DE_CARTE, auCadre, cadreDe, noeudsDuCadre, parseProject, type WorldMap } from '../../../src/noyau/worldMap';
+import { CADRE, RAYON_DU_LIEU, UNITES_DU_PLAN_DE_CARTE, auCadre, cadreDe, parseProject, type WorldMap } from '../../../src/noyau/worldMap';
 
 type Point = { x: number; y: number };
 type Cadre = ReturnType<typeof cadreDe>;
@@ -70,18 +72,22 @@ function longueurEnMer(a: Point, b: Point, mers: readonly Point[][]): number {
   }, 0);
 }
 
-/** Les routes à pied de `carte` dans chacun de ses cadres décorés d'une mer (le monde, chaque ville à plan) : la route,
- *  le cadre, et la longueur de son tracé droit entre ses deux nœuds du cadre (`noeudsDuCadre`) qui passe en mer
- *  (`longueurEnMer`). Une route dont les deux bouts sont le même nœud du cadre, ou dont un bout en est absent, n'y est pas. */
+/** Les routes à pied de `carte` dans chacun de ses cadres décorés d'une mer (le monde, chaque ville à plan), telles que
+ *  le plan les trace (`planDepuis`, sorties au bord comprises) : la route, le cadre, si l'un de ses bouts est une sortie
+ *  (`LieuDuPlan.sortie`), et la longueur de son tracé droit entre ses deux lieux du plan qui passe en mer (`longueurEnMer`). */
 function pistes(carte: WorldMap) {
+  const banc = ouvrirLeBanc();
+  banc.setState({ worldMap: carte });
   const cadres: Cadre[] = [null, ...(carte.regions ?? []).filter((r) => r.plan).map((r) => r.id)];
   return cadres.flatMap((cadre) => {
     const mers = mersDuCadre(carte, cadre);
     if (!mers?.length) return [];
-    const noeuds = noeudsDuCadre(carte, cadre);
-    return carte.routes.filter((r) => !r.sea).flatMap((r) => {
-      const [a, b] = [noeuds.get(r.a.id), noeuds.get(r.b.id)];
-      return a && b && a.id !== b.id ? [{ route: r.id, cadre, enMer: longueurEnMer(a.pos, b.pos, mers) }] : [];
+    const plan = planDepuis(banc.getState(), carte, null, ECRAN_DE_LA_CARTE_DU_MONDE, cadre);
+    const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
+    const pos = ({ x, y }: { x: number; y: number }) => ({ x: x * UNITES_DU_PLAN_DE_CARTE, y: y * UNITES_DU_PLAN_DE_CARTE });
+    return plan.routes.filter((r) => !carte.routes.find((x) => x.id === r.route)!.sea).map((r) => {
+      const [a, b] = [lieu(r.de), lieu(r.vers)];
+      return { route: r.route, cadre, sortie: !!(a.sortie || b.sortie), enMer: longueurEnMer(pos(a), pos(b), mers) };
     });
   });
 }
@@ -105,14 +111,15 @@ describe('un port est au rivage de son cadre — paquets livrés (MyEdO/game#702
 });
 
 describe('une route à pied reste à terre dans son cadre — paquets livrés (MyEdO/game#7024)', () => {
-  it('les paquets livrés portent des routes à pied sur une carte à mer, au monde ET dans le plan d’une région', () => {
-    const cadres = CARTES.flatMap(([, carte]) => pistes(carte).map((p) => p.cadre));
-    expect(cadres.some((c) => c === null), 'une route à pied au cadre du monde au moins').toBe(true);
-    expect(cadres.some((c) => c !== null), 'une route à pied dans le plan d’une région au moins').toBe(true);
+  it('les paquets livrés portent des routes à pied sur une carte à mer, au monde ET dans le plan d’une région, et vers une sortie de plan', () => {
+    const tracees = CARTES.flatMap(([, carte]) => pistes(carte));
+    expect(tracees.some((p) => p.cadre === null), 'une route à pied au cadre du monde au moins').toBe(true);
+    expect(tracees.some((p) => p.cadre !== null), 'une route à pied dans le plan d’une région au moins').toBe(true);
+    expect(tracees.some((p) => p.sortie), 'une route à pied vers une sortie de plan au moins').toBe(true);
   });
 
   it('sur chaque carte livrée, le tracé droit d’une route à pied ne passe dans aucune mer de son cadre hors du symbole de ses bouts', () => {
-    const fautes = CARTES.flatMap(([rel, carte]) => pistes(carte).filter((p) => p.enMer > 0).map((p) => `${rel} : ${p.route} (cadre ${p.cadre ?? 'monde'}), ${p.enMer.toFixed(2)} unités du cadre en mer`));
+    const fautes = CARTES.flatMap(([rel, carte]) => pistes(carte).filter((p) => p.enMer > 0).map((p) => `${rel} : ${p.route} (cadre ${p.cadre ?? 'monde'}${p.sortie ? ', vers une sortie' : ''}), ${p.enMer.toFixed(2)} unités du cadre en mer`));
     expect(fautes, fautes.join('\n')).toEqual([]);
   });
 });

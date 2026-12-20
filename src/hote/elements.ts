@@ -331,8 +331,8 @@ export interface PointDuPlan {
   /** L'id de l'emblème du lieu (`LieuDuPlan.embleme`, une entrée `embleme` de la garde-robe), en pastille au coin de sa
    *  marque ; absent : aucun. MyEdO/game#5638 */
   embleme?: string;
-  /** La teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`), un jeton `carte-*` du kit, sur
-   *  l'écu au coin de sa marque ; absente : le lieu n'est pas tenu. MyEdO/game#5985 */
+  /** La teinte de l'écu de sa marque (`teinteDeLEcu`), un jeton `carte-*` du kit, au coin de sa marque ; absente :
+   *  aucun écu. MyEdO/game#5985, MyEdO/game#7024 */
   tenant?: string;
   /** La direction unitaire où sort le bout d'une route posé au bord du plan (`LieuDuPlan.sortie`), en flèche à la
    *  place d'un symbole ; absente : un lieu. MyEdO/game#7024 */

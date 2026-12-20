@@ -11,7 +11,13 @@
  * plan pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
  * MyEdO/game#5652, MyEdO/game#5728
  */
-import { etiquetteAuNiveau, factionDuTenant, HERALDIQUE_DE_LA_CARTE, marqueAuNiveau, teintesDesFactions, type Projection } from '../../src/hote/projection';
+import {
+  etiquetteAuNiveau,
+  HERALDIQUE_DE_LA_CARTE,
+  marqueAuNiveau,
+  teinteDeLEcu,
+  type Projection,
+} from '../../src/hote/projection';
 import { flecheDeSortie, groupeDuDecor, joue, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
@@ -103,7 +109,6 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
   const z = monde.niveaux[niveau];
   const k = o.echelle ?? 1;
   const cote = (monde.symbole * L) / z;
-  const teinte = teintesDesFactions(monde);
   const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
   const ref = refDesMotifs(monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])), '');
   const refEmblemes = refDesMotifs(monde.lieux.flatMap((l) => (l.embleme ? [l.embleme] : [])), 'embleme-');
@@ -126,8 +131,8 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
   /** Le nœud du lieu `l`, sa classe, son id et ses `attrs`, autour de `contenu`. */
   const noeud = (l: LieuAMontrer, contenu: string, attrs = '') => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${attrs}${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
   /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), la flèche
-   *  d'une sortie (`flecheDeSortie`) large d'un symbole, son cercle sans l'un ni l'autre, la pastille de son emblème au coin haut droit de sa marque, l'écu de son tenant à la teinte de sa
-   *  faction (`factionDuTenant`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large
+   *  d'une sortie (`flecheDeSortie`) large d'un symbole, son cercle sans l'un ni l'autre, la pastille de son emblème au coin haut droit de sa marque, l'écu de sa marque à sa teinte
+   *  (`teinteDeLEcu`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large
    *  d'un symbole qui reçoit le pointeur, cerclée au lieu choisi ; un bouton qui se choisit aussi au clavier
    *  (`cliquerAuClavier`). */
   const marques = monde.lieux.map((l) => {
@@ -143,8 +148,9 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
       ? `<g class="embleme-du-lieu" data-embleme="${esc(l.embleme)}"><circle cx="${px}" cy="${py}" r="${p * ARMES.disque}"/><use href="#${esc(refEmblemes.get(l.embleme)!)}" x="${px - p / 2}" y="${py - p / 2}" width="${p}" height="${p}"/></g>`
       : '';
     const lEcu = large * ARMES.ecu;
-    const tenant = l.tenant
-      ? `<g class="tenant-du-lieu ${teinte(factionDuTenant(monde, l))}" data-tenant="${esc(l.tenant.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
+    const teinte = teinteDeLEcu(monde, l);
+    const tenant = teinte
+      ? `<g class="tenant-du-lieu ${teinte}" data-tenant="${esc(l.tenant!.id)}" transform="translate(${x - large / 2} ${py + lEcu * ARMES.pointe})"><path class="ecu" d="${ecu(lEcu)}"/></g>`
       : '';
     const anneau = l.id === o.choisi ? `<circle class="anneau-du-lieu" cx="${x}" cy="${y}" r="${cote * 0.62}"/>` : '';
     return noeud(l, `${o.apercuDuLieu ? '' : `<title>${esc(l.nom)}</title>`}${anneau}${marque}${embleme}${tenant}<circle class="prise" cx="${x}" cy="${y}" r="${cote / 2}"/>`, ` role="button" tabindex="0" aria-label="${esc(l.nom)}"`);
