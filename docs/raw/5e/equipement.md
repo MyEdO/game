@@ -7,7 +7,7 @@
 > Rédigé pour #6165 ; chaque citation est recopiée de `Source/`. Le champ **Implémente** est un lien manuscrit vers
 > le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre les chapitres **ENCUMBRANCE** (`CRB 085 l.1-51`, folio 299), **CRAFTSMANSHIP** (`CRB 084 l.1-51`, folios 298-299) et les règles d'**ARMOUR** (`CRB 087 l.11-56`, l.83-95, folio 306-307) du CRB. Le reste de l'aire (catalogue des Trappings, armes, prix, disponibilité) reste à extraire dans cette fiche (#1825).
+Cette fiche couvre les chapitres **ENCUMBRANCE** (`CRB 085 l.1-51`, folio 299), **CRAFTSMANSHIP** (`CRB 084 l.1-51`, folios 298-299) et les règles d'**ARMOUR** (`CRB 087 l.11-56`, l.83-95, folio 306-307) du CRB. Elle couvre aussi les tables de prix des possessions (`CRB 088` à `CRB 099`) et les règles d'objet que le catalogue porte (#6981).
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM ou au bon sens est marqué **[au MJ]** ; aucun arbitrage de ces renvois n'est consigné dans cette fiche.
 
@@ -26,6 +26,8 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Armour Qualities et Armour Flaws](#armour-qualities-et-armour-flaws)
 - [QUICK ARMOUR — trois bandes cumulées](#quick-armour--trois-bandes-cumulées)
 - [Armour and Size — Encumbrance et prix par cran de Taille](#armour-and-size--encumbrance-et-prix-par-cran-de-taille)
+- [TRAPPINGS — tables de prix des possessions](#trappings--tables-de-prix-des-possessions)
+- [Reading Lens, prothèses et objets magiques — règles d'objet](#reading-lens-prothèses-et-objets-magiques--règles-dobjet)
 
 ---
 
@@ -242,3 +244,37 @@ Une pièce d'armure faite pour une créature plus grande que Size (Average) gagn
 > « Armour gets heavier and more expensive the larger the creature it is made for. For each step above Size (Average), a piece of armour gains +1 Encumbrance and doubles in price. Conversely, for each step below Size (Average), subtract –1 Encumbrance and halve the price. » — `CRB 087 l.56`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementarmour-and-size-encumbrance-et-prix-par-cran-de-taille)
+
+## TRAPPINGS — tables de prix des possessions
+
+Les chapitres de possessions du CRB (086 à 100) donnent chaque objet en une ligne de table : coût, Encumbrance, Disponibilité, et pour les contenants et véhicules la contenance (« Carries »). Sous le cœur 5e, chaque ligne fait foi pour l'objet du catalogue qui en est le pendant ; un objet du LDB sans ligne au CRB n'est pas offert (Clément, 2026-09-18, #1816 ; #6981). Tables lues : **PACKS AND CONTAINERS** (`CRB 088 l.9-23`), **CLOTHING AND ACCESSORIES** (`CRB 089 l.9-33`), **TOOLS AND KITS** (`CRB 091 l.31-73`), **BOOKS AND DOCUMENTS** (`CRB 092 l.9-23`), **TRADE TOOLS AND WORKSHOPS** (`CRB 093 l.9-12`), **ANIMALS AND VEHICLES** (`CRB 094 l.9-29`), **POISONS** (`CRB 096 l.9-20`), **PROSTHETICS** (`CRB 098 l.9-16`), **MAGICAL ITEMS** (`CRB 099 l.13-18`).
+
+Poisons : la table du CRB 096 donne le prix, et renvoie l'effet au chapitre des règles, table **SELECTION OF POISONS** (`CRB 031 l.85-98`) ; chaque poison du catalogue cite ses deux lignes. Leurs effets 5e restent à porter (#7294).
+
+> « The effects of poisons are provided in **Chapter 5: Rules** (see page 155). » — `CRB 096 l.22`
+
+> « Trappings can be packed into backpacks, sacks, and pouches, making them easier to carry. » — `CRB 088 l.5`
+
+Outils et ateliers : un outil de métier (« Trade Tools ») coûte 3 GC, Enc 1, Scarce ; un atelier 80 GC, Rare (`CRB 093 l.11-12`).
+
+> « Trade Tools are needed if you wish to take a Trade Test to make or fix something, and the examples below are a sample of the many options available. Workshops are needed for larger projects, such as creating new trappings. » — `CRB 093 l.5`
+
+Montures et véhicules : le prix des animaux de monte du CRB (`CRB 094 l.15-24`) remplace celui du LDB sous le cœur 5e.
+
+> « Animals are used at all levels of society in the Empire. See **Chapter 12: Bestiary** for sample animal profiles. Like **Packs and Containers** (see page 308), all vehicles have an entry for the number of Encumbrance Points they can carry (Carries). » — `CRB 094 l.5`
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementtrappings-tables-de-prix-des-possessions)
+
+## Reading Lens, prothèses et objets magiques — règles d'objet
+
+Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et aux Tests de Perception de détails fins (`CRB 091 l.21`).
+
+> « Glass lenses with handles provide a +2 SL bonus to any tests made to decipher tiny or unintelligible writing. Perception Tests to search for fine details such as secret doors or compartments also receive a +2 SL bonus. » — `CRB 091 l.21`
+
+La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX (*Dodge*) (`CRB 098 l.22`) ; le crochet rachète la pénalité à deux mains en SL (`CRB 098 l.26`), dont le rachat attend la perte de main du régime CRB (#7293).
+
+Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) ; les robes de sorcier donnent +1, +2 ou +3 SL aux Tests de Channelling (`CRB 099 l.22`).
+
+> « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
+
+**Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-protheses-et-objets-magiques-regles-d-objet)

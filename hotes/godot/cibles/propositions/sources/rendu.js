@@ -834,7 +834,8 @@
     navire: (n, l) => hote({ id: 'navire', classe: 'offre charge', x: 0, y: 0, l, icone: 'navire', nom: echapper(n.nom), sous: echapper(n.sous), pointe: 40,
       corps: [n.coque && Kit.ligne({ libelle: 'Coque', valeur: `${n.coque.blessures} / ${n.coque.max}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(n.coque.blessures / n.coque.max) }), n.salissures !== undefined && Kit.ligne({ libelle: 'Salissures', valeur: `niveau ${n.salissures}`, format: 'nombre' }),
         n.cale && Kit.ligne({ libelle: 'Cale', valeur: libres(n.cale.porte, n.cale.charge), variante: 'mesure', format: 'nombre', dessous: Kit.jauge(n.cale.porte / n.cale.charge, { teinte: 'or', taille: 'forte' }) }),
-        n.equipage && Kit.ligne({ libelle: 'Équipage', valeur: `${n.equipage.abord} sur ${n.equipage.sur}`, variante: 'mesure', format: 'nombre', dessous: Kit.jauge(n.equipage.abord / n.equipage.sur, { teinte: 'or', taille: 'forte', ajout: n.equipage.ajout / n.equipage.sur }) })].filter(Boolean).join('') }),
+        n.recrues && Kit.ligne({ libelle: 'Recrues embarquables', valeur: n.recrues.embarquables, format: 'nombre' }), n.recrues && Kit.ligne({ libelle: 'Recrues sans surcharge', valeur: n.recrues.sansSurcharge, format: 'nombre' }),
+        n.solde !== undefined && Kit.ligne({ libelle: 'Solde par semaine', valeur: prix(n.solde), format: 'nombre' })].filter(Boolean).join('') }),
     service: (s, l) => hote({ id: s.id, classe: `service${s.accueil ? '' : ' enseigne'}`, x: 0, y: 0, l, icone: PICTO_DU_SERVICE[s.id], nom: echapper(s.nom), sous: echapper(s.sous), pointe: 40,
       corps: s.accueil ? `<p>${echapper(s.accueil.dit)}</p>` : '', pied: s.accueil ? `<div class="gestes">${s.accueil.gestes.map((g) => Kit.plaque(echapper(g.libelle), '', { icone: dessin(PICTO_DU_GESTE[g.id]), taille: 'petite' })).join('')}</div>` : '' }),
     constructeur: (c, l) => hote({ id: 'constructeur', classe: 'offre choisie', x: 0, y: 0, l, icone: 'marteau', nom: echapper(c.nom), sous: echapper(c.sous), pointe: 40, liste: true,
@@ -861,11 +862,11 @@
   /* les bourses du groupe au pied de la page, réglables avant validation, et leur total */
   const boursesDu = (parts) => Kit.rangeeDeBourses({ icone: dessin('bourse'), parts: parts.map((p) => ({ portrait: portraitDuBuste(p.heros, { taille: 'menu' }), nom: prenomDe(p.heros), part: prix(p.part), avoir: prix(p.avoir), ...(p.reglee && !('main' in etat) ? { reglage: REGLAGE } : {}) })),
     total: prix(parts.reduce((t, p) => t + p.part, 0)) });
-  /* la page du service ouvert : ses blocs, les bourses du groupe à son pied, ses gestes ; sa note, ou, la main ailleurs,
-     la raison qui ferme ses gestes */
+  /* la page du service ouvert : ses blocs, ses alertes au ton d'alerte du kit et les bourses du groupe à son pied, ses
+     gestes ; sa note, ou, la main ailleurs, la raison qui ferme ses gestes */
   const pageDu = (p) => page('page', echapper(p.titre), colonneAuxPlaces('page', { tete: `<div class="tete">${Kit.titre({ texte: echapper(p.nom), cle: 'page' })}${Kit.sousTitre({ texte: echapper(p.sous) })}</div>`,
     corps: p.blocs.filter((b) => b.bloc !== 'parts').map((b, k, blocs) => `${SOUS_UN_FILET.includes(b.bloc) && blocs[k - 1]?.bloc !== 'nombre' ? Kit.filet() : ''}${BLOCS[b.bloc](b)}`).join(''),
-    pied: p.blocs.filter((b) => b.bloc === 'parts').map((b) => boursesDu(b.parts)).join(''),
+    pied: [...(p.alertes ?? []).map((a) => `<div>${Kit.glose({ texte: echapper(a), variante: 'avertissement' })}</div>`), ...p.blocs.filter((b) => b.bloc === 'parts').map((b) => boursesDu(b.parts))].join(''),
     geste: p.gestes.length > 1 ? `<div class="deux">${p.gestes.map(gesteDeLaPage).join('')}</div>` : p.gestes.map(gesteDeLaPage).join(''),
     note: etat.main ? `<div class="note refus">${Kit.sceau(dessin('reseau'), 'menu')}${Kit.glose({ texte: echapper(etat.main.refus), variante: 'avertissement', cle: 'refus' })}</div>` : p.note && `<div class="note">${Kit.glose({ texte: echapper(p.note) })}</div>` }));
   /* la carte du port ou le trajet qui part d'ici, son ouverture ; les départs : la destination, sa voie et sa longueur, un

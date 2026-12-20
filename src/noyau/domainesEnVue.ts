@@ -49,7 +49,7 @@ export function domainesEnVue(s: Etat) {
     const fret = new Set((s.fretDesLieux[id] ?? []).map((lot) => lot.cargoId));
     const mecenat = s.mecenes[id];
     return {
-      id, nom: lieu.label, port: !!lieu.port, ici: ici?.id === id, ...tenue(s, { lieu: id }),
+      id, nom: lieu.label, ici: ici?.id === id, ...tenue(s, { lieu: id }),
       taille: tailleDuLieu(lieu, contexte), richesse: richesseDuLieu(lieu, contexte),
       colonie: lieu.croissance && {
         ravitaillement: ravitaillementDuLieu(lieu, vue), echange: s.ravitaillementEchange[id] ?? 0,

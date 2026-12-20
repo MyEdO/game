@@ -63,8 +63,10 @@ comme ressource](#léquipage-comme-ressource--le-round-naval) · [`tests.md`](te
 
 **État du code.** ✅ somme des DR, essentiel ×2, Moral, « un jet par poste » (PJ + 1 marin représentant).
 ✅ **Manque de bras** : cumul 2 rôles = +2 crans (`crewActed` + `easeDifficulty(-2)`) ET sous-effectif d'équipage
-GLOBAL −2 DR par tranche de 10 % manquant + plafond Succès Minime (`undercrewPenalty` vs `ship.crew`, branché aux
-Tests de manœuvre/batterie via `maneuverCrewTotal` et aux Tests d'équipage de VOYAGE via la cascade).
+sous le (É) de la propulsion du jour (`MDG 12 l.41`), −2 DR et plafond Succès Minime, une fois pour un petit
+équipage (Taille Petite à Moyenne, `MDG 12 l.303`), par tranche de 10 % manquante pour un grand navire ; le navire de
+campagne compte ses héros aptes et ses inscrits (`MDG 13 l.77`), une autre coque son Équipage moins ses marins hors
+d'état (`shipUndercrew`/`undercrewPenalty`, #2853), branché aux Tests de manœuvre/batterie via `maneuverCrewTotal` et aux Tests d'équipage de VOYAGE via la cascade).
 ✅ **Seuil de succès** (l.13) : `crewTestSuccess`, source unique, le « 0 = succès » offert au MJ étant une règle
 optionnelle (`equipage-zero-dr-succes`). ✅ saboteur −1 à −5 DR (`shipSaboteurDR`, clampé).
 ⬜ Chansonnier (bonus de chant non chiffré par le RAW → non modélisé, OK).
@@ -122,8 +124,8 @@ choisit**.
 marins ayant contribué à un Test ce Round. Les rôles Capitaine/Chansonnier/Mousse/Timonier étant dans `manoeuvre`
 ET `batterie`, un marin qui contribue aux DEUX le même Round le fait en **cumul à +2 crans** (`rollCrewRole(cumul)`
 → `easeDifficulty(-2)`) — décision GM : cumul AUTORISÉ (l.53), pas d'exclusion. La bordée est en plus bornée par la
-**Recharge** (topic suivant). ✅ Manque de bras GLOBAL (−2 DR + plafond Succès Minime par tranche de 10 % manquant
-vs `ship.crew`) : `undercrewPenalty` → `maneuverCrewTotal`. ✅ **Tâches d'équipage PARALLÈLES le même Round** :
+**Recharge** (topic suivant). ✅ Manque de bras GLOBAL (−2 DR + plafond Succès Minime sous le (É) du jour, par
+tranche de 10 % pour un grand navire) : `shipUndercrew` → `maneuverCrewTotal`. ✅ **Tâches d'équipage PARALLÈLES le même Round** :
 manœuvre + bordée(s) + **recharge** coexistent (la bordée/recharge ne consomment PAS `acted`, seule la manœuvre =
 1 déplacement/Round), bornées par l'occupation `crewActed` (l.37). La recharge coûte l'Action de son chef de pièce,
 comme celle d'une arme portée (`LDB 13 l.106`, arbitrage utilisateur #3595 du 2026-11-07) : sans Tour propre, son
@@ -474,8 +476,9 @@ désormais les MÊMES fonctions AGNOSTIQUES que le tir individuel (`weaponWithAm
 5. ✅ **« Tout coup à B=0 = Critique »** (R1, `MDG 13 l.656`) — `resolveVolley` critique sur double OU `wounds.current ≤ 0`,
    **sur un Test d'équipage réussi seulement** (l.656 : « jet d'attaque **réussi** » / « coups qui **touchent** »).
 6. ✅ **Manque de bras** (`MDG 14 l.53-55`) — cumul de 2 rôles à +2 crans (`doubleRole`/`easeDifficulty`) ET
-   sous-effectif d'ÉQUIPAGE global (distinct du sous-effectif d'une pièce) : −2 DR par tranche de 10 % manquante
-   + plafond au Succès Minime (`undercrewPenalty`/`capToSuccesMinime`), en combat comme en voyage.
+   sous-effectif d'ÉQUIPAGE global (distinct du sous-effectif d'une pièce) sous le (É) du jour : −2 DR, par tranche
+   de 10 % manquante pour un grand navire, + plafond au Succès Minime (`undercrewPenalty`/`capToSuccesMinime`), en
+   combat comme en voyage ; facteur de Moral « L'équipage manque de bras » (`MDG 14 l.160`) au recalcul hebdomadaire.
 7. ✅ **BB dynamique** confirmé conforme par l'audit (`collision.ts:15` relit `wounds.current`). ✅ Critique de bordée
    (double sur 1d100, sur un Test d'équipage réussi — `MDG 13 l.656`). ⚠️ Arc 3 octants : le RAW ne donne pas d'angle.
 

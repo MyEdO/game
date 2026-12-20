@@ -802,7 +802,8 @@ const DECALAGE_AU_NORD = 10;
  *  dans son cadre, ouvert par « Ouvrir le plan » puis quitté par « Revenir à » (`region/plan`), une seconde tracée à cet outil, fermée sur son premier sommet, renommée
  *  (`renommer`) et jouée à son inspecteur, la provenance du décalage de météo d'abord, qu'il exige, puis son décalage, au
  *  nord (`DECALAGE_AU_NORD`) : le pas d'une saisie de nombre n'atteint aucune valeur qu'il admet ; sa parente la
- *  première, qui emmène son contour dans son plan, porté sur [10, 90] (`reprojeter`), plan qui s'ouvre, où un motif posé va au décor de la ville ; à la sélection, un sommet de ce contour glissé, et,
+ *  première, qui emmène son contour dans son plan, porté sur [10, 90] (`reprojeter`), jouée à son inspecteur au motif du symbole
+ *  de son plan (`valeur/plan/motif`), plan qui s'ouvre, où un motif posé va au décor de la ville ; à la sélection, un sommet de ce contour glissé, et,
  *  à côté, son contour retiré (« Retirer le contour ») ; la session où elles vivent, contour gardé, revenue au monde (« Revenir à »), que jouent ensuite
  *  les lieux et les routes. MyEdO/game#5490 */
 function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionDEdition {
@@ -814,7 +815,7 @@ function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionD
   const provenue = jouerLInspecteur(renommer(tracee, out, 'fief-joue'), out, ['valeur/provenanceDuDecalage']);
   const decalee = ecrire(provenue, { geste: 'valeur', porteur: { sorte: 'region', id: 'fief-joue' }, chemin: ['decalageMeteo'], valeur: DECALAGE_AU_NORD }, 'saisieNombre', out);
   const villeDuFief = { geste: 'selectionner', porteur: { sorte: 'region', id: selectionne(province) } } as const;
-  let r = presser(jouer(jouerLInspecteur(decalee, out), villeDuFief), 'region/plan');
+  let r = presser(jouerLInspecteur(jouer(jouerLInspecteur(decalee, out), villeDuFief), out, ['valeur/plan/motif']), 'region/plan');
   const aMotif = presser(r, 'outil/motif');
   const avecPose = cliquer(presser(aMotif, boutonsDe(aMotif, 'motif/')[1]), 50, 80);
   const ville = porteurDu(avecPose, { sorte: 'region', id: selectionne(province) })!;

@@ -72,6 +72,6 @@ describe('l’accueil de la colonie de Lustrie', () => {
     expect(menu.querySelector('[data-id="sauvegardes"]'), 'les sauvegardes').not.toBeNull();
     expect([...menu.querySelectorAll<HTMLElement>('[data-colonie]')].map((b) => b.dataset.colonie)).toEqual(['nouvelle', 'colonie', 'carte', 'journal']);
     presser('#menu-de-partie [data-colonie="carte"]');
-    expect(document.querySelector('.tableau-colonie .cote-dessinee, .tableau-colonie [data-lieu-cotier]'), 'la carte s’ouvre depuis le menu').not.toBeNull();
+    expect(document.querySelector('.tableau-colonie .carte-de-la-partie [data-lieu]'), 'la carte s’ouvre depuis le menu').not.toBeNull();
   });
 });

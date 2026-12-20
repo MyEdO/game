@@ -19,6 +19,7 @@ import * as talentsDef from './schemas/defs/talents';
 import * as traitsDef from './schemas/defs/traits';
 import * as spellsDef from './schemas/defs/spells';
 import * as trappingsDef from './schemas/defs/trappings';
+import * as creaturesDef from './schemas/defs/creatures';
 import * as weaponGroupsDef from './schemas/defs/weaponGroups';
 import * as maneuversDef from './schemas/defs/maneuvers';
 import * as reglesDef from './schemas/defs/regles';
@@ -63,6 +64,7 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [traitsDef.file, [...traitsDef.cles]],
   [spellsDef.file, [...spellsDef.cles]],
   [trappingsDef.file, [...trappingsDef.cles]],
+  [creaturesDef.file, [...creaturesDef.cles]],
   [weaponGroupsDef.file, [...weaponGroupsDef.cles]],
   [maneuversDef.file, [...maneuversDef.cles]],
   [reglesDef.file, [...reglesDef.cles]],
@@ -280,6 +282,7 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [traitsDef.file, traitsDef.VARIANT_RESOLVED_FIELDS],
   [spellsDef.file, spellsDef.VARIANT_RESOLVED_FIELDS],
   [trappingsDef.file, trappingsDef.VARIANT_RESOLVED_FIELDS],
+  [creaturesDef.file, creaturesDef.VARIANT_RESOLVED_FIELDS],
   [weaponGroupsDef.file, weaponGroupsDef.VARIANT_RESOLVED_FIELDS],
   [maneuversDef.file, maneuversDef.VARIANT_RESOLVED_FIELDS],
   [reglesDef.file, reglesDef.VARIANT_RESOLVED_FIELDS],

@@ -158,26 +158,28 @@ describe('resolveCrewTestByRoles — Test d’équipage piloté par rôles (MDG 
   });
 });
 
-describe('undercrewPenalty — Manque de bras GLOBAL d’un grand vaisseau (MDG 14 l.55)', () => {
-  it('équipage complet → aucune pénalité', () => {
-    expect(undercrewPenalty(50, 50)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
-    expect(undercrewPenalty(50, 52)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false }); // surnuméraire
+describe('undercrewPenalty — Manque de bras (MDG 14 l.55)', () => {
+  it('minimum atteint ou dépassé → aucune pénalité, petit équipage comme grand navire', () => {
+    for (const grand of [false, true]) {
+      expect(undercrewPenalty(8, 8, grand)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+      expect(undercrewPenalty(8, 12, grand)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+    }
   });
 
-  it('moins de 10 % manquant → 0 tranche, pas de malus (le modificateur s’applique PAR tranche de 10 %)', () => {
-    expect(undercrewPenalty(50, 46)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false }); // 8 % manquant
+  it('petit équipage : un seul bras manquant → −2 DR et plafond Succès Minime', () => {
+    expect(undercrewPenalty(8, 7, false)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
   });
 
-  it('10 % manquant → 1 tranche : −2 DR + plafond Succès Minime', () => {
-    expect(undercrewPenalty(50, 45)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true }); // 5/50 = 10 %
+  it('petit équipage : −2 DR une fois, quel que soit le nombre de bras manquants', () => {
+    expect(undercrewPenalty(8, 2, false)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
   });
 
-  it('pertes lourdes → malus cumulatif par tranche de 10 %', () => {
-    expect(undercrewPenalty(50, 35)).toEqual({ tranches: 3, dr: -6, capSuccesMinime: true }); // 30 % manquant
-    expect(undercrewPenalty(50, 20)).toEqual({ tranches: 6, dr: -12, capSuccesMinime: true }); // 60 % manquant
+  it('grand navire : moins d’une tranche de 10 % manquante → aucune pénalité', () => {
+    expect(undercrewPenalty(30, 28, true)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false }); // 6,7 %
   });
 
-  it('nominal inconnu (0) → pas de pénalité (défensif)', () => {
-    expect(undercrewPenalty(0, 0)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+  it('grand navire : −2 DR par tranche de 10 % manquante, plafond Succès Minime dès la première', () => {
+    expect(undercrewPenalty(30, 27, true)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true }); // 10 %
+    expect(undercrewPenalty(30, 20, true)).toEqual({ tranches: 3, dr: -6, capSuccesMinime: true }); // 33 %
   });
 });

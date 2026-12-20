@@ -283,6 +283,20 @@ describe('un nœud qui change de cadre est reprojeté dans son nouveau cadre (My
     expect([forme(REIKLAND).champs.some((c) => c[0] === 'plan'), forme(ALTDORF).retraits, forme(REIKLAND).retraits]).toEqual([false, [['plan']], []]);
   });
 
+  it('le motif du symbole d’une ville s’écrit à son formulaire, quand elle a un plan : posé, changé, retiré, chacun sur un cran (MyEdO/game#7024)', () => {
+    const forme = (id: string) => formeDuPorteur('region', region(AU_MONDE, id)!, cadreDeLaSession(AU_MONDE));
+    const offert = (id: string) => forme(id).champs.filter((c) => c[0] === 'plan');
+    expect([offert(ALTDORF), offert(REIKLAND)]).toEqual([[['plan', 'motif']], []]);
+    const posee = jouer(AU_MONDE, choisir(ALTDORF), valeur('region', ALTDORF, ['plan', 'motif'], 'lieu/contree'));
+    const changee = jouer(posee, valeur('region', ALTDORF, ['plan', 'motif'], 'lieu/port'));
+    const retiree = jouer(changee, valeur('region', ALTDORF, ['plan', 'motif']));
+    expect([posee, changee, retiree].map((s) => [region(s, ALTDORF)!.plan, crans(s)])).toEqual([
+      [{ pos: { x: 50, y: 50 }, motif: 'lieu/contree', decor: COLLINE }, 1],
+      [{ pos: { x: 50, y: 50 }, motif: 'lieu/port', decor: COLLINE }, 2],
+      [{ pos: { x: 50, y: 50 }, decor: COLLINE }, 3],
+    ]);
+  });
+
   it('« Donner un plan » pose le symbole au centroïde de ce qu’il avale au monde, la boîte de ses descendants portée sur [10, 90] de son plan, sur un cran', () => {
     const donne = jouer(AU_MONDE, choisir(REIKLAND), { geste: 'donnerUnPlan' });
     expect([region(donne, REIKLAND)!.plan, pos(donne, 'bourg'), region(donne, ALTDORF)!.plan!.pos, pos(donne, 'palais'), region(donne, FAUBOURG)!.contour, pos(donne, 'ferme'), crans(donne)]).toEqual([

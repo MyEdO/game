@@ -50,6 +50,11 @@ export function estNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: C
   return profilNavalDe(c, cat) !== undefined;
 }
 
+/** Rang des Tailles de bateau. MDG 12 l.122-129 */
+export const SHIP_SIZE_ORDER: Record<ShipSize, number> = {
+  minuscule: 0, 'tres-petite': 1, petite: 2, moyenne: 3, grande: 4, enorme: 5, monstrueuse: 6,
+};
+
 /** MDG 12 l.118-129 */
 const standardLookup = memoParIdentite((cat: Catalogue) =>
   tableOuverte(collectionDuCatalogue('shipHullSizes', cat).map(({ lengthM, size }) => ({ ...lengthM, size })))
