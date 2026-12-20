@@ -55,8 +55,8 @@ exemple.
   `jetValider('incantation')` ; `jetAjouterUnDR`, `jetPactiser` restent offerts. Le noyau ferme « Appliquer » tant
   qu'aucun effet n'est choisi (`jet.ferme.choixCritiqueDu`) et la carte « Incantation Critique » d'un Sort sans Dégâts
   (`src/noyau/fenetreDIncantation.ts:107-113`, `incantation.refus.sansDegats`).
-- À valider : sous-titres des cartes (le jeu n'a que `cf.surincantationPleinePuissance` et
-  `cf.surincantationIrresistible`, en phrases de journal) ; le jet sur le Tableau des Incantations Imparfaites
+- À valider : sous-titres des cartes (le jeu n'a que `incantation.puissanceTotale` et
+  `incantation.critique.ineluctable`, en phrases de journal) ; le jet sur le Tableau des Incantations Imparfaites
   Mineures qu'un Critique impose sans Diction instinctive (l.28) n'est pas annoncé sur l'image ; le compteur « Jets
   de table choisis » (`jetsDeTable`, EDOC 13 l.276) n'est pas dessiné.
 

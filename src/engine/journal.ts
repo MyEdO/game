@@ -7,6 +7,7 @@ import { palierDuJet, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
+import type { CritChoice } from './magic';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -138,9 +139,11 @@ export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean; critique
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 
 /** L'issue d'une incantation : échouée, réussie sous le NI, lancée à son DR, lancée par la Puissance totale, ou impossible
- *  sans la Compétence d'incantation. LDB 46 l.22-24, l.31 ; VDM 02 l.55 */
+ *  sans la Compétence d'incantation. LDB 46 l.22-24, l.31 ; VDM 02 l.55 ; `critique` : LDB 46 l.28-32, CRB 070 l.13-17 ;
+ *  `garanti` : #98 */
 export type IssueDeLIncantation =
-  | { id: 'echec' } | { id: 'sousLeNi'; dr: number; ni: number } | { id: 'lance'; dr: number }
+  | { id: 'echec' } | { id: 'sousLeNi'; dr: number; ni: number }
+  | { id: 'lance'; dr: number; critique?: CritChoice; garanti?: true }
   | { id: 'puissanceTotale' }
   | { id: 'nonMaitrisee'; competence: TestDesigne };
 
@@ -158,6 +161,17 @@ type Coup =
 /** Une compagnie, un lieu d'un fait du tour ou un combattant : son id, et son nom tel que le groupe le connaît à la naissance
  *  de l'entrée. */
 export interface Designe { id: string; nom: string }
+
+/** Une étape du déroulé d'un Sort ou d'une Prière que ni l'issue de l'incantation ni un fait ne dit. */
+export type EtapeDuSort =
+  /** LDB 46 l.111 ; CRB 070 l.43 */
+  | { etape: 'imparfaiteDegradee'; lanceur: Designe }
+  /** LDB 85 l.302 ; LDB 10 l.1026 */
+  | { etape: 'resistanceALaMagie'; cible: Designe; reduction: number }
+  /** LDB 47 l.340 */
+  | { etape: 'rebond'; sort: { id: string }; cible: Designe }
+  /** LDB 40 l.36, l.46 ; CRB 065 l.31, l.35 */
+  | { etape: 'colere'; lanceur: Designe; unites: number; peche: number };
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
@@ -253,7 +267,8 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  `refus` : un geste, un Test ou une étape de flux qui n'a pas lieu, et sa `raison`.
  *  `consequencePerdue` : la conséquence de `source` non appliquée parce que ce qu'elle visait, la cible ou le navire
  *  (`absent`), n'est pas en jeu. `narration` : une prose d'auteur de la donnée, dite telle quelle, `nombre` le nombre
- *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`). */
+ *  tiré qu'elle annonce. `zone` : une zone de bataille posée ou dissipée. `geste` : un geste joué (`GesteJoue`).
+ *  `etapeDuSort` : une étape du déroulé d'un Sort (`EtapeDuSort`). */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: SourceDuFait }
@@ -308,6 +323,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
   /** Le geste `geste` que joue `acteur`, `null` : le groupe. */
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
+  | { sorte: 'etapeDuSort'; etape: EtapeDuSort }
 );
 
 /** Le geste que joue un acteur, par verbe fermé ; cibles et objets en références. `degainer` : `armes` vide, les
@@ -349,6 +365,9 @@ export type GesteJoue =
 
 /** L'entrée du geste `geste` que joue `acteur` (`null` : le groupe). */
 export const entreeDeGeste = (acteur: Designe | null, geste: GesteJoue): EntreeDuJournal => ({ sorte: 'geste', acteur, geste });
+
+/** L'entrée de l'étape `etape` du déroulé d'un Sort. */
+export const entreeDEtapeDuSort = (etape: EtapeDuSort): EntreeDuJournal => ({ sorte: 'etapeDuSort', etape });
 
 /** L'entrée qui dit qu'une op, un Effet, un événement tiré ou une étape est resté sans objet, `nom` son sujet (le
  *  porteur, sinon le libellé du navire, de l'Effet ou de l'événement), rédigée par `humanizeSansObjet`. */

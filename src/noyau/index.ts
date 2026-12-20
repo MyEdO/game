@@ -41,7 +41,6 @@ export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, aAgiCeRound, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
-  CATEGORY_BY_SOURCE_KIND,
   CHAR_KEYS,
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_NAMES,
@@ -72,7 +71,7 @@ export {
   type FaitDObjet,
   type ObjetTenu,
 } from '../engine/faits';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, refusDit } from './codex/humanize';
+export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, libelleDeLEntite, refusDit } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
@@ -84,6 +83,7 @@ export {
   type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type EtapeDuSort,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,
   type FaitDuTour,

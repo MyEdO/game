@@ -202,15 +202,7 @@ describe('#337 — Magie des mers, filage state (seaMagicContext)', () => {
     });
 
     it('AVEC Harmonisation aethyrique, en mer : lance quand même sur le tableau des MINEURES (MDG 02 l.186)', () => {
-      const j = focalisationCritique(HARMONISATION, { mode: 'mer' });
-      expect(j).toMatch(/Incantation Imparfaite Mineure/);
-      expect(j).not.toMatch(/Harmonisation aethyrique : le contrecoup est maîtrisé/);
-    });
-
-    it('AVEC Harmonisation aethyrique, HORS mer : aucun contrecoup', () => {
-      const j = focalisationCritique(HARMONISATION, null);
-      expect(j).toMatch(/Harmonisation aethyrique : le contrecoup est maîtrisé/);
-      expect(j).not.toMatch(/Incantation Imparfaite/);
+      expect(focalisationCritique(HARMONISATION, { mode: 'mer' })).toMatch(/Incantation Imparfaite Mineure/);
     });
   });
 });

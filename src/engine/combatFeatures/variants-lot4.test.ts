@@ -18,7 +18,7 @@ import { slugId } from '../../data/schemas/slug';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { PORTEURS_DE_VARIANTE_REGLEE, ruleOf, talentEffectif } from './variantesDeTalent.testkit';
 import {
-  sourceDuVolDeTousLesAvantages, sourceDuVolDUnAvantage, shieldReactionCost, shieldAdvantageLevel,
+  sourceDeLaCapacite, shieldReactionCost, shieldAdvantageLevel,
   retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage,
   fearSizeAsMount, advantageTransferWeight, reloadGrantsAssessAdvantage, hasCritRollTwiceTalent,
   talentCritExtraWounds, fleeMovementBonus, pursuitTargetMovementBonus,
@@ -49,11 +49,11 @@ function mk(names: string[], over: Partial<Combatant> = {}): Combatant {
 describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, sur l’entrée effective)', () => {
   it('Renversement (cas d’école) : LDB = vole TOUT ; mode groupe = vole 1 dans la réserve adverse', () => {
     const c = mk(['Renversement']);
-    expect(sourceDuVolDeTousLesAvantages(c)).toEqual({ kind: 'talent', id: 'renversement' });
-    expect(sourceDuVolDUnAvantage(c)).toBeUndefined();
+    expect(sourceDeLaCapacite(c, 'stealAdvantage')).toEqual({ kind: 'talent', id: 'renversement' });
+    expect(sourceDeLaCapacite(c, 'stealOne')).toBeUndefined();
     setRule('combat-aa-avantage-groupe', true);
-    expect(sourceDuVolDeTousLesAvantages(c)).toBeUndefined(); // LDB steal-all ÉTEINT en mode groupe
-    expect(sourceDuVolDUnAvantage(c)).toEqual({ kind: 'talent', id: 'renversement' });
+    expect(sourceDeLaCapacite(c, 'stealAdvantage')).toBeUndefined(); // LDB steal-all ÉTEINT en mode groupe
+    expect(sourceDeLaCapacite(c, 'stealOne')).toEqual({ kind: 'talent', id: 'renversement' });
   });
 
   it('Porte-Bouclier : LDB = Avantage au porteur si perdant ; mode groupe = réaction à coût (2)', () => {

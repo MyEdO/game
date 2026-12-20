@@ -241,12 +241,6 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
   return contre.plafond != null && portees >= contre.plafond ? portees : null;
 }
 
-/** L'entité qui fait voler à `c` TOUS les Avantages adverses au lieu de +1 sur un opposé gagné, `undefined` sans elle.
- *  LDB 10 (Renversement) */
-export function sourceDuVolDeTousLesAvantages(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
-  return featuresOf(c, cat).find(({ def }) => def.stealAdvantage)?.ctx.source;
-}
-
 /** Frappe blessante — variante « Nouveaux talents et talents mis à jour » (AA 13 l.57) : porte-t-il la
  *  capacité PERMANENTE « deux lancers, garde le préféré » sur le tableau de Blessures Critiques ? Même
  *  drapeau conceptuel que `hasActiveFlag(c, 'critRollTwice')` (Bénédiction de Sauvagerie, LDB 41,
@@ -265,11 +259,6 @@ export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeatur
   return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
 
-/** L'entité qui fait prendre à `c` 1 Avantage dans la réserve adverse (variante « Avantage de groupe » du Renversement),
- *  `undefined` sans elle. AA 13 l.92-98 */
-export function sourceDuVolDUnAvantage(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
-  return featuresOf(c, cat).find(({ def }) => def.stealOne)?.ctx.source;
-}
 
 
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 11 l.44) : 1, ou 2 pour un porteur
@@ -371,6 +360,11 @@ export function featureLevel(c: Combatant, key: keyof CombatFeature, cat: Catalo
   return levelSum(c, (d) => !!d[key], cat);
 }
 
+/** L'entité qui donne à `c` la capacité de combat `key`, `undefined` sans elle. */
+export function sourceDeLaCapacite(c: Combatant, key: keyof CombatFeature, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
+  return featuresOf(c, cat).find(({ def }) => def[key])?.ctx.source;
+}
+
 /** Agrège les capacités de combat BOOLÉENNES de `c` en `Record<clé, niveau>` (somme des niveaux des
  *  features qui portent le drapeau) — vue éditable lue par la Condition `capability` (Cœur vaillant
  *  `braveheart`…). Champs non-booléens (offHandPenalty/reloadDR/attackModes) ignorés. */
@@ -379,16 +373,6 @@ export function aggregateCapabilities(c: Combatant, cat: Catalogue = catalogueDu
   for (const { def, ctx } of featuresOf(c, cat))
     for (const [k, v] of Object.entries(def)) if (v === true) out[k] = (out[k] ?? 0) + ctx.level;
   return out;
-}
-
-/** Harmonisation aethyrique (LDB 10) : pas d'Imparfaite sur un double RÉUSSI de Focalisation. */
-export function hasFocusHarmony(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.focusNoMiscastOnDouble);
-}
-
-/** Diction instinctive (LDB 10) : pas d'Imparfaite sur un double RÉUSSI de Langue (Magick). */
-export function hasInstinctiveDiction(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.castNoMiscastOnDouble);
 }
 
 /** Effrayant : Indice de Peur du porteur, 0 sinon ; la somme des niveaux des capacités `causesFear`, ou le plus

@@ -294,7 +294,7 @@ import {
   isArcaneSpell,
   knowsCastingSkill,
   resolveCasting,
-  entreeDIncantation,
+  issueDuJetDIncantation,
   resolveMagicMissile,
   resolveFocus,
   castTestTalentDR,
@@ -715,7 +715,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     const c = caster({ intelligence: 95 }); // aucune compétence Langue
     const res = resolveCasting(c, FLECHETTE, makeRNG(1));
     expect(res.cast).toBe(false);
-    expect(entreeDIncantation(c, { ...FLECHETTE, id: 'flechette' }, res, false)).toMatchObject({ sorte: 'incantation', issue: { id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } });
+    expect(issueDuJetDIncantation(FLECHETTE, res)).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
   });
   it('Talents liés au Test (LDB 10 l.19) : +1 DR par acquisition sur Test d’incantation RÉUSSI (Diction instinctive)', () => {
     const skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }];
@@ -770,7 +770,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
     const res = resolveCasting(c, FLECHETTE, makeRNG(1));
-    expect(['echec', 'sousLeNi', 'lance']).toContain(entreeDIncantation(c, { ...FLECHETTE, id: 'flechette' }, res, false).issue.id); // le Test se fait sur Int seule
+    expect(['echec', 'sousLeNi', 'lance']).toContain(issueDuJetDIncantation(FLECHETTE, res).id); // le Test se fait sur Int seule
   });
 });
 

@@ -55,7 +55,7 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { talentTestSLBonus, degatsDuProjectileContre, drDuSortContre, sortAtteint, type IncantationDuProjectile } from '../engine/magic';
+import { talentTestSLBonus, degatsDuProjectileContre, sousLeNiContre, type IncantationDuProjectile } from '../engine/magic';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -114,7 +114,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeConsequencePerdue, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -147,10 +147,6 @@ function floatTag(tgt: Combatant, text: string): void {
  *  par `applyManeuverEffects` avec le nombre de pions *Empêtré* AVANT l'application des effets, pour que la
  *  voie SILENCIEUSE (non-héros/Surpris) ET la voie CASCADE (héros influençable) tirent à l'identique. */
 export type ManeuverPostHitHook = (get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant, hadEmpetre: number) => EntreeDuJournal[] | void;
-
-/** La ligne d'un Sort qui n'atteint plus son NI sur `cible` (`dr` < `ni`). LDB 46 l.24 ; LDB 85 l.302 */
-export const ligneDuSortSousLeNI = (cible: Combatant, sort: string, dr: number, ni: number): EntreeDuJournal =>
-  ligneDeTexte(t('cf.resistanceALaMagieNI', { name: nomDe(cible), spell: sort, dr, ni }));
 
 /**
  * Application des EFFETS d'une manœuvre à UNE cible qui a PERDU l'opposition (ou n'en avait pas) — la
@@ -661,8 +657,9 @@ export function resolveManeuver(
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
   // LDB 46 l.24 ; LDB 85 l.302. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
   const atteintes = projectile ? affected.filter((tgt) => {
-    if (sortAtteint(projectile, tgt, cat)) return true;
-    if (!projectile.cibles.includes(tgt.id)) lines.push(ligneDuSortSousLeNI(tgt, entreeDe('spells', projectile.sort.id, cat)!.label, drDuSortContre(projectile, tgt, cat), projectile.niRequired ?? 0));
+    const sous = sousLeNiContre(projectile, tgt, cat);
+    if (!sous) return true;
+    if (!projectile.cibles.includes(tgt.id)) lines.push(entreeDeSansObjet(nomDe(tgt), { motif: 'sortSousLeNi', sort: projectile.sort.id, ...sous }));
     return false;
   }) : affected;
 

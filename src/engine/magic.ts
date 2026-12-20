@@ -637,11 +637,11 @@ export function spellTargetCount(spell: { target?: SpellTarget | null }, caster:
   return spell.target?.kind === 'count' ? Math.max(1, valeurSansTirage(spell.target.n, caster, cat)) : 1;
 }
 
-/** Colère des dieux sur le dé des unités d'un Test de Prière, à Péché non nul ; le dé des unités d'un 100 (00) est 0.
- *  LDB 40 l.36 */
-export function prayerWrathTriggered(roll: number, sinPoints: number): boolean {
-  if (sinPoints <= 0) return false;
-  return roll % 10 <= sinPoints;
+/** Le dé des unités du Test de Prière `roll` qui appelle la Colère des dieux sous `sinPoints` Péchés, `null` sans Colère ;
+ *  le dé des unités d'un 100 (00) est 0. LDB 40 l.36 */
+export function uniteDeLaColere(roll: number, sinPoints: number): number | null {
+  const unites = roll % 10;
+  return sinPoints > 0 && unites <= sinPoints ? unites : null;
 }
 
 type PorteurDePrieres = Pick<Combatant, 'prieresDeRencontre'>;
@@ -1022,10 +1022,15 @@ export function spellSLFor(sl: number, target: Combatant, zoneTalentMod: number 
  *  `LDB 85 l.302` (« Le DR de tous les Sorts l'affectant est réduit du nombre indiqué »). Une cible
  *  SANS réduction n'est jamais regatée (le `cast` du jet fait foi, « Puissance totale » comprise). PUR. */
 export function spellLandsOn(cr: Pick<CastResult, 'cast' | 'sl' | 'niRequired'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!cr.cast) return false;
-  const mod = spellDRModFor(target, zoneTalentMod, cat);
-  if (mod === 0 || cr.niRequired == null) return true;
-  return Math.max(0, cr.sl + mod) >= cr.niRequired;
+  return cr.cast && sousLeNi(cr, target, zoneTalentMod, cat) === null;
+}
+
+/** Le DR réduit et le NI du Sort `cr` quand la Résistance à la Magie de `target` le fait retomber sous son NI ; `null` s'il
+ *  l'atteint encore, ou sans réduction, ou sans NI. LDB 46 l.24 ; LDB 85 l.302 */
+export function sousLeNi(cr: Pick<CastResult, 'sl' | 'niRequired'>, target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { dr: number; ni: number } | null {
+  if (cr.niRequired == null || spellDRModFor(target, zoneTalentMod, cat) === 0) return null;
+  const dr = spellSLFor(cr.sl, target, zoneTalentMod, cat);
+  return dr >= cr.niRequired ? null : { dr, ni: cr.niRequired };
 }
 
 /** Un Sort lancé sur ses `cibles` : son DR, son NI, et le modificateur de Résistance à la Magie du Talent dans leur zone
@@ -1048,9 +1053,9 @@ export function drDuSortContre(p: PorteeDuSort, target: Combatant, cat: Catalogu
   return spellSLFor(p.sl, target, modDeZoneContre(p, target, cat), cat);
 }
 
-/** Le Sort `p` atteint-il encore son NI contre `target` (`spellLandsOn`) ? LDB 46 l.24 ; LDB 85 l.302 */
-export function sortAtteint(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return spellLandsOn({ cast: true, sl: p.sl, niRequired: p.niRequired }, target, modDeZoneContre(p, target, cat), cat);
+/** Le sous-NI du Sort `p` contre `target` (`sousLeNi`, Talent de la zone pour une cible du lancement). LDB 46 l.24 ; LDB 85 l.302 ; LDB 10 l.1026 */
+export function sousLeNiContre(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): { dr: number; ni: number } | null {
+  return sousLeNi(p, target, modDeZoneContre(p, target, cat), cat);
 }
 
 /** Issue d'un Contre-sort (Dissipation, LDB 46 l.156). */
@@ -1405,19 +1410,18 @@ export function tableDeMaladresseDeFocalisation(cat: Catalogue = catalogueDuProc
   return regle('magie-vdm-incantation', cat) === true ? 'mineure' : 'majeure';
 }
 
-/** L'entrée du journal de l'incantation de `sort` par `lanceur`, son issue dérivée du résultat `res` ; `puissanceTotale` :
- *  la Puissance totale a changé le résultat. LDB 46 l.22-24, l.31 ; VDM 02 l.55 */
-export function entreeDIncantation(lanceur: Combatant, sort: SortNomme, res: CastResult, puissanceTotale: boolean, cat: Catalogue = catalogueDuProcessus()): Extract<EntreeDuJournal, { sorte: 'incantation' }> {
-  const issue: IssueDeLIncantation = puissanceTotale ? { id: 'puissanceTotale' } : issueDuJetDIncantation(sort, res, cat);
-  return { sorte: 'incantation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue };
-}
+/** L'entrée du journal de l'incantation de `sort` par `lanceur`, à l'issue `issue`. LDB 46 l.22-24 */
+export const entreeDIncantation = (lanceur: Combatant, sort: SortNomme, issue: IssueDeLIncantation): Extract<EntreeDuJournal, { sorte: 'incantation' }> =>
+  ({ sorte: 'incantation', lanceur: nomDe(lanceur), sort: { id: sort.id }, issue });
 
 /** L'issue du jet d'incantation `res` de `sort`, lue sur le résultat seul : le refus sans la Compétence (aucun Test, cible
- *  nulle), l'échec, la réussite sous le NI, le Sort lancé. LDB 46 l.22-24 ; LDB 09 l.17 */
-export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, cat: Catalogue = catalogueDuProcessus()): Exclude<IssueDeLIncantation, { id: 'puissanceTotale' }> {
+ *  nulle), l'échec, la réussite sous le NI, le Sort lancé, avec l'effet `critique` choisi s'il en porte un.
+ *  LDB 46 l.22-24, l.28-32 ; LDB 09 l.17 */
+export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, critique?: CritChoice, cat: Catalogue = catalogueDuProcessus()): Exclude<IssueDeLIncantation, { id: 'puissanceTotale' }> {
   if (res.target <= 0) return { id: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
   if (!evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success) return { id: 'echec' };
-  return res.cast ? { id: 'lance', dr: res.sl } : { id: 'sousLeNi', dr: res.sl, ni: garanti(res.niRequired, sort.id, 'NI d’un Sort incanté sous son NI') };
+  if (!res.cast) return { id: 'sousLeNi', dr: res.sl, ni: garanti(res.niRequired, sort.id, 'NI d’un Sort incanté sous son NI') };
+  return { id: 'lance', dr: res.sl, ...(critique ? { critique } : {}) };
 }
 
 /** L'entrée du journal d'un Round de Focalisation de `sort` par `lanceur`, son issue dérivée du résultat `res` : une

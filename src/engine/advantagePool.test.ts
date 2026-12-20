@@ -6,7 +6,7 @@ import {
   dominationTransfer, groupAdvantage,
 } from './advantagePool';
 import {
-  sourceDuVolDeTousLesAvantages, sourceDuVolDUnAvantage, advantageTransferWeight, reloadGrantsAssessAdvantage,
+  sourceDeLaCapacite, advantageTransferWeight, reloadGrantsAssessAdvantage,
   fearSizeAsMount, shieldAdvantageLevel,
 } from './combatFeatures/dispatch';
 import { resetRule, setRule } from './policy';
@@ -115,11 +115,11 @@ describe('CombatFeature — variante AA lue selon le toggle (aucun code ne nomme
 
   it('Renversement : LDB = vol total (stealAdvantage) ; AA = vol de 1 dans la réserve (stealOne)', () => {
     const c = withTalent('renversement');
-    expect(sourceDuVolDeTousLesAvantages(c)).toEqual({ kind: 'talent', id: 'renversement' });
-    expect(sourceDuVolDUnAvantage(c)).toBeUndefined();
+    expect(sourceDeLaCapacite(c, 'stealAdvantage')).toEqual({ kind: 'talent', id: 'renversement' });
+    expect(sourceDeLaCapacite(c, 'stealOne')).toBeUndefined();
     setRule('combat-aa-avantage-groupe', true);
-    expect(sourceDuVolDeTousLesAvantages(c)).toBeUndefined(); // la variante AA désactive le vol total
-    expect(sourceDuVolDUnAvantage(c)).toEqual({ kind: 'talent', id: 'renversement' });
+    expect(sourceDeLaCapacite(c, 'stealAdvantage')).toBeUndefined(); // la variante AA désactive le vol total
+    expect(sourceDeLaCapacite(c, 'stealOne')).toEqual({ kind: 'talent', id: 'renversement' });
   });
 
   it('Porte-Bouclier : gain d’Avantage LDB, désactivé en mode groupe (variante AA)', () => {
