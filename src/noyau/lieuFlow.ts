@@ -25,6 +25,7 @@ import {
   refusEnRoute,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
+import type { RaisonDuRefus } from '../engine/journal';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
@@ -106,7 +107,7 @@ type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'c
 
 /** Le refus pur de l'op `o` sur l'état `s` : une compagnie que la partie n'a pas, la compagnie du groupe en route (son
  *  trajet, `travelPlan`), ou un nœud absent de la carte de l'état ; `null` : elle se joue. */
-export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement, 'lieuOuvert' | 'enSceneDepuis'>): string | null {
+export function refusDuDeplacement(o: OpDeDeplacement, s: Omit<EtatDuDeplacement, 'lieuOuvert' | 'enSceneDepuis'>): RaisonDuRefus | null {
   const compagnie = compagnieDeLOp(o, s);
   return refusDeLaCompagnieDeLOp(s, compagnie)
     ?? (compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)

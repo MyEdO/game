@@ -37,7 +37,7 @@ import type { couchageDAubergeSchema, reposDAubergeSchema } from '../data/schema
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
-import type { Designe } from '../engine/journal';
+import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -358,8 +358,8 @@ export function carteAvecLeNoeud(carte: WorldMap, ref: RefDeLieu, ecrire: <N ext
 }
 
 /** Le refus d'un geste qui désigne le nœud `ref` : la carte de l'état ne le porte pas. */
-export const refusDuNoeud = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): string | null =>
-  (noeudDe(s.worldMap, ref) ? null : t('carte.refus.lieuInconnu', { lieu: ref.etablissement ?? ref.lieu }));
+export const refusDuNoeud = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): RaisonDuRefus | null =>
+  (noeudDe(s.worldMap, ref) ? null : { motif: 'lieuInconnu', id: ref.etablissement ?? ref.lieu });
 
 export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
   return map.places.find((p) => p.id === id);

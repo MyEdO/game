@@ -1203,6 +1203,15 @@ const CLE_DU_MOTIF = {
   sansCarte: 'carte.refus.sansCarte',
   niLieuNiRoute: 'carte.refus.horsDesLieux',
   horsDesLieux: 'refus.horsDesLieux',
+  enRoute: 'carte.refus.enRoute',
+  horsDuTrajet: 'refus.horsDuTrajet',
+  horsDuTrajetParEtapes: 'refus.horsDuTrajetParEtapes',
+  horsDEtape: 'refus.horsDEtape',
+  horsDeLaJournee: 'refus.horsDeLaJournee',
+  etapeDejaOuverte: 'refus.etapeDejaOuverte',
+  sansBeteEnSelle: 'refus.sansBeteEnSelle',
+  sansBeteEnFuite: 'refus.sansBeteEnFuite',
+  tenantIndesigne: 'op.tenue.tenantIndesigne',
   offreRetiree: 'lm.offreAbsente',
   sansPriant: 'eff.petitePriereSansPriant',
   poursuiteSansParticipant: 'pursuit.none',
@@ -1217,6 +1226,8 @@ const CLE_DU_NOMME = {
   sansActeDeSoin: 'eff.medecinSansActe',
   indiceSansNouveau: 'eff.indiceSansNouveau',
   testFerme: 'eff.testEtenduFerme',
+  compagnieAilleurs: 'pf.autreLieu',
+  meceneDejaPose: 'favor.mecene.deja',
 } as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus d'un id introuvable. */
@@ -1230,6 +1241,9 @@ const CLE_DE_L_ID = {
   entiteAbsente: 'eff.entiteAbsente',
   sceneInconnue: 'store.sceneMissing',
   marchandAbsent: 'mf.marchandAbsent',
+  lieuInconnu: 'carte.refus.lieuInconnu',
+  compagnieInconnue: 'combat.refus.compagnieInconnue',
+  factionInconnue: 'op.tenue.factionInconnue',
 } as const satisfies Record<Extract<RaisonDuRefus, { id: string }>['motif'], MsgKey>;
 
 /** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
@@ -1252,9 +1266,11 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
     case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
+    case 'compagnieAilleurs': case 'meceneDejaPose':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
+    case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
     case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });

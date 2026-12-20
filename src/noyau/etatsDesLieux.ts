@@ -15,9 +15,10 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { cargoTotalEnc, removeCargo, type CargoLot } from '../engine/cargo';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type EtatDuLieuJournalise, type RaisonDuRefus } from '../engine/journal';
 import { positionDuGroupe } from './compagnies';
 import { nomDuLieu } from './worldMap';
+import { humanizeRefus } from './codex/humanize';
 import { t } from '../i18n';
 
 /** Ce que lit le fret : le fret des lieux, la position du groupe et le catalogue de la partie. */
@@ -39,7 +40,7 @@ export const nomDeLaMarchandise = (s: EtatDuFret, cargo: string): string => entr
 export function refusDuFret(s: EtatDuFret, lignes: readonly FretDuPrix[]): string | null {
   if (!lignes.length) return null;
   const lieu = lieuDuFret(s);
-  if (lieu === undefined) return t('eff.fretSansLieu', { cargo: nomDeLaMarchandise(s, lignes[0].cargo) });
+  if (lieu === undefined) return humanizeRefus({ motif: 'horsDesLieux' });
   for (const [cargo, enc] of sommeDesLignes(lignes)) {
     const stock = fretDuLieu(s, lieu, cargo);
     if (stock < enc) return t('eff.fretRefuse', { cargo: nomDeLaMarchandise(s, cargo), n: enc, stock });
@@ -80,12 +81,8 @@ export function prendreLeFret(get: Get, set: Set, lignes: readonly FretDuPrix[])
   return null;
 }
 
-/** Le refus de l'op `apporterDuFret` de la marchandise `cargo` : le groupe ne se tient en aucun lieu ; `null` : elle se joue. */
-export const refusDApporterDuFret = (s: EtatDuFret, cargo: string): string | null =>
-  (lieuDuFret(s) === undefined ? t('eff.fretSansLieu', { cargo: nomDeLaMarchandise(s, cargo) }) : null);
-
 /** Apporte `enc` points d'Encombrement de la marchandise `cargo` au fret du lieu du groupe, en un lot neuf ; refusée
- *  (`refusDApporterDuFret`), ou sous 1 point, elle ne pose rien. Lustria 86 l.40 */
+ *  (`refusDeLEtatDuLieu`), ou sous 1 point, elle ne pose rien. Lustria 86 l.40 */
 export function apporterDuFret(get: Get, set: Set, cargo: string, enc: number): EntreeDuJournal[] {
   const lieu = lieuDuFret(get());
   if (lieu === undefined || enc < 1) return [];
@@ -94,12 +91,8 @@ export function apporterDuFret(get: Get, set: Set, cargo: string, enc: number): 
   return [entreeDeDonnee({ category: 'cargoes', id: cargo }, { nature: 'fretApporte', enc })];
 }
 
-/** Le refus de l'op `echangerDuRavitaillement` : le groupe ne se tient en aucun lieu ; `null` : elle se joue. */
-export const refusDEchangerDuRavitaillement = (s: EtatDuFret): string | null =>
-  (lieuDuFret(s) === undefined ? t('eff.ravitaillementSansLieu') : null);
-
 /** Ajoute `n` (signé : un import, une vente) à l'échange de ravitaillement du lieu du groupe, que `ravitaillementDuLieu`
- *  additionne ; refusée (`refusDEchangerDuRavitaillement`), ou à 0, elle ne pose rien. Lustria 86 l.37, l.40 */
+ *  additionne ; refusée (`refusDeLEtatDuLieu`), ou à 0, elle ne pose rien. Lustria 86 l.37, l.40 */
 export function echangerDuRavitaillement(get: Get, set: Set, n: number): EntreeDuJournal[] {
   const lieu = lieuDuFret(get());
   if (lieu === undefined || n === 0) return [];
@@ -107,9 +100,10 @@ export function echangerDuRavitaillement(get: Get, set: Set, n: number): EntreeD
   return [{ sorte: 'ravitaillementEchange', lieu: nomDuLieu(get().worldMap, lieu), n }];
 }
 
-/** Le refus d'une op qui pose un état au lieu du groupe (`annoncerLaRuine`, `bloquerLePort`, `jungleQuiAvance`,
- *  `defricher`) : le groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 87 l.15, l.75, l.91 */
-export const refusDeLEtatDuLieu = (s: EtatDuFret): string | null => (lieuDuFret(s) === undefined ? t('eff.etatDuLieu.sansLieu') : null);
+/** Le refus d'une op au lieu du groupe, qui y apporte du fret (`apporterDuFret`), y échange du ravitaillement
+ *  (`echangerDuRavitaillement`) ou y pose un état (`annoncerLaRuine`, `bloquerLePort`, `jungleQuiAvance`, `defricher`) : le
+ *  groupe ne se tient en aucun lieu ; `null` : elle se joue. Lustria 86 l.37, l.40 ; Lustria 87 l.15, l.75, l.91 */
+export const refusDeLEtatDuLieu = (s: EtatDuFret): RaisonDuRefus | null => (lieuDuFret(s) === undefined ? { motif: 'horsDesLieux' } : null);
 
 /** L'entrée du journal qui dit l'état `etat` du lieu `lieu`. */
 export const entreeDeLEtat = (s: Pick<Jeu, 'worldMap'>, etat: EtatDuLieuJournalise, lieu: IdDeLieu, n?: number): EntreeDuJournal =>
