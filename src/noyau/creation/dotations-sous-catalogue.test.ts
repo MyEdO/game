@@ -87,15 +87,16 @@ it('coche seulement le niveau suivant du catalogue reçu quand le même héros r
 it('résout le conflit de port avec les qualités du catalogue qui remet les dotations', () => {
   const qualite = idDeFixtureSousCatalogue('quality', 'renfort-prive-dotation', undefined, vide);
   const cuirasse: Armure = { ...armure(CUIRASSE, 2), qualities: [{ id: 'flexible' }, { id: qualite }] };
+  const flexible = { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', desc: 'Qualité de test.', source: SOURCE, capabilities: { layerable: true } } as const;
   const avecRenfort = catalogueDeTest({
     ...livre,
     'trappings.json': [mainsNues, armure(MANTEAU, 1), cuirasse],
-    'qualities.json': [{
+    'qualities.json': [flexible, {
       id: qualite, type: 'qualities', label: 'Renfort', polarite: 'atout', subType: 'objet',
       desc: 'Qualité de test.', source: SOURCE, capabilities: { beats: ['flexible'] },
     }],
   });
-  const sansRenfort = catalogueDeTest({ ...livre, 'trappings.json': [mainsNues, armure(MANTEAU, 1), cuirasse] });
+  const sansRenfort = catalogueDeTest({ ...livre, 'trappings.json': [mainsNues, armure(MANTEAU, 1), cuirasse], 'qualities.json': [flexible] });
   const id = fabriqueLocale('dotation');
   const manteau = itemFromTrappingById(MANTEAU, id, undefined, undefined, avecRenfort)!;
   const heros = combattantDeTest({ kind: 'heros', items: [{ ...manteau, equipped: true }] });

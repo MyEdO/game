@@ -5,7 +5,7 @@ import {
   damageString,
   refusDeConsommer,
   objetDuNarratif,
-  bandeDe,
+  bandesDe,
   findQualityById,
   findTrappingById,
   gabaritDObjet,
@@ -54,9 +54,9 @@ export {
   type Availability as Disponibilite, type GabaritDObjet,
 } from '../../../../src/noyau';
 
-/** L'armure d'une pièce (`armure-regles-rapides`) que l'objet `trappingId` est, ou dans laquelle il se lit (`bandeDe`) ;
+/** L'armure d'une pièce (`armure-regles-rapides`) que l'objet `trappingId` est, ou la plus petite dans laquelle il se lit (`bandesDe`) ;
  *  `undefined` hors de l'option, et pour une armure de monture ou ce qui n'est pas une armure. LDB 63 l.97 ; #4208 */
-export const armureRapideDe = (trappingId: string): string | undefined => (findTrappingById(trappingId)?.remplace ? trappingId : bandeDe(trappingId)?.id);
+export const armureRapideDe = (trappingId: string): string | undefined => bandesDe(trappingId)[0]?.id;
 
 /** Les pièces d'armure telles qu'elles se lisent une fois revêtues. */
 const piecesRevetues = (pieces: readonly GabaritDObjet[]): GabaritDObjet[] =>

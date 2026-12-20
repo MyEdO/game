@@ -5345,7 +5345,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.93"
+          "note": "CRB 087 l.89, l.93"
         },
         "qualities": [],
         "price": {
@@ -5353,7 +5353,12 @@
           "silver": 0,
           "brass": 0
         },
-        "enc": 0
+        "enc": 1,
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 0 (CRB 087 l.93), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 1, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -5418,14 +5423,14 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.94"
+          "note": "CRB 087 l.89, l.94"
         },
         "price": {
           "gold": 44,
           "silver": 0,
           "brass": 0
         },
-        "enc": 4,
+        "enc": 5,
         "pa": 3,
         "penalitesDePort": [
           {
@@ -5434,7 +5439,13 @@
             },
             "dr": -1
           }
-        ]
+        ],
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli",
+          "mailles"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 4 (CRB 087 l.94), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 5, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -5502,14 +5513,14 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.95"
+          "note": "CRB 087 l.89, l.95"
         },
         "price": {
           "gold": 88,
           "silver": 0,
           "brass": 0
         },
-        "enc": 10,
+        "enc": 11,
         "pa": 5,
         "penalitesDePort": [
           {
@@ -5524,7 +5535,14 @@
             },
             "dr": -2
           }
-        ]
+        ],
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli",
+          "mailles",
+          "plate"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 10 (CRB 087 l.95), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 11, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },

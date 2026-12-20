@@ -788,8 +788,8 @@ export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciabl
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
 /** `offertASonEdition` du catalogue sur `catalogueDuProcessus()`. */
 export const offertASonEdition = (e: { readonly source: { readonly book: string } }, edition: string): boolean => offertSousLeCatalogue(e, edition, catalogueDuProcessus());
-export function bandeDe(trappingId: string): TrappingData | undefined {
-  return objetsSousCatalogue.bandeDe(trappingId, catalogueDuProcessus());
+export function bandesDe(trappingId: string): readonly TrappingData[] {
+  return objetsSousCatalogue.bandesDe(trappingId, catalogueDuProcessus());
 }
 
 export const trappingsEnVente = (): TrappingData[] => objetsSousCatalogue.trappingsEnVente(catalogueDuProcessus());

@@ -169,7 +169,7 @@ export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
-  bandeDe,
+  bandesDe,
   byId,
   careerLabelFor,
   characteristics,
