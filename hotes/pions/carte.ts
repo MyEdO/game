@@ -4,15 +4,15 @@
  * (`dessinerLeSol`), le même à tous les niveaux de zoom : le décor du plan (`DecorDuPlan`), ses fragments tels que le
  * noyau les compose, son sol d'abord, ses poses à l'échelle de la carte, et chaque route en segment d'un lieu à l'autre.
  * Les lieux (`dessinerLaCarte`), à l'un des niveaux : chaque lieu du plan à sa position, son symbole entier et son nom au
- * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le nom dessiné après toutes
- * les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne (`DessinsDeLaCarte`), posé
+ * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le bout d'une route qui sort
+ * du plan en flèche de sortie (`LieuDuPlan.sortie`), le nom dessiné après toutes les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne (`DessinsDeLaCarte`), posé
  * une fois ; un lieu à emblème, le sien, en pastille au coin de sa marque (MyEdO/game#5638) ; un lieu tenu, l'écu de son
  * tenant à la teinte de sa faction, à l'autre coin (MyEdO/game#5989). Un nom en cartouche s'écrit sur le ruban que le
  * plan pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
  * MyEdO/game#5652, MyEdO/game#5728
  */
 import { etiquetteAuNiveau, factionDuTenant, HERALDIQUE_DE_LA_CARTE, marqueAuNiveau, teintesDesFactions, type Projection } from '../../src/hote/projection';
-import { groupeDuDecor, joue, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
+import { flecheDeSortie, groupeDuDecor, joue, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -125,8 +125,8 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
   };
   /** Le nœud du lieu `l`, sa classe, son id et ses `attrs`, autour de `contenu`. */
   const noeud = (l: LieuAMontrer, contenu: string, attrs = '') => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${attrs}${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
-  /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), son cercle
-   *  sans symbole, la pastille de son emblème au coin haut droit de sa marque, l'écu de son tenant à la teinte de sa
+  /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), la flèche
+   *  d'une sortie (`flecheDeSortie`) large d'un symbole, son cercle sans l'un ni l'autre, la pastille de son emblème au coin haut droit de sa marque, l'écu de son tenant à la teinte de sa
    *  faction (`factionDuTenant`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large
    *  d'un symbole qui reçoit le pointeur, cerclée au lieu choisi ; un bouton qui se choisit aussi au clavier
    *  (`cliquerAuClavier`). */
@@ -135,8 +135,8 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const m = marqueAuNiveau(monde, l, niveau);
     const marque = m
       ? poseDuSymbole(ref.get(m.symbole)!, motifs, x, y, cote * m.echelle)
-      : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
-    const large = m ? cote * m.echelle : cote / 2;
+      : l.sortie ? flecheDeSortie(x, y, l.sortie, cote) : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
+    const large = m ? cote * m.echelle : l.sortie ? cote : cote / 2;
     const p = large * ARMES.pastille;
     const [px, py] = [x + large / 2, y - large / 2];
     const embleme = l.embleme

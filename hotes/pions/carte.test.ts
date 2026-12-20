@@ -112,6 +112,20 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([lieuDe(racine, 'gue').querySelector('use'), nombres(lieuDe(racine, 'gue').querySelector('circle')!, ['cx', 'r'])]).toEqual([null, proches([50, cote / 4])]);
   });
 
+  it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole au niveau, sa pointe sur sa position, son trait vers l’intérieur, et son nom (#7024)', () => {
+    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'tour' ? (({ symbole: _s, bandeau: _b, ...bout }) => ({ ...bout, sortie: { dx: 0.6, dy: -0.8 } }))(l) : l)) };
+    const racine = document.createElement('div');
+    racine.innerHTML = dessinerLaCarte(monde, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
+    const sortie = lieuDe(racine, 'tour').querySelector('.sortie')!;
+    expect([
+      lieuDe(racine, 'tour').querySelector('use.symbole, circle:not(.prise)'),
+      nombres(sortie.querySelector('line')!, ['x1', 'y1', 'x2', 'y2']),
+      sortie.querySelector('path')!.getAttribute('d')!.startsWith('M80 12.8L'),
+      nomDe(racine, 'tour').textContent,
+    ]).toEqual([null, proches([80 - 0.6 * cote, 12.8 + 0.8 * cote, 80, 12.8]), true, 'La Tour']);
+  });
+
   it('un lieu à symbole qui n’est pas nommé au niveau y est son symbole réduit, centré sur sa position ; entier à partir de son apparition (#5728)', () => {
     const symbole = (niveau: number) => lieuDe(carteA({ niveau, centre: { x: 0.5, y: 0.5 } }), 'fort');
     const reduit = ((LARGEUR_DU_SYMBOLE * 100) / 2) * ECHELLE_DU_LIEU_SANS_NOM;

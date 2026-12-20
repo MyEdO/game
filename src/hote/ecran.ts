@@ -670,7 +670,7 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
 });
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
- *  sa position, son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
+ *  sa position, son symbole ou sa sortie, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
  *  symbole à son échelle (`marqueAuNiveau`) et son nom posé (`etiquetteAuNiveau`, quand il porte un nom), son emblème et
  *  la teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`). */
 const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
@@ -678,6 +678,7 @@ const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMi
   ...(l.symbole && { symbole: l.symbole }),
   ...(l.bandeau && nom && { bandeau: l.bandeau }),
   ...(l.embleme && { embleme: l.embleme }),
+  ...(l.sortie && { sortie: l.sortie }),
   ...('echelleSansNom' in plan && 'apparition' in l && {
     auNiveau: plan.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(plan, l, n)?.echelle ?? 1, etiquette: nom ? etiquetteAuNiveau(l, n) : null })),
     ...(l.tenant && { tenant: teintesDesFactions(plan)(factionDuTenant(plan, l)) }),

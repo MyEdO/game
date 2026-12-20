@@ -76,8 +76,10 @@ type RangDuCartouche = 'ville' | 'capitale';
  *  nom sans cartouche), le libellé de sa Taille (`LIBELLES_DE_TAILLE`, absent hors agglomération) et l'id de son
  *  emblème (`MapPlace.embleme`, une entrée `embleme` de la garde-robe ; absent : aucun) ; `ville` : le symbole d'une
  *  ville (`Region.plan`), son id celui de sa région, et le geste qui y entre, la carte montrée à son plan
- *  (`changerDeCadre`). MyEdO/game#5638, MyEdO/game#4277 */
-export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string; embleme?: string; ville?: GesteDuNoyau }
+ *  (`changerDeCadre`) ; `sortie` : le bout, posé au bord du plan, d'une route qui en sort (`planDuCadre`), la direction
+ *  unitaire où il sort, sans symbole, emblème, Taille ni cartouche. MyEdO/game#5638, MyEdO/game#4277,
+ *  MyEdO/game#7024 */
+export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; symbole?: string; bandeau?: RangDuCartouche; taille?: string; embleme?: string; ville?: GesteDuNoyau; sortie?: { dx: number; dy: number } }
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
 export interface RouteDuPlan { route: string; de: string; vers: string; depuisIci: boolean }
@@ -474,8 +476,8 @@ const CENTRE_DU_PLAN = UNITES_DU_PLAN_DE_CARTE / 2;
  *  lieux et les routes `montres`, lue par la partie (`planDepuis`) et par l'éditeur. Chaque lieu montré s'y montre par
  *  son nœud du cadre (`noeudsDuCadre`) : lui-même au cadre de sa ville, sinon le symbole de celle-ci (`LieuDuPlan.ville`),
  *  à son `plan.pos`, d'où partent ses routes ; une route dont les deux bouts tombent sur le même symbole ne se montre
- *  pas. Au cadre d'une ville, une route qui en sort se trace jusqu'au bord du plan, vers son autre bout, posé là sous son
- *  nom : le bord que croise, depuis le centre du plan, la direction de la ville vers ce bout au premier cadre qui les
+ *  pas. Au cadre d'une ville, une route qui en sort se trace jusqu'au bord du plan, vers son autre bout, posé là en
+ *  sortie sous son nom (`LieuDuPlan.sortie`) : le bord que croise, depuis le centre du plan, la direction de la ville vers ce bout au premier cadre qui les
  *  sépare, à deux points distincts ; sans un tel cadre, elle ne se montre pas. Rend chaque nœud (`noeuds`), le lieu à
  *  la Taille que lui donne `taille`, aucun « ici » ; chaque route, d'un nœud à l'autre ; le nœud qui montre un lieu de
  *  la carte (`auPlan`), le sien ou lui-même posé au bord, `undefined` hors du plan ; la carte du cadre (`carte`) : son
@@ -495,8 +497,8 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     const n = duCadre.get(id);
     return n && noeuds.has(n.id) ? n.id : undefined;
   };
-  /** Le point du bord du plan de la ville où sort une route vers `p`, hors d'elle, au premier cadre où leurs nœuds se
-   *  séparent, à deux points distincts ; `undefined` sans un tel cadre. */
+  /** Le point du bord du plan de la ville où sort une route vers `p`, hors d'elle, et la direction unitaire où elle sort,
+   *  au premier cadre où leurs nœuds se séparent, à deux points distincts ; `undefined` sans un tel cadre. */
   const auBord = (v: Region, p: MapPlace) => {
     for (const f of [...villesParentesDe(map.regions ?? [], v).map((r) => r.id), null]) {
       const auCadreF = noeudsDuCadre(map, f);
@@ -504,20 +506,21 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
       if (!a || !b || (a.pos.x === b.pos.x && a.pos.y === b.pos.y)) continue;
       const d = { x: b.pos.x - a.pos.x, y: b.pos.y - a.pos.y };
       const t = Math.min(...[d.x, d.y].map((c) => (c === 0 ? Infinity : CENTRE_DU_PLAN / Math.abs(c))));
-      return { x: CENTRE_DU_PLAN + d.x * t, y: CENTRE_DU_PLAN + d.y * t };
+      const n = Math.hypot(d.x, d.y);
+      return { pos: { x: CENTRE_DU_PLAN + d.x * t, y: CENTRE_DU_PLAN + d.y * t }, sortie: { dx: d.x / n, dy: d.y / n } };
     }
     return undefined;
   };
-  const dehors = new Map<string, MapPlace>();
+  const dehors = new Map<string, { p: MapPlace; sortie: NonNullable<LieuDuPlan['sortie']> }>();
   const routes = montres.routes.flatMap((r) => {
     const [a, b] = [r.a.id, r.b.id].map((id) => montres.places.find((x) => x.id === id));
     if (!a || !b) return [];
     /** Le bout `p` hors de la ville du cadre, l'autre bout `n` dans son plan : posé au bord, vers lui. */
     const auBordDe = (p: MapPlace, n: string | undefined) => {
       if (!n || !ville || duCadre.has(p.id)) return undefined;
-      const pos = auBord(ville, p);
-      if (pos) dehors.set(p.id, { ...p, pos });
-      return pos && p.id;
+      const bord = auBord(ville, p);
+      if (bord) dehors.set(p.id, { p: { ...p, pos: bord.pos }, sortie: bord.sortie });
+      return bord && p.id;
     };
     const [na, nb] = [auxNoeuds(a.id), auxNoeuds(b.id)];
     const [de, vers] = [na ?? auBordDe(a, nb), nb ?? auBordDe(b, na)];
@@ -527,6 +530,11 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
   const lieuEnNoeud = (p: MapPlace) => {
     const t = taille(p);
     return { id: p.id, pos: p.pos, taille: t, l: lieuDuPlan(p, false, t), porteur: p };
+  };
+  /** Le bout `p` posé au bord, en sortie vers `sortie` sous son nom. */
+  const sortieEnNoeud = ({ p, sortie }: Parameters<typeof dehors.set>[1]) => {
+    const l: LieuDuPlan = { id: p.id, nom: p.label, x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ici: false, sortie };
+    return { id: p.id, pos: p.pos, taille: taille(p), l, porteur: p };
   };
   /** Le symbole de la région à plan `v` : le motif de son plan, sinon celui d'une Taille de ville (`MOTIF_DE_LA_TAILLE`), le
    *  cartouche de son nom au rang de ce motif (`RANG_DU_MOTIF`). */
@@ -543,7 +551,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
   };
   const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
   return {
-    noeuds: [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...[...dehors.values()].map(lieuEnNoeud)],
+    noeuds: [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...[...dehors.values()].map(sortieEnNoeud)],
     routes,
     auPlan: (id: string) => auxNoeuds(id) ?? (dehors.has(id) ? id : undefined),
     carte,
@@ -556,7 +564,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
  *  tracées, vu du lieu `ici` (`null` : de nulle part, en route ou hors de la carte), mis en page sur ce qu'il montre.
  *  Chaque lieu visible aux proportions du cadre, ou les seuls lieux `montres` et les routes qui les relient, sans le
  *  décor, aucun autre lieu ni zoom (`SANS_ZOOM`), à leurs propres proportions ;
- *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
+ *  le tenant de chaque lieu (`tenueDuLieu`), les établissements de chaque lieu (`placeServices`), aucun pour une sortie (`LieuDuPlan.sortie`), chaque nom posé (`placerLesEtiquettes`) et l'emprise. Le corps d'une
  *  ligne est celui qui, l'emprise montrée dans la boîte `ecran`, y vaut `ecran.corps` pixels au moins : chaque essai
  *  reprend la mise en page au corps qui tient sur l'emprise du précédent, grossi de `SURPLUS_DU_CORPS`, jusqu'à ce
  *  qu'il tienne ou au dernier des `ESSAIS_DU_CORPS`. Une route hors-piste (`MapRoute.horsPiste`) n'y
@@ -575,7 +583,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const lieux = projete.noeuds.map(({ porteur, ...n }): NoeudDuPlan => ({
     ...n,
     l: { ...n.l, ici: n.id === iciAuPlan },
-    ...('pos' in porteur
+    ...('pos' in porteur && !n.l.sortie
       ? { tenant: tenueDuLieu(s, porteur.id).tenant, etablissements: placeServices(porteur, undefined, cat).map((sv) => sv.label) }
       : { tenant: null, etablissements: [] }),
   }));

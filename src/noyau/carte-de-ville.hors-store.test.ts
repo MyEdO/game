@@ -6,7 +6,7 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { mondeEnVue, planDuCadre } from './carteEnVue';
@@ -17,6 +17,7 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { avecLaPosition } from './compagnies';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -137,6 +138,25 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
       routes: [['quai-bourg', 'quai', 'bourg'], ['quai-docks', 'quai', 'docks']],
     });
     expect(plan.ville).toEqual({ id: 'port', nom: 'Le Port', sortie: { verbe: 'changerDeCadre', args: ['altdorf'] } });
+  });
+
+  it('le bout d’une route qui sort s’y montre en sortie : la direction où elle sort, sans le symbole ni le cartouche du lieu, son nom posé dans le cadre (#7024)', () => {
+    const c = carte();
+    charger({ ...c, places: c.places.map((p) => (p.id === 'bourg' ? { ...p, motif: 'lieu/ville' as const } : p)) }, 'palais');
+    const plan = auCadre('port');
+    const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
+    const sortie = (dx: number, dy: number) => ({ dx: dx / Math.hypot(dx, dy), dy: dy / Math.hypot(dx, dy) });
+    expect((({ id, nom, x, y, ici, symbole, bandeau, taille, embleme, ville, sortie }) => ({ id, nom, x, y, ici, symbole, bandeau, taille, embleme, ville, sortie }))(lieu('bourg')))
+      .toEqual({ id: 'bourg', nom: 'Le Bourg', ...auBord(-20, -30), ici: false, sortie: sortie(-20, -30) });
+    expect([lieu('docks').sortie, lieu('docks').etiquette?.ancre], 'sortie au coin haut gauche : le nom à droite, dans le cadre').toEqual([sortie(-10, -10), 'debut']);
+  });
+
+  it('une sortie ne porte ni le tenant ni les établissements de sa destination, que le lieu montre à son propre cadre (#7024)', () => {
+    const c = carte();
+    charger({ ...c, places: c.places.map((p) => (p.id === 'bourg' ? { ...p, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' as const }, label: 'L’Auberge' }] } : p)) }, 'palais');
+    banc.setState({ tenants: { [cleDuNoeud({ lieu: lieuDeTest('bourg') })]: { compagnie: { id: g().compagnieDuGroupe } } } });
+    const tenue = (cadre: string | null) => (({ tenant, etablissements }) => ({ tenu: !!tenant, etablissements }))(auCadre(cadre).lieux.find((l) => l.id === 'bourg')!);
+    expect([tenue(null), tenue('port')]).toEqual([{ tenu: true, etablissements: ['L’Auberge'] }, { tenu: false, etablissements: [] }]);
   });
 
   it('un lieu au bord, où se tient le groupe, y est ici et y montre sa compagnie', () => {

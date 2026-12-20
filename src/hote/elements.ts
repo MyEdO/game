@@ -334,6 +334,9 @@ export interface PointDuPlan {
   /** La teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`), un jeton `carte-*` du kit, sur
    *  l'écu au coin de sa marque ; absente : le lieu n'est pas tenu. MyEdO/game#5985 */
   tenant?: string;
+  /** La direction unitaire où sort le bout d'une route posé au bord du plan (`LieuDuPlan.sortie`), en flèche à la
+   *  place d'un symbole ; absente : un lieu. MyEdO/game#7024 */
+  sortie?: LieuDuPlan['sortie'];
 }
 
 /** Ce qu'un point du plan montre à un niveau de zoom : l'échelle de son symbole, en largeurs de `Plan.symbole`
