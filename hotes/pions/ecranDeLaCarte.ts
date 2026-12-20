@@ -9,7 +9,7 @@
  *
  * On la glisse au pointeur, on la rapproche à la molette (`reconnaitreLesGestes`), au double clic, au clavier (flèches, + et −, Échap) et aux
  * ronds du zoom, chaque changement de cran glissé d'une fenêtre à l'autre ; un clic sur un pion, une carte du socle ou
- * un lieu le choisit, un clic dans le vide le lâche ; la mini-carte recentre la vue. Un geste du projet (`data-…` de son
+ * un lieu le choisit (une sortie, le lieu où elle mène, `lieuDesigne`, MyEdO/game#7300), un clic dans le vide le lâche ; la mini-carte recentre la vue. Un geste du projet (`data-…` de son
  * appel, de ses panneaux, de ses rencontres, et l'appel du noyau qui entre dans une ville par son symbole ou sort de
  * son plan, `data-jeu`, MyEdO/game#4277) n'est pas lu ici : le projet l'écoute sur la même racine, puis redessine
  * l'écran, ses pions glissés de leur ancienne position à la nouvelle quand il le demande.
@@ -23,7 +23,7 @@ import {
 } from './compagnies';
 import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
 import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
-import { cliquerAuClavier, joue } from '../kit/elements';
+import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/elements';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
 import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
@@ -102,15 +102,14 @@ function apercuDuLieu(monde: MondeAMontrer, l: MondeAMontrer['lieux'][number]): 
 /** La teinte de chaque faction du plan (`teintesDesFactions`). */
 type TeinteDesFactions = ReturnType<typeof teintesDesFactions>;
 
-/** La mini-carte du plan `monde` : son sol et ses eaux (les fragments du décor), ses routes, ses lieux en points, ses
+/** La mini-carte du plan `monde` : son sol et ses eaux (les fragments du décor), ses routes par leur tracé, ses lieux en points, ses
  *  compagnies et ses rencontres en marques, et le cadre de la vue `vue`, au repère du cadre. */
 function miniCarte(m: EcranDeLaCarte, vue: VueDeLaCarte, teinte: TeinteDesFactions): string {
   const { monde } = m;
   const { w: L, h: H } = monde.cadre;
   const e = monde.emprise;
   const r = monde.symbole * L;
-  const point = (id: string) => monde.lieux.find((l) => l.id === id)!;
-  const routes = monde.routes.map((x) => `<line x1="${point(x.de).x * L}" y1="${point(x.de).y * H}" x2="${point(x.vers).x * L}" y2="${point(x.vers).y * H}"/>`).join('');
+  const routes = monde.routes.map((x) => `<polyline fill="none" points="${pointsAuCadre(x.trace, L, H)}"/>`).join('');
   const lieux = monde.lieux.map((l) => `<circle class="lieu${l.bandeau ? ` ${l.bandeau}` : ''}" cx="${l.x * L}" cy="${l.y * H}" r="${r * (l.bandeau ? 0.28 : 0.16)}"/>`).join('');
   const compagnies = monde.compagnies.map((c) => {
     const p = pointDeLaCompagnie(monde, c);
@@ -151,7 +150,8 @@ function panneauDeLaCompagnie(m: EcranDeLaCarte, c: CompagnieAMontrer, teinte: s
 
 /** Le panneau du lieu `id` : sa Taille, son tenant, ses établissements, les compagnies qui s'y tiennent et celles qui y marchent, chacune
  *  qu'un clic choisit, les lieux où mènent ses routes, chacun qu'un clic choisit, et les rencontres qui s'y sont
- *  tenues. */
+ *  tenues ; chaque point du plan s'y lit au lieu qu'il désigne (`lieuDesigne`), une sortie à celui où elle mène.
+ *  MyEdO/game#7300 */
 function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions): string {
   const { monde } = m;
   const l = monde.lieux.find((x) => x.id === id)!;
@@ -160,10 +160,11 @@ function panneauDuLieu(m: EcranDeLaCarte, id: string, teinte: TeinteDesFactions)
     fin: plaque('Voir', `data-choisir-compagnie="${esc(c.id)}"`, { taille: 'petite' }),
   });
   const liste = (titre: string, cs: CompagnieAMontrer[]) => (cs.length ? `${rubrique({ texte: titre })}${cs.map(ligneDeCompagnie).join('')}` : '');
-  const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && c.ou.lieu === id);
-  const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && c.ou.marche.vers === id);
+  const designe = (n: string) => lieuDesigne(monde.lieux, n);
+  const ici = monde.compagnies.filter((c) => 'lieu' in c.ou && designe(c.ou.lieu) === id);
+  const viennent = monde.compagnies.filter((c) => 'marche' in c.ou && designe(c.ou.marche.vers) === id);
   const rencontres = m.rencontres.filter((r) => 'lieu' in r.ou && r.ou.lieu === id);
-  const voisins = [...new Set(monde.routes.flatMap((r) => (r.de === id ? [r.vers] : r.vers === id ? [r.de] : [])))]
+  const voisins = [...new Set(monde.routes.flatMap((r) => (designe(r.de) === id ? [designe(r.vers)] : designe(r.vers) === id ? [designe(r.de)] : [])))]
     .map((v) => monde.lieux.find((x) => x.id === v)!).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   const registre = m.panneaux.find((p) => typeof p.contenu !== 'string' && p.contenu.entree === 'lieux' && p.contenu.domaines.some((d) => d.id === id));
   const jouer = registre && typeof registre.contenu !== 'string' && registre.contenu.joueur ? accesDuJoueur(l) : '';
@@ -438,7 +439,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const pion = cible.closest<SVGGElement>('[data-compagnie]')?.dataset.compagnie;
     if (pion) return choisir({ compagnie: pion });
     const lieu = cible.closest<SVGGElement>('.lieu[data-lieu]')?.dataset.lieu;
-    if (lieu) return choisir({ lieu });
+    if (lieu) return choisir({ lieu: lieuDesigne(m.monde.lieux, lieu) });
     if (choix && !('panneau' in choix)) choisir(null);
   });
   fond.addEventListener('dblclick', (e) => zoomer(1, sousLePointeur(e.clientX, e.clientY)));

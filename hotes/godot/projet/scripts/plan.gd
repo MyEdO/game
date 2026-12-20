@@ -1,4 +1,5 @@
-## Le plan d'un élément `plan` (#3534, `src/hote/elements.ts`) : chaque trait d'un point à l'autre et chaque point à sa
+## Le plan d'un élément `plan` (#3534, `src/hote/elements.ts`) : chaque trait en ligne brisée par les sommets de sa
+## `trace` (#7300) et chaque point à sa
 ## position dans le contrôle (`MiseEnPage.point_du_plan`), sur l'emprise du plan (`emprise`, une part de son cadre 0..1)
 ## centrée dans le contrôle à l'échelle uniforme de son `cadre` (`MiseEnPage.rapport_de_l_emprise`) ou, sans lui,
 ## remplissant le contrôle hors de sa marge ; chacun à la
@@ -178,7 +179,7 @@ func _draw() -> void:
 	if surligne != "":
 		draw_texture_rect(_au_cadre("surligne", surligne), _cadre_du_plan(), false)
 	for t in traits:
-		draw_line(places[t.de], places[t.vers], _couleur(t.ton), get_theme_constant(&"epaisseur", &"Plan"), true)
+		draw_polyline(_trace(t), _couleur(t.ton), get_theme_constant(&"epaisseur", &"Plan"), true)
 	for p in points:
 		if p.has("symbole"):
 			var famille := _famille()
@@ -494,6 +495,14 @@ func _fenetre() -> Dictionary:
 func _au_plan(x: float, y: float) -> Vector2:
 	var f := _fenetre()
 	return MiseEnPage.point_du_plan(size, x, y, _rapport(), _marge(), f.x, f.y, f.largeur, f.hauteur)
+
+
+## Les sommets de la `trace` du trait `t` (fractions du cadre 0..1) dans le contrôle (`_au_plan`). MyEdO/game#7300
+func _trace(t: Dictionary) -> PackedVector2Array:
+	var sommets := PackedVector2Array()
+	for q in t.trace:
+		sommets.append(_au_plan(float(q.x), float(q.y)))
+	return sommets
 
 
 ## La place du point `p` dans le contrôle.

@@ -730,6 +730,7 @@ export {
   type LieuMisEnPage,
   type PlanDeLaCarte,
   type PlanMisEnPage,
+  type RouteDuPlan,
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';

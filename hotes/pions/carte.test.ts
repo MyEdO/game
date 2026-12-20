@@ -224,12 +224,13 @@ describe('le sol de la carte du monde des pions, le même à tous les niveaux (#
     expect([...nombres(miroir, ['x', 'width']), miroir.getAttribute('transform')]).toEqual([...proches([60 - cote / 4, cote / 2]), 'matrix(-1 0 0 1 120 0)']);
   });
 
-  it('dessine un segment par route, d’un lieu à l’autre', () => {
-    const segments = [...solA().querySelectorAll<SVGLineElement>('line.route')];
-    expect(segments.map((l) => l.dataset.route)).toEqual(['bourg-gue', 'gue-tour']);
-    const cercle = (id: string) => lieuDe(carteA(VUE_D_ENSEMBLE), id).querySelector('circle')!;
-    expect(attributs(segments[0], ['x1', 'y1'])).toEqual(attributs(cercle('bourg'), ['cx', 'cy']));
-    expect(attributs(segments[0], ['x2', 'y2'])).toEqual(attributs(cercle('gue'), ['cx', 'cy']));
+  it('dessine chaque route en ligne brisée par chaque sommet de son tracé, au repère du cadre (#7300)', () => {
+    const racine = document.createElement('div');
+    const detour = [{ x: 0.2, y: 0.3 }, { x: 0.3, y: 0.6 }, { x: 0.5, y: 0.5 }];
+    racine.innerHTML = dessinerLeSol({ ...MONDE, routes: MONDE.routes.map((r) => (r.route === 'bourg-gue' ? { ...r, trace: detour } : r)) }, MOTIFS);
+    const lignes = [...racine.querySelectorAll<SVGPolylineElement>('polyline.route')];
+    expect(lignes.map((l) => [l.dataset.route, l.getAttribute('points')!.split(/[ ,]/).map(Number)]))
+      .toEqual([['bourg-gue', proches([20, 19.2, 30, 38.4, 50, 32])], ['gue-tour', proches([50, 32, 80, 12.8])]]);
   });
 });
 

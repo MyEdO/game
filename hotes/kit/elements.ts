@@ -201,24 +201,30 @@ export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   </div>`;
 }
 
-/** Un plan : son décor, ses traits et ses points dans le cadre de son décor, l'esquisse et le surlignage de l'éditeur ;
- *  puis, sous le plan, les éléments de chaque point. */
+/** Le lieu que désigne le point `id` parmi `points` : celui où mène sa sortie (`LieuDuPlan.sortie`), sinon lui-même ;
+ *  deux sorties vers le même lieu, l'une par piste, l'autre par mer, le désignent toutes deux. MyEdO/game#7300 */
+export const lieuDesigne = (points: readonly { id: string; sortie?: { lieu: string } }[], id: string): string =>
+  points.find((p) => p.id === id)?.sortie?.lieu ?? id;
+
+/** Les sommets `points` d'une ligne brisée, en fractions d'un cadre large de `L` et haut de `H`, en attribut `points`
+ *  d'un `<polyline>`. MyEdO/game#7300 */
+export const pointsAuCadre = (points: readonly { x: number; y: number }[], L: number, H: number): string =>
+  points.map((q) => `${q.x * L},${q.y * H}`).join(' ');
+
+/** Un plan : son décor, ses traits (chacun en ligne brisée par sa `trace`) et ses points dans le cadre de son décor,
+ *  l'esquisse et le surlignage de l'éditeur ; puis, sous le plan, les éléments de chaque point. */
 function plan(p: Plan, d: DessinsDeLHote): string {
   const { largeur: L, hauteur: H } = d.decor;
   const { motifs } = d;
   const cote = p.symbole * L;
   const ref = refDesMotifs([...p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), ...p.decor.poses.map((x) => x.symbole)], `${p.id}/`);
   const point = new Map(p.points.map((x) => [x.id, [x.x * L, x.y * H] as const]));
-  const traits = p.traits.map((t) => {
-    const [x1, y1] = point.get(t.de)!;
-    const [x2, y2] = point.get(t.vers)!;
-    return `<line data-id="${esc(t.id)}" data-ton="${t.ton}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  });
+  const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}" fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
   const points = p.points.map((x) => {
     const [px, py] = point.get(x.id)!;
     return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : x.sortie ? flecheDeSortie(px, py, x.sortie, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;
   });
-  const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${p.esquisse.points.map((e) => `${e.x * L},${e.y * H}`).join(' ')}"/>` : '';
+  const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${pointsAuCadre(p.esquisse.points, L, H)}"/>` : '';
   const svg = `<svg viewBox="0 0 ${L} ${H}" role="img">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(p.decor, ref, motifs, L, H, cote)}`
     + `<g>${traits.join('')}</g><g>${points.join('')}</g>${esquisse}${p.surligne ?? ''}</svg>`;
@@ -240,7 +246,8 @@ export const ROSE = `<svg class="rose-des-vents" viewBox="-45 -66 90 112" aria-h
   </g><text y="-54" text-anchor="middle" font-family="Fell SC" font-size="14" fill="var(--sepia)">N</text>
 </svg>`;
 
-/** Les cartouches se placent dans le repère du décor, à l'écart des lieux et des noms déjà posés. */
+/** Les cartouches se placent dans le repère du décor, à l'écart des lieux et des noms déjà posés ; celui de la distance
+ *  d'une route, au milieu du tronçon médian de sa `trace`, fléché de son premier sommet vers son dernier. MyEdO/game#7300 */
 export function annoterLePlan(svg: SVGSVGElement, plan: Plan, routes: Legende['routes'], { largeur, hauteur }: DessinsDeLHote['decor']) {
   const lieux = plan.points.map((p) => ({ ...p, x: p.x * largeur, y: p.y * hauteur }));
   const pris = lieux.map(({ x, y }) => ({ x, y, l: 4, h: 4 }));
@@ -284,16 +291,15 @@ export function annoterLePlan(svg: SVGSVGElement, plan: Plan, routes: Legende['r
       texte.setAttribute('lengthAdjust', 'spacingAndGlyphs');
     }
   });
-  const point = new Map(lieux.map((p) => [p.id, p]));
   const distances = new Map(routes?.map((r) => [r.id, r]));
-  const lignes = svg.querySelectorAll<SVGLineElement>('line[data-id][data-ton]');
-  plan.traits.forEach(({ id, de, vers }, i) => {
+  const lignes = svg.querySelectorAll<SVGPolylineElement>('polyline[data-id][data-ton]');
+  plan.traits.forEach(({ id, de, trace }, i) => {
     const r = distances.get(id);
     if (!r) return;
-    const a = point.get(de)!;
-    const b = point.get(vers)!;
-    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
-    const sens = r.from ? (r.from.id === de ? 1 : -1) : 0;
+    const [a, b] = [trace[0], trace[trace.length - 1]].map((q) => ({ x: q.x * largeur, y: q.y * hauteur }));
+    const m = Math.floor((trace.length - 1) / 2);
+    const x = ((trace[m].x + trace[m + 1].x) / 2) * largeur, y = ((trace[m].y + trace[m + 1].y) / 2) * hauteur;
+    const sens = r.from ? (r.from.id === lieuDesigne(plan.points, de) ? 1 : -1) : 0;
     const fleche = !sens ? '' : (b.x - a.x) * sens >= 0 ? ' →' : ' ←';
     const nom = `${r.km} ${r.sea ? 'milles' : 'km'}${fleche}`;
     const l = nom.length * .78 + 2;

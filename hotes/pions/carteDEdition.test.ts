@@ -113,7 +113,7 @@ it('présente le titre et les distances du document sur parchemin, et garde les 
   const zone: Plan = {
     ...plan,
     points: [...plan.points, { ...plan.points[0], id: 'gare', ton: 'neutre', nom: 'Gare', x: .8 }],
-    traits: [{ id: 'voie', de: 'port', vers: 'gare', ton: 'neutre' }],
+    traits: [{ id: 'voie', de: 'port', vers: 'gare', trace: [{ x: .5, y: .5 }, { x: .8, y: .5 }], ton: 'neutre' }],
   };
   carte.rendre([zone], null, undefined, { titre: 'Vue <du port>', routes: [{ id: 'voie', km: 35, from: { id: 'gare' } }] });
   expect(champ.closest('.parchemin')?.querySelector('[data-primitive="titre"]')?.textContent).toBe('Vue <du port>');
