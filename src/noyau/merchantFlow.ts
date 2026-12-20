@@ -7,11 +7,12 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, objetTenu, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, objetALaTaille, trappingDuCatalogue, objetTenu, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
+import { facteurDePrixALaNaissance, facteurDePrixDeLObjet, tailleALaNaissance, versionDeLObjet, versionnable, type SizeCategory } from '../engine/size';
 import { isHeld } from '../engine/weaponLoad';
 import {
   bargainBuyFactor, bargainSellFactor, bargainPct, FACTEUR_DE_VENTE_SANS_MARCHANDAGE, issueDuMarchandage, variationDuMarchandage, type BargainOutcome,
@@ -205,8 +206,13 @@ export interface BrouillonDeTroc {
   quantite: number;
 }
 
-/** Une ligne de la répartition des achats payés, désignée par son `uid`. */
-export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHeros } & ({ item: ItemInstance } | { unit: UniteVendue });
+/** Ce qu'un objet acheté a payé : le facteur de sa ligne hors Taille (facteur régional, rabais d'intermède) et la Taille
+ *  de la version payée (`tailleALaNaissance` de son destinataire). ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+export interface PrixPaye { facteur: number; taille?: SizeCategory }
+
+/** Une ligne de la répartition des achats payés, désignée par son `uid` : un objet né sans propriétaire, fait à la Taille
+ *  de qui le reçoit à la remise (`objetALaTaille`), ou une unité. */
+export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHeros } & ({ item: ItemInstance; prix: PrixPaye } | { unit: UniteVendue });
 
 /** Le nom d'une ligne de la répartition : son objet, ou l'unité de son catalogue. */
 export const libelleDeLaRepartition = (d: LigneDeRepartition, cat: Catalogue = catalogueDuProcessus()): string => ('item' in d ? d.item.label : catalogEntryOf(d.unit.id, cat)?.label ?? d.unit.id);
@@ -417,24 +423,39 @@ export function prixDAchat(id: string, facteur = 1, cat: Catalogue = catalogueDu
 }
 
 /** Prix d'achat UNITAIRE d'une ligne de stock : `prixDeLaFiche` avec la majoration du marchand, le Marchandage
- *  d'achat (LDB 59 l.43) et les conditions de l'achat. Gratuit sous « Tenir les comptes » (LDB 59 l.9-11).
- *  CRB 046 l.57, l.89 ; CRB 047 l.41 */
-export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, party: Combatant[], facteur = 1, cat: Catalogue = catalogueDuProcessus()): Money | null {
+ *  d'achat (LDB 59 l.43), les conditions de l'achat et le facteur de la version de Taille achetée (`facteurDeTaille`).
+ *  Gratuit sous « Tenir les comptes » (LDB 59 l.9-11), au prix de cette version. CRB 046 l.57, l.89 ; CRB 047 l.41 ;
+ *  ADE II 02 l.751 ; CRB 087 l.56 */
+export function prixDeLigne(m: MerchantState, id: string, ent: SceneEntity | undefined, party: Combatant[], facteur = 1, facteurDeTaille = 1, cat: Catalogue = catalogueDuProcessus()): Money | null {
   const entry = catalogEntryOf(id, cat);
   if (!entry?.price) return null;
-  if (comptesFree(ent, party, listedBrassOf(entry, cat), cat)) return fromBrass(0);
-  return prixDeLaFiche(entry, facteur * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1), cat);
+  if (comptesFree(ent, party, listedBrassOf(entry, cat) * facteurDeTaille, cat)) return fromBrass(0);
+  return prixDeLaFiche(entry, facteur * facteurDeTaille * (m.buyMarkup ?? 1) * (m.bargainBuy ? bargainBuyFactor(m.bargainBuy) : 1), cat);
+}
+
+/** La Taille de la version de l'article `id` faite pour le héros `heros` (`tailleALaNaissance`) ; aucune hors objet. */
+const tailleDeLArticle = (id: string, heros: Pick<Combatant, 'size'> | undefined, cat: Catalogue): SizeCategory | undefined => {
+  const t = entreeDe('trappings', id, cat);
+  return t && tailleALaNaissance(versionnable(t), heros?.size, cat);
+};
+
+/** Le facteur de prix de la version de Taille `taille` de l'article `id` ; 1 hors objet. ADE II 02 l.751 ; CRB 087 l.56 */
+const facteurDeLaTaille = (id: string, taille: SizeCategory | undefined, cat: Catalogue): number => {
+  const t = entreeDe('trappings', id, cat);
+  return (t && versionDeLObjet(taille, versionnable(t), cat)?.prix) ?? 1;
 }
 
 /** Le prix ordinaire de l'article et, si elle s'applique, la réduction d'une seule unité. CRB 047 l.41 */
 function tarifsDeLigne(m: MerchantState, id: string, contexte: ContexteDAchat, offrirLeRabais: boolean, cat: Catalogue) {
   const { ent, party, facteurRegional, rabaisDIntermede } = contexte;
   const facteur = facteurRegional?.(id) ?? 1;
-  const unitaire = prixDeLigne(m, id, ent, party, facteur, cat);
+  // Le devis chiffre la version de Taille du destinataire par défaut de la répartition. #4091
+  const facteurDeTaille = facteurDeLaTaille(id, tailleDeLArticle(id, party[0], cat), cat);
+  const unitaire = prixDeLigne(m, id, ent, party, facteur, facteurDeTaille, cat);
   if (!offrirLeRabais || rabaisDIntermede?.articleId !== id || !unitaire || !toBrass(unitaire)) {
     return { unitaire };
   }
-  const uniteEnRabais = prixDeLigne(m, id, ent, party, facteur * 0.5, cat);
+  const uniteEnRabais = prixDeLigne(m, id, ent, party, facteur * 0.5, facteurDeTaille, cat);
   if (!uniteEnRabais) return { unitaire };
   const reduit = toBrass(uniteEnRabais);
   return reduit > 0 && reduit < toBrass(unitaire) ? { unitaire, uniteEnRabais } : { unitaire };
@@ -1026,6 +1047,7 @@ function payerLesAchats(get: Get, set: Set): void {
   // choisit le héros PROPRIÉTAIRE via le même écran de répartition que les objets de sac ;
   // `dest` (= party[0]) est l'affectation PAR DÉFAUT, réassignable.
   const dest = contexte.party[0]?.id ?? '';
+  const taille = (id: string) => tailleDeLArticle(id, contexte.party[0], cat);
   const staged: LigneDeRepartition[] = [];
   let newStock = m.stock;
   for (const c of cart) {
@@ -1033,7 +1055,12 @@ function payerLesAchats(get: Get, set: Set): void {
     if (entry?.unit) {
       for (let i = 0; i < c.qty; i++) staged.push({ uid: get().forgerUnId('it'), unit: entry.unit, heroId: dest });
     } else {
-      for (let i = 0; i < c.qty; i++) { const it = itemFromTrappingById(c.id, s.forgerUnId, undefined, undefined, cat); if (it) staged.push({ uid: get().forgerUnId('it'), item: it, heroId: dest }); }
+      const facteur = contexte.facteurRegional?.(c.id) ?? 1;
+      for (let i = 0; i < c.qty; i++) {
+        const it = itemFromTrappingById(c.id, s.forgerUnId, undefined, undefined, cat);
+        const enRabais = i === 0 && devis.rabaisApplique?.articleId === c.id;
+        if (it) staged.push({ uid: get().forgerUnId('it'), item: it, prix: { facteur: enRabais ? facteur * 0.5 : facteur, ...(taille(c.id) ? { taille: taille(c.id) } : {}) }, heroId: dest });
+      }
     }
     newStock = newStock.map((l) => (l.id === c.id ? { ...l, qty: Math.max(0, l.qty - c.qty) } : l));
   }
@@ -1058,6 +1085,65 @@ function payerLesAchats(get: Get, set: Set): void {
   ]);
 }
 
+/** L'écart de prix `ecart` (en sous de cuivre) d'une ligne d'achat dont la version de Taille change avec son destinataire
+ *  `heroId` : payé comme l'achat (`payeur` seul ou la cotisation), et versé au receveur de la contrepartie ; ou rendu au
+ *  destinataire, repris au receveur. Refusé, et dit, quand il n'est pas payable. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: ContexteDAchat, heroId: string, ecart: number, label: string): boolean {
+  if (!ecart) return true;
+  const montant = fromBrass(Math.abs(ecart));
+  const receveur = contexte.contrepartie?.receveur;
+  const source = { libelle: t('mf.ecartDeTaille', { label }) };
+  if (ecart > 0) {
+    const seul = m.payeur === undefined ? undefined : soloPayer(m.payeur, montant);
+    const debits = seul === undefined
+      ? payFromGroup(get, set, montant, { motif: 'achat' }, contexte.cotisation)
+      : payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
+    if (!debits) return !refuserGeste(get, set, t('mf.ecartDeTailleImpayable', { label, cost: formatMoney(montant) }));
+    if (receveur) creditBourse(get, set, receveur.id, montant);
+    get().ecrireAuJournal([
+      ...faitsDuMouvement(get(), debits, -1, source),
+      ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: montant }, 1, source) : []),
+    ]);
+    return true;
+  }
+  if (receveur && !payWithAllocation(get, set, { debits: soloPayer(receveur.id, montant), motif: 'achat' })) {
+    return !refuserGeste(get, set, t('mf.ecartDeTailleIrremboursable', { label, cost: formatMoney(montant) }));
+  }
+  creditBourse(get, set, heroId, montant);
+  get().ecrireAuJournal([
+    ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: montant }, -1, source) : []),
+    ...faitsDuMouvement(get(), { [heroId]: montant }, 1, source),
+  ]);
+  return true;
+}
+
+/** La ligne `d` de la répartition donnée au héros `heroId` : un objet dont la version de Taille change avec son destinataire
+ *  (`tailleALaNaissance`) règle l'écart de prix de sa ligne, par la même chaîne que le devis (`prixDeLigne`) ;
+ *  `null` quand cet écart n'est pas payable. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+function ligneReaffectee(get: Get, set: Set, d: LigneDeRepartition, heroId: string): LigneDeRepartition | null {
+  if (!('item' in d) || !d.item.trappingId) return { ...d, heroId };
+  const s = get();
+  const cat = s.catalogue;
+  const m = garanti(s.merchant, 'marchand', 'échoppe ouverte');
+  const id = d.item.trappingId;
+  const taille = tailleDeLArticle(id, membreParId(s, heroId), cat);
+  if (taille === d.prix.taille) return { ...d, heroId };
+  const contexte = contexteDAchat(s, m, cat);
+  const prix = (version: SizeCategory | undefined) =>
+    toBrass(prixDeLigne(m, id, contexte.ent, contexte.party, d.prix.facteur, facteurDeLaTaille(id, version, cat), cat) ?? fromBrass(0));
+  if (!reglerLEcartDeTaille(get, set, m, contexte, heroId, prix(taille) - prix(d.prix.taille), d.item.label)) return null;
+  return { ...d, heroId, prix: { facteur: d.prix.facteur, ...(taille ? { taille } : {}) } };
+}
+
+/** Donne la ligne d'achat `uid` au héros `heroId` (`ligneReaffectee`) ; `false` quand l'écart de Taille est refusé. */
+function reaffecterLAchat(get: Get, set: Set, uid: string, heroId: string): boolean {
+  const d = garanti(get().merchant?.pendingDistribution?.find((x) => x.uid === uid), uid, 'ligne de répartition');
+  const nouvelle = ligneReaffectee(get, set, d, heroId);
+  if (!nouvelle) return false;
+  set((s) => ({ merchant: { ...s.merchant!, pendingDistribution: (s.merchant!.pendingDistribution ?? []).map((x) => (x.uid === uid ? nouvelle : x)) } }));
+  return true;
+}
+
 /** Range chaque achat payé chez le héros que lui donne la répartition (`marchand.repartition`) : corps de la validation
  *  de l'échoppe (`fenetreValider('marchand')`), et du départ de l'échoppe, qui ne perd aucun achat payé. */
 function repartirLesAchats(get: Get, set: Set): boolean {
@@ -1071,13 +1157,15 @@ function repartirLesAchats(get: Get, set: Set): boolean {
     refuserGeste(get, set, t('mf.repartitionSansMembre'));
     return false;
   }
-  const dist = cotisation !== undefined && premier
-    ? achats.map((d) => party.some((h) => h.id === d.heroId) ? d : { ...d, heroId: premier })
-    : achats;
+  if (cotisation !== undefined && premier) {
+    for (const d of achats) if (!party.some((h) => h.id === d.heroId) && !reaffecterLAchat(get, set, d.uid, premier)) return false;
+  }
+  const dist = garanti(get().merchant?.pendingDistribution, m.entityId, 'achats à répartir');
+  const resoudre = trappingDuCatalogue(cat);
   set((s) => {
     const mm = s.merchant; if (!mm) return {};
     const byHero: Record<string, ItemInstance[]> = {};
-    for (const d of dist) { if ('item' in d) (byHero[d.heroId] ??= []).push(d.item); }
+    for (const d of dist) { if ('item' in d) (byHero[d.heroId] ??= []).push(objetALaTaille(d.item, membreParId(s, d.heroId)?.size, resoudre, cat)); }
     const ecrit = ecrireActeur(s, Object.keys(byHero), (h) =>
       byHero[h.id]!.reduce((porteur, it) => avecObjet(porteur, { ...it, equipped: false }, cat), h)); // #204 : rangement par défaut
     return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };
@@ -1131,7 +1219,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
   // catalogue. Le Marchandage de vente joue quand même (×1 sans Marchandage, ×plus si gagné).
   const valeur = valeurNette(item, t);
   if (valeur) return fromBrass(halve(Math.round(toBrass(valeur) * facteurRegional * (sellFactor / FACTEUR_DE_VENTE_SANS_MARCHANDAGE))));
-  const prix = t && prixDeLaFiche({ price: t.price, qualities: item.qualities }, facteurRegional * m.resaleRate * sellFactor, cat);
+  const prix = t && prixDeLaFiche({ price: t.price, qualities: item.qualities }, facteurRegional * m.resaleRate * sellFactor * facteurDePrixDeLObjet(item, cat), cat);
   return fromBrass(halve(prix ? toBrass(prix) : 0));
 }
 
@@ -1176,14 +1264,21 @@ export interface BarterQuote {
   giveCount: number;
 }
 
+/** Le facteur de prix de la version de Taille de chaque bien du Troc : celle des exemplaires cédés, celle où naît l'objet
+ *  acquis chez le héros qui troque. ADE II 02 l.751 ; CRB 087 l.56 ; #4091 */
+export interface FacteursDeTailleDuTroc { donne: number; recu: number }
+
 /** Devis de Troc (LDB 59 l.64-76) : combien d'unités du bien DONNÉ contre `getCount` unités
  *  du bien ACQUIS. Constitue « deux lots de valeur approximativement équivalente » (prix
- *  listés, l.66) puis applique le RATIO de rareté (`barterRatio`). null si un prix manque OU si l'un des
- *  deux biens est hors du commerce ordinaire (`barterRefusal`). */
-export function barterQuote(giveT: TrappingData | undefined, getT: TrappingData | undefined, getCount: number, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): BarterQuote | null {
+ *  listés à la version de Taille de chaque bien `tailles`, l.66) puis applique le RATIO de rareté (`barterRatio`). null si un
+ *  prix manque OU si l'un des deux biens est hors du commerce ordinaire (`barterRefusal`). */
+export function barterQuote(
+  giveT: TrappingData | undefined, getT: TrappingData | undefined, getCount: number, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus(),
+  tailles: FacteursDeTailleDuTroc = { donne: 1, recu: 1 },
+): BarterQuote | null {
   if (!giveT || !getT) return null;
-  const givePrice = listedBrassOf(giveT, cat) * facteurDuBien(giveT, visite);
-  const getPrice = listedBrassOf(getT, cat) * facteurDuBien(getT, visite);
+  const givePrice = listedBrassOf(giveT, cat) * tailles.donne * facteurDuBien(giveT, visite);
+  const getPrice = listedBrassOf(getT, cat) * tailles.recu * facteurDuBien(getT, visite);
   if (givePrice <= 0 || getPrice <= 0) return null;
   const giveAv = giveT.availability, getAv = getT.availability;
   if (!isTradable(giveAv) || !isTradable(getAv)) return null;
@@ -1192,9 +1287,11 @@ export function barterQuote(giveT: TrappingData | undefined, getT: TrappingData 
   return { ratio, giveAv, getAv, giveCount: Math.max(1, Math.ceil(giveValue / givePrice)) };
 }
 
-/** Exemplaires CÉDABLES au Troc d'un trapping chez un héros : instances ni portées ni tenues (`isHeld`). */
+/** Exemplaires CÉDABLES au Troc d'un trapping chez un héros : instances ni portées ni tenues (`isHeld`), de la Taille du
+ *  premier, dont le prix est celui de sa version (ADE II 02 l.751). */
 function exemplairesCedables(hero: Combatant, trappingId: string): ItemInstance[] {
-  return (hero.items ?? []).filter((i) => i.trappingId === trappingId && !isHeld(hero, i));
+  const tous = (hero.items ?? []).filter((i) => i.trappingId === trappingId && !isHeld(hero, i));
+  return tous.filter((i) => i.sizeFor === tous[0]?.sizeFor);
 }
 
 /** L'exemplaire du bien `trappingId` que `hero` cède au Troc (choix `marchand.trocCeder`) : le premier des
@@ -1235,15 +1332,17 @@ export function devisDeTroc(
   const donne = resolveTrapping(opts.giveTrappingId);
   const recu = entreeDe('trappings', opts.getStockId, cat);
   const refused = refusDuBienDeTroc(donne, { s, m }, cat) ?? refusDuBienDeTroc(recu, { s, m }, cat);
-  const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat);
   const hero = membreParId(s, opts.giveHeroId);
+  const cedables = hero ? exemplairesCedables(hero, opts.giveTrappingId) : [];
+  const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
+  const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat, tailles);
   const stockQty = m.stock.find((l) => l.id === opts.getStockId)?.qty ?? 0;
-  const dispo = hero ? exemplairesCedables(hero, opts.giveTrappingId).length : 0;
+  const dispo = cedables.length;
   const label = donne?.label ?? opts.giveTrappingId;
   const refus = refused ?? (!quote ? t('mf.trocSansPrix')
     : dispo < quote.giveCount ? t('mf.trocExige', { n: quote.giveCount, label, dispo })
     : stockQty < getCount ? t('mf.trocSansStock')
-    : refusDeLaContrepartie(contrepartieDeLEtal(s, m), fromBrass(quote.giveCount * listedBrassOf(garanti(donne, opts.giveTrappingId, 'bien cédé'), cat))));
+    : refusDeLaContrepartie(contrepartieDeLEtal(s, m), fromBrass(quote.giveCount * tailles.donne * listedBrassOf(garanti(donne, opts.giveTrappingId, 'bien cédé'), cat))));
   const max = Math.max(1, stockQty); // borne de la quantité acquise : le stock du marchand, plancher 1
   return refus == null && quote ? { refus: null, quote, getCount, max } : { refus: refus ?? t('mf.trocSansPrix'), quote, getCount, max };
 }
@@ -1396,25 +1495,25 @@ function vendreLeLot(get: Get, set: Set): void {
 
 /** Coût de réparation d'un objet endommagé (LDB 63 l.64 ; LDB 62 l.135) — SOURCE UNIQUE lue par
  *  `reparerLObjet` et l'écran du marchand. */
-export function coutDeReparation(item: ItemInstance, resolveTrapping: TrappingResolver): Money {
+export function coutDeReparation(item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Money {
   const trapping = ficheDObjetPorte(item, resolveTrapping);
-  return fromBrass(itemRepairCostBrass(item, trapping ? toBrass(priceToMoney(trapping.price)) : 0));
+  return fromBrass(itemRepairCostBrass(item, trapping ? toBrass(priceToMoney(trapping.price)) * facteurDePrixDeLObjet(item, cat) : 0));
 }
 
 /** Refus de réparer `item` aux frais de son porteur `hero` : la raison affichée, ou `null`. Tombe dans
  *  `reparerLObjet`, lu par l'écran. */
-export function refusDeReparation(hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver): string | null {
-  return refusDeBourse(hero, coutDeReparation(item, resolveTrapping), 'mf.bourseInsuffisantePourLaReparation', { label: item.label });
+export function refusDeReparation(hero: Combatant, item: ItemInstance, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): string | null {
+  return refusDeBourse(hero, coutDeReparation(item, resolveTrapping, cat), 'mf.bourseInsuffisantePourLaReparation', { label: item.label });
 }
 
 /** Chaque objet abîmé d'un membre de la compagnie de la visite `m` (MyEdO/game#5251 ; MyEdO/game#5214), avec ce qui
  *  refuse de le réparer : une arme réduite à l'état improvisé (`isRepairable`), puis la bourse de son porteur
  *  (`refusDeReparation`). */
-export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
+export function objetsAReparer(s: Jeu, m: MerchantState, resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): { hero: Combatant; item: ItemInstance; refus: string | null }[] {
   const contrepartie = contrepartieDeLEtal(s, m);
   return effectifDeLaCompagnie(s, m.compagnie).flatMap((hero) => (hero.items ?? []).filter((item) => degatsSubis(item) > 0).map((item) => ({
     hero, item, refus: isRepairable(item)
-      ? refusDeReparation(hero, item, resolveTrapping) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(item, resolveTrapping))
+      ? refusDeReparation(hero, item, resolveTrapping, cat) ?? refusDeLaContrepartie(contrepartie, coutDeReparation(item, resolveTrapping, cat))
       : t('mf.irreparable', { label: item.label }),
   })));
 }
@@ -1426,7 +1525,7 @@ function reparerLObjet(get: Get, set: Set, uid: string): void {
   const s = get();
   const cat = s.catalogue;
   const { heros, item } = garanti(objetDUnMembre(s, uid), uid, 'objet réparé');
-  const cout = coutDeReparation(item, objetDuNarratif(s.campaignNarratif, cat));
+  const cout = coutDeReparation(item, objetDuNarratif(s.campaignNarratif, cat), cat);
   const debits = soloPayer(heros.id, cout);
   payWithAllocation(get, set, { debits, motif: 'reparation' });
   const receveur = contrepartieDeLEtal(s, garanti(s.merchant, 'marchand', 'échoppe ouverte'))?.receveur;
@@ -1583,13 +1682,13 @@ function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin,
 /** Ce qu'évalue `evaluerLObjet` : l'objet qu'un héros porte (`objetDUnMembre`), sinon la ligne d'un butin encore en fenêtre
  *  (`butin` puis `victoire`) ; sa cible ouverte (`openAppraise`) et ce que lisent ses refus. `null` : l'uid ne désigne ni
  *  l'un ni l'autre. */
-function cibleAEvaluer(s: Jeu, uid: string, cat: Catalogue): { target: Parameters<typeof patchAppraiseTarget>[2]; cible: CibleDEvaluation; fiche?: TrappingData } | null {
+function cibleAEvaluer(s: Jeu, uid: string, cat: Catalogue): { target: Parameters<typeof patchAppraiseTarget>[2]; cible: CibleDEvaluation; fiche?: TrappingData; objet?: ItemInstance } | null {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const item = objetDUnMembre(s, uid)?.item;
-  if (item) return { target: { itemUid: uid }, cible: item, fiche: ficheDObjetPorte(item, resolveTrapping) };
+  if (item) return { target: { itemUid: uid }, cible: item, fiche: ficheDObjetPorte(item, resolveTrapping), objet: item };
   for (const scope of ['butin', 'victoire'] as const) {
     const ligne = ligneDuButin(s, scope, uid);
-    if (ligne?.transfert) return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), fiche: ficheDObjetPorte(ligne.transfert.lot[0], resolveTrapping) };
+    if (ligne?.transfert) return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), fiche: ficheDObjetPorte(ligne.transfert.lot[0], resolveTrapping), objet: ligne.transfert.lot[0] };
     if (ligne) {
       const id = ligne.effect.objet?.id;
       return { target: { gear: { scope, uid } }, cible: cibleDeLaLigne(ligne), fiche: id ? resolveTrapping(id) : undefined };
@@ -1684,7 +1783,7 @@ export const porteUneAura = (item: Pick<ItemInstance, 'identified' | 'magicKnown
 /** L'application de l'Évaluation jetée `step` (révèle `identified` + estimation, LDB 59 l.41) ou de la Détection
  *  d'artefact, que chacun de ses participants a tentée (LDB 10 l.336), sur sa cible `evaluee` ; ce qu'elle écrit. */
 function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }, evaluee: NonNullable<ReturnType<typeof cibleAEvaluer>>): Applique {
-  const { target, cible, fiche } = evaluee;
+  const { target, cible, fiche, objet } = evaluee;
   const item = cible.label;
   const { success, sl } = step.result;
   if (step.meta?.mode === 'detection') {
@@ -1711,7 +1810,7 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
     return [ligneDeTexte(t('mf.evaluationRatee', { item }))];
   }
   patchAppraiseTarget(get, set, target, { identified: true });
-  const truePriceBrass = fiche ? toBrass(priceToMoney(fiche.price)) : 0;
+  const truePriceBrass = fiche ? toBrass(priceToMoney(fiche.price)) * (objet ? facteurDePrixDeLObjet(objet, get().catalogue) : 1) : 0;
   if (truePriceBrass <= 0) return [ligneDeTexte(t('mf.evaluationPieceUnique', { item }))];
   const est = appraiseEstimate((fiche?.availability ?? null) as Parameters<typeof appraiseEstimate>[0], truePriceBrass);
   const range = est.min === est.max
@@ -1751,7 +1850,7 @@ export function choixDuMarchand(get: Get, set: Set) {
       viderLaVente: () => ecrire(() => ({ sellCart: [] })),
       baisserLePrix: (uid) => baisses(uid, 1),
       releverLePrix: (uid) => baisses(uid, -1),
-      repartition: (uid, heroId) => ecrire((m) => ({ pendingDistribution: (m.pendingDistribution ?? []).map((d) => (d.uid === uid ? { ...d, heroId } : d)) })),
+      repartition: (uid, heroId) => { reaffecterLAchat(get, set, uid, heroId); },
       payeur: (heroId) => ecrire(() => ({ payeur: heroId ?? undefined })),
       beneficiaireDuRabais: (beneficiaireId) => ecrire(() => ({ selectionRabais: beneficiaireId ? { beneficiaireId } : undefined })),
       articleAuRabais: (articleId) => ecrire((m) => ({

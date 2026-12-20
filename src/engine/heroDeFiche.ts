@@ -11,7 +11,15 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { acquerirTalent, freeSlotFor, refKey, skillSlots, talentSlots, talentSlotsUpTo, type PorteurDeTalents } from './careerSlots';
-import { assemblerLeHeros, augmenterLaCompetence, fluxDeCreation, poseDeLaVariante, type CreateHeroOptions, type ReferenceDeVariante } from './character';
+import {
+  assemblerLeHeros,
+  augmenterLaCompetence,
+  fluxDeCreation,
+  poseDeLaVariante,
+  tailleDuHeros,
+  type CreateHeroOptions,
+  type ReferenceDeVariante,
+} from './character';
 import { hashSeed } from './dice';
 import { garanti } from '../lib/garanti';
 import { carriereActuelle, designationsDeCarriere, refusDuParcours, talentsDuParcours, type ParcoursDeCarriere } from './pnjDeCarriere';
@@ -73,9 +81,9 @@ function designationsDeLaFiche(fiche: FicheDeHeros, cat: Catalogue): Combatant['
   return Object.keys(out).length ? out : undefined;
 }
 
-/** Les objets des possessions de `fiche` : ceux du catalogue par `inventaireDesDotations`, chaque ligne hors
- *  catalogue en objet sans stats (`customTrapping`), autant de fois que sa quantité. */
-function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance[] {
+/** Les objets des possessions de `fiche`, nés pour son porteur `porteur` : ceux du catalogue par `inventaireDesDotations`,
+ *  chaque ligne hors catalogue en objet sans stats (`customTrapping`), autant de fois que sa quantité. */
+function inventaireDeLaFiche(fiche: FicheDeHeros, porteur: Parameters<typeof contexteDeNaissanceDObjet>[0], idNeuf: FabriqueDId, cat: Catalogue): ItemInstance[] {
   const catalogue: DotationResolue[] = [];
   const horsCatalogue: string[] = [];
   for (const { qte, ...p } of fiche.trappings) {
@@ -83,7 +91,7 @@ function inventaireDeLaFiche(fiche: FicheDeHeros, carriere: string, idNeuf: Fabr
     else catalogue.push({ ref: p, n: qte });
   }
   return [
-    ...inventaireDesDotations(catalogue, idNeuf, contexteDeNaissanceDObjet({ species: fiche.speciesId, career: carriere }, cat), undefined, cat),
+    ...inventaireDesDotations(catalogue, idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat),
     ...horsCatalogue.map((texte) => customTrapping(texte, idNeuf)),
   ];
 }
@@ -137,6 +145,8 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
 
   const skills: SkillInstance[] = [];
   for (const s of fiche.skills) augmenterLaCompetence(skills, s, s.advances, cat);
+  const variante = fiche.variante && garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte');
+  const porteur = { species: fiche.speciesId, career: actuelle.id, size: tailleDuHeros(talents, variante, cat) };
 
   return assemblerLeHeros({
     espece: structuredClone(espece), // #2097
@@ -149,7 +159,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     charAdvances: { ...fiche.charAdvances },
     talents,
     skills,
-    items: inventaireDeLaFiche(fiche, actuelle.id, idNeuf, cat),
+    items: inventaireDeLaFiche(fiche, porteur, idNeuf, cat),
     careerSlotChoices: designationsDeLaFiche(fiche, cat),
     reserves: { fate: fiche.fate, resilience: fiche.resilience },
     spells: fiche.spells,
@@ -157,9 +167,9 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     details: fiche.details,
     motivation: fiche.motivation,
     apparence: fiche.apparence,
-    ...(fiche.variante ? {
+    ...(variante ? {
       variante: {
-        pose: garanti(poseDeLaVariante(espece, fiche.variante, cat), fiche.variante.facultatif, 'variante offerte'),
+        pose: variante,
         flux: fluxDeCreation(hashSeed(fiche.id), 'variante', 'mutation', 'pose'),
       },
     } : {}),

@@ -53,7 +53,7 @@ import { sourceSuspended } from './suspension';
 import { hungerCharPenalties, penaliteDEchec, thirstCharPenalties } from './passifsDePrivation';
 import { drunkCharPenalties } from './passifsDIvresse';
 import { hasActiveFlag } from './activeFlags';
-import { wornSocialMods, qualityWearMods } from './wearPenalty';
+import { wornSocialMods, qualityWearMods, horsDeSaTailleMods } from './wearPenalty';
 import type { GameOp, OpPassive, PairedSense, PassiveKind, PassiveMod } from './ops';
 import { resolveFormula, valeurSansTirage, type LectureDeCarac, type Referent } from './formule';
 import type { EntreeDe } from '../data/schemas/datasets';
@@ -1157,6 +1157,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // LDB 60 l.22, l.54, l.58 ; LDB 63 l.12, l.92
   out.push(...wornSocialMods(c, cat));
   out.push(...qualityWearMods(c, cat));
+  out.push(...horsDeSaTailleMods(c, cat)); // ADE II 02 l.753
   // Objets PORTÉS (equipped) ou TENUS (arme du loadout actif `c.weapons`) : leur `passive: OpPassive[]`
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `passiveSkillSum` → `testValue`.
@@ -1273,14 +1274,15 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = 
 }
 
 /** Les `testMod` GLOBAUX (sans `characteristic`) portés par les MALADIES actives (kind `maladie`), UN PAR
- *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152). NON
+ *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152) —, et par le corps ou
+ *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753). NON
  *  exprimable en `charMod` (qui fausserait les stats DÉRIVÉES — SB/BE/Mouvement/PB max). Additive et
  *  CUMULATIVE avec les États (LDB 16 l.13).
  *  SOURCE UNIQUE de la Σ (`passiveGlobalTestMod`) ET des lignes NOMMÉES du détail de jet
  *  (`combatTestPenaltyParts`, conditions.ts) : le `src` de chaque `PassiveMod` porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
-    .filter((m) => m.kind === 'maladie' && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
+    .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque') && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
 }
 
 /** Σ de `passiveGlobalTestParts`. Consommée par `testStatePenalty`/`combatTestPenalty` (conditions.ts),

@@ -12,6 +12,7 @@ import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
+import { encDeLObjet } from './qualities/dispatch';
 import { chuteSansCritique, degatsDePrivation, EFFET_D_EXPOSITION, penaliteDEchec, PREMIER_ECHEC } from './passifsDePrivation';
 import { estUneArmureDuPorteur, itemLabel, retirerLesUnites, unitesDeLObjet } from './items';
 import { t } from '../i18n';
@@ -118,17 +119,17 @@ export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogu
 
 /** L'objet porté le plus lourd de `c` (Encombrement le plus élevé, strictement positif), `undefined` si rien n'a
  *  d'Encombrement. LDB 18 l.332 */
-export function heaviestPossession(c: Combatant): ItemInstance | undefined {
-  return (c.items ?? []).reduce<ItemInstance | undefined>(
-    (best, it) => (it.enc > 0 && (!best || it.enc > best.enc) ? it : best),
-    undefined,
-  );
+export function heaviestPossession(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+  return (c.items ?? []).reduce<{ it: ItemInstance; enc: number } | undefined>((best, it) => {
+    const enc = encDeLObjet(it, cat);
+    return enc > 0 && (!best || enc > best.enc) ? { it, enc } : best;
+  }, undefined)?.it;
 }
 
 /** Retire de l'inventaire de `c` sa Possession la plus lourde (`retirerLesUnites`), dite dans `a` sous `source` ; rien sans
  *  objet à jeter. Mute `c`. LDB 18 l.332 */
 export function dropHeaviestPossession(c: Combatant, a: Applique, source: SourceDuFait, cat: Catalogue): void {
-  const it = heaviestPossession(c);
+  const it = heaviestPossession(c, cat);
   if (it) retirerLesUnites(c, { [it.uid]: unitesDeLObjet(it) }, a, source, cat);
 }
 

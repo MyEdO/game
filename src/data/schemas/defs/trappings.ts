@@ -372,7 +372,7 @@ const doc = document(
     enc: { label: 'Encombrement' },
     sizeFor: {
       label: 'Taille prévue',
-      hint: 'Version grande taille d’une possession ordinaire (ex. équipement pour Ogre)',
+      hint: 'Taille pour laquelle l’objet est fait (ex. massue ogre) ; vide : une possession ordinaire, qui naît à la Taille de son porteur',
     },
     reserveeA: { label: 'Réservée à', hint: 'Groupe seul à qui une arme au choix de carrière l’offre' },
     groups: { label: 'Groupes de l’objet', hint: 'Groupes perçus lorsque l’objet est porté ou tenu en vue' },

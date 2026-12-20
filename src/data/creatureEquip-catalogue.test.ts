@@ -20,7 +20,7 @@ const t = (o: TraitInstance): TraitInstance => o;
 describe('creatureEquip — dérivation traits → armes (source unique de l’armement ennemi/PNJ)', () => {
 
   it('trait « À distance » d\'arg CATALOGUE (id migré `arbalete`, specsSource weaponsRanged) → hérite forme/qualités/Recharge du trapping', () => {
-    const w = weaponFromTrait(t({ id: 'a-distance', arg: 'arbalete', value: 9, range: 60 }), undefined, catalogueDuProcessus());
+    const w = weaponFromTrait(t({ id: 'a-distance', arg: 'arbalete', value: 9, range: 60 }), undefined, undefined, catalogueDuProcessus());
     expect(w?.label).toBe('Arbalète'); // libellé du catalogue, jamais l'id brut
     expect(w?.type).toBe('distance');
     expect(w?.trappingId).toBe('arbalete');
@@ -98,7 +98,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
   it('la Recharge suit l’Indice posé sur l’attaque, sans changer l’entrée du catalogue', () => {
     const arme = weaponFromTrait(t({ id: 'a-distance', arg: 'arbalete', value: 9, profilDArme: {
       qualites: [{ id: 'recharge', value: 2 }],
-    } }), undefined, catalogueDuProcessus())!;
+    } }), undefined, undefined, catalogueDuProcessus())!;
     expect(arme.qualities.filter((q) => q.id === 'recharge')).toEqual([{ id: 'recharge', value: 2 }]);
     expect(arme.reload).toBe(2);
     expect(parPossession('arbalete')!.reload).toBe(1);
@@ -120,7 +120,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
   it('arme de catalogue à `onHitEffects` (Arc d’empathie sanglante) : la possession (héros ou inventaire de PNJ) et le trait de statbloc la portent', () => {
     const canaux = [
       parPossession('arc-d-empathie-sanglante')!,
-      weaponFromTrait(t({ id: 'a-distance', arg: 'arc-d-empathie-sanglante', value: 9 }), undefined, catalogueDuProcessus())!,
+      weaponFromTrait(t({ id: 'a-distance', arg: 'arc-d-empathie-sanglante', value: 9 }), undefined, undefined, catalogueDuProcessus())!,
     ];
     for (const w of canaux) {
       expect(w.onHitEffects).toHaveLength(1);
@@ -135,14 +135,14 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     const arme = mannedPosteWeapon(chef, hydratePoste({ engin: { id: trappingId }, side: 'tribord' }, 'poste-de-test', catalogueDuProcessus()), catalogueDuProcessus());
     expect(arme).toMatchObject({ trappingId, minRangeBand: 'courte', weaponGroup: 'machine-de-guerre', reload: 3 });
     expect(arme?.onHitEffects).toHaveLength(1);
-    expect(weaponFromTrait(t({ id: 'a-distance', arg: trappingId, value: 12 }), undefined, catalogueDuProcessus())?.trappingId).toBeUndefined();
+    expect(weaponFromTrait(t({ id: 'a-distance', arg: trappingId, value: 12 }), undefined, undefined, catalogueDuProcessus())?.trappingId).toBeUndefined();
     expect(parPossession(trappingId)).toBeUndefined();
   });
 
   it('arme de JET (`range: {bf}`, LDB 62) : la SPEC traverse le constructeur d’arme, sans être reposée après coup', () => {
     const canaux = [
       parPossession('javelot')!,
-      weaponFromTrait(t({ id: 'a-distance', arg: 'javelot', value: 5 }), undefined, catalogueDuProcessus())!,
+      weaponFromTrait(t({ id: 'a-distance', arg: 'javelot', value: 5 }), undefined, undefined, catalogueDuProcessus())!,
     ];
     for (const w of canaux) {
       expect(w.range).toEqual({ bf: 3 });
@@ -153,11 +153,11 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
   it('Lasso : Dégâts « – » (LDB 62 l.76) — portés par la projection UNIQUE, jamais redéclarés par un canal', () => {
     expect(parPossession('lasso')!.damage).toEqual({ aucun: true });
     // Canal TRAIT : l'Indice IMPRIMÉ du statbloc prime (LDB 85 l.9) — il n'y a rien à replier.
-    expect(weaponFromTrait(t({ id: 'a-distance', arg: 'lasso', value: 4 }), undefined, catalogueDuProcessus())!.damage).toEqual({ plusBF: false, flat: 4 });
+    expect(weaponFromTrait(t({ id: 'a-distance', arg: 'lasso', value: 4 }), undefined, undefined, catalogueDuProcessus())!.damage).toEqual({ plusBF: false, flat: 4 });
   });
 
   it('Taille PRÉVUE d’une arme ogre (`sizeFor`, ADE II 02 l.749-753) : héritée par le canal TRAIT — un statbloc à massue ogre porte la même arme que la possession', () => {
-    expect(weaponFromTrait(t({ id: 'arme', arg: 'massue-ogre', value: 7 }), undefined, catalogueDuProcessus())!.sizeFor).toBe('grande');
+    expect(weaponFromTrait(t({ id: 'arme', arg: 'massue-ogre', value: 7 }), undefined, undefined, catalogueDuProcessus())!.sizeFor).toBe('grande');
     expect(parPossession('massue-ogre')!.sizeFor).toBe('grande');
   });
 });
@@ -183,7 +183,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
       'pistolet', 'a-poudre-noire', 'devastatrice', 'empaleuse', 'perforante', 'recharge',
     ]);
     expect(dangerousNine(pistolet, 91, false, catalogueDuProcessus())).toBe(false);
-    expect(dangerousNine(weaponFromTrait(t({ id: 'a-distance', arg: 'pistolet-a-malepierre', value: 9 }), undefined, catalogueDuProcessus())!, 91, false, catalogueDuProcessus())).toBe(true);
+    expect(dangerousNine(weaponFromTrait(t({ id: 'a-distance', arg: 'pistolet-a-malepierre', value: 9 }), undefined, undefined, catalogueDuProcessus())!, 91, false, catalogueDuProcessus())).toBe(true);
   });
 
   it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 13 l.197, l.238-242)', () => {
@@ -194,7 +194,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
       'a-poudre-noire', 'empaleuse', 'a-explosion', 'perforante', 'dangereuse', 'arme-d-equipe', 'devastatrice',
     ]);
     expect(attackDRAdjust(canon, true, catalogueDuProcessus())).toBe(0);
-    expect(attackDRAdjust(weaponFromTrait(t({ id: 'a-distance', arg: 'canon-ratling', value: 11 }), undefined, catalogueDuProcessus())!, true, catalogueDuProcessus())).toBe(-1);
+    expect(attackDRAdjust(weaponFromTrait(t({ id: 'a-distance', arg: 'canon-ratling', value: 11 }), undefined, undefined, catalogueDuProcessus())!, true, catalogueDuProcessus())).toBe(-1);
 
     const poing = c.weapons.find((w) => w.type === 'melee')!;
     expect(poing).toMatchObject({ label: 'Poing à pistons', sizeless: true, damage: { plusBF: false, flat: 12, bfInclus: true } });

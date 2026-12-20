@@ -164,10 +164,9 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  NON-ENCOMBRANTS / non chiffrés — `'ND'` (ateliers : on ne les transporte pas) et `'Variable'`
    *  (arme improvisée). Ces strings sont traitées comme 0 au calcul (`itemFromTrappingById`). */
   enc?: number | 'ND' | 'Variable' | null;
-  /** Taille PRÉVUE pour l'objet (ADE II 2 l.749-753) — présente sur la version « taille ogre » d'une
-   *  possession ordinaire (`enc` reste la valeur CLASSIQUE, doublée au runtime, `totalEncumbrance`). Absente
-   *  sur le catalogue NATIVEMENT ogre (massue ogre, pansière ogre… l.604 : Enc déjà entré à sa valeur pleine,
-   *  pas de doublement). Propagée à `ItemInstance.sizeFor` / `Weapon.sizeFor`. */
+  /** Taille pour laquelle l'entrée est faite, son Encombrement et son prix à leur valeur (ADE II 02 l.651). Absente : une
+   *  possession ordinaire, dont l'objet naît à la version de la Taille de son porteur (`tailleALaNaissance`,
+   *  ADE II 02 l.751 ; CRB 087 l.56). Propagée à `ItemInstance.sizeFor` / `Weapon.sizeFor`. */
   sizeFor?: import('../../engine/size').SizeCategory;
   /** Seul Groupe de peuple (`groups.json`) à qui une arme au choix de carrière l'offre (`offerteAuPorteur`).
    *  Arbitrage #4110 (2026-11-16) */

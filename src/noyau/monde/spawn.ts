@@ -203,7 +203,7 @@ function spawnMutations(traits: TraitList | undefined, rng: RNG, cat: Catalogue)
  *  (déterministe, rejouable). LDB 85 l.245 ; #1853. */
 function attacherMutationsDeSpawn(c: Combatant, traits: TraitList | undefined, cat: Catalogue): void {
   const rng = makeRNG(hashSeed(`mut:${c.id}`));
-  c.weapons = weaponsFromTraits(c.traits ?? [], cat);
+  c.weapons = weaponsFromTraits(c.traits ?? [], c.size, cat);
   porterLesMutations(c, spawnMutations(traits, rng, cat), rng, cat);
 }
 

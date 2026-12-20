@@ -5,6 +5,7 @@ import { document } from '../grammaire/document';
 import { sizeCategorySchema } from '../grammaire/valeurs';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { marquerCollection, marqueDeRecord } from '../grammaire/collection-cle';
+import { versionDePossession } from '../grammaire/versionDePossession';
 
 export const file = 'sizes.json';
 export const famille = 'config';
@@ -39,6 +40,8 @@ const doc = document(
     /** PX que la Taille ajoute à la valeur d'un combattant (`valeurDuCombattant`, `noyau/valeurDuCombattant.ts`). LDB 85 l.342 ; MyEdO/game#6609 */
     valeur: z.partialRecord(sizeCategorySchema, z.number().int().min(0)),
     provenanceDeLaValeur: provenanceDeValeurSchema,
+    /** Absent : aucune possession n'a de version à la Taille de son porteur. ADE II 02 l.751 ; CRB 087 l.56 */
+    versionDePossession: versionDePossession.optional(),
   },
   {
     cranCRB: { label: 'Cran de Taille du 5e', hint: 'Le cran de la Taille sur l’échelle à cinq crans du cœur 5e' },
@@ -50,6 +53,7 @@ const doc = document(
     },
     valeur: { label: 'Valeur de la Taille', hint: 'PX ajoutés à la valeur d’un combattant de cette Taille, au-delà de ses Blessures ; vide : aucun' },
     provenanceDeLaValeur: { label: 'Provenance de la valeur' },
+    versionDePossession: { label: 'Version à la Taille', hint: 'Ce que coûte et pèse une possession ordinaire faite pour une autre Taille' },
   },
   {
     codex: { keys: ['sizes'] },

@@ -59,7 +59,7 @@ function poser(porteur: Combatant, cible: Combatant): void {
 function toucher(porteur: Combatant, cible: Combatant, avecArme: boolean, def: ManeuverDef = LANGUE): void {
   if (avecArme) {
     porteur.traits = [{ id: ARME, value: 5 }];
-    porteur.weapons = armesDuProfil(porteur.traits, banc.getState().catalogue);
+    porteur.weapons = armesDuProfil(porteur.traits, undefined, banc.getState().catalogue);
   }
   poser(porteur, cible);
   poserLEtat(vif(cible.id), 'empetre', 1, banc.getState().catalogue);

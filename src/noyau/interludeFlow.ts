@@ -14,6 +14,7 @@ import { entreeDeFait, faitDAcquis, faitDArgent, faitDePossession, objetPossede,
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { roll, rollDice } from '../engine/dice';
+import { facteurDePrixALaNaissance } from '../engine/size';
 import {
   isImpressiveSuccess,
   isImpressiveFailure,
@@ -739,7 +740,7 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, trappi
   const id = idDObjet(trappingId, cat);
   const t = entreeDe('trappings', trappingId, cat);
   // Gamme/Disponibilité/matériaux : dérivation PARTAGÉE avec le catalogue UI (craftSpecOf).
-  const spec = t && craftSpecOf(t);
+  const spec = t && craftSpecOf(t, facteurDePrixALaNaissance(t, h?.size, cat));
   if (!st || !h || !metier || !id || !t || !spec) return;
   const { tier, avail, materialsBrass: materials } = spec;
   const target = craftTarget(tier, avail, atouts.length, defauts.length);
