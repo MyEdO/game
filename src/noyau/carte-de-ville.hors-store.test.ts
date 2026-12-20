@@ -10,12 +10,13 @@ import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeT
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { mondeEnVue, planDuCadre } from './carteEnVue';
+import { fautesDuPlan } from './carteEnVue.testkit';
 import { voyageEnVue } from './voyageEnVue';
 import { decorDuPlan } from './decorDeCarte';
 import { lieuEnVue } from './lieuEnVue';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
-import { carteEcrite } from './worldMap';
+import { CADRE, LARGEUR_DU_SYMBOLE, carteEcrite } from './worldMap';
 import { avecLaPosition } from './compagnies';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
@@ -157,6 +158,27 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
     banc.setState({ tenants: { [cleDuNoeud({ lieu: lieuDeTest('bourg') })]: { compagnie: { id: g().compagnieDuGroupe } } } });
     const tenue = (cadre: string | null) => (({ tenant, etablissements }) => ({ tenu: !!tenant, etablissements }))(auCadre(cadre).lieux.find((l) => l.id === 'bourg')!);
     expect([tenue(null), tenue('port')]).toEqual([{ tenu: true, etablissements: ['L’Auberge'] }, { tenu: false, etablissements: [] }]);
+  });
+
+  it('des sorties dans presque la même direction s’écartent le long du bord, au coin d’un côté à l’autre, chacune à une largeur de symbole des autres, dans l’ordre de leurs directions, chacune nommée (#7024)', () => {
+    const c = carte();
+    const dehors = { a1: { x: 31, y: 90 }, a2: { x: 31.4, y: 90 }, a3: { x: 30.6, y: 90 }, c1: { x: 70, y: 0 }, c2: { x: 70, y: 0.5 }, c3: { x: 69.5, y: 0 } };
+    charger(carteEcrite({
+      ...c,
+      places: [...c.places, ...Object.entries(dehors).map(([id, pos]) => ({ id, label: `Vers ${id}`, pos, scene: { id }, region: { id: 'reikland' } }))],
+      routes: [...c.routes, ...Object.keys(dehors).map((id) => ({ id: `palais-${id}`, a: { id: 'palais' }, b: { id }, km: 20, modes: ['pied' as const] }))],
+    }), 'palais');
+    const plan = auCadre('altdorf');
+    const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
+    const ids = Object.keys(dehors);
+    const auCadreDe = (id: string) => ({ x: lieu(id).x * CADRE.w, y: lieu(id).y * CADRE.h });
+    const ecarts = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => Math.max(Math.abs(auCadreDe(a).x - auCadreDe(b).x), Math.abs(auCadreDe(a).y - auCadreDe(b).y))));
+    const direction = ({ x, y }: { x: number; y: number }) => ({ dx: (x - 30) / Math.hypot(x - 30, y - 40), dy: (y - 40) / Math.hypot(x - 30, y - 40) });
+    expect(Math.min(...ecarts), 'chaque sortie à une largeur de symbole au moins des autres').toBeGreaterThanOrEqual(LARGEUR_DU_SYMBOLE * CADRE.w - 1e-9);
+    expect(ids.map((id) => lieu(id).sortie), 'chacune garde sa direction').toEqual(Object.values(dehors).map(direction));
+    expect([['a3', 'a1', 'a2'].map((id) => lieu(id).y), ['a3', 'a1', 'a2'].every((id, i, t) => i === 0 || lieu(t[i - 1]).x < lieu(id).x)], 'au bas du plan, dans l’ordre de leurs directions').toEqual([[1, 1, 1], true]);
+    expect([lieu('c3').y, lieu('c2').x, lieu('c3').x < lieu('c1').x || lieu('c1').y < lieu('c2').y], 'au coin, de part et d’autre, dans l’ordre').toEqual([0, 1, true]);
+    expect(fautesDuPlan(plan)).toEqual([]);
   });
 
   it('un lieu au bord, où se tient le groupe, y est ici et y montre sa compagnie', () => {

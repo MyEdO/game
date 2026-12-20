@@ -472,13 +472,84 @@ interface NoeudDuPlan { id: string; pos: { x: number; y: number }; taille: numbe
 /** Le centre du cadre d'un plan, en unités de `MapPlace.pos`, d'où part le bord où sort une route (`planDuCadre`). */
 const CENTRE_DU_PLAN = UNITES_DU_PLAN_DE_CARTE / 2;
 
+/** Les points `points` du bord du plan (unités de `MapPlace.pos`) écartés le long du bord, dans leur ordre autour de
+ *  lui, pour que leurs symboles (`LARGEUR_DU_SYMBOLE`, mesurés au cadre, `CADRE`) ne se coupent pas : des voisins dont
+ *  les symboles se coupent forment un groupe, posé pas à pas, chaque point à une largeur de symbole du précédent (passé
+ *  un coin, sur l'autre côté, à une largeur du coin), centré le long du bord sur l'abscisse moyenne de ses points ; un
+ *  groupe qui en coupe un voisin s'y joint. Le bord se parcourt depuis le plus grand écart entre deux points. Un point
+ *  seul ne bouge pas. PUR. */
+function ecarterAuBord(points: readonly { x: number; y: number }[]): { x: number; y: number }[] {
+  const { w: W, h: H } = CADRE;
+  const P = 2 * (W + H);
+  const l = LARGEUR_DU_SYMBOLE * W;
+  const coins = [0, W, W + H, 2 * W + H];
+  const abscisse = ({ x, y }: { x: number; y: number }) => {
+    const cote = [y, W - x, H - y, x].reduce((k, d, j, ds) => (d < ds[k] ? j : k), 0);
+    return [x, W + y, W + H + (W - x), 2 * W + H + (H - y)][cote];
+  };
+  const auPoint = (u: number) => {
+    const s = ((u % P) + P) % P;
+    return s <= W ? { x: s, y: 0 } : s <= W + H ? { x: W, y: s - W } : s <= 2 * W + H ? { x: 2 * W + H - s, y: H } : { x: 0, y: P - s };
+  };
+  const pas = (u: number) => {
+    const periode = Math.floor(u / P) * P;
+    const coin = periode + [...coins, P].find((c) => periode + c > u)!;
+    return coin - u >= l ? u + l : coin + l;
+  };
+  const poser = (u0: number, k: number) => {
+    const us = [u0];
+    while (us.length < k) us.push(pas(us[us.length - 1]));
+    return us;
+  };
+  const centre = (us: readonly number[]) => {
+    if (us.length === 1) return [...us];
+    const m = us.reduce((a, b) => a + b, 0) / us.length;
+    let [bas, haut] = [m - 2 * l * us.length, m];
+    for (let i = 0; i < 60; i++) {
+      const mi = (bas + haut) / 2;
+      const posees = poser(mi, us.length);
+      if ((posees[0] + posees[posees.length - 1]) / 2 < m) bas = mi;
+      else haut = mi;
+    }
+    return poser(haut, us.length);
+  };
+  const coupent = (a: number, b: number) => {
+    const [p, q] = [auPoint(a), auPoint(b)];
+    return b <= a || Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) < l;
+  };
+  const ordre = points.map((p, i) => ({ i, u: abscisse(auCadre(p)) })).sort((a, b) => a.u - b.u);
+  const ecarts = ordre.map(({ u }, j) => u - (j === 0 ? ordre[ordre.length - 1].u - P : ordre[j - 1].u));
+  const depart = ecarts.indexOf(Math.max(...ecarts));
+  const tour = [...ordre.slice(depart), ...ordre.slice(0, depart).map((o) => ({ ...o, u: o.u + P }))];
+  const groupes: { membres: typeof tour; poses: number[] }[] = [];
+  for (const o of tour) {
+    groupes.push({ membres: [o], poses: [o.u] });
+    while (groupes.length > 1) {
+      const [a, b] = groupes.slice(-2);
+      if (!coupent(a.poses[a.poses.length - 1], b.poses[0])) break;
+      const membres = [...a.membres, ...b.membres];
+      groupes.splice(-2, 2, { membres, poses: centre(membres.map((m) => m.u)) });
+    }
+  }
+  const ecartes = [...points];
+  for (const { membres, poses } of groupes) {
+    membres.forEach(({ i }, j) => {
+      if (poses[j] === membres[j].u) return;
+      const q = auPoint(poses[j]);
+      ecartes[i] = { x: (q.x * UNITES_DU_PLAN_DE_CARTE) / W, y: (q.y * UNITES_DU_PLAN_DE_CARTE) / H };
+    });
+  }
+  return ecartes;
+}
+
 /** La carte `map` projetée au cadre `cadre` (`null` : la carte du monde ; sinon l'id d'une ville, `Region.plan`), sur les
  *  lieux et les routes `montres`, lue par la partie (`planDepuis`) et par l'éditeur. Chaque lieu montré s'y montre par
  *  son nœud du cadre (`noeudsDuCadre`) : lui-même au cadre de sa ville, sinon le symbole de celle-ci (`LieuDuPlan.ville`),
  *  à son `plan.pos`, d'où partent ses routes ; une route dont les deux bouts tombent sur le même symbole ne se montre
  *  pas. Au cadre d'une ville, une route qui en sort se trace jusqu'au bord du plan, vers son autre bout, posé là en
  *  sortie sous son nom (`LieuDuPlan.sortie`) : le bord que croise, depuis le centre du plan, la direction de la ville vers ce bout au premier cadre qui les
- *  sépare, à deux points distincts ; sans un tel cadre, elle ne se montre pas. Rend chaque nœud (`noeuds`), le lieu à
+ *  sépare, à deux points distincts ; sans un tel cadre, elle ne se montre pas ; des sorties dont les symboles se
+ *  coupent s'écartent le long du bord, leur direction gardée (`ecarterAuBord`). Rend chaque nœud (`noeuds`), le lieu à
  *  la Taille que lui donne `taille`, aucun « ici » ; chaque route, d'un nœud à l'autre ; le nœud qui montre un lieu de
  *  la carte (`auPlan`), le sien ou lui-même posé au bord, `undefined` hors du plan ; la carte du cadre (`carte`) : son
  *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan et ses nœuds, symboles de ville
@@ -550,8 +621,10 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     places: [...new Set(duCadre.values())],
   };
   const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
+  const sorties = [...dehors.values()];
+  const auxBords = ecarterAuBord(sorties.map(({ p }) => p.pos));
   return {
-    noeuds: [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...[...dehors.values()].map(sortieEnNoeud)],
+    noeuds: [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...sorties.map(({ p, sortie }, i) => sortieEnNoeud({ p: { ...p, pos: auxBords[i] }, sortie }))],
     routes,
     auPlan: (id: string) => auxNoeuds(id) ?? (dehors.has(id) ? id : undefined),
     carte,
