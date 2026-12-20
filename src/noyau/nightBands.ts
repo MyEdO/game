@@ -53,7 +53,7 @@ import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/cata
 import { type Applique } from '../engine/faits';
 
 /** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie et son symptôme
- *  (`maladie-test-quotidien`/`maladie-gangrene`/`maladie-persistance`/`contagion` sont des entrées DIFFÉRENTES), le volet
+ *  (`maladie-test-quotidien`/`maladie-gangrene`/`maladie-persistance`/`maladie-fin-de-duree`/`contagion` sont des entrées DIFFÉRENTES), le volet
  *  froid/chaleur de l'Exposition (LDB 18 l.330 vs l.334) et sa VAGUE. */
 function bandEntry(step: CascadeStep): string {
   const m = step.meta ?? {};

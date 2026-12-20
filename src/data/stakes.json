@@ -295,6 +295,23 @@
     }
   },
   {
+    "id": "maladie-fin-de-duree",
+    "type": "stakes",
+    "label": "Fin de Maladie (Durée)",
+    "cascade": "nuit",
+    "template": "**Durée :** pour le mal de mer venant du manque d'expérience sur les vagues, effectuez un Test de **Résistance Intermédiaire (+0)** après chaque jour passé en mer. En cas de succès, le Personnage ne souffrira plus jamais de cette forme de mal de mer. Pour le mal de mer parce que l'océan est déchaîné ou à cause d'un autre effet temporaire, effectuez un Test de **Résistance Intermédiaire (+0)** par heure.",
+    "form": "verbatim",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 125,
+      "note": "MDG 14 l.220"
+    },
+    "rule": {
+      "id": "mal-de-mer",
+      "type": "regle"
+    }
+  },
+  {
     "id": "contagion",
     "type": "stakes",
     "label": "Contagion",

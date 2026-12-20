@@ -219,6 +219,7 @@ import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
   contractionDue,
+  immuniser,
   diseaseDefs,
   diseaseHasCapability,
   maladieDeclaree,
@@ -1875,25 +1876,23 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
 /** Immunité elfe au mal de mer (MDG 14 l.215) : groupe `elfe` de l'espèce (`grantGroups`). */
 const isElfSpecies = (species: string | undefined, cat: Catalogue): boolean => groupsFor({ speciesId: species }, cat).includes('elfe');
 
-/** MDG 14 l.215/218 */
+/** Une bande par forme du mal de mer, chacune de sa maladie (`meta.diseaseId`) : le premier voyage contracte
+ *  `mal-de-mer`, le mauvais temps `mal-de-mer-temporaire`. MDG 14 l.215-220 */
 function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[] {
   const { party, catalogue } = get();
-  const firstDay = sea.daysAtSea === 0;
   const forces = windForces(catalogue);
   const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
-  if (!firstDay && !badWeather) return [];
-  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, 'mal-de-mer', catalogue));
-  if (!appeles.length) return [];
-  const disease = refLabelDuCatalogue('maladies', { id: 'mal-de-mer' }, undefined, catalogue);
-  const bande = (id: string, label: PlayerText, difficulty: Difficulty): BuiltCascadeStep | undefined => buildBand(get, {
+  const bande = (id: string, label: PlayerText, diseaseId: string): BuiltCascadeStep | undefined => buildBand(get, {
     id, kind: 'mer-mal-de-mer', label,
-    stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease } }, catalogue),
-    difficulty,
-    porteurs: appeles.map((h) => ({ actor: h, ligne: ligneDeContraction(h, 'mal-de-mer', catalogue), menace: 'maladie' })),
+    stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
+    difficulty: diseaseDefs(catalogue)[diseaseId]?.contractDifficulty ?? DIFFICULTE_PAR_DEFAUT,
+    meta: { diseaseId },
+    porteurs: party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, diseaseId, catalogue))
+      .map((h) => ({ actor: h, ligne: ligneDeContraction(h, diseaseId, catalogue), menace: 'maladie' })),
   });
   const out: BuiltCascadeStep[] = [];
-  if (firstDay) pousseSi(out, bande('mer-mal-de-mer-premier', t('sv.seasickFirst'), 'complexe'));
-  if (badWeather) pousseSi(out, bande('mer-mal-de-mer-tempete', t('sv.seasickStorm'), 'intermediaire'));
+  if (sea.daysAtSea === 0) pousseSi(out, bande('mer-mal-de-mer-premier', t('sv.seasickFirst'), 'mal-de-mer'));
+  if (badWeather) pousseSi(out, bande('mer-mal-de-mer-tempete', t('sv.seasickStorm'), 'mal-de-mer-temporaire'));
   return out;
 }
 
@@ -3319,18 +3318,19 @@ export const TABLES = {
       }
       return { applique: lignes };
     },
-    /** Mal de mer (MDG 14 l.217-220) : échec → contracté. `applyContraction` dédoublonne si
-     *  DEUX étapes ratées le même jour pour le même héros (premier voyage ET mauvais temps cumulés,
-     *  `buildSeasicknessSteps`). */
+    /** Mal de mer (MDG 14 l.217-220) : échec → la maladie de la bande (`meta.diseaseId`) est contractée ; réussite →
+     *  l'immunité qu'elle pose, s'il y en a une (le premier voyage est fait). */
     'mer-mal-de-mer': (get, set, step) => {
       const lignes: EntreeDuJournal[] = [];
       const { catalogue } = get();
+      const diseaseId = String(step.meta?.diseaseId ?? '');
       // BANDE : le verdict se lit RANGÉE PAR RANGÉE, dans l'ordre de la partie — le dé de contraction
       // d'un porteur qui échoue tombe au rang de SA rangée.
       for (const row of step.participants ?? []) {
         const hero = porteurParId(get(), row.id);
-        if (!hero || !row.result || row.result.success) continue;
-        lignes.push(...applyContraction(hero, 'mal-de-mer', false, battleRng(), undefined, catalogue));
+        if (!hero || !row.result) continue;
+        if (row.result.success) immuniser(hero, diseaseId, catalogue);
+        else lignes.push(...applyContraction(hero, diseaseId, false, battleRng(), undefined, catalogue));
       }
       touchParty(get, set);
       return { applique: lignes };
@@ -3524,7 +3524,7 @@ export const TABLES = {
         const plan2 = get().travelPlan!;
         const remaining = plan2.km - plan2.kmDone;
         if (cc.outcome === 'retard') set({ travelPlan: { ...plan2, km: plan2.km + remaining * (cc.delayPct / 100) } });
-        if (cc.outcome === 'demi-tour') set({ travelPlan: { ...plan2, kmDone: Math.max(0, plan2.kmDone - (plan2.sea?.milesToday ?? 0)) } });
+        if (cc.outcome === 'demi-tour') patchSea(get, set, { milesToday: Math.max(-plan2.kmDone, -plan2.sea!.milesToday) }); // MDG 13 l.331
         if (cc.outcome === 'quart-de-tour') {
           const turn: Record<WindDirection, WindDirection> = { nord: cc.side === 'tribord' ? 'est' : 'ouest', sud: cc.side === 'tribord' ? 'ouest' : 'est', est: cc.side === 'tribord' ? 'sud' : 'nord', ouest: cc.side === 'tribord' ? 'nord' : 'sud' };
           patchSea(get, set, { heading: turn[sea.heading] });

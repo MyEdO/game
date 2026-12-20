@@ -41,9 +41,8 @@ const catalogue = catalogueDeTest({
   'maladies.json': [
     {
       id: 'mal-de-mer', type: 'maladies', label: 'Mal de mer', source: mdg,
-      contractDifficulty: 'complexe', incubation: zeroHeure, duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' },
-      symptoms: [...symptomes('malaise', 'nausee'), { symptomId: symptome('persistant'), difficulty: 'intermediaire' }],
-      immuneAfterCure: true,
+      contractDifficulty: 'complexe', incubation: zeroHeure, duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'days' },
+      symptoms: symptomes('malaise', 'nausee'), endTestDifficulty: 'intermediaire', immuneAfterCure: true,
     },
     {
       id: 'scorbut', type: 'maladies', label: 'Scorbut', source: mdg,
@@ -91,11 +90,15 @@ const catalogue = catalogueDeTest({
 describe('Maladies marines — corpus livré (MDG 14)', () => {
   const corpusLivre = catalogueDu({});
 
-  it("onset immédiat (incubation 0) ; symptômes malaise/nausée + Test de fin Intermédiaire ; immunité après guérison", () => {
-    const dz = contractDisease('mal-de-mer', seq([]), undefined, corpusLivre)!;
-    expect(dz.phase).toBe('active'); // incubation {n:0} → symptômes immédiats
-    expect(dz.symptoms.map((s) => s.symptomId).sort()).toEqual(['malaise', 'nausee', 'persistant']);
-    expect(dz.persistDifficulty).toBe('intermediaire'); // Résistance Intermédiaire (+0) RAW
+  it.each([
+    ['mal-de-mer', MINUTES_PER_DAY, true],
+    ['mal-de-mer-temporaire', 60, false],
+  ] as const)('%s : incubation 0, malaise et nausée, Test de fin Intermédiaire après %i minutes, immunité %s (MDG 14 l.220-222)', (id, duree, immunise) => {
+    const dz = contractDisease(id, seq([]), undefined, corpusLivre)!;
+    expect(dz.phase).toBe('active');
+    expect(dz.symptoms.map((s) => s.symptomId).sort()).toEqual(['malaise', 'nausee']);
+    expect([dz.minutesLeft, dz.persistDifficulty]).toEqual([duree, 'intermediaire']);
+    expect(corpusLivre['maladies.json']!.find((m) => m.id === id)!.immuneAfterCure === true).toBe(immunise);
   });
 
   it('scorbut : symptômes blessé/intoxication/malaise/nausée ; durée 1d10 (après reprise de nourriture fraîche)', () => {
@@ -109,7 +112,7 @@ describe('Maladies marines — corpus livré (MDG 14)', () => {
 
 describe('Mal de mer (MDG 14) — cycle de maladie réutilisé', () => {
   it('guérison (Test de fin réussi) → immunité « ne souffrira plus jamais de cette forme » (immuneAfterCure)', () => {
-    const c = sick({ diseases: [contractDisease('mal-de-mer', seq([]), { incubation: 0, duration: 1 }, catalogue)!] });
+    const c = sick({ diseases: [contractDisease('mal-de-mer', seq([]), undefined, catalogue)!] });
     // Fin de durée → le Test de fin part à la porte ; issue INJECTÉE : réussite → guérison.
     const { specs, defer } = porteEntretien();
     tickDisease(c, MINUTES_PER_DAY, seq([]), defer, undefined, undefined, catalogue);

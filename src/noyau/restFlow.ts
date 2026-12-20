@@ -52,7 +52,15 @@ import {
   type RestRoll,
   nuitDuDormeur,
 } from '../engine/rest';
-import { contractionDue, applyDiseaseGangrene, tirageDeDureeDeLInfection, infectionsActives, issueDeLaPlaie, issueDeLInfection } from '../engine/disease';
+import {
+  contractionDue,
+  applyDiseaseGangrene,
+  differerLeTestDeFin,
+  tirageDeDureeDeLInfection,
+  infectionsActives,
+  issueDeLaPlaie,
+  issueDeLInfection,
+} from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { applyFractureEnd, passiveMods } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
@@ -92,7 +100,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { libelleOuAbsence, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
-import { runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
+import { differe, runDailyUpkeep, testDeLaBeteNegligee, testDeLInfection } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
@@ -478,9 +486,24 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
 });
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
+/** Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
+ *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Une Durée encore écoulée
+ *  doit son Test, inséré à l'issue du précédent (MDG 14 l.220). */
+const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
+  const cat = get().catalogue;
+  const diseaseName = String(row.meta?.diseaseName ?? '');
+  const applique = applyDiseaseEnd(hero, diseaseName, row.result!.success, row.result!.sl, battleRng(), cat);
+  const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
+  if (!dz) return { applique };
+  const suivant: DeferredUpkeepTest[] = [];
+  differerLeTestDeFin(hero, dz, differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat), cat);
+  return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
+});
+
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'plaie-ouverte': 'medical/infection', 'infection-plaie': 'medical/infection',
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',
+  'maladie-fin-de-duree': 'medical/infection',
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
@@ -1279,7 +1302,7 @@ export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
   'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
-  'maladie-persistance', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
+  'maladie-persistance', 'maladie-fin-de-duree', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1470,11 +1493,8 @@ export const TABLES = {
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
       return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };
     }),
-    'maladie-persistance': bandeDeNuit((get, _set, _band, row, hero) => {
-      // Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
-      // `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie.
-      return { applique: applyDiseaseEnd(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, row.result!.sl, battleRng(), get().catalogue) };
-    }),
+    'maladie-persistance': appliquerLaFinDeDuree,
+    'maladie-fin-de-duree': appliquerLaFinDeDuree,
     contagion: appliquerContagion,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

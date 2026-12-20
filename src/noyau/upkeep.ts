@@ -357,7 +357,7 @@ interface ServiceDuJour {
  *  dû, remise à `onDeferTest` (cascade de nuit, pas d'horloge) au lieu d'être roulée ici (sinon témoin pré-résolu). Le Test
  *  d'un réserviste hors du groupe, que personne ne voit (`estReservisteHorsGroupe`), s'ouvre à son instant par la porte des
  *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
-function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
+export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec) => {
     // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
     // (renvoi Codex) — il transporte.
