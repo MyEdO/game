@@ -278,8 +278,8 @@ export type RangeBandId = RangeeDe<'portee-d-une-arme'>;
 
 /** Atout/Défaut d'arme ou d'armure PORTÉ par un objet/arme au runtime. Forme STRUCTURÉE (id stable du
  *  registre + Indice éventuel) — miroir runtime de `QualityRef` de la donnée, sans l'aplatissement en
- *  chaîne « id value » re-parsée par regex. `value` = Indice (Solide N, Recharge N, Protectrice N) OU
- *  magnitude d'une pénalité de port (`en-discretion` −10). Affichage dérivé par `qualityRefLabel`. */
+ *  chaîne « id value » re-parsée par regex. `value` = Indice (Solide N, Recharge N, Protectrice N).
+ *  Affichage dérivé par `qualityRefLabel`. */
 export type QualityInstance = {
   /** id STABLE du registre de qualités (`QualityData.id` / `QualityRef.id`) — jamais un libellé FR. */
   id: string;

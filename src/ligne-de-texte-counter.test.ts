@@ -15,12 +15,10 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
 /** Stock RESTANT par fichier de production (`src/`, `hotes/`). */
 const RESTANT: Record<string, number> = {
-  'hotes/godot/pont/pont.ts': 2,
   'src/engine/exposure.ts': 1,
   'src/engine/ops.ts': 2,
   'src/engine/trauma.ts': 1,
   'src/engine/vehicle.ts': 1,
-  'src/hote/coop/salon.ts': 5,
   'src/noyau/activityIssue.ts': 2,
   'src/noyau/authorPerils.ts': 2,
   'src/noyau/chapitreRecap.ts': 2,
@@ -30,7 +28,6 @@ const RESTANT: Record<string, number> = {
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/combatSlice.ts': 4,
   'src/noyau/corruptionFlow.ts': 4,
-  'src/noyau/interactionsDExploration.ts': 1,
   'src/noyau/interludeFlow.ts': 21,
   'src/noyau/landMarketFlow.ts': 2,
   'src/noyau/massBattleFlow.ts': 14,
@@ -42,7 +39,7 @@ const RESTANT: Record<string, number> = {
   'src/noyau/pousseeDeCombat.ts': 1,
   'src/noyau/pursuitFlow.ts': 3,
   'src/noyau/rencontresDeVoyage.ts': 2,
-  'src/noyau/restFlow.ts': 3,
+  'src/noyau/restFlow.ts': 2,
   'src/noyau/riverVoyageFlow.ts': 7,
   'src/noyau/rollFlowFactory.ts': 2,
   'src/noyau/seaActivities.ts': 3,

@@ -13,6 +13,7 @@
 import type { Transport } from './transport';
 import type { VerrouDesMots } from '../../noyau/index';
 import { estObjet } from '../../lib/objet.mjs';
+import { t } from '../../i18n';
 
 /** L'URL WebSocket de la room `code` sur le relay d'URL HTTP `base`. */
 export function roomWsUrl(base: string, code: string, params: Record<string, string>): string {
@@ -141,7 +142,7 @@ export class RelayClient {
       if (this.closed) return;
       if (e.code >= 4000) {
         this.setState('perdu');
-        this.opts.onFatal?.(e.reason || 'Connexion refusée.');
+        this.opts.onFatal?.(e.reason || t('coop.relais.refusee'));
         return;
       }
       this.scheduleRetry();
@@ -155,7 +156,7 @@ export class RelayClient {
     if (this.retryStart === 0) this.retryStart = Date.now();
     if (Date.now() - this.retryStart > RETRY_MAX_MS) {
       this.setState('perdu');
-      this.opts.onFatal?.('Connexion perdue.');
+      this.opts.onFatal?.(t('coop.hote.lienPerdu'));
       return;
     }
     this.setState('reconnexion');

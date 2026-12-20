@@ -13,11 +13,13 @@ import { findVehicleById } from '../data';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
+import type { ItemInstance } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe, nomDeSource } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -121,9 +123,9 @@ describe('Effet exposureNight (LDB 18 l.326-334) — BANDE influençable par VAG
 });
 
 describe('Exposition CHALEUR — annulation par délestage d’une Possession lourde (LDB 18 l.332)', () => {
-  const heavyItem = { uid: 'sac-1', trappingId: 'grand-sac', name: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never;
+  const heavyItem: ItemInstance = { uid: 'sac-1', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 };
 
-  it('avec une Possession lourde : AUCUNE conséquence immédiate, un CHOIX est inséré', () => {
+  it('avec une Possession lourde : AUCUNE conséquence immédiate ni ligne au journal, un CHOIX qui nomme l’objet est inséré', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
     banc.getState().party[0].items = [heavyItem];
@@ -134,9 +136,12 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const h = banc.getState().party[0];
     expect((h.conditions ?? []).some((c) => c.id === 'extenue')).toBe(false); // choix non encore rendu, rien n'a été tranché
     expect(h.items).toHaveLength(1); // objet toujours en inventaire, rien n'a été jeté
+    expect(banc.getState().journal).toEqual([]);
     const choix = current();
-    expect(choix.kind).toBe('exposition-delestage');
-    expect(choix.options?.map((o) => o.key).sort()).toEqual(['garder', 'jeter']);
+    expect({ kind: choix.kind, actorId: choix.actorId, label: choix.label, options: choix.options }).toEqual({
+      kind: 'exposition-delestage', actorId: h.id, label: t('step.possessionLourde'),
+      options: [{ key: 'jeter', label: t('opt.jeter', { quoi: 'Grand sac à dos' }) }, { key: 'garder', label: t('opt.garderPaquetage') }],
+    });
   });
 
   it('« jeter » : retire l’objet, ANNULE le Test (aucune escalade)', () => {

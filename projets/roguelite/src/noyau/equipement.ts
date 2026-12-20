@@ -28,8 +28,7 @@ import {
   profilDArmeDuGabarit,
   encumbrancePenalties,
   malusDAgiliteDEncombrement,
-  qualityWearMods,
-  wornArmourPenalty,
+  penalitesEnVigueur,
   consommableDe,
   isConsumable,
   attackTestOf,
@@ -116,14 +115,14 @@ export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   };
 }
 
-/** Une qualité d'objet telle que le livre la dit (`qualities.json`) : son id, son nom, Indice compris, et si c'est un
- *  Défaut. */
-export interface Qualite { id: string; nom: string; defaut: boolean }
+/** Une qualité d'objet telle que le livre la dit (`qualities.json`), ou une pénalité de port renvoyant à sa Compétence
+ *  (`skills`) : l'entrée qu'elle nomme, son nom, Indice compris, et si c'est un Défaut. */
+export interface Qualite { categorie: 'qualities' | 'skills'; id: string; nom: string; defaut: boolean }
 export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qualite[] =>
   qs.map((q) => {
     const d = findQualityById(q.id);
     const nom = refLabel('qualities', { id: q.id });
-    return { id: q.id, nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, defaut: d?.polarite === 'defaut' };
+    return { categorie: 'qualities' as const, id: q.id, nom: q.value == null ? nom : `${nom} (${q.value})`, defaut: d?.polarite === 'defaut' };
   });
 
 /** `maitrise` : une Spécialisation couvre le Groupe de l'arme sans lui faire perdre de qualité ni peser sur le DR
@@ -150,21 +149,19 @@ export const protection = (c: Combatant): { zone: string; pa: number }[] => parZ
 export const protectionDesPieces = (pieces: readonly GabaritDObjet[]): { zone: string; pa: number }[] => parZone(wornArmourPoints(piecesRevetues(pieces)));
 /** L'Encombrement des pièces `pieces` revêtues ensemble (`itemsEncumbrance`). LDB 61 l.21 */
 export const encombrementDesPieces = (pieces: readonly GabaritDObjet[]): number => itemsEncumbrance(piecesRevetues(pieces));
-/** La Compétence que la qualité `q` de la pièce `p` pénalise au port (`qualityWearMods` d'un porteur qui ne revêt que
- *  cette pièce, réduite à cette qualité), ou `undefined`. LDB 63 l.92 */
-function competencePenalisee(p: GabaritDObjet, q: NonNullable<ItemInstance['qualities']>[number]): string | undefined {
-  const op = qualityWearMods({ items: [{ ...p, kind: 'armor', equipped: true, qualities: [q] }] })[0]?.op;
-  return op?.op === 'skillMod' ? op.skill.id : undefined;
-}
-/** Les qualités des pièces `pieces` revêtues ensemble (`qualitesDites`), chacune une fois ; une pénalité de port dit le
- *  total que le noyau compte par Compétence (`wornArmourPenalty`). LDB 63 l.92 */
+/** Les qualités des pièces `pieces` revêtues ensemble (`qualitesDites`), chacune une fois, suivies de leurs pénalités de
+ *  port, une par Compétence, au total que le noyau compte (`penalitesEnVigueur`). LDB 63 l.12, l.92 ; CRB 087 l.85 */
 export function qualitesDesPieces(pieces: readonly GabaritDObjet[]): Qualite[] {
-  const c = { items: piecesRevetues(pieces) };
-  const brutes = pieces.flatMap((p) => (p.qualities ?? []).map((q) => {
-    const skill = competencePenalisee(p, q);
-    return skill ? { id: q.id, value: wornArmourPenalty(c, skill) } : q;
-  }));
-  return qualitesDites(brutes.filter((q, i) => brutes.findIndex((x) => x.id === q.id && x.value === q.value) === i));
+  const brutes = pieces.flatMap((p) => p.qualities ?? []);
+  const qualites = qualitesDites(brutes.filter((q, i) => brutes.findIndex((x) => x.id === q.id && x.value === q.value) === i));
+  const parCompetence = new Map<string, { value: number; unite: string }>();
+  for (const e of penalitesEnVigueur({ items: piecesRevetues(pieces) })) {
+    const t = parCompetence.get(e.competence.id) ?? { value: 0, unite: e.unite };
+    parCompetence.set(e.competence.id, { ...t, value: t.value + e.value });
+  }
+  return [...qualites, ...[...parCompetence].map(([id, t]) => ({
+    categorie: 'skills' as const, id, nom: `${t.value}${t.unite === 'dr' ? ' DR' : ' %'} en ${refLabel('skills', { id })}`, defaut: true,
+  }))];
 }
 
 /** Le refus d'utiliser l'objet `uid`, lu dans la partie courante. */

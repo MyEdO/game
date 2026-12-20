@@ -118,7 +118,8 @@ describe('conversion des possessions (`armuresRapides`)', () => {
     it('la cotte de mailles de bravoure usurpée devient une armure moyenne qui garde Maudit', () => {
       const [moyenne] = armuresRapides(porte('cotte-de-mailles-de-bravoure-usurpee'));
       expect(moyenne.trappingId).toBe('armure-moyenne');
-      expect(moyenne.qualities.map((q) => q.id)).toEqual(['flexible', 'en-perception', 'en-discretion', 'maudit']);
+      expect(moyenne.qualities.map((q) => q.id)).toEqual(['flexible', 'maudit']);
+      expect(moyenne.penalitesDePort).toEqual(itemFromTrappingById('armure-moyenne', idsDeTest)!.penalitesDePort);
     });
     it('les qualités communes des pièces du Livre de base ne passent pas à l’armure légère', () => {
       const [legere] = armuresRapides(porte('plastron-de-cuir', 'calotte-de-cuir'));

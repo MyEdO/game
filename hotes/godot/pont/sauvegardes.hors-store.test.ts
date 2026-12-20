@@ -8,7 +8,7 @@ import { boursesDuGroupe, drainer, erreurDe, suiteDe, table } from './pont.testk
 import { t } from '../../../src/i18n';
 import { AUTO_SLOT, cleDEmplacement, lireLaSauvegarde, nomDEmplacement, type AnySlot } from '../../../src/hote/sauvegardes';
 import { battleRng } from '../../../src/noyau/battleRng';
-import type { Bouton, Entite, Ligne } from '../../../src/hote/elements';
+import { ligne, type Bouton, type Entite, type Ligne } from '../../../src/hote/elements';
 import type { ZonesDesSauvegardes } from '../../../src/hote/sauvegardes';
 import type { Pont, Suite } from './pont';
 import { campagneDeTest, contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
@@ -108,7 +108,7 @@ describe('sauvegarder et reprendre par le pont', () => {
     expect(erreurDe(appel('sauvegarder', { sauvegarder: 1 }))).toEqual({ categorie: 'regle', message: t('store.saveKo') });
   });
 
-  it('un héros du groupe qui porte un État que le jeu ne connaît plus : son retrait est dit au journal de la `Suite` de `charger`, à l’heure de la partie chargée', () => {
+  it('un héros du groupe qui porte un État que le jeu ne connaît plus : son retrait est dit en avis à la `Suite` de `charger`', () => {
     const { pont, appel, stockage } = table();
     ouvert = pont;
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
@@ -120,8 +120,8 @@ describe('sauvegarder et reprendre par le pont', () => {
     save.data.gameTime = 4321;
     stockage.setItem(cleDEmplacement(contenuDeTest, 1), JSON.stringify(save));
     const charge = suiteDe(appel('charger', { charger: 1 }));
-    expect(charge.journal.map((l) => ('entree' in l && l.entree.sorte === 'ligne' ? l.entree.texte : null))).toEqual([t('saveload.elague', { liste: t('elagage.etats', { ids: 'etat-inconnu' }) })]);
-    expect(charge.journal.map((l) => l.heure)).toEqual([4321]);
+    expect(charge.journal).toEqual([]);
+    expect(charge.zones['journal.lignes']).toEqual([ligne('avis/0', t('saveload.elague', { liste: t('elagage.etats', { ids: 'etat-inconnu' }) }))]);
   });
 
   it('une sauvegarde d’un autre format est retirée du stockage à la lecture, et dite une fois', () => {

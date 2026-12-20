@@ -188,7 +188,7 @@ export function apercuDePiece(titre: string, x: J.PieceDecrite, cat: Catalogue):
 }
 /** Les qualités d'un objet en étiquettes, à leur nom du livre ; l'aperçu de leur entrée au survol. */
 export const etiquettesDeQualites = (qs: readonly Qualite[], cat: Catalogue) => marquesDuMembre('qualite', qs.map((q) => ({
-  libelle: q.nom, defaut: !!q.defaut, apercu: apercuDuRenvoyable(renvoyable('qualities', q.id, q.nom, cat), cat),
+  libelle: q.nom, defaut: !!q.defaut, apercu: apercuDuRenvoyable(renvoyable(q.categorie, q.id, q.nom, cat), cat),
 })));
 
 /** Le sac d'un héros en cases ; `utilisable` : un clic utilise l'objet (en expédition). */

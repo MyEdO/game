@@ -2,7 +2,7 @@
  * LE SALON COOP (#3556) sur ports factices (`relay.testkit.ts`) et le banc du noyau : création et échec de la room,
  * format du code et délai de connexion, reprise par jeton, grâce et présence, diffusion lissée sous backpressure,
  * enrobage des intentions de l'invité ; le rappel d'intention de l'hôte, la panne des chaînes, une ouverture à la fois et
- * son abandon par `quitter` (#3009).
+ * son abandon par `quitter` (#3009) ; les avis de session remis au rappel `aviser`, jamais au journal (#7074).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BUFFER_MAX, GRACE_MS, cleDuJeton, creerLeSalon, type AppliquerLIntention, type PortsDuSalon, type ReponseDuRelais, type Salon } from './salon';
@@ -55,11 +55,15 @@ const intentionsEmises = (ws: FakeSocket) => ws.sent.flatMap((raw) => {
 
 let banc: Banc;
 let salon: Salon | null;
+/** Les avis que la session a remis à `aviser`. */
+let avis: string[];
+const aviser = (texte: string) => { avis.push(texte); };
 beforeEach(() => {
   vi.useFakeTimers();
   FakeSocket.instances = [];
   banc = ouvrirLeBanc();
   salon = null;
+  avis = [];
 });
 afterEach(() => {
   salon?.quitter(banc.getState);
@@ -70,7 +74,7 @@ afterEach(() => {
 async function hoteAvecUnInvite(appliquer: AppliquerLIntention = appliquerDuBanc, panne?: PortsDuSalon['panne']) {
   const { p } = ports(banc, roomOuverte, panne);
   salon = creerLeSalon(p);
-  expect(await salon.heberger(banc.getState, appliquer, 'Hôte')).toBeNull();
+  expect(await salon.heberger(banc.getState, appliquer, 'Hôte', aviser)).toBeNull();
   const ws = FakeSocket.last!;
   ws.open();
   ws.receive(JSON.stringify({ evt: 'join', seat: 1, name: 'Anna' }));
@@ -86,7 +90,7 @@ describe('salon — l’hôte', () => {
   ])('relay injoignable (%s) : héberger le dit, reste local, sans socket ni minuterie', async (_cas, repondre) => {
     const urls: string[] = [];
     salon = creerLeSalon(ports(banc, async (url) => { urls.push(url); return repondre(); }).p);
-    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Anne')).toBe(t('coop.hote.erreur'));
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Anne', aviser)).toBe(t('coop.hote.erreur'));
     expect(urls).toEqual([`${BASE}/rooms`]);
     expect(banc.getState().net.mode).toBe('local');
     expect(FakeSocket.instances).toHaveLength(0);
@@ -95,13 +99,13 @@ describe('salon — l’hôte', () => {
 
   it('room créée : mode hôte, code de la room, socket hôte par jeton', async () => {
     salon = creerLeSalon(ports(banc, roomOuverte).p);
-    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Hôte')).toBeNull();
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Hôte', aviser)).toBeNull();
     expect(banc.getState().net).toMatchObject({ mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte' } });
     const url = new URL(FakeSocket.last!.url);
     expect([url.origin, url.pathname, url.searchParams.get('token')]).toEqual(['ws://localhost:8787', '/room/ABC234', 'HT']);
   });
 
-  it('coupure d’un invité : présence `absent`, siège réservé GRACE_MS ; reprise avant la fin, rien ne ferme', async () => {
+  it('coupure d’un invité : présence `absent`, siège réservé GRACE_MS ; reprise avant la fin, rien ne ferme ni ne s’avise', async () => {
     const ws = await hoteAvecUnInvite();
     expect(banc.getState().net.presence[1]).toBe('present');
     ws.receive(JSON.stringify({ evt: 'gone', seat: 1 }));
@@ -110,17 +114,26 @@ describe('salon — l’hôte', () => {
     ws.receive(JSON.stringify({ evt: 'resume', seat: 1, name: 'Anna' }));
     expect(banc.getState().net.presence[1]).toBe('present');
     vi.advanceTimersByTime(GRACE_MS);
-    expect(banc.getState().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null))).not.toContain(t('coop.seatClosed'));
+    expect(avis).toEqual([]);
   });
 
-  it('grâce écoulée : le siège ferme, ses héros reviennent à l’hôte', async () => {
+  it('grâce écoulée : le siège ferme, ses héros reviennent à l’hôte ; l’avis va à `aviser`, le journal reste tel quel', async () => {
     const ws = await hoteAvecUnInvite();
     banc.setState({ net: { ...banc.getState().net, ownership: { h: 1 } } });
+    const avant = banc.getState().journal;
     ws.receive(JSON.stringify({ evt: 'gone', seat: 1 }));
     vi.advanceTimersByTime(GRACE_MS);
-    expect(banc.getState().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null))).toContain(t('coop.seatClosed'));
+    expect(avis).toEqual([t('coop.seatClosed')]);
+    expect(banc.getState().journal).toEqual(avant);
     expect(banc.getState().net.ownership.h).toBe(0);
     expect(banc.getState().net.seatNames[1]).toBeUndefined();
+  });
+
+  it('lien au relais perdu, un invité assis : un seul avis, celui de l’hôte, à `aviser` ; la session finie', async () => {
+    const ws = await hoteAvecUnInvite();
+    ws.dropFromServer(4404, 'room inconnue');
+    expect(avis).toEqual([t('coop.hote.lienPerdu')]);
+    expect(banc.getState().net).toEqual(initialNet());
   });
 
   it('diffusion : une rafale d’écritures = un instantané ; envoi saturé, il attend que le tampon se vide', async () => {
@@ -206,7 +219,7 @@ describe('salon — l’hôte', () => {
 
   it('en session, héberger le dit sans rien ouvrir', async () => {
     await hoteAvecUnInvite();
-    expect(await salon!.heberger(banc.getState, appliquerDuBanc, 'Autre')).toBe(t('coop.alreadyInSession'));
+    expect(await salon!.heberger(banc.getState, appliquerDuBanc, 'Autre', aviser)).toBe(t('coop.alreadyInSession'));
     expect(FakeSocket.instances).toHaveLength(1);
   });
 });
@@ -214,7 +227,7 @@ describe('salon — l’hôte', () => {
 /** Un invité assis au siège 2 de la room `ABC234`, l'instantané reçu appliqué à son banc. */
 async function inviteAssis() {
   salon = creerLeSalon(ports(banc, roomOuverte).p);
-  const joining = salon.rejoindre(banc.getState, (data) => banc.setState(appliquerLInstantane(data, banc.getState()).etat), 'ABC234', 'Anna');
+  const joining = salon.rejoindre(banc.getState, (data) => banc.setState(appliquerLInstantane(data, banc.getState()).etat), 'ABC234', 'Anna', aviser);
   const ws = FakeSocket.last!;
   ws.open();
   ws.receive(JSON.stringify({ evt: 'seated', seat: 2, token: 'TOK' }));
@@ -231,13 +244,13 @@ function finie() {
 describe('salon — l’invité', () => {
   it('un code hors format est refusé sans connexion', async () => {
     salon = creerLeSalon(ports(banc, roomOuverte).p);
-    expect(await salon.rejoindre(banc.getState, () => {}, 'abc-23', 'Anne')).toBe(t('coop.badCode'));
+    expect(await salon.rejoindre(banc.getState, () => {}, 'abc-23', 'Anne', aviser)).toBe(t('coop.badCode'));
     expect(FakeSocket.instances).toHaveLength(0);
   });
 
   it('rejoindre expire après fermeture 1006 et retry, sans socket ni minuterie survivante', async () => {
     salon = creerLeSalon(ports(banc, roomOuverte).p);
-    const joining = salon.rejoindre(banc.getState, () => {}, 'abc234', 'Anne & Bob');
+    const joining = salon.rejoindre(banc.getState, () => {}, 'abc234', 'Anne & Bob', aviser);
     const first = FakeSocket.last!;
     const url = new URL(first.url);
     expect([url.origin, url.pathname, url.searchParams.get('name')]).toEqual(['ws://localhost:8787', '/room/ABC234', 'Anne & Bob']);
@@ -266,20 +279,38 @@ describe('salon — l’invité', () => {
     expect(intentionsEmises(ws)).toEqual(['marquerLesIndices']);
   });
 
-  it('fatal du relay une fois assis : la raison au journal, la session finie', async () => {
+  it('fatal du relay une fois assis : sa raison va à `aviser`, la session finie', async () => {
     const ws = await inviteAssis();
     ws.dropFromServer(4404, 'room inconnue');
-    expect(banc.getState().journal.map((e) => (e.sorte === 'ligne' ? e.texte : null))).toContain(t('coop.reason', { reason: 'room inconnue' }));
+    expect(avis).toEqual([t('coop.reason', { reason: 'room inconnue' })]);
     finie();
   });
 
-  it('socket fermée une fois assis, sans reprise dans le délai de reconnexion : la session finie', async () => {
+  it('fatal du relay sans raison, une fois assis : le refus du relais va à `aviser`', async () => {
+    const ws = await inviteAssis();
+    ws.dropFromServer(4404, '');
+    expect(avis).toEqual([t('coop.reason', { reason: t('coop.relais.refusee') })]);
+    finie();
+  });
+
+  it('socket fermée une fois assis, sans reprise dans le délai de reconnexion : le lien perdu va à `aviser`, la session finie', async () => {
     await inviteAssis();
     for (let i = 0; i < 30 && banc.getState().net.mode === 'invite'; i++) {
-      FakeSocket.last!.dropFromServer();
+      FakeSocket.last!.dropFromServer(1006, '');
       await vi.advanceTimersByTimeAsync(10_000);
     }
+    expect(avis).toEqual([t('coop.reason', { reason: t('coop.hote.lienPerdu') })]);
     finie();
+  });
+
+  it.each([
+    ['protocole', { kind: 'error', reason: 'protocol-mismatch', expected: 2, got: 1 } as const, t('coop.protocolMismatch', { got: 1, expected: 2 })],
+    ['format', { kind: 'error', reason: 'format-mismatch', expected: 'b2', got: 'b1' } as const, t('coop.formatMismatch')],
+  ])('l’hôte refuse le %s de l’invité assis : l’avis va à `aviser`', async (_cas, erreur, attendu) => {
+    const ws = await inviteAssis();
+    ws.receive(JSON.stringify({ data: serializeMessage(erreur) }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(avis).toEqual([attendu]);
   });
 
   it('l’instantané qui lève au rappel : la panne la reçoit une fois, le second arrive au rappel', async () => {
@@ -289,7 +320,7 @@ describe('salon — l’invité', () => {
     const joining = salon.rejoindre(banc.getState, (data) => {
       vus.push(data.gameTime as number);
       if (vus.length === 1) throw new Error('instantané');
-    }, 'ABC234', 'Anna');
+    }, 'ABC234', 'Anna', aviser);
     const ws = FakeSocket.last!;
     ws.open();
     ws.receive(JSON.stringify({ evt: 'seated', seat: 2, token: 'TOK' }));
@@ -306,7 +337,7 @@ describe('salon — l’invité', () => {
     const { p, stocke } = ports(banc, roomOuverte);
     stocke.set(cleDuJeton('ABC234'), 'ANCIEN');
     salon = creerLeSalon(p);
-    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna');
+    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser);
     const ws = FakeSocket.last!;
     expect(new URL(ws.url).searchParams.get('token')).toBe('ANCIEN');
     expect(new URL(ws.url).searchParams.get('name')).toBeNull();
@@ -326,7 +357,7 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
   it('quitter pendant une jonction : abandonnée dans l’appel, sans minuterie ; un `seated` tardif n’assoit ni ne stocke ; héberger ensuite tient plus de 15 s', async () => {
     const { p, stocke } = ports(banc, roomOuverte);
     salon = creerLeSalon(p);
-    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna');
+    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser);
     const ws = FakeSocket.last!;
     ws.open();
     let issue: string | null | undefined;
@@ -338,7 +369,7 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
     ws.receive(JSON.stringify({ evt: 'seated', seat: 2, token: 'TARD' }));
     expect(stocke.has(cleDuJeton('ABC234'))).toBe(false);
     finie();
-    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Anna')).toBeNull();
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Anna', aviser)).toBeNull();
     await vi.advanceTimersByTimeAsync(15_000);
     expect(banc.getState().net).toMatchObject({ mode: 'hote', roomCode: 'ABC234' });
   });
@@ -346,7 +377,7 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
   it('un instantané décompressé après le `quitter` d’un invité assis n’arrive pas au rappel', async () => {
     const vus: unknown[] = [];
     salon = creerLeSalon(ports(banc, roomOuverte).p);
-    const joining = salon.rejoindre(banc.getState, (data) => vus.push(data), 'ABC234', 'Anna');
+    const joining = salon.rejoindre(banc.getState, (data) => vus.push(data), 'ABC234', 'Anna', aviser);
     const ws = FakeSocket.last!;
     ws.open();
     ws.receive(JSON.stringify({ evt: 'seated', seat: 2, token: 'TOK' }));
@@ -360,7 +391,7 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
 
   it('un invité assis quitte, socket à fermeture différée : un seul `bye`, aucun envoi après `close()`', async () => {
     salon = creerLeSalon({ ...ports(banc, roomOuverte).p, socket: (url) => new FakeSocket(url, true) });
-    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna');
+    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser);
     const ws = FakeSocket.last!;
     ws.open();
     ws.receive(JSON.stringify({ evt: 'seated', seat: 2, token: 'TOK' }));
@@ -376,7 +407,7 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
   it('quitter pendant le `fetch` de héberger, qui ne se règle jamais : abandonné dans l’appel', async () => {
     salon = creerLeSalon(ports(banc, () => new Promise<ReponseDuRelais>(() => {})).p);
     let issue: string | null | undefined;
-    void salon.heberger(banc.getState, appliquerDuBanc, 'Hôte').then((i) => { issue = i; });
+    void salon.heberger(banc.getState, appliquerDuBanc, 'Hôte', aviser).then((i) => { issue = i; });
     salon.quitter(banc.getState);
     await Promise.resolve();
     expect(issue).toBe(t('coop.ouvertureAbandonnee'));
@@ -387,7 +418,7 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
     const abonnes: unknown[] = [];
     const { p } = ports(banc, () => new Promise<ReponseDuRelais>((r) => { repondre = r; }));
     salon = creerLeSalon({ ...p, abonner: (e) => { abonnes.push(e); return () => {}; } });
-    const hebergement = salon.heberger(banc.getState, appliquerDuBanc, 'Hôte');
+    const hebergement = salon.heberger(banc.getState, appliquerDuBanc, 'Hôte', aviser);
     salon.quitter(banc.getState);
     expect(await hebergement).toBe(t('coop.ouvertureAbandonnee'));
     repondre(await roomOuverte());
@@ -399,10 +430,10 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
 
   it('héberger pendant une jonction, rejoindre pendant une jonction : refusés sans socket ; la jonction aboutit', async () => {
     salon = creerLeSalon(ports(banc, roomOuverte).p);
-    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna');
+    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser);
     const ws = FakeSocket.last!;
-    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Anna')).toBe(t('coop.alreadyInSession'));
-    expect(await salon.rejoindre(banc.getState, () => {}, 'XYZ789', 'Anna')).toBe(t('coop.alreadyInSession'));
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Anna', aviser)).toBe(t('coop.alreadyInSession'));
+    expect(await salon.rejoindre(banc.getState, () => {}, 'XYZ789', 'Anna', aviser)).toBe(t('coop.alreadyInSession'));
     expect(FakeSocket.instances).toHaveLength(1);
     ws.open();
     ws.receive(JSON.stringify({ evt: 'seated', seat: 2, token: 'TOK' }));
@@ -413,8 +444,8 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
   it('rejoindre pendant un héberger en vol : refusé sans socket ; l’hébergement aboutit', async () => {
     let repondre!: (r: ReponseDuRelais) => void;
     salon = creerLeSalon(ports(banc, () => new Promise<ReponseDuRelais>((r) => { repondre = r; })).p);
-    const hebergement = salon.heberger(banc.getState, appliquerDuBanc, 'Hôte');
-    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna')).toBe(t('coop.alreadyInSession'));
+    const hebergement = salon.heberger(banc.getState, appliquerDuBanc, 'Hôte', aviser);
+    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser)).toBe(t('coop.alreadyInSession'));
     expect(FakeSocket.instances).toHaveLength(0);
     repondre(await roomOuverte());
     expect(await hebergement).toBeNull();
@@ -442,21 +473,21 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
   it('P11a — la socket de héberger lève : l’échec de héberger, la panne une fois, local sans abonnement ; héberger ensuite aboutit', async () => {
     const { sabotes, boom, pannes, abonnes } = portsASocketQuiLeve();
     salon = creerLeSalon(sabotes);
-    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Hôte')).toBe(t('coop.hote.erreur'));
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Hôte', aviser)).toBe(t('coop.hote.erreur'));
     expect(pannes).toEqual([boom]);
     expect(banc.getState().net.mode).toBe('local');
     expect(abonnes).toEqual([]);
-    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Hôte')).toBeNull();
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, 'Hôte', aviser)).toBeNull();
     expect(banc.getState().net).toMatchObject({ mode: 'hote', roomCode: 'ABC234' });
   });
 
   it('P11b — la socket de rejoindre lève : l’échec de rejoindre, la panne une fois, sans minuterie ; rejoindre ensuite aboutit', async () => {
     const { sabotes, boom, pannes } = portsASocketQuiLeve();
     salon = creerLeSalon(sabotes);
-    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna')).toBe(t('coop.joinFailed'));
+    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser)).toBe(t('coop.joinFailed'));
     expect(pannes).toEqual([boom]);
     expect(vi.getTimerCount()).toBe(0);
-    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna');
+    const joining = salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser);
     const ws = FakeSocket.last!;
     ws.open();
     ws.receive(JSON.stringify({ evt: 'seated', seat: 2, token: 'TOK' }));
@@ -469,7 +500,7 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
     const pannes: unknown[] = [];
     const { p } = ports(banc, roomOuverte, (e) => pannes.push(e));
     salon = creerLeSalon({ ...p, stockage: () => ({ getItem: () => { throw boom; }, setItem: () => {} }) });
-    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna')).toBe(t('coop.joinFailed'));
+    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', 'Anna', aviser)).toBe(t('coop.joinFailed'));
     expect(pannes).toEqual([boom]);
     expect(FakeSocket.instances).toHaveLength(0);
     expect(vi.getTimerCount()).toBe(0);
@@ -478,8 +509,8 @@ describe('salon — une ouverture à la fois, que `quitter` achève', () => {
   it.each(['', '   '])('nom vide ou fait d’espaces (%j) : héberger et rejoindre le disent, rien d’ouvert', async (nom) => {
     const urls: string[] = [];
     salon = creerLeSalon(ports(banc, async (url) => { urls.push(url); return roomOuverte(); }).p);
-    expect(await salon.heberger(banc.getState, appliquerDuBanc, nom)).toBe(t('coop.nomRequis'));
-    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', nom)).toBe(t('coop.nomRequis'));
+    expect(await salon.heberger(banc.getState, appliquerDuBanc, nom, aviser)).toBe(t('coop.nomRequis'));
+    expect(await salon.rejoindre(banc.getState, () => {}, 'ABC234', nom, aviser)).toBe(t('coop.nomRequis'));
     expect(urls).toEqual([]);
     expect(FakeSocket.instances).toHaveLength(0);
     expect(vi.getTimerCount()).toBe(0);

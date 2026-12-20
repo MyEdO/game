@@ -172,6 +172,21 @@ export const qualityRefSchema = affinerAvecCatalogues(refIndicee('quality'), (li
 });
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
+/** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou
+ *  en DR (`dr`), comptée par pièce, ou une fois par type porté (`parType`). LDB 63 l.12, l.92 ; CRB 087 l.15, l.85 */
+export const penaliteDePortSchema = nommerChamps(
+  z.strictObject({
+    competence: ref('skill'),
+    valeur: z.number().int().negative().optional(),
+    dr: z.number().int().negative().optional(),
+    parType: z.literal(true).optional(),
+  }).refine((p) => (p.valeur === undefined) !== (p.dr === undefined), { message: 'une pénalité de port porte une valeur ou un DR, un seul des deux' }),
+  {
+    competence: { label: 'Compétence' }, valeur: { label: 'Pénalité', hint: 'En pourcentage' }, dr: { label: 'Pénalité en DR' },
+    parType: { label: 'Par type d’armure', hint: 'Comptée une fois par type d’armure porté, quel que soit le nombre de pièces' },
+  },
+);
+
 /** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),

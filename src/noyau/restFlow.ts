@@ -458,10 +458,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     ...(band.meta?.temperature ? { meta: { temperature: band.meta.temperature } } : {}),
   }) : undefined;
   if (heavy && drop) {
-    return {
-      applique: [ligneDeTexte(t('rf.heatFailDrop', { name: nomDe(hero), item: heavy.label }))],
-      insert: [drop],
-    };
+    return { applique: [], insert: [drop] };
   }
   // L'horloge est déjà à l'aube. CRB 037 l.55-59 et #6164 c.7652158286.
   const vagues = Number(band.meta?.waves ?? 1);
