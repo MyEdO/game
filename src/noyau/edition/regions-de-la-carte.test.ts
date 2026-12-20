@@ -194,6 +194,22 @@ describe('l’éditeur montre un cadre de la carte à la fois, le monde ou une v
     expect([aNuln.cadreMontre, jouer(aNuln, { geste: 'selectionner', porteur: { sorte: 'route', id: 'longue' } }).cadreMontre]).toEqual([NULN, null]);
   });
 
+  it('sélectionner depuis le plan d’une ville une route qu’il ne trace pas, son bout du dehors au point même du symbole de la ville, montre le cadre qui la trace', () => {
+    const m: WorldMap = {
+      ...emptyWorldMap('monde'),
+      regions: [{ id: ALTDORF, label: 'Altdorf', plan: { pos: { x: 30, y: 40 } } }],
+      places: [
+        { id: lieuDeTest('palais'), label: 'Palais', pos: { x: 20, y: 20 }, scene: { id: 'bourg' }, region: { id: ALTDORF } },
+        { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 30, y: 40 }, scene: { id: 'bourg' } },
+      ],
+      routes: [{ id: 'sortie', a: { id: lieuDeTest('palais') }, b: { id: lieuDeTest('bourg') }, km: 5, modes: ['pied'] }],
+    };
+    const enVille = jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: m } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: ALTDORF });
+    const sel = jouer(enVille, { geste: 'selectionner', porteur: { sorte: 'route', id: 'sortie' } });
+    const tracees = (cadre: typeof sel.cadreMontre) => planDuCadre(m, cadre, m, () => undefined, sel.catalogue).routes.map((r) => r.route);
+    expect([tracees(ALTDORF), sel.cadreMontre, tracees(sel.cadreMontre)]).toEqual([[], null, ['sortie']]);
+  });
+
   it('le pointeur touche le cadre montré : au monde, le symbole de la ville, pas le lieu caché dessous, que son glissé déplace (`plan.pos`) sur un cran ; en ville, ce lieu', () => {
     expect(jouer(AU_MONDE, ...clic(50, 50)).sel).toEqual({ type: 'region', id: ALTDORF });
     const glissee = jouer(AU_MONDE, ...glisse(50, 50, 30.4, 70.6));

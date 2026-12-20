@@ -201,6 +201,18 @@ describe('les compagnies en marche sur le plan d’une ville', () => {
     expect([plan.lieux.map((l) => l.id), plan.compagnies.map((c) => c.id)]).toEqual([['palais', 'docks', 'port', 'bourg', 'marche'], [g().compagnieDuGroupe]]);
   });
 
+  it('au monde, celle qui sort de la ville sur une route hors-piste, que le plan ne trace pas, y marche', () => {
+    const c = carte();
+    charger({ ...c, routes: c.routes.map((r) => (r.id === 'bourg-docks' ? { ...r, horsPiste: true } : r)) }, 'palais');
+    const sortante = enMarche('sortante', 'bourg-docks', 'docks', 'bourg');
+    banc.setState({ gameTime: 60, compagnies: [...g().compagnies, sortante.compagnie], tourDeCampagne: { numero: 1, debut: 0, graine: 0, ordres: {}, rencontres: [], trajets: Object.fromEntries([sortante.trajet]) } });
+    const plan = auCadre(null);
+    expect([plan.routes.map((r) => r.route), plan.compagnies.map((x) => [x.id, x.ou])]).toEqual([
+      ['marche-bourg', 'quai-bourg'],
+      [[g().compagnieDuGroupe, { lieu: 'altdorf' }], ['sortante', { marche: { route: 'bourg-docks', de: 'altdorf', vers: 'bourg', depart: 0, arrivee: 240, part: 0.25 } }]],
+    ]);
+  });
+
   it('au monde, chacune ramenée au symbole de la ville : celle dont les deux bouts y tombent s’y tient', () => {
     expect(ou(null)).toEqual([
       [g().compagnieDuGroupe, { lieu: 'altdorf' }],

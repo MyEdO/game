@@ -193,6 +193,7 @@ import { formeChangee } from '../narratifEdit';
 import type { FormeDEtatKind } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { cadreDe, noeudsDuCadre, placeServices, type MapPlace, type CouchageDAuberge, type WorldMap } from '../worldMap';
 import { villeDe, villesDe } from '../../data/schemas/grammaire/region';
+import { planDuCadre } from '../carteEnVue';
 import type { IdDeRegion } from '../../lib/idDeLieu';
 import type { CalibProgress } from './calage';
 import type { Manifeste } from '../../data/schemas/source/chapitres';
@@ -1028,7 +1029,7 @@ function cibleDuPoi(scenes: readonly Pick<Scene, 'id' | 'label'>[], lieu: MapPla
 
 /** Le cadre de la carte `carte` qui montre le porteur de la carte que désigne la sélection de la session `s` : le cadre
  *  `cadre` s'il le montre, sinon le sien : celui d'un lieu montré en lui-même (`noeudsDuCadre`, `cadreDe`) ; d'une
- *  route montrée d'un nœud à l'autre, ou un bout posé au bord, sinon le sien ; d'une région, la ville
+ *  route tracée au cadre que l'éditeur montre (`planDuCadre`), sinon le sien ; d'une région, la ville
  *  dont le cadre la porte (`villeDe`), ou dont le symbole la montre ; d'un élément du décor, la ville dont le plan
  *  porte ce décor (`porteurDuProjet`). `cadre` sans porteur de la carte sélectionné. MyEdO/game#4277 */
 function cadreDeLaSelection(s: SessionDEdition, carte: WorldMap, cadre: IdDeRegion | null): IdDeRegion | null {
@@ -1042,8 +1043,7 @@ function cadreDeLaSelection(s: SessionDEdition, carte: WorldMap, cadre: IdDeRegi
       return propre(porteur.id) ? cadre : cadreDe(carte, { lieu: carte.places.find((p) => p.id === porteur.id)!.id });
     case 'route': {
       const route = carte.routes.find((r) => r.id === porteur.id)!;
-      const [a, b] = [noeuds.get(route.a.id), noeuds.get(route.b.id)];
-      return (a || b) && a?.id !== b?.id ? cadre : cadreDe(carte, { route: route.id });
+      return planDuCadre(carte, cadre, carte, () => undefined, s.catalogue).routes.some((r) => r.route === route.id) ? cadre : cadreDe(carte, { route: route.id });
     }
     case 'region': {
       const sienne = villeDe(regions, regions.find((r) => r.id === porteur.id))?.id ?? null;

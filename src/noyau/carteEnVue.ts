@@ -156,11 +156,12 @@ export interface CompagnieDuPlan {
   ou: { lieu: string } | { marche: MarcheDuPlan };
 }
 
-/** Chaque compagnie de la partie qui se tient sur le plan, à son lieu du plan (`auPlan` : celui d'un lieu de la carte,
- *  `undefined` hors du plan) : en marche quand le tour lui garde un trajet sur une route tracée au plan (`routes`), à ce
- *  lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du groupe,
- *  `lieuDuGroupe`). PUR. */
-export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, auPlan: (lieu: IdDeLieu) => string | undefined, routes: readonly Pick<MarcheDuPlan, 'route'>[]): CompagnieDuPlan[] {
+/** Chaque compagnie de la partie qui se tient sur le plan `plan` (`planDuCadre`), à son lieu du plan (`auPlan` : celui
+ *  d'un lieu de la carte, `undefined` hors du plan) : en marche quand le tour lui garde un trajet entre deux lieux du plan,
+ *  sauf si l'un de ses bouts n'y est que posé au bord (hors de `carte.places`) par une autre route que la sienne (`routes`) ;
+ *  à ce lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du
+ *  groupe, `lieuDuGroupe`). PUR. */
+export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan, routes, carte }: Pick<ReturnType<typeof planDuCadre>, 'auPlan' | 'routes' | 'carte'>): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
     const membres = effectifDeLaCompagnie(s, c.id).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? (entreeDe('careers', h.career, cat)?.label ?? null) : null }));
@@ -168,7 +169,8 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, auPlan: 
     const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }) } : null;
     const t = s.tourDeCampagne?.trajets[c.id];
     const [de, vers] = t ? [auPlan(t.depuis.lieu), auPlan(t.vers.lieu)] : [];
-    if (t && de && vers && (de === vers || routes.some((r) => r.route === t.route))) {
+    const poseAuBord = (n: string) => !carte.places.some((x) => x.id === n);
+    if (t && de && vers && (de === vers || routes.some((r) => r.route === t.route) || (!poseAuBord(de) && !poseAuBord(vers)))) {
       const part = Math.max(0, Math.min(1, (s.gameTime - t.depart) / Math.max(1, t.arrivee - t.depart)));
       return [{ id: c.id, nom: c.label, faction, membres, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } } }];
     }
@@ -598,7 +600,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const { places, emprise, corps } = mise;
   return {
     lieux: lieux.map(({ l, tenant, etablissements }, i) => ({ ...l, ...places[i], tenant, etablissements })),
-    compagnies: compagniesDuPlan(s, auPlan, routes),
+    compagnies: compagniesDuPlan(s, projete),
     routes: routes.map((r) => ({ ...r, depuisIci: ouvertes.has(r.route) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,
