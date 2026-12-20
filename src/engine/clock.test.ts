@@ -58,13 +58,14 @@ describe('calendrier impérial sous catalogue', () => {
       annee: daysPerYear(cat),
       debut: campaignStart(cat),
       jours: dureeEnJours({ semaines: 2 }, cat),
+      an: dureeEnJours({ ans: 1 }, cat),
       minutes: minutesParSemaine(cat),
       completes: semainesCompletes(7, cat),
       semaineEntiere: termineUneSemaine(6, cat),
     }))).toEqual([
-      { annee: 7, debut: 6 * jour + 480, jours: 6, minutes: 3 * jour, completes: 2, semaineEntiere: true },
-      { annee: 9, debut: 8 * jour + 480, jours: 8, minutes: 4 * jour, completes: 1, semaineEntiere: false },
-      { annee: 7, debut: 6 * jour + 480, jours: 6, minutes: 3 * jour, completes: 2, semaineEntiere: true },
+      { annee: 7, debut: 6 * jour + 480, jours: 6, an: 7, minutes: 3 * jour, completes: 2, semaineEntiere: true },
+      { annee: 9, debut: 8 * jour + 480, jours: 8, an: 9, minutes: 4 * jour, completes: 1, semaineEntiere: false },
+      { annee: 7, debut: 6 * jour + 480, jours: 6, an: 7, minutes: 3 * jour, completes: 2, semaineEntiere: true },
     ]);
   });
 

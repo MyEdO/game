@@ -1742,6 +1742,7 @@ export interface CascadeStepMeta {
   /** Le poste du membre de l'équipage que vise l'étape (`shipCrew.metaDuPoste`, `shipCrew.posteDeLEtape`). */
   roleDuMembre?: string;
   registreDuMembre?: RegistreDuBord;
+  jusquaDuMembre?: number;
   /** SUITE confiée à cette étape (#2689, `combatEffects.confierLaSuite`), rejouée APRÈS sa conséquence
    *  à la DERNIÈRE étape de la grappe : si un maillon rouvre un dé, les maillons restants repartent avec
    *  lui. */

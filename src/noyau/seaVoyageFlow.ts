@@ -34,7 +34,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import { activitiesFor } from '../engine/activities';
-import { chargeDuNavireDeCampagne, espacesDEquipageOccupes, faitsDeCargaison, nomDuNavire } from './carriers';
+import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -69,7 +69,7 @@ import {
   resolveShoreLeaveDesertion,
   shipboardSouls,
   shipUndercrew,
-  effectifNominal,
+  engagerLesRecueillis,
   porteursABord,
   porteursDesBetes,
   contracterABord,
@@ -175,7 +175,6 @@ import { signalDuPortSchema, type SignalDuPort } from '../data/schemas/defs/nava
 import { groupsFor } from '../engine/groups';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageOrders, type VoyageCadence } from './voyageCadence';
 import {
-  ajouterAuRoster,
   crewRoleValue,
   crewTestModParts,
   facteurDuVivreSeul,
@@ -290,7 +289,7 @@ import {
   type RefusNonTentable,
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
-import { entreeDeFait, faitDAmelioration, faitDEquipage, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
+import { entreeDeFait, faitDAmelioration, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { recapDe } from './recapLine';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
@@ -3183,24 +3182,22 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   arriverAuLieu(get, set, to);
 }
 
-/** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde rejoignent
- *  l'équipage pour une paie normale, la perte au déchargement est levée. MDG 15 l.129, l.213-218, l.250 */
+/** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde jusqu'au prochain port
+ *  rejoignent l'équipage pour une paie normale (`engagerLesRecueillis`), la perte au déchargement est levée.
+ *  MDG 15 l.129, l.213-218, l.250 */
 function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJournal[] {
   const vessel = get().vessel;
   if (!vessel) return [];
-  const recueillis = vessel.recueillisSansSolde ?? [];
-  const crew = recueillis.reduce((roster, h) => ajouterAuRoster(roster, h.roleId, h.count), vessel.crew ?? []);
-  const { recueillisSansSolde: _r, perteAuDechargement: _p, commissions = [], ...reste } = vessel;
+  const { perteAuDechargement: _p, commissions = [], ...reste } = vessel;
   const livrees = commissions.filter((c) => c.placeId === placeId);
   const enCours = commissions.filter((c) => c.placeId !== placeId);
-  const aQuai = { ...reste, escale: placeId, ...(recueillis.length ? { crew } : {}), ...(enCours.length ? { commissions: enCours } : {}) };
-  set({ vessel: aQuai });
-  const n = recueillis.reduce((s, h) => s + h.count, 0);
+  set({ vessel: { ...reste, escale: placeId, ...(enCours.length ? { commissions: enCours } : {}) } });
+  const engages = engagerLesRecueillis(get, set, (jusqua) => jusqua === undefined);
   const port = nomDuLieu(get().worldMap, placeId);
-  const coque = n || livrees.length ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
+  const coque = livrees.length ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
   const lieu = { id: placeId, nom: port };
   return [
-    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, espacesDEquipageOccupes(get(), aQuai, get().catalogue), effectifNominal(vessel, get().catalogue)))] : []),
+    ...engages,
     ...(coque ? livrees.flatMap((c) => {
       const source = { libelle: dataLabel(c.label) };
       return [
@@ -3261,7 +3258,7 @@ export const TABLES = {
   clotures: {
     reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, apresLesRounds }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, apresLesRounds),
     ramenerLesMarins: (get, set, { cle, suite, avant, label }) =>
-      jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().catalogue), label)),
+      jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().gameTime, get().catalogue), label)),
   },
   appliers: {
     [SEA_BOARD_EVENT_KIND]: (get, set, step, _hero, { steps }) => {

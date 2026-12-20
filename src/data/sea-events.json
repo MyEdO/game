@@ -1784,7 +1784,13 @@
               "ops": [
                 {
                   "op": "equipage",
-                  "delta": 1
+                  "delta": 1,
+                  "role": {
+                    "id": "vigie"
+                  },
+                  "sansSolde": {
+                    "ans": 1
+                  }
                 }
               ]
             }
@@ -1794,7 +1800,8 @@
           "book": "mer-des-griffes",
           "page": 132,
           "note": "ch.15 « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100 (l.192-236)."
-        }
+        },
+        "maison": "Le naufragé sert dès son sauvetage, MDG 15 l.204 ne chiffrant pas son rétablissement ; au terme de l'an sans paie, il rejoint l'équipage pour une paie normale, déduit de MDG 15 l.217-218. Marin → vigie (profil « Marin », MDG 14 l.316). #2853"
       },
       {
         "min": 85,

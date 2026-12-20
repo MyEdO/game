@@ -88,6 +88,7 @@ import {
   diceSpecSchema,
   difficultySchema,
   dir8Schema,
+  dureeEnJoursSchema,
   effetSigneSchema,
   idDIconeSchema,
   enumNomme,
@@ -1312,7 +1313,7 @@ const DECLARATIONS_D_OPS = {
       ...nomDOpEquipage,
       delta: formulaSchema,
       role: ref('crewRole').optional(),
-      sansSolde: z.literal('jusquAuPort').optional(),
+      sansSolde: z.union([z.literal('jusquAuPort'), dureeEnJoursSchema]).optional(),
     }), { op: { label: "opération"  }, delta: { label: "variation" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, role: { label: "rôle" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} }, sansSolde: { label: "sans solde" } }),
     nommerChamps(z.strictObject({ ...nomDOpEquipage, perdusPct: z.number().int().min(1).max(100) }), { op: { label: "opération"  }, perdusPct: { label: "part perdue (%)" } }),
   ], {

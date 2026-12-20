@@ -27,6 +27,7 @@ import {
   facteursDeMaladieFaitRage,
   maladieFaitRage,
   type CrewAssignment,
+  type CrewHire,
   type UndercrewPenalty,
 } from '../engine/crewMorale';
 import { fromBrass } from '../engine/money';
@@ -755,20 +756,24 @@ export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): strin
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 14 l.15 */
 export const roleParDefaut = (cat: Catalogue) => collectionDuCatalogue('crewRoles', cat).find((r) => r.parDefaut);
 
-/** Le poste d'un inscrit : son rôle, et le registre qui l'y compte. MDG 14 l.293-302 */
-export interface PosteDuBord { roleId: string; registre: RegistreDuBord }
+/** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
+ *  MDG 14 l.293-302 ; MDG 15 l.204 */
+export interface PosteDuBord { roleId: string; registre: RegistreDuBord; jusqua?: number }
 
 /** Le `poste` dans le `meta` d'une étape (`posteDeLEtape`). */
-export const metaDuPoste = (poste: PosteDuBord): CascadeStepMeta => ({ roleDuMembre: poste.roleId, registreDuMembre: poste.registre });
+export const metaDuPoste = (poste: PosteDuBord): CascadeStepMeta => ({
+  roleDuMembre: poste.roleId, registreDuMembre: poste.registre, ...(poste.jusqua === undefined ? {} : { jusquaDuMembre: poste.jusqua }),
+});
 
 /** Le poste que porte le `meta` d'une étape (`metaDuPoste`), s'il en porte un. */
 export function posteDeLEtape(meta: CascadeStepMeta | undefined): PosteDuBord | undefined {
-  return meta?.roleDuMembre === undefined || meta.registreDuMembre === undefined ? undefined : { roleId: meta.roleDuMembre, registre: meta.registreDuMembre };
+  return meta?.roleDuMembre === undefined || meta.registreDuMembre === undefined ? undefined
+    : { roleId: meta.roleDuMembre, registre: meta.registreDuMembre, ...(meta.jusquaDuMembre === undefined ? {} : { jusqua: meta.jusquaDuMembre }) };
 }
 
 /** Les postes du bord dans leur ordre : les registres de l'équipage par rôle (`REGISTRES_DU_BORD`), chaque inscrit à son
  *  rôle. MDG 14 l.293-302 */
-const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }) => REGISTRES_DU_BORD.flatMap((registre) => (s.vessel?.[registre] ?? []).map((h) => ({ ...h, registre })));
+const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }) => REGISTRES_DU_BORD.flatMap((registre) => (s.vessel?.[registre] ?? []).map((h: CrewHire & { jusqua?: number }) => ({ ...h, registre })));
 
 /** Le nombre d'inscrits aux registres du bord. MDG 14 l.293-302 */
 export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
@@ -781,14 +786,14 @@ export const postesDuTirage = (s: Pick<Jeu, 'vessel'>): number => Math.max(1, s.
 export function posteDuMembre(s: Pick<Jeu, 'vessel'>, i: number): PosteDuBord {
   let reste = i;
   for (const h of inscritsDuBord(s)) {
-    if (reste < h.count) return { roleId: h.roleId, registre: h.registre };
+    if (reste < h.count) return { roleId: h.roleId, registre: h.registre, ...(h.jusqua === undefined ? {} : { jusqua: h.jusqua }) };
     reste -= h.count;
   }
   return garanti<PosteDuBord>(undefined, i, 'poste du bord');
 }
 
-function modifierUnRegistre(vessel: CampaignVessel, { roleId, registre }: PosteDuBord, compte: number): CampaignVessel {
-  return { ...vessel, [registre]: ajouterAuRoster(vessel[registre], roleId, compte).filter((h) => h.count > 0) };
+function modifierUnRegistre(vessel: CampaignVessel, { roleId, registre, jusqua }: PosteDuBord, compte: number): CampaignVessel {
+  return { ...vessel, [registre]: ajouterAuRoster(vessel[registre], roleId, compte, jusqua).filter((h) => h.count > 0) };
 }
 
 /** Inscrit au registre `crew` du navire de campagne jusqu'à `demandes` recrues au rôle `roleId`, bornées aux
@@ -834,7 +839,26 @@ export function applyVesselCrewLoss(
   const role = typeof selection !== 'function' && 'roleId' in selection
     ? { role: { id: selection.roleId, nom: dataLabel(garanti(entreeDe('crewRoles', selection.roleId, catalogue), selection.roleId, 'rôle d’équipage').label) } } : {};
   const solde = raison === 'recrue' || raison === 'congedie' ? { solde: weeklyCrewWageBrass(get().vessel?.crew, catalogue) } : {};
-  return { applique: [entreeDeFait(coque, faitDEquipage(coque, raison, -variation, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue), { ...role, ...solde }), source)], variation };
+  const terme = raison === 'recueilli' && typeof selection !== 'function' && 'roleId' in selection && selection.jusqua !== undefined ? { jusqua: selection.jusqua } : {};
+  return { applique: [entreeDeFait(coque, faitDEquipage(coque, raison, -variation, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue), { ...role, ...solde, ...terme }), source)], variation };
+}
+
+/** Les recueillis sans solde dont `echu` juge le terme (`jusqua`, absent jusqu'au prochain port) atteint rejoignent `crew`
+ *  pour une paie normale, les autres restent : rend le fait `engage` sur la coque du navire de campagne.
+ *  MDG 15 l.204, l.213-218 */
+export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number | undefined) => boolean): EntreeDuJournal[] {
+  const { vessel, catalogue } = get();
+  const recueillis = vessel?.recueillisSansSolde ?? [];
+  if (!vessel || !recueillis.length) return [];
+  const engages = recueillis.filter((h) => echu(h.jusqua));
+  const restent = recueillis.filter((h) => !echu(h.jusqua));
+  const { recueillisSansSolde: _r, ...reste } = vessel;
+  const crew = engages.reduce((roster, h) => ajouterAuRoster(roster, h.roleId, h.count), vessel.crew ?? []);
+  const apres = { ...reste, ...(engages.length ? { crew } : {}), ...(restent.length ? { recueillisSansSolde: restent } : {}) };
+  set({ vessel: apres });
+  const n = engages.reduce((s, h) => s + h.count, 0);
+  const coque = navireVise(get())?.coque;
+  return coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue)))] : [];
 }
 
 /** Le membre de l'équipage au `poste` comme combattant : le profil de son rôle (`CrewRoleData.profil`), nommé par son

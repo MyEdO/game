@@ -266,13 +266,15 @@ export interface CrewHire {
   count: number;
 }
 
-/** `n` de plus au rôle `roleId` d'un roster. PUR. */
-export function ajouterAuRoster(roster: readonly CrewHire[] | undefined, roleId: string, n: number): CrewHire[] {
+/** `n` de plus au rôle `roleId` d'un roster, sous le terme `jusqua` (minute de `gameTime`) d'un roster sans solde : une
+ *  ligne par couple (rôle, terme). PUR. */
+export function ajouterAuRoster(roster: readonly (CrewHire & { jusqua?: number })[] | undefined, roleId: string, n: number, jusqua?: number): (CrewHire & { jusqua?: number })[] {
   const lignes = roster ?? [];
-  const premiere = lignes.findIndex((h) => h.roleId === roleId);
-  if (premiere < 0) return [...lignes, { roleId, count: n }];
-  const count = lignes.reduce((total, h) => total + (h.roleId === roleId ? h.count : 0), n);
-  return lignes.flatMap((h, i) => i === premiere ? [{ ...h, count }] : h.roleId === roleId ? [] : [h]);
+  const meme = (h: CrewHire & { jusqua?: number }) => h.roleId === roleId && h.jusqua === jusqua;
+  const premiere = lignes.findIndex(meme);
+  if (premiere < 0) return [...lignes, { roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }) }];
+  const count = lignes.reduce((total, h) => total + (meme(h) ? h.count : 0), n);
+  return lignes.flatMap((h, i) => i === premiere ? [{ ...h, count }] : meme(h) ? [] : [h]);
 }
 
 /** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */

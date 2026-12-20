@@ -242,6 +242,8 @@ export interface FaitDEquipage extends FaitSurUneCible {
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.204 */
+  jusqua?: number;
 }
 
 /** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
@@ -590,7 +592,7 @@ export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'kind'>, jauge: FaitDe
 
 /** Le fait d'équipage de `cible` (la coque) pour la `raison` : `valeur` marins entrés (+) ou sortis (−), l'`effectif`
  *  à bord et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
-export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde'> = {}): FaitDEquipage =>
+export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde' | 'jusqua'> = {}): FaitDEquipage =>
   ({ genre: 'equipage', cible: cible.id, camp: campOf(cible), raison, valeur, effectif, nominal, ...detail });
 
 /** Le fait de chargement `contenu` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sur la cargaison `objet` et

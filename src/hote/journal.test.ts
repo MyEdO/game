@@ -1032,6 +1032,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
     ['tribut', faitDEquipage(coque(), 'tribut', -1, 14, 15), 'La Sirène : 1 marin(s) livré(s) au tribut (à bord 14 sur 15).', 'echec'],
     ['recrue, sa solde', faitDEquipage(coque(), 'recrue', 2, 15, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 576 }), 'La Sirène : 2 recrue(s) à l’équipage (« Mousse ») (à bord 15 sur 15) ; solde hebdomadaire 2 CO 8/–.', 'reussite'],
     ['recueilli', faitDEquipage(coque(), 'recueilli', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au prochain port (à bord 15 sur 15).', 'reussite'],
+    ['recueilli à terme', faitDEquipage(coque(), 'recueilli', 1, 15, 15, { jusqua: 0 }), 'La Sirène : 1 marin(s) recueilli(s) sans solde jusqu’au Hexenstag 2512 CI (à bord 15 sur 15).', 'reussite'],
     ['engagé', faitDEquipage(coque(), 'engage', 1, 15, 15), 'La Sirène : 1 marin(s) recueilli(s) rejoignent l’équipage pour une paie normale (à bord 15 sur 15).', 'reussite'],
     ['congédié, sa solde', faitDEquipage(coque(), 'congedie', -1, 14, 15, { role: { id: 'mousse', nom: 'Mousse' }, solde: 0 }), 'La Sirène : 1 membre(s) débarqué(s) (« Mousse ») (à bord 14 sur 15) ; solde hebdomadaire 0 sc.', 'echec'],
     ['ajustement', faitDEquipage(coque(), 'ajustement', 3, 15, 15), 'La Sirène : registre de l’équipage +3 (à bord 15 sur 15).', 'reussite'],

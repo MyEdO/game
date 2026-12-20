@@ -21,7 +21,7 @@ import {
   vesselManann,
 } from './seaVoyageFlow';
 import { quitterLeLieu } from './lieuFlow';
-import { navireVise } from './navireOps';
+import { navireVise, opsDeRetourDEquipage } from './navireOps';
 import { rollPortRepair } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { rollShipCritical } from '../engine/shipCritical';
@@ -36,7 +36,7 @@ import { JET_DE_TEST, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
 import type { ModificateurDuNavire } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
@@ -46,7 +46,7 @@ import { lierLesTirages, tiragesDuFlow, type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant, Difficulty } from '../engine/types';
 import { itemFromTrappingById } from '../engine/items';
-import { nombreDInscrits, shipboardSouls } from './shipCrew';
+import { metaDuPoste, nombreDInscrits, perdreUnMembreDuBord, posteDeLEtape, posteDuMembre, shipboardSouls } from './shipCrew';
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
@@ -704,6 +704,51 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(get().vessel!.recueillisSansSolde).toBeUndefined();
     expect(get().vessel!.crew).toEqual([{ roleId: 'navigateur', count: 1 }]);
     expect(weeklyCrewWageBrass(get().vessel!.crew)).toBeGreaterThan(0);
+  });
+
+  it('un recueilli à terme coexiste au même rôle avec un recueilli jusqu’au port : chacun garde son terme, l’accostage n’engage que le second (MDG 15 l.204, l.217-218)', () => {
+    perdus(15);
+    const jusqua = get().gameTime + daysPerYear(get().catalogue) * MINUTES_PER_DAY;
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: { ans: 1 } }])]);
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: 'jusquAuPort' }])]);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'vigie', count: 1, jusqua }, { roleId: 'vigie', count: 1 }]);
+    finalizePortArrivalTo(get, set, carte.places[1], true);
+    expect(get().vessel).toMatchObject({ crew: [{ roleId: 'vigie', count: 1 }], recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua }] });
+  });
+
+  it('au terme de son service sans solde, le recueilli rejoint l’équipage payé, et le journal le dit (MDG 15 l.204, l.217-218)', () => {
+    perdus(15);
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 2, role: { id: 'vigie' }, sansSolde: 3 }])]);
+    get().avancerLHorloge(3 * MINUTES_PER_DAY - 1);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'vigie', count: 2, jusqua: expect.any(Number) }]);
+    expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe(0);
+    get().avancerLHorloge(1);
+    expect(get().vessel!.recueillisSansSolde).toBeUndefined();
+    expect(get().vessel!.crew).toEqual([{ roleId: 'vigie', count: 2 }]);
+    expect(faitsDe(get().journal)).toContainEqual(expect.objectContaining({ genre: 'equipage', raison: 'engage', valeur: 2 }));
+  });
+
+  it('la mort d’un recueilli à terme retire sa ligne, pas celle du recueilli jusqu’au port au même rôle (MDG 15 l.204, l.217-218)', () => {
+    perdus(15);
+    set({ vessel: { ...get().vessel!, recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 9 * MINUTES_PER_DAY }, { roleId: 'vigie', count: 2 }] } });
+    const poste = posteDuMembre(get(), 0);
+    expect(posteDeLEtape(metaDuPoste(poste))).toEqual({ roleId: 'vigie', registre: 'recueillisSansSolde', jusqua: 9 * MINUTES_PER_DAY });
+    perdreUnMembreDuBord(get, set, poste);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'vigie', count: 2 }]);
+  });
+
+  it('un recueilli à terme enlevé revient pour les jours qui lui restent (MDG 15 l.204, l.245)', () => {
+    const avant = { recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 10 * MINUTES_PER_DAY }, { roleId: 'vigie', count: 1 }] };
+    expect(opsDeRetourDEquipage(avant, { recueillisSansSolde: [] }, 2, 4 * MINUTES_PER_DAY, get().catalogue)).toEqual([
+      { op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: 6 },
+      { op: 'equipage', delta: 1, role: { id: 'vigie' }, sansSolde: 'jusquAuPort' },
+    ]);
+  });
+
+  it('le codex dit le terme d’un service sans solde (MDG 15 l.204, l.217-218)', () => {
+    const terme = (sansSolde: unknown) => humanizeFlow({ kind: 'effet', effet: surLeNavire([{ op: 'equipage', delta: 1, sansSolde }]) }, []);
+    expect(terme('jusquAuPort')).toContain(t('codex.op.equipage.sansSolde', { terme: t('codex.op.equipage.jusquAuPort') }));
+    expect(terme({ ans: 1 })).toContain(t('codex.op.equipage.sansSolde', { terme: t('codex.op.pendantJours', { n: daysPerYear() }) }));
   });
 
   it('Passager clandestin repéré (Perception Complexe réussie) : le garder à bord l’engage (l.258)', () => {
