@@ -43,6 +43,7 @@ import { condCtx } from './bourseFlow';
 import { partyFullyMounted } from '../engine/mountTravel';
 import { distanceDeRoute, travelModeLabels, type Distance, type TravelMode } from '../engine/travel';
 import { rule } from '../engine/policy';
+import { chebyshev } from '../engine/grid';
 import { fenetreDuJeu } from './combatAuto';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
@@ -518,7 +519,7 @@ function ecarterAuBord(points: readonly { x: number; y: number }[]): { x: number
   };
   const coupent = (a: number, b: number) => {
     const [p, q] = [auPoint(a), auPoint(b)];
-    return b <= a || Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y)) < l;
+    return b <= a || chebyshev(p, q) < l;
   };
   const ordre = points.map((p, i) => ({ i, u: abscisse(auCadre(p)) })).sort((a, b) => a.u - b.u);
   const ecarts = ordre.map(({ u }, j) => u - (j === 0 ? ordre[ordre.length - 1].u - P : ordre[j - 1].u));

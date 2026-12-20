@@ -210,11 +210,11 @@ func _dessiner_la_sortie(p: Dictionary, vers: Vector2) -> void:
 
 
 ## La flèche de la sortie du point `p` posé au bord du plan en `vers` : sa pointe sur ce point, ses deux ailes
-## (`MiseEnPage.aile_de_la_fleche`), puis le départ de son trait, large d'un symbole vers l'intérieur, contre le sens de
-## sa `sortie`. MyEdO/game#7024
+## (`MiseEnPage.aile_de_la_fleche`), puis le départ de son trait, d'un symbole (`MiseEnPage.cote_du_symbole`) vers l'intérieur,
+## contre le sens de sa `sortie` (`MiseEnPage.decalage_au_plan`). MyEdO/game#7024
 func _fleche_de_la_sortie(p: Dictionary, vers: Vector2) -> PackedVector2Array:
 	var l := MiseEnPage.cote_du_symbole(_echelle_au_niveau().x, symbole, _famille().largeur, _famille().hauteur).x
-	var de := vers - Vector2(float(p.sortie.dx), float(p.sortie.dy)) * l
+	var de := MiseEnPage.decalage_au_plan(vers, float(p.sortie.dx), float(p.sortie.dy), -l, -l)
 	return PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, -1.0), de])
 
 

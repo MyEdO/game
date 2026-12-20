@@ -1434,7 +1434,11 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   pose: { acces: { document: 'carte', collection: ['decor.poses', 'regions.plan.decor.poses'] }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['lieu']] },
   etendue: { acces: { document: 'carte', collection: ['decor.zones', 'regions.plan.decor.zones'] }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['lieu']] },
   trace: { acces: { document: 'carte', collection: ['decor.traces', 'regions.plan.decor.traces'] }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['largeur'], ['lieu']] },
-  region: { acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, champs: (region) => [...CHAMPS_DE_LA_REGION, ...(region.plan ? [['plan', 'motif']] : [])], retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]), choix: choixDeLaRegion },
+  region: {
+    acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, choix: choixDeLaRegion,
+    champs: (region) => [...CHAMPS_DE_LA_REGION, ...(region.plan ? [[...(['plan'] as const satisfies readonly (keyof Region)[]), 'motif']] : [])],
+    retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]),
+  },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['params'], ['depart']] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres,

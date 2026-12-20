@@ -11,6 +11,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { boiteDeLaMarque, boitesAuNiveau, mondeEnVue, planDuCadre } from './carteEnVue';
 import { fautesDuPlan } from './carteEnVue.testkit';
+import { chebyshev } from '../engine/grid';
 import { voyageEnVue } from './voyageEnVue';
 import { decorDuPlan } from './decorDeCarte';
 import { lieuEnVue } from './lieuEnVue';
@@ -179,7 +180,7 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
     const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
     const ids = Object.keys(dehors);
     const auCadreDe = (id: string) => ({ x: lieu(id).x * CADRE.w, y: lieu(id).y * CADRE.h });
-    const ecarts = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => Math.max(Math.abs(auCadreDe(a).x - auCadreDe(b).x), Math.abs(auCadreDe(a).y - auCadreDe(b).y))));
+    const ecarts = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => chebyshev(auCadreDe(a), auCadreDe(b))));
     const direction = ({ x, y }: { x: number; y: number }) => ({ dx: (x - 30) / Math.hypot(x - 30, y - 40), dy: (y - 40) / Math.hypot(x - 30, y - 40) });
     expect(Math.min(...ecarts), 'chaque sortie à une largeur de symbole au moins des autres').toBeGreaterThanOrEqual(LARGEUR_DU_SYMBOLE * CADRE.w - 1e-9);
     expect(ids.map((id) => lieu(id).sortie), 'chacune garde sa direction').toEqual(Object.values(dehors).map(direction));
