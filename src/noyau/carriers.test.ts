@@ -17,10 +17,12 @@ import {
   postesRecrutables,
   recruesSansSurcharge,
   encEmbarquable,
+  encLibreNominale,
   type CarrierStateSlice,
 } from './carriers';
 import { refusDuDepartEnMer } from './seaVoyageFlow';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -223,6 +225,16 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     // 13 inscrits : la cale est à sa Contenance ; la recrue embarque encore (`postesRecrutables`), en surcharge.
     expect(recruesSansSurcharge(s(13), CAT)).toBe(0);
     expect(postesRecrutables(s(13), CAT)).toBeGreaterThan(0);
+  });
+
+  it('recruesSansSurcharge : le seuil de surcharge est le premier palier de la donnée, pas la Contenance (MDG 12 l.70-75)', () => {
+    const livre = livreDe(CAT);
+    const seaCargo = livre['sea-cargo.json']!;
+    const CAT110 = catalogueDeTest({ ...livre, 'sea-cargo.json': { ...seaCargo, surcharge: { ...seaCargo.surcharge, paliers: seaCargo.surcharge.paliers.map((p, i) => (i === 0 ? { ...p, pctDepuis: 110 } : p)) } } });
+    const s = slice({ vessel: navire({ cargo: [lot('sel', 100)], crew: [{ roleId: 'mousse', count: 15 }] }) });
+    // Cale 100 à la Contenance 100, équipage plein : 10 Enc libres jusqu’au premier palier (110 %), la place d’une recrue de 6.
+    expect(encLibreNominale(s, CAT110)).toBe(10);
+    expect(recruesSansSurcharge(s, CAT110)).toBe(1);
   });
 
   it('contenanceAFlot : un navire possédé au lieu, sous ce qu’il embarque', () => {

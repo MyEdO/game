@@ -752,8 +752,8 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(terme({ ans: 1 })).toContain(t('codex.op.equipage.sansSolde', { terme: t('codex.op.pendantJours', { n: daysPerYear() }) }));
   });
 
-  it('un recueilli racheté à 399 jours et 12 heures de son terme se lit pour 400 jours entiers (MDG 15 l.204, l.245)', () => {
-    const avant = { recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 400 * MINUTES_PER_DAY - MINUTES_PER_DAY / 2 }] };
+  it('un recueilli racheté à 399 jours et 1 heure de son terme se lit pour 400 jours entiers (MDG 15 l.204, l.245)', () => {
+    const avant = { recueillisSansSolde: [{ roleId: 'vigie', count: 1, jusqua: 399 * MINUTES_PER_DAY + 60 }] };
     const retour = opsDeRetourDEquipage(avant, { recueillisSansSolde: [] }, 1, 0, get().catalogue);
     expect(humanizeFlow({ kind: 'effet', effet: surLeNavire(retour) }, []))
       .toContain(t('codex.op.equipage.sansSolde', { terme: t('codex.op.pendantJours', { n: 400 }) }));
