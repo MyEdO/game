@@ -347,11 +347,11 @@ export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue =
     ? { category: 'effectTableRows', id: m.source } : undefined;
 
 /** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */
-export const libelleDeLEvenement = (rangee?: CodexTarget): string =>
+export const libelleDeLEvenement = (rangee?: CodexTarget): PlayerText =>
   rangee ? refLabel(rangee.category, { id: rangee.id }, undefined, catalogueDuProcessus()) : t('if.eventGeneric');
 
 /** Le libellé de la rangée qui a posé le modificateur `m`. LDB 22 l.5 */
-export const libelleDuModificateur = (m: ModificateurDIntermede): string => libelleDeLEvenement(rangeeDuModificateur(m));
+export const libelleDuModificateur = (m: ModificateurDIntermede): PlayerText => libelleDeLEvenement(rangeeDuModificateur(m));
 
 /** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
 export const entreeDuModificateur = (m: ModificateurDIntermede & { pct: number }, sur: 'revenus' | 'depots', cat: Catalogue): EntreeDuJournal => {

@@ -4,7 +4,6 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
-import { avecSigne } from '../lib/avecSigne';
 import { membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import type { Jeu } from './etat';
@@ -485,6 +484,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   for (const h of party) {
     const { budget: left, devoirElfique: elfDuty } = budgetDActivites(h, w, cat);
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(elfDuty && { elfDuty }) };
+    if (elfDuty) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -1 }, { entite: { kind: 'regleOptionnelle', id: 'interlude-devoir-elfique' } })); // LDB 23 l.54-56 ; CRB 048 l.35
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
@@ -543,7 +543,6 @@ function finishInterludeEvent(get: Get, set: Set, hero: Combatant, evenement: { 
   pousserLeHerosSuivant(get, set, hero);
   return [
     entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom: nomDe(hero) }),
-    ...(st.elfDuty ? [ligneDeTexte(msg('if.elfDuty', { name: nomDe(hero) }))] : []),
     ...rangee,
   ];
 }
@@ -595,7 +594,7 @@ function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): Ent
   const heros = (heroId: string) => garanti(s.party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
     ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct })),
-    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => ligneDeTexte(msg('if.activitesDeLaPeriode', { name: nomDe(heros(heroId)), n: avecSigne(m.delta), event: libelleDuModificateur(m) })))),
+    ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => entreeDeFait(heros(heroId), { genre: 'activites', cible: heroId, camp: campOf(heros(heroId)), valeur: m.delta }, { libelle: libelleDuModificateur(m) }))),
   ];
 }
 
