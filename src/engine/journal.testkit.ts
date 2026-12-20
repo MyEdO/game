@@ -118,6 +118,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
         case 'jeuDeTaverne': return j.moment === 'arret' && j.cause === 'sousLaTable' ? j.joueur.nom : '';
         case 'tourbillon': return j.tourbillon.nom;
         case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
+        case 'corruption': return j.porteur.nom;
         case 'combat': case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
       }
     }

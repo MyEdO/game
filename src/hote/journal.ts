@@ -87,6 +87,8 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
@@ -329,6 +331,9 @@ export function texteDuJalon(j: JalonDeFlux): string {
       const [vainqueur, vaincu] = j.issue === 'allie' ? [j.allie.nom, j.ennemi.nom] : [j.ennemi.nom, j.allie.nom];
       return t(j.detruite ? 'journal.jalon.batailleDeMasse.cloture.detruite' : 'journal.jalon.batailleDeMasse.cloture.superieure', { vainqueur, vaincu });
     }
+    case 'corruption': return j.test === 'exposition'
+      ? t('journal.jalon.corruption.exposition', { name: j.porteur.nom, level: libelleDeValeur(exposureLevelSchema, j.niveau) })
+      : t('journal.jalon.corruption.seuil', { name: j.porteur.nom, de: deElide(nomDuSujet(j.sujet)) });
     default: { const jamais: never = j; return jamais; }
   }
 }
