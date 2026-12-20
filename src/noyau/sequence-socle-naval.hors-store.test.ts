@@ -28,7 +28,6 @@ import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type Seque
 import { avecLesTables, sequenceDeFixture, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -209,6 +208,6 @@ describe('Structure d’orchestrateur — instanciable par une crise NAVALE (2 m
     expect(manches).toBe(SEQUENCE_MAX_ROUNDS);
     // La borne se COMPTE en manches ouvertes par le socle ; elle se DIT en tours, parce que la
     // manche n'a pas le même prix partout (un lancer de dés autour d'une table en est une aussi).
-    expect(banc.getState().journal.some((l) => texteDe(l).includes('borne de 50 tours'))).toBe(true);
+    expect(banc.getState().journal.filter((l) => l.sorte === 'jalon')).toEqual([{ sorte: 'jalon', jalon: { flux: 'sequence', moment: 'borne', tours: 50 } }]);
   });
 });

@@ -193,14 +193,14 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
   }
   const armuresPortees = ({ h }: { h: Heros }) => (h.c.items ?? []).filter((i) => i.kind === 'armor' && i.equipped).map((i) => i.trappingId);
 
-  it('l’armure se refuse sur ce que le héros porterait : l’Alchimiste porte la moyenne de son plan, le Chamane la légère (CRB 070 l.143 ; CRB 087 l.93-94)', () => {
+  it('l’armure se refuse sur ce que le héros porterait : l’Alchimiste porte la moyenne de son plan, le Chamane la légère (CRB 070 l.143 ; CRB 087 l.89, l.93-94)', () => {
     const alchimiste = mage('alchimiste');
     expect(armuresPortees(alchimiste)).toEqual(['armure-moyenne']);
     expect(acheterUneArmure(alchimiste.e, alchimiste.h.c.id, 'armure-legere')).toMatch(/^Armure légère : −1 DR/);
     const chamane = mage('chamane');
     expect(armuresPortees(chamane)).toEqual(['armure-legere']);
     const or = couronnes(chamane.e.roster);
-    expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-moyenne')).toMatch(/^Armure moyenne : −3 DR/);
+    expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-moyenne')).toMatch(/^Armure moyenne : −2 DR/);
     expect(couronnes(chamane.e.roster)).toBe(or);
   });
 });

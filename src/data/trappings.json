@@ -4803,10 +4803,6 @@
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -4857,10 +4853,6 @@
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -4908,6 +4900,14 @@
     "reach": null,
     "loc": "Tête",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -4915,14 +4915,6 @@
       },
       {
         "id": "partielle"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
-      },
-      {
-        "id": "en-perception",
-        "value": -10
       }
     ],
     "price": {
@@ -4952,7 +4944,8 @@
           "silver": 0,
           "brass": 0
         },
-        "enc": 1
+        "enc": 1,
+        "penalitesDePort": []
       }
     ]
   },
@@ -4974,10 +4967,6 @@
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5032,10 +5021,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5083,6 +5068,14 @@
     "reach": null,
     "loc": "Tête",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -5090,14 +5083,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
-      },
-      {
-        "id": "en-perception",
-        "value": -20
       }
     ],
     "price": {
@@ -5126,7 +5111,15 @@
           "gold": 5,
           "silver": 0,
           "brass": 0
-        }
+        },
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "perception"
+            },
+            "dr": -2
+          }
+        ]
       }
     ]
   },
@@ -5144,18 +5137,18 @@
     "reach": null,
     "loc": "Tête",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
         "id": "partielle"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
-      },
-      {
-        "id": "en-perception",
-        "value": -10
       }
     ],
     "price": {
@@ -5184,7 +5177,8 @@
           "gold": 3,
           "silver": 0,
           "brass": 0
-        }
+        },
+        "penalitesDePort": []
       }
     ]
   },
@@ -5202,6 +5196,14 @@
     "reach": null,
     "loc": "Jambes",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -5209,10 +5211,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5241,7 +5239,8 @@
           "gold": 12,
           "silver": 0,
           "brass": 0
-        }
+        },
+        "penalitesDePort": []
       }
     ]
   },
@@ -5266,10 +5265,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5350,7 +5345,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.93"
+          "note": "CRB 087 l.89, l.93"
         },
         "qualities": [],
         "price": {
@@ -5358,7 +5353,12 @@
           "silver": 0,
           "brass": 0
         },
-        "enc": 0
+        "enc": 1,
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 0 (CRB 087 l.93), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 1, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -5376,18 +5376,24 @@
     "reach": null,
     "loc": "Tous",
     "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      },
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
     "damage": null,
     "qualities": [
       {
         "id": "flexible"
-      },
-      {
-        "id": "en-perception",
-        "value": -10
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "price": {
@@ -5417,15 +5423,29 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.94"
+          "note": "CRB 087 l.89, l.94"
         },
         "price": {
           "gold": 44,
           "silver": 0,
           "brass": 0
         },
-        "enc": 4,
-        "pa": 3
+        "enc": 5,
+        "pa": 3,
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "discretion"
+            },
+            "dr": -1
+          }
+        ],
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli",
+          "mailles"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 4 (CRB 087 l.94), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 5, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -5443,6 +5463,20 @@
     "reach": null,
     "loc": "Tous",
     "pa": 3,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      },
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -20
+      }
+    ],
     "damage": null,
     "qualities": [
       {
@@ -5450,14 +5484,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-perception",
-        "value": -20
-      },
-      {
-        "id": "en-discretion",
-        "value": -20
       }
     ],
     "price": {
@@ -5487,15 +5513,36 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.95"
+          "note": "CRB 087 l.89, l.95"
         },
         "price": {
           "gold": 88,
           "silver": 0,
           "brass": 0
         },
-        "enc": 10,
-        "pa": 5
+        "enc": 11,
+        "pa": 5,
+        "penalitesDePort": [
+          {
+            "competence": {
+              "id": "perception"
+            },
+            "dr": -2
+          },
+          {
+            "competence": {
+              "id": "discretion"
+            },
+            "dr": -2
+          }
+        ],
+        "remplace": [
+          "cuir-souple",
+          "cuir-bouilli",
+          "mailles",
+          "plate"
+        ],
+        "maison": "La table imprime l'Encombrement porté seul, 10 (CRB 087 l.95), et le port retranche 1 à l'Encombrement d'une pièce (CRB 085 l.30) : la bande, une seule pièce, porte 11, son Encombrement transporté que le livre n'imprime pas."
       }
     ]
   },
@@ -17910,10 +17957,6 @@
       },
       {
         "id": "points-faibles"
-      },
-      {
-        "id": "en-discretion",
-        "value": -10
       }
     ],
     "enc": 8,

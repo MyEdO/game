@@ -70,15 +70,41 @@ export function groupeDeLArme(arme: { readonly weaponGroup?: RefDeGroupe | null;
   return ref == null ? undefined : groupeLuSous(typeof ref === 'string' ? ref : ref.id, cat);
 }
 
-const bandesActives = memoParIdentite((cat: Catalogue) =>
-  trappingsInstanciables(cat).filter((t) => t.remplace && ouvertParSaRegle(t, cat)));
+const bandes = memoParIdentite((cat: Catalogue) => trappingsInstanciables(cat).filter((t) => t.remplace));
+const bandesActives = memoParIdentite((cat: Catalogue) => bandes(cat).filter((t) => ouvertParSaRegle(t, cat)));
 
-/** LDB 63 l.97 ; #4208 */
-export function bandeDe(trappingId: string, cat: Catalogue): TrappingData | undefined {
-  const piece = entreeDe('trappings', trappingId, cat);
-  if (!piece || piece.categorie !== 'armor' || piece.remplace || piece.capabilities?.armureDeMonture) return undefined;
-  const type = piece.subType?.id;
-  return type === undefined ? undefined : bandesActives(cat).find((b) => b.remplace!.some((r) => r === type));
+/** Une strate d'une armure d'une pièce : les types d'armure qu'elle ajoute et les PA qu'elle donne. */
+export interface StrateDArmure { readonly types: readonly string[]; readonly pa: number }
+
+/** Les strates de l'armure d'une pièce `trappingId`, de l'intérieure à l'extérieure : chaque armure d'une pièce dont elle
+ *  remplace tous les types y ajoute les siens et ses PA au-delà de la précédente. Aucune hors armure d'une pièce.
+ *  CRB 087 l.89 ; LDB 63 l.97 ; #6986 */
+export function stratesDeLaBande(trappingId: string, cat: Catalogue): readonly StrateDArmure[] {
+  const remplace: readonly string[] | undefined = entreeDe('trappings', trappingId, cat)?.remplace;
+  if (!remplace) return [];
+  const chaine = bandes(cat).filter((b) => (b.remplace as readonly string[]).every((t) => remplace.includes(t)))
+    .sort((a, b) => a.remplace!.length - b.remplace!.length);
+  const strates: StrateDArmure[] = [];
+  let types: readonly string[] = [];
+  let pa = 0;
+  for (const b of chaine) {
+    const ajoutes = (b.remplace as readonly string[]).filter((t) => !types.includes(t));
+    strates.push({ types: ajoutes, pa: (b.pa ?? 0) - pa });
+    types = b.remplace as readonly string[];
+    pa = b.pa ?? 0;
+  }
+  return strates;
+}
+
+/** Les armures d'une pièce actives qui peuvent absorber l'objet `trappingId`, de la plus courte `remplace` à la plus
+ *  longue : pour une pièce, celles qui remplacent son type ; pour une armure d'une pièce, elle-même et celles qui
+ *  remplacent tous ses types. LDB 63 l.97 ; CRB 087 l.89 ; #4208 */
+export function bandesDe(trappingId: string, cat: Catalogue): readonly TrappingData[] {
+  const objet = entreeDe('trappings', trappingId, cat);
+  if (!objet || objet.categorie !== 'armor' || objet.capabilities?.armureDeMonture) return [];
+  const types: readonly string[] = objet.remplace ?? (objet.subType ? [objet.subType.id] : []);
+  if (!types.length) return [];
+  return bandesActives(cat).filter((b) => types.every((t) => (b.remplace as readonly string[]).includes(t))).sort((a, b) => a.remplace!.length - b.remplace!.length);
 }
 
 const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
@@ -100,7 +126,7 @@ export const qualitesDesPiecesDuLivre = (livre: string, type: string | undefined
 
 /** #4208 */
 export const trappingsEnVente = memoParIdentite((cat: Catalogue): TrappingData[] =>
-  trappingsInstanciables(cat).filter((t) => ouvertParSaRegle(t, cat) && !bandeDe(t.id, cat)));
+  trappingsInstanciables(cat).filter((t) => ouvertParSaRegle(t, cat) && (t.remplace !== undefined || !bandesDe(t.id, cat).length)));
 
 /** #4208 */
 export const findTrappingEnVente = (id: string, cat: Catalogue): TrappingData | undefined =>

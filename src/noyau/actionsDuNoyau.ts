@@ -28,6 +28,7 @@ import type {
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
+import type { IdDeRegion } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 
 /** Ce qu'un verbe reçoit sans le désigner, parce que le geste le crée : le brouillon d'un héros et l'id que son roster
@@ -290,7 +291,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).
    *  En exploration, sur l'entité de scène désignée, ce qu'il joue est `intentionDuClicDExploration` (interagir, jouer
-   *  l'offre, rejoindre, marcher, dire, annuler) ; la marche se joue en une passe, pas à pas, sauts compris
+   *  l'offre, rejoindre, marcher, refuser, annuler) ; la marche se joue en une passe, pas à pas, sauts compris
    *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
   cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
   /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte (`portesDuMobile`) : en combat toute porte,
@@ -381,6 +382,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
   //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
   ouvrirLaCarte: () => void;
+  /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
+   *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
+  changerDeCadre: (cadre: IdDeRegion | null) => void;
   /** Rouvre l'écran du lieu où se tient le groupe (`lieuFlow`). */
   ouvrirLeLieu: () => void;
   /** PREND l'offre `offre` de l'établissement `etablissement` du lieu où se tient la compagnie `compagnie`, par défaut

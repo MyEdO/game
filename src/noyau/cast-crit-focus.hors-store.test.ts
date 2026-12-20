@@ -1,8 +1,8 @@
 /**
  * Risques d'incantation — câblage du noyau (LDB 46) : Incantation Critique (choix +
- * contrecoup, Diction instinctive), Focalisation Critique (NI atteint + Imparfaite
- * sauf Harmonisation aethyrique), Test `interruption-de-focalisation`,
- * convergence de Domaine (+1 Avantage).
+ * contrecoup), Focalisation Critique (NI atteint + Imparfaite), Test `interruption-de-focalisation`,
+ * convergence de Domaine (+1 Avantage). Diction instinctive et Harmonisation aethyrique :
+ * `deroule-d-incantation.hors-store.test.ts`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -51,17 +51,6 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     // Le contrecoup est une ÉTAPE : il se dit quand elle se joue, sur elle autant qu'au journal.
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).toMatch(/Incantation Imparfaite/);
     expect(spell).toBeTruthy();
-  });
-
-  it('Diction instinctive : aucune Imparfaite sur le double réussi', () => {
-    const w = wiz();
-    w.talents.push({ talentId: 'diction-instinctive', times: 1 });
-    banc.setState({ party: [w] as Combatant[] });
-    const armure = findSpellById('armure-aethyrique')!;
-    applyCast(banc.getState, banc.setState, w, [w], armure, critRes(true, 4), false);
-    const j = draineEtLit(banc.getState, texteRedige).join('\n');
-    expect(j).toMatch(/Diction instinctive/);
-    expect(j).not.toMatch(/Incantation Imparfaite Mineure \(/);
   });
 
   it('« Puissance totale » repêche un Critique dont le DR < NI (sort lancé quand même)', () => {
@@ -169,18 +158,6 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     expect(after.focus!.dr).toBeLessThan(ni);
     expect(banc.getState().journal.find((e) => e.sorte === 'focalisation'), 'VDM 02 l.145').toMatchObject({ issue: { id: 'reussie', critique: 'bonus' } });
     retablirLaPartie('magie-vdm-incantation');
-  });
-
-  it('Harmonisation aethyrique : pas de contrecoup sur la Focalisation Critique', () => {
-    const w = wiz();
-    w.spells = ['armure-aethyrique'];
-    w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
-    w.talents.push({ talentId: 'harmonisation-aethyrique', times: 1 });
-    banc.setState({ party: [w] as Combatant[] });
-    focaliserAuxDes(w, 'armure-aethyrique', 33); // double réussi (LDB 46 l.136)
-    const j = draineEtLit(banc.getState, texteRedige).join('\n');
-    expect(j).toMatch(/Harmonisation aethyrique/);
-    expect(j).not.toMatch(/Incantation Imparfaite Mineure \(/);
   });
 
   // `VDM 02 l.145` + `l.238` : le contrecoup d'une Focalisation Critique passe par le MÊME chemin de
@@ -299,7 +276,7 @@ describe('Interruption de Focalisation (l.142-144) — cadence-aware', () => {
   });
 });
 
-describe('Convergence de Domaine (+1 Avantage, l.176)', () => {
+describe('Convergence de Domaine (+1 Avantage, LDB 46 l.125)', () => {
   it('2ᵉ sort du même Vent sur la même cible dans le Round → +1 Avantage au lanceur', () => {
     const w = wiz();
     const w2 = { ...wiz(), id: 'w2', label: 'Apprentie' } as Combatant;

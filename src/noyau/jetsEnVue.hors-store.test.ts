@@ -128,7 +128,7 @@ const ETAPES_HOTES: Record<HostJet, Fixture> = {
   enfoncerLaPorte: {
     patch: {
       pendingCascade: cascade(etapeHote('enfoncerLaPorte', { groupOwner: true })),
-      pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, doorBmax: 10, participants: [{ id: H.id, result: { roll: 21, target: 45, sl: drFixe(2), damage: 4 } }] },
+      pendingForceDoor: { label: 'Porte', doorBE: 3, doorB: 10, participants: [{ id: H.id, result: { roll: 21, target: 45, sl: drFixe(2), damage: 4 } }] },
     },
     flux: ['enfoncerLaPorte'],
   },

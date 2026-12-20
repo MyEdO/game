@@ -81,13 +81,40 @@
     "verrou": "geste-annonce.hors-store.test.ts"
   },
   {
+    "id": "jalonDeFlux",
+    "type": "primitives.manifest",
+    "label": "JalonDeFlux/entreeDeJalon/texteDuJalon",
+    "fichier": "src/engine/journal.ts",
+    "concept": "la phase qu'un flux ouvre, titre ou clôt, en données : une union fermée par `flux` et `moment`, lieux, navires, armées, joueurs et rescapés en `Designe`, une Scène de bataille en `CodexTarget`, les nombres bruts ; l'entrée `jalon` du journal la porte, l'évènement de combat qui la pousse garde son `kind`, `poserLIssueDuCombat` (`src/noyau/combatFlow.ts`) pose l'issue d'un combat avec son jalon, et seul `src/hote/journal.ts` la rédige (`texteDuJalon`)",
+    "perimetre": "combat, pause, interlude, repos, voyage, naufrage, poursuite, borne de séquence, jeu de taverne, tourbillon, Scène et issue d'une bataille de masse",
+    "verrou": "jalons-de-flux.hors-store.test.ts"
+  },
+  {
+    "id": "compteDeFlux",
+    "type": "primitives.manifest",
+    "label": "CompteDeFlux/entreeDeCompte/texteDuCompte",
+    "fichier": "src/engine/journal.ts",
+    "concept": "le mouvement d'un compteur de séquence, en données : une union fermée par `flux` et `quoi`, les nombres bruts, acteurs, côtés et camps en `Designe`, Scène, activité et jeu en `CodexTarget`, l'effet d'une issue de bataille en `EffetDeBataille` au camp résolu (`campDeLIssue`) ; l'entrée `compte` du journal le porte à la place de la ligne qu'il remplace, et seul `src/hote/journal.ts` le rédige (`texteDuCompte`)",
+    "perimetre": "poursuite terrestre et en mer, bataille de masse (résolution, choc, tenue, rupture), jeux de taverne (touche, tour d'équipe, lancer, prises, gorgée) et jeu de mise (mise, total, mouvements du pot, rendu)",
+    "verrou": "comptes-de-sequence.hors-store.test.ts"
+  },
+  {
     "id": "raisonSansObjet",
     "type": "primitives.manifest",
     "label": "RaisonSansObjet/entreeDeSansObjet/entreeSansObjet/humanizeSansObjet",
     "fichier": "src/engine/ops.ts",
     "concept": "pourquoi une op, un Effet, un événement tiré ou une étape a eu lieu sans rien trouver à changer ni personne à viser, en raison typée produite à sa source (`op` pour une op du moteur, `motif` pour un flux ; `nom`, son sujet figé par `nomDe`) ; l'entrée `sansObjet` du journal la porte (`entreeDeSansObjet`, `src/engine/journal.ts`), et la table unique `humanizeSansObjet` (`src/noyau/codex/humanize.ts`) la rédige pour le journal de l'hôte comme pour les verdicts",
-    "perimetre": "gardes d'`opSansObjet` et des ops qui ne révèlent l'absence qu'à l'application, contraction sans objet (`contractionSansObjet`), repos sans récupération, Critique écarté, immunité de Domaine et Prière interdite, zone sans cible ni place, invocation sans case, chute sans Dégât, flux du navire, du voyage et de l'interlude",
+    "perimetre": "gardes d'`opSansObjet` et des ops qui ne révèlent l'absence qu'à l'application, contraction sans objet (`contractionSansObjet`), repos sans récupération, Critique écarté, immunité de Domaine et Prière interdite, Sort résisté, Sort sous son NI, Souffle sans Type, Imparfaite évitée par une capacité, zone sans cible ni place, invocation sans case, chute sans Dégât, flux du navire, du voyage et de l'interlude",
     "verrou": "raison-sans-objet.hors-store.test.ts, journal.test.ts"
+  },
+  {
+    "id": "etapeDuSort",
+    "type": "primitives.manifest",
+    "label": "EtapeDuSort/entreeDEtapeDuSort",
+    "fichier": "src/engine/journal.ts",
+    "concept": "une étape du déroulé d'un Sort ou d'une Prière que ni l'issue de l'incantation ni un fait ne dit, en données : une union fermée aux références `Designe` et `{ id }` ; l'entrée `etapeDuSort` du journal la porte, et seul `src/hote/journal.ts` la rédige",
+    "perimetre": "Incantation, Focalisation et Prière : effet critique choisi, composant qui dégrade l'Imparfaite, Résistance à la Magie, rebond d'Attaques en chaîne, Colère des dieux",
+    "verrou": "deroule-d-incantation.hors-store.test.ts"
   },
   {
     "id": "etenduAuJournal",
@@ -301,7 +328,7 @@
     "type": "primitives.manifest",
     "label": "planDuNiveau/porterAuNiveau/porterParLeBudget/suivreLePlan/planDe/pasDuPlan/equipementDuPlan/equipementManquant/objetsManquants/equiperDuPlan/rangDansLePlan/offreDAchat/offreDuPas/talentDeLaVue",
     "fichier": "src/noyau/monde/planDuNiveau.ts",
-    "concept": "plan conseillé d'un niveau de carrière sous la sélection du jeu (`SelectionDuJeu`) : les pas du plan de carrière de l'archétype (`planDe`, `plans-de-carriere.json` : Talents, sorts, Compétences, Caractéristiques, lus par `pasDuPlan` avec leur niveau et leur cible ; son équipement, objets du catalogue par niveau dans l'ordre d'achat, lu par la seule `equipementDuPlan` ; l'équipement attendu au niveau courant, moins chaque objet qu'un objet plus tardif du plan remplace par `equipConflicts` ; celui qui manque au héros, une possession comptant pour l'objet qu'elle couvre par `couvre`, l'armure d'une pièce pour toute pièce dont la bande (`bandeDe`), et pour toute armure d'une pièce, de PA au plus égaux aux siens, `equipementManquant`, relu après chaque objet obtenu par `objetsManquants`, qu'énumèrent `equiperDuPlan` (qui rend le héros et les objets remis), `porterParLeBudget`, `suivreLePlan` et l'aperçu d'un jeu) jusqu'au niveau courant, puis, sous une exigence de niveau, le Talent du niveau et les Augmentations qui le complètent, départagées par la sélection, puis par les points, puis par `rangDansLePlan`, seul accès au rang, puis le niveau suivant ; progression pure d'un héros jusqu'au niveau N (`porterAuNiveau` : niveau après niveau, PX du plan crédités puis dépensés, passage par la résolution de `changerDeCarriere`, puis, au-delà du niveau 1, une fois au niveau atteint, l'équipement que le plan y attend et qui manque remis et porté par `equiperDuPlan`) ou par un budget de PX et d'argent (`porterParLeBudget` : objets payés de la Bourse au prix `prixDAchat` jusqu'au premier trop cher, puis étape entière par étape, reliquat de PX sous le coût de la suivante, reliquat d'argent en Bourse) ; exécuteur du plan dans une partie (`suivreLePlan`) par le canal d'achat de l'appelant, objets manquants relus après chaque achat, l'objet hors sélection sauté, puis pas de PX puis niveau suivant, recommencé au niveau atteint, dont le premier objet refusé clôt les achats d'objets et le premier refus de PX arrête tout ; offre d'un achat (`offreDAchat`, `AchatAuNoyau`, l'achat d'un objet relevant du canal), du pas d'une Caractéristique ou d'une Compétence de carrière (`offreDuPas`) et d'un Talent dans la vue (`talentDeLaVue`)",
+    "concept": "plan conseillé d'un niveau de carrière sous la sélection du jeu (`SelectionDuJeu`) : les pas du plan de carrière de l'archétype (`planDe`, `plans-de-carriere.json` : Talents, sorts, Compétences, Caractéristiques, lus par `pasDuPlan` avec leur niveau et leur cible ; son équipement, objets du catalogue par niveau dans l'ordre d'achat, lu par la seule `equipementDuPlan` ; l'équipement attendu au niveau courant, moins chaque objet qu'un objet plus tardif du plan remplace par `equipConflicts` ; celui qui manque au héros, une possession comptant pour l'objet qu'elle couvre par `couvre`, l'armure d'une pièce pour toute pièce dont elle est une bande (`bandesDe`), et pour toute armure d'une pièce, de PA au plus égaux aux siens, `equipementManquant`, relu après chaque objet obtenu par `objetsManquants`, qu'énumèrent `equiperDuPlan` (qui rend le héros et les objets remis), `porterParLeBudget`, `suivreLePlan` et l'aperçu d'un jeu) jusqu'au niveau courant, puis, sous une exigence de niveau, le Talent du niveau et les Augmentations qui le complètent, départagées par la sélection, puis par les points, puis par `rangDansLePlan`, seul accès au rang, puis le niveau suivant ; progression pure d'un héros jusqu'au niveau N (`porterAuNiveau` : niveau après niveau, PX du plan crédités puis dépensés, passage par la résolution de `changerDeCarriere`, puis, au-delà du niveau 1, une fois au niveau atteint, l'équipement que le plan y attend et qui manque remis et porté par `equiperDuPlan`) ou par un budget de PX et d'argent (`porterParLeBudget` : objets payés de la Bourse au prix `prixDAchat` jusqu'au premier trop cher, puis étape entière par étape, reliquat de PX sous le coût de la suivante, reliquat d'argent en Bourse) ; exécuteur du plan dans une partie (`suivreLePlan`) par le canal d'achat de l'appelant, objets manquants relus après chaque achat, l'objet hors sélection sauté, puis pas de PX puis niveau suivant, recommencé au niveau atteint, dont le premier objet refusé clôt les achats d'objets et le premier refus de PX arrête tout ; offre d'un achat (`offreDAchat`, `AchatAuNoyau`, l'achat d'un objet relevant du canal), du pas d'une Caractéristique ou d'une Compétence de carrière (`offreDuPas`) et d'un Talent dans la vue (`talentDeLaVue`)",
     "perimetre": "entrée d'un héros au niveau N (`herosDeLEngagement`), plan conseillé, achats et recrues du roguelite",
     "verrou": "src/noyau/creation/entree-au-niveau.hors-store.test.ts ; src/noyau/monde/planDuNiveau.hors-store.test.ts"
   },
@@ -659,10 +686,10 @@
   {
     "id": "trappingsEnVente",
     "type": "primitives.manifest",
-    "label": "trappingsEnVente/bandeDe",
+    "label": "trappingsEnVente/bandesDe",
     "fichier": "src/data/schemas/catalogue/objets.ts",
-    "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandeDe`, sa règle active, armures de monture exclues)",
-    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandeDe` : cases de carrière (`casesDeCarriere.ts`), conversion des possessions (`armuresRapides`, `src/engine/items.ts`)",
+    "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandesDe`, sa règle active, armures de monture exclues)",
+    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresRapides`, `src/engine/items.ts`)",
     "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {

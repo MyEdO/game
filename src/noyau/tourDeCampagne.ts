@@ -19,6 +19,7 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE, type ButDeCampagne, type Designe, type EntreeDuJournal, type FaitDuTour, type OuDuFait } from '../engine/journal';
+import type { IssueDuGroupe } from '../engine/combat';
 import type { Possession } from '../engine/possession';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { SaveGame } from './persistance/save';
@@ -43,7 +44,6 @@ import { nomDe } from '../engine/nom';
 import {
   avecLaCompagnie,
   avecLaReserve,
-  compagnieDeTenue,
   compagnieParId,
   compagniesQuiTiennent,
   estUnePlaceDeLaCompagnie,
@@ -58,9 +58,8 @@ import {
   videeParLaMort,
   type EtatDesCompagnies,
   membresARefaire,
-  placeDuHeros,
 } from './compagnies';
-import { estTenueParUnSiege, nomDuSiege, siegeDe, siegeDeLaCompagnie, worldSeat } from './sieges';
+import { detachesDeLaCompagnie, estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
   distancesDepuis,
   otherEnd,
@@ -78,7 +77,6 @@ import { estUneAgglomeration } from '../engine/croissances';
 import { conditionCtxDe, faitsDuMouvement, payFromGroup } from './bourseFlow';
 import {
   baseHoursPerDay,
-  compterLesEtapesSansJet,
   declareArrivalDiseases,
   devisDeTrajet,
   etapesDuJour,
@@ -116,7 +114,7 @@ import { estJete, hydrateTR, resolveOpposed } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cleDuNoeud, refDeLieuDe } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type BattleOutcome } from '../engine/massBattle';
+import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type IssueDeLaBataille } from '../engine/massBattle';
 import { buildActorView } from '../engine/actorView';
 import { fateSaveOrDie } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -942,22 +940,15 @@ function minuteDuProchainPas(s: Jeu): number {
 const sequenceEnAttente = (s: Jeu): boolean => !!s.pendingCascade || s.suspendedCascades.length > 0;
 
 /** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
- *  `etapesDuJour` : jouées au monde par sa chaîne quand la compagnie du groupe ou un siège tient le trajet
- *  (`rencontreAuxDesDuMonde`), sinon comptées sans jet (`compterLesEtapesSansJet`). Rend `true` quand la séquence d'une
- *  Étape attend ; rien quand une séquence attend déjà. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 */
+ *  `etapesDuJour`, jouées par sa chaîne, tenue ou non (`tenuParUnHumain`). Rend `true` quand la séquence d'une Étape
+ *  attend ; rien quand une séquence attend déjà. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
   for (const { id } of get().compagnies) {
     if (sequenceEnAttente(get())) return false;
     const tr = get().tourDeCampagne!.trajets[id];
     const trajet = trajetDEtape(get(), { compagnie: id });
     if (!tr || !trajet || trajet.etapes === undefined || tr.arrivee <= get().gameTime) continue;
-    const voyageurs = { compagnie: id };
-    const kmFin = partFaite(tr, get().gameTime) * trajet.km;
-    if (rencontreAuxDesDuMonde(get(), [id])) {
-      compterLesEtapesSansJet(get, set, voyageurs, kmFin);
-      continue;
-    }
-    openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, voyageurs, kmFin) });
+    openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, partFaite(tr, get().gameTime) * trajet.km) });
     if (sequenceEnAttente(get())) return true;
   }
   return false;
@@ -981,11 +972,11 @@ function rencontresEnChemin(s: Jeu): Omit<Extract<RencontreDuTour, { route: IdDe
 /** La route `id` désignée au journal : ses deux lieux. */
 function designeLaRoute(s: Pick<Jeu, 'worldMap'>, id: IdDeRoute): readonly [Designe, Designe] {
   const route = garanti(s.worldMap?.routes.find((x) => x.id === id), id, 'route de la rencontre');
-  return [designeLeLieu(s, { lieu: route.a.id }), designeLeLieu(s, { lieu: route.b.id })];
+  return [designeLeLieu(s.worldMap, route.a.id), designeLeLieu(s.worldMap, route.b.id)];
 }
 /** Où se tient la rencontre `r`, désigné au journal : son lieu, ou les deux lieux de sa route (plan § 3.13). */
 const designeOu = (s: Pick<Jeu, 'worldMap'>, r: OuDeLaRencontre): OuDuFait =>
-  ('lieu' in r ? { lieu: designeLeLieu(s, r.lieu) } : { route: designeLaRoute(s, r.route) });
+  ('lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu) } : { route: designeLaRoute(s, r.route) });
 /** Le nom de l'endroit de la rencontre `r` : son lieu, ou sa route de l'un à l'autre de ses lieux. */
 function nomDuLieuDe(s: Pick<Jeu, 'worldMap'>, r: OuDeLaRencontre): string {
   const ou = designeOu(s, r);
@@ -1102,9 +1093,9 @@ function revelerEtPartir(get: Get, set: Set): void {
     if (!ordre) continue;
     const motif = compagnieParId(s, id)?.pilotage?.motif;
     const faitDeLOrdre = journaliser(get, {
-      genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'deplacer' ? designeLeLieu(s, ordre.vers) : null,
+      genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'deplacer' ? designeLeLieu(s.worldMap, ordre.vers.lieu) : null,
       ...(ordre.verbe === 'travailler' ? { travail: true as const } : {}),
-      ...(motif ? { but: motif.but, cible: designeLeLieu(s, motif.cible) } : {}),
+      ...(motif ? { but: motif.but, cible: designeLeLieu(s.worldMap, motif.cible.lieu) } : {}),
     });
     if (ordre.verbe !== 'deplacer') {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
@@ -1126,7 +1117,7 @@ function revelerEtPartir(get: Get, set: Set): void {
     quitterLeLogement(get, set, id);
     deplacer(get, set, id, null);
     const designeLeMode = { id: mode, nom: travelModeLabels(catalogueDu(get()))[mode] };
-    const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s, ordre.vers), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
+    const faitDuDepart = journaliser(get, { genre: 'depart', numero, compagnie: designeLaCompagnie(get(), id), vers: designeLeLieu(s.worldMap, ordre.vers.lieu), mode: designeLeMode, arrivee, origine: faitDeLOrdre });
     const etat = etapes === undefined ? {} : etatInitialDEtape(get(), { compagnie: id }, etapes);
     avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, [id]: { route: route.id, mode, depuis, vers: ordre.vers, depart: debut, heures, H, arrivee, aConfronterDepuis: debut, tranchesJugees: 0, faitDuDepart, ...etat } } }));
     if (motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre);
@@ -1136,7 +1127,7 @@ function revelerEtPartir(get: Get, set: Set): void {
 /** La compagnie `id` part en expédition vers le site `site` (`Compagnie.pilotage.expedition`) : fait `expedition-partie`
  *  à l'origine `origine`, dont elle rend le rang. MyEdO/game#7014, MyEdO/game#7126 */
 function partirEnExpedition(get: Get, set: Set, id: IdDeCompagnie, site: RefDeLieu, origine: number): number {
-  const fait = journaliser(get, { genre: 'expedition-partie', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), site), origine });
+  const fait = journaliser(get, { genre: 'expedition-partie', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get().worldMap, site.lieu), origine });
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, expedition: { site: site.lieu, fait } } })) }));
   return fait;
 }
@@ -1191,10 +1182,9 @@ function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsD
 }
 
 /** Les arrivées échues à la minute du temps du tour. Un trajet sous la règle `voyage-etapes` (`EtatDEtape`), aucune séquence
- *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), jouée au monde quand la compagnie du
- *  groupe ou un siège le tient (`rencontreAuxDesDuMonde`), à qui il confie sa fin (`finirLeTrajet`) ; une séquence
- *  attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin (`finirLeTrajet`). EDOC 08 l.90 ; Lustria 83 l.9 ;
- *  MyEdO/game#6083 ; MyEdO/game#7127 */
+ *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), tenue ou non (`tenuParUnHumain`), à qui
+ *  il confie sa fin (`finirLeTrajet`) ; une séquence attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin
+ *  (`finirLeTrajet`). EDOC 08 l.90 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 function arriverALaMinute(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];
@@ -1203,7 +1193,7 @@ function arriverALaMinute(get: Get, set: Set): void {
     if (!etapes) { finirLeTrajet(get, set, id); continue; }
     if (sequenceEnAttente(get())) return;
     const avant = comptePorteursDeSuite(get());
-    if (!rencontreAuxDesDuMonde(get(), [id])) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, etapes.km) });
+    openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: etapesDuJour(get, { compagnie: id }, etapes.km) });
     cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'finirLeTrajet', compagnie: id }]);
   }
 }
@@ -1226,13 +1216,13 @@ function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
   deplacer(get, set, id, trajet.vers);
   logerLaCompagnieASonLieu(get, set, id);
   avecLeTour(set, (tour) => ({ ...tour, trajets: Object.fromEntries(Object.entries(tour.trajets).filter(([c]) => c !== id)) }));
-  const arrivee = journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), trajet.vers), origine: trajet.faitDuDepart });
+  const arrivee = journaliser(get, { genre: 'arrivee', numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, trajet.vers.lieu), origine: trajet.faitDuDepart });
   const c = compagnieParId(get(), id)!;
   const expedition = c.pilotage?.expedition;
   if (!expedition) return;
   if (!expedition.visitee && trajet.vers.lieu === expedition.site) visiterOuAttendre(get, set, id, trajet.vers, arrivee);
   if (!expedition.visitee || trajet.vers.lieu === expedition.site || !estUnLieuDeSaFaction(get(), c, trajet.vers.lieu)) return;
-  journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get(), { lieu: expedition.site }), lieu: designeLeLieu(get(), trajet.vers), origine: expedition.fait });
+  journaliser(get, { genre: 'expedition-rentree', numero, compagnie: designeLaCompagnie(get(), id), site: designeLeLieu(get().worldMap, expedition.site), lieu: designeLeLieu(get().worldMap, trajet.vers.lieu), origine: expedition.fait });
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => {
     const { expedition: _rentree, ...pilotage } = x.pilotage!;
     return { ...x, pilotage };
@@ -1247,7 +1237,7 @@ function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extra
   const s = get();
   const { numero } = s.tourDeCampagne!;
   const revelees = rencontres.map((r) => {
-    const ou = 'lieu' in r ? { lieu: designeLeLieu(s, r.lieu) } : { route: designeLaRoute(s, r.route), minute: r.minute };
+    const ou = 'lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu) } : { route: designeLaRoute(s, r.route), minute: r.minute };
     return { ...r, fait: journaliser(get, { genre: 'rencontre', numero, ...ou, camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] }) };
   });
   avecLeTour(set, (tour) => ({ ...tour, rencontres: revelees }));
@@ -1364,13 +1354,13 @@ function dissoudreLesCompagnies(get: Get, set: Set): void {
     quitterLeLogement(get, set, id);
     const compagnie = designeLaCompagnie(s, id);
     const expedition = c.pilotage.expedition;
-    if (rentree) journaliser(get, { genre: 'reponse-rentree', numero, compagnie, lieu: designeLeLieu(s, c.position!) });
+    if (rentree) journaliser(get, { genre: 'reponse-rentree', numero, compagnie, lieu: designeLeLieu(s.worldMap, c.position!.lieu) });
     else if (!videe) {
       const membres = effectifDeLaCompagnie(s, id).flatMap((h) => (h.dead ? [] : [{ id: h.id, nom: nomDe(h) }]));
       journaliser(get, { genre: 'oubli', numero, compagnie, membres, ...(ou ? designeOu(s, ou) : {}) });
     } else {
       journaliser(get, { genre: 'dissolution', numero, compagnie, ...designeOu(s, ou!) });
-      if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s, { lieu: expedition.site }), origine: expedition.fait });
+      if (expedition) journaliser(get, { genre: 'expedition-perdue', numero, compagnie, site: designeLeLieu(s.worldMap, expedition.site), origine: expedition.fait });
     }
     const membres = new Set(idsDesMembres(c));
     const eteinte = c.faction !== undefined && !s.reglageDuTour!.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== id && x.faction === c.faction);
@@ -1416,7 +1406,7 @@ function leverLesCompagnies(get: Get, set: Set): void {
       const lieu = lieuDeLaLevee(s, faction);
       if (lieu === undefined) break;
       const id = poserUneCompagnie(get, set, label, profil, faction, lieu);
-      journaliser(get, { genre: 'levee', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu }) });
+      journaliser(get, { genre: 'levee', numero: tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, lieu) });
     }
   }
 }
@@ -1450,7 +1440,7 @@ function leverLesReponses(get: Get, set: Set): void {
     set(patchDesGriefs(get(), suivis, (x) => ({ ...x, levees: (x.levees ?? 0) + 1 }), cat));
     set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...c.pilotage!, grief: { objet: uid, site } } })) }));
     journaliser(get, {
-      genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get(), { lieu: site }),
+      genre: 'levee', numero: s.tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, site),
       grief: { objet: { id: uid, nom: g.objet.label }, poursuite: { id: poursuite, nom: def.label } },
     });
   }
@@ -1480,7 +1470,7 @@ export type RapportDeRencontre = OuDeLaRencontre & {
   party: Combatant[];
   possessions: Possession[];
   journal: EntreeDuJournal[];
-} & ({ issue: 'victoire' | 'defaite' | 'impasse'; compagnies: Compagnie[] } | { site: EtatDuSite });
+} & ({ issue: IssueDuGroupe | 'impasse'; compagnies: Compagnie[] } | { site: EtatDuSite });
 
 /** Les compagnies de l'affaire `r` : celles de ses deux camps, ou la compagnie en visite. */
 const compagniesDe = (r: RencontreDuTour): IdDeCompagnie[] => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]);
@@ -1571,28 +1561,11 @@ export function rapportDeLaRencontre(partie: Pick<Jeu, 'tourDeCampagne' | 'compa
   };
 }
 
-/** Les membres vivants de la compagnie `id` de `s` détachés d'une autre (`Combatant.gages`) : ceux qu'elle emploie. Lus
- *  par les sièges d'une affaire (`siegesDeLaRencontre`) et la tenue d'une compagnie de l'IA (`tientAuMonde`). PUR.
- *  MyEdO/game#7015 ; MyEdO/game#7022 */
-const detachesDeLaCompagnie = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] =>
-  effectifDeLaCompagnie(s, id).filter((h) => !h.dead && h.gages?.detacheDe !== undefined);
-
-/** Les sièges présents (`net.presence`), autres que celui du monde (`worldSeat`), qui tiennent une des compagnies
- *  `compagnies` d'une affaire de `s` (`siegeDeLaCompagnie`) ou un de leurs membres détachés (`detachesDeLaCompagnie`,
- *  `siegeDe`), dans l'ordre de leur numéro. PUR. MyEdO/game#5221 ; MyEdO/game#7015 */
-function siegesDeLaRencontre(s: Jeu, compagnies: readonly IdDeCompagnie[]): number[] {
-  const detaches = compagnies.flatMap((id) => detachesDeLaCompagnie(s, id));
-  const sieges = new Set([...compagnies.map((id) => siegeDeLaCompagnie(s, id)), ...detaches.map((h) => siegeDe(s, h.id))]);
-  return [...sieges].filter((siege) => siege !== worldSeat(s) && s.net.presence[siege] !== 'absent').sort((a, b) => a - b);
-}
-
 /** L'affaire des compagnies `compagnies` de `s`, par défaut la première en attente, se joue-t-elle en `auto` aux dés du
- *  monde : aucun siège présent autre que celui du monde ne la tient (`siegesDeLaRencontre`), et aucun membre vivant de
- *  ses compagnies n'est tenu par la compagnie du groupe (`compagnieDeTenue`). PUR. MyEdO/game#5221, plan du lot B
- *  § « Hôte du tour » ; MyEdO/game#7015 */
+ *  monde : aucune n'est tenue (`tenuParUnHumain`). PUR. MyEdO/game#5221, plan du lot B § « Hôte du tour » ;
+ *  MyEdO/game#7015 ; MyEdO/game#7138 */
 export const rencontreAuxDesDuMonde = (s: Jeu, compagnies: readonly IdDeCompagnie[] = compagniesDe(s.tourDeCampagne!.rencontres[0])): boolean =>
-  siegesDeLaRencontre(s, compagnies).length === 0
-  && !compagnies.some((id) => effectifDeLaCompagnie(s, id).some((h) => !h.dead && compagnieDeTenue(s, placeDuHeros(s, h.id)!) === s.compagnieDuGroupe));
+  !compagnies.some((id) => tenuParUnHumain(s, id));
 
 /** Refus d'ouvrir la première affaire en attente de `s` à une table à room (`net.roomCode`) : un siège présent autre que
  *  celui du monde qui la tient (`siegesDeLaRencontre`) et que le siège 0 local ; `null` sinon. PUR. MyEdO/game#5221,
@@ -1651,7 +1624,7 @@ function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id<'facti
   const lieu = { lieu: { id: ref.lieu }, ...(ref.etablissement ? { etablissement: { id: ref.etablissement } } : {}) };
   jouerAuMonde(get, set, [{ op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } }]);
   const nom = entreeDe('factions', faction, catalogueDu(get()))?.label ?? faction;
-  journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get(), ref), tenant: { id: faction, nom } });
+  journaliser(get, { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } });
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
 }
 
@@ -1755,7 +1728,7 @@ function restituer(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unkn
 const REGLE_DE_L_ESCARMOUCHE = { kind: 'regle', id: 'escarmouche-hors-scene' } as const satisfies EffectSource;
 
 /** L'issue d'une rencontre, lue au camp 0, de l'issue d'une bataille (`battleOutcome`). ADE II 08 l.124 */
-const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<BattleOutcome, Extract<RapportDeRencontre, { issue: unknown }>['issue']>;
+const ISSUE_DE_LA_BATAILLE = { allie: 'victoire', ennemi: 'defaite', egalite: 'impasse' } as const satisfies Record<IssueDeLaBataille, Extract<RapportDeRencontre, { issue: unknown }>['issue']>;
 
 /** La suite de l'issue `issue` de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou résumée
  *  (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `morts`
@@ -1928,7 +1901,7 @@ export const TABLES = {
       const vainqueur = gagnant === null ? null : camps[gagnant];
       if (gagnant !== null) vaincreAuLieu(get, set, camps[gagnant], camps[1 - gagnant]);
       journaliser(get, {
-        genre: 'bras-de-fer', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s, { lieu: garanti(step.meta?.lieu, step.id, 'lieu du bras de fer') }),
+        genre: 'bras-de-fer', numero: s.tourDeCampagne!.numero, lieu: designeLeLieu(s.worldMap, garanti(step.meta?.lieu, step.id, 'lieu du bras de fer')),
         camps: [designe(camps[0]), designe(camps[1])], dr: [a.sl, d.sl], vainqueurs: vainqueur && designe(vainqueur),
       });
       return undefined;

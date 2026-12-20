@@ -42,7 +42,6 @@ export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, aAgiCeRound, ordreDuRoundSuivant } from './combatFlow';
 export {
   AVAILABILITIES,
-  CATEGORY_BY_SOURCE_KIND,
   CHAR_KEYS,
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTY_NAMES,
@@ -55,6 +54,8 @@ export {
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export { avecLeMontant, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
+export { uniteDeScore } from '../engine/tavernGame';
+export { texteDeLIssueDuPot } from './sequenceCore';
 export { activiteDeMecenat } from './verdictsDInterlude';
 export { EMPTY_FLOW } from '../engine/flowCore';
 export type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
@@ -73,7 +74,7 @@ export {
   type FaitDObjet,
   type ObjetTenu,
 } from '../engine/faits';
-export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, refusDit } from './codex/humanize';
+export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, libelleDeLEntite, refusDit } from './codex/humanize';
 export { opRow } from './codex/opRows';
 export { libelleDeSequelle, traumaFicheById } from '../engine/trauma';
 export { idDeLaStructure } from '../engine/structures';
@@ -86,10 +87,14 @@ export {
   type Designe,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type EtapeDuSort,
   type EtenduAcheveParUnFait,
   type FaitDuGrappin,
   type FaitDuTour,
+  type CompteDeFlux,
+  type EffetDeBataille,
   type GesteJoue,
+  type JalonDeFlux,
   type RecapTone,
   type SourceDuFait,
   type SujetDuCamp,
@@ -99,7 +104,7 @@ export { findCritEntrySuffered, type CritiqueDuCombattant } from '../engine/crit
 export { shipLocationLabel, type CritiqueDuNavire } from '../engine/shipCritical';
 export type { CritiqueDeStructure } from '../engine/structureCritical';
 export { SIZE_LABEL } from '../engine/size';
-export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
+export type { IncidentDuCoup, IssueDuGroupe, ToucheDuCoup } from '../engine/combat';
 export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
@@ -118,6 +123,7 @@ export {
   type ImperialDate,
 } from '../engine/clock';
 export { libelleDeDistance, travelModeLabels } from '../engine/travel';
+export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
 export { dailyWaterLitres } from '../engine/seaWeather';
@@ -142,7 +148,7 @@ export {
 export { actesDuSoinPayant, previsualiserLeTest, voiesDuTestDeScene } from './combatEffects';
 export { TIME_COST } from '../engine/timeCost';
 export { encumbrancePenalties } from '../engine/encumbrance';
-export { qualityWearMods, wornArmourPenalty } from '../engine/wearPenalty';
+export { penalitesEnVigueur } from '../engine/wearPenalty';
 export { consommableDe, isConsumable } from '../engine/consumables';
 export { effectiveWeaponDamage } from '../engine/weaponDamage';
 export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
@@ -163,7 +169,7 @@ export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
-  bandeDe,
+  bandesDe,
   byId,
   careerLabelFor,
   characteristics,
@@ -708,9 +714,9 @@ export {
   boitesAuNiveau,
   carteEnVue,
   coupe,
-  lieuDuPlan,
   mondeEnVue,
   montreAuNiveau,
+  planDuCadre,
   ECHELLE_DU_LIEU_SANS_NOM,
   tenueDuLieu,
   trajetsDepuis,

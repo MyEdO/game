@@ -5,6 +5,9 @@ import { Difficulty, type Combatant } from './types';
 import { hasTalent } from './magic';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { pluriel, t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 
 export type TavernGame = EntreeDuDataset<'tavernGames'>;
 /** NADJ 16 l.82 */
@@ -35,6 +38,13 @@ export function fastTavernGame(g: TavernGame): TavernGame {
 export function findTavernGameById(id: string, cat: Catalogue = catalogueDuProcessus()): TavernGame | undefined {
   const g = entreeDe('tavernGames', id, cat);
   return g && tavernFastRegime(cat) ? fastTavernGame(g) : g;
+}
+
+/** L'unité de score d'un jeu accordée à un compte `n` (`scoreUnit`/`scoreUnitSingular`) ; des DR sans unité déclarée.
+ *  NADJ 16 l.11 */
+export function uniteDeScore(game: Pick<TavernGame, 'scoreUnit' | 'scoreUnitSingular'>, n: number): PlayerText {
+  if (!game.scoreUnit) return t('jet.uniteDR');
+  return dataLabel(pluriel(n) ? game.scoreUnit : (game.scoreUnitSingular ?? game.scoreUnit));
 }
 
 /** Le camp d'une partie de taverne : le challenger et son vis-à-vis. */

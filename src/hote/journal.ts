@@ -59,6 +59,7 @@ import {
   humanizeOp,
   humanizeRefus,
   humanizeSansObjet,
+  libelleDeLEntite,
   MINUTES_PER_DAY,
   type CritiqueDuCombattant,
   type CritiqueDuNavire,
@@ -66,7 +67,10 @@ import {
   type FaitDEtat,
   type FaitDuGrappin,
   type FaitDuTour,
+  type CompteDeFlux,
+  type EffetDeBataille,
   type GesteJoue,
+  type EtapeDuSort,
   type CampDuJet,
   type RecapTone,
   type SujetDuCamp,
@@ -75,16 +79,21 @@ import {
   type EffectSource,
   type MarqueDEtat,
   type SourceDuFait,
-  CATEGORY_BY_SOURCE_KIND,
   libelleDeLUnite,
   catalogueDu,
   coeurDeLaPartie,
+  entreeDe,
+  texteDeLIssueDuPot,
+  uniteDeScore,
   travelModeLabels,
+  allureLabel,
+  libelleDeDistance,
+  type JalonDeFlux,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-
-/** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
-export const libelleDeLEntite = (e: EffectSource): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id });
+import { phraseDesRescapes } from './document';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { exposureLevelSchema } from '../data/schemas/grammaire/valeurs';
 
 /** Le libellé d'une perte du prochain tour (`MarqueDEtat.perte`). */
 const LIBELLE_DE_LA_PERTE = { tour: 'fx.perte.tour', action: 'fx.perte.action', mouvement: 'fx.perte.mouvement' } as const satisfies Record<NonNullable<MarqueDEtat['perte']>, MsgKey>;
@@ -192,6 +201,9 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
       ? t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) })
       : t('journal.zone.posee', { zone: libelleDeLaSource(e.zone), rounds: e.rounds, vue: e.bloqueLaVue ? t('journal.zone.bloqueLaVue') : '' });
     case 'geste': return texteDuGeste(e.acteur, e.geste);
+    case 'etapeDuSort': return texteDeLEtapeDuSort(e.etape);
+    case 'jalon': return texteDuJalon(e.jalon);
+    case 'compte': return texteDuCompte(e.compte);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -233,7 +245,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'refuserLeTribut': case 'abandonnerLaManche':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'continuerAPied': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
     case 'ranger': return g.dans
@@ -242,6 +254,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'sortir': return t('journal.geste.sortir', { name, objet: g.objet.nom });
     case 'transmettre': return t('journal.geste.transmettre', { name, objet: g.objet.nom, a: g.a.nom });
     case 'presenterLeBillet': return t('journal.geste.presenterLeBillet', { name, mode: travelModeLabels(catalogueDu({}))[g.mode].toLowerCase() });
+    case 'demanderLaPause': return t(g.levee ? 'journal.geste.demanderLaPause.levee' : 'journal.geste.demanderLaPause.baissee');
     case 'accorderLaRelache': return t(g.accordee ? 'journal.geste.accorderLaRelache.accordee' : 'journal.geste.accorderLaRelache.refusee', { name });
     case 'renoncer': return t('journal.geste.renoncer', { name, dr: g.dr });
     case 'entonner': return t('journal.geste.entonner', { name, chanson: refLabel(g.chanson.category, { id: g.chanson.id }) });
@@ -251,6 +264,166 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'viserLaRangee': return t('journal.geste.viserLaRangee', { name, rangee: g.rangee });
     case 'menerLeCamp': return t('journal.geste.menerLeCamp', { name, camp: g.camp.nom });
     default: { const jamais: never = g; return jamais; }
+  }
+}
+
+/** La phrase du jalon de flux `j`. */
+export function texteDuJalon(j: JalonDeFlux): string {
+  switch (j.flux) {
+    case 'combat':
+      switch (j.moment) {
+        case 'ouverture': return t('journal.jalon.combat.ouverture');
+        case 'round': return t('journal.jalon.combat.round', { round: j.round });
+        case 'cloture': return t(`journal.jalon.combat.cloture.${j.issue}`);
+        default: { const jamais: never = j; return jamais; }
+      }
+    case 'interlude': return t('journal.jalon.interlude.ouverture', { semaines: j.semaines, s: pluriel(j.semaines) });
+    case 'repos': return j.jours > 1 ? t('journal.jalon.repos.ouverture.jours', { jours: j.jours }) : t('journal.jalon.repos.ouverture.nuit');
+    case 'voyage':
+      switch (j.moment) {
+        case 'depart': {
+          const m = j.moyen;
+          const params = { vers: j.vers.nom, distance: libelleDeDistance(j.distance) };
+          if ('mode' in m) {
+            const mode = travelModeLabels()[m.mode].toLowerCase();
+            return m.allure
+              ? t('journal.jalon.voyage.depart.allure', { ...params, mode, allure: allureLabel(m.allure).toLowerCase() })
+              : t('journal.jalon.voyage.depart', { ...params, mode });
+          }
+          if (m.eaux === 'fluvial') return t('journal.jalon.voyage.depart.fleuve', { ...params, navire: m.navire.nom });
+          return m.jours === undefined
+            ? t('journal.jalon.voyage.depart.mer', { ...params, navire: m.navire.nom })
+            : t('journal.jalon.voyage.depart.mer.rapide', { ...params, navire: m.navire.nom, jours: m.jours });
+        }
+        case 'reprise': return t('journal.jalon.voyage.reprise');
+        case 'interruption': return j.rapide ? t('journal.jalon.voyage.interruption.rapide') : t('journal.jalon.voyage.interruption', { vers: j.vers.nom });
+        case 'arrivee': {
+          const lieu = j.lieu.nom;
+          if (j.eaux === 'maritime') return j.jours === undefined ? t('journal.jalon.voyage.arrivee.mer', { lieu }) : t('journal.jalon.voyage.arrivee.mer.rapide', { lieu, jours: j.jours });
+          return t(j.eaux === 'fluvial' ? 'journal.jalon.voyage.arrivee.fleuve' : 'journal.jalon.voyage.arrivee', { lieu });
+        }
+        case 'naufrage': return t('journal.jalon.voyage.naufrage');
+        default: { const jamais: never = j; return jamais; }
+      }
+    case 'naufrage': return j.moment === 'ouverture'
+      ? t('journal.jalon.naufrage.ouverture')
+      : phraseDesRescapes(j.rescapes.map((r) => r.nom), j.rivage.nom);
+    case 'poursuite':
+      if (j.moment === 'ouverture') {
+        const params = { distance: j.distance, evasion: j.evasion };
+        return 'enMer' in j
+          ? t('journal.jalon.poursuite.ouverture.mer', params)
+          : t('journal.jalon.poursuite.ouverture', { ...params, camp: t(j.role === 'fleeing' ? 'pursuit.openFleeing' : 'pursuit.openPursuing') });
+      }
+      return 'enMer' in j ? t(`journal.jalon.poursuite.mer.${j.issue}`) : t(`journal.jalon.poursuite.${j.issue}.${j.role}`);
+    case 'sequence': return t('journal.jalon.sequence.borne', { tours: j.tours });
+    case 'jeuDeTaverne':
+      if (j.moment === 'potVide') return t('journal.jalon.jeuDeTaverne.potVide');
+      switch (j.cause) {
+        case 'sousLaTable': return t('journal.jalon.jeuDeTaverne.arret.sousLaTable', { nom: j.joueur.nom });
+        case 'plusDeMiseur': return t('tavern.potPlusDeJoueurs');
+        default: { const jamais: never = j; return jamais; }
+      }
+    case 'tourbillon': return t('journal.jalon.tourbillon.ouverture', { tourbillon: j.tourbillon.nom, cible: j.cible });
+    case 'sceneDeBataille': {
+      const scene = refLabel(j.scene.category, { id: j.scene.id });
+      if (j.moment === 'ouverture') return t('journal.jalon.sceneDeBataille.ouverture', { scene });
+      return j.issue === 'victoire'
+        ? t('journal.jalon.sceneDeBataille.cloture.victoire', { scene, touches: j.touches, neutralises: j.neutralises })
+        : t('journal.jalon.sceneDeBataille.cloture.defaite', { scene, touches: j.touches });
+    }
+    case 'batailleDeMasse': {
+      if (j.issue === 'egalite') return t('journal.jalon.batailleDeMasse.cloture.egalite');
+      const [vainqueur, vaincu] = j.issue === 'allie' ? [j.allie.nom, j.ennemi.nom] : [j.ennemi.nom, j.allie.nom];
+      return t(j.detruite ? 'journal.jalon.batailleDeMasse.cloture.detruite' : 'journal.jalon.batailleDeMasse.cloture.superieure', { vainqueur, vaincu });
+    }
+    case 'corruption': return j.test === 'exposition'
+      ? t('journal.jalon.corruption.exposition', { name: j.porteur.nom, level: libelleDeValeur(exposureLevelSchema, j.niveau) })
+      : t('journal.jalon.corruption.seuil', { name: j.porteur.nom, de: deElide(nomDuSujet(j.sujet)) });
+    default: { const jamais: never = j; return jamais; }
+  }
+}
+
+/** La phrase de l'effet de bataille `e`. */
+function texteDeLEffetDeBataille(e: EffetDeBataille): string {
+  const amount = avecSigne(e.amount);
+  switch (e.target) {
+    case 'might': return t('mbf.outMight', { side: t(e.side === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount });
+    case 'startMight': return t('mbf.outStartMight', { side: t(e.side === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount });
+    case 'allyTestMod': return t('mbf.outAllyTestMod', { amount });
+    case 'firstRoundBonus': return t('mbf.outFirstRound', { amount });
+    case 'planningBonus': return t('mbf.outPlanning', { amount });
+    default: { const jamais: never = e; return jamais; }
+  }
+}
+
+/** Une somme en sous de cuivre, à l'écran. */
+const argent = (sous: number): string => formatMoney(fromBrass(sous));
+
+/** La phrase du mouvement de compteur `c`. */
+export function texteDuCompte(c: CompteDeFlux): string {
+  switch (c.flux) {
+    case 'poursuite': {
+      const ecart = avecSigne(c.ecart);
+      if ('enMer' in c) return t(c.ecart >= 0 ? 'journal.compte.poursuite.mer.gain' : 'journal.compte.poursuite.mer.perte', { ecart });
+      const params = { ecart, distance: c.distance, evasion: c.evasion };
+      if (c.quoi === 'recalcul') return t('journal.compte.poursuite.recalcul', { ...params, sans: c.sans.nom });
+      return t(c.ecart >= 0 ? 'journal.compte.poursuite.manche.gain' : 'journal.compte.poursuite.manche.perte', { ...params, manche: c.manche });
+    }
+    case 'batailleDeMasse':
+      switch (c.quoi) {
+        case 'resolution': {
+          const [noun, ref] = 'scene' in c ? [t('mbf.nounScene'), c.scene] : [t('mbf.nounActivity'), c.activite];
+          const label = refLabel(ref.category, { id: ref.id });
+          const resolue = 'reussie' in c
+            ? t(c.reussie ? 'journal.compte.batailleDeMasse.resolution.reussie' : 'journal.compte.batailleDeMasse.resolution.echouee', { noun, label })
+            : t('journal.compte.batailleDeMasse.resolution', { noun, label, effets: c.effets.map(texteDeLEffetDeBataille).join(' ; ') });
+          const enchainements = c.enchaine.map((s) => t('journal.compte.batailleDeMasse.enchainement', { scene: refLabel(s.category, { id: s.id }) }));
+          return [resolue, ...enchainements].join(' ');
+        }
+        case 'choc': return t('journal.compte.batailleDeMasse.choc', { round: c.round, allie: c.pertes.allie, ennemi: c.pertes.ennemi });
+        case 'tenue': {
+          const scene = refLabel(c.scene.category, { id: c.scene.id });
+          const relance = 'bonus' in c ? t('journal.compte.batailleDeMasse.tenue.relance', { bonus: c.bonus }) : '';
+          return c.effets.length
+            ? t('journal.compte.batailleDeMasse.tenue', { scene, effets: c.effets.map(texteDeLEffetDeBataille).join(' ; '), relance })
+            : t('journal.compte.batailleDeMasse.tenue.sansEffet', { scene, relance });
+        }
+        case 'rupture': return t('journal.compte.batailleDeMasse.rupture', {
+          scene: refLabel(c.scene.category, { id: c.scene.id }), pointDeRupture: c.pointDeRupture, seuil: c.seuil,
+        });
+        default: { const jamais: never = c; return jamais; }
+      }
+    case 'jeuDeTaverne':
+      switch (c.quoi) {
+        case 'touche': return t('journal.compte.jeuDeTaverne.touche', { who: c.lanceur.nom, rangee: c.rangee, points: c.points, s: pluriel(c.points), dr: c.dr });
+        case 'tour': {
+          const params = { jeu: refLabel(c.jeu.category, { id: c.jeu.id }), tour: c.tour, mien: c.dr.joueur, sien: c.dr.adversaire };
+          if (!('but' in c)) return t('journal.compte.jeuDeTaverne.tour', params);
+          return c.but === 'joueur'
+            ? t('journal.compte.jeuDeTaverne.tour.butDuGroupe', params)
+            : t('journal.compte.jeuDeTaverne.tour.butAdverse', { ...params, adversaire: c.adversaire.nom });
+        }
+        case 'lancer': return 'depasse' in c
+          ? t('journal.compte.jeuDeTaverne.lancer.depasse', { who: c.lanceur.nom, depasse: c.depasse })
+          : t('journal.compte.jeuDeTaverne.lancer', { who: c.lanceur.nom, gain: c.gain });
+        case 'prises': {
+          const { joueur, adversaire } = c.prises;
+          return t('journal.compte.jeuDeTaverne.prises', {
+            mien: joueur.cote.nom, prisesMien: joueur.prises, sien: adversaire.cote.nom, prisesSien: adversaire.prises,
+            unite: uniteDeScore(entreeDe('tavernGames', c.jeu.id, catalogueDu({})) ?? {}, joueur.prises),
+          });
+        }
+        case 'gorgee': return t('journal.compte.jeuDeTaverne.gorgee', { who: c.joueur.nom });
+        case 'mise': return t('journal.compte.jeuDeTaverne.mise', { manche: c.manche, mise: argent(c.mise), pot: argent(c.pot) });
+        case 'totalDuPot': return 'issue' in c
+          ? t('journal.compte.jeuDeTaverne.totalDuPot', { who: c.joueur.nom, total: c.total, issue: texteDeLIssueDuPot(c.issue) ?? c.plage })
+          : t('journal.compte.jeuDeTaverne.totalDuPot.seul', { who: c.joueur.nom, total: c.total });
+        case 'pot': return t(`journal.compte.jeuDeTaverne.pot.${c.mouvement}`, { who: c.joueur.nom, montant: argent(c.montant) });
+        case 'rendu': return t('journal.compte.jeuDeTaverne.rendu', { montant: argent(c.montant) });
+        default: { const jamais: never = c; return jamais; }
+      }
+    default: { const jamais: never = c; return jamais; }
   }
 }
 
@@ -554,16 +727,26 @@ function teteDuCoup(e: EntreeDuCoup): string {
   }
 }
 
-/** La ligne d'une incantation. LDB 46 l.22-24, l.31 ; VDM 02 l.55 */
+/** La ligne d'une incantation. LDB 46 l.22-24, l.28-32 ; VDM 02 l.55 ; #98 */
 function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' }>): string {
   const i = e.issue;
   const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
   switch (i.id) {
     case 'echec': return t('incantation.echec', nom);
     case 'sousLeNi': return t('incantation.sousLeNi', { ...nom, dr: i.dr, ni: i.ni });
-    case 'lance': return t('incantation.lance', { ...nom, dr: i.dr });
+    case 'lance': return t(i.garanti ? 'incantation.garanti' : i.critique ? `incantation.critique.${i.critique}` : 'incantation.lance', { ...nom, dr: i.dr });
     case 'puissanceTotale': return t('incantation.puissanceTotale', nom);
     case 'nonMaitrisee': return t('incantation.nonMaitrisee', { ...nom, competence: testSkillLabel(i.competence) });
+  }
+}
+
+/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.111 ; LDB 85 l.302 ; LDB 47 l.340 ; LDB 40 l.36 */
+function texteDeLEtapeDuSort(e: EtapeDuSort): string {
+  switch (e.etape) {
+    case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
+    case 'resistanceALaMagie': return t('journal.etapeDuSort.resistanceALaMagie', { name: e.cible.nom, reduction: e.reduction });
+    case 'rebond': return t('journal.etapeDuSort.rebond', { sort: refLabel('spells', e.sort), name: e.cible.nom });
+    case 'colere': return t('journal.etapeDuSort.colere', { name: e.lanceur.nom, unites: e.unites, peche: e.peche });
   }
 }
 
@@ -710,7 +893,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
  *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour une Faveur, pour un échange de ravitaillement, pour une op
- *  sans objet, pour une conséquence perdue, pour une narration, pour une zone, pour un geste et pour le Round d'un Test étendu qui tient ; l'échec du
+ *  sans objet, pour une conséquence perdue, pour une narration, pour une zone, pour un geste, pour un jalon de flux, pour une étape de Sort et pour le Round d'un Test étendu qui tient ; l'échec du
  *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
@@ -718,7 +901,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'mefiance': case 'recolteVide': return 'echec';

@@ -72,10 +72,10 @@ describe('l’incantation au journal : une issue dérivée de son résultat (#45
     ]);
   });
 
-  it('la Puissance totale qui ne change rien laisse au Sort son DR', () => {
+  it('la Puissance totale qui ne change rien laisse au Sort son DR, et se dit au critique de l’issue (LDB 46 l.31)', () => {
     const lance: CastResult = { ...critiqueSousLeNi, cast: true, sl: drFixe(7) };
     expect(applyFullPower(lance)).toBe(lance);
-    expect(incanter(lance, 'puissance')).toEqual([expect.objectContaining({ issue: { id: 'lance', dr: 7 } })]);
+    expect(incanter(lance, 'puissance')).toEqual([{ sorte: 'incantation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'lance', dr: 7, critique: 'puissance' } }]);
   });
 });
 

@@ -1356,7 +1356,6 @@ export interface PendingForceDoor extends MultiPending<ForceDoorParticipant> {
   label: string; // « Porte de la cave »
   doorBE: number; // Bonus d'Endurance de l'objet
   doorB: number; // Blessures restantes (cède à ≤ 0)
-  doorBmax: number; // Blessures initiales (jauge)
   /** Flag de scène posé quand la porte cède (ouverture en jeu) — optionnel. */
   flag?: string;
 }

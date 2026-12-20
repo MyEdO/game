@@ -58,7 +58,7 @@ import {
 } from '../engine/faits';
 import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreLeChoixDuTrait } from '../engine/traitOctroye';
-import { corruptionTarget, poseCorruptionPending, expositionPending, crochetsDeCorruption } from './corruptionFlow';
+import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
@@ -217,6 +217,7 @@ import {
   confierALaSequenceDeLaFenetre,
   idDeLEtapeEnValidation,
   libererLesPnjsHeberges,
+  ancreDeLaCascade,
 } from './cascade';
 import { exposureWaveBand } from './nightBands';
 import {
@@ -267,6 +268,7 @@ import { possessionLabel, type Possession, type PossessionInput, type Possession
 import { effectiveTalents } from '../engine/talentEffects';
 import { ev, journaliser, type CombatEvent } from './combatLog';
 import { estTenueParUnSiege, tenuParUnHumain } from './sieges';
+import { metaDesVoyageurs, voyageursDuHeros } from './voyageursDuTrajet';
 import { t } from '../i18n';
 import { composerLeJet, stepPrecision, stepDetail, type LigneMontee } from './rollSeam';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -876,8 +878,8 @@ function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx,
 }
 
 /**
- * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol,
- * posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`). La grappe se reconnaît par
+ * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol
+ * (`ancreDeLaCascade`, celle d'un pilote immédiat comprise, sinon l'arène en bataille, MyEdO/game#7138), posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`). La grappe se reconnaît par
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
 function pousserUnDeDuMonde(set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe', demande: DemandeDe, meta: CascadeStepMeta, groupe?: string): void {
@@ -890,18 +892,21 @@ function pousserUnDeDuMonde(set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLie
     worldOwner: true,
     ...(demande.unite ? { unite: demande.unite } : {}),
     meta: { ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) },
-  }, revealPurpose('sequence', false));
+  }, (s) => ancreDeLaCascade(s) ?? (s.battle ? 'combat' : 'sequence'));
 }
 
 /**
  * OUVRE à la porte UN dé demandé par une op du MONDE (#1508, `demandesDeDesDuMonde`) ; l'applier `operationsDuMondeDe`
  * enchaîne le dé suivant de la grappe, ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du
- * monde (libellé, héros visés, rangée source) est porté en ids. CRB 046 l.9
+ * monde (libellé, héros visés, rangée source) est porté en ids, avec les voyageurs du premier héros visé
+ * (`voyageursDuHeros`, `metaDesVoyageurs`), dont le dé suit la tenue (`cascade.porteurDe`). CRB 046 l.9 ; MyEdO/game#7138
  */
-export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+export function ouvrirLeDeDuMonde(get: Get, set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+  const heros = ctx.heros();
   pousserUnDeDuMonde(set, 'operationsDuMondeDe', demande, {
+    ...(heros[0] === undefined ? {} : metaDesVoyageurs(voyageursDuHeros(get(), heros[0]))),
     operationsDe: [o],
-    mondeHeros: [...ctx.heros()],
+    mondeHeros: [...heros],
     ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
     ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
   }, groupe);
@@ -2923,17 +2928,15 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       return corruptionTarget(s, e.heroId, cat) ? null : t('eff.aucuneCible');
     },
     apply: (e, env) => {
-      // Influence corruptrice (LDB 19 l.23-75) : ouvre le Test différé par modale
-      // (Lancer → Chance → Appliquer) ; le gain dépendra du niveau et du DR.
-      const s = env.get();
-      const cat = s.catalogue;
-      const hero = corruptionTarget(s, e.heroId, cat);
-      // `e.nature` présente = imposée par la source ; absente = indéterminée → le joueur choisira un
-      // Test de `influences-corruptrices` dans la modale (`expositionPending`).
-      // Test d'Exposition = « résister à la Corruption » → Résistance (Menace : Corruption) offerte (LDB 10).
-      // La pose passe par LA PORTE du slot (#1282) : une fenêtre de Corruption déjà ouverte n'est pas
-      // écrasée — l'Exposition prend rang (`corruptionQueue`).
-      if (hero) poseCorruptionPending(env.get, env.set, expositionPending(hero.id, e.level, e.nature, e.align, undefined, cat));
+      // LDB 19 l.29 ; VDM 05 l.269
+      const hero = corruptionTarget(env.get(), e.heroId, env.get().catalogue);
+      if (!hero) return;
+      const issue = applyLeafOps(env.get, env.set, hero, { type: 'ops', ops: [{ op: 'corruptionExposure', level: e.level, nature: e.nature }] },
+        { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
+      if (issue !== MAIN_RENDUE && issue.length) {
+        env.set(touchActors(env.get()));
+        issue.forEach((l) => env.get().ecrireAuJournal(l));
+      }
     },
   },
   giveSin: {
@@ -3281,7 +3284,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
-        env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
       libererLesPnjsHeberges(get, set);
     },
@@ -3533,7 +3535,7 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
   if (!tour || !neufs.length) return;
   get().ecrireAuJournal(neufs.map((c) => ({ sorte: 'tour' as const, fait: {
     genre: 'contrat-offert' as const, numero: tour.numero, contrat: { id: c.offre.id, nom: libelleDAction(c.offre) },
-    etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s, { lieu: c.lieu }),
+    etablissement: { id: c.etablissement.id, nom: c.etablissement.label }, lieu: designeLeLieu(s.worldMap, c.lieu),
   } })));
 }
 
@@ -3641,7 +3643,7 @@ export const TABLES = {
         ...(source !== undefined ? { source } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupeDe(step)); return; }
+      if (reste.length) { ouvrirLeDeDuMonde(get, set, o, ctx, reste[0], groupeDe(step)); return; }
       return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };
     },
     /** APPLIER du dé d'une valeur liée (`lierLaSuite`) : la grappe relue, le dé suivant ouvert s'il en reste, sinon la

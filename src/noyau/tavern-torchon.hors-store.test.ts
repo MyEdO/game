@@ -28,6 +28,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -45,11 +46,27 @@ const TORCHON = findTavernGameById('torchon')!;
  */
 let PUITS: JeuDuNoyau['ecrireAuJournal'];
 const recit: string[] = [];
+const entrees: EntreeDuJournal[] = [];
 function capterLeRecit(): void {
   recit.length = 0;
+  entrees.length = 0;
   banc.setState({
-    ecrireAuJournal: (msg: Parameters<JeuDuNoyau['ecrireAuJournal']>[0]) => { recit.push(...[msg].flat().map((e) => texteDe(e))); PUITS(msg); },
+    ecrireAuJournal: (msg: Parameters<JeuDuNoyau['ecrireAuJournal']>[0]) => {
+      entrees.push(...[msg].flat());
+      recit.push(...[msg].flat().map((e) => texteDe(e)));
+      PUITS(msg);
+    },
   } as never);
+}
+
+/** La touche du lanceur `id` au journal : la rangée du barème, ses points, le DR net. */
+function toucheDe(id: string): { rangee: string; points: number; dr: number } | undefined {
+  for (const e of entrees) {
+    if (e.sorte === 'compte' && e.compte.flux === 'jeuDeTaverne' && e.compte.quoi === 'touche' && e.compte.lanceur.id === id) {
+      return { rangee: e.compte.rangee, points: e.compte.points, dr: e.compte.dr };
+    }
+  }
+  return undefined;
 }
 
 function partie(n: number): Combatant[] {
@@ -183,17 +200,13 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
   it('TOUCHE : le DR net décide le barème — 6 DR net = coup à la tête, 3 points', () => {
     const party = partie(1);
     poseLancer(7, 1); // net 6 → tête
-    const ligne = recit.find((l) => l.includes(party[0].label) && l.includes('touche'));
-    expect(ligne, 'le coup est raconté').toBeTruthy();
-    expect(ligne).toContain('à la tête');
-    expect(ligne).toContain('3 points');
+    expect(toucheDe(party[0].id), 'le coup est raconté').toEqual({ rangee: 'à la tête', points: 3, dr: 6 });
   });
 
   it('TOUCHE : 107 DR net avec les Tests au-delà de 100 % donnent 3 points', () => {
     const party = partie(1);
     validerLancerA107DR();
-    const ligne = recit.find((l) => l.includes(party[0].label) && l.includes('touche'));
-    expect(ligne).toContain('à la tête : 3 points (107 DR)');
+    expect(toucheDe(party[0].id)).toEqual({ rangee: 'à la tête', points: 3, dr: 107 });
   });
 
   it('reprend une partie sauvegardée avec la borne haute ouverte et joue 107 DR', () => {
@@ -204,7 +217,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     expect(table?.[table.length - 1].max).toBeNull();
 
     validerLancerA107DR();
-    expect(recit.find((l) => l.includes(party[0].label) && l.includes('touche'))).toContain('à la tête : 3 points (107 DR)');
+    expect(toucheDe(party[0].id)).toEqual({ rangee: 'à la tête', points: 3, dr: 107 });
   });
 
   it('refuse le format de sauvegarde au barème exclusivement numérique', () => {
@@ -233,18 +246,17 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     const table = [...tableFermee, { min: 106, max: 110, points: 4, label: 'touche spéciale' }];
     banc.setState({ sequence: { ...sequence, parametres: tavernParams({ ...TORCHON, table }) } });
     validerLancerA107DR();
-    const ligne = recit.find((l) => l.includes(party[0].label) && l.includes('touche'));
-    expect(ligne).toContain('touche spéciale : 4 points (107 DR)');
+    expect(toucheDe(party[0].id)).toEqual({ rangee: 'touche spéciale', points: 4, dr: 107 });
   });
 
   it('TOUCHE : 3 DR net = coup au corps (2 points), sous 3 DR = jambe (1 point)', () => {
     const party = partie(1);
     poseLancer(4, 1); // net 3 → corps
-    expect(recit.find((l) => l.includes(party[0].label) && l.includes('touche'))).toContain('au corps');
+    expect(toucheDe(party[0].id)).toEqual({ rangee: 'au corps', points: 2, dr: 3 });
 
     const party2 = partie(1);
     poseLancer(2, 1); // net 1 → jambe
-    expect(recit.find((l) => l.includes(party2[0].label) && l.includes('touche'))).toContain('à la jambe');
+    expect(toucheDe(party2[0].id)).toEqual({ rangee: 'à la jambe', points: 1, dr: 1 });
   });
 
   it('la pinte utilise la Résistance à l’alcool du lanceur', () => {
@@ -327,10 +339,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
   it('TOUCHE : c’est le DR NET qui décide — 6 DR contre 4 DR = 2 net = la jambe, jamais la tête', () => {
     const party = partie(1);
     poseLancer(6, 4);
-    const ligne = recit.find((l) => l.includes(party[0].label) && l.includes('touche'))!;
-    expect(ligne).toContain('à la jambe');
-    expect(ligne).toContain('1 point');
-    expect(ligne).not.toContain('à la tête');
+    expect(toucheDe(party[0].id)).toEqual({ rangee: 'à la jambe', points: 1, dr: 2 });
   });
 
   it('GRAINE RÉELLE (aucun DR posé) : la partie entière se déroule et se dénoue', () => {

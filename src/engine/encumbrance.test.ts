@@ -28,6 +28,11 @@ const CAT = catalogueDeTest({
     { id: 'sonne', type: 'etats', label: 'Sonné', marqueCouleur: '#6a6a90', source, gating: { movement: 'half' } },
     { id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#8a7a5a', source },
   ],
+  'qualities.json': [{
+    id: 'volumineux', type: 'qualities', label: 'Volumineux', polarite: 'defaut', subType: 'objet', source,
+    capabilities: { encDelta: 1, encPorteeUn: true, fatigueDuVoyageDoublee: true },
+    variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 299 }, capabilities: { encDelta: 1, encPorteeUn: true } }],
+  }],
 });
 const CAT_5E = composer(bibliothequeDe(CAT), { regles: livreDe(CAT).regles ?? {}, coeur: '5e' });
 
@@ -161,6 +166,20 @@ describe('Encombrement : Exténué supplémentaire d’un gain d’une autre cau
     const c = combatant({ enc: 8 });
     applyTravelFatigue(c, CAT);
     expect(stacks(c, 'extenue')).toBe(4);
+  });
+
+  it('Volumineux porté double la fatigue de voyage au cœur 4e, pas au cœur 5e (LDB 60 l.62 ; CRB 084 l.37-39)', () => {
+    const avecVolumineux = (): Combatant => {
+      const c = combatant({ enc: 8 });
+      c.items!.push({ uid: 'v', label: 'Pourpoint matelassé', kind: 'armor', qualities: [{ id: 'volumineux' }], enc: 2, equipped: true });
+      return c;
+    };
+    const c4 = avecVolumineux();
+    applyTravelFatigue(c4, CAT);
+    expect(stacks(c4, 'extenue')).toBe(8);
+    const c5 = avecVolumineux();
+    applyTravelFatigue(c5, CAT_5E);
+    expect(stacks(c5, 'extenue')).toBe(4);
   });
 
   it('cœur 5e : la variante du palier ne pose aucun Exténué de plus', () => {

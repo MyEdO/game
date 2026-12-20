@@ -48,8 +48,8 @@ function perilInterrupts(effects: Effect[] | undefined, ici: Scene['id'] | undef
  * ici : la mer applique les effets sur-le-champ, la terre les diffère à sa reprise de jour.
  */
 export interface PerilInterruptHandler {
-  /** Renvoie les lignes de journal propres au flux (ex. « le voyage est interrompu à destination X »). */
-  (get: Get, set: Set, effects: Effect[], label: string): EntreeDuJournal[];
+  /** Renvoie les entrées de journal propres au flux (ex. le jalon d'interruption du voyage). */
+  (get: Get, set: Set, effects: Effect[]): EntreeDuJournal[];
 }
 
 
@@ -57,7 +57,7 @@ export interface PerilInterruptHandler {
  * Les étapes de chance des périls d'auteur d'une route — UNE par péril, dans l'ORDRE d'authoring
  * (l'ordre EST le flux RNG : le premier déclaré tire le premier).
  */
-export function buildAuthorPerilSteps(route: MapRoute, destLabel: string, interruptId: InterruptionDePeril, sceneDeLEtape: Scene['id'] | undefined): BuiltCascadeStep[] {
+export function buildAuthorPerilSteps(route: MapRoute, interruptId: InterruptionDePeril, sceneDeLEtape: Scene['id'] | undefined): BuiltCascadeStep[] {
   return (route.perils ?? []).map((peril, i) => worldStep({
     id: `author-peril-${i}`,
     kind: AUTHOR_PERIL_KIND, worldOwner: true,
@@ -66,7 +66,7 @@ export function buildAuthorPerilSteps(route: MapRoute, destLabel: string, interr
     cible: Math.max(0, Math.min(100, peril.chancePct)),
     rollLabel: peril.label,
     verdict: { reussite: t('seuil.survient'), echec: t('seuil.evite') },
-    meta: { perilIndex: i, destLabel, interruptId },
+    meta: { perilIndex: i, interruptId },
     ...(sceneDeLEtape ? { sceneDeLEtape } : {}),
   }));
 }
@@ -99,7 +99,7 @@ export const TABLES = {
       if (!annoncee) jouerFlowEntier(applyEffectsLoot(get, set, peril.effects, peril.label)); // trouvaille d'auteur → fenêtre d'attribution
       if (annoncee || horsDeSaScene(get(), step)) {
         set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
-        if (annoncee) lignes.push(...(tablesPosees().interruptionsDePeril[String(step.meta?.interruptId ?? '')]?.(get, set, peril.effects, String(step.meta?.destLabel ?? '')) ?? []));
+        if (annoncee) lignes.push(...(tablesPosees().interruptionsDePeril[String(step.meta?.interruptId ?? '')]?.(get, set, peril.effects) ?? []));
         // Les périls RESTANTS n'ont plus lieu d'être : le trajet s'arrête ici. La troncature — et non
         // l'ouverture du combat — est ce qui garantit que leurs dés ne se tirent pas (parité du `break`).
         return { applique: lignes, stopSequence: true };

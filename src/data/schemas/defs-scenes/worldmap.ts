@@ -16,7 +16,7 @@ import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
 import { siteDuLieuSchema } from '../grammaire/sites';
-import { regionSchema } from '../grammaire/region';
+import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
@@ -415,14 +415,10 @@ function parcoursDuBillet(
 
 /** Les fautes d'imbrication des régions `regions` : une région qui se contient elle-même par ses parents. */
 export function fautesDImbrication(regions: readonly { id: string; parent?: { id: string } }[]): { index: number; message: string }[] {
-  const parentDe = new Map(regions.map((r) => [r.id, r.parent?.id]));
   return regions.flatMap((region, index) => {
-    const vus = new Set<string>([region.id]);
-    for (let p = region.parent?.id; p !== undefined; p = parentDe.get(p)) {
-      if (vus.has(p)) return [{ index, message: `la région « ${region.id} » se contient elle-même par ses régions parentes.` }];
-      vus.add(p);
-    }
-    return [];
+    const lignee = ligneeDeRegion(regions, region);
+    const boucle = lignee[lignee.length - 1]?.parent?.id;
+    return boucle !== undefined && lignee.some((r) => r.id === boucle) ? [{ index, message: `la région « ${region.id} » se contient elle-même par ses régions parentes.` }] : [];
   });
 }
 
@@ -467,5 +463,54 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
         else lieuDuPoi.set(poi.id, lieu.id);
       });
     });
-    for (const { index, message } of fautesDImbrication(carte.regions ?? [])) ctx.addIssue({ code: 'custom', path: ['regions', index, 'parent'], message });
-  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" } });
+    const regions = carte.regions ?? [];
+    for (const { index, message } of fautesDImbrication(regions)) ctx.addIssue({ code: 'custom', path: ['regions', index, 'parent'], message });
+    const regionParId = (ref: { id: string } | undefined) => regions.find((r) => r.id === ref?.id);
+    /** Borne au cadre du plan de la ville `ville` (0 à 100 sur chaque axe) les points `points` de `quoi`, au chemin
+     *  `path` ; rien hors de toute ville. MyEdO/game#4277 */
+    const auCadreDe = (ville: (typeof regions)[number] | undefined, quoi: string, path: PropertyKey[], points: readonly { x: number; y: number }[]) => {
+      if (ville && points.some((p) => p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100))
+        ctx.addIssue({ code: 'custom', path, message: `${quoi} sort du cadre du plan de la ville « ${ville.id} » (0 à 100 sur chaque axe).` });
+    };
+    const idsDeLieux = new Set<string>(carte.places.map((lieu) => lieu.id));
+    /** Chaque nœud d'un cadre (`null` : le monde) à sa position : le symbole d'une ville (`ville`), ou un lieu. */
+    const noeuds: { cadre: string | null; pos: { x: number; y: number }; id: string; ville: boolean; path: PropertyKey[] }[] = [];
+    regions.forEach((region, i) => {
+      // Sur le cadre parent, le symbole de la ville porte l'id de sa région : il ne peut être celui d'un lieu. MyEdO/game#4277
+      if (region.plan && idsDeLieux.has(region.id))
+        ctx.addIssue({ code: 'custom', path: ['regions', i, 'id'], message: `la ville « ${region.id} » porte l'id d'un lieu de la carte : son symbole et ce lieu se confondraient.` });
+      if (region.contour) auCadreDe(villeDe(regions, region), `le contour de la région « ${region.id} »`, ['regions', i, 'contour'], region.contour);
+      if (!region.plan) return;
+      const [cadre] = villesParentesDe(regions, region);
+      auCadreDe(cadre, `le symbole de la ville « ${region.id} »`, ['regions', i, 'plan', 'pos'], [region.plan.pos]);
+      noeuds.push({ cadre: cadre?.id ?? null, pos: region.plan.pos, id: region.id, ville: true, path: ['regions', i, 'plan', 'pos'] });
+      const decor = region.plan.decor;
+      decor?.poses.forEach((d, j) => auCadreDe(region, `la pose « ${d.id} » du décor`, ['regions', i, 'plan', 'decor', 'poses', j, 'pos'], [d.pos]));
+      decor?.zones.forEach((d, j) => auCadreDe(region, `la zone « ${d.id} » du décor`, ['regions', i, 'plan', 'decor', 'zones', j, 'contour'], d.contour));
+      decor?.traces.forEach((d, j) => auCadreDe(region, `le tracé « ${d.id} » du décor`, ['regions', i, 'plan', 'decor', 'traces', j, 'points'], d.points));
+    });
+    // L'éditeur désigne un élément de décor par son id sur toute la carte, tous décors confondus. MyEdO/game#4277
+    const decors = [{ decor: carte.decor, path: ['decor'] as PropertyKey[] }, ...regions.map((r, i) => ({ decor: r.plan?.decor, path: ['regions', i, 'plan', 'decor'] }))];
+    for (const collection of ['poses', 'zones', 'traces'] as const) {
+      const autres = new Set<string>();
+      for (const { decor, path } of decors) {
+        const siens = decor?.[collection] ?? [];
+        siens.forEach((d, j) => {
+          if (autres.has(d.id)) ctx.addIssue({ code: 'custom', path: [...path, collection, j], message: `l'élément « ${d.id} » du décor porte l'id d'un élément d'un autre décor de la carte : un id de décor est unique sur la carte.` });
+        });
+        for (const d of siens) autres.add(d.id);
+      }
+    }
+    carte.places.forEach((lieu, i) => {
+      const cadre = villeDe(regions, regionParId(lieu.region));
+      auCadreDe(cadre, `le lieu « ${lieu.id} »`, ['places', i, 'pos'], [lieu.pos]);
+      noeuds.push({ cadre: cadre?.id ?? null, pos: lieu.pos, id: lieu.id, ville: false, path: ['places', i, 'pos'] });
+    });
+    // Un nœud au point même du symbole d'une ville de son cadre : aucune direction ne les sépare. Les symboles précèdent
+    // les lieux dans `noeuds`. MyEdO/game#4277
+    noeuds.forEach((n, k) => {
+      const ville = noeuds.slice(0, k).find((m) => m.ville && m.cadre === n.cadre && m.pos.x === n.pos.x && m.pos.y === n.pos.y);
+      if (ville)
+        ctx.addIssue({ code: 'custom', path: n.path, message: `${n.ville ? 'la ville' : 'le lieu'} « ${n.id} » se pose au point même du symbole de la ville « ${ville.id} », sur le même cadre : aucune direction ne les sépare.` });
+    });
+  }),[LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, REGIONS_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" }, regions: { label: "régions" }, depart: { label: "lieu de départ", texte: { regime: "technique" } }, decor: { label: "décor" } });

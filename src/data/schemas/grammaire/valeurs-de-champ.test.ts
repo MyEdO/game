@@ -463,6 +463,8 @@ const NOMMES = [
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
   'conquerir|defendre|chasser|explorer|commercer|servir',
   'ambitionCourte|ambitionLongue',
+  // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
+  'reduitesDUnNiveau|doublees',
 ].sort();
 
 /**

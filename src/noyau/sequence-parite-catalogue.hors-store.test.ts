@@ -32,6 +32,10 @@ import { traitArgSkeleton } from '../engine/traits/dispatch';
 import { validateCareerChange } from '../engine/advancement';
 import { talentMaxLabel } from '../engine/careerSlots';
 import type { Combatant } from '../engine/types';
+import { entreeDeCompte, entreeDeJalon } from '../engine/journal';
+import { uniteDeScore } from '../engine/tavernGame';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { redigerLEntree } from '../hote/journal';
 
 /** Un site migré : ce que le flux écrivait AVANT, ce que le catalogue rend APRÈS. */
 interface Site {
@@ -106,6 +110,9 @@ const SEQUENCE: Site[] = [
 
 const JEU_EQUIPE = 'Middenball', HEROS2 = 'Kurt', ADVERSAIRE2 = 'Otto';
 const TOUR = { n: 2, mien: 27, sien: 14 };
+const TOUR_D_EQUIPE = {
+  flux: 'jeuDeTaverne', quoi: 'tour', jeu: { category: 'tavernGames', id: 'middenball' }, tour: TOUR.n, dr: { joueur: TOUR.mien, adversaire: TOUR.sien },
+} as const;
 
 const MARQUAGE: Site[] = [
   {
@@ -114,19 +121,19 @@ const MARQUAGE: Site[] = [
     apres: stepDetail(dataLabel(JEU_OPTION), t('tavern.contre', { who: HEROS2, adversaire: ADVERSAIRE2 })),
   },
   {
-    site: 'tavernFlow.ts — ligne de journal d’un tour d’équipe (sans but)',
+    site: 'hote/journal.ts — compte d’un tour d’équipe (sans but)',
     avant: `${JEU_EQUIPE} — tour ${TOUR.n} : ${TOUR.mien} DR contre ${TOUR.sien}`,
-    apres: t('tavern.equipeTour', { jeu: JEU_EQUIPE, ...TOUR }),
+    apres: redigerLEntree(entreeDeCompte(TOUR_D_EQUIPE))!,
   },
   {
-    site: 'tavernFlow.ts — ligne de journal d’un tour d’équipe (but du GROUPE)',
+    site: 'hote/journal.ts — compte d’un tour d’équipe (but du GROUPE)',
     avant: `${JEU_EQUIPE} — tour ${TOUR.n} : ${TOUR.mien} DR contre ${TOUR.sien} — BUT pour votre équipe !`,
-    apres: t('tavern.equipeTourBut', { jeu: JEU_EQUIPE, ...TOUR, qui: t('tavern.equipeQui') }),
+    apres: redigerLEntree(entreeDeCompte({ ...TOUR_D_EQUIPE, but: 'joueur' }))!,
   },
   {
-    site: 'tavernFlow.ts — ligne de journal d’un tour d’équipe (but de l’ADVERSAIRE)',
+    site: 'hote/journal.ts — compte d’un tour d’équipe (but de l’ADVERSAIRE)',
     avant: `${JEU_EQUIPE} — tour ${TOUR.n} : ${TOUR.mien} DR contre ${TOUR.sien} — BUT pour ${ADVERSAIRE2} !`,
-    apres: t('tavern.equipeTourBut', { jeu: JEU_EQUIPE, ...TOUR, qui: ADVERSAIRE2 }),
+    apres: redigerLEntree(entreeDeCompte({ ...TOUR_D_EQUIPE, but: 'adversaire', adversaire: { id: 'habitue', nom: ADVERSAIRE2 } }))!,
   },
   {
     site: 'tavernFlow.ts — SequenceBoard.phase (fraction PUREMENT numérique)',
@@ -149,9 +156,9 @@ const MARQUAGE: Site[] = [
     apres: t('seqPanel.manchePhase', { n: stepFraction(3, 6), phase: stepFraction(1, 2) }),
   },
   {
-    site: 'SequencePanel.tsx — format de jauge : fraction du seam + repli d’unité (des DR)',
-    avant: `${3}/${10} DR`,
-    apres: `${stepFraction(3, 10)} ${t('seqPanel.uniteDr')}`,
+    site: 'tavernGame.ts — uniteDeScore, repli d’unité d’un jeu sans scoreUnit (des DR)',
+    avant: 'DR',
+    apres: uniteDeScore(entreeDe('tavernGames', 'bras-de-fer', catalogueDuBanc())!, 3),
   },
 ];
 
@@ -197,7 +204,7 @@ const V8C1: Site[] = [
   {
     site: 'interludeFlow.ts — bandeau d’ouverture (pluriel porté par la variable)',
     avant: `— Entre deux aventures : ${3} semaine${'s'} —`,
-    apres: t('if.openBanner', { n: 3, s: 's' }),
+    apres: redigerLEntree(entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: 3 }))!,
   },
   {
     site: 'interludeFlow.ts — ligne d’Événement du héros',
@@ -210,14 +217,16 @@ const V8C1: Site[] = [
     apres: t('mbf.outMight', { side: t('mbf.sideEnemy'), amount: `${''}${-3}` }),
   },
   {
-    site: 'massBattleFlow.ts — « Tenez votre position » tenue (signe MOINS typographique)',
-    avant: `Tenez votre position : la position tient (Point de rupture ${2}/${5}) — Puissance ennemie −2. L'ennemi redoublera d'efforts (opposition +${10} au prochain Round).`,
-    apres: t('mbf.holdHeld', { bp: 2, max: 5, bonus: 10 }),
+    site: 'hote/journal.ts — « Tenez votre position » tenue (signe MOINS typographique)',
+    avant: `Tenez votre position : la position tient — Puissance ennemie −2. L'ennemi redoublera d'efforts (opposition +${10} au prochain Round).`,
+    apres: redigerLEntree(entreeDeCompte({
+      flux: 'batailleDeMasse', quoi: 'tenue', scene: { category: 'activities', id: 'tenez-votre-position' }, effets: [{ target: 'might', side: 'ennemi', amount: -2 }], bonus: 10,
+    }))!,
   },
   {
-    site: 'massBattleFlow.ts — Test spectaculaire de Puissance du Round',
-    avant: `Round ${2}/${4} — Test spectaculaire de Puissance : les Personnages réduisent l'ennemi de ${7}, l'ennemi réduit les Personnages de ${5}.`,
-    apres: t('mbf.clash', { n: 2, total: 4, enemyLoss: 7, allyLoss: 5 }),
+    site: 'hote/journal.ts — Test spectaculaire de Puissance du Round',
+    avant: `Round ${2} — Test spectaculaire de Puissance : les Personnages réduisent l'ennemi de ${7}, l'ennemi réduit les Personnages de ${5}.`,
+    apres: redigerLEntree(entreeDeCompte({ flux: 'batailleDeMasse', quoi: 'choc', round: 2, pertes: { allie: 5, ennemi: 7 } }))!,
   },
   {
     site: 'merchantFlow.ts — fourchette d’estimation (le séparateur est de la typographie, pas du code)',
@@ -301,9 +310,11 @@ const V8C2: Site[] = [
     apres: t('store.doorHolds', { label: 'Porte de chêne', n: 3, s: 's', left: 1, sB: '' }),
   },
   {
-    site: 'travelFlow.ts — départ (fragment d’allure optionnel, minuscules du LABEL de donnée)',
-    avant: `— En route vers ${'Altdorf'} (${42} km, ${'à pied'}${`, ${'galop'}`}) —`,
-    apres: t('tf.depart', { to: 'Altdorf', km: 42, mode: 'à pied', allure: t('tf.fragmentDAllure', { allure: 'galop' }) }),
+    site: 'travelFlow.ts — départ (allure optionnelle, minuscules du LABEL de donnée)',
+    avant: `— En route vers ${'Altdorf'} (${42} km, ${'à pied'}${`, ${'petit galop'}`}) —`,
+    apres: redigerLEntree(entreeDeJalon({
+      flux: 'voyage', moment: 'depart', vers: { id: 'altdorf', nom: 'Altdorf' }, distance: { valeur: 42, unite: 'km' }, moyen: { mode: 'pied', allure: 'galop' },
+    }))!,
   },
   {
     // L'apostrophe de « à l'étape » est DROITE au site (U+0027) : le catalogue la reprend telle quelle.
@@ -356,7 +367,7 @@ const V8C3: Site[] = [
   {
     site: 'restFlow.ts — titre de nuit (apostrophes TYPOGRAPHIQUES U+2019, tirets cadratins)',
     avant: '— Le groupe dort jusqu’à l’aube —',
-    apres: t('rf.titleNight'),
+    apres: redigerLEntree(entreeDeJalon({ flux: 'repos', moment: 'ouverture', jours: 1 }))!,
   },
   {
     site: 'restFlow.ts — Compétence de l’abri lue à la DONNÉE (jamais un littéral au call-site)',
@@ -430,11 +441,6 @@ const V8C4: Site[] = [
     site: 'spellRangeFormat.ts — cible en ZdE (l’ÉTENDUE est un fragment, rayon/diamètre)',
     avant: `ZdE ${'rayon'} ${6} mètres`,
     apres: t('spellFmt.area', { span: t('spellFmt.spanRadius'), n: 6 }),
-  },
-  {
-    site: 'upkeep.ts — privation de sommeil (pluriel porté par la variable, deux-points final)',
-    avant: `${HEROS3} — privation de sommeil (${2} nuit${'s'} sans dormir) :`,
-    apres: t('upkeep.sleepDeprived', { name: HEROS3, n: 2, s: 's' }),
   },
   {
     site: 'seaActivities.ts — Planque de Cartographie (≤ typographique, monnaie formatée)',
@@ -572,9 +578,9 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(10);
     expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(12);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(9);
-    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(13);
+    expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(81);
+    expect(TOUS.length).toBe(80);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

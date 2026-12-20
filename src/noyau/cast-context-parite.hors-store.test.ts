@@ -1,7 +1,7 @@
 /**
  * #1064, #6639 — PARITÉ du contexte d'incantation : le PREMIER jet (`jetLancer('incantation')`) et la RELANCE
  * (`jetRelancer('incantation')`) lisent le MÊME jet naturel (`jetNaturelDIncantation`) — « N'écoutez point la
- * Sorcière » (LDB 43 l.145), attribut de Domaine (LDB 48 l.157), bonus d'ENVIRONNEMENT de Domaine
+ * Sorcière » (LDB 43 l.145), attribut de Domaine (LDB 48 l.203), bonus d'ENVIRONNEMENT de Domaine
  * (Ghyran, LDB 48 l.690), ZdE non posée (LDB 47 l.28). LDB 17 l.23
  */
 import { poserLElan } from '../engine/elan';

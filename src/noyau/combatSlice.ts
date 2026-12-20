@@ -406,7 +406,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { actionsAuthorees } from './monde/usable';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { varierLaReserve } from '../engine/talentEffects';
-import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeConsequencePerdue, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 type SpellData = EntreeDuDataset<'spells'>;
@@ -1767,7 +1767,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const deja = b.handRaisedBy ?? [];
       if (deja.includes(seat) === levee) return;
       const handRaisedBy = levee ? [...deja, seat] : deja.filter((s) => s !== seat);
-      set({ battle: { ...b, handRaisedBy, log: [...b.log, ev('information', ligneDeTexte(t(levee ? 'store.handRaised' : 'store.handLowered')))] } });
+      set({ battle: { ...b, handRaisedBy } });
+      journaliser(get, set, [entreeDeGeste(null, { verbe: 'demanderLaPause', levee })], 'information');
     },
 
     /** Reprise après un CHANGEMENT DE CADENCE en plein combat. Le passage en Auto/Rapide ne traverse NI la boucle de tours NI la
@@ -2205,7 +2206,7 @@ export function createCombatSlice(get: Get, set: Set) {
         movementUsed: 0,
         movedPreAction: false,
         acted: false,
-        log: [ev('round', ligneDeTexte(t('cs.combatStart'))), ...evLines(sortieALEntree, 'etat')],
+        log: [ev('round', entreeDeJalon({ flux: 'combat', moment: 'ouverture' })), ...evLines(sortieALEntree, 'etat')],
         over: null,
         onVictory: victoire ?? enc.onVictory,
         victoryCondition: enc.victoryCondition,
@@ -3097,7 +3098,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
           const gainAuLDB = campGain(get, foe, 1, 'desengagementAdverseRate'); // LDB 15 l.49
           foe.gainedAdvThisRound = true;
           const gainsAuCRB = adversairesEngages({ active: mover, battle: b }).map((f) => ({ f, gain: campGain(get, f, 1, 'desengagementAdversesRate') })); // CRB 035 l.51
-          for (const { f, gain } of gainsAuCRB) if (gain) f.gainedAdvThisRound = true;
           log.push(evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'esquive', cible: { id: foe.id, nom: nomDe(foe) }, reussi: false }, entiteDAction('desengagement')));
           if (gainAuLDB) log.push(ev('detail', entreeDeFait(foe, gainAuLDB), foe.id));
           for (const { f, gain } of gainsAuCRB) if (gain) log.push(ev('detail', entreeDeFait(f, gain), f.id));

@@ -16,6 +16,18 @@
         "phase": "paradeAdverse",
         "drMod": -1
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.278-280"
+        }
+      }
     ]
   },
   {
@@ -190,7 +202,19 @@
     },
     "capabilities": {
       "magazine": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.264-266"
+        }
+      }
+    ]
   },
   {
     "id": "assommante",
@@ -1085,7 +1109,19 @@
     },
     "capabilities": {
       "unbreakable": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.274-276"
+        }
+      }
+    ]
   },
   {
     "id": "percutante",
@@ -1341,6 +1377,18 @@
         "op": "weaponRollMod",
         "phase": "attaqueReussie",
         "drMod": 1
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.256-258"
+        }
       }
     ]
   },
@@ -1746,7 +1794,19 @@
     },
     "capabilities": {
       "fumbleOn9": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.286-288"
+        }
+      }
+    ]
   },
   {
     "id": "epuisante",
@@ -1802,7 +1862,19 @@
       "beats": [
         "pointue"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.290-292 ; CRB 086 l.258"
+        }
+      }
+    ]
   },
   {
     "id": "inoffensive",
@@ -1902,7 +1974,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 299
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "086",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "reload-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "58144a981f4233a3"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.294-296 ; LDB 62 l.335"
+        }
+      }
+    ]
   },
   {
     "id": "flexible",
@@ -1917,7 +2015,19 @@
     },
     "capabilities": {
       "layerable": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 306,
+          "note": "CRB 087 l.24-26"
+        }
+      }
+    ]
   },
   {
     "id": "impenetrable",
@@ -1929,7 +2039,19 @@
     "source": {
       "book": "livre-de-base",
       "page": 300
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 306,
+          "note": "CRB 087 l.28-30"
+        }
+      }
+    ]
   },
   {
     "id": "partielle",
@@ -1943,8 +2065,38 @@
       "page": 300
     },
     "capabilities": {
-      "apIgnoredOnEven": true
-    }
+      "apIgnoredOnEven": true,
+      "apIgnoredOnCrit": true
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "087",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "partial",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3539e600526afc33"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 306,
+          "note": "CRB 087 l.46-48 ; LDB 63 l.86"
+        },
+        "capabilities": {
+          "apIgnoredOnEvenLocation": true
+        }
+      }
+    ]
   },
   {
     "id": "points-faibles",
@@ -1959,31 +2111,19 @@
     },
     "capabilities": {
       "apIgnoredOnImpaleCrit": true
-    }
-  },
-  {
-    "id": "en-discretion",
-    "type": "qualities",
-    "label": "% en discretion",
-    "polarite": "defaut",
-    "subType": "armure",
-    "desc": "Certaines armures entraînent une pénalité si vous la portez, par exemple, porter une cotte de mailles entraîne une pénalité de -10 en Discrétion.",
-    "source": {
-      "book": "livre-de-base",
-      "page": 299
-    }
-  },
-  {
-    "id": "en-perception",
-    "type": "qualities",
-    "label": "% en perception",
-    "polarite": "defaut",
-    "subType": "armure",
-    "desc": "Certaines armures entraînent une pénalité si vous la portez, par exemple, porter une cotte de mailles entraîne une pénalité de -10 en Discrétion.",
-    "source": {
-      "book": "livre-de-base",
-      "page": 299
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 306,
+          "note": "CRB 087 l.50-52"
+        }
+      }
+    ]
   },
   {
     "id": "leger",
@@ -2011,7 +2151,19 @@
     },
     "capabilities": {
       "encDelta": -1
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 298,
+          "note": "CRB 084 l.21-23"
+        }
+      }
+    ]
   },
   {
     "id": "pratique",
@@ -2043,7 +2195,22 @@
         "phase": "testRate",
         "drMod": 1
       }
-    ]
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 298,
+          "note": "CRB 084 l.25-27"
+        }
+      }
+    ],
+    "capabilities": {
+      "penalitesDePort": "reduitesDUnNiveau"
+    }
   },
   {
     "id": "raffine",
@@ -2072,7 +2239,19 @@
     },
     "capabilities": {
       "repetable": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 298,
+          "note": "CRB 084 l.17-19"
+        }
+      }
+    ]
   },
   {
     "id": "solide",
@@ -2090,7 +2269,19 @@
     },
     "capabilities": {
       "repetable": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 298,
+          "note": "CRB 084 l.11-13"
+        }
+      }
+    ]
   },
   {
     "id": "bacle",
@@ -2115,7 +2306,19 @@
     "source": {
       "book": "livre-de-base",
       "page": 292
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "CRB 084 l.41-43"
+        }
+      }
+    ]
   },
   {
     "id": "laid",
@@ -2147,6 +2350,77 @@
         "op": "testMod",
         "amount": -10,
         "characteristic": "sociabilite"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e",
+          "rule": "objet-laid-penalise",
+          "equals": true
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "084",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ugly",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f6ff02f478846703"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "CRB 084 l.45-47 ; LDB 60 l.54"
+        },
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": -1,
+            "unite": "dr",
+            "characteristic": "sociabilite"
+          }
+        ]
+      },
+      {
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "084",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "ugly",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f6ff02f478846703"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "CRB 084 l.45-47 ; LDB 60 l.54"
+        },
+        "when": {
+          "coeur": "5e",
+          "rule": "objet-laid-penalise",
+          "equals": false
+        },
+        "passive": []
+      },
+      {
+        "when": {
+          "coeur": "4e",
+          "rule": "objet-laid-penalise",
+          "equals": false
+        },
+        "passive": []
       }
     ]
   },
@@ -2180,7 +2454,22 @@
         "phase": "testRate",
         "drMod": -1
       }
-    ]
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "CRB 084 l.49-51"
+        }
+      }
+    ],
+    "capabilities": {
+      "penalitesDePort": "doublees"
+    }
   },
   {
     "id": "volumineux",
@@ -2207,8 +2496,40 @@
       "page": 292
     },
     "capabilities": {
-      "encDelta": 1
-    }
+      "encDelta": 1,
+      "encPorteeUn": true,
+      "fatigueDuVoyageDoublee": true
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "084",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bulky",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "569992df739dd062"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 299,
+          "note": "CRB 084 l.37-39 ; LDB 60 l.62"
+        },
+        "capabilities": {
+          "encDelta": 1,
+          "encPorteeUn": true
+        }
+      }
+    ]
   },
   {
     "id": "magique",
@@ -2323,6 +2644,18 @@
               ]
             }
           }
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.146"
         }
       }
     ]

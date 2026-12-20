@@ -167,9 +167,10 @@ describe('le champ et l’exploration se lisent', () => {
 describe('le journal', () => {
   it('la défaite ne recopie pas le journal du combat (`defaite-dome.jsonl`)', { timeout: 240_000 }, () => {
     aLaFixture('defaite-dome.jsonl', (r) => {
-      const textes = r.journal.flatMap((l) => (l.ligne.de === 'combat' && l.ligne.evenement.entree.sorte === 'ligne' ? [l.ligne.evenement.entree.texte] : []));
+      const ouvertures = r.journal.flatMap((l) => (l.ligne.de === 'combat' && l.ligne.evenement.entree.sorte === 'jalon' && l.ligne.evenement.entree.jalon.flux === 'combat'
+        && l.ligne.evenement.entree.jalon.moment === 'ouverture' ? [l.ligne.evenement] : []));
       expect(r.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
-      expect(textes.filter((t) => t.startsWith('Le combat commence')), 'le journal du combat est recopié après la défaite').toHaveLength(1);
+      expect(ouvertures, 'le journal du combat est recopié après la défaite').toEqual([{ kind: 'round', entree: { sorte: 'jalon', jalon: { flux: 'combat', moment: 'ouverture' } } }]);
       const log = r.partie.etat().battle!.log;
       expect(log.some((e) => e.entree.sorte === 'jet' && 'teste' in e.entree.camp.sujet && e.entree.camp.sujet.teste.skill?.id === 'resistance'), 'la défaite efface du journal du combat les Tests de fin de combat').toBe(true);
       expect(log, 'le journal du combat et ses entrées captées divergent').toHaveLength(r.journal.filter((l) => l.ligne.de === 'combat').length);

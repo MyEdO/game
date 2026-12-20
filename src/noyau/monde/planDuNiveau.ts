@@ -24,7 +24,7 @@ import type { CharKey, Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAleatoires';
-import { bandeDe } from '../../data/schemas/catalogue/objets';
+import { bandesDe } from '../../data/schemas/catalogue/objets';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
@@ -286,13 +286,12 @@ function equipementAttendu(plan: PlanDeCarriere, n: number, cat: Catalogue): Obj
 }
 
 /** La possession d'id `id` couvre-t-elle l'objet `ref` du plan : par `couvre`, ou, armure d'une pièce (`remplace`), par
- *  des PA au moins égaux à ceux de la bande de l'objet (`bandeDe`, l'objet lui-même s'il est une armure d'une pièce).
+ *  des PA au moins égaux à ceux de la plus petite bande de l'objet (`bandesDe`, l'objet lui-même s'il est une armure d'une pièce).
  *  MyEdO/game#5601 */
 function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): boolean {
   if (couvre(ref, id, cat)) return true;
   const armure = entreeDe('trappings', id, cat);
-  const objet = entreeDe('trappings', ref.id, cat);
-  const bande = objet?.remplace ? objet : bandeDe(ref.id, cat);
+  const [bande] = bandesDe(ref.id, cat);
   return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);
 }
 
