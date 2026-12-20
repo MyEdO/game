@@ -124,3 +124,14 @@ it('présente le titre et les distances du document sur parchemin, et garde les 
   expect(champ.querySelector('.titre-de-la-carte')).toBeNull();
   expect(svg().querySelector('.distance-du-plan')).toBeNull();
 });
+
+it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole, sa pointe sur le bord, tout entière dans le cadre (#7024)', () => {
+  ouvrir();
+  carte.rendre([{ ...plan, points: [...plan.points, { type: 'point', id: 'skeggi', nom: 'Skeggi', x: 1, y: .5, elements: [], ton: 'neutre', sortie: { dx: 1, dy: 0 } }] }]);
+  const bout = svg().querySelector('g[data-id="skeggi"]')!;
+  const trait = ['x1', 'y1', 'x2', 'y2'].map((a) => Number(bout.querySelector('.sortie line')!.getAttribute(a)));
+  const pointe = bout.querySelector('.sortie path')!.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number);
+  const sommets = [...trait, ...pointe].flatMap((v, i, t) => (i % 2 ? [] : [[v, t[i + 1]!] as const]));
+  expect([bout.querySelector('use, circle:not([class])'), trait, pointe.slice(0, 2), sommets.filter(([x, y]) => x < 0 || x > 100 || y < 0 || y > 64)])
+    .toEqual([null, [98, 32, 100, 32], [100, 32], []]);
+});

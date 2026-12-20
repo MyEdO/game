@@ -26,6 +26,16 @@ export const poseDuSymbole = (id: string, motifs: MotifsDuProjet, x: number, y: 
   return `<use class="symbole" href="#${esc(id)}" x="${x - l / 2}" y="${y - h / 2}" width="${l}" height="${h}"${miroir ? ` transform="matrix(-1 0 0 1 ${2 * x} 0)"` : ''}/>`;
 };
 
+/** La pointe d'une flèche qui finit en `x`, `y` dans le sens unitaire (`ux`, `uy`) : un triangle d'aile `f`, long de
+ *  1,6 aile. */
+export const pointeDeFleche = (x: number, y: number, ux: number, uy: number, f: number): string =>
+  `M${x} ${y}L${x - ux * f * 1.6 - uy * f} ${y - uy * f * 1.6 + ux * f}L${x - ux * f * 1.6 + uy * f} ${y - uy * f * 1.6 - ux * f}Z`;
+
+/** La sortie d'un plan large de `l`, sa pointe (`pointeDeFleche`) sur le point `x`, `y` du bord, son trait vers
+ *  l'intérieur, contre le sens unitaire `sens` (`LieuDuPlan.sortie`). MyEdO/game#7024 */
+export const flecheDeSortie = (x: number, y: number, sens: { dx: number; dy: number }, l: number): string =>
+  `<g class="sortie"><line x1="${x - sens.dx * l}" y1="${y - sens.dy * l}" x2="${x}" y2="${y}"/><path d="${pointeDeFleche(x, y, sens.dx, sens.dy, l / 4)}"/></g>`;
+
 /** L'id de chaque dessin que citent les clés `cles` (`<motif>/<n>`), posé une fois : `<prefixe>motif-<rang>`. */
 export const refDesMotifs = (cles: readonly string[], prefixe: string): ReadonlyMap<string, string> =>
   new Map([...new Set(cles)].map((cle, n) => [cle, `${prefixe}motif-${n}`]));
@@ -206,7 +216,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   });
   const points = p.points.map((x) => {
     const [px, py] = point.get(x.id)!;
-    return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;
+    return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : x.sortie ? flecheDeSortie(px, py, x.sortie, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;
   });
   const esquisse = p.esquisse ? `<polyline data-esquisse="${p.esquisse.outil}" points="${p.esquisse.points.map((e) => `${e.x * L},${e.y * H}`).join(' ')}"/>` : '';
   const svg = `<svg viewBox="0 0 ${L} ${H}" role="img">`
@@ -497,7 +507,18 @@ export function jeuDuCurseur(champ: EventTarget | null): Jeu | null {
   return { type, args: [...args, Number((champ as HTMLInputElement).value)] };
 }
 
-/** Branche sur `racine` les clics et les réglages de ses éléments, chaque jeu remis à `jouer`. */
+/** Branche sur `racine` le clic au clavier d'une pièce dessinée de rôle bouton (une partie de la silhouette, un lieu de
+ *  la carte) : Entrée ou Espace la cliquent comme le pointeur, une fois sous des racines emboîtées. */
+export function cliquerAuClavier(racine: HTMLElement): void {
+  racine.addEventListener('keydown', (ev) => {
+    if (ev.defaultPrevented || (ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
+    ev.preventDefault();
+    ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+}
+
+/** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
+ *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
   racine.addEventListener('click', (ev) => {
     const jeu = jeuDuClic(ev.target);
@@ -506,15 +527,7 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
       jouer(jeu);
     }
   });
-  // Une pièce dessinée de rôle bouton (une partie de la silhouette) se joue au clavier comme un bouton.
-  racine.addEventListener('keydown', (ev) => {
-    if ((ev.key !== 'Enter' && ev.key !== ' ') || !(ev.target instanceof Element) || ev.target.getAttribute('role') !== 'button') return;
-    const jeu = jeuDuClic(ev.target);
-    if (jeu) {
-      ev.preventDefault();
-      jouer(jeu);
-    }
-  });
+  cliquerAuClavier(racine);
   // Entrée dans une saisie unique soumet le formulaire HTML, sans cliquer la plaque du kit.
   racine.addEventListener('submit', (ev) => {
     const form = ev.target;

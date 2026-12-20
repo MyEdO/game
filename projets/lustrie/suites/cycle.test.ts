@@ -210,7 +210,11 @@ it('la ruine annoncée ne devient une défaite qu’au prochain interlude', () =
 it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (Lustria 85 l.7, #6506)', () => {
   const o = ouvrir(2, '4e');
   try {
-    const { choisir, agir } = pilote(o);
+    const { choisir, agir, passer } = pilote(o);
+    passer(() => o.partie.etat().interlude?.phase === 'activities');
+    const id = o.partie.etat().party[0].id;
+    agir({ type: 'fenetreChoisir', args: ['interlude', 'activite', 'rationnement', id] });
+    agir({ type: 'fenetreChoisir', args: ['interlude', 'pratiquer', true, id] });
     choisir('bassins-de-jade');
     choisir('entrerAuSite');
     choisir('fouille/eviter-la-patrouille');

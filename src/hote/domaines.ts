@@ -1,10 +1,10 @@
 /** La consultation des colonies et des Entreprises, commune à la carte, au lieu et à l'interlude.
  * MyEdO/game#5236, #5481, #6503 */
-import { domainesEnVue, mondeEnVue, formatMoney, fromBrass, libelleDuStatut, type IconId, type Jeu } from '../noyau/index';
+import { domainesEnVue, formatMoney, fromBrass, libelleDuStatut, type IconId, type Jeu } from '../noyau/index';
 
 interface FaitDuDomaine { libelle: string; valeur: string }
 export interface EtablissementEnVue { id: string; nom: string; sorte: string; icone?: IconId; vacant?: boolean; entreprise: boolean; faits: FaitDuDomaine[] }
-export interface DomaineEnVue { id: string; nom: string; colonie: boolean; port?: boolean; ici: boolean; faits: FaitDuDomaine[]; etablissements: EtablissementEnVue[] }
+export interface DomaineEnVue { id: string; nom: string; colonie: boolean; ici: boolean; faits: FaitDuDomaine[]; etablissements: EtablissementEnVue[] }
 
 const fait = (libelle: string, valeur: string | number): FaitDuDomaine => ({ libelle, valeur: String(valeur) });
 const somme = (n: number) => formatMoney(fromBrass(n));
@@ -30,7 +30,7 @@ export function domainesDeLaPartie(etat: Jeu): DomaineEnVue[] {
     }
     for (const lot of lieu.fret) faits.push(fait(lot.nom, lot.enc + ' Enc.'));
     return {
-      id: lieu.id, nom: lieu.nom, ici: lieu.ici, colonie: !!colonie, port: lieu.port, faits,
+      id: lieu.id, nom: lieu.nom, ici: lieu.ici, colonie: !!colonie, faits,
       etablissements: lieu.etablissements.map(({ id, nom, sorte, icone, tenue, niveau, effectif, vacant, refus, desc, entreprise, offres }) => {
         const lignes = tenue ? occupation(tenue) : [];
         if (desc) lignes.push(fait('Description', desc));
@@ -53,11 +53,4 @@ export function domainesDeLaPartie(etat: Jeu): DomaineEnVue[] {
       }),
     };
   });
-}
-
-/** Le tracé de la carte associe les domaines aux lieux et aux trajets de la partie. */
-export function planDesDomaines(etat: Jeu) {
-  const plan = mondeEnVue(etat);
-  if (!plan) return;
-  return { lieux: plan.lieux, routes: plan.routes };
 }

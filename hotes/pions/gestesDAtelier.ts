@@ -1,4 +1,5 @@
 /** Les gestes de l'Atelier et les valeurs au moment du geste. MyEdO/game#5236 */
+import { cliquerAuClavier } from '../kit/elements';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { ficheDuCatalogue, type FicheDuCatalogue } from './ficheDePnj';
 import { combatOuvert } from './ecranDeCombat';
@@ -91,8 +92,8 @@ export function brancherLesGestesDAtelier(racine: HTMLElement, editeur: HTMLElem
     if (combatOuvert()) return;
     const cible = ev.target as HTMLElement;
     if (ev.key === 'Escape' && g.dialogueOuvert() && !cible.matches('[data-filtre][aria-expanded="true"]')) g.saisir('fermerDialogue', lire(cible));
-    else if (ev.key === 'Enter' && cible.matches('[data-renvoi]')) consulter(cible);
   });
+  cliquerAuClavier(racine);
   racine.addEventListener('toggle', (ev) => {
     const d = ev.target as HTMLDetailsElement;
     if (d.matches?.('details.descriptions-de-l-encadre')) g.options(d.open);

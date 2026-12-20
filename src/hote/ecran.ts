@@ -133,13 +133,13 @@ import { garanti } from '../lib/garanti';
 import {
   combattantDeLEcran,
   etiquetteAuNiveau,
-  factionDuTenant,
   LARGEUR_DU_PION,
   marqueAuNiveau,
   ordreEnVue,
   piedsDesPions,
   pointDuLieuDuPlan,
   teintesDesFactions,
+  teinteDeLEcu,
   type Projection,
 } from './projection';
 import { type FenetreADessiner } from './gestes';
@@ -672,19 +672,23 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
 });
 
 /** Le lieu `l` du plan `plan` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui :
- *  sa position, son symbole, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
+ *  sa position, son symbole ou sa sortie, et le rang du cartouche de son nom quand il porte un nom ; mis en page, à chaque niveau, son
  *  symbole à son échelle (`marqueAuNiveau`) et son nom posé (`etiquetteAuNiveau`, quand il porte un nom), son emblème et
- *  la teinte de la faction de son tenant (`teintesDesFactions`, `factionDuTenant`). */
-const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
-  type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
-  ...(l.symbole && { symbole: l.symbole }),
-  ...(l.bandeau && nom && { bandeau: l.bandeau }),
-  ...(l.embleme && { embleme: l.embleme }),
-  ...('echelleSansNom' in plan && 'apparition' in l && {
-    auNiveau: plan.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(plan, l, n)?.echelle ?? 1, etiquette: nom ? etiquetteAuNiveau(l, n) : null })),
-    ...(l.tenant && { tenant: teintesDesFactions(plan)(factionDuTenant(plan, l)) }),
-  }),
-});
+ *  la teinte de l'écu de sa marque (`teinteDeLEcu`). */
+const pointDuLieu = (plan: PlanDeLaCarte | PlanMisEnPage, l: LieuDuPlan | LieuMisEnPage, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => {
+  const ecu = 'echelleSansNom' in plan && 'apparition' in l ? teinteDeLEcu(plan, l) : null;
+  return {
+    type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
+    ...(l.symbole && { symbole: l.symbole }),
+    ...(l.bandeau && nom && { bandeau: l.bandeau }),
+    ...(l.embleme && { embleme: l.embleme }),
+    ...(l.sortie && { sortie: l.sortie }),
+    ...('echelleSansNom' in plan && 'apparition' in l && {
+      auNiveau: plan.niveaux.map((_, n) => ({ echelle: marqueAuNiveau(plan, l, n)?.echelle ?? 1, etiquette: nom ? etiquetteAuNiveau(l, n) : null })),
+    }),
+    ...(ecu && { tenant: ecu }),
+  };
+};
 
 /** Le pion de chaque compagnie du plan mis en page `plan` (`piedsDesPions`, les noms au corps que le plan leur donne) :
  *  sa teinte, son effectif, son emblème, sa pointe à chaque niveau et le lieu qu'elle vise en marche. */
