@@ -63,13 +63,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { ajouterDeLEau, ajouterDesRations, navireVise } from './navireOps';
-import { applyVesselCrewLoss, effectifNominal, inscrireLesRecrues, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, effectifNominal, inscrireLesRecrues } from './shipCrew';
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
   rollCargoAvailability, rollMerchantSkill, rollMerchantOpposition, buySellerDR, rollRandomCargo,
   sellChance, offerPricePct, dumpingPricePct,
-  cargoOverload, overloadMaxEnc, alterationsDuPort, profilDuMarche,
+  cargoOverload, alterationsDuPort, profilDuMarche,
   type PortProfile, type AlterationDuMarche,
 } from '../engine/seaVoyage';
 import type { Formula, GameOp } from '../engine/ops';
@@ -86,7 +86,7 @@ import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
-import { chargeDuNavireDeCampagne, faitsDeCargaison, type CarrierStateSlice } from './carriers';
+import { chargeDuNavireDeCampagne, encEmbarquable, espacesDEquipageOccupes, faitsDeCargaison, type CarrierStateSlice } from './carriers';
 
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -184,14 +184,6 @@ export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogu
   return Math.max(0, capacity - chargeDuNavireDeCampagne(s, cat));
 }
 
-/** Enc EMBARQUABLE avant le plafond DUR de surcharge (MDG 12 l.75 : Contenance × 150 % − charge du navire de campagne,
- *  `chargeDuNavireDeCampagne`). Au-delà de la Contenance nominale = zone de SURCHARGE (paliers d'assiette,
- *  `cargoOverload`) — l'achat y AVERTIT (#243). PUR. */
-export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!s.vessel) return 0;
-  const capacity = entreeDe('vehicles', s.vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  return Math.max(0, overloadMaxEnc(capacity, cat) - chargeDuNavireDeCampagne(s, cat));
-}
 
 
 /** Prix d'un lot de l'offre `offre` en CO (MDG 15 l.319-349, l.256) : sa remise, puis `pct`, l'effet du Marchandage. */
@@ -685,8 +677,7 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
   if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
   set({ vessel: recrute.vessel });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de l’embauche');
-  const { crew: effectif } = shipboardSouls(get());
-  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, effectif, effectifNominal(recrute.vessel, etat.catalogue), {
+  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, espacesDEquipageOccupes(get(), recrute.vessel, etat.catalogue), effectifNominal(recrute.vessel, etat.catalogue), {
     role: { id: role.id, nom: role.label }, solde: weeklyCrewWageBrass(recrute.vessel.crew, etat.catalogue),
   }))];
   log(get, set, lines);

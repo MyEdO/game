@@ -34,7 +34,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import { activitiesFor } from '../engine/activities';
-import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
+import { chargeDuNavireDeCampagne, espacesDEquipageOccupes, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -3193,14 +3193,14 @@ function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJourna
   const { recueillisSansSolde: _r, perteAuDechargement: _p, commissions = [], ...reste } = vessel;
   const livrees = commissions.filter((c) => c.placeId === placeId);
   const enCours = commissions.filter((c) => c.placeId !== placeId);
-  set({ vessel: { ...reste, escale: placeId, ...(recueillis.length ? { crew } : {}), ...(enCours.length ? { commissions: enCours } : {}) } });
+  const aQuai = { ...reste, escale: placeId, ...(recueillis.length ? { crew } : {}), ...(enCours.length ? { commissions: enCours } : {}) };
+  set({ vessel: aQuai });
   const n = recueillis.reduce((s, h) => s + h.count, 0);
   const port = nomDuLieu(get().worldMap, placeId);
   const coque = n || livrees.length ? garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire à quai') : undefined;
-  const { crew: effectif } = shipboardSouls(get());
   const lieu = { id: placeId, nom: port };
   return [
-    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectifNominal(vessel, get().catalogue)))] : []),
+    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, espacesDEquipageOccupes(get(), aQuai, get().catalogue), effectifNominal(vessel, get().catalogue)))] : []),
     ...(coque ? livrees.flatMap((c) => {
       const source = { libelle: dataLabel(c.label) };
       return [

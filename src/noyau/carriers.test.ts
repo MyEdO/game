@@ -15,9 +15,9 @@ import {
   chargeDuNavireDeCampagne,
   contenanceAFlot,
   postesRecrutables,
+  encEmbarquable,
   type CarrierStateSlice,
 } from './carriers';
-import { encEmbarquable } from './portFlow';
 import { refusDuDepartEnMer } from './seaVoyageFlow';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
@@ -202,13 +202,14 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     expect(encEmbarquable(s, CAT)).toBe(76); // 150 − (50 + 24)
   });
 
-  it('postesRecrutables : les restes des places d’Équipage et de la cale se cumulent, jusqu’à la Contenance (MDG 12 l.21)', () => {
+  it('postesRecrutables : les restes des places d’Équipage et de la cale se cumulent, jusqu’au plafond dur de la Contenance (MDG 12 l.21, l.72-75)', () => {
     const groupe = [...['a', 'b', 'c'].map((id) => hero(id)), { ...hero('d'), size: 'petite' as const }];
     const s = (inscrits: number) => slice({ party: groupe, vessel: navire({ cargo: [lot('sel', 91)], crew: [{ roleId: 'mousse', count: inscrits }] }) });
-    // Occupants 18 + 3 : 69 places libres et 9 de cale, soit 78 Enc pour des recrues de 6.
-    expect(postesRecrutables(s(0), CAT)).toBe(13);
-    expect(chargeDuNavireDeCampagne(s(13), CAT)).toBe(100);
-    expect(chargeDuNavireDeCampagne(s(14), CAT)).toBeGreaterThan(100);
+    // Occupants 18 + 3 : 69 places libres et 59 de cale jusqu’à 150 % de 100, soit 128 Enc pour des recrues de 6.
+    expect(postesRecrutables(s(0), CAT)).toBe(21);
+    expect(chargeDuNavireDeCampagne(s(21), CAT)).toBe(148);
+    expect(encEmbarquable(s(21), CAT)).toBe(2);
+    expect(chargeDuNavireDeCampagne(s(22), CAT)).toBeGreaterThan(150);
   });
 
   it('contenanceAFlot : un navire possédé au lieu, sous ce qu’il embarque', () => {

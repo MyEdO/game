@@ -58,7 +58,7 @@ import { checkBattleOver } from './combatFlow';
 import { isInanimate } from '../engine/structures';
 import { humanizeFlow } from './codex/humanize';
 import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
-import { nomDuNavire } from './carriers';
+import { chargeDuNavireDeCampagne, nomDuNavire } from './carriers';
 import { rationsDuVivre, type QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { setVesselSchema, adjustVesselSchema, libelleEffet } from '../data/schemas/defs-scenes/effets';
@@ -617,8 +617,8 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   /** La cogue de départ (15 inscrits) moins `n` inscrits. */
   const perdus = (n: number) => set({ vessel: { ...get().vessel!, crew: n < 15 ? [{ roleId: 'mousse', count: 15 - n }] : [] } });
   const inscrits = () => nombreDInscrits(get().vessel!);
-  /** La cale de la cogue (Contenance 300) pleine. */
-  const calePleine = () => set({ vessel: { ...get().vessel!, cargo: [{ uid: 'plein', cargoId: 'bois-mer', enc: 300, basePriceGold: 1 }] } });
+  /** La cale de la cogue à son plafond dur (Contenance 300 × 150 %). */
+  const calePleine = () => set({ vessel: { ...get().vessel!, cargo: [{ uid: 'plein', cargoId: 'bois-mer', enc: 450, basePriceGold: 1 }] } });
   /** Lance le Test ouvert par le flux, en pose l'issue, puis le valide. */
   const joueLeTest = (reussi: boolean) => {
     get().jetLancer('test');
@@ -643,7 +643,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
   it.each([
     { recrue: { role: { id: 'navigateur' } }, raison: { op: 'equipage', role: 'navigateur' } },
     { recrue: {}, raison: { op: 'equipage' } },
-  ] as const)('un recueilli sans place à bord ni dans la cale n’embarque pas, et le journal le dit sans objet ($raison) (MDG 12 l.21)', ({ recrue, raison }) => {
+  ] as const)('un recueilli sans place à bord ni dans la cale avant son plafond dur n’embarque pas, et le journal le dit sans objet ($raison) (MDG 12 l.21, l.72-75)', ({ recrue, raison }) => {
     calePleine();
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, ...recrue, sansSolde: 'jusquAuPort' }])]);
     expect(inscrits()).toBe(15);
@@ -651,8 +651,16 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison }]);
   });
 
-  it('recueil multiple : le registre reçoit seulement les marins qui ont pu embarquer (MDG 12 l.21)', () => {
-    perdus(4); // 3 héros et 11 inscrits : une place d’Équipage
+  it('au-delà de l’Équipage, les recueillis embarquent en surnombre jusqu’au plafond dur de la cale (MDG 12 l.21, l.72-75)', () => {
+    // 3 héros et 15 inscrits occupent les 15 places et 18 Enc de cale ; 270 Enc de cargaison.
+    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'l', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
+    applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 3, sansSolde: 'jusquAuPort' }])]);
+    expect(get().vessel!.recueillisSansSolde).toEqual([{ roleId: 'mousse', count: 3 }]);
+    expect(chargeDuNavireDeCampagne(get(), get().catalogue)).toBe(306);
+  });
+
+  it('recueil multiple : le registre reçoit seulement les marins qui ont pu embarquer (MDG 12 l.21, l.72-75)', () => {
+    perdus(4); // 3 héros et 11 inscrits : une place d’Équipage, la cale à son plafond dur
     calePleine();
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 3, role: { id: 'navigateur' }, sansSolde: 'jusquAuPort' }])]);
     expect(get().vessel).toMatchObject({ crew: [{ roleId: 'mousse', count: 11 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] });

@@ -900,7 +900,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const coque = navireVise(s)!.coque;
     expect(faitsDe(s.journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage'), 'I-L3.4 : la mort du membre une fois, l’effectif du bord une fois').toEqual([
       expect.objectContaining({ genre: 'mort', cible: membre().id }),
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 14, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } },
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
     ]);
   });
 
@@ -919,7 +919,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
     const coque = navireVise(banc.getState())!.coque;
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'mort' || f.genre === 'equipage')).toEqual([
       { genre: 'mort', cible: membre.id, camp: 'neutre', cause: 'agonie', valeur: -1 },
-      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 14, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } },
+      { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'mort', valeur: -1, effectif: 15, nominal: 15, role: { id: 'navigateur', nom: 'Navigateur' } }, // 14 inscrits et le héros, sur 15 places (MDG 12 l.21-35)
     ]);
     expect(membre.dead).toBe(true);
   });

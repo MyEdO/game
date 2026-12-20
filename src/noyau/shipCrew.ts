@@ -42,7 +42,7 @@ import type { PairedSense } from '../engine/ops';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { SHIP_SIZE_ORDER, estNavire, hullShipSize, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { postesRecrutables, type CarrierStateSlice } from './carriers';
+import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
 import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, testValue } from '../engine/skills';
@@ -55,7 +55,7 @@ import { battleRng } from './battleRng';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
@@ -322,15 +322,16 @@ export function contracterABord(
 }
 
 /** Le minimum requis (É) de la propulsion du jour du navire `ship` et ses présents : le navire de campagne compte ses
- *  héros aptes et ses inscrits, une autre coque sa Caractéristique Équipage moins ses `crewIds` hors d'état
- *  (`exposedCrew`, #2853 lecture 4). MDG 12 l.41 ; MDG 13 l.77 ; MDG 14 l.39, l.55 */
+ *  héros aptes, lus dans leur état en jeu (`actorIn`), et ses inscrits, une autre coque sa Caractéristique Équipage
+ *  moins ses `crewIds` hors d'état (`exposedCrew`, #2853 lecture 4). MDG 12 l.41 ; MDG 13 l.77 ; MDG 14 l.39, l.55 */
 function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
-  const { vessel, party, travelPlan, catalogue } = get();
+  const etat = get();
+  const { vessel, party, travelPlan, catalogue } = etat;
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
   const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
   const propulsion = propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, campagne && travelPlan?.sea?.modeToday, catalogue);
   const minimum = propulsion?.crew ?? 0;
-  if (campagne) return { minimum, presents: equipageApte(party).length + nombreDInscrits(campagne) };
+  if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + nombreDInscrits(campagne) };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
   return { minimum, presents: Math.max(0, nominal - (named.length - exposedCrew(named).length)) };
@@ -827,13 +828,13 @@ export function applyVesselCrewLoss(
   } else {
     suivant = modifierUnRegistre(suivant, selection, -variation);
   }
-  const effectif = nombreDInscrits(suivant);
-  set({ vessel: effectif ? suivant : avecLEquipage(suivant, undefined) });
+  const apres = nombreDInscrits(suivant) ? suivant : avecLEquipage(suivant, undefined);
+  set({ vessel: apres });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de campagne');
   const role = typeof selection !== 'function' && 'roleId' in selection
     ? { role: { id: selection.roleId, nom: dataLabel(garanti(entreeDe('crewRoles', selection.roleId, catalogue), selection.roleId, 'rôle d’équipage').label) } } : {};
   const solde = raison === 'recrue' || raison === 'congedie' ? { solde: weeklyCrewWageBrass(get().vessel?.crew, catalogue) } : {};
-  return { applique: [entreeDeFait(coque, faitDEquipage(coque, raison, -variation, effectif, effectifNominal(vessel, catalogue), { ...role, ...solde }), source)], variation };
+  return { applique: [entreeDeFait(coque, faitDEquipage(coque, raison, -variation, espacesDEquipageOccupes(get(), apres, catalogue), effectifNominal(vessel, catalogue), { ...role, ...solde }), source)], variation };
 }
 
 /** Le membre de l'équipage au `poste` comme combattant : le profil de son rôle (`CrewRoleData.profil`), nommé par son

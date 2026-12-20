@@ -10,7 +10,8 @@ import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testk
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { buildSeaPlan } from './seaVoyageFlow';
-import { encLibreNominale, encEmbarquable } from './portFlow';
+import { encLibreNominale } from './portFlow';
+import { encEmbarquable } from './carriers';
 import { seaActivityBlocked } from './seaActivities';
 import { activityById } from '../engine/activities';
 import { activityStakeRef } from '../data';

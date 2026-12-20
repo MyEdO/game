@@ -41,6 +41,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PatchDeFlux } from './flowTypes';
 import { estBateauFluvial } from './worldMap';
+import { overloadMaxEnc } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -137,15 +138,21 @@ export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = 
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
 }
 
+/** Enc EMBARQUABLE avant le plafond DUR de surcharge (`overloadMaxEnc`) sous la charge du navire de campagne
+ *  (`chargeDuNavireDeCampagne`) ; au-delà de la Contenance, la surcharge (`cargoOverload`, #243). MDG 12 l.68-77 */
+export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
+  if (!s.vessel) return 0;
+  return Math.max(0, overloadMaxEnc(capaciteDeLaCoque(s.vessel.vehicleId, cat), cat) - chargeDuNavireDeCampagne(s, cat));
+}
+
 /** Les inscrits que le navire de campagne peut encore prendre : les gens de Taille Moyenne que portent ensemble ses places
- *  d'Équipage libres et sa cale libre (`carrierFreeEnc`). MDG 12 l.21-35 ; MDG 14 l.293-302 */
+ *  d'Équipage libres et sa cale jusqu'au plafond dur (`encEmbarquable`). MDG 12 l.21-35, l.72-75 ; MDG 14 l.293-302 */
 export function postesRecrutables(s: CarrierStateSlice, cat: Catalogue): number {
   const { vessel } = s;
   if (!vessel) return 0;
   const { moyenne } = sizeShipboardEnc(cat);
   const places = Math.max(0, effectifNominal(vessel, cat) * moyenne - aBordDuNavire(s, vessel, cat).occupants);
-  const cale = carrierFreeEnc({ capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeDuNavireDeCampagne(s, cat), cargo: [] });
-  return Math.floor((places + cale) / moyenne);
+  return Math.floor((places + encEmbarquable(s, cat)) / moyenne);
 }
 
 /** Une coque à flot au lieu : le navire de campagne à quai, ou un navire possédé laissé au lieu. */

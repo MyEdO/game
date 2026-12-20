@@ -1238,7 +1238,7 @@ export type RaisonSansObjet =
   | { op: 'commission' }
   /** Le `suivi` du navire (vivres ou eau) n'est pas tenu. */
   | { op: 'provisions'; suivi: 'vivres' | 'eauDouce' }
-  /** L'équipage est déjà à l'effectif nominal ; `role`, celui de la recrue refusée quand elle en a un. */
+  /** Aucune recrue embarquable (`postesRecrutables`) ; `role`, celui de la recrue refusée quand elle en a un. MDG 12 l.21, l.72-75 */
   | { op: 'equipage'; role?: string }
   /** Le facteur de l'Humeur de Manann est déjà appliqué. */
   | { op: 'manann' }

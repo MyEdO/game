@@ -31,3 +31,23 @@ describe('shipUndercrew d’une coque hors campagne — son Équipage moins ses 
     expect(shipUndercrew(get, cogue, tues(8))).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
   });
 });
+
+// Cogue de campagne : 4 héros et 4 inscrits contre le (É) 8 de sa voile. En combat, les héros jouent leur copie de la
+// file (`battle.combatants`) ; le groupe (`party`) garde l'état d'avant la rencontre.
+describe('shipUndercrew du navire de campagne — ses héros aptes dans leur état en jeu et ses inscrits, contre son (É) (MDG 12 l.41 ; MDG 14 l.55)', () => {
+  const heros = ['a', 'b', 'c', 'd'].map((id) => blessuresSurLeProfil({ ...crewman(id), kind: 'heros', conditions: [], wounds: blessuresDeBase(10) }) as Combatant);
+  const coque = { ...cogue, kind: 'heros', navireDeCampagneUid: 'navire-1', crewIds: heros.map((h) => h.id) } as unknown as Combatant;
+  const vessel = { uid: 'navire-1', vehicleId: 'cogue', crew: [{ roleId: 'mousse', count: 4 }] };
+  const enBataille = (tombe: boolean) => [coque, ...heros.map((h, i) => ({ ...structuredClone(h), ...(tombe && i === 0 ? { dead: true } : {}) }))];
+  const getEnCombat = (combattants: Combatant[]) => (() => ({ vessel, party: heros, battle: { combatants: combattants } })) as unknown as Get;
+
+  it('8 à bord en combat → aucune pénalité', () => {
+    const file = enBataille(false);
+    expect(shipUndercrew(getEnCombat(file), coque, file)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+  });
+
+  it('un héros tombe dans la bataille → 3 héros aptes et 4 inscrits, 7 sous le (É) → −2 DR, plafond Succès Minime', () => {
+    const file = enBataille(true);
+    expect(shipUndercrew(getEnCombat(file), coque, file)).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
+  });
+});

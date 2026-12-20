@@ -71,12 +71,13 @@ describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {
     expect(weeklyCrewWageBrass(v.crew)).toBe(1152);
   });
 
-  it('l’embauche s’arrête à la borne : les places d’Équipage libres, puis la cale libre en gens de Taille Moyenne (MDG 12 l.21-35 ; MDG 14 l.293-302)', () => {
-    // Cogue (Équipage 15, Contenance 300) : 1 héros et 13 inscrits laissent 1 place ; 288 Enc de cale en laissent 12, soit 2.
+  it('l’embauche s’arrête à la borne : les places d’Équipage libres, puis la cale jusqu’à son plafond dur en gens de Taille Moyenne (MDG 12 l.21-35, l.72-75 ; MDG 14 l.293-302)', () => {
+    // Cogue (Équipage 15, Contenance 300, plafond dur 450) : 1 héros et 13 inscrits laissent 1 place ; 438 Enc de cale en
+    // laissent 12 sous le plafond, soit 2.
     const { get, set, read } = mkStore({
       ...baseVessel([{ roleId: 'mousse', count: 12 }]),
       recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
-      cargo: [{ uid: 'lot-1', cargoId: 'sel', enc: 288, basePriceGold: 1 }],
+      cargo: [{ uid: 'lot-1', cargoId: 'sel', enc: 438, basePriceGold: 1 }],
     });
     recruterLEquipage(get, set, 'timonier', 5);
     expect(read().vessel).toMatchObject({
