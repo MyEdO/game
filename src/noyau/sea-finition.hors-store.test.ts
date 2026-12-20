@@ -344,8 +344,8 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   });
 
   it('#243 — headroom nominal vs plafond dur de surcharge (Cogue : Contenance 300, dur 450 ; 3 héros Moyens en surnombre, 18 Enc)', () => {
-    // MDG 12 l.21-33 : les 3 héros embarquent au-delà de l'Équipage complet, 6 Enc chacun.
-    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
+    // MDG 12 l.21-33 : 15 inscrits remplissent l'Équipage 15, les 3 héros embarquent au-delà, 6 Enc chacun.
+    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 270, basePriceGold: 1 }] } });
     expect(encLibreNominale(get())).toBe(12); // 300 − (270 + 18) (nominal)
     expect(encEmbarquable(get())).toBe(162); // 450 − (270 + 18) (surcharge possible)
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-2', cargoId: 'bois-mer', enc: 420, basePriceGold: 1 }] } });
@@ -355,12 +355,12 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
 
   it('#243 — l’achat au-delà de la Contenance surcharge (jusqu’à 150 %) et l’avertit ; jamais au-delà du plafond dur', async () => {
     seedBattleRng(2);
-    set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-3', cargoId: 'bois-mer', enc: 290, basePriceGold: 1 }] } });
+    set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-3', cargoId: 'bois-mer', enc: 290, basePriceGold: 1 }] } });
     fund(get().party[0].id, { gold: 100000, silver: 0, brass: 0 }); // bourse large pour l'achat en surcharge
     get().ouvrirLePort();
     const offer = get().port!.offers[0]; // production/surplus copieux (Taille 4 + Richesse 4 × d10 × 10)
     get().fenetreChoisir('port', 'offre', offer.cargoId);
-    const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre, MDG 12 l.21-33)
+    const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 12 l.21-33)
     expect(reglageDuChoixDeFenetre(get(), 'port', 'encombrement').bornes?.max, 'l’Enc se borne au plafond dur').toBe(plafond);
     expect(acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond + 1), 'au-delà du plafond dur').toBe(t('choix.refus.bornes'));
     acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, plafond);
