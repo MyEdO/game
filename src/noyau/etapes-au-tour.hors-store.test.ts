@@ -2,7 +2,7 @@
  * LES ÉTAPES D'UN TRAJET JOUÉ AU TOUR (MyEdO/game#7127) : une seule chaîne d'Étape, keyée par ses voyageurs (`'groupe'` ou
  * `{ compagnie }`), sert le trajet hors tour (`travelPlan`) et chaque trajet du tour de campagne
  * (`TourDeCampagne.trajets`). Le départ au tour pose toujours l'état d'Étape ; au pas, l'Étape dont le seuil est passé
- * s'ouvre à sa minute, jouée quand la compagnie est dans la classe d'un siège, comptée ouverte sans jet sinon ;
+ * s'ouvre à sa minute et se joue, à l'écran quand un siège tient la compagnie, d'office et sans écran sinon ;
  * l'arrivée joue la fin de la dernière Étape puis la Phase d'arrivée, avant le fait `arrivee` et la visite.
  * EDOC 08 l.9, l.23, l.50, l.90, l.131, l.182 ; EDOC 09 l.21 ; Lustria 83 l.131.
  *
@@ -23,6 +23,11 @@ import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
 import { ouvrirLeBanc } from './banc.testkit';
+import { draineCascade } from './cascade.testkit';
+import { fenetreDuJeu } from './combatAuto';
+import { surfaceDesEtapes } from './rollSeam';
+import { etapesDuJour } from './travelFlow';
+import { auSiege } from '../hote/geste.testkit';
 import { jetSurfaced } from './sieges';
 import { lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { COMPTOIR, RANGEES, ROUTE, RUINES, carteAuSite } from './sites.testkit';
@@ -146,35 +151,75 @@ function enMarche(porteur: Porteur): { o: PartieAuGroupe; c: string } {
 
 const revenir = (o: PartieAuGroupe) => o.partie.etat().poserLeReseau({ ...o.partie.etat().net, presence: { 1: 'present' } });
 
-describe('le départ au tour pose l’état d’Étape, que le pas joue dans la classe et compte hors d’elle (MyEdO/game#7127)', () => {
-  const ATTENDU: Record<Porteur, { stage: boolean; meteos: number[]; fins: number[] }> = {
-    groupe: { stage: true, meteos: [0, 1], fins: [0, 1] },
-    detache: { stage: true, meteos: [0, 1], fins: [0, 1] },
-    'detache-absent-puis-revenu': { stage: false, meteos: [1], fins: [1] },
-    'ia-seule': { stage: false, meteos: [], fins: [] },
+/** Ce que le tour résolu par le siège de l'hôte ouvre, avant que la séquence ouverte ne se draine : une séquence
+ *  (`pendingCascade`) et la fenêtre du jeu (`fenetreDuJeu`), nulle quand celle d'avant le tour tient encore. */
+function ecranDuTour(o: PartieAuGroupe): { sequence: boolean; fenetre: string | null } {
+  const avant = fenetreDuJeu(o.partie.etat() as Jeu)?.cle ?? null;
+  auSiege(o, 'resoudreLeTour');
+  const s = o.partie.etat() as Jeu;
+  const apres = fenetreDuJeu(s)?.cle ?? null;
+  const ecran = { sequence: s.pendingCascade !== null, fenetre: apres === avant ? null : apres };
+  draineCascade(() => o.partie.etat());
+  return ecran;
+}
+
+const SANS_ECRAN = { sequence: false, fenetre: null };
+const A_L_ECRAN = { sequence: true, fenetre: 'cascade' };
+
+describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans siège, d’office et sans écran (MyEdO/game#7127, MyEdO/game#7138)', () => {
+  /** Un siège tient-il la compagnie au premier tour, puis au second. */
+  const TENUE: Record<Porteur, readonly [boolean, boolean]> = {
+    groupe: [true, true],
+    detache: [true, true],
+    'detache-absent-puis-revenu': [false, true],
+    'ia-seule': [false, false],
   };
-  it.each(Object.keys(ATTENDU) as Porteur[])('%s : l’état posé au départ, chaque Étape ouverte une fois', (porteur) => {
+  const PORTEURS = Object.keys(TENUE) as Porteur[];
+
+  it.each(PORTEURS)('%s : chaque Étape jouée une fois, à l’écran au seul tour où un siège tient la compagnie', (porteur) => {
     const { o, c } = enMarche(porteur);
     const relevees = espionnerLesEtapes(o);
-    resoudreLeTour(o);
+    const premier = ecranDuTour(o);
     const trajet = trajetDe(o, c);
-    expect({ etapes: trajet?.etapes, ouvertes: trajet?.etapesOuvertes, postes: trajet?.postes !== undefined, maladies: trajet?.diseasesAtStart !== undefined, stage: trajet?.stage !== undefined },
-      'au premier tour, la première Étape ouverte').toEqual({ etapes: 2, ouvertes: 1, postes: true, maladies: true, stage: ATTENDU[porteur].stage });
+    expect({ etapes: trajet?.etapes, ouvertes: trajet?.etapesOuvertes, postes: trajet?.postes !== undefined, maladies: trajet?.diseasesAtStart !== undefined, stage: trajet?.stage?.index },
+      'au premier tour, la première Étape jouée').toEqual({ etapes: 2, ouvertes: 1, postes: true, maladies: true, stage: 0 });
     if (porteur === 'detache-absent-puis-revenu') revenir(o);
-    resoudreLeTour(o);
+    const second = ecranDuTour(o);
     expect(trajetDe(o, c), 'arrivée au second tour').toBeUndefined();
-    expect({ meteos: indexDes(relevees, 'etape-meteo'), fins: indexDes(relevees, 'etapeFinDEtape') }).toEqual({ meteos: ATTENDU[porteur].meteos, fins: ATTENDU[porteur].fins });
+    expect({ meteos: indexDes(relevees, 'etape-meteo'), fins: indexDes(relevees, 'etapeFinDEtape') }).toEqual({ meteos: [0, 1], fins: [0, 1] });
+    expect(relevees.filter((r) => r.kind === 'operationsDuMondeDe').map((r) => r.meta.compagnie), 'le dé de monde de chaque Rencontre (`tirageCommun`) nomme ses voyageurs').toEqual([c, c]);
+    const effectif = effectifDeLaCompagnie(o.partie.etat() as Jeu, c);
+    expect(effectif.map((h) => maladiesDe(h).map(([id]) => id)), 'la rangée tirée joue sur chaque voyageur').toEqual(effectif.map(() => [MALADIE]));
     expect(leFait(o, 'arrivee'), 'une seule arrivée').toHaveLength(1);
+    expect([premier, second], 'l’écran de chaque tour').toEqual(TENUE[porteur].map((tenue) => (tenue ? A_L_ECRAN : SANS_ECRAN)));
   }, 120_000);
 
-  it('la reprise après une Étape comptée sans jet ne lève pas : la Météo de l’Étape suivante s’ouvre à son seuil, sans fin de l’Étape comptée', () => {
+  it.each(PORTEURS)('%s : la surface de la chaîne suit la tenue de sa compagnie', (porteur) => {
+    const { o, c } = enMarche(porteur);
+    try {
+      resoudreLeTour(o);
+      const get = () => o.partie.etat();
+      const km = get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!.km;
+      const etapes = etapesDuJour(get, { compagnie: c }, km);
+      expect(etapes.length, 'prémisse : une Étape à ouvrir').toBeGreaterThan(0);
+      expect(surfaceDesEtapes(get, etapes)).toBe(TENUE[porteur][0] ? 'M' : 'I');
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('la reprise après une Étape muette ne lève pas : la première Étape jouée sans écran, siège absent, la suite à l’écran au retour du siège', () => {
     const { o, c } = enMarche('detache-absent-puis-revenu');
     const relevees = espionnerLesEtapes(o);
-    resoudreLeTour(o);
-    expect(trajetDe(o, c)?.stage, 'la première Étape comptée sans jet').toBeUndefined();
+    expect(ecranDuTour(o), 'siège absent : la première Étape muette').toEqual(SANS_ECRAN);
+    expect(trajetDe(o, c)?.stage?.index, 'la première Étape jouée').toBe(0);
+    const muettes = relevees.length;
     revenir(o);
-    expect(() => resoudreLeTour(o)).not.toThrow();
-    expect(relevees.filter((r) => r.kind === 'etape-meteo' || r.kind === 'etapeFinDEtape').map((r) => [r.kind, Number(r.meta.etape)])).toEqual([['etape-meteo', 1], ['etapeFinDEtape', 1]]);
+    let ecran: ReturnType<typeof ecranDuTour> | undefined;
+    expect(() => { ecran = ecranDuTour(o); }).not.toThrow();
+    expect(ecran, 'siège revenu : la suite à l’écran').toEqual(A_L_ECRAN);
+    expect(relevees.slice(muettes).filter((r) => r.kind === 'etape-meteo' || r.kind === 'etapeFinDEtape').map((r) => [r.kind, Number(r.meta.etape)]))
+      .toEqual([['etapeFinDEtape', 0], ['etape-meteo', 1], ['etapeFinDEtape', 1]]);
   }, 120_000);
 });
 

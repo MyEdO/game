@@ -18,7 +18,7 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
-import { porteurDeLaCreation, nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, worldSeat } from './sieges';
+import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import { t } from '../i18n';
 import { compagnieTenante, premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
@@ -366,15 +366,16 @@ export function humanControlled(s: Jeu, c: Combatant): boolean {
  *    sans ces verbes) et personne — hôte compris — ne dépense ses ressources ;
  *  - PNJ neutre → jamais ;
  *  - étape MONDE (`WORLD_STEP_OWNER`) ou jet sans acteur → `seatOwns` (le siège du monde, `worldSeat`).
- *  - porteur sans fiche (brouillon de création, #6048) → la création en cours le porte (`porteurDeLaCreation`) et ce siège le possède (`seatOwns`).
- * Un `ownerId` qui ne désigne aucun combattant connu ni le porteur de la création → faux (jamais d'affordance sur un jet inconnu).
+ *  - porteur sans fiche (brouillon de création, #6048 ; compagnie d'une étape de monde, MyEdO/game#7138) → un siège le tient
+ *    (`tenuParUnHumain`) et ce siège le possède (`seatOwns`).
+ * Un `ownerId` qui ne désigne aucun combattant connu, aucune compagnie tenue ni le porteur de la création → faux (jamais d'affordance sur un jet inconnu).
  * Solo (`mode:'local'`) : un seul siège, il tient tout ce qu'un humain pilote.
  */
 export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined): boolean {
   if (ownerId == null || ownerId === WORLD_STEP_OWNER) return seatOwns(s, seat, WORLD_STEP_OWNER);
   const c = porteurParId(s, ownerId);
   const solo = s.net.mode === 'local';
-  if (!c) return porteurDeLaCreation(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
+  if (!c) return tenuParUnHumain(s, ownerId) && (solo || seatOwns(s, seat, ownerId));
   if (c.kind === 'heros') return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
   if (c.kind === 'ennemi') return s.net.gmSeat != null && (solo || s.net.gmSeat === seat);
   return false;

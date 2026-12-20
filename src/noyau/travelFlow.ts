@@ -956,8 +956,7 @@ const etapeDeFinDEtape = (voyageurs: VoyageursDuTrajet, index: number, kmFin: nu
 /**
  * La première Étape EDOC que le trajet des `voyageurs`, `kmFin` km parcourus, ouvre ou clôt (EDOC 08 l.9) : au départ, le
  * Test qui change le nombre d'Étapes (l.27) puis la Météo de la première (l.50), sinon la fin de l'Étape en cours si la
- * suivante s'ouvre ou si l'arrivée la clôt (l.90) ; une Étape comptée sans jet (`compterLesEtapesSansJet`) n'a pas de fin,
- * la Météo de la suivante s'ouvre à son seuil. La suite se chaîne pas à pas, chaque ouverture construite quand on
+ * suivante s'ouvre ou si l'arrivée la clôt (l.90). La suite se chaîne pas à pas, chaque ouverture construite quand on
  * l'atteint : l'applier de la Météo de k insère la fin de k si elle est due, celui de la fin de k la Météo de k+1. Un
  * jour qui n'en ouvre aucune ne tire ni Météo, ni Activité, ni Rencontre : celle de l'Étape en cours tient
  * (`meteoQuiTient`). Rien sous la règle `voyage-etapes` éteinte. MyEdO/game#7127
@@ -970,19 +969,7 @@ export function etapesDuJour(get: Get, voyageurs: VoyageursDuTrajet, kmFin: numb
   if (!plan || plan.etapes === undefined || !regle('voyage-etapes', get().catalogue)) return [];
   const ouvertes = plan.etapesOuvertes ?? 0;
   if (ouvertes === 0) return [...etapeDOrientation(get, voyageurs), ...etapeDeMeteo(get, voyageurs, 0, kmFin)];
-  if (plan.stage?.index !== ouvertes - 1) return etapeSuivanteAtteinte(plan, ouvertes - 1, kmFin) ? etapeDeMeteo(get, voyageurs, ouvertes, kmFin) : [];
   return finDEtapeAtteinte(plan, ouvertes - 1, kmFin) ? [etapeDeFinDEtape(voyageurs, ouvertes - 1, kmFin)] : [];
-}
-
-/** Compte ouvertes sans jet les Étapes que le trajet des `voyageurs` atteint à `kmFin` km parcourus, à la loi de
- *  `etapesDuJour` : ni Météo, ni poste, ni Rencontre, ni fin, l'Étape en cours retirée. Une Étape d'un trajet du tour que
- *  ne tient ni la compagnie du groupe ni un siège (`rencontreAuxDesDuMonde`). EDOC 08 l.9 ; MyEdO/game#7127 */
-export function compterLesEtapesSansJet(get: Get, set: Set, voyageurs: VoyageursDuTrajet, kmFin: number): void {
-  const plan = trajetDEtape(get(), voyageurs);
-  if (!plan || plan.etapes === undefined || !regle('voyage-etapes', get().catalogue)) return;
-  let ouvertes = Math.max(1, plan.etapesOuvertes ?? 0);
-  while (etapeSuivanteAtteinte(plan, ouvertes - 1, kmFin)) ouvertes++;
-  if (ouvertes !== plan.etapesOuvertes) ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, etapesOuvertes: ouvertes, stage: undefined }));
 }
 
 /** La Météo de l'Étape en cours, qui tient le jour où aucune Étape ne s'ouvre : celle du dernier jour clos du trajet,
