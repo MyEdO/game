@@ -6024,7 +6024,7 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
   it.each([1, 2, 3])('compteur posé à %i au départ : l’événement tombe ce jour-là, aucun avant', (compteur) => {
     appareiller(6, compteur);
     traverser(compteur);
-    expect(joursDEvenement().filter((jour) => jour <= compteur)).toEqual([compteur]);
+    expect(joursDEvenement()).toEqual([compteur]);
   });
 
   it.each(Array.from({ length: 10 }, (_, k) => k + 1))('traversée commandée, compteur posé à %i au départ : l’événement tombe ce jour-là, aucun avant', (compteur) => {
@@ -6033,7 +6033,7 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
     set({ party: get().party.map((h) => abriteDesIntemperies(blessuresSurLeProfil({ ...h, wounds: blessuresDeBase(40) }))) });
     appareiller(1, compteur, 'commande');
     traverser(compteur);
-    expect(joursDEvenement().filter((jour) => jour <= compteur)).toEqual([compteur]);
+    expect(joursDEvenement()[0]).toBe(compteur);
   });
 
   it.each([{ graine: 2, tirage: 5 }, { graine: 4, tirage: 1 }])('après un événement dont l’applier tire $tirage (graine $graine), le suivant tombe $tirage jours plus tard', ({ graine, tirage }) => {
@@ -6297,7 +6297,7 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
   it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
     // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
     // imposé au navire (MDG 15 l.189) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
-    // faim qui retienne la traversée ; le navigateur aguerri garde le cap (MDG 13 l.311-331).
+    // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.331.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
     const t = fromDate({ year: EPOCH_YEAR, mois: debut.month, day: debut.day, hour: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;
     const merTenue: MeteoImposee = { precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: 'degage' }, vent: { id: 'vent-modere' } };

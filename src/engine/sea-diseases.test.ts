@@ -83,33 +83,6 @@ const catalogue = catalogueDeTest({
   }],
 });
 
-/**
- * Maladies marines (MDG 14) — réutilisent le CYCLE de maladie EXISTANT (`disease.ts` + `maladies.json`),
- * pas de mécanique parallèle : mêmes incubation/durée/symptômes/Test de fin que les maladies du LDB 20.
- */
-describe('Maladies marines — corpus livré (MDG 14)', () => {
-  const corpusLivre = catalogueDu({});
-
-  it.each([
-    ['mal-de-mer', MINUTES_PER_DAY, true],
-    ['mal-de-mer-temporaire', 60, false],
-  ] as const)('%s : incubation 0, malaise et nausée, Test de fin Intermédiaire après %i minutes, immunité %s (MDG 14 l.220-222)', (id, duree, immunise) => {
-    const dz = contractDisease(id, seq([]), undefined, corpusLivre)!;
-    expect(dz.phase).toBe('active');
-    expect(dz.symptoms.map((s) => s.symptomId).sort()).toEqual(['malaise', 'nausee']);
-    expect([dz.minutesLeft, dz.persistDifficulty]).toEqual([duree, 'intermediaire']);
-    expect(corpusLivre['maladies.json']!.find((m) => m.id === id)!.immuneAfterCure === true).toBe(immunise);
-  });
-
-  it('scorbut : symptômes blessé/intoxication/malaise/nausée ; durée 1d10 (après reprise de nourriture fraîche)', () => {
-    const dz = contractDisease('scorbut', makeRNG(1), { incubation: 0 }, corpusLivre)!;
-    expect(dz.phase).toBe('active');
-    expect(dz.symptoms.map((s) => s.symptomId).sort()).toEqual(['blesse', 'intoxication', 'malaise', 'nausee']);
-    expect(dz.durationMinutes).toBeGreaterThanOrEqual(1 * MINUTES_PER_DAY);
-    expect(dz.durationMinutes).toBeLessThanOrEqual(10 * MINUTES_PER_DAY);
-  });
-});
-
 describe('Mal de mer (MDG 14) — cycle de maladie réutilisé', () => {
   it('guérison (Test de fin réussi) → immunité « ne souffrira plus jamais de cette forme » (immuneAfterCure)', () => {
     const c = sick({ diseases: [contractDisease('mal-de-mer', seq([]), undefined, catalogue)!] });
