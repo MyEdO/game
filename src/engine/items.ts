@@ -100,7 +100,7 @@ import type { TraitInstance } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
-import { reconcilierLesBlessures, removeActiveEffects } from './conditions';
+import { finDEffet, reconcilierLesBlessures, removeActiveEffects } from './conditions';
 import type { SourceDuFait } from './journal';
 import {
   entreeDeFait,
@@ -1097,7 +1097,8 @@ function mainsGantelees(c: Combatant, cat: Catalogue): Map<Main, ItemInstance> {
 }
 
 /** Le gantelet verrouillé de `c` retient-il `tenue` ? Sur retenue, `a` reçoit le fait `effet` de l'op posée (`testMod`, ou `charDRBonus` en DR),
- *  sans durée : `lierLaRetenue` la fixe après coup. Un second évènement pendant la retenue la lève, et rend `false`.
+ *  sans durée : `lierLaRetenue` la fixe après coup. Un second évènement pendant la retenue la lève, sa fin dite à `a`, et rend
+ *  `false`.
  *  AA 08 l.236 */
 export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: Catalogue = catalogueDuProcessus()): boolean {
   const couvertes = mainsGantelees(c, cat);
@@ -1107,7 +1108,9 @@ export function ganteletRetient(c: Combatant, tenue: Weapon, a: Applique, cat: C
   const source: EffectSource = { kind: 'objet', id: garanti(gantelet.trappingId, gantelet.uid, 'gantelet verrouillé sans trapping') };
   const courante = (c.activeEffects ?? []).find((e) => estUneRetenue(e, cat) && e.testModHand === main);
   if (courante) {
-    c.activeEffects = c.activeEffects!.filter((e) => e !== courante);
+    const portes: Applique = [];
+    const echus = removeActiveEffects(c, (e) => e === courante, portes, cat);
+    a.push(...echus.map((e) => finDEffet(c, e)), ...portes);
     return false;
   }
   const testModChar = tenue.type === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat';
