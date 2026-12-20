@@ -313,7 +313,8 @@ function idsDuNoeud(node: FlowTestNode): TestIds {
 function opsDeLEchec(node: FlowTestNode): GameOp[] {
   return spellOps(node.echec, 'target');
 }
-/** Ops d'un cycle de `maladieId` dont l'`aggravateSymptom` sans maladie vise la maladie du cycle. #7047 */
+/** Ops d'un cycle de `maladieId` dont l'`aggravateSymptom` sans maladie vise la maladie du cycle, et non la première qui
+ *  porte le symptôme (`aggravateDiseaseSymptom`). #7047 */
 const dansLaMaladie = (ops: readonly GameOp[], maladieId: string): GameOp[] =>
   ops.map((op) => op.op === 'aggravateSymptom' ? { ...op, disease: op.disease ?? { id: maladieId as Id<'maladie'> } } : op);
 /** Interprète INLINE le sous-ensemble d'ops `onFail`/inconditionnelles que le cycle de maladie peut
@@ -352,18 +353,16 @@ export type IssueAggravation = 'bouge' | 'deja' | 'absent';
 const entreeDeSymptome = (c: Combatant, op: OpAppliquee, source: SourceDuFait | undefined): EntreeDuJournal =>
   entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1 }, source);
 
-/** EDOC 08 l.104 */
+/** Sans `disease`, la première maladie de `c` qui porte le symptôme. EDOC 08 l.104 ; CRB 039 l.147 */
 export function aggravateDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
 ): IssueAggravation {
-  if (!o.disease) throw new Error(`aggravateSymptom « ${o.symptom.id} » sans maladie hors du cycle d'une maladie : le cycle la résout avant d'appliquer (\`dansLaMaladie\`).`);
-  const maladie = o.disease.id;
-  const dz = (c.diseases ?? []).find((d) => d.id === maladie);
+  const dz = (c.diseases ?? []).find((d) => (o.disease ? d.id === o.disease.id : d.symptoms.some((s) => s.symptomId === o.symptom.id)));
   const inst = dz?.symptoms.find((s) => s.symptomId === o.symptom.id);
   if (!dz || !inst) return 'absent';
   if (inst.severity === o.severity) return 'deja';
   dz.symptoms = dz.symptoms.map((s) => (s === inst ? { ...s, severity: o.severity } : s));
-  const { otherwise: _echelonSuivant, ...op } = o;
+  const { otherwise: _echelonSuivant, ...op } = { ...o, disease: { id: dz.id as Id<'maladie'> } };
   a.push(entreeDeSymptome(c, op, source));
   return 'bouge';
 }

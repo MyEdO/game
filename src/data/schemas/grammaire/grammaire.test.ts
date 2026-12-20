@@ -663,6 +663,12 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
    * serait INERTE (rouge dans les deux configurations, donc muette). Compensée, seule `exiges` peut
    * encore refuser.
    */
+  /** La compensation de `source` pose un `maison` que chaque variante COMPLÈTE doit redéclarer (#7047) : elle le retire
+   *  (`null`). Seconde lecture seulement, une variante d'un autre document ne déclarant pas `maison`. */
+  const maisonRetireeParSesVariantes = (entree: Record<string, unknown>): Record<string, unknown> =>
+    Array.isArray(entree.variants)
+      ? { ...entree, variants: (entree.variants as Record<string, unknown>[]).map((v) => ('maison' in v ? v : { ...v, maison: null })) }
+      : entree;
   const ampute = (entree: Record<string, unknown>, cle: Cle): Record<string, unknown> => {
     const { [cle]: _retire, ...reste } = entree;
     if (cle === 'source') return { ...reste, maison: 'sonde d’exigence — provenance satisfaite pour isoler `exiges`' };
@@ -699,7 +705,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
       if (!parserSousCatalogue(def.schema, avec(entree), CATALOGUE).success) temoins.push(`${def.file} : la 1ʳᵉ entrée RÉELLE est refusée par son propre schéma`);
       for (const cle of CLES) {
         if (!portee(entree, cle)) continue;
-        if (!parserSousCatalogue(def.schema, avec(ampute(entree, cle)), CATALOGUE).success) paires.push(`${def.file} · ${cle}`);
+        const refusee = (e: Record<string, unknown>) => !parserSousCatalogue(def.schema, avec(e), CATALOGUE).success;
+        if (refusee(ampute(entree, cle)) && !(cle === 'source' && !refusee(maisonRetireeParSesVariantes(ampute(entree, cle))))) paires.push(`${def.file} · ${cle}`);
       }
     }
     return { paires, temoins };
