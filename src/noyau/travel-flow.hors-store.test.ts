@@ -86,7 +86,7 @@ import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, jetDe, faitDEtat, donneeDe } from '../engine/journal.testkit';
-import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDePossession, faitsDe } from '../engine/faits';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, entreeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -1369,8 +1369,8 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   });
 
   /** Le dénouement « arrivée », que le témoin sans nœud fixe : plan clos au lieu d'arrivée, sans halte. */
-  const arrivee = () => [get().travelPlan, positionDuGroupe(get())?.lieu, get().pendingRest, get().scene?.id, get().journal.map((e) => texteDe(e)).slice(-1)[0]];
-  const ARRIVEE = [null, 'pb', null, 'lieu-a-scene', t('tf.arrivee', { to: 'B' })];
+  const arrivee = () => [get().travelPlan, positionDuGroupe(get())?.lieu, get().pendingRest, get().scene?.id, get().journal.slice(-1)[0]];
+  const ARRIVEE = [null, 'pb', null, 'lieu-a-scene', entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('pb'), nom: 'B' } })];
   it('témoin sans nœud, 12 km : le jour de la Rencontre finit sur l’arrivée', () => {
     const passages = rencontreQuiOuvre(null);
     partir(12, 7);

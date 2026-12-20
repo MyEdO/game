@@ -165,7 +165,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const { worldMap, travelPlan } = get();
       const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
-      return tomberDansLEmbuscade(get, set, route, garanti(plan.land, plan.routeId, 'journée du trajet').destLabel, o.surpris);
+      return tomberDansLEmbuscade(get, set, route, o.surpris);
     },
   },
   jourDeRetard: {

@@ -68,6 +68,7 @@ import mutationTablesJson from './mutationTables.json';
 import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
+import { OPTIONAL_RULES } from '../engine/policy';
 import {
   ouvertParSaRegle as ouvertSousLeCatalogue,
   offertASonEdition as offertSousLeCatalogue,
@@ -441,6 +442,8 @@ const STAKE_ENTRY_POOLS = {
   effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
+  // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
+  reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */

@@ -19,7 +19,8 @@
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
 import { avecSigne } from '../lib/avecSigne';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -47,14 +48,14 @@ import { jeterLeDe, cibleDuTest, isAstoundingSuccess, estJete, cibleMesuree } fr
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   activityById, activitiesFor, activityModLines, testsDeLActivite, matchBattleOutcomes, battleOutcomeAmount,
-  type ActivityDef, type BattleResolution, type BattleOutcome as BattleOutcomeDelta,
+  type ActivityDef, type BattleResolution, type BattleOutcome,
   type BattleMeasure, type BattleTestModPool,
 } from '../engine/activities';
 import { depenserDesActivites } from './opsDIntermede';
 import {
   gapDifficulty, resolveClash, rallyHealAmount, battleOutcome, isDestroyed,
   battleHazard, deDAleaDeBataille, clampMight, initHoldState, resolveHoldRound, holdEnemyBonus, jetDePuissance,
-  type ClashResult, type HazardRow, type BattleOutcome, type HoldState, type BattleHold, type MassBattleSpec,
+  type ClashResult, type HazardRow, type IssueDeLaBataille, type HoldState, type BattleHold, type MassBattleSpec,
 } from '../engine/massBattle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -195,7 +196,7 @@ export interface MassBattleState {
   /** Résultat du dernier Test spectaculaire (affichage). */
   lastClash?: ClashResult;
   /** Issue finale (phase 'over'). */
-  outcome?: BattleOutcome;
+  outcome?: IssueDeLaBataille;
   /** Scène de combat tactique en attente de reprise (lancerLeCombat). */
   combatScene?: MassBattleCombatScene;
   /** Rencontres de la scène à démarrer pour les Scènes de COMBAT/MENACE (par id de Scène). */
@@ -637,7 +638,7 @@ function applyDelta(mb: MassBattleState, side: 'allie' | 'ennemi', delta: number
 
 /** Applique une issue de bataille (`BattleOutcome`) à l'état : delta de Puissance courante/départ ou
  *  modificateur de Test. Retourne l'état muté + le delta AFFICHABLE éventuel. */
-function applyBattleOutcome(mb: MassBattleState, o: BattleOutcomeDelta, amount: number, label: string, idNeuf: FabriqueDId, cat: Catalogue): { mb: MassBattleState; shown?: SceneDelta } {
+function applyBattleOutcome(mb: MassBattleState, o: BattleOutcome, amount: number, label: string, idNeuf: FabriqueDId, cat: Catalogue): { mb: MassBattleState; shown?: SceneDelta } {
   switch (o.target) {
     case 'might': {
       const side = o.side ?? 'ennemi';
@@ -705,7 +706,7 @@ function applyBattleBands(
 }
 
 /** Libellé chiffré d'une issue appliquée (journal). */
-function outcomeLabel(o: BattleOutcomeDelta, amount: number): string {
+function outcomeLabel(o: BattleOutcome, amount: number): string {
   const signe = avecSigne(amount);
   switch (o.target) {
     case 'might': return t('mbf.outMight', { side: t((o.side ?? 'ennemi') === 'allie' ? 'mbf.sideAlly' : 'mbf.sideEnemy'), amount: signe });
@@ -833,7 +834,7 @@ function startBattleCombat(get: Get, set: Set, scene: ActivityDef): void {
     return;
   }
   set({ massBattle: { ...mb, combatScene: { sceneId: scene.id, hits: 0, hitters: [] } }, screen: 'campaign' });
-  get().ecrireAuJournal(ligneDeTexte(t('mbf.engage', { scene: scene.label })));
+  get().ecrireAuJournal(entreeDeJalon({ flux: 'sceneDeBataille', moment: 'ouverture', scene: { category: 'activities', id: scene.id } }));
   get().lancerLeCombat(encId);
 }
 
@@ -849,7 +850,7 @@ export function massBattleTrackHit(get: Get, set: Set, attacker: Combatant, targ
 
 /** Reprise après une Scène de COMBAT (appelée par la sortie de la victoire et de la défaite) : applique la
  *  réduction/malus de Puissance selon l'issue, puis revient à la vue de bataille. */
-export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcome: 'victoire' | 'defaite' = 'victoire'): void {
+export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcome: IssueDuGroupe = 'victoire'): void {
   const mb = get().massBattle;
   if (!mb?.combatScene) return;
   const cat = get().catalogue;
@@ -864,7 +865,10 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
       : { success: false, sl: 0, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
     const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
     next = applied.mb;
-    lines.push(ligneDeTexte(t(outcome === 'victoire' ? 'mbf.combatWon' : 'mbf.combatLost', { scene: scene.label, hits: cs.hits, kills })));
+    lines.push(entreeDeJalon({
+      flux: 'sceneDeBataille', moment: 'cloture', scene: { category: 'activities', id: scene.id },
+      ...(outcome === 'victoire' ? { issue: 'victoire', touches: cs.hits, neutralises: kills } : { issue: 'defaite', touches: cs.hits }),
+    }));
     lines.push(...applied.lines);
   }
   set({ massBattle: next, screen: 'massBattle' });
@@ -938,7 +942,10 @@ function jouerLeTestSpectaculaire(get: Get, set: Set): void {
   if (destroyed || mb.round >= mb.plannedRounds) {
     const outcome = battleOutcome(armyMight(ally), armyMight(enemy));
     next = { ...next, phase: 'over', outcome };
-    lines.push(ligneDeTexte(outcomeLine(next, outcome, destroyed)));
+    lines.push(entreeDeJalon({
+      flux: 'batailleDeMasse', moment: 'cloture', issue: outcome,
+      allie: { id: next.allie.combatant.id, nom: next.allie.label }, ennemi: { id: next.ennemi.combatant.id, nom: next.ennemi.label }, detruite: destroyed,
+    }));
   } else {
     next = { ...next, awaitingNext: true };
   }
@@ -977,13 +984,6 @@ export function validationsDeBatailleDeMasse(get: Get, set: Set) {
   return { batailleDeMasse: () => passerAuRoundSuivant(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
-function outcomeLine(mb: MassBattleState, outcome: BattleOutcome, destroyed: boolean): string {
-  if (outcome === 'egalite') return t('mbf.outcomeDraw');
-  const winner = outcome === 'allie' ? mb.allie.label : mb.ennemi.label;
-  const loser = outcome === 'allie' ? mb.ennemi.label : mb.allie.label;
-  return t(destroyed ? 'mbf.outcomeDestroyed' : 'mbf.outcomeSuperior', { winner, loser });
-}
-
 /** Ferme la bataille et revient au jeu. */
 function cloreLaBataille(get: Get, set: Set): void {
   set({ massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
@@ -992,8 +992,8 @@ function cloreLaBataille(get: Get, set: Set): void {
 // ── Sélecteurs pour la vue ───────────────────────────────────────────────────────────────────────
 
 /** Libellé COURT d'une issue de bataille chiffrée (aperçu de la vue). */
-function shortOutcomeLabel(o: BattleOutcomeDelta): string {
-  const target: Record<BattleOutcomeDelta['target'], string> = {
+function shortOutcomeLabel(o: BattleOutcome): string {
+  const target: Record<BattleOutcome['target'], string> = {
     might: t((o.side ?? 'ennemi') === 'allie' ? 'mbf.shortAlly' : 'mbf.shortEnemy'),
     startMight: t((o.side ?? 'allie') === 'allie' ? 'mbf.shortAlly' : 'mbf.shortEnemy'),
     allyTestMod: t('mbf.shortAllyTestMod'), firstRoundBonus: t('mbf.shortFirstRound'), planningBonus: t('mbf.shortPlanning'),

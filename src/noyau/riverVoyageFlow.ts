@@ -28,7 +28,7 @@ import { battleRng } from './battleRng';
 import { minutesUntilNext, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { effectTargets, etapesDExpositionHydrique } from './combatEffects';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
-import { estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
+import { designeLeLieu, estBateauFluvial, placeById, type MapPlace, type MapRoute, type WorldMap } from './worldMap';
 import { arriverAuLieu } from './lieuFlow';
 import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import {
@@ -89,7 +89,7 @@ import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import type { Jeu } from './etat';
 import { nomDe } from '../engine/nom';
-import { campDuJet, entreeDeGeste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { campDuJet, entreeDeGeste, entreeDeJalon, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
 /** SPÉCIALISATIONS de Métier lues par la réparation de bateau (l.107-117) — ids STABLES de
@@ -249,7 +249,7 @@ function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]):
   const plan = garanti(travelPlan, to.id, 'descente qui accoste');
   const accoste = vessel && estBateauFluvial(vessel, catalogue) && estLeNavireDeCampagne(plan.vehicle, vessel);
   set({ travelPlan: null, ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
-  log(get, set, [ligneDeTexte(t('fleuve.accostage', { to: to.label }))]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fluvial' })]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
 }
@@ -741,7 +741,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
 
 function cloreLeNaufrage(get: Get, set: Set): void {
   set({ travelPlan: null });
-  log(get, set, [ligneDeTexte(t('fleuve.naufrage'))]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })]);
 }
 
 /** LDB 20 l.206 ; MDG 14 l.208 */

@@ -13,7 +13,6 @@
  *
  * NADJ 16 l.88-90.
  */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
 import { alcoholFailures, DRUNK_CARACS, isDrunk } from '../engine/drunkenness';
@@ -29,7 +28,7 @@ import { findTavernGameById } from '../engine/tavernGame';
 import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { effectiveTarget } from './rollSeam';
 import { testValue } from '../engine/skills';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/conditions';
 import { closeSequenceRound, sequenceAbandonEtatOf } from './sequenceCore';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -46,6 +45,9 @@ import { garanti } from '../lib/garanti';
 import { pnjAuProfil } from './monde/sceneNpc';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { entreeDeJalon } from '../engine/journal';
+import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -499,12 +501,80 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
     expect(get().tavernGames!.result!.detail).toContain('1 marque contre 3 en');
   });
 
-  it('un joueur SOUS LA TABLE arrête la partie avant terme (l.88)', () => {
-    const a = seul();
-    poserLEtat(a, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
-    banc.setState({ party: [a], sequence: partie(a.id, { tour: 1 }, { joueur: 0, adversaire: 1 }) });
-    closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
-    expect(get().journal.some((l) => texteDe(l).includes('sous la table'))).toBe(true);
-    expect(get().tavernGames!.result!.winner, 'et le compte des chouettes tranche quand même').toBe('joueur');
+});
+
+describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’arrêt est un jalon (l.88 ; #7051)', () => {
+  const ARRET = 'inconscient';
+  const JEU = 'jeu-combine-de-fixture';
+  const JEU_SANCTION = 'jeu-combine-a-sanction-de-fixture';
+  const source = { book: 'nuits-agitees-et-dures-journees', page: 93 } as const;
+  const catalogue = catalogueDeTest({
+    'tavernGames.json': [{
+      id: JEU, type: 'tavernGames', label: 'Jeu combiné (fixture)', skill: { id: 'pari' }, characteristic: 'initiative', mode: 'oppose', difficulty: 'accessible',
+      combined: { second: { characteristic: 'initiative' }, markLoser: true, stopCondition: ARRET, tours: 6 }, source,
+    }],
+    'etats.json': [{ type: 'etats', id: ARRET, label: 'Inconscient (fixture)', marqueCouleur: '#779966', source }],
+    'skills.json': [{ type: 'skills', id: 'pari', label: 'Pari (fixture)', acces: 'base', characteristic: 'intelligence', source }],
+    'reglesOptionnelles.json': [...REGLES_DES_FLUX,
+      { id: 'jeux-de-taverne', type: 'reglesOptionnelles', label: 'Jeux de taverne', source, ref: 'NADJ 16 l.9', group: 'Activités', kind: 'flag', default: true },
+      { id: 'jeux-de-taverne-rapides', type: 'reglesOptionnelles', label: 'Jeux de taverne rapides', source, ref: 'NADJ 16 l.9-11', group: 'Activités', kind: 'flag', default: false },
+    ],
+  });
+
+  it('(a) l’État posé hors de la sanction : la clôture dit l’arrêt, une fois, et le compte des marques tranche', () => {
+    banc = ouvrirLeBanc({ catalogue, desFixes: true });
+    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', kind: 'heros' });
+    poserLEtat(a, ARRET, 1, catalogue, { auteur: null });
+    banc.setState({ party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: {
+      definition: TAVERN_SEQUENCE, manche: 2, cumuls: { joueur: 0, adversaire: 1 },
+      parametres: { combined: structuredClone(collectionDuCatalogue('tavernGames', catalogue)[0].combined!) },
+      chargeUtile: {
+        gameId: JEU, challengerId: a.id, opponentValue: OPPONENT, opponentName: NOM_HABITUE, stakeBrass: 0,
+        combined: { echecs: { joueur: 0, adversaire: 0 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1 },
+      },
+    } });
+    const close = tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 });
+    close.participants[0].meta = { ...close.participants[0].meta, gameId: JEU };
+    closeSequenceRound(get, banc.setState, close);
+    expect({ jalons: get().journal.filter((e) => e.sorte === 'jalon'), gagnant: get().tavernGames!.result!.winner }).toEqual({
+      jalons: [entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: 'a', nom: 'A (fixture)' } })],
+      gagnant: 'joueur',
+    });
+  });
+
+  it('(b) l’État posé par la sanction : la clôture dit l’arrêt après le fait de l’État', () => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livreDe(catalogue),
+      'tavernGames.json': [{ ...collectionDuCatalogue('tavernGames', catalogue)[0], id: JEU_SANCTION, combined: {
+        second: { characteristic: 'initiative' }, markLoser: true, stopCondition: ARRET, tours: 6, echecsParEcheance: 1,
+        test: { skill: { id: 'tenue-de-fixture' }, difficulty: 'intermediaire' }, ops: [{ op: 'condition', id: { id: ARRET } }],
+      } }],
+      'skills.json': [...collectionDuCatalogue('skills', catalogue), { type: 'skills', id: 'tenue-de-fixture', label: 'Tenue (fixture)', acces: 'base', characteristic: 'endurance', source }],
+      'stakes.json': [{ id: 'taverne-partie', type: 'stakes', label: 'Partie (fixture)', cascade: 'combat', template: '{jeu} contre {adversaire}.', form: 'descripteur', source }],
+    }), desFixes: true });
+    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', kind: 'heros' });
+    a.characteristics.initiative = 10;
+    const temoin = combattantDeTest({ id: 'temoin', label: 'Témoin (fixture)', kind: 'heros' });
+    banc.setState({ party: [a, temoin], journal: [], tavernGames: null, pendingCascade: null, sequence: {
+      definition: TAVERN_SEQUENCE, manche: 2, cumuls: { joueur: 0, adversaire: 1 },
+      parametres: { combined: structuredClone(collectionDuCatalogue('tavernGames', get().catalogue)[0].combined!) },
+      chargeUtile: {
+        gameId: JEU_SANCTION, challengerId: a.id, opponentValue: OPPONENT, opponentName: NOM_HABITUE, stakeBrass: 0,
+        combined: { echecs: { joueur: 0, adversaire: 0 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1 },
+      },
+    } });
+    const close = tour(a.id, { roll: 85, target: 90, sl: 0 }, { roll: 20, sl: 0 });
+    close.participants[0].meta = { ...close.participants[0].meta, gameId: JEU_SANCTION };
+    closeSequenceRound(get, banc.setState, close);
+    const n = get().journal.length;
+    poserLeDe('cascade', etapeCourante().id, 99);
+    get().jetValider('cascade');
+    expect({ suite: get().journal.slice(n).filter((e) => e.sorte !== 'ligne'), gagnant: get().tavernGames!.result!.winner }).toEqual({
+      suite: [
+        { sorte: 'fait', fait: { genre: 'etat', cible: 'a', camp: 'groupe', id: ARRET, valeur: 1 }, nom: 'A (fixture)', source: { entite: { kind: 'jeuDeTaverne', id: JEU_SANCTION } }, deFixe: true },
+        entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: 'a', nom: 'A (fixture)' } }),
+      ],
+      gagnant: 'joueur',
+    });
   });
 });
+
