@@ -2675,7 +2675,22 @@
       "book": "livre-de-base",
       "page": 298,
       "note": "LDB 62 l.278-280"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Piège-lame — Test de Force",
+        "template": "Test de Force Très difficile, votre DR de Corps à corps en renfort. Réussite : la lame arrachée se brise si elle n’y résiste pas (Incassable, sauvegarde de Solide). Échec : elle reste entière.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 305,
+          "note": "CRB 086 l.272"
+        }
+      }
+    ]
   },
   {
     "id": "recolte-creature",

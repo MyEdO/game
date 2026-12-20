@@ -53,7 +53,7 @@ const CAT = catalogueDeTest({
     },
     {
       id: 'volumineux', type: 'qualities', label: 'Volumineux', polarite: 'defaut', subType: 'objet',
-      desc: 'Volumineux', capabilities: { encDelta: 1 }, source: SOURCE,
+      desc: 'Volumineux', capabilities: { encDelta: 1, encPorteeUn: true }, source: SOURCE,
     },
     {
       id: 'incassable', type: 'qualities', label: 'Incassable', polarite: 'atout', subType: 'arme',

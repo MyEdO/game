@@ -133,8 +133,8 @@ describe('complétude — toute liste d’objets à `id` du schéma de projet d�
 
   it('une péripétie garde les effets qui posent puis retirent le même objectif', () => {
     const effects = [
-      { type: 'setObjective', id: 'objectif', desc: 'Première consigne.' },
-      { type: 'setObjective', id: 'objectif', desc: 'Nouvelle consigne.' },
+      { type: 'setObjective', id: 'objectif', titre: 'Première consigne.', desc: 'Première consigne.' },
+      { type: 'setObjective', id: 'objectif', titre: 'Nouvelle consigne.', desc: 'Nouvelle consigne.' },
       { type: 'clearObjective', id: 'objectif' },
     ];
     expect(jugerSousCatalogue(catalogueDuProcessus(), () => routePerilSchema.parse({ label: 'Épreuve', chancePct: 5, effects })).effects).toEqual(effects);

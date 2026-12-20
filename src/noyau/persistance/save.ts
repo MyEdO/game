@@ -24,6 +24,7 @@ import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { refusDeLEntrepriseDeDepart } from '../entreprises';
+import { herosPlaces } from '../compagnies';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { sequenceRelue } from '../tavernFlow';
 import { FORMAT_SAVE } from './formats.generated';
@@ -40,11 +41,11 @@ import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { fauteDeLaBenediction, fauteDuNiveau, fauteDuRavitaillementEnPlus, niveauAtteintSchema } from '../../data/schemas/defs-scenes/worldmap';
 import { cleDuNoeud, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
-import { refs } from '../../data/schemas/grammaire/ref';
+import { refOuSpec, refs } from '../../data/schemas/grammaire/ref';
 import { coeurSchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { noeudDe } from '../../engine/factions';
-import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
+import { BUTS_DE_CAMPAGNE, type FaitDuTour } from '../../engine/journal';
 import { siteDuLieuSchema } from '../../data/schemas/grammaire/sites';
 import { fautesDImbrication } from '../../data/schemas/defs-scenes/worldmap';
 import { decalageMeteoSchema } from '../../data/schemas/grammaire/region';
@@ -52,6 +53,7 @@ import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/ca
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { effectTableDie } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe } from '../../engine/tables';
+import { dayIndex } from '../../engine/clock';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
@@ -281,7 +283,9 @@ const lieuxDuMembreSchema = z.object({
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
 /** Le travail d'une compagnie (`Compagnie.travail`) à la frontière de la save. MyEdO/game#5906 */
-const travailSchema = z.strictObject({ semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()) }).optional();
+const travailSchema = z.strictObject({
+  semaine: z.int().nonnegative(), depuis: z.record(z.string(), z.int().nonnegative()),
+}).optional();
 
 /** La tenue d'un établissement de la carte de l'état à la frontière de la save : son tenant d'auteur et les factions
  *  présentes, jugés sous le catalogue de la partie. MyEdO/game#5587 */
@@ -295,29 +299,70 @@ const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compag
  *  au site déclaré sur la carte, même lorsque celui-ci n'imposait pas de rangée. Lustria 84 l.9-11, l.44 */
 const siteEnPartieSchema = z.strictObject({
   lieu: z.string().optional(), rangee: z.string(), surPiste: z.boolean(), closes: z.array(z.string()),
-  vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional(), differees: z.array(z.string()).optional(),
+  vague: z.number().int().positive().optional(), voieLibre: z.boolean().optional(),
 });
 
 function sitesRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
-  if (!Array.isArray(data.poursuites) || new Set(data.poursuites).size !== data.poursuites.length
-    || data.poursuites.some((id) => !entreeDe('activities', id, cat)?.poursuite)) return true;
   const valide = (site: unknown, id?: string) => {
     const lecture = siteEnPartieSchema.safeParse(site);
     if (!lecture.success) return false;
     const { lieu, rangee, surPiste, closes } = lecture.data;
     const def = entreeDe('citesTemples', rangee, cat);
     if (!def || new Set(closes).size !== closes.length || closes.some((f) => def.repetable || !def.fouilles.some((id) => id === f))) return false;
-    const { voieLibre, vague, differees } = lecture.data;
-    if (id !== undefined && (lieu !== id || voieLibre || vague || differees)) return false;
+    const { voieLibre, vague } = lecture.data;
+    if (id !== undefined && (lieu !== id || voieLibre || vague)) return false;
     if (voieLibre && !def.fouilles.some((f) => vague !== undefined && entreeDe('activities', f, cat)?.defense === vague)) return false;
-    if (differees && (new Set(differees).size !== differees.length
-      || differees.some((f) => !def.fouilles.some((x) => x === f) || !entreeDe('activities', f, cat)?.poursuite?.expedition))) return false;
     if (lieu === undefined) return true;
     const pose = data.worldMap?.places.find((p) => p.id === lieu)?.site;
     return !!pose && (pose.rangee === undefined || pose.rangee === rangee) && (pose.surPiste ?? false) === surPiste;
   };
   return (data.site != null && !valide(data.site))
     || Object.entries(data.sitesVisites ?? {}).some(([id, site]) => !valide(site, id));
+}
+
+/** Le grief d'un objet (`ItemInstance.grief`) à la frontière de la save : son auteur (`GriefDeLObjet.auteur`) jugé par sa
+ *  forme seule, une compagnie dissoute pouvant l'avoir pris. MyEdO/game#6501 ; MyEdO/game#7023 */
+const griefSchema = z.strictObject({
+  lese: z.string().optional(), poursuite: z.string(), site: z.string().optional(), depuis: z.number(), parti: z.literal(true).optional(),
+  levees: z.int().nonnegative().optional(), auteur: z.string().min(1).optional(),
+});
+
+/** Un jour de campagne (`dayIndex`) persisté : un entier positif ou nul. MyEdO/game#7023 */
+const jourSchema = z.int().nonnegative();
+
+/** Un objet d'un combattant ou d'une possession de `data` est-il refusé : son grief par sa porte (`griefSchema`), une
+ *  puissance lésée absente du catalogue, une activité sans poursuite, ou un site hors de la carte de l'état ; le jour de
+ *  son sujet (`ItemInstance.jourDuSujet`) par sa porte (`jourSchema`), sans sujet ou après le jour de la save ?
+ *  Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7023 */
+function objetsRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
+  const portes: Combatant[] = [];
+  combattantsReecrits(data, (c) => {
+    portes.push(c);
+    return c;
+  });
+  const objets = [...portes.flatMap((c) => c.items ?? []), ...(data.possessions ?? []).flatMap((p) => p.items)];
+  return objets.some(({ grief, spec, jourDuSujet }) => {
+    if (jourDuSujet !== undefined && (!jourSchema.safeParse(jourDuSujet).success || spec === undefined || jourDuSujet > dayIndex(data.gameTime))) return true;
+    if (grief === undefined) return false;
+    const lu = griefSchema.safeParse(grief);
+    return !lu.success || (lu.data.lese !== undefined && !entreeDe('factions', lu.data.lese, cat)) || !entreeDe('activities', lu.data.poursuite, cat)?.poursuite
+      || (lu.data.site !== undefined && !data.worldMap?.places.some((p) => p.id === lu.data.site));
+  });
+}
+
+/** Une rumeur commerciale (`TradeRumour`) à la frontière de la save : son porteur jugé par sa forme seule, comme l'auteur
+ *  d'un grief. MSRC 13 l.180 ; MyEdO/game#7023 */
+const rumeurSchema = z.strictObject({
+  porteur: z.string().min(1), placeId: z.string(), biens: z.array(z.string()).min(1), mult: z.number().positive(), text: z.string(), heardDay: jourSchema,
+});
+
+/** Les rumeurs commerciales de `data` (`EtatDeJeu.tradeRumours`) sont-elles refusées : par leur porte (`rumeurSchema`), un
+ *  Lieu hors de la carte de l'état, un bien que le catalogue ne porte pas (`cargoes`), ou entendue après le jour de la
+ *  save ? MSRC 13 l.180 ; MyEdO/game#7023 */
+function rumeursRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
+  const lues = z.array(rumeurSchema).safeParse(data.tradeRumours);
+  return !lues.success || lues.data.some((r) => !data.worldMap?.places.some((p) => p.id === r.placeId)
+    || !r.biens.every((b) => entreeDe('cargoes', b, cat)) || r.heardDay > dayIndex(data.gameTime));
 }
 
 /** Un lot du fret d'un lieu (`EtatDeJeu.fretDesLieux`) à la frontière de la save : sa marchandise, jugée sous le
@@ -407,7 +452,7 @@ function entreprisesDeDepartRefusees(data: DonneesDeSave, cat: Catalogue): boole
   combattantsReecrits(data, (c) => {
     portes.push(c);
     return c;
-  }, () => true);
+  });
   return portes.some(({ entrepriseDeDepart: e }) => e !== undefined && (!entrepriseDeDepartSchema.safeParse(e).success || refusDeLEntrepriseDeDepart(e, cat) !== null));
 }
 
@@ -425,6 +470,41 @@ function evenementsDInterludeRefuses(data: DonneesDeSave, cat: Catalogue): boole
   });
 }
 
+/** Les champs de l'état des Étapes d'un trajet (`EtatDEtape`), à la frontière de la save : ceux d'un trajet du tour
+ *  (`TrajetDuTour`) comme ceux du plan du groupe (`travelPlan`). EDOC 08 l.9, l.90 ; EDOC 09 l.21 ; MyEdO/game#7127 */
+const champsDeLEtatDEtape = {
+  etapes: z.int().positive().optional(),
+  etapesOuvertes: z.int().nonnegative().optional(),
+  postes: z.record(z.string(), z.strictObject({ activityId: z.string(), freeSkill: refOuSpec('skill').optional() })).optional(),
+  stage: z.strictObject({
+    index: z.int().nonnegative(), weather: z.string(), season: z.string(), livingIds: z.array(z.string()),
+    results: z.array(z.looseObject({ activityId: z.string(), actorId: z.string() })), relevesDuCamp: z.array(z.string()),
+  }).optional(),
+  extendedProgress: z.number().nonnegative().optional(),
+  diseasesAtStart: z.array(z.string()).optional(),
+};
+
+/** L'état des Étapes `e` est-il incohérent : plus d'Étapes ouvertes que d'Étapes, une Étape en cours qui n'est pas ouverte,
+ *  ou un poste tenu par un héros hors de l'`effectif` de ses voyageurs. MyEdO/game#7127 */
+function etatDEtapeIncoherent(e: { etapes?: number; etapesOuvertes?: number; postes?: Record<string, unknown>; stage?: { index: number } }, effectif: ReadonlySet<string>): boolean {
+  const ouvertes = e.etapesOuvertes ?? 0;
+  return (e.etapes !== undefined && ouvertes > e.etapes) || (e.stage !== undefined && e.stage.index >= ouvertes)
+    || Object.keys(e.postes ?? {}).some((id) => !effectif.has(id));
+}
+
+/** Les états d'Étape de `data` sont-ils refusés : celui du plan du groupe (`travelPlan`) par la forme de ses champs
+ *  (`champsDeLEtatDEtape`), lui ou celui d'un trajet du tour incohérent (`etatDEtapeIncoherent`) à l'effectif de sa
+ *  compagnie, réserve comprise. MyEdO/game#7127 */
+function etatsDEtapeRefuses(data: DonneesDeSave): boolean {
+  const effectif = (compagnie: string) => new Set([
+    ...(compagnie === data.compagnieDuGroupe ? data.party : []),
+    ...(data.compagnies ?? []).filter((c) => c.id === compagnie).flatMap((c) => c.reserve.map((m) => m.heros)),
+  ].map((h) => h.id));
+  const plan = data.travelPlan && z.looseObject(champsDeLEtatDEtape).safeParse(data.travelPlan);
+  if (plan && (!plan.success || etatDEtapeIncoherent(plan.data, effectif(data.compagnieDuGroupe)))) return true;
+  return Object.entries(data.tourDeCampagne?.trajets ?? {}).some(([compagnie, tr]) => tr !== undefined && etatDEtapeIncoherent(tr, effectif(compagnie)));
+}
+
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
 const tourDeCampagneSchema = z.strictObject({
   numero: z.int().positive(),
@@ -436,28 +516,53 @@ const tourDeCampagneSchema = z.strictObject({
   ])),
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
-    aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(),
+    aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
-    z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]) }),
-    z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]) }),
+    z.strictObject({ lieu: refDeLieuEtatSchema, camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
+    z.strictObject({ route: z.string(), minute: z.number(), camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative() }),
+    z.strictObject({ visite: z.string(), lieu: refDeLieuEtatSchema, fait: z.int().nonnegative() }),
   ])),
 }).nullable();
 
-/** Le tour de campagne de `data` est-il refusé : sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
- *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre) absente de la save, un
- *  lieu qu'il nomme (ordre, trajet, rencontre) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
+/** L'archive des faits du tour (`EtatDeJeu.faitsDuTour`) à la frontière de la save : chaque fait à son rang entier, d'un genre
+ *  de `FaitDuTour`, à son numéro de tour, à une `origine` entière sur un départ, une arrivée, une issue et
+ *  les trois faits d'une expédition, sur eux seuls, et au grief qui cause une levée, sur elle seule. MyEdO/game#7008,
+ *  MyEdO/game#7014, MyEdO/game#6501 */
+const faitsDuTourSchema = z.array(z.strictObject({
+  rang: z.int().nonnegative(),
+  fait: z.looseObject({
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer' } satisfies { [G in FaitDuTour['genre']]: G }),
+    numero: z.int().positive(),
+    origine: z.int().nonnegative().optional(),
+    grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),
+  }).refine(({ genre, origine }) => (origine !== undefined) === ['depart', 'arrivee', 'issue', 'expedition-partie', 'expedition-rentree', 'expedition-perdue'].includes(genre))
+    .refine(({ genre, grief }) => grief === undefined || genre === 'levee'),
+}));
+
+/** Le tour de campagne de `data` est-il refusé : l'archive de ses faits (`faitsDuTourSchema`) à rangs non strictement
+ *  croissants ou atteignant `lignesAuJournal`, une origine d'un fait archivé, le fait du départ d'un trajet
+ *  (`TrajetDuTour.faitDuDepart`) ou le fait d'une rencontre (`RencontreDuTour.fait`) qui ne résout dans cette archive à aucun
+ *  rang (MyEdO/game#7008), sa forme (`tourDeCampagneSchema`, un trajet qui arrive avant son départ
+ *  ou se confronte d'avant), une compagnie qu'il nomme (ordre, trajet, camp d'une rencontre, visite) absente de la save,
+ *  un lieu qu'il nomme (ordre, trajet, rencontre, visite) qui ne désigne aucun nœud de la carte de l'état (`resolu`), une
  *  route qu'il nomme (ordre, trajet, rencontre en chemin) absente de cette carte, un trajet parti après le début du tour ou
  *  dont les lieux ne sont pas les deux bouts de sa route, un ordre ou un trajet à un mode que sa route ne dessert pas
  *  (`modeDesservi`, qui juge aussi le mode lui-même), ou un ordre de marche à une allure que cette carte refuse (`allureRefusee`) ? MyEdO/game#5753,
- *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894 */
+ *  MyEdO/game#5585, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5894, MyEdO/game#7015 */
 function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): boolean {
+  const archive = faitsDuTourSchema.safeParse(data.faitsDuTour);
+  if (!archive.success) return true;
+  const rangs = new Set(archive.data.map(({ rang }) => rang));
+  if (archive.data.some(({ rang }, i) => rang >= data.lignesAuJournal || (i > 0 && rang <= archive.data[i - 1]!.rang))
+    || !archive.data.every(({ fait }) => fait.origine === undefined || rangs.has(fait.origine))) return true;
   const lu = tourDeCampagneSchema.safeParse(data.tourDeCampagne);
   if (!lu.success) return true;
   if (!lu.data) return false;
   const { debut, ordres, trajets, rencontres } = lu.data;
+  if (![...Object.values(trajets).flatMap((t) => (t ? [t.faitDuDepart] : [])), ...rencontres.map((r) => r.fait)].every((rang) => rangs.has(rang))) return true;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
-  const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => [...r.camps[0], ...r.camps[1]])];
+  const nommees = [...Object.keys(ordres), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]))];
   const lieux = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),
@@ -495,9 +600,15 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean): b
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
  *  parente, d'un lieu ou d'une route que la carte ne porte pas, des régions qui se contiennent (`fautesDImbrication`), le
  *  décalage de météo d'une région par sa porte (`decalageMeteoSchema`), un lieu de départ que la carte ne porte pas, le tour de campagne
- *  (`tourRefuse`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
+ *  (`tourRefuse`), les états d'Étape (`etatsDEtapeRefuses`), les états tenus par lieu (`etatsParLieuRefuses`), l'événement tiré d'un héros d'intermède
  *  (`evenementsDInterludeRefuses`), les Entreprises (`entreprisesRefusees`), l'Entreprise de départ d'un combattant
- *  (`entreprisesDeDepartRefusees`), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  (`entreprisesDeDepartRefusees`), un objectif de la pile dont le porteur nomme une compagnie absente de la save
+ *  (MyEdO/game#7017) ou un héros qui n'est ni du groupe ni d'une réserve de la save (`herosPlaces`, MyEdO/game#7019), sa
+ *  tenue (`Objective.tenue`) hors de sa forme ou datée à venir (MyEdO/game#7216), une
+ *  expédition de compagnie (`Compagnie.pilotage.expedition`) dont le site ne résout pas ou dont le fait de départ manque à
+ *  l'archive des faits du tour (MyEdO/game#7014), un objet (`objetsRefuses`), une rumeur commerciale (`rumeursRefusees`), le grief qui a levé une compagnie
+ *  (`Compagnie.pilotage.grief`) hors de sa forme (MyEdO/game#6501) ou dont le foyer ne résout pas (MyEdO/game#7224), la minute depuis laquelle elle ne tient rien
+ *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -515,7 +626,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
     ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
     ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
   ];
-  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat)
+  if (!factions.every((id) => entreeDe('factions', id, cat)) || tourRefuse(data, resolu) || etatsDEtapeRefuses(data) || etatsParLieuRefuses(data, cat) || sitesRefuses(data, cat) || objetsRefuses(data, cat) || rumeursRefusees(data, cat)
     || evenementsDInterludeRefuses(data, cat) || entreprisesRefusees(data, cat)
     || entreprisesDeDepartRefusees(data, cat)) return true;
   if (!services.every((sv) => parserSousCatalogue(tenueDuNoeudSchema, sv, cat).success)
@@ -528,12 +639,24 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (regions.some(regionRefusee) || fautesDImbrication(regions).length > 0
     || ![...lieux, ...(data.worldMap?.routes ?? [])].every((noeud) => regionResolue(noeud.region))
     || (depart && !lieux.some((p) => p.id === depart.id))) return true;
+  const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
+  const heros = new Set(herosPlaces({ party: data.party ?? [], compagnies: data.compagnies ?? [] }).map((h) => h.id));
+  if (data.objectives.some((o) => o.porteur !== undefined && !('compagnie' in o.porteur ? compagnies.has(o.porteur.compagnie) : heros.has(o.porteur.heros)))) return true;
+  const tenueSchema = z.strictObject({ minutes: z.number().positive(), depuis: z.number().max(data.gameTime).optional() }).optional();
+  if (!data.objectives.every((o) => tenueSchema.safeParse(o.tenue).success)) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success) return true;
     if (compagnie.vaincue !== undefined && (compagnie.vaincue !== true || !compagnie.position)) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
+    const expedition = compagnie.pilotage?.expedition;
+    if (expedition !== undefined && (!z.strictObject({ site: z.string(), fait: z.int().nonnegative(), visitee: z.literal(true).optional() }).safeParse(expedition).success
+      || !resolu({ lieu: expedition.site }) || !data.faitsDuTour.some(({ rang }) => rang === expedition.fait))) return true;
+    const grief = compagnie.pilotage?.grief;
+    if (grief !== undefined && (!z.strictObject({ objet: z.string().min(1), site: z.string() }).safeParse(grief).success || !resolu({ lieu: grief.site }))) return true;
+    const libreDepuis = compagnie.pilotage?.libreDepuis;
+    if (libreDepuis !== undefined && (!z.number().safeParse(libreDepuis).success || libreDepuis > data.gameTime)) return true;
     for (const membre of compagnie.reserve) {
       const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
       if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)
@@ -567,10 +690,10 @@ function elaguerSave(save: SaveGame, cat: Catalogue): { save: SaveGame; retraits
   combattantsReecrits(save.data, (c) => {
     portes.push(c);
     return c;
-  }, () => true);
+  });
   const { regles, porteurs, retraits } = elaguerLePersiste({ regles: save.rules ?? {}, porteurs: portes }, cat);
   let rang = 0;
-  const elagues = combattantsReecrits(save.data, () => porteurs[rang++], () => true);
+  const elagues = combattantsReecrits(save.data, () => porteurs[rang++]);
   return { save: { ...save, rules: regles, data: { ...save.data, ...elagues, ...(save.data.sequence ? { sequence: sequenceRelue(save.data.sequence) } : {}) } }, retraits };
 }
 

@@ -13,6 +13,7 @@ import { sleepParty } from './restFlow';
 import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { livreAugmente } from '../data/schemas/catalogue/catalogue';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
@@ -61,9 +62,7 @@ const livre = (regles: Livre['regles'] = {}): Livre => {
   return {
     ...base,
     regles: { ...base.regles, ...regles },
-    'creatures.json': [...(base['creatures.json'] ?? []), { ...creatureDeFixture, traits: [{ id: 'dresse-dompte' }] }],
-    'montures.json': [...(base['montures.json'] ?? []), ...LIVRE_DE_LA_BETE['montures.json']!],
-    'planDeBestiaire.json': [...(base['planDeBestiaire.json'] ?? []), ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+    ...livreAugmente(base, { ...LIVRE_DE_LA_BETE, 'creatures.json': [{ ...creatureDeFixture, traits: [{ id: 'dresse-dompte' }] }] }),
     'maladies.json': [...(base['maladies.json'] ?? []), maladie(VEROLE), maladie(PARASITES)],
     'tables.json': [...(base['tables.json'] ?? []).filter((t) => t.id !== TABLE), tableDeFixture],
   } as Livre;
@@ -110,7 +109,7 @@ function etapesVues(kinds: readonly string[]): (CascadeStep & { rangAuJournal: n
 }
 
 /** Une nuit, le groupe nourri, les d10 à `d10` et les d100 à `d100`. */
-const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
 /** Le rang au journal de la dernière clôture de nuit (`rf.titleNight`). */
 const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => texteDe(e)).lastIndexOf(t('rf.titleNight'));
 

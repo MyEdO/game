@@ -3,7 +3,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
-import { palierDuJet, type VainqueurOppose, type VerdictDuJet } from './tests';
+import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
 import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
@@ -78,10 +78,11 @@ export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee
  *  n'est pas une entité (un évènement de scène, une ambition, un critique, une zone). */
 export type SourceDuFait = { entite: EffectSource; libelle?: PlayerText } | { entite?: undefined; libelle: PlayerText };
 
-/** Ce qu'un camp jette : un Test, sa Compétence ou sa Caractéristique à sa Difficulté, précisé de ce qui le déclenche ;
+/** Ce qu'un camp jette : un Test, sa Compétence, sa Caractéristique ou la Puissance d'une armée (`CeQueTeste`) à sa
+ *  Difficulté, précisé de ce qui le déclenche ;
  *  ou le libellé d'un dé qui n'est pas un Test (pourcentage pur, Disponibilité, attaquant authoré). */
 export type SujetDuCamp =
-  | { teste: TestDesigne; difficulte: Difficulty; precision?: SourceDuFait }
+  | { teste: CeQueTeste; difficulte: Difficulty; precision?: SourceDuFait }
   | { libelle: PlayerText };
 
 declare const parSaFabrique: unique symbol;
@@ -177,28 +178,52 @@ export type EtapeDuSort =
 export type OuDuFait = { lieu: Designe } | { route: readonly [Designe, Designe] };
 
 /** Les buts qu'une compagnie de l'IA poursuit en campagne, dans leur ordre de départage ; `replier`, celui qu'elle prend
- *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959 */
-export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'replier'] as const;
+ *  sous son seuil de repli. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018 */
+export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer', 'commercer', 'servir', 'replier'] as const;
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
 /** Un fait du tour de campagne `numero` (MyEdO/game#5753) : l'ordre révélé d'une compagnie (`vers` : le lieu où elle
- *  marche, `null` : elle tient ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
- *  tient (`OuDuFait`), sur une route à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue), la prise d'un lieu (`tenant` : la faction
- *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance), la
+ *  marche, `null` : elle tient ou travaille ; `travail` : elle travaille à son lieu, MyEdO/game#7147 ; `but` et `cible` : le but de l'IA qui l'a choisi et le lieu qu'il vise, MyEdO/game#5956), son départ (`mode` : son mode de voyage, MyEdO/game#5894 ; `arrivee`, minute de jeu), son arrivée, une rencontre révélée, où elle se
+ *  tient (`OuDuFait`), sur une route à la minute de son croisement (`minute`, minute de jeu), et ses deux camps, son issue (`vainqueurs` : le camp qui l'emporte, `null` : sans issue ; `cause` : la règle qui l'a résumée sans combat, MyEdO/game#7010), la prise d'un lieu (`tenant` : la faction
+ *  qui le tient après la prise), la mort d'un membre d'une compagnie (`heros`, tel que le jeu le nomme à sa naissance ; `cause` : celle de sa mort,
+ *  `CauseDuDeces`, absente d'une mort qui n'en dit aucune, MyEdO/game#7129), la
  *  dissolution d'une compagnie sans membre vivant, où elle se tenait (`OuDuFait`), la levée d'une compagnie à son lieu, la
- *  clôture du tour. MyEdO/game#5959 */
+ *  clôture du tour. MyEdO/game#5959. `origine` : rang de l'entrée du fait antérieur (`EtatDeJeu.faitsDuTour`), l'ordre
+ *  d'un départ, le départ d'une arrivée, la rencontre d'une issue. MyEdO/game#7008. Le solde d'un objectif (`objectif`,
+ *  son id et son texte) de son porteur (absent : la partie) : rempli, ce qu'il a reçu en sous de cuivre (`paye`) et s'il
+ *  a reçu son montant au solde en entier (`enEntier`) ; ou échoué. MyEdO/game#7017. Le départ d'une compagnie en
+ *  expédition vers le site `site` (origine : l'ordre du tour), sa rentrée au lieu `lieu` et sa perte (origine : le
+ *  départ de l'expédition). MyEdO/game#7014. La levée d'une réponse à un grief (`grief` : l'objet et l'activité de
+ *  poursuite qu'il appelle), le grief d'un objet passé d'une compagnie (`de`) à une autre (`a`), et le grief éteint, l'objet
+ *  rendu à une compagnie de sa puissance lésée. MyEdO/game#6501. Le contrat (`contrat`, l'offre) que l'établissement
+ *  `etablissement` du lieu `lieu` ouvre au groupe. MyEdO/game#7018. L'oubli d'une compagnie de l'IA qui ne tient plus rien,
+ *  ses membres vivants au moment du fait (`membres`) et où elle se tenait (`OuDuFait`, absent hors de la carte).
+ *  MyEdO/game#7022. Le bras de fer au lieu `lieu` entre deux camps (`camps`, l'initiateur au premier), le DR du Test de
+ *  chacun (`dr`, dans leur ordre) et le camp qui l'emporte (`vainqueurs`, `null` : aucun ne cède). MyEdO/game#7191 */
 export type FaitDuTour = { numero: number } & (
-  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; but?: ButDeCampagne; cible?: Designe }
-  | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number }
-  | { genre: 'arrivee'; compagnie: Designe; lieu: Designe }
+  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; but?: ButDeCampagne; cible?: Designe }
+  | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
+  | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
   | ({ genre: 'rencontre'; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { minute: number })))
-  | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null } & OuDuFait)
+  | ({ genre: 'issue'; vainqueurs: readonly Designe[] | null; origine: number; cause?: { entite: EffectSource & { kind: 'regle' } } } & OuDuFait)
   | { genre: 'prise'; lieu: Designe; tenant: Designe }
-  | { genre: 'mort'; compagnie: Designe; heros: Designe }
+  | { genre: 'mort'; compagnie: Designe; heros: Designe; cause?: CauseDuDeces['genre'] }
   | ({ genre: 'dissolution'; compagnie: Designe } & OuDuFait)
-  | { genre: 'levee'; compagnie: Designe; lieu: Designe }
+  | { genre: 'levee'; compagnie: Designe; lieu: Designe; grief?: { objet: Designe; poursuite: Designe } }
   | { genre: 'cloture' }
+  | { genre: 'objectif-rempli'; porteur?: Designe; objectif: Designe; paye: number; enEntier: boolean }
+  | { genre: 'objectif-echoue'; porteur?: Designe; objectif: Designe }
+  | { genre: 'expedition-partie'; compagnie: Designe; site: Designe; origine: number }
+  | { genre: 'expedition-rentree'; compagnie: Designe; site: Designe; lieu: Designe; origine: number }
+  | { genre: 'expedition-perdue'; compagnie: Designe; site: Designe; origine: number }
+  | { genre: 'grief-deplace'; objet: Designe; de: Designe; a: Designe }
+  | { genre: 'grief-eteint'; objet: Designe; compagnie: Designe }
+  | { genre: 'contrat-offert'; contrat: Designe; etablissement: Designe; lieu: Designe }
+  | { genre: 'bras-de-fer'; lieu: Designe; camps: readonly [readonly Designe[], readonly Designe[]]; dr: readonly [number, number]; vainqueurs: readonly Designe[] | null }
+  | ({ genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] } & OuDuFait)
+  | { genre: 'oubli'; compagnie: Designe; membres: readonly Designe[] }
+  | { genre: 'reponse-rentree'; compagnie: Designe; lieu: Designe }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -337,7 +362,7 @@ export type GesteJoue =
   | { verbe: 'seDesengager'; voie: 'plusPetits' | 'couvert' }
   | { verbe: 'seDesengager'; voie: 'fuite'; cible: Designe }
   | { verbe: 'seDesengager'; voie: 'esquive'; cible: Designe; reussi: boolean }
-  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade'; cible: Designe }
+  | { verbe: 'repousserAuBouclier' | 'entrainer' | 'surgir' | 'briserLEmpoignade' | 'empoigner' | 'lacherPrise'; cible: Designe }
   | { verbe: 'percuter'; cible: Designe; deFront?: true }
   | { verbe: 'placerUnCritique'; cible: Designe; circonstance: 'enDefense' | 'malgreLaDefaite'; piege?: { parade: ObjetTenu; lame: ObjetTenu } }
   | { verbe: 'auContact'; cible: Designe; choix: 'contact' | 'normal' | null }

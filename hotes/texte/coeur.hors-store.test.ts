@@ -32,7 +32,7 @@ afterEach(fermerLaTable);
 
 describe('le rejeu reprend les jetons', () => {
   it('ceux du lancement, avant la ligne 1 : le tick de la cadence auto programmé au lancement est repris', () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7, cadence: 'auto' }), []);
+    const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7, cadence: 'auto' }), []);
     try {
       expect(r.reprises[0], 'aucun jeton du lancement n’a été repris avant la ligne 1').toBeGreaterThan(0);
     } finally {
@@ -107,9 +107,9 @@ describe('la partie et son fichier', () => {
     expect(t.lire('vue').texte, 'la mémoire a divergé du fichier : la vue garde le refus').toBe(avant);
   });
   it('deux rejeux d’un fichier dans un même processus rendent la même empreinte (les séquences d’ids repartent de zéro)', () => {
-    const { entete, gestes } = lireLeFichier(CATALOGUE, fixture('combat-dome.jsonl'));
+    const { entete, gestes } = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, fixture('combat-dome.jsonl'));
     const empreintes = [0, 1, 2].map(() => {
-      const r = rejouer(CATALOGUE, contenuDuCommun, entete, gestes);
+      const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, entete, gestes);
       try {
         return empreinte(r.partie.etat());
       } finally {
@@ -135,7 +135,7 @@ describe('la partie et son fichier', () => {
 
 describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
   it('un effet écrit EN PLACE (un combattant muté, sans nouvel objet d’état) compte : l’empreinte se prend avant l’appel', { timeout: 120_000 }, () => {
-    const r = rejouer(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }]);
+    const r = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), [{ type: 'fenetreValider', args: ['debutDuRound'] }]);
     const vraie = r.partie;
     try {
       r.partie = { ...vraie, envoyer: () => { poserLElan(vraie.etat().battle!.combatants[0], elanDe(vraie.etat().battle!.combatants[0]) + 1); return { issue: 'appliquee', evenements: [], journal: [] }; } };
@@ -163,8 +163,8 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
     expect(t.lire('vue').texte).not.toMatch(/aperçu/);
   });
   it('la cascade de `c3`, nettoyée de ses gestes morts, se rejoue sans un seul geste sans effet', { timeout: 240_000 }, () => {
-    const r = lireLeFichier(CATALOGUE, fixture('defaite-dome.jsonl'));
-    const rejouee = rejouer(CATALOGUE, contenuDuCommun, r.entete, r.gestes);
+    const r = lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, fixture('defaite-dome.jsonl'));
+    const rejouee = rejouer(CATALOGUE, contenuDuCommun.campagnes, contenuDuCommun, r.entete, r.gestes);
     try {
       expect(rejouee.partie.etat().battle?.over, 'témoin : la partie va jusqu’à la défaite').toBe('defaite');
     } finally {
@@ -261,7 +261,7 @@ describe('le cœur de règles de l’en-tête (#6167)', () => {
   it('l’en-tête écrit avec son cœur se relit à l’identique', () => {
     const entete = nouvelEntete(CATALOGUE, 'dome', { graine: 7, coeur: '5e' });
     expect(entete.coeur).toBe('5e');
-    expect(lireLeFichier(CATALOGUE, ligneDuFichier(entete)).entete).toEqual(entete);
+    expect(lireLeFichier(CATALOGUE, contenuDuCommun.campagnes, ligneDuFichier(entete)).entete).toEqual(entete);
   });
   it('un scénario aux héros d’édition 4e, lancé sous le cœur 5e, est refusé avec la raison de l’engagement, rien ne s’écrit', () => {
     const t = table();

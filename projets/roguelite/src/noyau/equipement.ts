@@ -28,12 +28,10 @@ import {
   profilDArmeDuGabarit,
   encumbrancePenalties,
   malusDAgiliteDEncombrement,
-  qualityWearMods,
-  wornArmourPenalty,
+  penalitesEnVigueur,
   consommableDe,
   isConsumable,
   attackTestOf,
-  catalogueDu,
   combatBaseValue,
   hasWeaponGroupSkill,
   forceDuPorteur,
@@ -44,6 +42,7 @@ import {
   effectiveTalents,
   type ArmourPoints,
   type Availability,
+  type Catalogue,
   type Combatant,
   type GabaritDObjet,
   type ItemInstance,
@@ -64,7 +63,7 @@ const piecesRevetues = (pieces: readonly GabaritDObjet[]): GabaritDObjet[] =>
   pieces.map((p) => ({ ...p, equipped: true }));
 
 /** Les DR qu'un lanceur de Magie des Arcanes perdrait à ses Tests d'Incantation s'il portait les pièces `pieces` à la
- *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 */
+ *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 ; CRB 070 l.143 */
 export function drPerdusSousLesPieces(c: Combatant, pieces: readonly GabaritDObjet[]): number {
   if (!effectiveTalents(c).some((t) => castingKindOf(t.talentId) === 'arcane')) return 0;
   return armourCastDRPenalty(c, piecesRevetues(pieces));
@@ -104,11 +103,11 @@ export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id
 /** Ce que le catalogue dit d'un objet : libellé, catégorie, Groupe, Encombrement, et pour une arme ses Dégâts, ses
  *  mains, son allonge ou sa portée et si c'est un Bouclier (LDB 62 l.33-35), pour une armure ses PA et les zones qu'elle
  *  couvre, et ses qualités. Son prix se lit au marchand (`prixDAchat`). */
-export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; desc?: string; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
+export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; pa?: number; zones?: string; qualites: Qualite[] }
 export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   const t = findTrappingById(id);
   return {
-    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0), desc: t?.desc,
+    label: t?.label ?? id, ...(t ? { categorie: t.categorie } : {}), ...(t?.subType ? { groupe: t.subType.id } : {}), enc: Number(t?.enc ?? 0),
     ...(t?.damage ? { degats: damageString(t.damage) } : {}),
     ...(t?.hands ? { mains: Number(t.hands) } : {}), ...(t?.reach ? { allonge: String(t.reach) } : {}), ...(typeof t?.range === 'number' ? { portee: t.range } : {}),
     ...(isShieldTrapping(id) ? { bouclier: true as const } : {}), ...(t?.pa ? { pa: Number(t.pa) } : {}), ...(t?.loc ? { zones: String(t.loc) } : {}),
@@ -116,25 +115,25 @@ export function articleDuCatalogue(id: string): ArticleDuCatalogue {
   };
 }
 
-/** Une qualité d'objet telle que le livre la dit (`qualities.json`) : son nom, Indice compris, son texte verbatim,
- *  et si c'est un Défaut. */
-export interface Qualite { nom: string; texte: string; defaut: boolean }
+/** Une qualité d'objet telle que le livre la dit (`qualities.json`), ou une pénalité de port renvoyant à sa Compétence
+ *  (`skills`) : l'entrée qu'elle nomme, son nom, Indice compris, et si c'est un Défaut. */
+export interface Qualite { categorie: 'qualities' | 'skills'; id: string; nom: string; defaut: boolean }
 export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qualite[] =>
   qs.map((q) => {
     const d = findQualityById(q.id);
     const nom = refLabel('qualities', { id: q.id });
-    return { nom: q.value == null ? nom : nom.startsWith('%') ? `${q.value} ${nom}` : `${nom} (${q.value})`, texte: d?.desc ?? '', defaut: d?.polarite === 'defaut' };
+    return { categorie: 'qualities' as const, id: q.id, nom: q.value == null ? nom : `${nom} (${q.value})`, defaut: d?.polarite === 'defaut' };
   });
 
 /** `maitrise` : une Spécialisation couvre le Groupe de l'arme sans lui faire perdre de qualité ni peser sur le DR
  *  (`hasWeaponGroupSkill`). LDB 62 l.139 ; LDB 62 l.180-192 */
 export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: boolean; degats: number; rangDAllonge: number | null }
-/** L'arme `id` du catalogue entre les mains de `c` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
+/** L'arme `id` du catalogue entre les mains de `c`, sous le catalogue de la partie `cat` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
  *  couvre le Groupe de l'arme, ses Dégâts au Bonus de Force du porteur, le rang de son allonge. LDB 09 l.44 */
-export function maniement(c: Combatant, id: string): Maniement {
+export function maniement(c: Combatant, id: string, cat: Catalogue): Maniement {
   const arme = profilDArmeDuGabarit(gabaritDObjet(id)!);
   const genre = arme.type === 'distance' ? 'distance' : 'melee';
-  const ctx = { cat: catalogueDu({}) };
+  const ctx = { cat };
   const designe = attackTestOf(c, arme, genre, ctx);
   return {
     attaque: combatBaseValue(c, genre, arme, ctx), designe, test: testSkillLabel(designe), maitrise: hasWeaponGroupSkill(c, arme, genre, ctx.cat),
@@ -150,21 +149,19 @@ export const protection = (c: Combatant): { zone: string; pa: number }[] => parZ
 export const protectionDesPieces = (pieces: readonly GabaritDObjet[]): { zone: string; pa: number }[] => parZone(wornArmourPoints(piecesRevetues(pieces)));
 /** L'Encombrement des pièces `pieces` revêtues ensemble (`itemsEncumbrance`). LDB 61 l.21 */
 export const encombrementDesPieces = (pieces: readonly GabaritDObjet[]): number => itemsEncumbrance(piecesRevetues(pieces));
-/** La Compétence que la qualité `q` de la pièce `p` pénalise au port (`qualityWearMods` d'un porteur qui ne revêt que
- *  cette pièce, réduite à cette qualité), ou `undefined`. LDB 63 l.92 */
-function competencePenalisee(p: GabaritDObjet, q: NonNullable<ItemInstance['qualities']>[number]): string | undefined {
-  const op = qualityWearMods({ items: [{ ...p, kind: 'armor', equipped: true, qualities: [q] }] })[0]?.op;
-  return op?.op === 'skillMod' ? op.skill.id : undefined;
-}
-/** Les qualités des pièces `pieces` revêtues ensemble (`qualitesDites`), chacune une fois ; une pénalité de port dit le
- *  total que le noyau compte par Compétence (`wornArmourPenalty`). LDB 63 l.92 */
+/** Les qualités des pièces `pieces` revêtues ensemble (`qualitesDites`), chacune une fois, suivies de leurs pénalités de
+ *  port, une par Compétence, au total que le noyau compte (`penalitesEnVigueur`). LDB 63 l.12, l.92 ; CRB 087 l.85 */
 export function qualitesDesPieces(pieces: readonly GabaritDObjet[]): Qualite[] {
-  const c = { items: piecesRevetues(pieces) };
-  const brutes = pieces.flatMap((p) => (p.qualities ?? []).map((q) => {
-    const skill = competencePenalisee(p, q);
-    return skill ? { id: q.id, value: wornArmourPenalty(c, skill) } : q;
-  }));
-  return qualitesDites(brutes.filter((q, i) => brutes.findIndex((x) => x.id === q.id && x.value === q.value) === i));
+  const brutes = pieces.flatMap((p) => p.qualities ?? []);
+  const qualites = qualitesDites(brutes.filter((q, i) => brutes.findIndex((x) => x.id === q.id && x.value === q.value) === i));
+  const parCompetence = new Map<string, { value: number; unite: string }>();
+  for (const e of penalitesEnVigueur({ items: piecesRevetues(pieces) })) {
+    const t = parCompetence.get(e.competence.id) ?? { value: 0, unite: e.unite };
+    parCompetence.set(e.competence.id, { ...t, value: t.value + e.value });
+  }
+  return [...qualites, ...[...parCompetence].map(([id, t]) => ({
+    categorie: 'skills' as const, id, nom: `${t.value}${t.unite === 'dr' ? ' DR' : ' %'} en ${refLabel('skills', { id })}`, defaut: true,
+  }))];
 }
 
 /** Le refus d'utiliser l'objet `uid`, lu dans la partie courante. */

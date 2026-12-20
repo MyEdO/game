@@ -15,8 +15,7 @@ import { etatInitialDuJeu, initialNet } from './etat';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { creerPartie } from './partie';
 import { tableStepDef } from './cascade';
-import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { poseSansEffet } from './interlude.testkit';
+import { avanceEtapeCascade, draineEtapes, type PoseDe, poseSansEffet } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 const TALENT = 'destinee-5e';

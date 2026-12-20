@@ -40,7 +40,7 @@ function auSol(coeur: Coeur, verrou: ConditionLocks = {}) {
       id, type: 'etats', label: id, desc: 'État du test.', marqueCouleur: '#ffffff', source,
     }))],
     'actions.json': [{
-      id: releve, type: 'actions', label: 'Se relever', surface: 'grille', run: 'seRelever', coutAction: 'mouvement',
+      id: releve, type: 'actions', label: 'Se relever', surface: 'situation', run: 'seRelever', coutAction: 'mouvement',
       gate: ['mouvement-intact', 'etat-porte', 'remede-atteignable'], rule: { type: 'etat', id: etat.id }, rendu: null,
     }],
   }, { coeur, regles: {} });

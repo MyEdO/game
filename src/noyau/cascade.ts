@@ -28,7 +28,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import { testeDeLaCle, type TestDesigne } from '../engine/skills';
+import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
 import { roll, d100, totalDuDe, type RNG, type DiceSpec } from '../engine/dice';
@@ -104,6 +104,7 @@ import {
   hydrateTR,
   refusSansJet,
   cibleMesuree,
+  type CeQueTeste,
   type CibleMesuree,
   type EchecSansJet,
   type JetDeTest,
@@ -386,8 +387,8 @@ export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
 /**
  * LE ROULAGE d'un dé d'étape (#1508) — GESTE UNIQUE de tout tirage de la porte, quelle que soit sa
  * LECTURE (nue ou en table) : `forcedRoll` FIGE le naturel (dé posé par un siège, injection d'un
- * résolveur moteur), sinon `n` dés de `sides` faces sont totalisés ; `keepHighest` (N > 1) rejoue le
- * tirage NATUREL et retient le plus élevé — un dé POSÉ n'est jamais re-tiré.
+ * résolveur moteur), sinon `n` dés de `sides` faces sont totalisés. Deux jets dont l'un se garde passent par la
+ * porte de garde (`rollSeam.gardeDeDeuxJets`), jamais par ce geste.
  *
  * Le TOTAL est `totalDuDe(spec, naturel) + mod` : c'est lui que la conséquence consomme (dé nu) ou que le
  * lookup lit (table, où il est le dé EFFECTIF). `modPerActor` a déjà été versé dans `mod` par le site
@@ -400,8 +401,7 @@ export function roulerDe(decl: CascadeDeTirage, spec: DiceSpec, rng: RNG): Casca
   if (!(spec.n > 0) || !(spec.sides > 0)) {
     throw new Error(`roulerDe : dés non tirables (${spec.n}d${spec.sides}) — aucun dé à jeter.`);
   }
-  let natural = decl.forcedRoll ?? roll(spec.n, spec.sides, rng);
-  if (decl.forcedRoll == null) for (let i = 1; i < (decl.keepHighest ?? 1); i++) natural = Math.max(natural, roll(spec.n, spec.sides, rng));
+  const natural = decl.forcedRoll ?? roll(spec.n, spec.sides, rng);
   return { roll: natural, total: totalDuDe(spec, natural) + (decl.mod ?? 0) };
 }
 
@@ -840,7 +840,7 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
 }
 
 /** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `precision`. */
-function entreeDuTest(nom: PlayerText | null, test: { teste: TestDesigne; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
+function entreeDuTest(nom: PlayerText | null, test: { teste: CeQueTeste; difficulty: Difficulty }, jet: CascadeRoll, precision?: PlayerText): EntreeDuJournal {
   const sujet = { teste: test.teste, difficulte: test.difficulty, ...(precision ? { precision: { libelle: precision } } : {}) };
   return { sorte: 'jet', camp: campDuJet(nom, sujet, jet), reussi: jet.success };
 }

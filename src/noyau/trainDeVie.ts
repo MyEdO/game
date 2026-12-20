@@ -49,16 +49,18 @@ function appliquerLesTenues(h: Combatant, jugees: readonly SemaineJugee[], a: Ap
 const avecLesJugees = ({ semaine, jours, depense, veilleNourrie }: TrainDeVie, jugees: SemaineJugee[]): TrainDeVie =>
   ({ semaine, jours, depense, ...(veilleNourrie ? { veilleNourrie } : {}), ...(jugees.length ? { jugees } : {}) });
 
-/** Compte les jours `dernierJour + 1` à `jour` au train de vie de chaque héros vivant du groupe et juge chaque semaine
- *  franchie (`avancerLeCompte`), puis applique les semaines tenues en tête de file (`appliquerLesTenues`) ; une semaine
+/** Compte les jours `dernierJour + 1` à `jour` au train de vie de chaque héros vivant du groupe, avec ses dépenses datées
+ *  (`depenses`, héros → jour → sous de cuivre), et juge chaque semaine franchie (`avancerLeCompte`), puis applique les semaines tenues en tête de file (`appliquerLesTenues`) ; une semaine
  *  sous le seuil attend son règlement. Rend les lignes du bilan. EDO 12 l.21-30 */
-export function jugerLesTrainsDeVie(get: Get, set: Set, dernierJour: number, jour: number, nourri: boolean): { entree: EntreeDuJournal; actorId: string }[] {
+export function jugerLesTrainsDeVie(
+  get: Get, set: Set, dernierJour: number, jour: number, nourri: boolean, depenses: ReadonlyMap<string, ReadonlyMap<number, number>>,
+): { entree: EntreeDuJournal; actorId: string }[] {
   const lignes: { entree: EntreeDuJournal; actorId: string }[] = [];
   const ecrits: Record<string, { trainDeVie: TrainDeVie; activeEffects?: ActiveEffect[] }> = {};
   for (const h of get().party) {
     if (h.dead || !trainDeVieCompte(h)) continue;
     const avant = compteOuvert(h, dernierJour);
-    const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h));
+    const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h), depenses.get(h.id) ?? new Map());
     const a: Applique = [];
     for (const jugee of compte.jugees?.slice(avant.jugees?.length ?? 0) ?? []) {
       if (jugee.manque !== undefined) a.push(entreeDeFait(h, { genre: 'trainDeVie', cible: h.id, camp: campOf(h), valeur: -jugee.manque }));

@@ -171,6 +171,13 @@ export function armesDuProfil(traits: TraitList, cat: Catalogue = catalogueDuPro
   });
 }
 
+/** L'arme du Trait Arme de `c` : celle du Trait dont la spécialisation est une arme de corps à corps. LDB 85 l.33 ;
+ *  CRB 115 l.328 */
+export function armeDuTraitArme(c: Pick<Combatant, 'traits' | 'weapons'>, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  const trait = (c.traits ?? []).find((t) => entreeDe('traits', t.id, cat)?.specsSource === 'weaponsMelee');
+  return trait && c.weapons.find((w) => w.uid === uidDuTraitArmant(trait));
+}
+
 /** Re-compose le seul armement autonome des Traits. #3693 */
 export function synchroniserArmesDuProfil(c: Combatant, traitsAvant: TraitList = c.traits ?? [], cat: Catalogue = catalogueDuProcessus()): void {
   const uids = new Set(traitsAvant.flatMap((trait) => trait.uid === undefined ? [] : [trait.uid]));

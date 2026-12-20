@@ -1,5 +1,6 @@
 /** LA PARTIE D'UN JEU DE CAMPAGNE (MyEdO/game#5585, MyEdO/game#5994) : ce qu'un projet joué sur la carte de son paquet, où
- *  le temps ne passe que par le tour de campagne (`jouerLeTourDeCampagne`), expose à sa page : l'ouverture, la sauvegarde
+ *  le temps ne passe que par le tour de campagne (`jouerLeTourDeCampagne`), expose à sa page : l'ouverture, sous les
+ *  entrées d'un en-tête (`ouvrirLaCampagne`, MyEdO/game#7230), la sauvegarde
  *  (`SaveGame`), seul état durable, le rechargement, la projection et le tour ; et ce que sa page dit d'un tour joué, la
  *  chronique de ses faits et le lieu et les camps de chacune de ses rencontres. */
 import {
@@ -8,21 +9,23 @@ import {
   placeById,
   snapshotSave,
   type BuiltinCampaign,
+  type Coeur,
   type EntreeDuJournal,
+  type EntreesDeLaPartie,
   type FaitApplique,
   type SaveGame,
 } from '../noyau/index';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import type { ContenuDUnJeu } from './contenu';
-import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type PartieAuGroupe } from './partie';
+import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
 import { jouerLeTourDeCampagne, type RencontreJouee, type TourJoue } from './tour';
 
 /** La partie d'un jeu de campagne, telle que sa page la joue. */
 export interface PartieDeCampagne {
-  /** Une partie neuve aux dés de la graine `graine`, sur la carte du paquet, ses scènes et ses compagnies de départ,
-   *  ouverte à l'écran de campagne au tour 1. */
-  ouvrir(graine: number): PartieAuGroupe;
+  /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sur la carte
+   *  du paquet, ses scènes et ses compagnies de départ, ouverte à l'écran de campagne au tour 1. */
+  ouvrir(graine: number, coeur?: Coeur): PartieAuGroupe;
   /** La sauvegarde de la partie `o`, datée de `date`. */
   sauver(o: PartieAuGroupe, date: string): SaveGame;
   /** La partie de la sauvegarde `save`, rouverte aux dés et sur la carte que la sauvegarde a gardés. */
@@ -36,14 +39,20 @@ export interface PartieDeCampagne {
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */
 const sansPersistance = (): void => {};
 
+/** Une partie neuve du jeu `contenu` sous les entrées d'en-tête `entrees`, leurs règles maison posées par-dessus celles du
+ *  jeu, sur la carte de sa campagne `campagne`, ses scènes et ses compagnies de départ, ouverte à l'écran de campagne au
+ *  tour 1 (`ouvrirAuGroupe`, héros persistés par `persisterLeHeros`, jetons numérotés à partir de `premierJeton`).
+ *  MyEdO/game#7230 */
+export function ouvrirLaCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: JeuOuvert<L>, entrees: EntreesDeLEntete, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number): PartieAuGroupe {
+  const { id, scenes, worldMap, narratif } = paquetDuJeu(campagne);
+  const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif, projet: { id } };
+  return ouvrirAuGroupe({ ...entrees, regles: { ...contenu.composition.regles, ...entrees.regles } }, contenu, persisterLeHeros, premierJeton, { campaignDoc, worldMap, screen: 'campaign' });
+}
+
 /** La partie du jeu `contenu` sur la carte de sa campagne `campagne`. */
 export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, contenu: ContenuDUnJeu<L>): PartieDeCampagne {
   return {
-    ouvrir: (graine) => {
-      const { id, scenes, worldMap, narratif } = paquetDuJeu(campagne);
-      const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif, projet: { id } };
-      return ouvrirAuGroupe(entreesDuJeu(graine, contenu.composition.regles), contenu, sansPersistance, 0, { campaignDoc, worldMap, screen: 'campaign' });
-    },
+    ouvrir: (graine, coeur) => ouvrirLaCampagne(campagne, contenu, entreesDuJeu(graine, {}, coeur), sansPersistance, 0),
     sauver: (o, date) => snapshotSave(o.partie.etat(), date),
     recharger: (save) => rouvrirLaSauvegarde(save, contenu, sansPersistance),
     projeterLaPartie: (o) => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE),

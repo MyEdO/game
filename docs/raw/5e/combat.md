@@ -1240,11 +1240,11 @@ La source emploie indifféremment **« lose »** (`CRB 035 l.47`, `CRB 035 l.57`
 | *War Wizard* (tenter en Free Action un Spell de Casting Number 5 ou moins) | `talents` | `CRB 021 l.728` |
 | *Bite* (Free Attack) | `bestiaire` | `CRB 115 l.27` |
 | *Chill Grasp* (attaque en Action) | `bestiaire` | `CRB 115 l.58` |
-| *Ghostly Howl* (Free Attack, une fois par Turn) | `bestiaire` | `CRB 115 l.118` |
-| *Petrifying Gaze* (en Action) | `bestiaire` | `CRB 115 l.198` |
+| *Ghostly Howl* (Free Attack, une fois par Turn : cibles vivantes dans un rayon en yards égal à la Force) | `bestiaire` | `CRB 115 l.118` |
+| *Petrifying Gaze* (en Action : une cible vivante en vue, 1 *Stunned* plus 1 par SL au-delà du premier, pierre à 6+ SL) | `bestiaire` | `CRB 115 l.198` |
 | *Stomp* (Free Attack) | `bestiaire` | `CRB 115 l.260` |
 | *Tail* (Free Attack) | `bestiaire` | `CRB 115 l.312` |
-| *Tongue* (Free Attack à distance) | `bestiaire` | `CRB 115 l.328` |
+| *Tongue* (Free Attack à distance : Dégâts SB +0, la proie plus petite entraînée est Engagée ; Portée au MJ, défaut 3 yards de Small à Large, 12 au-delà) | `bestiaire` | `CRB 115 l.328` |
 
 Le Talent *Dual Wielder* dispense de perdre le Momentum pour l'attaque de la seconde arme (`CRB 021 l.232`) ; le Trait *Belligerent* rend immunisé à *Fear* tant qu'on a le Momentum (`CRB 115 l.19`) ; le Trait *Unstable* fait perdre des Wounds à la créature qui finit un Round Engaged avec des adversaires qui ont le Momentum quand elle ne l'a pas (`CRB 115 l.362`). La Quality *Trap Blade* laisse au porteur de *Disarm* perdre le Momentum pour attraper la lame arrachée (aire `equipement`, `CRB 086 l.272`). Le Talent *Feint* exige d'avoir le Momentum quand l'adversaire ne l'a pas (`CRB 021 l.262`). Une entrée du CRB écrit encore « lose Advantage » (Miracle *Hoarfrost's Chill* `CRB 067 l.410`) : recensée et discutée au topic [ADVANTAGE AND DISADVANTAGE](tests.md#advantage-and-disadvantage--inversion-des-chiffres-et-cumul) de `tests.md`.
 

@@ -181,6 +181,48 @@ export const offertASonEdition = (
   return coeur == null || coeur === edition;
 };
 
+/** Une entrée datée par son édition (`coeurDeLEntree`), qui peut nommer celle qu'elle remplace (`aLaPlaceDe`) ou se
+ *  dire propre à son édition (`editionExclusive`). */
+export type EntreeEditee = {
+  readonly id: string;
+  readonly source: { readonly book: string };
+  readonly coeur?: Coeur | null;
+  readonly editionExclusive?: true;
+  readonly aLaPlaceDe?: { readonly id: string };
+};
+
+/** Par catalogue puis par collection : les ids que remplace une entrée de la collection, avec l'édition de chacune
+ *  de leurs remplaçantes (`aLaPlaceDe`, `coeurDeLEntree`). */
+const remplacantesRetenues = new WeakMap<Catalogue, WeakMap<readonly EntreeEditee[], ReadonlyMap<string, ReadonlySet<string | null | undefined>>>>();
+function editionsDesRemplacantes(collection: readonly EntreeEditee[], cat: Catalogue): ReadonlyMap<string, ReadonlySet<string | null | undefined>> {
+  const parCollection = remplacantesRetenues.get(cat) ?? new WeakMap();
+  remplacantesRetenues.set(cat, parCollection);
+  let index = parCollection.get(collection);
+  if (!index) {
+    const bati = new Map<string, Set<string | null | undefined>>();
+    for (const x of collection) {
+      if (x.aLaPlaceDe) bati.set(x.aLaPlaceDe.id, (bati.get(x.aLaPlaceDe.id) ?? new Set()).add(coeurDeLEntree(x, cat)));
+    }
+    index = bati;
+    parCollection.set(collection, index);
+  }
+  return index;
+}
+
+/** Entrée de l'édition `edition` sous `cat`, dans sa `collection` : partagée, sauf si son édition (`coeurDeLEntree`)
+ *  en est une autre ET qu'elle est propre à la sienne — son `coeur` à elle, `editionExclusive`, ou une entrée de
+ *  `edition` qui prend sa place (`aLaPlaceDe`). CRB 013 l.9-13 ; CRB 116 l.3-35 ; #1816 ; #7066 */
+export const entreeDeLEdition = (
+  entree: EntreeEditee,
+  collection: readonly EntreeEditee[],
+  edition: string,
+  cat: Catalogue,
+): boolean => {
+  const coeur = coeurDeLEntree(entree, cat);
+  if (coeur == null || coeur === edition) return true;
+  return !(entree.coeur != null || entree.editionExclusive || editionsDesRemplacantes(collection, cat).get(entree.id)?.has(edition));
+};
+
 /** L'entrée `id` du dataset `cle` de `cat`, effective et offerte à l'édition de la partie (`offertASonEdition`), `undefined`
  *  si aucune ou si son livre est d'un autre cœur. `cle` ne nomme qu'un dataset dont toute entrée porte sa `source`.
  *  CRB 116 l.3-35 ; #1816 */
@@ -211,14 +253,19 @@ const enCatalogue = (documents: Readonly<Record<string, unknown>>, composition: 
 
 type Champs = Readonly<Record<string, unknown>>;
 
-/** `bibliotheque` augmentée de `livre` : chaque document du livre s'ajoute, à la suite, à la liste de même fichier, ou
- *  la pose si la bibliothèque n'en porte aucune. */
+/** Les documents de `livre`, chacun à la suite de la liste de même fichier de `bibliotheque`, seul si elle n'en porte
+ *  aucune. MyEdO/game#7131 */
+export function livreAugmente<L extends Livre>(bibliotheque: { readonly [F in keyof L]?: unknown }, livre: L): L {
+  const augmente: Livre = Object.fromEntries(Object.entries(livre).map(([fichier, ajout]) =>
+    [fichier, [...((bibliotheque[fichier as keyof L] as readonly unknown[] | undefined) ?? []), ...ajout]]));
+  return augmente as L;
+}
+
+/** `bibliotheque` augmentée de `livre` (`livreAugmente`). */
 export const avecLeLivre = (
   bibliotheque: Readonly<Record<string, unknown>>, livre: Livre | undefined,
 ): Readonly<Record<string, unknown>> =>
-  livre
-    ? { ...bibliotheque, ...Object.fromEntries(Object.entries(livre).map(([fichier, ajout]) => [fichier, [...((bibliotheque[fichier] as readonly unknown[] | undefined) ?? []), ...ajout]])) }
-    : bibliotheque;
+  livre ? { ...bibliotheque, ...livreAugmente(bibliotheque, livre) } : bibliotheque;
 
 /** Les modifications de `modifications`, par fichier puis par id d'entrée. */
 const modificationsParFichier = (modifications: ModificationsJugees | undefined): ReadonlyMap<string, ReadonlyMap<string, Champs>> =>

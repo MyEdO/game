@@ -25,17 +25,19 @@ import {
   type DessinsDeLHote,
   type GesteDePage,
 } from './elements';
-import { cartouche } from './figures';
+import { cartouche, choixDesRegles } from './figures';
 import { options } from './jet';
 import { actionDeCoin, cadre, esc, picto, plaque } from './kit';
 import { LIEU, lieu, type ChoixDuLieu } from './lieu';
 import { ligneDeListe, separateur } from './listes';
 import { defile } from './pages';
-import { TOUR, barreDuTour, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
+import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
+import { CARNET, carnet } from './carnet';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
+import { COMPENDIUM, compendiumDuKit, type TenueDuCompendium } from './compendium';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
 import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
@@ -59,10 +61,10 @@ export type CadreDuGabarit =
   | { role: keyof typeof CADRES; ruban: string; places: Readonly<Record<string, PlaceDuGabarit>>; zones?: readonly Zone[] };
 
 /** Un gabarit : le titre s'il en a un (l'id de son icône, la zone de l'entité qui le nomme, posé au cartouche ou,
- *  `au: 'issue'`, en bannière d'issue), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
+ *  `au: 'issue'`, en bannière d'issue, la zone du choix posé au bout de son cartouche, `fin`), ses cadres, les zones de son socle dans leur ordre, la zone du geste qui le
  *  ferme (`geste`) ; `classe` : `lieu`, l'écran est la scène même, sans dialogue (`ecran`). */
 export interface Gabarit {
-  titre?: { icone: string; zone: Zone; au?: 'cartouche' | 'issue' };
+  titre?: { icone: string; zone: Zone; au?: 'cartouche' | 'issue'; fin?: Zone };
   cadres: readonly CadreDuGabarit[];
   socle: readonly Zone[];
   geste?: Zone;
@@ -73,12 +75,16 @@ export interface Gabarit {
  *  (`CREATION`) : la frise de ses étapes, le choix de l'étape ouverte et son détail, le registre des étapes, les gestes
  *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
+ *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
+ *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
   combat: TOUR,
   fenetreDeCombat: FENETRE_DE_COMBAT,
   fiche: FICHE,
+  compendium: COMPENDIUM,
+  carnet: CARNET,
   parcours: {
     cadres: [
       { role: 'etapes', ruban: '', zones: ['creation.titre', 'groupe.gestes'] },
@@ -92,7 +98,7 @@ const GABARITS_PAR_ZONES = {
     socle: [],
   },
   gestion: {
-    titre: { icone: 'repos/chope', zone: 'groupe.titre' },
+    titre: { icone: 'repos/chope', zone: 'groupe.titre', fin: 'groupe.coeur' },
     cadres: [
       { role: 'colonne-gauche', ruban: 'Recruter', zones: ['groupe.gestes', 'groupe.candidats', 'groupe.pretires', 'groupe.roster', 'groupe.import'] },
       { role: 'campagnes', ruban: 'Campagnes', zones: ['groupe.campagnes'] },
@@ -131,7 +137,7 @@ type Gabarits = typeof GABARITS;
 /** Les zones d'un cadre `C`, en liste ou place par place. */
 type ZonesDuCadre<C> = (C extends { zones: readonly (infer Z)[] } ? Z : never) | (C extends { places: infer P } ? P[keyof P] extends infer Q ? Q extends { zone: infer Z } ? Z : never : never : never);
 /** Les zones que nomme le gabarit `N`. */
-type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
+type ZonesDuGabarit<N extends keyof Gabarits> = Extract<(Gabarits[N] extends { titre: { zone: infer T } } ? T : never) | (Gabarits[N] extends { titre: { fin: infer F } } ? F : never) | Gabarits[N]['socle'][number] | ZonesDuCadre<Gabarits[N]['cadres'][number]>
   | (Gabarits[N] extends { geste: infer G } ? G : never), Zone>;
 
 /** Les éléments `els` d'une zone dans un cadre : chaque entité à son rang (`rangDeLEntite`), les autres éléments du kit. */
@@ -202,7 +208,7 @@ function dessinerLaPlace(els: readonly Element[], d: DessinsDeLHote): string {
 const placeDuGabarit = (p: PlaceDuGabarit, els: readonly Element[], d: DessinsDeLHote): string => {
   const corps = els.length
     ? els.every((e) => e.type === 'ligne' || e.type === 'bouton') ? dessinerLaPlace(els, d) : defile(dessinerLaPlace(els, d), { liste: true })
-    : p.vide ? glose({ texte: esc(p.vide) }) : '';
+    : p.vide ? glose({ texte: esc(p.vide), variante: 'vide' }) : '';
   return `<div class="${p.classe ?? ''}">${p.rubrique ? rubrique({ texte: esc(p.rubrique) }) : ''}${corps}</div>`;
 };
 
@@ -240,7 +246,7 @@ function piedDuPlan(z: Partial<ZonesDeLEditeur>, d: DessinsDeLHote, plan: PlanDE
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
-  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; disposition?: string; coin?: string }];
+  : [nom: N, zones: Pick<Zones, ZonesDuGabarit<N>>, d: DessinsDeLHote, o?: { compagnie?: { titre: string; aide: string; raccourci: string }; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; survol?: string; disposition?: string; coin?: string } & TenueDuCompendium];
 
 /** L'écran plein du gabarit `nom` (`ecran` du kit) sur les zones `zones` qu'il nomme, aux dessins `d` de l'hôte : son
  *  titre s'il en a un, au cartouche, ou en bannière d'issue (`issueAuxPlaces`) avec sa suite ; chaque cadre qui montre
@@ -256,10 +262,12 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   const g: Gabarit = GABARITS[nom];
   const lues: Partial<Zones> = zones;
   if (nom === 'lieu') return lieu(lues, d, o.selection, o.avis);
-  if (nom === 'combat') return barreDuTour(lues, d);
-  if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d);
-  if (nom === 'fiche') return dossier(lues, d, o.avis) || ficheDuHeros(lues, d, o);
+  if (nom === 'combat') return tourDeCombat(lues, d, o);
+  if (nom === 'fenetreDeCombat') return fenetreDeCombat(lues, d, o);
+  if (nom === 'fiche') return dossier(lues, d, o) || ficheDuHeros(lues, d, o);
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
+  if (nom === 'compendium') return compendiumDuKit(lues, d, o);
+  if (nom === 'carnet') return carnet(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];
@@ -267,7 +275,11 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'gestion' && o.compagnie && t && o.geste) {
     const recrutement = GABARITS.gestion.cadres[0];
     const cartes = g.socle.flatMap((z) => casesDuSocle(zone(z), d));
-    const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre' })).join('');
+    const regles = zone(GABARITS.gestion.titre.fin).filter((e): e is Choix => e.type === 'choix').map((c) => choixDesRegles({
+      libelle: esc(c.libelle),
+      valeurs: c.valeurs.map((b) => ({ libelle: esc(b.libelle), presse: b.presse, refus: b.refus === null ? null : esc(b.refus), attrs: `${gesteDuBouton(b)} aria-pressed="${b.presse}"` })),
+    })).join('');
+    const titreDeLaPhase = titre.map((e) => cartouche({ ...cartoucheDuTitre(e, t.icone, d), taille: 'titre', fin: regles })).join('');
     const composer = (o.raccourcis ?? []).map((r) => bouton(r, d, 'appel')).join('');
     const candidats = recrutement.zones.filter((z) => z !== 'groupe.gestes' || cartes.length).map((z) => dessinerLaZone(zone(z), d)).join('');
     const recruter = cadre(candidats, { ruban: recrutement.ruban, fond: 'parchemin', classe: 'recrutement' });

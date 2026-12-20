@@ -155,7 +155,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
       const apresRef = d100(battleRng()); // dé SUIVANT → mesure la consommation exacte du flux
       // Seam : le dé passe par l'étape à table, le moteur reçoit le naturel.
       seedBattleRng(seed);
-      const seam = resolveCritSeverity(H, 'corps', 0);
+      const seam = resolveCritSeverity(H, 'corps', 0, undefined, undefined, { get: banc.getState });
       const apresSeam = d100(battleRng());
       expect(seam.crit.roll, `seed ${seed} : dé de sévérité décalé`).toBe(avant.roll);
       expect(seam.crit.critique.rangee.id, `seed ${seed} : ligne de Blessure différente`).toBe(avant.critique.rangee.id);
@@ -297,41 +297,29 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     expect(critiqueTable('ldb', 'corps').some((e) => e.id === lastCrit(victime))).toBe(false);
   });
 
-  it('SAUVAGERIE, dé tiré : DEUX lancers consommés à l’étape, le dé retenu est celui qui s’affiche', () => {
-    const { H } = startFight();
-    // LDB 41 l.170 confie le tri au porteur béni ; le choix n'étant pas surfacé (attaquant IA/cadence
-    // auto), la POLITIQUE appliquée est le plus élevé — et elle vit sur la DÉCLARATION (`keepHighest`).
+  it('sévérité doublée hors fenêtre : les DEUX premiers lancers tirés par la porte de garde, le jet gardé est celui qui résout la ligne', () => {
+    const { H, E } = startFight();
+    // LDB 41 l.170 : au choix du porteur, la garde d'office est le plus haut ; CRB 086 l.304 : imposée au plus bas.
     for (let seed = 1; seed <= 15; seed++) {
       const ref = makeRNG(seed);
       const a = ref.int(1, 100);
       const b = ref.int(1, 100);
-      const troisieme = ref.int(1, 100); // le dé SUIVANT du flux si exactement DEUX sont consommés
-      const decl = critSeverityDecl(H, 'corps', 0, true);
-      expect(decl.keepHighest, 'la déclaration ne porte pas les deux lancers').toBe(2);
-      seedBattleRng(seed);
-      const rolled = rollTableStep(decl, battleRng());
-      expect(rolled.roll, `seed ${seed} : ce n’est pas le dé retenu des deux lancers`).toBe(Math.max(a, b));
-      expect(d100(battleRng()), `seed ${seed} : nombre de lancers consommés ≠ 2`).toBe(troisieme);
-      // Le seam complet rend le MÊME dé : celui qui s'affiche est celui qui résout la ligne.
-      seedBattleRng(seed);
-      const { crit, table } = resolveCritSeverity(H, 'corps', 0, true);
-      expect(table!.result!.roll).toBe(Math.max(a, b));
-      expect(crit.roll).toBe(Math.max(a, b));
-      expect(crit.critique.rangee.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), Math.max(a, b)).id);
+      for (const [garde, attendu] of [['auChoix', Math.max(a, b)], ['auPlusBas', Math.min(a, b)]] as const) {
+        seedBattleRng(seed);
+        const { crit, table } = resolveCritSeverity(H, 'corps', 0, garde, undefined, { get: banc.getState, choisit: E.id });
+        expect({ table: table!.result!.roll, crit: crit.roll }, `seed ${seed} ${garde}`).toEqual({ table: attendu, crit: attendu });
+        expect(crit.critique.rangee.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), attendu).id);
+      }
     }
   });
 
-  it('SAUVAGERIE, dé POSÉ : un seul dé — le posé (arbitrage 2026-07-31 : poser un dé EST le choix)', () => {
-    const { H } = startFight();
-    const decl = critSeverityDecl(H, 'corps', 0, true);
+  it('sévérité doublée, dé POSÉ : un seul dé — le posé (arbitrage 2026-07-31 : poser un dé EST le choix)', () => {
+    const { H, E } = startFight();
     const premier = makeRNG(5).int(1, 100); // le flux est INTACT : rien n'est tiré pour la sévérité
     seedBattleRng(5);
-    const rolled = rollTableStep({ ...decl, forcedRoll: 42 }, battleRng());
-    expect(rolled).toMatchObject({ roll: 42, die: 42 });
+    const { crit } = resolveCritSeverity(H, 'corps', 0, 'auChoix', 42, { get: banc.getState, choisit: E.id });
     expect(d100(battleRng()), 'un dé a été consommé malgré le dé posé').toBe(premier);
-    seedBattleRng(5);
-    const { crit } = resolveCritSeverity(H, 'corps', 0, true, 42);
-    expect(crit.roll, 'le dé posé a été écrasé par le multiplicateur de lancers').toBe(42);
+    expect(crit.roll, 'le dé posé a été écrasé par la garde').toBe(42);
     expect(crit.critique.rangee.id).toBe(findTableEntry(critTableRows('ldb', 'corps'), 42).id);
   });
 

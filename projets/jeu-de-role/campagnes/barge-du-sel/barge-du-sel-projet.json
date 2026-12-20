@@ -2,7 +2,7 @@
  "id": "barge-du-sel",
  "type": "projet",
  "label": "La Barge du Sel",
- "icon": "scenario/naval",
+ "icon": "voyage/ancre",
  "versionContenu": 1,
  "maison": "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer",
  "narratif": {
@@ -11,6 +11,7 @@
   "presetsPnj": [],
   "objets": [],
   "etats": [],
+  "ambitions": [],
   "documents": [],
   "ouverture": {
    "titre": "La Barge du Sel",
@@ -246,6 +247,7 @@
         "effet": {
          "type": "setObjective",
          "id": "barge-du-sel-mission",
+         "titre": "Convoyer le sel à l’îlot",
          "desc": "Convoyer le sel jusqu'à l'îlot, malgré les pirates qui infestent la route."
         }
        },
@@ -1090,6 +1092,7 @@
         "effet": {
          "type": "setObjective",
          "id": "barge-du-sel-mission",
+         "titre": "Rallier l’îlot avec le sel",
          "desc": "Rallier l'îlot avec le sel — la cogue pirate écartée."
         }
        },

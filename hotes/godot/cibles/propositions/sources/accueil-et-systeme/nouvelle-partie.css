@@ -2,8 +2,6 @@
    voyageur visé ; l'affiche de la campagne choisie et les avis cloués des autres ; au bandeau, renvoyer, modifier, le
    siège de la place libre. */
 #rail .fond{padding:22px 12px 12px;gap:8px}
-#edition{position:absolute;left:265px;top:1px;height:auto;padding:0;width:84px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--creme-2)}
-#edition .deux{display:flex;gap:5px;height:28px}
 #rail .deux{display:flex;gap:7px}
 #rail .deux .plaque{flex:1}
 #rail .deux .plaque>div{justify-content:center}
@@ -31,11 +29,11 @@
 .avis .clou{left:10px;top:17px}
 .avis .nom-propre{white-space:nowrap}
 
-.heros .renvoi{display:flex;flex-direction:column;gap:6px;margin-top:11px;color:var(--creme-2)}
-.heros .renvoi>span{display:flex;align-items:center;gap:6px}
-.heros .renvoi svg{flex:none}
-.heros .renvoi .rubrique{font-size:12px;color:var(--creme-2)}
-.heros:has(>.portrait.vide) .nom-propre{color:var(--creme-2)}
-.heros .siege{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px;font-size:12px;color:var(--creme-2)}
-.heros .siege .segments>button{padding:2px 7px 3px;font-size:12px}
-.heros:has(>.portrait.vide) .sous-titre{white-space:normal}
+.case-du-heros .renvoi{display:flex;flex-direction:column;gap:6px;margin-top:11px;color:var(--creme-2)}
+.case-du-heros .renvoi>span{display:flex;align-items:center;gap:6px}
+.case-du-heros .renvoi svg{flex:none}
+.case-du-heros .renvoi .rubrique{font-size:12px;color:var(--creme-2)}
+.case-du-heros:has(>.portrait.vide) .nom-propre{color:var(--creme-2)}
+.case-du-heros .siege{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:6px;font-size:12px;color:var(--creme-2)}
+.case-du-heros .siege .segments>button{padding:2px 7px 3px;font-size:12px}
+.case-du-heros:has(>.portrait.vide) .sous-titre{white-space:normal}

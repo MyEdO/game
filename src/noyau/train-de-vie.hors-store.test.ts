@@ -14,7 +14,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { formatMoney, fromBrass, toBrass, type StatusTier } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { actorStatus } from '../engine/social';
-import { pointsPerdus } from '../engine/trainDeVie';
+import { coutDUnJour, pointsPerdus } from '../engine/trainDeVie';
 import { creditBourse, debitBourse, distributeCredit, payFromGroup, payWithAllocation, partyMoneyTotal } from './bourseFlow';
 import { runDailyUpkeep } from './upkeep';
 import { sleepParty, partsDuRepos } from './restFlow';
@@ -25,6 +25,7 @@ import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './p
 import type { JeuDeRegles } from '../engine/policy';
 import type { CascadeStep } from './pendings';
 import type { Combatant } from '../engine/types';
+import type { Coeur } from '../engine/modeleDeProgression';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -37,9 +38,10 @@ const rations = (n: number) => Array.from({ length: n }, (_, i) => ({ ...itemFro
 const heros = (id: string, tier: StatusTier, standing: number, over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({ id, label: id, kind: 'heros', ...carriereAuStatut(tier, standing), items: rations(60), ...over });
 
-/** Un banc à la règle `regles`, le groupe `party` au jour 0 de la semaine 0, aucun jour encore entretenu. */
-function banc(party: Combatant[], regles: JeuDeRegles = REGLE): Banc {
-  const b = ouvrirLeBanc({ catalogue: composerLeJeu({ regles }) });
+/** Un banc à la règle `regles` sous le cœur `coeur`, le groupe `party` au jour 0 de la semaine 0, aucun jour encore
+ *  entretenu. */
+function banc(party: Combatant[], regles: JeuDeRegles = REGLE, coeur: Coeur = '4e'): Banc {
+  const b = ouvrirLeBanc({ catalogue: composerLeJeu({ regles, coeur }) });
   b.setState({ party, battle: null, mode: 'exploration', gameTime: 0, lastUpkeepDay: -1, lastNightDay: 0, pendingCascade: null, suspendedCascades: [], travelPlan: null });
   return b;
 }
@@ -144,14 +146,14 @@ describe('conserver les apparences — le temps qui passe', () => {
     const b = banc([heros('a', 'argent', 4)]);
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.setState({ gameTime: 2 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: 'offert', onDeferTest: () => {}, onContagion: () => {} });
     achat(b, 'a', 10 * PISTOLE);
     jours(b, 6);
     expect(offres(b)).toEqual([]);
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 1, jours: 1, depense: 0 });
 
     b.setState({ gameTime: 16 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: 'offert', onDeferTest: () => {}, onContagion: () => {} });
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 2, jours: 0, depense: 0, veilleNourrie: true });
   });
 
@@ -161,7 +163,7 @@ describe('conserver les apparences — le temps qui passe', () => {
     achat(b, 'a', 16 * PISTOLE);
     jours(b, 15);
     b.setState({ gameTime: 16 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: 'offert', onDeferTest: () => {}, onContagion: () => {} });
     expect(heroDe(b, 'a').trainDeVie?.jugees).toEqual([{ semaine: 1, manque: 8 * 2 * PISTOLE }]);
   });
 
@@ -171,7 +173,7 @@ describe('conserver les apparences — le temps qui passe', () => {
     achat(b, 'a', 16 * PISTOLE);
     jours(b, 12);
     b.setState({ gameTime: 15 * MINUTES_PER_DAY });
-    runDailyUpkeep(b.getState, b.setState, { fedDaily: true, onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(b.getState, b.setState, { fedDaily: 'offert', onDeferTest: () => {}, onContagion: () => {} });
     jours(b, 1);
     expect(offres(b)).toEqual([]);
     expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 2, jours: 1, depense: 0 });
@@ -231,6 +233,61 @@ describe('conserver les apparences — qui dépense pour qui (LDB 57 l.30-36)', 
     debitBourse(b.getState, b.setState, 'a', fromBrass(PISTOLE), { motif: 'jeuDeTaverne' });
     payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'service' });
     expect(heroDe(b, 'a').trainDeVie).toBeUndefined();
+  });
+});
+
+describe('conserver les apparences — chaque dépense datée de son jour (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+  /** `a`, Argent 4, au jour 0 à midi, sa bourse à `jours` jours de son Statut, au repos de 12 nuits payé par sa compagnie. */
+  function douzeNuitsPayees(jours: number) {
+    const b = banc([heros('a', 'argent', 4)]);
+    b.setState({ gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
+    const cout = coutDUnJour(heroDe(b, 'a'), b.getState().catalogue);
+    creditBourse(b.getState, b.setState, 'a', fromBrass(jours * cout));
+    sleepParty(b.getState, b.setState, 12, { fedDaily: 'paye' });
+    return { b, cout };
+  }
+
+  it('12 jours payés : la semaine 0 tenue, la semaine 1 porte la dépense de ses seuls jours', () => {
+    const { b, cout } = douzeNuitsPayees(12);
+    expect(offres(b)).toEqual([]);
+    expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 1, jours: 5, depense: 5 * cout });
+  });
+
+  it('4 jours payés sur 12 : la semaine 0 jugée sur ses 3 jours impayés, la semaine 1 sans dépense', () => {
+    const { b, cout } = douzeNuitsPayees(4);
+    expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 1, jours: 5, depense: 0, jugees: [{ semaine: 0, manque: 3 * cout }] });
+  });
+
+  it.each(['4e', '5e'] as const)('[%s] 3 nuits d’auberge payées d’avance depuis le jour 6 : chaque nuit compte au jour qu’elle ouvre, une fois', (coeur) => {
+    const b = banc([{ ...heros('a', 'argent', 4), trainDeVie: { semaine: 0, jours: 6, depense: 0 } }], REGLE, coeur);
+    b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null, gameTime: 6 * MINUTES_PER_DAY + 20 * 60, lastUpkeepDay: 6, lastNightDay: 6 });
+    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
+    b.setState({ pendingRest: { ...b.getState().pendingRest!, days: 3 } });
+    const nuit = toBrass(partsDuRepos({ ...b.getState().pendingRest!, days: 1 }, b.getState().party).a!);
+    b.getState().fenetreValider('repos');
+    const offertes: unknown[] = [];
+    draineEtapes(b.getState, 40, undefined, (e) => {
+      if (e.kind !== 'reglementDuTrainDeVie') return undefined;
+      offertes.push(heroDe(b, 'a').trainDeVie?.jugees);
+      return 'completer';
+    });
+    expect(nuit).toBeGreaterThan(0);
+    expect(offertes).toEqual([[{ semaine: 0, manque: 7 * coutDUnJour(heroDe(b, 'a'), b.getState().catalogue) - nuit }]]);
+    expect(heroDe(b, 'a').trainDeVie).toMatchObject({ semaine: 1, jours: 2, depense: 2 * nuit });
+  });
+
+  it('nuit d’auberge commencée à 2 h du jour 7, sans jour franchi : elle compte à la semaine ouverte', () => {
+    const b = banc([{ ...heros('a', 'argent', 4), trainDeVie: { semaine: 0, jours: 7, depense: 0 } }]);
+    b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null, gameTime: 7 * MINUTES_PER_DAY + 2 * 60, lastUpkeepDay: 7, lastNightDay: 6 });
+    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
+    const nuit = toBrass(partsDuRepos(b.getState().pendingRest!, b.getState().party).a!);
+    b.getState().fenetreValider('repos');
+    draineEtapes(b.getState, 40);
+    expect(nuit).toBeGreaterThan(0);
+    expect(b.getState().lastUpkeepDay).toBe(7);
+    expect(heroDe(b, 'a').trainDeVie).toEqual({ semaine: 0, jours: 7, depense: nuit });
   });
 });
 

@@ -5,6 +5,7 @@ import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { bourseDe, herosDuGroupe, nouvellePartie, partir, PROFILS, recrue } from './index';
 import { couronnes, poserLaBourse } from './bourse.testkit';
 import { auComptoir, prendreUneGraine } from './outils';
+import { duProfil } from './groupe.testkit';
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -12,7 +13,7 @@ describe('la sauvegarde du navigateur par jeu (#5251, #5306)', () => {
   it('garde le groupe et la réserve de Grisefosse, les candidats, les bourses, les trophées et le tirage de préparation', () => {
     const e = nouvellePartie(7);
     const depart = e.roster.map((h) => h.c.id);
-    const soldat = e.roster.find((h) => h.c.career === 'soldat')!;
+    const soldat = e.roster.find(duProfil(e, 'soldat'))!;
     const ingenieur = recrue(e, PROFILS.find((p) => p.id === 'ingenieur')!);
     poserLaBourse(e, 30, [soldat]);
     auComptoir(e, opsSurUnMembre(soldat.c.id, [{ op: 'giveTrapping', objet: { id: TROPHEE }, count: 3 }]));

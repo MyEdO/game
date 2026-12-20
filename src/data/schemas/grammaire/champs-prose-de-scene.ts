@@ -10,6 +10,8 @@ export const PROSES_NOMMEES = {
   'narratif.ouverture.sousTitre.texte': { champ: 'texte', label: 'sous-titre', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'narratif.cloture.sousTitre.texte': { champ: 'texte', label: 'sous-titre', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'setObjective.desc': { champ: 'desc', label: 'objectif', regime: 'narration', presence: 'requis', porteur: 'adresse' },
+  'narratif.ambitions[].desc': { champ: 'desc', label: 'ambition', regime: 'narration', presence: 'requis', porteur: 'adresse' },
+  'narratif.ambitions[].etapes[].desc': { champ: 'desc', label: 'étape', regime: 'narration', presence: 'requis', porteur: 'adresse' },
   'grantFavor.desc': { champ: 'desc', label: 'faveur', regime: 'narration', presence: 'requis', porteur: 'adresse' },
   'stake.authored': { champ: 'authored', label: 'enjeu rédigé', regime: 'narration', presence: 'requis', porteur: 'folio' },
   'narrative.text': { champ: 'text', label: 'texte', regime: 'narration', presence: 'requis', porteur: 'folio' },

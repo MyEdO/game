@@ -20,8 +20,8 @@ import { ACTIVITIES, careers, findTrappingById, offertASonEdition } from '../dat
 import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes } from './cascade.testkit';
-import { clore, confirmerLeTestDuFlow, offreALOp, poseSansEffet, pratiquer, jetSansEffet } from './interlude.testkit';
+import { draineEtapes, poseSansEffet, jetSansEffet } from './cascade.testkit';
+import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer } from './interlude.testkit';
 import { walkFlow } from '../engine/flowCore';
 import { opsDeReussite, refusDeCommande, refusDEntrainement, tableDIntermede, evenementDuJet } from './verdictsDInterlude';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

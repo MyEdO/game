@@ -1,11 +1,12 @@
 /** L'encadré d'un PNJ dans une page et à l'impression. MyEdO/game#5236 */
 import { encadreImprime } from '../kit/encadreImprime';
+import { renvoi } from '../kit/compendium';
 import { apercuDe, esc } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { etiquette, ligne, nom, rubrique, sousTitre } from '../kit/textes';
 import { t } from '../../src/i18n';
 import {
-  blocsDe, colonnes, contenuSurPapier, coupe, descriptionDe, DESCRIPTIONS_D_OFFICE, nu, SANS_COMPLEMENT, sections, SORTES_DE_PIECES,
+  apercuDuTerme, blocsDe, colonnes, contenuSurPapier, descriptionDe, DESCRIPTIONS_D_OFFICE, nu, SANS_COMPLEMENT, sections, SORTES_DE_PIECES,
   type Complements, type Descriptions, type Entree, type Habillage, type Renvoi,
 } from '../../src/hote/ficheDePnj';
 
@@ -15,19 +16,11 @@ type Fiche = Parameters<typeof colonnes>[0];
 const prose = (md: string): string => md.split(/\n{2,}/).map((p) => `<p>${esc(p.trim())
   .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/\n/g, '<br>')}</p>`).join('');
 
-/** Le texte du catalogue rendu dans une bulle du kit. */
-export function apercuDuCatalogue(texte: string): Node[] {
-  const d = document.createElement('div');
-  d.innerHTML = prose(texte);
-  return [...d.childNodes];
-}
-
 /** Le terme `libelle` en HTML : s'il renvoie au catalogue, son aperçu au survol, sa fiche au clic (`data-renvoi`). */
 function terme(libelle: string, r: Renvoi | null | undefined, c: Complements): string {
   if (!r) return esc(libelle);
-  const lu = c.lire(r);
-  const apercu = apercuDe({ nom: libelle, ...(lu?.nature ? { nature: lu.nature } : {}), ...(lu?.texte ? { texte: nu(coupe(lu.texte, 'paragraphe')) } : {}), ...(lu?.source ? { pied: lu.source } : {}) });
-  return `<span class="terme" tabindex="0" role="button" data-renvoi="${esc(`${r.categorie}:${r.id}`)}"${apercu}>${esc(libelle)}</span>`;
+  const apercu = apercuDe(apercuDuTerme(libelle, c.lire(r)));
+  return renvoi(esc(libelle), { attrs: `tabindex="0" role="button" data-renvoi="${esc(`${r.categorie}:${r.id}`)}"${apercu}` });
 }
 
 /** Une pièce colorée de la sorte `sorte`, qui porte `texte`. MyEdO/game#5816 */

@@ -28,6 +28,7 @@ import { testValue } from './skills';
 import { poserLEtat } from './conditions';
 import type { Applique } from './faits';
 import { encumbrancePenalties } from './encumbrance';
+import { qualiteACapacite } from './qualities/dispatch';
 import { testDeRegle } from './reglesChiffrees';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
@@ -253,10 +254,12 @@ export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalog
 }
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de
- *  surcharge. Mute `c`, rend la pose (`poserLEtat`). LDB 61 l.35-48 ; CRB 085 l.38-43, l.51 */
+ *  surcharge, doublés quand une pièce portée le dit (`fatigueDuVoyageDoublee`). Mute `c`, rend la pose (`poserLEtat`).
+ *  LDB 61 l.35-48 ; LDB 60 l.62 ; CRB 085 l.38-43, l.51 */
 export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {
   if (c.dead) return [];
-  const n = encumbrancePenalties(c, cat).travelFatigue;
+  const doublee = (c.items ?? []).some((i) => i.equipped && qualiteACapacite(i, 'fatigueDuVoyageDoublee', cat));
+  const n = encumbrancePenalties(c, cat).travelFatigue * (doublee ? 2 : 1);
   if (n <= 0) return [];
   return poserLEtat(c, 'extenue', n, cat, { pose: { deLaSurcharge: true } });
 }

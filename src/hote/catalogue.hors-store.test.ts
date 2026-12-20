@@ -1,6 +1,6 @@
 /**
  * LE CATALOGUE QUE L'HÔTE COMPOSE sous la composition d'un jeu (#5232, #5218) : mémoïsé par l'identité de ses
- * modifications, celle de son livre, l'empreinte de ses règles et son cœur, et une composition refusée lève en nommant ses
+ * modifications, celle de son livre, l'empreinte de ses règles, un mémo par cœur, et une composition refusée lève en nommant ses
  * refus.
  */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -32,11 +32,14 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
     expect(entreeDe('weaponGroups', GROUPE_DU_LIVRE, composerLeJeu({ regles: {} }))).toBeUndefined();
   });
 
-  it('le cœur par défaut et le cœur qui le nomme rendent le même catalogue ; un autre cœur, un autre (#6167)', () => {
+  it('le cœur par défaut et le cœur qui le nomme rendent le même catalogue ; un autre cœur, un autre, chacun retenu (#6167, #7000)', () => {
     const cat = composerLeJeu({ regles: {} });
     expect(composerLeJeu({ regles: {}, coeur: '4e' })).toBe(cat);
     expect(composerLeJeu({ regles: {} })).toBe(cat);
-    expect(composerLeJeu({ regles: {}, coeur: '5e' })).not.toBe(cat);
+    const cat5e = composerLeJeu({ regles: {}, coeur: '5e' });
+    expect(cat5e).not.toBe(cat);
+    expect(composerLeJeu({ regles: {} })).toBe(cat);
+    expect(composerLeJeu({ regles: {}, coeur: '5e' })).toBe(cat5e);
   });
 
   it('une composition refusée lève en nommant son refus', () => {

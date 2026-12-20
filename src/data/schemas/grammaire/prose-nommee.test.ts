@@ -5,7 +5,7 @@ import { PROSES_NOMMEES } from './champs-prose-de-scene';
 import { declarationProseNommee, proseNommee, sourceHeritee } from './prose';
 import { projetSchema } from '../defs-scenes/projet';
 import { indiceStadeSchema, documentNarratifSchema } from '../defs-scenes/narratif';
-import { designerHerosSchema, ouvertureSchema, sousTitreOuvertureSchema, sousTitreClotureSchema } from './campagne';
+import { ambitionSchema, designerHerosSchema, etapeDAmbitionSchema, ouvertureSchema, sousTitreOuvertureSchema, sousTitreClotureSchema } from './campagne';
 import { massBattleSpecSchema, setObjectiveSchema, grantFavorSchema, journalSchema, sceneFlowSchema } from '../defs-scenes/effets';
 import { dialogueNodeSchema, messageIntroductionSchema } from '../defs-scenes/scene';
 import { mapPlaceSchema } from '../defs-scenes/worldmap';
@@ -35,7 +35,9 @@ const SITES: Record<keyof typeof PROSES_NOMMEES, { schema: z.ZodType; nu: Record
   'worldMap.places[].prose': { schema: mapPlaceSchema, nu: { id: 'lieu', label: 'Lieu', pos: { x: 10, y: 10 }, scene: { id: 's1' }, prose: 'Texte.' } },
   'narratif.ouverture.sousTitre.texte': { schema: sousTitreOuvertureSchema, nu: { texte: 'Texte.' } },
   'narratif.cloture.sousTitre.texte': { schema: sousTitreClotureSchema, nu: { texte: 'Texte.' } },
-  'setObjective.desc': { schema: setObjectiveSchema, nu: { type: 'setObjective', id: 'objectif', desc: 'Texte.' } },
+  'narratif.ambitions[].desc': { schema: ambitionSchema, nu: { id: 'ambition', etapes: [], desc: 'Texte.' } },
+  'narratif.ambitions[].etapes[].desc': { schema: etapeDAmbitionSchema, nu: { id: 'etape', quand: { kind: 'always' }, desc: 'Texte.' } },
+  'setObjective.desc': { schema: setObjectiveSchema, nu: { type: 'setObjective', id: 'objectif', titre: 'Texte.', desc: 'Texte.' } },
   'grantFavor.desc': { schema: grantFavorSchema, nu: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', desc: 'Texte.' } },
   'journal.desc': { schema: journalSchema, nu: { type: 'journal', desc: 'Texte.' } },
   'designerHeros.invite': { schema: designerHerosSchema, nu: { type: 'designerHeros', etat: 'etat', invite: 'Texte.' } },

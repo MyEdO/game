@@ -130,7 +130,7 @@ export interface ModeleDeProgression {
   apprentissage: { test: boolean; premierNiveauSeul: boolean; tuteur: { des: number; faces: number; parTranche: number | null } };
   reserves: ChampsDesReserves;
   /** L'intermède : `soinComplet`, toutes les Blessures rendues à son ouverture ; `pieceSansRevenus`, sans Revenus, une
-   *  seule pièce de son Échelon remise à la clôture ; `devoirsDuPouvoir`, ce que coûte de négliger les Revenus en haut de
+   *  seule pièce de son Échelon remise à la clôture sous la règle `argent-a-gaspiller` ; `devoirsDuPouvoir`, ce que coûte de négliger les Revenus en haut de
    *  sa carrière ; `tableDuPersonnage`, l'id de la table d'événements (`tables.json`) tirée pour lui ; `tableRegionale`,
    *  l'id de la table tirée une fois pour le groupe à l'ouverture, avant les siennes, s'il en est une ; `faveurRompue`, ce que coûte de rompre une Faveur due : un Niveau
  *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité qu'un elfe doit à
@@ -144,6 +144,8 @@ export interface ModeleDeProgression {
   recompenses: Readonly<Partial<Record<PosteDeRecompense, Recompense>>>;
   /** Les cases que la fin de séance ouvre au héros, et ce que chacune lui rapporte ; une case absente est fermée. */
   finDeSeance: Readonly<Partial<Record<AxeDuGroupe | AxeDuHerosDeLaSeance, RecompenseDeSeance>>>;
+  /** La case du groupe que remplit une Ambition de groupe accomplie, selon son terme (`Ambition.groupe`). */
+  caseDuTermeDeGroupe: Readonly<Record<AxeDuGroupe, AxeDuGroupe>>;
 }
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
@@ -167,6 +169,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
       ambitionPersonnelleCourte: { bareme: 'ambition/courte' }, ambitionPersonnelleLongue: { bareme: 'ambition/longue' },
       ambitionCourte: { bareme: 'ambition/courte' }, ambitionLongue: { bareme: 'ambition/longue' }, motivation: { determination: 1 },
     }, // LDB 05 l.795, l.799, l.837, l.841 ; LDB 17 l.81
+    caseDuTermeDeGroupe: { ambitionCourte: 'ambitionCourte', ambitionLongue: 'ambitionLongue' }, // LDB 05 l.837, l.841
   },
   '5e': {
     especes: { type: 'crb', pointsDesLangues: 30, variation: 'base' }, // CRB 006 l.5 ; CRB 008 l.55 ; CRB 014 l.5
@@ -187,6 +190,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     finDeSeance: {
       ambitionPersonnelleProgres: { bareme: 'ambition/progres' }, ambitionPersonnelleLongue: { bareme: 'ambition/accomplie' }, ambitionLongue: { destin: 1 },
     }, // CRB 017 l.23, l.25, l.70 ; CRB 116 l.35
+    caseDuTermeDeGroupe: { ambitionCourte: 'ambitionLongue', ambitionLongue: 'ambitionLongue' }, // CRB 017 l.68, l.70 ; MyEdO/game#7020
   },
 };
 

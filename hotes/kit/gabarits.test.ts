@@ -27,7 +27,7 @@ const ligne = (id: string, texte: string): Element => ({ type: 'ligne', id, ton:
 const ZONES = {
   'groupe.titre': [entite('compagnie', 'La Compagnie', [
     { type: 'ligne', id: 'sous', ton: 'neutre', texte: 'Composer le groupe', detail: null, touche: null },
-    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 / 4' },
+    { type: 'jauge', id: 'places', ton: 'neutre', libelle: 'Places', courant: 3, max: 4, texte: '3 sur 4' },
     { type: 'puce', id: 'bourse', ton: 'neutre', libelle: 'Bourse', valeur: '7 CO', detail: null, jeu: null },
   ])],
   'groupe.candidats': [entite('candidat/kurt', 'Kurt', [
@@ -52,6 +52,7 @@ const ZONES = {
     entite('heros/mira', 'Mira', [bouton('fiche/mira', 'Fiche', { fiche: { porteur: 'mira' } }), bouton('renvoyer/mira', 'Renvoyer', { type: 'renvoyer', args: ['mira'] })]),
   ],
   'salon.sieges': [],
+  'groupe.coeur': [],
 } satisfies Parameters<typeof monterLeGabarit<'gestion'>>[1];
 
 const poser = (zones: Parameters<typeof monterLeGabarit<'gestion'>>[1], o?: Parameters<typeof monterLeGabarit<'gestion'>>[3]) => {
@@ -97,7 +98,7 @@ describe('le gabarit de la gestion', () => {
     const page = poser(ZONES);
     const titre = cadreAuRole(page, 'cartouche')!;
     expect(titre.querySelector('.cartouche .n')!.textContent).toBe('La Compagnie');
-    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 / 4 · Bourse 7 CO']);
+    expect([...titre.querySelectorAll('.sous-titre')].map((s) => s.textContent)).toEqual(['Composer le groupe', 'Places 3 sur 4 · Bourse 7 CO']);
     expect(titre.querySelector('[data-element="jauge"]')).toBeNull();
     expect(page.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('La Compagnie');
   });
@@ -345,26 +346,87 @@ describe('le gabarit de l’édition', () => {
   });
 });
 
-describe('le socle du tour (#5209, #5742)', () => {
-  it('garde six places, le geste armé, le refus et la fin hors du menu', () => {
+describe('le tour de combat (#5209, #5742, #7160)', () => {
+  it('garde six emplacements rapides, l’armé pressé, le refus en bulle et la fin une seule fois, à sa place', () => {
     const sort = { ...bouton('rapide/0', 'Soin', { suite: [] }), icone: 'repos/chope', presse: true };
-    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), touche: 'fin_de_tour' as const };
+    const fin = { ...bouton('fin-de-tour', 'Fin du tour', { suite: [] }), place: 'fin' as const, touche: 'fin_de_tour' as const };
     const libre = { type: 'ligne', id: 'rapide/1', ton: 'neutre', texte: 'Libre', detail: null, touche: null } as const;
     document.body.innerHTML = monterLeGabarit('combat', {
       'combat.actif': [entite('mira', 'Mira', [])],
-      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null,
-        valeurs: [fin, bouton('pause', 'Pause', { suite: [] })] }],
+      'combat.offres': [{ type: 'choix', id: 'economie/aucun', ton: 'neutre', libelle: 'Tour', focus: false, refus: null, valeurs: [fin] }],
       'combat.rapides': [sort, libre, { ...sort, id: 'rapide/2', refus: 'Épuisé', presse: false },
         ...[3, 4, 5].map((n) => ({ ...libre, id: 'rapide/' + n }))],
-      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [],
+      'combat.avis': [], 'combat.apercu': [], 'combat.ordre': [], 'combat.tour': [], 'journal.titre': [], 'journal.lignes': [],
     }, DESSINS);
-    const barre = document.querySelector('.barre-du-tour')!;
-    expect(barre.querySelectorAll('.case-objet')).toHaveLength(6);
-    expect(barre.querySelector('[data-id="rapide/0"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(barre.querySelector('[data-id="rapide/2"]:disabled')?.getAttribute('data-bulle')).toBe('Épuisé');
-    expect(barre.querySelector('details [data-id="pause"]')).not.toBeNull();
-    expect(barre.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
-    expect(barre.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
+    const barre = document.querySelector('#barre')!;
+    expect(barre.querySelectorAll('#rapides .case-r')).toHaveLength(6);
+    expect(barre.querySelector('[data-id="rapide/0"]')?.classList.contains('armee')).toBe(true);
+    expect(barre.querySelector('[data-id="rapide/2"]')?.getAttribute('data-bulle')).toBe('Épuisé');
+    expect(document.querySelectorAll('[data-id="fin-de-tour"]')).toHaveLength(1);
+    expect(document.querySelector('#fin [data-id="fin-de-tour"]')).not.toBeNull();
     document.body.replaceChildren();
+  });
+});
+
+/** Un indice du carnet, à la forme que `zonesDuCarnet` lui donne (`src/hote/ecran.ts`) : sa puce de genre, son bouton
+ *  qui l'épingle (`epingle`, pressé quand il l'est), puis ses lectures, la dernière en tête, chacune sa prose et le titre
+ *  du document qu'elle croise, qui le porte en `page`. */
+const indiceDuCarnet = (id: string, epingle: boolean, lectures: [stade: string, prose: string, document?: Entite][]) => entite(`indice/${id}`, id, [
+  { type: 'puce', id: 'genre', ton: 'neutre', libelle: 'Indice', valeur: null, detail: null, jeu: null },
+  { ...bouton('epingle', epingle ? 'Détacher' : 'Épingler', { type: 'epinglerLIndice', args: [id, !epingle] }), presse: epingle },
+  ...lectures.flatMap(([stade, prose, doc]) => [...(prose ? [ligne(`lecture/${stade}`, prose)] : []), ...(doc ? [{ ...ligne(`titre/${stade}`, doc.nom), page: doc } as Element] : [])]),
+]);
+const LETTRE = entite('document/lettre', 'La lettre', [ligne('texte', 'Premier paragraphe.\n\nSecond *paragraphe*.')]);
+const CARNET = {
+  'carnet.titre': [entite('carnet', 'Carnet d’enquête', [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }])],
+  'carnet.affaires': [
+    entite('affaire/heritage', 'Un héritage', [indiceDuCarnet('lettre', false, [['affidavit', 'On lit l’affidavit.'], ['lettre', '', LETTRE]])]),
+    entite('affaire/guilde', 'La guilde', [indiceDuCarnet('sceau', true, [['sceau', 'Un sceau brisé.']]), indiceDuCarnet('registre', false, [['registre', 'Le registre.']])]),
+  ],
+  'carnet.documents': [LETTRE],
+} satisfies Parameters<typeof monterLeGabarit<'carnet'>>[1];
+const carnet = (zones: Parameters<typeof monterLeGabarit<'carnet'>>[1], o?: Parameters<typeof monterLeGabarit<'carnet'>>[3]) => {
+  document.body.innerHTML = monterLeGabarit('carnet', zones, DESSINS, o);
+  return document.body;
+};
+/** Les lignes du rail : libellé et compte. */
+const railDuCarnet = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('[data-piece="colonne-gestion"] [data-place="colonne-gestion/plein"] .plaque')]
+  .map((p) => `${p.querySelector('span')!.textContent} ${p.querySelector('.prix')!.textContent}${p.classList.contains('armee') ? ' armée' : ''}`);
+
+describe('le gabarit du carnet (#4411, #7160)', () => {
+  it('le rail compte les indices épinglés de toutes les affaires, puis chaque affaire et ses indices, l’ouverte armée', () => {
+    expect(railDuCarnet(carnet(CARNET))).toEqual(['Épinglés 1', 'Un héritage 1 armée', 'La guilde 2']);
+    expect(document.querySelector('[data-place="colonne-gestion/documents"]')!.textContent).toContain('La lettre');
+  });
+
+  it('l’affaire ouverte est celle que la tenue presse, la première sans elle', () => {
+    expect(carnet(CARNET).querySelector('#affaire .titre')!.textContent).toBe('Un héritage');
+    const page = carnet(CARNET, { pressee: 'affaire/guilde' });
+    expect(page.querySelector('#affaire .titre')!.textContent).toBe('La guilde');
+    expect(page.querySelector('#affaire .sous-titre')!.textContent).toBe('2 indices');
+    expect(railDuCarnet(page)).toEqual(['Épinglés 1', 'Un héritage 1', 'La guilde 2 armée']);
+    expect(page.querySelector('[data-id="affaire/guilde"]')!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('les lectures se lisent la dernière en tête, les précédentes atténuées, le document en paragraphes sous son titre', () => {
+    const page = carnet(CARNET);
+    const [derniere, precedentes] = [...page.querySelectorAll('#affaire .lectures > div')];
+    expect(derniere.querySelector('.rub')!.textContent).toBe('Dernière lecture');
+    expect(derniere.querySelector('.lu:not(.attenue)')!.textContent).toBe('On lit l’affidavit.');
+    expect(precedentes.querySelector('.rub')!.textContent).toBe('Lectures précédentes');
+    const lettre = precedentes.querySelector('.lu.attenue')!;
+    expect(lettre.querySelector('.tete')!.textContent).toBe('La lettre');
+    expect([...lettre.querySelectorAll('p')].map((p) => p.innerHTML)).toEqual(['Premier paragraphe.', 'Second <i>paragraphe</i>.']);
+  });
+
+  it('chaque indice porte son bouton qui l’épingle, son jeu ; la croix ne se pose que si l’appelant a de quoi fermer', () => {
+    const page = carnet(CARNET);
+    expect(JSON.parse(page.querySelector<HTMLElement>('#affaire [data-id="epingle"]')!.dataset.jeu!)).toEqual({ type: 'epinglerLIndice', args: ['lettre', true] });
+    expect(page.querySelector('[data-a="fermer-panneau"]')).toBeNull();
+    expect(carnet(CARNET, { fermer: true }).querySelector('[data-piece="fermer"][data-a="fermer-panneau"]')).not.toBeNull();
+  });
+
+  it('sans affaire, rien ne se pose', () => {
+    expect(monterLeGabarit('carnet', { ...CARNET, 'carnet.titre': [], 'carnet.affaires': [] }, DESSINS)).toBe('');
   });
 });

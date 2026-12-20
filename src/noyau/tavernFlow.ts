@@ -150,7 +150,7 @@ import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeGeste, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 
 /**
@@ -898,7 +898,7 @@ function effetsDeLaSanction(
 /** Le Test PROPRE d'une rangée de taverne : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
  *  l'issue d'opposition déjà portée par la rangée (`CascadeRoll.success`). */
 function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number): TestResult {
-  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: false };
+  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: isDoubleRoll(r.roll) };
 }
 
 /**
@@ -1616,14 +1616,8 @@ function potJoueTour(
     net = potMouvement(net, joueur, outcome.takes);
     log.push(ligneDeTexte(t('tavern.potReprend', { who: joueur.label, montant: formatMoney(fromBrass(outcome.takes)) })));
   }
-  if (outcome.target != null) {
-    cible = outcome.target;
-    log.push(ligneDeTexte(t('tavern.potNouvelleCible', { who: joueur.label, cible })));
-  }
-  if (outcome.out) {
-    out.push(joueur.id);
-    log.push(ligneDeTexte(t('tavern.potQuitte', { who: joueur.label })));
-  }
+  if (outcome.target != null) cible = outcome.target;
+  if (outcome.out) out.push(joueur.id);
   if (outcome.choose) {
     // Ce que coûte le maintien dans la manche est PARAMÉTRÉ par la plage (`owes`), jamais supposé.
     const du = outcome.owes ?? p.stakeBrass;
@@ -1635,7 +1629,7 @@ function potJoueTour(
       log.push(ligneDeTexte(t('tavern.potRemise', { who: joueur.label, montant: formatMoney(fromBrass(du)) })));
     } else {
       out.push(joueur.id);
-      log.push(ligneDeTexte(t('tavern.potAbandon', { who: joueur.label })));
+      log.push(entreeDeGeste({ id: joueur.id, nom: joueur.label }, { verbe: 'abandonnerLaManche' }));
     }
   }
   return potFinDeManche(seats, { pot, net, mises, out, cible, ...(gagnant ? { gagnant } : {}) }, log);
@@ -1670,13 +1664,13 @@ function potClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<TavernP
       net = potMouvement(net, s, -ante);
     }
     const cible = cibleStep.chosen != null ? Number(cibleStep.chosen) : potCibleTiree(game, rng);
-    const joueur = seats[p.seat ?? 0];
+    const joueur = garanti(seats[p.seat ?? 0], p.seat ?? 0, 'siège du pot');
     return {
       suite: 'poursuivre',
       chargeUtile: { ...p, net, pot, mises, target: cible },
       log: [
         ligneDeTexte(t('tavern.potManche', { n: p.manche ?? 1, mise: formatMoney(fromBrass(ante)), pot: formatMoney(fromBrass(pot)) })),
-        ligneDeTexte(t('tavern.potCible', { who: garanti(joueur, p.seat ?? 0, 'siège du pot').label, cible })),
+        entreeDeGeste({ id: joueur.id, nom: joueur.label }, { verbe: 'annoncerLeNombre', nombre: cible }),
       ],
     };
   }
@@ -1814,8 +1808,8 @@ function tavernClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   }
 
   const { cumuls, atteints, perdants } = sequenceCumulsDeLaManche(seq, {
-    [CAMP_PLAYER]: { success: sides.joueur.success, sl: dr.joueur },
-    [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: dr.adversaire },
+    [CAMP_PLAYER]: { success: sides.joueur.success, sl: dr.joueur, isDouble: sides.joueur.isDouble },
+    [CAMP_OPPONENT]: { success: sides.adversaire.success, sl: dr.adversaire, isDouble: sides.adversaire.isDouble },
   });
   if (perdants.length) {
     const issue: TavernGameResult['winner'] = perdants.length > 1 ? 'egalite' : perdants[0] === CAMP_PLAYER ? 'adversaire' : 'joueur';
@@ -2291,7 +2285,8 @@ function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
   const v = seq.parametres.volley;
   const st = p.volley;
   if (!v || !st) return { suite: 'fin', issue: 'egalite' };
-  const qui = garanti(p.throwers?.[st.seat], st.seat, 'lanceur de volée').label;
+  const lanceur = garanti(p.throwers?.[st.seat], st.seat, 'lanceur de volée');
+  const qui = lanceur.label;
 
   // 1) LA LIGNE VISÉE se pose ; le lancer suivra (sa Difficulté en dépend).
   const vise = mancheClose.participants.find((s) => s.kind === TAVERN_AIM_KIND);
@@ -2301,7 +2296,7 @@ function volleyClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tave
     return {
       suite: 'poursuivre',
       chargeUtile: { ...p, volley: { ...st, row: i } },
-      log: ligne ? [ligneDeTexte(t('tavern.volleyVise', { who: qui, cible: ligne.label }))] : [],
+      log: ligne ? [entreeDeGeste({ id: lanceur.id, nom: lanceur.label }, { verbe: 'viserLaRangee', rangee: dataLabel(ligne.label) })] : [],
     };
   }
 
@@ -2419,10 +2414,11 @@ function sidesClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): Seq
   if (choix) {
     const id = String(choix.chosen ?? choix.meta?.side ?? camps.mien.id);
     const elu = (game.sides ?? []).find((s) => s.id === id) ?? camps.mien;
+    const challenger = garanti(actorIn(ctx.get(), p.challengerId), p.challengerId, 'choix de camp');
     return {
       suite: 'poursuivre',
       chargeUtile: { ...p, side: elu.id },
-      log: [ligneDeTexte(t('tavern.side', { who: nomDe(garanti(actorIn(ctx.get(), p.challengerId), p.challengerId, 'choix de camp')), camp: elu.label }))],
+      log: [entreeDeGeste({ id: challenger.id, nom: nomDe(challenger) }, { verbe: 'menerLeCamp', camp: { id: elu.id, nom: elu.label } })],
     };
   }
   const jets = tavernSides(ctx);
@@ -2627,10 +2623,9 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
   const marques = { ...seq.cumuls };
   const echeances: CampDeTaverne[] = [];
   const sanction = regleDEcheance(seq, game);
-  const noterEcheance = (camp: CampDeTaverne, acteur: Combatant, nombre: number, intervalle: number | undefined): void => {
+  const noterEcheance = (camp: CampDeTaverne, nombre: number, intervalle: number | undefined): void => {
     if (!sanction || !combinedEcheance(nombre, intervalle)) return;
     echeances.push(camp);
-    log.push(ligneDeTexte(t('tavern.cerevisAlcool', { who: nomDe(acteur) })));
   };
 
   const effacementsJoues = mancheClose.participants.filter((s) => s.kind === TAVERN_ERASE_KIND);
@@ -2642,7 +2637,7 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
       marques[camp] = Math.max(0, (marques[camp] ?? 0) - 1);
       effacements[camp] += 1;
       log.push(ligneDeTexte(t('tavern.cerevisEffacee', { who: nomDe(acteur) })));
-      noterEcheance(camp, acteur, effacements[camp], regles.effacementsParEcheance);
+      noterEcheance(camp, effacements[camp], regles.effacementsParEcheance);
     }
     return combinedVerdict(get, p, regles, { ...etat, effacements, efface: true, echeances }, marques, log);
   }
@@ -2669,7 +2664,7 @@ function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: TavernGame): 
     if (evaluateCombinedTest(jet.roll, cibleBrute(jet), cibleDe(cible2)).b.success) continue;
     echecs[camp] += 1;
     log.push(ligneDeTexte(t('tavern.cerevisGorgee', { who: acteur ? nomDe(acteur) : p.opponentName })));
-    if (acteur) noterEcheance(camp, acteur, echecs[camp], regles.echecsParEcheance);
+    if (acteur) noterEcheance(camp, echecs[camp], regles.echecsParEcheance);
   }
 
   const suite = { echecs, effacements: etat.effacements, tour: etat.tour + 1, echeances };

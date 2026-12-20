@@ -72,7 +72,7 @@ import { touchActors } from './combatOrParty';
 import type { CascadeStep, PendingDefense, ToucheDeManoeuvre } from './pendings';
 import { destinAvantLesDegats, issueNiee, ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated';
-import { sizeGap } from '../engine/size';
+import { effectiveSize, sizeGap } from '../engine/size';
 import { EFFET_BATTU } from '../engine/effetsActifs';
 import { armeLeModeDeTouche, distraireDe, feinteDe, transmetLElanAuRang } from '../engine/combatFeatures/dispatch';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -88,9 +88,9 @@ import { valeurDuChefDeGuerre } from './monde/commandTeam';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { type Pt } from './monde/path';
 import { chebyshev, porteeEnCases } from '../engine/grid';
-import { combatantsWithinRadius } from './monde/combatGeometry';
+import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { alliesAuContactParmi } from './combat/surnombre';
-import { smokeZone } from './monde/lineOfSight';
+import { cibleDegagee, makeLosMemo, smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
 import { applyTriggeredEffects, effetsDesTraits, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
@@ -468,13 +468,31 @@ export function maneuverAttackerDifficulty(kind: AttackKind): Difficulty {
 // RÉSOLVEUR GÉNÉRIQUE — UNE fonction joue TOUTE manœuvre depuis sa `ManeuverDef`
 // ---------------------------------------------------------------------------
 
-/** Géométrie d'une manœuvre en MÈTRES depuis sa mesure STRUCTURÉE (`{bonusOf?, plus?}`). `ref` = référent
- *  du Bonus (Attaquant pour la Portée, Cible au centre pour le Souffle — RAW l.251). PUR/moteur (règle 3) ;
- *  Dégâts/États restent data (`GameOp`). Vide ou ≤ 0 → null. Zéro regex (donnée déjà structurée). */
+/** Géométrie d'une manœuvre en MÈTRES depuis sa mesure STRUCTURÉE (`{bonusOf?, charOf?, plus?, parTaille?}`). `ref` =
+ *  référent de la caractéristique et de la Taille (Attaquant pour la Portée, Cible au centre pour le Souffle — RAW l.251).
+ *  PUR/moteur (règle 3) ; Dégâts/États restent data (`GameOp`). Vide ou ≤ 0 → null. Zéro regex (donnée déjà structurée).
+ *  CRB 115 l.328 */
 function measureMeters(spec: ManeuverMeasure | undefined, ref: Combatant, cat: Catalogue): number | null {
   if (!spec) return null;
-  const m = (spec.bonusOf ? bonusDe(ref, spec.bonusOf, undefined, cat) : 0) + (spec.plus ?? 0);
+  const m = (spec.bonusOf ? bonusDe(ref, spec.bonusOf, undefined, cat) : 0) + (spec.charOf ? effectiveChar(ref, spec.charOf, cat) : 0)
+    + (spec.parTaille?.[effectiveSize(ref.size)] ?? spec.plus ?? 0);
   return m > 0 ? m : null;
+}
+
+/** `c` est-il une créature vivante : ni Mort-vivant (le Trait, pas le Groupe du bestiaire), ni objet inanimé ?
+ *  LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.198 */
+const vivante = (c: Combatant, cat: Catalogue): boolean => !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
+
+/** Ce qui écarte `c` de la manœuvre `def` de `attacker` : une cible non vivante quand elle n'en vise que de vivantes
+ *  (`cibleVivante`) ; à distance, hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
+ *  dégagée, fumée comprise.
+ *  LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
+export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: Pick<BattleState, 'zones'>, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | null {
+  if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
+  if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
+  const portee = measureMeters(def.range, attacker, cat);
+  if (portee != null && distanceDeContact(scene, attacker, c, cat) * sceneMetresPerTile(scene) > portee) return 'range';
+  return scene && !cibleDegagee(scene, attacker.pos, c, makeLosMemo(scene, smokeOf(battle), cat).clear, cat) ? 'los' : null;
 }
 
 /** Jet du DÉFENSEUR opposé à la manœuvre, selon `def.defense`. `null` = pas d'opposition (Résistance/
@@ -520,22 +538,17 @@ function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: C
     return { affected: combatantsWithinRadius(center.pos!, blast, battle.combatants, alive), center, blast };
   }
   if (def.ciblage === 'adversairesAutour' || def.ciblage === 'toutAutour') {
-    // Hurlement fantomatique (LDB 85 l.170) : « Toutes les créatures vivantes (ne possédant pas le trait
-    // Mort-vivant) se trouvant à un nombre de mètres égal à l'Initiative » → `toutAutour`, aucun camp. Le
-    // Mort-vivant se lit au TRAIT (capability `undead`), PAS au Groupe bestiaire (folder « Morts sans
-    // repos » sans le Trait, ex. Goule de crypte, reste ciblable — cf. domainAttributes.test.ts).
-    // `adversairesAutour` sert les textes qui DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04
-    // l.11 : « effectuer une attaque gratuite de hurlement contre ses ennemis »).
-    // « créatures vivantes » exclut aussi l'objet INANIMÉ (structure de siège, véhicule-coque) — dans les
-    // DEUX populations : un chariot n'entend pas un hurlement.
-    const radius = porteeEnCases(effectiveChar(attacker, 'initiative', cat), mpt);
+    // Hurlement fantomatique (LDB 85 l.170) : `toutAutour`, aucun camp ; `adversairesAutour` sert les textes qui
+    // DÉSIGNENT le camp (Hurlement de la Bête indomptable, Middenheim 04 l.11). Les vivantes seules : `cibleVivante`.
+    const radius = porteeEnCases(measureMeters(def.range, attacker, cat) ?? 0, mpt);
     const pop = def.ciblage === 'toutAutour' ? inPlay : alive;
-    const affected = combatantsWithinRadius(attacker.pos!, radius, battle.combatants, (c) => pop(c) && !isInanimate(c) && !traitCapability(c.traits, 'undead', cat));
+    const affected = combatantsWithinRadius(attacker.pos!, radius, battle.combatants, (c) => pop(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat));
     return { affected, center: null, radius };
   }
-  // melee / ranged : cible unique (clic joueur, ou la plus proche pour l'IA/auto).
-  const foes = battle.combatants.filter(alive);
-  const tgt = chosenTarget && alive(chosenTarget) ? chosenTarget : foes.length ? nearest(foes) : null;
+  // melee / ranged : cible unique (clic joueur, ou la plus proche pour l'IA/auto) que la manœuvre atteint.
+  const atteinte = (c: Combatant) => alive(c) && !refusDeCibleDeManoeuvre(scene, battle, attacker, def, c, cat);
+  const foes = battle.combatants.filter(atteinte);
+  const tgt = chosenTarget && atteinte(chosenTarget) ? chosenTarget : foes.length ? nearest(foes) : null;
   return { affected: tgt ? [tgt] : [], center: tgt };
 }
 

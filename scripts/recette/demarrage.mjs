@@ -4,7 +4,7 @@ import { lancerLeNavigateurEpingle } from './navigateur.mjs'
 
 const navigateur = await lancerLeNavigateurEpingle({ args: ['--allow-file-access-from-files'] })
 try {
-  for (const projet of ['atelier-pnj', 'chroniques', 'ubersreik', 'malepierre', 'roguelite', 'roguelite/grisefosse']) {
+  for (const projet of ['atelier-pnj', 'chroniques', 'ubersreik', 'malepierre', 'roguelite', 'lustrie']) {
     const page = await navigateur.newPage({ viewport: { width: 320, height: 568 } })
     await page.route('**/jeu.js', (route) => route.abort(), { times: 1 })
     await page.goto(new URL(`../../dist/${projet}/index.html`, import.meta.url).href)

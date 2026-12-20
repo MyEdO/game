@@ -193,7 +193,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     const de = vi.spyOn(rng, 'int').mockImplementation((min, max) => min === 1 && max === 100 ? jet : int(min, max));
 
     try {
-      sleepParty(banc.getState, banc.setState, 1, { fedDaily: true });
+      sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
     } finally {
       de.mockRestore();
     }

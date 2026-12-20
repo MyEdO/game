@@ -32,8 +32,13 @@ const puces = (s: Suite, id: string): Puce[] => sectionDeLaFiche(s.vue, id) as P
 const armes = (s: Suite): Entite[] => sectionDeLaFiche(s.vue, 'attaques') as Entite[];
 
 /** Le nom que la fiche du Compendium donne à l'entrée que renvoie le jeu `jeu` d'un terme, ouvert sur elle comme
- *  l'hôte l'ouvre (`{ ouvrir }`, sa cible) ; `null` pour un jeu qui ne renvoie pas au Compendium. */
+ *  l'hôte l'ouvre (`{ ouvrir }`, sa cible) : un terme de la fiche s'ouvre au volet (`{ fiche }`), dont le renvoi la
+ *  rejoint ; `null` pour un jeu qui ne renvoie pas au Compendium. */
 const ouvertSur = (jeu: Jeu | null): string | null => {
+  if (jeu !== null && 'fiche' in jeu && jeu.fiche?.objet !== undefined) {
+    const [volet] = suiteDe(appel('fiche', jeu)).vue.zones['fiche.objet'];
+    return ouvertSur(volet?.elements.find((e): e is Bouton => e.type === 'bouton' && e.id === 'renvoi')?.jeu ?? null);
+  }
   if (jeu === null || !('compendium' in jeu) || jeu.compendium?.geste !== 'suivre') return null;
   const { geste: _, ...cible } = jeu.compendium;
   const r = appel('compendium', { ouvrir: true, ...cible });
@@ -70,10 +75,10 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(heros.nom).toBe('Ilyanwe la Voilée');
     expect(heros.elements.some((e) => e.id === 'bourse'), 'un héros du groupe a sa bourse').toBe(true);
     const identite = heros.elements.filter((e): e is Puce => e.type === 'puce' && ['espece', 'carriere'].includes(e.id));
-    expect(identite.map((p) => [p.id, p.libelle, ouvertSur(p.jeu)]), 'son espèce et sa carrière, chacune en puce qui ouvre le Compendium sur elle, sous le nom qu’il lui donne')
+    expect(identite.map((p) => [p.id, p.libelle, ouvertSur(p.jeu)]), 'son espèce et sa carrière, chacune en puce qui s’ouvre au volet, d’où le Compendium s’ouvre sur elle, sous le nom qu’il lui donne')
       .toEqual([['espece', 'Hauts elfes', 'Hauts elfes'], ['carriere', 'Sorcière', 'Sorcière']]);
     const points = Object.fromEntries(heros.elements.filter((e): e is Puce => e.type === 'puce' && !identite.includes(e)).map((p) => [p.libelle, p.valeur]));
-    expect(points, 'ses Points de Destin, de Chance, de Résilience et de Détermination, sa bourse').toEqual({ Destin: '4', Chance: '4', 'Résilience': '3', 'Détermination': '3', Bourse: expect.stringMatching(/\d/) });
+    expect(points, 'ses Points de Destin, de Chance, de Résilience et de Détermination, sa bourse et ses PX').toEqual({ Destin: '4', Chance: '4', 'Résilience': '3', 'Détermination': '3', Bourse: expect.stringMatching(/\d/), PX: expect.stringMatching(/^\d+$/) });
     const pb = s.vue.projection.combat!.voisins.liste.find((c) => c.id === heros.id)!.pb;
     expect(heros.elements.find((e) => e.id === 'blessures'), 'ses Blessures en jauge').toMatchObject({ type: 'jauge', courant: pb[0], max: pb[1] });
     expect(s.vue.zones['fiche.gestes'].map((b) => b.libelle), 'sa fermeture').toEqual(['Fermer']);
@@ -84,20 +89,19 @@ describe('la fiche d’un porteur par le pont', () => {
       .toEqual(['Mouvement', 'Capacité de Combat', 'Capacité de Tir', 'Force', 'Endurance', 'Initiative', 'Agilité', 'Dextérité', 'Intelligence', 'Force Mentale', 'Sociabilité', 'Blessures']);
     expect(profil.every((p) => Number(p.valeur) > 0), 'chacune sa valeur').toBe(true);
     expect(profil[profil.length - 1].valeur, 'ses Blessures à leur maximum').toBe(String(pb[1]));
-    expect(profil.map((p) => ouvertSur(p.jeu)), 'chaque colonne ouvre le Compendium sur sa Caractéristique')
+    expect(profil.map((p) => ouvertSur(p.jeu)), 'chaque colonne s’ouvre au volet, d’où le Compendium s’ouvre sur sa Caractéristique')
       .toEqual(['Mouvement', 'Capacité de Combat', 'Capacité de Tir', 'Force', 'Endurance', 'Initiative', 'Agilité', 'Dextérité', 'Intelligence', 'Force Mentale', 'Sociabilité', 'Blessure']);
     expect(heros.elements.some((e) => e.id === 'renvoi'), 'un héros n’instancie aucune créature du bestiaire').toBe(false);
-    expect([profil[0].jeu, profil[profil.length - 1].jeu], 'le Mouvement et les Blessures renvoient chacun à son entrée')
-      .toEqual([{ compendium: { geste: 'suivre', categorie: 'characteristics', id: 'mouvement' } }, { compendium: { geste: 'suivre', categorie: 'characteristics', id: 'blessure' } }]);
+    expect(profil.map((p) => p.jeu), 'chaque colonne, pressée, ouvre la fiche sur elle').toEqual(profil.map((p) => ({ fiche: { porteur: heros.id, objet: p.id } })));
 
-    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions', 'Progression']);
-    const competences = puces(s, 'competences');
+    expect(s.vue.zones['fiche.sections'].map((e) => e.nom), 'chaque section non vide, dans l’ordre du statbloc').toEqual(['Attaques', 'Compétences', 'Talents', 'Sorts', 'Possessions']);
+    const competences = puces(s, 'competences').filter((p) => /^\d+$/.test(p.valeur ?? ''));
     expect(competences.length, 'chacune de ses Compétences, une par spécialisation').toBe(18);
     expect(competences.map((p) => p.libelle), 'par nom').toEqual(competences.map((p) => p.libelle).sort((a, b) => a.localeCompare(b, 'fr')));
     expect(competences.every((p) => /^\d+$/.test(p.valeur!) && /^\S+ \d+ \+ \d+$/.test(p.detail!)), 'la valeur de son Test, sa Caractéristique et ses Augmentations au survol').toBe(true);
     const hast = competences.find((p) => p.libelle === "Corps à corps (Armes d'hast)")!;
-    expect([hast.jeu, ouvertSur(hast.jeu)], 'une Compétence ouvre le Compendium sur son entrée, sa Spécialisation en instance')
-      .toEqual([{ compendium: { geste: 'suivre', categorie: 'skills', id: 'corps-a-corps', instance: hast.libelle } }, hast.libelle]);
+    expect([hast.jeu, ouvertSur(hast.jeu)], 'une Compétence s’ouvre au volet, d’où le Compendium s’ouvre sur son entrée, sa Spécialisation en instance')
+      .toEqual([{ fiche: { porteur: heros.id, objet: hast.id } }, hast.libelle]);
     const [baton] = armes(s);
     expect(baton.nom, 'une arme, une entité qui la nomme').toBe('Bâton de combat');
     const termes = baton.elements.filter((e): e is Puce => e.type === 'puce');
@@ -108,13 +112,13 @@ describe('la fiche d’un porteur par le pont', () => {
     expect([renvoiDuBaton?.libelle, ouvertSur(renvoiDuBaton?.jeu ?? null)], 'son bouton ouvre le Compendium sur l’arme du catalogue').toEqual(['Compendium', 'Bâton de combat']);
     const perspicace = puces(s, 'talents').find((p) => p.libelle === 'Perspicace');
     expect(perspicace?.detail, 'un Talent se nomme ; sa description au survol').toBe(descDe(findTalentById('perspicace')));
-    expect(ouvertSur(perspicace!.jeu), 'pressé, il ouvre le Compendium sur son entrée').toBe('Perspicace');
+    expect(ouvertSur(perspicace!.jeu), 'pressé, il s’ouvre au volet, d’où le Compendium s’ouvre sur son entrée').toBe('Perspicace');
     const arcanes = puces(s, 'talents').find((p) => p.libelle === 'Magie des Arcanes (Feu)')!.detail!;
     expect(descDe(findTalentById('magie-des-arcanes')).startsWith(arcanes.replace(/…$/, '')), 'une description longue : son premier paragraphe, coupé au mot').toBe(true);
     expect(arcanes.length <= 300 && !arcanes.includes('\n'), 'qui se lit d’un coup d’œil').toBe(true);
     const flechette = puces(s, 'sorts').find((p) => p.libelle === 'Fléchette');
     expect(flechette?.detail, 'un sort se nomme ; sa description au survol').toBe(findSpellById('flechette')?.desc);
-    expect(ouvertSur(flechette!.jeu), 'pressé, il ouvre le Compendium sur son entrée').toBe('Fléchette');
+    expect(ouvertSur(flechette!.jeu), 'pressé, il s’ouvre au volet, d’où le Compendium s’ouvre sur son entrée').toBe('Fléchette');
     expect(s.vue.zones['fiche.source'], 'un héros n’a pas de profil sourcé').toEqual([]);
 
     const possessions = sectionDeLaFiche(s.vue, 'possessions') as Bouton[];
@@ -162,7 +166,7 @@ describe('la fiche d’un porteur par le pont', () => {
     expect(puces(s, 'armure').map((p) => [p.libelle, p.valeur])[0], 'les PA de chaque localisation qui en porte').toEqual(['Tête', '3']);
     const belliqueux = puces(s, 'traits').find((p) => p.libelle === 'Belliqueux');
     expect(belliqueux?.detail, 'un Trait se nomme ; sa description au survol').toBe(descDe(findTraitById('belliqueux')));
-    expect(ouvertSur(belliqueux!.jeu), 'pressé, il ouvre le Compendium sur son entrée').toBe('Belliqueux');
+    expect(ouvertSur(belliqueux!.jeu), 'pressé, il s’ouvre au volet, d’où le Compendium s’ouvre sur son entrée').toBe('Belliqueux');
     const source = findCreatureById('orc')!.source;
     expect(s.vue.zones['fiche.source'].map((p) => [p.libelle, p.jeu]), 'la source du profil dont il est l’instance, qui renvoie à son livre, sa page en instance')
       .toEqual([[`Profil : ${sourceRefLabel(source)}`, { compendium: { geste: 'suivre', categorie: 'books', id: source.book, instance: sourceRefLabel(source) } }]]);
@@ -170,15 +174,17 @@ describe('la fiche d’un porteur par le pont', () => {
     expect([renvoi?.libelle, ouvertSur(renvoi?.jeu ?? null)], 'son bouton ouvre le Compendium sur la créature du bestiaire dont il est l’instance').toEqual(['Compendium', findCreatureById('orc')!.label]);
   });
 
-  it('refuse un porteur inconnu, une possession hors de la fiche et une entrée hors de sa forme', () => {
+  it('refuse un porteur inconnu, une chose que la fiche n’ouvre pas et une entrée hors de sa forme', () => {
     const s = suiteDe(appel('fiche', { fiche: { porteur: 'sorciere' } }));
     expect(erreurDe(appel('fiche', { fiche: { porteur: 'personne' } })), 'le refus nomme les combattants à fiche')
       .toMatchObject({ categorie: 'validation', message: expect.stringContaining('sorciere, protegee') });
     expect(erreurDe(appel('fiche', { fiche: { heros: 'sorciere' } })).categorie).toBe('validation');
     expect(erreurDe(appel('fiche', {})).categorie).toBe('validation');
-    const objet = (sectionDeLaFiche(s.vue, 'possessions') as Bouton[])[0];
-    expect(erreurDe(appel('fiche', { fiche: { porteur: 'sorciere', objet: 'personne' } })), 'le refus nomme les possessions de la fiche')
-      .toMatchObject({ categorie: 'validation', message: expect.stringContaining((objet.jeu as { fiche: { objet: string } }).fiche.objet) });
+    expect(erreurDe(appel('fiche', { fiche: { porteur: 'sorciere', objet: 'personne' } })), 'le refus dit ce que l’objet doit être')
+      .toMatchObject({ categorie: 'validation', message: expect.stringContaining('une chose que la fiche ouvre') });
+    const [possession] = sectionDeLaFiche(s.vue, 'possessions') as Bouton[];
+    const [competence] = puces(s, 'competences');
+    expect([possession.jeu, competence.jeu].map((jeu) => appel('fiche', jeu).ok), 'une possession, une Compétence : chacune s’ouvre').toEqual([true, true]);
   });
 
   it('hors combat, la case d’un PNJ en vue ouvre son statbloc sans jouer de geste', () => {
@@ -222,7 +228,7 @@ describe('la fiche d’un porteur par le pont', () => {
     }
   });
 
-  it('chaque État du porteur, en puce, ouvre le Compendium sur lui', () => {
+  it('chaque État du porteur, en puce, s’ouvre au volet, d’où le Compendium s’ouvre sur lui', () => {
     appel('quitter');
     const s = suiteDe(appel('ouvrir', { graine: 7 }));
     appel('jouer', s.vue.zones['groupe.pretires'][0].elements.find((x): x is Bouton => x.type === 'bouton')!.jeu);
@@ -234,10 +240,10 @@ describe('la fiche d’un porteur par le pont', () => {
     const charge = suiteDe(appel('charger', { charger: 1 }));
     const [porteur] = suiteDe(appel('fiche', ficheDuHeros(charge.vue, 0).jeu)).vue.zones['fiche.porteur'];
     const etat = porteur.elements.find((e): e is Puce => e.type === 'puce' && e.id === 'etat/a-terre');
-    expect([etat?.libelle, etat?.ton, etat?.jeu && 'compendium' in etat.jeu ? etat.jeu.compendium : null], 'l’État en alerte, qui renvoie à son entrée')
-      .toEqual(['À Terre', 'alerte', { geste: 'suivre', categorie: 'etats', id: 'a-terre' }]);
-    const r = appel('compendium', { ouvrir: true, categorie: 'etats', id: 'a-terre' });
+    expect([etat?.libelle, etat?.ton, etat?.jeu], 'l’État en alerte, qui s’ouvre au volet')
+      .toEqual(['À Terre', 'alerte', { fiche: { porteur: porteur.id, objet: 'etat/a-terre' } }]);
+    const nom = ouvertSur(etat!.jeu);
     appel('quitter');
-    expect((r as unknown as { zones: ZonesDuCompendium }).zones['compendium.fiche'][0].nom, 'pressé, il ouvre le Compendium sur son entrée').toBe('À Terre');
+    expect(nom, 'son volet ouvre le Compendium sur son entrée').toBe('À Terre');
   });
 });

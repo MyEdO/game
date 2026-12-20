@@ -12,7 +12,6 @@ import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import type { Pas } from '../../src/hote/combat';
 import { casesAtteignables, cleDeLaCase, plateauEnVue, terrainEnVue, type TerrainEnVue } from '../../src/hote/projection';
 import { provenanceDesNavires, seMontreParLeMonde, tileFromKey } from '../../src/noyau/index';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
@@ -21,7 +20,7 @@ import { ouvrirLeCombat, poserLePas } from './ecranDeCombat';
 import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { dessinerLePlateau, placeDuPion } from './plateau';
-import { terrainDeTest } from './plateau.testkit';
+import { pasDe, terrainDeTest } from './plateau.testkit';
 
 /** Le pion d'un corps que le plateau dessine lui-même : son jeton, un halo sans figure. MyEdO/game#6522 */
 const jetonSansFigure = (pion: Element | null) => {
@@ -69,8 +68,6 @@ describe('le plateau d’une scène à barge, le groupe à bord (MyEdO/game#6461
   });
 });
 
-/** Le pas de l'état `etat` : son plateau et son terrain en vue, rien d'autre. */
-const pasDe = (etat: Parameters<typeof terrainEnVue>[0]): Pas => ({ journal: [], plateau: plateauEnVue(etat), marques: {}, terrain: terrainEnVue(etat), round: 1, coups: [], etats: [], effets: [], actif: null, ordre: [] });
 
 /** Les dessins de l'hôte de test : aucun tracé, un portrait par id. */
 const DESSINS: DessinsDeLHote = {
@@ -169,10 +166,10 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'heros')!;
       expect(barge, 'la barge du groupe au plateau du pas').toBeDefined();
       jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
-      expect([...racine.querySelectorAll<HTMLElement>('.ordre li')].map((li) => li.dataset.bulle), 'la barge dans l’ordre du tour').toContain(barge.nom);
-      const rang = racine.querySelector(`.ordre li.heros[data-porteur="${barge.id}"]`);
-      expect(rang?.querySelector('.nom-propre')?.textContent, 'la barge au rang des héros').toBe(barge.nom);
-      expect(rang?.querySelector('.mesure-des-blessures')?.textContent).toContain(barge.pb.join(' / '));
+      const rang = racine.querySelector(`.chrome-du-combat #ordre [data-entite][data-id="ordre/${barge.id}"]`);
+      expect(rang?.getAttribute('data-ton'), 'la barge au rang des héros de l’ordre du tour').not.toBe('echec');
+      expect(rang?.querySelector('.qui > :first-child')?.textContent).toBe(barge.nom);
+      expect(rang?.querySelector('.pv')?.textContent).toBe(barge.pb.join(' / '));
     } finally {
       o.partie.fermer();
     }

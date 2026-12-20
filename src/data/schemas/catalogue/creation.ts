@@ -49,7 +49,7 @@ export function tableDeTalents({ id }: TirageDeTalents['table'], cat: Catalogue)
 }
 
 /** La rangée du tableau `tableau` que désigne `choix`, au document de sa race. */
-const rangeeDeCouleur = (tableau: TableauDeCouleur, choix: ReferenceDeCouleur, cat: Catalogue) =>
+export const rangeeDeCouleur = (tableau: TableauDeCouleur, choix: ReferenceDeCouleur, cat: Catalogue) =>
   entreeDe('races', choix.colonne, cat)?.[tableau].entries.find((r) => r.id === choix.id);
 
 /** Libellé de la rangée de couleur, ou libellé déjà résolu d'une ancienne fiche. */

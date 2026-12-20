@@ -58,6 +58,9 @@ export interface VerbesDeLaBarre {
   /** Recharger l'arme `weaponUid` du Tour, portée par l'actif ou pièce que sert son équipage (`rechargeDuTour`), par
    *  `ouvrirLaRecharge`. LDB 62 l.335 ; CRB 086 l.296 ; MDG 12 l.462 */
   rechargerLArme: (weaponUid?: IdDObjet) => void;
+  /** Met fin à l'entrave que tient l'arme `weaponUid` de l'actif : ses pions quittent chaque combattant, sans Action.
+   *  LDB 62 l.258 ; CRB 086 l.238 */
+  mettreFinALEntrave: (weaponUid: IdDObjet) => void;
   /** Sélectionne la munition à tirer (uid d'un item `kind 'ammo'`). */
   approvisionnerLArme: (uid: IdDObjet, weaponUid?: IdDObjet) => void;
   /** Perturbante (LDB 62 l.272-274) : bascule le mode « Repousser » (1 m/DR au lieu des Dégâts). */
@@ -287,7 +290,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  combattant désigné se joue par `cliquerLeCombattant` (le mode de ciblage, le Tir rapide de la pause de Round), une
    *  case libre par `cliquerLaCaseDuCombat` ; `opts` porte la confirmation et l'intention du clic (`OptionsDuClic`).
    *  En exploration, sur l'entité de scène désignée, ce qu'il joue est `intentionDuClicDExploration` (interagir, jouer
-   *  l'offre, rejoindre, marcher, dire, annuler) ; la marche se joue en une passe, pas à pas, sauts compris
+   *  l'offre, rejoindre, marcher, refuser, annuler) ; la marche se joue en une passe, pas à pas, sauts compris
    *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
   cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
   /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte (`portesDuMobile`) : en combat toute porte,

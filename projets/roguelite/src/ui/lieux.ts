@@ -2,6 +2,7 @@
 import { avecSigne } from '../../../../src/lib/avecSigne';
 import * as J from '../jeu';
 import {
+  apercuDuRenvoyable,
   deElide,
   ficheDuSort,
   formatMoney,
@@ -9,6 +10,7 @@ import {
   nomDeMaladie,
   partiesDuTest,
   refusDuMontant,
+  renvoyable,
   saitSoigner,
   voiesTentables,
   type Epreuve,
@@ -72,7 +74,7 @@ function maitres(e: J.PartieDuRoguelite) {
  *  le cartouche et le socle. */
 export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: Piece | '', service: PanneauDeService | null, carte: Piece | ''): Piece {
   const socleDuHameau = { heros: e.roster, geste: 'heros', choisi: () => false, progresse: (h: J.Heros) => J.peutProgresser(e, h) };
-  return lieuDAventure({
+  return lieuDAventure(e.etat.catalogue, {
     type: 'hameau', nom: 'Grisefosse', sous: `Hameau du Reikland · jour ${e.jour}`, fiche: carte ? '' : fiche, carte, service,
     carnet: () => ({
       ressources: [formatMoney(J.bourseDe(e.roster)), trophees(e.trophees)],
@@ -108,7 +110,7 @@ function sacsDuGroupe(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeS
   return groupe.map((h) => {
     const actions: ActionDuSac[] = [];
     if ((h.c.spells ?? []).includes('benediction-de-guerison')) actions.push({
-      icone: 'journal/soin', nom: f.label, apercu: { nom: f.label, nature: f.nature, texte: f.texte },
+      icone: 'journal/soin', nom: f.label, apercu: apercuDuRenvoyable(renvoyable('spells', 'benediction-de-guerison', f.label, e.etat.catalogue), e.etat.catalogue),
       geste: plusBlesse ? { action: 'prier', id: h.c.id, cible: plusBlesse.c.id } : undefined,
       refus: !J.peutPrier(e, h) ? 'Déjà priée pendant cette expédition, ou le Béni est hors de combat.' : !plusBlesse || plusBlesse.c.wounds.current >= plusBlesse.c.wounds.max ? 'Personne n’est blessé.' : null,
     });
@@ -165,10 +167,10 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
   const d = J.destinationCourante(e)!;
   const offre = (id: J.IdActionAJet): Offre => {
     const a = J.ACTIONS_A_JET[id];
-    const { competence, difficulte } = partiesDuTest(a.epreuve.flux);
+    const { competence, difficulte } = partiesDuTest(a.epreuve.flux, e.etat.catalogue);
     const c = a.consequence;
     const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuve);
-    return { id, libelle: a.libelle, rub: `Test ${deElide(competence)}`, difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
+    return { id, libelle: a.libelle, rub: `Test ${deElide(competence)}`, difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(e, h, id)).length };
   };
   return { titre: s.titre, annonce: s.annonce, offres: [
     ...(Object.keys(s.actions) as J.IdActionAJet[]).map(offre),
@@ -176,9 +178,10 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
   ] };
 }
 
-/** La salle à choix ouverte, en carton : son annonce, puis une pièce par action, qui est son geste — son Test
+/** La salle à choix ouverte, en carton : son annonce, puis une pièce par action à Test, qui est son geste — son Test
  *  (Compétence, Difficulté), ce que rapporte sa réussite et ce que coûte son échec ; combien du groupe savent la
- *  tenter, en bulle, que le socle détaille héros par héros ; `choix` : l'action qui attend son héros au socle. */
+ *  tenter, en bulle, que le socle détaille héros par héros ; l'offre sans Test, une plaque du pied du carton ;
+ *  `choix` : l'action qui attend son héros au socle. */
 function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null): Piece {
   const x = e.expedition!;
   const type = x.salles[x.index].type;
@@ -208,7 +211,7 @@ function socleDuChoix(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeS
     const voies = voiesTentables(h.c, J.ACTIONS_A_JET[id].epreuve.flux).map((v) => J.viseeDAction(e, h, id, v));
     return { heros: [h], geste: 'voie', choisi: () => false, voies, consigne: `${h.c.label} : quelle Compétence tenter ?` };
   }
-  return { heros: groupe, geste: 'tenter', choisi: () => false, refus: (h) => J.refusDAction(h, id), visee: (h) => J.viseeDAction(e, h, id), consigne: J.ACTIONS_A_JET[id].question };
+  return { heros: groupe, geste: 'tenter', choisi: () => false, refus: (h) => J.refusDAction(e, h, id), visee: (h) => J.viseeDAction(e, h, id), consigne: J.ACTIONS_A_JET[id].question };
 }
 
 /** La salle où le groupe se trouve, sur la route de l'expédition : « destination · salle N sur M ». */
@@ -235,7 +238,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: Piece | '', se
     : salle.type === 'camp' ? J.CAMP.annonce : J.EPREUVES[salle.type as J.SalleAJet].annonce;
   const appel = salle.type === 'boss' ? 'Affronter le maître' : salle.ennemis.length ? 'Engager le combat' : salle.type === 'camp' ? 'Camper' : 'Approcher';
 
-  return lieuDAventure({
+  return lieuDAventure(e.etat.catalogue, {
     type: 'voyage', nom: d.nom, sous: `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour}`,
     fiche: recit ? '' : fiche, carte, service,
     fond: { destination: d, groupe: groupe.map((h) => ({ c: h.c, gisant: !J.valide(h) })) },
@@ -284,11 +287,12 @@ export function reglagesEnCarton(e: J.PartieDuRoguelite): Piece {
   });
 }
 
-/** Recommencer : la partie effacée, ou gardée. */
-export function recommencerEnCarton(): Piece {
+/** Recommencer : la partie effacée, ou gardée ; la partie neuve s'ouvre sous le cœur de règles `coeur` choisi au
+ *  carton. MyEdO/game#7000 */
+export function recommencerEnCarton(coeur: J.Coeur, aGarder: boolean): Piece {
   return carton({
-    ruban: 'Recommencer', titre: 'Recommencer ?', surTitre: 'Grisefosse',
+    ruban: 'Recommencer', titre: aGarder ? 'Recommencer ?' : 'Nouvelle partie', surTitre: 'Grisefosse',
     vignette: 'recommencer',
-    contenu: confirmationDeReprise('Le hameau et la compagnie seront effacés.'),
+    contenu: confirmationDeReprise(aGarder ? 'Le hameau et la compagnie seront effacés.' : 'Choisissez les règles de la partie.', coeur, aGarder),
   });
 }

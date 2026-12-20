@@ -80,6 +80,7 @@ import { maxBy } from './pick';
 import {
   combatTestPenaltyParts,
   drDesEtats,
+  drPassifs,
   desavantageDesEtats,
   avantagesPassifs,
   cannotDefend,
@@ -146,6 +147,8 @@ import {
   rangedOpposeWeapon,
   isMagicWeapon,
   resolveQualities,
+  initiativeAdjust,
+  qualiteACapacite,
 } from './qualities/dispatch';
 import { RULE_REF, RANGEES_DE_REGLE } from './ruleRefs';
 import { ligneDeRegle, ligneDeValeur, ligneParSeuil, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
@@ -174,21 +177,21 @@ import {
 } from './critical';
 import { objetSourceDeLArme } from './weaponLoad';
 
-/** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques au dé de sa table
- *  (`lancerDuTableau`) ; sans Localisation (objet inanimé, `isInanimate`), le dé du Test. LDB 10 l.773 ; LDB 18 l.53 ;
- *  LDB 41 l.170 ; #1595 c.6229550544 ; #1667. */
+/** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques que la Blessure critique
+ *  infligée a tiré (`lancerDuTableau`, gardé par la porte quand il se tire deux fois) ; sans lui, un lancer au dé de la
+ *  table (`lancerDuTableau`) ; sans Localisation (objet inanimé, `isInanimate`), le dé du Test. LDB 10 l.773 ;
+ *  LDB 18 l.53 ; #1595 c.6229550544 ; #1667. */
 export function lancerDeLaSecondeMain(
   touche: Pick<AttackResult, 'critical' | 'lancerDuTableau' | 'critLocation' | 'location'>,
   mainRoll: number,
   rng: RNG,
-  twice: boolean,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
   if (!touche.critical) return reverseRoll(mainRoll);
   if (touche.lancerDuTableau != null) return touche.lancerDuTableau;
   const lieu = touche.critLocation ?? touche.location;
-  if (lieu) return lancerDuTableau(jeuDeCritique(twice, cat), lieu, rng, twice, cat);
-  return twice ? Math.max(d100(rng), d100(rng)) : d100(rng);
+  if (lieu) return lancerDuTableau(jeuDeCritique(false, cat), lieu, rng, cat);
+  return d100(rng);
 }
 
 // ── Localisation des coups — FOYER UNIQUE data-driven (`src/data/localisation.json`) ──────────────
@@ -948,7 +951,7 @@ export function attackModifiers(
   verser(out, advantageModLine(attacker, cat));
   const etat: EtatTestCtx = { skill: weapon.resolveChar ? undefined : weaponSkillId(opts.kind), characteristic: weapon.resolveChar ?? (opts.kind === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat'), attaque: opts.kind };
   out.mods.push(...conditionModLines(attacker, etat, cat));
-  verser(out, ...drDesEtats(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...avantagesPassifs(attacker, etat, cat));
+  verser(out, ...drDesEtats(attacker, etat, cat), ...drPassifs(attacker, etat, cat), ...desavantageDesEtats(attacker, etat, cat), ...avantagesPassifs(attacker, etat, cat));
   if (attacker.nextActionPenalty) out.mods.push({ label: 'Maladresse (Round précédent)', value: attacker.nextActionPenalty, famille: 'jet', ref: RULE_REF['maladresse-tableau-des-oups'] });
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
@@ -960,7 +963,8 @@ export function attackModifiers(
     // Portée RÉSOLUE à l'usage (jet `{bf}` → BF×N ; mètres fixes inchangés) + modificateur de la munition tirée.
     const rangeM = opts.distanceTiles == null ? null : porteeDeTir(opts.resolveTrapping, attacker, weapon, cat);
     const band = opts.distanceTiles != null && rangeM != null ? rangeBandId(opts.distanceTiles, rangeM, opts.metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) : null;
-    if (band) {
+    const sansPorteeAuContact = !!target && isEngagedWith(attacker, target, cat) && qualiteACapacite(weapon, 'sansModificateurDePorteeAuContact', cat) !== undefined; // CRB 086 l.254
+    if (band && !sansPorteeAuContact) {
       const l = ligneDeRegle('portee-d-une-arme', band, { ajuste: (mod) => sniperRangeAdjust(attacker, band, mod, cat) }, cat); // LDB 10 ; CRB 021 l.604
       if (l && montantDe(l)) verser(out, l);
     }
@@ -994,9 +998,9 @@ export function attackModifiers(
   // Localisation visée (LDB 14 l.73) — SAUF contre une créature de Taille ≥ 2 catégories
   // supérieure : on choisit GRATUITEMENT la zone la plus proche / en Ligne de Vue (LDB « Point
   // d'Impact des Créatures » p.312 / `76` l.39).
-  // Frappe assommante (Tête + arme Assommante) / Tir mortel (distance) : pas de pénalité (LDB 10).
+  // Frappe assommante / Tir mortel : LDB 10.
   if (opts.location && !(target && sizeGap(target.size, attacker.size, cat) >= 2)
-      && !ignoresCalledShotPenalty(attacker, opts.kind, opts.location, hasQuality(weapon, 'assommante', cat), cat)) verser(out, ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat));
+      && !ignoresCalledShotPenalty(attacker, opts.kind, opts.location, weapon, cat)) verser(out, ligneDeRegle('viser-une-localisation', 'localisation', undefined, cat));
   // ADE II 2 l.651 ; ADE II 2 l.753. Arme naturelle ou sizeless : jamais (`Weapon.natural`, `Weapon.sizeless`).
   if (!weapon.natural && !weapon.sizeless && !possessionASaTaille(weapon.sizeFor, attacker.size)) {
     verser(out, ligneDeRegle('possession-pas-a-sa-taille', 'possession-pas-a-sa-taille', undefined, cat));
@@ -1075,12 +1079,12 @@ export function paireTenue(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return principale && secondaire && maniable(principale) && maniable(secondaire) ? { principale, secondaire } : undefined;
 }
 
-/** Le bonus d'Initiative de combat (`bonusDInitiative`) de l'arme de la main principale de `c`, une arme de profil sans main
+/** Le bonus d'Initiative de combat (`initiativeAdjust`) de l'arme de la main principale de `c`, une arme de profil sans main
  *  à défaut ; nul quand `c` tient une paire (`paireTenue`). CRB 086 l.224 ; M3 de #6968 */
 export function bonusDInitiativeDeLArme(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const arme = c.weapons.find((w) => w.hand === 'main') ?? c.weapons.find((w) => w.hand === undefined);
   if (!arme || paireTenue(c, cat)) return 0;
-  return resolveQualities(arme, cat).reduce((n, r) => n + (r.caps?.bonusDInitiative ?? 0), 0);
+  return initiativeAdjust(arme, cat);
 }
 
 /** L'arme `arme` de `c` porte-t-elle la Parade : capacité `parade` de ses qualités, ou forme que nomme une capacité
@@ -1116,7 +1120,7 @@ export function defenseModifiers(
   verser(out, advantageModLine(defender, cat));
   const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
   out.mods.push(...conditionModLines(defender, etat, cat));
-  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat), ...avantagesPassifs(defender, etat, cat));
+  if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat), ...avantagesPassifs(defender, etat, cat));
   if (defender.defensiveStance) verser(out, ligneDeRegle('sur-la-defensive', 'sur-la-defensive', undefined, cat));
   if (mode !== 'social') verser(out, ...(defenseEnv?.[mode] ?? []));
   if (mode === 'parade') {
@@ -1674,6 +1678,7 @@ export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, mi
  *  - Parade : tireur **Engagé** avec sa cible (tir au contact) → « n'importe quelle Corps à corps » (LDB 14 l.44) ;
  *  - Esquive : tir à **Bout Portant** (LDB 14 l.40), ou bouclier qui compte (`bouclierQuiCompte`) de 2 PA ou plus, à
  *    toute portée (CRB 087 l.36).
+ * Une arme dont une qualité porte `sansOpposition` n'en offre aucun.
  * `[]` = tir non défendable → résolution non opposée habituelle.
  */
 export function rangedDefenseModes(
@@ -1688,6 +1693,7 @@ export function rangedDefenseModes(
   cat: Catalogue = catalogueDuProcessus(),
 ): ('parade' | 'esquive')[] {
   if (cannotDefend(defender, cat)) return []; // Surpris / À Terre… : pas de réaction (LDB 16)
+  if (resolveQualities(weapon, cat).some((r) => r.caps?.sansOpposition)) return []; // CRB 086 l.212
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193

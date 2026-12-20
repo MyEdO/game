@@ -4,9 +4,9 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { nomEtId, tableauMarkdown } from '../../scripts/docs/lib/tableauMarkdown.mjs';
 import { composerLeJeu } from '../../src/hote/catalogue';
-import { entreeDe } from '../../src/noyau';
+import { entreeDe, paquetDuJeu } from '../../src/noyau';
 import { METIERS, POSTES, RELAIS } from './colons';
-import { carteDeLustrie } from './cote';
+import { COTE } from './cote';
 import { rencontreDuSite } from './maitre';
 import { JEU } from './partie';
 
@@ -29,8 +29,8 @@ export function catalogue(): string {
       ];
     })),
   );
-  const carte = carteDeLustrie(cat);
-  const sites = carte.places.filter((p) => p.site);
+  const paquet = paquetDuJeu(COTE);
+  const sites = paquet.worldMap?.places.filter((p) => p.site) ?? [];
   const rangees = new Set(sites.map((p) => p.site?.rangee ?? 'rien-ne-subsiste'));
   const decouvertes = [...rangees].map((id) => {
     const rangee = entreeDe('citesTemples', id, cat);
@@ -39,7 +39,7 @@ export function catalogue(): string {
   }).sort((a, b) => (a.min ?? 0) - (b.min ?? 0));
   const maitres = tableauMarkdown(['Découverte', 'Site connu', 'Maître facultatif'], decouvertes.map(({ id, label }) => {
     const lieux = sites.filter((p) => p.site?.rangee === id).map((p) => p.label);
-    const combat = rencontreDuSite(id, POSTES.length, cat);
+    const combat = rencontreDuSite(id, paquet, cat);
     return [nomEtId(label, id), lieux.join(', ') || '–', combat?.nom ?? '–'];
   }));
   return [

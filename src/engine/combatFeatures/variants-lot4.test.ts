@@ -4,7 +4,7 @@
  * MÉCANIQUE (`dispatch.ts`, `featuresOf` sur l'entrée effective du catalogue), (2) l'affichage Codex (le registre RÉEL
  * `noyau/codex/registry.ts`, prouvé par `src/noyau/codex/codex-talents-variantes.test.ts`), (3) le
  * câblage `combatFlow` (Frappe blessante →
- * `hasCritRollTwiceTalent`/`critRollTwiceFor`), (4) la table de NON-RÉGRESSION de la `CombatFeature`
+ * `lanceDeuxFois` `critique`/`gardeDuCritique`), (4) la table de NON-RÉGRESSION de la `CombatFeature`
  * effective de CHAQUE talent à variante (liste DÉRIVÉE du catalogue) sous la sémantique REPLACE. Chaque cas couvre les DEUX modes
  * (règle `combat-aa-avantage-groupe` active/inactive).
  */
@@ -20,7 +20,7 @@ import { PORTEURS_DE_VARIANTE_REGLEE, ruleOf, talentEffectif } from './variantes
 import {
   sourceDeLaCapacite, shieldReactionCost, shieldAdvantageLevel,
   retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage,
-  fearSizeAsMount, advantageTransferWeight, reloadGrantsAssessAdvantage, hasCritRollTwiceTalent,
+  fearSizeAsMount, advantageTransferWeight, reloadGrantsAssessAdvantage, lanceDeuxFois,
   talentCritExtraWounds, fleeMovementBonus, pursuitTargetMovementBonus,
 } from './dispatch';
 import type { CombatFeature } from './types';
@@ -100,10 +100,10 @@ describe('provenance 1 — capacité MÉCANIQUE (dispatch.featuresOf, sur l’en
   it('Frappe blessante : LDB = +niveau Blessures sur Critique ; mode groupe = deux lancers, garde le préféré (pas de bonus de Blessures)', () => {
     const c = mk(['Frappe blessante']);
     expect(talentCritExtraWounds(c)).toBe(1);
-    expect(hasCritRollTwiceTalent(c)).toBe(false);
+    expect(lanceDeuxFois(c, 'critique')).toBe(false);
     setRule('combat-aa-avantage-groupe', true);
     expect(talentCritExtraWounds(c)).toBe(0);
-    expect(hasCritRollTwiceTalent(c)).toBe(true);
+    expect(lanceDeuxFois(c, 'critique')).toBe(true);
   });
 
   it('Fuite ! : LDB = +1 Mouvement en Fuite seule ; mode groupe = aussi +1 comme Cible d’une Poursuite (AA 13 l.68)', () => {
@@ -132,14 +132,14 @@ describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564
   });
 });
 
-describe('provenance 3 — câblage combatFlow (Frappe blessante variante AA → hasCritRollTwiceTalent, même point que Bénédiction de Sauvagerie)', () => {
+describe('provenance 3 — câblage combatFlow (Frappe blessante variante AA → lanceDeuxFois critique, même point que Bénédiction de Sauvagerie)', () => {
   it('un porteur de Frappe blessante ne porte le drapeau permanent QUE sous la règle active', () => {
     const c = mk(['Frappe blessante']);
-    expect(hasCritRollTwiceTalent(c)).toBe(false);
+    expect(lanceDeuxFois(c, 'critique')).toBe(false);
     setRule('combat-aa-avantage-groupe', true);
-    expect(hasCritRollTwiceTalent(c)).toBe(true);
+    expect(lanceDeuxFois(c, 'critique')).toBe(true);
     resetRule('combat-aa-avantage-groupe');
-    expect(hasCritRollTwiceTalent(c)).toBe(false);
+    expect(lanceDeuxFois(c, 'critique')).toBe(false);
   });
 });
 
@@ -158,7 +158,7 @@ const EFFECTIVE: Record<string, { off: CombatFeature | undefined; on: CombatFeat
   'cavalier-emerite': { off: undefined, on: { fearSizeAsMount: true } },
   'coude-a-coude': { off: undefined, on: { transferWeight: 2 } },
   'distraire': { off: { distraire: DISTRAIRE_DU_LDB }, on: { distraire: DISTRAIRE_DU_LDB } },
-  'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, critRollTwice: true } },
+  'frappe-blessante': { off: { critExtraWounds: true }, on: { critExtraWounds: false, deuxJets: ['critique'] } },
   'fuite': { off: { fleeBonus: true }, on: { fleeBonus: true, pursuitTargetBonus: true } },
   'impitoyable': {
     off: { keepAdvantageOnDisengage: true, disengageWithLessAdvantage: true },

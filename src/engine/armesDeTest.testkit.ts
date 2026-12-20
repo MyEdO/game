@@ -22,7 +22,7 @@ export const QUALITES_D_ARME: readonly Qualite[] = [
   qualite('immobilisante', 'Immobilisante', 'atout'),
   qualite('percutante', 'Percutante', 'atout', { passive: [{ op: 'weaponDamageMod', plusUnits: true }] }),
   qualite('perturbante', 'Perturbante', 'atout', { capabilities: { pushback: true } }),
-  qualite('piege-lame', 'Piège-lame', 'atout', { capabilities: { piegeALame: true } }),
+  qualite('piege-lame', 'Piège-lame', 'atout', { capabilities: { piegeALame: 'opposeDeForce' } }),
   qualite('pointue', 'Pointue', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'attaqueReussie', drMod: 1 }] }),
   qualite('precise', 'Précise', 'atout', { passive: [{ op: 'weaponRollMod', phase: 'attaque', flatMod: 10 }] }),
   qualite('protectrice', 'Protectrice', 'atout', { capabilities: { parryAP: true } }),
@@ -31,7 +31,7 @@ export const QUALITES_D_ARME: readonly Qualite[] = [
   qualite('dangereuse', 'Dangereuse', 'defaut', { capabilities: { fumbleOn9: true } }),
   qualite('epuisante', 'Épuisante', 'defaut', { passive: [{ op: 'weaponDamageMod', chargeGated: true }] }),
   qualite('imprecise', 'Imprécise', 'defaut', { passive: [{ op: 'weaponRollMod', phase: 'attaque', drMod: -1 }], capabilities: { beats: ['precise'] } }),
-  qualite('inoffensive', 'Inoffensive', 'defaut', { passive: [{ op: 'weaponDamageMod', negateAtouts: true }] }),
+  qualite('inoffensive', 'Inoffensive', 'defaut', { passive: [{ op: 'weaponDamageMod', negateAtouts: true, armureDoublee: true, sansMinimumDeBlessure: true }] }),
   qualite('lente', 'Lente', 'defaut', { passive: [{ op: 'weaponRollMod', phase: 'defenseAdverse', drMod: 1 }], capabilities: { slowStrike: true, beats: ['rapide'] } }),
   qualite('recharge', 'Recharge', 'defaut'),
 ];

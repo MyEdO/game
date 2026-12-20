@@ -2,7 +2,7 @@
  "id": "loup-et-saumure",
  "type": "projet",
  "label": "Le Loup et la Saumure",
- "icon": "scenario/naval",
+ "icon": "voyage/ancre",
  "versionContenu": 1,
  "maison": "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer",
  "narratif": {
@@ -11,6 +11,7 @@
   "presetsPnj": [],
   "objets": [],
   "etats": [],
+  "ambitions": [],
   "documents": [
    {
     "id": "document-la-passerelle-du-grimm",
@@ -542,6 +543,7 @@
             "effet": {
              "type": "setObjective",
              "id": "ls-mission",
+             "titre": "Livrer le fret à Erengrad",
              "desc": "Livrer le fret de Dame Kramer à Erengrad avant les glaces."
             }
            },
@@ -1911,6 +1913,7 @@
         "effet": {
          "type": "setObjective",
          "id": "ls-mission",
+         "titre": "Rallier Erengrad avec le fret",
          "desc": "Rallier Erengrad avec le fret — la Dent de Manann écartée."
         }
        },
@@ -2206,6 +2209,7 @@
            "effet": {
             "type": "setObjective",
             "id": "ls-mission",
+            "titre": "Ramener le Grimm à Salzenmund",
             "desc": "Ramener le Grimm et sa cargaison à Salzenmund."
            }
           },
@@ -2435,6 +2439,7 @@
         "effet": {
          "type": "setObjective",
          "id": "ls-mission",
+         "titre": "Vendre la laine kislevite",
          "desc": "Vendre la laine kislevite et découvrir qui en veut à la cargaison."
         }
        }

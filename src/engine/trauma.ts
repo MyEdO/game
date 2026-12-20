@@ -1258,13 +1258,13 @@ export function passiveSkillSum(c: Combatant, skill: string | undefined = undefi
   return passiveSkillParts(c, skill, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }
 
-/** Modificateurs de TEST char-qualifiés PASSIFS (`testMod{characteristic}`) pour la Caractéristique `charKey` — mutation
+/** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).
  *  N'altèrent PAS la Caractéristique (≠ charMod, donc hors stats dérivées) : sommés au seul Test
  *  (LDB 14 l.95). Hors les pools États (LDB 16 l.13) et Sorts (LDB 46 l.119). Lus par `testValue` et
  *  `combatValueModParts`. */
 export function passiveTestModParts(c: Combatant, charKey: CharKey, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && m.op.characteristic === charKey && m.kind !== 'etat' && m.kind !== 'magique');
+  return passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.characteristic === charKey && m.kind !== 'etat' && m.kind !== 'magique');
 }
 
 /** Σ de `passiveTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
@@ -1280,7 +1280,7 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = 
  *  (`combatTestPenaltyParts`, conditions.ts) : le `src` de chaque `PassiveMod` porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
-    .filter((m) => m.kind === 'maladie' && m.op.op === 'testMod' && (m.op as Extract<GameOp, { op: 'testMod' }>).characteristic == null);
+    .filter((m) => m.kind === 'maladie' && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
 }
 
 /** Σ de `passiveGlobalTestParts`. Consommée par `testStatePenalty`/`combatTestPenalty` (conditions.ts),

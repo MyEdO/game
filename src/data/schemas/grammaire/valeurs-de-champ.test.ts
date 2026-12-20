@@ -161,6 +161,10 @@ const NOMMES = [
   'mer|terre',
   // `buildingAnchorSchema` (#1715) : où un ornement d'identité s'accroche sur un bâtiment.
   'ridge|facade|front',
+  // `capabilities.explosion` d'une qualité (#6968) : la dimension de l'aire que chiffre son Indice (LDB 62 l.254, CRB 086 l.212).
+  'radius|diameter',
+  // `capabilities.piegeALame` d'une qualité (#6968) : ce que fait le choix de piéger une lame (LDB 62 l.280, CRB 086 l.272).
+  'opposeDeForce|arrachement',
   // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
   'radius|diameter|ligne-largeur|ligne-longueur',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
@@ -253,6 +257,8 @@ const NOMMES = [
   'dessus|flanc|flanc-haut',
   // `terrains.json › difficulte` (#6163) : la rangée de terrain de « neige, eau, terrain difficile » (LDB 14 l.82 ; CRB 036 l.167).
   'profond|boue',
+  // `maneuvers.json › entraine` (#7040) : la proie que la touche entraîne, Engagée ou non (LDB 85 l.213 ; CRB 115 l.328).
+  'proie|proieEngagee',
   // `classeDeQualiteSchema` (#4110) : la classe de qualité d'une dotation dont les Atouts sont au choix (LDB 60 l.7 ; LDB 60 l.11).
   'qualite|haute',
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO App.2), nommée
@@ -281,7 +287,8 @@ const NOMMES = [
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',
   'allie|ennemi',
-  'allie|neutre|hostile',
+  // `attitudeSchema` (`grammaire/faction.ts`) : le cran d'une faction envers une autre, MyEdO/game#7191.
+  'allie|neutre|rival|hostile|guerre',
   // `rangeeSchema.engageeAvec` (`defs/regles.ts`) : les engagés de la cible qui font le tir dans la mêlée, LDB 14 l.116 ;
   // CRB 036 l.203.
   'allie|quiconque',
@@ -320,7 +327,7 @@ const NOMMES = [
   'test|combat|threat|hold|rally',
   'any|all',
   ...hasWhatSchema.options,
-  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate',
+  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative',
   'attaque|defense',
   'available|immediate',
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
@@ -349,7 +356,7 @@ const NOMMES = [
   // `revenusInterdits.sourceVisee`, `statutDeSource.sourceVisee` (#5481) : la Source visée par une rangée d'événement.
   'laPlusPrise',
   'auChoix',
-  'held|mainHand|autreMain',
+  'held|mainHand|autreMain|traitArme',
   'magic',
   'maxUnits',
   'nullify',
@@ -359,7 +366,7 @@ const NOMMES = [
   'soi|allie|adversaire|groupe|neutre|hostile',
   'target|caster',
   'weaponGroupsMelee|weaponGroupsRanged|winds|arcaneDomains|cultBlessings|cultMiracles|cultChaos|seaShanties|ciblesPsy|groupesDAppartenance|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|difficulties|potions|lieuxDeLaCarte',
-  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues',
+  'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|meilleureArme|armesAPoudre',
   'onHit|onCrit|onWoundLoss|onSlain|onDeath|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onCombatStart|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onDayStart|onWake|onAttackResolved|onCastResolved|onMiscast|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed',
   'soi|victime|engages|empoigne',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
@@ -453,6 +460,11 @@ const NOMMES = [
   'ouvert',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
+  // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
+  'conquerir|defendre|chasser|explorer|commercer|servir',
+  'ambitionCourte|ambitionLongue',
+  // Capacité `penalitesDePort` d'une qualité (#6816) : l'artisanat qui module les pénalités de port, LDB 60 l.22, l.58 ; CRB 084 l.27, l.51.
+  'reduitesDUnNiveau|doublees',
 ].sort();
 
 /**
@@ -487,7 +499,7 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'dechirure|fracture',
   'dechirure|fracture|amputation',
   'declare|tirage',
-  'deduite-du-set|geste-d-etat|grille|gouttiere-arche|selecteur-de-sets|coin-de-tour|bandeau-de-phase|interlude|pastille-etat|pastille-entite|frise|geste-secondaire',
+  'action|situation|gestes|geste-d-etat|gouttiere-arche|selecteur-de-sets|coin-de-tour|bandeau-de-phase|interlude|pastille-etat|pastille-entite|frise|geste-secondaire',
   'defense|attaque|lesDeux',
   'dominant|nord|sud|ouest|est',
   'douleur|mobilite|structurel|sensoriel|maladie|faim|magique|etat|ivresse|intrinseque',

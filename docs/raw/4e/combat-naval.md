@@ -285,6 +285,10 @@ individuel ET la bordée :
 - **Tir de zone (Indice)** (`MDG 12 l.466-472`) : **Bout portant** → 1 cible, **+Indice aux Dégâts** ; **Courte à
   Longue** → la cible + les **Indice cibles visibles les plus proches** ; **Extrême** → idem mais **−Indice aux
   Dégâts**. La bande dérive de la portée (`rangeBandName`), le rayon des mètres→cases via `sceneMetresPerTile`.
+  « Visibles » = Ligne de Vue dégagée depuis le TIREUR (`cibleDegagee`, fumée comprise). Le rayon se mesure depuis
+  la cible : la définition d'AA (`AA 08 l.93` : « si elles ne se trouvent pas à plus de (Indice) mètres de
+  distance ») prime sur la reprise de MDG (`MDG 12 l.471` : « Deux cibles ne peuvent pas se trouver à plus de
+  (Indice) mètres de distance l'une de l'autre »).
 
 **Cibles secondaires EN MER — composition LITTÉRALE de deux règles RAW (INTERPRÉTATION, choix conservateur).** À
 l'échelle Mer (`metresPerTile = 10`), un rayon de quelques mètres fait < 1 case : un rayon métrique strict

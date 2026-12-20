@@ -1,7 +1,7 @@
 /** Marchandage de la halle, du port et de l’échoppe. Le jet opposé remplace le socle (#4411, #5236). */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton } from '../../src/hote/elements';
-import { CADRES, place } from './ecran';
+import { fenetreAuRole } from './ecran';
 import { dessinerLesElements, type DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';
 import { bandeauDeJet } from './tour';
@@ -55,5 +55,5 @@ export function marchandage(z: Fenetre, d: DessinsDeLHote, contexte: Contexte = 
     ({ nom: esc(r.nom), valeur: r.valeur, icone: picto(d.icone(r.icone)) }))) : '';
   const choix = points + dessinerLesElements(gestes, d);
   const panneau = bandeauDeJet(d, { titre, premier: heros, suite: [vendeur], centre, gestes: choix, marchand: true });
-  return `<div class="place-cadre fenetre-du-tour marchandage" ${place(CADRES.fenetre)}>${panneau}</div>`;
+  return fenetreAuRole(panneau, 'fenetre-du-tour marchandage');
 }

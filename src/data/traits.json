@@ -303,6 +303,7 @@
     "id": "arme",
     "type": "traits",
     "label": "Arme",
+    "icon": "creature/morsure",
     "indice": {
       "label": "Indice"
     },
@@ -334,6 +335,7 @@
     "id": "armure",
     "type": "traits",
     "label": "Armure",
+    "icon": "objet/armure",
     "specsOpen": true,
     "indice": {
       "label": "Indice"
@@ -385,6 +387,7 @@
     "id": "belliqueux",
     "type": "traits",
     "label": "Belliqueux",
+    "icon": "drapeau/hostilite",
     "desc": "La créature adore combattre. Tant qu'elle a plus d'Avantages que son adversaire, elle gagne Immunité Psychologique.",
     "source": {
       "book": "livre-de-base",
@@ -452,6 +455,7 @@
     "id": "bestial",
     "type": "traits",
     "label": "Bestial",
+    "icon": "scenario/bestiaire",
     "desc": "La créature ne possède ni pensée, ni langage rationnel. Elle a peur du feu et gagne l'État Brisé si elle est touchée par ce dernier. En défense, elle peut seulement utiliser la Compétence Esquive. Si elle perd plus de la moitié de ses Blessures, elle tente de fuir à moins qu'elle ne protège son petit ou qu'elle soit acculée ou encore qu'elle possède le Trait de créature Territorial. Dans ce cas, elle entre en Frénésie (voir Psychologie dans le Chapitre 5 : Règles à la page 190). Pas de caractéristique de Social.",
     "nonTransferable": true,
     "source": {
@@ -530,6 +534,7 @@
     "id": "brutal",
     "type": "traits",
     "label": "Brutal",
+    "icon": "melee/pietinement",
     "desc": "La créature est lourde et brutale. Elle reçoit -1 en M, -10 en Ag et +10 en F et en E.",
     "source": {
       "book": "livre-de-base",
@@ -594,26 +599,52 @@
           "kind": "sequence",
           "etapes": [
             {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "empetre"
-                    },
-                    "value": 1,
-                    "grapple": true,
-                    "unlessCondition": {
-                      "id": "empetre"
-                    },
-                    "escapeStrength": {
-                      "charOf": "force"
+              "kind": "choix",
+              "invite": "Entamer une Empoignade",
+              "oui": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empetre"
+                      },
+                      "value": 1,
+                      "grapple": true,
+                      "unlessCondition": {
+                        "id": "empetre"
+                      },
+                      "escapeStrength": {
+                        "charOf": "force"
+                      }
                     }
-                  }
-                ]
+                  ]
+                }
+              },
+              "non": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empetre"
+                      },
+                      "value": 1,
+                      "unlessCondition": {
+                        "id": "empetre"
+                      },
+                      "escapeStrength": {
+                        "charOf": "force"
+                      }
+                    }
+                  ]
+                }
               }
             }
           ]
@@ -777,6 +808,7 @@
     "id": "dresse-guerre",
     "type": "traits",
     "label": "Dressé (Guerre)",
+    "icon": "voyage/dresse",
     "desc": "L'animal est entraîné pour la guerre, il gagne +10 en CC. Il ignore également son trait Nerveux pour les bruits forts.",
     "disciplineDeDressage": true,
     "source": {
@@ -817,6 +849,7 @@
     "id": "dresse-dompte",
     "type": "traits",
     "label": "Dressé (Dompté)",
+    "icon": "voyage/dresse",
     "desc": "L'animal est entraîné à ignorer son Trait Bestial. Il reçoit 2d10 en Sociabilité.",
     "disciplineDeDressage": true,
     "bonusDeCaracteristiqueAppris": {
@@ -842,6 +875,7 @@
     "id": "dresse-monture",
     "type": "traits",
     "label": "Dressé (Monture)",
+    "icon": "voyage/dresse",
     "desc": "L'animal est entraîné à accepter un cavalier. Certaines créatures sont particulièrement belliqueuses, et n'accepteront jamais de cavalier sans la Compétence adaptée.",
     "disciplineDeDressage": true,
     "source": {
@@ -908,6 +942,7 @@
     "id": "dresse-cavalerie-de-choc",
     "type": "traits",
     "label": "Dressé (Cavalerie de choc)",
+    "icon": "voyage/dresse",
     "desc": "Ce Trait ne peut être pris que par un animal possédant déjà le Trait Dressé (Guerre). La plupart des bêtes de cavalerie, même celles dressées à supporter les rigueurs de la guerre, ne chargeront pas en bon ordre en plein milieu d'une unité ennemie bien armée. Les montures dotées de ce Trait ont été spécialement dressées pour ignorer ce péril et pour foncer directement sur une masse d'ennemis.\n\nQuand ils effectuent une Charge, les Personnages chevauchant une monture qui possède ce Trait peuvent passer outre les créatures plus petites pendant leur Mouvement pour atteindre leur cible. Chaque créature que la monture renverse de cette manière doit réussir un Test d'**Esquive Intermédiaire (+0)** sous peine de subir 4 + Bonus de Force de la monture Dégâts.\n\nToute créature qui subit des Dégâts de cette manière réduit le Mouvement restant de la monture de 2 mètres. Les créatures de Taille supérieure ou égale à celle de la monture arrêtent sa progression. Dans les deux cas, une fois que la Charge de la monture a pris fin, toute créature ennemie à portée d'Allonge d'une attaque au corps à corps est à présent considérée comme Engagée normalement et la Charge est résolue comme si l'une de ces créatures en avait été la cible.",
     "source": {
       "book": "aux-armes",
@@ -996,6 +1031,7 @@
     "id": "endurant",
     "type": "traits",
     "label": "Endurant",
+    "icon": "ressource/blessures",
     "desc": "La créature peut encaisser plus de Dégâts que la plupart des autres. Augmentez ses Points de Blessure d'un nombre égal à son Bonus d'Endurance (appliqué avant tout modificateur de Taille).",
     "source": {
       "book": "livre-de-base",
@@ -1152,6 +1188,7 @@
     "id": "foulee",
     "type": "traits",
     "label": "Foulée",
+    "icon": "ressource/mouvement",
     "desc": "La créature effectue de grandes foulées, soit parce que c'est un quadrupède, soit parce qu'elle bénéficie de jambes particulièrement longues. Multipliez son Mouvement de charge de 1,5 quand elle Court.",
     "source": {
       "book": "livre-de-base",
@@ -1883,6 +1920,7 @@
     "id": "nerveux",
     "type": "traits",
     "label": "Nerveux",
+    "icon": "voyage/nerveux",
     "desc": "La créature est facilement effrayée par la magie ou les bruits forts. Si cela se produit, elle gagne +3 État Brisé.",
     "source": {
       "book": "livre-de-base",
@@ -2113,6 +2151,7 @@
     "id": "pisteur",
     "type": "traits",
     "label": "Pisteur",
+    "icon": "interface/rechercher",
     "desc": "Les pisteurs sont experts dans l'art de poursuivre leur proie, généralement grâce à l'odorat ou à l'ouïe. Ajoutez un DR égal au bonus d'Initiative de la créature, à tous les Tests de Pistage.",
     "source": {
       "book": "livre-de-base",
@@ -2608,6 +2647,7 @@
     "id": "taille",
     "type": "traits",
     "label": "Taille",
+    "icon": "outil-de-carte/hauteur",
     "specsSource": "sizes",
     "desc": "Ce Trait représente les créatures dont la taille diffère du standard du jeu (c'est-à-dire environ la taille humaine). Il y a sept catégories de Taille, allant de Minuscule à Monstrueuse.\n\n| Taille | Exemples |\n| --- | --- |\n| Minuscule | Papillon, souris, pigeon |\n| Très petite | Chat, faucon, bébé humain |\n| Petite | Rat géant, halfling, enfant humain |\n| Moyenne | Nain, elfe, humain |\n| Grande | Cheval, ogre, troll |\n| Énorme | Griffon, vouivre, manticore |\n| Monstrueuse | Dragon, géant, Prince démon |\n\n**Modificateurs de Taille en Combat**\n\nSi la créature est plus grande :\n\n-   Ses armes gagnent l'Atout Dévastatrice si la créature est d'une catégorie de Taille supérieure, et Percutante si elle est plus grande d'au moins deux catégories de Taille.\n-   Vous multipliez les Dégâts infligés par le nombre de catégories de Taille supérieures (ainsi, 2 catégories = x2, 3 catégories = x3, et ainsi de suite) : cette multiplication est calculée après l'application des modificateurs.\n-   Toutes les frappes réussies activent la règle optionnelle Frappe Mortelle (voir page 160), même si la cible survit.\n\nSi la créature est plus petite :\n\n-   Elle gagne un bonus de +10 pour toucher.\n\n**Défense contre les grosses créatures**\n\nVous subissez une pénalité de DR -2 pour chaque catégorie de Taille supérieure de votre adversaire, quand vous utilisez la CC pour vous défendre lors d'un Test opposé. Il est conseillé d'esquiver un Géant balançant un arbre plutôt que de le parer.\n\n**Mouvement en Combat**\n\nUne créature plus grande ignore la nécessité de se Désengager pour quitter le combat au Corps à corps. À la place, vous dégagez les combattants de taille inférieure du chemin, vous déplaçant où vous voulez.\n\n**Force opposée**\n\nPendant les Tests opposés de Force (et similaires), si l'une des créatures est supérieure d'au moins deux Tailles, elle gagne automatiquement. Si l'une des créatures est d'une Taille supérieure, la plus petite doit obtenir un Critique sur son jet pour pouvoir s'opposer. Si c'est le cas, le DR est comparé comme d'habitude. Tout autre résultat indique que la plus grande créature l'a emporté.\n\n**Peur et Terreur**\n\nSi la créature est considérée comme agressive, elle provoquera la Peur chez toute créature plus petite qu'elle, et de la Terreur à toute créature plus petite qu'elle d'au moins deux catégories. Le niveau de Peur ou de Terreur égale la différence de catégories de Taille. Ainsi, si elle est de catégorie Grande et son adversaire de catégorie Petite, elle lui cause Terreur 2. Voir page 191.\n\n**Piétinement**\n\nLes créatures plus grandes que leurs adversaires peuvent effectuer une Attaque de Piétinement comme Action gratuite au prix de 1 Avantage lorsqu'elles frappent vers le bas ou un adversaire plus petit. Cette Attaque inflige un nombre de Dégâts égal à votre Bonus de Force +0, et utilise la Compétence Corps à corps (Bagarre).\n\n**Blessures**\n\nLes créatures plus grandes encaissent plus de Blessures.\n\n| Taille | Blessures |\n| --- | --- |\n| Minuscule | 1 |\n| Très petite | Bonus d'Endurance |\n| Petite | (2 x Bonus d'Endurance) + Bonus de Force Mentale |\n| Moyenne | Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale |\n| Grande | (Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale) x 2 |\n| Énorme | (Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale) x 4 |\n| Monstrueuse | (Bonus de Force + (2 x Bonus d'Endurance) + Bonus de Force Mentale) x 8 |",
     "source": {
@@ -2927,6 +2967,7 @@
     "id": "vision-nocturne",
     "type": "traits",
     "label": "Vision nocturne",
+    "icon": "interface/oeil",
     "desc": "La créature possède le Talent Vision nocturne. Voir page 147.",
     "source": {
       "book": "livre-de-base",
@@ -2951,6 +2992,7 @@
     "id": "vol",
     "type": "traits",
     "label": "Vol",
+    "icon": "nautique/vent",
     "indice": {
       "label": "Indice"
     },
@@ -3359,7 +3401,8 @@
     "type": "traits",
     "label": "Redoutable",
     "indice": {
-      "label": "Indice"
+      "label": "Indice",
+      "defaut": 1
     },
     "desc": "**Redoutable (Indice) :** cette créature est particulièrement dangereuse, si bien qu'il est presque impossible de réellement prendre le dessus sur elle. Si, au début de son tour, la créature n'a pas autant d'Avantages que son *Indice* de Redoutable le voudrait (par défaut, 1), elle gagne immédiatement tous les Avantages qui lui manquent. Si la créature est sous l'effet d'un État *Empêtré*, *Inconscient* ou *Surpris*, elle ne gagne pas d'Avantage.\n\nSi vous utilisez les règles d'Avantage de groupe du supplément **Aux Armes !**, la créature génère un nombre d'Avantages égal à son Indice dans le Trait *Redoutable* pour la réserve d'Avantages des adversaires.",
     "source": {
@@ -4269,6 +4312,7 @@
     "id": "dresse-trait",
     "type": "traits",
     "label": "Dressé (Trait)",
+    "icon": "voyage/dresse",
     "desc": "L'animal est entraîné à tirer un carrosse, un chariot, une charrue, une carriole ou similaire.",
     "disciplineDeDressage": true,
     "source": {

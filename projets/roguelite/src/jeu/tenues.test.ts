@@ -1,10 +1,7 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { gardeRobe, porteeDuCombattant } from '../../../../src/noyau';
-import { poserLesReglesDuRoguelite } from '../noyau';
 import { nouvellePartie, recrue } from './etat';
 import { PROFILS } from './valeurs';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 describe('garde-robe des profils de recrutement', () => {
   it('projette une tenue pour chaque carrière proposée, dans chaque culte proposé', () => {

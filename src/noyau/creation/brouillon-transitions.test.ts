@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  newDraft, draftPorteur, withSpecies, withCareer, withCharMode, withAssignment, withIgnoreRestrictions, withStar, withStarTalentSpec,
+  newDraft, draftPorteur, withSpecies, withCareer, withCharMode, withAssignment, withIgnoreRestrictions, withStar, withGrantedTalentSpec,
   withSpeciesSkillDefaults, withEvenCareerSkillAdvances, withCareerTalent, withCareerTalentSpec, careerTalentOptions,
   withPettySpellToggled, pettySpellQuota, withTrappingChoice, withEtatCivil, withSexeSuivant, rollDraftName, rollDraftDetails,
   validateStep,
@@ -57,14 +57,14 @@ describe('Carrière : filtre par espèce', () => {
 
 describe('signe astral', () => {
   it('la spécialisation du Talent octroyé se pose et s’efface à l’adresse du signe', () => {
-    const d = withStarTalentSpec(withStar(pret(), 'les-deux-boeufs'), 1, 'alchimiste');
+    const d = withGrantedTalentSpec(withStar(pret(), 'les-deux-boeufs'), adresseDeCreation.signe(1), 'alchimiste');
     expect(d.specChoices).toEqual({ [adresseDeCreation.signe(1)]: 'alchimiste' });
-    expect(withStarTalentSpec(d, 1, '').specChoices).toEqual({});
+    expect(withGrantedTalentSpec(d, adresseDeCreation.signe(1), '').specChoices).toEqual({});
   });
 
   it('changer de signe, ou n’en prendre aucun, efface les spécialisations de l’ancien ; les autres restent', () => {
     const autre = adresseDeCreation.especeTalent(0);
-    const d = withStarTalentSpec(withStar({ ...pret(), specChoices: { [autre]: 'x' } }, 'les-deux-boeufs'), 1, 'alchimiste');
+    const d = withGrantedTalentSpec(withStar({ ...pret(), specChoices: { [autre]: 'x' } }, 'les-deux-boeufs'), adresseDeCreation.signe(1), 'alchimiste');
     expect(withStar(d, 'la-grande-croix').specChoices).toEqual({ [autre]: 'x' });
     expect(withStar(d, undefined)).toMatchObject({ star: undefined, specChoices: { [autre]: 'x' } });
     expect(withStar(d, 'les-deux-boeufs')).toBe(d);

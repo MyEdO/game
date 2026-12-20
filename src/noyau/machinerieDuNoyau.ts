@@ -61,9 +61,13 @@ export interface MachinerieDuNoyau {
   /** Enregistre plusieurs scènes (projet multi-scènes) puis démarre l'entrée. `worldMap` = carte du
    *  monde du projet (#T2, projet v2) — null/absent : pas de voyage dans ce projet. */
   chargerLeProjet: (paquet: PaquetALancer) => void;
-  /** Pose les compagnies de départ de la carte de l'état (`MapPlace.compagnies`) : la naissance d'une partie neuve
-   *  (`ouvrirAuGroupe`, `chargerLeProjet`). MyEdO/game#5585 */
+  /** Pose les compagnies de départ de la carte de l'état (`MapPlace.compagnies`), lu par `poserLeDepart`. MyEdO/game#5585 */
   poserLesCompagniesDeDepart: () => void;
+  /** Pose le départ de la carte de l'état, seule couture de toute ouverture d'une partie sur une carte (`ouvrirAuGroupe`,
+   *  `chargerLeProjet`) : le groupe au lieu de la scène d'entrée `entree`, sinon au lieu de départ de la carte
+   *  (`WorldMap.depart`), sinon sur aucun lieu, puis les compagnies de départ (`poserLesCompagniesDeDepart`) tant
+   *  qu'aucune n'est posée. MyEdO/game#7148 */
+  poserLeDepart: (entree?: string) => void;
   /** Pose le groupe `p` en bloc, engagé entier : la taille du groupe monte à sa longueur, jamais ne descend (#5250). */
   fixerLeGroupe: (p: Combatant[]) => void;
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
@@ -167,8 +171,9 @@ export interface MachinerieDuNoyau {
   ensemencerLeTirage: (seed: number) => void;
   // ── Journal ──
   /** Action canonique UNIQUE composant `journal` (pousse `msg`, ou toutes les `msg[]` dans l'ordre, un texte en
-   *  entrée `ligne`, et plafonne à 40 lignes) — ticket #319 : tout site de `journal: [...journal.slice(-40), …]` route ICI. */
-  ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[]) => void;
+   *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`) — ticket #319 : tout site de
+   *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
+  ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[]) => number;
   // ── Réseau (`reseau.ts`) ──
   /** Pose la session coop `net` ; rien si c'est déjà elle. */
   poserLeReseau: (net: NetState) => void;

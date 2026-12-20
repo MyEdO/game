@@ -3,12 +3,12 @@
    d'objet, le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
 .cadre { position: relative; padding: 9px; }
 .cadre > .fond { height: auto; padding: 22px 18px 18px; }
-.cadre > .fond:not(.parchemin) { background: radial-gradient(130% 120% at 50% 0%, rgba(59,39,24,.75), rgba(13,8,6,.94)); }
+.cadre:where(:not(.scene-fixe > [data-piece])) > .fond:not(.parchemin) { background: radial-gradient(130% 120% at 50% 0%, rgba(59,39,24,.75), rgba(13,8,6,.94)); }
 button.plaque { flex: none; }
 .plaque .prix { margin-left: 10px; }
 .parchemin { color: var(--encre); }
-.lien { background: none; border: 0; padding: 4px 2px; font-family: "Fell SC", serif; letter-spacing: 1px; color: var(--rouille); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.lien:disabled { cursor: default; color: var(--encre-2); text-decoration: none; opacity: .6; }
+.lien { background: none; border: 0; padding: 4px 2px; font-family: "Fell SC", serif; letter-spacing: 1px; color: var(--rouille); text-decoration: underline; text-underline-offset: 4px; }
+.lien:disabled { color: var(--encre-2); text-decoration: none; opacity: .6; }
 .gestes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .gestes.colonne { flex-direction: column; align-items: stretch; }
 .etats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -26,16 +26,15 @@ button.plaque { flex: none; }
 .place-carton[data-place="vignette"] > svg { width: 100%; height: 100%; display: block; }
 .place-carton[data-place="tete"] { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; overflow: hidden; }
 .place-carton[data-place="tete"] .nom-propre { font-size: 28px; line-height: 34px; }
-.place-carton[data-place="texte"] { overflow-y: auto; scrollbar-width: thin; padding-right: 8px; }
+.place-carton[data-place="texte"] { overflow-y: auto; padding-right: 8px; }
 .place-carton[data-place="gestes"] > .gestes { height: 100%; justify-content: center; }
 .place-carton[data-place="gestes"] .glose { font-size: 15px; line-height: 20px; color: var(--encre); }
 .vide { margin: 4px 8px; }
 .case-objet { display: grid; justify-items: center; gap: 3px; min-width: 0; }
 .boite-objet { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--laiton); border-radius: 4px; color: var(--sepia); font: inherit; background: radial-gradient(90% 80% at 50% 35%, rgba(255,246,208,.95), rgba(228,203,134,.85)); box-shadow: 0 0 0 1px var(--contour), 0 2px 5px var(--brou); }
 .case-objet.grande .boite-objet { width: 64px; height: 64px; }
-button.boite-objet { cursor: pointer; }
 button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 0 0 10px var(--halo-vif); }
-.boite-objet:disabled { cursor: default; opacity: .5; filter: grayscale(.6); }
+.boite-objet:disabled { opacity: .5; filter: grayscale(.6); }
 .case-objet.vide .boite-objet { border: 1.5px dashed var(--trait-encre); background: rgba(60,40,20,.06); box-shadow: none; }
 .boite-objet em { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 11px; line-height: 18px; color: var(--ivoire); background: #5a1a10; box-shadow: 0 0 0 1px var(--contour); }
 .nom-objet { max-width: 100%; font: 11px "Fell SC", serif; letter-spacing: .5px; color: var(--encre-2); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -74,7 +73,7 @@ abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-u
 .dialogue { display: flex; flex-direction: column; width: min(560px, 100%); max-height: calc(100vh - 32px); border-radius: 3px; background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply;
   box-shadow: 0 12px 28px var(--ombre-forte), 0 0 0 1px var(--contour), 0 0 0 3px var(--laiton); }
 .dialogue > .tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 6px; }
-.dialogue > .tete > .fermer { border: 0; background: none; font-size: 24px; line-height: 1; color: var(--encre); cursor: pointer; }
+.dialogue > .tete > .fermer { border: 0; background: none; font-size: 24px; line-height: 1; color: var(--encre); }
 .dialogue > .corps { padding: 4px 16px 12px; overflow-y: auto; }
 .dialogue > .corps > * + * { margin-top: 10px; }
 .dialogue > .pied { justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--filet-encre); }

@@ -19,6 +19,7 @@ import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { projeterLaBete } from './monde/spawn';
 import { betesHorsRencontre } from './monde/combatants';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -48,10 +49,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
   const base = livreDe(catalogueDuBanc());
   return {
     ...base,
-    ...LIVRE_DE_LA_BETE,
-    'creatures.json': [...(base['creatures.json'] ?? []), ...(LIVRE_DE_LA_BETE['creatures.json'] ?? [])],
-    'planDeBestiaire.json': [...(base['planDeBestiaire.json'] ?? []), ...(LIVRE_DE_LA_BETE['planDeBestiaire.json'] ?? [])],
-    'montures.json': [...(base['montures.json'] ?? []), ...(LIVRE_DE_LA_BETE['montures.json'] ?? [])],
+    ...livreAugmente(base, LIVRE_DE_LA_BETE),
     regles: { ...base.regles, 'maladie-mode': 'full', ...regles },
     'symptoms.json': [...(base['symptoms.json'] ?? []), { type: 'symptoms', id: CONTAGION, label: 'Contagion de test', source: LDB, capabilities: { contagious: true } }],
     'maladies.json': [
@@ -132,7 +130,7 @@ describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () =
   it('guérie d’une maladie à immunité par l’entretien quotidien, sa projection n’en doit plus la contraction', () => {
     const active = contractDisease(IMMUNISANTE, deFixe(1), { incubation: 0, duration: 1 }, CATALOGUE)!;
     const b = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1')], possessions: [bete('chien', 'h1', [active])] } });
-    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: true }));
+    lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(maladies(b, 'chien')).toEqual([]);
     const [chien] = betesHorsRencontre(b.getState());
     expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], CATALOGUE)).toEqual([]);

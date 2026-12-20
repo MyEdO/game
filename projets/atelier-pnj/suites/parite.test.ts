@@ -160,7 +160,7 @@ describe('Compétences et Talents hors statbloc', () => {
     expect(ent.combat?.skills).toEqual([{ id: premiere.id, ...(premiere.spec ? { spec: premiere.spec } : {}), value: expect.any(Number) }]);
     const apres = ficheDuNoyau(ent).competences.filter((c) => c.id === premiere.id && c.spec === premiere.spec);
     expect(apres.map((c) => [c.avances, c.valeur])).toEqual([[premiere.avances + 5, premiere.valeur + 5]]);
-    const ligne = racine.querySelector(`[data-a="augmComp"][data-k="${cle}"]`)!.closest('.competence')!;
+    const ligne = racine.querySelector(`[data-a="augmComp"][data-k="${cle}"]`)!.closest('[data-primitive="ligneDeListe"]')!;
     expect(ligne.querySelector('.total')!.textContent).toBe(String(premiere.valeur + 5));
   });
 
@@ -219,7 +219,7 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     choisir(racine, 'ajouterTalent', talent);
     const ent = ecrite(racine);
     expect(ent.combat?.talents).toEqual([{ id: talent, times: 2 }]);
-    expect(racine.querySelector(`[data-a="rangTalent"][data-k="${talent}"]`)!.closest('.talent')).not.toBeNull();
+    expect(racine.querySelector(`[data-a="rangTalent"][data-k="${talent}"]`)!.closest('.talents-du-pnj [data-primitive="ligneDeListe"]')).not.toBeNull();
     expect(ficheDuNoyau(ent).talents.find((x) => x.fois === 2)).toBeDefined();
   });
 
@@ -281,7 +281,7 @@ describe('Façon PJ : Compétences et Talents d’espèce', () => {
     presser(racine, 'mode', 'heros');
     presser(racine, 'onglet', 'caracteristiques');
     /** Les Augm. que la page montre de la Compétence `nom`, 0 si sa fiche ne la porte pas. */
-    const augm = (nom: string) => Number([...racine.querySelectorAll('.competence')].find((r) => r.querySelector('span')!.textContent!.replace('*', '') === nom)?.querySelector<HTMLInputElement>('[data-a="augmComp"]')!.value ?? 0);
+    const augm = (nom: string) => Number([...racine.querySelectorAll('.competences-du-pnj [data-primitive="ligneDeListe"]')].find((r) => r.querySelector('.n')!.textContent!.replace('*', '') === nom)?.querySelector<HTMLInputElement>('[data-a="augmComp"]')!.value ?? 0);
     const sansSpec = puces(racine).filter((b) => !b.textContent!.includes('('));
     const cinq = sansSpec.find((b) => b.textContent!.endsWith(' +5'))!;
     const nomCinq = cinq.textContent!.slice(0, -' +5'.length);
@@ -303,7 +303,7 @@ describe('Façon PJ : Compétences et Talents d’espèce', () => {
     presser(racine, 'mode', 'heros');
     choisir(racine, 'espece', especeAChoix);
     presser(racine, 'onglet', 'talents');
-    const talents = () => [...racine.querySelectorAll('.talents-du-pnj .talent > span:first-child')].map((x) => x.textContent);
+    const talents = () => [...racine.querySelectorAll('.talents-du-pnj [data-primitive="ligneDeListe"] > .n')].map((x) => x.textContent);
     const avant = talents();
     racine.querySelector<HTMLButtonElement>('[data-a="talentDEspece"][aria-pressed="false"]')!.click();
     expect(talents()).not.toEqual(avant);
@@ -329,7 +329,7 @@ describe('Façon PJ : Compétences et Talents d’espèce', () => {
   const espece = (racine: HTMLElement) => [
     racine.querySelector('.talents-d-espece')?.textContent,
     [...racine.querySelectorAll('[data-a="talentDEspece"][aria-pressed="true"]')].map((b) => b.textContent),
-    [...racine.querySelectorAll('.talents-du-pnj .talent > span:first-child')].map((x) => x.textContent),
+    [...racine.querySelectorAll('.talents-du-pnj [data-primitive="ligneDeListe"] > .n')].map((x) => x.textContent),
   ];
 
   it('« Garder » un PNJ façon PJ déjà gardé en garde un autre, de même fiche, sans la tirer de nouveau', () => {

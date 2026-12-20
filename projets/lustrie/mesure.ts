@@ -1,0 +1,311 @@
+/** LE BANC DE LA TRANCHE : le critère d'acceptation de la tranche (`docs/plans/2026-12-15-lustrie/vision.md:928-936`),
+ *  joué sans joueur sur la partie de Skeggi et Pahuax (`partie`, `skeggi.ts`) sous des graines, jusqu'à une fin de mois
+ *  du calendrier (`toDate`), et jugé ligne par ligne : tenue ou hors borne. Commande : `npm run lustrie:mesure
+ *  -- --graines <multiple de 5> --mois <n>`, vingt graines et dix mois par défaut ; code de sortie 1 tant qu'une ligne n'est
+ *  pas tenue. */
+import { availableParallelism } from 'node:os';
+import { parseArgs } from 'node:util';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
+import {
+  compagniesQuiTiennent,
+  dansLaRegion,
+  effectifDeLaCompagnie,
+  enVille,
+  idDeLieuSchema,
+  idDeRegionSchema,
+  noeudsDuLieu,
+  objectifsDeLOffre,
+  orDeLaPartie,
+  regionDe,
+  toDate,
+} from '../../src/noyau';
+import type { CatalogueDeLaPartie, EtatDeJeu, FaitDuTour } from '../../src/noyau';
+import { contenu, partie } from './skeggi';
+
+/** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
+ *  puis à chaque fin de mois (MyEdO/game#7016), le plus de PNJ vivants des compagnies posées à un
+ *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes de calcul du fil qui la joue (`process.threadCpuUsage`, sans l'attente des autres graines), les octets de la sauvegarde écrite
+ *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
+ *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
+ *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
+ *  compagnie à une autre et les réponses levées pour un grief (MyEdO/game#6501) ; la part des puissances en place au
+ *  dernier tour (`puissancesEnPlace`), et les objets passés d'un membre d'une compagnie à celui d'une autre qui tenait un
+ *  établissement avant le tour (`ventesDuTour`, MyEdO/game#7129) ; les combats par paire de factions, en ville et hors de la
+ *  ville, et les bras de fer (`combatsEtBrasDeFer`, MyEdO/game#7191) ; les contrats nés d'un besoin que remplit une
+ *  compagnie de l'IA (`contratsRemplisParLIA`, MyEdO/game#7007). */
+export interface ReleveDeLaTranche {
+  readonly graine: number;
+  readonly compagniesActives: readonly number[];
+  readonly orTotal: readonly number[];
+  readonly pnjASkeggi: number;
+  readonly duree: number;
+  readonly sauvegarde: number;
+  readonly expeditionVersPahuax: number;
+  readonly expeditionsParties: number;
+  readonly expeditionsRentrees: number;
+  readonly faitsSansCause: number;
+  readonly griefsDeplaces: number;
+  readonly reponsesLevees: number;
+  readonly puissancesEnPlace: number;
+  readonly ventesAContrepartie: number;
+  readonly combats: readonly CombatsDeLaPaire[];
+  readonly brasDeFer: number;
+  readonly contratsRemplisParLIA: number;
+}
+
+/** Les combats d'une paire de factions (`paire`, dans l'ordre alphabétique ; `—` : une compagnie sans faction) : en ville
+ *  (`enVille`) et hors de la ville. MyEdO/game#7191 */
+export interface CombatsDeLaPaire {
+  readonly paire: readonly [string, string];
+  readonly enVille: number;
+  readonly horsVille: number;
+}
+
+/** Les combats et les bras de fer lus sur l'archive des faits du tour de `s` (`EtatDeJeu.faitsDuTour`) : chaque fait
+ *  `rencontre` compte un combat pour chaque paire de factions distincte de ses deux camps, la faction de chaque compagnie
+ *  lue dans `factions` (celles qu'a connues la partie, dissoutes comprises), en ville ou hors de la ville à son lieu ou à
+ *  sa route (`enVille`) ; chaque fait `bras-de-fer` compte un bras de fer. MyEdO/game#7191 */
+export function combatsEtBrasDeFer(s: EtatDeJeu & CatalogueDeLaPartie, factions: ReadonlyMap<string, string | undefined>): Pick<ReleveDeLaTranche, 'combats' | 'brasDeFer'> {
+  const parPaire = new Map<string, { paire: readonly [string, string]; enVille: number; horsVille: number }>();
+  const faction = (id: string) => factions.get(id) ?? '—';
+  for (const { fait } of s.faitsDuTour) {
+    if (fait.genre !== 'rencontre') continue;
+    const ou = 'lieu' in fait ? { lieu: idDeLieuSchema.parse(fait.lieu.id) }
+      : { route: s.worldMap!.routes.find((r) => [r.a.id, r.b.id].sort().join() === [fait.route[0].id, fait.route[1].id].sort().join())!.id };
+    const enLaVille = enVille(s.worldMap, ou, s.catalogue);
+    const paires = new Set(fait.camps[0].flatMap((a) => fait.camps[1].map((b) => [faction(a.id), faction(b.id)].sort().join('|'))));
+    for (const cle of paires) {
+      const [x, y] = cle.split('|');
+      const c = parPaire.get(cle) ?? { paire: [x, y] as const, enVille: 0, horsVille: 0 };
+      parPaire.set(cle, enLaVille ? { ...c, enVille: c.enVille + 1 } : { ...c, horsVille: c.horsVille + 1 });
+    }
+  }
+  return { combats: [...parPaire.values()].sort((a, b) => a.paire.join().localeCompare(b.paire.join())), brasDeFer: s.faitsDuTour.filter(({ fait }) => fait.genre === 'bras-de-fer').length };
+}
+
+/** Les objectifs remplis lus sur l'archive des faits du tour de `s` (`EtatDeJeu.faitsDuTour`) : chaque fait
+ *  `objectif-rempli` dont le porteur est une compagnie de `compagnies` (celles qu'a connues la partie, dissoutes
+ *  comprises) autre que celle du groupe (`compagnieDuGroupe`), et dont l'objectif est posé (`objectifsDeLOffre`) par
+ *  l'offre d'un fait `contrat-offert` de rang inférieur, retrouvée à son lieu et à son établissement sur la carte.
+ *  MyEdO/game#7007 */
+export function contratsRemplisParLIA(s: EtatDeJeu, compagnies: ReadonlySet<string>): number {
+  const posesAvant = (rang: number) => new Set(s.faitsDuTour.flatMap(({ rang: r, fait }) => {
+    if (fait.genre !== 'contrat-offert' || r >= rang) return [];
+    const offre = s.worldMap?.places.find((p) => p.id === fait.lieu.id)?.services?.find((e) => e.id === fait.etablissement.id)?.offres?.find((x) => x.id === fait.contrat.id);
+    return offre ? [...objectifsDeLOffre(offre)] : [];
+  }));
+  return s.faitsDuTour.filter(({ rang, fait }) => fait.genre === 'objectif-rempli' && fait.porteur !== undefined && fait.porteur.id !== s.compagnieDuGroupe
+    && compagnies.has(fait.porteur.id) && posesAvant(rang).has(fait.objectif.id)).length;
+}
+
+/** Les nœuds de la carte de `s` (`noeudsDuLieu`). */
+const noeudsDe = (s: EtatDeJeu) => (s.worldMap?.places ?? []).flatMap(noeudsDuLieu);
+
+/** La part des factions des compagnies de départ de `debut` dont le profil porte `defendre` qui, à l'état `fin`, ont une
+ *  compagnie, de départ ou levée, qui tient un nœud de la carte (`compagniesQuiTiennent`). MyEdO/game#7129 */
+export function puissancesEnPlace(debut: EtatDeJeu, fin: EtatDeJeu): number {
+  const factions = new Set(debut.compagnies.flatMap((c) => ((c.pilotage ? debut.profilsDeCompagnie[c.pilotage.profil]?.ordres?.buts.defendre ?? 0 : 0) > 0 ? c.faction ?? [] : [])));
+  const tenantes = compagniesQuiTiennent(fin, noeudsDe(fin));
+  const enPlace = new Set(fin.compagnies.flatMap((c) => (tenantes.has(c.id) ? c.faction ?? [] : [])));
+  return [...factions].filter((f) => enPlace.has(f)).length / factions.size;
+}
+
+/** Le porteur de chaque objet que portent les membres des compagnies de `s`, et sa compagnie, par uid. */
+const porteursDe = (s: EtatDeJeu): ReadonlyMap<string, { heros: string; compagnie: string }> =>
+  new Map(s.compagnies.flatMap((c) => effectifDeLaCompagnie(s, c.id).flatMap((h) => (h.items ?? []).map((it) => [it.uid, { heros: h.id, compagnie: c.id }] as const))));
+
+/** Les objets qui, de l'état `avant` le tour à l'état `apres`, sont passés d'un membre d'une compagnie à celui d'une
+ *  autre qui, à l'état `avant`, tient un établissement (`compagniesQuiTiennent`) : les ventes payées par la bourse de la
+ *  compagnie qui tient l'étal (`contrepartieDeLEtal`), jouées avant tout départ du tour (`revelerEtPartir`).
+ *  MyEdO/game#7129 */
+export function ventesDuTour(avant: EtatDeJeu, apres: EtatDeJeu): number {
+  const etals = compagniesQuiTiennent(avant, noeudsDe(avant).filter((ref) => ref.etablissement !== undefined));
+  const porteurs = porteursDe(avant);
+  return [...porteursDe(apres)].filter(([uid, { heros, compagnie }]) => {
+    const a = porteurs.get(uid);
+    return a !== undefined && a.heros !== heros && a.compagnie !== compagnie && etals.has(compagnie);
+  }).length;
+}
+
+/** La région de Skeggi au paquet (`skeggi-projet.json`), où se comptent les PNJ. */
+const SKEGGI = idDeRegionSchema.parse('skeggi');
+/** Le lieu de Pahuax au paquet (`skeggi-projet.json`), site de l'expédition du critère. */
+const PAHUAX = idDeLieuSchema.parse('pahuax');
+
+/** Les lectures de l'archive des faits du tour `faits` (`EtatDeJeu.faitsDuTour`) que porte le relevé. MyEdO/game#7014,
+ *  MyEdO/game#6501 */
+function expeditionsDe(faits: readonly { rang: number; fait: FaitDuTour }[]): Pick<ReleveDeLaTranche, 'expeditionVersPahuax' | 'expeditionsParties' | 'expeditionsRentrees' | 'faitsSansCause' | 'griefsDeplaces' | 'reponsesLevees'> {
+  const parRang = new Map(faits.map(({ rang, fait }) => [rang, fait]));
+  const cause = (fait: FaitDuTour | undefined): FaitDuTour | undefined => (fait && 'origine' in fait ? cause(parRang.get(fait.origine)) : fait);
+  const genre = (g: FaitDuTour['genre']) => faits.filter(({ fait }) => fait.genre === g);
+  const finies = new Set([...genre('expedition-rentree'), ...genre('expedition-perdue')].map(({ fait }) => 'origine' in fait && fait.origine));
+  const versPahuax = genre('expedition-partie').some(({ rang, fait }) => fait.genre === 'expedition-partie' && fait.site.id === PAHUAX && finies.has(rang));
+  const expeditions = faits.filter(({ fait }) => fait.genre.startsWith('expedition-'));
+  return {
+    expeditionVersPahuax: versPahuax ? 1 : 0,
+    expeditionsParties: genre('expedition-partie').length,
+    expeditionsRentrees: genre('expedition-rentree').length,
+    faitsSansCause: expeditions.filter(({ fait }) => cause(fait)?.genre !== 'ordre').length,
+    griefsDeplaces: genre('grief-deplace').length,
+    reponsesLevees: genre('levee').filter(({ fait }) => fait.genre === 'levee' && fait.grief).length,
+  };
+}
+
+/** Le jugement d'une ligne du critère sous des graines. */
+type EtatDeLaLigne = 'tenue' | 'hors-borne';
+
+/** Les seize lignes du critère, chacune avec la part des graines qui doit la tenir et sa lecture :
+ *  les valeurs d'un relevé et le jugement de chacune. Bornes de départ maison, `vision.md:928-936` ; Durée, décision du
+ *  porteur du 2026-12-15. */
+export const BORNES = [
+  {
+    libelle: 'Expédition vers Pahuax', borne: 'partie, rentrée ou morte', part: 4 / 5,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [r.expeditionVersPahuax], tient: (v: number) => v === 1 },
+  },
+  {
+    libelle: 'Contrat né d’un besoin', borne: 'rempli par une compagnie de l’IA', part: 4 / 5,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [r.contratsRemplisParLIA], tient: (v: number) => v > 0 },
+  },
+  { libelle: 'Griefs déplacés', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.griefsDeplaces], tient: () => true } },
+  { libelle: 'Réponses levées', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.reponsesLevees], tient: () => true } },
+  { libelle: 'Chaque fait a sa cause', borne: 'au journal', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.faitsSansCause], tient: (v: number) => v === 0 } },
+  {
+    libelle: 'Puissances en place', borne: 'chaque faction de départ qui défend, tenant une place', part: 4 / 5,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [r.puissancesEnPlace], tient: (v: number) => v === 1 },
+  },
+  { libelle: 'Ventes à contrepartie', borne: 'une au moins', part: 4 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.ventesAContrepartie], tient: (v: number) => v > 0 } },
+  {
+    libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },
+  },
+  { libelle: 'PNJ à Skeggi', borne: '40 au plus', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.pnjASkeggi], tient: (v: number) => v <= 40 } },
+  {
+    libelle: 'Or total', borne: 'de la moitié au double du départ', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => r.orTotal.slice(1).map((v) => v / r.orTotal[0]), tient: (v: number) => v >= 1 / 2 && v <= 2 },
+  },
+  {
+    libelle: 'Expéditions', borne: '3 parties et 1 rentrée au moins', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => [Math.min(r.expeditionsParties / 3, r.expeditionsRentrees)], tient: (v: number) => v >= 1 },
+  },
+  { libelle: 'Combats en ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.enVille, 0)], tient: () => true } },
+  { libelle: 'Combats hors ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.horsVille, 0)], tient: () => true } },
+  { libelle: 'Bras de fer', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.brasDeFer], tient: () => true } },
+  { libelle: 'Durée (s)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
+  { libelle: 'Sauvegarde (o)', borne: 'moins de 2 000 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 2_000_000 } },
+];
+
+/** Refuse `n` graines quand ce n'est pas un multiple de cinq, la part de chaque ligne étant comptée en cinquièmes. */
+function refuserLesGraines(n: number): void {
+  if (!Number.isSafeInteger(n) || n < 5 || n % 5 !== 0) throw new Error(`${n} graines : un multiple de cinq attendu`);
+}
+
+/** Joue la partie de la graine `graine` jusqu'à sa `mois`-ième fin de mois au calendrier, la ferme, et rend son relevé. */
+export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranche {
+  const o = partie.ouvrir(graine);
+  try {
+    const debut = o.partie.etat();
+    if (!debut.worldMap?.regions?.map((r) => r.id).includes(SKEGGI)) throw new Error(`la carte n’a pas de région ${SKEGGI}`);
+    let moisCourant = toDate(debut.gameTime, debut.catalogue).mois?.index;
+    const compagniesActives: number[] = [];
+    const orTotal = [orDeLaPartie(debut)];
+    let pnjASkeggi = 0;
+    let duree = 0;
+    let ventesAContrepartie = 0;
+    const factions = new Map(debut.compagnies.map((c) => [c.id, c.faction]));
+    while (compagniesActives.length < mois) {
+      const avant = o.partie.etat();
+      const t = process.threadCpuUsage();
+      partie.jouerLeTour(o);
+      const { user, system } = process.threadCpuUsage(t);
+      duree += (user + system) / 1000;
+      const s = o.partie.etat();
+      ventesAContrepartie += ventesDuTour(avant, s);
+      for (const c of s.compagnies) factions.set(c.id, c.faction);
+      const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, SKEGGI, regionDe(s.worldMap, c.position ?? undefined)));
+      pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
+      const m = toDate(s.gameTime, s.catalogue).mois?.index;
+      if (m === undefined) continue;
+      if (moisCourant !== undefined && m !== moisCourant) {
+        compagniesActives.push(s.compagnies.filter((c) => c.pilotage).length);
+        orTotal.push(orDeLaPartie(s));
+      }
+      moisCourant = m;
+    }
+    const ecrites = new Map<string, string>();
+    const stockage: Stockage = { getItem: (k) => ecrites.get(k) ?? null, setItem: (k, v) => void ecrites.set(k, v), removeItem: (k) => void ecrites.delete(k) };
+    if (!ecrireLaSauvegarde(stockage, contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
+    const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
+    const fin = o.partie.etat();
+    return {
+      graine, compagniesActives, orTotal, pnjASkeggi, duree: duree / 1000, sauvegarde, puissancesEnPlace: puissancesEnPlace(debut, fin), ventesAContrepartie,
+      ...expeditionsDe(fin.faitsDuTour), ...combatsEtBrasDeFer(fin, factions),
+      contratsRemplisParLIA: contratsRemplisParLIA(fin, new Set(factions.keys())),
+    };
+  } finally {
+    o.partie.fermer();
+  }
+}
+
+/** Le jugement de chaque ligne de `bornes` sur les relevés `releves`, un par graine : tenue quand la
+ *  part de la ligne des graines a toutes ses valeurs tenues ; hors borne sinon. Refuse un nombre de graines qui n'est pas
+ *  un multiple de cinq. */
+export function jugerLaTranche(releves: readonly ReleveDeLaTranche[], bornes: typeof BORNES) {
+  refuserLesGraines(releves.length);
+  return bornes.map(({ libelle, borne, part, lecture }) => {
+    const valeurs = releves.flatMap((r) => lecture.valeurs(r));
+    const tenues = releves.filter((r) => lecture.valeurs(r).every(lecture.tient)).length;
+    return { libelle, borne, etat: (tenues / releves.length >= part ? 'tenue' : 'hors-borne') as EtatDeLaLigne, tenues, valeurs };
+  });
+}
+
+/** Les relevés des graines 1 à `graines` sur `mois` mois, rangés par graine : chaque graine jouée par
+ *  `mesurerLaTranche` dans son propre fil (`Worker` sur ce fichier, la partie ouverte par `partie.ouvrir` tenant un état
+ *  de module), `availableParallelism()` à la fois. Rejette à l'erreur de la première graine qui lève. MyEdO/game#7007 */
+async function mesurerLesGraines(graines: number, mois: number): Promise<ReleveDeLaTranche[]> {
+  const releves: ReleveDeLaTranche[] = [];
+  let suivante = 1;
+  const fil = async () => {
+    for (let graine = suivante++; graine <= graines; graine = suivante++) {
+      releves[graine - 1] = await new Promise<ReleveDeLaTranche>((resolve, reject) => {
+        const w = new Worker(new URL(import.meta.url), { workerData: { graine, mois } });
+        w.once('message', resolve);
+        w.once('error', reject);
+        w.once('exit', (code) => reject(new Error(`graine ${graine} : fil sorti (code ${code}) sans relevé`)));
+      });
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(availableParallelism(), graines) }, fil));
+  return releves;
+}
+
+if (import.meta.main && !isMainThread) {
+  const { graine, mois } = workerData as { graine: number; mois: number };
+  parentPort!.postMessage(mesurerLaTranche(graine, mois));
+} else if (import.meta.main) {
+  const { values } = parseArgs({ options: { graines: { type: 'string', default: '20' }, mois: { type: 'string', default: '10' } } });
+  const graines = Number(values.graines);
+  const mois = Number(values.mois);
+  refuserLesGraines(graines);
+  if (!Number.isSafeInteger(mois) || mois < 1) throw new Error(`${values.mois} mois : un entier positif attendu`);
+  const releves = await mesurerLesGraines(graines, mois);
+  for (const releve of releves) console.log(JSON.stringify(releve));
+  const nombre = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+  console.log(`\n${graines} graines, ${mois} mois\n\n| Ligne | Borne | Lu | Graines tenues | État |\n|---|---|---|---|---|`);
+  const jugement = jugerLaTranche(releves, BORNES);
+  for (const { libelle, borne, etat, tenues, valeurs } of jugement) {
+    const lu = valeurs.length === 0 ? '—' : `${nombre(Math.min(...valeurs))} à ${nombre(Math.max(...valeurs))}`;
+    console.log(`| ${libelle} | ${borne} | ${lu} | ${tenues}/${graines} | ${etat} |`);
+  }
+  const parPaire = new Map<string, CombatsDeLaPaire>();
+  for (const c of releves.flatMap((r) => r.combats)) {
+    const cle = c.paire.join(' ↔ ');
+    const avant = parPaire.get(cle);
+    parPaire.set(cle, { paire: c.paire, enVille: (avant?.enVille ?? 0) + c.enVille, horsVille: (avant?.horsVille ?? 0) + c.horsVille });
+  }
+  console.log(`\n| Combats par paire de factions | En ville | Hors ville |\n|---|---|---|`);
+  for (const [cle, c] of [...parPaire].sort(([a], [b]) => a.localeCompare(b))) console.log(`| ${cle} | ${c.enVille} | ${c.horsVille} |`);
+  console.log(`\nBras de fer : ${releves.reduce((n, r) => n + r.brasDeFer, 0)} sur ${graines} graines`);
+  if (jugement.some((l) => l.etat !== 'tenue')) process.exitCode = 1;
+}

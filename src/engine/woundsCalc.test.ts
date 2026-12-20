@@ -8,7 +8,7 @@ import type { Weapon, Combatant } from './types';
 const source = { book: 'livre-de-base', page: 299 } as const;
 const cat = catalogueDeTest({
   'qualities.json': [
-    { id: 'inoffensive', type: 'qualities', label: 'Inoffensive', polarite: 'defaut', subType: 'arme', source },
+    { id: 'inoffensive', type: 'qualities', label: 'Inoffensive', polarite: 'defaut', subType: 'arme', source, passive: [{ op: 'weaponDamageMod', armureDoublee: true, sansMinimumDeBlessure: true }] },
     { id: 'siege', type: 'qualities', label: 'Siège', polarite: 'atout', subType: 'arme', source, capabilities: { siege: true } },
   ],
   'structures.json': [

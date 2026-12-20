@@ -1,8 +1,8 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { contractDisease } from '../../../../src/engine/disease';
 import { HEAL_SKILL, maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
-import { aubeApresNuits, dayIndex, makeRNG, maladies, souillure, type Combatant, type Epreuve, poserLesReglesDuRoguelite } from '../noyau';
+import { aubeApresNuits, dayIndex, makeRNG, maladies, souillure, type Combatant, type Epreuve } from '../noyau';
 import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDuHeros } from '../ui/fiche';
 import {
@@ -18,8 +18,6 @@ import {
 import { poserLaBourse } from './bourse.testkit';
 import { poserLeNiveau } from './hameau.testkit';
 import { relireLaPartie } from './partie.testkit';
-
-beforeAll(() => poserLesReglesDuRoguelite());
 
 /** La compagnie épuisée : chacun sous la moitié de ses Blessures, la semaine d'attente s'ouvre. */
 function epuisee(e: PartieDuRoguelite): void {

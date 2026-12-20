@@ -304,7 +304,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
   it('Langue préhensile : touche une proie plus PETITE → Empêtré, PRISE établie, proie ENTRAÎNÉE vers la créature', () => {
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
-    E.traits = [{ id: 'langue-prehensile', value: 9 }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 95; // 1 Av, touche
+    E.traits = [{ id: 'langue-prehensile', value: 9, range: 12 }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 95; // 1 Av, touche
     E.pos = { x: 10, y: 10 }; E.size = 'grande';
     H.pos = { x: 14, y: 10 }; H.size = 'moyenne';
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive'); // ne peut esquiver
@@ -322,7 +322,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     // 1 Av : celui de la Langue, aucun pour un Piétinement (LDB 85 l.387) sur la proie entraînée
-    E.traits = [{ id: 'langue-prehensile', value: 1 }]; poserLElan(E, 1); E.characteristics['capacite-de-tir'] = 95;
+    E.traits = [{ id: 'langue-prehensile', value: 1, range: 12 }]; poserLElan(E, 1); E.characteristics['capacite-de-tir'] = 95;
     E.pos = { x: 10, y: 10 }; E.size = 'grande';
     H.pos = { x: 14, y: 10 }; H.size = 'moyenne';
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive');

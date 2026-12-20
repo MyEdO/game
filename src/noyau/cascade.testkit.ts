@@ -18,6 +18,9 @@ import { lignesDe } from '../engine/modLine.testkit';
 import type { TestDesigne } from '../engine/skills';
 import { texteDe } from '../engine/journal.testkit';
 import type { IdDeCombattant } from './designations';
+import { findEffectTableById } from '../data/effectTables';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Retient les participants du Test de l'étape courante (réglage `participants`). LDB 12 l.193-198 */
 export function retenirLesParticipants(get: () => Jeu, ids: readonly IdDeCombattant[]): void {
@@ -94,6 +97,18 @@ export type PoseDe = (etape: CascadeStep, rangee?: BatchParticipant) => number |
 /** POSE `valeur` sur tout dé de TABLE ou dé NU non tombé ; un dé résolu d'office reste le sien. */
 export const poseSurDeNonTombe = (valeur: number): PoseDe => (etape) =>
   ((etape.table && !etape.table.result) || (etape.de && !etape.de.result) ? valeur : undefined);
+
+/** Le dé de la première rangée SANS EFFET (ni op ni conséquence) de la table d'effets `tableId`, lue dans la donnée. */
+export function jetSansEffet(tableId: string): number {
+  const r = findEffectTableById(tableId).entries.find((e) => e.ops.length === 0 && !('consequence' in e && e.consequence));
+  if (!r) throw new Error(`${tableId} : aucune rangée sans effet`);
+  return r.min;
+}
+
+/** Pose, sur chaque dé de table non tombé dont les rangées déclarent leurs effets (une table d'effets du catalogue), la
+ *  rangée sans effet de sa table (`jetSansEffet`) ; le dé d'une autre table est lancé. */
+export const poseSansEffet: PoseDe = (e) =>
+  (e.table && !e.table.result && entreeDe('effectTables', e.table.tableId, catalogueDuProcessus()) ? jetSansEffet(e.table.tableId) : undefined);
 
 /** Clé que le banc TRANCHE sur une étape de choix — le geste d'un joueur. `undefined` = le défaut
  *  authoré (`defaultChoice`, sinon la première option). */

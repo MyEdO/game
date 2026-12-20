@@ -18,7 +18,7 @@
 }
 .inspecteur-d-edition .libelle-valeur > .rub { font: 15px/18px "Spectral", serif; letter-spacing: normal; color: var(--encre); }
 .inspecteur-d-edition .libelle-valeur.grise > * { color: #7a6548; }
-.inspecteur-d-edition summary { cursor: pointer; list-style: none; }
+.inspecteur-d-edition summary { list-style: none; }
 .inspecteur-d-edition summary::-webkit-details-marker { display: none; }
 .inspecteur-d-edition summary:hover { background: var(--voile); }
 .inspecteur-d-edition summary > .libelle-valeur > .valeur { font: italic 14px/17px "Spectral", serif; color: var(--encre-2); }
@@ -34,7 +34,6 @@
 .inspecteur-d-edition details[open] > summary::after { transform: rotate(90deg); }
 .inspecteur-d-edition details[open] > summary { margin-bottom: 5px; }
 .inspecteur-d-edition .segments > button { font-size: 11.5px; padding: 3px 7px 4px; letter-spacing: .3px; }
-.inspecteur-d-edition .segments [aria-disabled] { cursor: default; }
 .inspecteur-d-edition .pinceau .segments { display: flex; margin-top: 4px; }
 .inspecteur-d-edition .pinceau .segments > button { flex: 1; text-align: center; font-size: 13px; padding: 5px 0 6px; }
 .inspecteur-d-edition .terrains { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; margin: 5px 0 10px; }
@@ -48,7 +47,6 @@
   color: var(--encre);
   background: rgba(255,245,215,.3);
   box-shadow: 0 0 0 1px rgba(60,40,20,.5);
-  cursor: pointer;
 }
 .inspecteur-d-edition .terrains button[aria-pressed="true"] {
   font-weight: 600;
@@ -74,7 +72,7 @@
   background: var(--voile); box-shadow: none; color: var(--encre-2);
 }
 .inspecteur-d-edition .plan-du-lieu button.plaque > div { background: none; color: inherit; text-shadow: none; box-shadow: none; font: italic 13px/17px "Spectral", serif; }
-.inspecteur-d-edition .route-du-lieu { cursor: pointer; width: 100%; background: none; border: none; text-align: left; padding: 0; }
+.inspecteur-d-edition .route-du-lieu { width: 100%; background: none; border: none; text-align: left; padding: 0; }
 .inspecteur-d-edition .route-du-lieu:hover { background: var(--voile); }
 .inspecteur-d-edition :is(.identite-du-personnage, .troupe) form { display: flex; align-items: end; gap: 5px; }
 .inspecteur-d-edition :is(.identite-du-personnage, .troupe) [data-saisie] { min-width: 0; flex: 1; }

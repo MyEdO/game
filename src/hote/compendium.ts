@@ -1,7 +1,8 @@
 /**
  * LE COMPENDIUM À L'ÉCRAN D'UN HÔTE (#4020) : les zones `compendium.*` de la session du Compendium
- * (`SessionDuCompendium`, `src/noyau/codex/session.ts`) : ses familles, ses catégories, sa recherche et ses facettes, la
- * liste de ses entrées, la fiche de l'entrée montrée, entière (`CodexItem`), chaque référence un bouton qui la suit, et
+ * (`SessionDuCompendium`, `src/noyau/codex/session.ts`) : son historique, ses familles et ses catégories comptées, sa
+ * recherche dans tout le Compendium et ses facettes, la liste de ses entrées ou les résultats de sa recherche, la fiche
+ * de l'entrée montrée, entière (`CodexItem`), chaque référence un bouton qui la suit, ses renvois à part, et
  * l'atelier de son entrée, le formulaire tiré du schéma (`src/hote/formulaire.ts`). Chaque bouton joue `{ compendium }`,
  * un geste du Compendium ; un formulaire joue `{ type, args }` (`gesteDuCompendium` le relit). La transaction que la
  * session demande se joue sur sa bibliothèque candidate (`jouerLaTransaction`) ; l'hôte la confirme après l'écriture
@@ -10,19 +11,24 @@
 import {
   advancementLabel,
   atelierIdentifiable,
+  categorieOfferte,
+  categoriesFiltrees,
+  categoriesOffertes,
   categoryByKey,
   CODEX_GROUPS,
   codexGroupLabel,
+  codexLookupById,
   compendium,
   categoriesDeLaFamille,
   deDeLAtelier,
   entreeMontree,
+  entreeOfferte,
   entreesListees,
   facettesOffertes,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
   paireDuCompendium,
-  renvoisDeLEntree,
+  resultatsDeLaRecherche,
   tokenizeLinks,
   transactionDemandee,
   type CodexItem,
@@ -52,6 +58,7 @@ import {
   type Formulaire,
   type Ligne,
   type Puce,
+  type ZoneDuKit,
 } from './elements';
 import { ErreurDeGeste, valider } from './partie';
 import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire, type ElementDuFormulaire, type EcrivainDuFormulaire } from './formulaire';
@@ -64,20 +71,37 @@ import { dessine, elementsDuFormulaireTire, refusDeValeurDit, valeurDuFormulaire
  * @contrat Compendium
  */
 export interface ZonesDuCompendium {
-  /** chaque famille du Codex (`CODEX_GROUPS`) en choix, la consultée pressée, jouant `{ geste: 'famille', famille }` */
-  'compendium.familles': Choix[];
-  /** les catégories de la famille, à plat puis par sous-groupe (`clustersIn`), chacune jouant `{ geste: 'categorie' }`, la consultée pressée */
+  /** « Précédent » et « Suivant » dans l'historique des entrées montrées, `{ geste: 'precedent' | 'suivant' }`, refusés à ses bords */
+  'compendium.historique': ZoneDuKit<Bouton[]>;
+  /**
+   * chaque famille du Codex (`CODEX_GROUPS`) en choix, la consultée pressée, jouant `{ geste: 'famille', famille }`, son
+   * nombre de catégories montrées en `detail` ; le formulaire du filtre de l'Index, `{ type: 'index', args: [terme] }` ;
+   * le nombre d'entrées de tout le Compendium, en puce `entrees`
+   */
+  'compendium.familles': (Choix | Formulaire | Puce)[];
+  /**
+   * les catégories de la famille, à plat puis par sous-groupe (`clustersIn`), ou, sous le filtre de l'Index, celles de
+   * toutes les familles qui le portent, par famille ; chacune jouant `{ geste: 'categorie' }`, la consultée pressée,
+   * son nombre d'entrées en `detail`
+   */
   'compendium.categories': Choix[];
   /**
-   * le formulaire de recherche, `{ type: 'recherche', args: [terme] }`, puis chaque facette utile en liste de
-   * valeurs comptées, une cochée pressée, jouant `{ geste: 'facette', cle, valeur }`
+   * le formulaire de recherche dans tout le Compendium, `{ type: 'recherche', args: [terme] }`, puis chaque facette
+   * utile de la catégorie en liste de valeurs, la plus fournie d'abord, son compte en `detail`, une cochée pressée,
+   * jouant `{ geste: 'facette', cle, valeur }` ; sous une recherche, ses cochées filtrent aussi les résultats
    */
   'compendium.recherche': (Formulaire | Choix)[];
-  /** les entrées de la catégorie qui passent la recherche et les facettes, en liste, la montrée pressée, chacune jouant `{ geste: 'montrer', id }` */
+  /**
+   * sans recherche, les entrées de la catégorie qui passent les facettes, en liste, la montrée pressée, chacune jouant
+   * `{ geste: 'montrer', id }` ; sous une recherche, ses résultats, une liste par catégorie, chacun jouant
+   * `{ geste: 'suivre', categorie, id }` ; le sigle du livre de chaque entrée en `detail`
+   */
   'compendium.liste': Choix[];
   /**
-   * la fiche de l'entrée montrée : sa tête, chaque section, sa prose et ses renvois, en entités ; chaque référence
-   * un bouton `{ geste: 'suivre', categorie, id, instance? }`
+   * la fiche de l'entrée montrée : sa tête (son genre en ligne `genre`), chaque section, sa prose, en entités ; chaque
+   * groupe de ses renvois en entité `renvoi/<catégorie>`, ce que son titre tait en ligne `note`, chaque renvoi un bouton,
+   * son rang et le livre d'un autre que celui de l'entrée en `detail` ; chaque référence un bouton
+   * `{ geste: 'suivre', categorie, id, instance? }`
    */
   'compendium.fiche': Entite[];
   /**
@@ -121,14 +145,14 @@ const suivre = (id: string, ref: { category: string; id: string; label: string; 
 
 
 /** Les éléments de la rangée `r` de la fiche de `s`, d'id `id` : une prose, une ligne ; un couple clé/valeur, une puce, un bouton
- *  qui suit son libellé lié ; une référence, un bouton qui la suit ; une pastille, une puce ; un choix d'avancement, sa
+ *  qui suit son libellé lié ; une référence, un bouton qui la suit, son annotation en `detail` ; une pastille, une puce ; un choix d'avancement, sa
  *  ligne (`advancementLabel`) puis chaque option qui désigne une entrée en bouton ; un sous-titre, un bloc replié (son
  *  texte en détail), une note, une ligne ; une couleur, une puce de son code. */
 function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (Ligne | Puce | Bouton)[] {
   switch (r.t) {
     case 'text': return [ligne(id, r.text)];
     case 'kv': return r.kref ? [suivre(id, r.kref, `${r.k} : ${r.v}`)] : [puce(id, r.k, r.v)];
-    case 'ref': return [suivre(id, r, r.badge ? `${r.show} (${r.badge})` : r.show)];
+    case 'ref': return [{ ...suivre(id, r, r.show), detail: r.badge ?? null }];
     case 'chip': return [puce(id, r.label, r.badge ?? null)];
     case 'choice': {
       const ids: string[] = [];
@@ -138,8 +162,9 @@ function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (L
         else if (typeof a.id === 'string') ids.push(a.id);
       };
       parcourir(r.advancement);
+      const offerts = ids.filter((cible) => entreeOfferte(s, r.category, cible));
       const libelle = (cible: string) => categoryByKey(r.category, ...paireDuCompendium(s))?.items.find((i) => i.id === cible)?.label ?? cible;
-      return [ligne(id, advancementLabel(r.category, r.advancement)), ...ids.map((cible, i) => suivre(`${id}/${i}`, { category: r.category, id: cible, label: libelle(cible) }))];
+      return [ligne(id, advancementLabel(r.category, r.advancement)), ...offerts.map((cible, i) => suivre(`${id}/${i}`, { category: r.category, id: cible, label: libelle(cible) }))];
     }
     case 'sub': return [ligne(id, r.label, 'neutre')];
     case 'fold': return [ligne(id, r.summary, 'neutre', r.text)];
@@ -148,11 +173,17 @@ function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (L
   }
 }
 
-/** La fiche de l'entrée `item` de la catégorie `categorie`, instance `instance` : sa tête (sous-titre, faits, statbloc,
- *  raison maison, source), chaque section de ses onglets (sinon chaque section) titrée de son onglet, sa prose et chaque
- *  renvoi qu'elle porte (`tokenizeLinks`), puis ses renvois inverses (`renvoisDeLEntree`). */
+/** Le sigle du livre de l'entrée `id` de la catégorie `categorie` sous `s`, `undefined` sans lui. */
+const livreDe = (s: SessionDuCompendium, categorie: string, id: string): string | undefined => codexLookupById(categorie, id, ...paireDuCompendium(s))?.source?.book;
+
+/** La fiche de l'entrée `item` de la catégorie `categorie`, instance `instance` : sa tête (genre, sous-titre, faits,
+ *  statbloc, raison maison, source), chaque section de ses onglets (sinon chaque section) titrée de son onglet, hors de
+ *  ses renvois, sa prose et chaque renvoi offert qu'elle porte (`tokenizeLinks`, `entreeOfferte`), puis chaque section
+ *  de renvois (`CodexSection.inverse`) en groupe : ce que son titre tait, chaque renvoi son rang et le livre d'un autre
+ *  que celui de l'entrée. */
 function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, instance: string | undefined): Entite[] {
   const tete = entite('tete', instance ?? item.label, [
+    ligne('genre', categoryByKey(categorie, ...paireDuCompendium(s))!.genre),
     ...(item.sub ? [ligne('sub', item.sub)] : []),
     ...(item.meta ?? []).map((f, i) => (f.kref ? suivre(`meta/${i}`, f.kref, `${f.label} : ${f.value}`) : puce(`meta/${i}`, f.label, f.value))),
     ...(item.statblock ? [...item.statblock.profile.map((f, i) => puce(`profil/${i}`, f.label, f.value)), ...item.statblock.traits.flatMap((r, i) => elementsDeLaRangee(s, `trait/${i}`, r))] : []),
@@ -160,14 +191,23 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
     ...(item.source ? [ligne('source', item.source.page === undefined ? item.source.book : t('ecran.compendium.source', { livre: item.source.book, page: item.source.page }))] : []),
   ]);
   const onglets = item.tabs ?? (item.sections ?? []).map((section) => ({ title: section.title, sections: [section] }));
-  const sections = onglets.flatMap((o, io) => o.sections.map((sec, is) => entite(`section/${io}/${is}`, [o.title, sec.title].filter((x, i, l) => x && l.indexOf(x) === i).join(' › '), sec.rows.flatMap((r, ir) => elementsDeLaRangee(s, `${io}/${is}/${ir}`, r)))));
+  const sections = onglets.flatMap((o, io) => o.sections.flatMap((sec, is) => (sec.inverse ? [] : [entite(`section/${io}/${is}`, [o.title, sec.title].filter((x, i, l) => x && l.indexOf(x) === i).join(' › '), sec.rows.flatMap((r, ir) => elementsDeLaRangee(s, `${io}/${is}/${ir}`, r)))])));
   const jetons = item.desc ? tokenizeLinks(item.desc, categorie, item.id, ...paireDuCompendium(s)) : [];
-  const liens = jetons.flatMap((j) => (typeof j === 'string' ? [] : [j]));
+  const liens = jetons.flatMap((j) => (typeof j === 'string' || !entreeOfferte(s, j.category, j.id) ? [] : [j]));
   const prose = item.desc ? [entite('prose', t('ecran.compendium.description'), [
     ligne('texte', jetons.map((j) => (typeof j === 'string' ? j : j.text)).join('')),
     ...liens.map((l, i) => suivre(`lien/${i}`, { category: l.category, id: l.id, label: l.label }, l.text)),
   ])] : [];
-  const renvois = renvoisDeLEntree(s).map((g) => entite(`renvoi/${g.category}`, g.title, g.referrers.map((r) => suivre(`${g.category}/${r.id}`, r, r.detail ? `${r.label} (${r.detail})` : r.label))));
+  const livre = item.source?.book;
+  const renvoi = (r: Extract<CodexRow, { t: 'ref' }>): Bouton => {
+    const autre = livreDe(s, r.category, r.id);
+    const detail = autre !== undefined && autre !== livre ? (r.badge ? t('ecran.compendium.renvoi.livre', { detail: r.badge, livre: autre }) : autre) : r.badge ?? null;
+    return { ...suivre(`${r.category}/${r.id}`, r, r.show), detail };
+  };
+  const renvois = onglets.flatMap((o) => o.sections).flatMap((sec) => (sec.inverse ? [entite(`renvoi/${sec.inverse}`, sec.title, [
+    ...(sec.note ? [ligne('note', sec.note)] : []),
+    ...sec.rows.flatMap((r) => (r.t === 'ref' ? [renvoi(r)] : [])),
+  ])] : []));
   return [tete, ...sections, ...prose, ...renvois];
 }
 
@@ -219,24 +259,61 @@ function atelierDuCompendium(s: SessionDuCompendium, branches?: readonly string[
   ];
 }
 
+/** Le bouton qui montre l'entrée `i` par le geste `g`, pressé s'il la montre déjà, le sigle de son livre en `detail`. */
+const boutonDEntree = (s: SessionDuCompendium, i: CodexItem, g: GesteDuCompendium, categorie: string): Bouton =>
+  ({ ...bouton(i.id, i.label, jeu(g), s.categorie === categorie && s.montree?.id === i.id), detail: i.source?.book ?? null });
+
+/** Le bouton de la catégorie `o` de `s`, pressé si elle est consultée, son nombre d'entrées offertes en `detail`. */
+const boutonDeCategorie = (s: SessionDuCompendium, o: { categorie: { key: string; label: string }; entrees: readonly unknown[] }): Bouton =>
+  ({ ...bouton(o.categorie.key, o.categorie.label, jeu({ geste: 'categorie', categorie: o.categorie.key }), s.categorie === o.categorie.key), detail: String(o.entrees.length) });
+
+/** Les catégories de `s` en choix (`compendium.categories`) : sous le filtre de l'Index, celles qui le portent, par
+ *  famille (`categoriesFiltrees`) ; sinon celles de sa famille, à plat puis par sous-groupe (`categoriesDeLaFamille`). */
+function categoriesDuCompendium(s: SessionDuCompendium): Choix[] {
+  const filtrees = categoriesFiltrees(s);
+  if (s.filtreDeLIndex.trim()) return filtrees.map((f) => choix(`famille/${f.famille}`, codexGroupLabel(f.famille), f.categories.map((o) => boutonDeCategorie(s, o)), 'liste'));
+  const { flat, clusters } = categoriesDeLaFamille(s);
+  const offerte = (c: { key: string }) => boutonDeCategorie(s, categorieOfferte(s, c.key)!);
+  return [
+    ...(flat.length ? [choix('categories', t('ecran.compendium.categories'), flat.map(offerte), 'liste')] : []),
+    ...clusters.map((c) => choix(`groupe/${c.id}`, c.label, c.cats.map(offerte), 'liste')),
+  ];
+}
+
+/** La liste de `s` (`compendium.liste`) : sous une recherche, ses résultats par catégorie (`resultatsDeLaRecherche`) ;
+ *  sinon les entrées listées de sa catégorie (`entreesListees`). */
+function listeDuCompendium(s: SessionDuCompendium): Choix[] {
+  if (s.recherche.trim()) {
+    return resultatsDeLaRecherche(s).map(({ categorie: c, entrees }) => choix(`resultats/${c.key}`, c.label, entrees.map((i) => boutonDEntree(s, i, { geste: 'suivre', categorie: c.key, id: i.id }, c.key)), 'liste'));
+  }
+  const o = categorieOfferte(s, s.categorie);
+  return o ? [choix('entrees', o.categorie.label, entreesListees(s).map((i) => boutonDEntree(s, i, { geste: 'montrer', id: i.id }, o.categorie.key)), 'liste')] : [];
+}
+
 /** Les zones de la session `s` (`ZonesDuCompendium`), son atelier réduit aux éléments sous les préfixes d'id `branches`
  *  (`dessine`). */
 export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branches?: readonly string[] } = {}): ZonesDuCompendium {
-  const { flat, clusters } = categoriesDeLaFamille(s);
-  const boutonDeCategorie = (c: { key: string; label: string }) => bouton(c.key, c.label, jeu({ geste: 'categorie', categorie: c.key }), s.categorie === c.key);
   const montree = entreeMontree(s);
   const refus = s.refus;
+  const parFamille = CODEX_GROUPS.map((f) => categoriesOffertes(s, f));
+  const entrees = parFamille.flat().reduce((n, o) => n + o.entrees.length, 0);
   return {
-    'compendium.familles': [choix('familles', t('ecran.compendium.familles'), CODEX_GROUPS.map((f) => bouton(f, codexGroupLabel(f), jeu({ geste: 'famille', famille: f }), s.famille === f)))],
-    'compendium.categories': [
-      ...(flat.length ? [choix('categories', t('ecran.compendium.categories'), flat.map(boutonDeCategorie), 'liste')] : []),
-      ...clusters.map((c) => choix(`groupe/${c.id}`, c.label, c.cats.map(boutonDeCategorie), 'liste')),
+    'compendium.historique': [
+      { ...boutonDuGeste(s, 'precedent', t('ecran.compendium.precedent'), { geste: 'precedent' }), icone: 'interface/precedent' },
+      { ...boutonDuGeste(s, 'suivant', t('ecran.compendium.suivant'), { geste: 'suivant' }), icone: 'interface/suivant' },
     ],
-    'compendium.recherche': s.categorie === null ? [] : [
+    'compendium.familles': [
+      choix('familles', t('ecran.compendium.familles'), CODEX_GROUPS.map((f, k) => ({ ...bouton(f, codexGroupLabel(f), jeu({ geste: 'famille', famille: f }), s.famille === f), detail: String(parFamille[k].length) }))),
+      formulaireDeTexte('index', t('ecran.compendium.filtrerLIndex'), 'index', 'terme', s.filtreDeLIndex),
+      puce('entrees', t('ecran.compendium.entrees'), String(entrees)),
+    ],
+    'compendium.categories': categoriesDuCompendium(s),
+    'compendium.recherche': [
       formulaireDeTexte('recherche', t('ecran.compendium.rechercher'), 'recherche', 'terme', s.recherche),
-      ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, facet.label, values.map((v) => bouton(v.value, `${v.value} (${v.count})`, jeu({ geste: 'facette', cle: facet.key, valeur: v.value }), (s.facettes[facet.key] ?? []).includes(v.value))), 'liste')),
+      ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, facet.label, [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, 'fr'))
+        .map((v) => ({ ...bouton(v.value, v.value, jeu({ geste: 'facette', cle: facet.key, valeur: v.value }), (s.facettes[facet.key] ?? []).includes(v.value)), detail: String(v.count) })), 'liste')),
     ],
-    'compendium.liste': s.categorie === null ? [] : [choix('entrees', categoryByKey(s.categorie, ...paireDuCompendium(s))!.label, entreesListees(s).map((i) => bouton(i.id, i.label, jeu({ geste: 'montrer', id: i.id }), s.montree?.id === i.id)), 'liste')],
+    'compendium.liste': listeDuCompendium(s),
     'compendium.fiche': montree && s.categorie !== null ? ficheDe(s, s.categorie, montree, s.montree?.instance) : [],
     'compendium.atelier': atelierDuCompendium(s, branches),
     'compendium.etat': refus === null ? [] : [ligne('refus', refusDuCompendiumDit(refus), 'alerte')],
@@ -248,13 +325,13 @@ export function zonesDuCompendium(s: SessionDuCompendium, { branches }: { branch
 export const zonesDeConsultation = (s: SessionDuCompendium): ZonesDuCompendium => ({ ...zonesDuCompendium(s), 'compendium.atelier': [] });
 
 /** Les verbes des formulaires des zones du Compendium. */
-const VERBES = ['recherche', 'identifier', 'enTete', 'valeur'] as const;
+const VERBES = ['recherche', 'index', 'identifier', 'enTete', 'valeur'] as const;
 
 /** Le geste du Compendium que joue le formulaire `jeu` (`{ type, args }`) des zones `z` : la recherche, son terme ;
  *  l'identifiant de l'entrée ouverte, ou d'un élément de liste à clé, son chemin fixé ; le dé de sa table, son nombre
  *  de dés et ses faces ; une valeur du formulaire tiré du schéma de l'atelier (`valeurDuFormulaire`), son porteur la
  *  catégorie ouverte ; `undefined` si les zones ne portent pas ce formulaire, ses champs fixés en tête de `args`, ou si
- *  le reste n'est pas ce qu'il saisit. */
+ *  le reste n'est pas ce qu'il saisit ; le filtre de l'Index, son terme. */
 export function gesteDuCompendium(z: ZonesDuCompendium, s: SessionDuCompendium, jeuJoue: unknown): GesteDuCompendium | undefined {
   if (!estObjet(jeuJoue) || !VERBES.includes(jeuJoue.type as (typeof VERBES)[number]) || !Array.isArray(jeuJoue.args)) return undefined;
   if (jeuJoue.type === 'valeur') {
@@ -269,28 +346,32 @@ export function gesteDuCompendium(z: ZonesDuCompendium, s: SessionDuCompendium, 
     return offert && !reste.length && typeof n === 'number' && typeof sides === 'number' ? { geste: 'enTete', valeur: { n, sides } } : undefined;
   }
   const fixes = (f: Formulaire) => f.champs.flatMap((c) => (c.type === 'fixe' ? [c.valeur] : []));
-  const offert = [...z['compendium.recherche'], ...z['compendium.atelier']].find((e): e is Formulaire =>
+  const offert = [...z['compendium.recherche'], ...z['compendium.familles'], ...z['compendium.atelier']].find((e): e is Formulaire =>
     e.type === 'formulaire' && e.verbe === jeuJoue.type && args.length - fixes(e).length <= 1 && memeJsonCanonique(fixes(e), args.slice(0, fixes(e).length)));
   const texte = offert ? args[fixes(offert).length] : undefined;
   if (!offert || (texte !== undefined && typeof texte !== 'string')) return undefined;
   const valeur = (texte as string | undefined) ?? '';
   const [chemin] = fixes(offert) as Segment[][];
-  return jeuJoue.type === 'recherche' ? { geste: 'recherche', terme: valeur } : { geste: 'identifier', id: valeur, ...(chemin === undefined ? {} : { chemin }) };
+  if (jeuJoue.type === 'recherche' || jeuJoue.type === 'index') return { geste: jeuJoue.type, terme: valeur };
+  return { geste: 'identifier', id: valeur, ...(chemin === undefined ? {} : { chemin }) };
 }
 
 /** Le bouton des zones `z` qui joue `{ compendium: geste }`, celui qui l'offre sans refus d'abord ; `undefined` sans lui. */
 export function boutonDuCompendium(z: ZonesDuCompendium, geste: unknown): Bouton | undefined {
   const joue = { compendium: geste };
-  const boutons = Object.values(z).flat().flatMap((e: Ligne | Bouton | Choix | Formulaire | Entite) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'entite' ? e.elements.filter((x): x is Bouton => x.type === 'bouton') : []));
+  const boutons = Object.values(z).flat().flatMap((e: Ligne | Puce | Bouton | Choix | Formulaire | Entite) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'entite' ? e.elements.filter((x): x is Bouton => x.type === 'bouton') : []));
   const jouant = boutons.filter((b) => memeJsonCanonique(b.jeu, joue));
   return jouant.find((b) => !b.refus) ?? jouant[0];
 }
 
-/** La session du Compendium ouverte (`ouvrirLeCompendium`), sur l'entrée `cible` si elle est donnée ; lève en
- *  `validation` le refus de l'y ouvrir. */
+/** La session du Compendium ouverte (`ouvrirLeCompendium`), sur l'entrée `cible` si elle est donnée ; une entrée qu'il
+ *  porte hors de l'édition de la session l'ouvre sur son refus, que dit `compendium.etat` ; lève en `validation` une
+ *  cible qu'il ne porte pas, même à l'atelier (édition `null`). */
 export function compendiumOuvert(...ouverture: Parameters<typeof ouvrirLeCompendium>): SessionDuCompendium {
   const s = ouvrirLeCompendium(...ouverture);
-  valider(ouverture[2] === undefined || s.refus === null, `compendium : ${s.refus === null ? '' : refusDuCompendiumDit(s.refus)}`);
+  const [manifeste, paquets, cible, catalogue] = ouverture;
+  const portee = cible === undefined || s.refus === null || ouvrirLeCompendium(manifeste, paquets, cible, catalogue, null).refus === null;
+  valider(portee, `compendium : ${s.refus === null ? '' : refusDuCompendiumDit(s.refus)}`);
   return s;
 }
 
@@ -300,7 +381,7 @@ export function compendiumOuvert(...ouverture: Parameters<typeof ouvrirLeCompend
 export function gesteDesZones(z: ZonesDuCompendium, s: SessionDuCompendium, jeu: Appel | { compendium: unknown }): GesteDuCompendium {
   if ('type' in jeu) {
     const g = gesteDuCompendium(z, s, jeu);
-    valider(g, 'compendium : un formulaire des zones compendium.*, { type: recherche | identifier, args: [texte] }, { type: identifier, args: [chemin, texte] }, { type: enTete, args: [nombre, faces] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
+    valider(g, 'compendium : un formulaire des zones compendium.*, { type: recherche | index | identifier, args: [texte] }, { type: identifier, args: [chemin, texte] }, { type: enTete, args: [nombre, faces] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
     return g!;
   }
   const b = boutonDuCompendium(z, jeu.compendium);

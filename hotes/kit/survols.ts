@@ -1,9 +1,10 @@
 /**
  * Les survols du kit, posés par délégation sur tout le document : la bulle (`bulle` de `./kit`) pour un mot
  * (`data-bulle`), l'aperçu (`apercu` de `./kit`) pour une chose qu'on possède ou qu'on achète (`data-apercu`, posé par
- * `apercuDe`) : son nom, sa nature, son texte et, au pied, ce qui la refuse. La bulle se pose au-dessus de
+ * `apercuDe`) : son nom, sa nature, son texte et, au pied, sa source, ou ce qui la refuse à sa place. La bulle se pose au-dessus de
  * ce qu'elle qualifie, dessous s'il manque la place ; l'aperçu à sa droite, à gauche s'il manque la place ; tous deux
- * restent dans l'écran, et leur pointe, dans leur bord, montre ce qu'ils qualifient.
+ * restent dans l'écran, et leur pointe, dans leur bord, montre ce qu'ils qualifient. Une chose dont le détail est déjà
+ * montré (la choisie, la pressée) ne pose pas son aperçu.
  */
 import { apercu as apercuDuKit, bulle as bulleDuKit, esc, type Apercu } from './kit';
 
@@ -86,14 +87,18 @@ function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Aperc
   apercu.style.setProperty('--pointe', `${lateral ? Math.max(10, Math.min(q.height - 26, r.top + r.height / 2 - y - 8)) : Math.max(10, Math.min(q.width - 26, r.left + r.width / 2 - x - 8))}px`);
 }
 
+/** Ce dont le détail est déjà à l'écran : la chose choisie ou pressée (`choisie` de `ligneDeListe` et de `carte`,
+ *  `aria-pressed`, la case `marquee` de `caseDeCarac`) ; son aperçu ne se pose pas, sa bulle de refus si. */
+export const MONTREE = '.choisie, .marquee, [aria-pressed="true"]';
+
 function montrer(survols: Survols, cible: EventTarget | null) {
   const el = cible instanceof Element ? cible : null;
   const porteur = el?.closest<HTMLElement>('[data-apercu], [data-bulle]');
   cacher(survols);
   if (!porteur) return;
-  if (porteur.dataset.apercu) {
+  if (porteur.dataset.apercu && !porteur.matches(MONTREE)) {
     const a = JSON.parse(porteur.dataset.apercu) as Apercu;
-    poserLApercu(survols, porteur, porteur.dataset.bulle && !a.pied ? { ...a, pied: porteur.dataset.bulle } : a);
+    poserLApercu(survols, porteur, porteur.dataset.bulle ? { ...a, pied: porteur.dataset.bulle } : a);
   }
   else if (porteur.dataset.bulle) poserLaBulle(survols.bulle, porteur, porteur.dataset.bulle);
 }

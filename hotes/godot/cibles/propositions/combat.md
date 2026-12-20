@@ -3,7 +3,7 @@
 Compte rendu des trente et un états dessinés (onze le 2026-11-16, vingt écrans neufs le 2026-11-17, #4411) depuis la cible écrite `../ecrites/combat.md`, le contrat `../combat.md` et les
 images proposées de `../maquettes/`. Sources au dépôt : un écran par fichier de `sources/maquettes/`, la liste de ses
 états, chacun une donnée écrite au format de `sources/maquettes/maquette.ts`, dessinée par
-`sources/rendu.html` (`node sources/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `jet-avant-le-de`,
+`sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `jet-avant-le-de`,
 `defense`, `jet-d-attaque`, `coup-critique`, `debut-du-round`, `determination`, `fin-du-combat` (dont `fin-victoire`,
 la bannière d'issue et la fenêtre du butin) et `tour-de-combat`, premières maquettes du tour de l'actif : la barre de
 l'actif (960 × 138, centrée, à 8 du bas : à gauche du portrait, Action, Avantage, Détermination, Mouvement, États, et

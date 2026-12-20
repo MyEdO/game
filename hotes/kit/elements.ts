@@ -7,12 +7,13 @@
  */
 import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
-import { esc, jauge, picto, plaque, type DessinDIcone } from './kit';
-import { separateur } from './listes';
+import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
+import { mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, type Reserve } from './marques';
 import { defile, type LecteurDeTable } from './pages';
 import { champ, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
+import { sensDuJet } from './jet';
 
 /** Les dessins des symboles que le projet donne : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`
  *  (`CADRE_DES_MOTIFS`, `DESSINS_DES_MOTIFS`). */
@@ -47,13 +48,13 @@ export const elementsDeLaPlace = <Z extends string>(p: { zone: Z; ids?: readonly
 };
 
 /** Les dessins que l'hôte tient, par id : le tracé d'une icône (`picto`), le `<svg>` d'un fond, celui d'un paysage de
- *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `affiche` en tête d'une fiche), les symboles des plans (`MotifsDuProjet`)
+ *  ses couches, le portrait d'un combattant (à la taille `menu` dans une liste, `petit` en vignette, `moyen` sur une carte de choix, `grand` au rang de l'actif, `maitre` en tête de la barre, `affiche` en tête d'une fiche, aux tailles de `portrait` ; `choisi`, celui qui a la main ou dont la fiche est lue), les symboles des plans (`MotifsDuProjet`)
  *  et le cadre de leur décor ; `table` : ce qui lit en table un bloc de la prose d'un livre. */
 export interface DessinsDeLHote {
   icone: (id: string) => DessinDIcone;
   fond: (id: string) => string;
   paysage: (couches: readonly string[]) => string;
-  portrait: (combattant: string, taille?: 'menu' | 'petit' | 'affiche') => string;
+  portrait: (combattant: string, taille?: NonNullable<Parameters<typeof portraitDuKit>[2]>['taille'], choisi?: boolean) => string;
   figurine?: (combattant: string) => string;
   pnj?: (role: RoleDuDecor, enPied?: boolean) => string;
   motifs: MotifsDuProjet;
@@ -69,24 +70,38 @@ export const designe = (type: string, id: string, ton: Ton | null = null, detail
   `data-element="${esc(type)}" data-id="${esc(id)}"${ton ? ` data-ton="${ton}"` : ''}${detail ? ` data-bulle="${esc(detail)}"` : ''}`;
 
 /** Les attributs d'un geste : son jeu en JSON. */
-const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
+export const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 
-/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id et son jeu (`jeuDuClic`). */
-export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}`;
+/** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`) et son aperçu. */
+export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${joue(b.jeu)}${apercuDe(b.apercu)}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
  *  le rend au gabarit, qui ouvre son détail. */
 export const presse = (e: Element, pressee: boolean) => `${designe(e.type, e.id)} data-a="presse" aria-pressed="${pressee}"`;
-/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton et son jeu quand elle en a un. */
-export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}`;
+/** Les attributs de la puce `p` sur la pièce du kit qui la porte : son id, son ton, son jeu quand elle en a un et son
+ *  aperçu. */
+export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.jeu ? ` ${joue(p.jeu)}` : ''}${apercuDe(p.apercu)}`;
 
-/** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom. */
+/** Le genre de la chose de règle que nomme un id d'élément (`talent/3`, `etat/a-terre`, `qualite/0`), par ce qui
+ *  précède sa barre. */
+const GENRES: Record<string, GenreDeChose> = {
+  talent: 'talent', competence: 'competence', trait: 'trait', qualite: 'trait', sort: 'sort', objet: 'objet', etat: 'etat', augmentation: 'caracteristique', attribut: 'caracteristique',
+};
+export const genreDe = (id: string): GenreDeChose | undefined => (id.includes('/') ? GENRES[id.split('/')[0]] : undefined);
+/** La mention (`mention`) de la chose de règle que nomme la puce `p` : son libellé, sa valeur en rang, au sang ce qui
+ *  dessert (ton d'alerte ou d'échec), choisie quand son détail est montré (ton `reussite`), son geste et son aperçu. */
+export const mentionDe = (p: Puce, genre: GenreDeChose) =>
+  mention({ genre, nom: esc(p.libelle), rang: p.valeur === null ? null : esc(p.valeur), malus: p.ton === 'alerte' || p.ton === 'echec', choisie: p.ton === 'reussite', attrs: gesteDeLaPuce(p).trim() });
+
+/** Les jetons de réserve des puces `jetons` (`reserves` du kit) : chacun sa valeur, son pictogramme, son nom, la puce
+ *  qu'il montre (`designe`). */
 export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): Reserve[] =>
-  jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle) }));
+  jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle), attrs: designe('puce', p.id) }));
 
 /** Le geste local à une page, sans commande du noyau à sérialiser. */
 export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
 
-/** Le bouton joue une commande de l'hôte ou signale un geste local à la page. */
+/** Le bouton joue une commande de l'hôte ou signale un geste local à la page ; pressé (la valeur tenue d'un choix), il le
+ *  dit (`aria-pressed`, la tenue armée de `plaques.css`). */
 export function bouton(b: Bouton | GesteDePage, d: DessinsDeLHote, taille: 'petite' | 'moyenne' | 'appel' | 'geste' = 'moyenne'): string {
   const jeu = 'jeu' in b ? b : null;
   const attrs = jeu ? `${gesteDuBouton(jeu)} aria-pressed="${jeu.presse}"` : `data-geste="${esc(b.id)}"`;
@@ -161,15 +176,16 @@ export const facesDuD100 = (resultat: string | null): string[] => {
 export function campDuJet(j: Jet, d: DessinsDeLHote, marchand = false): string {
   const de = j.resultat;
   const deNumerique = de !== null && /^(?:\d{1,2}|100)$/.test(de);
+  const sens = sensDuJet(j);
   const resultat = de === null && (j.cible !== null || j.id === 'defense')
     ? d10('') + d10('') + sceau('', 'moyen', { etat: 'vide' })
     : deNumerique && (j.cible !== null || marchand)
-    ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: j.ton === 'reussite' ? 'reussite' : '' })
+    ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: sens === 'echec' ? '' : sens })
     : deNumerique ? d10(de) : marchand ? '' : esc(de ?? '');
   const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : marchand ? d.pnj?.('marchand') ?? '' : ''}
-    <div class="lecture-du-jet">${qui}${rubrique({ texte: esc(j.libelle) })}
+    <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${esc(j.cible)}</span>` : ''}${resultat}</div></div>
     <div class="issue-du-jet">${esc([marchand && !resultat && de, j.verdict, j.dr].filter(Boolean).join(' · '))}${dessinerLesElements(j.modificateurs, d)}</div>
   </div>`;
@@ -283,9 +299,9 @@ function element(e: Element, d: DessinsDeLHote): string {
       if (e.enjeu) return `<span ${designe('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
       if (e.prix) return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
       return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
-    case 'puce': return e.jeu
+    case 'puce': return genreDe(e.id) ? mentionDe(e, genreDe(e.id)!) : e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
-      : `<span ${designe('puce', e.id, e.ton, e.detail)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
+      : `<span ${designe('puce', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
     case 'jauge': return `<div ${designe('jauge', e.id, e.ton)}>${ligne({ libelle: esc(e.libelle), valeur: esc(e.texte), variante: 'mesure', format: 'nombre', dessous: jauge(e.courant / Math.max(1, e.max)) })}</div>`;
     case 'jet': return campDuJet(e, d);
     case 'entite': return `<div ${designe('entite', e.id, e.ton)}>${nom({ texte: esc(e.nom), taille: 'petit' })}${dessinerLesElements(e.elements, d)}</div>`;
@@ -358,7 +374,7 @@ export function bandeDuGroupe(heros: readonly Entite[], d: DessinsDeLHote, mots:
     const visage = e.elements.find((x) => x.type === 'portrait');
     return `<div ${designe('entite', e.id, e.ton)} data-entite>${rang({ portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'menu') : '', nom: esc(e.nom), gothique: 'petit', sous: partsDeLEntite(e, d).sous })}</div>`;
   };
-  return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide) })}</div>`;
+  return `<div class="bande-du-groupe">${rubrique({ texte: esc(mots.titre) })}${heros.length ? heros.map(membre).join('') : glose({ texte: esc(mots.vide), variante: 'vide' })}</div>`;
 }
 
 /** Le texte `texte` lu en JSON, `null` s'il est illisible (`JSON.parse_string`, `saisie.gd`). */
@@ -414,23 +430,43 @@ export function appelDuFormulaire(form: HTMLElement): Appel {
   return { type: form.dataset.verbe!, args };
 }
 
+/** Ferme le bouton `b` (`ferme`) ou l'ouvre : sa matière passe du laiton au fer, sa `classe` de fermeture le suit
+ *  (`fermee` d'une plaque, `ferme` d'un rond). */
+function fermerLeBouton(b: HTMLButtonElement, ferme: boolean, classe: 'fermee' | 'ferme'): void {
+  b.disabled = ferme;
+  b.classList.toggle('fer', ferme);
+  b.classList.toggle(classe, ferme);
+  b.classList.toggle('laiton', !ferme);
+}
+
 /** La plaque du formulaire `form` qu'aucun refus ne ferme (`data-attente`), fermée comme `plaque` la ferme par l'attente
  *  de sa première saisie à choix requise sans valeur, ouverte quand chacune en a une. */
 function ouvrirSelonLesSaisies(form: HTMLElement): void {
   const b = form.querySelector<HTMLButtonElement>(':scope > [data-a="formulaire"][data-attente]');
   if (!b) return;
   const attente = [...form.querySelectorAll<HTMLElement>('[data-saisie="saisieChoix"][data-attente]')].find((p) => valeurDe(p) === undefined)?.dataset.attente;
-  b.disabled = attente !== undefined;
-  b.classList.toggle('fer', b.disabled);
-  b.classList.toggle('fermee', b.disabled);
-  b.classList.toggle('laiton', !b.disabled);
+  fermerLeBouton(b, attente !== undefined, 'fermee');
   if (attente === undefined) delete b.dataset.bulle;
   else b.dataset.bulle = attente;
 }
 
+/** La saisie de nombre que règle le rond `rond` (`data-pas`, le pas qu'il ajoute) : sa valeur avance d'un pas dans
+ *  ses bornes (son champ, `min` et `max`), son chiffre (`output`) la montre dans son unité (`data-unite`), et chacun de
+ *  ses ronds se ferme à sa borne. */
+function reglerLeNombre(rond: HTMLButtonElement): void {
+  const place = rond.closest<HTMLElement>('[data-saisie="saisieNombre"]')!;
+  const champ = place.querySelector('input')!;
+  const [min, max] = [Number(champ.min), Number(champ.max)];
+  const v = Math.min(max, Math.max(min, Number(champ.value) + Number(rond.dataset.pas)));
+  champ.value = String(v);
+  const chiffre = place.querySelector('output')!;
+  chiffre.value = [v, chiffre.dataset.unite].filter((x) => x !== undefined).join(' ');
+  place.querySelectorAll<HTMLButtonElement>('[data-pas]').forEach((b) => fermerLeBouton(b, Number(b.dataset.pas) < 0 ? v <= min : v >= max, 'ferme'));
+}
+
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue. */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`). */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
@@ -442,6 +478,10 @@ export function jeuDuClic(cible: EventTarget | null): Jeu | null {
     });
     const form = presse.closest<HTMLElement>('form[data-verbe]');
     if (form) ouvrirSelonLesSaisies(form);
+    return null;
+  }
+  if (presse?.dataset.pas) {
+    reglerLeNombre(presse);
     return null;
   }
   if (presse?.dataset.a === 'formulaire') return appelDuFormulaire(presse.closest<HTMLElement>('form')!);

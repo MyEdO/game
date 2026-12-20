@@ -19,15 +19,15 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
 import { creditBourse } from './bourseFlow';
-import { campaignStart, fromDate, toDate } from '../engine/clock';
+import { campaignStart, fromDate, joursParSemaine, toDate } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { currentSeason, type Weather } from '../engine/travelStages';
-import type { TravelRecapDay } from './travelFlow';
+import { devisDeTrajet, type TravelRecapDay } from './travelFlow';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
-import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -76,6 +76,8 @@ interface Variante {
   meteos?: readonly { min: number; max: number | null; weather: { id: Weather } }[];
   consequence?: RangeeDEtape['consequence'];
   sansActivite?: boolean;
+  /** La règle `voyage-etapes-duree` allumée. */
+  dureeDEtape?: boolean;
 }
 
 /** Le catalogue du banc des Étapes : la règle `voyage-etapes` et ses réglages posés ; la bête de fixture à Mouvement 8 ;
@@ -88,11 +90,9 @@ function livreDesEtapes(voyageParEtapes: boolean, variante: Variante): Catalogue
     ...LIVRE_DES_PROFILS,
     'profils-de-voyage.json': [...LIVRE_DES_PROFILS['profils-de-voyage.json'], LIVRE_DE_LA_CARTE.profil, LIVRE_DES_DEUX_SAISONS.profil],
     'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
-    regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true },
+    regles: { ...fond.composition.regles, 'voyage-etapes': voyageParEtapes, 'voyage-etapes-km-par-etape': 50, 'voyage-etapes-supplementaires': false, 'voyage-etapes-groupe-lent': 1, 'voyage-attraper-froid': true, 'voyage-allures': true, 'voyage-etapes-duree': variante.dureeDEtape ?? false },
     'books.json': [...fond['books.json'], { id: SOURCE.book, type: 'books', label: 'Le livre des Étapes', abbr: 'TEST', language: 'VF', folder: null }],
-    'creatures.json': [...fond['creatures.json'], ...LIVRE_DE_LA_BETE['creatures.json']!],
-    'montures.json': [...fond['montures.json'], ...LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 }))],
-    'planDeBestiaire.json': [...fond['planDeBestiaire.json'], ...LIVRE_DE_LA_BETE['planDeBestiaire.json']!],
+    ...livreAugmente(fond, { ...LIVRE_DE_LA_BETE, 'montures.json': LIVRE_DE_LA_BETE['montures.json']!.map((m) => ({ ...m, m: 8 })) }),
     ...(variante.sansActivite ? { 'activities.json': fond['activities.json'].filter((a) => !a.contexts.includes('voyage')) } : {}),
     'vehicles.json': [...fond['vehicles.json'], { id: COCHE, type: 'vehicles', label: 'Coche de fixture', source: SOURCE, travel: { movement: 6, classes: [{ id: 'interieur', label: 'Intérieur', brassPerKm: 1 }] } }],
     'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
@@ -298,6 +298,15 @@ describe('chaque Étape se joue une fois sur sa part du trajet ; EDOC 08 l.9, l.
     ]);
   });
 
+  for (const duree of [true, false]) {
+    it(`règle « Durée d’une Étape » ${duree ? 'allumée' : 'éteinte'} : le groupe arrive au jour que le devis annonçait ; EDOC 08 l.9 ; Lustria 83 l.11 ; MyEdO/game#7014`, () => {
+      poser({ ...enEtapes(1), km: 40 }, true, { dureeDEtape: duree });
+      const devis = devisDeTrajet(get(), 'groupe', get().worldMap!.routes[0], lieuDeTest('pa'), 'pied');
+      if (duree) expect(devis.plan?.days, 'une Étape d’une semaine').toBe(joursParSemaine(get().catalogue));
+      expect(voyagerJusquALArrivee()).toBe(devis.plan?.days);
+    });
+  }
+
   it('règle « Voyage par Étapes » éteinte : aucune Étape, une péripétie tirée par jour de route', () => {
     poser({ perilDie: 8 }, false);
     const jouees = relever();
@@ -461,7 +470,7 @@ describe('une carte du trajet rend le Test d’Orientation au départ Accessible
   function donnerLaCarte(naissance: { trajet?: string; spec?: string }): void {
     const h = garanti(get().party[0], 'h', 'Hilda');
     applyOps(h, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE, ...(naissance.spec ? { spec: naissance.spec } : {}) } }], {
-      rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: naissance.trajet } : {}),
+      rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, ...(naissance.trajet ? { trajet: { route: naissance.trajet, jour: 0 } } : {}),
     });
     banc.setState({ party: [...get().party] });
   }
@@ -585,7 +594,7 @@ describe('le Test au départ est d’Orientation ou du Savoir du lieu, jeté sur
   it('la carte du trajet rend Accessible le Test de chaque voie', () => {
     poser(enEtapes(3), true, {}, ORIENTATION_A_LA_CARTE, 'reikland');
     const savant = voyageur('savant', { reikland: 40, orientation: 5 });
-    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: 'r1' });
+    applyOps(savant, [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }], { rng: battleRng(), idNeuf: get().forgerUnId, auteurId: null, trajet: { route: 'r1', jour: 0 } });
     banc.setState({ party: [savant, voyageur('guide', { orientation: 30 })] });
     partir();
     jusquAuTestDOrientation();

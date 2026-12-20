@@ -7,7 +7,7 @@ import type { Combatant, EffectSource, RangeBandId, ReverseQuery, Weapon } from 
 import { isShieldItem } from '../items';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { canStrikeFirst, coupsRestants } from '../qualities/dispatch';
+import { canStrikeFirst, coupsRestants, resolveQualities } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
@@ -118,17 +118,19 @@ export function talentRangedAPIgnore(c: Combatant, cat: Catalogue = catalogueDuP
   return levelSum(c, (d) => !!d.rangedAPIgnore, cat);
 }
 
-/** La pénalité de Localisation visée est-elle annulée ? Frappe assommante (Tête + arme Assommante,
- *  mêlée) / Tir mortel (à distance). LDB 10. */
+/** La pénalité de Localisation visée est-elle annulée ? À distance, par `ignoreCalledShotRanged` ; en mêlée à la Tête,
+ *  quand l'arme `weapon` porte l'une des qualités que nomme un `ignoreCalledShotHead` de `c`. LDB 10 */
 export function ignoresCalledShotPenalty(
   c: Combatant,
   kind: 'melee' | 'distance',
   location: string | null | undefined,
-  weaponHasAssommante: boolean,
+  weapon: Weapon,
   cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
   if (kind === 'distance') return featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotRanged);
-  return location === 'tete' && weaponHasAssommante && featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead);
+  if (location !== 'tete') return false;
+  const qualites = new Set(resolveQualities(weapon, cat).map((r) => r.id));
+  return featuresOf(c, cat).some(({ def }) => def.ignoreCalledShotHead?.some((id) => qualites.has(id)));
 }
 
 /** Les règles chiffrées dont `c` ignore les lignes à l'arme `arme` : `reglesIgnorees` de ses Talents et Psychologies
@@ -241,17 +243,10 @@ export function contresEpuisees(c: Combatant, contre: ContreSurDefense): number 
   return contre.plafond != null && portees >= contre.plafond ? portees : null;
 }
 
-/** Frappe blessante — variante « Nouveaux talents et talents mis à jour » (AA 13 l.57) : porte-t-il la
- *  capacité PERMANENTE « deux lancers, garde le préféré » sur le tableau de Blessures Critiques ? Même
- *  drapeau conceptuel que `hasActiveFlag(c, 'critRollTwice')` (Bénédiction de Sauvagerie, LDB 41,
- *  temporaire) — les deux sources s'ORent au point de résolution du Critique (`combatFlow.ts`). */
-export function hasCritRollTwiceTalent(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.critRollTwice);
-}
-
-/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un ? MSRC 17 l.307 */
+/** Le porteur lance-t-il deux fois le dé `genre` pour garder l'un, par ses capacités de combat ou un effet actif
+ *  (op `critTwice`) ? MSRC 17 l.307 ; LDB 41 l.170 */
 export function lanceDeuxFois(c: Combatant, genre: GenreDeDeuxJets, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre));
+  return featuresOf(c, cat).some(({ def }) => def.deuxJets?.includes(genre)) || (c.activeEffects ?? []).some((e) => e.deuxJets?.includes(genre));
 }
 
 /** Les personnes que la Maîtrise du combat de `c` ajoute à son camp `camp` du Surnombre. LDB 10 l.765 ; CRB 021 l.137 */

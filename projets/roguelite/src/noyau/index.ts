@@ -4,6 +4,8 @@
  * un module de ce dossier directement.
  */
 export type {
+  Catalogue,
+  Coeur,
   Combatant,
   CharKey,
   ConditionCondCtx,
@@ -20,6 +22,7 @@ export type {
 } from '../../../../src/noyau';
 export {
   aubeApresNuits,
+  carriereSousLEdition,
   dayIndex,
   EMPTY_FLOW,
   gesteDeLaisserPasserLeTemps,
@@ -31,10 +34,12 @@ export {
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
+  objectifsDeLaPartie,
   refusDeMettreEnReserve,
   reserveDuGroupe,
   refusEmplacementDeMain,
   cleDuNoeud,
+  coeurDeLaPartie,
   entreeDe,
   OFFRE_QUI_DEVELOPPE,
   placeById,
@@ -75,7 +80,6 @@ export {
   reprendreLePilotage,
   ramassageDesLots,
   type Resultat,
-  poserLesReglesDuRoguelite,
   TAILLE_DU_GROUPE,
   JEU_DU_ROGUELITE,
   ouvrirLaPartieDuRoguelite,
@@ -86,6 +90,8 @@ export * from './livre';
 export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
 export type { RencontreClose } from '../../../../src/hote/rencontre';
 export { redigerLEntree, texteDeLEtat } from '../../../../src/hote/journal';
+export { renvoyable } from '../../../../src/noyau';
+export { apercuDuRenvoyable } from '../../../../src/hote/ficheDePnj';
 export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 
 export { AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, retirerLaSauvegarde } from '../../../../src/hote/sauvegardes';

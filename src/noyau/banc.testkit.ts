@@ -88,7 +88,7 @@ export function ouvrirLeBanc(entrees: EntreesDuBanc = {}): Banc {
 export function capterLesEntrees(banc: Pick<Banc, 'getState' | 'setState'>): EntreeDuJournal[] {
   const entrees: EntreeDuJournal[] = [];
   const puits = banc.getState().ecrireAuJournal;
-  banc.setState({ ecrireAuJournal: (msg) => { entrees.push(...[msg].flat()); puits(msg); } });
+  banc.setState({ ecrireAuJournal: (msg) => { entrees.push(...[msg].flat()); return puits(msg); } });
   return entrees;
 }
 
@@ -96,7 +96,7 @@ export function capterLesEntrees(banc: Pick<Banc, 'getState' | 'setState'>): Ent
 export function capterLeJournal(banc: Pick<Banc, 'getState' | 'setState'>): string[] {
   const textes: string[] = [];
   const puits = banc.getState().ecrireAuJournal;
-  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => texteDe(e))); puits(msg); } });
+  banc.setState({ ecrireAuJournal: (msg) => { textes.push(...[msg].flat().map((e) => texteDe(e))); return puits(msg); } });
   return textes;
 }
 

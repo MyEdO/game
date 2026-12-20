@@ -8,7 +8,7 @@
  * sommet. Une étape à `quand` se solde par le noyau quand ses drapeaux de fait sont posés ; une étape à paliers se solde
  * par le paiement de l'offre qui développe l'établissement jusqu'à eux (`ameliorer`).
  */
-import { drapeauDuBoss, type ConditionCondCtx, type FlowDeScene, type IdEtablissement, type Prix } from '../noyau';
+import { drapeauDuBoss, objectifsDeLaPartie, type ConditionCondCtx, type FlowDeScene, type IdEtablissement, type Prix } from '../noyau';
 import type { PartieDuRoguelite } from './etat';
 import { DESTINATIONS } from './valeurs';
 import { auComptoir, noter } from './outils';
@@ -85,20 +85,21 @@ export const ROUTES: readonly Etape[] = DESTINATIONS.flatMap((d, i): Etape[] => 
 
 const ETAPES: readonly Etape[] = [...TUTORIEL, ...ROUTES];
 
-/** L'étape en cours : l'objectif au sommet de la pile du noyau ; `null` une fois l'Autel abattu. Sa quête est la quête
- *  en cours. */
+/** L'étape en cours : l'objectif au sommet de la pile de la partie (`objectifsDeLaPartie`) ; `null` une fois l'Autel
+ *  abattu. Sa quête est la quête en cours. MyEdO/game#7017 */
 export function etapeCourante(e: PartieDuRoguelite): Etape | null {
-  const sommet = e.etat.objectives[e.etat.objectives.length - 1];
+  const partie = objectifsDeLaPartie(e.etat.objectives);
+  const sommet = partie[partie.length - 1];
   return sommet ? ETAPES.find((q) => q.id === sommet.id)! : null;
 }
 
 /** Le tutoriel court tant qu'une de ses étapes reste dans la pile. */
-export const tutorielEnCours = (e: PartieDuRoguelite): boolean => e.etat.objectives.some((o) => TUTORIEL.some((q) => q.id === o.id));
+export const tutorielEnCours = (e: PartieDuRoguelite): boolean => objectifsDeLaPartie(e.etat.objectives).some((o) => TUTORIEL.some((q) => q.id === o.id));
 
 /** Pose les quêtes d'une partie neuve, la première étape au sommet de la pile. */
 export function poserLesQuetes(e: PartieDuRoguelite): void {
   const flow: FlowDeScene = { kind: 'sequence', etapes: [...ETAPES].reverse().map((q) => ({
-    kind: 'effet', effet: { type: 'setObjective', id: q.id, desc: q.titre, ...(q.quand ? { quand: q.quand } : {}) },
+    kind: 'effet', effet: { type: 'setObjective', id: q.id, titre: q.titre, desc: q.titre, ...(q.quand ? { quand: q.quand } : {}) },
   })) };
   const { refus } = auComptoir(e, flow);
   if (refus) throw new Error(refus);
@@ -107,7 +108,7 @@ export function poserLesQuetes(e: PartieDuRoguelite): void {
 /** Les étapes encore dans la pile que le niveau `niveau` de l'établissement `etablissement` solde. */
 export function etapesQueSoldeLePalier(e: PartieDuRoguelite, etablissement: IdEtablissement, niveau: number): Etape[] {
   return ETAPES.filter((q) => q.seSoldeAuPalier?.some((p) => p.etablissement === etablissement && p.niveau <= niveau)
-    && e.etat.objectives.some((o) => o.id === q.id));
+    && objectifsDeLaPartie(e.etat.objectives).some((o) => o.id === q.id));
 }
 
 /** Joue au comptoir le Flow d'un geste qui solde des étapes ; le tutoriel qu'il achève se dit à la chronique. */
@@ -132,6 +133,6 @@ export const flowDuSolde = (etapes: readonly Etape[]): FlowDeScene => ({
 
 /** Passe le tutoriel, depuis les réglages : ses étapes encore dans la pile la quittent. */
 export function passerLeTutoriel(e: PartieDuRoguelite): void {
-  const { refus } = auComptoir(e, flowDuSolde(TUTORIEL.filter((q) => e.etat.objectives.some((o) => o.id === q.id))));
+  const { refus } = auComptoir(e, flowDuSolde(TUTORIEL.filter((q) => objectifsDeLaPartie(e.etat.objectives).some((o) => o.id === q.id))));
   if (refus) throw new Error(refus);
 }

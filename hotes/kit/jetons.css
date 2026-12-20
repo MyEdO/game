@@ -11,7 +11,10 @@
 @font-face { font-family: "Alegreya Sans"; src: url("polices/alegreya-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Alegreya Sans"; src: url("polices/alegreya-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face{font-family:"Grenze Gotisch";src:url(polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
-@font-face{font-family:"Fell SC";src:url(polices/IMFeENsc28P.ttf)}
+/* Capitales Vieux Monde : IM FELL English SC (IMFeENsc28P.ttf, OFL-1.1, LICENSE-IMFell.txt), accent grave de « à » remonté
+   (composant `grave` de `agrave` en (-40, 40)) ; version modifiée, donc renommée hors du Reserved Font Name (OFL-1.1,
+   condition 3). Accord de Clément : MyEdO/game#7066 (commentaires 7816468810, 7823545375). */
+@font-face{font-family:"Fell SC";src:url(polices/CapitalesVieuxMonde-Regular.ttf)}
 @font-face{font-family:"Fell";src:url(polices/IMFeENrm28P.ttf)}
 @font-face{font-family:"Fell";src:url(polices/IMFeENit28P.ttf);font-style:italic}
 @font-face{font-family:"Spectral";src:url(polices/Spectral-Regular.ttf)}
@@ -42,7 +45,17 @@
   --reflet:rgba(255,220,160,.12); --reflet-vif:rgba(255,245,200,.7); --voile:rgba(255,245,215,.25); --voile-fort:rgba(255,248,222,.55);
   --brou:rgba(70,40,10,.5); --ombre:rgba(0,0,0,.6); --ombre-forte:rgba(0,0,0,.8); --noir:#000;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;scrollbar-width:thin}
+/* le défilement : partout une barre fine qui dit la suite, laiton sur le bois et la nuit, encre sur le parchemin ; sa
+   teinte s'hérite de la matière la plus proche, celle d'une zone qui défile ne se redit nulle part */
+:root,.bois{scrollbar-color:var(--filet-or-vif) transparent}
+.parchemin{scrollbar-color:var(--trait-encre) transparent}
+/* le geste : tout ce qui en joue un prend le curseur main et son texte ne se sélectionne pas au clic ; refusé ou
+   désactivé, le curseur « non permis » ; une saisie garde le sien. Sans poids (`:where`) : ce qui dit autre chose
+   (glisser, viser, l'aide d'une bulle) le dit à sa règle */
+:where(button,summary,select,a[href],[role=button],[data-jeu],[data-a],[data-geste],label:has(input:is([type=checkbox],[type=radio])),input:is([type=checkbox],[type=radio],[type=range],[type=file])):where(:not(form,fieldset,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=file]))){cursor:pointer;user-select:none;-webkit-user-select:none}
+:where(button:disabled,[aria-disabled=true],.refusee,.fermee){cursor:not-allowed}
+:where(textarea,[contenteditable],input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit])){cursor:text;user-select:text;-webkit-user-select:text}
 html,body{margin:0;background:var(--noir)}
 
 /* matières */

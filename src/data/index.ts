@@ -593,7 +593,7 @@ export function resolveStake(ref: StakeRef): ResolvedStake {
   if ('from' in ref) {
     const found = porteurDEnjeu(ref.from, catalogueDuProcessus());
     if (!found) throw new Error(`resolveStake(dérivé '${ref.from.kind}/${ref.from.id}') : entité porteuse introuvable — une surface qui LANCE dit ce qu'elle met en jeu`);
-    return { text: `Ce qui se joue : ${found.label}.`, rule: { category: found.category, id: ref.from.id } };
+    return { text: `Ce qui se joue : ${found.label}.`, rule: regleDeLEnjeu(ref) };
   }
   if ('authored' in ref) {
     if (!stakeSpeaks(ref)) throw new Error('resolveStake(authoré) : enjeu vide — un Flow qui LANCE dit ce qu\'il met en jeu');
@@ -605,6 +605,15 @@ export function resolveStake(ref: StakeRef): ResolvedStake {
   }
   const text = interpolerLEnjeu(ref, entry.text);
   return { ...(text ? { text } : {}), ...(entry.rule ? { rule: entry.rule } : {}) };
+}
+
+/** La fiche de règle de l'enjeu `ref`, sans son texte : le foyer de l'entrée d'un dataset, la fiche de l'entité porteuse
+ *  d'un enjeu dérivé ; aucune pour un enjeu authoré. Celle que `resolveStake` sert. */
+export function regleDeLEnjeu(ref: StakeRef): ResolvedStake['rule'] {
+  if ('authored' in ref) return undefined;
+  if (!('from' in ref)) return stakeEntry(ref.key)?.rule;
+  const found = porteurDEnjeu(ref.from, catalogueDuProcessus());
+  return found && { category: found.category, id: ref.from.id };
 }
 
 /** Une espèce jouable, au type de son schéma (`schemas/defs/species.ts`) : `id` STABLE (cible de `Combatant.species`,

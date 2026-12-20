@@ -2,7 +2,7 @@
  *  l'assise et la fouille de pièce (#1687). */
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste, ligneDeTexte } from '../engine/journal';
+import { entreeDeGeste } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
@@ -23,14 +23,14 @@ import { placesJouables, RANG_MENEUR, seatPoseOf, releaseSeat, memeCase, type Se
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { referentDeScene } from './navireOps';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { fromBrass } from '../engine/money';
+import { fromBrassParCle } from '../engine/money';
 import { t } from '../i18n';
 import { bus, EVT } from './bus';
-import { ccDuTesteur, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
+import { ccDuHeros, cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
 import { garanti } from '../lib/garanti';
 import { condCtx, conditionCtxDe, payerLePrix, payWithAllocation, porteursDeLaCotisation, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { refusDAcces } from './worldMap';
-import { membreParId } from './compagnies';
+import { membreParId, placeDuHeros } from './compagnies';
 import type { OffreDEtablissement, TempsDActivite } from '../data/schemas/grammaire/offre';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow, Suite } from './pendings';
@@ -163,22 +163,21 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
 
 /** Pourquoi l'offre `offre` ne se joue pas sur l'état `s`, jouant le Flow `flow` que son porteur en tire, prise par le
  *  héros `preneur` quand il est donné, dans l'ordre : son accès réservé (`refusDAcces`, jugé sur le preneur seul par
- *  `ccDuTesteur`), la Compétence du premier Test de `flow` que le preneur ne peut pas tenter (`peutTenter`), le refus
- *  d'ouverture de `flow` (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
+ *  `ccDuHeros`), la Compétence du premier Test de `flow` que le preneur ne peut pas tenter (`peutTenter`), le refus
+ *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
  *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): string | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
     ?? (preneur ? refusDuPreneur(preneur, flow, cat) : null)
-    ?? refusDOuvrirLeFlow(s, flow) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
+    ?? refusDOuvrirLeFlow(s, flow, preneur?.id) ?? (offre.prix ? refusDuPrix(s, prixHorsChoix(s, offre.prix, preneur?.id)) : null);
 }
 
-/** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné
- *  (`ccDuTesteur`). PUR. */
+/** Le refus de l'accès réservé `acces` (`refusDAcces`) sur l'état `s`, jugé sur le `preneur` seul quand il est donné,
+ *  sous le contexte de sa compagnie (`ccDuHeros`). PUR. MyEdO/game#7105 */
 export function refusDAccesDuPreneur(s: JeuDExploration, acces: Pick<OffrePrise, 'when' | 'refus'>, preneur?: Combatant): string | null {
-  const cc = conditionCtxDe(s);
-  return refusDAcces(acces, preneur ? ccDuTesteur(cc, preneur, catalogueDu(s)) : cc);
+  return refusDAcces(acces, preneur ? ccDuHeros(s, garanti(placeDuHeros(s, preneur.id), preneur.id, 'place du preneur')) : conditionCtxDe(s));
 }
 
 /** Refus du `preneur` imposé au premier Test de `flow` : sa Compétence, qu'il ne peut pas tenter (`peutTenter`) ; `null`
@@ -217,28 +216,31 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
 }
 
 /** CONCLUT la prise `prise`, que `refusDeLOffre` a laissée passer, à la variation `pct` de son Marchandage (`0` : sans
- *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`), ou ses apports
+ *  Marchandage) : l'offre et son Flow modulés (`offreAuNegoce`), son prix payé (`payerLePrix`) par son preneur (sinon par
+ *  le premier membre vivant de sa compagnie, sinon par le meneur du monde), ou ses apports
  *  (`payWithAllocation`), dont le refus se dit
- *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de son preneur (sinon du premier membre vivant de sa
- *  compagnie, sinon du groupe), le Flow joué (`runFlow`), porté par le `preneur` quand il
- *  est donné, puis l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de
- *  `jouerAction`, de `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 */
+ *  (`refuserGeste`) et arrête la prise, le geste `accepterLOffre` de ce même acteur, le Flow joué (`runFlow`), porté par
+ *  le `preneur`, sinon par ce membre, puis
+ *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
+ *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 ; MyEdO/game#7017 ; MyEdO/game#7105 */
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
-  const refus = prise.debits
-    ? (payWithAllocation(get, set, { debits: Object.fromEntries(Object.entries(prise.debits).map(([id, n]) => [id, fromBrass(n)])), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
-    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, preneur?.heroId), { libelle: dataLabel(nom ?? libelle) }) : null;
-  if (refus) return void refuserGeste(get, set, refus);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : porteursDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
+  const refus = prise.debits
+    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : t('entreprise.apportsRefuses'))
+    : offre.prix ? payerLePrix(get, set, prixHorsChoix(get(), offre.prix, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
+  if (refus) return void refuserGeste(get, set, refus);
   get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
   }));
   const minutes = minutesDeLOffre(get(), offre, compagnie);
+  const porteur = preneur ?? (acteur ? { heroId: acteur.id } : undefined);
+  const signal = runFlow(get, set, flow, nom ?? libelle, undefined, porteur);
   // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis celles du porteur. L'horloge tire les effets PROGRAMMÉS et
   // les ticks — jouée devant un dé de chute, elle les tirerait sur des Blessures qui n'ont pas encaissé.
-  cloturer(get, set, runFlow(get, set, flow, nom ?? libelle, undefined, preneur), [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
+  cloturer(get, set, signal, [{ verbe: 'avancerHorloge', minutes }, ...clotures]);
 }
 
 /** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon
@@ -293,9 +295,9 @@ export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libel
  * Ce que joue un clic d'EXPLORATION sur la case `tuile`, où l'hôte a résolu l'entité `entiteId` sous son pointeur
  * (`stage/geste.ts:entiteDuGeste`) : l'homologue hors combat d'`intentionDuClicDeCase` (`combatOrParty.ts`). Chaque
  * variante nomme les verbes que l'hôte joue : `interagir` → `interagirAvecLEntite` ; `jouer` → `jouerAction` ; `rejoindre`
- * → `poserLInteraction(pending)` puis la marche du `plan` ; `marcher` → la marche du `plan` ; `dire` → `ecrireAuJournal` ;
- * `injoignable` → le refus qui nomme la case qu'aucun chemin n'atteint, et son étage dans une scène à plusieurs couches
- * (`refuserGeste`) ; `annuler` (la case du groupe)
+ * → `poserLInteraction(pending)` puis la marche du `plan` ; `marcher` → la marche du `plan` ; `refus` → `refuserGeste` :
+ * le figurant qui n'a rien à dire, le décor sans usage, la case qu'aucun chemin n'atteint (et son étage dans une scène
+ * à plusieurs couches) ; `annuler` (la case du groupe)
  * → rien que l'abandon du pending. Toute variante hors `rejoindre` pose d'abord `poserLInteraction(null)`.
  * `null` : rien ne se joue (hors exploration, dialogue ouvert, N offres à portée que la pastille sert, entité
  * utilisable injoignable), le pending et le survol restent.
@@ -305,8 +307,7 @@ export type IntentionDExploration =
   | { kind: 'jouer'; id: string; actionId: string }
   | { kind: 'rejoindre'; plan: ExploreMovePlan; pending: PendingInteract }
   | { kind: 'marcher'; plan: ExploreMovePlan }
-  | { kind: 'dire'; message: string }
-  | { kind: 'injoignable'; message: string }
+  | { kind: 'refus'; message: string }
   | { kind: 'annuler' };
 
 export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entiteId: string | null): IntentionDExploration | null {
@@ -321,7 +322,7 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
   const marcherOu = (sinon: IntentionDExploration): IntentionDExploration => (plan ? { kind: 'marcher', plan } : sinon);
   const sansChemin: IntentionDExploration = memeCase(s.partyPos, tuile)
     ? { kind: 'annuler' }
-    : { kind: 'injoignable', message: sc.layers.length > 1 ? t('marche.aucunCheminALEtage', { x: tuile.x, y: tuile.y, z: tuile.z ?? 0 }) : t('marche.aucunChemin', { x: tuile.x, y: tuile.y }) };
+    : { kind: 'refus', message: sc.layers.length > 1 ? t('marche.aucunCheminALEtage', { x: tuile.x, y: tuile.y, z: tuile.z ?? 0 }) : t('marche.aucunChemin', { x: tuile.x, y: tuile.y }) };
   const presetDe = presetDuNarratif(s.campaignNarratif);
   // MEUBLE À PLACES : il AJOUTE l'assise sans retirer d'affordance ; sans place servable, la chaîne des offres reprend
   // (son offre d'assise, `actionsDe`, le garde utilisable).
@@ -340,13 +341,13 @@ export function intentionDuClicDExploration(s: JeuDExploration, tuile: Pt, entit
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage') {
-    if (aPorteeDe(s.partyPos, ent)) return { kind: 'dire', message: t('exploration.figurantMuet', { who: nomDe(ficheExigeeDuPnjDeScene(s, ent)) }) };
+    if (aPorteeDe(s.partyPos, ent)) return { kind: 'refus', message: t('exploration.figurantMuet', { who: nomDe(ficheExigeeDuPnjDeScene(s, ent)) }) };
     return marcherOu(sansChemin);
   }
   // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor
   // PASSABLE se clique comme le sol.
   if (ent?.kind === 'prop' && entityBlockedAt(sc, ent.pos.x, ent.pos.y, ent.z ?? 0, cat)) {
-    return marcherOu({ kind: 'dire', message: t('store.propInerte', { what: nomDEntite(ent, presetDe, cat) ?? t('store.propInerteFallback') }) });
+    return marcherOu({ kind: 'refus', message: t('store.propInerte', { what: nomDEntite(ent, presetDe, cat) ?? t('store.propInerteFallback') }) });
   }
   return marcherOu(sansChemin);
 }
@@ -433,8 +434,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
         case 'jouer': get().poserLInteraction(null); get().jouerAction(intention.id, intention.actionId); return;
         case 'rejoindre': get().poserLInteraction(intention.pending); marcherLeChemin(get, intention.plan.path); return;
         case 'marcher': get().poserLInteraction(null); marcherLeChemin(get, intention.plan.path); return;
-        case 'dire': get().poserLInteraction(null); get().ecrireAuJournal(ligneDeTexte(intention.message)); return;
-        case 'injoignable': get().poserLInteraction(null); refuserGeste(get, set, intention.message); return;
+        case 'refus': get().poserLInteraction(null); refuserGeste(get, set, intention.message); return;
         case 'annuler': get().poserLInteraction(null); return;
         default: return intention satisfies never;
       }

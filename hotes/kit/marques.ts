@@ -10,11 +10,11 @@ export const disque = (n: number, { taille = 'moyen', vide = false }: { taille?:
 
 /** Une réserve d'un héros : sa valeur, son icône (un pictogramme, ou le portrait de qui la porte) et son nom ; `bulle` :
  *  la bulle de son survol, montrée ouverte (HTML de l'hôte). */
-export interface Reserve { valeur: number; icone: string; nom: string; bulle?: string }
+export interface Reserve { valeur: number; icone: string; nom: string; bulle?: string; attrs?: string }
 /** Les réserves d'un héros : un jeton par réserve dans sa case de largeur fixe, son icône et son disque ; son nom et sa
- *  valeur dans la bulle de son survol. */
+ *  valeur dans la bulle de son survol ; `attrs`, ceux qui désignent l'élément qu'il montre. */
 export const reserves = (jetons: Reserve[], taille: 'grand' | 'petit' = 'petit') =>
-  `<div class="en-reserve ${taille}" data-primitive="reserves">${jetons.map(({ valeur, icone, nom, bulle = '' }) => `<div class="res${valeur ? '' : ' vide'}" data-bulle="${nom} : ${valeur}">${icone}${disque(valeur, { taille, vide: !valeur })}${bulle}</div>`).join('')}</div>`;
+  `<div class="en-reserve ${taille}" data-primitive="reserves">${jetons.map(({ valeur, icone, nom, bulle = '', attrs = '' }) => `<div class="res${valeur ? '' : ' vide'}"${attrs ? ` ${attrs}` : ''} data-bulle="${nom} : ${valeur}">${icone}${disque(valeur, { taille, vide: !valeur })}${bulle}</div>`).join('')}</div>`;
 
 /** Le dé du kit, un d10 vu de face : la silhouette et la face du dé de `navigation/d10-plein`, son chiffre dessus, rien
  *  avant le dé ; à 36×40, `grand` à 54×60. */

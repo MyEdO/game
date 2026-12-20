@@ -625,7 +625,7 @@ export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
    *  l'ouverture ; offre l'auto-succès via `jetResister('corruption')`. */
   menace?: MenaceId;
 }
-/** Contexte d'un Critique (qui l'inflige + l'arme/sort en libellé) — modale enrichie + B. de Sauvagerie.
+/** Contexte d'un Critique (qui l'inflige + l'arme/sort en libellé) — modale enrichie + garde de sa sévérité.
  *  Forme identique au `ctx` d'`applyCriticalToTarget` : source UNIQUE du type. */
 export interface DeviationCtx {
   attackerId?: string;
@@ -634,7 +634,9 @@ export interface DeviationCtx {
   /** Arme RÉELLE de l'attaquant (≠ `weapon`, son libellé d'affichage) — permet au bus d'émettre `onCrit`
    *  d'un Critique OPPOSÉ / dévié avec les Atouts d'arme du porteur (Taillade → Hémorragique, #316). */
   weaponObj?: Weapon;
-  critTwice?: boolean;
+  /** La garde de la sévérité tirée deux fois (`combatFlow.gardeDuCritique`) : au choix du porteur, ou imposée au plus
+   *  bas ; absente, un seul jet. LDB 41 l.170 ; AA 13 l.57 ; CRB 086 l.304 */
+  critTwice?: 'auChoix' | 'auPlusBas';
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
   coup?: CoupDeTouche;
 }
@@ -738,7 +740,8 @@ export type PendingCritSeverity = CoupSuspendu & {
   origine: OrigineCritique;
   /** Les Blessures critiques du coup déjà tranchées, avant celle-ci (#1595 c.6220635824). */
   decides: readonly DecisionDeCritique[];
-  twice?: boolean; // LDB 41 l.170 — pose `keepHighest: 2` sur la déclaration et garde la bifurcation AA
+  /** La garde de la sévérité (`DeviationCtx.critTwice`) : elle double l'étape et garde la bifurcation AA. LDB 41 l.170 */
+  twice?: DeviationCtx['critTwice'];
 };
 /**
  * LE REBOND d'un Projectile « Attaques en chaîne » (op `chain`, `LDB 47 l.340`) en DONNÉE (#1508) : ce
@@ -867,6 +870,9 @@ export interface SuiteDeCoup {
    *  maillon de son enchaînement la porte, et seule la fin de la chaîne la joue — une fenêtre qui
    *  suspend un maillon l'emporte avec lui. */
   restitution?: { prevActed: boolean };
+  /** L'attaquant lâche la cible une fois le coup appliqué : la Langue préhensile relâche après l'Attaque gratuite du Trait
+   *  Arme. LDB 85 l.213 ; CRB 115 l.328 */
+  lacherLaCible?: true;
   /** La NATURE de la gratuite (clé de `maneuverEffectsOf`) dont les effets attendent la touche — propre
    *  au coup principal, jamais portée par un maillon. */
   manoeuvre?: { kind: string };
@@ -1067,16 +1073,14 @@ export interface PendingRenounce {
   /** Alignement de la source (cf. PendingCorruption.align) — table EDOC si la mutation est subie. */
   align?: import('../engine/corruption').ChaosAlign;
 }
-/** Piège-lame (LDB 62 l.278-280) : le HÉROS défenseur a obtenu un Critique en parant avec une arme
- *  Piège-lame face à une arme à lame — il choisit entre le Coup Critique normal (LDB 14 l.3) et
- *  PIÉGER la lame (Test opposé de Force + DR de la défense ; victoire → désarme, Stupéfiant → brise
- *  sauf Incassable, échec → l'adversaire se libère). */
+/** Le choix d'un défenseur qui a obtenu un Critique en parant avec une arme Piège-lame face à une arme à lame : le Coup
+ *  Critique, ou piéger la lame. LDB 62 l.278-280 ; LDB 14 l.3 ; CRB 086 l.270-272 */
 export interface PendingBladeTrap {
-  defenderId: string; // le héros piégeur
+  defenderId: string; // le défenseur piégeur
   attackerId: string; // l'adversaire dont la lame est visée
   weapon: Weapon; // la lame de l'attaquant
   parryWeaponUid: string; // l'arme Piège-lame du défenseur — résolue en NOM à l'affichage
-  /** DR du Test de Corps à corps (défense) — ajouté au Test opposé de Force (l.293). */
+  /** DR du Test de Corps à corps (défense) — ajouté au Test de Force. LDB 62 l.280 ; CRB 086 l.272 */
   defSL: number;
   /** d100 du jet de défense critique (localisation du Coup Critique si refusé). */
   roll: number;
@@ -1495,18 +1499,22 @@ export interface FreeAttackFreeze {
   key: string;
   /** Le coup qui ouvre l'attaque de l'autre main : l'arme qui l'a porté et sa touche. CRB 036 l.214 ; CRB 086 l.246 */
   apresLeCoup?: { armeUid: string; touche: boolean };
+  /** La prise que l'attaquant lâche sur la cible une fois la frappe appliquée (`SuiteDeCoup.lacherLaCible`). LDB 85 l.213 ;
+   *  CRB 115 l.328 */
+  lacherLaCible?: true;
 }
-/** Contexte SÉRIALISABLE de la CONSÉQUENCE d'un Test opposé de Piège-lame GAGNÉ (op `breakBlade`) porté par
- *  une étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le
- *  bonus de DR de la défense (`defSL`, LDB 62 l.280) et le DR FIGÉ de l'attaquant (`attackerSL`). La marge
- *  nette = `(DR du défenseur + defSL) − attackerSL` ≥ 6 → la lame est BRISÉE (sauf Incassable), sinon
- *  ARRACHÉE. Reconstruit l'`exec` impur de l'applier (le bris/désarmement passe par `runCombatFlow` + le
- *  hook `piegeALame`). Tout est primitif → mirroir dans `meta.piegeALame` pour la voie cascade (héros manuel). */
+/** Contexte SÉRIALISABLE de la conséquence d'un Piège-lame (op `breakBlade`, ou `applyBladeTrap` sans Test) porté par une
+ *  étape de cascade : l'attaquant désarmé (`attackerId`), la lame visée (`weaponUid`, uid universel), le bonus de DR de la
+ *  défense (`defSL`), le DR FIGÉ de l'attaquant sous Test opposé (`attackerSL`) et le régime de la Qualité (`mode`). Tout
+ *  est primitif → mirroir dans `meta.piegeALame` pour la voie cascade. LDB 62 l.280 ; CRB 086 l.272 */
 export interface BladeTrapFreeze {
   attackerId: string;
   weaponUid: string;
   defSL: number;
   attackerSL: number;
+  /** Le régime de la Qualité (`hasBladeTrap`) ; sous `arrachement`, les choix que le défenseur a faits avant la mutation :
+   *  saisir la lame au vol (`saisie`), et la brisure que son Test de Force a obtenue (`brisure`). CRB 086 l.272 */
+  mode: { regime: 'opposeDeForce' } | { regime: 'arrachement'; saisie: boolean; brisure: boolean };
 }
 /**
  * CLÔTURE d'un verbe, différée AVEC sa continuation (#1508) — ce que le site allait faire APRÈS son
@@ -1542,6 +1550,14 @@ export type Cloture =
   /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
    *  morts avant son pas. MyEdO/game#5753 ; MyEdO/game#5959 */
   | { verbe: 'reprendreLeTour'; morts: readonly string[] }
+  /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne.ts`).
+   *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
+  | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
+  | { verbe: 'cloreLeTour' }
+  /** La paie de la compagnie au travail `compagnie` après les Tests de Revenus d'une semaine
+   *  (`travailDesCompagnies.ts`). MyEdO/game#7147 */
+  | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
@@ -1653,7 +1669,7 @@ export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | LigneDeDR[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | EffectSource
     | PendingHeal | PendingSurgery
-    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | ColonnesDeMutation
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | import('./recolte').EtatDeRecolte | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'> | ColonnesDeMutation
     | readonly import('./bourseFlow').ObjetsDuPrix[] | readonly import('./etatsDesLieux').FretDuPrix[]
     | DispersionDifferee | DesarmementEnSuspens | readonly DeclarationDeContreSort[] | ChuteVolontaire | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
@@ -1690,11 +1706,17 @@ export interface CascadeStepMeta {
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
+  /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne.ts`).
+   *  MyEdO/game#7191 */
+  compagnies?: string[];
   /** CRB 038 l.13. Les données de la journée restent propres au porteur. */
   journeeDeRepos?: boolean;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
   /** La dépense en cours d'une récolte. MSRC 04 l.63 */
   recolte?: import('./recolte').EtatDeRecolte;
+  /** La visite d'une compagnie de l'IA que l'étape de sa fouille porte d'un jour au suivant ; `sitesVisites` ne la
+   *  reçoit qu'à sa fin (`sites.finirLaVisite`). Lustria 84 l.50 ; MyEdO/game#7129 */
+  visite?: Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>;
   /** Les candidats au Contre-sort de l'incantation figée, déclarés ou non, que la chaîne des déclarations transmet
    *  jusqu'à la bande des jeteurs. LDB 46 l.156, l.162 */
   contreSort?: readonly DeclarationDeContreSort[];
@@ -1948,8 +1970,7 @@ export type CascadeActorCounter = 'sinPoints';
 /**
  * LE DÉ D'UNE ÉTAPE DE CASCADE — la DÉCLARATION, sérialisable (coop) : quel
  * modificateur appliqué au naturel (`mod`, `modPerActor`), quel dé IMPOSÉ (`forcedRoll` — dé posé par
- * un siège, ou injection d'un résolveur moteur), combien de tirages dont on retient le meilleur
- * (`keepHighest`). `result` absent = dé non jeté (interaction `'de'`).
+ * un siège, ou injection d'un résolveur moteur). `result` absent = dé non jeté (interaction `'de'`).
  *
  * FORME UNIQUE des deux LECTURES du dé : nue (le total EST la conséquence — hauteur de chute, unités
  * d'une amputation, dés de dégâts) et en TABLE (`CascadeTableDecl` ci-dessous, qui l'ÉTEND d'un
@@ -1966,13 +1987,6 @@ export interface CascadeDeTirage {
    *  l'étape ferait tirer une rafale de Colères au compteur périmé (la 1ʳᵉ expie, la 2ᵉ garderait
    *  l'ancien total). Le `mod` posé à la construction reste ADDITIF (les deux se cumulent). */
   modPerActor?: { counter: CascadeActorCounter; factor: number };
-  /** N tirages NATURELS, dont l'étape retient le PLUS ÉLEVÉ (défaut 1). Déclaré par la situation qui
-   *  multiplie le lancer : Bénédiction de Sauvagerie, LDB 41 l.170 — « Quand votre cible inflige par la
-   *  suite des Blessures Critiques, effectuez deux lancers et choisissez le meilleur résultat. » Le RAW
-   *  confie le tri au porteur béni ; « le plus élevé » est la POLITIQUE appliquée à un choix non
-   *  surfacé (attaquant conduit par l'IA, cadence auto), et la surface joueur de ce choix est portée
-   *  par #982. `forcedRoll` PRIME (un dé POSÉ n'est jamais re-tiré, cf. `roulerDe`). */
-  keepHighest?: number;
   /** UNITÉ du total, pour la rangée qui le montre (« m », « jours », « Blessures ») — AFFICHAGE pur :
    *  aucune logique ne la lit. Absente = le total se lit nu. */
   unite?: string;
@@ -2297,10 +2311,10 @@ export type CascadeStepBase = CascadeStepCore & LectureDuDe;
 /** Étape qui LANCE un dé : `target` (cible effective) et `rollLabel` (compétence lancée) vont
  *  ENSEMBLE — la ligne de jet a besoin des deux (`RollLine`, contrat d'affichage `docs/ajouter-un-flux-de-jet.md`). */
 export type CascadeRollStep = CascadeStepCore & { target: number; rollLabel: string } & (
-  /** CE QUE TESTE l'étape, Compétence ou Caractéristique (#4848), et à quelle Difficulté : son jet le nomme, l'inversion
+  /** CE QUE TESTE l'étape, Compétence, Caractéristique ou Puissance d'une armée (`CeQueTeste`, #4848), et à quelle Difficulté : son jet le nomme, l'inversion
    *  (Talent, jeton) le lit, comme `BatchParticipant.teste`. Un pourcentage pur (`'seuil'`) n'est pas un Test : son
    *  libellé nomme ce qui se joue. */
-  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: TestDesigne; difficulty: Difficulty })
+  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: CeQueTeste; difficulty: Difficulty })
   | (Extract<LectureDuDe, { evaluation: 'seuil' }> & { teste?: undefined; label: PlayerText }));
 
 /** Étape qui lance un dé LU EN TEST (`LectureDuDe` `'test'`, LDB 12 l.28). */

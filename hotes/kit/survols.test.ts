@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { apercuDe } from './kit';
+import { mention } from './listes';
 import { gloserAvec, installerLesSurvols } from './survols';
 
 /** Le texte d'un aperçu, rendu en un paragraphe marqué. */
@@ -38,6 +39,24 @@ describe('les survols du kit', () => {
     expect(apercu.querySelector('.tete .sous-titre')?.textContent).toBe('Arme');
     expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts +4');
     expect(apercu.querySelector('.pied')?.textContent).toBe('Trop cher');
+  });
+
+  it('ne posent pas l’aperçu d’une chose dont le détail est déjà montré (choisie, pressée, marquée), mais sa bulle de refus', () => {
+    const a = apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4' });
+    survoler(`<div class="ligne-de-liste choisie"${a}>Épée</div>`);
+    const choisie = [apercu.hidden, bulle.hidden];
+    survoler(`<button aria-pressed="true"${a}>Épée</button>`);
+    const pressee = [apercu.hidden, bulle.hidden];
+    survoler(`<div class="carac marquee"${a}>CC</div>`);
+    const marquee = [apercu.hidden, bulle.hidden];
+    survoler(`<div class="ligne-de-liste choisie refusee" data-bulle="Trop cher"${a}>Épée</div>`);
+    expect([choisie, pressee, marquee, [apercu.hidden, bulle.hidden, bulle.textContent]]).toEqual([[true, true], [true, true], [true, true], [true, false, 'Trop cher']]);
+    survoler(`<button aria-pressed="false"${a}>Épée</button>`);
+    expect(apercu.hidden, 'non pressée, l’aperçu se pose').toBe(false);
+    survoler(mention({ genre: 'talent', nom: 'Seconde vue', choisie: true, apercu: { nom: 'Seconde vue' } }));
+    expect(apercu.hidden, 'la mention choisie ne pose pas le sien').toBe(true);
+    survoler(mention({ genre: 'talent', nom: 'Seconde vue', refus: 'Maxi atteint', apercu: { nom: 'Seconde vue' } }));
+    expect([apercu.hidden, apercu.querySelector('.pied')?.textContent], 'la mention refusée pose le sien, son refus au pied').toEqual([false, 'Maxi atteint']);
   });
 
   it('près d’un bord, la bulle reste dans l’écran et sa pointe montre le porteur sans quitter la bulle', () => {

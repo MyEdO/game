@@ -52,23 +52,25 @@ import {
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { lecteurDeSons, varianteDuSon, type Son } from './sons';
 import { BUSTES } from './bustes';
-import { bourse, carte, carteIllustree, cartouche, rang, rangeeDeBourses } from './figures';
-import { filet, ligneDeListe, puce, separateur } from './listes';
+import { bandeauDuGroupe } from './bandeau';
+import { bourse, carte, carteIllustree, cartouche, choixDesRegles, rang, rangeeDeBourses } from './figures';
+import { filet, ligneDeListe, mention, puce, separateur } from './listes';
 import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './marques';
 import { colonne, defile, issue, prose } from './pages';
 import { caseACocher, champ, installerLesListesAChoisir, listeAChoisir, segments } from './saisies';
 import { installerLesSurvols } from './survols';
 import { dialogue } from './dialogues';
-import { ecran, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
+import { ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, rondDeFin } from './ecran';
 import { encadreImprime } from './encadreImprime';
 import { fiche, figure } from './fiche';
 import * as jet from './jet';
 import { etiquette, glose, ligne, nom, rubrique, sousTitre, titre } from './textes';
+import { compendium, filtreDeLivre, proseARenvois, pucesDeFiche, railDeLettres, renvoi, renvoisDeFiche } from './compendium';
 
 /** Les icônes du catalogue que la planche passe à ses pièces, par le nom de leur rôle sur la planche. */
 const ICONES = {
   fermer: 'interface/fermer', fait: 'interface/fait', ajouter: 'interface/ajouter', precedent: 'interface/precedent',
-  suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages',
+  suivant: 'interface/suivant', revenir: 'interface/revenir', journal: 'navigation/journal', reglages: 'interface/reglages', compendium: 'navigation/compendium',
   arme: 'objet/arme', carte: 'expedition/cartographie', bourse: 'ressource/bourse', voyage: 'scenario/voyage', chope: 'repos/chope',
   destin: 'ressource/destin', blessures: 'ressource/blessures', zoomAvant: 'interface/zoom-avant', zoomArriere: 'interface/zoom-arriere',
 } as const;
@@ -182,12 +184,18 @@ const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
   suite(piece("'heros', { taille: 'grand' }", portrait(BUSTES.mira, 'heros', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'heros', { taille: 'grand', choisi: true })), piece("'pnj'", portrait(BUSTES.hote, 'pnj', { taille: 'grand' })),
     piece("'pnj', { choisi }", portrait(BUSTES.hote, 'pnj', { taille: 'grand', choisi: true })), piece("'ennemi'", portrait(BUSTES.orc, 'ennemi', { taille: 'grand' })), piece("'ennemi', { choisi }", portrait(BUSTES.orc, 'ennemi', { taille: 'grand', choisi: true })),
     piece("'esquisse'", portrait(BUSTES.esquisse, 'esquisse', { taille: 'grand' })), piece("portrait(picto(ajouter), 'libre')", portrait(picto(D.ajouter, 26), 'libre', { taille: 'grand' }))),
+  suite(piece('bandeauDuGroupe(cases, { ruban })', scene(152, `<div style="position:relative;left:-160px;top:-560px">${bandeauDuGroupe([
+    { portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'grand', choisi: true }), nom: 'Bjorn', sous: 'Chasseur', choisi: true, blessures: { texte: '16 / 16', part: 1 } },
+    { portrait: portrait(BUSTES.mira, 'heros', { taille: 'grand' }), nom: 'Mira', sous: 'Éclaireuse', blessures: { texte: '6 / 11', part: 6 / 11 } },
+  ], { ruban: 'Le groupe' })}</div>`, 960))),
   suite(piece('rang({ portrait, nom, sous })', large(220, rang({ portrait: portrait(BUSTES.mira, 'heros', { taille: 'moyen' }), nom: 'Mira', sous: 'Éclaireuse' }))),
     piece("{ gothique: 'moyen', ennemi }", large(220, rang({ portrait: portrait(BUSTES.orc, 'ennemi', { taille: 'grand' }), nom: 'Orc', gothique: 'moyen', ennemi: true, sous: 'Cible' }))),
     piece("{ gothique: 'petit', corps, classe: 'hors' }", large(220, rang({ portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'petit' }), nom: 'Thurrikz Faziksdottir', gothique: 'petit', classe: 'hors', corps: mesure('Blessures', '0 / 13', 0) })))),
   suite(piece('cartouche({ icone, nom, sous })', cartouche({ icone: D.chope, nom: 'Odelina Landau', sous: 'L’aubergiste' })), piece('{ marque }', cartouche({ icone: D.chope, nom: 'Palier 2', marque: 'Neuf', sous: 'Auberge relais' })),
     piece('{ ferme }', cartouche({ icone: D.chope, nom: 'Palier 1', sous: 'en ruine', ferme: true })),
     piece("{ taille: 'titre' }", large(372, cartouche({ icone: D.voyage, nom: 'Lisière du Reikwald', sous: 'Salle 1 sur 6 · jour 12', taille: 'titre' }))),
+    piece("{ taille: 'titre', fin: choixDesRegles({ libelle, valeurs }) }", large(372, cartouche({ icone: D.chope, nom: 'Les Rats d’Égout', sous: 'Composer le groupe', taille: 'titre',
+      fin: choixDesRegles({ libelle: 'Règles', valeurs: [{ libelle: '4e', presse: false, refus: null }, { libelle: '5e', presse: true, refus: null }] }) }))),
     piece('picto(arme, 16) · picto(arme) · picto(arme, 32)', `<span>${picto(D.arme, 16)} ${picto(D.arme)} ${picto(D.arme, 32)}</span>`)),
   suite(piece('carteIllustree({ vignette, nom, test, mesures })', large(320, carteIllustree({ vignette: picto(D.arme, 100, '', 1.3), nom: 'Épée', test: { libelle: 'Corps à corps', valeur: 42 },
     mesures: [{ libelle: 'Dégâts', valeur: '+BF+4' }, { libelle: 'Allonge', valeur: 'Moyenne' }] })))));
@@ -218,10 +226,13 @@ const titres = (fond: 'bois' | 'parchemin') => feuille(`Titres et textes · ${fo
 const listes = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Listes · ${fond}`, fond,
   suite(piece('etiquette({ texte })', etiquette({ texte: 'Orc a peur' })), ...(['or', 'cire', 'fer'] as const).map((t) => piece(`{ teinte: '${t}' }`, etiquette({ texte: 'Hôte', teinte: t }))),
     piece("{ variante: 'pastille' }", etiquette({ texte: 'Initiative', variante: 'pastille' })), piece("{ variante: 'compte', teinte: 'or' }", etiquette({ texte: '100 PX', variante: 'compte', teinte: 'or' })), piece('{ texte, valeur }', etiquette({ texte: 'Hache', variante: 'compte', valeur: 2 }))),
+  suite(piece("mention({ genre: 'talent', nom, apercu })", mention({ genre: 'talent', nom: 'Sixième sens', apercu: { nom: 'Sixième sens', nature: 'Talent', texte: 'Le texte du livre, au survol.' } })),
+    piece('{ rang }', mention({ genre: 'trait', nom: 'Protectrice', rang: 2 })), piece("{ genre: 'caracteristique', rang }", mention({ genre: 'caracteristique', nom: 'CC', rang: '+5' })), piece('{ malus }', mention({ genre: 'caracteristique', nom: 'CC', rang: '−3', malus: true })),
+    piece("{ genre: 'etat', rang }", mention({ genre: 'etat', nom: 'À Terre', rang: 1 })), piece('{ choisie }', mention({ genre: 'talent', nom: 'Seconde vue', choisie: true })), piece('{ refus }', mention({ genre: 'sort', nom: 'Dard', refus: 'Déjà connu' }))),
   suite(piece('ligneDeListe({ marque: puce(), nom, fin })', large(260, ligneDeListe({ marque: puce(), nom: 'Apothicaire', fin: etiquette({ texte: '100 PX', variante: 'compte' }) }))),
     piece('{ precision, apercu }', large(260, ligneDeListe({ marque: puce(), nom: 'Garder les jets', precision: 'Intelligence · Ténacité', apercu: { nom: 'Garder les jets', nature: 'Talent', texte: 'Le texte du livre, au survol.' } })))),
   suite(piece('{ marque: puce(fait), choisie }', large(260, ligneDeListe({ marque: puce(D.fait), nom: 'Lettrés', choisie: true }))),
-    piece('{ marque: picto(arme), refusee }', large(260, ligneDeListe({ marque: picto(D.arme, 16), nom: 'Arme lourde', refusee: true })))),
+    piece('{ marque: picto(arme), refus }', large(260, ligneDeListe({ marque: picto(D.arme, 16), nom: 'Arme lourde', refus: 'Trop lourde' })))),
   suite(piece("{ nom: nom({ taille: 'petit' }), fin }", large(260, ligneDeListe({ nom: nom({ texte: 'Greta Hartmann', taille: 'petit' }), fin: '<em class="chiffres">3</em>' }))),
     piece('{ fin: plaque(…) }', large(260, ligneDeListe({ marque: puce(), nom: 'Frénésie', fin: plaque('Apprendre', 'data-a="apprendre"', { taille: 'petite' }) })))),
   suite(piece('puce()', puce()), piece('puce(fait)', puce(D.fait)), piece('separateur()', `<span>Fer${separateur()}Bois</span>`)));
@@ -265,6 +276,29 @@ const ecrans = (D: Dessins) => feuille('Écrans', 'bois',
     cadres: issueAuxPlaces('Victoire', { suite: '20 PX pour chaque membre' })
       + fenetreDuBas('Butin', { 'pleine-gauche': ligneDeListe({ marque: puce(), nom: 'Berta' }), 'pleine-centre': ligneDeListe({ marque: puce(), nom: 'Orc ×1' }) }, [plaque('Dépecer', '', { taille: 'geste' })])
       + rondDeFin(D.suivant, 'Reprendre'),
+  })}</div></div>`, 640)),
+  suite(piece('ecran({ nom, cadres: compendium({ barre, liste, fiche, index }) })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Compendium',
+    cadres: compendium({
+      barre: { livre: D.compendium, titre: 'Compendium', recherche: { champ: champ('', '', { attente: 'Rechercher…' }) }, fil: `${renvoi('Compétences')} › ${renvoi('Talents')} › <b>Négociateur</b>`, fermer: croix(D.fermer, '') },
+      liste: {
+        titre: 'Talents', compte: 187, filtres: filtreDeLivre({ libelle: 'Livre', valeurs: [{ texte: 'LDB', valeur: 168, tenue: true }, { texte: 'VDM', valeur: 8 }], reste: { texte: '+6' } }),
+        rangees: [{ nom: 'Nanti', livre: 'LDB' }, { nom: 'Négociateur', livre: 'LDB', choisie: true }, { nom: 'Noblesse', livre: 'LDB' }], rail: railDeLettres(['M', 'N', 'O'], 'N'),
+      },
+      fiche: {
+        nom: 'Négociateur', genre: 'Talent', source: 'LDB p. 142',
+        gauche: `${pucesDeFiche([{ rubrique: 'Max', valeur: 'Bonus de Sociabilité' }, { rubrique: 'Test', valeur: renvoi('Marchandage') }])}${proseARenvois('Quand vous utilisez la Compétence Marchandage, vous réduisez ou augmentez le prix des produits de 10 % supplémentaires.', [{ texte: 'Marchandage' }])}`,
+        renvois: renvoisDeFiche({ groupes: [{ cle: 'carrieres', rubrique: 'Carrières', compte: 2 }, { cle: 'creatures', rubrique: 'Créatures', compte: 19 }], ouvert: 'carrieres', legende: 'toutes, la colonne défile', noms: [{ nom: renvoi('Apothicaire'), note: 'N2' }, { nom: renvoi('Colporteur', { survole: true }), note: 'N2' }] }),
+      },
+    }),
+  })}</div></div>`, 640),
+  piece('compendium({ …, index })', `<div style="width:640px;height:360px;overflow:hidden"><div style="width:1280px;height:720px;transform:scale(.5);transform-origin:0 0">${ecran({
+    nom: 'Index',
+    cadres: compendium({
+      barre: { livre: D.compendium, titre: 'Compendium', fil: renvoi('Tables'), fermer: croix(D.fermer, '') },
+      liste: { titre: 'Tables', compte: '' }, fiche: { gauche: '' },
+      index: { titre: 'Index', resume: '7 familles', familles: [{ nom: 'Monde', compte: 20 }, { nom: 'Tables', compte: 63, choisie: true }], categories: [{ nom: 'Oups !', compte: 8 }, { rubrique: 'Calendrier' }, { nom: 'Calendrier — Mois', compte: 12, tenue: true }] },
+    }),
   })}</div></div>`, 640)));
 
 /** Une scène d'écran réduite de moitié, la fenêtre du bas `fenetre` au bas. */
@@ -281,12 +315,15 @@ const jets = (D: Dessins) => {
       ...jet.verdict({ sous: 'Corps à corps', mot: 'Réussite', sens: 'reussite', consequences: jet.consequences(touches), dr: 'DR net +5', phrase: 'Bjorn touche Kurt.' }),
     }, [plaque('Appliquer', '', { taille: 'geste', armee: true })])), 640),
     piece("…reglage({ figure: silhouette(86, …), lignes: [options(…), bascule(…)] }) · camp({ cote: 'droite', rangee: silhouette(50, …) }) · testeurs(…)", reduite('Avant le dé', fenetreDuBas('Jet d’attaque', {
-      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglage: reglage(D) }),
+      gauche: jet.campDuTesteur({ portrait: heros, nom: 'Bjorn', ligne: 'Corps à corps', seuil: '≤ 45', reglages: [reglage(D), reglage(D)] }),
       droite: jet.camp({ cote: 'droite', classe: 'touche', portrait: heros, nom: 'Kurt', ligne: 'Touché', rangee: `<div class="des">${jet.silhouette(50, { brasG: 'touchee' })}</div>` }),
       ...jet.reglage({ sous: 'Épée', mot: 'Test opposé', figure: jet.silhouette(86, { tete: 'choisie' }),
         lignes: [jet.options([plaque('Prudente', '', { taille: 'petite', armee: true }), plaque('Normale', '', { taille: 'petite' })]), jet.bascule('Charge', true)], phrase: 'Bjorn vise la tête.' }),
       testeurs: jet.testeurs('Testeur', [heros, portrait(BUSTES.bjorn, 'heros', { taille: 'menu' })], 0),
-    }, [plaque('Lancer', '', { taille: 'geste', armee: true })])), 640)),
+    }, [plaque('Lancer', '', { taille: 'geste', armee: true })])), 640),
+    piece('fenetreAuRole(fenetreDuBas(…))', reduite('Au rôle', fenetreAuRole(fenetreDuBas('Race', {
+      gauche: rubrique({ texte: 'Tableau des Races aléatoires' }), centre: glose({ texte: 'Un d100 : la rangée atteinte est la race du personnage.' }),
+    }, [plaque('Lancer le dé', '', { taille: 'geste', armee: true })]))), 640)),
     suite(piece('bascule(libelle, allumee)', `${jet.bascule('Charge', true)}${jet.bascule('Riposte')}`),
       piece("silhouette(86, { tete: 'choisie', brasD: 'touchee' })", jet.silhouette(86, { tete: 'choisie', brasD: 'touchee' })),
       piece('consequences(liste)', `<div id="jet">${jet.consequences(touches)}</div>`)));

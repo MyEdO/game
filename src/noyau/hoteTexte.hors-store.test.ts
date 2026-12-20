@@ -109,7 +109,7 @@ describe('les lecteurs de la vue', () => {
       const offres = offresDeLActif(ctx);
       const offertes = (surface: Parameters<typeof offresParPorteur>[1]) => offres.filter((o) => o.def.surface === surface).map((o) => o.actionId);
       expect(actionGate('aspersion', ctx).ok, 'témoin : le prédicat d’Aspersion est fermé').toBe(true);
-      expect(offertes('deduite-du-set'), 'Asperger est offert sans récipient ni cible').not.toContain('aspersion');
+      expect(offertes('gestes'), 'Asperger est offert sans récipient ni cible').not.toContain('aspersion');
       expect(offertes('pastille-entite'), 'témoin : le champ n’offre plus ses gestes').toEqual(expect.arrayContaining(['mise-en-selle', 'ramassage']));
       expect(offertes('pastille-entite'), 'Servir est offert sans poste à servir').not.toContain('service-poste');
     } finally {

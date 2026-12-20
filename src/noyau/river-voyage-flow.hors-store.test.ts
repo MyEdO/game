@@ -55,7 +55,7 @@ import { aucunDe, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
-import { texteDe, jetDe } from '../engine/journal.testkit';
+import { critiquesDeNavireDe, texteDe, jetDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLesTablesDuJour } from '../engine/profilsDeVoyageDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
@@ -993,15 +993,12 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
     set({ pendingCascade: riggingFailStep(h.id) as never });
     get().jetValider('cascade');
     expect(get().pendingCascade).toBeNull(); // 1 seule étape, tout résolu inline → cascade close
-    const journal = get().journal.map((e) => texteDe(e)).join('\n');
-    // La Localisation se LIT (« gréement »), elle ne s'affiche plus par son id de table (#1318 V8c₂) :
-    // cette attente verrouillait la fuite de moteur-speak.
-    expect(journal).toMatch(/Critique au gréement/);
+    // MSRC 07 l.72-78
+    expect(critiquesDeNavireDe(get().journal).map((c) => c.localisation)).toEqual(['greement']);
     // Le journal est la SEULE surface d'un porteur que personne ne tient : il PORTE le jet (une ligne
     // par personne à bord), au lieu de ne rendre que son issue.
     expect(get().journal.filter((e) => jetDe({ characteristic: 'initiative' }).asymmetricMatch(e)), 'un jet inline n’est pas dit au journal')
       .toHaveLength(get().party.length);
-    expect(journal, 'aucun id de table à l’écran').not.toMatch(/greement|empetre/);
   });
 });
 

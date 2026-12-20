@@ -15,7 +15,8 @@
 import { tableTotale } from '../../src/lib/tableTotale';
 import * as J from './src/jeu';
 import { couronnes } from './src/jeu/bourse.testkit';
-import { poserLesReglesDuRoguelite, sauvegarderLaPartieDuRoguelite, suivreLePlan } from './src/noyau';
+import { carriereSousLEdition, JEU_DU_ROGUELITE, sauvegarderLaPartieDuRoguelite, suivreLePlan } from './src/noyau';
+import { composerLeJeu } from '../../src/hote/catalogue';
 import { apprendreLaVoie, attendu } from './balayage';
 
 /** L'ordre où la stratégie bâtit, et l'or qu'elle garde pour les soins. */
@@ -175,14 +176,14 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
     const tp = total(proposes), te = total(engages);
     console.log(`relais ${palier} : ${tp} candidats proposés, ${te} recrues`);
     for (const p of J.PROFILS.filter((x) => x.relais <= palier)) {
-      const np = proposes.get(`${palier}|${p.id}`) ?? 0, ne = engages.get(`${palier}|${p.id}`) ?? 0;
+      const carriere = carriereSousLEdition(p.id, composerLeJeu(JEU_DU_ROGUELITE.composition));
+      const np = proposes.get(`${palier}|${carriere}`) ?? 0, ne = engages.get(`${palier}|${carriere}`) ?? 0;
       console.log(`  ${p.id.padEnd(20)} ${p.role.padEnd(10)} proposés ${String(np).padStart(4)} (${tp ? ((100 * np) / tp).toFixed(1) : '0.0'} %)  recrues ${String(ne).padStart(4)} (${te ? ((100 * ne) / te).toFixed(1) : '0.0'} %)`);
     }
   }
 }
 
 if (import.meta.main) {
-  poserLesReglesDuRoguelite();
   const [graine0, expeditions, parties, rentrerApres] = [42, 8, 1, Infinity].map((d, i) => Number(process.argv[2 + i] ?? d));
   equilibrer(graine0, expeditions, parties, rentrerApres);
 }

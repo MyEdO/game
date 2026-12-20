@@ -28,7 +28,7 @@
 
 /* un choix parmi quelques valeurs : sur parchemin ou sur bois ; `egaux` : des cases de 46 */
 .segments{display:inline-flex;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--trait-encre)}
-.segments>button{margin:0;border:0;border-radius:0;cursor:pointer;font:inherit;text-align:inherit;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.8px;padding:3px 11px 4px;color:var(--encre-2);background:var(--voile);white-space:nowrap}
+.segments>button{margin:0;border:0;border-radius:0;font:inherit;text-align:inherit;font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.8px;padding:3px 11px 4px;color:var(--encre-2);background:var(--voile);white-space:nowrap}
 .segments>button+button{border-left:1px solid var(--filet-encre)}
 .segments>button.la{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre)}
 .segments.egaux>button{width:46px;padding-left:0;padding-right:0;text-align:center}

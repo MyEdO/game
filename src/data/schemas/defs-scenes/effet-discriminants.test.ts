@@ -13,7 +13,7 @@ import { entreeDe, readCorpus } from '../../../../scripts/guards/lib/sourceCorpu
  * Le contrat tenu ici est une ÉGALITÉ D'ENSEMBLE, mesurée des DEUX côtés du pont :
  * — côté TYPE : les membres de l'union manuscrite `Effect` (`effets.ts`), lus à l'AST —
  *   composition mince de `z.infer<typeof xSchema>`, d'alias d'`effets.ts` qui composent un tel
- *   `z.infer` (`TestEtendu`) et de 3 corps manuscrits (`DelayedEffect`, `PetitePriere`, `EffectOp`).
+ *   `z.infer` (`TestEtendu`) et de 4 corps manuscrits (`DelayedEffect`, `PetitePriere`, `SetObjective`, `EffectOp`).
  *   Le discriminant d'un membre qui compose un schéma est relu à l'AST du schéma NOMMÉ (son module
  *   de schémas), celui d'un corps manuscrit à l'AST de sa déclaration — jamais une liste recopiée,
  *   qui mourrait au premier ajout ;
@@ -67,11 +67,11 @@ function aliasDe(sf: ts.SourceFile): Map<string, ts.TypeNode> {
 }
 
 /** Le schéma que compose un membre : `z.infer<typeof xSchema>`, ou l'alias de `alias` dont le corps en compose
- *  un (`TestEtendu`) ; `undefined` pour un autre membre. */
+ *  un (`TestEtendu`) ; `undefined` pour un autre membre, dont un corps manuscrit qui porte son `type` (`SetObjective`). */
 function schemaDuMembre(m: ts.TypeNode, alias: ReadonlyMap<string, ts.TypeNode>): string | undefined {
   const direct = schemaDuInfer(m);
   const corps = direct === undefined && ts.isTypeReferenceNode(m) ? alias.get(m.typeName.getText()) : undefined;
-  if (!corps) return direct;
+  if (!corps || typeDuCorps(corps) !== null) return direct;
   let trouve: string | undefined;
   const chercher = (n: ts.Node): void => {
     trouve ??= schemaDuInfer(n);

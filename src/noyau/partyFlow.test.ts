@@ -39,7 +39,7 @@ const objetParId = (id: string) => entreeDe('trappings', id, CAT);
  *  fonctionnel de Zustand est miroité (merge du partiel renvoyé). */
 function makeHarness(party: Combatant[], possessions: Possession[] = [], catalogue = CAT) {
   const entrees: EntreeDuJournal[] = [];
-  const ecrireAuJournal: JeuDuNoyau['ecrireAuJournal'] = (entree) => { entrees.push(...[entree].flat()); };
+  const ecrireAuJournal: JeuDuNoyau['ecrireAuJournal'] = (entree) => { const rang = entrees.length; entrees.push(...[entree].flat()); return rang; };
   let state = { party, compagnies, compagnieDuGroupe, possessions, catalogue, campaignNarratif: emptyNarratif(), ecrireAuJournal } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
