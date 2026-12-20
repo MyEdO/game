@@ -433,7 +433,6 @@ function finishMutation(get: Get, set: Set, hero: Combatant, m: Mutation, cibles
   const { catalogue: cat } = get();
   const lines: Applique = [];
   attacherLaMutation(hero, m, rng, lines, cat, cibles);
-  if (m.note) lines.push(ligneDeTexte(t('cor.mutationNote', { label: m.label, note: m.note })));
 
   // Limites de Corruption (l.87) : plus de mutations physiques que BE ou mentales que
   // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).

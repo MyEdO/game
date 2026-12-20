@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
@@ -2578,19 +2579,16 @@ export function localisationAleatoire(rng: RNG): ShipCritKey {
   return locs[rng.int(0, locs.length - 1)];
 }
 
-/** Applique un événement de bord et REND la ligne qui le raconte (titre + texte verbatim de
- *  `sea-events.json`) — son écriture appartient à l'appelant : la conséquence de l'étape d'événement de
- *  bord. Les lignes MÉCANIQUES de la conséquence (dégâts, Moral, avarie) restent
- *  du ressort des sites qui les produisent (`tell`), comme ailleurs dans ce flux. */
-function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: CascadeTableResult | null | undefined): string {
+/** Applique l'événement de bord `event` : le pose au jour (`noteEvent`), puis joue sa conséquence. MDG 15 l.134 */
+function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: CascadeTableResult | null | undefined): void {
   // MDG 15 l.89, l.228
   const vessel = get().vessel;
   if (vessel?.modificateurs?.some((m) => m.jusqua === 'evenementDeBord')) set({ vessel: { ...vessel, modificateurs: modificateursApresUnEvenement(vessel.modificateurs) } });
-  const ligne = noteEvent(get, set, { source: { table: SEA_BOARD_EVENT_TABLE, id: event.id }, title: event.label, text: event.desc, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
-  if (!event.consequence) return ligne;
+  noteEvent(get, set, { source: { table: SEA_BOARD_EVENT_TABLE, id: event.id }, title: event.label, text: event.desc, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
+  if (!event.consequence) return;
   if (!event.infligeUsure || !vessel) {
     jouerFlowEntier(runFlow(get, set, event.consequence, event.label));
-    return ligne;
+    return;
   }
   // MDG 15 l.200
   const courant = blessuresDeCoqueARestaurer(vessel, get().catalogue).current;
@@ -2600,7 +2598,6 @@ function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree: Cascad
     const perte = courant - blessuresDeCoqueARestaurer(apres, get().catalogue).current;
     if (perte > 0) set({ vessel: { ...apres, usure: (apres.usure ?? 0) + perte } });
   }
-  return ligne;
 }
 
 /** Le navire HEURTE le péril `hazardId` (op `perilDeMer`) : Dégâts = Indice de Collision du péril + M du
@@ -3276,18 +3273,15 @@ export const TABLES = {
       if (vessel?.daysToEvent !== undefined) set({ vessel: { ...vessel, daysToEvent: rollDaysToNextEvent(battleRng()) } });
       if (!tiree) patchSea(get, set, { forcedEventId: undefined });
       if (!event) return {};
-      // UNE ligne par événement, et c'est la CONSÉQUENCE de l'étape (titre + texte VERBATIM de
-      // `sea-events.json`, AGENTS.md règle 5) : `commitStep` la journalise ET la garde en `outcome`, donc
-      // la rangée reste lisible dans la pile après validation (« on ne perd pas les conséquences »).
-      // Même patron que la Météo d'Étape (`travelFlow`, applier `etape-meteo`), qui rend
-      // sa ligne en conséquence au lieu de l'écrire à côté. La ligne de la TABLE, elle, reste l'issue de la
-      // RANGÉE (`table.result.lines`) et ne se re-verse pas au journal : une seule voix par étape.
+      // MDG 15 l.134
       const etapesPrepareesDavance = get().travelPlan?.sea
         && !steps.some((etape) => etape.meta?.construireLaProgression === true);
       if (etapesPrepareesDavance) patchSea(get, set, { sailsDown: false, milesToday: 0, effMToday: undefined, modeToday: undefined, causeDuJour: undefined });
-      const ligne = ligneDeTexte(resolveBoardEvent(get, set, event, tiree));
+      const entree = entreeDeDonnee({ category: 'seaBoardEvents', id: event.id }, { nature: 'prose' });
+      journaliser(get, set, [entree], 'information');
+      resolveBoardEvent(get, set, event, tiree);
       if (etapesPrepareesDavance) pushStep(set, phaseDeProgressionDuJour(), 'travelDay');
-      return { applique: [ligne], ...(etapesPrepareesDavance ? { stopSequence: true as const } : {}) };
+      return { applique: [entree], dejaDites: true, ...(etapesPrepareesDavance ? { stopSequence: true as const } : {}) };
     },
     /** Forcer le rythme (MDG 13 l.95-107) : pose `paceToday`, le +M du jour se lit ensuite par
      *  `effectiveSeaM`. Étape du TRONC de la cascade du jour (`buildForcePaceStep`, avant Progression) —

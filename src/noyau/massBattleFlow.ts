@@ -19,7 +19,7 @@
  * Une Scène `combat`/`threat` réutilise le combat tactique existant (`lancerLeCombat`).
  */
 import { avecSigne } from '../lib/avecSigne';
-import { entreeDeCompte, entreeDeJalon, ligneDeTexte, type EffetDeBataille, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeCompte, entreeDeDonnee, entreeDeJalon, ligneDeTexte, type EffetDeBataille, type EntreeDuJournal } from '../engine/journal';
 import type { IssueDuGroupe } from '../engine/combat';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Get, Set } from './flowTypes';
@@ -59,6 +59,7 @@ import {
 } from '../engine/massBattle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import type { IdDAleaDeBataille } from './designations';
 import { refusDActivite, type EtatDInterlude } from './verdictsDInterlude';
 import { refusEnCombat, refuseSi } from './verrousDeFiche';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -164,7 +165,7 @@ export interface MassBattleState {
   planningBonus: number;
   // ── Round courant ──
   /** ADE II 08 l.309-322 */
-  hazard?: { label: string; text: string };
+  hazard?: IdDAleaDeBataille;
   /** Catalogue des Scènes disponibles (pioche des situations). */
   pool: string[];
   /** Situations AUTHORÉES par Round (l.128) : `situations[round-1]` sinon la dernière ; à défaut, tirage. */
@@ -844,18 +845,18 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
 // ── Aléa, Test spectaculaire, Rounds, issue (l.120-124/309) ──────────────────────────────────────
 
 /** Refus de poser le facteur environnemental du Round, tiré ou choisi : la raison, ou `null`. ADE II 08 l.309 */
-export function refusDAlea(s: Pick<Jeu, 'massBattle'>): string | null {
+export function refusDAlea(s: Pick<Jeu, 'massBattle'>, cat: Catalogue): string | null {
   const mb = s.massBattle;
   if (!mb || mb.phase !== 'round') return t('mbf.aleaHorsRound');
   if (mb.awaitingNext) return t('mbf.roundJoue');
-  return mb.hazard ? t('mbf.aleaDejaPose', { label: mb.hazard.label }) : null;
+  return mb.hazard ? t('mbf.aleaDejaPose', { label: garanti(entreeDe('massBattleHazards', mb.hazard, cat), mb.hazard, 'aléa de bataille').label }) : null;
 }
 
 /** Pose le facteur environnemental `h` du Round, que `refusDAlea` admet. */
 function poserLAlea(get: Get, set: Set, h: HazardRow): void {
   const mb = get().massBattle!;
-  set({ massBattle: { ...mb, hazard: { label: h.label, text: h.desc } } });
-  get().ecrireAuJournal(ligneDeTexte(t('mbf.hazard', { label: h.label })));
+  set({ massBattle: { ...mb, hazard: h.id } });
+  get().ecrireAuJournal(entreeDeDonnee({ category: 'massBattleHazards', id: h.id }, { nature: 'aleaDeBataille' }));
 }
 
 /** Tire le facteur environnemental du Round au RNG de la partie (ADE II 08 l.309-311). */

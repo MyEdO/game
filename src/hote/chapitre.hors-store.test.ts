@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
-import { ligneDeTexte, type Jeu } from '../noyau/index';
+import type { Jeu } from '../noyau/index';
+import { ligne } from './elements';
 import { contenu } from '../scenes/fixtures/contenuDuCommun';
 import { catalogueDeLaPartie } from './contenu';
 import { zonesDeLEcran } from './ecran';
@@ -38,17 +39,24 @@ it('ne révèle que l’invite de désignation, même quand une ouverture attend
 });
 
 it('rend les PX, les objectifs, chaque tombé une seule fois et les lieux du récapitulatif', () => {
-  const label = fixtureText('Reiner');
   const { lignes, gestes } = fenetre({ pendingChapterRecap: {
-    titre: 'À quai', sousTitre: 'Au matin', px: 12, lieux: ['Le port'], tombes: [{ id: 'mort', label }],
-    chronique: [{ entree: ligneDeTexte(fixtureText('Passe franchie'), { ton: 'reussite' }), paquet: true }, { entree: ligneDeTexte(label, { ton: 'echec' }) }],
+    titre: 'À quai', px: 12, lieux: [], tombes: [{ id: 'mort', label: fixtureText('Reiner') }],
+    objectifs: [fixtureText('Passe franchie (fixture)')],
   } });
-  expect(lignes.map((l) => l.texte)).toEqual(['À quai', 'Au matin', t('ecran.px', { px: 12 }), t('chap.chronique'), 'Passe franchie', t('chap.tombes'), 'Reiner', t('chap.lieux'), 'Le port']);
-  expect(lignes.filter((l) => l.ton !== 'neutre').map((l) => l.ton)).toEqual(['reussite', 'echec']);
+  expect(lignes).toEqual([
+    ligne('chapitre/titre', 'À quai'),
+    ligne('chapitre/px', t('ecran.px', { px: 12 })),
+    ligne('chapitre/chronique', t('chap.chronique')),
+    ligne('chapitre/objectif/0', 'Passe franchie (fixture)', 'reussite'),
+    ligne('chapitre/tombes', t('chap.tombes')),
+    ligne('chapitre/tombe/0', 'Reiner', 'echec'),
+    ligne('chapitre/lieux', t('chap.lieux')),
+    ligne('chapitre/sansLieu', t('chap.lieuxVide')),
+  ]);
   expect(gestes.length).toBeGreaterThan(0);
 });
 
 it('explicite les sections vides du bilan', () => {
-  const { lignes } = fenetre({ pendingChapterRecap: { titre: 'Fin', px: 0, lieux: [], tombes: [], chronique: [] } });
+  const { lignes } = fenetre({ pendingChapterRecap: { titre: 'Fin', px: 0, lieux: [], tombes: [], objectifs: [] } });
   expect(lignes.map((l) => l.texte)).toEqual(['Fin', t('ecran.px', { px: 0 }), t('chap.chronique'), t('chap.chroniqueVide'), t('chap.tombes'), t('chap.tombesVide'), t('chap.lieux'), t('chap.lieuxVide')]);
 });

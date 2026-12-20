@@ -8,7 +8,6 @@
  */
 import type { Combatant } from '../engine/types';
 import { evalCondition } from '../engine/flowCore';
-import type { RecapLine } from './recapLine';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Get, Set as SetFn } from './flowTypes';
 import { objectifsDeLaPartie, type Objective } from './etat';
@@ -19,7 +18,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { ouvrirLaFinDeSeance, terminerLaSeance } from './partyFlow';
 import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
-import { ligneDeTexte } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Borne d'ouverture du chapitre courant (#717) — instantané pris quand le joueur prend la route :
  *  le récap DÉRIVE de la différence, il n'écrit aucun événement au fil du jeu. */
@@ -38,8 +37,8 @@ export interface ChapterRecap {
   sousTitre?: string;
   /** PX gagnés pendant le chapitre (somme des deltas de `Combatant.xp`). */
   px: number;
-  /** Chronique du chapitre — vocabulaire PARTAGÉ des récaps (`RecapLine`, rendu `RecapLineSections`). */
-  chronique: RecapLine[];
+  /** Textes de campagne des objectifs soldés pendant le chapitre. */
+  objectifs: readonly PlayerText[];
   /** Héros tombés PENDANT le chapitre (vivants à la borne, morts à la clôture). */
   tombes: { id: string; label: PlayerText }[];
   /** Libellés des lieux VISIBLES de la carte à la clôture (gating narratif `MapPlace.when`). */
@@ -66,11 +65,7 @@ export function deriveChapterRecap(args: {
   const tombes = party
     .filter((h) => h.dead && (depuis == null || depuis.vivants.includes(h.id)))
     .map((h) => ({ id: h.id, label: nomDe(h) }));
-  const chronique: RecapLine[] = [
-    ...objectifsSoldes.map((o): RecapLine => ({ entree: ligneDeTexte(o.text, { ton: 'reussite', icone: 'outil-de-carte/depart' }), paquet: true })),
-    ...tombes.map((t): RecapLine => ({ entree: ligneDeTexte(t.label, { ton: 'echec', icone: 'interface/fermer' }) })),
-  ];
-  return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, chronique, tombes, lieux };
+  return { titre: cloture.titre, sousTitre: cloture.sousTitre?.texte, px, objectifs: objectifsSoldes.map((o) => dataLabel(o.text)), tombes, lieux };
 }
 
 /**
@@ -81,7 +76,7 @@ export function deriveChapterRecap(args: {
  *
  * Une clôture CONSOMMÉE (`clotureConsommee`, posé par la validation du récap, `fenetreValider('finDeChapitre')`) n'arme plus rien : la Condition
  * reste vraie après la séance close, si bien que sans ce fait le verbe suivant — et chacun de
- * ceux d'après — rouvrirait un récap VIDE (archive vidée, borne re-posée : 0 PX, chronique vide).
+ * ceux d'après — rouvrirait un récap VIDE (archive vidée, borne re-posée : 0 PX, aucun objectif).
  */
 export function armChapterRecapIfDue(get: Get, set: SetFn): void {
   const s = get();

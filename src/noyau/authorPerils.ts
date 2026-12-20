@@ -34,7 +34,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { applyEffects, applyEffectsLoot, jouerFlowEntier } from './combatEffects';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type InterruptionDePeril, type PartDeTable } from './tablesPosees';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 
 export const AUTHOR_PERIL_KIND = 'perilDeScene';
 
@@ -88,11 +88,9 @@ export const TABLES = {
       const route = (get().worldMap)?.routes.find((r) => r.id === get().travelPlan?.routeId);
       const peril = route?.perils?.[Number(step.meta?.perilIndex ?? -1)];
       if (!peril) return {};
-      // ÉVITÉ : le dé garde sa ligne (rangée surfacée, ou trace de journal quand aucune fenêtre ne s'ouvre)
-      // et la conséquence DIT l'issue. Un péril qui ne survient pas se LIT — le verrou est au test
-      // (`de-monde-surface.hors-store.test.ts`, delta de journal nominatif), pas dans ce commentaire.
-      if (!step.result.success) return { applique: [ligneDeTexte(t('tf.perilEvite', { label: peril.label }), { ton: 'neutre' })] };
-      const lignes: EntreeDuJournal[] = [ligneDeTexte(t('tf.perilDAuteur', { label: peril.label }))];
+      // L'issue se lit à la rangée de seuil, ou à sa trace hors fenêtre (`unwitnessedTraceLines`). #7082
+      if (!step.result.success) return {};
+      const lignes: EntreeDuJournal[] = [];
       // Une transition au premier niveau s'annonce avant de jouer ; une branche jouée sur-le-champ qui quitte la scène
       // se constate après, ses effets déjà joués. #4115
       const annoncee = perilInterrupts(peril.effects, get().scene?.id);

@@ -84,6 +84,9 @@ export function etapeDeRencontre(get: Get, voyageurs: VoyageursDuTrajet, tables:
   });
 }
 
+/** L'enjeu du dé de rencontre du jour. LDB 51 l.208 */
+const ENJEU_DU_JOUR = 'route-peripetie';
+
 /** L'id de la table du dé du jour au dé `de` pour la face `face`. */
 const tableDuDeDuJour = (de: DeDeTable, face: number) => `rencontre-du-jour-d${facesDuDe(de)}-${face}`;
 
@@ -103,7 +106,7 @@ export function deDeRencontreDuJour(get: Get, route: MapRoute, id: string): Buil
   return tableStep({
     id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
     table: { tableId: tableDuDeDuJour(de, face) },
-    stake: stakeRef('voyage', 'route-peripetie', { values: { seuil: face } }, catalogue),
+    stake: stakeRef('voyage', ENJEU_DU_JOUR, { values: { seuil: face } }, catalogue),
     meta: { seuil: face, tablesDuJour: tables.map((table) => table.id), tirageDeRencontre: `${id}-table` },
   });
 }
@@ -151,8 +154,9 @@ export const TABLES = {
     [DU_JOUR]: (get, _set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};
-      const applique = tiree.lines.map((x) => ligneDeTexte(x));
-      if (tiree.roll !== step.meta?.seuil) return { applique };
+      const survenue = tiree.roll === step.meta?.seuil;
+      const applique = [entreeDeDonnee({ category: 'stakes', id: ENJEU_DU_JOUR }, { nature: 'rencontreDuJour', survenue })];
+      if (!survenue) return { applique };
       const ids = garanti(step.meta?.tablesDuJour, step.id, 'tables du jour') as string[];
       const suite = etapeDeRencontre(get, voyageursDuMeta(step.meta), ids.map((id) => garanti(entreeDe('effectTables', id, get().catalogue), id, 'table du jour')), String(step.meta?.tirageDeRencontre));
       return { applique, insert: suite ? [suite] : [] };

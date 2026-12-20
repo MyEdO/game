@@ -34,6 +34,7 @@ import { entreeDeJalon } from '../engine/journal';
 import { redigerLEntree } from '../hote/journal';
 import { jetsEnVue } from './jetsEnVue';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }) }); });
@@ -138,11 +139,12 @@ describe('jouerALaTaverne', () => {
 
   it('jeu d’ÉQUIPE : les coéquipiers jouent LEUR profil ; sans lui, la partie est REFUSÉE en le nommant (#1882)', () => {
     const [a] = twoHeroes();
+    banc.recomposer(catalogueDeTaverne());
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'torchon', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' } });
     expect(get().sequence, 'aucune partie sans profil de coéquipier').toBeNull();
     expect(get().refus?.texte).toContain('choisissez le profil de vos coéquipiers');
-    get().jouerALaTaverne(a.id, { gameId: 'torchon', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'elfe-haut-et-sylvain' });
+    get().jouerALaTaverne(a.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'elfe-haut-et-sylvain' });
     const p = activeSequence<{ opponentValue: number; allyValue: number }>(get)!.chargeUtile;
     expect([p.opponentValue, p.allyValue], 'Projectiles non acquis = CT : Humain 30 en face, Elfe 40 à vos côtés (LDB 77 l.13, l.45)').toEqual([30, 40]);
   });

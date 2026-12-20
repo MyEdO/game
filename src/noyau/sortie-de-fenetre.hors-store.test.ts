@@ -43,7 +43,7 @@ describe('fenetreFermer', () => {
 
   it('la sortie du monde suit le siège du monde : refusée dans l’état d’un invité qui ne le tient pas, et à son siège', () => {
     const banc = ouvrirLeBanc();
-    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] }, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
+    banc.setState({ pendingChapterRecap: { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] }, net: { ...banc.getState().net, mode: 'invite', mySeat: 1 } });
     banc.getState().fenetreFermer('finDeChapitre');
     expect(banc.getState().pendingChapterRecap).not.toBeNull();
     expect(banc.getState().refus?.texte).toBe(refusAuSiegeDuMonde(banc.getState()));
