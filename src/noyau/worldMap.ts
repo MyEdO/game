@@ -38,7 +38,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { Designe } from '../engine/journal';
-import type { regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { noeudDe } from '../engine/factions';
@@ -479,9 +479,59 @@ export function regionDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | 
 
 /** La région `region` puis ses régions parentes, de la plus interne à la plus large. */
 export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, region: Region | undefined): Region[] {
-  const parentDe = (r: Region) => (r.parent === undefined ? undefined : carte?.regions?.find((p) => p.id === r.parent?.id));
-  const parents = (r: Region | undefined): Region[] => (r ? [r, ...parents(parentDe(r))] : []);
-  return parents(region);
+  return ligneeDeRegion(carte?.regions ?? [], region);
+}
+
+/** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
+ *  plus proche ville commune aux villes de chacun de ses bouts, celles de la région d'un lieu (`villesDe`), des deux
+ *  lieux d'une route, ou les villes parentes d'une ville (`villesParentesDe`) ; `null` au monde. MyEdO/game#4277 */
+export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | { ville: IdDeRegion } | undefined): IdDeRegion | null {
+  const regions = carte?.regions ?? [];
+  const deLieu = (lieu: IdDeLieu) => villesDe(regions, regionDe(carte, { lieu }));
+  const deRoute = (id: string) => {
+    const route = carte?.routes.find((r) => r.id === id);
+    return route ? [deLieu(route.a.id), deLieu(route.b.id)] : [];
+  };
+  const chaines = !ou ? []
+    : 'ville' in ou ? [villesParentesDe(regions, regions.find((r) => r.id === ou.ville))]
+    : 'lieu' in ou ? [deLieu(ou.lieu)]
+    : deRoute(ou.route);
+  return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
+}
+
+/** Le cadre où se tient le groupe de `s` sur la carte `carte` : celui de son lieu ou de sa route (`cadreDe`). PUR.
+ *  MyEdO/game#4277 */
+export const cadreDuGroupe = (s: Parameters<typeof ouSeTient>[0], carte: WorldMap): IdDeRegion | null => cadreDe(carte, ouSeTient(s));
+
+/** Ce que montre le cadre `cadre` (`null` : le monde ; sinon l'id d'une ville) de chaque lieu et de chaque ville de la
+ *  carte `carte`, par leur id : le lieu lui-même quand sa ville est `cadre` (`cadreDe`), sinon le symbole de la ville de
+ *  sa lignée dont `cadre` est le cadre ; une ville, de même, par son symbole ; absent hors de `cadre`. Chaque nœud à sa
+ *  position dans `cadre` (`MapPlace.pos`, `Region.plan.pos`) et à sa région, celle du lieu ou la région parente de la
+ *  ville ; un symbole est un seul nœud pour tout ce qu'il montre. MyEdO/game#4277 PUR. */
+export function noeudsDuCadre(carte: WorldMap, cadre: IdDeRegion | null) {
+  type Noeud = { id: string; pos: { x: number; y: number }; region: MapPlace['region']; porteur: MapPlace | Region };
+  const symboles = new Map<string, Noeud>();
+  const symbole = (v: Region): Noeud => {
+    const n = symboles.get(v.id) ?? { id: v.id, pos: garanti(v.plan, v.id, 'plan de la ville').pos, region: v.parent, porteur: v };
+    symboles.set(v.id, n);
+    return n;
+  };
+  /** Le nœud de `porteur` au cadre, de chaîne de villes `chaine` (de la plus proche à la plus large) : lui-même quand
+   *  `cadre` est la première, le symbole de la ville de la chaîne qui précède `cadre`, `undefined` hors de `cadre`. */
+  const vu = (porteur: () => Noeud, chaine: readonly Region[]): Noeud | undefined => {
+    const k = cadre === null ? chaine.length : chaine.findIndex((r) => r.id === cadre);
+    return k < 0 ? undefined : k === 0 ? porteur() : symbole(chaine[k - 1]);
+  };
+  const noeuds = new Map<string, Noeud>();
+  for (const p of carte.places) {
+    const n = vu(() => ({ id: p.id, pos: p.pos, region: p.region, porteur: p }), villesDe(carte.regions ?? [], regionDe(carte, { lieu: p.id })));
+    if (n) noeuds.set(p.id, n);
+  }
+  for (const v of (carte.regions ?? []).filter((r) => r.plan !== undefined)) {
+    const n = vu(() => symbole(v), villesParentesDe(carte.regions ?? [], v));
+    if (n) noeuds.set(v.id, n);
+  }
+  return noeuds;
 }
 
 /** Une portée régionale tirée dans la région `portee` touche-t-elle la région `ici` : `ici` est `portee` ou l'une de ses

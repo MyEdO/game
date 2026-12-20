@@ -8,8 +8,12 @@ import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type WorldMap } from '../worldMap';
 import { cadreDeLaSession, editer, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
-import { choixDuChamp, type ProjetDEdition } from '../sceneEditLecture';
-import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { choixDuChamp, formeDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
+import { COTE_D_UNE_VILLE } from '../worldMapEdit';
+import { lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
+import { planDuCadre } from '../carteEnVue';
+import { worldMapSchema } from '../../data/schemas/defs-scenes/worldmap';
+import { outilDuDecor } from './pointeur';
 import { GUILDE, bibliothequeAvecLesFactions } from '../../engine/factionsDeTest.testkit';
 import { FORET, PRAIRIE, bibliothequeAvecLesMilieux } from '../../engine/milieuxDeTest.testkit';
 import { EMPIRE, JUNGLE, avecLesProfils } from '../../engine/profilsDeVoyageDeTest.testkit';
@@ -135,5 +139,197 @@ describe('les régions de la carte à l’éditeur (MyEdO/game#5490)', () => {
       { id: 'region-0', label: 'Nouvelle région', profilDeVoyage: { id: JUNGLE }, provenanceDuProfilDeVoyage: maison },
       { id: 'region-0', label: 'Nouvelle région' },
     ]);
+  });
+});
+
+describe('l’éditeur montre un cadre de la carte à la fois, le monde ou une ville à plan (MyEdO/game#4277)', () => {
+  /** Altdorf, ville du Reikland, son symbole au centre du monde ; le palais au centre de son plan, caché au monde sous ce
+   *  symbole, les docks dans un coin ; le bourg du Reikland, au monde, relié aux docks. */
+  const ALTDORF = regionDeTest('altdorf');
+  const A_VILLE: WorldMap = {
+    ...emptyWorldMap('monde'),
+    regions: [{ id: regionDeTest('reikland'), label: 'Reikland' }, { id: ALTDORF, label: 'Altdorf', parent: { id: regionDeTest('reikland') }, plan: { pos: { x: 50, y: 50 } } }],
+    places: [
+      { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 10, y: 10 }, scene: { id: 'bourg' }, region: { id: regionDeTest('reikland') } },
+      { id: lieuDeTest('palais'), label: 'Palais', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: ALTDORF } },
+      { id: lieuDeTest('docks'), label: 'Docks', pos: { x: 80, y: 80 }, scene: { id: 'bourg' }, region: { id: ALTDORF } },
+    ],
+    routes: [
+      { id: 'rue', a: { id: lieuDeTest('palais') }, b: { id: lieuDeTest('docks') }, km: 1, modes: ['pied'] },
+      { id: 'chemin', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] },
+    ],
+  };
+  const AU_MONDE = jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: A_VILLE } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' });
+  const EN_VILLE = jouer(AU_MONDE, { geste: 'cadreMontre', cadre: ALTDORF });
+  const lieu = (s: SessionDEdition, id: string) => carte(s).places.find((p) => p.id === id);
+
+  it('ouvrir le plan d’une ville le montre, la ville sélectionnée, sans cran ; revenir au monde garde la ville quittée sélectionnée ; une région sans plan, c’est sans objet', () => {
+    expect([EN_VILLE.cadreMontre, EN_VILLE.sel, crans(EN_VILLE)]).toEqual([ALTDORF, { type: 'region', id: ALTDORF }, 0]);
+    const revenu = jouer(EN_VILLE, { geste: 'cadreMontre', cadre: null });
+    expect([revenu.cadreMontre, revenu.sel, crans(revenu)]).toEqual([null, { type: 'region', id: ALTDORF }, 0]);
+    expect(jouer(AU_MONDE, { geste: 'cadreMontre', cadre: regionDeTest('reikland') })).toBe(AU_MONDE);
+    expect(jouer(EN_VILLE, valeur('region', ALTDORF, ['plan'])).cadreMontre, 'sa ville sans plan, le cadre revient au monde').toBeNull();
+  });
+
+  it('renommer la ville ouverte garde son plan montré, sous son nouvel id', () => {
+    const renommee = jouer(EN_VILLE, { geste: 'nommer', nom: 'altdorf-ville' });
+    expect([renommee.cadreMontre, renommee.sel]).toEqual(['altdorf-ville', { type: 'region', id: 'altdorf-ville' }]);
+  });
+
+  it('sélectionner un porteur d’un autre cadre montre son cadre ; un porteur que le cadre montre le garde', () => {
+    const cadreApres = (s: SessionDEdition, sorte: 'lieu' | 'route' | 'region', id: string) => jouer(s, { geste: 'selectionner', porteur: { sorte, id } }).cadreMontre;
+    expect([cadreApres(AU_MONDE, 'lieu', 'palais'), cadreApres(AU_MONDE, 'route', 'rue'), cadreApres(AU_MONDE, 'region', ALTDORF), cadreApres(AU_MONDE, 'lieu', 'bourg')]).toEqual([ALTDORF, ALTDORF, null, null]);
+    expect([cadreApres(EN_VILLE, 'lieu', 'bourg'), cadreApres(EN_VILLE, 'route', 'chemin'), cadreApres(EN_VILLE, 'region', ALTDORF)]).toEqual([null, ALTDORF, ALTDORF]);
+  });
+
+  it('sélectionner une route qu’aucun nœud du cadre ne montre montre la plus proche ville commune à ses deux bouts', () => {
+    const [PORT, NULN, UBERSREIK] = [regionDeTest('port'), regionDeTest('nuln'), regionDeTest('ubersreik')];
+    const m: WorldMap = {
+      ...emptyWorldMap('monde'),
+      regions: [{ id: ALTDORF, label: 'Altdorf', plan: { pos: { x: 30, y: 40 } } }, { id: PORT, label: 'Port', parent: { id: ALTDORF }, plan: { pos: { x: 90, y: 90 } } }, { id: UBERSREIK, label: 'Ubersreik', plan: { pos: { x: 70, y: 60 } } }, { id: NULN, label: 'Nuln', plan: { pos: { x: 10, y: 90 } } }],
+      places: [{ id: lieuDeTest('quai'), label: 'Quai', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: PORT } }, { id: lieuDeTest('marche'), label: 'Marché', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: UBERSREIK } }],
+      routes: [{ id: 'longue', a: { id: lieuDeTest('quai') }, b: { id: lieuDeTest('marche') }, km: 50, modes: ['pied'] }],
+    };
+    const aNuln = jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: m } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: NULN });
+    expect([aNuln.cadreMontre, jouer(aNuln, { geste: 'selectionner', porteur: { sorte: 'route', id: 'longue' } }).cadreMontre]).toEqual([NULN, null]);
+  });
+
+  it('sélectionner depuis le plan d’une ville une route qu’il ne trace pas, son bout du dehors au point même du symbole de la ville, montre le cadre qui la trace', () => {
+    const m: WorldMap = {
+      ...emptyWorldMap('monde'),
+      regions: [{ id: ALTDORF, label: 'Altdorf', plan: { pos: { x: 30, y: 40 } } }],
+      places: [
+        { id: lieuDeTest('palais'), label: 'Palais', pos: { x: 20, y: 20 }, scene: { id: 'bourg' }, region: { id: ALTDORF } },
+        { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 30, y: 40 }, scene: { id: 'bourg' } },
+      ],
+      routes: [{ id: 'sortie', a: { id: lieuDeTest('palais') }, b: { id: lieuDeTest('bourg') }, km: 5, modes: ['pied'] }],
+    };
+    const enVille = jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: m } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: ALTDORF });
+    const sel = jouer(enVille, { geste: 'selectionner', porteur: { sorte: 'route', id: 'sortie' } });
+    const tracees = (cadre: typeof sel.cadreMontre) => planDuCadre(m, cadre, m, () => undefined, sel.catalogue).routes.map((r) => r.route);
+    expect([tracees(ALTDORF), sel.cadreMontre, tracees(sel.cadreMontre)]).toEqual([[], null, ['sortie']]);
+  });
+
+  it('le pointeur touche le cadre montré : au monde, le symbole de la ville, pas le lieu caché dessous, que son glissé déplace (`plan.pos`) sur un cran ; en ville, ce lieu', () => {
+    expect(jouer(AU_MONDE, ...clic(50, 50)).sel).toEqual({ type: 'region', id: ALTDORF });
+    const glissee = jouer(AU_MONDE, ...glisse(50, 50, 30.4, 70.6));
+    expect([carte(glissee).regions![1].plan, lieu(glissee, 'palais')!.pos, crans(glissee)]).toEqual([{ pos: { x: 30, y: 71 } }, { x: 50, y: 50 }, 1]);
+    expect(jouer(EN_VILLE, ...clic(50, 50)).sel).toEqual({ type: 'place', id: 'palais' });
+  });
+
+  it('en ville, le lieu posé au bord se sélectionne et sert de bout à l’outil Chemin, sans se glisser ; le symbole d’une ville n’est jamais un bout', () => {
+    const bord = planDuCadre(A_VILLE, ALTDORF, A_VILLE, () => undefined, EN_VILLE.catalogue).noeuds.find((n) => n.id === 'bourg')!.pos;
+    const glissee = jouer(EN_VILLE, ...glisse(bord.x, bord.y, bord.x - 20, bord.y + 20));
+    expect([glissee.sel, carte(glissee)]).toEqual([{ type: 'place', id: 'bourg' }, A_VILLE]);
+    const tiree = jouer(EN_VILLE, { geste: 'outil', outil: { mode: 'chemin' } }, { geste: 'appui', point: pt(bord.x, bord.y) }, { geste: 'relache', point: pt(50, 50) });
+    expect(carte(tiree).routes.slice(-1)[0]).toMatchObject({ a: { id: 'bourg' }, b: { id: 'palais' } });
+    const versLeSymbole = jouer(AU_MONDE, { geste: 'outil', outil: { mode: 'chemin' } }, { geste: 'appui', point: pt(10, 10) }, { geste: 'relache', point: pt(50, 50) });
+    expect(carte(versLeSymbole)).toEqual(A_VILLE);
+  });
+
+  it('en ville, un lieu neuf prend la région de la ville et une région neuve la ville pour parente, au pointeur comme au bouton, hors des nœuds du cadre ; au monde, hors du symbole', () => {
+    const pose = jouer(EN_VILLE, { geste: 'outil', outil: { mode: 'lieu' } }, ...clic(20, 30));
+    expect(lieu(pose, pose.sel!.type === 'place' ? (pose.sel as { id: string }).id : '')).toMatchObject({ pos: { x: 20, y: 30 }, region: { id: ALTDORF } });
+    const auBouton = jouer(EN_VILLE, { geste: 'ajouter', sorte: 'lieu' });
+    expect(lieu(auBouton, (auBouton.sel as { id: string }).id)).toMatchObject({ pos: { x: 58, y: 50 }, region: { id: ALTDORF } });
+    const auMonde = jouer(AU_MONDE, { geste: 'ajouter', sorte: 'lieu' });
+    expect([lieu(auMonde, (auMonde.sel as { id: string }).id)!.pos, lieu(auMonde, (auMonde.sel as { id: string }).id)!.region]).toEqual([{ x: 58, y: 50 }, undefined]);
+    const sousLesDocks = jouer(AU_MONDE, { geste: 'outil', outil: { mode: 'lieu' } }, ...clic(80, 80));
+    expect(lieu(sousLesDocks, (sousLesDocks.sel as { id: string }).id)!.pos, 'un lieu d’une ville n’est pas un nœud du monde').toEqual({ x: 80, y: 80 });
+    const tracee = jouer(EN_VILLE, ...clic(5, 95), { geste: 'outil', outil: { mode: 'region' } }, ...clic(10, 10), ...clic(30, 10), ...clic(20, 30), ...clic(10.5, 10.5));
+    expect(carte(tracee).regions!.slice(-1)[0]).toMatchObject({ id: 'region-0', parent: { id: ALTDORF }, contour: [{ x: 10, y: 10 }, { x: 30, y: 10 }, { x: 20, y: 30 }] });
+    expect(carte(jouer(EN_VILLE, { geste: 'ajouter', sorte: 'region' })).regions!.slice(-1)[0]).toMatchObject({ parent: { id: ALTDORF } });
+  });
+
+  it('en ville, le décor neuf va au décor de la ville, celui du monde intact', () => {
+    const posee = jouer(EN_VILLE, { geste: 'outil', outil: outilDuDecor('motif') }, ...clic(20, 70));
+    expect([carte(posee).regions![1].plan!.decor!.poses.map((p) => p.pos), carte(posee).decor]).toEqual([[{ x: 20, y: 70 }], undefined]);
+  });
+});
+
+describe('un nœud qui change de cadre est reprojeté dans son nouveau cadre (MyEdO/game#4277)', () => {
+  /** Le Reikland, sans plan, son bourg au monde ; Altdorf, ville du Reikland, son symbole au centre du monde, son palais
+   *  au centre de son plan, ses docks dans un coin, une colline à son décor ; le faubourg du Reikland, son contour et
+   *  sa ferme au monde. */
+  const REIKLAND = regionDeTest('reikland');
+  const ALTDORF = regionDeTest('altdorf');
+  const FAUBOURG = regionDeTest('faubourg');
+  const COLLINE = { poses: [{ id: 'colline', motif: 'relief/colline' as const, pos: { x: 60, y: 30 } }], zones: [], traces: [] };
+  const CARTE_A_VILLE: WorldMap = {
+    ...emptyWorldMap('monde'),
+    regions: [
+      { id: REIKLAND, label: 'Reikland' },
+      { id: ALTDORF, label: 'Altdorf', parent: { id: REIKLAND }, plan: { pos: { x: 50, y: 50 }, decor: COLLINE } },
+      { id: FAUBOURG, label: 'Faubourg', parent: { id: REIKLAND }, contour: [{ x: 20, y: 20 }, { x: 40, y: 20 }, { x: 30, y: 40 }] },
+    ],
+    places: [
+      { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 10, y: 10 }, scene: { id: 'bourg' }, region: { id: REIKLAND } },
+      { id: lieuDeTest('palais'), label: 'Palais', pos: { x: 50, y: 50 }, scene: { id: 'bourg' }, region: { id: ALTDORF } },
+      { id: lieuDeTest('docks'), label: 'Docks', pos: { x: 80, y: 80 }, scene: { id: 'bourg' }, region: { id: ALTDORF } },
+      { id: lieuDeTest('ferme'), label: 'Ferme', pos: { x: 30, y: 30 }, scene: { id: 'bourg' }, region: { id: FAUBOURG } },
+    ],
+    routes: [],
+  };
+  const ouvrir = (m: WorldMap) => jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: m } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' });
+  const AU_MONDE = ouvrir(CARTE_A_VILLE);
+  const pos = (s: SessionDEdition, id: string) => carte(s).places.find((p) => p.id === id)!.pos;
+  const region = (s: SessionDEdition, id: string) => carte(s).regions!.find((r) => r.id === id);
+  const choisir = (id: string): GesteDEdition => ({ geste: 'selectionner', porteur: { sorte: 'region', id } });
+  /** Le carré de côté `COTE_D_UNE_VILLE` autour du symbole d'Altdorf, où le cadre de la ville se porte au monde. */
+  const dansLeCarre = (p: { x: number; y: number }) => Math.abs(p.x - 50) <= COTE_D_UNE_VILLE / 2 && Math.abs(p.y - 50) <= COTE_D_UNE_VILLE / 2;
+
+  it('le plan sort du formulaire d’une région ; il s’y retire, déclaré, quand elle en a un', () => {
+    const forme = (id: string) => formeDuPorteur('region', region(AU_MONDE, id)!, cadreDeLaSession(AU_MONDE));
+    expect([forme(REIKLAND).champs.some((c) => c[0] === 'plan'), forme(ALTDORF).retraits, forme(REIKLAND).retraits]).toEqual([false, [['plan']], []]);
+  });
+
+  it('« Donner un plan » pose le symbole au centroïde de ce qu’il avale au monde, la boîte de ses descendants portée sur [10, 90] de son plan, sur un cran', () => {
+    const donne = jouer(AU_MONDE, choisir(REIKLAND), { geste: 'donnerUnPlan' });
+    expect([region(donne, REIKLAND)!.plan, pos(donne, 'bourg'), region(donne, ALTDORF)!.plan!.pos, pos(donne, 'palais'), region(donne, FAUBOURG)!.contour, pos(donne, 'ferme'), crans(donne)]).toEqual([
+      { pos: { x: 30, y: 30 } }, { x: 10, y: 10 }, { x: 90, y: 90 }, { x: 50, y: 50 }, [{ x: 30, y: 30 }, { x: 70, y: 30 }, { x: 50, y: 70 }], { x: 50, y: 50 }, 1,
+    ]);
+    expect(jouer(donne, { geste: 'donnerUnPlan' }), 'une région à plan n’en reçoit pas un autre').toBe(donne);
+  });
+
+  it('« Donner un plan » décale le symbole hors des nœuds du monde', () => {
+    const moulin = { id: lieuDeTest('moulin'), label: 'Moulin', pos: { x: 30, y: 30 }, scene: { id: 'bourg' } };
+    const donne = jouer(ouvrir({ ...CARTE_A_VILLE, places: [...CARTE_A_VILLE.places, moulin] }), choisir(REIKLAND), { geste: 'donnerUnPlan' });
+    expect([region(donne, REIKLAND)!.plan!.pos, pos(donne, 'moulin')]).toEqual([{ x: 38, y: 30 }, { x: 30, y: 30 }]);
+  });
+
+  it('« Donner un plan » à une région à contour seul pose le symbole au centroïde de son contour, que le plan reçoit sur [10, 90]', () => {
+    const OST = regionDeTest('ost');
+    const donne = jouer(ouvrir({ ...emptyWorldMap('monde'), routes: [], places: [], regions: [{ id: OST, label: 'Ost', contour: [{ x: 60, y: 10 }, { x: 90, y: 10 }, { x: 75, y: 40 }] }] }), choisir(OST), { geste: 'donnerUnPlan' });
+    expect(region(donne, OST)).toEqual({ id: OST, label: 'Ost', contour: [{ x: 10, y: 10 }, { x: 90, y: 10 }, { x: 50, y: 90 }], plan: { pos: { x: 75, y: 20 } } });
+  });
+
+  it('un nœud décalé hors des nœuds de son cadre repart de la borne droite à la borne gauche : retirer le plan près du bord ne pose aucun lieu sur le symbole d’une autre ville', () => {
+    const [A, C] = [regionDeTest('a'), regionDeTest('c')];
+    const retire = jouer(ouvrir({ ...emptyWorldMap('monde'), routes: [], places: [{ id: lieuDeTest('u'), label: 'U', pos: { x: 90, y: 90 }, scene: { id: 'bourg' }, region: { id: A } }], regions: [{ id: A, label: 'A', plan: { pos: { x: 95, y: 92 } } }, { id: C, label: 'C', plan: { pos: { x: 98, y: 96 } } }] }), choisir(A), valeur('region', A, ['plan']));
+    expect([pos(retire, 'u'), worldMapSchema.safeParse(carte(retire)).success]).toEqual([{ x: 2, y: 96 }, true]);
+  });
+
+  it('retirer le plan porte le cadre de la ville sur le carré autour de son symbole et jette son décor ; l’annulation le rend', () => {
+    const retire = jouer(AU_MONDE, choisir(ALTDORF), valeur('region', ALTDORF, ['plan']));
+    expect([region(retire, ALTDORF)!.plan, pos(retire, 'palais'), pos(retire, 'docks')]).toEqual([undefined, { x: 50, y: 50 }, { x: 56, y: 56 }]);
+    expect([pos(retire, 'palais'), pos(retire, 'docks')].every(dansLeCarre)).toBe(true);
+    expect(carte(jouer(retire, { geste: 'annuler' }))).toEqual(CARTE_A_VILLE);
+  });
+
+  it('un lieu qui change de région entre dans la ville, au centre de son plan hors de ses nœuds, ou en sort, dans le carré autour de son symbole', () => {
+    const entre = jouer(AU_MONDE, valeur('lieu', 'bourg', ['region'], { id: ALTDORF }));
+    expect(pos(entre, 'bourg')).toEqual({ x: 58, y: 50 });
+    const sort = jouer(AU_MONDE, valeur('lieu', 'docks', ['region'], { id: REIKLAND }));
+    expect([pos(sort, 'docks'), dansLeCarre(pos(sort, 'docks'))]).toEqual([{ x: 56, y: 56 }, true]);
+  });
+
+  it('une région qui change de parente emmène dans la ville son contour et ses lieux, leur boîte portée sur [10, 90] de son plan', () => {
+    const rangee = jouer(AU_MONDE, valeur('region', FAUBOURG, ['parent'], { id: ALTDORF }));
+    expect([region(rangee, FAUBOURG)!.contour, pos(rangee, 'ferme')]).toEqual([[{ x: 10, y: 10 }, { x: 90, y: 10 }, { x: 50, y: 90 }], { x: 58, y: 50 }]);
+  });
+
+  it('supprimer une ville rend ses lieux au monde, dans le carré autour de son symbole', () => {
+    const supprimee = jouer(AU_MONDE, choisir(ALTDORF), { geste: 'supprimer' });
+    expect([region(supprimee, ALTDORF), pos(supprimee, 'palais'), pos(supprimee, 'docks')]).toEqual([undefined, { x: 50, y: 50 }, { x: 56, y: 56 }]);
   });
 });

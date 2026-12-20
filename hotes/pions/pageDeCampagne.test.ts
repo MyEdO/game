@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+/** La page d'un jeu de campagne entre dans une ville à plan et en sort (MyEdO/game#4277) : un clic sur le symbole de la
+ *  ville demande à la partie sa carte au cadre de la ville (`{ cadre }`), que la page montre au rendu, ses lieux et le
+ *  geste qui en sort ; ce geste la ramène à la carte du monde. Fixture : le paquet de test du commun, ses lieux B et C
+ *  réunis dans une ville à plan, le groupe au lieu A, hors d'elle, chaque lieu et chaque route à une rencontre de sa scène B, sous un tour d'un jour. Sans `Worker` (jsdom), la partie se sert sur-le-champ. */
+import { describe, expect, it } from 'vitest';
+import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { pageDeCampagne } from './pageDeCampagne';
+import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
+import { campagneDuPaquet } from '../../src/noyau';
+import { contenu } from '../../src/scenes/fixtures/contenuDuCommun';
+import { file } from '../../src/data/schemas/defs-scenes/paquet-de-test';
+import paquetDeTest from '../../src/scenes/fixtures/paquet-de-test.json';
+
+const DANS_LA_VILLE = new Set(['lieu-b', 'lieu-c']);
+/** La rencontre que le tour exige à chaque lieu et à chaque route : celle, sans membre, que la scène B du paquet reçoit,
+ *  l'adversaire à son point d'entrée. */
+const RENCONTRE = { scene: { id: 'scene-de-test-b' }, encounter: 'rencontre' };
+const paquet = {
+  ...paquetDeTest,
+  scenes: paquetDeTest.scenes.map((sc) => (sc.id === RENCONTRE.scene.id ? { ...sc, encounters: [{ id: RENCONTRE.encounter, members: [], adversaire: { id: 'arrivee' } }] } : sc)),
+  worldMap: {
+    ...paquetDeTest.worldMap,
+    regions: [{ id: 'haute-ville', label: 'La Haute Ville', plan: { pos: { x: 70, y: 40 } } }],
+    places: paquetDeTest.worldMap.places.map((l) => ({ ...l, scene: RENCONTRE.scene, ...(DANS_LA_VILLE.has(l.id) && { region: { id: 'haute-ville' } }) })),
+    routes: paquetDeTest.worldMap.routes.map((r) => ({ ...r, ambush: RENCONTRE })),
+  },
+};
+const campagne = campagneDuPaquet(paquet, file);
+/** Le tour d'un jour, ses rencontres résumées, sans levée : la page montre la carte d'une partie qui a son tour. */
+const partie = partieDeCampagne(campagne, { ...contenu, campagnes: [campagne], reglageDuTour: { duree: 24 * 60, rencontre: RENCONTRE.encounter, rencontres: 'resumees' } });
+
+const page = document.createElement('main');
+/** Les lieux montrés, chacun une fois : le plan se dessine aussi dans la mini-carte. */
+const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))];
+/** Le geste qui sort du plan de la ville montrée, `null` sur la carte du monde. */
+const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
+
+describe('la page d’un jeu de campagne entre dans une ville à plan et en sort (MyEdO/game#4277)', () => {
+  poserLEcranDeJsdom();
+  it('le symbole de la ville ouvre son plan, ses seuls lieux et le geste qui en sort ; ce geste rend la carte du monde', () => {
+    document.body.replaceChildren(page);
+    pageDeCampagne({ partie, titre: 'Test', adresse: import.meta.url })(page, null);
+    expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
+    page.querySelector('.lieu[data-lieu="haute-ville"][data-jeu] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.textContent, JSON.parse(sortie()!.dataset.jeu!)], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', { type: 'changerDeCadre', args: [null] }]);
+    sortie()!.click();
+    expect([lieux().includes('haute-ville'), sortie()], 'de retour sur la carte du monde').toEqual([true, null]);
+  }, 60_000);
+});

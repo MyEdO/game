@@ -155,7 +155,8 @@ function sousLesPorteesDuProjet(schema: z.ZodType, avecObjets: boolean): z.ZodTy
 }
 
 /** PORTÉE d'une faute pour l'éditeur (clic → sélection), par la suite des LISTES à clé que son lieu
- *  traverse depuis la racine ; les clés rencontrées nomment la sélection. Choix d'ÉCRAN : une façade
+ *  traverse depuis la racine, chacune au chemin pointé des champs qui y mènent depuis la précédente
+ *  (`decor.poses`, `regions › plan.decor.poses`) ; les clés rencontrées nomment la sélection. Choix d'ÉCRAN : une façade
  *  et son ornement se sélectionnent par la façade, une masse par sa section de toiture. */
 type Portee = { scope: Warning['scope']; architectureRef?: ArchitectureWarningRef };
 const PORTEE_DU_LIEU: Readonly<Record<string, (cles: readonly string[]) => Portee>> = {
@@ -173,6 +174,13 @@ const PORTEE_DU_LIEU: Readonly<Record<string, (cles: readonly string[]) => Porte
   places: () => ({ scope: 'worldMap' }),
   'places › poi': () => ({ scope: 'worldMap' }),
   routes: () => ({ scope: 'worldMap' }),
+  regions: () => ({ scope: 'worldMap' }),
+  'decor.poses': () => ({ scope: 'worldMap' }),
+  'decor.zones': () => ({ scope: 'worldMap' }),
+  'decor.traces': () => ({ scope: 'worldMap' }),
+  'regions › plan.decor.poses': () => ({ scope: 'worldMap' }),
+  'regions › plan.decor.zones': () => ({ scope: 'worldMap' }),
+  'regions › plan.decor.traces': () => ({ scope: 'worldMap' }),
   affaires: () => ({ scope: 'narratif' }),
   indices: () => ({ scope: 'narratif' }),
   presetsPnj: () => ({ scope: 'narratif' }),
@@ -188,9 +196,15 @@ function fautifDe(lieu: readonly SegmentDeLieu[], portees: 'scene' | 'worldMap' 
   const listes: string[] = [];
   const cles: string[] = [];
   let trouve: (Portee & { element: ElementDeLieu; reste: readonly SegmentDeLieu[] }) | undefined;
+  let champs = '';
   for (const [k, segment] of lieu.entries()) {
+    if (segment.genre === 'champ') {
+      champs += `${segment.cle}.`;
+      continue;
+    }
     if (segment.genre !== 'element') break;
-    listes.push(segment.liste);
+    listes.push(champs + segment.liste);
+    champs = '';
     cles.push(segment.cle);
     const portee = PORTEE_DU_LIEU[listes.join(' › ')];
     if (!portee) break;

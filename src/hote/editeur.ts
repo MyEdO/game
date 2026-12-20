@@ -13,6 +13,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
+import { villesParentesDe } from '../data/schemas/grammaire/region';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -174,14 +175,12 @@ import {
   OUTILS_DU_PLAN_DU_LIEU,
   UNITES_DU_PLAN_DE_CARTE,
   LARGEUR_DU_SYMBOLE,
-  lieuDuPlan,
+  planDuCadre,
   tailleEcrite,
   DECOR_DU_PLAN_VIDE,
   EMPRISE_ENTIERE,
-  decorDuPlan,
   surligneDeLaRegion,
   surligneDuDecor,
-  type DecorDeCarte,
   orienterRoute,
   refusDeForme,
   FORMES_D_ETAT,
@@ -202,6 +201,7 @@ import {
 import { pluriel, t, type MsgKey } from '../i18n';
 import { libelleDuStatut } from '../noyau/index';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
+import { garanti } from '../lib/garanti';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { auChemin, estObjet } from '../lib/objet.mjs';
 import { attenteDuChoix, bouton, choix, ligne, type Bouton, type Choix, type EsquisseDuPlan, type Formulaire, type Ligne, type Plan } from './elements';
@@ -1922,22 +1922,34 @@ function propresDeLEtat(s: SessionDEdition, etat: DonneeDuPorteur['etats']): (Ch
   return [choix('etat/forme', t('ecran.editeur.etat.forme'), formes), ...sousEntreesDuRegistre('etats')(s, etat)];
 }
 
-/** Les éléments propres d'une région `region` de la carte, dans la session `s` : son contour, tracé à l'outil region
- *  et glissé à la sélection, qu'il retire (son retrait déclaré, `retraitsDuPorteur`), ou dit absent. MyEdO/game#5490 */
-function contourDeLaRegion(_s: SessionDEdition, region: DonneeDuPorteur['region']): (Choix | Ligne | Bouton | Formulaire)[] {
-  if (!region.contour) return [ligne('region/contour', t('ecran.editeur.region.sansContour'))];
-  return [boutonDEdition('region/contour/retirer', t('ecran.editeur.region.contour.retirer'), { geste: 'valeur', porteur: { sorte: 'region', id: region.id }, chemin: ['contour'] })];
+/** Les éléments propres d'une région `region` de la carte, dans la session `s` : à plan, « Ouvrir le plan » qui montre
+ *  son cadre, ou ce cadre montré, pressé, « Revenir à » son cadre parent (`villesParentesDe`, la carte au monde), qui le montre
+ *  (`{ geste: 'cadreMontre', cadre }`), et « Retirer le plan », qui dit jeter son décor (son retrait déclaré) ; sans
+ *  plan, « Donner un plan » (`{ geste: 'donnerUnPlan' }`) ; son contour, tracé à l'outil region et glissé à la sélection, qu'il retire (son
+ *  retrait déclaré, `retraitsDuPorteur`), ou dit absent. MyEdO/game#5490 MyEdO/game#4277 */
+function propresDeLaRegion(s: SessionDEdition, region: DonneeDuPorteur['region']): (Choix | Ligne | Bouton | Formulaire)[] {
+  const carte = projetEdite(s).worldMap!;
+  const ouvert = s.cadreMontre === region.id;
+  const [parent] = villesParentesDe(carte.regions ?? [], region);
+  const plan = region.plan
+    ? [ouvert
+      ? boutonDEdition('region/plan', t('ecran.editeur.region.plan.revenir', { nom: parent?.label ?? (carte.label || carte.id) }), { geste: 'cadreMontre', cadre: parent?.id ?? null }, true)
+      : boutonDEdition('region/plan', t('ecran.editeur.region.plan.ouvrir'), { geste: 'cadreMontre', cadre: region.id }, false),
+    boutonDEdition('region/plan/retirer', t('ecran.editeur.region.plan.retirer'), { geste: 'valeur', porteur: { sorte: 'region', id: region.id }, chemin: ['plan'] })]
+    : [boutonDEdition('region/plan/donner', t('ecran.editeur.region.plan.donner'), { geste: 'donnerUnPlan' })];
+  if (!region.contour) return [...plan, ligne('region/contour', t('ecran.editeur.region.sansContour'))];
+  return [...plan, boutonDEdition('region/contour/retirer', t('ecran.editeur.region.contour.retirer'), { geste: 'valeur', porteur: { sorte: 'region', id: region.id }, chemin: ['contour'] })];
 }
 
 /** Les éléments propres de l'inspecteur d'un porteur qui se liste à la zone Logique (`FORMULAIRES`, `logique`), par
  *  sorte : les nœuds d'un dialogue (`noeudsDuDialogue`), les membres d'une rencontre (`membresDeLaRencontre`), le sens
  *  d'une route (`sensDeLaRoute`), le plan et les établissements d'un lieu (`propresDuLieu`), les sous-entrées d'une entrée du narratif
  *  qui en déclare (`sousEntreesDuRegistre`), la forme d'un état et ses sous-entrées (`propresDeLEtat`), la graine d'une
- *  zone semée du décor, en lecture, le contour d'une région (`contourDeLaRegion`) ; sans entrée, aucun. Un déclencheur, une zone de la carte, s'inspecte comme
+ *  zone semée du décor, en lecture, le plan et le contour d'une région (`propresDeLaRegion`) ; sans entrée, aucun. Un déclencheur, une zone de la carte, s'inspecte comme
  *  elle (`inspecteurDeZone`). */
 const PROPRES_DE_LA_LOGIQUE: { readonly [S in SorteDePorteur]?: (s: SessionDEdition, donnee: DonneeDuPorteur[S]) => (Choix | Ligne | Bouton | Formulaire)[] } = {
   etendue: (_s, zone) => (estDeNature(zone.motif, 'seme') ? [ligne('etendue/graine', t('ecran.editeur.decor.graine', { graine: zone.graine }))] : []),
-  region: contourDeLaRegion,
+  region: propresDeLaRegion,
   dialogue: noeudsDuDialogue,
   rencontre: membresDeLaRencontre,
   route: sensDeLaRoute,
@@ -2401,37 +2413,38 @@ function esquisseDeLaSession(s: SessionDEdition): EsquisseDuPlan | null {
 }
 
 /** Le surlignage de l'élément du décor ou de la région de la carte ouverte de la session `s` que sa sélection désigne
- *  (`surligneDuDecor`, `surligneDeLaRegion`), celui dont le porteur vit sous `decor.` de la carte ou est une région
- *  (`porteurDeLaSel`, `accesDe`) ; `null` sans lui. */
+ *  (`surligneDuDecor`, `surligneDeLaRegion`) : la région, ou le porteur de la carte à son chemin, quel que soit le décor
+ *  qui le porte (`porteurDeLaSel`, `porteurDuProjet`) ; `null` sans lui. */
 function surligneDeLaSession(s: SessionDEdition): string | null {
   const porteur = s.sel ? porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s)) : undefined;
   if (porteur?.sorte === 'region') return surligneDeLaRegion(projetEdite(s).worldMap!, porteur.id) ?? null;
-  const chemin = porteur && (accesDe(porteur.sorte).collection as string | undefined);
-  if (!porteur || !chemin?.startsWith('decor.')) return null;
-  return surligneDuDecor(projetEdite(s).worldMap!, chemin.slice('decor.'.length) as keyof DecorDeCarte, porteur.id) ?? null;
+  const lu = porteur && accesDe(porteur.sorte).document === 'carte' ? porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id) : undefined;
+  return (lu && surligneDuDecor(lu.chemin, lu.donnee)) ?? null;
 }
 
 /** Le brouillon de la route tirée sur le plan de la carte : l'id de son bout et de son trait. */
 const BROUILLON_DE_ROUTE = 'brouillon/route';
 
-/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : chaque lieu (`lieuDuPlan`), le
- *  sélectionné « ici », chaque route, la sélectionnée « depuis ici », la route tirée en cours, de son lieu de départ à
- *  son bout, et le décor (`decorDuPlan`). */
+/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : sa projection au cadre montré
+ *  (`cadreMontre`, `planDuCadre`) sur tous ses lieux et toutes ses routes, chaque lieu à sa Taille écrite (`tailleEcrite`), le lieu
+ *  sélectionné « ici », la route sélectionnée « depuis ici », et la route tirée en cours, du nœud de son lieu de départ à
+ *  son bout. */
 export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const carte = projetEdite(s).worldMap!;
   const route = s.geste?.sorte === 'liaison' ? s.geste : null;
   const choisi = (type: 'place' | 'route', id: string) => s.sel?.type === type && s.sel.id === id;
+  const { noeuds, routes, auPlan, decor } = planDuCadre(carte, s.cadreMontre, carte, tailleEcrite, s.catalogue);
   return {
     lieux: [
-      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id), tailleEcrite(p))),
+      ...noeuds.map(({ l }) => ({ ...l, ici: choisi('place', l.id) })),
       ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false }] : []),
     ],
     routes: [
-      ...carte.routes.map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: choisi('route', r.id) })),
-      ...(route ? [{ route: BROUILLON_DE_ROUTE, de: route.depuis, vers: BROUILLON_DE_ROUTE, depuisIci: true }] : []),
+      ...routes.map((r) => ({ ...r, depuisIci: choisi('route', r.route) })),
+      ...(route ? [{ route: BROUILLON_DE_ROUTE, de: garanti(auPlan(route.depuis), route.depuis, 'départ de la route tirée'), vers: BROUILLON_DE_ROUTE, depuisIci: true }] : []),
     ],
     symbole: LARGEUR_DU_SYMBOLE,
-    decor: decorDuPlan(carte, s.catalogue),
+    decor,
   };
 }
 
