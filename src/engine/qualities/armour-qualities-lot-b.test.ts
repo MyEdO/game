@@ -1,18 +1,37 @@
 import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { wornArmourPoints, ignoredArmourAP, impenetrableAt } from '../items';
-import { parseQualityInstance } from '../../data/refFormatLivre';
+import * as items from '../items';
 import type { Combatant, ItemInstance } from '../types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /**
  * Lot B — Atouts/Défauts d'armure intrinsèques (LDB 63, Qualités des armures) :
  * Flexible (superposition), Impénétrable (Critiques impairs ignorés),
- * Partielle (PA ignorés sur pair/Critique), Points faibles (PA ignorés sur Critique Empaleuse).
+ * Partielle (PA ignorés sur pair/Critique, sur pair seul au cœur 5e), Points faibles (PA ignorés sur Critique Empaleuse).
  */
+const source = { book: 'livre-de-base', page: 299 } as const;
+const CAT = catalogueDeTest({
+  'qualities.json': [
+    { id: 'flexible', type: 'qualities', label: 'Flexible', polarite: 'atout', subType: 'armure', source },
+    { id: 'impenetrable', type: 'qualities', label: 'Impénétrable', polarite: 'atout', subType: 'armure', source },
+    {
+      id: 'partielle', type: 'qualities', label: 'Partielle', polarite: 'defaut', subType: 'armure', source,
+      capabilities: { apIgnoredOnEven: true, apIgnoredOnCrit: true },
+      variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 306 }, capabilities: { apIgnoredOnEvenLocation: true } }],
+    },
+    { id: 'points-faibles', type: 'qualities', label: 'Points faibles', polarite: 'defaut', subType: 'armure', source, capabilities: { apIgnoredOnImpaleCrit: true } },
+  ],
+});
+const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e' });
+const wornArmourPoints = (pieces: readonly ItemInstance[]) => items.wornArmourPoints(pieces, undefined, CAT);
+const ignoredArmourAP = (c: Combatant, loc: Parameters<typeof items.ignoredArmourAP>[1], hit: Parameters<typeof items.ignoredArmourAP>[2]) =>
+  items.ignoredArmourAP(c, loc, hit, CAT);
+const impenetrableAt = (c: Combatant, loc: Parameters<typeof items.impenetrableAt>[1]) => items.impenetrableAt(c, loc, CAT);
+
 let uidSeq = 0;
 const piece = (name: string, pa: number, locs: ItemInstance['locs'], qualities: string[] = []): ItemInstance =>
-  ({ uid: `it-${uidSeq++}`, label: name, kind: 'armor', equipped: true, pa, locs, qualities: qualities.map((s) => parseQualityInstance(s)!), enc: 1 } as ItemInstance);
+  ({ uid: `it-${uidSeq++}`, label: name, kind: 'armor', equipped: true, pa, locs, qualities: qualities.map((id) => ({ id })), enc: 1 } as ItemInstance);
 
 function wearer(items: ItemInstance[]): Combatant {
   return blessuresSurLeProfil({
@@ -27,7 +46,7 @@ function wearer(items: ItemInstance[]): Combatant {
 describe('Flexible — superposition (LDB 63 : « les bénéfices des deux »)', () => {
   it('mailles Flexible + plastron rigide au corps → PA cumulés', () => {
     const ap = wornArmourPoints([
-      piece('Chemise de mailles', 2, ['corps'], ['Flexible']),
+      piece('Chemise de mailles', 2, ['corps'], ['flexible']),
       piece('Plastron', 3, ['corps']),
     ]);
     expect(ap.corps).toBe(5);
@@ -38,8 +57,8 @@ describe('Flexible — superposition (LDB 63 : « les bénéfices des deux »)',
   });
   it('deux pièces Flexibles → pas de cumul entre elles', () => {
     const ap = wornArmourPoints([
-      piece('Mailles A', 2, ['corps'], ['Flexible']),
-      piece('Mailles B', 1, ['corps'], ['Flexible']),
+      piece('Mailles A', 2, ['corps'], ['flexible']),
+      piece('Mailles B', 1, ['corps'], ['flexible']),
     ]);
     expect(ap.corps).toBe(2);
   });
@@ -47,7 +66,7 @@ describe('Flexible — superposition (LDB 63 : « les bénéfices des deux »)',
 
 describe('Cuir souple — couche sous toute autre armure (LDB 63 l.60, l.74 ; #4820)', () => {
   const souple = (pa = 1): ItemInstance => ({ ...piece('Justaucorps de cuir', pa, ['corps']), subType: 'cuir-souple' });
-  const mailles = (pa = 2): ItemInstance => piece('Chemise de mailles', pa, ['corps'], ['Flexible']);
+  const mailles = (pa = 2): ItemInstance => piece('Chemise de mailles', pa, ['corps'], ['flexible']);
   const plates = (pa = 3): ItemInstance => piece('Plastron', pa, ['corps']);
   it('cuir souple + mailles + plates → PA des trois couches cumulés', () => {
     expect(wornArmourPoints([souple(), mailles(), plates(2)]).corps).toBe(5);
@@ -62,17 +81,17 @@ describe('Cuir souple — couche sous toute autre armure (LDB 63 l.60, l.74 ; #4
     expect(wornArmourPoints([souple(1), souple(2)]).corps).toBe(2);
   });
   it('Partielle sur la couche rigide → seule sa pièce est ignorée, le cuir souple reste', () => {
-    const c = wearer([souple(), { ...plates(2), qualities: [parseQualityInstance('Partielle')!] }]);
+    const c = wearer([souple(), { ...plates(2), qualities: [{ id: 'partielle' }] }]);
     expect(ignoredArmourAP(c, 'corps', { roll: 44, critical: false, empaleuse: false })).toBe(2);
   });
   it('Points faibles sur le cuir souple → seul son PA est ignoré sur Critique Empaleuse', () => {
-    const c = wearer([{ ...souple(), qualities: [parseQualityInstance('Points faibles')!] }, plates()]);
+    const c = wearer([{ ...souple(), qualities: [{ id: 'points-faibles' }] }, plates()]);
     expect(ignoredArmourAP(c, 'corps', { roll: 44, critical: true, empaleuse: true })).toBe(1);
   });
 });
 
 describe('Partielle — PA ignorés sur jet PAIR ou Coup Critique (LDB 63)', () => {
-  const c = wearer([piece('Calotte de cuir', 1, ['tete'], ['Partielle'])]);
+  const c = wearer([piece('Calotte de cuir', 1, ['tete'], ['partielle'])]);
   it('jet pair → PA de la pièce ignorés', () => {
     expect(ignoredArmourAP(c, 'tete', { roll: 44, critical: false, empaleuse: false })).toBe(1);
   });
@@ -84,15 +103,26 @@ describe('Partielle — PA ignorés sur jet PAIR ou Coup Critique (LDB 63)', () 
   });
   it('avec une couche Flexible NON-Partielle dessous, seule la pièce Partielle est ignorée', () => {
     const layered = wearer([
-      piece('Coiffe de mailles', 2, ['tete'], ['Flexible']),
-      piece('Heaume ouvert', 1, ['tete'], ['Partielle']),
+      piece('Coiffe de mailles', 2, ['tete'], ['flexible']),
+      piece('Heaume ouvert', 1, ['tete'], ['partielle']),
     ]);
     expect(ignoredArmourAP(layered, 'tete', { roll: 44, critical: false, empaleuse: false })).toBe(1);
   });
 });
 
+describe('Partielle au cœur 5e — PA ignorés sur un numéro de Localisation PAIR (CRB 087 l.48 ; CRB 036 l.19)', () => {
+  const c = wearer([piece('Calotte de cuir', 1, ['tete'], ['partielle'])]);
+  const ignores = (roll: number, critical = false) => items.ignoredArmourAP(c, 'tete', { roll, critical, empaleuse: false }, CAT_5E);
+  it('jet 23, Localisation 32 paire → PA ignorés ; jet 32, Localisation 23 impaire → PA conservés', () => {
+    expect([ignores(23), ignores(32)]).toEqual([1, 0]);
+  });
+  it('un Coup Critique sur une Localisation impaire laisse les PA', () => {
+    expect(ignores(32, true)).toBe(0);
+  });
+});
+
 describe('Points faibles — PA ignorés sur Critique d’une arme Empaleuse (LDB 63)', () => {
-  const c = wearer([piece('Plastron de cuir', 2, ['corps'], ['Points faibles'])]);
+  const c = wearer([piece('Plastron de cuir', 2, ['corps'], ['points-faibles'])]);
   it('Critique + Empaleuse → PA ignorés', () => {
     expect(ignoredArmourAP(c, 'corps', { roll: 33, critical: true, empaleuse: true })).toBe(2);
   });
@@ -104,12 +134,12 @@ describe('Points faibles — PA ignorés sur Critique d’une arme Empaleuse (LD
 
 describe('Impénétrable — Critiques impairs ignorés (LDB 63)', () => {
   it('impenetrableAt : pièce Impénétrable avec PA restants à la localisation', () => {
-    const c = wearer([piece('Heaume', 2, ['tete'], ['Impénétrable', 'Points faibles'])]);
+    const c = wearer([piece('Heaume', 2, ['tete'], ['impenetrable', 'points-faibles'])]);
     expect(impenetrableAt(c, 'tete')).toBe(true);
     expect(impenetrableAt(c, 'corps')).toBe(false);
   });
   it('pièce à 0 PA (LDB 63 l.19) → protège encore ; inutilisable sous 0 (LDB 63 l.21) → ne protège plus', () => {
-    const usee = piece('Heaume', 2, ['tete'], ['Impénétrable']);
+    const usee = piece('Heaume', 2, ['tete'], ['impenetrable']);
     usee.usure = { tete: 2 };
     expect(impenetrableAt(wearer([usee]), 'tete')).toBe(true);
     usee.usure = { tete: 3 };

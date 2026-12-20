@@ -79,6 +79,7 @@ import {
   type QualityCarrier,
 } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
+import { reverseRoll } from './tests';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
 import { toBrass, type Money } from './money';
@@ -267,6 +268,7 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   container: false,
   consumableDuration: false,
   ammoRangeMod: false,
+  penalitesDePort: false,
 } as const satisfies Partial<Record<keyof TrappingData, boolean>>;
 
 type ClesIntrinsequesDArme = { [K in keyof typeof CLES_INTRINSEQUES_D_OBJET]: typeof CLES_INTRINSEQUES_D_OBJET[K] extends true ? K : never }[keyof typeof CLES_INTRINSEQUES_D_OBJET];
@@ -854,14 +856,14 @@ export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcess
   return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c, cat);
 }
 
-/** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · #616 */
+/** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · CRB 084 l.39 · #616 */
 export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus()): number {
   return (items ?? []).reduce((s, i) => {
     if (i.inside) return s;
     const enc = (i.enc || 0) + craftEncDelta(i, cat);
     if (!!i.equipped && i.subType === 'protheses') return s; // LDB 73
     const worn = !!i.equipped && isWearable(i, cat);
-    const eff = worn ? (i.kind === 'armor' && hasQuality(i, 'volumineux', cat) ? 1 : enc - 1) : enc;
+    const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
     const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
     return s + Math.max(0, eff) + moneyEnc;
   }, 0);
@@ -1924,8 +1926,8 @@ export function wornArmourPoints<I extends GabaritDObjet>(
 }
 
 /**
- * PA portés à `loc` IGNORÉS par cette touche : LDB 63 l.86 (Partielle), l.90 (Points faibles).
- * Différence entre les PA dérivés avec et sans les pièces ignorées.
+ * PA portés à `loc` IGNORÉS par cette touche, selon les capacités des qualités de chaque pièce. Différence entre les PA
+ * dérivés avec et sans les pièces ignorées. LDB 63 l.86, l.90 ; CRB 087 l.48, l.52 ; CRB 036 l.19
  */
 export function ignoredArmourAP(
   c: Combatant,
@@ -1936,9 +1938,10 @@ export function ignoredArmourAP(
   const items = c.items ?? [];
   if (!items.length) return 0;
   const even = hit.roll % 2 === 0;
-  const ignored = (it: ItemInstance): boolean =>
-    (hasQuality(it, 'partielle', cat) && (even || hit.critical)) ||
-    (hasQuality(it, 'points-faibles', cat) && hit.critical && hit.empaleuse);
+  const localisationPaire = reverseRoll(hit.roll) % 2 === 0;
+  const ignored = (it: ItemInstance): boolean => resolveQualities(it, cat).some(({ caps }) => !!caps && (
+    (caps.apIgnoredOnEven && even) || (caps.apIgnoredOnEvenLocation && localisationPaire) || (caps.apIgnoredOnCrit && hit.critical)
+    || (caps.apIgnoredOnImpaleCrit && hit.critical && hit.empaleuse)));
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && ignored(it))) return 0;
   return Math.max(0, wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, ignored, cat)[loc]);
 }

@@ -197,18 +197,15 @@ export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean,
   return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.dr, 0);
 }
 
-/** Somme des modificateurs de Sociabilité (Laid -10, LDB 60 l.54) des qualités du porteur — lus dans la DONNÉE
- *  éditable (`qualities.json` → `QualityData.passive`, op `testMod{Soc}`), extraits comme `traitCharMods`. */
-export function qualitySocMods(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): { id: string; amount: number }[] {
-  const out: { id: string; amount: number }[] = [];
+/** Les modificateurs de Sociabilité des qualités du porteur, en pourcentage ou en DR (Laid, LDB 60 l.54 ; CRB 084 l.47) —
+ *  lus dans la DONNÉE éditable (`qualities.json` → `QualityData.passive`, op `testMod{Soc}`), extraits comme `traitCharMods`. */
+export function qualitySocMods(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): { id: string; amount: number; unite?: 'dr' }[] {
+  const out: { id: string; amount: number; unite?: 'dr' }[] = [];
   for (const r of resolveQualities(w, cat))
-    for (const op of passiveOf(r.id, cat)) if (op.op === 'testMod' && op.characteristic === 'sociabilite') out.push({ id: r.id, amount: op.amount });
+    for (const op of passiveOf(r.id, cat))
+      if (op.op === 'testMod' && op.characteristic === 'sociabilite' && op.unite !== 'avantage' && op.unite !== 'desavantage')
+        out.push({ id: r.id, amount: op.amount, ...(op.unite ? { unite: op.unite } : {}) });
   return out;
-}
-
-/** Somme de `qualitySocMods` — SOURCE UNIQUE, pour les sites qui n'ont qu'un nombre à porter. */
-export function qualitySocMod(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return qualitySocMods(w, cat).reduce((s, q) => s + q.amount, 0);
 }
 
 /** Indice d'équipage requis d'une Arme d'équipe (la valeur de la qualité `crewedTeam`), 0 si l'arme n'en a

@@ -63,3 +63,6 @@ export const POLITIQUES_DU_COEUR: Readonly<Record<Coeur, PolitiqueDuCoeur>> = {
     bandes: { autoSuccessMax: 5, autoFailMin: 96, bandsMode: 'normal', slMode: 'standard', targetMin: 1, targetMax: Number.POSITIVE_INFINITY },
   },
 };
+
+/** Le DR d'un modificateur en pourcentage, lu sous un cœur à l'échelle des DR : son zéro retiré. CRB 116 l.19 */
+export const drDuPourcentage = (valeur: number): number => valeur / 10;

@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { passifsDe, triggeredEffectSchema } from '../grammaire/mecanique';
 import { enumNomme, sangleDeBouclierSchema } from '../grammaire/valeurs';
-import { refs } from '../grammaire/ref';
+import { affinerAvecCatalogues, refs } from '../grammaire/ref';
+import { entreeDe } from '../catalogue/catalogue';
 
 
 export const file = 'qualities.json';
@@ -58,12 +59,22 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sangle: sangleDeBouclierSchema.optional(),
   /** LDB 62 l.240 ; CRB 086 l.218-220 ; CRB 087 l.34 */
   bonusDOpposition: z.boolean().optional(),
+  /** LDB 60 l.22, l.58 ; CRB 084 l.27, l.51 */
+  penalitesDePort: enumNomme({ reduitesDUnNiveau: 'réduites d’un niveau', doublees: 'doublées' }).optional(),
   /** Léger −1 / Volumineux +1 Encombrement. LDB 60 */
   encDelta: z.number().optional(),
+  /** LDB 60 l.62 ; CRB 084 l.39 */
+  encPorteeUn: z.boolean().optional(),
+  /** LDB 60 l.62 ; LDB 61 l.38-39 */
+  fatigueDuVoyageDoublee: z.boolean().optional(),
   /** Flexible : superposition sous une couche non Flexible. LDB 63 */
   layerable: z.boolean().optional(),
-  /** Partielle : PA ignorés sur jet pair ou Critique. */
+  /** LDB 63 l.86 */
   apIgnoredOnEven: z.boolean().optional(),
+  /** CRB 087 l.48 ; CRB 036 l.19 */
+  apIgnoredOnEvenLocation: z.boolean().optional(),
+  /** LDB 63 l.86 */
+  apIgnoredOnCrit: z.boolean().optional(),
   /** Points faibles : PA ignorés sur Critique Empaleuse. */
   apIgnoredOnImpaleCrit: z.boolean().optional(),
   /** Siège : double les Dégâts aux structures, outrepasse Résistant/Impénétrable. ADE II 8 */
@@ -105,9 +116,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sangle: { label: 'Port sanglé du bouclier' },
   paDeBouclier: { label: 'Bouclier', hint: 'L’Indice compte en PA, +1 DR en opposant, une seule fois' },
   bonusDOpposition: { label: '+1 DR en opposant', hint: 'Arme tenue : +1 DR au Test de Corps à corps qui oppose une attaque, une seule fois' },
+  penalitesDePort: { label: 'Pénalités de port de l’armure' },
   encDelta: { label: 'Variation d’Encombrement' },
+  encPorteeUn: { label: 'Encombrement 1 même portée' },
+  fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },
   apIgnoredOnEven: { label: 'Armure ignorée sur un résultat pair' },
+  apIgnoredOnEvenLocation: { label: 'Armure ignorée sur une Localisation paire', hint: 'Le numéro de Localisation, jet pour toucher inversé, est pair' },
+  apIgnoredOnCrit: { label: 'Armure ignorée sur un Coup Critique' },
   apIgnoredOnImpaleCrit: { label: 'Armure ignorée sur un critique d’empalement' },
   siege: { label: 'Siège' },
   ram: { label: 'Éperonnage' },
@@ -157,9 +173,16 @@ const doc = document(
     exiges: ['desc', 'source'], variantes: VARIANT_RESOLVED_FIELDS, espace: { marqueurs: ['aspect'] },
     // MyEdO/game#6968
     affinerEntree: (entree) =>
-      entree.superRefine((v, ctx) => {
-        if (!v.indice && litLIndiceDeLInstance([v.effects, (v as { variants?: unknown }).variants]))
-          ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+      affinerAvecCatalogues(entree, (lire) => {
+        const cat = lire.catalogueLu('book');
+        return (v, ctx) => {
+          const variants = (v as { variants?: readonly { when?: { coeur?: string } }[] }).variants;
+          if (!v.indice && litLIndiceDeLInstance([v.effects, variants]))
+            ctx.addIssue({ code: 'custom', path: ['indice'], message: `Qualité « ${v.id} » : un effet lit l’Indice de l’instance (${INDICE_TEMPLATE}) ; la Qualité déclare son « indice ».` });
+          // Clément, #1816, 2026-09-18 : « Le livre v5 remplace le LDB v4 si on choisi cette édition. »
+          if (entreeDe('books', (v.source as { book: string }).book, cat())?.coeur === '4e' && !variants?.some((x) => x.when?.coeur === '5e'))
+            ctx.addIssue({ code: 'custom', path: ['variants'], message: `Qualité « ${v.id} » du cœur 4e : sa variante du cœur 5e dit sa forme au CRB.` });
+        };
       }),
   },
 );
