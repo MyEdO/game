@@ -48,8 +48,6 @@ export interface RecapLine {
   /** Phase du jour (clé de `DAY_PHASE_CATALOG`) — posée quand la ligne provient d'une étape de
    *  cascade (`kind` connu) ; absente pour les notes hors-cascade (météo, entretien, soins d'arrivée). */
   phase?: string;
-  /** Le texte est une prose de PAQUET : nommé par les identités en vigueur. */
-  paquet?: true;
 }
 
 /** Les lignes de récap des entrées `entrees` (#349, #4574) : une par entrée, l'entrée `ligne` vide écartée ; l'hôte

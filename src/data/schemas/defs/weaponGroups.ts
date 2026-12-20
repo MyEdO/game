@@ -6,14 +6,14 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { enumNomme, genreDArmeSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
-import { consequenceDeManiementSchema, manieAussiSchema, qualityRefSchema } from '../grammaire/reference';
+import { consequenceDeManiementSchema, manieAussiSchema, penaliteDePortSchema, qualityRefSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
 import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -23,7 +23,7 @@ type Kind = keyof typeof KINDS;
 const chargeParDiscriminant = {
   weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees'],
   ammo: ['poudre'],
-  armour: ['matiere', 'couche', 'seuil', 'teinte', 'variantesPieces'],
+  armour: ['matiere', 'couche', 'sousToute', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort'],
   inventory: [],
 } as const satisfies Record<Kind, readonly string[]>;
 /** Clés EXIGÉES de la charge (`espace.requisesParDiscriminant`). */
@@ -48,6 +48,8 @@ const doc = document(
     qualities: z.array(qualityRefSchema).optional(),
     /** Rang de couche d'un Groupe d'armure : la pièce de rang le plus haut s'affiche par-dessus. */
     couche: z.number().int().min(0).optional(),
+    /** LDB 63 l.60 ; CRB 087 l.83 */
+    sousToute: z.literal(true).optional(),
     /** PALIER (`palierSchema`) de PA d'une armure de statbloc portée : à partir de `seuil` PA, elle est de la matière du
      *  Groupe ; absent, aucune armure de statbloc n'en est (#2948, #3456). */
     ...palierSchema.partial().shape,
@@ -55,6 +57,8 @@ const doc = document(
     teinte: ref('material', undefined, 'objet').optional(),
     /** Par pièce de la garde-robe, la variante que prend une pièce d'armure du Groupe (#6485). */
     variantesPieces: variantesPiecesSchema.optional(),
+    /** LDB 63 l.92 ; CRB 087 l.85 */
+    penalitesDePort: z.array(penaliteDePortSchema).optional(),
     /** #3771 */
     rendu: ref('rendu').optional(),
     /** LDB 62 l.99 ; LDB 62 l.129 */
@@ -95,8 +99,10 @@ const doc = document(
     },
     qualities: { label: 'Qualités communes', hint: 'Qualités communes à toute la famille, fusionnées à celles de l’objet' },
     couche: { label: 'Rang de couche (armure)', hint: 'Deux armures portées qui revêtent une même pièce : celle de rang le plus haut la donne' },
+    sousToute: { label: 'Se porte sous toute armure', hint: 'Une pièce du type se porte sous n’importe quelle autre armure, sans conflit de couche' },
     seuil: { label: 'Palier de PA (armure)', hint: 'PA à partir desquels une armure de statbloc portée est de cette matière, et en prend la teinte — vide : jamais' },
     teinte: { label: 'Teinte (armure)', hint: 'Teinte d’objet que prend une pièce d’armure du Groupe, à défaut de la sienne' },
+    penalitesDePort: { label: 'Pénalités de port du type (armure)', hint: 'Pénalités que donne le port de toute pièce du type, en plus de celles de la pièce' },
     variantesPieces: { label: 'Variantes des pièces (armure)', hint: 'Apparence que prend une pièce de l’armure du Groupe, à défaut de celle que choisit sa tenue ou sa composition' },
     rendu: { label: 'Rendu du coup (arme)', hint: 'Rendu visuel et sonore d’une arme du Groupe (`rendus.json`), à défaut du sien' },
     poudre: { label: 'À poudre', hint: 'Arme ou munition à Poudre noire et d’Ingénierie' },

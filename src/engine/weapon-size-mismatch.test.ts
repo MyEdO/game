@@ -108,7 +108,7 @@ describe('sizeFor — pénalité de Taille (ADE II 2 l.753)', () => {
   });
 
   it("régression #ogre : une créature au trait « Arme » générique (sans arg catalogue) attaque avec son arme innée SANS malus (repro recette — auparavant « 30 −20 »), tout en gardant sa silhouette d'arme au rendu (`sizeless` ≠ `natural`)", () => {
-    const [w] = weaponsFromTraits([{ id: 'arme', value: 8 }], cat);
+    const [w] = weaponsFromTraits([{ id: 'arme', value: 8 }], undefined, cat);
     expect(w.sizeless).toBe(true);
     expect(w.natural).toBeUndefined(); // ne vide PAS les mains au rendu (weaponFamily)
     const lignes = lignesDAttaque(attacker('grande'), w);

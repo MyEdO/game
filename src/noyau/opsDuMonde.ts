@@ -165,7 +165,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const { worldMap, travelPlan } = get();
       const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
-      return tomberDansLEmbuscade(get, set, route, garanti(plan.land, plan.routeId, 'journée du trajet').destLabel, o.surpris);
+      return tomberDansLEmbuscade(get, set, route, o.surpris);
     },
   },
   jourDeRetard: {
@@ -179,7 +179,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const cle = cleDeDe(0, 'monture');
       const tiree = betes.length === 1 ? 1 : ctx.des?.get(cle);
       if (tiree === undefined) {
-        ouvrirLeDeDuMonde(set, o, ctx, { cle, spec: { n: 1, sides: betes.length }, libelle: t('op.montureEnFuite.de') });
+        ouvrirLeDeDuMonde(get, set, o, ctx, { cle, spec: { n: 1, sides: betes.length }, libelle: t('op.montureEnFuite.de') });
         return [];
       }
       const { bete, proprietaire } = garanti(betes[tiree - 1], String(tiree), 'bête tirée');
@@ -251,7 +251,7 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
     const ref = ctx.referent(o);
     if (!ref) return [];
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));
-    if (demande) { ouvrirLeDeDuMonde(set, o, ctx, demande); return []; }
+    if (demande) { ouvrirLeDeDuMonde(get, set, o, ctx, demande); return []; }
     return jouerLOpDuMonde(get, set, o, ctx, ref);
   });
   return { reste: ops.filter((o) => !estOpDuMonde(o)), lignes };
@@ -322,7 +322,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
       return entree({ nature: 'detteReduite', montant, reste: entrepriseDe(get(), ref)?.dette?.montant ?? 0 });
     }
     case 'entrepriseRachetee': return racheterLEntreprise(get, set, ref, e, entree);
-    case 'creancierChange': return dette ? lignesOuDe(set, o, ctx, cederLaDette(get, set, ref, sorte, dette.creancier, ctx.des, entree)) : [];
+    case 'creancierChange': return dette ? lignesOuDe(get, set, o, ctx, cederLaDette(get, set, ref, sorte, dette.creancier, ctx.des, entree)) : [];
     case 'evenementDeLaSorte': {
       const rangee = entreeDe('lieuxServices', sorte, catalogueDu(get()))?.evenements?.[o.rang - 1];
       const hero = get().party.find((h) => h.id === heroId);
@@ -512,9 +512,9 @@ function jouerParChance(get: Get, set: Set, o: Extract<GameOp, { op: 'parChance'
 
 /** Les lignes d'une op à dés tirés selon l'état (`DemandeDe`) : la demande s'ouvre à la porte dans la grappe de
  *  `ctx.groupe`, et l'op se rejoue à la chute du dé. */
-function lignesOuDe(set: Set, o: GameOp, ctx: ContexteDuMonde, r: EntreeDuJournal[] | DemandeDe): EntreeDuJournal[] {
+function lignesOuDe(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, r: EntreeDuJournal[] | DemandeDe): EntreeDuJournal[] {
   if (Array.isArray(r)) return r;
-  ouvrirLeDeDuMonde(set, o, ctx, r, ctx.groupe);
+  ouvrirLeDeDuMonde(get, set, o, ctx, r, ctx.groupe);
   return [];
 }
 
@@ -523,12 +523,12 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
   switch (o.op) {
     case 'detruireDesStructures': {
       const flow = choixDesDestructions(get(), o);
-      if (!flow) return lignesOuDe(set, o, ctx, detruireDesStructures(get, set, o, ctx.des));
+      if (!flow) return lignesOuDe(get, set, o, ctx, detruireDesStructures(get, set, o, ctx.des));
       jouerFlowEntier(runFlow(get, set, flow, ctx.label, undefined, { heroId: garanti(ctx.heros()[0], o.op, 'héros visé'), ...(ctx.source ? { source: ctx.source } : {}) }));
       return [];
     }
     case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o);
-    case 'sinistreDesCoques': return lignesOuDe(set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label })));
+    case 'sinistreDesCoques': return lignesOuDe(get, set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label })));
     case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
     case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');
     case 'jungleQuiAvance': return jungleQuiAvance(get, set, o.deforestations);
@@ -544,7 +544,7 @@ function jouerLeTirageCommun(get: Get, set: Set, o: Extract<GameOp, { op: 'tirag
   const cle = cleDeDe(0, 'tirage');
   const jet = ctx.des?.get(cle);
   const table = findEffectTableById(o.table.id, cat);
-  if (jet === undefined) return lignesOuDe(set, o, ctx, { cle, spec: effectTableDie(o.table.id, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
+  if (jet === undefined) return lignesOuDe(get, set, o, ctx, { cle, spec: effectTableDie(o.table.id, cat), libelle: t('op.tirageCommun.de', { table: dataLabel(table.label) }) });
   const rangee = findTableEntry(table.entries, jet);
   const heroId = garanti(ctx.heros()[0], o.op, 'héros visé');
   const cible = { on: o.cible === 'heros' ? 'heros' as const : 'porteurs' as const, heroId };

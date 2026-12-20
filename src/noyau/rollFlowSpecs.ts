@@ -230,7 +230,7 @@ import { crewRoleValue } from '../engine/crewMorale';
 import { cibleDeLaRangee, porteurDeLaRangee } from './progresEtendu';
 import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
-import { ev } from './combatLog';
+import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
@@ -1001,7 +1001,7 @@ export const FLOWS = paresseux({
         if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; }
         const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge
         clearApproachMoves(attacker); // la charge est DÉFAITE (position d'avant restaurée) : aucune approche due (LDB 21 l.27)
-        const log = attacker && rendu ? [...battle.log, ev('detail', entreeDeFait(attacker, rendu), attacker.id)] : battle.log;
+        const log = attacker && rendu ? prolonger(get(), battle.log, [ev('detail', entreeDeFait(attacker, rendu), attacker.id)]) : battle.log;
         set({ facing: { ...u.facing }, battle: { ...battle, log, movementUsed: u.movementUsed, movedPreAction: u.movedPreAction, action: null, reachable: new Map(), preview: null } });
         fermer();
         bus.emit(EVT.SCENE_DIRTY);

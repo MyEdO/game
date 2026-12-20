@@ -36,6 +36,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { entreeDe, livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { recitEnVue } from './recitEnVue';
 import { donneeDe, texteDe } from '../engine/journal.testkit';
+import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import type { CascadeStep } from './pendings';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -59,6 +60,11 @@ const hero = (p: Partial<Combatant> = {}): Combatant =>
     items: [], movement: 4,
     ...p,
   }) as Combatant);
+
+/** Les jalons de flux d'une tranche du journal (#7051). */
+const jalonsDe = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'jalon');
+/** Le lieu d'arrivée de la carte de test, tel que le journal le désigne. */
+const BOURG_B = { id: lieuDeTest('pb'), nom: 'Bourg B' };
 
 function sceneA(): Scene {
   const s = emptyScene('scene-test', 10, 10);
@@ -129,6 +135,16 @@ function sleepThroughHalt(): void {
 }
 
 describe('partirEnVoyage — à pied', () => {
+  it('C8 — le départ à pied puis l’arrivée sont deux jalons : destination, distance et moyen, puis le lieu atteint (#7051)', () => {
+    setup(map());
+    const j0 = banc.getState().journal.length;
+    banc.getState().partirEnVoyage('r1', 'pied');
+    expect(jalonsDe(banc.getState().journal.slice(j0))).toEqual([
+      entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: BOURG_B, distance: { valeur: 12, unite: 'km' }, moyen: { mode: 'pied' } }),
+      entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: BOURG_B }),
+    ]);
+  });
+
   it('court trajet (12 km à M4, 3 h) : arrive le jour même, horloge avancée, transition vers la scène du lieu', () => {
     setup(map());
     const t0 = banc.getState().gameTime;
@@ -138,7 +154,7 @@ describe('partirEnVoyage — à pied', () => {
     expect(st.travelPlan).toBeNull();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(180); // 12 km ÷ 4 km/h = 3 h (l.222)
-    expect(st.journal.some((l) => texteDe(l).includes('Arrivée à Bourg B'))).toBe(true);
+    expect(st.journal).toContainEqual(entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('pb'), nom: 'Bourg B' } }));
   });
 
   it('trajet multi-jours (30 km à M4) : 6 h/jour (LDB 51 l.195), HALTE de nuit (modale de Repos), rations consommées', () => {
@@ -155,7 +171,7 @@ describe('partirEnVoyage — à pied', () => {
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     // Jour 1 : 6 h de marche (24 km) + nuit jusqu'à l'aube ; jour 2 : 1 h 30 (6 km) → > 17 h au total.
     expect(st.gameTime - t0).toBeGreaterThan(17 * 60);
-    expect(st.journal.some((l) => /dort jusqu|aube/i.test(texteDe(l)))).toBe(true);
+    expect(st.journal.filter((l) => l.sorte === 'jalon' && l.jalon.flux === 'repos')).toEqual([{ sorte: 'jalon', jalon: { flux: 'repos', moment: 'ouverture', jours: 1 } }]);
     // L'entretien quotidien a consommé une ration au franchissement de jour.
     expect(rationCount(st.party[0])).toBe(2);
   });
@@ -261,6 +277,36 @@ describe('partirEnVoyage — transports payants (LDB 51 l.178-189)', () => {
 });
 
 describe('péripéties d’auteur — interruption et reprise', () => {
+  it('C10 — la péripétie qui interrompt dit l’interruption vers la destination ; la reprise s’ouvre sur son jalon (#7051)', () => {
+    setup(map({ km: 30, perils: [{ label: 'Brigands sur la route !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
+    const j0 = banc.getState().journal.length;
+    banc.getState().partirEnVoyage('r1', 'pied');
+    drainCascade();
+    expect(jalonsDe(banc.getState().journal.slice(j0))).toEqual([
+      entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: BOURG_B, distance: { valeur: 30, unite: 'km' }, moyen: { mode: 'pied' } }),
+      entreeDeJalon({ flux: 'voyage', moment: 'interruption', vers: BOURG_B }),
+    ]);
+    banc.getState().fenetreFermer('recitDeVoyage');
+    const wm = banc.getState().worldMap!;
+    banc.setState({ worldMap: { ...wm, routes: wm.routes.map((r) => ({ ...r, perils: [] })) } });
+    const j1 = banc.getState().journal.length;
+    banc.getState().reprendreLeVoyage();
+    expect(banc.getState().journal[j1]).toEqual(entreeDeJalon({ flux: 'voyage', moment: 'reprise' }));
+  });
+
+  it('C11a — repris au dernier kilomètre, le voyage arrive : le jalon d’arrivée ouvre la tranche de la reprise (#7051)', () => {
+    setup(map({ perils: [{ label: 'Toujours là !', chancePct: 100, effects: [{ type: 'transition', scene: { id: 'lieu-b-scene' } }] }] }));
+    banc.getState().partirEnVoyage('r1', 'pied');
+    drainCascade();
+    banc.getState().fenetreFermer('recitDeVoyage');
+    const j1 = banc.getState().journal.length;
+    banc.getState().reprendreLeVoyage();
+    expect(jalonsDe(banc.getState().journal.slice(j1))).toEqual([
+      entreeDeJalon({ flux: 'voyage', moment: 'reprise' }),
+      entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: BOURG_B }),
+    ]);
+  });
+
   it('péripétie à 100 % qui mène à une autre scène : le RÉCIT s’affiche AVANT — la transition part à l’acquittement', () => {
     setup(map({
       km: 30,
@@ -274,7 +320,6 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     expect(st.travelRecap?.then?.kind).toBe('effects');
     expect(st.travelPlan?.interrupted).toBe(true);
     expect(st.travelPlan!.kmDone).toBeGreaterThan(0);
-    expect(st.journal.some((l) => texteDe(l).includes('Brigands sur la route'))).toBe(true);
     // Pas d'esquive : la reprise est REFUSÉE tant que l'embuscade attend son acquittement.
     banc.getState().reprendreLeVoyage();
     expect(banc.getState().travelRecap?.then).toBeTruthy();
@@ -332,7 +377,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     drainCascade(); // péripétie narrative en cascade travelDay → drainer, puis arrivée
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrivé malgré la péripétie
-    expect(st.journal.some((l) => texteDe(l).includes('colporteur'))).toBe(true);
+    expect(st.journal.some((l) => texteDe(l).includes('Il vend des amulettes.'))).toBe(true);
   });
 });
 
@@ -369,7 +414,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
 });
 
 describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interruption', () => {
-  it('arrivée : recap « arrived » avec ses journées et les lignes de péripétie', () => {
+  it('arrivée : recap « arrived » avec ses journées', () => {
     setup(map({ perils: [{ label: 'Un colporteur partage la route.', chancePct: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // péripétie du jour en cascade travelDay → drainer, puis recap d'arrivée
@@ -378,7 +423,6 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     expect([r.depart, r.arrivee, r.route]).toEqual(['pa', 'pb', 'r1']);
     expect(r.kmDone).toBeCloseTo(12);
     expect(r.days.length).toBe(1); // 12 km à M4 = 3 h
-    expect(r.days[0].lines.some((l) => texteDe(l.entree).includes('colporteur'))).toBe(true);
     expect(recitEnVue(banc.getState()), 'le récit en données : les lieux par id et par nom, le mode, la distance, la durée, chaque journée').toEqual({
       issue: 'arrivee', depart: 'pa', arrivee: 'pb', route: 'r1', de: 'Village A', vers: 'Bourg B', mode: { id: 'pied', nom: 'À pied' },
       distance: { valeur: 12, unite: 'km' }, reste: null, dureeMin: 180,
@@ -400,7 +444,6 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     let r = banc.getState().travelRecap!;
     expect(r.status).toBe('interrupted');
     expect(r.kmDone).toBeLessThan(30);
-    expect(r.days[0].lines.some((l) => texteDe(l.entree).includes('Brigands'))).toBe(true);
     // « Faire face » : la transition différée part à l'acquittement du recap.
     banc.getState().fenetreFermer('recitDeVoyage');
     expect(banc.getState().scene?.id).toBe('lieu-b-scene');
@@ -466,7 +509,7 @@ describe('le trajet hors-piste (`MapRoute.horsPiste`), MyEdO/game#5702', () => {
     const st = banc.getState();
     const ici = placeById(st.worldMap!, lieuDeTest('pa'))!;
     const trajets = trajetsDepuis(st, st.worldMap!, ici);
-    return { dessinees: planDepuis(st, st.worldMap!, ici, ECRAN_DE_LA_CARTE_DU_MONDE).routes.map((r) => r.route), offerts: trajets.map((tr) => tr.route) };
+    return { dessinees: planDepuis(st, st.worldMap!, ici, ECRAN_DE_LA_CARTE_DU_MONDE, null).routes.map((r) => r.route), offerts: trajets.map((tr) => tr.route) };
   };
   /** La durée en minutes du trajet `r1` à pied depuis `pa`, sur la carte `carte`. */
   const duree = (carte: WorldMap) => {
@@ -527,7 +570,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     // Comportement de base : arrive le jour même (12 km à M4 = 3 h), comme le test de référence.
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(180);
-    expect(st.journal.some((l) => texteDe(l).includes('Arrivée à Bourg B'))).toBe(true);
+    expect(st.journal).toContainEqual(entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: { id: lieuDeTest('pb'), nom: 'Bourg B' } }));
     // Aucune trace du sous-système d'Étapes (la règle est éteinte → chemin court-circuité).
     expect(st.journal.some((l) => texteDe(l).includes('Météo'))).toBe(false);
     expect(st.journal.some((l) => texteDe(l).includes('Approvisionnement'))).toBe(false);
@@ -752,6 +795,18 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     expect(banc.getState().scene?.id).toBe('lieu-a-scene');
   });
 
+  it('C8 — le départ en selle au galop porte son allure (#7051)', () => {
+    reglerLaPartie('voyage-allures', true);
+    const h = hero();
+    setup(map(), [h], [mountPossession('m1', h.id)]);
+    const j0 = banc.getState().journal.length;
+    banc.getState().partirEnVoyage('r1', 'monture', { allure: 'galop' });
+    expect(jalonsDe(banc.getState().journal.slice(j0))).toEqual([
+      entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: BOURG_B, distance: { valeur: 12, unite: 'km' }, moyen: { mode: 'monture', allure: 'galop' } }),
+      entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: BOURG_B }),
+    ]);
+  });
+
   it('ON, groupe monté : 12 km au trot (Palefroi M7 → 17,5 km/h, EDOC 07 l.140) = 41 min', () => {
     reglerLaPartie('voyage-allures', true);
     const h = hero();
@@ -761,7 +816,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(Math.round((12 / 17.5) * 60)); // 41 min
-    expect(st.journal.some((l) => texteDe(l).includes('en selle') && texteDe(l).includes('trot'))).toBe(true);
+    expect(st.journal).toContainEqual(entreeDeJalon({ flux: 'voyage', moment: 'depart', vers: { id: lieuDeTest('pb'), nom: 'Bourg B' }, distance: { valeur: 12, unite: 'km' }, moyen: { mode: 'monture', allure: 'trot' } }));
   });
 
   it('une route réservée aux montures permet un départ en selle', () => {

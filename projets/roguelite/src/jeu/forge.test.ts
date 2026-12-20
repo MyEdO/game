@@ -183,7 +183,7 @@ describe('armures de la forge', () => {
     ]);
   });
 
-  it('la recrue porte sa dotation lue en armure d’une pièce ; l’armure Flexible achetée se revêt sous elle, sur toutes les Localisations (CRB 087 l.26, l.93-94)', () => {
+  it('la recrue porte sa dotation lue en armure d’une pièce ; l’armure moyenne achetée, tenue entière, la remplace sur toutes les Localisations (CRB 087 l.89, l.93-94)', () => {
     const e = auHameau(4, 1);
     const h = soldat(e);
     expect(armuresDe(h)).toEqual(['armure-legere']);
@@ -192,16 +192,16 @@ describe('armures de la forge', () => {
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBeNull();
     expect(couronnes(e.roster)).toBe(or - toBrass(moyenne.prix) / PA_PER_CO);
     const membre = e.heros(h.c.id)!;
-    expect(armuresDe(membre)).toEqual(['armure-legere', 'armure-moyenne']);
-    expect(membre.c.items!.filter((i) => i.kind === 'armor').map((i) => i.equipped)).toEqual([true, true]);
-    expect(protection(membre.c)).toEqual(partout(4));
+    expect(armuresDe(membre)).toEqual(['armure-moyenne']);
+    expect(membre.c.items!.filter((i) => i.kind === 'armor').map((i) => i.equipped)).toEqual([true]);
+    expect(protection(membre.c)).toEqual(partout(3));
     expect(protection(membre.c)).toEqual(moyenne.pa);
-    expect(panoplie(membre).armure).toMatchObject({ label: 'Armure légère, Armure moyenne', enc: moyenne.enc });
+    expect(panoplie(membre).armure).toMatchObject({ label: 'Armure moyenne', enc: moyenne.enc });
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBe('Il la porte déjà.');
-    expect(armuresEnVente(e, membre).map((a) => a.id)).toEqual([]);
+    expect(armuresEnVente(e, membre).map((a) => a.id)).toEqual(['armure-legere']);
   });
 
-  it('l’armure moyenne, Flexible, se garde sous la légère ou la lourde ; la légère et la lourde ne se superposent pas (CRB 087 l.26, l.93-95)', () => {
+  it('les trois armures d’une pièce sont des tenues entières : la dernière revêtue remplace la précédente (CRB 087 l.89, l.93-95)', () => {
     const porte = (ids: string[]) => {
       const e = auHameau(2, 2), h = sansArmure(e);
       for (const id of ids) expect(acheterUneArmure(e, h.c.id, id)).toBeNull();
@@ -209,23 +209,23 @@ describe('armures de la forge', () => {
       return { armures: armuresDe(membre), pa: protection(membre.c) };
     };
     expect(porte(['armure-legere', 'armure-lourde'])).toEqual({ armures: ['armure-lourde'], pa: partout(5) });
-    expect(porte(['armure-lourde', 'armure-moyenne'])).toEqual({ armures: ['armure-lourde', 'armure-moyenne'], pa: partout(8) });
-    expect(porte(['armure-moyenne', 'armure-legere'])).toEqual({ armures: ['armure-legere', 'armure-moyenne'], pa: partout(4) });
+    expect(porte(['armure-lourde', 'armure-moyenne'])).toEqual({ armures: ['armure-moyenne'], pa: partout(3) });
+    expect(porte(['armure-moyenne', 'armure-legere'])).toEqual({ armures: ['armure-legere'], pa: partout(1) });
   });
 
-  it('l’offre dit ce que le héros porterait : PA, Encombrement et Défauts de l’armure et de ce qu’il garde dessous', () => {
+  it('l’offre dit ce que le héros porterait : PA, Encombrement et Défauts de l’armure, tenue entière (CRB 087 l.89)', () => {
     const e = auHameau(1, 2), h = soldat(e);
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBeNull();
     const membre = e.heros(h.c.id)!;
     const lourde = armuresEnVente(e, membre).find((a) => a.id === 'armure-lourde')!;
     expect(lourde.prix).toEqual(prixDAchat('armure-lourde', ECHELLE_DES_PRIX));
-    expect(lourde.pa).toEqual(partout(8));
+    expect(lourde.pa).toEqual(partout(5));
     expect(lourde.enc).toBeGreaterThan(panoplie(membre).armure!.enc);
     expect(lourde.qualites.filter((q) => q.defaut).map((q) => q.nom)).toContain('Points faibles');
     expect(new Set(lourde.qualites.map((q) => q.nom)).size).toBe(lourde.qualites.length);
   });
 
-  it('les anciennes mailles rechargées forment une armure moyenne, que le héros garde sous la lourde', () => {
+  it('les anciennes mailles rechargées forment une armure moyenne, que la lourde remplace (CRB 087 l.89)', () => {
     const e = auHameau(3, 2), h = soldat(e);
     const mailles = ['coiffe-de-mailles', 'cotte-de-mailles', 'chausses-de-mailles'].map((id) => ({
       ...gabaritDObjet(id)!, uid: `v2-${id}`, equipped: true,
@@ -237,10 +237,10 @@ describe('armures de la forge', () => {
     expect(acheterUneArmure(relue, r.c.id, 'armure-moyenne')).toBe('Il la porte déjà.');
     expect(acheterUneArmure(relue, r.c.id, 'armure-lourde')).toBeNull();
     const membre = relue.heros(r.c.id)!;
-    expect([armuresDe(membre), protection(membre.c)]).toEqual([['armure-lourde', 'armure-moyenne'], partout(8)]);
+    expect([armuresDe(membre), protection(membre.c)]).toEqual([['armure-lourde'], partout(5)]);
   });
 
-  it('la forge refuse au Pyromancien toute armure, et vend à l’Alchimiste les armures de métal (CRB 070 l.143)', () => {
+  it('la forge refuse au Pyromancien toute armure, et à l’Alchimiste, qui porte déjà la moyenne, le cuir des autres (CRB 070 l.143 ; CRB 087 l.89)', () => {
     const refus = (id: string) => {
       const { e, h } = mage(id);
       return ['armure-legere', 'armure-moyenne', 'armure-lourde'].map((a) => {
@@ -253,7 +253,7 @@ describe('armures de la forge', () => {
       });
     };
     expect(refus('pyromancien')).toEqual(['−1 DR', '−3 DR', '−5 DR']);
-    expect(refus('alchimiste')).toEqual(['−1 DR', null, null]);
+    expect(refus('alchimiste')).toEqual(['−1 DR', null, '−1 DR']);
   });
 });
 

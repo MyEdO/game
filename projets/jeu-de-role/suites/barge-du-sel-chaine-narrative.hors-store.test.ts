@@ -84,7 +84,7 @@ describe('chapitre « La Barge du Sel » — de l’ouverture à la clôture, su
 
       const recap = partie.etat().pendingChapterRecap!;
       expect(recap.titre).toBe(barge.narratif.cloture!.titre);
-      expect(recap.chronique.length).toBeGreaterThanOrEqual(1); // l'objectif du convoyage, soldé à l'accostage
+      expect(recap.objectifs.length).toBeGreaterThanOrEqual(1); // l'objectif du convoyage, soldé à l'accostage
       expect(recap.lieux).toEqual(['Le quai de départ', 'L’îlot du sel']); // les deux lieux, l'îlot révélé
     } finally {
       partie.fermer();

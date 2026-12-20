@@ -56,12 +56,14 @@ import type { FaitDeDureeDeMaladie, OpAppliquee, OpLevable } from '../../engine/
 import type { QuoiRefuse, RaisonDuRefus, RaisonDuRefusDePose } from '../../engine/journal';
 import type { Camp, Relation } from '../../engine/relations';
 import {
+  CATEGORY_BY_SOURCE_KIND,
   CHAR_LABELS,
   libelleDeDifficulte,
   HIT_LOCATION_LABELS,
   montantAffiche,
   type CharKey,
   type ArmourBypass,
+  type EffectSource,
   locationLabel,
 } from '../../engine/types';
 import type { MotifDeRefusDeRecuperation } from '../../engine/rest';
@@ -97,6 +99,9 @@ import { libelleDElan } from '../../engine/elan';
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
 }
+
+/** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
+export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id }, undefined, cat);
 
 /** Nom d'affichage d'un État nommé, en *italique* (convention des desc : `*Hémorragique*`). */
 const stateItal = (id: string, cat: Catalogue): string => `*${refLabel('etats', { id }, undefined, cat)}*`;
@@ -1132,6 +1137,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'manann': return t('sansObjet.manannDejaApplique', { name });
     case 'embuscadeDeRoute': return t('sansObjet.embuscadeSansRencontre', { name });
     case 'perilDeMer': return t('sansObjet.perilEvite', { name, peril: garanti(findSeaHazard(r.peril, cat), r.peril, 'péril en mer').label, par: r.evitePar });
+    case 'navireHostile': return t('sv.hostilePasse', { label: name });
   }
   return assertNever(r);
 }
@@ -1141,9 +1147,12 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
   switch (r.motif) {
     case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
     case 'critiqueEcartee': return r.cause === 'vehiculeRoutier' ? t('cf.coqueSansCritique', { name }) : t('cf.critiqueImpenetrable', { name, loc: locationLabel(r.localisation, r.forme) });
-    case 'imparfaiteAbsorbee': return t('cf.composanteAbsorbe', { name });
+    case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });
     case 'immuniteAuDomaine': return t('cf.immuniteAuDomaine', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
     case 'priereInterdite': return t('cf.priereInterdite', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'sortResiste': return t('cf.sortResiste', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });
+    case 'sortSousLeNi': return t('cf.resistanceALaMagieNI', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat), dr: r.dr, ni: r.ni });
+    case 'souffleSansType': return t('cf.souffleSansGenre', { name });
     case 'meteoConjuree': return t('eff.meteoConjuree', { name, what: t(r.volet === 'froid' ? 'eff.protectionDuFroid' : 'rf.heat') });
     case 'zoneSansCible': return t('cf.zoneSansCible', { spell: name });
     case 'zoneSansPlace': return t('cf.zonePersiste', { spell: name });
@@ -1185,7 +1194,34 @@ const CLE_DU_MOTIF = {
   entretienSansNavire: 'sact.entretienSansNavire',
   entretienIndisponible: 'sact.entretienIndisponible',
   offreRetiree: 'lm.offreAbsente',
-} as const satisfies Record<Exclude<RaisonDuRefus['motif'], 'nonTentable' | 'pose' | 'bourseInsuffisante' | 'sansMise' | 'contenance'>, MsgKey>;
+  petitesPrieresEteintes: 'eff.petitePriereOptionEteinte',
+  sansPriant: 'eff.petitePriereSansPriant',
+  batailleEnCombat: 'mbf.inCombat',
+  poursuiteSansParticipant: 'pursuit.none',
+} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown } | { porteur: unknown }>['motif'], MsgKey>;
+
+/** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
+const CLE_DU_NOMME = {
+  sansMise: 'sact.tradeNoStake',
+  priantBeni: 'eff.petitePriereBeni',
+  sansCompetenceDeSoin: 'eff.medecinSansCompetenceDeSoin',
+  sansActeDeSoin: 'eff.medecinSansActe',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never }>['motif'], MsgKey>;
+
+/** La clé de chaque motif de refus d'un id introuvable. */
+const CLE_DE_L_ID = {
+  herosInconnu: 'eff.herosInconnu',
+  lanceurAbsent: 'eff.lanceurAbsent',
+  cibleAbsente: 'eff.cibleAbsente',
+  sortAbsent: 'eff.sortAbsent',
+  medecinAbsent: 'eff.medecinSansPnj',
+} as const satisfies Record<Extract<RaisonDuRefus, { id: string }>['motif'], MsgKey>;
+
+/** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
+const CLE_DU_SORT_DU_NOMME = {
+  sortDejaConnu: 'pf.spellAlreadyKnown',
+  sortInapprenable: 'pf.spellCannotLearn',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort: { id: string } }>['motif'], MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1200,7 +1236,10 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
-    case 'sansMise': return t('sact.tradeNoStake', { name: r.qui });
+    case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': return t(CLE_DU_NOMME[r.motif], { name: r.qui });
+    case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent': return t(CLE_DE_L_ID[r.motif], { id: r.id });
+    case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }

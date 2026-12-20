@@ -16,6 +16,7 @@ import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
 import type { RefusNonTentable } from './journal';
+import type { Equipe } from './relations';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
@@ -34,6 +35,7 @@ import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
+import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/activities';
 import type { TestDOption } from '../data/schemas/defs/activities';
@@ -203,6 +205,11 @@ export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): numb
     case 'perHit': return o.amount * Math.max(0, r.hits);
     case 'perKill': return o.amount * Math.max(0, r.kills);
   }
+}
+
+/** Le camp que vise une issue de bataille : le sien, sinon l'ennemi pour la Puissance courante, l'allié pour tout le reste. PURE. */
+export function campDeLIssue(o: BattleOutcome): Equipe {
+  return o.side ?? (o.target === 'might' ? 'ennemi' : 'allie');
 }
 
 /** Bandes d'issue de bataille applicables : `matchOutcomes` (gates `on`/DR) PUIS le gate `when` (compteurs
@@ -722,16 +729,17 @@ export function metierOf(c: Combatant, def: Pick<ActivityDef, 'tests'>): SkillIn
 const listedBrass = (p: TrappingData['price']): number => toBrass(priceToMoney(p));
 
 /** Dérivation Artisanat d'un équipement : gamme de prix, Disponibilité jouable et matériaux
- *  (« un quart du prix de l'équipement », LDB 23 l.76). `null` = objet NON FABRICABLE : sans
+ *  (« un quart du prix de l'équipement », LDB 23 l.76), au prix de la version de Taille où il naît (facteur `facteurDePrix`,
+ *  ADE II 02 l.751). `null` = objet NON FABRICABLE : sans
  *  Disponibilité, `craftTarget` n'a pas de Difficulté à dériver et le RAW ne fournit aucune classe de
  *  repli (LDB 59 l.15, `isTradable`) — l'appelant refuse en le disant, il ne devine pas. */
-export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>): {
+export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, facteurDePrix = 1): {
   tier: StatusTier; avail: Availability; priceBrass: number; materialsBrass: number;
 } | null {
   const avail = t.availability;
   if (!isTradable(avail)) return null;
   const price = priceToMoney(t.price);
-  const priceBrass = toBrass(price);
+  const priceBrass = toBrass(price) * facteurDePrix;
   return {
     tier: price.gold > 0 ? 'or' : price.silver > 0 ? 'argent' : 'bronze',
     avail,
@@ -759,12 +767,13 @@ export interface CraftOption {
  *  équipement de la base à prix chiffré ET dans le commerce ordinaire (`craftSpecOf` → null sinon).
  *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
  *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
- *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. */
-export function craftCatalog(cat: Catalogue = catalogueDuProcessus()): CraftOption[] {
+ *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
+ *  version de Taille où il naît chez l'artisan de Taille `artisan` (`facteurDePrixALaNaissance`). ADE II 02 l.751 */
+export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory): CraftOption[] {
   return trappingsEnVente(cat)
     .filter((t) => listedBrass(t.price) > 0)
     .flatMap((t) => {
-      const spec = craftSpecOf(t);
+      const spec = craftSpecOf(t, facteurDePrixALaNaissance(t, artisan, cat));
       if (!spec) return [];
       const target = craftTarget(spec.tier, spec.avail, 0, 0);
       return [{ id: t.id, label: t.label, categorie: t.categorie, ...spec, dr: target.dr, difficulty: target.difficulty }];

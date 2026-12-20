@@ -13,6 +13,7 @@ import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
 import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
@@ -101,7 +102,7 @@ export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { disc
   const sp = entreeDe('spells', spellId, cat);
   if (!sp) return t('pf.spellNotFound', { id: spellId });
   const prix = prixDuSort(hero, sp, opts, cat);
-  if (!prix) return t(verdictApprentissage(hero, sp, cat) === 'dejaConnu' ? 'pf.spellAlreadyKnown' : 'pf.spellCannotLearn', { name: nomDe(hero), spell: sp.label });
+  if (!prix) return humanizeRefus({ motif: verdictApprentissage(hero, sp, cat) === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(hero), sort: { id: sp.id } }, cat);
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;

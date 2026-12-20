@@ -154,6 +154,6 @@ describe('apparence décidée à la naissance', () => {
     hero.career = 'noble';
     recomputeLoadout(hero);
     expect(objet.apparence).toBe('naissance-naine');
-    expect(contexteDeNaissanceDObjet(hero)).toEqual({ espece: 'humains-reiklander', classe: 'courtisans' });
+    expect(contexteDeNaissanceDObjet(hero)).toEqual({ espece: 'humains-reiklander', classe: 'courtisans', taille: 'moyenne' });
   });
 });

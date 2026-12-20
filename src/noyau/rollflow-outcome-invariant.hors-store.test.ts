@@ -192,7 +192,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   }) },
   enfoncerLaPorte: { pid: 'A', make: (win) => ({
     battle: arena(),
-    pendingForceDoor: { label: 'Porte', doorBE: 2, doorB: 6, doorBmax: 6, participants: [{ id: 'A', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), damage: win ? 4 : 0 } }] },
+    pendingForceDoor: { label: 'Porte', doorBE: 2, doorB: 6, participants: [{ id: 'A', result: { roll: win ? 8 : 95, target: 40, sl: drFixe(win ? 3 : -5), damage: win ? 4 : 0 } }] },
   }) },
   manoeuvreDuNavire: { pid: 'A', make: (win) => ({
     battle: areneDEquipage(),

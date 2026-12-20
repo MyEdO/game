@@ -36,7 +36,7 @@ import {
   entreesDuNegoce,
   issueDuNegoce,
   issueFigee,
-  ligneDuPrixTelQuel,
+  entreesDuPrixTelQuel,
   oppositionDuMarchand,
   porteurDuChoix,
   prixDeCargaisonLocale,
@@ -308,10 +308,10 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   const prixAu: PrixAu = (pct) => toMoney({ gold: prixGoldAu(pct) });
   const prix = prixAu(issue.pct);
   const refusDeLaBourse = refusDuMontant(s, prix);
-  if (refusDeLaBourse) return refusDuNegoce([...ligneDuPrixTelQuel(issue), entreeDeRefus(refusDeLaBourse), ...entreesDuNegoce(issue, 'achat', prixAu)]);
+  if (refusDeLaBourse) return refusDuNegoce([...entreesDuPrixTelQuel(issue), entreeDeRefus(refusDeLaBourse), ...entreesDuNegoce(issue, 'achat', prixAu)]);
   const source = { libelle: t('port.actionBuy') };
   const lignes = [
-    ...ligneDuPrixTelQuel(issue),
+    ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(s, vessel.uid, [{ cargoId: a.cargoId, enc }], cargoTotalEnc(vessel.cargo ?? []) + enc, source),
     ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
   ];
@@ -364,14 +364,14 @@ export function acheterAuPort(get: Get, set: Set, porteurId: IdDePorteurDeCargai
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng(), catalogue);
   if (!best || offer.marchandage) {
-    log(get, set, conclureLAchatAuPort(get, set, achat, offer.marchandage ? { pct: offer.marchandage.pct, negociateur: null } : sansMarchandeur(t('cargo.sansMarchandeurPrixPlein'))));
+    log(get, set, conclureLAchatAuPort(get, set, achat, offer.marchandage ? { pct: offer.marchandage.pct, negociateur: null } : sansMarchandeur()));
     return;
   }
   // MDG 15 l.339-341 ; #3002
   const sellerDR = buySellerDR(partial, offer.surplus, catalogue);
   const aT = bumpSL(rollMerchantOpposition(merchant.value, battleRng()), sellerDR);
   const meta = { ...achat, merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, t('cargo.leMarchand')) };
-  const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor, t('cargo.sansMarchanderPrixPlein')));
+  const plein = decisionDAchatAuPort(get(), achat, sansMarchander(best.actor));
   ouvrirLEtape(get, set, plein.refus ? marchandageDAchatAuPort(get(), meta)
     : etapeDAchat(PORT_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
 }
@@ -422,7 +422,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const credits = perHead(s.party, prix);
   const source = { libelle: t('port.actionSell') };
   return { refus: false, vessel, lot, prix, credits, applique: [
-    ...ligneDuPrixTelQuel(issue),
+    ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(s, vessel.uid, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(vessel.cargo ?? []) - v.sellEnc, source),
     ...faitsDuMouvement(s, credits, 1, source),
   ] };
@@ -454,7 +454,7 @@ const conclusionDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, v: Vente
  *  au marchandeur `porteur`, la remplace. MDG 15 l.385-397 */
 const marchandageDeVenteAuPort = (s: Jeu & Partial<CatalogueDeLaPartie>, meta: CascadeStepMeta, porteur: Combatant) => etapeDeMarchandage(s, s.party, PORT_SELL_BARGAIN_KIND, t('port.actionSell'),
   combatStakeRef(PORT_SELL_BARGAIN_KIND, { values: { drDuVendeur: avecSigne(Number(meta.drDuVendeur ?? 0)) } }, catalogueDu(s)), meta,
-  { remplacement: [conclusionDeVenteAuPort(s, venteDeLEtape({ meta }), sansMarchander(porteur, t('cargo.sansMarchanderPrixDOffre')))] }, catalogueDu(s));
+  { remplacement: [conclusionDeVenteAuPort(s, venteDeLEtape({ meta }), sansMarchander(porteur))] }, catalogueDu(s));
 
 /** 3. La conclusion au prix d'offre, qui propose le Marchandage opposé contre l'acheteur, son jet figé à l'ouverture,
  *  le DR de relation du port au bien porté par le groupe (MDG 15 l.385-397). Sans marchandeur dans le groupe, la
@@ -469,13 +469,13 @@ function openPortSellBargainStep(get: Get, set: Set, lotId: IdDeCargaison, sellE
   // Tiré même sans marchandeur : l'ordre des tirages du RNG à graine ne dépend pas du groupe.
   const merchant = rollMerchantSkill(!!st.port.cosmopolite, battleRng(), catalogue);
   if (!best) {
-    ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchandeur(t('port.noBargainerSell'))), t('cargo.conclusionDeVente'));
+    ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchandeur()), t('cargo.conclusionDeVente'));
     return;
   }
   const sellerDR = sellChance(st.port, lot.cargoId, vessel.lastVoyageMilles ?? 0, catalogue).drDuVendeur;
   const aT = rollMerchantOpposition(merchant.value, battleRng());
   const opposition = { merchantNegotiator: merchant.negotiator, drDuVendeur: sellerDR, opposed: oppositionDuMarchand(aT, t('cargo.lAcheteur'), sellerDR) };
-  ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor, t('cargo.sansMarchanderPrixDOffre')), opposition), t('cargo.conclusionDeVente'));
+  ouvrirLEtape(get, set, conclusionDeVenteAuPort(get(), vente, sansMarchander(best.actor), opposition), t('cargo.conclusionDeVente'));
 }
 
 const PORT_SELL_BARGAIN_KIND = 'port-vente-marchandage';
@@ -769,7 +769,7 @@ export const GENRES_D_ETAPE = [
 export const TABLES = {
   appliers: {
     [PORT_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
-      () => conclureLAchatAuPort(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step), t('cargo.sansMarchanderPrixPlein'))),
+      () => conclureLAchatAuPort(get, set, achatDeLEtape(step), sansMarchander(porteurDuChoix(get(), step))),
       (meta) => marchandageDAchatAuPort(get(), meta)),
     [PORT_BUY_BARGAIN_KIND]: (get, set, step) => {
       if (!estJete(step.result)) return {};

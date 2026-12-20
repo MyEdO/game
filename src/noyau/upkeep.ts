@@ -76,7 +76,6 @@ import {
   syncDerivedConditions,
   finDEffet,
 } from '../engine/conditions';
-import { nomDe } from '../engine/nom';
 import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -126,7 +125,7 @@ import { entreeDeFait, faitDeLogement, type Applique } from '../engine/faits';
 import { fromBrass, fromBrassParCle, toBrass, type Money } from '../engine/money';
 import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -365,7 +364,7 @@ interface ServiceDuJour {
  *  dû, remise à `onDeferTest` (cascade de nuit, pas d'horloge) au lieu d'être roulée ici (sinon témoin pré-résolu). Le Test
  *  d'un réserviste hors du groupe, que personne ne voit (`estReservisteHorsGroupe`), s'ouvre à son instant par la porte des
  *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
-function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
+export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec) => {
     // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
     // (renvoi Codex) — il transporte.
@@ -766,15 +765,15 @@ export function runDailyUpkeep(
     }
   }
   // LDB 16 l.92
-  if (regle('voyage-privation-de-sommeil', cat) === true) {
+  const privation = 'voyage-privation-de-sommeil';
+  if (regle(privation, cat) === true) {
     const missed = groupeDortAuMonde ? nuitsManquees : Math.max(0, today - Math.max(last, get().lastNightDay));
     if (missed > 0) {
       for (const membre of party) {
         const h = quotidien ? inBattleId(etat.battle, membre.id) ?? membre : membre;
         if (h.dead) continue;
-        lines.push({ entree: ligneDeTexte(t('upkeep.sleepDeprived', { name: nomDe(h), n: missed, s: missed > 1 ? 's' : '' })), actorId: h.id });
         const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
-          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat,
+          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
         lines.push(...lignesDEntretien(applique, h.id));
       }

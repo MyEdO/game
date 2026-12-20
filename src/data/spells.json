@@ -17286,7 +17286,7 @@
               {
                 "op": "contractDisease",
                 "disease": {
-                  "id": "mal-de-mer"
+                  "id": "mal-de-mer-temporaire"
                 }
               }
             ]

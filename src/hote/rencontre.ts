@@ -7,7 +7,7 @@
  */
 import {
   cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
-  type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type Jeu, type ResultatDeLAppel,
+  type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
@@ -30,7 +30,7 @@ export interface LotAuSol {
  *  perdu pendant elle (son `fate` d'avant moins celui d'après), ceux qu'elle a tués, et les héros qu'elle a mis hors
  *  d'elle vivants, par leur raison (`exitReason`, que la levée efface), relevés à sa fin. */
 export interface RencontreClose {
-  issue: 'victoire' | 'defaite';
+  issue: IssueDuGroupe;
   groupe: Combatant[];
   auSol: LotAuSol[];
   destinDepense: Record<IdDeHeros, number>;

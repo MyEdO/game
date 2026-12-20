@@ -531,11 +531,17 @@ export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: 
 export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
   & ({ depot: 'investir'; indice: number } | { depot: Exclude<GenreDeDepot, 'investir'> });
 
+/** Le budget d'Activités de la période changé de `valeur`, signée. LDB 22 l.52 ; LDB 23 l.54-56 ; CRB 048 l.35 */
+export interface FaitDActivites extends FaitSurUneCible {
+  genre: 'activites';
+  valeur: number;
+}
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
   | FaitDeTrainDeVie | FaitDeGages | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDeRetrait | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
-  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis;
+  | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDAcquis | FaitDActivites;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix;
 

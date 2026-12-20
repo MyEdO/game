@@ -22,7 +22,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
     case 'ligne': case 'narration': return e.texte;
     case 'plaie': return '';
     case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'zone': case 'geste': return '';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'etendu': case 'mefiance': case 'qualiteJugee': case 'recolteVide': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'differe': case 'refus': case 'consequencePerdue': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return '';
     case 'chirurgie': return '';
     default: { const jamais: never = e; return jamais; }
   }
@@ -75,8 +75,8 @@ export const entreeDeMaladie = (cible: string, id: string, nom: string) =>
   expect.objectContaining({ sorte: 'fait', nom, fait: expect.objectContaining({ genre: 'maladie', cible, id, valeur: 1 }) });
 
 /** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne` ou d'une `narration`, le nom que porte
- *  un `fait`, l'id de la donnée d'une entrée `donnee`, l'acteur et la cible d'un `geste`, les noms des camps d'un dé et ce qu'ils jettent, l'id de la rangée
- *  d'un tirage. */
+ *  un `fait`, l'id de la donnée d'une entrée `donnee`, l'acteur et la cible d'un `geste`, les désignés d'un `jalon`, d'un `compte` ou d'une `piste`, le lanceur ou la cible d'une `etapeDuSort`, les noms des camps d'un dé et ce
+ *  qu'ils jettent, l'id de la rangée d'un tirage. */
 export function texteOuNomDe(e: EntreeDuJournal): string {
   switch (e.sorte) {
     case 'ligne': case 'narration': return e.texte;
@@ -107,6 +107,38 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'qualiteJugee': return `${e.evaluateur} ${e.lot} ${e.qualite}`;
     case 'chirurgie': return e.phase === 'interruption' ? e.soignant : `${e.soignant} ${e.patient}`;
     case 'geste': return [e.acteur?.nom, 'cible' in e.geste ? e.geste.cible?.nom : undefined].filter((x) => x != null).join(' ');
+    case 'etapeDuSort': return 'lanceur' in e.etape ? e.etape.lanceur.nom : e.etape.cible.nom;
+    case 'jalon': {
+      const j = e.jalon;
+      switch (j.flux) {
+        case 'voyage':
+          if (j.moment === 'depart') return 'navire' in j.moyen ? `${j.vers.nom} ${j.moyen.navire.nom}` : j.vers.nom;
+          return j.moment === 'interruption' ? j.vers.nom : j.moment === 'arrivee' ? j.lieu.nom : '';
+        case 'naufrage': return j.moment === 'cloture' ? [...j.rescapes, j.rivage].map((d) => d.nom).join(' ') : '';
+        case 'jeuDeTaverne': return j.moment === 'arret' && j.cause === 'sousLaTable' ? j.joueur.nom : '';
+        case 'tourbillon': return j.tourbillon.nom;
+        case 'batailleDeMasse': return `${j.allie.nom} ${j.ennemi.nom}`;
+        case 'corruption': return j.porteur.nom;
+        case 'combat': case 'interlude': case 'repos': case 'poursuite': case 'sequence': case 'sceneDeBataille': return '';
+        default: { const jamais: never = j; return jamais; }
+      }
+    }
+    case 'compte': {
+      const c = e.compte;
+      if (c.flux === 'poursuite') return c.quoi === 'recalcul' ? c.sans.nom : '';
+      if (c.flux === 'batailleDeMasse') return '';
+      switch (c.quoi) {
+        case 'touche': return `${c.lanceur.nom} ${c.rangee}`;
+        case 'tour': return 'adversaire' in c ? c.adversaire.nom : '';
+        case 'lancer': return c.lanceur.nom;
+        case 'prises': return `${c.prises.joueur.cote.nom} ${c.prises.adversaire.cote.nom}`;
+        case 'gorgee': case 'totalDuPot': case 'pot': return c.joueur.nom;
+        case 'sanction': return c.lanceur.nom;
+        case 'mise': case 'rendu': case 'balayage': return '';
+        default: { const jamais: never = c; return jamais; }
+      }
+    }
+    case 'piste': return e.piste.genre === 'indice' ? e.piste.indice.nom : e.piste.genre === 'objectif' ? e.piste.objectif.nom : e.piste.lieu.nom;
   }
 }
 

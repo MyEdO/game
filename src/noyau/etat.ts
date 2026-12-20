@@ -6,6 +6,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
+import type { IssueDuGroupe } from '../engine/combat';
 import type { Cadence } from '../engine/cadence';
 import type { Money } from '../engine/money';
 import type { Formula } from '../engine/ops';
@@ -30,7 +31,7 @@ import type { Favor } from '../engine/favor';
 import type { MassBattleState } from './massBattleFlow';
 import type { SceneMutation } from './monde/sceneInstance';
 import type { ClueState } from './monde/clues';
-import type { CombatEvent, ActorAim } from './combatLog';
+import type { ActorAim, JournalDeCombat } from './combatLog';
 import type { EntreeDuJournal, FaitDuTour } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import { t } from '../i18n';
@@ -247,8 +248,8 @@ export interface BattleState {
    *  (`openAttackCascade`), le tir et le changement de Tour la vident. Les champs sont ceux du
    *  `PendingAttack` qu'elle pré-remplit — aucune sémantique parallèle. */
   stances?: Record<string, ShootingStance>;
-  log: CombatEvent[];
-  over: null | 'victoire' | 'defaite';
+  log: JournalDeCombat;
+  over: null | IssueDuGroupe;
   onVictory?: Flow;
   /** Objectif de victoire authorable (#197). Absent = `allEnemiesDead` (défaut historique, `checkBattleOver`). */
   victoryCondition?: VictoryCondition;
@@ -1009,6 +1010,10 @@ export interface EtatDeJeu {
   jungle: Record<import('../lib/idDeLieu').IdDeLieu, number>;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
+  /** Le cadre que montre la carte (`mondeEnVue`), posé par `changerDeCadre` : `cadre`, l'id d'une ville à plan
+   *  (`Region.plan`) ou `null` au monde, choisi quand le groupe se tenait au cadre `duGroupe` ; le cadre du groupe
+   *  (`cadreDuGroupe`) quand il en a changé depuis, ou sans choix (`null`). MyEdO/game#4277 */
+  cadreDeLaCarte: { cadre: import('../lib/idDeLieu').IdDeRegion | null; duGroupe: import('../lib/idDeLieu').IdDeRegion | null } | null;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
   lieuOuvert: boolean;
   /** Minute de jeu (`gameTime`) depuis laquelle le groupe se tient dans la scène courante ; `null` en route ou entré
@@ -1103,6 +1108,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     blocus: {},
     jungle: {},
     worldMapOpen: false,
+    cadreDeLaCarte: null,
     lieuOuvert: false,
     enSceneDepuis: null,
     travelPlan: null,

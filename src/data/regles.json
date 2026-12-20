@@ -4878,6 +4878,30 @@
     }
   },
   {
+    "id": "mal-de-mer",
+    "type": "regles",
+    "label": "Mal de mer",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mal-de-mer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "24b1e0111a360296"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 125,
+      "note": "MDG 14 l.213-222"
+    }
+  },
+  {
     "id": "charges-du-pouvoir",
     "type": "regles",
     "label": "Burdens of Power",

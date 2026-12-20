@@ -32,7 +32,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     const morsure = c.traits?.find((t) => t.id === 'morsure' && t.src?.id === 'tete-bestiale-chien');
     expect(morsure).toMatchObject({ id: 'morsure', uid: expect.any(String), value: 5, src: { kind: 'mutation', id: 'tete-bestiale-chien' } });
     expect(c.weapons).toContainEqual(expect.objectContaining({
-      uid: morsure?.uid, label: weaponFromTrait({ id: 'morsure', value: 5 }, undefined, catalogueDuProcessus())!.label,
+      uid: morsure?.uid, label: weaponFromTrait({ id: 'morsure', value: 5 }, undefined, undefined, catalogueDuProcessus())!.label,
     }));
     expect(c.talents).toContainEqual({ talentId: 'sens-aiguise', spec: 'odorat', times: 1 });
     expect(effectiveChar(c, 'intelligence')).toBe(20);

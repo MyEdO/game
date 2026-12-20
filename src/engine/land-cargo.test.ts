@@ -10,6 +10,9 @@ import type { RNG } from './dice';
 import { deMax, desEnSuite } from './dice.testkit';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { schema } from '../data/schemas/defs/land-cargo';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
@@ -60,7 +63,7 @@ const document = {
   rumeurs: {
     die: d100,
     entries: [
-      { min: 1, max: 5, biens: ['produits-de-luxe-terre', 'vin-eau-de-vie', 'vivres'], desc: 'Rumeur de la fixture', source: { ...source, page: 78 } },
+      { id: 'rumeur-de-fixture', min: 1, max: 5, biens: ['produits-de-luxe-terre', 'vin-eau-de-vie', 'vivres'], desc: 'Rumeur de la fixture', source: { ...source, page: 78 } },
     ],
   },
 } satisfies Catalogue['land-cargo.json'];
@@ -250,6 +253,13 @@ describe('Commerce terrestre MSRC 13 — dé des tables (l.97, l.283 ; #1667)', 
 });
 
 describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
+  it('une rangée du Tableau des rumeurs porte son id, unique, et désigne au moins un bien (l.283)', () => {
+    const rangee = document.rumeurs.entries[0];
+    const { id: _id, ...sansId } = rangee;
+    const avec = (entries: readonly object[]) => parserSousCatalogue(schema, { ...document, rumeurs: { ...document.rumeurs, entries } }, catalogueDuProcessus()).success;
+    expect([avec([rangee]), avec([{ ...rangee, biens: [] }]), avec([sansId]), avec([rangee, { ...rangee, min: 6, max: 10 }])]).toEqual([true, false, false, false]);
+  });
+
   it('tire une rumeur au d100 et signale les biens demandés → prix doublé sur correspondance', () => {
     const rum = rollTradeRumour(seq(3), cat); // 01-05
     expect(rum.biens).toEqual(['produits-de-luxe-terre', 'vin-eau-de-vie', 'vivres']);
@@ -260,7 +270,7 @@ describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
   it('board CROSS-LIEU (l.180) : le prix double UNIQUEMENT au Lieu désigné, pour le bien visé et la compagnie qui l’a entendue', () => {
     const [porteur, autre] = ['compagnie-a', 'compagnie-b'];
     const board: TradeRumour[] = [
-      { porteur, placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, text: '…', heardDay: 3 },
+      { porteur, placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, rangee: 'rangee-de-test', heardDay: 3 },
     ];
     expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'vin-eau-de-vie')).toBe(true);
     expect(tradeRumourApplies(board[0], porteur, lieuDeTest('altdorf'), 'metal')).toBe(false); // bien hors rumeur

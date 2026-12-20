@@ -10,6 +10,8 @@ import { applyOps } from './ops';
 import type { Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
+import { finDEffet } from './conditions';
+import type { Applique } from './faits';
 import { cibleDuTest } from './tests';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -40,6 +42,14 @@ describe('consumeReverseToken (LDB 23 l.209/218)', () => {
     const c = mk();
     applyOps(c, [{ op: 'grantReverseToken' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT, label: 'Observer une cible' });
     expect(consumeReverseToken(c, { skill: { id: 'ragot' } }, [], CAT)).toBe(true);
+  });
+
+  it('le jeton consommé dit sa fin au recueil (LDB 23 l.209 ; #6994)', () => {
+    const c = mk();
+    applyOps(c, [{ op: 'grantReverseToken', skill: { id: 'corps-a-corps' }}], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: CAT, label: 'Entraînement au Combat' });
+    const recueil: Applique = [];
+    consumeReverseToken(c, { skill: { id: 'corps-a-corps' } }, recueil, CAT);
+    expect(recueil).toEqual([finDEffet(c, { label: 'Entraînement au Combat' })]);
   });
 
   it("expiration adventure : posé avec `duration:{scale:'adventure'}` (purgé à l'interlude suivant)", () => {
