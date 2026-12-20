@@ -9,7 +9,7 @@ import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
   recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, objetTenu, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
 } from '../engine/items';
-import { effetActif, removeActiveEffects } from '../engine/conditions';
+import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
 import { degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat } from '../engine/repair';
 import { isHeld } from '../engine/weaponLoad';
@@ -340,7 +340,9 @@ export function sansRabaisDIntermede(s: Jeu, ids: readonly string[], recueil: Ap
   if (!ids.length) return {};
   return ecrireActeur(s, ids, (h) => {
     const heros = structuredClone(h);
-    removeActiveEffects(heros, (e) => e.effectId === EFFET_DU_RABAIS_D_INTERMEDE, recueil, cat);
+    const portes: Applique = [];
+    const echus = removeActiveEffects(heros, (e) => e.effectId === EFFET_DU_RABAIS_D_INTERMEDE, portes, cat);
+    recueil.push(...echus.map((e) => finDEffet(heros, e)), ...portes);
     return heros;
   });
 }

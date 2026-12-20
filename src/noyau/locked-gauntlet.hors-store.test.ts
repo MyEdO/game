@@ -12,7 +12,7 @@ import { testScene } from '../scenes/test-fixture';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { applyOps } from '../engine/ops';
-import { activeCharTestMod, tickDurations } from '../engine/conditions';
+import { activeCharTestMod, finDEffet, tickDurations } from '../engine/conditions';
 import type { Combatant, Main } from '../engine/types';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { BladeTrapFreeze } from './pendings';
@@ -256,6 +256,17 @@ describe.each([
     expect(tient(H(), 'g1')).toBe(true);
     expect(malusCC(H(), 'secondaire')).toBe(-20);
   });
+});
+
+// AA 08 l.236 ; #6994
+it('la retenue levée par un second évènement dit sa fin', () => {
+  auGroupe(1);
+  porter('g1');
+  const { H } = auCombat();
+  critiqueQuiDesarme(H(), 'main');
+  const retenue = H().activeEffects!.find((e) => e.testModHand === 'main')!;
+  const dit = applyOps(H(), [{ op: 'disarm' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
+  expect(dit.filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet')).toEqual([finDEffet(H(), retenue)]);
 });
 
 // AA 08 l.236, l.240

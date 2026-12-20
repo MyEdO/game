@@ -11,6 +11,7 @@ import type { BattleState } from './etat';
 import { applyAttackResult, applyBladeTrap, faitsAuJet } from './combatFlow';
 import { advanceCascade } from './cascade';
 import { faitsDe } from '../engine/faits';
+import { finDEffet } from '../engine/conditions';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { seedBattleRng } from './battleRng';
@@ -122,12 +123,14 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
     expect(faitsDe(g().battle!.log.map((l) => l.entree)), 'le journal les dit à l’application').toEqual(attendus);
   });
 
-  it('gantelet verrouillé, second Piège-lame dans la retenue : la lame tombe, aucune retenue reposée', () => {
+  it('gantelet verrouillé, second Piège-lame dans la retenue : la retenue levée dit sa fin, la lame tombe, aucune retenue reposée', () => {
     pieger(5, epee, gantelet());
     advanceCascade(g, banc.setState);
+    const ulrich = g().battle!.combatants.find((c) => c.id === 'ulrich')!;
+    const fin = finDEffet(ulrich, ulrich.activeEffects!.find((e) => e.testModHand === 'main')!).fait;
     applyBladeTrap(g, banc.setState, mk('heros', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 5);
-    expect(etapes().find((s) => s.kind === 'issueDuPiegeALame')?.faits).toEqual([lachee]);
-    expect(faitsDe(g().battle!.log.map((l) => l.entree))).toEqual([retenue, lachee]);
+    expect(etapes().find((s) => s.kind === 'issueDuPiegeALame')?.faits).toEqual([fin, lachee]);
+    expect(faitsDe(g().battle!.log.map((l) => l.entree))).toEqual([retenue, fin, lachee]);
     expect(g().battle!.log[0].entree).toMatchObject({ source: { entite: { kind: 'objet', id: 'gantelet-verrouille' } } });
   });
 

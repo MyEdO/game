@@ -20,6 +20,7 @@ import { pratiquer } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { finDEffet } from '../engine/conditions';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -82,5 +83,11 @@ describe('la porte des jets applique l’Avantage de Test (CRB 024 l.50-54)', ()
   it('une source à usage unique qui a servi est retirée au porteur', () => {
     const { banc } = jetDActivite([{ op: 'grantReverseToken', activite: FX_NOUVELLES, sens: 'avantage', entreDeuxAventures: true }], 'fx-nouvelles', 71);
     expect((banc.getState().party[0].activeEffects ?? []).filter((e) => e.reverseToken)).toEqual([]);
+  });
+
+  it('la source à usage unique qui a servi dit sa fin au journal (CRB 024 l.50-54 ; #6994)', () => {
+    const { banc } = jetDActivite([{ op: 'grantReverseToken', activite: FX_NOUVELLES, sens: 'avantage', entreDeuxAventures: true }], 'fx-nouvelles', 71);
+    const fins = banc.getState().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet' && e.fait.valeur === -1);
+    expect(fins).toEqual([finDEffet(banc.getState().party[0], { label: 'Source' })]);
   });
 });
