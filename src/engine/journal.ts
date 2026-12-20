@@ -171,7 +171,7 @@ export type EtapeDuSort =
   | { etape: 'resistanceALaMagie'; cible: Designe; reduction: number }
   /** LDB 47 l.340 */
   | { etape: 'rebond'; sort: { id: string }; cible: Designe }
-  /** LDB 40 l.36, l.46 ; CRB 065 l.31, l.35 */
+  /** LDB 40 l.36, l.46 */
   | { etape: 'colere'; lanceur: Designe; unites: number; peche: number };
 
 /** Où se tient une rencontre du tour au journal : son lieu, ou les deux lieux de sa route (MyEdO/game#5585). */
