@@ -489,6 +489,18 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
       decor?.zones.forEach((d, j) => auCadreDe(region, `la zone « ${d.id} » du décor`, ['regions', i, 'plan', 'decor', 'zones', j, 'contour'], d.contour));
       decor?.traces.forEach((d, j) => auCadreDe(region, `le tracé « ${d.id} » du décor`, ['regions', i, 'plan', 'decor', 'traces', j, 'points'], d.points));
     });
+    // L'éditeur désigne un élément de décor par son id sur toute la carte, tous décors confondus. MyEdO/game#4277
+    const decors = [{ decor: carte.decor, path: ['decor'] as PropertyKey[] }, ...regions.map((r, i) => ({ decor: r.plan?.decor, path: ['regions', i, 'plan', 'decor'] }))];
+    for (const collection of ['poses', 'zones', 'traces'] as const) {
+      const autres = new Set<string>();
+      for (const { decor, path } of decors) {
+        const siens = decor?.[collection] ?? [];
+        siens.forEach((d, j) => {
+          if (autres.has(d.id)) ctx.addIssue({ code: 'custom', path: [...path, collection, j], message: `l'élément « ${d.id} » du décor porte l'id d'un élément d'un autre décor de la carte : un id de décor est unique sur la carte.` });
+        });
+        for (const d of siens) autres.add(d.id);
+      }
+    }
     carte.places.forEach((lieu, i) => {
       const cadre = villeDe(regions, regionParId(lieu.region));
       auCadreDe(cadre, `le lieu « ${lieu.id} »`, ['places', i, 'pos'], [lieu.pos]);

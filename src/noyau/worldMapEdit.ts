@@ -358,19 +358,35 @@ const BORNES_DU_PLAN_DE_CARTE = { min: 0, max: UNITES_DU_PLAN_DE_CARTE } as cons
  *  près. */
 const dansLePlan = (pos: Pos): Pos => ({ x: plafonne(pos.x, BORNES_DU_PLAN_DE_CARTE), y: plafonne(pos.y, BORNES_DU_PLAN_DE_CARTE) });
 
-/** La carte `map` dont la collection `collection` du décor devient `f(liste)`, le décor vidé retiré. */
-function surLeDecor<C extends CollectionDuDecor>(map: WorldMap, collection: C, f: (liste: DecorDeCarte[C]) => DecorDeCarte[C]): WorldMap {
-  const decor: DecorDeCarte = { poses: [], zones: [], traces: [], ...map.decor };
+/** Le porteur `porteur` d'un décor (la carte, ou le plan d'une ville, `Region.plan`) dont la collection `collection` du
+ *  décor devient `f(liste)`, le décor vidé retiré. */
+function surLeDecor<P extends { decor?: DecorDeCarte }, C extends CollectionDuDecor>(porteur: P, collection: C, f: (liste: DecorDeCarte[C]) => DecorDeCarte[C]): P {
+  const decor: DecorDeCarte = { poses: [], zones: [], traces: [], ...porteur.decor };
   const apres = { ...decor, [collection]: f(decor[collection]) };
   if (!apres.poses.length && !apres.zones.length && !apres.traces.length) {
-    const { decor: _decor, ...sans } = map;
-    return sans;
+    const { decor: _decor, ...sans } = porteur;
+    return sans as P;
   }
-  return { ...map, decor: apres };
+  return { ...porteur, decor: apres };
 }
 
-/** L'id `id` est-il déjà porté dans la collection `collection` du décor de `map` ? */
-const prisAuDecor = (map: WorldMap, collection: CollectionDuDecor, id: string) => (map.decor?.[collection] ?? []).some((e) => e.id === id);
+/** La carte `map` dont la collection `collection` de chacun de ses décors, le sien et celui du plan de chacune de ses
+ *  villes, devient `f(liste)` (`surLeDecor`) : un élément désigné par son id, unique sur la carte, s'écrit dans le décor
+ *  qui le porte. MyEdO/game#4277 */
+function surLesDecors<C extends CollectionDuDecor>(map: WorldMap, collection: C, f: (liste: DecorDeCarte[C]) => DecorDeCarte[C]): WorldMap {
+  const monde = surLeDecor(map, collection, f);
+  return map.regions ? { ...monde, regions: map.regions.map((r) => (r.plan ? { ...r, plan: surLeDecor(r.plan, collection, f) } : r)) } : monde;
+}
+
+/** Le décor de la carte `carte` : les éléments du sien et du plan de chacune de ses villes (`Region.plan`), vide sans eux.
+ *  MyEdO/game#4277 */
+export function decorDe(carte: WorldMap): DecorDeCarte {
+  const decors = [carte.decor, ...(carte.regions ?? []).map((r) => r.plan?.decor)].filter((d) => d !== undefined);
+  return { poses: decors.flatMap((d) => d.poses), zones: decors.flatMap((d) => d.zones), traces: decors.flatMap((d) => d.traces) };
+}
+
+/** L'id `id` est-il déjà porté dans la collection `collection` du décor de `map` (`decorDe`) ? */
+const prisAuDecor = (map: WorldMap, collection: CollectionDuDecor, id: string) => decorDe(map)[collection].some((e) => e.id === id);
 
 /** Pose la pose `pose` au décor, sa position plafonnée au plan (`dansLePlan`). Refusé pour un id déjà porté. */
 export function ajouterPose(map: WorldMap, pose: PoseDeCarte): WorldMap {
@@ -392,9 +408,9 @@ export function ajouterTrace(map: WorldMap, id: string, motif: TraceDeCarte['mot
   return surLeDecor(map, 'traces', (traces) => [...traces, { id, motif, points: points.map(dansLePlan) }]);
 }
 
-/** Retire l'élément `id` de la collection `collection` du décor. */
+/** Retire l'élément `id` de la collection `collection` du décor qui le porte (`surLesDecors`). */
 export function retirerDuDecor(map: WorldMap, collection: CollectionDuDecor, id: string): WorldMap {
-  return surLeDecor(map, collection, (liste) => liste.filter((e) => e.id !== id) as typeof liste);
+  return surLesDecors(map, collection, (liste) => liste.filter((e) => e.id !== id) as typeof liste);
 }
 
 /** L'élément `e` du décor sans densité quand son motif n'est pas semé : seul un semis la lit (`semerLaZone`). */
@@ -404,29 +420,29 @@ function sansDensiteMorte<E extends ElementDuDecor<CollectionDuDecor>>(e: E): E 
   return sans as E;
 }
 
-/** Patch de l'élément `id` de la collection `collection` du décor (son motif, sa densité, sa largeur, son lieu) ; son id
+/** Patch de l'élément `id` de la collection `collection` du décor qui le porte (`surLesDecors`) (son motif, sa densité, sa largeur, son lieu) ; son id
  *  et sa graine restent les siens, sa densité tombe avec un motif qui n'est pas semé (`sansDensiteMorte`). */
 export function majDuDecor<C extends CollectionDuDecor>(map: WorldMap, collection: C, id: string, patch: PatchDuDecor<C>): WorldMap {
-  return surLeDecor(map, collection, (liste) => liste.map((e) => (e.id === id ? sansDensiteMorte({ ...e, ...patch }) : e)) as DecorDeCarte[C]);
+  return surLesDecors(map, collection, (liste) => liste.map((e) => (e.id === id ? sansDensiteMorte({ ...e, ...patch }) : e)) as DecorDeCarte[C]);
 }
 
-/** Pose la pose `id` du décor à `pos`, plafonnée au plan. */
+/** Pose la pose `id` du décor qui la porte (`surLesDecors`) à `pos`, plafonnée au plan. */
 export function deplacerPose(map: WorldMap, id: string, pos: Pos): WorldMap {
-  return surLeDecor(map, 'poses', (poses) => poses.map((p) => (p.id === id ? { ...p, pos: dansLePlan(pos) } : p)));
+  return surLesDecors(map, 'poses', (poses) => poses.map((p) => (p.id === id ? { ...p, pos: dansLePlan(pos) } : p)));
 }
 
 /** Les `points` dont celui de rang `rang` est à `pos`, plafonnée au plan. */
 const auRang = (points: readonly Pos[], rang: number, pos: Pos): Pos[] => points.map((p, i) => (i === rang ? dansLePlan(pos) : p));
 
-/** Pose le sommet de rang `rang` du contour de la zone `id` du décor à `pos`, plafonnée au plan ; la zone garde son id et
+/** Pose le sommet de rang `rang` du contour de la zone `id` du décor qui la porte (`surLesDecors`) à `pos`, plafonnée au plan ; la zone garde son id et
  *  sa graine. */
 export function deplacerSommet(map: WorldMap, id: string, rang: number, pos: Pos): WorldMap {
-  return surLeDecor(map, 'zones', (zones) => zones.map((z) => (z.id === id ? { ...z, contour: auRang(z.contour, rang, pos) } : z)));
+  return surLesDecors(map, 'zones', (zones) => zones.map((z) => (z.id === id ? { ...z, contour: auRang(z.contour, rang, pos) } : z)));
 }
 
-/** Pose le point de rang `rang` du tracé `id` du décor à `pos`, plafonnée au plan. */
+/** Pose le point de rang `rang` du tracé `id` du décor qui le porte (`surLesDecors`) à `pos`, plafonnée au plan. */
 export function deplacerPoint(map: WorldMap, id: string, rang: number, pos: Pos): WorldMap {
-  return surLeDecor(map, 'traces', (traces) => traces.map((t) => (t.id === id ? { ...t, points: auRang(t.points, rang, pos) } : t)));
+  return surLesDecors(map, 'traces', (traces) => traces.map((t) => (t.id === id ? { ...t, points: auRang(t.points, rang, pos) } : t)));
 }
 
 /** La région neuve `id` au libellé `label`, de contour `contour` (plafonné au plan) s'il en a un. Refusé pour un id déjà

@@ -74,6 +74,7 @@ import {
   refusDeRetirerLEtablissement,
   supprimerLieu,
   supprimerRoute,
+  decorDe,
   majDuDecor,
   retirerDuDecor,
   ajouterRegion,
@@ -1494,9 +1495,10 @@ export function poiNeuf(carte: WorldMap, lieu: string, pos: PlacePoi['pos'], sce
 const PREFIXES_DU_DECOR: { readonly [C in CollectionDuDecor]: string } = { poses: 'pose', zones: 'zone', traces: 'trace' };
 
 /** La carte `carte` où `poser` pose un élément neuf de la collection `collection` du décor, sous un identifiant
- *  qu'aucun élément de cette collection ne porte (`nextEntityId`) ; `undefined` s'il le refuse. #5630 */
+ *  qu'aucun élément de cette collection, dans aucun décor de la carte (`decorDe`), ne porte (`nextEntityId`) ;
+ *  `undefined` s'il le refuse. #5630 MyEdO/game#4277 */
 export function decorNeuf(carte: WorldMap, collection: CollectionDuDecor, poser: (carte: WorldMap, id: string) => WorldMap): { carte: WorldMap; id: string } | undefined {
-  const id = nextEntityId(PREFIXES_DU_DECOR[collection], (carte.decor?.[collection] ?? []).map((e) => e.id));
+  const id = nextEntityId(PREFIXES_DU_DECOR[collection], decorDe(carte)[collection].map((e) => e.id));
   const posee = poser(carte, id);
   return posee === carte ? undefined : { carte: posee, id };
 }

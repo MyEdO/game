@@ -45,6 +45,7 @@ import {
   ajouterPose,
   ajouterTrace,
   ajouterZone,
+  decorDe,
   deplacerPoi,
   deplacerPoint,
   deplacerPose,
@@ -385,11 +386,8 @@ function routeSous(carte: WorldMap, f: Pt): WorldMap['routes'][number] | undefin
 const rangSous = <E extends { id: string }>(elements: readonly E[], points: (e: E) => readonly Pt[], f: Pt) =>
   pointSous(elements.flatMap((e) => points(e).map((pos, rang) => ({ pos, id: e.id, rang }))), f);
 
-/** Le décor de la carte `carte`, vide sans le sien. */
-const decorDe = (carte: WorldMap): NonNullable<WorldMap['decor']> => carte.decor ?? { poses: [], zones: [], traces: [] };
-
-/** L'appui de la sélection au point `pt` du plan de la carte `carte`, hors d'un lieu : une pose touchée, un sommet d'une
- *  zone, un point d'un tracé ou un sommet du contour d'une région touché se sélectionne et ouvre son glissé
+/** L'appui de la sélection au point `pt` du plan de la carte `carte`, hors d'un lieu : une pose touchée de l'un de ses décors
+ *  (`decorDe`), un sommet d'une zone, un point d'un tracé ou un sommet du contour d'une région touché se sélectionne et ouvre son glissé
  *  (`rangSous`) ; sinon se sélectionne la route touchée, puis le tracé touché, puis la zone dont le contour contient le
  *  point (la dernière posée, dessinée dessus), puis la région dont le contour le contient (la dernière déclarée) ;
  *  sinon rien. #5630 MyEdO/game#5490 */

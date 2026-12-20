@@ -215,11 +215,14 @@ const CERNES: { readonly [C in keyof DecorDeCarte]: (e: DecorDeCarte[C][number])
   traces: (t) => cheminLisse(t.points, false),
 };
 
-/** Le fragment SVG `<path>` qui surligne l'élément `id` de la collection `collection` du décor de la carte `carte`,
- *  au cadre de la carte (`CADRE`) ; `undefined` sans cet élément. PUR. */
-export function surligneDuDecor<C extends keyof DecorDeCarte>(carte: Pick<WorldMap, 'decor'>, collection: C, id: string): string | undefined {
-  const element = (carte.decor?.[collection] as readonly DecorDeCarte[C][number][] | undefined)?.find((e) => e.id === id);
-  return element && `<path d="${CERNES[collection](element)}" ${STYLE_DU_SURLIGNE}/>`;
+/** Le fragment SVG `<path>` qui surligne l'élément `element` d'une carte, à son chemin `chemin` dans la carte, au cadre
+ *  de la carte (`CADRE`) : celui de sa collection de décor, la clé qui précède son rang, quel que soit le décor qui le
+ *  porte (`CERNES`) ; `undefined` hors d'une collection de décor. PUR. MyEdO/game#4277 */
+export function surligneDuDecor(chemin: readonly (string | number)[], element: unknown): string | undefined {
+  const collection = chemin[chemin.length - 2];
+  if (typeof collection !== 'string' || !Object.prototype.hasOwnProperty.call(CERNES, collection)) return undefined;
+  const cerne = CERNES[collection as keyof DecorDeCarte] as (e: unknown) => string;
+  return `<path d="${cerne(element)}" ${STYLE_DU_SURLIGNE}/>`;
 }
 
 /** Le surlignage de la zone de la région `id` de la carte `carte` (`zoneDeLaRegion`), au style du surlignage du décor ;

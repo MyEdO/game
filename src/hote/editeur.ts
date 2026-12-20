@@ -180,7 +180,6 @@ import {
   EMPRISE_ENTIERE,
   surligneDeLaRegion,
   surligneDuDecor,
-  type DecorDeCarte,
   orienterRoute,
   refusDeForme,
   FORMES_D_ETAT,
@@ -2401,14 +2400,13 @@ function esquisseDeLaSession(s: SessionDEdition): EsquisseDuPlan | null {
 }
 
 /** Le surlignage de l'élément du décor ou de la région de la carte ouverte de la session `s` que sa sélection désigne
- *  (`surligneDuDecor`, `surligneDeLaRegion`), celui dont le porteur vit sous `decor.` de la carte ou est une région
- *  (`porteurDeLaSel`, `accesDe`) ; `null` sans lui. */
+ *  (`surligneDuDecor`, `surligneDeLaRegion`) : la région, ou le porteur de la carte à son chemin, quel que soit le décor
+ *  qui le porte (`porteurDeLaSel`, `porteurDuProjet`) ; `null` sans lui. */
 function surligneDeLaSession(s: SessionDEdition): string | null {
   const porteur = s.sel ? porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s)) : undefined;
   if (porteur?.sorte === 'region') return surligneDeLaRegion(projetEdite(s).worldMap!, porteur.id) ?? null;
-  const chemin = porteur && (accesDe(porteur.sorte).collection as string | undefined);
-  if (!porteur || !chemin?.startsWith('decor.')) return null;
-  return surligneDuDecor(projetEdite(s).worldMap!, chemin.slice('decor.'.length) as keyof DecorDeCarte, porteur.id) ?? null;
+  const lu = porteur && accesDe(porteur.sorte).document === 'carte' ? porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id) : undefined;
+  return (lu && surligneDuDecor(lu.chemin, lu.donnee)) ?? null;
 }
 
 /** Le brouillon de la route tirée sur le plan de la carte : l'id de son bout et de son trait. */

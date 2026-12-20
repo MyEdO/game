@@ -6,13 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type WorldMap } from '../worldMap';
-import { editer, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
+import { avertissementsDeLaSession, editer, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
 import { MOTIFS_DES_OUTILS, outilDuDecor, type OutilDuDecor } from './pointeur';
 import type { ProjetDEdition } from '../sceneEditLecture';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif } from '../../data/schemas/motifs';
 import { hash32 } from '../../lib/hash';
 import { semerLaZone, type ZoneSemee } from '../decorDeCarte';
-import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 
 const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
 
@@ -155,5 +155,55 @@ describe('la sélection, le glissé, l’inspecteur et le retrait du décor de l
     const vide = jouer(sans, { geste: 'selectionner', porteur: { sorte: 'etendue', id: 'zone-0' } }, { geste: 'supprimer' },
       { geste: 'selectionner', porteur: { sorte: 'trace', id: 'trace-0' } }, { geste: 'supprimer' });
     expect(projetEdite(vide).worldMap).toEqual(CARTE);
+  });
+});
+
+describe('le décor du plan d’une ville, à son vrai chemin, quel que soit le cadre (MyEdO/game#4277)', () => {
+  /** La carte d'un lieu, une pose à son décor, et la ville d'Altdorf dont le plan porte une pose, une zone et un tracé. */
+  const A_VILLE: WorldMap = {
+    ...CARTE,
+    decor: { poses: [{ id: 'pose-0', motif: SEMES[0], pos: { x: 10, y: 90 } }], zones: [], traces: [] },
+    regions: [{
+      id: regionDeTest('altdorf'), label: 'Altdorf', plan: {
+        pos: { x: 30, y: 30 },
+        decor: {
+          poses: [{ id: 'pose-1', motif: SEMES[0], pos: { x: 80, y: 20 } }],
+          zones: [{ id: 'zone-0', motif: SEMES[0], contour: CONTOUR, graine: hash32('zone-0') }],
+          traces: [{ id: 'trace-0', motif: MOTIFS_DES_OUTILS.trace.options[0], points: [{ x: 70, y: 50 }, { x: 95, y: 95 }] }],
+        },
+      },
+    }],
+  };
+  const ouverteA = (carte: WorldMap): SessionDEdition =>
+    jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: carte } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' });
+  const VILLE = ouverteA(A_VILLE);
+  const decorDeLaVille = (s: SessionDEdition) => projetEdite(s).worldMap!.regions![0].plan!.decor;
+
+  it('un élément du décor de la ville se sélectionne, se glisse, s’édite au formulaire et se retire dans son décor ; celui du monde ne bouge pas', () => {
+    const glissee = jouer(VILLE, ...glisse(80, 20, 85.5, 25));
+    expect([glissee.sel, decorDeLaVille(glissee)!.poses, decor(glissee)]).toEqual([{ type: 'pose', id: 'pose-1' }, [{ ...A_VILLE.regions![0].plan!.decor!.poses[0], pos: { x: 85.5, y: 25 } }], A_VILLE.decor]);
+    const porteur = { sorte: 'etendue' as const, id: 'zone-0' };
+    const changee = jouer(VILLE, { geste: 'selectionner', porteur }, { geste: 'valeur', porteur, chemin: ['motif'], valeur: SEMES[1] });
+    expect([changee.sel, decorDeLaVille(changee)!.zones[0].motif, decor(changee), crans(changee)]).toEqual([{ type: 'etendue', id: 'zone-0' }, SEMES[1], A_VILLE.decor, crans(VILLE) + 1]);
+    const retiree = jouer(VILLE, { geste: 'selectionner', porteur: { sorte: 'trace', id: 'trace-0' } }, { geste: 'supprimer' });
+    expect([retiree.sel, decorDeLaVille(retiree)!.traces, decorDeLaVille(retiree)!.poses, decor(retiree)]).toEqual([null, [], A_VILLE.regions![0].plan!.decor!.poses, A_VILLE.decor]);
+  });
+
+  it('un élément neuf prend un id qu’aucun élément d’aucun décor de la carte ne porte', () => {
+    const posee = jouer(VILLE, { geste: 'outil', outil: { mode: 'motif', motif: SEMES[0] } }, ...clic(50, 60));
+    expect([posee.sel, decor(posee)!.poses.map((p) => p.id), decorDeLaVille(posee)]).toEqual([{ type: 'pose', id: 'pose-2' }, ['pose-0', 'pose-2'], A_VILLE.regions![0].plan!.decor]);
+  });
+
+  it('le validateur refuse un id d’un décor que porte déjà un autre décor de la carte ; sa faute sélectionne l’élément du décor de la ville', () => {
+    const doublon: WorldMap = { ...A_VILLE, regions: [{ ...A_VILLE.regions![0], plan: { ...A_VILLE.regions![0].plan!, decor: { ...A_VILLE.regions![0].plan!.decor!, poses: [{ id: 'pose-0', motif: SEMES[0], pos: { x: 80, y: 20 } }] } } }] };
+    const s = ouverteA(doublon);
+    const fautes = avertissementsDeLaSession(s);
+    const rang = fautes.findIndex((w) => w.message.includes('un id de décor est unique sur la carte'));
+    expect(fautes[rang]).toMatchObject({ scope: 'worldMap', refId: 'pose-0' });
+    const horsCadre: WorldMap = { ...A_VILLE, regions: [{ ...A_VILLE.regions![0], plan: { ...A_VILLE.regions![0].plan!, decor: { ...A_VILLE.regions![0].plan!.decor!, zones: [{ id: 'zone-0', motif: SEMES[0], contour: [{ x: 20, y: 40 }, { x: 160, y: 40 }, { x: 40, y: 90 }], graine: 0 }] } } }] };
+    const t = jouer(ouverteA(horsCadre), { geste: 'document', document: 'scene' });
+    const faute = avertissementsDeLaSession(t).findIndex((w) => w.message.includes('du cadre du plan de la ville'));
+    const vers = jouer(t, { geste: 'avertissement', rang: faute });
+    expect([vers.document, vers.sel]).toEqual(['carte', { type: 'etendue', id: 'zone-0' }]);
   });
 });

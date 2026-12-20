@@ -17,7 +17,8 @@ import {
 import { emptyScene } from '../noyau/monde/scene';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { carteEcrite } from '../noyau/worldMap';
-import { planDeLEdition } from './editeur';
+import { planDeLEdition, zonesDeLEditeur } from './editeur';
+import type { Plan } from './elements';
 
 /** Une carte dont chaque lieu tient son symbole d'une source : sa Taille (un village, une ville), le sien (une capitale,
  *  un motif à variantes), aucune ; son décor : une pose, une forêt semée, un lac, une rivière. */
@@ -97,7 +98,7 @@ const CARTE_A_VILLE = carteEcrite({
 });
 
 /** Les lieux, les routes et le décor d'un plan. */
-const projection = (plan: PlanDeLaCarte) => ({ lieux: entrees(plan.lieux), routes: plan.routes.map((r) => [r.route, r.de, r.vers]), decor: plan.decor });
+const projection = (plan: Omit<PlanDeLaCarte, 'routes'> & { routes: readonly Pick<PlanDeLaCarte['routes'][number], 'route' | 'de' | 'vers'>[] }) => ({ lieux: entrees(plan.lieux), routes: plan.routes.map((r) => [r.route, r.de, r.vers]), decor: plan.decor });
 
 describe('un cadre de la carte (`planDuCadre`) : la partie et l’éditeur le projettent une fois (MyEdO/game#4277)', () => {
   function plans() {
@@ -124,5 +125,16 @@ describe('un cadre de la carte (`planDuCadre`) : la partie et l’éditeur le pr
     expect(projection(ville).routes).toEqual([['rue', 'palais', 'docks'], ['bourg-docks', 'bourg', 'docks']]);
     expect(projection(ville).lieux.map(({ id, y }) => [id, y])).toEqual([['palais', 0.2], ['docks', 0.8], ['bourg', 0]]);
     expect(ville.decor.poses.length).toBeGreaterThan(0);
+  });
+});
+
+describe('le surlignage de l’élément du décor sélectionné, quel que soit le décor qui le porte (MyEdO/game#4277)', () => {
+  it('la colline du décor d’Altdorf sélectionnée se surligne, comme le chêne du décor du monde', () => {
+    const session = editer(ouvrirLEdition({ scenes: [emptyScene('bourg')], narratif: emptyNarratif(), worldMap: CARTE_A_VILLE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
+    const surligne = (id: string) => (zonesDeLEditeur(editer(session, { geste: 'selectionner', porteur: { sorte: 'pose', id } }))['editeur.carte'][0] as Plan).surligne;
+    const [colline, chene] = [surligne('colline'), surligne('chene')];
+    expect(colline).toMatch(/^<path d="M[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
+    expect(chene).toMatch(/^<path d="M[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
+    expect(colline).not.toBe(chene);
   });
 });
