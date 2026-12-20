@@ -8075,6 +8075,7 @@ export function applyCast(
           const type = spec.breathType?.id ?? domainBreathType(caster, get().catalogue);
           const sDef = souffleDuType(entreeDe('maneuvers', 'souffle', get().catalogue)!, type, undefined, get().catalogue);
           const indice = bonus(effectiveChar(caster, 'endurance', get().catalogue));
+          journaliser(get, set, logLines.splice(0), 'sort', { actorId: caster.id });
           applyAreaAttack(get, set, caster, {
             cle: sDef.id, kind: 'souffle', label: sDef.label, bonus: indice, indice, def: sDef,
             trigger: 'free', avantage: 0, aoe: true, magic: true, ...(type ? { type } : {}),
