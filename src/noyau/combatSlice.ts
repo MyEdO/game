@@ -801,7 +801,7 @@ function reprendreLOuverture(get: Get, set: Set, ouverture: NonNullable<PendingC
 function poursuivreLOuverture(get: Get, set: Set, { surprise }: NonNullable<PendingCascade['ouvertureDuCombat']>): void {
   const battle = get().battle;
   if (!battle) return;
-  const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { battle.log = prolonger(get(), battle.log, [ev('detail', entree, c?.id)]); };
+  const auJournal = (entree: EntreeDuJournal, c?: Combatant) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('detail', entree, c?.id)]); };
   emitCombatEvent('onCombatStart', {
     get, set, battle, sink: auJournal,
     audience: battle.combatants.filter((c) => !isOutOfAction(c, get().catalogue)),

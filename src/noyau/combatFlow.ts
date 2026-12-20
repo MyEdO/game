@@ -1407,7 +1407,7 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
   const { temps } = meteoDuLieu(get());
   if (!temps || !weatherLightningNervous(temps, get().catalogue)) return;
   for (const c of battle.combatants) {
-    if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => { battle.log = prolonger(get(), battle.log, [ev('etat', entree, c.id)]); }, triggerCtx: { rng: battleRng(), startleCause: 'noise' } });
+    if (!isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle, self: c, sink: (entree) => { const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [ev('etat', entree, c.id)]); }, triggerCtx: { rng: battleRng(), startleCause: 'noise' } });
   }
 }
 
@@ -9542,7 +9542,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     if (!inDeathCondition(c, catalogue)) continue;
     const a: Applique = [];
     constaterDeces(c, causeDeLaMortLente(c), null, a, catalogue);
-    battle.log = prolonger(get(), battle.log, evLines(a, 'mort', c.id));
+    const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, evLines(a, 'mort', c.id));
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
   const doomedBleed = (battle.bleedDoomed ?? [])
@@ -9556,7 +9556,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   for (const d of doomedBleed) {
     const a: Applique = [];
     constaterDeces(d.c, { genre: 'hemorragie' }, sourceDeLEtat(d.c, COND.hemorragique), a, catalogue);
-    battle.log = prolonger(get(), battle.log, [...(d.annonce ? [ev('mort', d.annonce, d.c.id)] : []), ...evLines(a, 'mort', d.c.id)]);
+    const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [...(d.annonce ? [ev('mort', d.annonce, d.c.id)] : []), ...evLines(a, 'mort', d.c.id)]);
   }
   battle.bleedDoomed = undefined;
   // (3) Avantage : LDB 14 l.219 ; AA 11 l.44 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
@@ -9579,7 +9579,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
       loseWounds(c, 1, null, consequences, 'sans', catalogue);
       for (const e of consequences) {
         if (e.sorte !== 'fait') continue;
-        battle.log = prolonger(get(), battle.log, [e.fait.genre === 'etat' ? { kind: 'etat', entree: e, actorId: c.id, entite: { kind: 'etat', id: e.fait.id } } : { kind: 'degats', entree: e, actorId: c.id }]);
+        const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, [e.fait.genre === 'etat' ? { kind: 'etat', entree: e, actorId: c.id, entite: { kind: 'etat', id: e.fait.id } } : { kind: 'degats', entree: e, actorId: c.id }]);
       }
     }
   decayEngagement(battle.combatants);
@@ -9587,7 +9587,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   if (battle.zones?.length) {
     const d = decayZones(battle.zones);
     battle.zones = d.zones;
-    battle.log = prolonger(get(), battle.log, d.journal.map((e) => ev('information', e)));
+    const vivante = get().battle!; vivante.log = prolonger(get(), vivante.log, d.journal.map((e) => ev('information', e)));
   }
   // « Avantages et Magie » : la convergence de Domaine ne vaut que DANS le Round (LDB 46 l.123-125).
   if (battle.domainCasts?.length) battle.domainCasts = undefined;
@@ -10173,7 +10173,9 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
   }
   // Inline (mover ennemi → héros auto/ennemi craintif) : les lignes partent dans la file différée. Le héros
   // manuel suspend (cascade) et n'en pousse aucune. On les folde dans le `battle.log` que le `move` réécrit.
-  battle.log = prolonger(get(), battle.log, drainPendingLog(get, set));
+  const verses = drainPendingLog(get, set);
+  const vivante = get().battle;
+  if (vivante) vivante.log = prolonger(get(), vivante.log, verses);
 }
 
 /** Enregistre le déplacement COMPLET de `c` (`from` → sa position d'arrivée) comme événement d'approche

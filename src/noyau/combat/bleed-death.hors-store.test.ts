@@ -55,7 +55,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   /** Joue la séquence de fin de Round (hooks `onRoundEnd` puis finalisation des morts/Destin). */
   function endRound() {
     const battle = banc.getState().battle!;
-    const sink: CombatHookCtx['sink'] = (entree, c) => { battle.log = prolonger(banc.getState(), battle.log, [ev('etat', entree, c?.id)]); };
+    const sink: CombatHookCtx['sink'] = (entree, c) => { const vivante = banc.getState().battle!; vivante.log = prolonger(banc.getState(), vivante.log, [ev('etat', entree, c?.id)]); };
     const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink };
     runCombatHooks('onRoundEnd', ctx);
     resolveRoundBoundary(banc.getState, banc.setState);

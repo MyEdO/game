@@ -98,7 +98,7 @@ function souffler(H: Combatant, E: Combatant) {
 
 function finDeRound() {
   const battle = banc.getState().battle!;
-  const sink: CombatHookCtx['sink'] = (entree, c) => { battle.log = prolonger(banc.getState(), battle.log, [ev('information', entree, c?.id)]); };
+  const sink: CombatHookCtx['sink'] = (entree, c) => { const vivante = banc.getState().battle!; vivante.log = prolonger(banc.getState(), vivante.log, [ev('information', entree, c?.id)]); };
   const ctx: CombatHookCtx = { get: banc.getState, set: banc.setState, battle, sink };
   runCombatHooks('onRoundEnd', ctx);
 }
