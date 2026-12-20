@@ -1038,24 +1038,22 @@ function cadreDeLaSelection(s: SessionDEdition, carte: WorldMap, cadre: IdDeRegi
   const regions = carte.regions ?? [];
   const noeuds = noeudsDuCadre(carte, cadre);
   const propre = (id: string) => noeuds.get(id)?.id === id;
-  switch (porteur.sorte) {
-    case 'lieu':
-      return propre(porteur.id) ? cadre : cadreDe(carte, { lieu: carte.places.find((p) => p.id === porteur.id)!.id });
-    case 'route': {
+  const cadres: { readonly [S in SorteDePorteur]?: () => IdDeRegion | null } = {
+    lieu: () => (propre(porteur.id) ? cadre : cadreDe(carte, { lieu: carte.places.find((p) => p.id === porteur.id)!.id })),
+    route: () => {
       const route = carte.routes.find((r) => r.id === porteur.id)!;
       return planDuCadre(carte, cadre, carte, () => undefined, s.catalogue).routes.some((r) => r.route === route.id) ? cadre : cadreDe(carte, { route: route.id });
-    }
-    case 'region': {
+    },
+    region: () => {
       const sienne = villeDe(regions, regions.find((r) => r.id === porteur.id))?.id ?? null;
       return sienne === cadre || propre(porteur.id) ? cadre : sienne;
-    }
-    case 'carte':
-      return cadre;
-    default: {
-      const { chemin } = porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)!;
-      return chemin[0] === 'regions' ? regions[chemin[1] as number].id : null;
-    }
-  }
+    },
+    carte: () => cadre,
+  };
+  const sien = cadres[porteur.sorte];
+  if (sien) return sien();
+  const { chemin } = porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)!;
+  return chemin[0] === 'regions' ? regions[chemin[1] as number].id : null;
 }
 
 /** La session `s`, venue de `avant` par le geste `g`, à son cadre montré (`cadreMontre`) : remis au monde quand sa

@@ -43,11 +43,14 @@ const horsVolume = (rel: string) => !rel.startsWith(`${BUILDERS_DU_NOYAU}/`);
  * aucune ligne : c'est la FORME qui dit qu'un littéral n'est pas une émission de matière.
  *  - la clé `scope:` porte la PORTÉE d'un avertissement de validation, où `plan` est le plan de scène ;
  *  - une ligne faite des seuls membres d'une union de type (`| 'a' | 'b'`) déclare un vocabulaire, où `terre` est un
- *    mot du lexique (`MotDuLexique`, #3614).
+ *    mot du lexique (`MotDuLexique`, #3614) ;
+ *  - un tableau tenu par le compilateur pour une liste de CLÉS d'un type (`[…] as const satisfies readonly (keyof X)[]`)
+ *    nomme des champs, où `plan` est le champ de `Region` (#4277).
  */
 const SIGNAUX_STRUCTURELS = [
   { nom: 'clé `scope:` (portée d’un avertissement)', re: /\bscope:/ },
   { nom: 'ligne de membres d’une union de type', re: /^\s*(?:\|\s*'[^'\n]*'\s*)+;?\s*$/ },
+  { nom: 'tableau de clés d’un type (`satisfies readonly (keyof X)[]`)', re: /\]\s*as\s+const\s+satisfies\s+readonly\s+\(keyof\s+\w+\)\[\]/ },
 ] as const;
 
 /** Les signaux structurels, en une seule passe. */

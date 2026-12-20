@@ -1110,10 +1110,14 @@ const champsDuLieu = (lieu: MapPlace, { catalogue }: CadreDuPorteur): CheminsOff
  *  de son sens, que pose sa liaison (`lierLieux`). #3606 */
 const CHAMPS_DE_LA_ROUTE = champsSauf(mapRouteSchema, ['id', 'a', 'b', 'from']);
 
+/** Les champs d'une région que pose un geste au pointeur, son contour (donnée spatiale, tracé au pointeur) et son plan
+ *  (donné par « Donner un plan », son symbole glissé au pointeur) : hors de son formulaire, chacun se retire par son
+ *  retrait déclaré. MyEdO/game#5490 MyEdO/game#4277 */
+const CHAMPS_POSES_DE_LA_REGION = ['contour', 'plan'] as const satisfies readonly (keyof Region)[];
+
 /** Les champs qu'offre le formulaire d'une région : chacun de son schéma, hors de son identifiant, que change son
- *  renommage, de son contour (donnée spatiale, tracé au pointeur) et de son plan (donné par « Donner un plan », son
- *  symbole glissé au pointeur), qui se retirent par leur retrait déclaré. MyEdO/game#5490 MyEdO/game#4277 */
-const CHAMPS_DE_LA_REGION = champsSauf(regionSchema, ['id', 'contour', 'plan']);
+ *  renommage, et de ses champs posés au pointeur (`CHAMPS_POSES_DE_LA_REGION`). MyEdO/game#5490 MyEdO/game#4277 */
+const CHAMPS_DE_LA_REGION = champsSauf(regionSchema, ['id', ...CHAMPS_POSES_DE_LA_REGION]);
 
 /** Les choix du contexte d'une région `region` au chemin `chemin` : de sa parente, chaque région de la carte qui ne la
  *  contiendrait pas par ses parentes, ni elle-même ni l'une de ses sous-régions (`dansLaRegion`), posée entière
@@ -1429,7 +1433,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   pose: { acces: { document: 'carte', collection: ['decor.poses', 'regions.plan.decor.poses'] }, sel: 'pose', schema: poseDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['lieu']] },
   etendue: { acces: { document: 'carte', collection: ['decor.zones', 'regions.plan.decor.zones'] }, sel: 'etendue', schema: zoneDeDecorSchema, portee: 'worldMap', logique: true, champs: (zone) => [['motif'], ...(NATURE_DES_MOTIFS[zone.motif] === 'seme' ? [['densite']] : []), ['lieu']] },
   trace: { acces: { document: 'carte', collection: ['decor.traces', 'regions.plan.decor.traces'] }, sel: 'trace', schema: traceDeDecorSchema, portee: 'worldMap', logique: true, champs: () => [['motif'], ['largeur'], ['lieu']] },
-  region: { acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_REGION, retraits: (region) => [...(region.contour ? [['contour']] : []), ...(region.plan ? [['plan']] : [])], choix: choixDeLaRegion },
+  region: { acces: { document: 'carte', collection: 'regions' }, sel: 'region', schema: regionSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_REGION, retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]), choix: choixDeLaRegion },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['params'], ['depart']] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres,

@@ -488,11 +488,14 @@ export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, regi
 export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | { ville: IdDeRegion } | undefined): IdDeRegion | null {
   const regions = carte?.regions ?? [];
   const deLieu = (lieu: IdDeLieu) => villesDe(regions, regionDe(carte, { lieu }));
-  const route = ou && 'route' in ou ? carte?.routes.find((r) => r.id === ou.route) : undefined;
+  const deRoute = (id: string) => {
+    const route = carte?.routes.find((r) => r.id === id);
+    return route ? [deLieu(route.a.id), deLieu(route.b.id)] : [];
+  };
   const chaines = !ou ? []
     : 'ville' in ou ? [villesParentesDe(regions, regions.find((r) => r.id === ou.ville))]
     : 'lieu' in ou ? [deLieu(ou.lieu)]
-    : route ? [deLieu(route.a.id), deLieu(route.b.id)] : [];
+    : deRoute(ou.route);
   return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
 }
 
