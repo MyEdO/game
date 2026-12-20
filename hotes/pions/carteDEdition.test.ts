@@ -4,6 +4,7 @@ import type { CalqueAffiche } from '../../src/hote/editeur';
 import type { Plan } from '../../src/hote/elements';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLaCarteDEdition } from './carteDEdition';
+import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -127,7 +128,7 @@ it('présente le titre et les distances du document sur parchemin, et garde les 
 
 it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole, sa pointe sur le bord, tout entière dans le cadre (#7024)', () => {
   ouvrir();
-  carte.rendre([{ ...plan, points: [...plan.points, { type: 'point', id: 'skeggi', nom: 'Skeggi', x: 1, y: .5, elements: [], ton: 'neutre', sortie: { dx: 1, dy: 0 } }] }]);
+  carte.rendre([{ ...plan, points: [...plan.points, { type: 'point', id: 'skeggi', nom: 'Skeggi', x: 1, y: .5, elements: [], ton: 'neutre', sortie: { dx: 1, dy: 0, lieu: lieuDeTest('skeggi') } }] }]);
   const bout = svg().querySelector('g[data-id="skeggi"]')!;
   const trait = ['x1', 'y1', 'x2', 'y2'].map((a) => Number(bout.querySelector('.sortie line')!.getAttribute(a)));
   const pointe = bout.querySelector('.sortie path')!.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number);

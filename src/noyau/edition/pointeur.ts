@@ -390,10 +390,10 @@ function traitSous<T>(traits: readonly T[], f: Pt, distance: (t: T, c: Pt) => nu
   return traits.map((t) => ({ t, d: distance(t, c) })).filter(({ t, d }) => d <= demiLargeur(t)).sort((a, b) => a.d - b.d)[0]?.t;
 }
 
-/** La route du cadre `vu` dont le trait, d'un nœud à l'autre, touche le point `f`, la plus proche. MyEdO/game#4277 */
+/** La route du cadre `vu` dont le trait, chaque tronçon de son tracé (`trace`), touche le point `f`, la plus proche.
+ *  MyEdO/game#4277, MyEdO/game#7300 */
 function routeSous(vu: CadreVu, f: Pt): CadreVu['routes'][number] | undefined {
-  const pos = new Map<string, Pt>(vu.noeuds.map((n) => [n.id, n.pos]));
-  return traitSous(vu.routes, f, (r, c) => distanceAuSegment(c, pos.get(r.de)!, pos.get(r.vers)!), () => DEMI_TRAIT);
+  return traitSous(vu.routes, f, (r, c) => Math.min(...r.trace.slice(1).map((b, i) => distanceAuSegment(c, r.trace[i], b))), () => DEMI_TRAIT);
 }
 
 /** Le sommet ou le point, parmi ceux des `elements` (`points`), que touche le point `f`, le plus proche (`pointSous`) :

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
-import { regionDeTest } from '../../src/engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
@@ -127,7 +127,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   });
 
   it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole au niveau, sa pointe sur sa position, son trait vers l’intérieur, et son nom ; sans l’écu du tenant de sa destination (#7024)', () => {
-    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'tour' ? (({ symbole: _s, bandeau: _b, ...bout }) => ({ ...bout, sortie: { dx: 0.6, dy: -0.8 } }))(l) : l)) };
+    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'tour' ? (({ symbole: _s, bandeau: _b, ...bout }) => ({ ...bout, sortie: { dx: 0.6, dy: -0.8, lieu: lieuDeTest('tour') } }))(l) : l)) };
     const racine = document.createElement('div');
     racine.innerHTML = dessinerLaCarte(monde, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
     const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;

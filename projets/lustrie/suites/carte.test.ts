@@ -31,11 +31,14 @@ function ouvrirLaCarte() {
 }
 
 /** Ce que la carte `carte` montre : au plan de la région où se tient la colonie, ses lieux et l'autre bout de chaque
- *  route qui en sort ; au monde, les lieux et les symboles des régions du cadre racine. */
+ *  route qui en sort, celui d'une route de mer à sa propre sortie (`<lieu>/mer`) quand une piste sort aussi vers lui
+ *  (MyEdO/game#7300) ; au monde, les lieux et les symboles des régions du cadre racine. */
 function cadres(carte: WorldMap) {
   const ville = carte.regions!.find((r) => r.id === cadreDe(carte, { lieu: COLONIE }))!;
   const auPlan = new Set(carte.places.filter((p) => cadreDe(carte, { lieu: p.id }) === ville.id).map((p) => p.id));
-  const bouts = carte.routes.flatMap((r) => (auPlan.has(r.a.id) !== auPlan.has(r.b.id) ? [auPlan.has(r.a.id) ? r.b.id : r.a.id] : []));
+  const sortantes = carte.routes.flatMap((r) => (auPlan.has(r.a.id) !== auPlan.has(r.b.id) ? [{ lieu: auPlan.has(r.a.id) ? r.b.id : r.a.id, sea: !!r.sea }] : []));
+  const aPied = new Set(sortantes.filter((x) => !x.sea).map((x) => x.lieu));
+  const bouts = sortantes.map((x) => (x.sea && aPied.has(x.lieu) ? `${x.lieu}/mer` : x.lieu));
   const monde = [
     ...carte.places.filter((p) => cadreDe(carte, { lieu: p.id }) === null).map((p) => p.id),
     ...(carte.regions ?? []).filter((r) => r.plan && cadreDe(carte, { ville: r.id }) === null).map((r) => r.id),

@@ -19,10 +19,12 @@ import {
   quaiDuGroupe,
   carteEcrite,
   dansLaRegion,
+  arcsDesRoutes,
   distancesDepuis,
   ouSeTient,
   regionDe,
   type MapPlace,
+  type MapRoute,
 } from './worldMap';
 import { findCargoEntryById } from '../engine/cargo';
 import { conditionCtx } from '../engine/flowCore';
@@ -33,7 +35,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE, avecLaPosition } from './compagnies';
 import { etatInitialDuJeu } from './etat';
-import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
@@ -621,19 +623,19 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
       { id: 'cd', a: { id: 'c' }, b: { id: 'd' }, km: 2, modes: ['pied'] },
     ],
   });
-  const depuis = (lieu: string) => carte.routes.filter((r) => r.a.id === lieu || r.b.id === lieu);
+  const depuis = (cout: (r: MapRoute) => number) => (lieu: IdDeLieu) => arcsDesRoutes(carte.routes.filter((r) => r.a.id === lieu || r.b.id === lieu), lieu, cout);
   const km = (r: { km: number }) => r.km;
 
   it('le plus court chemin de chaque lieu, au coût de la route, et la route du premier pas', () => {
-    const { distance, premierPas } = distancesDepuis(lieuDeTest('a'), depuis, km);
+    const { distance, premierPas } = distancesDepuis(lieuDeTest('a'), depuis(km));
     expect(Object.fromEntries(distance)).toEqual({ a: 0, b: 4, c: 5, d: 7 });
     expect(Object.fromEntries([...premierPas].map(([l, r]) => [l, r.id]))).toEqual({ b: 'ab', c: 'ab', d: 'ab' });
   });
 
   it('le coût est celui que l’appelant donne, et un lieu évité n’est jamais traversé', () => {
-    const enHeures = distancesDepuis(lieuDeTest('a'), depuis, (r) => (r.id === 'bc' ? 10 : r.km / 2));
+    const enHeures = distancesDepuis(lieuDeTest('a'), depuis((r) => (r.id === 'bc' ? 10 : r.km / 2)));
     expect(Object.fromEntries(enHeures.distance)).toEqual({ a: 0, b: 2, c: 4.5, d: 5.5 });
-    const sansB = distancesDepuis(lieuDeTest('a'), depuis, km, new Set([lieuDeTest('b')]));
+    const sansB = distancesDepuis(lieuDeTest('a'), depuis(km), new Set([lieuDeTest('b')]));
     expect(Object.fromEntries(sansB.distance)).toEqual({ a: 0, c: 9, d: 11 });
   });
 });
