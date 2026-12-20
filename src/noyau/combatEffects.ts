@@ -2513,8 +2513,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         { ...e, trappingId: e.objet?.id, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
         destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
       );
-      // Butin MAGIQUE (optionnel) : qualités ajoutées, objet non identifié (qualités masquées jusqu'à
-      // Évaluation, #2), teinte légendaire. Les qualités restent ACTIVES mécaniquement (registre).
+      // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
       if (e.identified === false) it.identified = false;
       if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet
       if (e.detectTriedBy) it.detectTriedBy = [...e.detectTriedBy];

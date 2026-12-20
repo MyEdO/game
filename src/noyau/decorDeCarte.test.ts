@@ -76,6 +76,32 @@ describe('le décor sur le plan (`decorDuPlan`)', () => {
     expect(decorDuPlan({ places: [], decor: { poses: [], zones: [FORET], traces: [] } }, CAT).poses).toEqual([...semerLaZone(FORET)].sort((a, b) => a.y - b.y || a.x - b.x));
   });
 
+  it('trace la palissade au bois sombre et le quai au bois clair, à la largeur par défaut d’un tracé ; peint le bâti de bois au bois sombre, le fond des champs et du récif, et y sème les variantes de leur motif', () => {
+    const triangle = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
+    const points = [{ x: 0, y: 0 }, { x: 100, y: 100 }];
+    const decor = decorDuPlan({
+      places: [],
+      decor: {
+        poses: [],
+        zones: [{ id: 'champs', motif: 'ville/champs', contour: triangle, graine: 1 }, { id: 'recif', motif: 'eau/recif', contour: triangle, graine: 1 }, { id: 'maisons', motif: 'ville/bati-de-bois', contour: triangle, graine: 1 }],
+        traces: [{ id: 'palissade', motif: 'ville/palissade', points }, { id: 'quai', motif: 'ville/quai', points }],
+      },
+    }, CAT);
+    expect(decor.fragments).toEqual([
+      SOL,
+      `<path d="M5 3.2Q0 0 5 0Q10 0 10 3.2Q10 6.4 5 3.2Z" ${SEMIS_DES_MOTIFS['ville/champs'].fond}/>`,
+      `<path d="M5 3.2Q0 0 5 0Q10 0 10 3.2Q10 6.4 5 3.2Z" ${SEMIS_DES_MOTIFS['eau/recif'].fond}/>`,
+      expect.stringMatching(/^<path d="M5 3\.2Q0 0 5 0Q10 0 10 3\.2Q10 6\.4 5 3\.2Z" fill="var\(--carte-bois-sombre\)"/),
+      expect.stringMatching(/^<path d="M0 0L100 64" fill="none" stroke="var\(--carte-bois-sombre\)" .*stroke-width="0\.5"\/>$/),
+      expect.stringMatching(/^<path d="M0 0L100 64" fill="none" stroke="var\(--carte-bois-clair\)" .*stroke-width="0\.5"\/>$/),
+    ]);
+    for (const motif of ['ville/champs', 'eau/recif'] as const) {
+      const poses = semerLaZone({ ...FORET, motif });
+      expect(poses.length, motif).toBeGreaterThan(10);
+      for (const p of poses) expect(p.symbole in DESSINS_DES_MOTIFS && p.symbole.startsWith(`${motif}/`), p.symbole).toBe(true);
+    }
+  });
+
   it('sème une jungle : le fond de son motif sous des poses aux variantes dessinées de `vegetation/jungle`, d’un autre dessin que le feuillu', () => {
     const decor = decorDuPlan({ places: [], decor: { poses: [], zones: [{ ...FORET, id: 'jungle', motif: 'vegetation/jungle' }], traces: [] } }, CAT);
     expect(decor.fragments).toEqual([SOL, expect.stringContaining(` ${SEMIS_DES_MOTIFS['vegetation/jungle'].fond}/>`)]);

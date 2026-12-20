@@ -669,6 +669,31 @@ Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : su
 
 ---
 
+## Identifier un artefact magique — ADE II 04
+
+**Source :** ADE II 04 l.39-52.
+
+> « Pour identifier un artefact magique, un Personnage doit effectuer un Test de **Savoir (Magie) Intermédiaire (+0)** et consulter le tableau suivant. » — `ADE II 04 l.41`
+
+Table des résultats (`ADE II 04 l.43-52`) :
+
+| DR | Résultat | Conséquences | Réf |
+|---|---|---|---|
+| +6 ou plus | Succès Stupéfiant | « Le Personnage est capable d'identifier parfaitement l'objet et de découvrir toutes ses Particularités. » | `ADE II 04 l.45` |
+| +4 à +5 | Succès Impressionnant | « Le Personnage est capable d'identifier l'objet et sait s'il a des Particularités. Cependant, le MJ peut choisir de ne pas divulguer les détails d'une Particularité. » | `ADE II 04 l.46` |
+| +2 à +3 | Succès | « Le Personnage est capable d'identifier l'objet. Même s'il a conscience des Particularités visibles, il ne voit pas celles qui sont cachées. » | `ADE II 04 l.47` |
+| 0 à +1 | Succès Minime | « Le Personnage est capable d'identifier l'objet et découvre une Particularité cachée. » | `ADE II 04 l.48` |
+| 0 à -1 | Échec Minime | « Le Personnage est incapable d'identifier l'objet, mais a conscience de son échec. Il ne se trompe pas sur la nature de l'artefact. Il reconnaît les Particularités évidentes. » | `ADE II 04 l.49` |
+| -2 à -3 | Échec | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes. » | `ADE II 04 l.50` |
+| -4 à -5 | Échec Impressionnant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il reconnaît les Particularités évidentes, mais soupçonne également que l'objet possède une Particularité qu'il n'a pas réellement. » | `ADE II 04 l.51` |
+| -6 ou moins | Échec Stupéfiant | « Le Personnage confond l'artefact avec un type d'objet similaire. Il a conscience des Particularités évidentes, mais soupçonne également que l'objet possède au moins deux Particularités qu'il n'a pas réellement. » | `ADE II 04 l.52` |
+
+**Voir aussi** : [Tester des objets magiques (ACE)](#tester-des-objets-magiques-ace), [Détection d'artefact](talents.md).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eactivitesidentifier-un-artefact-magique-ade-ii-04)
+
+---
+
 ## Règles optionnelles connexes
 
 | Règle | Source | Flag / Note |

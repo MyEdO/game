@@ -407,6 +407,44 @@
     ]
   },
   {
+    "id": "veslvakt",
+    "type": "factions",
+    "label": "La Veslvakt",
+    "source": {
+      "book": "lustria",
+      "page": 39,
+      "note": "Lustria 17 l.63 ; 18 l.13"
+    },
+    "maison": "Alliée de la maisonnée du négociant : le roi soutient les « handlers » (Lustria 18 l.19), et la Veslvakt est l’une de ses trois Vakts (Lustria 18 l.13) ; valeur d’adaptation MyEdO/game#7024.",
+    "relations": [
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "allie"
+      }
+    ]
+  },
+  {
+    "id": "jarlvakt",
+    "type": "factions",
+    "label": "La Jarlvakt",
+    "source": {
+      "book": "lustria",
+      "page": 40,
+      "note": "Lustria 18 l.13"
+    },
+    "maison": "Alliée de la maisonnée du négociant : le roi soutient les « handlers » (Lustria 18 l.19), et la Jarlvakt est l’une de ses trois Vakts (Lustria 18 l.13) ; valeur d’adaptation MyEdO/game#7024.",
+    "relations": [
+      {
+        "faction": {
+          "id": "maisonnee-du-negociant"
+        },
+        "attitude": "allie"
+      }
+    ]
+  },
+  {
     "id": "reseau-skink-d-hexoatl",
     "type": "factions",
     "label": "Le réseau skink d’Hexoatl",

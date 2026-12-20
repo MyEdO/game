@@ -152,6 +152,8 @@ import {
   redigerSansRattache,
   texteDeDuree,
   texteDeLaMeteoEnMer,
+  texteDeLEstimation,
+  texteDesSoupcons,
   texteDuVentDuFleuve,
   tonDeLEntree,
 } from './journal';
@@ -1564,7 +1566,9 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'amelioration': return puce(`${cle}/amelioration/${f.amelioration.id}/${i}`, f.amelioration.nom, avecSigne(f.valeur), null, ton);
     case 'designation': return puceDeDesignation(f.designe, `${cle}/designation/${f.designe.quoi}/${i}`, ton);
     case 'acquis': return puceDAcquis(f.acquis, `${cle}/acquis/${f.acquis.quoi}/${i}`, ton);
-    case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom, t(`ecran.objet.${f.issue}`), null, ton);
+    case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom,
+      t(f.issue === 'identifiee' && f.magie ? 'ecran.objet.identifiee.magie' : `ecran.objet.${f.issue}`),
+      f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesSoupcons(f.soupcons) : null, ton);
   }
 }
 

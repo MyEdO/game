@@ -122,12 +122,13 @@
 .carte-du-monde { display: block; width: 100%; height: auto; }
 .sol-de-la-carte .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu circle { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.carte-du-monde .lieu.ici circle { fill: var(--or-eclat); }
+.carte-du-monde .lieu.ici > circle:not([class]) { fill: var(--or-eclat); }
 .carte-du-monde .lieu .sortie line { stroke: var(--rouille); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu .sortie path { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu.ici .sortie line { stroke: var(--or-eclat); }
 .carte-du-monde .lieu.ici .sortie path { fill: var(--or-eclat); }
 .carte-du-monde .lieu .prise { fill: transparent; stroke: none; }
+.carte-du-monde .lieu.ici .prise { stroke: var(--or-eclat); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu .embleme-du-lieu circle { fill: var(--ivoire); stroke: var(--or-eclat); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu .anneau-du-lieu { fill: rgba(255,226,166,.3); stroke: var(--or-eclat); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu text { font-family: "Fell", serif; dominant-baseline: text-before-edge; fill: var(--ivoire); paint-order: stroke; stroke: var(--lit); }
