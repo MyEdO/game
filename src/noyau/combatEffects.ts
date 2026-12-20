@@ -2077,14 +2077,14 @@ function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: Eff
  *  ne trouve sa cible : ni op du monde hors des héros visés (`seJoueSurLesHerosVises`) jouée sans référent
  *  (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle
  *  (`marinsDuRole`), ni groupe ou héros visé (`effectTargets`). PUR. */
-function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp): string | null {
+function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp): RaisonDuRefus | null {
   const refus = e.ops.map((o) => refusDOpDuMonde(s, o)).find((r) => r !== null);
   if (refus !== undefined) return refus;
   if (e.ops.some((o) => estOpDuMonde(o) && !seJoueSurLesHerosVises(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
-  if (on === 'navire') return navireVise(s) ? null : humanizeRefus({ motif: 'sansNavire' }, catalogueDu(s));
-  if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : humanizeRefus({ motif: 'roleSansTitulaire', role: { id: on.role.id } }, catalogueDu(s));
-  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusDit(refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => effectTargets(s, o, h))), catalogueDu(s)) : null;
+  if (on === 'navire') return navireVise(s) ? null : { motif: 'sansNavire' };
+  if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
+  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => effectTargets(s, o, h))) : null;
 }
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
@@ -2186,12 +2186,12 @@ export function refusDeLancerLeCombat(
   const vus = new Set<string>();
   for (const engagee of nommees) {
     const compagnie = compagnieParId(s, engagee.compagnie);
-    if (!compagnie) return t('combat.refus.compagnieInconnue', { id: engagee.compagnie });
+    if (!compagnie) return humanizeRefus({ motif: 'compagnieInconnue', id: engagee.compagnie });
     if (vues.has(compagnie.id)) return t('combat.refus.compagnieEnDouble', { nom: compagnie.label });
     vues.add(compagnie.id);
     if (adverses.includes(engagee) && estTenueParUnSiege(s, compagnie.id)) return t('combat.refus.compagnieTenueParUnSiege', { nom: compagnie.label });
     const ailleurs = groupe ? refusAutreLieu(s, nommees[0].compagnie, compagnie.id) : refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
-    if (ailleurs) return ailleurs;
+    if (ailleurs) return humanizeRefus(ailleurs);
     if (!engagee.membres.length) return t('combat.refus.compagnieSansMembre', { nom: compagnie.label });
     for (const id of engagee.membres) {
       const membre = effectifDeLaCompagnie(s, compagnie.id).find((h) => h.id === id);
@@ -2657,7 +2657,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   ops: {
     group: 'Afflictions', label: libelleEffet('ops'), icon: 'mecanique/modificateur',
     make: () => ({ type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 5 }] }),
-    refusDOuverture: (e, s) => refusDesOps(s, e),
+    refusDOuverture: (e, s) => refusDit(refusDesOps(s, e), catalogueDu(s)),
     apply: (feuilleAuthoree, env) => {
       // EffectOp : applique les GameOps (vocabulaire mécanique des sorts) à la cible de SCÈNE
       // (`party`/`hero`, défaut `party`). `applyLeafOps` = SOURCE UNIQUE : contexte de FEUILLE
@@ -3220,7 +3220,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',
     make: () => ({ type: 'openPort', lieu: { id: LIEU_NEUF } }),
-    refusDOuverture: (e, s) => (lieuDuPort(s, e.lieu.id) ? null : t('eff.portInconnu', { lieu: e.lieu.id })),
+    refusDOuverture: (e, s) => (lieuDuPort(s, e.lieu.id) ? null : humanizeRefus({ motif: 'lieuInconnu', id: e.lieu.id }, catalogueDu(s))),
     apply: (e, env) => {
       // SOURCE UNIQUE avec l'accostage en mer (`finishSeaDay`) : `openPortAt` (noyau/seaVoyageFlow).
       const place = lieuDuPort(env.get(), e.lieu.id);

@@ -735,7 +735,7 @@ describe('le mécène d’une colonie (Lustria 86 l.38)', () => {
     pratiquer(banc.getState, 'colon', MECENAT);
     jouer(banc, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [COURTISER] } });
     expect([banc.getState().favors.length, faveur(banc)?.owedTo, refusDOpDuMonde(sans.getState(), COURTISER), refusDOpDuMonde(banc.getState(), COURTISER)])
-      .toEqual([faveurs, t('favor.mecene.owedTo', { lieu: ICI }), null, t('favor.mecene.deja', { lieu: ICI })]);
+      .toEqual([faveurs, t('favor.mecene.owedTo', { lieu: ICI }), null, { motif: 'meceneDejaPose', qui: ICI }]);
   });
 
   it('la Faveur acquittée par une Activité garde le mécène ; rompue, la colonie perd sa Réputation établie', () => {

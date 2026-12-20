@@ -4,7 +4,7 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party` ou une réserve (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
-import type { Designe } from '../engine/journal';
+import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
 import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
@@ -20,6 +20,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 
 /** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
@@ -107,13 +108,13 @@ export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'
 
 /** Le refus d'un geste sur la position ou la composition de la compagnie du groupe tant qu'elle est en route
  *  (`travelPlan`), ou `null`. MyEdO/game#5474 */
-export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): string | null => (s.travelPlan ? t('carte.refus.enRoute') : null);
+export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): RaisonDuRefus | null => (s.travelPlan ? { motif: 'enRoute' } : null);
 
 /** Le refus d'un geste entre la compagnie `de` et la compagnie `vers` qui ne se tiennent pas au même lieu de la carte
  *  (`position.lieu` ; deux compagnies hors de la carte se tiennent ensemble), ou `null`. MyEdO/game#5474 */
-export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, vers: IdDeCompagnie): string | null {
+export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, vers: IdDeCompagnie): RaisonDuRefus | null {
   const lieuDe = (id: IdDeCompagnie) => compagnieParId(s, id)?.position?.lieu ?? null;
-  return lieuDe(de) === lieuDe(vers) ? null : t('pf.autreLieu', { nom: compagnieParId(s, vers)?.label ?? vers });
+  return lieuDe(de) === lieuDe(vers) ? null : { motif: 'compagnieAilleurs', qui: dataLabel(compagnieParId(s, vers)?.label, vers) };
 }
 
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
@@ -136,8 +137,8 @@ export const compagnieDeLOp = (o: { compagnie?: { id: IdDeCompagnie } }, s: Pick
   o.compagnie?.id ?? s.compagnieDuGroupe;
 
 /** Le refus d'une op du monde qui désigne la compagnie `id`, que la partie n'a pas ; `null` : elle l'a. MyEdO/game#5753 */
-export const refusDeLaCompagnieDeLOp = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): string | null =>
-  (compagnieParId(s, id) ? null : t('op.compagnieInconnue', { compagnie: id }));
+export const refusDeLaCompagnieDeLOp = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): RaisonDuRefus | null =>
+  (compagnieParId(s, id) ? null : { motif: 'compagnieInconnue', id });
 
 /** MyEdO/game#5251 */
 export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {

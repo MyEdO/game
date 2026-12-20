@@ -19,8 +19,8 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
 import type { Combatant } from '../engine/types';
+import type { RaisonDuRefus } from '../engine/journal';
 import { avecLaCompagnie, compagnieDeLOp, refusDeLaCompagnieDeLOp } from './compagnies';
-import { t } from '../i18n';
 import { batir } from './developpement';
 import { entrepriseDuHeros } from './entreprises';
 import { ecrireActeur } from './monde/combatants';
@@ -42,8 +42,8 @@ const carteRepeuplee = (carte: WorldMap, ref: RefDeLieu, ecrire: (presences: Pre
   carteAvecLeNoeud(carte, ref, (noeud) => avecLesPresences(noeud, ecrire));
 
 /** Le refus d'une op qui désigne la faction `id` : le catalogue de la partie (`catalogueDu`) ne la porte pas. */
-const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): string | null =>
-  (entreeDe('factions', id, catalogueDu(s)) ? null : t('op.tenue.factionInconnue', { faction: id }));
+const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): RaisonDuRefus | null =>
+  (entreeDe('factions', id, catalogueDu(s)) ? null : { motif: 'factionInconnue', id });
 
 /** Les tenants `tenants` où le nœud `ref` est tenu par `tenant` (`null` : personne) : l'unique écriture de `Jeu.tenants`. */
 const avecLeTenant = (tenants: TenantsPoses, ref: RefDeLieu, tenant: Tenant | null): TenantsPoses => ({ ...tenants, [cleDuNoeud(ref)]: tenant });
@@ -54,11 +54,11 @@ const tenantPose = (o: ChangerDeTenant, s: Pick<Jeu, 'etats' | 'compagnieDuGroup
 
 /** Le refus pur de l'op de la tenue `o` sur l'état `s` : un nœud absent de la carte de l'état, une faction inconnue du
  *  catalogue de la partie, un héros ou une compagnie que l'état ne désigne pas ; `null` : elle se joue. */
-export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): string | null {
+export function refusDeLOpDeLaTenue(o: OpDeLaTenue, s: EtatDeLaTenue): RaisonDuRefus | null {
   switch (o.op) {
     case 'changerDeTenant': {
       const tenant = tenantPose(o, s);
-      if (tenant === undefined) return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? t('op.tenue.tenantIndesigne');
+      if (tenant === undefined) return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? { motif: 'tenantIndesigne' };
       return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? (tenant !== null && 'faction' in tenant ? refusDeLaFaction(s, tenant.faction.id) : null);
     }
     case 'presenceDeFaction': return refusDuNoeud(s, refDeLieuDe(o.lieu)) ?? refusDeLaFaction(s, o.faction.id);

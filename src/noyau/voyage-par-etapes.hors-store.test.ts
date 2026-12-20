@@ -637,7 +637,7 @@ describe('l’op `etapes` du trajet terrestre en cours ; EDOC 08 l.27', () => {
     for (let i = 0; i < 20 && get().pendingCascade && !get().travelPlan?.etapesOuvertes; i++) avanceEtapeCascade(get);
     expect(get().travelPlan?.etapesOuvertes, 'prémisse : la Météo a ouvert la première Étape').toBe(1);
     expect([sansTrajet, sansEtapes, auDepart, refusDOpDuMonde(get(), op)]).toEqual([
-      expect.any(String), expect.any(String), null, expect.any(String),
+      { motif: 'horsDuTrajetParEtapes' }, { motif: 'horsDuTrajetParEtapes' }, null, { motif: 'etapeDejaOuverte' },
     ]);
   });
 });

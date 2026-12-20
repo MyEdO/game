@@ -29,6 +29,7 @@ import type { Condition } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDu } from '../engine/catalogueDu';
+import { humanizeRefus } from './codex/humanize';
 import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
@@ -50,7 +51,7 @@ export const niveauDe = (monde: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): number =
  *  logés dont une borne d'entretien reste due (`refusDesSejoursDus`) ; `null` : il monte. PUR. */
 export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): string | null {
   const refus = refusDuNoeud(s, ref);
-  if (refus) return refus;
+  if (refus) return humanizeRefus(refus, catalogueDu(s));
   const service = etablissementDe(s.worldMap, ref);
   if (!service) return t('eff.developper.pasUnEtablissement');
   const sorte = garanti(entreeDe('lieuxServices', service.kind.id, catalogueDu(s)), service.kind.id, 'sorte de l’établissement');

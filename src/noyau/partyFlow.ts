@@ -1440,7 +1440,7 @@ export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
 export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil, o: OptionsDeCreationDeCompagnie = {}): void {
   const avant = get();
   const profilInconnu = profil !== undefined && !Object.keys(avant.profilsDeCompagnie).includes(profil);
-  if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
+  if (compositionRefusee(get, set, refusDit(refusEnRoute(avant)) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
   const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
@@ -1530,8 +1530,8 @@ export function refusDeChangerDeCompagnie(
     ?? (enReserve ? null : t('pf.horsDUneReserve'))
     ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null)
     ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.lie') : null)
-    ?? (enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
-    ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null);
+    ?? refusDit((enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
+      ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null));
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il

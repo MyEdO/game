@@ -10,7 +10,7 @@ import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
 import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import { actorStatus } from '../engine/social';
@@ -83,7 +83,7 @@ function poserSurLEntreprise(get: Get, set: Set, o: OpModulante, m: Modificateur
 
 /** Le refus PUR de l'op d'intermède `o` sur l'état `s` : la Faveur due au mécène du lieu (`refusDeCourtiserUnMecene`) ;
  *  `null` : elle se joue. Lustria 86 l.38 */
-export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): string | null =>
+export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | null =>
   (o.op === 'faveurAcquise' && o.mecene ? refusDeCourtiserUnMecene(s) : null);
 
 /** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,

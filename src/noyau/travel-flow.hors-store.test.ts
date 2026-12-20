@@ -59,6 +59,7 @@ import { refusDOpDuMonde } from './opsDuMonde';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
@@ -1638,7 +1639,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     banc.recomposer(livreDeLOrage());
     setup(map({ km: 200, perilDie: 0 }), groupe());
     const op = { op: 'meteoDuProchainJet', mod: 40 } as const;
-    expect(refusDOpDuMonde(get(), op), 'au lieu, sans trajet').toBe(t('eff.meteoHorsDuTrajet'));
+    expect(refusDOpDuMonde(get(), op), 'au lieu, sans trajet').toEqual({ motif: 'horsDuTrajet' });
     jouerFlowEntier(runFlow(get, set, orage, 'L’orage'));
     expect(get().travelPlan, 'aucun trajet n’est créé').toBeNull();
     get().partirEnVoyage('r1', 'pied');
@@ -2300,7 +2301,7 @@ describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)',
   });
 
   it('hors d’une journée de voyage terrestre, l’embuscade de la route est refusée', () => {
-    expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute', surpris: true })).toBe(t('eff.embuscadeHorsDuTrajet'));
+    expect(refusDOpDuMonde(get(), { op: 'embuscadeDeRoute', surpris: true })).toEqual({ motif: 'horsDeLaJournee' });
   });
 });
 
@@ -2476,7 +2477,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     jouerLeJour('pluie', [anna(), bert()], [], ['a', 'b']);
     expect(jouees.filter((j) => j.kind === 'volontaireDeFlux')).toEqual([]);
     expect(extenues()).toEqual([['a', 0], ['b', 0]]);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.montureSansBete'));
+    expect(get().journal.map((e) => texteDe(e))).toContain(humanizeRefus({ motif: 'sansBeteEnSelle' }));
   });
 });
 

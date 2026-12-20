@@ -32,6 +32,7 @@ import { coutDUnJour } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
+import { refusDit } from './codex/humanize';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -142,7 +143,7 @@ export function refusDInstallerLeReserviste(
 ): string | null {
   const reserve = reserveDuHeros(s, membreId);
   if (!reserve || (portee === 'groupe' && reserve.compagnie !== s.compagnieDuGroupe)) return t('pf.horsDeLaReserve');
-  return logement === undefined ? null : refusDuNoeud(s, logement);
+  return logement === undefined ? null : refusDit(refusDuNoeud(s, logement), catalogueDu(s));
 }
 
 /** Loge le membre `membreId` de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, depuis la

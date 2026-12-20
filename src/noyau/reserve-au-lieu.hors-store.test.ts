@@ -50,6 +50,7 @@ import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/cata
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
@@ -491,8 +492,8 @@ describe('le logement de la réserve', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
     const refus: [string, RefDeLieu, string][] = [
       ['temoin', a('auberge-payante'), t('pf.horsDeLaReserve')],
-      ['membre', a('nulle-part'), t('carte.refus.lieuInconnu', { lieu: 'nulle-part' })],
-      ['membre', { lieu: lieuDeTest('ailleurs') }, t('carte.refus.lieuInconnu', { lieu: 'ailleurs' })],
+      ['membre', a('nulle-part'), humanizeRefus({ motif: 'lieuInconnu', id: 'nulle-part' })],
+      ['membre', { lieu: lieuDeTest('ailleurs') }, humanizeRefus({ motif: 'lieuInconnu', id: 'ailleurs' })],
     ];
     for (const [id, logement, message] of refus) {
       const avant = banc.getState().compagnies;
