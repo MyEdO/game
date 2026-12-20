@@ -497,8 +497,8 @@
     ]
   },
   {
-    "type": "trappings",
     "id": "epee",
+    "type": "trappings",
     "label": "Épée",
     "accord": "feminin",
     "categorie": "melee",
@@ -6384,8 +6384,8 @@
     ]
   },
   {
-    "type": "trappings",
     "id": "cape-de-velours",
+    "type": "trappings",
     "label": "Cape de velours",
     "accord": "feminin",
     "shape": {
@@ -8871,8 +8871,8 @@
     }
   },
   {
-    "type": "trappings",
     "id": "piege-a-homme",
+    "type": "trappings",
     "label": "Piège à homme",
     "accord": "masculin",
     "categorie": "trapping",
@@ -12965,8 +12965,8 @@
     ]
   },
   {
-    "type": "trappings",
     "id": "juck",
+    "type": "trappings",
     "label": "Juck",
     "accord": "masculin",
     "shape": {
@@ -13019,8 +13019,8 @@
     ]
   },
   {
-    "type": "trappings",
     "id": "schlafenkraut",
+    "type": "trappings",
     "label": "Schlafenkraut",
     "accord": "masculin",
     "shape": {
@@ -14227,8 +14227,8 @@
     ]
   },
   {
-    "type": "trappings",
     "id": "torche",
+    "type": "trappings",
     "label": "Torche",
     "accord": "feminin",
     "categorie": "trapping",
@@ -22582,8 +22582,8 @@
     "editionExclusive": true
   },
   {
-    "type": "trappings",
     "id": "racine-vipere",
+    "type": "trappings",
     "label": "Racine-vipère",
     "accord": "feminin",
     "categorie": "trapping",
@@ -22657,8 +22657,8 @@
     "editionExclusive": true
   },
   {
-    "type": "trappings",
     "id": "lotus-noir-en-feuilles",
+    "type": "trappings",
     "label": "Lotus noir en feuilles",
     "accord": "masculin",
     "categorie": "trapping",
@@ -22732,8 +22732,8 @@
     "editionExclusive": true
   },
   {
-    "type": "trappings",
     "id": "dent-de-demon",
+    "type": "trappings",
     "label": "Dent-de-démon",
     "accord": "feminin",
     "categorie": "trapping",
@@ -22760,8 +22760,8 @@
     "editionExclusive": true
   },
   {
-    "type": "trappings",
     "id": "bile-de-nain",
+    "type": "trappings",
     "label": "Bile de nain",
     "accord": "feminin",
     "categorie": "trapping",
@@ -22788,8 +22788,8 @@
     "editionExclusive": true
   },
   {
-    "type": "trappings",
     "id": "crachat-d-araignee",
+    "type": "trappings",
     "label": "Crachat d'araignée",
     "accord": "masculin",
     "categorie": "trapping",

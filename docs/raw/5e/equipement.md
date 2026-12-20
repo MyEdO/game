@@ -247,7 +247,11 @@ Une pièce d'armure faite pour une créature plus grande que Size (Average) gagn
 
 ## TRAPPINGS — tables de prix des possessions
 
-Les chapitres de possessions du CRB (086 à 100) donnent chaque objet en une ligne de table : coût, Encumbrance, Disponibilité, et pour les contenants et véhicules la contenance (« Carries »). Sous le cœur 5e, chaque ligne fait foi pour l'objet du catalogue qui en est le pendant ; un objet du LDB sans ligne au CRB n'est pas offert (Clément, 2026-09-18, #1816 ; #6981). Tables lues : **PACKS AND CONTAINERS** (`CRB 088 l.9-23`), **TOOLS AND KITS** (`CRB 091 l.31-73`), **BOOKS AND DOCUMENTS** (`CRB 092 l.9-23`), **TRADE TOOLS AND WORKSHOPS** (`CRB 093 l.9-12`), **ANIMALS AND VEHICLES** (`CRB 094 l.9-29`), **PROSTHETICS** (`CRB 098 l.9-16`), **MAGICAL ITEMS** (`CRB 099 l.13-18`).
+Les chapitres de possessions du CRB (086 à 100) donnent chaque objet en une ligne de table : coût, Encumbrance, Disponibilité, et pour les contenants et véhicules la contenance (« Carries »). Sous le cœur 5e, chaque ligne fait foi pour l'objet du catalogue qui en est le pendant ; un objet du LDB sans ligne au CRB n'est pas offert (Clément, 2026-09-18, #1816 ; #6981). Tables lues : **PACKS AND CONTAINERS** (`CRB 088 l.9-23`), **CLOTHING AND ACCESSORIES** (`CRB 089 l.9-33`), **TOOLS AND KITS** (`CRB 091 l.31-73`), **BOOKS AND DOCUMENTS** (`CRB 092 l.9-23`), **TRADE TOOLS AND WORKSHOPS** (`CRB 093 l.9-12`), **ANIMALS AND VEHICLES** (`CRB 094 l.9-29`), **POISONS** (`CRB 096 l.9-20`), **PROSTHETICS** (`CRB 098 l.9-16`), **MAGICAL ITEMS** (`CRB 099 l.13-18`).
+
+Poisons : la table du CRB 096 donne le prix, et renvoie l'effet au chapitre des règles, table **SELECTION OF POISONS** (`CRB 031 l.85-98`) ; chaque poison du catalogue cite ses deux lignes. Leurs effets 5e restent à porter (#7294).
+
+> « The effects of poisons are provided in **Chapter 5: Rules** (see page 155). » — `CRB 096 l.22`
 
 > « Trappings can be packed into backpacks, sacks, and pouches, making them easier to carry. » — `CRB 088 l.5`
 
