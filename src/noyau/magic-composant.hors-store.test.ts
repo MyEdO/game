@@ -26,10 +26,9 @@ import { prendUnComposant } from '../engine/magic';
 import { traitALaCapacite } from '../engine/traits/dispatch';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
-import type { EntreeDuJournal } from '../engine/journal';
+import { entreeDEtapeDuSort, type EntreeDuJournal } from '../engine/journal';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -70,7 +69,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(consumes.map((e) => (e.sorte === 'fait' && e.fait.genre === 'possession' ? [e.fait.cible, e.fait.valeur, e.source] : e.sorte)), 'le composant consumé se dit sous le Sort')
       .toEqual([[hero.id, -1, { entite: { kind: 'sort', id: SPELL } }]]);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'majeure', { componentDowngrade: used });
-    expect(out.some((e) => /Majeure → Mineure/.test(texteDe(e)))).toBe(true);
+    expect(out).toEqual([entreeDEtapeDuSort({ etape: 'imparfaiteDegradee', lanceur: { id: hero.id, nom: nomDe(hero) } })]);
     expect(banc.getState().pendingCascade!.participants[0].table!.tableId).toBe('miscast-mineure');
     avanceEtapeCascade(banc.getState);
     expect(banc.getState().pendingCascade?.participants.find((s) => s.kind === 'incantationImparfaite')?.label).toBe('Imparfaite');
@@ -102,7 +101,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(used).toBe(false);
     expect(composants(hero).map((it) => it.sortLie)).toEqual(['un-autre-sort']);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
-    expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(false);
+    expect({ out, table: banc.getState().pendingCascade!.participants[0].table!.tableId }, 'aucune absorption : la table Mineure s’ouvre').toEqual({ out: [], table: 'miscast-mineure' });
   });
 
   it('un composant à lier n’est jamais consumé', () => {
@@ -119,10 +118,11 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(composants(orc)).toEqual([]);
   });
 
-  it('la Colère des dieux n’est jamais dégradée', () => {
+  it('la Colère des dieux n’est jamais dégradée : sa table s’ouvre telle quelle (LDB 46 l.111 ; LDB 40 l.36)', () => {
     const hero = mageInBattle();
+    banc.setState({ pendingCascade: null });
     const out = applyMiscast(banc.getState, banc.setState, hero, 'colere', { componentDowngrade: true });
-    expect(out.some((e) => /Majeure → Mineure|aucun effet/.test(texteDe(e)))).toBe(false);
+    expect({ out, table: banc.getState().pendingCascade!.participants[0].table!.tableId }).toEqual({ out: [], table: 'miscast-colere' });
   });
 });
 

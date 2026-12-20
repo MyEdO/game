@@ -250,7 +250,7 @@ import {
   type RosterMontre,
 } from '../../../src/hote/roster';
 import { garanti } from '../../../src/lib/garanti';
-import { libelleDeLEntite, texteDeLaMarque } from '../../../src/hote/journal';
+import { libelleDeLaSource, texteDeLaMarque } from '../../../src/hote/journal';
 import type { PlayerText } from '../../../src/i18n/playerText';
 import type { Stockage } from '../../../src/lib/stockage';
 import { t } from '../../../src/i18n';
@@ -675,7 +675,7 @@ export interface Suite {
 
 /**
  * Un effet tel que le pont le sert : un `geste` y porte le nom de son entité (`libelle`), que le pont compose depuis la
- * donnée (`libelleDeLEntite`), le texte de son cartouche.
+ * donnée (`libelleDeLaSource`), le texte de son cartouche.
  * @contrat Effets
  */
 export type EffetServi =
@@ -706,7 +706,7 @@ export const bulleDeLApercu = (_cle: string, v: unknown): unknown => {
 };
 
 /** L'effet `e` tel que le pont le sert (`EffetServi`). */
-const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLEntite(e.entite) } : e);
+const servir = (e: Effet): EffetServi => (e.quoi === 'geste' ? { ...e, libelle: libelleDeLaSource({ entite: e.entite }) } : e);
 
 /**
  * @contrat Monde
