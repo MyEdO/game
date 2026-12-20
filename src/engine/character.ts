@@ -60,7 +60,7 @@ import { dotationsDuHeros, resolveTrappingChoices, type ChoixDeDotation } from '
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { appliquerAcquisitions, fortuneMax, resolveMax, careerSkillAdditions } from './talentEffects';
 import { applyStarOps, pettySpellQuotaFor } from './creation';
-import { sizeFromTalents } from './size';
+import { sizeFromTalents, type SizeCategory } from './size';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
 import { indiceSurLeProfil } from './formule';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
@@ -630,12 +630,6 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   });
   for (const ref of opts.langues?.refs ?? []) addSkill(ref, opts.langues!.points);
 
-  // 5) Possessions de Classe et des Niveaux 1 à `niveau` (LDB 05 l.552, l.572), emplacements résolus par
-  //    `opts.trappingChoices` avant `doterLePorteur`.
-  const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
-  const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
-  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], opts.trappingChoices ?? {}, cat);
-  const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet({ species: opts.speciesId, career: opts.careerId }, cat), undefined, cat);
   const id = opts.id ?? opts.idNeuf('hero');
 
   // Destin / Résilience
@@ -664,6 +658,15 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const horsMagieMineure = (opts.pettySpells ?? []).filter((id) => !ouverts.includes(id));
   if (horsMagieMineure.length) throw new Error(`Sorts de Magie mineure « ${horsMagieMineure.join(', ')} » : hors des sorts mineurs ouverts au héros (LDB 10 l.714 ; LRCC 23 l.37).`);
 
+  // 5) Possessions de Classe et des Niveaux 1 à `niveau` (LDB 05 l.552, l.572), emplacements résolus par
+  //    `opts.trappingChoices` avant `doterLePorteur`, nées à la Taille du héros (ADE II 02 l.751 ; #4091).
+  const variante = opts.variante && garanti(poseDeLaVariante(garanti(opts.espece, opts.speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte');
+  const suivant = levels.find((l) => l.level === niveau + 1)?.trappings ?? [];
+  const enSus = (opts.dotationsDuNiveauSuivant ?? []).map((i) => garanti(suivant[i], i, `dotation du Niveau ${niveau + 1} de « ${opts.careerId} »`));
+  const rawTrappings = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], opts.trappingChoices ?? {}, cat);
+  const porteur = { species: opts.speciesId, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], variante, cat) };
+  const { items, mentions } = doterLePorteur(rawTrappings, fluxDeCreation(opts.seed, 'possessions'), opts.idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
+
   const hero = assemblerLeHeros({
     espece: sp,
     progression: opts.progression,
@@ -687,7 +690,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     details: opts.details,
     motivation: opts.motivation,
     apparence: opts.apparence,
-    ...(opts.variante ? { variante: { pose: garanti(poseDeLaVariante(garanti(opts.espece, opts.speciesId, 'espèce du modèle'), opts.variante, cat), opts.variante.facultatif, 'variante offerte'), flux: fluxDeCreation(opts.seed, 'variante', 'mutation', 'pose') } } : {}),
+    ...(variante ? { variante: { pose: variante, flux: fluxDeCreation(opts.seed, 'variante', 'mutation', 'pose') } } : {}),
   }, cat);
   for (const i of opts.dotationsDuNiveauSuivant ?? []) cocherLaDotationDeRang(hero, i, cat);
   return hero;
@@ -726,12 +729,19 @@ export interface HerosResolu {
   variante?: { pose: TraitPose; flux: RNG };
 }
 
+/** La Taille d'un héros aux Talents `talents` et à la variante d'espèce `variante` : celle du premier Talent qui en porte une
+ *  (`sizeFromTalents`), le Talent de la variante compris (`talentDeLaTaille`), sinon Moyenne. SEULE lecture, pour la
+ *  dotation de la création comme pour l'assemblage. LDB 85 l.344-354 ; #572 ; #6003 */
+export function tailleDuHeros(talents: readonly { talentId: string }[], variante: TraitPose | undefined, cat: Catalogue): SizeCategory {
+  const deLaVariante = variante && talentDeLaTaille(variante, cat);
+  return sizeFromTalents([...talents.map((t) => t.talentId), ...(deLaVariante ? [deLaVariante] : [])], (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
+}
+
 /** Le héros des valeurs résolues `r`, sans tirage hors la pose de la mutation d'une variante (`HerosResolu.variante`) : Traits d'espèce, Taille, Blessures, effets d'acquisition des
  *  Talents, Chance et Détermination, sorts, armures d'une pièce (`armuresRapides`), loadout. */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
-  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE2 « Ogres
-  // et Mutations » l.708 « Un Lourd Fardeau ») : résolu et posé sur `Combatant.traits` (MÊME résolution
+  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.751) : résolu et posé sur `Combatant.traits` (MÊME résolution
   // que le spawn de créature bestiaire, #513).
   const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => r.characteristics[k], cat) };
   const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits);
@@ -745,8 +755,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const talents = acquis.talents ?? [];
   const traits = [...speciesTraits, ...variante];
 
-  // Taille (LDB 85 l.344-354) — portée par `TalentData.size` (#572) : `sizeFromTalents` sur les talents, sinon Moyenne.
-  const size = sizeFromTalents(talents.map((tt) => tt.talentId), (id) => tailleDuTalent(id, cat)) ?? 'moyenne';
+  const size = tailleDuHeros(talents, undefined, cat);
 
   const { fate: _destin, ...horsDestin } = r.reserves;
   const sansBlessures: Omit<Combatant, 'wounds'> = {

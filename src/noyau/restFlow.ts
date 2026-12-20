@@ -457,7 +457,7 @@ const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
     return { applique: row.result!.success ? [] : [ligneDeTexte(t('exp.sealskinHeld', { name: nomDe(hero) }))] };
   }
   // LDB 18 l.332
-  const heavy = kind === 'chaleur' && entreeOfferteDe('stakes', 'exposition-delestage', get().catalogue) ? heaviestPossession(hero) : undefined;
+  const heavy = kind === 'chaleur' && entreeOfferteDe('stakes', 'exposition-delestage', get().catalogue) ? heaviestPossession(hero, get().catalogue) : undefined;
   const drop = heavy ? choiceStep({
     id: `${band.id}-${row.id}-drop`, kind: 'exposition-delestage', actorId: hero.id, icon: 'objet/divers',
     label: t('step.possessionLourde'),

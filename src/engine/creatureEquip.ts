@@ -5,6 +5,7 @@
  * (`scripts/guards/lib/couches.mjs`).
  */
 import type { Combatant, HitLocation, ItemInstance, Weapon } from './types';
+import type { SizeCategory } from './size';
 import type { TraitInstance, TraitList, TraitsDesignes } from './statEntry';
 import {
   appliquerProfilDuTrait,
@@ -38,13 +39,14 @@ const resoudreAuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entree
 function catalogItem(
   arg: string | undefined,
   source: 'weaponsMelee' | 'weaponsRanged',
+  taille: SizeCategory | undefined,
   resolveTrapping: TrappingResolver,
   cat: Catalogue,
 ): GabaritDObjet | undefined {
   const entree = arg ? resolveTrapping(arg) : undefined;
   const { filtre } = lireCleDEspace(SOURCES_DE_SPECS[source].univers);
   return entree && retenuParFiltre(filtre!, entree as unknown as Readonly<Record<string, unknown>>)
-    ? (gabaritDObjet(entree.id, resolveTrapping, undefined, cat) ?? undefined) : undefined;
+    ? (gabaritDObjet(entree.id, resolveTrapping, { taille }, cat) ?? undefined) : undefined;
 }
 
 /** LDB 85 l.9, l.31 ; ZI 13 l.224, l.240, l.242 */
@@ -58,34 +60,34 @@ export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueD
   return { damage, range: t.range, traitsConferes: t.confere, ajustements: t.profilDArme };
 }
 
-/** LDB 85 l.9, l.31-35 */
+/** L'arme du Trait `t` d'un porteur de Taille `taille`, faite à sa Taille. LDB 85 l.9, l.31-35 ; ADE II 02 l.751 ; #4091 */
 export function weaponFromTrait(
-  t: TraitInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
+  t: TraitInstance, taille: SizeCategory | undefined, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon | null {
   if (t.etatDArme?.lachee) return null;
   const profil = profilDArmeDuTrait(t, cat);
-  const arme = armeDuTrait(t, profil.damage, resolveTrapping ?? resoudreAuCatalogue(cat), cat);
+  const arme = armeDuTrait(t, taille, profil.damage, resolveTrapping ?? resoudreAuCatalogue(cat), cat);
   if (!arme) return null;
   const damageTaken = t.etatDArme?.damageTaken;
   return appliquerProfilDuTrait(damageTaken === undefined ? arme : { ...arme, damageTaken }, profil, cat);
 }
 
 /** L'arme d'un Trait d'attaque, avant les indications propres au profil. */
-function armeDuTrait(t: TraitInstance, dmg: WeaponDamageSpec, resolveTrapping: TrappingResolver, cat: Catalogue): Weapon | null {
+function armeDuTrait(t: TraitInstance, taille: SizeCategory | undefined, dmg: WeaponDamageSpec, resolveTrapping: TrappingResolver, cat: Catalogue): Weapon | null {
   const uid = uidDuTraitArmant(t);
   const def = entreeDe('traits', t.id, cat);
   const source = def?.specsSource;
   if (source === 'weaponsRanged') {
     if (t.value == null) return null; // LDB 85 l.9
-    const it = t.natural ? undefined : catalogItem(t.arg, source, resolveTrapping, cat);
+    const it = t.natural ? undefined : catalogItem(t.arg, source, taille, resolveTrapping, cat);
     if (it) return weaponFromItem({ ...it, uid }, undefined, undefined, undefined, cat);
     return buildWeapon({ label: t.arg || 'Attaque à distance', type: 'distance', damage: dmg, natural: t.natural, shape: t.shape, matiere: t.matiere, uid });
   }
   if (source === 'weaponsMelee') {
     if (t.natural) return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, natural: true, attackKind: t.id, uid });
-    const it = catalogItem(t.arg, source, resolveTrapping, cat);
+    const it = catalogItem(t.arg, source, taille, resolveTrapping, cat);
     if (it) return weaponFromItem({ ...it, uid }, undefined, undefined, undefined, cat);
-    // ADE II 02 l.604-710 ; LDB 85 l.33
+    // ADE II 02 l.651 ; LDB 85 l.33
     return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, shape: t.shape, matiere: t.matiere, uid });
   }
   // LDB 85 l.405
@@ -122,9 +124,9 @@ function passifDeLArmeNaturelleDuTrait(t: TraitInstance, passifs: ReturnType<typ
 
 /** Les armes qu'un Trait projette, principales et passives. LDB 85 l.9, l.31-35, l.405 */
 export function armesDUnTrait(
-  t: TraitInstance, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
+  t: TraitInstance, taille: SizeCategory | undefined, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon[] {
-  const principale = uidDeLArmeDuTrait(t) ? null : weaponFromTrait(t, resolveTrapping, cat);
+  const principale = uidDeLArmeDuTrait(t) ? null : weaponFromTrait(t, taille, resolveTrapping, cat);
   const passifs = passifsArmants(t, cat);
   const inclus = principale ? passifDeLArmeNaturelleDuTrait(t, passifs, cat) : undefined;
   const uid = uidDuTraitArmant(t);
@@ -144,15 +146,15 @@ export function renderWeaponsFromTraits(
   traits: TraitList, resolveTrapping: TrappingResolver | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): Weapon[] {
   const weapons: Weapon[] = [];
-  for (const trait of traits) for (const arme of armesDUnTrait(trait, resolveTrapping, cat)) {
+  for (const trait of traits) for (const arme of armesDUnTrait(trait, undefined, resolveTrapping, cat)) {
     weapons.push({ ...arme, uid: uidDArme(arme.uid!, weapons) });
   }
   return weapons;
 }
 
 /** LDB 85 l.31 ; LDB 14 l.155 ; LDB 62 l.28 */
-export function weaponsFromTraits(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
-  const weapons = armesDuProfil(traits, cat);
+export function weaponsFromTraits(traits: TraitList, taille: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
+  const weapons = armesDuProfil(traits, taille, cat);
   return weapons.length ? weapons : [unarmedWeapon(undefined, cat)];
 }
 
@@ -160,14 +162,14 @@ export function weaponsFromTraits(traits: TraitList, cat: Catalogue = catalogueD
  * Armes autonomes des Traits, en attribuant les uid aux instances natives à leur première projection.
  * L'uid d'une arme déjà née reste réservé jusqu'au retrait de son Trait. #2907, #3693
  */
-export function armesDuProfil(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
+export function armesDuProfil(traits: TraitList, taille: SizeCategory | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   return traits.flatMap((trait) => {
-    const armes = armesDUnTrait(trait, undefined, cat);
+    const armes = armesDUnTrait(trait, taille, undefined, cat);
     if (!armes.length) return armes;
     if (armes.some(estUneVraieArme)) trait.etatDArme ??= {};
     if (trait.uid !== undefined) return armes;
     trait.uid = uidDArme(uidDuTraitArmant(trait), traits);
-    return armesDUnTrait(trait, undefined, cat);
+    return armesDUnTrait(trait, taille, undefined, cat);
   });
 }
 
@@ -184,7 +186,7 @@ export function synchroniserArmesDuProfil(c: Combatant, traitsAvant: TraitList =
   const passifs = Array.from(uids, prefixeDAttaquePassive);
   const duProfil = (arme: Weapon): boolean => arme.uid !== undefined
     && (uids.has(arme.uid) || (arme.source?.kind === 'trait' && passifs.some((prefixe) => arme.uid!.startsWith(prefixe))));
-  const profil = armesDuProfil(c.traits ?? [], cat);
+  const profil = armesDuProfil(c.traits ?? [], c.size, cat);
   const precedentes = c.weapons ?? [];
   if (!profil.length && !precedentes.some(duProfil)) return;
 
@@ -215,7 +217,7 @@ export function traitsDevantLEquipement(
   const armurePortee = objets.some((o) => o.equipped && o.kind === 'armor' && !itemCapability(o, 'armureDeMonture'));
   return traits.filter((t) => {
     if (armurePortee && t.matiere !== 'peau' && armureDuTrait([t], cat)) return false;
-    const w = weaponFromTrait(t, resolveTrapping, cat);
+    const w = weaponFromTrait(t, undefined, resolveTrapping, cat);
     return !(w && estUneVraieArme(w) && tenus.has(w.type));
   });
 }
@@ -267,7 +269,7 @@ export const indiceDuTrait = (t: TraitInstance): number =>
   uidDeLArmeDuTrait(t) !== undefined ? 0 : t.parLocalisation ? Math.max(...Object.values(t.parLocalisation)) : t.value ?? 0;
 
 function lierArmeDuProfil(t: TraitInstance, profil: readonly ItemInstance[], armes: Set<string>, cat: Catalogue): TraitInstance | undefined {
-  const w = weaponFromTrait(t, undefined, cat);
+  const w = weaponFromTrait(t, undefined, undefined, cat);
   if (!w || !estUneVraieArme(w)) return undefined;
   const objet = profil.find((i) => !armes.has(i.uid) && (
     (w.trappingId != null && i.trappingId === w.trappingId && peutEtreTenu(i, cat))

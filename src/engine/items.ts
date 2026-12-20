@@ -64,9 +64,10 @@ import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { prixDeLaFiche } from './qualities/craftEconomy';
+import { facteurDePrixDeLObjet, tailleALaNaissance, versionnable, type SizeCategory } from './size';
 import {
   bouclierQuiAFrappe,
-  craftEncDelta,
+  encDeLObjet,
   bouclierSangle,
   maniementAvecSangle,
   peutSeSangler,
@@ -141,22 +142,24 @@ export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingR
   return !!objet && itemCapability(objet, 'disarmImmune');
 }
 
-/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce et la classe du destinataire, et le trajet où il naît,
- *  sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une source
- *  de lieux (`SourceDeLieux`). EDOC 08 l.161 ; MDG 15 l.290 ; MyEdO/game#7023 */
+/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, et le trajet où
+ *  il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
+ *  source de lieux (`SourceDeLieux`). EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 02 l.751 ; MyEdO/game#7023 ; #4091 */
 export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
+  taille?: SizeCategory;
   trajet?: { route: string; jour: number };
 }
 
-/** Contexte du destinataire au moment de la naissance, sans lecture d’état global. */
+/** Contexte du destinataire au moment de la naissance, sans lecture d’état global : sa Taille de naissance (`size`), jamais
+ *  celle qu'une forme du moment lui prête. */
 export function contexteDeNaissanceDObjet(
-  porteur: Pick<Combatant, 'species' | 'career'>,
+  porteur: Pick<Combatant, 'species' | 'career' | 'size'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContexteDeNaissanceDObjet {
   const [classe] = classesDeCarriere(porteur, undefined, cat);
-  return { espece: porteur.species, classe };
+  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}) };
 }
 
 /** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
@@ -168,7 +171,17 @@ function deciderALaNaissance<T extends GabaritDObjet>(
   cat: Catalogue,
 ): T {
   const resoudre = resolveTrapping ?? trappingDuCoeurDuCatalogue(cat);
-  return deciderApparenceALaNaissance(sujetALaNaissance(objet, contexte, resoudre), contexte, resoudre, auteur, cat);
+  const sujet = sujetALaNaissance(objet, contexte, resoudre);
+  return deciderApparenceALaNaissance(contexte ? objetALaTaille(sujet, contexte.taille, resoudre, cat) : sujet, contexte, resoudre, auteur, cat);
+}
+
+/** L'objet `objet` sans Taille propre, fait pour un porteur de Taille `taille`, prend la Taille de sa version pour lui
+ *  (`tailleALaNaissance`). SEULE décision de la Taille d'un objet : à sa naissance chez un destinataire connu, et à la
+ *  remise d'un achat né sans propriétaire. ADE II 02 l.649, l.751 ; CRB 087 l.56 ; #4091 */
+export function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory | undefined, resoudre: TrappingResolver, cat: Catalogue): T {
+  const fiche = objet.sizeFor === undefined && objet.trappingId ? resoudre(objet.trappingId) : undefined;
+  const sizeFor = fiche && tailleALaNaissance(versionnable(fiche), taille, cat);
+  return sizeFor ? { ...objet, sizeFor } : objet;
 }
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
@@ -554,10 +567,11 @@ export function gabaritDObjet(
 const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): number => (kindOf(t.categorie) === 'ammo' ? (t.packSize ?? 1) : 1);
 
 /** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`ItemInstance.price`), sinon le prix de
- *  sa fiche `t` sous sa Fabrication (`prixDeLaFiche`) ; 0 sans prix. LDB 60 l.11, l.42 */
-export function prixListeDeLObjet(i: Pick<ItemInstance, 'price' | 'qualities'>, t: Pick<TrappingData, 'price'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+ *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) ; 0 sans prix. LDB 60 l.11,
+ *  l.42 ; ADE II 02 l.751 ; CRB 087 l.56 */
+export function prixListeDeLObjet(i: Pick<ItemInstance, 'price' | 'qualities' | 'trappingId' | 'sizeFor'>, t: Pick<TrappingData, 'price'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (i.price) return toBrass(i.price);
-  const prix = t && prixDeLaFiche({ price: t.price, qualities: i.qualities }, 1, cat);
+  const prix = t && prixDeLaFiche({ price: t.price, qualities: i.qualities }, facteurDePrixDeLObjet(i, cat), cat);
   return prix ? toBrass(prix) : 0;
 }
 
@@ -861,7 +875,7 @@ export function maxEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcess
 export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus()): number {
   return (items ?? []).reduce((s, i) => {
     if (i.inside) return s;
-    const enc = (i.enc || 0) + craftEncDelta(i, cat);
+    const enc = encDeLObjet(i, cat);
     if (!!i.equipped && i.subType === 'protheses') return s; // LDB 73
     const worn = !!i.equipped && isWearable(i, cat);
     const eff = worn ? (qualiteACapacite(i, 'encPorteeUn', cat) ? 1 : enc - 1) : enc;
@@ -978,7 +992,7 @@ export function sePorteAReception(it: GabaritDObjet): boolean {
 export function containerFillEnc(c: Pick<Combatant, 'items'>, containerUid: string, cat: Catalogue = catalogueDuProcessus()): number {
   return (c.items ?? [])
     .filter((i) => i.inside === containerUid)
-    .reduce((s, i) => s + (i.enc || 0) + craftEncDelta(i, cat), 0);
+    .reduce((s, i) => s + encDeLObjet(i, cat), 0);
 }
 
 /** Peut-on ranger `it` dans le contenant `containerUid` (LDB 64) ? Le contenant existe et a une capacité ;
@@ -988,7 +1002,7 @@ export function canStow(c: Pick<Combatant, 'items'>, it: ItemInstance, container
   const capacity = container?.container?.capacity;
   if (capacity == null) return false;
   if (it.uid === containerUid || it.container) return false; // pas d'auto-rangement ni d'imbrication de sacs
-  return containerFillEnc(c, containerUid, cat) + ((it.enc || 0) + craftEncDelta(it, cat)) <= capacity;
+  return containerFillEnc(c, containerUid, cat) + encDeLObjet(it, cat) <= capacity;
 }
 
 /** Ce que l'auteur fait d'un objet de l'inventaire d'un personnage de scène : porter ou ôter l'objet posé, le retirer,
@@ -1497,7 +1511,7 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
   if (c.items?.length || armureDerivee(c)) recomputeLoadout(c, cat);
   else {
     const armes: Weapon[] = [];
-    ajouterLesArmesSansObjet(c, armes, armesDuProfil(c.traits ?? [], cat), cat);
+    ajouterLesArmesSansObjet(c, armes, armesDuProfil(c.traits ?? [], c.size, cat), cat);
     c.weapons = armes.length ? armes : [unarmedWeapon(undefined, cat)];
     LOCALISATIONS_DE_COUP.forEach((loc, i) => {
       c.armour[loc] = Math.max(0, (c.armour[loc] ?? 0) + mutationArmourBonus(c, loc) - paAvant[i]);
@@ -1620,7 +1634,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
       ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
     });
   }
-  const profil = armesDuProfil(c.traits ?? [], cat);
+  const profil = armesDuProfil(c.traits ?? [], c.size, cat);
   deciderApparencesDesArmes(trappingDuCatalogue(cat), profil, c.appearanceOverride, c.creatureId, undefined, cat);
   ajouterLesArmesSansObjet(c, weapons, profil, cat);
 
@@ -2267,7 +2281,7 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
     }
   }
   const usure = usureDeLaFonte(bande.pa ?? 0, fondues);
-  const sizeFor = fondues.find((p) => p.sizeFor)?.sizeFor;
+  const { sizeFor } = reprise;
   const inconnue = fondues.find((p) => p.identified === false);
   const resultat: ItemInstance = {
     ...bande,
@@ -2287,32 +2301,35 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
   return resultat;
 }
 
-/** Les objets `items`, chaque pièce d'armure fondue dans une armure d'une pièce qui peut l'absorber (`bandesDe`) : pour
+/** Les objets `items`, chaque pièce d'armure fondue dans une armure d'une pièce de sa Taille qui peut l'absorber (`bandesDe`) : pour
  *  chaque objet, celle qui remplace le plus des types d'armure du porteur, à égalité la plus petite. Le kit compte la
  *  première armure d'une pièce de chaque id, portée d'abord, qui reste la reprise de sa fonte et peut fondre dans une plus
  *  grande ; les autres restent à part. Les armures portées se reportent (`porterLesArmures`). Même référence sans pièce à
- *  fondre. LDB 63 l.95-103 ; CRB 087 l.89 ; #4208 */
+ *  fondre. LDB 63 l.95-103 ; CRB 087 l.89 ; CRB 087 l.56 ; #4208 ; #4091 */
 export function armuresRapides(items: ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
   const premiere = (l: readonly ItemInstance[]): ItemInstance => l.find((i) => i.equipped) ?? l[0];
   const estUneBande = (i: ItemInstance): boolean => !!i.trappingId && !!entreeDe('trappings', i.trappingId, cat)?.remplace;
+  // Seules des pièces d'une même Taille fondent ensemble. ADE II 02 l.751 ; CRB 087 l.56 ; #4091
+  const cle = (id: string, i: ItemInstance): string => `${id}|${i.sizeFor ?? ''}`;
   const bandesDuKit = new Map<string, ItemInstance>();
-  for (const i of items) if (estUneBande(i) && !bandesDuKit.has(i.trappingId!)) bandesDuKit.set(i.trappingId!, premiere(items.filter((x) => x.trappingId === i.trappingId)));
+  for (const i of items) if (estUneBande(i) && !bandesDuKit.has(cle(i.trappingId!, i))) bandesDuKit.set(cle(i.trappingId!, i), premiere(items.filter((x) => x.trappingId === i.trappingId && x.sizeFor === i.sizeFor)));
   const membres = items.flatMap((it) => {
     const bandes = it.trappingId ? bandesDe(it.trappingId, cat) : [];
-    return bandes.length && (!estUneBande(it) || bandesDuKit.get(it.trappingId!) === it) ? [{ it, bandes }] : [];
+    return bandes.length && (!estUneBande(it) || bandesDuKit.get(cle(it.trappingId!, it)) === it) ? [{ it, bandes }] : [];
   });
   const types = new Set(membres.flatMap(({ it }) => typesDArmure(it, cat)));
   const couverts = (b: TrappingData): number => (b.remplace as readonly string[]).filter((t) => types.has(t)).length;
   const pieces = new Map<string, ItemInstance[]>();
   for (const { it, bandes } of membres) {
     const meilleure = bandes.reduce((m, b) => (couverts(b) > couverts(m) ? b : m));
-    if (meilleure.id !== it.trappingId) pieces.set(meilleure.id, [...(pieces.get(meilleure.id) ?? []), it]);
+    if (meilleure.id !== it.trappingId) pieces.set(cle(meilleure.id, it), [...(pieces.get(cle(meilleure.id, it)) ?? []), it]);
   }
   if (!pieces.size) return items;
   const remplacees = new Map<string, ItemInstance>();
   const fondues = new Set<string>();
-  for (const [id, liste] of pieces) {
-    const reprise = bandesDuKit.get(id) ?? premiere(liste);
+  for (const [cleDeFonte, liste] of pieces) {
+    const reprise = bandesDuKit.get(cleDeFonte) ?? premiere(liste);
+    const id = cleDeFonte.slice(0, cleDeFonte.indexOf('|'));
     const fonte: [ItemInstance, ...ItemInstance[]] = [reprise, ...liste.filter((p) => p !== reprise)];
     remplacees.set(reprise.uid, armureDeLaFonte(id, fonte, cat));
     for (const p of fonte) fondues.add(p.uid);

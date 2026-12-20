@@ -10,6 +10,7 @@ import type { IdDEtablissement } from '../lib/idDeLieu';
 import { refusDeBatir, refusDeDevelopper } from './developpement';
 import { fretDuLieu } from './etatsDesLieux';
 import { nomDeLaSourceDeSpecs } from '../engine/traits/dispatch';
+import { facteurDePrixALaNaissance } from '../engine/size';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs';
 import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -488,7 +489,7 @@ export function refusDArtisanat(s: EtatDInterlude, heroId: string, def: Pick<Act
   if (trappingId == null) return null;
   const tr = findTrappingEnVente(trappingId, catalogueDu(s));
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
-  const spec = craftSpecOf(tr);
+  const spec = craftSpecOf(tr, facteurDePrixALaNaissance(tr, h.size, catalogueDu(s)));
   if (!spec) return t('trade.craftRefused', { reason: outOfTradeReason(tr.label) });
   return refusDeBourse(h, fromBrass(spec.materialsBrass), 'if.craftMaterialsKo');
 }
@@ -517,10 +518,11 @@ export function inventionPlanifiee(h: Combatant, cat: Catalogue = catalogueDuPro
 }
 
 /** Le prix de la Commande de la Trapping `t` par `h`, en sous de cuivre : celui de la Construction de son invention
- *  planifiée, sinon son prix listé. LDB 23 l.182 ; CRB 048 l.170 */
-export function prixDeLaCommande(h: Combatant, t: Pick<TrappingData, 'id' | 'price'>, cat: Catalogue = catalogueDuProcessus()): number {
+ *  planifiée, sinon son prix listé à la version de Taille où l'objet naît chez `h` (`facteurDePrixALaNaissance`).
+ *  LDB 23 l.182 ; CRB 048 l.170 ; ADE II 02 l.751 */
+export function prixDeLaCommande(h: Combatant, t: Pick<TrappingData, 'id' | 'price' | 'categorie' | 'subType' | 'sizeFor'>, cat: Catalogue = catalogueDuProcessus()): number {
   const inv = inventionPlanifiee(h, cat);
-  return inv?.resultat === t.id ? inv.commande : toBrass(priceToMoney(t.price));
+  return inv?.resultat === t.id ? inv.commande : toBrass(priceToMoney(t.price)) * facteurDePrixALaNaissance(t, h.size, cat);
 }
 
 /** Refus du Plan de l'invention `resultat` de `def` : celui de l'Activité, un Artisanat déjà en cours, puis une recette

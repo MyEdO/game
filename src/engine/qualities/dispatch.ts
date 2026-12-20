@@ -20,6 +20,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
+import { versionDeLInstance, type SizeCategory } from '../size';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 
@@ -310,6 +311,13 @@ function indiceDeBouclier(w: QualityCarrier, cat: Catalogue): number {
   return qualiteACapacite(w, 'paDeBouclier', cat)?.indice ?? 0;
 }
 
+/** L'Encombrement de l'objet `i` : celui de sa fiche à sa Taille (`versionDeLInstance`), puis son artisanat. SEULE somme de
+ *  l'Encombrement d'un objet. LDB 60 l.18, l.62 ; ADE II 02 l.751 ; CRB 087 l.56 */
+export function encDeLObjet(i: QualityCarrier & { enc?: number; trappingId?: string; sizeFor?: SizeCategory }, cat: Catalogue = catalogueDuProcessus()): number {
+  const enc = i.enc || 0;
+  return (versionDeLInstance(i, cat)?.enc(enc) ?? enc) + craftEncDelta(i, cat);
+}
+
 /** LDB 60 l.18, l.62 */
 export function craftEncDelta(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return resolveQualities(c, cat).reduce((s, r) => s + (r.caps?.encDelta ?? 0), 0);
@@ -331,7 +339,7 @@ export const bouclierSangle = (c: Pick<Combatant, 'items'>, cat: Catalogue): Ite
 /** La main secondaire avec une targe sanglée. CRB 086 l.74 ; CRB 087 l.38, l.63 */
 export function secondaireAvecSangle(bouclier: ItemInstance, objet: ItemInstance, cat: Catalogue): boolean {
   const sangle = sangleDe(bouclier, cat);
-  return !!sangle && bouclier.shape?.id === sangle.targe.id && objet.enc + craftEncDelta(objet, cat) <= 0;
+  return !!sangle && bouclier.shape?.id === sangle.targe.id && encDeLObjet(objet, cat) <= 0;
 }
 
 /** `armesDuSet` a déjà résolu les mains par `weaponHands` pour ce porteur. CRB 087 l.38 */

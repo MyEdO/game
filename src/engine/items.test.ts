@@ -478,13 +478,6 @@ describe('items — recomputeLoadout / encombrement', () => {
     expect(maxEncumbrance({ characteristics: { force: 35, endurance: 42 } } as unknown as Combatant, CAT)).toBe(3 + 4);
   });
 
-  it("totalEncumbrance : `sizeFor` ne double JAMAIS l'Enc à l'exécution — le catalogue ogre est déjà saisi à son Enc final (ADE II 02 l.651/l.751, valeurs vérifiées contre les tables l.656-701)", () => {
-    const native = { items: [item({ label: 'Massue ogre', enc: 2, sizeFor: 'grande' })] } as unknown as Combatant;
-    expect(totalEncumbrance(native, CAT)).toBe(2);
-    const noSizeFor = { items: [item({ label: 'Épée', enc: 1 })] } as unknown as Combatant;
-    expect(totalEncumbrance(noSizeFor, CAT)).toBe(1);
-  });
-
   it('totalEncumbrance : une armure ÉQUIPÉE (portée) compte −1 ; arme tenue et armure rangée non (LDB Enc. l.22)', () => {
     const c = {
       items: [
