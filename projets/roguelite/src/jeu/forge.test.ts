@@ -54,7 +54,7 @@ describe('la sélection de la forge', () => {
       ['arbalete', 'arc', 'arme-simple', 'bouclier'],
       ['arbalete', 'arc', 'arc-long', 'arme-simple', 'arquebuse', 'bouclier', 'pique-d-armes'],
       ['arbalete', 'arc', 'arc-long', 'arme-simple', 'arquebus-a-repetition', 'arquebuse', 'bouclier', 'pique-d-armes', 'pistolet', 'pistolet-a-repetition'],
-      ['arbalete', 'arc', 'arc-elfique', 'arc-long', 'arme-simple', 'arquebus-a-repetition', 'arquebuse', 'bouclier', 'long-fusil-d-hochland', 'pique-d-armes', 'pistolet', 'pistolet-a-repetition'],
+      ['arbalete', 'arc', 'arc-long', 'arme-simple', 'arquebus-a-repetition', 'arquebuse', 'bouclier', 'long-fusil-d-hochland', 'pique-d-armes', 'pistolet', 'pistolet-a-repetition'],
     ]);
   });
 });
@@ -258,8 +258,8 @@ describe('armures de la forge', () => {
 });
 
 describe('potions et remèdes à l’Hospice de Shallya', () => {
-  it('le relais ne vend pas la potion de guérison ; l’hospice relevé la vend', () => {
-    const e = auHameau(5, 0);
+  it('sous le 4e, le relais ne vend pas la potion de guérison ; l’hospice relevé la vend (LDB 72 l.24)', () => {
+    const e = auHameau(5, 0, 0, '4e');
     for (let i = 0; i < 2; i++) expect(ameliorer(e, 'relais')).toBeNull();
     const h = recrue(e, profilDe('soldat'));
     expect(acheterUneProvision(e, h.c.id, 'potion-de-guerison')).toBe('L’hospice n’en vend pas encore.');
@@ -270,7 +270,7 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
   });
 
   it('lit le refus de la potion sur la partie : héros en réserve, puis dose de la rencontre (LDB 72 l.24)', () => {
-    const e = auHameau(5, 0, 1);
+    const e = auHameau(5, 0, 1, '4e');
     try {
       const id = e.roster[0].c.id;
       const potion = 'potion-de-guerison';
@@ -296,8 +296,14 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
     } finally { e.session.partie.fermer(); }
   });
 
-  it('chaque palier de l’hospice relevé ouvre une Disponibilité de plus de sa sélection', () => {
-    expect([1, 2, 3].map((palier) => provisionsEnVente(auHameau(1, 0, palier)).map((a) => a.id).sort())).toEqual([
+  it('chaque palier de l’hospice relevé ouvre une Disponibilité de plus de sa sélection, offerte par le cœur de la partie (CRB 097 ; #6981)', () => {
+    const paliers = (coeur?: Coeur) => [1, 2, 3].map((palier) => provisionsEnVente(auHameau(1, 0, palier, coeur)).map((a) => a.id).sort());
+    expect(paliers()).toEqual([
+      ['cataplasme-de-guerison', 'potion-de-vitalite', 'soude-commune'],
+      ['cataplasme-de-guerison', 'faxtoryll', 'potion-de-vitalite', 'racine-des-tombes', 'soude-commune'],
+      ['cataplasme-de-guerison', 'faxtoryll', 'potion-de-vitalite', 'racine-des-tombes', 'soude-commune'],
+    ]);
+    expect(paliers('4e')).toEqual([
       ['cataplasme-de-guerison', 'potion-de-guerison', 'potion-de-vitalite', 'soude-commune'],
       ['cataplasme-de-guerison', 'potion-de-guerison', 'potion-de-vitalite', 'racine-des-tombes', 'soude-commune'],
       ['cataplasme-de-guerison', 'faxtoryll', 'potion-de-guerison', 'potion-de-vitalite', 'racine-des-tombes', 'soude-commune'],

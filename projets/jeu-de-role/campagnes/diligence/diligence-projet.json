@@ -387,7 +387,7 @@
       {
        "id": "arme",
        "value": 7,
-       "arg": "Épée"
+       "arg": "arme-simple"
       },
       {
        "id": "armure",
@@ -662,7 +662,7 @@
       {
        "id": "arme",
        "value": 9,
-       "arg": "Épée"
+       "arg": "arme-simple"
       },
       {
        "id": "armure",
@@ -908,7 +908,7 @@
       {
        "id": "arme",
        "value": 8,
-       "arg": "Épée"
+       "arg": "arme-simple"
       }
      ],
      "optionals": [],
@@ -1574,7 +1574,7 @@
       {
        "id": "arme",
        "value": 7,
-       "arg": "Épée"
+       "arg": "arme-simple"
       },
       {
        "id": "corruption",
@@ -1687,7 +1687,7 @@
       {
        "id": "arme",
        "value": 7,
-       "arg": "Épée"
+       "arg": "arme-simple"
       },
       {
        "id": "armure",
