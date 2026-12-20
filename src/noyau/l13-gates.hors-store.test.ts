@@ -20,7 +20,7 @@ import type { AttackResult } from '../engine/combat';
 import type { CastResult, MissileResult } from '../engine/magic';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { rollTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -124,9 +124,9 @@ describe('L13 — gates & redirections', () => {
       hit: true, woundsLost: 5, damage: 10, location: 'corps', defenderDefeated: false, issue: { ...TOUCHE_DE_TEST, sort: { id: 'attaques-en-chaine' } },
     };
     applyCast(banc.getState, banc.setState, hero, [E1], findSpellById('attaques-en-chaine')!, res, true);
-    const log = banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');
+    const etapes = banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'etapeDuSort' ? [e.etape] : []));
     expect(E1.wounds.current).toBe(0);
-    expect(log).toMatch(/rebondit sur/);
+    expect(etapes[0], 'LDB 47 l.340').toEqual({ etape: 'rebond', sort: { id: 'attaques-en-chaine' }, cible: { id: E2.id, nom: nomDe(E2) } });
     expect(E2.wounds.current).toBeLessThan(e2Before); // le rebond a frappé
   });
 });

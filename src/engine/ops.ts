@@ -1255,12 +1255,18 @@ export type RaisonSansObjet =
    *  `localisation` l'ignore (`forme` absente : humanoïde). LDB 60 l.50 */
   | { motif: 'critiqueEcartee'; cause: 'vehiculeRoutier' }
   | { motif: 'critiqueEcartee'; cause: 'impenetrable'; localisation: HitLocation; forme?: BodyShape }
-  /** Le composant absorbe l'Incantation Imparfaite Mineure. LDB 46 l.111 */
-  | { motif: 'imparfaiteAbsorbee' }
+  /** Le composant (`par` absent, LDB 46 l.111) ou la capacité `par` (LDB 10 l.344, l.556) absorbe l'Incantation Imparfaite. */
+  | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }
   /** Le Sort `sort` d'un Domaine auquel le porteur est immunisé. VDM 13 l.24, l.61 ; ZI 08 l.28 */
   | { motif: 'immuniteAuDomaine'; sort: string }
   /** La Prière `sort` interdite sur ce porteur. LDB 40 l.64 */
   | { motif: 'priereInterdite'; sort: string }
+  /** La cible qui remporte le Test opposé au Sort `sort`. LDB 12 l.160 */
+  | { motif: 'sortResiste'; sort: string }
+  /** Le Sort `sort` dont le DR `dr`, réduit par la Résistance à la Magie, n'atteint plus son NI `ni`. LDB 46 l.24 ; LDB 85 l.302 */
+  | { motif: 'sortSousLeNi'; sort: string; dr: number; ni: number }
+  /** Le Souffle dont le lanceur n'a pas de Type de Souffle (`DomainData.arcane`). LDB 47 l.509 */
+  | { motif: 'souffleSansType' }
   /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
   | { motif: 'zoneSansCible' }
   /** Un héros garanti contre le temps du `volet` (froid ou chaleur) par une protection magique. */

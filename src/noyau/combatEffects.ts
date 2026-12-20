@@ -3279,7 +3279,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (forcer) {
         // Exécuteur déclaré par `combatFlow` (table `lancerLeSortGaranti`). #98
         for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line);
-        env.get().ecrireAuJournal(ligneDeTexte(t('eff.rituelGaranti', { name: nomDe(caster), sort: spell.label })));
       } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
       libererLesPnjsHeberges(get, set);
     },

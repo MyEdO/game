@@ -1,7 +1,8 @@
 /**
  * Un seul prédicat refuse tout gain d'élan (`peutGagnerLElan`) : au porteur distrait (LDB 10 l.364 ; CRB 021 l.199), et
  * au porteur d'une Psychologie active dont l'entrée refuse le gain (`pasDeGainDElan`, CRB 041 l.25). Chaque chemin qui
- * écrit un gain le lit : `elanApresGain`, `gagnerLElan`, `completerLElan`, et le gain de combat (`campGain`).
+ * écrit un gain le lit : `elanApresGain`, `gagnerLElan`, `completerLElan`, et le gain de combat (`campGain`), qui marque seul
+ * l'Avantage gagné ce Round (LDB 14 l.219).
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
@@ -43,9 +44,9 @@ describe('gain d’élan refusé', () => {
     expect(elanDe(c)).toBe(attendu);
   });
 
-  it.each(PORTEURS)('%s : campGain', (_nom, porteur, attendu) => {
+  it.each(PORTEURS)('%s : campGain, et l’Avantage gagné ce Round sur le seul gain', (_nom, porteur, attendu) => {
     const c = porteur();
     campGain((() => ({ battle: null, catalogue: CAT, pendingLogQueue: [] })) as never, c, 1, 'contenu');
-    expect(elanDe(c)).toBe(attendu);
+    expect({ elan: elanDe(c), gagneCeRound: c.gainedAdvThisRound }).toEqual({ elan: attendu, gagneCeRound: attendu > 0 ? true : undefined });
   });
 });

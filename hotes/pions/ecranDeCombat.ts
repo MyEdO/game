@@ -27,7 +27,7 @@ import { attenteDuTour, chromeDuCombat } from '../kit/tour';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { brancherLaCadence, combatAutomatique, dessinerLaCadence } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
-import { libelleDeLEntite, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
+import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { esc, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
@@ -830,7 +830,7 @@ function jouerLeGeste(e: Extract<Effet, { quoi: 'geste' }>, t0: number, graine: 
   if (!de) return;
   const k = aLaMesure(echelleDe(de));
   const [x, pied] = piedDe(de);
-  peindre(vignetteDuGeste(x, pied, libelleDeLEntite(e.entite), { couleur: e.couleur, echelle: k / aLaMesure(1), graine }), t0);
+  peindre(vignetteDuGeste(x, pied, libelleDeLaSource({ entite: e.entite }), { couleur: e.couleur, echelle: k / aLaMesure(1), graine }), t0);
   if (e.rendu?.visuel) visuel(e.rendu.visuel, [x, pied], e.couleur, k, t0, graine + 1);
   sonner(e.rendu?.son, t0);
 }

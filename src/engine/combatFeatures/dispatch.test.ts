@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  offHandPenalty, attackModesFor, hasInstinctiveDiction, hasFocusHarmony,
+  offHandPenalty, attackModesFor, sourceDeLaCapacite,
   contreSurDefenseGagnee, talentDamageBonus, traitEncumbranceFactor,
 } from './dispatch';
 import { slugId } from '../../data/schemas/slug';
@@ -46,14 +46,18 @@ describe('attackModesFor (registre de capacités)', () => {
   });
 });
 
-describe('hasInstinctiveDiction / hasFocusHarmony (#317 — prévention d\'Imparfaite par CombatFeature)', () => {
-  it('Diction instinctive (LDB 10 l.344) → hasInstinctiveDiction', () => {
-    expect(hasInstinctiveDiction(mk([{ name: 'Diction instinctive', times: 1 }]), catalogueDesTalents)).toBe(true);
-    expect(hasInstinctiveDiction(mk([]), catalogueDesTalents)).toBe(false);
-  });
-  it('Harmonisation aethyrique (LDB 10 l.556) → hasFocusHarmony', () => {
-    expect(hasFocusHarmony(mk([{ name: 'Harmonisation aethyrique', times: 1 }]), catalogueDesTalents)).toBe(true);
-    expect(hasFocusHarmony(mk([]), catalogueDesTalents)).toBe(false);
+describe('sourceDeLaCapacite : l’entité qui porte une capacité de combat, par clé (LDB 10 l.344, l.556)', () => {
+  it('chaque porteur rend son Talent pour sa seule capacité ; sans Talent, aucune entité', () => {
+    const diction = mk([{ name: 'Diction instinctive', times: 1 }]);
+    const harmonie = mk([{ name: 'Harmonisation aethyrique', times: 1 }]);
+    expect([diction, harmonie, mk([])].map((c) => [
+      sourceDeLaCapacite(c, 'castNoMiscastOnDouble', catalogueDesTalents),
+      sourceDeLaCapacite(c, 'focusNoMiscastOnDouble', catalogueDesTalents),
+    ])).toEqual([
+      [{ kind: 'talent', id: 'diction-instinctive' }, undefined],
+      [undefined, { kind: 'talent', id: 'harmonisation-aethyrique' }],
+      [undefined, undefined],
+    ]);
   });
 });
 

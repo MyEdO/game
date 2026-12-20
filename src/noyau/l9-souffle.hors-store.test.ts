@@ -17,13 +17,12 @@ import type { CastResult } from '../engine/magic';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { campDuJet, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import type { Scene } from './monde/scene';
-import { t } from '../i18n';
 
 const source = { book: 'livre-de-base', page: 257 };
 const ops = (o: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
@@ -124,8 +123,9 @@ const testsDeResistance = (): boolean[] => [...entrees, ...get().battle!.log.map
 /** Les Tests de Force Mentale joués. */
 const testsDeForceMentale = (): number => [...entrees, ...get().battle!.log.map((l) => l.entree)]
   .filter((e) => e.sorte === 'jet' && 'teste' in e.camp.sujet && 'characteristic' in e.camp.sujet.teste && e.camp.sujet.teste.characteristic === 'force-mentale').length;
-/** Les lignes de journal `texte`. */
-const lignes = (texte: string): number => [...entrees, ...get().battle!.log.map((l) => l.entree)].filter((e) => e.sorte === 'ligne' && e.texte === texte).length;
+/** Les entrées du journal qui disent un Sort retombé sous son NI. */
+const sousLeNi = (): EntreeDuJournal[] => [...entrees, ...get().battle!.log.map((l) => l.entree)]
+  .filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'sortSousLeNi');
 const infecte = (id: string) => (relu(id).diseases ?? []).some((d) => d.id === 'infection-du-sang');
 
 describe('Sort Souffle — Projectile magique délivré par l’attaque de Souffle (LDB 47 l.509 ; LDB 51 l.17 ; LDB 46 l.101)', () => {
@@ -247,7 +247,7 @@ describe('Projectile d’un Sort Souffle sous son NI (LDB 46 l.24 ; LDB 85 l.302
     expect(perdues('t1')).toBe(6 + 6 + 4 - 9);
     expect(perdues('t2')).toBe(0);
     expect(relu('t2').conditions.some((c) => c.id === 'empoisonne')).toBe(false);
-    expect(lignes(t('cf.resistanceALaMagieNI', { name: 't2', spell: 'flot-ni6', dr: 4, ni: 6 }))).toBe(1);
+    expect(sousLeNi()).toEqual([entreeDeSansObjet(nomDe(relu('t2')), { motif: 'sortSousLeNi', sort: 'flot-ni6', dr: 4, ni: 6 })]);
   });
 
   it('un héros hors du NI ne défend pas : aucune étape de défense, aucune Blessure', () => {
@@ -255,7 +255,7 @@ describe('Projectile d’un Sort Souffle sous son NI (LDB 46 l.24 ; LDB 85 l.302
     incanter(combat('ennemi', [h]), 'flot-ni6', relu('h'), 6, 6);
     expect(get().pendingCascade).toBeFalsy();
     expect(perdues('h')).toBe(0);
-    expect(lignes(t('cf.resistanceALaMagieNI', { name: 'h', spell: 'flot-ni6', dr: 4, ni: 6 }))).toBe(1);
+    expect(sousLeNi()).toEqual([entreeDeSansObjet(nomDe(relu('h')), { motif: 'sortSousLeNi', sort: 'flot-ni6', dr: 4, ni: 6 })]);
   });
 });
 
