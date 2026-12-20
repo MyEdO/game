@@ -69,6 +69,7 @@ import {
   resolveShoreLeaveDesertion,
   shipboardSouls,
   shipUndercrew,
+  effectifNominal,
   porteursABord,
   porteursDesBetes,
   contracterABord,
@@ -819,9 +820,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const traitDR = navalTestTypeDR(hullNavalTraits(ship, catalogue), testTypeId, catalogue);
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185
   const navDirDR = testType?.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0;
-  // MANQUE DE BRAS (MDG 14 l.55) — s'applique à TOUT Test d'équipage, voyage compris : −2 DR par tranche de
-  // 10 % manquante ET plafond au Succès Minime. En campagne l'attrition vient des pertes d'équipage
-  // (`vessel.crewLost`, MDG 15 l.245) — MÊME couture que le combat (`shipUndercrew`).
+  // MDG 14 l.55
   const undercrew = shipUndercrew(get, ship, party);
   // Le naval verse ses paramètres de formule DÉJÀ chiffrés en `meta` NEUTRE (bande de Moral + sabotage +
   // traits + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
@@ -1978,7 +1977,7 @@ export function continueSeaDayAfterCascade(get: Get, set: Set): void {
     const coque = navireVise(get())?.coque;
     if (coque && left !== vessel0.waterLitres) tell(get, set, [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', left - vessel0.waterLitres, left), { libelle: t('sv.sourceEauBue') })]);
   }
-  // Vivres de l'équipage PNJ (MDG 14 l.238/250) : l'effectif nominal mange sur les vivres de la cale.
+  // Vivres de l'équipage PNJ (MDG 14 l.238/250) : les inscrits mangent sur les vivres de la cale.
   tell(get, set, consumeCrewProvisions(get, set, 1));
 
   // Maladies embarquées (MDG 14 l.209-230) : Tonneau d'eau contaminé (l.209, `buildBarrelSteps`) + Mal de
@@ -3136,8 +3135,8 @@ export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undef
   const cle = event.liaisonEquipage;
   if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
   const { retrait, suite } = scinderLeRetourDesMarins(event.consequence ?? EMPTY_FLOW, cle);
-  const { crewLost, crew, recueillisSansSolde } = get().vessel ?? {};
-  const avant = { crewLost, crew, recueillisSansSolde };
+  const { crew, recueillisSansSolde } = get().vessel ?? {};
+  const avant = { crew, recueillisSansSolde };
   cloturer(get, set, runFlow(get, set, retrait, event.label), [{ verbe: 'ramenerLesMarins', cle, suite, avant, label: event.label }]);
 }
 
@@ -3201,7 +3200,7 @@ function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJourna
   const { crew: effectif } = shipboardSouls(get());
   const lieu = { id: placeId, nom: port };
   return [
-    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectif + (vessel.crewLost ?? 0)))] : []),
+    ...(coque && n ? [entreeDeFait(coque, faitDEquipage(coque, 'engage', n, effectif, effectifNominal(vessel, get().catalogue)))] : []),
     ...(coque ? livrees.flatMap((c) => {
       const source = { libelle: dataLabel(c.label) };
       return [

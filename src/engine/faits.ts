@@ -228,7 +228,7 @@ export interface FaitDeChargement extends FaitSurUneCible {
 /** Pourquoi l'effectif de l'équipage, ou un de ses registres, varie. */
 export type RaisonDEquipage = 'perte' | 'mort' | 'desertion' | 'tribut' | 'recrue' | 'recueilli' | 'engage' | 'congedie' | 'ajustement';
 
-/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.85 ; MDG 14 l.293-302 */
+/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.21 ; MDG 14 l.293-302 */
 export interface FaitDEquipage extends FaitSurUneCible {
   genre: 'equipage';
   raison: RaisonDEquipage;
@@ -236,7 +236,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   valeur: number;
   /** Effectif présent après le fait. */
   effectif: number;
-  /** Effectif nominal du navire. */
+  /** La Caractéristique Équipage du navire. */
   nominal: number;
   /** Le rôle, quand le fait en vise un. */
   role?: Designe;

@@ -4,7 +4,7 @@ import type { Combatant } from '../engine/types';
 import type { Get } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
-// Cogue : équipage NOMINAL 15 (vehicles.json). Un marin « présent » = crewId vivant (exposedCrew : !dead && PB>0).
+// Cogue : Caractéristique Équipage 15 (vehicles.json). Un marin « présent » = crewId vivant (exposedCrew : !dead && PB>0).
 const crewman = (id: string): Combatant =>
   ({ id, name: id, kind: 'ennemi', pos: { x: 0, y: 0 }, wounds: { current: 5, max: 5 } }) as unknown as Combatant;
 const crew = Array.from({ length: 15 }, (_, i) => crewman(`m${i}`));
@@ -14,28 +14,20 @@ const cogue = {
   pos: { x: 5, y: 5 }, crewIds: crew.map((c) => c.id),
 } as unknown as Combatant;
 const combatants = [cogue, ...crew];
-// `get` mock minimal : `shipUndercrew` ne lit que `get().vessel` (comme `shipMoraleScore`).
-const getVessel = (crewLost?: number): Get =>
-  (() => ({ vessel: crewLost == null ? undefined : { uid: 'navire-1', vehicleId: 'cogue', crewLost } })) as unknown as Get;
+const get = (() => ({})) as unknown as Get;
+/** Les `n` premiers marins tombés à 0 Blessure. */
+const tues = (n: number) => combatants.map((c, i) => (i >= 1 && i <= n ? (blessuresSurLeProfil({ ...c, wounds: blessuresDeBase(5, 0) }) as Combatant) : c));
 
-describe('shipUndercrew — Embrigadement (crewLost) consommé par le Manque de bras (#155, MDG 15 l.245)', () => {
-  it('équipage complet, aucune perte de campagne → aucune pénalité', () => {
-    expect(shipUndercrew(getVessel(0), cogue, combatants)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
-    expect(shipUndercrew(getVessel(undefined), cogue, combatants)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+describe('shipUndercrew — la Caractéristique Équipage moins les marins hors d’état (MDG 14 l.55)', () => {
+  it('équipage complet → aucune pénalité', () => {
+    expect(shipUndercrew(get, cogue, combatants)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
   });
 
-  it('crewLost=5 (2d10 embrigadés) → présent 10/15 = 33 % manquant → 3 tranches (−6 DR, plafond Succès Minime)', () => {
-    expect(shipUndercrew(getVessel(5), cogue, combatants)).toEqual({ tranches: 3, dr: -6, capSuccesMinime: true });
+  it('2 marins tués → présent 13/15 = 13 % manquant → 1 tranche (−2 DR, plafond Succès Minime)', () => {
+    expect(shipUndercrew(get, cogue, tues(2))).toEqual({ tranches: 1, dr: -2, capSuccesMinime: true });
   });
 
-  it('la perte de campagne S’AJOUTE aux morts de combat : 2 marins tués + crewLost=3 → présent 10/15', () => {
-    const wounded = combatants.map((c) =>
-      c.id === 'm0' || c.id === 'm1' ? (blessuresSurLeProfil({ ...c, wounds: blessuresDeBase(5, 0) }) as Combatant) : c);
-    expect(shipUndercrew(getVessel(3), cogue, wounded)).toEqual({ tranches: 3, dr: -6, capSuccesMinime: true });
-  });
-
-  it('crewLost épargne une autre instance de même type', () => {
-    const getOther = (() => ({ vessel: { uid: 'navire-2', vehicleId: 'cogue', crewLost: 9 } })) as unknown as Get;
-    expect(shipUndercrew(getOther, cogue, combatants)).toEqual({ tranches: 0, dr: 0, capSuccesMinime: false });
+  it('5 marins tués → présent 10/15 = 33 % manquant → 3 tranches (−6 DR, plafond Succès Minime)', () => {
+    expect(shipUndercrew(get, cogue, tues(5))).toEqual({ tranches: 3, dr: -6, capSuccesMinime: true });
   });
 });

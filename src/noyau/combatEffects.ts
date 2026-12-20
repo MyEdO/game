@@ -98,6 +98,7 @@ import {
   applyShipMoraleDelta,
   clampSaboteurDR,
   contracterABord,
+  effectifNominal,
   perdreUnMembreDuBord,
   porteursABord,
   posteDuMembre,
@@ -1342,7 +1343,7 @@ function membreDuBordAuHasard(get: Get, set: SetFn, rng: RNG): { heros: Combatan
   const postes = postesDuTirage(s);
   const i = indiceDeMembreDuBord(rng, (heros.length + presents) * postes);
   if (i < heros.length * postes) return { heros: heros[Math.floor(i / postes)] };
-  return { equipage: equipageABord(get, set), poste: posteDuMembre(s, Math.floor((i - heros.length * postes) / presents), s.catalogue) };
+  return { equipage: equipageABord(get, set), poste: posteDuMembre(s, Math.floor((i - heros.length * postes) / presents)) };
 }
 
 /** L'équipage collectif à bord (`porteursABord`). */
@@ -3124,7 +3125,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
       if (coque && ajustement) {
         const effectif = shipboardSouls(env.get()).crew;
-        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, effectif, effectif + (vessel.crewLost ?? 0)), source));
+        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, effectif, effectifNominal(next, env.get().catalogue)), source));
       }
       if (hasHullWrite) {
         const cible = Math.max(0, Math.min(e.hullCurrent ?? hullMax, hullMax));

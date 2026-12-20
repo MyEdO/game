@@ -26,7 +26,7 @@ export function bordEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, semaine: boolea
   }));
   const activites = semaine ? seaActivitiesCatalog(s.pendingSeaActivities?.escale, cat) : [];
   return {
-    nom: nomDuNavire(v, cat), marins: shipboardSouls({ party: s.party, vessel: v, catalogue: cat }).crew,
+    nom: nomDuNavire(v, cat), marins: shipboardSouls(s).crew,
     coque: blessuresDeCoqueARestaurer(v, cat), moral: v.morale.score, eau: v.waterLitres,
     vivres: v.provisions == null ? null : rationsDeCale(v.provisions),
     roles, stations, repos: reposAsPoste(),

@@ -15,6 +15,7 @@ import { porteurParId } from './monde/combatants';
 import { crewRoleAsPoste, postesOccupes } from './poste';
 import { ciblesDEmbarquement, ownedPossessions, refusGestePossession, type GesteDePossession } from './possessionsFlow';
 import { nomDuLieu } from './worldMap';
+import { shipboardSouls } from './shipCrew';
 
 interface BienEnVue {
   uid: string;
@@ -111,7 +112,7 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
       ?? traitsNavals(navire?.traits ?? []),
     ameliorations: traitsNavals(prive?.upgrades ?? v?.upgrades ?? []),
     equipage: (prive?.crew ?? v?.crew ?? []).map((r) => ({ nom: entreeDe('crewRoles', r.roleId, cat)?.label, nombre: r.count })),
-    pertes: v?.crewLost ?? 0, vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
+    gensABord: v ? shipboardSouls(s).total : undefined, vivres: v?.provisions?.reduce((n, l) => n + l.rations, 0),
     salissures: v?.fouling?.level ?? 0, avaries: v?.criticals?.length ?? 0,
     lots, objets: (p?.items ?? []).map((i) => i.label),
     embarques: !prive ? [] : s.possessions.filter((x) => !x.destroyed && x.location.kind === 'embarquee' && x.location.hostUid === uid)

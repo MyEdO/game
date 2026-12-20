@@ -57,7 +57,7 @@ import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { applyShipMoraleDelta, applyVesselCrewLoss, shipboardSouls } from './shipCrew';
+import { applyShipMoraleDelta, applyVesselCrewLoss, nombreDInscrits, roleParDefaut, shipboardSouls } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
 import {
   applyVesselCritical,
@@ -249,12 +249,12 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
   }
 }
 
-/** Change l'effectif de `delta` marins (`applyVesselCrewLoss`, borné à l'effectif nominal) ; un recueilli au
- *  rôle `roleId` entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port. MDG 15 l.202-204,
- *  l.213-218, l.258 ; MDG 14 l.293-302 */
+/** Change l'effectif de `delta` marins (`applyVesselCrewLoss`) ; un gain au rôle `roleId`, au rôle par défaut
+ *  (`roleParDefaut`) sans lui, entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port.
+ *  MDG 15 l.202-204, l.213-218, l.258 ; MDG 14 l.15, l.293-302 */
 function changerLEquipage(get: Get, set: Set, coque: Combatant, delta: number, roleId: string | undefined, sansSolde: 'jusquAuPort' | undefined, rng: RNG, source: SourceDuFait | undefined): EntreeDuJournal[] {
-  const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 || roleId === undefined ? (postes) => indiceDeMembreDuBord(rng, postes) : {
-    roleId, registre: sansSolde ? 'recueillisSansSolde' : 'crew',
+  const { applique, variation } = applyVesselCrewLoss(get, set, -delta, delta <= 0 ? (postes) => indiceDeMembreDuBord(rng, postes) : {
+    roleId: roleId ?? garanti(roleParDefaut(get().catalogue), 'parDefaut', 'rôle d’équipage par défaut').id, registre: sansSolde ? 'recueillisSansSolde' : 'crew',
   }, delta <= 0 ? 'perte' : sansSolde ? 'recueilli' : 'recrue', source);
   if (delta > 0 && variation === 0) return [entreeSansObjet(coque, { op: 'equipage', ...(roleId !== undefined ? { role: roleId } : {}) })];
   return applique;
@@ -276,8 +276,8 @@ function verifierLeRetourDesMarins(suite: Flow, cle: string): void {
   if (nonLies.length) throw new Error(`Liaison d’équipage « ${cle} » : valeurs sans définition (${nonLies.join(', ')}).`);
 }
 
-/** Ce que le retour des marins lit du navire : ses registres et son effectif perdu. */
-type RegistresDuRetour = Pick<CampaignVessel, RegistreDuBord | 'crewLost'>;
+/** Ce que le retour des marins lit du navire : ses registres. */
+type RegistresDuRetour = Pick<CampaignVessel, RegistreDuBord>;
 
 /** SCINDE un événement à liaison d'équipage `cle` : le `retrait` (première étape, qui définit les marins enlevés) et
  *  la `suite`, dont les retours relisent `cle`. Refuse, avant que rien ne s'applique, une forme que les retours ne
@@ -303,7 +303,7 @@ export function scinderLeRetourDesMarins(flow: Flow, cle: string): { retrait: Fl
 /** Les retours `{tire: cle}` de `suite` liés aux postes perdus entre les registres `avant` et `apres` le retrait. Immuable.
  *  MDG 15 l.245 */
 export function lierLesRetoursDesMarins(suite: Flow, cle: string, avant: RegistresDuRetour, apres: RegistresDuRetour | null, cat: Catalogue): Flow {
-  const pertes = Math.max(0, (apres?.crewLost ?? 0) - (avant.crewLost ?? 0));
+  const pertes = Math.max(0, nombreDInscrits(avant) - (apres ? nombreDInscrits(apres) : 0));
   const retours = opsDeRetourDEquipage(avant, apres, pertes, cat);
   return reecrireLesOps(suite, (o) => estRetourLie(o, cle) ? retours : o);
 }

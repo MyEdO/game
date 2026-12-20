@@ -5,13 +5,12 @@ import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { fromBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
 import { t } from '../i18n';
-import { nomDuNavire } from './carriers';
+import { nomDuNavire, postesRecrutables } from './carriers';
 import { refusDit } from './codex/humanize';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { devisDAvitaillement, refusAQuai, refusDeDebarquement, refusDEmbauche, refusDeGesteAQuai, rolesRecrutables } from './portFlow';
 import { ameliorationsAuChantier, devisDeChantier } from './seaVoyageFlow';
-import { postesRecrutables } from './shipCrew';
 
 export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const { port, vessel } = s;
@@ -19,7 +18,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
   const refus = refusDit(refusDeGesteAQuai(s), cat);
   const chantier = devisDeChantier(vessel, refus, s.party, cat);
-  const places = postesRecrutables(vessel, cat);
+  const places = postesRecrutables(s, cat);
   const tarifs = devisDAvitaillement(s, {}, 0);
   const vivres = vessel.provisions == null ? [] : tarifs.vivres.map(({ id, prix }) => ({
     id, prix, nom: refLabel('trappings', { id }, undefined, cat),

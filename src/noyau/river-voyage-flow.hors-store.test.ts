@@ -557,7 +557,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     const effectifNominal = entreeDe('vehicles', vehicleId, get().catalogue)!.ship!.crew;
     set({
       party: [pilote],
-      vessel: { uid: 'navire-1', vehicleId, crewLost: effectifNominal, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
+      vessel: { uid: 'navire-1', vehicleId, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     });
     expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, total: 1 });
     expect(effectifNominal).toBeGreaterThan(1);

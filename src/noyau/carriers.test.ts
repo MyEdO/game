@@ -164,11 +164,11 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     ({ uid, ownerId, nature: 'bete', ref: statbloc('Cheval', [{ id: 'taille', arg: 'Grande' }]), location: { kind: 'avec-son-proprietaire' }, items: [], ...over } as Possession);
   const quatreHeros = ['a', 'b', 'c', 'd'].map((id) => hero(id));
 
-  it('surnombre : 4 héros Moyens (24) et un cheval Grand (18) au-delà des postes que les pertes laissent vacants', () => {
-    const s = (crewLost?: number) => slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ crewLost }) });
-    expect(chargeDuNavireDeCampagne(s(), CAT)).toBe(42);
-    expect(chargeDuNavireDeCampagne(s(6), CAT)).toBe(6); // 42 − 6 × 6
-    expect(chargeDuNavireDeCampagne(s(10), CAT)).toBe(0);
+  it('surnombre : 4 héros Moyens (24), un cheval Grand (18) et les inscrits (6 chacun) au-delà des 15 places d’Équipage (90)', () => {
+    const s = (inscrits: number) => slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ crew: [{ roleId: 'mousse', count: inscrits }] }) });
+    expect(chargeDuNavireDeCampagne(s(0), CAT)).toBe(0);
+    expect(chargeDuNavireDeCampagne(s(11), CAT)).toBe(18); // 42 + 66 − 90
+    expect(chargeDuNavireDeCampagne(s(15), CAT)).toBe(42); // 42 + 90 − 90
   });
 
   it('charge portée : sacoches et vrac de la bête, vrac du serviteur sans ses objets, corps et charge du véhicule, corps de l’engin', () => {
@@ -178,25 +178,25 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
       { uid: 'ca', ownerId: 'a', nature: 'vehicule', vehicleId: CHARRETTE, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [lot('grain', 6)] },
       { uid: 'en', ownerId: 'a', nature: 'engin', trappingId: 'canon-petit', location: { kind: 'avec-son-proprietaire' }, items: [] },
     ];
-    // Occupants 6 + 18 + 6 = 30 ≤ 10 postes vacants × 6 : aucun surnombre ; portée 7 + 4 + 16 + 30 (canon-petit, AA 02).
-    expect(chargeDuNavireDeCampagne(slice({ party: [hero('a')], possessions, vessel: navire({ crewLost: 10 }) }), CAT)).toBe(57);
+    // Occupants 6 + 18 + 6 = 30 ≤ 15 places × 6 : aucun surnombre ; portée 7 + 4 + 16 + 30 (canon-petit, AA 02).
+    expect(chargeDuNavireDeCampagne(slice({ party: [hero('a')], possessions, vessel: navire() }), CAT)).toBe(57);
   });
 
   it('le groupe loin de la barque fluviale : sa cale seule', () => {
-    const etat = slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ vehicleId: BARQUE, escale: lieuDeTest('A'), cargo: [lot('sel', 30)] }) });
+    const etat = slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ vehicleId: BARQUE, escale: lieuDeTest('A'), cargo: [lot('sel', 30)], crew: [{ roleId: 'mousse', count: 15 }] }) });
     expect(chargeDuNavireDeCampagne({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('B') }) }, CAT)).toBe(30);
     expect(chargeDuNavireDeCampagne({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('A') }) }, CAT)).toBe(72);
   });
 
   it('le surnombre fait refuser d’appareiller au-delà de 150 % quand la cale seule passerait', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [], vessel: navire({ cargo: [lot('sel', 140)] }) } });
+    const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [], vessel: navire({ cargo: [lot('sel', 140)], crew: [{ roleId: 'mousse', count: 15 }] }) } });
     expect(refusDuDepartEnMer(banc.getState)).toBeNull();
     banc.setState({ party: quatreHeros });
     expect(refusDuDepartEnMer(banc.getState)).toBe(t('sv.refusCale', { pct: 164 }));
   });
 
   it('l’achat au marché terrestre et l’Enc embarquable voient la place que prend le groupe', () => {
-    const s = slice({ party: quatreHeros, vessel: navire({ cargo: [lot('sel', 50)] }) });
+    const s = slice({ party: quatreHeros, vessel: navire({ cargo: [lot('sel', 50)], crew: [{ roleId: 'mousse', count: 15 }] }) });
     expect(carrierFreeEnc(primaryCargoCarrier(s, CAT)!)).toBe(26); // 100 − (50 + 24)
     expect(encEmbarquable(s, CAT)).toBe(76); // 150 − (50 + 24)
   });

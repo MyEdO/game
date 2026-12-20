@@ -47,6 +47,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDeFait, faitDeChargement } from '../engine/faits';
 import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
 import { navireVise } from './navireOps';
+import { effectifNominal, nombreDInscrits } from './shipCrew';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
@@ -89,14 +90,14 @@ export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: 
 /** La capacité de la cale d'une coque : celle de sa fiche de véhicule (`ship.capacity`), 0 sans elle. */
 const capaciteDeLaCoque = (vehicleId: string, cat: Catalogue): number => entreeDe('vehicles', vehicleId, cat)?.ship?.capacity ?? 0;
 
-/** L'Enc hors cale du navire de campagne `vessel` : le surnombre des héros à bord et des bêtes et serviteurs qui les
- *  suivent au-delà des postes d'Équipage que ses pertes (`crewLost`) laissent vacants, plus ce que portent ces bêtes
- *  et serviteurs, et les véhicules et engins qui les suivent. MDG 12 l.21-35, l.77 */
-function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+/** Ce qui embarque sur le navire de campagne `vessel`, en Enc : `occupants`, les héros à bord, les bêtes et serviteurs
+ *  qui les suivent et les inscrits aux registres du bord, chacun à sa Taille ; `portee`, ce que portent ces bêtes et
+ *  serviteurs, et les véhicules et engins qui les suivent. MDG 12 l.21-35, l.77 */
+function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): { occupants: number; portee: number } {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));
   const enc = sizeShipboardEnc(cat);
-  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], 0);
+  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], nombreDInscrits(vessel) * enc.moyenne);
   let portee = 0;
   for (const p of s.possessions) {
     if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
@@ -105,7 +106,14 @@ function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, ves
     else if (p.nature === 'serviteur') portee += cargoTotalEnc(p.cargo ?? []);
     else if (p.nature === 'vehicule' || p.nature === 'engin') portee += possessionTotalEnc(p, s.possessions, cat);
   }
-  return Math.max(0, occupants - (vessel.crewLost ?? 0) * enc.moyenne) + portee;
+  return { occupants, portee };
+}
+
+/** L'Enc hors cale du navire de campagne `vessel` : le surnombre de ses occupants (`aBordDuNavire`) au-delà de sa
+ *  Caractéristique Équipage, plus ce qu'ils portent. MDG 12 l.21-35, l.77 */
+function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+  const { occupants, portee } = aBordDuNavire(s, vessel, cat);
+  return Math.max(0, occupants - effectifNominal(vessel, cat) * sizeShipboardEnc(cat).moyenne) + portee;
 }
 
 /** Porteur « navire de campagne » : la cale (`vessel.cargo`) EST la source unique (verrou 1) ; hors cale, ce qui embarque
@@ -121,6 +129,17 @@ function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | und
 export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   const porteur = vesselCarrier(s, cat);
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
+}
+
+/** Les inscrits que le navire de campagne peut encore prendre : ses places d'Équipage libres, puis ce que sa cale libre
+ *  (`carrierFreeEnc`) porte de gens de Taille Moyenne. MDG 12 l.21-35 ; MDG 14 l.293-302 */
+export function postesRecrutables(s: CarrierStateSlice, cat: Catalogue): number {
+  const { vessel } = s;
+  if (!vessel) return 0;
+  const { moyenne } = sizeShipboardEnc(cat);
+  const places = Math.max(0, effectifNominal(vessel, cat) * moyenne - aBordDuNavire(s, vessel, cat).occupants);
+  const cale = carrierFreeEnc({ capacity: capaciteDeLaCoque(vessel.vehicleId, cat), discreteEnc: chargeDuNavireDeCampagne(s, cat), cargo: [] });
+  return Math.floor(places / moyenne) + Math.floor(cale / moyenne);
 }
 
 /** Une coque à flot au lieu : le navire de campagne à quai, ou un navire possédé laissé au lieu. */

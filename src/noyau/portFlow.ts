@@ -63,7 +63,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { ajouterDeLEau, ajouterDesRations, navireVise } from './navireOps';
-import { applyVesselCrewLoss, inscrireLesRecrues, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, effectifNominal, inscrireLesRecrues, shipboardSouls } from './shipCrew';
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
@@ -681,12 +681,12 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const role = garanti(entreeDe('crewRoles', roleId, etat.catalogue), roleId, 'rôle d’équipage');
   const solde = soldeDuRole(role, etat.catalogue);
   if (count <= 0 || !solde) return [];
-  const recrute = inscrireLesRecrues(vessel, roleId, count, etat.catalogue);
+  const recrute = inscrireLesRecrues(etat, roleId, count, etat.catalogue);
   if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
   set({ vessel: recrute.vessel });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de l’embauche');
   const { crew: effectif } = shipboardSouls(get());
-  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, effectif, effectif + (recrute.vessel.crewLost ?? 0), {
+  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, effectif, effectifNominal(recrute.vessel, etat.catalogue), {
     role: { id: role.id, nom: role.label }, solde: weeklyCrewWageBrass(recrute.vessel.crew, etat.catalogue),
   }))];
   log(get, set, lines);

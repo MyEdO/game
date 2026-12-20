@@ -10,6 +10,7 @@ import {
   porteursABord,
   applyVesselCrewLoss,
   applyShipMoraleDelta,
+  nombreDInscrits,
 } from './shipCrew';
 import { navireVise } from './navireOps';
 import { entreeDeFait, faitDeGages, faitsDe, type FaitApplique } from '../engine/faits';
@@ -178,7 +179,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   /** L'équipage collectif contracte `maladie` par la couture de bord (incubation de `incubationJours` quand elle est
    *  posée), puis une semaine passe, la maladie avançant avec l'horloge. */
   function equipageMalade(maladie: string, incubationJours?: number): void {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
     if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, makeRNG(1));
     else e.porteur.diseases = [contractDisease(maladie, makeRNG(1), { incubation: incubationJours })!];
@@ -204,7 +205,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   });
 
   it('effectif PNJ à 0 → le collectif est vidé et n’est plus énuméré', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
     applyContraction(e.porteur, 'scorbut', false, makeRNG(1));
     e.ecrire();
@@ -439,26 +440,26 @@ describe('Saut d’horloge long (MDG 14 l.143, l.293-302, #1652) — chaque sema
 });
 
 describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — seuil = bande de Moral', () => {
-  const lowVessel = () => banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 40, lastMoraleWeek: 0, factors: [] } } });
+  const lowVessel = () => banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 40, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] } });
 
-  it('bande basse (canailles, seuil 16) → désertions DÉTERMINISTES au RNG semé, crewLost augmente + ligne visible', () => {
+  it('bande basse (canailles, seuil 16) → désertions DÉTERMINISTES au RNG semé, des inscrits en moins + ligne visible', () => {
     lowVessel();
     const lines = resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
-    const deserters = banc.getState().vessel!.crewLost ?? 0;
-    expect(deserters).toBeGreaterThan(0); // 15 marins présents × d100 ≤ 16
+    const deserters = 15 - nombreDInscrits(banc.getState().vessel!);
+    expect(deserters).toBeGreaterThan(0); // 15 inscrits × d100 ≤ 16
     const coque = coqueDuNavire();
     expect(lines).toEqual([entreeDeFait(coque, { genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'desertion', valeur: -deserters, effectif: 15 - deserters, nominal: 15 })]);
     // même graine → même compte (déterminisme)
     lowVessel();
     resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
-    expect(banc.getState().vessel!.crewLost).toBe(deserters);
+    expect(nombreDInscrits(banc.getState().vessel!)).toBe(15 - deserters);
   });
 
   it('bande haute (excellent équipage, sans seuil au-dessus de 75) → AUCUNE désertion', () => {
-    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 90, lastMoraleWeek: 0, factors: [] } } });
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 90, lastMoraleWeek: 0, factors: [] }, crew: [{ roleId: 'mousse', count: 15 }] } });
     const lines = resolveShoreLeaveDesertion(banc.getState, banc.setState, makeRNG(1));
     expect(lines).toEqual([]);
-    expect(banc.getState().vessel!.crewLost ?? 0).toBe(0);
+    expect(nombreDInscrits(banc.getState().vessel!)).toBe(15);
   });
 
   it('retire le marin du d100 de désertion, sans second tirage', () => {
@@ -473,25 +474,25 @@ describe('Désertion à la relâche à terre ACCORDÉE (MDG 14 l.192-202) — se
       return ++jets === 2 ? 1 : 100;
     } };
     resolveShoreLeaveDesertion(banc.getState, banc.setState, rng);
-    expect(jets).toBe(15);
-    expect(banc.getState().vessel).toMatchObject({ crewLost: 1, crew: [{ roleId: 'timonier', count: 1 }],
+    expect(jets).toBe(3);
+    expect(banc.getState().vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 1 }],
       recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
     });
   });
 });
 
-it('une perte anonyme tire sans remise parmi les inscrits et les marins sans poste', () => {
+it('une perte anonyme tire sans remise parmi les inscrits (MDG 14 l.293-302)', () => {
   banc.setState({ vessel: {
     uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
     crew: [{ roleId: 'timonier', count: 1 }, { roleId: 'timonier', count: 1 }],
     recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }],
   } });
-  const indices = [1, 1, 11];
+  const indices = [1, 1];
   const bornes: [number, number][] = [];
-  applyVesselCrewLoss(banc.getState, banc.setState, 3, (postes) => {
+  applyVesselCrewLoss(banc.getState, banc.setState, 2, (postes) => {
     bornes.push([0, postes - 1]);
     return indices.shift()!;
   }, 'perte');
-  expect(bornes).toEqual([[0, 14], [0, 13], [0, 12]]);
-  expect(banc.getState().vessel).toMatchObject({ crewLost: 3, crew: [{ roleId: 'timonier', count: 1 }], recueillisSansSolde: [] });
+  expect(bornes).toEqual([[0, 2], [0, 1]]);
+  expect(banc.getState().vessel).toMatchObject({ crew: [{ roleId: 'timonier', count: 1 }], recueillisSansSolde: [] });
 });
