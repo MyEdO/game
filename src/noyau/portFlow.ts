@@ -63,13 +63,13 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { ajouterDeLEau, ajouterDesRations, navireVise } from './navireOps';
-import { applyVesselCrewLoss, inscrireLesRecrues, shipboardSouls } from './shipCrew';
+import { applyVesselCrewLoss, effectifNominal, inscrireLesRecrues } from './shipCrew';
 import { t } from '../i18n';
 import { soldeDuRole, weeklyCrewWageBrass } from '../engine/crewMorale';
 import {
   rollCargoAvailability, rollMerchantSkill, rollMerchantOpposition, buySellerDR, rollRandomCargo,
   sellChance, offerPricePct, dumpingPricePct,
-  cargoOverload, overloadMaxEnc, alterationsDuPort, profilDuMarche,
+  alterationsDuPort, profilDuMarche,
   type PortProfile, type AlterationDuMarche,
 } from '../engine/seaVoyage';
 import type { Formula, GameOp } from '../engine/ops';
@@ -86,7 +86,7 @@ import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
-import { chargeDuNavireDeCampagne, faitsDeCargaison, type CarrierStateSlice } from './carriers';
+import { encEmbarquable, encLibreNominale, surchargeDuNavireDeCampagne, espacesDEquipageOccupes, faitsDeCargaison } from './carriers';
 
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -174,25 +174,6 @@ export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marc
   poser({ placeId: ici.id, jusqua: 'escale', offre: { cargoId: cargo.id, enc, remisePct: o.offre.remisePct } });
   return [t('eff.marcheOffre', { label, enc, cargo: cargo.label, pct: o.offre.remisePct })];
 }
-
-
-/** Contenance libre NOMINALE du navire de campagne (Contenance − sa charge, `chargeDuNavireDeCampagne`, min 0) — headroom
- *  SANS surcharge. PUR. */
-export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!s.vessel) return 0;
-  const capacity = entreeDe('vehicles', s.vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  return Math.max(0, capacity - chargeDuNavireDeCampagne(s, cat));
-}
-
-/** Enc EMBARQUABLE avant le plafond DUR de surcharge (MDG 12 l.75 : Contenance × 150 % − charge du navire de campagne,
- *  `chargeDuNavireDeCampagne`). Au-delà de la Contenance nominale = zone de SURCHARGE (paliers d'assiette,
- *  `cargoOverload`) — l'achat y AVERTIT (#243). PUR. */
-export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!s.vessel) return 0;
-  const capacity = entreeDe('vehicles', s.vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  return Math.max(0, overloadMaxEnc(capacity, cat) - chargeDuNavireDeCampagne(s, cat));
-}
-
 
 /** Prix d'un lot de l'offre `offre` en CO (MDG 15 l.319-349, l.256) : sa remise, puis `pct`, l'effet du Marchandage. */
 function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, offre: Pick<PortOffer, 'cargoId' | 'basePrice' | 'remisePct'>) {
@@ -334,8 +315,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
     ...faitsDeCargaison(s, vessel.uid, [{ cargoId: a.cargoId, enc }], cargoTotalEnc(vessel.cargo ?? []) + enc, source),
     ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
   ];
-  const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  const over = cargoOverload(chargeDuNavireDeCampagne(s, cat) + enc, capacity, cat);
+  const over = surchargeDuNavireDeCampagne(s, cat, enc);
   if (over.palierId) lignes.push(ligneDeTexte(t('port.overloaded', { pct: over.ratioPct, label: over.label, m: over.mMod, dr: over.drDeManoeuvre })));
   return { refus: false, port, vessel, offre, enc, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
@@ -681,12 +661,11 @@ export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1)
   const role = garanti(entreeDe('crewRoles', roleId, etat.catalogue), roleId, 'rôle d’équipage');
   const solde = soldeDuRole(role, etat.catalogue);
   if (count <= 0 || !solde) return [];
-  const recrute = inscrireLesRecrues(vessel, roleId, count, etat.catalogue);
+  const recrute = inscrireLesRecrues(etat, roleId, count, etat.catalogue);
   if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
   set({ vessel: recrute.vessel });
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire de l’embauche');
-  const { crew: effectif } = shipboardSouls(get());
-  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, effectif, effectif + (recrute.vessel.crewLost ?? 0), {
+  const lines = [entreeDeFait(coque, faitDEquipage(coque, 'recrue', recrute.admis, espacesDEquipageOccupes(get(), recrute.vessel, etat.catalogue), effectifNominal(recrute.vessel, etat.catalogue), {
     role: { id: role.id, nom: role.label }, solde: weeklyCrewWageBrass(recrute.vessel.crew, etat.catalogue),
   }))];
   log(get, set, lines);

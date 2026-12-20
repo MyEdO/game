@@ -53,7 +53,7 @@ function jouer(o: PartieDeLHote, resultat: ResultatDeLAppel): void {
 
 /** La colonie neuve à la graine `graine`, sous le cœur de règles `coeur` que le joueur a choisi (absent : celui du jeu),
  * MyEdO/game#7000. Valeurs d'adaptation du départ (#6497) : 30 CO, 200 Enc. de Bois, la cogue qui a amené les
- * colons avec vingt tonneaux d'eau et sept semaines de biscuits pour son équipage. MDG 14 l.242, l.250. */
+ * colons avec vingt tonneaux d'eau et 735 rations de biscuits pour son équipage. MDG 14 l.242, l.250. */
 export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
   const o = tenue(ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), JEU, sansPersistance));
   try {
@@ -68,6 +68,9 @@ export function ouvrir(graine: number, coeur?: unknown): PartieDeLHote {
       vessel: {
         vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         wounds: { current: 50, max: 50 }, waterLitres: 2900,
+        // Valeur d'adaptation (#2853) : le minimum des voiles de la cogue moins les quatre colons, un inscrit aux rôles essentiels
+        // de la Manœuvre, de la Perception et de l'Affalage (`crew-test-types.json`), des mousses pour le reste. MDG 12 l.94 ; MDG 14 l.293-302
+        crew: [{ roleId: 'timonier', count: 1 }, { roleId: 'vigie', count: 1 }, { roleId: 'mousse', count: 2 }],
         provisions: [{ vivre: 'ration-biscuits-de-mer', entre: 0, rations: 735 }],
       },
     }));

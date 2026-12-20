@@ -70,7 +70,7 @@ describe('la transition ne réconcilie que ce que l’écriture a remplacé, à 
 
   it('le membre de la série d’attaques subies muté en place puis notifié par touchActors voit son maximum recalé', () => {
     const combattant = combattantDeTest({ id: 'm', label: 'M' });
-    banc.setState({ serieSubie: { assaillant: combattantDeTest({ id: 'a', label: 'A' }), cibleId: 'm', restantes: 2, membre: { combattant, poste: { roleId: 'x' } } } });
+    banc.setState({ serieSubie: { assaillant: combattantDeTest({ id: 'a', label: 'A' }), cibleId: 'm', restantes: 2, membre: { combattant, poste: { roleId: 'x', registre: 'crew' } } } });
     const { max } = banc.getState().serieSubie!.membre!.combattant.wounds;
     banc.getState().serieSubie!.membre!.combattant.activeEffects!.push(plus5);
     banc.setState(touchActors(banc.getState()));

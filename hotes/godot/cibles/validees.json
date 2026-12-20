@@ -790,9 +790,14 @@
     "accord": "https://github.com/MyEdO/game/issues/5742#issuecomment-7459000684"
   },
   "port-port-recrutement": {
-    "date": "2026-12-17",
-    "empreinte": "08f2575c3b20381a25a5bfc2d819b03e7f063a3e8ea4f96f81a088e0b29bec6d",
-    "accord": "https://github.com/MyEdO/game/issues/7066#issuecomment-7823545375"
+    "date": "2026-12-20",
+    "empreinte": "38f5e08fa8d3d70a6a62322959953d87fa2519a1906bb4bf76ce35178bd9aa3b",
+    "accord": "https://github.com/MyEdO/game/issues/2853#issuecomment-7890003390"
+  },
+  "port-port-recrutement-surcharge": {
+    "date": "2026-12-20",
+    "empreinte": "6e172b6af906534696143c7378714900033e5a6f374284534e297b26edc50a53",
+    "accord": "https://github.com/MyEdO/game/issues/2853#issuecomment-7890003390"
   },
   "port-port": {
     "date": "2026-12-06",

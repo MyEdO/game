@@ -9,7 +9,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { Applique } from '../engine/faits';
 import { toBrass, fromBrass, formatMoney, PA_PER_CO } from '../engine/money';
 import { payFromGroup, payWithAllocation, soloPayer, distributeCredit, totalDesBourses } from './bourseFlow';
-import { currentPort, encLibreNominale, refusAQuai } from './portFlow';
+import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shipBuild';
@@ -59,7 +59,7 @@ import {
 } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
-import { nomDuNavire, type CarrierStateSlice } from './carriers';
+import { encLibreNominale, nomDuNavire, type CarrierStateSlice } from './carriers';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {

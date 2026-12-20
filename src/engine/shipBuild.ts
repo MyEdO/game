@@ -61,12 +61,14 @@ export function milieuDuVoyage(plan: { river?: unknown } | null | undefined): Mi
 export const STEAM_SKILL = { id: 'metier', spec: 'ingenieur' } as const;
 
 /** Propulsion d'un navire dans un milieu : mode, M, Compétence de Navigation, gréement (colonne de
- *  Localisation, MDG 13). */
+ *  Localisation, MDG 13), équipage minimum (É) du mode. */
 export interface PropulsionDuNavire {
   mode: 'vapeur' | PropulsionKind;
   m: number;
   competence: RefDesignee;
   rig: ShipRig;
+  /** MDG 12 l.41 ; vapeur : celui du mode de conception (#2853, lecture 2). */
+  crew: number;
 }
 
 /** Gréement d'un profil naval, voile et avirons ensemble = `mixte` (colonne de Localisation, MDG 13) ;
@@ -78,10 +80,10 @@ export function rigDuNavire(vd: Pick<NonNullable<VehicleData['ship']>, 'sail' | 
 }
 
 /** Mode de conception : `mode` s'il est gréé, sinon la voile, sinon les avirons. MDG 13 l.17-24 ; #524. */
-function modeDeConception(vd: NonNullable<VehicleData['ship']>, mode: PropulsionKind | undefined): { mode: PropulsionKind; m: number; competence: RefDesignee } | null {
-  if (vd.sail && mode !== 'avirons') return { mode: 'voile', m: vd.sail.m, competence: { id: COMPETENCE_DU_MODE.voile, spec: vd.sail.spec } };
-  if (vd.oars) return { mode: 'avirons', m: vd.oars.m, competence: { id: COMPETENCE_DU_MODE.avirons } };
-  if (vd.sail) return { mode: 'voile', m: vd.sail.m, competence: { id: COMPETENCE_DU_MODE.voile, spec: vd.sail.spec } };
+function modeDeConception(vd: NonNullable<VehicleData['ship']>, mode: PropulsionKind | undefined): { mode: PropulsionKind; m: number; competence: RefDesignee; crew: number } | null {
+  if (vd.sail && mode !== 'avirons') return { mode: 'voile', m: vd.sail.m, competence: { id: COMPETENCE_DU_MODE.voile, spec: vd.sail.spec }, crew: vd.sail.crew };
+  if (vd.oars) return { mode: 'avirons', m: vd.oars.m, competence: { id: COMPETENCE_DU_MODE.avirons }, crew: vd.oars.crew };
+  if (vd.sail) return { mode: 'voile', m: vd.sail.m, competence: { id: COMPETENCE_DU_MODE.voile, spec: vd.sail.spec }, crew: vd.sail.crew };
   return null;
 }
 
@@ -100,7 +102,7 @@ export function propulsionDuNavire(
   if (!conception || !rig) return null;
   const m = milieu === 'fluvial' ? (vd.fluvialMovement ?? conception.m) : conception.m;
   if (shipHasNavalTrait(navalTraitsDe(vehicleId, upgrades, cat), 'propulsion-a-vapeur'))
-    return { mode: 'vapeur', m: milieu === 'maritime' ? 4 : m, competence: STEAM_SKILL, rig };
+    return { mode: 'vapeur', m: milieu === 'maritime' ? 4 : m, competence: STEAM_SKILL, rig, crew: conception.crew };
   return { ...conception, m, rig };
 }
 

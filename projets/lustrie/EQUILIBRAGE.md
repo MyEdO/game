@@ -4,23 +4,23 @@ La [mesure du lot R7](https://github.com/MyEdO/game/issues/6507) compare trois c
 
 ## Résultats sur les graines 1 à 16
 
-Le pilote a joué 48 parties, sous la composition du jeu : la règle « Argent à gaspiller » reste désactivée (MyEdO/game#7129). Pour chacune des 16 graines, les trois compagnies avaient les mêmes carrières, les mêmes ressources et le même état au départ. Les trois parcours ont produit 45 issues, 3 immobilisations de voyage et aucune erreur du pilote.
+Le pilote a joué 48 parties, sous la composition du jeu : la règle « Argent à gaspiller » reste désactivée (MyEdO/game#7129). Pour chacune des 16 graines, les trois compagnies avaient les mêmes carrières, les mêmes ressources et le même état au départ. La mesure joue en cadence automatique : le Conseil de paie ne s’ouvre pas et la paie régulière se verse d’office (`tickCampaignVesselWeek`, `src/noyau/shipCrew.ts`). Les trois parcours ont produit 48 issues, aucune immobilisation de voyage et aucune erreur du pilote.
 
 | Parcours depuis la colonie | Site atteint | Résultat | Vivres moyens à l’arrivée sur site | Blessures restantes en fin de parcours |
 | --- | ---: | --- | ---: | ---: |
-| Pyramides des Lianes, Swamp Town et retour | 15/16 | 15 retours, 1 immobilisation à l’aller | 16,53 | 697/697 (100 %) |
-| Bassins de Jade, Kroxigor | 15/16 | 6 victoires, 9 défaites, 1 immobilisation à l’aller | 12,53 | 203/697 (29 %) |
-| Terres des Cendres, Vermine de choc | 15/16 | 15 victoires, 1 immobilisation à l’aller | 8,53 | 563/697 (81 %) |
+| Pyramides des Lianes, Swamp Town et retour | 16/16 | 16 retours | 16,31 | 737/737 (100 %) |
+| Bassins de Jade, Kroxigor | 16/16 | 6 victoires, 10 défaites | 12,31 | 282/737 (38 %) |
+| Terres des Cendres, Vermine de choc | 16/16 | 16 victoires | 8,31 | 633/737 (86 %) |
 
-Les vivres concernent toutes les arrivées sur site. Le rapport de Blessures divise les points restants à la fin par le maximum cumulé à l’entrée sur site, sur les seuls parcours terminés. Les immobilisations correspondent au premier récit de voyage marqué `stalled` par le noyau. La mesure s’arrête à cet instant, sans soin ni transfert de charge. Les trois immobilisations sont celles de la graine 12, à l’aller, un héros hors de combat dès le premier jour.
+Les vivres concernent toutes les arrivées sur site. Le rapport de Blessures divise les points restants à la fin par le maximum cumulé à l’entrée sur site, sur les seuls parcours terminés. Les immobilisations correspondent au premier récit de voyage marqué `stalled` par le noyau. La mesure s’arrête à cet instant, sans soin ni transfert de charge. Aucun parcours de cet échantillon n’est immobilisé.
 
-**Le repos de clôture de la première semaine se paie et nourrit la compagnie.** Sans la règle, chaque jour de ce repos, la compagnie paie le coût d’un jour du Statut de chaque héros (LDB 57 l.36) : de 56 à 104 sous par groupe sur la semaine. Les 17,81 rations moyennes de la fondation restent intactes au départ, et les 16 compagnies partent avec leurs 737 Blessures sur 737, quatre héros valides chacune.
+**La première semaine paie le repos de clôture et la solde de la cogue, et nourrit la compagnie.** Sans la règle, chaque jour de ce repos, la compagnie paie le coût d’un jour du Statut de chaque héros (LDB 57 l.36) : de 56 à 104 sous par groupe sur la semaine. La solde des quatre inscrits, 2 304 sous (9 CO 12/–), s’y ajoute pour 14 compagnies ; celles des graines 5 et 6 ne dépensent que 56 et 64 sous. Les 17,81 rations moyennes de la fondation restent intactes au départ, et les 16 compagnies partent avec leurs 737 Blessures sur 737, quatre héros valides chacune.
 
-**Le Kroxigor reste le combat le plus difficile de cet échantillon**, malgré une route plus courte. Il tombe sur les graines 3, 5, 6, 7, 9 et 11. La Vermine de choc tombe sur les 15 graines arrivées. Les 30 comptes rendus de ces combats signalent 24 morts définitives, dont 23 face au Kroxigor, et 202 points de Destin consommés, dont 178 face au Kroxigor. Ces comptes n’incluent pas les rencontres de route.
+**Le Kroxigor reste le combat le plus difficile de cet échantillon**, malgré une route plus courte. Il tombe sur les graines 1, 5, 6, 8, 11 et 12. La Vermine de choc tombe sur les 16 graines. Les 32 comptes rendus de ces combats signalent 14 morts définitives, toutes face au Kroxigor, et 192 points de Destin consommés, dont 175 face au Kroxigor. Ces comptes n’incluent pas les rencontres de route.
 
-**Une première excavation ne rapporte pas de quoi financer le comptoir.** Les 15 groupes arrivés à Swamp Town ont visité la boutique et aucun n’a vendu de butin. Les 15 allers-retours achevés prennent en moyenne 2,80 jours, avec les quatre héros encore valides, et rentrent avec 1 à 11 rations.
+**Une première excavation ne rapporte pas de quoi financer le comptoir.** Les 16 groupes arrivés à Swamp Town ont visité la boutique et aucun n’a vendu de butin. Les 16 allers-retours achevés prennent en moyenne 2,88 jours, avec les quatre héros encore valides, et rentrent avec 1 à 11 rations.
 
-La première semaine ne dépense que le repos payé : 13 compagnies fondées à 30 CO partent avec 7 096 à 7 144 sous ; celle de la graine 2, fondée à 30 CO, gagne 10 CO pendant la semaine et part avec 9 544 sous ; celle de la graine 6, fondée à 40 CO, part avec 9 536 sous ; celle de la graine 13, fondée à 10 CO, avec 2 336 sous. Sept colonies partent avec trois structures actives, quatre avec deux, quatre avec une et une avec zéro.
+La solde emporte le tiers d’une fondation à 30 CO : 12 compagnies fondées à 30 CO partent avec 4 792 à 4 840 sous ; celle de la graine 2, fondée à 30 CO, gagne 10 CO pendant la semaine et part avec 7 240 sous ; celle de la graine 5, fondée à 30 CO, avec 7 144 sous ; celle de la graine 6, fondée à 40 CO, avec 9 536 sous ; celle de la graine 13, fondée à 10 CO, avec 32 sous. Sept colonies partent avec trois structures actives, quatre avec deux, quatre avec une et une avec zéro.
 
 | Poste | Carrières des 16 groupes |
 | --- | --- |

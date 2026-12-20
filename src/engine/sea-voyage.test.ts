@@ -3,7 +3,7 @@ import {
   manannBase, applyManannFactor, addManann, rollPortEvent, rollDaysToNextEvent,
   rollRandomCargo, rollCargoAvailability, rollMerchantSkill, buySellerDR,
   sellRelation, sellChance, offerPricePct, dumpingPricePct, opportunityTradePct,
-  cargoOverload, resolveFastVoyage, profilDuMarche, alterationsDuPort, type PortProfile, type AlterationDuMarche,
+  cargoOverload, overloadNominalMaxEnc, resolveFastVoyage, profilDuMarche, alterationsDuPort, type PortProfile, type AlterationDuMarche,
 } from './seaVoyage';
 import { cargoBasePrice, cargoTotalEnc, removeCargo } from './cargo';
 import type { RNG } from './dice';
@@ -113,8 +113,8 @@ it('le voyage rapide, les événements d’escale et l’Humeur suivent le catal
   }
 });
 
-it('la disponibilité, le Marchandage et le plafond de la cale suivent le catalogue reçu', () => {
-  const catalogueDuCommerce = (multiplicateur: number, penalite: number, plafond: number) => catalogueDeTest({
+it('la disponibilité, le Marchandage, le seuil de surcharge et le plafond de la cale suivent le catalogue reçu', () => {
+  const catalogueDuCommerce = (multiplicateur: number, penalite: number, plafond: number, seuil: number) => catalogueDeTest({
     'sea-cargo.json': {
       id: 'sea-cargo', type: 'sea-cargo', label: 'Commerce de test', source,
       prixDuLivre: { encParPrix: 1, source },
@@ -129,16 +129,19 @@ it('la disponibilité, le Marchandage et le plafond de la cale suivent le catalo
         ragotSiSurplus: { difficulty: 'intermediaire', cibleParTaille: 10 },
         drDuVendeur: { sansProduction: 0, demande: 0, production: 0, surplus: 0 }, pctDeBradage: 0, source,
       },
-      surcharge: { pctPlafond: plafond, paliers: [], source },
+      surcharge: { pctPlafond: plafond, paliers: [{ id: 'surcharge-de-test', pctDepuis: seuil, label: 'Surcharge de test', mMod: -1, drDeManoeuvre: -1 }], source },
       opportunite: {
         encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
         drCible: 10, tentativesMax: 1, outcomes: [], source,
       },
     },
   });
-  const a = catalogueDuCommerce(10, -1, 150);
-  const b = catalogueDuCommerce(5, -3, 130);
-  for (const [cat, disponible, dr, appareil] of [[a, 320, -1, true], [b, 160, -3, false], [a, 320, -1, true]] as const) {
+  const a = catalogueDuCommerce(10, -1, 150, 100);
+  const b = catalogueDuCommerce(5, -3, 130, 110);
+  for (const [cat, disponible, dr, appareil, nominal] of [[a, 320, -1, true, 100], [b, 160, -3, false, 110], [a, 320, -1, true, 100]] as const) {
+    expect(overloadNominalMaxEnc(100, cat)).toBe(nominal);
+    expect(cargoOverload(nominal, 100, cat).palierId).toBeNull();
+    expect(cargoOverload(nominal + 1, 100, cat).palierId).toBe('surcharge-de-test');
     expect(rollCargoAvailability(salzenmund, 'bois-temoin', seq(4), cat)).toEqual({ d: 4, enc: disponible });
     expect(buySellerDR(false, true, cat)).toBe(dr);
     expect(cargoOverload(140, 100, cat).canSail).toBe(appareil);

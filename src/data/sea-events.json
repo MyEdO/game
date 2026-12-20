@@ -1784,7 +1784,13 @@
               "ops": [
                 {
                   "op": "equipage",
-                  "delta": 1
+                  "delta": 1,
+                  "role": {
+                    "id": "vigie"
+                  },
+                  "sansSolde": {
+                    "ans": 1
+                  }
                 }
               ]
             }
@@ -1794,7 +1800,8 @@
           "book": "mer-des-griffes",
           "page": 132,
           "note": "ch.15 « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100 (l.192-236)."
-        }
+        },
+        "maison": "Le naufragé sert dès son sauvetage, MDG 15 l.204 ne chiffrant pas son rétablissement ; au terme de l'an sans paie, il rejoint l'équipage pour une paie normale, déduit de MDG 15 l.217-218. Marin → vigie (profil « Marin », MDG 14 l.316). #2853"
       },
       {
         "min": 85,
@@ -1961,7 +1968,11 @@
                       "ops": [
                         {
                           "op": "equipage",
-                          "delta": 2
+                          "delta": 2,
+                          "role": {
+                            "id": "vigie"
+                          },
+                          "sansSolde": "jusquAuPort"
                         }
                       ]
                     },
@@ -1971,7 +1982,11 @@
                       "ops": [
                         {
                           "op": "equipage",
-                          "delta": 1
+                          "delta": 1,
+                          "role": {
+                            "id": "vigie"
+                          },
+                          "sansSolde": "jusquAuPort"
                         }
                       ]
                     },
@@ -1981,7 +1996,11 @@
                       "ops": [
                         {
                           "op": "equipage",
-                          "delta": 1
+                          "delta": 1,
+                          "role": {
+                            "id": "navigateur"
+                          },
+                          "sansSolde": "jusquAuPort"
                         }
                       ]
                     },
@@ -1993,7 +2012,7 @@
                           "op": "equipage",
                           "delta": 1,
                           "role": {
-                            "id": "navigateur"
+                            "id": "cuisinier"
                           },
                           "sansSolde": "jusquAuPort"
                         }
@@ -2034,7 +2053,7 @@
           "page": 132,
           "note": "ch.15 « Longs voyages » — TABLEAU DES ÉVÉNEMENTS DE BORD, 2e moitié du d100 (l.192-236)."
         },
-        "maison": "Nautonier → navigateur, Médecin de bord → chirurgien ; Marin et Officier accroissent l'effectif anonyme ; le chat est narratif (consigne utilisateur 2026-11-07)."
+        "maison": "Chaque rescapé entre à un rôle dont le profil est le sien (MDG 14 l.316, l.342, l.355, l.368) : Nautonier → cuisinier, Médecin de bord → chirurgien ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; le chat est narratif (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 103,
@@ -3206,7 +3225,10 @@
                         "ops": [
                           {
                             "op": "equipage",
-                            "delta": 1
+                            "delta": 1,
+                            "role": {
+                              "id": "vigie"
+                            }
                           }
                         ]
                       },
@@ -3216,7 +3238,10 @@
                         "ops": [
                           {
                             "op": "equipage",
-                            "delta": 1
+                            "delta": 1,
+                            "role": {
+                              "id": "artilleur"
+                            }
                           }
                         ]
                       },
@@ -3228,7 +3253,7 @@
                             "op": "equipage",
                             "delta": 1,
                             "role": {
-                              "id": "navigateur"
+                              "id": "cuisinier"
                             }
                           }
                         ]
@@ -3252,7 +3277,10 @@
                         "ops": [
                           {
                             "op": "equipage",
-                            "delta": 1
+                            "delta": 1,
+                            "role": {
+                              "id": "navigateur"
+                            }
                           }
                         ]
                       }
@@ -3307,7 +3335,10 @@
                           "ops": [
                             {
                               "op": "equipage",
-                              "delta": 1
+                              "delta": 1,
+                              "role": {
+                                "id": "vigie"
+                              }
                             }
                           ]
                         },
@@ -3317,7 +3348,10 @@
                           "ops": [
                             {
                               "op": "equipage",
-                              "delta": 1
+                              "delta": 1,
+                              "role": {
+                                "id": "artilleur"
+                              }
                             }
                           ]
                         },
@@ -3329,7 +3363,7 @@
                               "op": "equipage",
                               "delta": 1,
                               "role": {
-                                "id": "navigateur"
+                                "id": "cuisinier"
                               }
                             }
                           ]
@@ -3353,7 +3387,10 @@
                           "ops": [
                             {
                               "op": "equipage",
-                              "delta": 1
+                              "delta": 1,
+                              "role": {
+                                "id": "navigateur"
+                              }
                             }
                           ]
                         }
@@ -3370,7 +3407,7 @@
           "page": 133,
           "note": "ch.15 « Longs voyages » — TABLEAU DES ÉVÉNEMENTS D’ESCALE DANS UN PORT (l.239-263)."
         },
-        "maison": "Mousse → mousse, Nautonier → navigateur, Médecin de bord → chirurgien ; Marin, Mercenaire expérimenté et Officier accroissent l'effectif anonyme ; les 1d10 jours du passager non repéré courent depuis l'escale (consigne utilisateur 2026-11-07)."
+        "maison": "Chacun entre au rôle dont le profil est le sien (MDG 14 l.305, l.316, l.329, l.342, l.355, l.368) : Mousse → mousse, Nautonier → cuisinier, Médecin de bord → chirurgien, Mercenaire expérimenté → artilleur ; le Marin entre vigie (profil aussi du timonier et du chansonnier), l'Officier navigateur (profil aussi du capitaine) ; les 1d10 jours du passager non repéré courent depuis l'escale (consigne utilisateur 2026-11-07)."
       },
       {
         "min": 17,

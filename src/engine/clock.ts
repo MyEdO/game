@@ -12,9 +12,10 @@ export function joursParSemaine(cat: Catalogue = catalogueDuProcessus()): number
   return collectionDuCatalogue('calendarWeekdays', cat).length;
 }
 
-/** Convertit une durée déclarée en jours ou en semaines vers des jours. */
+/** Convertit une durée déclarée en jours, en semaines ou en années vers des jours. */
 export function dureeEnJours(duree: DureeEnJours, cat: Catalogue = catalogueDuProcessus()): number {
-  return typeof duree === 'number' ? duree : duree.semaines * joursParSemaine(cat);
+  if (typeof duree === 'number') return duree;
+  return 'semaines' in duree ? duree.semaines * joursParSemaine(cat) : duree.ans * daysPerYear(cat);
 }
 
 /** Nombre de semaines entières dans une durée en jours. */
