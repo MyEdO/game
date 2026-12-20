@@ -136,7 +136,8 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, le t
   it('le plan de chaque lieu et de chaque route, vu de nulle part', () => {
     const plan = monde();
     expect(plan?.lieux.map((l) => [l.id, l.ici])).toEqual([[BOURG, false], [COL, false], [FERME, false]]);
-    expect(plan?.routes).toEqual([{ route: 'r-col', de: BOURG, vers: COL, depuisIci: false }]);
+    const bout = (id: string) => (({ x, y }) => ({ x, y }))(plan!.lieux.find((l) => l.id === id)!);
+    expect(plan?.routes, 'une piste tracée de l’un de ses bouts à l’autre (#7300)').toEqual([{ route: 'r-col', de: BOURG, vers: COL, trace: [bout(BOURG), bout(COL)], depuisIci: false }]);
   });
 
   it('le tenant de chaque lieu tel que la tenue le voit (`tenueDuLieu`) : le bourg à sa faction, le col à la bande qui le tient, la ferme à personne ; la bande se lit aux compagnies du plan, à son lieu (#5958, #5989)', () => {

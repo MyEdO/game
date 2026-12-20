@@ -4,6 +4,7 @@ import type { CalqueAffiche } from '../../src/hote/editeur';
 import type { Plan } from '../../src/hote/elements';
 import type { DessinsDeLHote } from '../kit/elements';
 import { monterLaCarteDEdition } from './carteDEdition';
+import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -112,7 +113,7 @@ it('présente le titre et les distances du document sur parchemin, et garde les 
   const zone: Plan = {
     ...plan,
     points: [...plan.points, { ...plan.points[0], id: 'gare', ton: 'neutre', nom: 'Gare', x: .8 }],
-    traits: [{ id: 'voie', de: 'port', vers: 'gare', ton: 'neutre' }],
+    traits: [{ id: 'voie', de: 'port', vers: 'gare', trace: [{ x: .5, y: .5 }, { x: .8, y: .5 }], ton: 'neutre' }],
   };
   carte.rendre([zone], null, undefined, { titre: 'Vue <du port>', routes: [{ id: 'voie', km: 35, from: { id: 'gare' } }] });
   expect(champ.closest('.parchemin')?.querySelector('[data-primitive="titre"]')?.textContent).toBe('Vue <du port>');
@@ -127,11 +128,24 @@ it('présente le titre et les distances du document sur parchemin, et garde les 
 
 it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole, sa pointe sur le bord, tout entière dans le cadre (#7024)', () => {
   ouvrir();
-  carte.rendre([{ ...plan, points: [...plan.points, { type: 'point', id: 'skeggi', nom: 'Skeggi', x: 1, y: .5, elements: [], ton: 'neutre', sortie: { dx: 1, dy: 0 } }] }]);
+  carte.rendre([{ ...plan, points: [...plan.points, { type: 'point', id: 'skeggi', nom: 'Skeggi', x: 1, y: .5, elements: [], ton: 'neutre', sortie: { dx: 1, dy: 0, lieu: lieuDeTest('skeggi') } }] }]);
   const bout = svg().querySelector('g[data-id="skeggi"]')!;
   const trait = ['x1', 'y1', 'x2', 'y2'].map((a) => Number(bout.querySelector('.sortie line')!.getAttribute(a)));
   const pointe = bout.querySelector('.sortie path')!.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number);
   const sommets = [...trait, ...pointe].flatMap((v, i, t) => (i % 2 ? [] : [[v, t[i + 1]!] as const]));
   expect([bout.querySelector('use, circle:not([class])'), trait, pointe.slice(0, 2), sommets.filter(([x, y]) => x < 0 || x > 100 || y < 0 || y > 64)])
     .toEqual([null, [98, 32, 100, 32], [100, 32], []]);
+});
+
+it('dessine chaque route par sa trace, ses sommets du milieu compris, et pose sa distance au milieu du tronçon médian (#7300)', () => {
+  ouvrir();
+  const zone: Plan = {
+    ...plan,
+    points: [{ ...plan.points[0], x: .2, y: .2 }, { ...plan.points[0], id: 'gare', ton: 'neutre', nom: 'Gare', x: .8, y: .2 }],
+    traits: [{ id: 'voie', de: 'port', vers: 'gare', trace: [{ x: .2, y: .2 }, { x: .5, y: .8 }, { x: .8, y: .2 }], ton: 'neutre' }],
+  };
+  carte.rendre([zone], null, undefined, { routes: [{ id: 'voie', km: 35 }] });
+  const cartouche = svg().querySelector('.distance-du-plan text')!;
+  expect([svg().querySelector('polyline[data-id="voie"]')!.getAttribute('points'), ['x', 'y'].map((a) => Math.round(Number(cartouche.getAttribute(a)) * 100) / 100)])
+    .toEqual(['20,12.8 50,51.2 80,12.8', [67.6, 34.22]]);
 });

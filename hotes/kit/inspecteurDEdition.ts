@@ -1,7 +1,7 @@
 /** Le panneau droit de l'éditeur de scène et de carte. MyEdO/game#6789 */
 import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Ligne, Plan, PointDuPlan } from '../../src/hote/elements';
-import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from './elements';
+import { bouton, dessinerLesElements, gesteDuBouton, lieuDesigne, type DessinsDeLHote } from './elements';
 import { esc, picto } from './kit';
 import { filet } from './listes';
 import { colonne } from './pages';
@@ -85,7 +85,8 @@ function validation(els: (Ligne | Bouton)[], d: DessinsDeLHote): string {
 
 interface Route { id: string; km: number; from?: { id: string } }
 
-/** Raccourcis vers les routes du lieu. Une fois la route sélectionnée, son inspecteur en règle le sens. */
+/** Raccourcis vers les routes du lieu, celles dont un bout le désigne (`lieuDesigne`). Une fois la route sélectionnée,
+ *  son inspecteur en règle le sens. MyEdO/game#7300 */
 function routesDuLieu(plan: Plan, lieu: PointDuPlan, logiqueDeCarte: ZonesDeLEditeur['editeur.logique'], routes: readonly Route[]): string {
   const boutons = new Map<string, Bouton>();
   for (const e of logiqueDeCarte) {
@@ -95,9 +96,10 @@ function routesDuLieu(plan: Plan, lieu: PointDuPlan, logiqueDeCarte: ZonesDeLEdi
       if (g?.geste === 'selectionner' && g.porteur.sorte === 'route') boutons.set(g.porteur.id, b);
     }
   }
-  const reliees = plan.traits.filter((r) => r.de === lieu.id || r.vers === lieu.id);
+  const designe = (id: string) => lieuDesigne(plan.points, id);
+  const reliees = plan.traits.filter((r) => designe(r.de) === lieu.id || designe(r.vers) === lieu.id);
   return rubrique({ texte: `Routes (${reliees.length})` }) + reliees.map((r) => {
-    const autre = r.de === lieu.id ? r.vers : r.de;
+    const autre = designe(r.de) === lieu.id ? r.vers : r.de;
     const nom = plan.points.find((p) => p.id === autre)?.nom ?? autre;
     const route = routes.find((x) => x.id === r.id);
     const sens = route?.from ? (route.from.id === lieu.id ? '→' : '←') : '↔';

@@ -716,6 +716,7 @@ export {
   boitesAuNiveau,
   carteEnVue,
   coupe,
+  lieuDuNoeud,
   mondeEnVue,
   montreAuNiveau,
   planDuCadre,
@@ -730,6 +731,7 @@ export {
   type LieuMisEnPage,
   type PlanDeLaCarte,
   type PlanMisEnPage,
+  type RouteDuPlan,
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';

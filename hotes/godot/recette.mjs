@@ -2432,7 +2432,7 @@ async function parcoursEditeur() {
   /** L'expression de la page vraie quand le point `id` du plan publié est au point (`u`, `v`) du cadre, au centième près. */
   const pointEn = (id, [u, v]) => `(globalThis.wfrpEcran?.editeur?.zones['editeur.carte'][0]?.points ?? []).some((pt) => pt.id === ${JSON.stringify(id)} && Math.abs(pt.x - ${u}) < 0.01 && Math.abs(pt.y - ${v}) < 0.01)`
   /** Le point du cadre du plan de `ed`, parmi une grille du cadre, le plus loin à l'écran de chaque point et de chaque
-   *  trait du plan. */
+   *  tronçon du tracé de chaque trait du plan (`TraitDuPlan.trace`). */
   const auLarge = (ed) => {
     const plan = planDeLaCarte(ed)
     const places = Object.fromEntries(plan.points.map((pt) => [pt.id, auPlan(ed, [pt.x, pt.y])]))
@@ -2441,7 +2441,7 @@ async function parcoursEditeur() {
       const t = l2 ? Math.max(0, Math.min(1, ((cx - ax) * (bx - ax) + (cy - ay) * (by - ay)) / l2)) : 0
       return Math.hypot(ax + t * (bx - ax) - cx, ay + t * (by - ay) - cy)
     }
-    const ecart = (c) => Math.min(...Object.values(places).map(([x, y]) => Math.hypot(x - c[0], y - c[1])), ...plan.traits.map((tr) => auTrait(places[tr.de], places[tr.vers], c)))
+    const ecart = (c) => Math.min(...Object.values(places).map(([x, y]) => Math.hypot(x - c[0], y - c[1])), ...plan.traits.flatMap((tr) => tr.trace.slice(1).map((q, i) => auTrait(auPlan(ed, [tr.trace[i].x, tr.trace[i].y]), auPlan(ed, [q.x, q.y]), c))))
     const grille = Array.from({ length: 17 * 17 }, (_, i) => [0.1 + 0.05 * (i % 17), 0.1 + 0.05 * Math.floor(i / 17)])
     return grille.reduce((loin, c) => (ecart(auPlan(ed, c)) > ecart(auPlan(ed, loin)) ? c : loin))
   }
