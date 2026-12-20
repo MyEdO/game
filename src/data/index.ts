@@ -724,14 +724,13 @@ export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJso
 /** Maladie (LDB 20), son id fermé sur l'union générée (`Id<'maladie'>`) ; le cycle vit dans `engine/disease`. */
 export type DiseaseDef = EntreeDe<typeof maladiesDef>;
 export const maladies = datasetDe<typeof maladiesDef>(maladiesJson);
-const maladieParId = indexParId('maladies', maladies);
-/** Résout une Maladie par son `id` STABLE. */
+/** La Maladie `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`), comme `findTraitById`. */
 export function findDiseaseById(id: string): DiseaseDef | undefined {
-  return maladieParId(id);
+  return entreeDe('maladies', id, catalogueDuProcessus());
 }
 /** Libellé d'affichage d'une Maladie par son id (repli sur l'id). */
 export function diseaseLabel(id: string): PlayerText {
-  return dataLabel(maladieParId(id)?.label, id);
+  return dataLabel(findDiseaseById(id)?.label, id);
 }
 // Traits app-owned — TOUT dans `traits.json` ; chaque entrée garde sa vraie `source`.
 export const traits = datasetDe<typeof traitsDef>(traitsJson);
@@ -751,10 +750,10 @@ export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);
 export const fabricationAtouts = (): QualityData['id'][] => objetsSousCatalogue.fabricationAtouts(catalogueDuProcessus());
 /** Symptômes de maladie (LDB 20) — entités de DONNÉE éditables au Codex (passive/onTick/capabilities). */
 export const symptoms = datasetDe<typeof symptomsDef>(symptomsJson);
-const symptomeParId = indexParId('symptoms', symptoms);
-export const findSymptomById: (id: string) => SymptomData | undefined = symptomeParId;
+/** Le symptôme `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`). */
+export const findSymptomById = (id: string): SymptomData | undefined => entreeDe('symptoms', id, catalogueDuProcessus());
 /** Libellé FR d'un symptôme par son id (repli sur l'id si inconnu). */
-export const symptomLabel = (id: string): PlayerText => dataLabel(symptomeParId(id)?.label, id);
+export const symptomLabel = (id: string): PlayerText => dataLabel(findSymptomById(id)?.label, id);
 /** Les paliers de SÉVÉRITÉ d'une instance de symptôme, dans l'ordre CROISSANT (LDB 20 l.157 « (Modéré) »,
  *  l.170 « (Grave) ») — SOURCE UNIQUE de l'énumération (canaux `passiveBySeverity`/`difficultyBySeverity`,
  *  atelier du Codex). La LOGIQUE reste keyée par ces ids ; leur AFFICHAGE vit sur le nœud

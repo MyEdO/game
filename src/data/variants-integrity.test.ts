@@ -32,6 +32,8 @@ import * as encumbranceTiersDef from './schemas/defs/encumbranceTiers';
 import * as actionsDef from './schemas/defs/actions';
 import * as stakesDef from './schemas/defs/stakes';
 import * as characteristicsDef from './schemas/defs/characteristics';
+import * as maladiesDef from './schemas/defs/maladies';
+import * as symptomsDef from './schemas/defs/symptoms';
 import { entreeEffective } from '../engine/variantes';
 import { characteristics, skills, traits, etats } from './index';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -77,6 +79,8 @@ const SHAPE_BY_FILE = new Map<string, string[]>([
   [actionsDef.file, [...actionsDef.cles]],
   [stakesDef.file, [...stakesDef.cles]],
   [characteristicsDef.file, [...characteristicsDef.cles]],
+  [maladiesDef.file, [...maladiesDef.cles]],
+  [symptomsDef.file, [...symptomsDef.cles]],
 ]);
 
 /** id de la Caractéristique nommée par une ligne « Maxi : Bonus d'Agilité » — DÉRIVÉ de
@@ -295,6 +299,8 @@ const RESOLVED_BY_FILE = new Map<string, readonly string[]>([
   [actionsDef.file, actionsDef.VARIANT_RESOLVED_FIELDS],
   [stakesDef.file, stakesDef.VARIANT_RESOLVED_FIELDS],
   [characteristicsDef.file, characteristicsDef.VARIANT_RESOLVED_FIELDS],
+  [maladiesDef.file, maladiesDef.VARIANT_RESOLVED_FIELDS],
+  [symptomsDef.file, symptomsDef.VARIANT_RESOLVED_FIELDS],
 ]);
 
 /** Chaque nœud `variants[]` rencontré à toute profondeur, avec les champs qu'il DÉCLARE (hors `when`). */
@@ -459,7 +465,7 @@ const A_TRAITER_880 = [
 
 describe('garde-fou « une desc republiée n’abandonne pas ses ops » (#880)', () => {
   it('les datasets à Flow mécanique sont ceux que les defs déclarent (aucune liste de fichiers à la main)', () => {
-    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file]);
+    expect(FLOW_FILES).toEqual([talentsDef.file, traitsDef.file, spellsDef.file, maneuversDef.file, qualitiesDef.file, etatsDef.file, psychologyDef.file, symptomsDef.file]);
   });
 
   it('aucune variante réelle hors du reste-à-traiter #880 ne laisse ses `effects` périmés', () => {

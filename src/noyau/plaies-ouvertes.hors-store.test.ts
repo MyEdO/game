@@ -76,7 +76,7 @@ describe('Plaies ouvertes', () => {
   it('plafonne les PB par Infection sans les retrancher de chaque soin ni effacer le symptôme d’une maladie', () => {
     const h = heros();
     h.infectionsDePlaie = 1;
-    h.diseases = [{ id: 'test', phase: 'active', symptoms: [{ symptomId: 'infection-5e' }], minutesLeft: 1, durationMinutes: 1 }];
+    h.diseases = [{ id: 'test', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 1, durationMinutes: 1 }];
     const plafond = h.wounds.max - 2;
     expect(infectionsActives(h, cat)).toBe(2);
     expect(applyHealWounds(h, 1, [], {}, cat)).toBe(1);
@@ -95,7 +95,7 @@ describe('Plaies ouvertes', () => {
     applyOps(h, critique.ops.filter((op) => op.op === 'contractDisease'), {
       catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(3), now: 0,
     });
-    expect(h.diseases).toMatchObject([{ id: 'blessure-purulente-5e', phase: 'incubation', minutesLeft: 3 * MINUTES_PER_DAY }]);
+    expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'incubation', minutesLeft: 3 * MINUTES_PER_DAY }]);
     h.infectionsDePlaie = 1;
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'facile' }]);
   });
@@ -107,7 +107,7 @@ describe('Plaies ouvertes', () => {
     issueDeLInfection(h, cat);
     expect(h.infectionsDePlaie).toBe(1);
     tickDisease(h, 12 * MINUTES_PER_DAY, aucunDe, () => {}, 0, undefined, cat);
-    expect(h.diseases).toMatchObject([{ id: 'blessure-purulente-5e', phase: 'active' }]);
+    expect(h.diseases).toMatchObject([{ id: 'blessure-purulente', phase: 'active' }]);
     expect(clore(h)).toMatchObject([{ kind: 'infection-plaie', difficulty: 'facile' }]);
     issueDeLInfection(h, cat, { id: 'infection-du-sang', total: 3 });
     expect(h.diseases?.[1]).toMatchObject({ id: 'infection-du-sang', phase: 'active', minutesLeft: 3 * MINUTES_PER_DAY });
@@ -135,9 +135,9 @@ describe('Plaies ouvertes', () => {
 
   it.each(['laisserPasserLeTemps', 'avancerLeTemps'] as const)('le remède expire à huit heures après le contrôle de minuit par %s', (verbe) => {
     const h = heros();
-    h.diseases = [{ id: 'blessure-purulente-5e', phase: 'active', symptoms: [{ symptomId: 'infection-5e' }],
+    h.diseases = [{ id: 'blessure-purulente', phase: 'active', symptoms: [{ symptomId: 'blesse' }],
       minutesLeft: 5000, durationMinutes: 5000 }];
-    suspendSymptom(h, 'infection-5e', { scale: 'clock', until: 480 + MINUTES_PER_DAY }, 'Remède');
+    suspendSymptom(h, 'blesse', { scale: 'clock', until: 480 + MINUTES_PER_DAY }, 'Remède');
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     set({ party: [h], battle: null, gameTime: 480, lastUpkeepDay: 0 });
     get()[verbe](MINUTES_PER_DAY);
@@ -174,7 +174,7 @@ describe('Plaies ouvertes', () => {
       jets.push(...draineEtapes(get, 40, (e) => e.kind === 'infection-plaie' ? 100 : 1).map((e) => e.kind));
     }
     expect(jets.filter((k) => k === 'infection-plaie')).toHaveLength(1);
-    expect(get().party[0].diseases).toMatchObject([{ id: 'blessure-purulente-5e', activeDaysElapsed: 1 }]);
+    expect(get().party[0].diseases).toMatchObject([{ id: 'blessure-purulente', activeDaysElapsed: 1 }]);
     expect(get().lastUpkeepDay).toBe(2);
     expect(get().gameTime).toBe(480 + 2 * MINUTES_PER_DAY);
   });

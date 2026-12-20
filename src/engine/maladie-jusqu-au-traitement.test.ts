@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DU_TRAITEMENT, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps, opSansObjet, type GameOp } from './ops';
 import { avancerLesMaladies, contractDisease, type Disease } from './disease';
 import { dailyDiseaseUpkeep, maladieABenir } from './rest';
@@ -29,6 +29,7 @@ const livre = {
     maladie(poux, 'jusquAuTraitement'),
     maladie(autre, { dice: { n: 1, sides: 10 }, unit: 'days' }),
   ],
+  'regles.json': REGLES_DU_TRAITEMENT,
 } satisfies LivreDeTest;
 const catalogue = catalogueDeTest(livre);
 const contexte = { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue };

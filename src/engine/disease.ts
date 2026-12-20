@@ -844,7 +844,7 @@ export function aggravationDeLInfection(c: Combatant, cat: Catalogue): string | 
 }
 
 /** CRB 039 l.173-175. Après échec, ni doublon ni immunité ne demandent de dé. */
-const BLESSURE_PURULENTE = 'blessure-purulente-5e';
+const BLESSURE_PURULENTE = 'blessure-purulente';
 
 function maladieDeLInfection(c: Combatant, cat: Catalogue) {
   if (c.dead || !infectionsActives(c, cat)) return;
