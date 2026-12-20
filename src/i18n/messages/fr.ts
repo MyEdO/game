@@ -2192,7 +2192,6 @@ export const fr = {
   'eff.titreDeLEau': 'Eau souillée',
   'eff.expositionHydrique': 'Exposition hydrique ({mode}){detail}',
   'eff.eauContamine': '{name} contracte quelque chose dans l’eau souillée…',
-  'eff.tirageDeLEau': '{roll} — {disease}.',
   'op.frag.sansAttenuation': ' (ignorant BE et PA)',
   'op.frag.source': ' ({src})',
   'op.frag.paTouches': 'PA',
@@ -2698,7 +2697,6 @@ export const fr = {
   'if.bankIndiceHorsBornes': "L'Indice d'intérêts se choisit entre 1 et 10 (reçu : {indice}).",
   'if.bankFailBank': 'la banque a fait faillite',
   'if.bankFailStash': 'la planque a été découverte',
-  'if.bankCrashDue': 'Vérification de faillite (émeutes) : chaque placement en banque la passe.',
   // LDB 23 l.168-172 ; CRB 048 l.59, l.64
   'if.deBancaireTitre': 'Dépôt',
   'if.deBancaireInvest': 'Placement de {name}',
@@ -2767,7 +2765,6 @@ export const fr = {
   'mbf.inCombat': "Impossible d'ouvrir une bataille de masse en plein combat tactique.",
   'mbf.allyDefault': 'Armée des Personnages',
   'mbf.enemyDefault': 'Armée ennemie',
-  'mbf.threats': "Menace sur le champ de bataille : {names} — les autres Scènes du Round subissent une pénalité tant qu'elle n'est pas vaincue.",
   'mbf.requiresPlanned': 'Exige une Planification réussie au préalable.',
   'mbf.requiresScouted': 'Exige un Repérage réussi au préalable.',
   'mbf.requiresMissing': 'Prérequis manquant : {flag}.',
@@ -2829,8 +2826,6 @@ export const fr = {
   'mbf.noDirectEffect': 'Sans effet direct',
 
   // MARCHAND (`noyau/merchantFlow.ts`, LDB 59/60) — narration de journal et libellés d'étape.
-  'mf.tirageDuMarche': 'Marché ({settlement}) : {lignes}.',
-  'mf.ligneDeStock': '{label} ×{qty}',
   'mf.traceDeDisponibilite': 'Disponibilité',
   'mf.quantiteDisponible': 'disponible ×{qty}',
   'mf.titreDeReassort': 'Réassort marchand',
@@ -2871,7 +2866,6 @@ export const fr = {
   'lm.rumeur': 'Rumeur au marché : {biens} se vendraient le double à {lieu}.',
   'lm.moitieTrouvePreneur': '{label} : pas d’acheteur pour tout le lot — la moitié ({enc} Enc) trouve preneur.',
   'lm.sourceTransfert': 'Transfert de cargaison',
-  'lm.sansMarchandeurVente': 'Aucun marchandeur — mise à prix prise telle quelle.',
   'lm.bradageRefuse': '{label} : ce lieu ne brade pas les cargaisons (pas de Commerce en Produits).',
   'lm.contenance': '{porteur} ne peut plus charger que {libre} Enc (Contenance {capacite}) — réduisez le lot ou ajoutez un porteur.',
   'cg.rienATransferer': 'Aucune cargaison à transférer.',
@@ -2955,9 +2949,7 @@ export const fr = {
   'tavern.miseUnitaire': 'Mise en sous',
   'tavern.effectif': 'Joueurs à la table',
   'tavern.jouerAvec': 'Jouer avec {who}',
-  'tavern.finDePartie': '{jeu} — {who} contre {adversaire}, {issue} : {texte}{enjeu}',
-  'tavern.enjeuGain': ' — gain {montant}',
-  'tavern.enjeuPerte': ' — perte {montant}',
+  'tavern.finDePartie': '{jeu} — {who} contre {adversaire}, {issue} : {texte}',
   'tavern.danseur': 'Danseur {rang} ({camp})',
   'tavern.equipier': 'Équipier {rang}',
   'tavern.campMien': 'Votre équipe',
@@ -3523,9 +3515,8 @@ export const fr = {
   // ci-dessus : titres d'étape en `step.*`, journal et verdicts de conséquence ici. ──
   'fleuve.titreDeLaJournee': 'Journée de descente',
   'fleuve.ventDuJour': 'Vent du jour : {force} ; vent relatif : {dir}.',
-  // La FORCE du vent vient de la donnée (`riverForceLabel`, `river-navigation.json`) — le flux
-  // capitalisait l'id (« Modere », sans accent) faute d'être passé par elle. Seule la DIRECTION reste
-  // au catalogue : la donnée la porte en TÊTE de liste (« Vent arrière ») là où la phrase la veut en
+  // La FORCE du vent vient de la donnée (`riverForceLabel`, `river-navigation.json`). Seule la DIRECTION
+  // reste au catalogue : la donnée la porte en TÊTE de liste (« Vent arrière ») là où la phrase la veut en
   // incise, minuscule.
   'fleuve.ventArriere': 'vent arrière',
   'fleuve.ventDeCote': 'vent de côté',
@@ -3747,9 +3738,10 @@ export const fr = {
   'sv.success': 'succès',
   'sv.failure': 'échec',
   'sv.fastTitle': 'Voyage rapide — Rude épreuve',
-  'sv.fastResult': "Voyage rapide — {die} {roll} − {weeks} semaine(s) {crewDR} DR (Rude épreuve) {manann} (dizaine d'Humeur de Manann) = {result} → {palier}.",
   'sv.peril': 'Péripétie : {label}',
   'sv.weatherOfDay': 'Météo du jour : {weather} — vent de {from} (cap {heading}).',
+  'sv.orientation': 'Orientation (DR {dr}) : {repere}',
+  'sv.orientationAuPhare': 'Orientation (DR {dr}, {signal} +{bonus}) : {repere}',
   'sv.dayTitle': 'Journée en mer',
   'sv.stepIssue': '{label} : {issue}',
   'sv.paceWon': "+{m} M aujourd'hui.",
@@ -3851,7 +3843,7 @@ export const fr = {
   'sv.steamBreakdown': 'PANNE DE VAPEUR — {label}.',
   'sv.holdsPace': "{label} : le navire tient l'allure.",
   'sv.sailsStruckInTime': 'Les voiles sont affalées à temps.',
-  'sv.courseChange': 'Changement de cap ({die} {roll}, dérive {side}) : {desc}',
+  'sv.courseChange': 'Changement de cap (dérive {side}) : {desc}',
   // Côtés de dérive (`courseChange.side`, ids `tribord`/`babord`) — MDG 13 l.322 écrit « bâbord ».
   'sv.sideTribord': 'tribord',
   'sv.sideBabord': 'bâbord',
@@ -3885,6 +3877,7 @@ export const fr = {
   'sv.reparationDuGroupe': 'Réparation au chantier',
   'sv.reparationDuGroupeBlessures': 'Blessures restaurées',
   'sv.reparationDuGroupeDuree': 'Heures de travail',
+  'sv.exterminationDuree': 'Heures d’extermination',
   'sv.hullRefit': '{ship} remis à neuf : {missing} Blessure(s), {cost} CO{lissage}, {duree} de chantier ; {reussis} Test(s) de Métier (Constructeur de navires) {competence} réussi(s) sur {tests}.',
   'sv.dureeHeures': '{n} h',
   'sv.dureeJours': '{n} jour(s)',
@@ -3896,7 +3889,6 @@ export const fr = {
   'sv.upgradeNoPrice': "{label} : pas de tarif d'installation connu.",
   'sv.upgradeEmbedded': "{label} : coût « du modèle embarqué » — passez par l'achat du bateau embarqué.",
   'sv.upgradeNeedsShipyard': "{label} ne s'installe que sur un chantier naval spécialisé, et ce port n'en a pas.",
-  'sv.portEvent': 'Événement de port ({die} {roll}) — {label} (dans les {hours} heures)',
   'sv.relacheRefusee': "Relâche refusée : « {label} » n'a pas lieu pour l'équipage, qui reste à bord.",
   'sv.portTropGrand': '« {label} » n’a pas lieu : le port dépasse la Taille {taille}.',
   'sv.desertion': 'Désertion',
@@ -4484,14 +4476,9 @@ export const fr = {
   'recolte.dose': '{herbe} (DR {dr})',
   'recolte.terminer': 'Terminer',
   'recolte.rien': '{name} ne trouve aucune herbe à récolter.',
-  'cargo.sansMarchandeurPrixPlein': 'Aucun marchandeur dans le groupe — prix plein.',
-  'cargo.sansMarchanderPrixPlein': 'Sans marchander — prix plein.',
-  'cargo.sansMarchanderPrixDOffre': 'Sans marchander — prix d’offre pris tel quel.',
-  'cargo.sansMarchanderMiseAPrix': 'Sans marchander — mise à prix prise telle quelle.',
   'cargo.moitieDuLot': 'Aucun acheteur pour tout le lot : proposer la moitié ?',
   'cargo.proposerLaMoitie': 'Proposer la moitié ({enc} Enc)',
   'port.overloaded': 'Cale SURCHARGÉE ({pct} % de la Contenance) : {label} — {m} M, {dr} DR Manœuvre.',
-  'port.noBargainerSell': 'Aucun marchandeur — prix d’offre pris tel quel.',
   'port.actionBuy': 'Achat',
   'port.actionSell': 'Vente',
   'port.buyerSearch': 'Recherche d’acheteur',

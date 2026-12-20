@@ -462,10 +462,13 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
       expect(devis?.stake).toMatchObject({ values: { tarif } });
       draineCascade(get);
       expect(get().vessel?.wounds).toEqual({ current: 40 + n, max: 70 });
-      expect(get().journal.slice(ecrites).filter((e) => e.sorte === 'fait' && e.fait.genre === 'blessures')).toEqual([{
-        sorte: 'fait', nom: nomDe(coque), source: { libelle: t('fleuve.caleSeche') },
-        fait: { genre: 'blessures', cible: 'navire-cale', camp: 'groupe', valeur: n },
-      }]);
+      const payeur = get().party[0];
+      const source = { libelle: t('fleuve.caleSeche') };
+      expect(get().journal.slice(ecrites), 'les Blessures, le marqueur levé, le paiement : rien d’autre').toEqual([
+        { sorte: 'fait', nom: nomDe(coque), source, fait: { genre: 'blessures', cible: 'navire-cale', camp: 'groupe', valeur: n } },
+        { sorte: 'fait', nom: nomDe(coque), source, fait: { genre: 'etat', cible: 'navire-cale', camp: 'groupe', id: 'reparation-temporaire', valeur: -1, tous: true } },
+        { sorte: 'fait', nom: nomDe(payeur), source, fait: { genre: 'argent', cible: payeur.id, camp: 'groupe', valeur: -n * tarif * 240 } },
+      ]);
       expect(get().vessel?.reparationTemporaire).toBeUndefined();
       expect(totalDesBourses(get().party).gold).toBe(or - n * tarif);
       expect(get().gameTime).toBe(debut + heures * 60);

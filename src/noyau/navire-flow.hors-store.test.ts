@@ -4,9 +4,9 @@ import { findSeaHazard } from '../engine/seaPerils';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { candidatsDuTest, catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { seedBattleRng } from './battleRng';
+import { battleRng, seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
-import type { WorldMap } from './worldMap';
+import { portDuLieu, type WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
   applyVesselCritical,
@@ -17,6 +17,7 @@ import {
   installerLAmelioration,
   portCareenVessel,
   portRepairVessel,
+  resolvePortArrival,
   runSeaDay,
   vesselManann,
 } from './seaVoyageFlow';
@@ -26,7 +27,7 @@ import { rollPortRepair } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { rollShipCritical } from '../engine/shipCritical';
 import { makeRNG, rollDice, type RNG } from '../engine/dice';
-import { imposerLesD100 } from './battleRng.testkit';
+import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
@@ -35,9 +36,9 @@ import { faitsDuJournal } from './combatLog.testkit';
 import { JET_DE_TEST, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { conditionCtxDe, creditBourse, partyMoneyTotal } from './bourseFlow';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import type { ModificateurDuNavire } from '../engine/seaVoyage';
+import { rollPortEvent, type ModificateurDuNavire } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -1592,10 +1593,14 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   };
   const deBord = (id: string) => seaEvents.boardEvents.entries.find((e) => e.id === id)!;
   const dEscale = (id: string) => seaEvents.portEvents.entries.find((e) => e.id === id)!;
-  /** Accoste à Erengrad, le groupe parti de son lieu (`quitterLeLieu`), avec la seule rangée `id` à l'escale. */
-  const escale = (id: string | null) => {
+  /** La table de port du livre, chaque rangée sous la conséquence de l'évènement `id` (aucune sous `null`). */
+  const poserLaTableDePort = (id: string | null) => {
     const c = id ? dEscale(id).consequence : undefined;
     poserLesEvenements('portEvents', seaEvents.portEvents.entries.map(({ min, max, id: rangee, label, desc, source }) => ({ min, max, id: rangee, label, desc, source, ...(c ? { consequence: c } : {}) })));
+  };
+  /** Accoste à Erengrad, le groupe parti de son lieu (`quitterLeLieu`), avec la seule rangée `id` à l'escale. */
+  const escale = (id: string | null) => {
+    poserLaTableDePort(id);
     set(quitterLeLieu(get()));
     finalizePortArrivalTo(get, set, deuxPorts.places[1], true);
   };
@@ -1646,17 +1651,14 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
       expect(table.find((e) => e.id === id)!.consequence).toBeUndefined();
     });
 
-  /** MUTATIONS : désigner l'évènement sous une autre catégorie que `seaPortEvents`, ou sous un autre évènement que celui tiré
-   *  (seaVoyageFlow.ts, `resolvePortArrival`). */
-  it('l’évènement de port tiré se dit par sa fiche, sa prose lue au Codex (#4574)', () => {
+  /** C3 (#7079) — MUTATIONS : rétablir la ligne du tirage avant la fiche, désigner l'évènement sous une autre catégorie que
+   *  `seaPortEvents`, ou sous un autre évènement que celui tiré (seaVoyageFlow.ts, `resolvePortArrival`). */
+  it.each([1, 9])('l’évènement de port tiré (d10 à %i) ouvre l’escale par sa fiche, sa prose lue au Codex (#4574)', (d10) => {
+    poserLaTableDePort(null);
     const n = get().journal.length;
-    escale(null);
-    const dites = get().journal.slice(n);
-    const i = dites.findIndex((e) => e.sorte === 'donnee' && e.detail?.nature === 'prose');
-    const evenement = dites[i];
-    expect(evenement).toEqual({ sorte: 'donnee', cible: { category: 'seaPortEvents', id: expect.any(String) }, detail: { nature: 'prose' } });
-    const designe = evenement.sorte === 'donnee' ? entreeDe('seaPortEvents', evenement.cible.id, get().catalogue) : undefined;
-    expect(texteDe(dites[i - 1]), 'la fiche désignée est celle de l’évènement que le tirage annonce').toContain(`— ${designe?.label} (`);
+    lesDesA(d10, 50, () => resolvePortArrival(get, set, portDuLieu(deuxPorts.places[1], conditionCtxDe(get())), battleRng(), true));
+    const tire = rollPortEvent(vesselManann(get().vessel, get().catalogue).score, { int: () => d10 }, get().catalogue).event.id;
+    expect(get().journal.slice(n)[0], 'l’escale s’ouvre sur la fiche de l’évènement tiré').toEqual({ sorte: 'donnee', cible: { category: 'seaPortEvents', id: tire }, detail: { nature: 'prose' } });
   });
 
   it('Offre de mission : accepter le colis le destine à un autre port, et 200 CO tombent à la bourse du groupe à l’accostage là-bas, pas ailleurs (l.261)', () => {

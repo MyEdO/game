@@ -16,14 +16,20 @@ import { findTavernGameById, TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { resolveSequenceTie, closeSequenceRound, sequenceVolleyRounds } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
-import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, HABITUE } from './tavernFlow';
+import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, HABITUE, taverneEnVue } from './tavernFlow';
+import { creditBourse } from './bourseFlow';
+import { bourseOf } from '../engine/bourse';
+import { toBrass } from '../engine/money';
+import { entreeDeFait, faitDArgent } from '../engine/faits';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import type { DepartageDeSequence } from '../engine/sequenceVocab';
 import { TESTE_DE_TEST } from './cascade.testkit';
-import { texteDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { redigerLEntree } from '../hote/journal';
+import { entreeDeJalon } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,7 +75,7 @@ function issue(tieBreak: DepartageDeSequence | undefined, mien: Camp, sien: Camp
   const a = heros();
   banc.setState({ party: [a], tavernGames: null, sequence: partie(tieBreak, a.id) });
   closeSequenceRound(get, banc.setState, doneRound(a.id, mien, sien));
-  return get().tavernGames?.result?.winner;
+  return get().tavernGames?.result?.resultat.winner;
 }
 
 describe('Les dominos — NADJ 16 l.105', () => {
@@ -105,13 +111,39 @@ describe('Les dominos — NADJ 16 l.105', () => {
 
   it('sans départage, le résultat dit les DR des deux camps', () => {
     expect(issue('units-lowest', { roll: 22, nue: 30, sl: 3 }, { roll: 27, nue: 60, sl: 1 })).toBe('joueur');
-    expect(get().tavernGames?.result?.detail).toBe('DR 3 contre 1');
+    expect(get().tavernGames!.result!.partie).toEqual({ forme: 'oppose' });
+    expect(redigerLEntree(entreeDeJalon(get().tavernGames!.result!))).toMatch(/ : DR 3 contre 1$/);
+  });
+
+  /** C14a (#7079) — MUTATION : omettre `departage` de la partie opposée (`tavernFlow.ts`, `finalizeTavernGame` de la manche opposée). */
+  it('une partie misée gagnée au départage : le jalon de clôture le dit, puis le gain tombe à la bourse ; la salle en fait son bilan', () => {
+    const a = heros();
+    const enJeu = partie('units-lowest', a.id);
+    banc.setState({ party: [a], tavernGames: null, sequence: { ...enJeu, chargeUtile: { ...enJeu.chargeUtile, stakeBrass: 10 } } });
+    creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 100 });
+    const avant = toBrass(bourseOf(get().party[0]));
+    const n = get().journal.length;
+    const manche = doneRound(a.id, { roll: 22, nue: 30, sl: 2 }, { roll: 27, nue: 60, sl: 2 });
+    manche.participants[0].meta = { ...manche.participants[0].meta!, stakeBrass: 10 };
+    closeSequenceRound(get, banc.setState, manche);
+    const gain = toBrass(bourseOf(get().party[0])) - avant;
+    expect(gain, 'la mise gagnée entre à la bourse').toBeGreaterThan(0);
+    const res = get().tavernGames!.result!;
+    const cloture = entreeDeJalon({
+      flux: 'jeuDeTaverne', moment: 'cloture', jeu: { category: 'tavernGames', id: 'dominos' }, joueur: { id: a.id, nom: nomDe(a) }, adversaire: res.adversaire,
+      resultat: { winner: 'joueur', dr: { joueur: 2, adversaire: 2 }, rounds: 1 }, partie: { forme: 'oppose', departage: { mien: 2, sien: 7 } },
+    });
+    const dite = get().journal.slice(n).filter((e) => e.sorte === 'jalon' || e.sorte === 'fait');
+    expect(dite).toEqual([cloture, entreeDeFait(get().party[0], faitDArgent(get().party[0], gain), { libelle: dataLabel(findTavernGameById('dominos')!.label) })]);
+    expect(taverneEnVue(get())?.bilan, 'le bilan de la salle est l’entrée de clôture').toEqual(cloture);
   });
 
   it('le départage se DIT : le résultat et le journal nomment le dé d’unités de chacun', () => {
     expect(issue('units-lowest', { roll: 22, nue: 30, sl: 2 }, { roll: 27, nue: 60, sl: 2 })).toBe('joueur');
-    expect(get().tavernGames?.result?.detail).toBe('DR 2 contre 2 — À DR égal, dé d’unités 2 contre 7 : le plus bas l’emporte');
-    expect(get().journal.some((l) => texteDe(l).includes('dé d’unités 2 contre 7')), 'le journal le dit').toBe(true);
+    const res = get().tavernGames!.result!;
+    expect(res.partie).toEqual({ forme: 'oppose', departage: { mien: 2, sien: 7 } });
+    expect(get().journal).toContainEqual(entreeDeJalon(res));
+    expect(redigerLEntree(entreeDeJalon(res))).toMatch(/ : DR 2 contre 2 — À DR égal, dé d’unités 2 contre 7 : le plus bas l’emporte$/);
   });
 
   it('à DR ÉGAL et unités égales, la valeur ne départage pas : la manche reste nulle', () => {

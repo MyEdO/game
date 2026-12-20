@@ -21,7 +21,10 @@ import type { IssueDePoursuite, RoleDansLaPoursuite } from './pursuit';
 import type { IssueDeLaBataille } from './massBattle';
 import type { BattleOutcome, BattleOutcomeTarget, BattleTestModPool } from './activities';
 import type { Equipe } from './relations';
-import type { CampDeTaverne, TavernRoundOutcome } from './tavernGame';
+import type { CampDeTaverne, TavernGameResult, TavernRoundOutcome } from './tavernGame';
+import type { SeaWeather, WindDirection } from './seaWeather';
+import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
+import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
@@ -77,7 +80,15 @@ type DetailDeDonnee =
   /** Une Source de revenu inventée par l'Entreprise. ADE3 09 l.123 */
   | { nature: 'sourceInventee'; source: PlayerText }
   /** Le modificateur `mod` posé aux Tests de gain par les Sources d'une Entreprise. ADE3 09 l.67 */
-  | { nature: 'modDeGain'; mod: number };
+  | { nature: 'modDeGain'; mod: number }
+  /** La météo du jour en mer (`cible` : seaWeather), le vent `ventDe`, le `cap`. MDG 13 l.164 */
+  | { nature: 'meteoEnMer'; meteo: SeaWeather; ventDe: WindDirection; cap: WindDirection }
+  /** Le vent du jour sur le fleuve (`cible` : riverNavigation), sa `force` (id de `windForces`) et sa `direction`. MSRC 07 l.21-33 */
+  | { nature: 'ventDuFleuve'; force: string; direction: RiverWindDirId }
+  /** La rangée de Repères (`cible` : seaNavigation) au DR `dr` du Test, signal du port compris (`phare`). MDG 13 l.307-331 */
+  | { nature: 'reperes'; dr: number; phare?: { signal: SignalDuPort; dr: number }; repere: PlayerText }
+  /** Le changement de cap (`cible` : seaNavigation), la dérive à `cote`, sa `rangee`. MDG 13 l.307-331 */
+  | { nature: 'changementDeCap'; cote: 'tribord' | 'babord'; rangee: PlayerText };
 
 /** Les changements d'un état tenu par un lieu que dit le journal (`sorte: 'etatDuLieu'`). Lustria 87 l.15, l.75, l.91 */
 export type EtatDuLieuJournalise = 'ruineAnnoncee' | 'ruineTombee' | 'ruineLevee' | 'blocus' | 'blocusLeve' | 'jungle' | 'defriche';
@@ -396,6 +407,8 @@ export type JalonDeFlux =
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'sousLaTable'; joueur: Designe }
   | { flux: 'jeuDeTaverne'; moment: 'arret'; cause: 'plusDeMiseur' }
   | { flux: 'jeuDeTaverne'; moment: 'potVide' }
+  | { flux: 'jeuDeTaverne'; moment: 'cloture'; jeu: CodexTarget; joueur: Designe; adversaire: Designe; resultat: TavernGameResult; abandon?: true;
+      partie: { forme: 'pot'; mise: number } | { forme: 'torchon' | 'equipe' | 'camps' | 'volee' | 'etendu' } | { forme: 'oppose'; departage?: { mien: number; sien: number } } }
   | { flux: 'tourbillon'; moment: 'ouverture'; tourbillon: Designe; cible: number }
   | { flux: 'sceneDeBataille'; moment: 'ouverture'; scene: CodexTarget }
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'victoire'; touches: number; neutralises: number }

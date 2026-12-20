@@ -5,7 +5,8 @@
  * Disponibilité (LDB 59 l.50) — cumulable avec la Carrière cohérente jusqu'au plafond +20 %.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { availabilitySearchBonus } from '../engine/disponibilite';
@@ -19,8 +20,24 @@ import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 
+/** Le marchand de la suite : un groupe d'objets de fixture, que seuls ses biens portent, limités ou rares pour que la Disponibilité se tire. */
+const GROUPE = 'groupe-de-la-recherche';
+const ARCHETYPE = 'marchand-de-la-recherche';
+const source = { book: 'livre-de-base', page: 291 };
+const BIENS = (['a', 'b', 'c', 'd'] as const).flatMap((x) => [[`${x}1`, 'limitee'], [`${x}2`, 'rare']] as const);
+const LIVRE = {
+  'weaponGroups.json': [{ id: GROUPE, type: 'weaponGroups', label: 'Groupe de la recherche', kind: 'inventory', source }],
+  'trappings.json': BIENS.map(([x, availability]) => ({
+    type: 'trappings', id: `bien-de-la-recherche-${x}`, label: x, accord: 'masculin', categorie: 'trapping', subType: { id: GROUPE }, qualities: [], availability,
+    price: { gold: 0, silver: 1, brass: 0 }, source,
+  })),
+  'merchants.json': [{ id: ARCHETYPE, type: 'merchants', label: 'Marchand de la recherche', category: { subTypes: [GROUPE] }, resaleRate: 0.5, bargainSkill: 45 }],
+};
+/** Le catalogue du banc sous les règles `regles`, augmenté du marchand de la suite (`catalogueAvec`). */
+const catalogueDuMarchand = (regles: Parameters<typeof catalogueDuBanc>[0] = {}) => catalogueAvec(LIVRE as never, catalogueDuBanc(regles).composition);
+
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuMarchand() }); });
 
 /** Héros doué en Ragot (Soc élevée) — le Test réussit tant que le d100 ≤ sa valeur. */
 const gossiper = (soc: number): Combatant =>
@@ -33,7 +50,7 @@ const gossiper = (soc: number): Combatant =>
 
 const merchantScene = () => {
   const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
-  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { archetype: { id: ARCHETYPE }, settlement: 'ville' } } as never);
   return sc;
 };
 
@@ -60,18 +77,20 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     const h = { ...gossiper(90), label: 'Colporteur' } as Combatant;
     banc.setState({ party: [h], scene: merchantScene(), merchantStocks: {}, gameTime: 8 * 60, journal: [] });
     banc.getState().ouvrirLeMarchand('pnj');
+    // Les entrées écrites, et non la fenêtre bornée du journal : le réassort y dit chaque bien tiré.
+    const ecrites = capterLesEntrees(banc);
     const des = vi.spyOn(battleRng(), 'int');
     banc.getState().fenetreChoisir('marchand', 'chercher', true);
     const d100 = des.mock.calls.flatMap((args, i) => (args[0] === 1 && args[1] === 100 ? [des.mock.results[i].value as number] : []));
     des.mockRestore();
     expect(d100, 'un seul d100 : le Ragot').toHaveLength(1);
     const jet = evaluateTest(d100[0], cibleDuTest(testeurDOffice({ membres: [h] }, { skill: { id: 'ragot' }, characteristic: 'sociabilite' }, 'decideur')!.value));
-    const journal = banc.getState().journal;
-    const dit = JSON.stringify(journal);
-    const de = journal.findIndex((e) => e.sorte === 'jet' && e.camp.nom === h.label && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot'
-      && e.camp.roll === jet.roll && e.camp.cible === jet.target && e.camp.dr === jet.sl && e.reussi === jet.success);
-    expect(de, dit).toBeGreaterThanOrEqual(0);
-    expect(journal.slice(de + 1).map((e) => donneeDe(e)), dit).toContain(String(stepDetail(dataLabel(h.label), t(jet.success ? 'mf.rechercheReussie' : 'mf.rechercheRatee'))));
+    const journee = String(stepDetail(dataLabel(h.label), t(jet.success ? 'mf.rechercheReussie' : 'mf.rechercheRatee')));
+    const ordre = ecrites.flatMap((e) => (e.sorte === 'jet' && e.camp.nom === h.label && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot'
+      && e.camp.roll === jet.roll && e.camp.cible === jet.target && e.camp.dr === jet.sl && e.reussi === jet.success
+      ? ['ragot']
+      : donneeDe(e) === journee ? ['journee'] : []));
+    expect(ordre, JSON.stringify(ecrites)).toEqual(['ragot', 'journee']);
   });
 
   it('Ragot réussi → réassort AVEC le bonus ; échoué → réassort SANS (stocks distincts)', () => {
@@ -107,7 +126,7 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
   });
 
   it('système simplifié (pas de Test de Disponibilité) : recherche = no-op (rien à améliorer, pas de journée perdue)', () => {
-    banc.recomposer(catalogueDuBanc({ 'marche-mode': 'simplifie' }));
+    banc.recomposer(catalogueDuMarchand({ 'marche-mode': 'simplifie' }));
     banc.setState({ party: [gossiper(90)], scene: merchantScene(), merchantStocks: {}, gameTime: 8 * 60 });
     banc.getState().ouvrirLeMarchand('pnj');
     const t0 = banc.getState().gameTime;

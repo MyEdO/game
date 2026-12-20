@@ -2842,9 +2842,9 @@ export const testFixeSchema = testDeDonnee(stakeRefSchema, {}, {});
 
 const metaDuTestFixe = metaDesChamps(testFixeSchema, { exigees: true });
 
-/** Test fixe d'équipage dont la cadence pose l'enjeu. */
+/** Test fixe d'équipage dont la cadence pose l'enjeu : son type déclare ses heures par Test (MDG 14 l.100). */
 export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
-  crewTestType: testFixeSchema.shape.crewTestType.unwrap(),
+  crewTestType: idDe('crewTestType', 'heuresParTest'),
   difficulty: testFixeSchema.shape.difficulty.unwrap(),
 }), {
   crewTestType: metaDuTestFixe.crewTestType,
