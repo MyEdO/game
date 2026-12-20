@@ -51,7 +51,7 @@ export function creerActionsDesTestsDeScene(get: Get, set: Set) {
     },
     // Enfoncer une porte à plusieurs (EDO Appendice 2) : flux multi PARALLÈLE (objet BE/B).
     enfoncerLaPorte: (opts) => {
-      set({ pendingForceDoor: { label: opts.label, doorBE: opts.doorBE, doorB: opts.doorB, doorBmax: opts.doorB, flag: opts.flag,
+      set({ pendingForceDoor: { label: opts.label, doorBE: opts.doorBE, doorB: opts.doorB, flag: opts.flag,
         participants: opts.heroIds.map((id) => ({ id, interactive: true, result: null })) } });
       // « Une situation = une modale » : l'enfoncement est hôté dans la cascade (rendu par CascadeModal
       // via l'étape `jet:'enfoncerLaPorte'`). `pendingForceDoor` reste le porteur des données/participants ;

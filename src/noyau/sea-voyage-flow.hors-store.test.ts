@@ -120,6 +120,8 @@ import { avecLaPosition } from './compagnies';
 import { humanizeRefus } from './codex/humanize';
 import { toMoney } from '../engine/money';
 
+/** L'entrée d'une manche de Poursuite en mer (MDG 13 l.354-370). */
+const estMancheEnMer = (e: EntreeDuJournal): boolean => e.sorte === 'compte' && e.compte.flux === 'poursuite' && 'enMer' in e.compte;
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
 const mjAuSiege1 = (net: NetState): NetState => poserLeSiegeMJ({ ...net, seatNames: { ...net.seatNames, 1: 'MJ' } }, 1);
 
@@ -1894,7 +1896,6 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   describe('abordage d’une étape du jour : le jour attend sous le combat et se dénoue une fois (#4075)', () => {
     type Soir = { jour: number; log: number; meteo: number; cpt: number };
     const prefixeMeteo = t('sv.weatherOfDay', { weather: '§', from: '§', heading: '§' }).split('§')[0];
-    const prefixeManche = t('sv.chase', { label: '§', issue: '', gain: '', distance: '', escapeAt: '' }).split('§')[0];
     const ancreA = (at: number): WorldMap => ({ ...abordageMap, routes: [{ ...abordageMap.routes[0], ambush: { scene: { id: 'ls-abordage' }, encounter: 'enc-abordage', at } }] });
     /** Le groupe aux rôles ÉPINGLÉS, le plan posé (compteur d'événement de bord à 3). */
     function monter(roles: string[], { cadence = 'jourParJour', kmDone = 270, at = 0.5, sea = {}, echoue }: { cadence?: 'jourParJour' | 'commande'; kmDone?: number; at?: number; sea?: Partial<SeaVoyageState>; echoue?: string } = {}) {
@@ -1961,7 +1962,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       expect(soirs[2].cpt, 'l’événement de bord du jour 3 a retiré son délai (MDG 15 l.89)').toBeGreaterThan(0);
       const recaps = get().travelPlan!.log ?? [];
       expect(recaps.map((d) => d.events?.length ?? 0), 'l’événement de bord appartient au jour 3').toEqual([0, 0, 1]);
-      const manches = recaps.flatMap((d) => d.lines ?? []).filter((l) => texteDe(l.entree).startsWith(prefixeManche));
+      const manches = recaps.flatMap((d) => d.lines ?? []).filter((l) => estMancheEnMer(l.entree));
       expect(manches, 'la manche de crise jouée une fois, au procès-verbal').toHaveLength(opts.sea && 'crisis' in opts.sea ? 1 : 0);
     });
 
@@ -2898,15 +2899,17 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     draineCascade(get);
     const crise = get().travelPlan!.sea!.crisis;
     if (crise?.kind !== 'poursuite') throw new Error('la fuite pose la Poursuite');
-    const lignes = get().journal.map((l) => texteDe(l));
-    const prefixeManche = t('sv.chase', { label: '§', issue: '', gain: '', distance: '', escapeAt: '' }).split('§')[0];
-    const sommation = get().journal.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'poursuite');
+    const journal = get().journal;
+    const lignes = journal.map((l) => texteDe(l));
+    const sommation = journal.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'poursuite');
     expect(get().journal[sommation], 'la Poursuite s’ouvre à mi-Distance de l’évasion').toEqual(entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', enMer: true, distance: 25, evasion: crise.escapeAt }));
-    const manches = lignes.flatMap((l, k) => (l.startsWith(prefixeManche) ? [k] : []));
+    const manches = journal.flatMap((e, k) => (estMancheEnMer(e) ? [k] : []));
     expect(sommation, 'la sommation est au journal du jour').toBeGreaterThanOrEqual(0);
     expect(manches, 'une manche de Poursuite, dans le jour de la sommation').toHaveLength(1);
     expect(manches[0], 'la manche suit la sommation').toBeGreaterThan(sommation);
-    expect(lignes[manches[0]], 'la manche pose la Distance de la crise').toContain(`→ Distance ${crise.distance}/${crise.escapeAt})`);
+    expect(journal[manches[0]], 'la manche dit la variation de la Distance de la crise depuis la sommation').toEqual({
+      sorte: 'compte', compte: { flux: 'poursuite', quoi: 'manche', enMer: true, ecart: crise.distance - 25 },
+    });
     expect(lignes.filter((l) => l.startsWith(t('sv.weatherOfDay', { weather: '§', from: '', heading: '' }).split('§')[0])), 'le jour n’est bâti qu’une fois').toHaveLength(1);
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
     expect(get().pendingRest, 'le jour se dénoue sur la halte').toBeTruthy();
@@ -5320,8 +5323,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(get().travelPlan!.sea!.crisis?.kind, `prémisse (${cadence}) : « fuir » pose la Poursuite`).toBe('poursuite');
       jusquAuSlotLibre(undefined, fuir);
       expect(ouverturesDePoursuite(), `la Poursuite ouverte une fois (${cadence})`).toBe(1);
-      const prefixeManche = t('sv.chase', { label: '§', issue: '', gain: '', distance: '', escapeAt: '' }).split('§')[0];
-      expect(get().travelPlan!.log![0]!.lines!.filter((l) => texteDe(l.entree).startsWith(prefixeManche)), `la manche de Poursuite se compose dans le jour de la sommation (${cadence})`).toHaveLength(1);
+      expect(get().travelPlan!.log![0]!.lines!.filter((l) => estMancheEnMer(l.entree)), `la manche de Poursuite se compose dans le jour de la sommation (${cadence})`).toHaveLength(1);
       uneJourneeComptee(cadence);
     }
   });

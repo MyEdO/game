@@ -16,6 +16,7 @@ import type { ModLine } from './combat';
 import { bestSkilledOption, peutTenter, refusNePeutTenter, testeDeLaCle, testValue, type TestDesigne } from './skills';
 import { maxBy } from './pick';
 import type { RefusNonTentable } from './journal';
+import type { Equipe } from './relations';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type CibleMesuree, type EchecSansJet } from './tests';
@@ -203,6 +204,11 @@ export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): numb
     case 'perHit': return o.amount * Math.max(0, r.hits);
     case 'perKill': return o.amount * Math.max(0, r.kills);
   }
+}
+
+/** Le camp que vise une issue de bataille : le sien, sinon l'ennemi pour la Puissance courante, l'allié pour tout le reste. PURE. */
+export function campDeLIssue(o: BattleOutcome): Equipe {
+  return o.side ?? (o.target === 'might' ? 'ennemi' : 'allie');
 }
 
 /** Bandes d'issue de bataille applicables : `matchOutcomes` (gates `on`/DR) PUIS le gate `when` (compteurs
