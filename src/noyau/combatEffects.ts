@@ -98,6 +98,7 @@ import {
   applyShipMoraleDelta,
   clampSaboteurDR,
   contracterABord,
+  effectifNominal,
   perdreUnMembreDuBord,
   porteursABord,
   posteDuMembre,
@@ -260,6 +261,7 @@ import {
   rencontreEngagee,
 } from './monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
+import { espacesDEquipageOccupes } from './carriers';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
 import { humanizeFlowSentence, humanizeRefus, refusDit } from './codex/humanize';
@@ -1350,7 +1352,7 @@ function membreDuBordAuHasard(get: Get, set: SetFn, rng: RNG): { heros: Combatan
   const postes = postesDuTirage(s);
   const i = indiceDeMembreDuBord(rng, (heros.length + presents) * postes);
   if (i < heros.length * postes) return { heros: heros[Math.floor(i / postes)] };
-  return { equipage: equipageABord(get, set), poste: posteDuMembre(s, Math.floor((i - heros.length * postes) / presents), s.catalogue) };
+  return { equipage: equipageABord(get, set), poste: posteDuMembre(s, Math.floor((i - heros.length * postes) / presents)) };
 }
 
 /** L'équipage collectif à bord (`porteursABord`). */
@@ -3127,8 +3129,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (coque && e.morale != null) env.get().ecrireAuJournal(applyShipMoraleDelta(env.get, env.set, coque, e.morale - vessel.morale.score, source));
       const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
       if (coque && ajustement) {
-        const effectif = shipboardSouls(env.get()).crew;
-        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, effectif, effectif + (vessel.crewLost ?? 0)), source));
+        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, espacesDEquipageOccupes(env.get(), next, env.get().catalogue), effectifNominal(next, env.get().catalogue)), source));
       }
       if (hasHullWrite) {
         const cible = Math.max(0, Math.min(e.hullCurrent ?? hullMax, hullMax));

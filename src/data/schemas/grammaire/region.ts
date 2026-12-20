@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
 import { contourSchema, decorSchema } from './decor';
-import { pointDuPlanSchema } from './valeurs';
+import { idDeMotifPoseSchema, pointDuPlanSchema } from './valeurs';
 import { tenantDeFactionSchema } from './faction';
 import { idDeRegionSchema } from './lieu';
 import { provenanceDeValeurSchema, REGIONS_DE_LA_CARTE } from './route';
@@ -31,12 +31,13 @@ const provenancesExigees = exigerLesProvenances([
 ]);
 
 /** Le plan d'une ville : son symbole dans le cadre parent (`pos`), la carte du monde ou la région à plan qui la contient,
- *  et son dessin (`decor`) ; les lieux de la région posent leur `pos` dans ce plan, et son `contour` aussi.
- *  MyEdO/game#4277 */
+ *  le motif de ce symbole (`motif`, absent : celui d'une ville), et son dessin (`decor`) ; les lieux de la région posent
+ *  leur `pos` dans ce plan, et son `contour` aussi. MyEdO/game#4277 MyEdO/game#7024 */
 export const planDeVilleSchema = structureDuDomaine(nommerChamps(z.strictObject({
   pos: pointDuPlanSchema,
+  motif: idDeMotifPoseSchema.optional(),
   decor: decorSchema.optional(),
-}), { pos: { label: 'position' }, decor: { label: 'décor' } }), { raison: 'le plan d\'une ville de la carte du monde (`Region.plan`), que seule la carte compose', ticket: 4277 });
+}), { pos: { label: 'position' }, motif: { label: 'symbole' }, decor: { label: 'décor' } }), { raison: 'le plan d\'une ville de la carte du monde (`Region.plan`), que seule la carte compose', ticket: 4277 });
 
 /** La région `depart` puis ses régions parentes dans `regions`, de la plus interne à la plus large. La marche s'arrête
  *  avant la première région déjà vue : une imbrication fautive (`fautesDImbrication`) la boucle. */

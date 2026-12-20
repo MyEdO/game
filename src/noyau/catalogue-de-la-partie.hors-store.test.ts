@@ -72,7 +72,7 @@ describe('le catalogue de la partie', () => {
     }
   });
 
-  it('recrute puis charge les registres du bord sous l’effectif du catalogue reçu (MDG 12 l.85 ; MDG 14 l.293-302)', () => {
+  it('recrute sous l’Équipage du catalogue reçu, et charge les registres du bord entiers sous un Équipage moindre (MDG 12 l.21 ; MDG 14 l.293-302)', () => {
     const banc = ouvrirLeBanc();
     const { catalogue: base } = banc.getState();
     const profil = entreeDe('vehicles', 'cogue', base)!;
@@ -80,12 +80,14 @@ describe('le catalogue de la partie', () => {
     const roles = collectionDuCatalogue('crewRoles', base)
       .filter((role) => ['mousse', 'navigateur', 'timonier'].includes(role.id));
     const profils = roles.map((role) => entreeDe('creatures', role.profil.id, base)!);
+    // Cale nulle : les recrues n'embarquent que sur les places d'Équipage libres.
     const catalogueDuNavire = (crew: number) => catalogueDeTest({
-      'vehicles.json': [{ ...profil, ship: { ...coque, crew } }],
+      'vehicles.json': [{ ...profil, ship: { ...coque, crew, capacity: 0 } }],
       'crew-roles.json': roles,
       'creatures.json': profils,
       'etats.json': collectionDuCatalogue('etats', base),
       'sizes.json': base['sizes.json'],
+      'sea-cargo.json': base['sea-cargo.json'],
     });
     const a = catalogueDuNavire(coque.crew + 2);
     const b = catalogueDuNavire(coque.crew + 1);
@@ -101,7 +103,7 @@ describe('le catalogue de la partie', () => {
     });
     const get: typeof banc.getState = () => ({ ...banc.getState(), catalogue: a });
     expect(entreeDe('vehicles', profil.id, catalogueDuProcessus())?.ship?.crew).toBe(coque.crew);
-    recruterLEquipage(get, banc.setState, 'timonier', 2);
+    recruterLEquipage(get, banc.setState, 'timonier', 5);
     const crew = [{ roleId: 'mousse', count: coque.crew - 1 }, { roleId: 'timonier', count: 2 }];
     expect(get().vessel).toMatchObject({ crew, recueillisSansSolde });
 
@@ -112,7 +114,7 @@ describe('le catalogue de la partie', () => {
       return chargerLaSave(lue, catalogue).etat.vessel;
     };
     expect(chargerSous(a)).toMatchObject({ crew, recueillisSansSolde });
-    expect(chargerSous(b)).toMatchObject({ crew, recueillisSansSolde: [] });
+    expect(chargerSous(b)).toMatchObject({ crew, recueillisSansSolde });
   });
 
   it('ouvre au groupe sur le calendrier assemblé par l’hôte', () => {

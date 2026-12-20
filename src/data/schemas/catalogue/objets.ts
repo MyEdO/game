@@ -7,8 +7,8 @@ import { libelleDeValeur } from '../grammaire/meta';
 import { natureDeMentionSchema, type MatiereDArmure, type NatureDeMention } from '../grammaire/valeurs';
 import type { TrappingData } from '../trappings.types';
 import {
-  collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, ouvertParSaRegle,
-  type Catalogue, type EntreeDuDataset,
+  coeurDeLaPartie, collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, entreeDeLEdition,
+  ouvertParSaRegle, type Catalogue, type EntreeDuDataset,
 } from './catalogue';
 import { porteLeMarqueur } from './marqueurs';
 import { parserSousCatalogue } from './references';
@@ -124,9 +124,14 @@ const qualitesDesPiecesParLivre = memoParIdentite((cat: Catalogue) => {
 export const qualitesDesPiecesDuLivre = (livre: string, type: string | undefined, cat: Catalogue): ReadonlySet<string> =>
   (type === undefined ? undefined : qualitesDesPiecesParLivre(cat).get(`${livre}:${type}`)) ?? new Set();
 
-/** #4208 */
-export const trappingsEnVente = memoParIdentite((cat: Catalogue): TrappingData[] =>
-  trappingsInstanciables(cat).filter((t) => ouvertParSaRegle(t, cat) && (t.remplace !== undefined || !bandesDe(t.id, cat).length)));
+/** Les objets offerts au joueur : ouverts par leur règle, de l'édition de la partie (`entreeDeLEdition`), hors des
+ *  pièces qu'une armure d'une pièce absorbe. CRB 116 l.3-35 ; #4208 ; #6981 */
+export const trappingsEnVente = memoParIdentite((cat: Catalogue): TrappingData[] => {
+  const collection = collectionDuCatalogue('trappings', cat);
+  const edition = coeurDeLaPartie(cat);
+  return trappingsInstanciables(cat).filter((t) => ouvertParSaRegle(t, cat) && entreeDeLEdition(t, collection, edition, cat)
+    && (t.remplace !== undefined || !bandesDe(t.id, cat).length));
+});
 
 /** #4208 */
 export const findTrappingEnVente = (id: string, cat: Catalogue): TrappingData | undefined =>
@@ -140,7 +145,7 @@ export function trappingDesObjetsPuisDuCatalogue(
 }
 
 /** ZI 13 l.862 ; VDM 12 l.3 */
-export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsInstanciables(cat)
+export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
   .filter((t) => !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
   .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t, cat), sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))

@@ -77,10 +77,11 @@ export const article = (id: string): Article => { const a = articleDuCatalogue(i
 /** Les objets `ids` que le catalogue vend (`objetsEnRayon`), rangés par Disponibilité puis par prix. */
 const rayon = (ids: readonly string[]): ObjetEnRayon[] =>
   objetsEnRayon().filter((o) => ids.includes(o.id)).sort((a, b) => DISPONIBILITES.indexOf(a.disponibilite) - DISPONIBILITES.indexOf(b.disponibilite) || toBrass(prixAuHameau(a.id)) - toBrass(prixAuHameau(b.id)));
-const RAYON_DE_LA_FORGE = rayon(Object.values(ARMES_DE_LA_FORGE).flat());
-const RAYON_DE_L_HOSPICE = rayon(REMEDES_DE_L_HOSPICE);
+/** Les rayons se lisent à l'appel, sous le catalogue de la partie branchée : l'offre suit son cœur (#6981). */
+const rayonDeLaForge = (): ObjetEnRayon[] => rayon(Object.values(ARMES_DE_LA_FORGE).flat());
+const rayonDeLHospice = (): ObjetEnRayon[] => rayon(REMEDES_DE_L_HOSPICE);
 /** Les potions et remèdes du catalogue que l'hospice reconnaît au sac d'un héros, vendus ou non. */
-const REMEDES = new Set(objetsEnRayon().filter((o) => o.consommable && articleDuCatalogue(o.id).groupe === GROUPE_DES_REMEDES).map((o) => o.id));
+const remedes = (): Set<string> => new Set(objetsEnRayon().filter((o) => o.consommable && articleDuCatalogue(o.id).groupe === GROUPE_DES_REMEDES).map((o) => o.id));
 /** Les objets du rayon `r` de Disponibilité ouverte au palier `palier`. */
 const auPalier = (r: readonly ObjetEnRayon[], palier: number): string[] => {
   const ouvertes = disponibilitesDuPalier(palier);
@@ -95,7 +96,7 @@ function manie(h: Pick<Heros, 'c'>, id: string, cat: Catalogue): boolean {
   return maniement({ ...h.c, skills }, id, cat).maitrise;
 }
 /** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`). */
-export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.niveaux.forge).filter((id) => manie(h, id, e.etat.catalogue)).map(article);
+export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(rayonDeLaForge(), e.niveaux.forge).filter((id) => manie(h, id, e.etat.catalogue)).map(article);
 
 /** Les armures d'une pièce que le héros porte (`armureRapideDe`). */
 const armuresRapidesPortees = (h: Pick<Heros, 'c'>): ItemInstance[] =>
@@ -125,7 +126,7 @@ export function armuresEnVente(e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Armur
   });
 }
 /** Les potions et remèdes de l'hospice, rien tant qu'il est en ruine. */
-export const provisionsEnVente = (e: PartieDuRoguelite): Article[] => (enRuine(e.niveaux, 'hospice') ? [] : auPalier(RAYON_DE_L_HOSPICE, e.niveaux.hospice).map(article));
+export const provisionsEnVente = (e: PartieDuRoguelite): Article[] => (enRuine(e.niveaux, 'hospice') ? [] : auPalier(rayonDeLHospice(), e.niveaux.hospice).map(article));
 /** Les vivres que le départ vend pour la route. */
 export const vivresEnVente = (): Article[] => VIVRES_DU_DEPART.map(article);
 
@@ -181,7 +182,7 @@ export function panoplie(h: Heros): { main?: PieceDecrite; secondaire?: PieceDec
 /** Les échoppes du hameau, chacune son archétype de marchand du noyau (`merchants.json`) et ce qu'elle vend au palier
  *  de son bâtiment, à l'échelle des prix du hameau. Valeurs d'adaptation, MyEdO/game#5219. */
 const echoppe = (archetype: string, rayon: readonly string[]): Echoppe => ({ archetype, rayon, majoration: ECHELLE_DES_PRIX });
-const forge = (e: PartieDuRoguelite): Echoppe => echoppe('armurier', auPalier([...RAYON_DE_LA_FORGE, ...rayon(ARMURES_DE_LA_FORGE)], e.niveaux.forge));
+const forge = (e: PartieDuRoguelite): Echoppe => echoppe('armurier', auPalier([...rayonDeLaForge(), ...rayon(ARMURES_DE_LA_FORGE)], e.niveaux.forge));
 const hospice = (e: PartieDuRoguelite): Echoppe => echoppe('herboriste', provisionsEnVente(e).map((a) => a.id));
 const DEPART = echoppe('avitailleur', VIVRES_DU_DEPART);
 
@@ -423,8 +424,9 @@ export function acheterUnObjet(e: PartieDuRoguelite, heroId: string, id: string)
  *  utiliser. */
 export function provisionsPortees(e: PartieDuRoguelite, h: Heros): { id: string; label: string; nombre: number; uid: string; refus: string | null }[] {
   const out = new Map<string, { id: string; label: string; nombre: number; uid: string; refus: string | null }>();
+  const reconnus = remedes();
   for (const i of h.c.items ?? []) {
-    if (!i.trappingId || !(REMEDES.has(i.trappingId) || VIVRES_DU_DEPART.includes(i.trappingId))) continue;
+    if (!i.trappingId || !(reconnus.has(i.trappingId) || VIVRES_DU_DEPART.includes(i.trappingId))) continue;
     const prev = out.get(i.trappingId);
     if (prev) prev.nombre += unitesDeLObjet(i);
     else out.set(i.trappingId, { id: i.trappingId, label: i.label, nombre: unitesDeLObjet(i), uid: i.uid, refus: refusDUsage(e.etat, h.c, i.uid) });

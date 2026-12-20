@@ -228,20 +228,22 @@ export interface FaitDeChargement extends FaitSurUneCible {
 /** Pourquoi l'effectif de l'équipage, ou un de ses registres, varie. */
 export type RaisonDEquipage = 'perte' | 'mort' | 'desertion' | 'tribut' | 'recrue' | 'recueilli' | 'engage' | 'congedie' | 'ajustement';
 
-/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.85 ; MDG 14 l.293-302 */
+/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.21 ; MDG 14 l.293-302 */
 export interface FaitDEquipage extends FaitSurUneCible {
   genre: 'equipage';
   raison: RaisonDEquipage;
   /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
   valeur: number;
-  /** Effectif présent après le fait. */
+  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-35 */
   effectif: number;
-  /** Effectif nominal du navire. */
+  /** La Caractéristique Équipage du navire. */
   nominal: number;
   /** Le rôle, quand le fait en vise un. */
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.204 */
+  jusqua?: number;
 }
 
 /** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.197 */
@@ -614,8 +616,8 @@ export const faitDeJauge = (cible: Pick<Combatant, 'id' | 'kind'>, jauge: FaitDe
   ({ genre: 'jauge', cible: cible.id, camp: campOf(cible), jauge, valeur, total, ...detail });
 
 /** Le fait d'équipage de `cible` (la coque) pour la `raison` : `valeur` marins entrés (+) ou sortis (−), l'`effectif`
- *  présent et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
-export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde'> = {}): FaitDEquipage =>
+ *  à bord et `nominal` après le fait, le `role` visé et la `solde` hebdomadaire quand le fait les dit. */
+export const faitDEquipage = (cible: Pick<Combatant, 'id' | 'kind'>, raison: RaisonDEquipage, valeur: number, effectif: number, nominal: number, detail: Pick<FaitDEquipage, 'role' | 'solde' | 'jusqua'> = {}): FaitDEquipage =>
   ({ genre: 'equipage', cible: cible.id, camp: campOf(cible), raison, valeur, effectif, nominal, ...detail });
 
 /** Le fait de chargement `contenu` de `cible` : `valeur` (signée, jamais 0) jusqu'à `total`, sur la cargaison `objet` et

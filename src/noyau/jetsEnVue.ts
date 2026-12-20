@@ -509,7 +509,7 @@ export interface DetailDAcquis {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `equipage`. MDG 12 l.85 ; MDG 14 l.293-302
+ * Le détail d'une conséquence de genre `equipage`. MDG 12 l.21 ; MDG 14 l.293-302
  */
 export interface DetailDEquipage {
   /** Pourquoi l'effectif varie : `perte`, `mort`, `desertion`, `tribut`, `recrue`, `recueilli`, `engage`, `congedie` ou
@@ -517,7 +517,7 @@ export interface DetailDEquipage {
   raison: RaisonDEquipage;
   /** Effectif présent après le fait. */
   effectif: number;
-  /** Effectif nominal du navire. */
+  /** La Caractéristique Équipage du navire. */
   nominal: number;
   /** Le rôle visé : son id et son libellé à la naissance du fait. */
   role?: Designe;

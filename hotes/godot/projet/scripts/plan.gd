@@ -5,7 +5,8 @@
 ## couleur de son ton (`font_color` de la variation du thème qui porte ce nom), à l'épaisseur du thème (`epaisseur` de `Plan`) et au rayon de son ton (`rayon` de la
 ## variation du ton quand elle en porte un, sinon celui de `Plan`) ; un point qui nomme un `symbole` se trace par ce
 ## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du cadre
-## (`MiseEnPage.cote_du_symbole`) fois son `echelle` au niveau montré (1 sans elle), au lieu de son rond ; l'emblème
+## (`MiseEnPage.cote_du_symbole`) fois son `echelle` au niveau montré (1 sans elle), au lieu de son rond ; un point qui
+## porte une `sortie`, en flèche large d'un symbole dans son sens (#7024) ; l'emblème
 ## d'un point qui en porte un (`embleme`, `Dessin.embleme`) en pastille à son coin haut droit, l'écu de son tenant à la
 ## teinte de sa faction (`tenant`, un jeton des teintes de la famille `motif`) à son coin haut gauche (#5638, #5985).
 ## Un point dont le noyau pose le nom (`auNiveau`, sur un plan à `noms`, #5644) le montre, au niveau montré, au coin et
@@ -183,6 +184,8 @@ func _draw() -> void:
 			var famille := _famille()
 			var rect := _marque(p)
 			draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [p.symbole], MiseEnPage.echelle_de_dessin(rect.size.x, rect.size.y, famille.largeur, famille.hauteur)), rect, false)
+		elif p.has("sortie"):
+			_dessiner_la_sortie(p, places[p.id])
 		else:
 			draw_circle(places[p.id], _rayon(p.ton), _couleur(p.ton), true, -1.0, true)
 		_dessiner_les_armes(p)
@@ -196,6 +199,23 @@ func _draw() -> void:
 		draw_string(texte.police, texte.origine, texte.texte, HORIZONTAL_ALIGNMENT_LEFT, -1, texte.corps, texte.couleur)
 	if esquisse != null:
 		_dessiner_l_esquisse()
+
+
+## La sortie du point `p` posé au bord du plan en `vers`, au ton du point (`_fleche_de_la_sortie`). MyEdO/game#7024
+func _dessiner_la_sortie(p: Dictionary, vers: Vector2) -> void:
+	var fleche := _fleche_de_la_sortie(p, vers)
+	var couleur := _couleur(p.ton)
+	draw_line(fleche[3], fleche[0], couleur, get_theme_constant(&"epaisseur", &"Plan"), true)
+	draw_colored_polygon(fleche.slice(0, 3), couleur)
+
+
+## La flèche de la sortie du point `p` posé au bord du plan en `vers` : sa pointe sur ce point, ses deux ailes
+## (`MiseEnPage.aile_de_la_fleche`), puis le départ de son trait, d'un symbole (`MiseEnPage.cote_du_symbole`) vers l'intérieur,
+## contre le sens de sa `sortie` (`MiseEnPage.decalage_au_plan`). MyEdO/game#7024
+func _fleche_de_la_sortie(p: Dictionary, vers: Vector2) -> PackedVector2Array:
+	var l := MiseEnPage.cote_du_symbole(_echelle_au_niveau().x, symbole, _famille().largeur, _famille().hauteur).x
+	var de := MiseEnPage.decalage_au_plan(vers, float(p.sortie.dx), float(p.sortie.dy), -l, -l)
+	return PackedVector2Array([vers, MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, 1.0), MiseEnPage.aile_de_la_fleche(vers, de.x, de.y, l, -1.0), de])
 
 
 ## La marque du point `p` dans le contrôle : son symbole (`MiseEnPage.cote_du_symbole`) à son `echelle` (1 sans elle,

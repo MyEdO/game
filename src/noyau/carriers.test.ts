@@ -14,11 +14,15 @@ import {
   persistCarriersCargo,
   chargeDuNavireDeCampagne,
   contenanceAFlot,
+  postesRecrutables,
+  recruesSansSurcharge,
+  encEmbarquable,
+  encLibreNominale,
   type CarrierStateSlice,
 } from './carriers';
-import { encEmbarquable } from './portFlow';
 import { refusDuDepartEnMer } from './seaVoyageFlow';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -164,11 +168,11 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     ({ uid, ownerId, nature: 'bete', ref: statbloc('Cheval', [{ id: 'taille', arg: 'Grande' }]), location: { kind: 'avec-son-proprietaire' }, items: [], ...over } as Possession);
   const quatreHeros = ['a', 'b', 'c', 'd'].map((id) => hero(id));
 
-  it('surnombre : 4 héros Moyens (24) et un cheval Grand (18) au-delà des postes que les pertes laissent vacants', () => {
-    const s = (crewLost?: number) => slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ crewLost }) });
-    expect(chargeDuNavireDeCampagne(s(), CAT)).toBe(42);
-    expect(chargeDuNavireDeCampagne(s(6), CAT)).toBe(6); // 42 − 6 × 6
-    expect(chargeDuNavireDeCampagne(s(10), CAT)).toBe(0);
+  it('surnombre : 4 héros Moyens (24), un cheval Grand (18) et les inscrits (6 chacun) au-delà des 15 places d’Équipage (90)', () => {
+    const s = (inscrits: number) => slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ crew: [{ roleId: 'mousse', count: inscrits }] }) });
+    expect(chargeDuNavireDeCampagne(s(0), CAT)).toBe(0);
+    expect(chargeDuNavireDeCampagne(s(11), CAT)).toBe(18); // 42 + 66 − 90
+    expect(chargeDuNavireDeCampagne(s(15), CAT)).toBe(42); // 42 + 90 − 90
   });
 
   it('charge portée : sacoches et vrac de la bête, vrac du serviteur sans ses objets, corps et charge du véhicule, corps de l’engin', () => {
@@ -178,27 +182,59 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
       { uid: 'ca', ownerId: 'a', nature: 'vehicule', vehicleId: CHARRETTE, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [lot('grain', 6)] },
       { uid: 'en', ownerId: 'a', nature: 'engin', trappingId: 'canon-petit', location: { kind: 'avec-son-proprietaire' }, items: [] },
     ];
-    // Occupants 6 + 18 + 6 = 30 ≤ 10 postes vacants × 6 : aucun surnombre ; portée 7 + 4 + 16 + 30 (canon-petit, AA 02).
-    expect(chargeDuNavireDeCampagne(slice({ party: [hero('a')], possessions, vessel: navire({ crewLost: 10 }) }), CAT)).toBe(57);
+    // Occupants 6 + 18 + 6 = 30 ≤ 15 places × 6 : aucun surnombre ; portée 7 + 4 + 16 + 30 (canon-petit, AA 02).
+    expect(chargeDuNavireDeCampagne(slice({ party: [hero('a')], possessions, vessel: navire() }), CAT)).toBe(57);
   });
 
   it('le groupe loin de la barque fluviale : sa cale seule', () => {
-    const etat = slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ vehicleId: BARQUE, escale: lieuDeTest('A'), cargo: [lot('sel', 30)] }) });
+    const etat = slice({ party: quatreHeros, possessions: [cheval('ch', 'a')], vessel: navire({ vehicleId: BARQUE, escale: lieuDeTest('A'), cargo: [lot('sel', 30)], crew: [{ roleId: 'mousse', count: 15 }] }) });
     expect(chargeDuNavireDeCampagne({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('B') }) }, CAT)).toBe(30);
     expect(chargeDuNavireDeCampagne({ ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('A') }) }, CAT)).toBe(72);
   });
 
   it('le surnombre fait refuser d’appareiller au-delà de 150 % quand la cale seule passerait', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [], vessel: navire({ cargo: [lot('sel', 140)] }) } });
+    const banc = ouvrirLeBanc({ catalogue: CAT, etat: { party: [], vessel: navire({ cargo: [lot('sel', 140)], crew: [{ roleId: 'mousse', count: 15 }] }) } });
     expect(refusDuDepartEnMer(banc.getState)).toBeNull();
     banc.setState({ party: quatreHeros });
     expect(refusDuDepartEnMer(banc.getState)).toBe(t('sv.refusCale', { pct: 164 }));
   });
 
   it('l’achat au marché terrestre et l’Enc embarquable voient la place que prend le groupe', () => {
-    const s = slice({ party: quatreHeros, vessel: navire({ cargo: [lot('sel', 50)] }) });
+    const s = slice({ party: quatreHeros, vessel: navire({ cargo: [lot('sel', 50)], crew: [{ roleId: 'mousse', count: 15 }] }) });
     expect(carrierFreeEnc(primaryCargoCarrier(s, CAT)!)).toBe(26); // 100 − (50 + 24)
     expect(encEmbarquable(s, CAT)).toBe(76); // 150 − (50 + 24)
+  });
+
+  it('postesRecrutables : les restes des places d’Équipage et de la cale se cumulent, jusqu’au plafond dur de la Contenance (MDG 12 l.21, l.72-75)', () => {
+    const groupe = [...['a', 'b', 'c'].map((id) => hero(id)), { ...hero('d'), size: 'petite' as const }];
+    const s = (inscrits: number) => slice({ party: groupe, vessel: navire({ cargo: [lot('sel', 91)], crew: [{ roleId: 'mousse', count: inscrits }] }) });
+    // Occupants 18 + 3 : 69 places libres et 59 de cale jusqu’à 150 % de 100, soit 128 Enc pour des recrues de 6.
+    expect(postesRecrutables(s(0), CAT)).toBe(21);
+    expect(chargeDuNavireDeCampagne(s(21), CAT)).toBe(148);
+    expect(encEmbarquable(s(21), CAT)).toBe(2);
+    expect(chargeDuNavireDeCampagne(s(22), CAT)).toBeGreaterThan(150);
+  });
+
+  it('recruesSansSurcharge : les recrues que portent les places d’Équipage libres et la Contenance libre, sans surcharge (MDG 12 l.21, l.70-75)', () => {
+    const groupe = [...['a', 'b', 'c'].map((id) => hero(id)), { ...hero('d'), size: 'petite' as const }];
+    const s = (inscrits: number) => slice({ party: groupe, vessel: navire({ cargo: [lot('sel', 91)], crew: [{ roleId: 'mousse', count: inscrits }] }) });
+    // Aucun inscrit : 69 places libres et 9 de Contenance libre, 13 recrues de 6.
+    expect(recruesSansSurcharge(s(0), CAT)).toBe(13);
+    // 12 inscrits : plus aucune place, 3 Enc de surnombre en cale, 6 de Contenance libre, la place d’une recrue de 6.
+    expect(recruesSansSurcharge(s(12), CAT)).toBe(1);
+    // 13 inscrits : la cale est à sa Contenance ; la recrue embarque encore (`postesRecrutables`), en surcharge.
+    expect(recruesSansSurcharge(s(13), CAT)).toBe(0);
+    expect(postesRecrutables(s(13), CAT)).toBeGreaterThan(0);
+  });
+
+  it('recruesSansSurcharge : le seuil de surcharge est le premier palier de la donnée, pas la Contenance (MDG 12 l.70-75)', () => {
+    const livre = livreDe(CAT);
+    const seaCargo = livre['sea-cargo.json']!;
+    const CAT110 = catalogueDeTest({ ...livre, 'sea-cargo.json': { ...seaCargo, surcharge: { ...seaCargo.surcharge, paliers: seaCargo.surcharge.paliers.map((p, i) => (i === 0 ? { ...p, pctDepuis: 110 } : p)) } } });
+    const s = slice({ vessel: navire({ cargo: [lot('sel', 100)], crew: [{ roleId: 'mousse', count: 15 }] }) });
+    // Cale 100 à la Contenance 100, équipage plein : 10 Enc libres jusqu’au premier palier (110 %), la place d’une recrue de 6.
+    expect(encLibreNominale(s, CAT110)).toBe(10);
+    expect(recruesSansSurcharge(s, CAT110)).toBe(1);
   });
 
   it('contenanceAFlot : un navire possédé au lieu, sous ce qu’il embarque', () => {

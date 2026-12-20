@@ -1315,6 +1315,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       name, n: Math.abs(f.valeur), delta: avecSigne(f.valeur), effectif: f.effectif, nominal: f.nominal,
       role: f.role ? t('journal.equipage.role', { role: f.role.nom }) : '',
       solde: f.solde !== undefined ? t('journal.equipage.solde', { solde: formatMoney(fromBrass(f.solde)) }) : '',
+      terme: f.jusqua === undefined ? t('journal.equipage.jusquAuPort') : t('journal.equipage.jusquAu', { date: jourImperial(toDate(f.jusqua)) }),
     });
     case 'designation': return texteDeDesignation(f.designe, name, source);
     case 'acquis': return texteDAcquis(f, name);

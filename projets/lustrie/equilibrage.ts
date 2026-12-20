@@ -1,19 +1,15 @@
 /** Premier départ de la compagnie de Lustrie (#6507). Les parcours repartent chacun de la même
  * graine, sans sauvegarde. Commande et limites de mesure dans EQUILIBRAGE.md. */
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
-import { zonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Jeu } from '../../src/hote/elements';
-import { fenetreADessiner } from '../../src/hote/gestes';
-import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
+import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import {
-  domainesEnVue, fenetreDuJeu, isOutOfAction, lieuDuGroupe, marchandEnVue, MINUTES_PER_DAY, poursuitesEnVue,
-  preferenceDef, toBrass, totalDesBourses, type ResultatDeLAppel,
+  domainesEnVue, isOutOfAction, lieuDuGroupe, marchandEnVue, MINUTES_PER_DAY, poursuitesEnVue,
+  preferenceDef, toBrass, totalDesBourses,
 } from '../../src/noyau';
 import { RATION } from './colons';
 import { COLONIE } from './cote';
-import { apres, cycle } from './cycle';
 import { ouvrir } from './partie';
+import { pilote } from './pilote.testkit';
 import { jouerLeCombat } from '../../src/hote/combat';
 import { choisirSansJoueur } from '../../src/hote/rencontre';
 
@@ -38,41 +34,18 @@ function bilan(s: Etat) {
 function mesurer(graine: number, site: Site) {
   const o = ouvrir(graine);
   const etat = o.partie.etat;
-  function jouer(jeu: Jeu | ResultatDeLAppel) {
-    const avant = etat();
-    const coup = 'issue' in jeu ? jouerLeResultat(o, jeu, null) : jouerLeJeu(o, jeu, null);
-    const suite = apres(o, 'issue' in jeu ? undefined : jeu, avant);
-    const refus = coup.resultats.find((r) => r.refus)?.refus ?? suite.refus;
-    if (refus) throw new Error(refus);
-  }
+  const { agir, passer, commande } = pilote(o);
+  /** Passe jusqu'à l'immobilisation, au retour à la semaine si `retour`, ou au repos, en reprenant un voyage interrompu. */
   function avancer(retour = false) {
-    for (let i = 0; i < 180; i++) {
-      const s = etat();
-      if (s.travelRecap?.status === 'stalled' || (retour && s.interlude)) return;
-      const fen = fenetreADessiner(s);
-      if (!fen) {
-        if (!s.travelPlan?.interrupted) return;
-        jouer(commande(NOM_DE_VERBE.reprendreLeVoyage));
-        continue;
-      }
-      const z = zonesDeLEcran(s, projeter(s, 0, o.lignes, PROJECTION_SANS_BORNE), fen, null, null, []);
-      const boutons = [...z['fenetre.gestes'], ...z['groupe.heros'].flatMap((h) => h.elements)]
-        .filter((e): e is Bouton => e.type === 'bouton' && 'type' in e.jeu && !e.refus);
-      const reglage = z['fenetre.reglages'].flatMap((e) => e.type === 'choix' || e.type === 'liste' ? e.valeurs : [])
-        .find((b) => !b.refus && !b.presse);
-      const b = boutons.find((x) => x.focus) ?? boutons[0] ?? reglage;
-      if (!b) throw new Error('Choix manuel requis dans ' + fenetreDuJeu(s)?.cle);
-      jouer(b.jeu);
+    const arret = () => etat().travelRecap?.status === 'stalled' || (retour && !!etat().interlude);
+    passer(arret);
+    while (!arret() && etat().travelPlan?.interrupted) {
+      agir(commande(NOM_DE_VERBE.reprendreLeVoyage));
+      passer(arret);
     }
-    throw new Error('Limite de 180 gestes atteinte dans ' + fenetreDuJeu(etat())?.cle);
-  }
-  function commande(id: string) {
-    const choix = cycle(o).commandes.find((c) => !c.refus && (c.id.startsWith(id) || c.destination === id && c.id.endsWith('/pied')));
-    if (!choix) throw new Error('Commande indisponible ' + id);
-    return choix.jouer();
   }
   function choisir(id: string) {
-    jouer(commande(id));
+    agir(commande(id));
     avancer();
   }
   try {
@@ -105,21 +78,21 @@ function mesurer(graine: number, site: Site) {
     choisir(NOM_DE_VERBE.quitterLeSite);
     choisir('swamp-town');
     if (etat().travelRecap?.status === 'stalled') return { ...immobilise('port'), arrivee, trajet };
-    jouer(commande('boutique/'));
+    agir(commande('boutique/'));
     const marchand = () => marchandEnVue(etat(), etat().catalogue)!;
     const avant = bourse(etat());
     const butin = marchand().vente.heros.flatMap((h) => h.possessions)
       .filter((p) => !equipement.has(p.uid) && (p.objet === 'ornements-d-or' || p.objet === 'pierre-de-stele'));
-    for (const p of butin) jouer({ type: p.basculer.verbe, args: p.basculer.args });
+    for (const p of butin) agir({ type: p.basculer.verbe, args: p.basculer.args });
     if (butin.length) {
       const vente = marchand().vente.vendre.geste;
-      jouer({ type: vente.verbe, args: vente.args });
+      agir({ type: vente.verbe, args: vente.args });
     }
     const vendu = bourse(etat()) - avant;
     if (vendu !== butin.reduce((n, p) => n + toBrass(p.gain), 0)) throw new Error('Écart sur le prix de vente');
-    jouer({ type: NOM_DE_VERBE.fenetreFermer, args: ['marchand'] });
+    agir({ type: NOM_DE_VERBE.fenetreFermer, args: ['marchand'] });
     avancer();
-    jouer(commande(COLONIE));
+    agir(commande(COLONIE));
     avancer(true);
     if (etat().travelRecap?.status === 'stalled') return { ...immobilise('retour'), arrivee, trajet, vendu };
     if (lieuDuGroupe(etat())?.id !== COLONIE) throw new Error('Retour interrompu');

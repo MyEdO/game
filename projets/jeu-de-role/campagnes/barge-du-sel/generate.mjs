@@ -118,10 +118,10 @@ scenes.push(scene({
         {
           type: 'setVessel', navire: { id: 'loup-imperial' }, label: 'La Louve grise',
           morale: 70, hullCurrent: 120, hullMax: 120,
-          crew: [{ roleId: 'mousse', count: 2 }],
+          crew: [{ roleId: 'vigie', count: 1 }, { roleId: 'artilleur', count: 2 }, { roleId: 'mousse', count: 27 }],
         },
         OBJ("Convoyer le sel à l’îlot", "Convoyer le sel jusqu'à l'îlot, malgré les pirates qui infestent la route."),
-        { type: 'journal', desc: "La Louve grise appareille, la cale pleine de sel, deux matelots à son bord — son canon servi, poudre et boulets en soute." },
+        { type: 'journal', desc: "La Louve grise appareille, la cale pleine de sel, trente matelots à son bord — son canon servi, poudre et boulets en soute." },
       ]),
     },
     {

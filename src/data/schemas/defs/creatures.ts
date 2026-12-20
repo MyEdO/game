@@ -127,6 +127,9 @@ const provenancesExigees = exigerLesProvenances([
   ['milieux', 'provenanceDesMilieux', 'des milieux de la créature'],
 ]);
 
+/** Les champs qu'une variante de cœur republie : le prix d'achat d'une monture au CRB 094. #6981 */
+export const VARIANT_RESOLVED_FIELDS = ['purchase', 'alsoIn'] as const;
+
 const doc = document(
   'creatures',
   famille,
@@ -182,6 +185,7 @@ const doc = document(
   },
   {
     exiges: ['source'],
+    variantes: VARIANT_RESOLVED_FIELDS,
     /** #2993 */
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree.refine((e): e is { appearance: { species: string } } => estObjet(e.appearance) && typeof e.appearance.species === 'string', {
@@ -206,6 +210,7 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+export const cles = doc.cles;
 export const exposition = doc.exposition;
 /** L'entrée en PATCH, pour l'embarquement d'un profil ad hoc (`defs-scenes/narratif.ts`). */
 export const entreePartielle = doc.entreePartielle;

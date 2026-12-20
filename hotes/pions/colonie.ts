@@ -1,6 +1,6 @@
 /** Gestion d'un comptoir et de ses expéditions avec l'hôte local. MyEdO/game#6497, #5236 */
-import { domainesDeLaPartie, planDesDomaines } from '../../src/hote/domaines';
-import { bouton as commande, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import { domainesDeLaPartie } from '../../src/hote/domaines';
+import { bouton as commande, motifsDesPlans, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -11,7 +11,9 @@ import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { bouton } from '../kit/elements';
 import { enTeteDuComptoir, optionsDuComptoir, tableauDuComptoir } from '../kit/comptoir';
+import { dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
+import { sortirDeLaVille } from './ecranDeLaCarte';
 import { dessinsDeLaPage } from './page';
 import { monterLaGestion } from './pageDeGestion';
 import type { GestionDeCompagnie, vueDeGestion } from './partieDeGestion';
@@ -31,6 +33,14 @@ export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'reprendre'
   introduction: string;
   cycle(o: PartieDeLHote): { objectif: string; aide: string; issue: 'victoire' | 'defaite' | null; commandes: Commande[] };
   apres(o: PartieDeLHote, jeu?: Jeu, avant?: Etat): { journal: Ligne[]; refus?: string };
+}
+
+/** La carte de la partie `monde` à sa vue d'ensemble, par le dessin commun, le lieu `choisi` cerclé, et le geste qui sort
+ *  du plan qu'elle montre. Un clic choisit un lieu ; son départ se joue au comptoir, jamais au premier clic. MyEdO/game#7024 */
+function carteDeLaPartie(monde: MondeAMontrer, choisi?: string): string {
+  const motifs = motifsDesPlans();
+  const [, , largeur, hauteur] = viewBoxDeLaVue(monde, VUE_D_ENSEMBLE).split(' ');
+  return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}"><div class="plan-de-la-carte">${dessinerLeSol(monde, motifs, VUE_D_ENSEMBLE)}${dessinerLaCarte(monde, motifs, VUE_D_ENSEMBLE, { choisi })}</div></div>${sortirDeLaVille(monde)}`;
 }
 
 export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, graine: number, config: Colonie, vue: typeof vueDeGestion) {
@@ -63,8 +73,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const etat = o.partie.etat();
     const { objectif, aide, issue, commandes } = config.cycle(o);
     const fin = issue === 'defaite';
-    const fenetre = fenetreADessiner(etat);
-    const jouer = !!(fenetre || panneau || etat.creation);
+    const jouer = aJouer();
     const vueDuJeu = jouer && page === 'jeu' && fondee && !fin;
     const sauve = page === 'sauvegardes';
     const accueil = !fondee || page === 'nouvelle';
@@ -88,17 +97,17 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       else afficher({ type: 'panneau', ...menu, disposition, zones: contenu, refus, etape: { fond, aide } });
       return enTete(true);
     }
-    const { zones } = vue(o, panneau, () => null, true);
+    const { zones, monde } = vue(o, panneau, () => null, true);
     afficher({ type: 'repos', refus: null });
     const domaines = domainesDeLaPartie(etat);
     const base = domaines.find((d) => d.colonie);
     const ici = domaines.find((d) => d.ici);
     const carte = !accueil && (page === 'carte' || (page === 'jeu' && ici && ici !== base));
-    const plan = carte && planDesDomaines(etat);
     const lieu = carte ? domaines.find((d) => d.id === destination) ?? ici : base;
+    const plan = carte && monde ? carteDeLaPartie(monde, lieu?.id) : undefined;
     tableau.innerHTML = tableauDuComptoir({
       nom: config.titre, introduction: config.introduction, aide, accueil, fondee, fin, jouer, page, depart,
-      plan: plan || undefined, domaines, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
+      plan, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
     }, dessins);
   }
 
@@ -146,8 +155,20 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       remplacer(chargee);
       return;
     }
-    if (fondee && page !== 'nouvelle') agir(() => jeu);
+    if (fondee && page !== 'nouvelle') {
+      // Un geste de la page qui n'ouvre rien à jouer la laisse où elle est ; pendant une étape, seule la carte en porte
+      // (le symbole d'un plan, sa sortie), les cartes des héros n'en offrant pas.
+      const [ouverte, enJeu] = [page, aJouer()];
+      agir(() => jeu);
+      if (enJeu || !aJouer()) page = ouverte;
+    }
   }));
+
+  /** La partie ouvre-t-elle quelque chose à jouer : une fenêtre, un panneau de l'hôte ou la création d'un héros. */
+  function aJouer() {
+    const etat = o.partie.etat();
+    return !!(fenetreADessiner(etat) || panneau || etat.creation);
+  }
 
   function remplacer(nouvelle: PartieDeLHote) {
     o.partie.fermer();
@@ -161,11 +182,11 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   }
 
   racine.addEventListener('click', (e) => {
-    const el = (e.target as Element).closest<HTMLElement>('[data-colonie],.navigation-colonie [data-a="onglet"],[data-commande],[data-batiment],[data-lieu-cotier]');
+    const el = (e.target as Element).closest<HTMLElement>('[data-colonie],.navigation-colonie [data-a="onglet"],[data-commande],[data-batiment],.carte-de-la-partie [data-lieu]:not([data-jeu])');
     if (!el || el.matches(':disabled')) return;
     const saisie = tableau.querySelector<HTMLInputElement>('[data-graine]');
     if (saisie?.validity.valid) depart = saisie.valueAsNumber;
-    const { colonie = el.dataset.k, commande, lieuCotier, batiment: id } = el.dataset;
+    const { colonie = el.dataset.k, commande, lieu: choisi, batiment: id } = el.dataset;
     tenter(() => {
       if (commande) {
         const c = config.cycle(o).commandes.find((x) => x.id === commande);
@@ -179,8 +200,8 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
         else { fondee = true; enregistrer(); }
       } else if (colonie === 'coeur') {
         coeur = COEURS_DE_REGLES.find((c) => c === el.dataset.coeur) ?? coeur;
-      } else if (lieuCotier) {
-        destination = lieuCotier;
+      } else if (choisi) {
+        destination = choisi;
         page = 'carte';
       } else if (id || colonie === 'retour') {
         batiment = id;
