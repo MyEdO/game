@@ -266,11 +266,14 @@ export interface CrewHire {
   count: number;
 }
 
+/** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 15 l.202-204 */
+export type CrewHireATerme = CrewHire & { jusqua?: number };
+
 /** `n` de plus au rôle `roleId` d'un roster, sous le terme `jusqua` (minute de `gameTime`) d'un roster sans solde : une
  *  ligne par couple (rôle, terme). PUR. */
-export function ajouterAuRoster(roster: readonly (CrewHire & { jusqua?: number })[] | undefined, roleId: string, n: number, jusqua?: number): (CrewHire & { jusqua?: number })[] {
+export function ajouterAuRoster(roster: readonly CrewHireATerme[] | undefined, roleId: string, n: number, jusqua?: number): CrewHireATerme[] {
   const lignes = roster ?? [];
-  const meme = (h: CrewHire & { jusqua?: number }) => h.roleId === roleId && h.jusqua === jusqua;
+  const meme = (h: CrewHireATerme) => h.roleId === roleId && h.jusqua === jusqua;
   const premiere = lignes.findIndex(meme);
   if (premiere < 0) return [...lignes, { roleId, count: n, ...(jusqua === undefined ? {} : { jusqua }) }];
   const count = lignes.reduce((total, h) => total + (meme(h) ? h.count : 0), n);

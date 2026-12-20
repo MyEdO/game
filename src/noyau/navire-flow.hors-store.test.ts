@@ -659,11 +659,12 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     expect(chargeDuNavireDeCampagne(get(), get().catalogue)).toBe(306);
   });
 
-  it('recueil multiple : le registre reçoit seulement les marins qui ont pu embarquer (MDG 12 l.21, l.72-75)', () => {
+  it('recueil multiple : le registre reçoit seulement les marins qui ont pu embarquer, et le journal dit le reste sans objet (MDG 12 l.21, l.72-75)', () => {
     perdus(4); // 3 héros et 11 inscrits : une place d’Équipage, la cale à son plafond dur
     calePleine();
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 3, role: { id: 'navigateur' }, sansSolde: 'jusquAuPort' }])]);
     expect(get().vessel).toMatchObject({ crew: [{ roleId: 'mousse', count: 11 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] });
+    expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: nomDuNavire(get().vessel!), raison: { op: 'equipage', role: 'navigateur' } }]);
   });
 
   it('une perte d’équipage retire des marins à l’effectif', () => {

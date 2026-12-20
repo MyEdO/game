@@ -456,7 +456,7 @@ export interface CampaignVessel {
   /** Recueillis à un rôle d'équipage qui servent SANS SOLDE (op `equipage`, `sansSolde`) : jusqu'au prochain port, où ils
    *  rejoignent `crew` (`accosterLeNavire`), ou jusqu'à la minute `jusqua` de `gameTime`, où ils le rejoignent
    *  (`purgeSurAvanceDHorloge`). MDG 15 l.204, l.213-218 */
-  recueillisSansSolde?: (import('../engine/crewMorale').CrewHire & { jusqua?: number })[];
+  recueillisSansSolde?: import('../engine/crewMorale').CrewHireATerme[];
   /** Lieu de la carte où stationne la coque, posé à l'accostage et levé à l'appareillage.
    *  MDG 15 l.129 ; MSRC 7 l.109-111 */
   escale?: IdDeLieu;

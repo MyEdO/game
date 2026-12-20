@@ -10,8 +10,7 @@ import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testk
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { buildSeaPlan } from './seaVoyageFlow';
-import { encLibreNominale } from './portFlow';
-import { encEmbarquable } from './carriers';
+import { encEmbarquable, encLibreNominale } from './carriers';
 import { seaActivityBlocked } from './seaActivities';
 import { activityById } from '../engine/activities';
 import { activityStakeRef } from '../data';
@@ -28,6 +27,12 @@ import { texteDe } from '../engine/journal.testkit';
 import { humanizeRefus } from './codex/humanize';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { escaleEnVue } from './escaleEnVue';
+import { escale } from '../hote/escale';
+import { zonesDeLEcran } from '../hote/ecran';
+import { fenetreADessiner } from '../hote/gestes';
+import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
+import type { Element, Entite } from '../hote/elements';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -352,6 +357,32 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-2', cargoId: 'bois-mer', enc: 420, basePriceGold: 1 }] } });
     expect(encLibreNominale(get())).toBe(0); // au-delà de la Contenance : plus de headroom nominal
     expect(encEmbarquable(get())).toBe(12); // 450 − (420 + 18)
+  });
+
+  it('l’escale dit, rôle par rôle, qu’une recrue de plus surcharge le navire, et le marché qu’un achat surcharge la cale (MDG 12 l.21, l.70-75)', () => {
+    seedBattleRng(2);
+    // 15 inscrits remplissent l'Équipage 15 et les 3 héros en surnombre prennent 18 Enc de cale.
+    const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-s', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
+    const alerte = (elements: readonly Element[]) => elements.some((e) => e.type === 'ligne' && e.id === 'surcharge' && e.ton === 'alerte');
+    const roles = () => escale(get()).filter((e) => e.id.startsWith('escale/role/'));
+    const achatEnSurcharge = () => {
+      const corps = zonesDeLEcran(get(), projeter(get(), 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(get()), null, null, [])['fenetre.corps'];
+      const cartes = corps.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('offre/'));
+      expect(cartes.length).toBeGreaterThan(0);
+      return cartes.map((c) => alerte(c.elements));
+    };
+    get().ouvrirLePort();
+    if (get().pendingEtalLot) get().jetValider('etalLot'); // le lot de l'étal tient la main avant le port
+    cale(276); // 300 − (276 + 18) : la place d'une recrue de 6, et l'achat de défaut de 6 Enc
+    expect(escaleEnVue(get())!.equipage.roles.every((r) => !r.surcharge)).toBe(true);
+    expect(roles().some((e) => alerte(e.elements))).toBe(false);
+    expect(achatEnSurcharge().every((a) => !a)).toBe(true);
+    cale(277);
+    expect(escaleEnVue(get())!.equipage.roles.every((r) => r.surcharge)).toBe(true);
+    expect(roles().length).toBeGreaterThan(0);
+    expect(roles().every((e) => alerte(e.elements))).toBe(true);
+    cale(282); // la Contenance est pleine : l'achat de défaut d'1 Enc la passe
+    expect(achatEnSurcharge().every((a) => a), 'un achat au-delà de la Contenance surcharge la cale').toBe(true);
   });
 
   it('#243 — l’achat au-delà de la Contenance surcharge (jusqu’à 150 %) et l’avertit ; jamais au-delà du plafond dur', async () => {

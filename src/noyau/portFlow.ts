@@ -86,7 +86,7 @@ import { vivrePerissable, type QuantitesDeVivres } from '../engine/provisions';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
-import { chargeDuNavireDeCampagne, encEmbarquable, espacesDEquipageOccupes, faitsDeCargaison, type CarrierStateSlice } from './carriers';
+import { chargeDuNavireDeCampagne, encEmbarquable, encLibreNominale, espacesDEquipageOccupes, faitsDeCargaison } from './carriers';
 
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
@@ -174,17 +174,6 @@ export function alterLeMarche(get: Get, set: Set, o: Extract<GameOp, { op: 'marc
   poser({ placeId: ici.id, jusqua: 'escale', offre: { cargoId: cargo.id, enc, remisePct: o.offre.remisePct } });
   return [t('eff.marcheOffre', { label, enc, cargo: cargo.label, pct: o.offre.remisePct })];
 }
-
-
-/** Contenance libre NOMINALE du navire de campagne (Contenance − sa charge, `chargeDuNavireDeCampagne`, min 0) — headroom
- *  SANS surcharge. PUR. */
-export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!s.vessel) return 0;
-  const capacity = entreeDe('vehicles', s.vessel.vehicleId, cat)?.ship?.capacity ?? 0;
-  return Math.max(0, capacity - chargeDuNavireDeCampagne(s, cat));
-}
-
-
 
 /** Prix d'un lot de l'offre `offre` en CO (MDG 15 l.319-349, l.256) : sa remise, puis `pct`, l'effet du Marchandage. */
 function termesDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, enc: number, offre: Pick<PortOffer, 'cargoId' | 'basePrice' | 'remisePct'>) {

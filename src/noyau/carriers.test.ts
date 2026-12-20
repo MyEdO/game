@@ -15,6 +15,7 @@ import {
   chargeDuNavireDeCampagne,
   contenanceAFlot,
   postesRecrutables,
+  recrueEnSurcharge,
   encEmbarquable,
   type CarrierStateSlice,
 } from './carriers';
@@ -210,6 +211,16 @@ describe('la charge du navire de campagne : surnombre et ce qui embarque avec le
     expect(chargeDuNavireDeCampagne(s(21), CAT)).toBe(148);
     expect(encEmbarquable(s(21), CAT)).toBe(2);
     expect(chargeDuNavireDeCampagne(s(22), CAT)).toBeGreaterThan(150);
+  });
+
+  it('recrueEnSurcharge : une recrue de plus que ni les places d’Équipage libres ni la Contenance libre nominale ne portent surcharge le navire (MDG 12 l.21, l.70-75)', () => {
+    const groupe = [...['a', 'b', 'c'].map((id) => hero(id)), { ...hero('d'), size: 'petite' as const }];
+    const s = (inscrits: number) => slice({ party: groupe, vessel: navire({ cargo: [lot('sel', 91)], crew: [{ roleId: 'mousse', count: inscrits }] }) });
+    // 12 inscrits : plus aucune place, 3 Enc de surnombre en cale, 6 de Contenance libre, la place d’une recrue de 6.
+    expect(recrueEnSurcharge(s(12), CAT)).toBe(false);
+    // 13 inscrits : la cale est à sa Contenance ; la recrue embarque encore (`postesRecrutables`), en surcharge.
+    expect(recrueEnSurcharge(s(13), CAT)).toBe(true);
+    expect(postesRecrutables(s(13), CAT)).toBeGreaterThan(0);
   });
 
   it('contenanceAFlot : un navire possédé au lieu, sous ce qu’il embarque', () => {

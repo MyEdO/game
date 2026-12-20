@@ -5,7 +5,7 @@ import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { fromBrass, toMoney } from '../engine/money';
 import { LITRES_PAR_TONNEAU, rationsDeCale } from '../engine/provisions';
 import { t } from '../i18n';
-import { nomDuNavire, postesRecrutables } from './carriers';
+import { nomDuNavire, postesRecrutables, recrueEnSurcharge } from './carriers';
 import { refusDit } from './codex/humanize';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -19,6 +19,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const refus = refusDit(refusDeGesteAQuai(s), cat);
   const chantier = devisDeChantier(vessel, refus, s.party, cat);
   const places = postesRecrutables(s, cat);
+  const surcharge = recrueEnSurcharge(s, cat);
   const tarifs = devisDAvitaillement(s, {}, 0);
   const vivres = vessel.provisions == null ? [] : tarifs.vivres.map(({ id, prix }) => ({
     id, prix, nom: refLabel('trappings', { id }, undefined, cat),
@@ -39,7 +40,7 @@ export function escaleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
       places, solde: fromBrass(weeklyCrewWageBrass(vessel.crew, cat)),
       roles: rolesRecrutables(cat).map(({ id, label }) => ({
         id, nom: label, inscrits: (vessel.crew ?? []).filter((c) => c.roleId === id).reduce((n, c) => n + c.count, 0),
-        prix: fromBrass(weeklyCrewWageBrass([{ roleId: id, count: 1 }], cat)),
+        prix: fromBrass(weeklyCrewWageBrass([{ roleId: id, count: 1 }], cat)), surcharge,
         embaucher: refusDEmbauche(id, refus, cat) ?? (places ? null : t('eff.equipageComplet')),
         debarquer: refusDeDebarquement(vessel, id, refus, cat),
       })),

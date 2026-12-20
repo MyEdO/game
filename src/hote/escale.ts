@@ -1,7 +1,7 @@
 /** Les services d'escale dans le corps du port, à côté du marché de cargaison. MyEdO/game#6506 */
 import { t } from '../i18n';
 import { escaleEnVue, formatMoney, type Jeu } from '../noyau/index';
-import { bouton, puce, SANS_BORNE, type Element, type Entite, type Formulaire, type Saisie } from './elements';
+import { bouton, ligne, puce, SANS_BORNE, type Element, type Entite, type Formulaire, type Saisie } from './elements';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 const nombre = (nom: string, libelle: string, min: number, max = SANS_BORNE.max): Saisie => ({
@@ -46,6 +46,7 @@ export function escale(etat: Jeu): Entite[] {
     ...e.roles.map((r) => groupe('escale/role/' + r.id, r.nom, [
       puce('solde', t('ecran.escale.solde'), formatMoney(r.prix)),
       puce('inscrits', t('ecran.escale.inscrits'), String(r.inscrits)),
+      ...(r.surcharge ? [ligne('surcharge', t('ecran.escale.surcharge'), 'alerte')] : []),
       poste(r.id, NOM_DE_VERBE.recruterLEquipage, t('ecran.escale.embaucher'), e.places, r.embaucher),
       poste(r.id, NOM_DE_VERBE.renvoyerLEquipage, t('ecran.escale.renvoi'), r.inscrits, r.debarquer),
     ])),

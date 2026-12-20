@@ -27,7 +27,7 @@ import {
   facteursDeMaladieFaitRage,
   maladieFaitRage,
   type CrewAssignment,
-  type CrewHire,
+  type CrewHireATerme,
   type UndercrewPenalty,
 } from '../engine/crewMorale';
 import { fromBrass } from '../engine/money';
@@ -758,7 +758,7 @@ export const roleParDefaut = (cat: Catalogue) => collectionDuCatalogue('crewRole
 
 /** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
  *  MDG 14 l.293-302 ; MDG 15 l.204 */
-export interface PosteDuBord { roleId: string; registre: RegistreDuBord; jusqua?: number }
+export interface PosteDuBord extends Omit<CrewHireATerme, 'count'> { registre: RegistreDuBord }
 
 /** Le `poste` dans le `meta` d'une étape (`posteDeLEtape`). */
 export const metaDuPoste = (poste: PosteDuBord): CascadeStepMeta => ({
@@ -773,7 +773,7 @@ export function posteDeLEtape(meta: CascadeStepMeta | undefined): PosteDuBord | 
 
 /** Les postes du bord dans leur ordre : les registres de l'équipage par rôle (`REGISTRES_DU_BORD`), chaque inscrit à son
  *  rôle. MDG 14 l.293-302 */
-const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }) => REGISTRES_DU_BORD.flatMap((registre) => (s.vessel?.[registre] ?? []).map((h: CrewHire & { jusqua?: number }) => ({ ...h, registre })));
+const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null }) => REGISTRES_DU_BORD.flatMap((registre) => (s.vessel?.[registre] ?? []).map((h: CrewHireATerme) => ({ ...h, registre })));
 
 /** Le nombre d'inscrits aux registres du bord. MDG 14 l.293-302 */
 export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
