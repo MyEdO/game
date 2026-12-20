@@ -127,7 +127,7 @@ describe('le Piège-lame (LDB 62 l.280 ; LDB 60 l.30 ; AA 08 l.236)', () => {
     pieger(5, epee, gantelet());
     advanceCascade(g, banc.setState);
     const ulrich = g().battle!.combatants.find((c) => c.id === 'ulrich')!;
-    const fin = finDEffet(ulrich, ulrich.activeEffects!.find((e) => e.testModHand === 'main')!).fait;
+    const [fin] = faitsDe([finDEffet(ulrich, ulrich.activeEffects!.find((e) => e.testModHand === 'main')!)]);
     applyBladeTrap(g, banc.setState, mk('heros', 'hilda'), { attackerId: 'ulrich', weaponUid: 'ep-ulrich', defSL: 0, attackerSL: 0, mode: { regime: 'opposeDeForce' } }, 5);
     expect(etapes().find((s) => s.kind === 'issueDuPiegeALame')?.faits).toEqual([fin, lachee]);
     expect(faitsDe(g().battle!.log.map((l) => l.entree))).toEqual([retenue, fin, lachee]);
