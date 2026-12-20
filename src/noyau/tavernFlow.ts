@@ -150,8 +150,17 @@ import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeCompte, entreeDeGeste, entreeDeJalon, ligneDeTexte, type Designe, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import {
+  entreeDeCompte,
+  entreeDeGeste,
+  entreeDeJalon,
+  ligneDeTexte,
+  type Designe,
+  type EntreeDuJournal,
+  type JalonDeFlux,
+  type RaisonDuRefus,
+} from '../engine/journal';
+import { humanizeRefus, refusDit } from './codex/humanize';
 
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :
@@ -244,14 +253,14 @@ function tavernTestSpec(game: TavernGame): TestDesigne {
 
 /** Refus d'ouvrir la table : option `jeux-de-taverne` éteinte. Verdict UNIQUE du geste, de l'Effet qui l'ouvre et de
  *  l'écran ; `null` s'il ouvre. */
-export function refusDOuvrirLaTaverne(cat: Catalogue = catalogueDuProcessus()): string | null {
-  return regle('jeux-de-taverne', cat) ? null : t('tavern.optionEteinte');
+export function refusDOuvrirLaTaverne(cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  return regle('jeux-de-taverne', cat) ? null : { motif: 'regleEteinte', regle: { id: 'jeux-de-taverne' } };
 }
 
 /** OUVRE la table. `entityId` = le PNJ qui PROPOSE la partie (son dialogue vient de l'ouvrir) : la
  *  modale s'ouvre sur SON offre. GÉNÉRIQUE — tout PNJ à `tavernGame` en hérite, aucun n'est nommé. */
 export function ouvrirLesJeux(get: Get, set: Set, entityId?: string): void {
-  if (refuseSi(get, set, () => refusDOuvrirLaTaverne(get().catalogue))) return;
+  if (refuseSi(get, set, () => refusDit(refusDOuvrirLaTaverne(get().catalogue), get().catalogue))) return;
   set({ tavernGames: { result: null, ...(entityId ? { npcId: entityId } : {}) } });
 }
 

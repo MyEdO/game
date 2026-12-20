@@ -19,6 +19,7 @@ import { createHero } from '../engine/character';
 import { possessionLabel, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { nomDe } from '../engine/nom';
 import { ditParLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
@@ -348,7 +349,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule] }, (partie) => {
       const appel = partie.envoyer({ type: 'remiserLaPossession', args: [mule.uid] });
       expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pos.aucunLieu') });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'horsDesLieux' }) });
     });
   });
 

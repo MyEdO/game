@@ -156,7 +156,7 @@ import {
 } from './compagnies';
 import { noeudsDuLieu, tenantDe } from '../engine/factions';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { campDuJet, entreeDeRefus, ligneDeTexte, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { campDuJet, entreeDeRefus, ligneDeTexte, type Designe, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
 
@@ -839,8 +839,8 @@ function stockDeLEchoppe(etat: EtatDeLEchoppe, entityId: string, arch: MerchantA
 const marchandDeLaScene = (s: Pick<Jeu, 'scene'>, entityId: string) => s.scene?.entities.find((e) => e.id === entityId && e.merchant);
 
 /** Pourquoi la boutique de l'entité `entityId` ne s'ouvre pas : la scène n'a pas ce marchand ; `null` sinon. PUR. */
-export const refusDuMarchand = (s: Pick<Jeu, 'scene'>, entityId: string): string | null =>
-  (marchandDeLaScene(s, entityId) ? null : msg('mf.marchandAbsent', { id: entityId }));
+export const refusDuMarchand = (s: Pick<Jeu, 'scene'>, entityId: string): RaisonDuRefus | null =>
+  (marchandDeLaScene(s, entityId) ? null : { motif: 'marchandAbsent', id: entityId });
 
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
   const ent = marchandDeLaScene(get(), entityId);

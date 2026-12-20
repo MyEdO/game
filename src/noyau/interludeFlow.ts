@@ -194,7 +194,7 @@ import { resolveQualities } from '../engine/qualities/dispatch';
 import type { PendingBase } from './rollFlowFactory';
 import { cleDeProgression, modeleDe } from '../engine/modeleDeProgression';
 import { applyHealWounds } from '../engine/healing';
-import { t, t as msg, type MsgKey } from '../i18n'; // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans plusieurs flux
+import { t, t as msg } from '../i18n'; // `msg` : alias local — `t` est aussi le nom d'un trapping résolu dans plusieurs flux
 
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
@@ -211,7 +211,17 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import { echoppesAchetables, offresDInterlude, refusDeLOffreDuService } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { conclureLaPrise, offresDeCommerceDeScene } from './interactionsDExploration';
-import { entreeDeDonnee, entreeDeJalon, entreeDeNarration, entreeDeSansObjet, ligneDeTexte, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import {
+  entreeDeDonnee,
+  entreeDeJalon,
+  entreeDeNarration,
+  entreeDeRefus,
+  entreeDeSansObjet,
+  ligneDeTexte,
+  type EntreeDuJournal,
+  type RaisonDuRefus,
+  type SourceDuFait,
+} from '../engine/journal';
 import { refuserGeste } from './refusVisible';
 
 export interface InterludeHeroState {
@@ -446,27 +456,21 @@ function purseStep(): CascadeStep {
 }
 
 /** Pourquoi l'interlude ne s'ouvre pas : option éteinte (LDB 21 l.108), en combat, déjà ouvert, ou aucun héros vivant ;
- *  `null` s'il s'ouvre. PUR. */
-const motifDeLInterludeClos = (s: Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie>): MsgKey | null => {
-  if (!regle('interlude-actif', catalogueDu(s))) return 'if.optionEteinte';
-  if (s.battle) return 'if.inCombat';
-  if (s.interlude) return 'if.dejaOuvert';
-  return s.party.some((h) => !h.dead) ? null : 'if.sansHeros';
-};
-
-/** Le refus d'ouvrir l'interlude (`motifDeLInterludeClos`), dit : le verdict de l'effet `interlude`. PUR. */
-export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie>): string | null {
-  const motif = motifDeLInterludeClos(s);
-  return motif && msg(motif);
+ *  `null` s'il s'ouvre. Le verdict de l'effet `interlude`. PUR. */
+export function refusDeLInterlude(s: Pick<Jeu, 'battle' | 'interlude' | 'party'> & Partial<CatalogueDeLaPartie>): RaisonDuRefus | null {
+  if (!regle('interlude-actif', catalogueDu(s))) return { motif: 'regleEteinte', regle: { id: 'interlude-actif' } };
+  if (s.battle) return { motif: 'enCombat', effet: 'interlude' };
+  if (s.interlude) return { motif: 'interludeDejaOuvert' };
+  return s.party.some((h) => !h.dead) ? null : { motif: 'sansHerosVivant' };
 }
 
-/** Ouvre l'interlude : événements tirés et appliqués, commandes livrées, écran dédié ; refusé (`motifDeLInterludeClos`),
+/** Ouvre l'interlude : événements tirés et appliqués, commandes livrées, écran dédié ; refusé (`refusDeLInterlude`),
  *  il ne dit au journal que le combat. */
 export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const etat = get();
   const cat = etat.catalogue;
-  const motif = motifDeLInterludeClos(etat);
-  if (motif) return void (motif === 'if.inCombat' && get().ecrireAuJournal(ligneDeTexte(msg(motif))));
+  const refus = refusDeLInterlude(etat);
+  if (refus) return void (refus.motif === 'enCombat' && get().ecrireAuJournal(entreeDeRefus(refus)));
   const w = Math.max(1, Math.floor(weeks));
   const lines: EntreeDuJournal[] = [entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: w })];
   lines.push(...reglerLesGages(get, set, dayIndex(periodeDeLInterlude(etat.gameTime, w, cat).reprise))); // CRB 044 l.25 ; CRB 101 l.13

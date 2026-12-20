@@ -18,7 +18,7 @@
 import { INDICE_TEMPLATE } from '../../engine/indiceDeLInstance';
 import { dureeEnJours } from '../../engine/clock';
 import { avecSigne } from '../../lib/avecSigne';
-import type { Flow } from '../../data/schemas/defs-scenes/effets';
+import { libelleEffet, type Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import {
@@ -1193,12 +1193,22 @@ const CLE_DU_MOTIF = {
   aucuneBlessureARestaurer: 'sv.aucuneBlessureARestaurer',
   entretienSansNavire: 'sact.entretienSansNavire',
   entretienIndisponible: 'sact.entretienIndisponible',
+  aucuneCible: 'eff.aucuneCible',
+  sansHerosVivant: 'refus.sansHerosVivant',
+  aucunDialogue: 'eff.aucunDialogue',
+  aucuneSceneDOrigine: 'eff.aucuneSceneDOrigine',
+  atterrissageImpossible: 'eff.chuteAtterrissageRefuse',
+  etablissementNonDesigne: 'eff.etablissementAbsent',
+  interludeDejaOuvert: 'if.dejaOuvert',
+  nuitARegler: 'repos.refus.nuitARegler',
+  sansCarte: 'carte.refus.sansCarte',
+  niLieuNiRoute: 'carte.refus.horsDesLieux',
+  horsDesLieux: 'refus.horsDesLieux',
   offreRetiree: 'lm.offreAbsente',
-  petitesPrieresEteintes: 'eff.petitePriereOptionEteinte',
   sansPriant: 'eff.petitePriereSansPriant',
-  batailleEnCombat: 'mbf.inCombat',
   poursuiteSansParticipant: 'pursuit.none',
-} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown } | { porteur: unknown }>['motif'], MsgKey>;
+} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown } | { porteur: unknown }
+  | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1206,7 +1216,9 @@ const CLE_DU_NOMME = {
   priantBeni: 'eff.petitePriereBeni',
   sansCompetenceDeSoin: 'eff.medecinSansCompetenceDeSoin',
   sansActeDeSoin: 'eff.medecinSansActe',
-} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never }>['motif'], MsgKey>;
+  indiceSansNouveau: 'eff.indiceSansNouveau',
+  testFerme: 'eff.testEtenduFerme',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus d'un id introuvable. */
 const CLE_DE_L_ID = {
@@ -1215,6 +1227,10 @@ const CLE_DE_L_ID = {
   cibleAbsente: 'eff.cibleAbsente',
   sortAbsent: 'eff.sortAbsent',
   medecinAbsent: 'eff.medecinSansPnj',
+  documentInconnu: 'eff.documentInconnu',
+  entiteAbsente: 'eff.entiteAbsente',
+  sceneInconnue: 'store.sceneMissing',
+  marchandAbsent: 'mf.marchandAbsent',
 } as const satisfies Record<Extract<RaisonDuRefus, { id: string }>['motif'], MsgKey>;
 
 /** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
@@ -1236,11 +1252,19 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
-    case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': return t(CLE_DU_NOMME[r.motif], { name: r.qui });
-    case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent': return t(CLE_DE_L_ID[r.motif], { id: r.id });
+    case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
+      return t(CLE_DU_NOMME[r.motif], { name: r.qui });
+    case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
+    case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
+      return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
     case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
+    case 'enCombat': return t('refus.enCombat', { effet: libelleEffet(r.effet) });
+    case 'regleEteinte': return t('refus.regleEteinte', { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) });
+    case 'poseurAbsent': return t('eff.poseurAbsent', { faction: refLabel('factions', r.faction, undefined, cat) });
+    case 'roleSansTitulaire': return t('eff.roleSansTitulaire', { role: refLabel('crewRoles', r.role, undefined, cat) });
+    case 'maladieDejaPortee': return t('eff.maladieDejaPortee', { name: r.qui, disease: refLabel('maladies', r.maladie, undefined, cat) });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }
