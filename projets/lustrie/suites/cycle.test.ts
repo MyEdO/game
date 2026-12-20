@@ -42,7 +42,7 @@ function pilote(o: PartieDeLHote) {
     return [...coup.journal, ...suite.journal];
   }
   function passer(arret = () => false) {
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 2000; i++) {
       const s = o.partie.etat();
       const fen = fenetreADessiner(s);
       if (!fen || arret()) return;
@@ -260,7 +260,8 @@ it('sous la 4e, vend à Skeggi le joyau des Bassins de Jade, au prix annoncé (L
     choisir('fouille/plonger-dans-les-ruines');
     choisir('fouille/fuir-la-patrouille');
     choisir('quitterLeSite');
-    choisir('skeggi');
+    choisir(COLONIE);
+    choisir('depart/mer-skeggi/');
     choisir('boutique');
     const boutique = () => marchandEnVue(o.partie.etat(), o.partie.etat().catalogue)!;
     const avant = boutique();

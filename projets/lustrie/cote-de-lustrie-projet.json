@@ -2782,8 +2782,8 @@
     "id": "colonie-de-lustrie",
     "label": "Le comptoir",
     "pos": {
-     "x": 38.69,
-     "y": 8.28
+     "x": 39.86,
+     "y": 70.55
     },
     "scene": {
      "id": "cote-colonie-de-lustrie"
@@ -2822,7 +2822,7 @@
      }
     ],
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
@@ -3016,8 +3016,8 @@
     "id": "port-reaver",
     "label": "Port Reaver",
     "pos": {
-     "x": 39.19,
-     "y": 7.02
+     "x": 65.87,
+     "y": 5
     },
     "scene": {
      "id": "cote-port-reaver"
@@ -3105,15 +3105,15 @@
      }
     ],
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "swamp-town",
     "label": "Swamp Town",
     "pos": {
-     "x": 38.61,
-     "y": 8.16
+     "x": 35.69,
+     "y": 64.31
     },
     "scene": {
      "id": "cote-swamp-town"
@@ -3187,7 +3187,7 @@
      }
     ],
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
@@ -3427,8 +3427,8 @@
     "id": "pyramides-des-lianes",
     "label": "Pyramides des Lianes",
     "pos": {
-     "x": 38.58,
-     "y": 8.31
+     "x": 34.13,
+     "y": 72.11
     },
     "scene": {
      "id": "cote-pyramides-des-lianes"
@@ -3441,15 +3441,15 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "bassins-de-jade",
     "label": "Bassins de Jade",
     "pos": {
-     "x": 38.66,
-     "y": 7.94
+     "x": 38.29,
+     "y": 52.86
     },
     "scene": {
      "id": "cote-bassins-de-jade"
@@ -3462,15 +3462,15 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "terres-des-cendres",
     "label": "Terres des Cendres",
     "pos": {
-     "x": 38.66,
-     "y": 7.77
+     "x": 38.29,
+     "y": 44.02
     },
     "scene": {
      "id": "cote-terres-des-cendres"
@@ -3483,15 +3483,15 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "terrasses-vides",
     "label": "Terrasses vides",
     "pos": {
-     "x": 38.8,
-     "y": 7.98
+     "x": 45.58,
+     "y": 54.94
     },
     "scene": {
      "id": "cote-terrasses-vides"
@@ -3505,15 +3505,15 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "arche-des-fougeres",
     "label": "Arche des Fougères",
     "pos": {
-     "x": 38.8,
-     "y": 8.58
+     "x": 45.58,
+     "y": 86.16
     },
     "scene": {
      "id": "cote-arche-des-fougeres"
@@ -3526,15 +3526,15 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "tours-brisees",
     "label": "Tours brisées",
     "pos": {
-     "x": 38.82,
-     "y": 8.75
+     "x": 46.62,
+     "y": 95
     },
     "scene": {
      "id": "cote-tours-brisees"
@@ -3547,15 +3547,15 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "sanctuaire-du-soleil",
     "label": "Sanctuaire du Soleil",
     "pos": {
-     "x": 38.91,
-     "y": 7.69
+     "x": 51.3,
+     "y": 39.86
     },
     "scene": {
      "id": "cote-sanctuaire-du-soleil"
@@ -3568,15 +3568,15 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    },
    {
     "id": "piste-inconnue",
     "label": "Piste inconnue",
     "pos": {
-     "x": 38.7,
-     "y": 8.62
+     "x": 40.38,
+     "y": 88.24
     },
     "scene": {
      "id": "cote-piste-inconnue"
@@ -3588,7 +3588,7 @@
     },
     "motif": "lieu/ruine",
     "region": {
-     "id": "lustrie"
+     "id": "settlers-coast"
     }
    }
   ],
@@ -3729,7 +3729,7 @@
     ],
     "sea": true,
     "seaHeading": "nord",
-    "km": 10,
+    "km": 20,
     "etapes": 1,
     "provenances": {
      "km": {
@@ -3783,7 +3783,7 @@
     ],
     "sea": true,
     "seaHeading": "sud",
-    "km": 7490,
+    "km": 7500,
     "etapes": 4,
     "provenances": {
      "km": {
@@ -4183,6 +4183,336 @@
       "y": 100
      }
     ]
+   },
+   {
+    "id": "settlers-coast",
+    "label": "Settler’s Coast",
+    "parent": {
+     "id": "lustrie"
+    },
+    "plan": {
+     "pos": {
+      "x": 38.89,
+      "y": 7.89
+     },
+     "decor": {
+      "poses": [],
+      "zones": [
+       {
+        "id": "mer-de-settlers-coast",
+        "motif": "eau/mer",
+        "contour": [
+         {
+          "x": 83.02,
+          "y": 0
+         },
+         {
+          "x": 83.02,
+          "y": 0
+         },
+         {
+          "x": 79.78,
+          "y": 0.76
+         },
+         {
+          "x": 76.48,
+          "y": 11.81
+         },
+         {
+          "x": 75.54,
+          "y": 22.86
+         },
+         {
+          "x": 72.71,
+          "y": 31.71
+         },
+         {
+          "x": 70.35,
+          "y": 41.28
+         },
+         {
+          "x": 67.05,
+          "y": 50.13
+         },
+         {
+          "x": 63.28,
+          "y": 56.02
+         },
+         {
+          "x": 58.56,
+          "y": 61.18
+         },
+         {
+          "x": 53.85,
+          "y": 61.92
+         },
+         {
+          "x": 50.07,
+          "y": 65.6
+         },
+         {
+          "x": 49.13,
+          "y": 72.23
+         },
+         {
+          "x": 51.96,
+          "y": 79.6
+         },
+         {
+          "x": 54.32,
+          "y": 89.91
+         },
+         {
+          "x": 54.78,
+          "y": 100
+         },
+         {
+          "x": 54.78,
+          "y": 100
+         },
+         {
+          "x": 100,
+          "y": 100
+         },
+         {
+          "x": 100,
+          "y": 100
+         },
+         {
+          "x": 100,
+          "y": 0
+         },
+         {
+          "x": 100,
+          "y": 0
+         }
+        ],
+        "graine": 70241
+       },
+       {
+        "id": "jungle-de-settlers-coast",
+        "motif": "vegetation/jungle",
+        "contour": [
+         {
+          "x": 83.02,
+          "y": 0
+         },
+         {
+          "x": 83.02,
+          "y": 0
+         },
+         {
+          "x": 79.78,
+          "y": 0.76
+         },
+         {
+          "x": 76.48,
+          "y": 11.81
+         },
+         {
+          "x": 75.54,
+          "y": 22.86
+         },
+         {
+          "x": 72.71,
+          "y": 31.71
+         },
+         {
+          "x": 70.35,
+          "y": 41.28
+         },
+         {
+          "x": 67.05,
+          "y": 50.13
+         },
+         {
+          "x": 63.28,
+          "y": 56.02
+         },
+         {
+          "x": 58.56,
+          "y": 61.18
+         },
+         {
+          "x": 53.85,
+          "y": 61.92
+         },
+         {
+          "x": 50.07,
+          "y": 65.6
+         },
+         {
+          "x": 49.13,
+          "y": 72.23
+         },
+         {
+          "x": 51.96,
+          "y": 79.6
+         },
+         {
+          "x": 54.32,
+          "y": 89.91
+         },
+         {
+          "x": 54.78,
+          "y": 100
+         },
+         {
+          "x": 54.78,
+          "y": 100
+         },
+         {
+          "x": 29.83,
+          "y": 100
+         },
+         {
+          "x": 29.83,
+          "y": 100
+         },
+         {
+          "x": 30.27,
+          "y": 97.28
+         },
+         {
+          "x": 31.68,
+          "y": 85.49
+         },
+         {
+          "x": 28.38,
+          "y": 76.65
+         },
+         {
+          "x": 21.78,
+          "y": 73.7
+         },
+         {
+          "x": 12.35,
+          "y": 71.49
+         },
+         {
+          "x": 2.92,
+          "y": 68.55
+         },
+         {
+          "x": 0,
+          "y": 69.23
+         },
+         {
+          "x": 0,
+          "y": 69.23
+         },
+         {
+          "x": 0,
+          "y": 0
+         },
+         {
+          "x": 0,
+          "y": 0
+         }
+        ],
+        "graine": 70242,
+        "densite": 110
+       },
+       {
+        "id": "marais-du-temple-des-constellations",
+        "motif": "eau/marais",
+        "contour": [
+         {
+          "x": 0,
+          "y": 69.23
+         },
+         {
+          "x": 0,
+          "y": 69.23
+         },
+         {
+          "x": 2.92,
+          "y": 68.55
+         },
+         {
+          "x": 12.35,
+          "y": 71.49
+         },
+         {
+          "x": 21.78,
+          "y": 73.7
+         },
+         {
+          "x": 28.38,
+          "y": 76.65
+         },
+         {
+          "x": 31.68,
+          "y": 85.49
+         },
+         {
+          "x": 30.27,
+          "y": 97.28
+         },
+         {
+          "x": 29.83,
+          "y": 100
+         },
+         {
+          "x": 29.83,
+          "y": 100
+         },
+         {
+          "x": 0,
+          "y": 100
+         },
+         {
+          "x": 0,
+          "y": 100
+         }
+        ],
+        "graine": 70243,
+        "densite": 70
+       },
+       {
+        "id": "ilot-de-port-reaver",
+        "motif": "vegetation/jungle",
+        "contour": [
+         {
+          "x": 68.46,
+          "y": 78.13
+         },
+         {
+          "x": 67.91,
+          "y": 79.79
+         },
+         {
+          "x": 66.58,
+          "y": 80.48
+         },
+         {
+          "x": 65.24,
+          "y": 79.79
+         },
+         {
+          "x": 64.69,
+          "y": 78.13
+         },
+         {
+          "x": 65.24,
+          "y": 76.46
+         },
+         {
+          "x": 66.58,
+          "y": 75.77
+         },
+         {
+          "x": 67.91,
+          "y": 76.46
+         }
+        ],
+        "graine": 70244,
+        "densite": 260
+       }
+      ],
+      "traces": []
+     }
+    }
    }
   ],
   "decor": {
