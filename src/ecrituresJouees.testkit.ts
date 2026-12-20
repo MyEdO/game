@@ -730,7 +730,7 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   jouerLesChargesEnContexte(souffleDOffre, `${OFFRE.effet.slice(0, -'type'.length)}ops/`, out);
   identifier(offre, inspecteur(offre)['editeur.inspecteur'].find((e) => e.id.startsWith(OFFRE.identifier))!.id, 'offre-jouee', out);
   s = presser(jouerLInspecteur(presser(presser(s, 'outil/select'), `logique/lieu/${neuf}`), out), 'lieu/plan');
-  const tiree = jouer(jouer(jouer(presser(s, 'outil/chemin'), { geste: 'appui', point: point(depart.pos.x, depart.pos.y) }), { geste: 'glisse', point: point(70, 20) }), { geste: 'relache', point: point(85, 15) });
+  const tiree = presser(s, `logique/route/ajouter/${depart.id}`);
   s = cree(s, tiree, 'route', out);
   s = ecrire(s, gesteDuChoix(s, 'valeur/modes/ajouter', (v) => v === 'diligence'), 'saisieChoix', out);
   jouerLInspecteur(s, out, ['valeur/modes/1/monter']);
@@ -798,24 +798,27 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
 const DECALAGE_AU_NORD = 10;
 
 /** Les écritures des régions de la carte du monde de la session `s`, dans des coins du plan sans lieu ni décor : une
- *  région ajoutée à la zone Logique, son contour tracé à l'outil Région tant qu'elle est sélectionnée, une seconde tracée à cet outil, fermée sur son premier sommet, renommée
+ *  région ajoutée à la zone Logique et jouée à son inspecteur, qui lui donne un plan, son contour tracé à l'outil Région
+ *  dans son cadre, ouvert par « Ouvrir le plan » puis quitté par « Revenir à » (`region/plan`), une seconde tracée à cet outil, fermée sur son premier sommet, renommée
  *  (`renommer`) et jouée à son inspecteur, la provenance du décalage de météo d'abord, qu'il exige, puis son décalage, au
  *  nord (`DECALAGE_AU_NORD`) : le pas d'une saisie de nombre n'atteint aucune valeur qu'il admet ; sa parente la
- *  première ; à la sélection, un sommet de son contour glissé, et,
- *  à côté, son contour retiré (« Retirer le contour ») ; la session où elles vivent, contour gardé, que jouent ensuite
+ *  première, dont le plan s'ouvre ; à la sélection, un sommet de son contour glissé, et,
+ *  à côté, son contour retiré (« Retirer le contour ») ; la session où elles vivent, contour gardé, revenue au monde (« Revenir à »), que jouent ensuite
  *  les lieux et les routes. MyEdO/game#5490 */
 function ecrituresDesRegions(s: SessionDEdition, out: EcritureJouee[]): SessionDEdition {
   const province = jouerLInspecteur(ajouter(presser(s, 'outil/select'), 'region', out), out);
-  const contournee = cliquerChaque(presser(province, 'outil/region'), [[5, 40], [30, 40], [15, 60], [5, 40]]);
-  expect(porteurDu(contournee, { sorte: 'region', id: selectionne(province) })?.donnee).toMatchObject({ contour: expect.any(Array) });
+  const tracee0 = cliquerChaque(presser(presser(province, 'region/plan'), 'outil/region'), [[5, 40], [30, 40], [15, 60], [5, 40]]);
+  expect([porteurDu(tracee0, { sorte: 'region', id: selectionne(province) })?.donnee, tracee0.cadreMontre]).toMatchObject([{ contour: expect.any(Array) }, selectionne(province)]);
+  const contournee = presser(presser(tracee0, 'region/plan'), 'outil/region');
   const tracee = cree(contournee, cliquerChaque(contournee, [[5, 5], [30, 5], [15, 30], [5, 5]]), 'region', out);
   const provenue = jouerLInspecteur(renommer(tracee, out, 'fief-joue'), out, ['valeur/provenanceDuDecalage']);
   const decalee = ecrire(provenue, { geste: 'valeur', porteur: { sorte: 'region', id: 'fief-joue' }, chemin: ['decalageMeteo'], valeur: DECALAGE_AU_NORD }, 'saisieNombre', out);
-  let r = jouerLInspecteur(decalee, out);
+  const villeDuFief = { geste: 'selectionner', porteur: { sorte: 'region', id: selectionne(province) } } as const;
+  let r = presser(jouer(jouerLInspecteur(decalee, out), villeDuFief), 'region/plan');
   r = presser(r, 'outil/select');
   r = glisse(r, glisserDe(r, 30, 5, 35, 8), ['contour'], out);
   consigner(r, 'region/contour/retirer', ['contour'], out);
-  return r;
+  return presser(jouer(r, villeDuFief), 'region/plan');
 }
 
 /** Les registres du narratif, chacun ajouté à la zone Logique et joué à son inspecteur. */

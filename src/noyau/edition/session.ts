@@ -190,7 +190,9 @@ import {
 } from '../worldMapEdit';
 import { formeChangee } from '../narratifEdit';
 import type { FormeDEtatKind } from '../../data/schemas/defs-scenes/formes-d-etat';
-import { placeServices, type MapPlace, type CouchageDAuberge, type WorldMap } from '../worldMap';
+import { cadreDe, noeudsDuCadre, placeServices, type MapPlace, type CouchageDAuberge, type WorldMap } from '../worldMap';
+import { villeDe, villesDe } from '../../data/schemas/grammaire/region';
+import type { IdDeRegion } from '../../lib/idDeLieu';
 import type { CalibProgress } from './calage';
 import type { Manifeste } from '../../data/schemas/source/chapitres';
 import type { EntreeNommee } from '../../data/schemas/source/dossier';
@@ -360,9 +362,9 @@ const racinesDeLHistorique = (h: Historique<CranDEdition>): Pick<Scene, 'id'>[] 
   cransDe(h).flatMap((c) => [...c.projet.scenes, ...(c.projet.worldMap ? [c.projet.worldMap] : [])]);
 
 /** La session `s` montrant une autre scène : à l'outil de sélection, sur la couche 0, sans sélection, geste, volée,
- *  brouillon, case pointée, défaut suivi ni calage. */
+ *  brouillon, case pointée, défaut suivi ni calage, la carte du monde montrée au cadre du monde. */
 const remiseAZero = (s: SessionDEdition): SessionDEdition => ({
-  ...s, outil: { mode: 'selection' }, z: 0, sel: null, geste: null, volee: [], brouillon: null, pointee: null, defaut: null, calage: HORS_DU_CALAGE, planDuLieu: null,
+  ...s, outil: { mode: 'selection' }, z: 0, sel: null, geste: null, volee: [], brouillon: null, pointee: null, defaut: null, calage: HORS_DU_CALAGE, planDuLieu: null, cadreMontre: null,
 });
 
 /** La session `s` qui édite la scène `p.scene` de son projet `p`, sur un cran neuf, remise à zéro (`remiseAZero`).
@@ -595,6 +597,11 @@ export interface SessionDEdition {
    *  point d'intérêt désigné, `null` sans lui ; `null` : le pointeur va au plan du document ouvert. Son lieu est la
    *  sélection, `editer` le ferme quand elle n'en désigne plus aucun (`avecSonPlanDuLieu`). */
   planDuLieu: { poi: string | null } | null;
+  /** Le cadre de la carte du monde que montre l'éditeur (`planDuCadre`) : `null`, le monde ; sinon l'id d'une ville à plan
+   *  (`Region.plan`), où le pointeur touche et où l'auteur pose. Hors de l'historique, remis au monde quand sa ville
+   *  disparaît ou perd son plan ; une sélection que ce cadre ne montre pas y pose le cadre de son porteur (`avecSonCadre`).
+   *  MyEdO/game#4277 */
+  cadreMontre: IdDeRegion | null;
 }
 
 /** Un geste de l'éditeur : choisir l'outil, la taille du pinceau, le rectangle du pinceau de terrain, la couche
@@ -605,7 +612,9 @@ export interface SessionDEdition {
  *  sélectionner le porteur de formulaire `porteur` (`selDuPorteur`) ; en ajouter un neuf de sorte `sorte`, par la table
  *  d'écriture de sa sorte (`ECRITURES_DES_PORTEURS`, `creer`), depuis la sélection, avec l'identifiant `avec` que sa
  *  table offre (`avecs`), sélectionné ; orienter la route sélectionnée depuis l'une de ses extrémités, ou dans les deux
- *  sens (`null`, `orienterRoute`) ; donner à l'état sélectionné du narratif la forme neuve `kind` (`formeChangee`) ; ouvrir le plan du lieu `lieu` de la carte du monde ouverte, sélectionné, ou le fermer (`null`, `planDuLieu`) ; retirer le point
+ *  sens (`null`, `orienterRoute`) ; donner à l'état sélectionné du narratif la forme neuve `kind` (`formeChangee`) ; ouvrir le plan du lieu `lieu` de la carte du monde ouverte, sélectionné, ou le fermer (`null`, `planDuLieu`) ; montrer de la
+ *  carte du monde ouverte le cadre `cadre` (`null` : le monde ; sinon une ville à plan), sans cran, la ville ouverte
+ *  sélectionnée, ou au retour vers un cadre qui la contient la ville quittée (`cadreMontre`) ; retirer le point
  *  d'intérêt désigné sur ce plan (`retirerPoi`), ou le faire viser la scène `scene` ou le service `service` du lieu (`ciblerPoi`) ; ajouter au lieu
  *  sélectionné un établissement du type `kind` (`typesDEtablissement`, `etablissementAjoute`), faire vendre à son établissement
  *  d'hébergement `etablissement` le couchage du livre `couchage` ou le lui retirer (`couchageAjoute`, `couchageRetire`) ; ouvrir le document `document` du projet (`ouvrirLeDocument`) ; écrire
@@ -648,6 +657,7 @@ export type GesteDEdition =
   | { geste: 'sens'; depuis: string | null }
   | { geste: 'forme'; kind: FormeDEtatKind }
   | { geste: 'planDuLieu'; lieu: string | null }
+  | { geste: 'cadreMontre'; cadre: IdDeRegion | null }
   | { geste: 'retirerPoi' }
   | { geste: 'ciblerPoi'; cible: { scene: string } | { service: string } }
   | { geste: 'ajouterEtablissement'; kind: string }
@@ -733,7 +743,7 @@ export function ouvrirLEdition(projet: ProjetDEdition, { duDepot, tester = false
     historique: historiqueDe({ projet, sceneId: projet.scenes[0].id }), document: 'scene', outil: { mode: 'selection' }, z: 0, pinceau: 1, rectangle: false, sel: null, geste: null, volee: [], brouillon: null, pointee: null, presse: null,
     tester, placementDePersonnages, depot: duDepot ? { enregistre: projet, enCours: null } : null,
     calques: calques ?? SANS_CALQUE, calage: { step: 'idle' }, chargement: null, ecartes: calques === null, defaut: null,
-    source: sourceServie(manifeste), entreesDeFiche, catalogue, planDuLieu: null,
+    source: sourceServie(manifeste), entreesDeFiche, catalogue, planDuLieu: null, cadreMontre: null,
   };
 }
 
@@ -988,12 +998,12 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
   },
 });
 
-/** Le pointeur sur le plan de la carte du monde (`appuyerSurLaCarte`, `glisserSurLaCarte`, `relacherSurLaCarte`), les
- *  lieux neufs liés à la première scène du projet. */
+/** Le pointeur sur le cadre montré de la carte du monde (`appuyerSurLaCarte`, `glisserSurLaCarte`, `relacherSurLaCarte`,
+ *  `cadreMontre`), les lieux neufs liés à la première scène du projet. */
 const pointeurDeLaCarte = (): PointeurDuDocument => ({
-  appui: (s, point) => porterSurLaCarte(s, appuyerSurLaCarte(carteEditee(s), projetEdite(s).scenes, s.outil, s.geste, s.sel, point, s.catalogue)),
+  appui: (s, point) => porterSurLaCarte(s, appuyerSurLaCarte(carteEditee(s), s.cadreMontre, projetEdite(s).scenes, s.outil, s.geste, s.sel, point, s.catalogue)),
   glisse: (s, point) => porterSurLaCarte(s, glisserSurLaCarte(carteEditee(s), s.geste, point)),
-  relache: (s, point) => porterSurLaCarte(s, relacherSurLaCarte(carteEditee(s), s.geste, point)),
+  relache: (s, point) => porterSurLaCarte(s, relacherSurLaCarte(carteEditee(s), s.cadreMontre, s.geste, point, s.catalogue)),
 });
 
 /** Le plan du lieu ouvert de la session `s` (`SessionDEdition.planDuLieu`) : son lieu, la sélection, au projet, et son
@@ -1011,6 +1021,49 @@ function cibleDuPoi(scenes: readonly Pick<Scene, 'id' | 'label'>[], lieu: MapPla
   if ('service' in cible) return placeServices(lieu, undefined, cat).some((sv) => sv.id === cible.service) ? { service: { id: cible.service } } : undefined;
   const scene = scenes.find((sc) => sc.id === cible.scene);
   return scene && { label: scene.label, sceneId: { id: scene.id } };
+}
+
+/** Le cadre de la carte `carte` qui montre le porteur de la carte que désigne la sélection de la session `s` : le cadre
+ *  `cadre` s'il le montre, sinon le sien : celui d'un lieu montré en lui-même (`noeudsDuCadre`, `cadreDe`) ; d'une
+ *  route montrée d'un nœud à l'autre, ou un bout posé au bord, sinon celui de son premier bout ; d'une région, la ville
+ *  dont le cadre la porte (`villeDe`), ou dont le symbole la montre ; d'un élément du décor, la ville dont le plan
+ *  porte ce décor (`porteurDuProjet`). `cadre` sans porteur de la carte sélectionné. MyEdO/game#4277 */
+function cadreDeLaSelection(s: SessionDEdition, carte: WorldMap, cadre: IdDeRegion | null): IdDeRegion | null {
+  const porteur = s.sel ? porteurDeLaSel(s.sel, s.document, idDeLaSceneEditee(s)) : undefined;
+  if (!porteur || accesDe(porteur.sorte).document !== 'carte') return cadre;
+  const regions = carte.regions ?? [];
+  const noeuds = noeudsDuCadre(carte, cadre);
+  const propre = (id: string) => noeuds.get(id)?.id === id;
+  switch (porteur.sorte) {
+    case 'lieu':
+      return propre(porteur.id) ? cadre : cadreDe(carte, { lieu: carte.places.find((p) => p.id === porteur.id)!.id });
+    case 'route': {
+      const route = carte.routes.find((r) => r.id === porteur.id)!;
+      const [a, b] = [noeuds.get(route.a.id), noeuds.get(route.b.id)];
+      return (a || b) && a?.id !== b?.id ? cadre : cadreDe(carte, { lieu: route.a.id });
+    }
+    case 'region': {
+      const sienne = villeDe(regions, regions.find((r) => r.id === porteur.id))?.id ?? null;
+      return sienne === cadre || propre(porteur.id) ? cadre : sienne;
+    }
+    case 'carte':
+      return cadre;
+    default: {
+      const { chemin } = porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)!;
+      return chemin[0] === 'regions' ? regions[chemin[1] as number].id : null;
+    }
+  }
+}
+
+/** La session `s`, venue de `avant` par le geste `g`, à son cadre montré (`cadreMontre`) : remis au monde quand sa
+ *  ville disparaît ou perd son plan ; une sélection neuve hors du pointeur, qui ne désigne que ce que le cadre montre,
+ *  celui qui montre son porteur (`cadreDeLaSelection`). MyEdO/game#4277 */
+function avecSonCadre(avant: SessionDEdition, g: GesteDEdition, s: SessionDEdition): SessionDEdition {
+  const carte = projetEdite(s).worldMap;
+  const tenu = carte?.regions?.some((r) => r.id === s.cadreMontre && r.plan) ? s.cadreMontre : null;
+  const pointe = g.geste === 'appui' || g.geste === 'glisse' || g.geste === 'relache';
+  const cadre = carte && !pointe && s.sel !== avant.sel ? cadreDeLaSelection(s, carte, tenu) : tenu;
+  return cadre === s.cadreMontre ? s : { ...s, cadreMontre: cadre };
 }
 
 /** La session `s`, son plan du lieu fermé si la sélection n'en désigne plus le lieu (`planDuLieuOuvert`). */
@@ -1339,7 +1392,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       return porteurDuProjet(accesDe(sorte), projetEdite(s), idDeLaSceneEditee(s), id) ? { ...s, sel: selDuPorteur(sorte, id), geste: null, brouillon: null } : s;
     }
     case 'ajouter': {
-      const cree = ECRITURES_DES_PORTEURS[g.sorte].creer?.(projetEdite(s), idDeLaSceneEditee(s), s.sel, g.avec, s.entreesDeFiche, s.catalogue);
+      const cree = ECRITURES_DES_PORTEURS[g.sorte].creer?.(projetEdite(s), idDeLaSceneEditee(s), s.sel, g.avec, s.entreesDeFiche, s.catalogue, s.cadreMontre);
       return cree ? ecrireLeProjet(s, cree.projet, selDuPorteur(g.sorte, cree.id)) : s;
     }
     case 'document':
@@ -1349,6 +1402,16 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       if (g.lieu === null) return { ...s, planDuLieu: null, geste: null, outil: { mode: 'selection' } };
       const ouvert = accesDe('lieu').document === s.document && porteurDuProjet(accesDe('lieu'), projetEdite(s), idDeLaSceneEditee(s), g.lieu);
       return ouvert ? { ...s, planDuLieu: { poi: null }, sel: selDuPorteur('lieu', g.lieu), geste: null, brouillon: null, outil: { mode: 'selection' }, calage: HORS_DU_CALAGE } : s;
+    }
+    case 'cadreMontre': {
+      const carte = projetEdite(s).worldMap;
+      if (s.document !== 'carte' || !carte || g.cadre === s.cadreMontre) return s;
+      const regions = carte.regions ?? [];
+      if (g.cadre !== null && !regions.some((r) => r.id === g.cadre && r.plan)) return s;
+      const quittee = regions.find((r) => r.id === s.cadreMontre);
+      const retour = quittee && (g.cadre === null || villesDe(regions, quittee).some((r) => r.id === g.cadre));
+      const ville = retour ? quittee.id : g.cadre;
+      return ville === null ? s : { ...s, cadreMontre: g.cadre, sel: selDuPorteur('region', ville), geste: null, brouillon: null, outil: { mode: 'selection' } };
     }
     case 'retirerPoi': {
       const plan = planDuLieuOuvert(s);
@@ -1553,11 +1616,11 @@ function gesteDePlacement(s: SessionDEdition, g: GesteDEdition): boolean {
 }
 
 /** La session après le geste `g` (`editerLaCouche`), son plan du lieu fermé sans son lieu sélectionné (`avecSonPlanDuLieu`),
- *  le chapitre qu'elle attend demandé (`avecSonChapitreDemande`) ; le
+ *  à son cadre montré (`avecSonCadre`), le chapitre qu'elle attend demandé (`avecSonChapitreDemande`) ; le
  *  calage est celui du plan ouvert, changer de couche l'abandonne. */
 export function editer(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
   if (s.placementDePersonnages && !gesteDePlacement(s, g)) return s;
-  const suite = avecSonChapitreDemande(avecSonPlanDuLieu(editerLaCouche(s, g)));
+  const suite = avecSonChapitreDemande(avecSonCadre(s, g, avecSonPlanDuLieu(editerLaCouche(s, g))));
   const apres = sceneEditee(suite);
   const avant = projetEdite(s).scenes.find((sc) => sc.id === apres.id);
   const cat = s.catalogue;

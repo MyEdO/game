@@ -180,7 +180,7 @@ describe('le décor du plan d’une ville, à son vrai chemin, quel que soit le 
   const decorDeLaVille = (s: SessionDEdition) => projetEdite(s).worldMap!.regions![0].plan!.decor;
 
   it('un élément du décor de la ville se sélectionne, se glisse, s’édite au formulaire et se retire dans son décor ; celui du monde ne bouge pas', () => {
-    const glissee = jouer(VILLE, ...glisse(80, 20, 85.5, 25));
+    const glissee = jouer(VILLE, { geste: 'cadreMontre', cadre: regionDeTest('altdorf') }, ...glisse(80, 20, 85.5, 25));
     expect([glissee.sel, decorDeLaVille(glissee)!.poses, decor(glissee)]).toEqual([{ type: 'pose', id: 'pose-1' }, [{ ...A_VILLE.regions![0].plan!.decor!.poses[0], pos: { x: 85.5, y: 25 } }], A_VILLE.decor]);
     const porteur = { sorte: 'etendue' as const, id: 'zone-0' };
     const changee = jouer(VILLE, { geste: 'selectionner', porteur }, { geste: 'valeur', porteur, chemin: ['motif'], valeur: SEMES[1] });

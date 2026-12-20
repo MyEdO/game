@@ -1417,6 +1417,8 @@ export const fr = {
   'ecran.editeur.region.neuve': 'Nouvelle région',
   'ecran.editeur.region.sansContour': 'Sans contour : la zone de ses lieux la dessine, ou celui que l’outil Région lui trace',
   'ecran.editeur.region.contour.retirer': 'Retirer le contour',
+  'ecran.editeur.region.plan.ouvrir': 'Ouvrir le plan',
+  'ecran.editeur.region.plan.revenir': 'Revenir à {nom}',
   'ecran.editeur.logique.affaires': 'Affaires ({n})',
   'ecran.editeur.logique.affaires.choisir': 'Affaire',
   'ecran.editeur.logique.affaires.ajouter': 'Ajouter une affaire',

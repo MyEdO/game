@@ -11,6 +11,7 @@ import { uniqueSlugId } from '../data/schemas/slug';
 import { couchageDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import { choixDuNoeud } from './codex/editFields';
 import type { TravelMode } from '../engine/travel';
+import type { IdDeRegion } from '../lib/idDeLieu';
 import { t } from '../i18n';
 import {
   estUnHebergement,
@@ -21,6 +22,7 @@ import {
   sceneAubergeOffer,
   SERVICE_CITE,
   UNITES_DU_PLAN_DE_CARTE,
+  noeudsDuCadre,
   type MapPlace,
   type MarcheDAuteur,
   type MapRoute,
@@ -269,14 +271,22 @@ export function basculerMode(map: WorldMap, id: string, mode: TravelMode): World
   return majRoute(map, id, { modes: r.modes.includes(mode) ? r.modes.filter((x) => x !== mode) : [...r.modes, mode] });
 }
 
-/** Pose le lieu `id` à `pos`, décalé vers la droite tant qu'il chevauche un lieu, jusqu'à la borne de la
- *  carte ; il reçoit le libellé de la semence et la première scène du projet. Refusé pour un id déjà porté. */
-export function ajouterLieu(map: WorldMap, id: string, pos: Pos, scenes: readonly { id: string }[], cat: Catalogue = catalogueDuProcessus()): WorldMap {
-  if (map.places.some((p) => p.id === id)) return map;
+/** La position `pos` aux bornes de la carte (`dansLesBornes`), décalée vers la droite tant qu'elle chevauche un nœud du
+ *  cadre `cadre` de la carte `map` (`noeudsDuCadre`, symboles de ville compris), jusqu'à la borne. MyEdO/game#4277 */
+function horsDesNoeuds(map: WorldMap, cadre: IdDeRegion | null, pos: Pos): Pos {
+  const noeuds = [...new Set(noeudsDuCadre(map, cadre).values())];
+  const chevauche = (q: Pos) => noeuds.some((n) => Math.abs(n.pos.x - q.x) < CHEVAUCHEMENT && Math.abs(n.pos.y - q.y) < CHEVAUCHEMENT);
   let ici = dansLesBornes(pos);
-  const chevauche = (q: Pos) => map.places.some((p) => Math.abs(p.pos.x - q.x) < CHEVAUCHEMENT && Math.abs(p.pos.y - q.y) < CHEVAUCHEMENT);
   while (chevauche(ici) && ici.x < BORNES_DE_CARTE.x.max) ici = dansLesBornes({ x: ici.x + DECALAGE, y: ici.y });
-  const lieu: MapPlace = { id: idDeLieuSchema.parse(id), label: cat['semences-de-scene.json'].lieu, pos: ici, scene: { id: scenes[0]?.id ?? '' } };
+  return ici;
+}
+
+/** Pose le lieu `id` à `pos` du cadre `cadre` (`null` : le monde ; sinon la ville dont il prend la région), hors des
+ *  nœuds de ce cadre (`horsDesNoeuds`) ; il reçoit le libellé de la semence et la première scène du projet. Refusé pour
+ *  un id déjà porté. MyEdO/game#4277 */
+export function ajouterLieu(map: WorldMap, id: string, pos: Pos, scenes: readonly { id: string }[], cadre: IdDeRegion | null, cat: Catalogue = catalogueDuProcessus()): WorldMap {
+  if (map.places.some((p) => p.id === id)) return map;
+  const lieu: MapPlace = { id: idDeLieuSchema.parse(id), label: cat['semences-de-scene.json'].lieu, pos: horsDesNoeuds(map, cadre, pos), scene: { id: scenes[0]?.id ?? '' }, ...(cadre !== null && { region: { id: cadre } }) };
   return { ...map, places: [...map.places, lieu] };
 }
 
@@ -378,6 +388,11 @@ function surLesDecors<C extends CollectionDuDecor>(map: WorldMap, collection: C,
   return map.regions ? { ...monde, regions: map.regions.map((r) => (r.plan ? { ...r, plan: surLeDecor(r.plan, collection, f) } : r)) } : monde;
 }
 
+/** La carte `map` dont la collection `collection` du décor du cadre `cadre` (`null` : le sien ; sinon le plan de cette
+ *  ville) devient `f(liste)` (`surLeDecor`). MyEdO/game#4277 */
+const surLeDecorDuCadre = <C extends CollectionDuDecor>(map: WorldMap, cadre: IdDeRegion | null, collection: C, f: (liste: DecorDeCarte[C]) => DecorDeCarte[C]): WorldMap =>
+  (cadre === null ? surLeDecor(map, collection, f) : surLaRegion(map, cadre, (r) => (r.plan ? { ...r, plan: surLeDecor(r.plan, collection, f) } : r)));
+
 /** Le décor de la carte `carte` : les éléments du sien et du plan de chacune de ses villes (`Region.plan`), vide sans eux.
  *  MyEdO/game#4277 */
 export function decorDe(carte: WorldMap): DecorDeCarte {
@@ -388,24 +403,26 @@ export function decorDe(carte: WorldMap): DecorDeCarte {
 /** L'id `id` est-il déjà porté dans la collection `collection` du décor de `map` (`decorDe`) ? */
 const prisAuDecor = (map: WorldMap, collection: CollectionDuDecor, id: string) => decorDe(map)[collection].some((e) => e.id === id);
 
-/** Pose la pose `pose` au décor, sa position plafonnée au plan (`dansLePlan`). Refusé pour un id déjà porté. */
-export function ajouterPose(map: WorldMap, pose: PoseDeCarte): WorldMap {
+/** Pose la pose `pose` au décor du cadre `cadre` (`surLeDecorDuCadre`), sa position plafonnée au plan (`dansLePlan`).
+ *  Refusé pour un id déjà porté. */
+export function ajouterPose(map: WorldMap, pose: PoseDeCarte, cadre: IdDeRegion | null): WorldMap {
   if (prisAuDecor(map, 'poses', pose.id)) return map;
-  return surLeDecor(map, 'poses', (poses) => [...poses, { ...pose, pos: dansLePlan(pose.pos) }]);
+  return surLeDecorDuCadre(map, cadre, 'poses', (poses) => [...poses, { ...pose, pos: dansLePlan(pose.pos) }]);
 }
 
-/** Pose la zone `id` du motif `motif` au contour `contour`, plafonné au plan, sa graine tirée de son id (`hash32`) : elle
- *  la garde à jamais. Refusé pour un id déjà porté ou un contour de moins de trois sommets. */
-export function ajouterZone(map: WorldMap, id: string, motif: ZoneDeCarte['motif'], contour: readonly Pos[]): WorldMap {
+/** Pose la zone `id` du motif `motif` au contour `contour`, plafonné au plan, au décor du cadre `cadre`
+ *  (`surLeDecorDuCadre`), sa graine tirée de son id (`hash32`) : elle la garde à jamais. Refusé pour un id déjà porté ou
+ *  un contour de moins de trois sommets. */
+export function ajouterZone(map: WorldMap, id: string, motif: ZoneDeCarte['motif'], contour: readonly Pos[], cadre: IdDeRegion | null): WorldMap {
   if (prisAuDecor(map, 'zones', id) || contour.length < 3) return map;
-  return surLeDecor(map, 'zones', (zones) => [...zones, { id, motif, contour: contour.map(dansLePlan), graine: hash32(id) }]);
+  return surLeDecorDuCadre(map, cadre, 'zones', (zones) => [...zones, { id, motif, contour: contour.map(dansLePlan), graine: hash32(id) }]);
 }
 
-/** Pose le tracé `id` du motif `motif` par les points `points`, plafonnés au plan. Refusé pour un id déjà porté ou moins
- *  de deux points. */
-export function ajouterTrace(map: WorldMap, id: string, motif: TraceDeCarte['motif'], points: readonly Pos[]): WorldMap {
+/** Pose le tracé `id` du motif `motif` par les points `points`, plafonnés au plan, au décor du cadre `cadre`
+ *  (`surLeDecorDuCadre`). Refusé pour un id déjà porté ou moins de deux points. */
+export function ajouterTrace(map: WorldMap, id: string, motif: TraceDeCarte['motif'], points: readonly Pos[], cadre: IdDeRegion | null): WorldMap {
   if (prisAuDecor(map, 'traces', id) || points.length < 2) return map;
-  return surLeDecor(map, 'traces', (traces) => [...traces, { id, motif, points: points.map(dansLePlan) }]);
+  return surLeDecorDuCadre(map, cadre, 'traces', (traces) => [...traces, { id, motif, points: points.map(dansLePlan) }]);
 }
 
 /** Retire l'élément `id` de la collection `collection` du décor qui le porte (`surLesDecors`). */
@@ -445,11 +462,12 @@ export function deplacerPoint(map: WorldMap, id: string, rang: number, pos: Pos)
   return surLesDecors(map, 'traces', (traces) => traces.map((t) => (t.id === id ? { ...t, points: auRang(t.points, rang, pos) } : t)));
 }
 
-/** La région neuve `id` au libellé `label`, de contour `contour` (plafonné au plan) s'il en a un. Refusé pour un id déjà
- *  porté ou un contour de moins de trois sommets. MyEdO/game#5490 */
-export function ajouterRegion(map: WorldMap, id: string, label: string, contour?: readonly Pos[]): WorldMap {
+/** La région neuve `id` au libellé `label`, fille de la région `parent` (`null` : d'aucune), de contour `contour`
+ *  (plafonné au plan) s'il en a un. Refusé pour un id déjà porté ou un contour de moins de trois sommets.
+ *  MyEdO/game#5490 MyEdO/game#4277 */
+export function ajouterRegion(map: WorldMap, id: string, label: string, parent: IdDeRegion | null, contour?: readonly Pos[]): WorldMap {
   if (map.regions?.some((r) => r.id === id) || (contour && contour.length < 3)) return map;
-  const region: Region = { id: idDeRegionSchema.parse(id), label, ...(contour ? { contour: contour.map(dansLePlan) } : {}) };
+  const region: Region = { id: idDeRegionSchema.parse(id), label, ...(parent !== null && { parent: { id: parent } }), ...(contour ? { contour: contour.map(dansLePlan) } : {}) };
   return { ...map, regions: [...(map.regions ?? []), region] };
 }
 
@@ -466,6 +484,12 @@ export function tracerLeContourDeRegion(map: WorldMap, id: string, contour: read
 /** Pose le sommet de rang `rang` du contour de la région `id` à `pos`, plafonnée au plan. MyEdO/game#5490 */
 export function deplacerSommetDeRegion(map: WorldMap, id: string, rang: number, pos: Pos): WorldMap {
   return surLaRegion(map, id, (r) => (r.contour ? { ...r, contour: auRang(r.contour, rang, pos) } : r));
+}
+
+/** Pose le symbole de la ville `id` (`Region.plan.pos`) à `pos` de son cadre parent, aux bornes de la carte
+ *  (`dansLesBornes`) ; telle quelle sans plan. MyEdO/game#4277 */
+export function deplacerLeSymboleDeVille(map: WorldMap, id: string, pos: Pos): WorldMap {
+  return surLaRegion(map, id, (r) => (r.plan ? { ...r, plan: { ...r.plan, pos: dansLesBornes(pos) } } : r));
 }
 
 /** Retire la région `id` : les lieux et les routes qui la désignent n'ont plus de région, ses sous-régions passent à
