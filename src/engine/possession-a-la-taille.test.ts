@@ -16,6 +16,7 @@ import { horsDeSaTailleMods } from './wearPenalty';
 import { lignesDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { REGLES_DU_COMBAT } from './armesDeTest.testkit';
+import { tableTotale } from '../lib/tableTotale';
 import type { SizeCategory } from './size';
 import type { ItemInstance, Weapon } from './types';
 
@@ -23,7 +24,7 @@ const source = { book: 'archives-de-l-empire-2', page: 31 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 type Taille = SizeCategory;
 const TAILLES: readonly Taille[] = ['minuscule', 'tresPetite', 'petite', 'moyenne', 'grande', 'enorme', 'monstrueuse'];
-const barre = (f: (t: Taille, i: number) => number) => Object.fromEntries(TAILLES.map((t, i) => [t, f(t, i)])) as Record<Taille, number>;
+const barre = (f: (t: Taille, i: number) => number) => tableTotale(TAILLES, f);
 const CRANS: Record<Taille, number> = { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 };
 
 const objet = (id: string, champs: Partial<Objet>): Objet => ({
