@@ -6,9 +6,10 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { EffetDePot } from '../engine/sequenceVocab';
 import { t } from '../i18n';
-import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc } from './banc.testkit';
 import { activeSequence } from './sequenceCore';
 import { refusDOuvrirLaTaverne, TABLES } from './tavernFlow';
+import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 
 const id = 'jeu-de-pot-prive';
 const source = { book: 'nuits-agitees-et-dures-journees', page: 91 } as const;
@@ -52,7 +53,7 @@ describe('flux de taverne sous le catalogue de la partie', () => {
 
   // LDB 77 l.7
   it('joue les profils standard du vis-à-vis et du coéquipier du héros sous le catalogue de la partie', () => {
-    const commun = catalogueDuBanc({ 'jeux-de-taverne': true });
+    const commun = catalogueDeTaverne();
     const modele = entreeDe('creatures', 'humain', commun)!;
     const visAVis = idDeFixture('creature', 'vis-a-vis-prive');
     const allie = idDeFixture('creature', 'coequipier-prive');
@@ -80,7 +81,7 @@ describe('flux de taverne sous le catalogue de la partie', () => {
       banc.setState({ party: [joueur], sequence: null, pendingCascade: null });
       expect(banc.getState().catalogue).toBe(cat);
       expect(catalogueDuProcessus()).toBe(commun);
-      banc.getState().jouerALaTaverne(joueur.id, { gameId: 'torchon', opponent: { kind: 'profil', id: visAVis }, allyProfil: allie });
+      banc.getState().jouerALaTaverne(joueur.id, { gameId: TORCHON_DE_FIXTURE.id, opponent: { kind: 'profil', id: visAVis }, allyProfil: allie });
       const partie = activeSequence<{ opponentValue: number; allyValue: number }>(banc.getState)?.chargeUtile;
       return [partie?.opponentValue, partie?.allyValue];
     };

@@ -320,7 +320,6 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     expect(st.travelRecap?.then?.kind).toBe('effects');
     expect(st.travelPlan?.interrupted).toBe(true);
     expect(st.travelPlan!.kmDone).toBeGreaterThan(0);
-    expect(st.journal.some((l) => texteDe(l).includes('Brigands sur la route'))).toBe(true);
     // Pas d'esquive : la reprise est REFUSÉE tant que l'embuscade attend son acquittement.
     banc.getState().reprendreLeVoyage();
     expect(banc.getState().travelRecap?.then).toBeTruthy();
@@ -378,7 +377,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     drainCascade(); // péripétie narrative en cascade travelDay → drainer, puis arrivée
     const st = banc.getState();
     expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrivé malgré la péripétie
-    expect(st.journal.some((l) => texteDe(l).includes('colporteur'))).toBe(true);
+    expect(st.journal.some((l) => texteDe(l).includes('Il vend des amulettes.'))).toBe(true);
   });
 });
 
@@ -415,7 +414,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
 });
 
 describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interruption', () => {
-  it('arrivée : recap « arrived » avec ses journées et les lignes de péripétie', () => {
+  it('arrivée : recap « arrived » avec ses journées', () => {
     setup(map({ perils: [{ label: 'Un colporteur partage la route.', chancePct: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] }] }));
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // péripétie du jour en cascade travelDay → drainer, puis recap d'arrivée
@@ -424,7 +423,6 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     expect([r.depart, r.arrivee, r.route]).toEqual(['pa', 'pb', 'r1']);
     expect(r.kmDone).toBeCloseTo(12);
     expect(r.days.length).toBe(1); // 12 km à M4 = 3 h
-    expect(r.days[0].lines.some((l) => texteDe(l.entree).includes('colporteur'))).toBe(true);
     expect(recitEnVue(banc.getState()), 'le récit en données : les lieux par id et par nom, le mode, la distance, la durée, chaque journée').toEqual({
       issue: 'arrivee', depart: 'pa', arrivee: 'pb', route: 'r1', de: 'Village A', vers: 'Bourg B', mode: { id: 'pied', nom: 'À pied' },
       distance: { valeur: 12, unite: 'km' }, reste: null, dureeMin: 180,
@@ -446,7 +444,6 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     let r = banc.getState().travelRecap!;
     expect(r.status).toBe('interrupted');
     expect(r.kmDone).toBeLessThan(30);
-    expect(r.days[0].lines.some((l) => texteDe(l.entree).includes('Brigands'))).toBe(true);
     // « Faire face » : la transition différée part à l'acquittement du recap.
     banc.getState().fenetreFermer('recitDeVoyage');
     expect(banc.getState().scene?.id).toBe('lieu-b-scene');

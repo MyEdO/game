@@ -24,7 +24,7 @@ import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { CascadeStep } from './pendings';
 import { weatherFromRoll, weatherRef, type Weather } from '../engine/travelStages';
-import { entreeDeDonnee } from '../engine/journal';
+import { campDuJet, entreeDeDonnee, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { DE_NON_NOMME } from './monde/etalLot';
 import type { MapRoute } from './worldMap';
@@ -387,6 +387,12 @@ describe('#1426 — « Trouver un acheteur » terrestre passe par la porte (MSRC
  * flux RNG : sans troncature, les périls suivants rejoueraient leurs dés après le combat.
  */
 describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (parité du `break`)', () => {
+  /** La trace du dé de seuil du péril `libelle`, lue de son étape rendue. */
+  const J = (libelle: string, verdict: 'survient' | 'évité', step: CascadeStep): EntreeDuJournal => ({
+    sorte: 'jet', camp: campDuJet(null, { libelle: fixtureText(libelle) }, { roll: step.result!.roll!, target: step.target! }),
+    reussi: verdict === 'survient', contexte: { id: 'seuil', verdict: t(verdict === 'survient' ? 'seuil.survient' : 'seuil.evite') },
+  });
+  const N = (texte: string): EntreeDuJournal => entreeDeNarration(fixtureText(texte));
   /** Route à 3 périls d'auteur À 100 % ; le rang `interrompt` porte une `transition`. */
   const routeAvecPerils = (interrompt: number): MapRoute => ({
     id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 10, modes: ['pied'],
@@ -415,19 +421,19 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     expect(get().travelPlan!.interrupted).toBe(true);
     // Et RIEN n'est mis de côté pour plus tard : un reste préservé rejouerait ses dés au retour.
     expect(get().suspendedCascades).toEqual([]);
-    const j = get().journal.map((e) => texteDe(e)).join('\n');
-    expect(j).toContain('Péripétie : P0');
-    expect(j).not.toContain('P1');
-    expect(j).not.toContain('P2');
+    expect(get().journal.filter((e) => e.sorte === 'jet')).toEqual([J('P0', 'survient', steps[0])]);
   });
 
-  it('sans interruption, les TROIS périls se jouent : la troncature ne s’applique pas d’elle-même', () => {
+  it('sans interruption, les TROIS périls se jouent : chaque dé, puis l’effet du péril survenu (la troncature ne s’applique pas d’elle-même)', () => {
     const route = routeAvecPerils(-1);
     planSur(route);
     seedBattleRng(5);
     const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
     expect(steps).toHaveLength(3);
     expect(get().travelPlan!.interrupted).toBe(false);
+    expect(get().journal).toEqual([
+      J('P0', 'survient', steps[0]), N('note 0'), J('P1', 'survient', steps[1]), N('note 1'), J('P2', 'survient', steps[2]), N('note 2'),
+    ]);
   });
 
   it('l’ORDRE d’authoring EST le flux RNG : permuter les périls change qui reçoit quel dé', () => {
@@ -448,16 +454,14 @@ describe('#1426 Q1 — `stopSequence` TRONQUE la séquence au goulot partagé (p
     expect(direct.map((x) => x.qui)).toEqual([...permute.map((x) => x.qui)].reverse());
   });
 
-  it('JOURNAL — un péril ÉVITÉ laisse SA ligne : 3 périls ratés = 3 lignes, aucune muselée', () => {
+  it('JOURNAL — un péril ÉVITÉ se lit à la trace de son dé : 3 périls ratés = 3 traces, et rien d’autre', () => {
     const brut = routeAvecPerils(-1);
     const route = { ...brut, perils: brut.perils!.map((p2) => ({ ...p2, chancePct: 0 })) } as MapRoute;
     planSur(route);
     set({ journal: [] });
     seedBattleRng(5);
-    runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)]);
-    const evites = get().journal.filter((l) => texteDe(l).includes('Péripétie évitée'));
-    expect(evites).toHaveLength(3);
-    expect(get().journal.some((l) => texteDe(l).includes('Péripétie : '))).toBe(false);
+    const steps = runCascadeImmediate(get, set, [...buildAuthorPerilSteps(route, 'voyage-mer', get().scene?.id)])!;
+    expect(get().journal).toEqual([J('P0', 'évité', steps[0]), J('P1', 'évité', steps[1]), J('P2', 'évité', steps[2])]);
   });
 });
 

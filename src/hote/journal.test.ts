@@ -1,6 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { applyOps, entreeSansObjet, type RaisonSansObjet } from '../engine/ops';
-import { campDuJet, entreeDeCompte, entreeDeConsequencePerdue, entreeDeDonnee, entreeDeJalon, entreeDEtapeDuSort, type CompteDeFlux } from '../engine/journal';
+import {
+  campDuJet,
+  entreeDeCompte,
+  entreeDePiste,
+  entreeDeConsequencePerdue,
+  entreeDeDonnee,
+  entreeDeJalon,
+  entreeDEtapeDuSort,
+  type CompteDeFlux,
+  type Piste,
+} from '../engine/journal';
 import {
   entreeDeFait,
   faitDeChargement,
@@ -61,7 +71,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { RESERVES, redigerLEntree, texteDeDuree, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
+import { RESERVES, redigerLEntree, texteDeDuree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import { soberUpHangover } from '../engine/drunkenness';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -1338,6 +1348,25 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     flux: 'jeuDeTaverne', quoi: 'prises', jeu: { category: 'tavernGames', id: jeu },
     prises: { joueur: { cote: nom('Défenseurs'), prises: mien }, adversaire: { cote: nom('Assaillants'), prises: 1 } },
   }) as const;
+  const source = { book: 'livre-de-base', page: 1 };
+  const torchon = { category: 'tavernGames', id: 'torchon-de-fixture' } as const;
+  const SANCTION = { flux: 'jeuDeTaverne', quoi: 'sanction', jeu: torchon, lanceur: { id: 's0', nom: fixtureText('Siège zéro') } } as const;
+  const cat = catalogueDeTest({
+    'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
+    'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
+      id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
+      tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
+    })),
+    'tavernGames.json': [
+      { id: equipe.id, type: 'tavernGames', label: 'Équipe de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' } },
+      { id: 'cotes-de-fixture', type: 'tavernGames', label: 'Côtés de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, scoreUnit: 'pièces prises', scoreUnitSingular: 'pièce prise' },
+      {
+        id: torchon.id, type: 'tavernGames', label: 'Torchon de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, roundShape: 'thrower',
+        team: { size: 2 }, dancers: 2, campScore: 'sum', table: [{ min: 0, max: null, points: 1, label: 'Touche (fixture)' }],
+        throwerPenalty: { test: { skill: { id: 'competence-de-fixture' }, difficulty: 'intermediaire' }, label: 'Vider la chope (fixture)', points: 2, sobrietyPoints: 1 },
+      },
+    ],
+  });
   it.each<[string, CompteDeFlux, string]>([
     ['manche perdue', { flux: 'poursuite', quoi: 'manche', manche: 2, ecart: -4, distance: 0, evasion: 10 }, 'Manche 2 : les poursuivants gagnent du terrain (−4 → Distance 0/10).'],
     ['manche gagnée', { flux: 'poursuite', quoi: 'manche', manche: 1, ecart: 3, distance: 5, evasion: 10 }, 'Manche 1 : les poursuivis creusent l’écart (+3 → Distance 5/10).'],
@@ -1376,23 +1405,54 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['reprise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'reprise', joueur: nom('Anna'), montant: 10 }, `Anna reprend ${argent(10)} dans le pot.`],
     ['remise', { flux: 'jeuDeTaverne', quoi: 'pot', mouvement: 'remise', joueur: nom('Anna'), montant: 10 }, `Anna remet ${argent(10)} au pot.`],
     ['rendu', { flux: 'jeuDeTaverne', quoi: 'rendu', montant: 30 }, `Partie interrompue : ${argent(30)} de mises reprises sur la table.`],
+    ['sanction ratée', SANCTION, 'Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.'],
+    ['balayage', { flux: 'jeuDeTaverne', quoi: 'balayage', jeu: torchon, sobres: { joueur: 1, adversaire: 1 } }, 'Trop sobres : 1 de votre équipe, 1 en face — 1 et 1 points perdus.'],
   ])('%s', (_cas, compte, texte) => {
-    const source = { book: 'livre-de-base', page: 1 };
-    const cat = catalogueDeTest({
-      'skills.json': [{ id: 'competence-de-fixture', type: 'skills', label: 'Compétence de fixture', characteristic: 'intelligence', acces: 'base', specs: [], source }],
-      'activities.json': [['Tenue de fixture', scene.id], ['Harangue de fixture', activite.id], ['Motivation de fixture', suite.id]].map(([label, id]) => ({
-        id, type: 'activities', label, icon: 'scenario/opera', contexts: ['interlude'],
-        tests: [{ skill: { id: 'competence-de-fixture' }, difficulty: 'difficile' }], resolver: 'mecenat', source,
-      })),
-      'tavernGames.json': [
-        { id: equipe.id, type: 'tavernGames', label: 'Équipe de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' } },
-        { id: 'cotes-de-fixture', type: 'tavernGames', label: 'Côtés de fixture', source, mode: 'oppose', skill: { id: 'competence-de-fixture' }, scoreUnit: 'pièces prises', scoreUnitSingular: 'pièce prise' },
-      ],
-    });
     const ambiant = catalogueBranche();
     brancherLeCatalogue(() => cat);
     try {
       expect({ texte: texteDuCompte(compte), entree: redigerLEntree(entreeDeCompte(compte)), ton: tonDeLEntree(entreeDeCompte(compte)) })
+        .toEqual({ texte, entree: texte, ton: 'neutre' });
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+
+  it('la sanction se relit dans l’entrée déclarée du jeu, même sous les jeux de taverne rapides (#7082)', () => {
+    const livre = livreDe(cat);
+    const rapides = catalogueDeTest({ ...livre, regles: { ...livre.regles, 'jeux-de-taverne-rapides': true } });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => rapides);
+    try {
+      expect(redigerLEntree(entreeDeCompte(SANCTION))).toBe('Siège zéro échoue à « Vider la chope (fixture) » : son équipe perd 2 points.');
+    } finally {
+      brancherLeCatalogue(ambiant === null ? null : () => ambiant);
+    }
+  });
+});
+
+describe('le journal rédige une piste (#7082)', () => {
+  const indice = (issue: 'revele' | 'precise' | 'reactive' | 'ecarte'): Piste => ({ genre: 'indice', issue, indice: { id: 'indice-de-fixture', nom: fixtureText('Le sceau brisé') } });
+  const objectif = (issue: 'pose' | 'accompli' | 'echoue'): Extract<Piste, { genre: 'objectif' }> => ({ genre: 'objectif', issue, objectif: { id: 'gue-fixture', nom: fixtureText('Tenir le gué.') } });
+  it.each<[string, Piste, string]>([
+    ['indice révélé', indice('revele'), '« Le sceau brisé » — nouvel indice au carnet.'],
+    ['indice précisé', indice('precise'), '« Le sceau brisé » — l\'indice se précise.'],
+    ['indice réactivé', indice('reactive'), '« Le sceau brisé » — la piste écartée refait surface.'],
+    ['indice écarté', indice('ecarte'), '« Le sceau brisé » — fausse piste écartée.'],
+    ['objectif posé', objectif('pose'), 'Objectif : Tenir le gué.'],
+    ['objectif posé à son porteur', { ...objectif('pose'), porteur: { id: 'bande-fixture', nom: fixtureText('Bande') } }, 'Objectif de Bande : Tenir le gué.'],
+    ['objectif accompli', objectif('accompli'), 'Objectif accompli : Tenir le gué.'],
+    ['objectif manqué', objectif('echoue'), 'Objectif manqué : Tenir le gué.'],
+    ['rumeur à deux biens', { genre: 'rumeur', biens: [{ category: 'cargoes', id: 'vin-fixture' }, { category: 'cargoes', id: 'laine-fixture' }], lieu: { id: 'bourg-fixture', nom: fixtureText('Bourg (fixture)') } },
+      'Rumeur au marché : Vin (fixture), Laine (fixture) se vendraient le double à Bourg (fixture).'],
+  ])('%s', (_cas, piste, texte) => {
+    const source = { book: 'livre-de-base', page: 1 };
+    const bien = (id: string, label: string) => ({ id, type: 'cargoes' as const, label, voie: 'terre' as const, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source });
+    const cat = catalogueDeTest({ 'cargoes.json': [bien('vin-fixture', 'Vin (fixture)'), bien('laine-fixture', 'Laine (fixture)')] });
+    const ambiant = catalogueBranche();
+    brancherLeCatalogue(() => cat);
+    try {
+      expect({ texte: texteDeLaPiste(piste), entree: redigerLEntree(entreeDePiste(piste)), ton: tonDeLEntree(entreeDePiste(piste)) })
         .toEqual({ texte, entree: texte, ton: 'neutre' });
     } finally {
       brancherLeCatalogue(ambiant === null ? null : () => ambiant);

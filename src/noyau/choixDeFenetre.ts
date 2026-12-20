@@ -668,7 +668,7 @@ export const OUVERTS_DU_CHOIX = {
     alea: reglage('batailleDeMasse', 'alea', (s, _pid, cat) => {
       const de = deDAleaDeBataille(cat);
       if (!s.massBattle || !de) return [];
-      const refus = refusDAlea(s);
+      const refus = refusDAlea(s, cat);
       return [
         ouverte(null, t('mbf.tirerAlea', { die: formatDice(de) }), refus),
         ...collectionDuCatalogue('massBattleHazards', cat).map((h) => ouverte(h.id, h.label, refus)),

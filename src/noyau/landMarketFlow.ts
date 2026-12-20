@@ -74,7 +74,7 @@ import type { Get, Set } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
@@ -215,12 +215,11 @@ export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu
     placeId: target.id,
     biens: row.biens,
     mult: 2, // l.180 : « le double du prix de base »
-    text: row.desc,
+    rangee: row.id,
     heardDay: dayIndex(get().gameTime),
   };
   set({ tradeRumours: [...board, rumour] });
-  const biensTxt = rumour.biens.map((id) => findCargoById(id, cat)?.label ?? id).join(', ');
-  log(get, set, [ligneDeTexte(t('lm.rumeur', { biens: biensTxt, lieu: target.label }))]); // MSRC 13 l.180
+  log(get, set, [entreeDePiste({ genre: 'rumeur', biens: rumour.biens.map((id) => ({ category: 'cargoes', id })), lieu: { id: target.id, nom: dataLabel(target.label) } })]);
 }
 
 /** Refus d'évaluer le lot `cargoId` (MSRC 13 l.95) : hors de la halle, offre absente, lot qui n'est pas du vin, vin déjà évalué, personne qui puisse tenter l'Évaluation (`appraiseRefus`) ; `null` sinon.

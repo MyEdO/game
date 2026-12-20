@@ -23,8 +23,6 @@ import type { Combatant } from '../engine/types';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -91,16 +89,14 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
     expect(r.tombes.map((t) => t.id)).toEqual(['vif']);
   });
 
-  it('la chronique reprend les objectifs soldés et les tombés, en `RecapLine` (vocabulaire partagé)', () => {
-    const depuis = snapshotChapitre([hero('h1', 0)], 0);
+  it('le récap porte le texte de campagne de chaque objectif soldé, et ses tombés à part', () => {
+    const depuis = snapshotChapitre([hero('mort', 0)], 0);
     const r = deriveChapterRecap({
       cloture: CLOTURE, depuis,
-      objectifsSoldes: [{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }],
-      party: [hero('h1', 0)], lieux: ['Altdorf'],
+      objectifsSoldes: [{ id: 'o1', titre: 'Passe', text: 'Passe franchie (fixture)' }],
+      party: [hero('mort', 0, { dead: true })], lieux: [],
     });
-    expect(r.chronique.map((l) => texteDe(l.entree))).toEqual(['Atteindre Altdorf']);
-    expect(r.chronique[0].entree).toMatchObject({ sorte: 'ligne', ton: 'reussite' });
-    expect(r.lieux).toEqual(['Altdorf']);
+    expect(r).toEqual({ titre: CLOTURE.titre, px: 0, objectifs: ['Passe franchie (fixture)'], tombes: [{ id: 'mort', label: 'MORT' }], lieux: [] });
   });
 });
 
@@ -187,9 +183,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     const partie = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
     jouer(partie, { type: 'setObjective', id: 'obj-1', titre: 'Atteindre Altdorf', desc: 'Atteindre Altdorf' });
     jouer(partie, { type: 'clearObjective', id: 'obj-1' }, poser('chapitre-clos'));
-    expect(partie.etat().pendingChapterRecap?.chronique).toEqual([
-      { entree: ligneDeTexte('Atteindre Altdorf', { ton: 'reussite', icone: 'outil-de-carte/depart' }), paquet: true },
-    ]);
+    expect(partie.etat().pendingChapterRecap?.objectifs).toEqual(['Atteindre Altdorf']);
     expect(partie.etat().finDeSeance, 'le récap ouvre sa fin de séance, aucune case cochée').toEqual({ heros: {}, groupe: {} });
 
     partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
@@ -219,7 +213,7 @@ describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre 
     jouer(partie, { type: 'clearObjective', id: 'obj-1' });
     expect(partie.etat().objectifsSoldes.map((o) => [o.id, o.issue ?? 'atteint'])).toEqual([['porte', 'atteint'], ['obj-1', 'atteint'], ['tard', 'echoue']]);
     jouer(partie, poser('chapitre-clos'));
-    expect(partie.etat().pendingChapterRecap?.chronique.map((l) => texteDe(l.entree))).toEqual(['Atteindre Altdorf']);
+    expect(partie.etat().pendingChapterRecap?.objectifs).toEqual(['Atteindre Altdorf']);
     partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
     expect(partie.etat().objectifsSoldes.map((o) => o.id)).toEqual(['porte']);
   });
@@ -242,7 +236,7 @@ describe('cadre de campagne en COOP — l’invité VOIT, l’hôte TOURNE LA PA
     banc.setState({
       party: [hero('h1', 10)],
       pendingOuverture: { titre: 'T', pitch: 'P' },
-      pendingChapterRecap: { titre: 'C', px: 0, chronique: [], tombes: [], lieux: [] },
+      pendingChapterRecap: { titre: 'C', px: 0, objectifs: [], tombes: [], lieux: [] },
       objectifsSoldes: [{ id: 'o', titre: 'Altdorf', text: 'Atteindre Altdorf' }],
     });
     guest();

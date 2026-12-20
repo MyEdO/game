@@ -22,7 +22,8 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { species } from '../data';
 import { setDataset, resetData } from '../data/overrides';
-import { texteDe } from '../engine/journal.testkit';
+import { entreeDeDonnee } from '../engine/journal';
+import { nomDe } from '../engine/nom';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 
 let banc: Banc;
@@ -56,14 +57,15 @@ describe('Interlude — flux start/end', () => {
     expect(banc.getState().screen).toBe('interlude');
     const states = Object.values(itl.perHero);
     expect(states).toHaveLength(2);
-    for (const st of states) {
+    for (const [heroId, st] of Object.entries(itl.perHero)) {
       expect(st.evenement?.roll).toBeGreaterThanOrEqual(1);
       expect(st.evenement?.roll).toBeLessThanOrEqual(100);
       const ev = eventOf(st);
       // Activités : 2 semaines → 2, moins l'éventuelle perte d'événement (cohérence roll↔ops).
       expect(st.left).toBe(Math.max(0, 2 - perteDe(ev)));
-      // Le journal porte l'événement (verbatim).
-      expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(ev.label);
+      // Le journal désigne la rangée tirée pour le héros.
+      const nom = nomDe(banc.getState().party.find((h) => h.id === heroId)!);
+      expect(banc.getState().journal).toContainEqual(entreeDeDonnee({ category: 'effectTableRows', id: ev.id }, { nature: 'evenementDuHeros', nom }));
     }
   });
 

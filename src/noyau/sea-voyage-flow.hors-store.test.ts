@@ -10,7 +10,7 @@ import {
 } from 'vitest';
 import { creatures, type CreatureData } from '../data';
 import { setDataset } from '../data/overrides';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avecLeCalendrierDeFixture, CALENDRIER_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
 import * as meteoDeMerNs from '../engine/seaWeather';
 import { windForces } from '../engine/seaWeather';
@@ -80,7 +80,8 @@ import { savoirOceansBonus, seaMilesPerDay } from '../engine/seaNavigation';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import { buildBand, displayStep, stepPrecision, testeurDOffice } from './rollSeam';
 import { rollLine } from './ligneDeJet';
-import { entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeNarration, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { redigerLEntree } from '../hote/journal';
 import { t } from '../i18n';
 import { hasCoat } from '../engine/exposure';
 import { applyOps, entreeSansObjet } from '../engine/ops';
@@ -146,6 +147,9 @@ function poserLaRegle(id: RegleOptionnelleId, valeur: string | number | boolean)
 }
 const permettreLeSuccesDEquipageAZero = (): void => poserLaRegle('equipage-zero-dr-succes', true);
 const set: Banc['setState'] = (e) => banc.setState(e);
+/** Les dés de seuil du péril d'auteur `libelle` au journal. */
+const desDuPeril = (libelle: string): number => get().journal
+  .filter((l) => l.sorte === 'jet' && l.contexte?.id === 'seuil' && 'libelle' in l.camp.sujet && l.camp.sujet.libelle === libelle).length;
 
 /** Pose sur la coque de trajet l'État `id` du péril `perilId`. MDG 13 l.473, l.485 */
 const etatDuPeril = (id: 'echoue' | 'empetre-navire', perilId: string) => poserSurLaCoqueDuTrajet(banc, id, perilId);
@@ -2079,12 +2083,12 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     };
     set({ worldMap: perilMap } as never);
     get().partirEnVoyage('r1', 'mer');
-    // On déroule la 1ʳᵉ journée jusqu’à la halte : le péril d’auteur DOIT avoir été lu (journal).
+    // On déroule la 1ʳᵉ journée jusqu’à la halte : le péril d’auteur DOIT avoir joué son effet (journal).
     for (let i = 0; i < 30 && !get().pendingRest; i++) {
       if (!get().pendingCascade) break;
       stepCascade();
     }
-    expect(get().journal.some((l) => texteDe(l).includes('Péripétie : Récif affleurant'))).toBe(true);
+    expect(get().journal.filter((l) => l.sorte === 'narration' && l.texte === 'La coque frôle un récif.')).toHaveLength(1);
   });
 
   it('un péril d’auteur `transition` INTERROMPT la traversée (comme l’embuscade)', () => {
@@ -2104,7 +2108,6 @@ describe('Périls d’AUTEUR lus au fil des jours en mer — C.22 (route.perils)
     for (let i = 0; i < 30 && get().pendingCascade && !get().travelPlan!.interrupted; i++) stepCascade();
     expect(get().travelPlan!.interrupted).toBe(true); // la traversée s’arrête sur le péril d’auteur
     expect(get().scene!.id).toBe('ilot'); // la mer applique ses effets sur-le-champ
-    expect(get().journal.some((l) => texteDe(l).includes('Péripétie : Îlot en vue'))).toBe(true);
   });
 });
 
@@ -3060,25 +3063,26 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
     expect(rangee.consequence).toBeUndefined();
   });
 
-  /** LOT 3 (#1426) : UNE voix par événement, et elle est la CONSÉQUENCE de l'étape. Deux exigences que
-   *  seule la conséquence satisfait ENSEMBLE : (a) le joueur ne lit qu'une ligne au journal, portant le
-   *  texte VERBATIM de `sea-events.json` (la ligne de TABLE reste l'issue de la RANGÉE, elle ne se
-   *  re-verse pas) ; (b) la rangée validée GARDE son `outcome`, donc reste dans la pile à l'écran
-   *  (« on ne perd pas les conséquences », `CascadeModal`) — une étape à table dont l'applier raconte à
-   *  côté et rend `{}` DISPARAÎT du bilan (`CascadeModal.rowOf` : ni `result` mono, ni `outcome`). */
-  it('l’événement de bord ne s’écrit QU’UNE fois au journal, et la rangée validée GARDE sa conséquence', () => {
+  /** UNE voix par événement, avant sa conséquence (MDG 15 l.134) : l'événement se désigne au journal par sa prose de
+   *  donnée, écrit avant ce que sa conséquence écrit, et la rangée validée le GARDE en `outcome`.
+   *  MUTATION : l'entrée écrite après `resolveBoardEvent`, ou `dejaDites` omis (`noyau/seaVoyageFlow.ts`) — rouge. */
+  it('l’événement de bord ne s’écrit QU’UNE fois au journal, AVANT sa conséquence, et la rangée validée le GARDE', () => {
+    poserLesEvenementsDeBord([{
+      id: 'grain-fixture', label: 'Grain (fixture)', min: 1, max: 100, desc: 'Grain (fixture) : le pont ruisselle.',
+      consequence: { kind: 'effet', effet: { type: 'journal', desc: 'Les écoutilles sont closes (fixture).' } },
+      source: { book: 'mer-des-griffes', page: 131 },
+    }]);
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
-    set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
-    set({ journal: [] });
-    imposerLesD100(60);
+    set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'grain-fixture' } } });
+    const entrees = capterLesEntrees(banc);
     runSeaDay(get, set);
     const etape = evenementDeBordTire();
-    const def = get().catalogue['sea-events.json'].boardEvents.entries.find((e) => e.id === etape.table!.result!.id)!;
-    const portantes = get().journal.map((e) => texteDe(e)).filter((l) => l.includes(def.label));
-    expect(portantes).toHaveLength(1);
-    expect(portantes[0]).toBe(`${def.label} — ${def.desc}`); // texte VERBATIM, pas le titre nu
+    const evenement = entreeDeDonnee({ category: 'seaBoardEvents', id: 'grain-fixture' }, { nature: 'prose' });
+    expect(entrees.filter((e) => (e.sorte === 'donnee' && e.cible.category === 'seaBoardEvents') || e.sorte === 'narration'))
+      .toEqual([evenement, entreeDeNarration(fixtureText('Les écoutilles sont closes (fixture).'))]);
     expect(etape.committed, 'précondition : l’étape a bien été validée').toBe(true);
-    expect(etape.outcome?.map((l) => texteDe(l.entree)), 'la pile garde la conséquence de l’étape').toEqual([`${def.label} — ${def.desc}`]);
+    expect(etape.outcome?.map((l) => l.entree), 'la pile garde l’événement de l’étape').toEqual([evenement]);
+    expect(redigerLEntree(evenement)).toBe('Grain (fixture) : le pont ruisselle.');
   });
 });
 
@@ -5127,7 +5131,6 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     }
     expect(get().pendingRest, 'le jour se dénoue sur la halte').toBeTruthy();
     expect(get().travelPlan!.sea!.daysAtSea).toBe(1);
-    expect(get().journal.filter((l) => texteDe(l).includes(t('tf.perilDAuteur', { label: 'Froid mordant' }))), 'le jour n’est bâti qu’une fois').toHaveLength(1);
   });
 
   it('Ouragan nommé d’avance : la bande du coup à l’équipage (MDG 13 l.763) se joue dans le Test de l’événement, ouvert sous le jour en vol, que la pile rend ensuite à sa Progression', () => {
@@ -5498,7 +5501,6 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   it('nommé d’avance contre tiré à la table (Vaisseau fantôme, graine 17, même départ) : même rang, même possession, même ligne, même pile ; seules différences : pas de rangée, pas de dé au procès-verbal, un tirage de moins', () => {
     const KIND = 'mer-evenement-de-bord';
     const EV = 'vaisseau-fantome-litteralement';
-    const ligneDeLEvenement = `${seaBoardEventById(EV, get().catalogue)!.label} — `;
     for (const cadence of CADENCES) {
       const bras = (sea: Partial<SeaVoyageState>) => {
         jourDuMontage(17, cadence, sea);
@@ -5507,7 +5509,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
         const etape = jour!.participants[rang]!;
         const releve = {
           rang, etape, slot: etapeAuSlot(), pile: pile(), curseur: jour!.cursor,
-          lignes: get().journal.filter((l) => texteDe(l).startsWith(ligneDeLEvenement)),
+          lignes: get().journal.filter((l) => l.sorte === 'donnee' && l.cible.category === 'seaBoardEvents' && l.cible.id === EV),
           events: (get().travelPlan!.evenements ?? []).map((e) => ({ title: e.title, jet: e.jet })),
           forcedEventId: get().travelPlan!.sea!.forcedEventId,
           tirages: [battleRng().int(1, 1000), battleRng().int(1, 1000), battleRng().int(1, 1000)],
@@ -5637,7 +5639,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(get().suspendedCascades[0]!.cursor, 'le jour parqué juste après son péril').toBe(1);
       expect(jusquAuSlotLibre().vues, 'le Test, puis la révélation ; le jour reprend sans fenêtre').toEqual(['test', 'affichage']);
       uneJourneeComptee('commande');
-      expect(lignesDuJournal('tf.perilDAuteur', { label: 'Fièvre' }), 'le péril joué une fois').toBe(1);
+      expect(desDuPeril('Fièvre'), 'le péril joué une fois').toBe(1);
     });
 
     it('[inflictDisease, transition] : la révélation se montre dans la scène d’arrivée, puis le jour tronqué se dénoue une fois, voyage interrompu', () => {

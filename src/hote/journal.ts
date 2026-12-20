@@ -89,6 +89,8 @@ import {
   allureLabel,
   libelleDeDistance,
   type JalonDeFlux,
+  type Piste,
+  libelleDeLEvenement,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { phraseDesRescapes } from './document';
@@ -204,6 +206,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'etapeDuSort': return texteDeLEtapeDuSort(e.etape);
     case 'jalon': return texteDuJalon(e.jalon);
     case 'compte': return texteDuCompte(e.compte);
+    case 'piste': return texteDeLaPiste(e.piste);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -360,6 +363,28 @@ function texteDeLEffetDeBataille(e: EffetDeBataille): string {
 /** Une somme en sous de cuivre, à l'écran. */
 const argent = (sous: number): string => formatMoney(fromBrass(sous));
 
+/** La sanction du lanceur que déclare le jeu de taverne `jeu`, lue dans son entrée déclarée. NADJ 16 l.111 */
+const sanctionDuJeu = (jeu: Extract<CompteDeFlux, { quoi: 'sanction' }>['jeu']) => garanti(entreeDe('tavernGames', jeu.id, catalogueDu({}))?.throwerPenalty, jeu.id, 'sanction du jeu');
+
+/** La clé de chaque issue d'un indice. */
+const CLE_DE_L_INDICE = {
+  revele: 'eff.indiceRevele', precise: 'eff.indicePrecise', reactive: 'eff.indiceReactive', ecarte: 'eff.indiceEcarte',
+} as const satisfies Record<Extract<Piste, { genre: 'indice' }>['issue'], MsgKey>;
+
+/** La phrase de la piste `p`. */
+export function texteDeLaPiste(p: Piste): string {
+  switch (p.genre) {
+    case 'indice': return t(CLE_DE_L_INDICE[p.issue], { titre: p.indice.nom });
+    case 'objectif': {
+      const text = p.objectif.nom;
+      if (p.issue !== 'pose') return t(p.issue === 'accompli' ? 'eff.objectifAccompli' : 'eff.objectifEchoue', { text });
+      return p.porteur ? t('eff.objectifPoseAuPorteur', { porteur: p.porteur.nom, text }) : t('eff.objectifPose', { text });
+    }
+    case 'rumeur': return t('lm.rumeur', { biens: p.biens.map((b) => refLabel(b.category, { id: b.id })).join(', '), lieu: p.lieu.nom });
+    default: { const jamais: never = p; return jamais; }
+  }
+}
+
 /** La phrase du mouvement de compteur `c`. */
 export function texteDuCompte(c: CompteDeFlux): string {
   switch (c.flux) {
@@ -415,6 +440,15 @@ export function texteDuCompte(c: CompteDeFlux): string {
           });
         }
         case 'gorgee': return t('journal.compte.jeuDeTaverne.gorgee', { who: c.joueur.nom });
+        case 'sanction': {
+          const sanction = sanctionDuJeu(c.jeu);
+          const points = sanction.points ?? 0;
+          return t('journal.compte.sanction', { who: c.lanceur.nom, sanction: sanction.label ?? refLabel(c.jeu.category, { id: c.jeu.id }), points, s: pluriel(points) });
+        }
+        case 'balayage': {
+          const prix = sanctionDuJeu(c.jeu).sobrietyPoints ?? 0;
+          return t('journal.compte.balayage', { mien: c.sobres.joueur, sien: c.sobres.adversaire, perteMien: c.sobres.joueur * prix, perteSien: c.sobres.adversaire * prix });
+        }
         case 'mise': return t('journal.compte.jeuDeTaverne.mise', { manche: c.manche, mise: argent(c.mise), pot: argent(c.pot) });
         case 'totalDuPot': return 'issue' in c
           ? t('journal.compte.jeuDeTaverne.totalDuPot', { who: c.joueur.nom, total: c.total, issue: texteDeLIssueDuPot(c.issue) ?? c.plage })
@@ -884,6 +918,13 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'sourceInventee') return t('entreprise.sourceInventee', { entreprise: libelle, source: detail.source });
   if (detail?.nature === 'modDeGain') return t('entreprise.modDeGainPose', { entreprise: libelle, mod: avecSigne(detail.mod) });
   if (detail?.nature === 'interetManque') return t('entreprise.interetManque', { entreprise: libelle, montant: formatMoney(fromBrass(detail.montant)), creancier: detail.creancier, impayes: detail.impayes });
+  if (detail?.nature === 'evenementDuHeros') return t('if.eventLine', { name: detail.nom, label: libelle });
+  if (detail?.nature === 'aleaDeBataille') return t('mbf.hazard', { label: libelle });
+  if (detail?.nature === 'modDeLaPeriode') {
+    const event = libelleDeLEvenement(detail.rangee);
+    return detail.sur === 'revenus' ? t('if.eventRevenue', { event, pct: avecSigne(detail.pct) }) : t('if.eventBankPct', { event, pct: detail.pct });
+  }
+  if (detail?.nature === 'rencontreDuJour') return t(detail.survenue ? 'tf.rencontreSurvenue' : 'tf.sansRencontre');
   if (detail?.nature === 'diviniteTiree') return detail.devots.length
     ? t('op.tirageDeDivinite', { dieu: libelle, devots: detail.devots.join(', ') })
     : t('op.tirageDeDivinite.sansDevot', { dieu: libelle });
@@ -893,7 +934,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
 /** LE ton d'une entrée : celui authoré d'une ligne, celui du camp que vise un fait, différé ou non (`tonDuFait`), neutre pour une donnée,
  *  pour un dé, pour un tirage, pour une Blessure critique, pour un Critique de coque, pour un Critique de Structure, pour
  *  un Effondrement, pour une chute de passerelle, pour une qualité jugée, pour une Faveur, pour un échange de ravitaillement, pour une op
- *  sans objet, pour une conséquence perdue, pour une narration, pour une zone, pour un geste, pour un jalon de flux, pour une étape de Sort et pour le Round d'un Test étendu qui tient ; l'échec du
+ *  sans objet, pour une conséquence perdue, pour une narration, pour une zone, pour un geste, pour un jalon de flux, pour une piste, pour une étape de Sort et pour le Round d'un Test étendu qui tient ; l'échec du
  *  groupe pour la méfiance d'un marchand et pour un Test étendu rompu ou échoué. */
 export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
@@ -901,7 +942,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
     case 'plaie': return 'neutre';
     case 'ligne': return e.ton ?? 'neutre';
     case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': case 'fiasco': case 'critique': case 'critiqueDeNavire': case 'critiqueDeStructure':
-    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'etapeDuSort': return 'neutre';
+    case 'effondrementDeStructure': case 'chuteDeLaPasserelle': case 'tour': case 'grappin': case 'qualiteJugee': case 'ravitaillementEchange': case 'etatDuLieu': case 'faveur': case 'sansObjet': case 'refus': case 'consequencePerdue': case 'narration': case 'zone': case 'geste': case 'jalon': case 'compte': case 'piste': case 'etapeDuSort': return 'neutre';
     case 'chirurgie': return 'neutre';
     case 'etendu': return e.echoue ? 'echec' : 'neutre';
     case 'mefiance': case 'recolteVide': return 'echec';
@@ -1146,7 +1187,11 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'peche': return t(f.valeur > 0 ? 'op.pecheAjoute' : 'op.pecheRetire', { name, n: Math.abs(f.valeur), s: pluriel(Math.abs(f.valeur)), total: f.total });
     case 'sequelle': return texteDeSequelle(f, name);
     case 'maladie': return texteDeMaladie(f, name);
-    case 'mutation': return t('journal.mutation', { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) });
+    case 'mutation': {
+      const note = entreeDe('mutations', f.id, catalogueDu({}))?.note;
+      const params = { name, mutation: refLabel('mutations', { id: f.id }), duree: fragmentPendant(f.duree) };
+      return note ? t('journal.mutation.note', { ...params, note }) : t('journal.mutation', params);
+    }
     case 'monture': return t(f.valeur > 0 ? 'journal.monture.monte' : 'journal.monture.descend', { name, monture: f.monture.nom });
     case 'chute': return f.table
       ? t('journal.chute.table', { name, m: f.valeur, table: findFallTable(f.table.id)?.label ?? f.table.id })

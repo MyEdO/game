@@ -37,7 +37,7 @@ import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './combatEffects';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import * as tests from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeCourante } from './cargaison.testkit';
@@ -46,6 +46,7 @@ import { candidatsDeLEtape, participantsDuJet } from './rollSeam';
 import { secondReadOf } from './cascade';
 import type { CascadeRoll, CascadeStep } from './pendings';
 import { garanti } from '../lib/garanti';
+import { redigerLEntree } from '../hote/journal';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 
 type Activite = Extract<NonNullable<LivreDeTest['activities.json']>[number], { flow?: undefined }>;
@@ -1448,17 +1449,21 @@ describe('Aléa & fermeture', () => {
       enRound();
       seedBattleRng(41);
       banc.getState().fenetreChoisir('batailleDeMasse', 'alea', null);
-      return mbState().hazard?.label;
+      return mbState().hazard;
     };
     const premier = tire();
-    expect(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).map((h) => h.label)).toContain(premier);
+    expect(collectionDuCatalogue('massBattleHazards', banc.getState().catalogue).map((h) => h.id)).toContain(premier);
     expect(tire()).toBe(premier);
   });
 
-  it('le facteur se choisit par l’id de sa ligne (`fenetreChoisir`, ADE II 08 l.309)', () => {
+  it('le facteur se choisit par l’id de sa ligne, que l’état, le journal et la Vue désignent (`fenetreChoisir`, ADE II 08 l.309)', () => {
     enRound();
+    const entrees = capterLesEntrees(banc);
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
-    expect(mbState().hazard?.label).toBe('Peur');
+    expect(entrees).toEqual([entreeDeDonnee({ category: 'massBattleHazards', id: 'peur' }, { nature: 'aleaDeBataille' })]);
+    expect(mbState().hazard).toBe('peur');
+    expect(batailleEnVue(banc.getState())?.alea).toEqual({ libelle: 'Peur', texte: 'La troupe vacille.' });
+    expect(redigerLEntree(entrees[0]!)).toBe(t('mbf.hazard', { label: 'Peur' }));
   });
 
   it.each([null, 'pluie-de-fixture'])('l’aléa offert et posé provient de la table de la partie (%s)', (valeur) => {
@@ -1474,7 +1479,7 @@ describe('Aléa & fermeture', () => {
     expect(vue?.tirerAlea).toMatchObject({ libelle: t('mbf.tirerAlea', { die: '1d4' }), refus: null });
     expect(vue?.choisirAlea).toMatchObject([{ libelle: pluie.label, refus: null }]);
     lesDesA(10, 100, () => banc.getState().fenetreChoisir('batailleDeMasse', 'alea', valeur));
-    expect(mbState().hazard).toEqual({ label: pluie.label, text: pluie.desc });
+    expect(mbState().hazard).toBe(pluie.id);
   });
 
   it('le Test spectaculaire utilise les règles de d100 de la partie', () => {
@@ -1517,7 +1522,7 @@ describe('Aléa & fermeture', () => {
     enRound();
     banc.getState().fenetreChoisir('batailleDeMasse', 'alea', 'peur');
     geste();
-    expect([mbState().hazard?.label, banc.getState().refus?.texte]).toEqual(['Peur', raison()]);
+    expect([mbState().hazard, banc.getState().refus?.texte]).toEqual(['peur', raison()]);
   });
 
   it('coop : le choix de l’aléa est au siège du monde, refusé à l’invité, dans son état comme à la route', () => {

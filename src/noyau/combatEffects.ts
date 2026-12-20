@@ -300,6 +300,7 @@ import {
   campDuJet,
   entreeDeConsequencePerdue,
   entreeDeNarration,
+  entreeDePiste,
   entreeDeSansObjet,
   ligneDeTexte,
   type Designe,
@@ -2333,8 +2334,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const clues = revealClue(env.get().clues, ind, env.get().gameTime, e.stade);
       if (clues === env.get().clues) return;
       env.set({ clues });
-      const key = before?.statut === 'refute' ? 'eff.indiceReactive' : before ? 'eff.indicePrecise' : 'eff.indiceRevele';
-      env.get().ecrireAuJournal(ligneDeTexte(t(key, { titre: ind.titre })));
+      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: before?.statut === 'refute' ? 'reactive' : before ? 'precise' : 'revele', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }));
     },
   },
   discreditClue: {
@@ -2350,7 +2350,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const clues = discreditClue(env.get().clues, ind, env.get().gameTime);
       if (clues === env.get().clues) return;
       env.set({ clues });
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.indiceEcarte', { titre: ind.titre })));
+      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: 'ecarte', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }));
     },
   },
   startDialogue: {
@@ -3420,9 +3420,10 @@ export function applyEffects(get: Get, set: SetFn, effects: Effect[], sl?: numbe
 function poserLObjectif(env: EffectEnv, objectif: Objective): void {
   env.set((s: Jeu) => ({ objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), objectif] }));
   const s = env.get();
-  s.ecrireAuJournal(ligneDeTexte(objectif.porteur
-    ? t('eff.objectifPoseAuPorteur', { porteur: designeLePorteur(s, objectif.porteur).nom, text: objectif.text })
-    : t('eff.objectifPose', { text: objectif.text })));
+  s.ecrireAuJournal(entreeDePiste({
+    genre: 'objectif', issue: 'pose', objectif: { id: objectif.id, nom: objectif.text },
+    ...(objectif.porteur ? { porteur: designeLePorteur(s, objectif.porteur) } : {}),
+  }));
 }
 
 /** Le héros vivant qui porte l'objectif `o` porté par un héros placé (`placeDuHeros`) ; `undefined` mort, sans place ou
@@ -3438,7 +3439,7 @@ const herosVivantDuPorteur = (s: Jeu, o: Objective): Combatant | undefined => {
  *  premier membre vivant de la compagnie porteuse ; sans
  *  poseur, crédité sans débit. Puis joue l'`auSolde` de chaque atteint au contexte de son porteur : son héros, sinon le
  *  premier de la cotisation de sa compagnie, le groupe pour la partie. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
- *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en ligne. Sans objectif soldé, l'état ne change pas.
+ *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en piste. Sans objectif soldé, l'état ne change pas.
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
 function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], echoue?: true): void {
   if (!soldes.length) return;
@@ -3460,7 +3461,7 @@ function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], 
     const tour = s.tourDeCampagne;
     const objectif = { id: o.id, nom: o.text };
     const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
-    if (!tour) get().ecrireAuJournal(ligneDeTexte(t(echoue ? 'eff.objectifEchoue' : 'eff.objectifAccompli', { text: o.text })));
+    if (!tour) get().ecrireAuJournal(entreeDePiste({ genre: 'objectif', issue: echoue ? 'echoue' : 'accompli', objectif, ...porteur }));
     else get().ecrireAuJournal({ sorte: 'tour', fait: echoue ? { genre: 'objectif-echoue', numero: tour.numero, objectif, ...porteur }
       : { genre: 'objectif-rempli', numero: tour.numero, objectif, paye, enEntier: paye >= (o.montantAuSolde ?? 0), ...porteur } });
   }

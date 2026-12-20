@@ -88,7 +88,7 @@ import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeSecondRead, CascadeStep, CascadeStepMeta, CascadeTableDecl } from './pendings';
 import { advantageModLine, weaponSkillId, type ModLine } from '../engine/combat';
 import type { BatchParticipant } from './pendings';
-import { rollBatchParticipant, pushStep, rollTableStep, type TableStepDef } from './cascade';
+import { rollBatchParticipant, pushStep, rollTableStep, traceDeLaRangee, type TableStepDef } from './cascade';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import {
@@ -141,7 +141,7 @@ import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './mon
 import type { Scene } from './monde/scene';
 import { jetSurfaced } from './sieges';
 import { cadenceAuto } from '../engine/cadence';
-import { t, interpolate, pluriel } from '../i18n';
+import { t, pluriel } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -906,7 +906,7 @@ function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number): 
  * faire un Test de **Résistance à l'alcool Intermédiaire (+0)** ». Un HÉROS tenu par un siège reçoit
  * son étape, APPENDÉE à la fenêtre du lancer (patron du choix d'option) ; tout autre lanceur
  * (figurant, héros sans siège) le passe d'office, sans fenêtre. Aucune sanction déclarée : le raté ne
- * coûte rien. Rendu : les lignes de récit du chemin d'office (vide sinon).
+ * coûte rien. Rendu : la trace du dé sans siège, puis le compte de la sanction.
  */
 function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): EntreeDuJournal[] {
   const cat = get().catalogue;
@@ -942,21 +942,22 @@ function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[]): Ent
     }
     : figurantRow(id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL, cat);
   const jete = pinte.result ?? rollBatchParticipant(pinte, battleRng());
-  return torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete.success);
+  const trace = traceDeLaRangee(get, { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
+  return [...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete.success)];
 }
 
 /** CE QUE COÛTE le Test raté de la sanction : ses `ops` au lanceur, ses `points` à son camp — retirés
- *  de l'ACCUMULATEUR du socle EN COURS DE MANCHE (`setSequenceCumuls`), la clôture les relit là. Le RÉCIT
- *  est celui que la sanction DÉCLARE (`lines`) : aucune phrase n'est écrite ici. */
+ *  de l'ACCUMULATEUR du socle EN COURS DE MANCHE (`setSequenceCumuls`), la clôture les relit là. Le récit
+ *  est le compte `sanction`, que l'hôte rédige depuis le jeu. */
 function torchonBoit(get: Get, set: Set, lanceurId: string, camp: CampDeTaverne, label: string, success: boolean): EntreeDuJournal[] {
   const seq = activeSequence<TavernPayload>(get);
   const regles = seq?.parametres.throwerPenalty;
   if (!seq || !regles) return [];
-  if (success) return regles.lines?.reussite ? [ligneDeTexte(interpolate(regles.lines.reussite, { who: label }))] : [];
+  if (success) return [];
   const perte = regles.points ?? 0;
   const acteur = actorIn(get(), lanceurId);
-  const lignes: EntreeDuJournal[] = regles.lines?.echec
-    ? [ligneDeTexte(interpolate(regles.lines.echec, { who: label, points: perte, s: pluriel(perte) }))]
+  const lignes: EntreeDuJournal[] = perte
+    ? [entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sanction', jeu: { category: 'tavernGames', id: seq.chargeUtile.gameId }, lanceur: { id: lanceurId, nom: label } })]
     : [];
   lignes.push(...effetsDeLaSanction(get, seq.chargeUtile.gameId, acteur, regles.ops));
   if (perte) setSequenceCumuls(get, set, { ...seq.cumuls, [camp]: (seq.cumuls[camp] ?? 0) - perte });
@@ -1205,8 +1206,6 @@ function torchonClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tav
       const gain = touche.points;
       cumuls[lanceur.camp] = (cumuls[lanceur.camp] ?? 0) + gain;
       log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'touche', lanceur: { id: lanceur.id, nom: lanceur.label }, rangee: dataLabel(touche.label), points: gain, dr: opp.netSL }));
-    } else if (seq.parametres.throwerPenalty?.lines?.manque) {
-      log.push(ligneDeTexte(interpolate(seq.parametres.throwerPenalty.lines.manque, { who: lanceur.label })));
     }
   }
   // La perte du pot non vidé (l.111) est comptée par l'applier de la sanction, qui la pose dans
@@ -1229,13 +1228,7 @@ function torchonClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<Tav
     }
     cumuls[CAMP_PLAYER] = (cumuls[CAMP_PLAYER] ?? 0) - sobres[CAMP_PLAYER] * prix;
     cumuls[CAMP_OPPONENT] = (cumuls[CAMP_OPPONENT] ?? 0) - sobres[CAMP_OPPONENT] * prix;
-    const dit = seq.parametres.throwerPenalty?.lines?.balayage;
-    if (dit) {
-      log.push(ligneDeTexte(interpolate(dit, {
-        mien: sobres[CAMP_PLAYER], sien: sobres[CAMP_OPPONENT],
-        perteMien: sobres[CAMP_PLAYER] * prix, perteSien: sobres[CAMP_OPPONENT] * prix,
-      })));
-    }
+    log.push(entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'balayage', jeu: { category: 'tavernGames', id: p.gameId }, sobres }));
   }
   const mien = cumuls[CAMP_PLAYER] ?? 0;
   const sien = cumuls[CAMP_OPPONENT] ?? 0;
@@ -2777,14 +2770,13 @@ export const TABLES = {
       const retenu = Object.fromEntries(choix.map((s) => [s.actorId ?? '', Number(s.chosen ?? 0)]));
       const apres: TavernPayload = { ...seq.chargeUtile, choices: { ...retenu, ...(step.actorId ? { [step.actorId]: Number(step.chosen ?? 0) } : {}) } };
       setSequenceChargeUtile(get, set, apres);
-      const option = step.options?.find((o) => o.key === step.chosen);
-      if (reste) return option ? { applique: [ligneDeTexte(option.label)] } : {};
+      if (reste) return {};
       const monte = equipeBande(get, { ...seq, chargeUtile: apres });
       if (monte) {
         setSequenceChargeUtile(get, set, { ...apres, teams: monte.teams });
         pushStep(set, monte.band, SEQUENCE_PURPOSE);
       }
-      return option ? { applique: [ligneDeTexte(option.label)] } : {};
+      return {};
     },
     [TAVERN_DRINK_KIND]: (get, set, step) => {
       if (!step.result || !step.actorId) return {};

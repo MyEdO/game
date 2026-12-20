@@ -2676,7 +2676,6 @@ export const fr = {
   'if.masterWeapon': '{name} a maîtrisé {item}.',
   'if.researchDeep': '{name} étudie {item} en profondeur : Particularités et dangers révélés.',
   'if.researchMain': '{name} cerne la fonction principale de {item} et son activation.',
-  'if.dissensionRiotNote': 'Pendant la prochaine aventure de {name}, cette foule ne pourra pas être rassemblée contre la même cible.',
   'if.contremaitreOk': "{name} obtient les détails d'une mission : {lieu} Objectif : {objectif} Commanditaire : {perso}",
   'if.contremaitreNote': 'La mission ne peut pas être entreprise.',
   'if.achatsOuverts': 'Passez aux Activités pour effectuer ce geste.',
@@ -2936,9 +2935,6 @@ export const fr = {
   'seqPot.issueReprend': 'une mise reprise dans le pot',
   'seqPot.issueRemise': 'une autre mise au pot, ou l’abandon',
   'seqPot.issueCible': 'raté : {cible} devient le nombre cible du suivant',
-  // Torchon trempé (NADJ 16 l.109-111). Le RÉCIT DE LA SANCTION (coup manqué, pinte vidée ou non,
-  // balayage des trop sobres) vit dans la DÉCLARATION du jeu (`throwerPenalty.lines`) : il est propre
-  // à CE jeu, et un second jeu à lanceurs en déclare un autre.
   'tavern.torchonFinal': '{mien} point{sm} contre {sien} en {lancers} lancer{sl}.',
   'tavern.equipeFinal': '{mien} but{sm} contre {sien} en {tours} tour{st}.',
   'tavern.abandon': 'Abandonner',
@@ -3494,8 +3490,6 @@ export const fr = {
   'tf.titreDuJourForce': 'Journée de route — allure forcée',
   'tf.abandonSurLaRoute': 'Abandon sur la route',
   'tf.incidentDeMonture': '{incident} — Chevaucher',
-  'tf.perilDAuteur': 'Péripétie : {label}',
-  'tf.perilEvite': 'Péripétie évitée : {label}',
   'tf.sansRencontre': 'Aucune rencontre',
   'tf.rencontreSurvenue': 'Rencontre !',
   'tf.marcheForceeRatee': "{name} : l'attelage repasse au pas.",
@@ -4170,7 +4164,6 @@ export const fr = {
   // ── #1318 V8c₄ — CORRUPTION (`noyau/corruptionFlow.ts`, `cor.*`, LDB 19 l.70-87 / LDB 17 l.67). La
   // NATURE de la mutation était l'id interpolé (`physique`/`mentale`) : elle passe par ses deux clés.
   'cor.mutationDEntreeDeNiveau': '{name} accède au niveau {niveau} de {carriere} : mutation',
-  'cor.mutationNote': '{label} : {note}',
   'cor.damned': '{name} a BASCULÉ dans le Chaos — damné, perdu pour le groupe.',
   'cor.revealTitle': 'Mutation — {label}',
   'cor.renounceTitle': 'Je te renie !',
@@ -4617,6 +4610,7 @@ export const fr = {
   'journal.zone.bloqueLaVue': ' — Lignes de vue bloquées',
   'journal.zone.dissipee': '{zone} se dissipe.',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
+  'journal.mutation.note': '{name} mute : {mutation}{duree}. {note}',
   'journal.maladie.contractee': '{name} contracte : {disease}.',
   'journal.maladie.declaree': '{name} : les symptômes de « {disease} » se déclarent.',
   'journal.maladie.gangrene': '{name} : la Gangrène progresse ({echecs} échec(s)).',
@@ -4795,6 +4789,8 @@ export const fr = {
   'journal.compte.jeuDeTaverne.lancer.depasse': '{who} dépasse {depasse} : son tour est terminé, ce dernier lancer ne compte pas.',
   'journal.compte.jeuDeTaverne.prises': '{mien} : {prisesMien} {unite} — {sien} : {prisesSien}.',
   'journal.compte.jeuDeTaverne.gorgee': '{who} lâche le nom d’une carte : grosse gorgée.',
+  'journal.compte.sanction': '{who} échoue à « {sanction} » : son équipe perd {points} point{s}.',
+  'journal.compte.balayage': 'Trop sobres : {mien} de votre équipe, {sien} en face — {perteMien} et {perteSien} points perdus.',
   'journal.compte.jeuDeTaverne.mise': 'Manche {manche} : chacun mise {mise} — le pot est de {pot}.',
   'journal.compte.jeuDeTaverne.totalDuPot': '{who} obtient {total} — {issue}.',
   'journal.compte.jeuDeTaverne.totalDuPot.seul': '{who} obtient {total}.',

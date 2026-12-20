@@ -207,7 +207,7 @@ const V8C1: Site[] = [
     apres: redigerLEntree(entreeDeJalon({ flux: 'interlude', moment: 'ouverture', semaines: 3 }))!,
   },
   {
-    site: 'interludeFlow.ts — ligne d’Événement du héros',
+    site: 'hote/journal.ts — texteDeDonnee, nature evenementDuHeros',
     avant: `${HEROS3} — Événement : Un vieil ami.`,
     apres: t('if.eventLine', { name: HEROS3, label: 'Un vieil ami' }),
   },

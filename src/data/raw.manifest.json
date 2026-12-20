@@ -156,6 +156,12 @@
     "bloque": "Météo défavorable (LDB 22 l.56) : le −10 aux Tests de Compétences sociales pour la prochaine aventure attend un `GameOp` de Test filtré par groupe de Compétences. Le marché applique le +20 % au prix des aliments."
   },
   {
+    "id": "4e/activites#semer-la-dissension-citadins-ruraux",
+    "type": "raw.manifest",
+    "label": "Semer la dissension",
+    "bloque": "Mobiliser la foule pendant la prochaine aventure (LDB 23 l.244, l.246, l.248) : capacité non modélisée, #7084"
+  },
+  {
     "id": "4e/activites#activites-de-guerrier-aa-annexe-ii",
     "type": "raw.manifest",
     "label": "Activités de Guerrier — AA Annexe II",

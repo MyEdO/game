@@ -76,7 +76,8 @@ import { buildWeapon } from '../engine/items';
 import { classesDeCarriere } from '../engine/groups';
 import { combatValue, weaponSkillId, type ModLine } from '../engine/combat';
 import { focusSkillFor, focusValueOf } from '../engine/magic';
-import { RULE_REF } from '../engine/ruleRefs';
+import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { ETAPES_D_INVENTION, type CharKey, type Combatant, type Difficulty, type ItemInstance } from '../engine/types';
 import { favorRequiredActivities } from '../engine/favor';
 import { learnableSpells } from '../engine/grimoire';
@@ -339,12 +340,22 @@ export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new
   ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace || table.auChoix).map((table) => table.id),
 ])];
 
-/** Le libellé de la rangée qui a posé le modificateur `m`, cherchée dans les tables d'intermède. */
-export const libelleDuModificateur = (m: ModificateurDIntermede): string => {
-  const cat = catalogueDuProcessus();
-  return (m.source && tablesDIntermedeDe(cat)
-    .map((id) => entreeDe('effectTables', id, cat)?.entries.find((r) => r.id === m.source)?.label)
-    .find(Boolean)) || t('if.eventGeneric');
+/** La rangée d'intermède qui a posé le modificateur `m`, désignée ; `undefined` hors de toute table d'intermède. LDB 22 l.5 */
+export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): CodexTarget | undefined =>
+  m.source !== undefined && tablesDIntermedeDe(cat).some((id) => entreeDe('effectTables', id, cat)?.entries.some((r) => r.id === m.source))
+    ? { category: 'effectTableRows', id: m.source } : undefined;
+
+/** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */
+export const libelleDeLEvenement = (rangee?: CodexTarget): string =>
+  rangee ? refLabel(rangee.category, { id: rangee.id }, undefined, catalogueDuProcessus()) : t('if.eventGeneric');
+
+/** Le libellé de la rangée qui a posé le modificateur `m`. LDB 22 l.5 */
+export const libelleDuModificateur = (m: ModificateurDIntermede): string => libelleDeLEvenement(rangeeDuModificateur(m));
+
+/** L'entrée du modificateur `m` de la période, `sur` les revenus ou l'argent placé. LDB 22 l.5 ; LDB 23 l.164-170, l.191 */
+export const entreeDuModificateur = (m: ModificateurDIntermede & { pct: number }, sur: 'revenus' | 'depots', cat: Catalogue): EntreeDuJournal => {
+  const rangee = rangeeDuModificateur(m, cat);
+  return entreeDeDonnee(RULE_REF['evenements-d-intermede'], { nature: 'modDeLaPeriode', sur, pct: m.pct, ...(rangee ? { rangee } : {}) });
 };
 
 /** Les modificateurs de la période qui valent pour le héros : à l'entre-deux `s.interlude` où il est, les siens et ceux
@@ -1500,7 +1511,7 @@ export function preJetDActivite(
 ): PreJetDActivite | undefined {
   const h = herosDe(s, heroId);
   const voies = h ? voiesDuTest(s, h, def, cibles, s.interlude?.perHero[heroId]?.learnFails ?? {}, ctx) : undefined;
-  const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: m.source === undefined ? undefined : { category: 'effectTableRows', id: m.source } }));
+  const parLaPeriode = modificateursDeLActivite(s, heroId, def.id).filter((m) => m.mod !== undefined).map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: rangeeDuModificateur(m, catalogueDu(s)) }));
   const derivees = voies && parLaPeriode.length ? { ...voies, mods: [...(voies.mods ?? []), ...parLaPeriode] } : voies;
   const cat = catalogueDu(s);
   const spec = h && derivees ? travelActivitySpec(h, def, derivees, cat) : null;
