@@ -83,7 +83,7 @@ export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalog
   const milieu = vehicleTravel(plan.mode)?.medium;
   return {
     de: lieu(plan.fromPlaceId).label, vers: lieu(plan.toPlaceId).label,
-    depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, carte: planDepuis(s, map, lieu(plan.fromPlaceId), ECRAN_DE_LA_CARTE_DU_VOYAGE, cadreDe(map, { lieu: plan.fromPlaceId }), [plan.fromPlaceId, plan.toPlaceId]),
+    depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, carte: planDepuis(s, map, lieu(plan.fromPlaceId), ECRAN_DE_LA_CARTE_DU_VOYAGE, cadreDe(map, { route: plan.routeId }), [plan.fromPlaceId, plan.toPlaceId]),
     mode: modeEnVue(plan.mode),
     voie: plan.sea ? 'maritime' : plan.river ? 'fluvial' : milieu ?? 'terrestre',
     unite: distanceDeRoute(plan.km, !!plan.sea).unite, km: plan.km, fait: plan.kmDone,

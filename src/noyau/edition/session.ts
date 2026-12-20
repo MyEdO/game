@@ -599,9 +599,9 @@ export interface SessionDEdition {
    *  sélection, `editer` le ferme quand elle n'en désigne plus aucun (`avecSonPlanDuLieu`). */
   planDuLieu: { poi: string | null } | null;
   /** Le cadre de la carte du monde que montre l'éditeur (`planDuCadre`) : `null`, le monde ; sinon l'id d'une ville à plan
-   *  (`Region.plan`), où le pointeur touche et où l'auteur pose. Hors de l'historique, remis au monde quand sa ville
-   *  disparaît ou perd son plan ; une sélection que ce cadre ne montre pas y pose le cadre de son porteur (`avecSonCadre`).
-   *  MyEdO/game#4277 */
+   *  (`Region.plan`), où le pointeur touche et où l'auteur pose. Hors de l'historique, il suit sa ville renommée, remis
+   *  au monde quand elle disparaît ou perd son plan ; une sélection que ce cadre ne montre pas y pose le cadre de son
+   *  porteur (`avecSonCadre`). MyEdO/game#4277 */
   cadreMontre: IdDeRegion | null;
 }
 
@@ -1028,7 +1028,7 @@ function cibleDuPoi(scenes: readonly Pick<Scene, 'id' | 'label'>[], lieu: MapPla
 
 /** Le cadre de la carte `carte` qui montre le porteur de la carte que désigne la sélection de la session `s` : le cadre
  *  `cadre` s'il le montre, sinon le sien : celui d'un lieu montré en lui-même (`noeudsDuCadre`, `cadreDe`) ; d'une
- *  route montrée d'un nœud à l'autre, ou un bout posé au bord, sinon celui de son premier bout ; d'une région, la ville
+ *  route montrée d'un nœud à l'autre, ou un bout posé au bord, sinon le sien ; d'une région, la ville
  *  dont le cadre la porte (`villeDe`), ou dont le symbole la montre ; d'un élément du décor, la ville dont le plan
  *  porte ce décor (`porteurDuProjet`). `cadre` sans porteur de la carte sélectionné. MyEdO/game#4277 */
 function cadreDeLaSelection(s: SessionDEdition, carte: WorldMap, cadre: IdDeRegion | null): IdDeRegion | null {
@@ -1043,7 +1043,7 @@ function cadreDeLaSelection(s: SessionDEdition, carte: WorldMap, cadre: IdDeRegi
     case 'route': {
       const route = carte.routes.find((r) => r.id === porteur.id)!;
       const [a, b] = [noeuds.get(route.a.id), noeuds.get(route.b.id)];
-      return (a || b) && a?.id !== b?.id ? cadre : cadreDe(carte, { lieu: route.a.id });
+      return (a || b) && a?.id !== b?.id ? cadre : cadreDe(carte, { route: route.id });
     }
     case 'region': {
       const sienne = villeDe(regions, regions.find((r) => r.id === porteur.id))?.id ?? null;
@@ -1388,7 +1388,10 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const renommer = porteur && ECRITURES_DES_PORTEURS[porteur.sorte].renommer;
       if (!porteur || !renommer) return s;
       const renomme = renommer(projetEdite(s), idDeLaSceneEditee(s), porteur.id, g.nom, s.entreesDeFiche, s.catalogue);
-      return renomme === projetEdite(s) ? s : ecrireLeProjet(s, renomme, selDuPorteur(porteur.sorte, g.nom.trim()));
+      if (renomme === projetEdite(s)) return s;
+      const ecrite = ecrireLeProjet(s, renomme, selDuPorteur(porteur.sorte, g.nom.trim()));
+      const ville = porteur.sorte === 'region' && porteur.id === s.cadreMontre ? renomme.worldMap?.regions?.find((r) => r.id === g.nom?.trim()) : undefined;
+      return ville ? { ...ecrite, cadreMontre: ville.id } : ecrite;
     }
     case 'selectionner': {
       const { sorte, id } = g.porteur;

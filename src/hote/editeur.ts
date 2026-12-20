@@ -13,7 +13,7 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { villesDe } from '../data/schemas/grammaire/region';
+import { villesParentesDe } from '../data/schemas/grammaire/region';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../data/schemas/catalogue/libelles';
 import { choixDeLaFeuilleDId } from '../data/schemas/catalogue/choix';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
@@ -1923,14 +1923,14 @@ function propresDeLEtat(s: SessionDEdition, etat: DonneeDuPorteur['etats']): (Ch
 }
 
 /** Les éléments propres d'une région `region` de la carte, dans la session `s` : à plan, « Ouvrir le plan » qui montre
- *  son cadre, ou ce cadre montré, pressé, « Revenir à » son cadre parent (`villesDe`, la carte au monde), qui le montre
+ *  son cadre, ou ce cadre montré, pressé, « Revenir à » son cadre parent (`villesParentesDe`, la carte au monde), qui le montre
  *  (`{ geste: 'cadreMontre', cadre }`), et « Retirer le plan », qui dit jeter son décor (son retrait déclaré) ; sans
  *  plan, « Donner un plan » (`{ geste: 'donnerUnPlan' }`) ; son contour, tracé à l'outil region et glissé à la sélection, qu'il retire (son
  *  retrait déclaré, `retraitsDuPorteur`), ou dit absent. MyEdO/game#5490 MyEdO/game#4277 */
 function propresDeLaRegion(s: SessionDEdition, region: DonneeDuPorteur['region']): (Choix | Ligne | Bouton | Formulaire)[] {
   const carte = projetEdite(s).worldMap!;
   const ouvert = s.cadreMontre === region.id;
-  const parent = villesDe(carte.regions ?? [], region)[1];
+  const [parent] = villesParentesDe(carte.regions ?? [], region);
   const plan = region.plan
     ? [ouvert
       ? boutonDEdition('region/plan', t('ecran.editeur.region.plan.revenir', { nom: parent?.label ?? (carte.label || carte.id) }), { geste: 'cadreMontre', cadre: parent?.id ?? null }, true)

@@ -59,6 +59,12 @@ export function villeDe<R extends { id: string; parent?: { id: string }; plan?: 
   return villesDe(regions, depart)[0];
 }
 
+/** Les villes parentes de la région `region` dans `regions` : les villes de sa région parente (`villesDe`), de la plus
+ *  proche à la plus large ; la première est le cadre où se pose son symbole de ville, aucune au monde. MyEdO/game#4277 */
+export function villesParentesDe<R extends { id: string; parent?: { id: string }; plan?: unknown }>(regions: readonly R[], region: R | undefined): R[] {
+  return villesDe(regions, regions.find((r) => r.id === region?.parent?.id));
+}
+
 /** `Region` — un nœud de la carte au-dessus des lieux, imbriqué par `parent` (province, domaine, fief). EDOC 05 l.23,
  *  l.38, l.67, l.73 ; Ubersreik 06 l.9 ; MyEdO/game#5490 */
 export const regionSchema = structureDuDomaine(nommerChamps(z.strictObject({

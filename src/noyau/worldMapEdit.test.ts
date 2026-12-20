@@ -56,10 +56,12 @@ describe('ajouterLieu', () => {
     expect(m.places[m.places.length - 1].pos).toEqual({ x: 66, y: 50 });
   });
 
-  it('un ajout sans place libre à droite s’arrête à la borne, il ne boucle pas', () => {
+  it('un ajout sans place libre à droite repart de la borne gauche ; sur une ligne pleine, il s’arrête après un tour, sans boucler', () => {
     let m = carte();
     for (let i = 0; i < 9; i++) m = ajouterLieu(m, `l${i}`, { x: 50, y: 50 }, [], null, CAT);
-    expect(m.places.map((p) => p.pos.x)).toEqual([50, 58, 66, 74, 82, 90, 98, 98, 98]);
+    expect(m.places.map((p) => p.pos.x)).toEqual([50, 58, 66, 74, 82, 90, 98, 2, 10]);
+    const pleine = carte(Array.from({ length: 25 }, (_, i) => lieu(`p${i}`, 2 + 4 * i)));
+    expect(ajouterLieu(pleine, 'l', { x: 50, y: 50 }, [], null, CAT).places.slice(-1)[0].pos).toEqual({ x: 50, y: 50 });
   });
 
   it('refuse un id déjà porté', () => {

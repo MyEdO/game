@@ -19,6 +19,7 @@ import {
   LARGEUR_DU_SYMBOLE,
   UNITES_DU_PLAN_DE_CARTE,
   auCadre,
+  cadreDe,
   cadreDuGroupe,
   lieuDuGroupe,
   noeudsDuCadre,
@@ -34,7 +35,7 @@ import {
 } from './worldMap';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
 import { LIBELLES_DE_TAILLE } from '../data/schemas/defs-scenes/worldmap';
-import { villeDe, villesDe } from '../data/schemas/grammaire/region';
+import { villeDe, villesParentesDe } from '../data/schemas/grammaire/region';
 import { decorDuPlan, symboleDuMotif, type DecorDuPlan } from './decorDeCarte';
 import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
@@ -156,9 +157,10 @@ export interface CompagnieDuPlan {
 }
 
 /** Chaque compagnie de la partie qui se tient sur le plan, à son lieu du plan (`auPlan` : celui d'un lieu de la carte,
- *  `undefined` hors du plan) : en marche quand le tour lui garde un trajet entre deux d'entre eux, à ce lieu quand ses
- *  deux bouts y tombent, sinon à sa position (celle du groupe pour la compagnie du groupe, `lieuDuGroupe`). PUR. */
-export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, auPlan: (lieu: IdDeLieu) => string | undefined): CompagnieDuPlan[] {
+ *  `undefined` hors du plan) : en marche quand le tour lui garde un trajet sur une route tracée au plan (`routes`), à ce
+ *  lieu quand les deux bouts de son trajet y tombent, sinon à sa position (celle du groupe pour la compagnie du groupe,
+ *  `lieuDuGroupe`). PUR. */
+export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, auPlan: (lieu: IdDeLieu) => string | undefined, routes: readonly Pick<MarcheDuPlan, 'route'>[]): CompagnieDuPlan[] {
   const cat = catalogueDu(s);
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
     const membres = effectifDeLaCompagnie(s, c.id).map((h) => ({ id: h.id, nom: h.label, carriere: h.career ? (entreeDe('careers', h.career, cat)?.label ?? null) : null }));
@@ -166,7 +168,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, auPlan: 
     const faction = c.faction ? { id: c.faction, nom: entree?.label ?? null, ...(entree?.embleme && { embleme: entree.embleme.id }) } : null;
     const t = s.tourDeCampagne?.trajets[c.id];
     const [de, vers] = t ? [auPlan(t.depuis.lieu), auPlan(t.vers.lieu)] : [];
-    if (t && de && vers) {
+    if (t && de && vers && (de === vers || routes.some((r) => r.route === t.route))) {
       const part = Math.max(0, Math.min(1, (s.gameTime - t.depart) / Math.max(1, t.arrivee - t.depart)));
       return [{ id: c.id, nom: c.label, faction, membres, ou: de === vers ? { lieu: de } : { marche: { route: t.route, de, vers, depart: t.depart, arrivee: t.arrivee, part } } }];
     }
@@ -471,11 +473,12 @@ const CENTRE_DU_PLAN = UNITES_DU_PLAN_DE_CARTE / 2;
  *  à son `plan.pos`, d'où partent ses routes ; une route dont les deux bouts tombent sur le même symbole ne se montre
  *  pas. Au cadre d'une ville, une route qui en sort se trace jusqu'au bord du plan, vers son autre bout, posé là sous son
  *  nom : le bord que croise, depuis le centre du plan, la direction de la ville vers ce bout au premier cadre qui les
- *  sépare. Rend chaque nœud (`noeuds`), le lieu à la Taille que lui donne `taille`, aucun « ici » ; chaque route, d'un
- *  nœud à l'autre ; le nœud qui montre un lieu de la carte (`auPlan`), le sien ou lui-même posé au bord, `undefined`
- *  hors du plan ; la carte du cadre (`carte`) : son décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le
- *  cadre est ce plan et ses nœuds, symboles de ville compris ; ce décor composé au catalogue `cat` (`decorDuPlan`) ; la
- *  ville montrée et sa sortie (`PlanMisEnPage.ville`). MyEdO/game#4277 PUR. */
+ *  sépare, à deux points distincts ; sans un tel cadre, elle ne se montre pas. Rend chaque nœud (`noeuds`), le lieu à
+ *  la Taille que lui donne `taille`, aucun « ici » ; chaque route, d'un nœud à l'autre ; le nœud qui montre un lieu de
+ *  la carte (`auPlan`), le sien ou lui-même posé au bord, `undefined` hors du plan ; la carte du cadre (`carte`) : son
+ *  décor (`WorldMap.decor`, `Region.plan.decor`), les régions dont le cadre est ce plan et ses nœuds, symboles de ville
+ *  compris ; ce décor composé au catalogue `cat` (`decorDuPlan`) ; la ville montrée et sa sortie (`PlanMisEnPage.ville`).
+ *  MyEdO/game#4277 PUR. */
 export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pick<WorldMap, 'places' | 'routes'>, taille: (p: MapPlace) => number | undefined, cat: Catalogue) {
   const ville = cadre === null ? undefined : garanti(map.regions?.find((r) => r.id === cadre), cadre, 'ville du cadre');
   const duCadre = noeudsDuCadre(map, cadre);
@@ -490,12 +493,12 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     return n && noeuds.has(n.id) ? n.id : undefined;
   };
   /** Le point du bord du plan de la ville où sort une route vers `p`, hors d'elle, au premier cadre où leurs nœuds se
-   *  séparent ; `undefined` sans un tel cadre. */
+   *  séparent, à deux points distincts ; `undefined` sans un tel cadre. */
   const auBord = (v: Region, p: MapPlace) => {
-    for (const f of [...villesDe(map.regions ?? [], v).slice(1).map((r) => r.id), null]) {
+    for (const f of [...villesParentesDe(map.regions ?? [], v).map((r) => r.id), null]) {
       const auCadreF = noeudsDuCadre(map, f);
       const [a, b] = [auCadreF.get(v.id), auCadreF.get(p.id)];
-      if (!a || !b) continue;
+      if (!a || !b || (a.pos.x === b.pos.x && a.pos.y === b.pos.y)) continue;
       const d = { x: b.pos.x - a.pos.x, y: b.pos.y - a.pos.y };
       const t = Math.min(...[d.x, d.y].map((c) => (c === 0 ? Infinity : CENTRE_DU_PLAN / Math.abs(c))));
       return { x: CENTRE_DU_PLAN + d.x * t, y: CENTRE_DU_PLAN + d.y * t };
@@ -533,7 +536,7 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     regions: (map.regions ?? []).filter((r) => villeDe(map.regions ?? [], r)?.id === ville?.id),
     places: [...new Set(duCadre.values())],
   };
-  const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: { verbe: 'changerDeCadre', args: [villesDe(map.regions ?? [], ville)[1]?.id ?? null] } } : null;
+  const montree: PlanMisEnPage['ville'] = ville ? { id: ville.id, nom: ville.label, sortie: { verbe: 'changerDeCadre', args: [cadreDe(map, { ville: ville.id })] } } : null;
   return {
     noeuds: [...[...noeuds.values()].map((n) => ('pos' in n ? lieuEnNoeud(n) : villeEnNoeud(n))), ...[...dehors.values()].map(lieuEnNoeud)],
     routes,
@@ -595,7 +598,7 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
   const { places, emprise, corps } = mise;
   return {
     lieux: lieux.map(({ l, tenant, etablissements }, i) => ({ ...l, ...places[i], tenant, etablissements })),
-    compagnies: compagniesDuPlan(s, auPlan),
+    compagnies: compagniesDuPlan(s, auPlan, routes),
     routes: routes.map((r) => ({ ...r, depuisIci: ouvertes.has(r.route) })),
     symbole: LARGEUR_DU_SYMBOLE,
     decor,

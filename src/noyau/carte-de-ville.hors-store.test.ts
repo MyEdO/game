@@ -9,7 +9,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { mondeEnVue } from './carteEnVue';
+import { mondeEnVue, planDuCadre } from './carteEnVue';
+import { voyageEnVue } from './voyageEnVue';
 import { decorDuPlan } from './decorDeCarte';
 import { lieuEnVue } from './lieuEnVue';
 import { resetSceneRegistry } from './monde/registreDesScenes';
@@ -151,6 +152,15 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
     ]]);
   });
 
+  it('à l’éditeur, qui projette la carte avant sa validation, ce lieu du dehors n’a pas de bord : ni lui ni ses routes ne se montrent au plan', () => {
+    const c = carte({ x: 30, y: 40 });
+    const plan = planDuCadre(c, regionDeTest('altdorf'), c, () => undefined, catalogueDu(g()));
+    expect([plan.noeuds.map((n) => [n.id, n.pos]), plan.routes.map((r) => [r.route, r.de, r.vers])]).toEqual([
+      [['palais', { x: 20, y: 20 }], ['docks', { x: 80, y: 80 }], ['port', { x: 90, y: 90 }]],
+      [['rue', 'palais', 'docks'], ['quai-docks', 'port', 'docks']],
+    ]);
+  });
+
   it('son décor est celui de son plan', () => {
     expect([auCadre('altdorf').decor.poses.map((p) => [p.x, p.y]), auCadre(null).decor.poses]).toEqual([[[0.6, 0.3]], []]);
   });
@@ -182,6 +192,15 @@ describe('les compagnies en marche sur le plan d’une ville', () => {
     expect(ou('altdorf')).toEqual([[g().compagnieDuGroupe, { lieu: 'palais' }], ['sortante', marche('bourg-docks', 'docks', 'bourg')], ['en-ville', marche('rue', 'palais', 'docks')]]);
   });
 
+  it('au plan de la ville, celle qui passe entre deux lieux du dehors sur une route qu’il ne trace pas ne s’y montre pas', () => {
+    const c = carte();
+    charger({ ...c, routes: [...c.routes, { id: 'marche-docks', a: { id: lieuDeTest('marche') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] }] }, 'palais');
+    const passante = enMarche('passante', 'marche-bourg', 'marche', 'bourg');
+    banc.setState({ gameTime: 60, compagnies: [...g().compagnies, passante.compagnie], tourDeCampagne: { numero: 1, debut: 0, graine: 0, ordres: {}, rencontres: [], trajets: Object.fromEntries([passante.trajet]) } });
+    const plan = auCadre('altdorf');
+    expect([plan.lieux.map((l) => l.id), plan.compagnies.map((c) => c.id)]).toEqual([['palais', 'docks', 'port', 'bourg', 'marche'], [g().compagnieDuGroupe]]);
+  });
+
   it('au monde, chacune ramenée au symbole de la ville : celle dont les deux bouts y tombent s’y tient', () => {
     expect(ou(null)).toEqual([
       [g().compagnieDuGroupe, { lieu: 'altdorf' }],
@@ -210,6 +229,14 @@ describe('le cadre de la carte : un état du noyau, changé par son verbe', () =
     expect(monde.ville).toBeNull();
     jouer(monde.lieux.find((l) => l.id === 'altdorf')!.ville!);
     expect(vue().ville?.id).toBe('altdorf');
+  });
+
+  it('le groupe en marche dans une rue d’Altdorf reste au plan d’Altdorf ; entre Altdorf et le Port, au plan d’Altdorf ; d’Altdorf au bourg, au monde', () => {
+    const enRoute = (routeId: string, de: string, vers: string) => {
+      banc.setState((s) => ({ ...avecLaPosition(s, null), travelPlan: { routeId, fromPlaceId: lieuDeTest(de), toPlaceId: lieuDeTest(vers), mode: 'pied', departAt: 0, hoursPerDay: 6, km: 1, kmDone: 0, interrupted: false } }));
+      return [vue().ville?.id ?? null, voyageEnVue(g())!.carte.ville?.id ?? null];
+    };
+    expect([enRoute('rue', 'palais', 'docks'), enRoute('quai-docks', 'docks', 'quai'), enRoute('bourg-docks', 'docks', 'bourg')]).toEqual([['altdorf', 'altdorf'], ['altdorf', 'altdorf'], [null, null]]);
   });
 
   it('une région sans plan ou un id hors de la carte ne change pas le cadre', () => {

@@ -16,7 +16,7 @@ import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
 import { siteDuLieuSchema } from '../grammaire/sites';
-import { ligneeDeRegion, regionSchema, villeDe } from '../grammaire/region';
+import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
@@ -481,7 +481,7 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
         ctx.addIssue({ code: 'custom', path: ['regions', i, 'id'], message: `la ville « ${region.id} » porte l'id d'un lieu de la carte : son symbole et ce lieu se confondraient.` });
       if (region.contour) auCadreDe(villeDe(regions, region), `le contour de la région « ${region.id} »`, ['regions', i, 'contour'], region.contour);
       if (!region.plan) return;
-      const cadre = villeDe(regions, regionParId(region.parent));
+      const [cadre] = villesParentesDe(regions, region);
       auCadreDe(cadre, `le symbole de la ville « ${region.id} »`, ['regions', i, 'plan', 'pos'], [region.plan.pos]);
       noeuds.push({ cadre: cadre?.id ?? null, pos: region.plan.pos, id: region.id, ville: true, path: ['regions', i, 'plan', 'pos'] });
       const decor = region.plan.decor;

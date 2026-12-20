@@ -274,13 +274,14 @@ export function basculerMode(map: WorldMap, id: string, mode: TravelMode): World
 }
 
 /** La position `pos` aux bornes de la carte (`dansLesBornes`), décalée vers la droite tant qu'elle chevauche un nœud du
- *  cadre `cadre` de la carte `map` (`noeudsDuCadre`, symboles de ville compris) hors des nœuds d'id `sauf`, jusqu'à la
- *  borne. MyEdO/game#4277 */
+ *  cadre `cadre` de la carte `map` (`noeudsDuCadre`, symboles de ville compris) hors des nœuds d'id `sauf` : de la borne
+ *  droite, elle repart de la borne gauche, et s'arrête après un tour de la ligne. MyEdO/game#4277 */
 function horsDesNoeuds(map: WorldMap, cadre: IdDeRegion | null, pos: Pos, sauf: ReadonlySet<string> = new Set()): Pos {
   const noeuds = [...new Set(noeudsDuCadre(map, cadre).values())].filter((n) => !sauf.has(n.id));
   const chevauche = (q: Pos) => noeuds.some((n) => Math.abs(n.pos.x - q.x) < CHEVAUCHEMENT && Math.abs(n.pos.y - q.y) < CHEVAUCHEMENT);
+  const { min, max } = BORNES_DE_CARTE.x;
   let ici = dansLesBornes(pos);
-  while (chevauche(ici) && ici.x < BORNES_DE_CARTE.x.max) ici = dansLesBornes({ x: ici.x + DECALAGE, y: ici.y });
+  for (let pas = Math.ceil((max - min) / DECALAGE) + 1; chevauche(ici) && pas > 0; pas--) ici = dansLesBornes({ x: ici.x === max ? min : ici.x + DECALAGE, y: ici.y });
   return ici;
 }
 
@@ -529,15 +530,15 @@ export const COTE_D_UNE_VILLE = 20;
  *  ville parente jusqu'au cadre commun, le cadre de chaque ville porté sur un carré de côté `COTE_D_UNE_VILLE` autour
  *  de son symbole d'avant ; puis, s'il descend, la boîte de ce qui descend du même cadre commun au même cadre d'arrivée
  *  portée sur [10, 90] de ce cadre, proportions gardées, un nœud seul au centre. Le symbole d'une ville qui reçoit son
- *  plan se pose au centroïde des lieux et des symboles qui y entrent, sinon à sa position écrite ; lieux et symboles se
- *  posent enfin un à un hors des nœuds de leur cadre (`horsDesNoeuds`), un contour plafonné au plan. `apres` telle
- *  quelle quand aucun nœud n'y change de cadre. MyEdO/game#4277 */
+ *  plan se pose au centroïde des lieux et des symboles qui y entrent, sans eux à celui des points des contours qui y
+ *  entrent, sinon à sa position écrite ; lieux et symboles se posent enfin un à un hors des nœuds de leur cadre
+ *  (`horsDesNoeuds`), un contour plafonné au plan. `apres` telle quelle quand aucun nœud n'y change de cadre.
+ *  MyEdO/game#4277 */
 export function reprojeter(avant: WorldMap, apres: WorldMap): WorldMap {
   type Noeud = { sorte: 'lieu' | 'symbole' | 'contour'; id: string; points: readonly Pos[]; de: IdDeRegion | null; vers: IdDeRegion | null };
   const regionsAvant = avant.regions ?? [];
   const regionsApres = apres.regions ?? [];
   const chaine = (regions: readonly Region[], cadre: IdDeRegion | null): (IdDeRegion | null)[] => [...villesDe(regions, regions.find((r) => r.id === cadre)).map((r) => r.id), null];
-  const villeDuParent = (regions: readonly Region[], r: Region): IdDeRegion | null => villeDe(regions, regions.find((p) => p.id === r.parent?.id))?.id ?? null;
   const villeDeLaRegion = (regions: readonly Region[], r: Region): IdDeRegion | null => villeDe(regions, r)?.id ?? null;
   const noeuds: Noeud[] = [];
   for (const p of apres.places) {
@@ -545,7 +546,7 @@ export function reprojeter(avant: WorldMap, apres: WorldMap): WorldMap {
   }
   for (const r of regionsApres) {
     const r0 = regionsAvant.find((q) => q.id === r.id);
-    if (r0 && r.plan && r0.plan) noeuds.push({ sorte: 'symbole', id: r.id, points: [r.plan.pos], de: villeDuParent(regionsAvant, r0), vers: villeDuParent(regionsApres, r) });
+    if (r0 && r.plan && r0.plan) noeuds.push({ sorte: 'symbole', id: r.id, points: [r.plan.pos], de: cadreDe(avant, { ville: r.id }), vers: cadreDe(apres, { ville: r.id }) });
     if (r0 && r.contour) noeuds.push({ sorte: 'contour', id: r.id, points: r.contour, de: villeDeLaRegion(regionsAvant, r0), vers: villeDeLaRegion(regionsApres, r) });
   }
   const neuves = regionsApres.filter((r) => r.plan && regionsAvant.some((q) => q.id === r.id && !q.plan));
@@ -573,8 +574,10 @@ export function reprojeter(avant: WorldMap, apres: WorldMap): WorldMap {
   };
   const poses = new Map(montes.map((n) => [`${n.sorte}:${n.id}`, descendu(n)]));
   const centroide = (r: Region): Pos => {
-    const entrants = montes.filter((n) => n.vers === r.id && n.sorte !== 'contour').flatMap((n) => n.points);
-    return entrants.length ? { x: entrants.reduce((s, p) => s + p.x, 0) / entrants.length, y: entrants.reduce((s, p) => s + p.y, 0) / entrants.length } : r.plan!.pos;
+    const entrants = montes.filter((n) => n.vers === r.id);
+    const noeudsEntrants = entrants.filter((n) => n.sorte !== 'contour').flatMap((n) => n.points);
+    const points = noeudsEntrants.length ? noeudsEntrants : entrants.flatMap((n) => n.points);
+    return points.length ? { x: points.reduce((s, p) => s + p.x, 0) / points.length, y: points.reduce((s, p) => s + p.y, 0) / points.length } : r.plan!.pos;
   };
   let carte: WorldMap = {
     ...apres,
@@ -595,7 +598,7 @@ export function reprojeter(avant: WorldMap, apres: WorldMap): WorldMap {
     const region = carte.regions?.find((r) => r.id === id);
     const pos = lieu
       ? horsDesNoeuds(carte, cadreDe(carte, { lieu: lieu.id }), lieu.pos, restants)
-      : horsDesNoeuds(carte, villeDuParent(carte.regions!, region!), region!.plan!.pos, restants);
+      : horsDesNoeuds(carte, cadreDe(carte, { ville: region!.id }), region!.plan!.pos, restants);
     restants.delete(id);
     carte = lieu ? majLieu(carte, id, { pos }) : deplacerLeSymboleDeVille(carte, id, pos);
   }

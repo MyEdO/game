@@ -38,7 +38,7 @@ import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import type { TravelMode } from '../engine/travel';
 import type { Designe } from '../engine/journal';
-import { ligneeDeRegion, villeDe, villesDe, type regionSchema } from '../data/schemas/grammaire/region';
+import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { noeudDe } from '../engine/factions';
@@ -482,10 +482,18 @@ export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, regi
   return ligneeDeRegion(carte?.regions ?? [], region);
 }
 
-/** Le cadre où se pose `ou` sur la carte `carte` : l'id de la ville de sa région (`villeDe`), `null` au monde.
- *  MyEdO/game#4277 */
-export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): IdDeRegion | null {
-  return villeDe(carte?.regions ?? [], regionDe(carte, ou))?.id ?? null;
+/** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
+ *  plus proche ville commune aux villes de chacun de ses bouts, celles de la région d'un lieu (`villesDe`), des deux
+ *  lieux d'une route, ou les villes parentes d'une ville (`villesParentesDe`) ; `null` au monde. MyEdO/game#4277 */
+export function cadreDe(carte: WorldMap | null | undefined, ou: OuSurLaCarte | { ville: IdDeRegion } | undefined): IdDeRegion | null {
+  const regions = carte?.regions ?? [];
+  const deLieu = (lieu: IdDeLieu) => villesDe(regions, regionDe(carte, { lieu }));
+  const route = ou && 'route' in ou ? carte?.routes.find((r) => r.id === ou.route) : undefined;
+  const chaines = !ou ? []
+    : 'ville' in ou ? [villesParentesDe(regions, regions.find((r) => r.id === ou.ville))]
+    : 'lieu' in ou ? [deLieu(ou.lieu)]
+    : route ? [deLieu(route.a.id), deLieu(route.b.id)] : [];
+  return chaines[0]?.find((v) => chaines.every((c) => c.includes(v)))?.id ?? null;
 }
 
 /** Le cadre où se tient le groupe de `s` sur la carte `carte` : celui de son lieu ou de sa route (`cadreDe`). PUR.
@@ -511,14 +519,13 @@ export function noeudsDuCadre(carte: WorldMap, cadre: IdDeRegion | null) {
     const k = cadre === null ? chaine.length : chaine.findIndex((r) => r.id === cadre);
     return k < 0 ? undefined : k === 0 ? porteur() : symbole(chaine[k - 1]);
   };
-  const villes = (region: Region | undefined) => villesDe(carte.regions ?? [], region);
   const noeuds = new Map<string, Noeud>();
   for (const p of carte.places) {
-    const n = vu(() => ({ id: p.id, pos: p.pos, region: p.region, porteur: p }), villes(regionDe(carte, { lieu: p.id })));
+    const n = vu(() => ({ id: p.id, pos: p.pos, region: p.region, porteur: p }), villesDe(carte.regions ?? [], regionDe(carte, { lieu: p.id })));
     if (n) noeuds.set(p.id, n);
   }
   for (const v of (carte.regions ?? []).filter((r) => r.plan !== undefined)) {
-    const n = vu(() => symbole(v), villes(v).slice(1));
+    const n = vu(() => symbole(v), villesParentesDe(carte.regions ?? [], v));
     if (n) noeuds.set(v.id, n);
   }
   return noeuds;
