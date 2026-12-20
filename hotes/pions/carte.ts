@@ -154,6 +154,6 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const e = etiquetteAuNiveau(l, niveau);
     return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
-  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="group" aria-label="Carte du monde">`
+  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="group" aria-label="${esc(monde.ville?.nom ?? 'Carte du monde')}">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}${symbolesDesEmblemes(refEmblemes, motifs.emblemes)}</defs><g class="lieux">${marques.join('')}</g>${o.calque ?? ''}<g class="noms">${noms.join('')}</g></svg>`;
 }

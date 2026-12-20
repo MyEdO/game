@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
+import { regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
@@ -49,6 +50,16 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   it('cadre son dessin sur la fenêtre de la vue et dit son niveau', () => {
     const svg = carteA({ niveau: 2, centre: { x: 0.5, y: 0.5 } }).querySelector('svg.carte-du-monde')!;
     expect([boite(svg.getAttribute('viewBox')!), svg.getAttribute('data-niveau')]).toEqual([proches([50 - 10, 32 - 6.4, 20, 12.8]), '2']);
+  });
+
+  it('se nomme du cadre qu’elle montre : le plan d’une ville par son nom, sinon la carte du monde (#7024)', () => {
+    const nom = (monde: typeof MONDE) => {
+      const racine = document.createElement('div');
+      racine.innerHTML = dessinerLaCarte(monde, MOTIFS, VUE_D_ENSEMBLE);
+      return racine.querySelector('svg.carte-du-monde')!.getAttribute('aria-label');
+    };
+    const ville = { id: regionDeTest('tour'), nom: 'La Tour', sortie: { verbe: 'changerDeCadre' as const, args: [null] } };
+    expect([nom(MONDE), nom({ ...MONDE, ville })]).toEqual(['Carte du monde', 'La Tour']);
   });
 
   it('dessine un nœud par lieu du plan, lisible au survol', () => {

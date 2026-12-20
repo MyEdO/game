@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAPTURES, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, erreurs, lancer, page, polices } from './commun.mjs';
 
 const script = fileURLToPath(new URL('./halle.ts', import.meta.url));
 const parties = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', script], { encoding: 'utf8' }));
@@ -83,8 +83,7 @@ try {
       }
       if (cas === 'port') {
         await clic('[data-id="fenetreFermer@port"]');
-        await clic('[data-colonie=carte]');
-        await clic('[data-lieu-cotier="swamp-town"]');
+        await choisirSurLaCarte(p, 'swamp-town');
         await clic('[data-commande$="/mer"]');
         await capture('mer');
         await clic('[data-bord="postes"]');

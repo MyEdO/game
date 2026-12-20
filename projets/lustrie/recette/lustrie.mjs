@@ -1,7 +1,7 @@
 // Une expédition par les commandes du jeu publié. MyEdO/game#6497, #5236
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAPTURES, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, erreurs, lancer, page, polices } from './commun.mjs';
 
 const navigateur = await lancer();
 try {
@@ -67,11 +67,7 @@ try {
     assert.fail(await vue());
   };
   const partir = async (lieu) => {
-    if (await p.locator('.itineraire:not([open]) summary:visible').count()) await clic('.itineraire summary');
-    if (!await p.locator('.carte-de-la-partie:visible').count()) await clic('[data-colonie=carte]');
-    // Un lieu d'un plan se choisit dans son plan, ouvert par son symbole sur la carte du monde.
-    if (!await p.locator(`.carte-de-la-partie .lieux [data-lieu="${lieu}"]`).count()) await clic('.carte-de-la-partie .lieux [data-jeu] .prise');
-    await clic(`.carte-de-la-partie .lieux [data-lieu="${lieu}"] .prise`);
+    await choisirSurLaCarte(p, lieu);
     await commande('depart/');
   };
   const activites = '[data-service="activites"]:visible';
@@ -104,8 +100,11 @@ try {
     await capture('pause');
     await p.keyboard.press('Escape');
     await clic('[data-colonie=carte]');
-    assert.ok(await p.locator('.carte-de-la-partie .lieux [data-jeu]').count(), 'la carte du monde montre le symbole d’un plan');
+    assert.ok(await p.locator('.carte-de-la-partie + .gestes [data-jeu]:visible').count(), 'la carte s’ouvre sur le plan où se tient la compagnie, avec sa sortie');
     await capture('carte');
+    await clic('.carte-de-la-partie + .gestes [data-jeu]');
+    assert.ok(await p.locator('.carte-de-la-partie .lieux [data-jeu]').count(), 'la carte du monde montre le symbole d’un plan');
+    await capture('carte-du-monde');
     await partir('pyramides-des-lianes');
     await avancer();
     await commande('entrerAuSite');
