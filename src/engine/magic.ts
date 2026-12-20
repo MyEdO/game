@@ -67,7 +67,7 @@ import type { MagicEnvironment } from './magicEnvironment';
 import { effectiveCastingNumber } from './castingNumber';
 import type { CastingNumberMod, CastingNumberSubject } from './castingNumber';
 import { sourceDuTraitA } from './armourBypass';
-import { wornArmourPoints, type GabaritDObjet } from './items';
+import { paParMatiereA, wornArmourPoints, type GabaritDObjet } from './items';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, rayonDuDisque } from './grid';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
@@ -75,7 +75,6 @@ import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import { ALL_MAGIC, Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, CharKey, CastPenalty, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { auDomaineDuLancement, casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { spellOps, type Flow } from './flowCore';
@@ -345,7 +344,7 @@ export function castPenaltyLine(c: Combatant, skill: 'priere' | 'langue' | 'foca
   return value ? { label: t('op.nature.contrecoup'), value, famille: 'jet' } : null;
 }
 
-/** LDB 46 l.150-152 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 */
+/** LDB 46 l.150-152 ; CRB 070 l.143 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 ; #6986 */
 export function armourCastDRPenalty(
   c: Combatant,
   items: readonly GabaritDObjet[] = c.items ?? [],
@@ -358,7 +357,7 @@ export function armourCastDRPenalty(
     ...(regle('magie-vdm-incantation', cat) === true && casterTalents(c, cat).some((t) => t.kind === 'chaos') ? ['chaos' as const] : []),
   ]);
   const exemptee = (m: MatiereDArmure | undefined): boolean => m !== undefined && ignorees.has(m);
-  const pieces = wornArmourPoints(items, (i) => exemptee(matiereDuGroupe(i.subType, cat)), cat);
+  const pieces = wornArmourPoints(items, (i, loc) => paParMatiereA(i, loc, cat).reduce((n, p) => n + (exemptee(p.matiere) ? 0 : p.pa), 0), cat);
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
     const trait = sourceDuTraitA(c, loc, cat);
     return pieces[loc] + (trait?.portee && !exemptee(trait.matiere) ? trait.pa : 0);

@@ -3,9 +3,8 @@ import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, Weapon } from 
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { paNette, piecesPorteesA } from './items';
+import { paParMatiereA, piecesPorteesA } from './items';
 import { bouclierQuiCompte } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 export type { ArmourBypass };
@@ -19,13 +18,9 @@ export const armureDuTrait = (
 /** LDB 46 l.150 ; #1463 */
 export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined; portee: boolean }
 
-/** LDB 63 l.13 ; LDB 85 l.39 ; #1463 */
+/** LDB 63 l.13 ; LDB 85 l.39 ; CRB 087 l.89 ; #1463 ; #6986 */
 export function sourcesDArmureA(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): SourceDArmure[] {
-  const pieces = piecesPorteesA(c, loc).map((i): SourceDArmure => ({
-    pa: paNette(i, loc),
-    matiere: matiereDuGroupe(i.subType, cat),
-    portee: true,
-  }));
+  const pieces = piecesPorteesA(c, loc).flatMap((i) => paParMatiereA(i, loc, cat).map((p): SourceDArmure => ({ ...p, portee: true })));
   const trait = sourceDuTraitA(c, loc, cat);
   return trait ? [...pieces, trait] : pieces;
 }

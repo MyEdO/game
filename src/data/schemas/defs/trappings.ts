@@ -56,7 +56,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -193,7 +193,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   shape?: { id: string };
   gatedByRule?: { id: string };
   remplace?: readonly string[];
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType'>>)[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace'>>)[];
 };
 
 function affinerLesQualites(
@@ -472,7 +472,8 @@ const doc = document(
             qualities: variante.qualities ?? e.qualities,
             qualitesAuChoix: variante.qualitesAuChoix ?? e.qualitesAuChoix,
           }, ctx, ['variants', i]));
-          if (e.remplace !== undefined && (e.gatedByRule === undefined || e.categorie !== 'armor'))
+          const remplaceHorsDArmure = (r: unknown, categorie: string | undefined) => r !== undefined && (e.gatedByRule === undefined || categorie !== 'armor');
+          if (remplaceHorsDArmure(e.remplace, e.categorie) || e.variants?.some((v) => remplaceHorsDArmure(v.remplace, v.categorie ?? e.categorie)))
             ctx.addIssue({ code: 'custom', path: ['remplace'], message: `${e.id} : seule une armure gardée par une règle optionnelle (\`gatedByRule\`) remplace des types d'armure` });
         };
       }),
