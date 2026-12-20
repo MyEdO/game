@@ -262,7 +262,7 @@ import {
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
-import { humanizeFlowSentence, humanizeRefus } from './codex/humanize';
+import { humanizeFlowSentence, humanizeRefus, refusDit } from './codex/humanize';
 import { ajouterLaPossession } from './possessionsFlow';
 import { possessionLabel, type Possession, type PossessionInput, type PossessionLocation } from '../engine/possession';
 import { effectiveTalents } from '../engine/talentEffects';
@@ -300,11 +300,13 @@ import {
   campDuJet,
   entreeDeConsequencePerdue,
   entreeDeNarration,
-  entreeDePiste,
+  entreeDeRefus,
   entreeDeSansObjet,
   ligneDeTexte,
   type Designe,
   type EntreeDuJournal,
+  type RaisonDuRefus,
+  entreeDePiste,
 } from '../engine/journal';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
@@ -2085,15 +2087,15 @@ function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp): string
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
  *  sort au catalogue. LDB 46 l.14-20 ; PUR. */
-function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'learnSpell' }>): { sp: SpellData; who: Combatant } | { refus: string } | null {
+function apprentiDuSort(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'learnSpell' }>): { sp: SpellData; who: Combatant } | { refus: RaisonDuRefus } | null {
   const cat = catalogueDu(s);
   const sp = entreeDe('spells', e.sort.id, cat);
   if (!sp) return null;
   const who = choisirHeros(s, e.heroId, (heros) => heros.findIndex((h) => verdictApprentissage(h, sp, cat) === 'eligible'));
-  if (!who) return { refus: e.heroId ? t('eff.herosInconnu', { id: e.heroId }) : t('eff.sortSansApprenti', { spell: sp.label }) };
+  if (!who) return { refus: e.heroId ? { motif: 'herosInconnu', id: e.heroId } : { motif: 'sansApprenti', sort: { id: sp.id } } };
   const verdict = verdictApprentissage(who, sp, cat);
   if (verdict === 'eligible') return { sp, who };
-  return { refus: t(verdict === 'dejaConnu' ? 'pf.spellAlreadyKnown' : 'pf.spellCannotLearn', { name: nomDe(who), spell: sp.label }) };
+  return { refus: { motif: verdict === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(who), sort: { id: sp.id } } };
 }
 
 /** Les cibles du souffle `e` dans le disque (Chebyshev, `combatantsWithinRadius`) : en combat par position de chaque
@@ -2203,16 +2205,16 @@ export function refusDeLancerLeCombat(
 
 /** Le lanceur — un acteur en jeu ou le PNJ de scène hors rencontre (`acteurOuPnjDeScene`) —, le sort et la cible de
  *  l'effet `castSpell`, ou la raison qui l'empêche. PUR. */
-function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: string } {
+function lancerDeLEffet(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'castSpell' }>): { caster: Combatant; spell: SpellData; target: Combatant } | { refus: RaisonDuRefus } {
   const caster = acteurOuPnjDeScene(s, e.casterId);
-  if (!caster) return { refus: t('eff.lanceurAbsent', { id: e.casterId }) };
+  if (!caster) return { refus: { motif: 'lanceurAbsent', id: e.casterId } };
   const { targetId = e.casterId } = e;
   const target = targetId === e.casterId ? caster : actorIn(s, targetId);
-  if (!target) return { refus: t('eff.cibleAbsente', { id: targetId }) };
+  if (!target) return { refus: { motif: 'cibleAbsente', id: targetId } };
   const cat = catalogueDu(s);
   const spell = entreeDe('spells', e.sort.id, cat);
-  if (!spell) return { refus: t('eff.sortAbsent', { id: e.sort.id }) };
-  if (!peutTenter(caster, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(caster, { action: dataLabel(spell.label) }), cat) };
+  if (!spell) return { refus: { motif: 'sortAbsent', id: e.sort.id } };
+  if (!peutTenter(caster, {}, cat)) return { refus: refusNePeutTenter(caster, { action: dataLabel(spell.label) }) };
   return { caster, spell, target };
 }
 
@@ -2257,26 +2259,26 @@ const estBeni = (h: Combatant, cat: Catalogue) => effectiveTalents(h, cat).some(
 
 /** Le héros qui fait la Petite Prière `e`, ou la raison qu'elle ne se fasse pas : option éteinte, personne pour prier,
  *  ou un Béni, qui prie normalement (`dite` : seul refus que l'effet dit au journal). LDB 25 l.22-24 ; PUR. */
-function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'petitePriere' }>): { priant: Combatant } | { refus: string; dite?: true } {
+function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'petitePriere' }>): { priant: Combatant } | { refus: RaisonDuRefus; dite?: true } {
   const cat = catalogueDu(s);
-  if (!regle('priere-petites', cat)) return { refus: t('eff.petitePriereOptionEteinte') };
+  if (!regle('priere-petites', cat)) return { refus: { motif: 'petitesPrieresEteintes' } };
   const priant = e.heroId ? s.party.find((h) => h.id === e.heroId && !h.dead) : s.party.find((h) => !h.dead && !estBeni(h, cat));
-  if (!priant) return { refus: t('eff.petitePriereSansPriant') };
-  return estBeni(priant, cat) ? { refus: t('eff.petitePriereBeni', { name: nomDe(priant) }), dite: true } : { priant };
+  if (!priant) return { refus: { motif: 'sansPriant' } };
+  return estBeni(priant, cat) ? { refus: { motif: 'priantBeni', qui: nomDe(priant) }, dite: true } : { priant };
 }
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence, les actes qu'il pratique
  *  (`pratiqueLActe`), leur tarif résolu (`prixHorsChoix`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ;
  *  LDB 10 l.184 ; LDB 75 ; PUR. */
-function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
+function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: RaisonDuRefus } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id);
-  if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
+  if (!npc) return { refus: { motif: 'medecinAbsent', id: e.entityId.id || '(aucun)' } };
   const cat = catalogueDu(s);
-  if (!peutTenter(npc, {}, cat)) return { refus: humanizeRefus(refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }), cat) };
-  if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
+  if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
+  if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: { motif: 'sansCompetenceDeSoin', qui: nomDe(npc) } };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))
     .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));
-  if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };
+  if (!acts.length) return { refus: { motif: 'sansActeDeSoin', qui: nomDe(npc) } };
   return {
     id: e.entityId.id,
     label: nomDe(npc),
@@ -2293,7 +2295,7 @@ function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<
  *  (`refusDeLActeALInfirmerie`), sans l'ouvrir ; sinon la raison que le soigneur ne soigne pas. PUR. */
 export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): (MedicNpc['acts'][number] & { refus: string | null })[] | { refus: string } {
   const npc = soigneurDuSoinPayant(s, e);
-  if ('refus' in npc) return npc;
+  if ('refus' in npc) return { refus: humanizeRefus(npc.refus, catalogueDu(s)) };
   const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
   return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
 }
@@ -2566,12 +2568,12 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   learnSpell: {
     group: 'Récompenses', label: libelleEffet('learnSpell'), icon: 'magie/puissance',
     make: () => ({ type: 'learnSpell', sort: { id: '' }, heroId: '' }),
-    refusDOuverture: (e, s) => { const a = apprentiDuSort(s, e); return a && 'refus' in a ? a.refus : null; },
+    refusDOuverture: (e, s) => { const a = apprentiDuSort(s, e); return a && 'refus' in a ? humanizeRefus(a.refus, catalogueDu(s)) : null; },
     apply: (e, env) => {
       // LDB 46 l.14-20, #1702, #2312.
       const a = apprentiDuSort(env.get(), e);
       if (!a) return;
-      if ('refus' in a) return void env.get().ecrireAuJournal(ligneDeTexte(a.refus));
+      if ('refus' in a) return void env.get().ecrireAuJournal(entreeDeRefus(a.refus));
       const { sp, who } = a;
       env.mutateHero(who.id, (h) => ({ ...h, spells: [...(h.spells ?? []), sp.id] }));
       env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)));
@@ -2580,11 +2582,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   petitePriere: {
     group: 'Récompenses', label: libelleEffet('petitePriere'), icon: 'foi/priere',
     make: () => ({ type: 'petitePriere', reward: EMPTY_FLOW }),
-    refusDOuverture: (e, s) => { const p = priantDeLaPetitePriere(s, e); return 'refus' in p ? p.refus : null; },
+    refusDOuverture: (e, s) => { const p = priantDeLaPetitePriere(s, e); return 'refus' in p ? humanizeRefus(p.refus, catalogueDu(s)) : null; },
     apply: (e, env) => {
       // LDB 25 l.22-24
       const p = priantDeLaPetitePriere(env.get(), e);
-      if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(ligneDeTexte(p.refus)));
+      if ('refus' in p) return void (p.dite && env.get().ecrireAuJournal(entreeDeRefus(p.refus)));
       const target = p.priant;
       const priereAdv = target.skills.find((sk) => sk.id === 'priere')?.advances ?? 0;
       const threshold = 1 + Math.max(0, priereAdv) * Number(regle('priere-petites-bonus-par-avance', env.get().catalogue));
@@ -3153,7 +3155,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startPursuit: {
     group: 'Combat & social', label: libelleEffet('startPursuit'), icon: 'voyage/a-pied',
     make: (cat) => ({ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: creatureSemee(cat) }] }),
-    refusDOuverture: (e, s) => refusDeLaPoursuite(s, e.foes),
+    refusDOuverture: (e, s) => refusDit(refusDeLaPoursuite(s, e.foes), catalogueDu(s)),
     apply: (e, env) => { startGroundPursuit(env.get, env.set, { partyRole: e.partyRole, distance: e.distance, escapeAt: e.escapeAt, skill: e.skill.id, foes: e.foes, encounter: e.encounter?.id, policy: e.policy }); },
     refs: (e, ctx) => {
       const cat = catalogueDu(ctx);
@@ -3172,7 +3174,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startMassBattle: {
     group: 'Combat & social', label: libelleEffet('startMassBattle'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, plannedRounds: 3 } }),
-    refusDOuverture: (_e, s) => refusDAmorcerLaBataille(s),
+    refusDOuverture: (_e, s) => refusDit(refusDAmorcerLaBataille(s), catalogueDu(s)),
     apply: (e, env) => { env.get().amorcerLaBataille(e.battle); }, // ouvre l'écran de bataille sur le spec authoré (ADE II 08)
   },
   openMerchant: {
@@ -3247,7 +3249,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Combat & social', label: libelleEffet('medicalAid'), icon: 'medical/soins-payants',
     // tarif par défaut : « aide médicale 4-6 pistoles » (LDB 75) → 5 pa
     make: () => ({ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: '' } }),
-    refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? soigneur.refus : refusDeSoins(s, undefined, soigneur); },
+    refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? humanizeRefus(soigneur.refus, catalogueDu(s)) : refusDeSoins(s, undefined, soigneur); },
     apply: (e, env) => { openMedicalAidEffect(env.get, env.set, e); }, // soins payants d'un PNJ : ouvre son infirmerie (actes tarifés)
     // Le soigneur PORTE ses stats (LDB 09 l.30) ; un soigneur absent de la scène, le parse le refuse
     // (`PERSONNAGES_DE_LA_SCENE`).
@@ -3266,14 +3268,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     // Le lancer garanti ne passe pas par `refusDuLancer` (`lancerLeSortGaranti`). #98
     refusDOuverture: (e, s) => {
       const lancer = lancerDeLEffet(s, e);
-      if ('refus' in lancer) return lancer.refus;
+      if ('refus' in lancer) return humanizeRefus(lancer.refus, catalogueDu(s));
       if (e.mode === 'forcerLaReussite') return null;
       return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell, false);
     },
     apply: (e, env) => {
       const { get, set } = env;
       const lancer = lancerDeLEffet(get(), e);
-      if ('refus' in lancer) return void env.get().ecrireAuJournal(ligneDeTexte(lancer.refus));
+      if ('refus' in lancer) return void env.get().ecrireAuJournal(entreeDeRefus(lancer.refus));
       const { spell, target } = lancer;
       const forcer = e.mode === 'forcerLaReussite';
       const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
@@ -3552,7 +3554,7 @@ export function relireLesConditionsDEtat(get: Get, set: SetFn): void {
  */
 function openMedicalAidEffect(get: Get, set: SetFn, e: Extract<Effect, { type: 'medicalAid' }>): void {
   const soigneur = soigneurDuSoinPayant(get(), e);
-  if ('refus' in soigneur) return void get().ecrireAuJournal(ligneDeTexte(soigneur.refus));
+  if ('refus' in soigneur) return void get().ecrireAuJournal(entreeDeRefus(soigneur.refus));
   ouvrirLeMedecin(get, set, undefined, soigneur);
 }
 

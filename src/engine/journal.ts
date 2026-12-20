@@ -270,7 +270,11 @@ export type RaisonDuRefus =
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
-  | { motif: 'sansMise'; qui: PlayerText }
+  | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin'; qui: PlayerText }
+  | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'; id: string }
+  | { motif: 'sansApprenti'; sort: { id: string } }
+  | { motif: 'sortDejaConnu' | 'sortInapprenable'; qui: PlayerText; sort: { id: string } }
+  | { motif: 'petitesPrieresEteintes' | 'sansPriant' | 'batailleEnCombat' | 'poursuiteSansParticipant' }
   | { motif: 'offreRetiree' }
   | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */

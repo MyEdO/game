@@ -380,7 +380,7 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     expect(entrees).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), { sorte: 'sansObjet', nom: dataLabel(sortDe(SB).label), raison: { motif: 'zoneSansPlace' } }]);
   });
 
-  it('C14 : sans Type de Souffle, la manœuvre se joue sans Type, et le lanceur reste sans objet', () => {
+  it('C14 : l\'incantation se dit avant la manœuvre qu\'elle lance ; sans Type de Souffle, la manœuvre se joue sans Type, et le lanceur reste sans objet', () => {
     const lanceurEtCible = (): [Combatant, Combatant] => {
       const H = pion('h', 'heros', 0, [LANCEUR]);
       const X = pion('e', 'ennemi', 3);
@@ -395,7 +395,7 @@ describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
     } as never, x0, { sl: drFixe(4), niRequired: 2, zoneTalentMod: 0, cibles: [x0.id], sort: { id: SB }, overcastDamageSteps: 0, source: overcastSourceOf(sortDe(SB)) }));
     bancNeuf();
     const [H, X] = lanceurEtCible();
-    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([...t, INC(H, SB, { id: 'lance', dr: 4 }), SO_(H, { motif: 'souffleSansType' })]);
+    expect(lancer(H, X, SB, jet({ sl: 4, niRequired: 2 }))).toEqual([INC(H, SB, { id: 'lance', dr: 4 }), ...t, SO_(H, { motif: 'souffleSansType' })]);
   });
 });
 

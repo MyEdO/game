@@ -57,7 +57,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeCompte, entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
@@ -216,13 +216,13 @@ function resolvePursuitFoe(ref: LivingRef, index: number, skillId: string, cat: 
 }
 
 /** Pourquoi la poursuite ne démarre pas : aucun adversaire ou aucun coureur ; `null` sinon. PUR. */
-export const refusDeLaPoursuite = (s: Pick<Jeu, 'party'>, foes: readonly unknown[]): string | null =>
-  (foes.length && runners(s).length ? null : t('pursuit.none'));
+export const refusDeLaPoursuite = (s: Pick<Jeu, 'party'>, foes: readonly unknown[]): RaisonDuRefus | null =>
+  (foes.length && runners(s).length ? null : { motif: 'poursuiteSansParticipant' });
 
 /** Démarre une poursuite terrestre (Effet `startPursuit`) : instancie le socle puis ouvre la 1ʳᵉ manche. */
 export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec): void {
   const refus = refusDeLaPoursuite(get(), spec.foes);
-  if (refus) return void get().ecrireAuJournal(ligneDeTexte(refus));
+  if (refus) return void get().ecrireAuJournal(entreeDeRefus(refus));
   const escapeAt = spec.escapeAt ?? PURSUIT_ESCAPE_DISTANCE;
   // Distance de départ bornée dans la course (1 .. escapeAt−1) — hors bornes = déjà rattrapé/semé.
   const distance = Math.max(1, Math.min(escapeAt - 1, Math.round(spec.distance)));

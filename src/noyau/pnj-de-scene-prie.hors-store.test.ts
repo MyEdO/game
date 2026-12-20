@@ -26,6 +26,7 @@ import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { validateScene } from './validateScene';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { entreeDeRefus } from '../engine/journal';
 import { texteRedige } from '../hote/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -99,7 +100,7 @@ describe('Le Miracle de fixture par un PNJ de scène, sans MJ : le Test part seu
   it('une cible absente : la prière est refusée, la prêtresse ne la reporte pas sur elle-même (MyEdO/game#5465)', () => {
     monte();
     applyEffects(banc.getState, banc.setState, [{ ...LARMES, targetId: 'absent' }]);
-    expect(texteDe(s().journal[s().journal.length - 1])).toBe(t('eff.cibleAbsente', { id: 'absent' }));
+    expect(s().journal[s().journal.length - 1]).toEqual(entreeDeRefus({ motif: 'cibleAbsente', id: 'absent' }));
     expect(critiques()).toBe(CRITIQUES);
     expect(s().pendingCast).toBeNull();
     expect(s().pnjsHeberges).toEqual([]);
