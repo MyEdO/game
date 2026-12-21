@@ -34,7 +34,7 @@ const SYMPTOME = {
   variants: [{
     when: { coeur: '5e' }, source: sourceDuCoeur('5e'),
     passive: [{ op: 'charDRBonus', characteristic: 'sociabilite', bonus: -1 }],
-    passiveBySeverity: null, effects: null, onTick: null, visiblePassive: null, visibleLocations: null, capabilities: null,
+    passiveBySeverity: null, effects: null, onTick: null, aLaFin: null, visiblePassive: null, visibleLocations: null, capabilities: null,
   }],
 } as unknown as Symptome;
 const jours = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'days' });
@@ -43,11 +43,11 @@ const MALADIE = {
   source: sourceDuCoeur('4e'),
   contractDifficulty: 'accessible', incubation: jours(0), duration: jours(5),
   symptoms: [{ symptomId: 'symptome-partage-de-fixture' }, { symptomId: 'symptome-du-ldb-de-fixture' }],
-  immuneAfterCure: true,
+  apresGuerison: 'immunite',
   variants: [{
     when: { coeur: '5e' }, source: sourceDuCoeur('5e'),
     contractDifficulty: 'accessible', aggravationInfection: null, testDeContraction: null, incubation: jours(0), duration: jours(2),
-    symptoms: [{ symptomId: 'symptome-partage-de-fixture' }], immuneAfterCure: null, infectionPassive: null,
+    symptoms: [{ symptomId: 'symptome-partage-de-fixture' }], apresGuerison: null, infectionPassive: null,
     contaminatesWaterBarrel: null, dailyTest: null, mutation: null, dureeAuFrais: null, reExposition: null, neToucheQue: null,
     suite: null, endTestDifficulty: null,
   }],
@@ -106,7 +106,7 @@ it('le jour veillé raccourcit la Durée jusqu’au plancher de la règle du cœ
  *  symptôme dans la maladie du cycle, qu'il ne nomme pas. CRB 039 l.145-147 ; #7047 */
 describe('symptôme partagé dont l’échec aggrave sans nommer sa maladie', () => {
   const echec = { op: 'aggravateSymptom', symptom: { id: 'toxine-de-fixture' }, severity: 'grave', otherwise: [{ op: 'kill' }] };
-  const nulles = { passive: null, effects: null, visiblePassive: null, visibleLocations: null, capabilities: null };
+  const nulles = { passive: null, effects: null, aLaFin: null, visiblePassive: null, visibleLocations: null, capabilities: null };
   const inconscient = { grave: [{ op: 'condition', id: { id: 'inconscient' }, resolveWindow: 'none' }] };
   const TOXINE = {
     id: 'toxine-de-fixture', type: 'symptoms', label: 'Toxine de fixture', desc: 'Symptôme de fixture.', source: sourceDuCoeur('4e'),

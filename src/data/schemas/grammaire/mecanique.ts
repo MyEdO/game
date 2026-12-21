@@ -256,11 +256,12 @@ export const zoneShapeSchema = enumNomme({ disc: 'disque', wall: 'mur' });
 /** `PerSL` (`src/engine/ops.ts`) — échelle « par +N DR » d'un payload d'op. */
 export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amount: z.number(), onFailure: z.boolean().optional(), de: enumNomme({ incantation: "du Test d'Incantation" }).optional(), /** CRB 042 l.43, l.105 ; CRB 041 l.43 */ apresLePremier: z.literal(true).optional() }), { every: { label: "intervalle" }, amount: { label: "quantité" }, onFailure: { label: "en cas d’échec" }, de: { label: "DR lu" }, apresLePremier: { label: "au-delà du premier DR" } });
 
-/** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 */
+/** La quantité qu'un Test accorde : une part à la réussite, une part par DR (`PerSL`). LDB 15 l.82 ; CRB 032 l.43 ; LDB 09 l.265 ;
+ *  CRB 039 l.201 */
 export const quantiteDuTestSchema = structureDuDomaine(nommerChamps(z.strictObject({ aLaReussite: z.number().int().nonnegative(), perSL: perSLSchema }), {
   aLaReussite: { label: 'À la réussite', hint: 'La part que la réussite du Test accorde' },
   perSL: { label: 'Par DR', hint: 'La part que chaque DR accorde' },
-}), { raison: 'la réduction d’une chute volontaire : seul le def des règles le compose', ticket: 6943 });
+}), { raison: 'la réduction d’une chute volontaire et les protégés du soin : seul le def des règles le compose', ticket: 6943 });
 
 /** Le retrait de l'État par un Test de soin, de soi ou d'autrui. LDB 09 l.261 ; LDB 16 l.76, l.107 ; LDB 62 l.250 ; LDB 74 l.41 ;
  *  AA 07 l.9 ; CRB 042 l.57, l.105 */
@@ -525,6 +526,15 @@ function cleRefuseeDuModPassif(valeur: unknown): CleRefusee | undefined {
 const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
 /** Passif de trait, mutation, talent ou d'effet posé : un nombre déjà résolu. */
 const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number() }), metaDuModDeMouvement);
+const metaDeLaSuspensionDeTalents = { op: { label: "opération" }, talents: { label: "Talents suspendus", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } } } as const;
+/** Passif (symptôme) : la suspension dure tant que la source émet, sans durée. CRB 039 l.187 */
+const suspensionDeTalentsPassiveSchema = structureDuDomaine(nommerChamps(z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)) }), metaDeLaSuspensionDeTalents),
+  { raison: 'seul le passif d’un symptôme suspend des Talents sans durée (régime `suspensionsPassives`) : `passiveMods` lit `effectiveTalents`, aucun lecteur général ne peut la lire', ticket: 7310 });
+/** Exécuté : la suspension se pose pour une durée en jours. */
+const suspensionDeTalentsExecuteeSchema = nommerChamps(
+  z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)), durationDays: formulaSchema }),
+  { ...metaDeLaSuspensionDeTalents, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } },
+);
 /** Exécuté (sort) : formule et échelle par DR, résolues en nombre à la pose (`applyOps`). LRCC 23 l.467 */
 const modDeMouvementExecuteSchema = nommerChamps(
   z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, perSL: perSLSchema.optional() }),
@@ -1624,7 +1634,7 @@ const DECLARATIONS_D_OPS = {
   grantCareerSkill: declarerPayload({ op: z.literal('grantCareerSkill'), skill: aChoix('skill') }, { op: { label: "opération" }, skill: { label: "Compétence" } }),
   grantCareerTalent: declarerPayload({ op: z.literal('grantCareerTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
   grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
-  suppressTalents: nommerChamps(z.strictObject({ op: z.literal('suppressTalents'), talents: listeSansCle(z.array(ref('talent')).min(1)), durationDays: formulaSchema }), { op: { label: "opération" }, talents: { label: "Talents suspendus", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  suppressTalents: suspensionDeTalentsExecuteeSchema,
   deityBan: nommerChamps(z.strictObject({ op: z.literal('deityBan'), durationDays: formulaSchema }), { op: { label: "opération" }, durationDays: { label: 'durée en jours', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   forbidFlee: nommerChamps(z.strictObject({ op: z.literal('forbidFlee') }), { op: { label: "opération" } }),
@@ -2024,20 +2034,21 @@ type ChargeDOp = SortiesDOps<Regimes>[Exclude<keyof DeclarationsDOps, 'beginPsyc
 type ChargePsyExecutee = OpPosePsy | OpAvecCibleExecutee<SortiesDOps<Regimes>['grantPsychTrait' | 'removePsychTrait']>;
 
 /** Sortie des charges strictes et des formes de Cible construites à l’exécution. */
-export type GameOp = FermerOp<ChargeDOp, false> | ChargePsyExecutee;
+export type GameOp = FermerOp<ChargeDOp, false> | ChargePsyExecutee | SuspensionDeTalentsPassive;
 
 type ModDesBlessures = Extract<SortiesDOps<Regimes>['attrMod'], { attr: 'wounds' }>;
 type ChargePassiveDesBlessures = z.output<typeof modDesBlessuresPassifSchema>;
 type ModPassifDesBlessures = ChargePassiveDesBlessures & { auTotal?: never };
 type ModDeMouvementPassif = z.output<typeof modDeMouvementPassifSchema>;
-type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'];
+type SuspensionDeTalentsPassive = z.output<typeof suspensionDeTalentsPassiveSchema> & { durationDays?: never };
+type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'] | SortiesDOps<Regimes>['suppressTalents'];
 /** Les charges que seule une feuille de scène joue : aucun passif (`gameOpPassif`) ni aucune liste d'auteur hors des
  *  familles de scène (`GameOpAuteur`) ne les porte. #5663 */
 type ChargesDeScene = { op: NomsDesClasses['opsDuNavire' | 'attaquesSubies'] };
 /** Les charges qu'aucune liste passive ne porte, à tout régime (`construire`) : celles de scène, l'op différée et la
  *  zone. #5663 #5676 */
 type ChargesHorsDesPassifs = ChargesDeScene | { op: NomsDesClasses['opsDifferees' | 'zones'] };
-export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif;
+export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission | ChargesHorsDesPassifs>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif | SuspensionDeTalentsPassive;
 
 /** L'op d'auteur de la feuille de scène, des Flows que `runFlow` joue et des listes qu'une feuille du navire joue en
  *  place : toutes les charges, hors des marqueurs de combat qu'aucune famille d'auteur n'admet. Hors d'elles
@@ -2177,9 +2188,15 @@ type NomsDesClasses = {
 /** La sortie de l'union des ops `D` au régime `R` : sans les ops qu'il refuse. */
 type SortieDesOps<D extends Readonly<Record<string, z.ZodType>>, R> = Exclude<z.output<D[keyof D]>, { op: OpsRefusees<R> }>;
 
-/** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé, une Condition réservée
- *  ou une classe d'ops à chemin restreint absents sont REFUSÉS, une formule absente est générale. */
-export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte, 'admis'> & RegimeDeFormule>>;
+/** Régime d'une liste passive qui admet la suspension de Talents sans durée (`suppressTalents` passif) : le passif d'un
+ *  symptôme, seul lu par `effectiveTalents` (`diseasePassiveOps`) ; aucun lecteur général ne la lit, car `passiveMods`
+ *  passe par `effectiveTalents`. CRB 039 l.187 */
+const SUSPENSIONS_PASSIVES = 'suspensionsPassives';
+type RegimeDuPassif = typeof SUSPENSIONS_PASSIVES;
+
+/** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé, une Condition réservée,
+ *  une classe d'ops à chemin restreint ou un régime du passif absents sont REFUSÉS, une formule absente est générale. */
+export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte | RegimeDuPassif, 'admis'> & RegimeDeFormule>>;
 
 /** Les régimes d'une liste jouée une fois par héros visé (`noyau/opsDuMonde.ts`) : les seules ops du monde jouées sur
  *  les héros visés. #5676 */
@@ -2263,7 +2280,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', joursSansManger: 'Jours sans manger' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -2946,29 +2963,33 @@ export interface OptionsNoeudTest {
    */
   readonly difficulteRequise?: boolean;
   /**
-   * Le porteur ne SERT que la branche `echec`, et il l'applique par extraction PLATE de ses ops
-   * (`spellOps`, `engine/flowCore.ts`) — c'est le régime du cycle de maladie : l'applier de repos
-   * (`bandeDeNuit`, applier `maladie-test-quotidien`, `noyau/restFlow.ts`) rend une liste VIDE sur une
-   * réussite, et `symptomOnTick` (`engine/disease.ts`) ne lit que `echec`.
-   * Deux formes seraient alors AUTHORABLES SANS EFFET, donc menteuses : une branche `reussite`
-   * peuplée (jamais jouée) et une branche `echec` à embranchement (`si`/`test`/`choix`), dont
-   * `spellOps` APLATIRAIT les ops — promises quelle que soit l'issue. Le contrat les REFUSE.
+   * Le porteur ne SERT que la branche `echec` — une branche `reussite` peuplée, jamais jouée, serait AUTHORABLE SANS
+   * EFFET, donc menteuse : le contrat la REFUSE. Il lit cette branche :
+   *  - `plat` : par extraction PLATE de ses ops (`spellOps`, `engine/flowCore.ts`) — c'est le régime du cycle de
+   *    maladie : l'applier de repos (`bandeDeNuit`, applier `maladie-test-quotidien`, `noyau/restFlow.ts`) rend une
+   *    liste VIDE sur une réussite, et `symptomOnTick` (`engine/disease.ts`) ne lit que `echec`. Une branche `echec` à
+   *    embranchement (`si`/`test`/`choix`), dont `spellOps` APLATIRAIT les ops — promises quelle que soit l'issue —, est
+   *    refusée ;
+   *  - `conditionnel` : par `flattenFlow` au contexte du jet (la Localisation des dés inversés, applier
+   *    `maladie-fin-de-symptome`), qui évalue les `si` et lève sur un `test` ou un `choix` : seuls ceux-ci sont refusés.
    */
-  readonly echecSeulServi?: boolean;
+  readonly echecSeulServi?: 'plat' | 'conditionnel';
 }
 
 /**
- * Un Flow est-il une branche PLATE ? — que des `sequence`/`effet` : aucun embranchement dont `spellOps`
- * (extraction plate) promettrait les ops des deux côtés. Rend le `kind` fautif, ou `null`.
+ * Un Flow est-il une branche que son porteur lit (`OptionsNoeudTest.echecSeulServi`) ? — `plat` : que des
+ * `sequence`/`effet`, aucun embranchement dont `spellOps` (extraction plate) promettrait les ops des deux côtés ;
+ * `conditionnel` : des `si` en plus, que `flattenFlow` évalue. Rend le `kind` fautif, ou `null`.
  */
-function kindDEmbranchement(flow: Flow<unknown, unknown, unknown>): string | null {
+function kindDEmbranchement(flow: Flow<unknown, unknown, unknown>, lecture: 'plat' | 'conditionnel'): string | null {
   if (flow.kind === 'sequence') {
     for (const e of flow.etapes) {
-      const k = kindDEmbranchement(e);
+      const k = kindDEmbranchement(e, lecture);
       if (k) return k;
     }
     return null;
   }
+  if (flow.kind === 'si' && lecture === 'conditionnel') return kindDEmbranchement(flow.alors, lecture) ?? (flow.sinon ? kindDEmbranchement(flow.sinon, lecture) : null);
   return flow.kind === 'effet' ? null : flow.kind;
 }
 
@@ -3019,14 +3040,17 @@ function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche:
           + 'Elle s’écrit vide : {kind:"sequence",etapes:[]}.',
       });
     }
-    const embranchement = kindDEmbranchement(v.echec);
+    const lecture = options.echecSeulServi;
+    const embranchement = lecture && kindDEmbranchement(v.echec, lecture);
     if (embranchement) {
       ctx.addIssue({
         code: 'custom',
         path: ['echec' satisfies keyof FlowTestNode<unknown, unknown, unknown>],
-        message:
-          'branche d’ÉCHEC à EMBRANCHEMENT (« ' + embranchement + ' ») : ce nœud est lu par extraction PLATE '
-          + '(spellOps), qui appliquerait les ops des DEUX côtés. La branche d’échec ne porte que des feuilles « effet ».',
+        message: lecture === 'plat'
+          ? 'branche d’ÉCHEC à EMBRANCHEMENT (« ' + embranchement + ' ») : ce nœud est lu par extraction PLATE '
+            + '(spellOps), qui appliquerait les ops des DEUX côtés. La branche d’échec ne porte que des feuilles « effet ».'
+          : 'branche d’ÉCHEC à nœud interactif (« ' + embranchement + ' ») : ce nœud est lu par flattenFlow, sans store, '
+            + 'qui lève sur un Test ou un choix. La branche d’échec ne porte que des « si », « sequence » et « effet ».',
       });
     }
   });
@@ -3784,8 +3808,8 @@ const joueParRunFlow = (regimes: Regimes): boolean =>
 function construire<R extends Regimes>(regimes: R) {
   const opDefs = payloadsDe(regimes);
   const condition = conditionDe(regimes);
-  const { attrMod: _blessures, moveMod: _mouvement, ...autresOps } = opDefs;
-  const commun = { particulieres: ['attrMod', 'moveMod'], ...unionDesOps(autresOps, regimes) } as const;
+  const { attrMod: _blessures, moveMod: _mouvement, suppressTalents: _suspension, ...autresOps } = opDefs;
+  const commun = { particulieres: ['attrMod', 'moveMod', 'suppressTalents'], ...unionDesOps(autresOps, regimes) } as const;
   const { schema: gameOp } = unionDesOps(opDefs, regimes, commun);
   const attrModPassif = regimes.formule === 'peche' ? payloadAuPeche(modDAttributPassifSchema, 'attrMod') : modDAttributPassifSchema;
   nommerNoeud(attrModPassif, { label: OP_LABEL.attrMod }).register(diagnosticsDeCharge, { cleRefusee: cleRefuseeDuModPassif });
@@ -3793,7 +3817,11 @@ function construire<R extends Regimes>(regimes: R) {
   // Un passif ne se joue jamais en feuille : ni op de navire, ni attaques subies, ni op différée, ni zone, quel que soit le
   // régime. #5663 #5676
   const { opsDuNavire: _navire, attaquesSubies: _attaques, opsDifferees: _differees, zones: _zones, ...regimesDuPassif } = regimes;
-  const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif, moveMod: moveModPassif }, regimesDuPassif, commun);
+  const { suppressTalents: _suspensionExecutee, ...opsDuPassif } = opDefs;
+  const chargesDuPassif = { ...opsDuPassif, attrMod: attrModPassif, moveMod: moveModPassif };
+  const { schema: gameOpPassif } = regimes[SUSPENSIONS_PASSIVES] === 'admis'
+    ? unionDesOps({ ...chargesDuPassif, suppressTalents: nommerNoeud(suspensionDeTalentsPassiveSchema, { label: OP_LABEL.suppressTalents }) }, regimesDuPassif, commun)
+    : unionDesOps(chargesDuPassif, regimesDuPassif, { ...commun, particulieres: ['attrMod', 'moveMod'] });
   const effectOp = effetDOperations(gameOp, regimes);
 
   // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/indiceDeLInstance::INDICE_TEMPLATE`) — accepté AU PARSE
@@ -3814,7 +3842,7 @@ function construire<R extends Regimes>(regimes: R) {
   const shipCrewHit = marquerProduit(nommerChamps(z
     .strictObject({
       crewTarget: crewTargetSchema,
-      test: noeudTest(flow, { difficulteRequise: true, echecSeulServi: true }).optional(),
+      test: noeudTest(flow, { difficulteRequise: true, echecSeulServi: 'plat' }).optional(),
       ops: executeesDe(gameOp).optional(),
     })
     .superRefine((v, ctx) => {
@@ -3875,7 +3903,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);
@@ -3923,7 +3951,7 @@ export function effetsDArmeDe<E extends z.ZodType>(effet: E, contexte: (porteur:
 /** Liste passive d'un porteur, lue par un collecteur de passifs (`passiveMods`, `weaponPassiveOps`, `navalPassiveOps`,
  *  passifs de maladie) : le marquage `auTotal` d'un `attrMod` de Blessures ne vit que sur le canal exécuté (`applyOps`,
  *  #3060), il est donc refusé ici. */
-type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O;
+type FormePassive<O> = O extends ChargesHorsDesPassifs ? never : O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O extends { op: 'suppressTalents' } ? SuspensionDeTalentsPassive : O;
 
 export function passifsDe(op?: undefined, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<PassifAuteur[]>;
 export function passifsDe<O extends { op: string }>(op: z.ZodType<O>, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<FormePassive<O>[]>;
@@ -3936,6 +3964,9 @@ export function passifsDe(op?: z.ZodType<{ op: string }>, catalogueSeul?: typeof
   REGIMES_DES_LISTES.set(passive, 'passive');
   return listeSansCle(passive);
 }
+
+/** Le passif d'un symptôme : il admet la suspension de Talents sans durée (régime `suspensionsPassives`). CRB 039 l.187 */
+export const passifDuSymptome = () => passifsDe(mecaniqueDe({ suspensionsPassives: 'admis' }).gameOp);
 
 /** Liste d'ops EXÉCUTÉE (`applyOps`, ou un interprète restreint : `applyStarOps`, `applyOnFailInline`) : `auTotal` y
  *  marque, sous `applyOps`, les modificateurs de Caractéristique qu'elle porte (#3060). */

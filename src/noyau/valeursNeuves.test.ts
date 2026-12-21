@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { OP_DEFS, conditionSchema, flowSchema, gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { OP_DEFS, conditionSchema, flowSchema, gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique';
 import { TOUTES_LES_OPS } from '../data/schemas/grammaire/toutesLesOps.testkit';
 import { formulaSinSchema } from '../data/schemas/grammaire/valeurs';
 import { effectSchema, sceneFlowSchema } from '../data/schemas/defs-scenes/effets';
@@ -166,6 +166,14 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
       expect(emptyStatblock(undefined, cat).label).toBe(id);
       expect(formulaForShape('regle', undefined, cat)).toEqual({ rule: parametre.id });
     }
+  });
+
+  it('la valeur neuve d’une op ne porte que les champs de sa variante : la suspension passive d’un symptôme, sans durée (CRB 039 l.187)', () => {
+    const suspension = (noeud: unknown) => variantesAChoisir(noeud, undefined, VIDE)?.find((v) => v.cle === 'suppressTalents')?.valeur;
+    expect([suspension(mecaniqueDe({ suspensionsPassives: 'admis' }).gameOpPassif), suspension(TOUTES_LES_OPS.gameOp)]).toEqual([
+      { op: 'suppressTalents', talents: [{ id: '' }] },
+      { op: 'suppressTalents', talents: [{ id: '' }], durationDays: 1 },
+    ]);
   });
 
   it('la liste des variantes reste disponible quand le catalogue ne sème aucun objet, terrain, vivre ou faction', () => {

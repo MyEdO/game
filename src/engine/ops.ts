@@ -1232,9 +1232,9 @@ export type RaisonSansObjet =
   | { op: 'deityBan' }
   /** Aucun lanceur pour recevoir les Dégâts. */
   | { op: 'martyr' }
-  /** La maladie `maladie` que la cible porte déjà, dont elle est immunisée, ou dont elle n'est pas la cible
-   *  (`neToucheQue`). LDB 20 l.10-14 */
-  | { op: 'contractDisease'; maladie: string; cause: 'porteur' | 'immunise' | 'horsDeSaCible' }
+  /** La maladie `maladie` que la cible porte déjà, dont elle est immunisée, dont elle n'est pas la cible
+   *  (`neToucheQue`), ou dont elle est protégée ce jour. LDB 20 l.10-14 ; CRB 039 l.29, l.201 */
+  | { op: 'contractDisease'; maladie: string; cause: 'porteur' | 'immunise' | 'horsDeSaCible' | 'protege' }
   /** Aucun autre port où porter la commission. */
   | { op: 'commission' }
   /** Le `suivi` du navire (vivres ou eau) n'est pas tenu. */

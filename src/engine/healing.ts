@@ -409,7 +409,7 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal et la variation réelle de PB, y compris au plafond (CRB 038 l.17+19). */
 export function resolveWoundsHeal(
-  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
+  target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, jour: number, p: ParametresDeSoin, cat: Catalogue = catalogueDuProcessus(), deMaladresse?: number,
 ): { log: EntreeDuJournal[]; healed: number } {
   // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
   // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
@@ -431,6 +431,6 @@ export function resolveWoundsHeal(
   const healed = applyHealWounds(target, healWoundsDelta(intBonus, sl, success, p.test), log, {}, cat);
   if (guerison && success && p.bandages && plaieAPanser(target)) target.woundDressed = true;
   // LDB 09 l.263
-  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, undefined, cat));
+  if (entreeOfferteDe('maladies', 'infection-mineure', cat) && guerison && isAstoundingFailure(success, sl, getTestPolicy(cat).paliers)) log.push(...applyContraction(target, 'infection-mineure', false, rng, jour, undefined, cat));
   return { log, healed };
 }

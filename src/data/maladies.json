@@ -125,7 +125,7 @@
             "symptomId": "malaise"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
         "dailyTest": null,
@@ -227,7 +227,7 @@
             "symptomId": "malaise"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
         "dailyTest": null,
@@ -334,7 +334,7 @@
             "symptomId": "nausee"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": true,
         "dailyTest": null,
@@ -449,7 +449,7 @@
             "symptomId": "demangeaisons"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
         "dailyTest": null,
@@ -562,7 +562,7 @@
             "symptomId": "malaise"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": true,
         "dailyTest": null,
@@ -671,7 +671,7 @@
             "symptomId": "fievre"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": "testQuotidienAvecAvantage",
         "infectionPassive": null,
         "contaminatesWaterBarrel": true,
         "dailyTest": null,
@@ -767,7 +767,7 @@
             "symptomId": "blesse"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
         "dailyTest": null,
@@ -810,7 +810,7 @@
         "symptomId": "touxEternuements"
       }
     ],
-    "immuneAfterCure": true,
+    "apresGuerison": "immunite",
     "source": {
       "book": "livre-de-base",
       "page": 187,
@@ -863,7 +863,7 @@
             "symptomId": "demangeaisons"
           }
         ],
-        "immuneAfterCure": true,
+        "apresGuerison": "immunite",
         "infectionPassive": null,
         "contaminatesWaterBarrel": true,
         "dailyTest": null,
@@ -971,7 +971,7 @@
             "symptomId": "malaise"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
         "dailyTest": null,
@@ -1027,7 +1027,7 @@
       }
     ],
     "endTestDifficulty": "intermediaire",
-    "immuneAfterCure": true,
+    "apresGuerison": "immunite",
     "source": {
       "book": "mer-des-griffes",
       "page": 125,
@@ -1080,7 +1080,7 @@
             "symptomId": "nausee"
           }
         ],
-        "immuneAfterCure": true,
+        "apresGuerison": "immunite",
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
         "dailyTest": null,
@@ -1188,7 +1188,7 @@
             "symptomId": "nausee"
           }
         ],
-        "immuneAfterCure": null,
+        "apresGuerison": null,
         "infectionPassive": null,
         "contaminatesWaterBarrel": null,
         "dailyTest": null,

@@ -106,6 +106,7 @@
         "passiveBySeverity": null,
         "effects": null,
         "onTick": null,
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null
@@ -223,6 +224,7 @@
         "passiveBySeverity": null,
         "effects": null,
         "onTick": null,
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null
@@ -365,6 +367,7 @@
         "passiveBySeverity": null,
         "effects": null,
         "onTick": null,
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null
@@ -375,7 +378,7 @@
     "id": "demangeaisons",
     "type": "symptoms",
     "label": "Démangeaisons",
-    "desc": "Vous êtes recouvert de pustules, de gonflements, d'éruptions cutanées ou de boutons qui vous démangent, et c'est loin de vous rendre attirant. Les démangeaisons constituent surtout un problème esthétique, et impliquent une pénalité de -10 à tous les Tests de Sociabilité. De plus, n'oubliez pas d'interpréter ces démangeaisons en cours de jeu. Si vous voulez vous retenir un tant soi peu, réussissez un Test de **Calme Accessible (+20)**.",
+    "desc": "Vous êtes recouvert de pustules, de gonflements, d'éruptions cutanées ou de boutons qui vous démangent, et c'est loin de vous rendre attirant. Les démangeaisons constituent surtout un problème esthétique, et impliquent une pénalité de -10 à tous les Tests de Sociabilité. De plus, n'oubliez pas d'interpréter ces démangeaisons en cours de jeu. Si vous voulez vous retenir un tant soi peu, réussissez un Test de **Calme Accessible (+20)**. Lorsque les démangeaisons s'arrêtent, effectuez un Test de **Calme Accessible (+20)**. Sur un échec, intervertissez les deux chiffres du résultat et vous recevez une cicatrice permanente à la Localisation correspondante, montrant ainsi l'endroit où ces démangeaisons n'ont pas été correctement traitées. Si la Localisation est la Tête, perdez définitivement 1 Point de Sociabilité. Voir **Combat** pour en apprendre plus sur les Localisations.",
     "passive": [
       {
         "op": "testMod",
@@ -383,6 +386,40 @@
         "characteristic": "sociabilite"
       }
     ],
+    "aLaFin": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "accessible"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "location",
+          "is": "tete"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "charDamage",
+                "characteristic": "sociabilite",
+                "amount": 1
+              }
+            ],
+            "on": "target"
+          }
+        }
+      }
+    },
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -450,6 +487,40 @@
                         "sides": 10
                       }
                     }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "aLaFin": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "location",
+              "is": "tete"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "charDamage",
+                    "characteristic": "sociabilite",
+                    "amount": 1
                   }
                 ],
                 "on": "target"
@@ -622,6 +693,7 @@
         "passiveBySeverity": null,
         "effects": null,
         "onTick": null,
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": {
@@ -700,6 +772,7 @@
         "passiveBySeverity": null,
         "effects": null,
         "onTick": null,
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": {
@@ -821,6 +894,7 @@
             }
           }
         },
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null
@@ -896,11 +970,20 @@
               "id": "perception"
             },
             "bonus": -2
+          },
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "sens-aiguise"
+              }
+            ]
           }
         ],
         "passiveBySeverity": null,
         "effects": null,
         "onTick": null,
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null
@@ -963,24 +1046,57 @@
                 "etapes": []
               },
               "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "ops": [
-                    {
-                      "op": "condition",
-                      "id": {
-                        "id": "sonne"
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "sonne"
+                          }
+                        }
+                      ],
+                      "on": "target"
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "caster",
+                        "field": "joursSansManger"
+                      },
+                      "op": "==",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "besmirched"
+                            }
+                          }
+                        ],
+                        "on": "target"
                       }
                     }
-                  ],
-                  "on": "target"
-                }
+                  }
+                ]
               }
             }
           }
         ],
         "onTick": null,
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null
@@ -1055,6 +1171,7 @@
             }
           }
         },
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": {
@@ -1110,6 +1227,7 @@
             }
           ]
         },
+        "aLaFin": null,
         "visiblePassive": null,
         "visibleLocations": null,
         "capabilities": null

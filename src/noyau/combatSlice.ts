@@ -5,6 +5,7 @@
  */
 import type { IdDIntimidation } from './designations';
 import { avecSigne } from '../lib/avecSigne';
+import { dayIndex } from '../engine/clock';
 import { elanDe, libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { atoutsOptionnelsDe } from '../engine/atoutsOptionnels';
@@ -3016,7 +3017,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
   const dr = drDuSoin(ph);
   if (ph.mode === 'blessures') {
-    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), params, st.catalogue, deMaladresse);
+    const r = resolveWoundsHeal(target, ph.intBonus, dr, ph.success, battleRng(), dayIndex(st.gameTime), params, st.catalogue, deMaladresse);
     log.push(...r.log);
     if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
   } else if (ph.mode === 'bandage') {

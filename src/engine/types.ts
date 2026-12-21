@@ -1814,8 +1814,15 @@ export interface Combatant {
   drunk?: import('./drunkenness').DrunkState;
   /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
   trainDeVie?: import('./trainDeVie').TrainDeVie;
-  /** Immunités acquises (Vérole Urticante guérie — LDB 20 l.127-129) : maladies inattrapables à nouveau. */
-  diseaseImmunities?: string[];
+  /** Maladies guéries qui déclarent ce qui suit leur guérison (`apresGuerison`) : immunité, ou Test une fois par jour
+   *  avec Avantage. LDB 20 l.127-129 ; CRB 039 l.27-29 */
+  maladiesSurvecues?: string[];
+  /** Maladies dont le porteur est protégé un jour donné (`jour` = `dayIndex`) : toute exposition de ce jour est sans
+   *  objet. CRB 039 l.29, l.201 ; LDB 09 l.265 */
+  protectionsDeMaladie?: { maladie: string; jour: number }[];
+  /** Symptômes dont la fin, à la guérison de leur maladie, doit son Test (`aLaFin`) à l'entretien suivant. LDB 20 l.163 ;
+   *  CRB 039 l.197 */
+  finsDeSymptome?: { maladie: string; symptome: string }[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie
    *  à `infectionPassive` (Vers du Reik : « Cette pénalité est réduite de 1 point par jour après la mort
    *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`tickDisease`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */
@@ -2058,7 +2065,7 @@ export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'plaie-ouverte', 'infection-plaie',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance',
-  'maladie-fin-de-duree', 'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
+  'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
   'etapeExposition',
 ] as const;
 /** `kind` d'une étape qui se jette en bande de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */
@@ -2132,6 +2139,7 @@ export type UpkeepDeferTest = (spec: {
    *  apporte SES règles ou n'affiche aucune chip. */
   mods?: ModLine[];
   modsDR?: LigneDeDR[];
+  sources?: readonly LigneDeSource[];
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
 } & (
   /** Le producteur NOMME les ids de son Test : la valeur est celle de la PORTE (`rollLine` →

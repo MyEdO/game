@@ -38,7 +38,7 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
     }],
     'maladies.json': [maladieBasse, maladieHaute].map((id) => ({
       id, type: 'maladies', label: `Maladie du banc ${id}`, desc: 'Maladie du banc',
-      contractDifficulty: 'intermediaire', incubation: heures(a ? 2 : 5), duration: heures(a ? 7 : 11), symptoms: [], source: provenance,
+      contractDifficulty: 'intermediaire', incubation: heures(a ? 2 : 5), duration: heures(a ? 7 : 11), symptoms: [], source: provenance, apresGuerison: 'immunite',
     })),
     'stakes.json': avecEnjeu ? [{
       id: 'exposition-a-l-eau', type: 'stakes', cascade: 'combat', label: 'Enjeu du banc',
@@ -194,7 +194,7 @@ describe('exposition hydrique', () => {
 
   /** MUTATION : faire rendre `'porteur'` en dur par `contractionSansObjet` (`engine/disease.ts`) — la cause ment. */
   it('un immunisé tire sa maladie et ne la contracte pas : l’exposition le dit, sa cause nommée ; la réussite ne dit rien', () => {
-    const immunise = { ...groupe()[0], diseaseImmunities: ['maladie-basse-a', 'maladie-haute-a'] };
+    const immunise = { ...groupe()[0], maladiesSurvecues: ['maladie-basse-a', 'maladie-haute-a'] };
     banc.setState({ party: [immunise] });
     const get = sousCatalogue(catA);
     const [step] = etapes('expositionHydrique', get);

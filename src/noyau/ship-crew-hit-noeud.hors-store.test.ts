@@ -4,7 +4,7 @@
  *
  * Contrat POSITIF, mesuré sur la donnée RÉELLE (`river-criticals.json`, `ship-criticals.json`) :
  *  1. le nœud est LU par la grammaire partagée — `noeudTest(flowSchema, { difficulteRequise: true,
- *     echecSeulServi: true })` accepte les nœuds de la base, et REFUSE nominativement un nœud sans
+ *     echecSeulServi: 'plat' })` accepte les nœuds de la base, et REFUSE nominativement un nœud sans
  *     `difficulty`, un nœud à branche de réussite peuplée, un nœud à `echec` embranché ;
  *  2. le porteur ne garde que ce qu'il DÉCRIT — QUI encaisse (`crewTarget`) ; il ne redit ni le
  *     sujet du jet, ni sa Difficulté, ni la conséquence ;

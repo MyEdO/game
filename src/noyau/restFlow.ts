@@ -28,8 +28,8 @@ import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
-import { cibleMesuree } from '../engine/tests';
-import type { RollBreakdown } from '../engine/combat';
+import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
+import { hitLocationByShape, type RollBreakdown } from '../engine/combat';
 import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
@@ -53,7 +53,8 @@ import {
   nuitDuDormeur,
 } from '../engine/rest';
 import {
-  contractionDue,
+  expositionDue,
+  protegerDeLaMaladie,
   applyDiseaseGangrene,
   differerLeTestDeFin,
   tirageDeDureeDeLInfection,
@@ -62,6 +63,7 @@ import {
   issueDeLInfection,
 } from '../engine/disease';
 import { applyOps } from '../engine/ops';
+import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd, passiveMods } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
 import {
@@ -83,7 +85,8 @@ import { idDansLaSequence, monoStep, dieStep, choiceStep, displayStep, pousseSi,
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { porteursABord, porteursDesBetes, type PorteurABord } from './shipCrew';
+import { porteursABord, porteursDeMaladies, porteursDesBetes, type PorteurABord } from './shipCrew';
+import { slBonus } from '../engine/formule';
 import { appliquerContagion, bandesDeContagion, type ContagionSpec } from './contagion';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
@@ -92,7 +95,7 @@ import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pe
 import { isRation, feedFromMeal, applyFaimTest, applySoifTest, donnerLesRations, jourSansSoins } from '../engine/provisions';
 import { forageYield } from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
-import { payFromGroup, totalDesBourses } from './bourseFlow';
+import { condCtx, payFromGroup, totalDesBourses } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -500,7 +503,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'plaie-ouverte': 'medical/infection', 'infection-plaie': 'medical/infection',
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',
-  'maladie-fin-de-duree': 'medical/infection',
+  'maladie-fin-de-duree': 'medical/infection', 'maladie-fin-de-symptome': 'medical/infection', 'protection-du-soignant': 'medical/infection',
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
 };
@@ -1062,14 +1065,14 @@ export function offresDeLaNuit(p: Pick<PendingRest, 'couchages' | 'quality'>, ca
 
 }
 
-/** Les Contractions qu'une pitance et un couchage réglés `cfg` font devoir au héros `h` : chaque risque de ses couchages
- *  (`risquesDesCouchages`) tiré au d100, si la maladie lui est due. LDB 66 l.5 ; ACE 04 l.247 */
+/** Les Contractions qu'une pitance et un couchage réglés `cfg` font devoir au héros `h` le jour `jour` : chaque risque de
+ *  ses couchages (`risquesDesCouchages`) tiré au d100, si la maladie lui est due. LDB 66 l.5 ; ACE 04 l.247 */
 export function contagionsDesCouchages(
-  p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, rng: RNG,
+  p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, rng: RNG, jour: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
-  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && contractionDue(h, maladie, cat)
-    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: entreeDe('maladies', maladie, cat)?.contractDifficulty ?? 'accessible', nombre: 1 }]
+  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && expositionDue(h, maladie, jour, cat)
+    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: entreeDe('maladies', maladie, cat)?.contractDifficulty ?? 'accessible', nombre: 1, jour }]
     : []));
 }
 
@@ -1105,7 +1108,7 @@ function dormir(get: Get, set: Set): void {
     if (!cfg || h.dead) continue;
     repas.push(...servirLaPitance(h, cfg.food));
     // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
-    extraContagion.push(...contagionsDesCouchages(p, cfg, h, rng, s.catalogue));
+    extraContagion.push(...contagionsDesCouchages(p, cfg, h, rng, dayIndex(get().gameTime), s.catalogue));
   }
   if (repas.length) get().ecrireAuJournal(repas);
 
@@ -1297,7 +1300,7 @@ export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
   'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
-  'maladie-persistance', 'maladie-fin-de-duree', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
+  'maladie-persistance', 'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
@@ -1490,6 +1493,42 @@ export const TABLES = {
     }),
     'maladie-persistance': appliquerLaFinDeDuree,
     'maladie-fin-de-duree': appliquerLaFinDeDuree,
+    // LDB 09 l.265 ; CRB 039 l.201
+    'protection-du-soignant': bandeDeNuit((get, set, _band, row, hero) => {
+      if (!row.result!.success) return {};
+      const cat = get().catalogue;
+      const maladies = (row.meta?.maladies ?? []) as string[];
+      const jour = Number(row.meta?.jour);
+      const { aLaReussite, perSL } = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.protegesDuSoin, 'traitement-des-maladies', 'protégés du soin');
+      const exposes = new Set((get().pendingCascade?.participants ?? [])
+        .filter((st) => st.kind === 'contagion' && maladies.includes(String(st.meta?.diseaseName)))
+        .flatMap((st) => (st.participants ?? []).filter((r) => r.meta?.jour === jour).map((r) => r.id)));
+      const presents = (row.meta?.presents ?? []) as string[];
+      const autres = porteursDeMaladies(get, set)
+        .filter((p) => presents.includes(p.id) && p.id !== hero.id && p.id !== row.meta?.patientId)
+        .sort((a, b) => Number(exposes.has(b.id)) - Number(exposes.has(a.id)));
+      protegerDeLaMaladie(hero, maladies, jour);
+      for (const p of autres.slice(0, aLaReussite + slBonus({ sl: row.result!.sl }, perSL) - 1)) {
+        protegerDeLaMaladie(p.porteur, maladies, jour);
+        p.ecrire();
+      }
+      return {};
+    }),
+    // LDB 20 l.163 ; CRB 039 l.197
+    'maladie-fin-de-symptome': bandeDeNuit((get, _set, _band, row, hero) => {
+      const { catalogue, forgerUnId } = get();
+      const symptome = String(row.meta?.symptomId);
+      const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
+      const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
+      if (jet.success) return {};
+      const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
+      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
+      const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName) };
+      return { applique: [
+        entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
+        ...applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, location: lieu, source, catalogue }),
+      ] };
+    }),
     contagion: appliquerContagion,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

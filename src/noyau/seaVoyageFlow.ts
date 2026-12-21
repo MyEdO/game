@@ -219,8 +219,8 @@ import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
 import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
-  contractionDue,
-  immuniser,
+  expositionDue,
+  marquerLaSurvie,
   diseaseDefs,
   diseaseHasCapability,
   maladieDeclaree,
@@ -1853,7 +1853,7 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
       stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
       difficulty: garanti(maladies[diseaseId], diseaseId, 'maladie').contractDifficulty,
-      porteurs: aBord.filter(({ porteur }) => contractionDue(porteur, diseaseId, catalogue)).map((p) => p.contraction(diseaseId)),
+      porteurs: aBord.filter(({ porteur }) => expositionDue(porteur, diseaseId, dayIndex(get().gameTime), catalogue)).map((p) => p.contraction(diseaseId)),
     });
     return bande ? [bande] : [];
   }
@@ -1885,7 +1885,7 @@ function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[
     stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease: refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue) } }, catalogue),
     difficulty: garanti(diseaseDefs(catalogue)[diseaseId], diseaseId, 'maladie').contractDifficulty,
     meta: { diseaseId },
-    porteurs: party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && contractionDue(h, diseaseId, catalogue))
+    porteurs: party.filter((h) => !h.dead && !isElfSpecies(h.species, catalogue) && expositionDue(h, diseaseId, dayIndex(get().gameTime), catalogue))
       .map((h) => ({ actor: h, ligne: ligneDeContraction(h, diseaseId, catalogue), menace: 'maladie' })),
   });
   const out: BuiltCascadeStep[] = [];
@@ -1908,7 +1908,7 @@ const JOURS_DE_SOUPE_REGULIERS = 15;
 function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number>): BuiltCascadeStep[] {
   const appeles = porteursABord(get, set).filter(({ id, porteur }) => {
     const jours = porteur.regimeDeBord?.joursSansVivreFrais ?? 0;
-    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && contractionDue(porteur, 'scorbut', get().catalogue);
+    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && expositionDue(porteur, 'scorbut', dayIndex(get().gameTime), get().catalogue);
   });
   if (!appeles.length) return [];
   const { catalogue } = get();
@@ -3303,7 +3303,7 @@ export const TABLES = {
         if (!aLui || !row.result) continue;
         const { porteur } = aLui;
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
-        lignes.push(...applyContraction(porteur, 'scorbut', row.result.success, battleRng(), undefined, catalogue));
+        lignes.push(...applyContraction(porteur, 'scorbut', row.result.success, battleRng(), dayIndex(get().gameTime), undefined, catalogue));
         aLui.ecrire();
       }
       return { applique: lignes };
@@ -3319,8 +3319,8 @@ export const TABLES = {
       for (const row of step.participants ?? []) {
         const hero = porteurParId(get(), row.id);
         if (!hero || !row.result) continue;
-        if (row.result.success) immuniser(hero, diseaseId, catalogue);
-        else lignes.push(...applyContraction(hero, diseaseId, false, battleRng(), undefined, catalogue));
+        if (row.result.success) marquerLaSurvie(hero, diseaseId, catalogue);
+        else lignes.push(...applyContraction(hero, diseaseId, false, battleRng(), dayIndex(get().gameTime), undefined, catalogue));
       }
       touchParty(get, set);
       return { applique: lignes };
@@ -3329,7 +3329,7 @@ export const TABLES = {
      *  (`contracterABord`) ; l'échec contracte la maladie qui a contaminé le tonneau. */
     'mer-tonneau-expose': (get, set, step) => {
       const diseaseId = String(step.meta?.diseaseId ?? '');
-      return { applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, diseaseId, battleRng())) };
+      return { applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, diseaseId, dayIndex(get().gameTime), battleRng())) };
     },
     /** Tonneau d'eau — CONTAMINATION (MDG 14 l.209) : BANDE ; la première rangée en échec contamine le tonneau de SA
      *  maladie (`meta.diseaseId` de la rangée), effet lu dès DEMAIN par `buildBarrelSteps`. */

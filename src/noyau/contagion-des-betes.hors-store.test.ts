@@ -56,7 +56,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
       ...(base['maladies.json'] ?? []).filter((m) => m.id !== INFECTION_MINEURE),
       maladieDeTest(MALADIE),
       maladieDeTest(INFECTION_MINEURE, { contractDifficulty: 'tresFacile' }),
-      maladieDeTest(IMMUNISANTE, { immuneAfterCure: true }),
+      maladieDeTest(IMMUNISANTE, { apresGuerison: 'immunite' }),
       maladieDeTest(CONTAGIEUSE, { contractDifficulty: 'accessible', symptoms: [{ symptomId: CONTAGION }] }),
     ],
   };
@@ -133,7 +133,7 @@ describe('la bête guérie garde son immunité (LDB 20 l.127-129 ; #6306)', () =
     lesDesA(5, REUSSITE, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
     expect(maladies(b, 'chien')).toEqual([]);
     const [chien] = betesHorsRencontre(b.getState());
-    expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], CATALOGUE)).toEqual([]);
+    expect(contagionsDues(chien, [{ disease: IMMUNISANTE }], 0, CATALOGUE)).toEqual([]);
   });
 });
 

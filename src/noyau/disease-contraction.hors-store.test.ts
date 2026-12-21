@@ -287,11 +287,11 @@ describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
         source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
         incubation: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
         duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'minutes' },
-        symptoms: [],
+        symptoms: [], apresGuerison: 'immunite',
       }],
     });
     const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
-    banc.setState({ party: [hero({ id: 'a', diseaseImmunities: ['fievre-du-banc'] })] });
+    banc.setState({ party: [hero({ id: 'a', maladiesSurvecues: ['fievre-du-banc'] })] });
     applyEffects(get, banc.setState, [{ type: 'inflictDisease', disease: 'fievre-du-banc' }]);
     expect([get().party[0].diseases ?? [], get().journal, get().pendingCascade]).toEqual([[], [], null]);
   });

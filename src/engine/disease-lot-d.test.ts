@@ -23,9 +23,9 @@ type MaladiesDuBanc = NonNullable<LivreDeTest['maladies.json']>;
 const symptome = (id: string, champs: Omit<SymptomesDuBanc[number], 'id' | 'type' | 'label' | 'desc' | 'source'>): SymptomesDuBanc[number] =>
   ({ id, type: 'symptoms', label: id, desc: 'Symptôme du banc', source, ...champs });
 const temps = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
-const maladie = (id: string, idDuSymptome: string, immuneAfterCure = false): MaladiesDuBanc[number] => ({
+const maladie = (id: string, idDuSymptome: string, apresGuerison?: 'immunite'): MaladiesDuBanc[number] => ({
   id, type: 'maladies', label: id, desc: 'Maladie du banc', source, contractDifficulty: 'accessible',
-  incubation: temps, duration: temps, immuneAfterCure,
+  incubation: temps, duration: temps, ...(apresGuerison ? { apresGuerison } : {}),
   symptoms: [{ symptomId: idDeFixtureSousCatalogue('symptome', idDuSymptome, undefined, refs) }],
 });
 
@@ -39,7 +39,7 @@ const catalogue = catalogueDeTest({
     maladie('demangeaisons-du-banc', 'demangeaisons-du-banc'),
     maladie('gangrene-du-banc', 'gangrene'),
     maladie('nausee-du-banc', 'nausee-du-banc'),
-    maladie('verole-du-banc', 'toux-du-banc', true),
+    maladie('verole-du-banc', 'toux-du-banc', 'immunite'),
   ],
   'symptoms.json': [
     symptome('bubons-du-banc', { passive: penalites(-10, [...physiques, 'sociabilite']) }),
@@ -135,15 +135,15 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
 });
 
 describe('Vérole Urticante — immunité après guérison (l.97)', () => {
-  it('guérison naturelle → inscrite dans diseaseImmunities ; recontraction impossible', () => {
+  it('guérison naturelle → inscrite dans maladiesSurvecues ; recontraction impossible', () => {
     const c = mk({ diseases: [contractDisease('verole-du-banc', makeRNG(2), { incubation: 0, duration: 1 }, catalogue)!] });
     // Le Test de fin part à la porte ; l'issue est INJECTÉE (réussite) → guérison + immunité.
     const { specs, defer } = porteEntretien();
     tickDisease(c, 2 * MINUTES_PER_DAY, makeRNG(3), defer, undefined, undefined, catalogue);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, catalogue);
     expect(c.diseases).toEqual([]);
-    expect(c.diseaseImmunities).toContain('verole-du-banc');
-    const log = applyContraction(c, 'verole-du-banc', false, makeRNG(4), undefined, catalogue);
+    expect(c.maladiesSurvecues).toContain('verole-du-banc');
+    const log = applyContraction(c, 'verole-du-banc', false, makeRNG(4), 0, undefined, catalogue);
     expect(log).toEqual([]);
     expect(c.diseases).toEqual([]);
   });

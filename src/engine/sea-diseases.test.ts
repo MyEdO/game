@@ -42,7 +42,7 @@ const catalogue = catalogueDeTest({
     {
       id: 'mal-de-mer', type: 'maladies', label: 'Mal de mer', source: mdg,
       contractDifficulty: 'complexe', incubation: zeroHeure, duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'days' },
-      symptoms: symptomes('malaise', 'nausee'), endTestDifficulty: 'intermediaire', immuneAfterCure: true,
+      symptoms: symptomes('malaise', 'nausee'), endTestDifficulty: 'intermediaire', apresGuerison: 'immunite',
     },
     {
       id: 'scorbut', type: 'maladies', label: 'Scorbut', source: mdg,
@@ -52,7 +52,7 @@ const catalogue = catalogueDeTest({
     {
       id: 'verole-urticante', type: 'maladies', label: 'Vérole Urticante', source: ldb,
       contractDifficulty: 'accessible', incubation: unDixJours, duration: { dice: { n: 1, sides: 10, plus: 7 }, unit: 'days' },
-      symptoms: symptomes('demangeaisons', 'touxEternuements'), immuneAfterCure: true,
+      symptoms: symptomes('demangeaisons', 'touxEternuements'), apresGuerison: 'immunite',
     },
     {
       id: 'rhume-commun', type: 'maladies', label: 'Rhume commun', source: edoc,
@@ -84,14 +84,14 @@ const catalogue = catalogueDeTest({
 });
 
 describe('Mal de mer (MDG 14) — cycle de maladie réutilisé', () => {
-  it('guérison (Test de fin réussi) → immunité « ne souffrira plus jamais de cette forme » (immuneAfterCure)', () => {
+  it('guérison (Test de fin réussi) → immunité « ne souffrira plus jamais de cette forme » (apresGuerison)', () => {
     const c = sick({ diseases: [contractDisease('mal-de-mer', seq([]), undefined, catalogue)!] });
     // Fin de durée → le Test de fin part à la porte ; issue INJECTÉE : réussite → guérison.
     const { specs, defer } = porteEntretien();
     tickDisease(c, MINUTES_PER_DAY, seq([]), defer, undefined, undefined, catalogue);
     for (const s of specs) applique(c, s, { success: true }, desDuTest, catalogue);
     expect(c.diseases).toHaveLength(0);
-    expect(c.diseaseImmunities).toContain('mal-de-mer');
+    expect(c.maladiesSurvecues).toContain('mal-de-mer');
   });
 });
 
@@ -134,7 +134,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
   it('contraction, contagion, déclaration et guérison sur un équipage sans fiche', () => {
     const equipage: PorteurDeMaladies = { id: 'equipage', label: fixtureText('L’équipage'), kind: 'heros', diseases: [] };
     expect(contractionDue(equipage, 'verole-urticante', catalogue)).toBe(true);
-    applyContraction(equipage, 'verole-urticante', false, makeRNG(1), undefined, catalogue);
+    applyContraction(equipage, 'verole-urticante', false, makeRNG(1), 0, undefined, catalogue);
     expect(equipage.diseases!.map((d) => d.phase)).toEqual(['incubation']);
     const dz = equipage.diseases![0];
     const log = avancerLesMaladies(equipage, dz.minutesLeft, makeRNG(1), undefined, catalogue);
@@ -144,7 +144,7 @@ describe('Porteur sans fiche (`PorteurDeMaladies`) — même cycle qu’un PJ', 
     const cure = avancerLesMaladies(equipage, dz.minutesLeft, makeRNG(1), undefined, catalogue);
     expect(equipage.diseases).toEqual([]);
     expect(cure).toHaveLength(1);
-    expect(equipage.diseaseImmunities).toEqual(['verole-urticante']);
+    expect(equipage.maladiesSurvecues).toEqual(['verole-urticante']);
     expect(contractionDue(equipage, 'verole-urticante', catalogue)).toBe(false);
   });
 

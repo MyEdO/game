@@ -38,7 +38,8 @@ const catalogue = catalogueDeTest({
   ],
   'maladies.json': [
     maladie(febrile, { symptoms: [{ symptomId: toux, severity: 'moderee' }] }),
-    maladie(fievre, { reExposition: { prolonge: unDixJours } }),
+    maladie(fievre, { reExposition: { prolonge: unDixJours }, apresGuerison: 'immunite' }),
+    maladie('infection-mineure', { apresGuerison: 'immunite' }),
     maladie('persistante-du-banc'),
   ],
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -56,7 +57,7 @@ const seulFait = (a: Applique) => {
 /** Les producteurs de contraction, chacun sur `c`, pour la maladie `fievre-du-banc`. */
 const PRODUCTEURS: [string, (c: Combatant) => Applique][] = [
   ['op `contractDisease`', (c) => applyOps(c, [{ op: 'contractDisease', disease: { id: fievre } }], contexte)],
-  ['Test de Contraction raté', (c) => applyContraction(c, 'fievre-du-banc', false, desDuTest, undefined, catalogue)],
+  ['Test de Contraction raté', (c) => applyContraction(c, 'fievre-du-banc', false, desDuTest, 0, undefined, catalogue)],
   ['Exposition à l’incubation tirée', (c) => contractDiseaseOnce(c, 'fievre-du-banc', desDuTest, { incubation: 'raw' }, catalogue)],
 ];
 
@@ -69,19 +70,19 @@ describe('contraction : un producteur, un fait `maladie` (LDB 20 l.10-14)', () =
 
   it('échec stupéfiant de Guérison → le fait `maladie` de l’Infection mineure (LDB 09 l.263)', () => {
     const c = heros();
-    const { log } = resolveWoundsHeal(c, 0, -6, false, desDuTest, { test: 'guerison', bandages: false });
+    const { log } = resolveWoundsHeal(c, 0, -6, false, desDuTest, 0, { test: 'guerison', bandages: false }, catalogue);
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([{ genre: 'maladie', cible: 'h', camp: 'groupe', id: 'infection-mineure', issue: 'contractee', valeur: 1 }]);
   });
 
   it.each(PRODUCTEURS)('immunisé : %s ne contracte rien et n’en pose aucun fait (LDB 20 l.127-129)', (_nom, produire) => {
-    const c = heros({ diseaseImmunities: ['fievre-du-banc'] });
+    const c = heros({ maladiesSurvecues: ['fievre-du-banc'] });
     expect(produire(c)).toEqual([]);
     expect((c.diseases ?? []).map((d) => d.id)).not.toContain('fievre-du-banc');
   });
 
   it('immunisé : l’échec stupéfiant de Guérison ne contracte rien (LDB 09 l.263 ; LDB 20 l.127-129)', () => {
-    const c = heros({ diseaseImmunities: ['infection-mineure'] });
-    const { log } = resolveWoundsHeal(c, 0, -6, false, desDuTest, { test: 'guerison', bandages: false });
+    const c = heros({ maladiesSurvecues: ['infection-mineure'] });
+    const { log } = resolveWoundsHeal(c, 0, -6, false, desDuTest, 0, { test: 'guerison', bandages: false }, catalogue);
     expect(faitsDe(log).filter((f) => f.genre === 'maladie')).toEqual([]);
     expect(c.diseases ?? []).toEqual([]);
   });
