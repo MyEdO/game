@@ -41,9 +41,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { collectionDuCatalogue, depenseOfferteDe, entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
-import { libelleDeValeur } from '../data/schemas/grammaire/meta';
-import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
-import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
+import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
@@ -458,22 +456,22 @@ export function isConditionLocked(inst: ConditionInstance, c: Combatant, cat: Ca
  *  (`unlockBy`), le prédicat posé par le Critique (`lockedUntil` d'instance), puis celui du TYPE
  *  (`EtatData.lockedUntil`, dont la raison est la donnée `lockedReason`). `isConditionLocked` lit ce
  *  même verdict : une seule évaluation, jamais deux copies du OU. */
-export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   // CRB 042 l.55. L'ordre des deux poses n'importe pas et le verrou individuel reste intact.
-  if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return t('cond.locked');
+  if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return { motif: 'etatVerrouille' };
   const acte = acteQuiLeve(inst);
-  if (acte != null) return t(inst.unlockBy == null ? 'cond.lockedJusquALaFinDeLaRencontre' : 'cond.lockedByAct', { acte: libelleDeValeur(acteDeDeverrouillageSchema, acte) });
+  if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
   const type = entreeDe('etats', inst.id, cat);
-  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return t('cond.locked');
+  if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
   if (!inst.lockedUntil && !type?.lockedUntil) return undefined; // aucun prédicat : rien à projeter
   const vue = conditionLockCtx(c, cat);
-  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return t('cond.locked');
-  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue, cat)) return type.lockedReason ?? t('cond.locked');
+  if (inst.lockedUntil && !evalCondition(inst.lockedUntil, vue, cat)) return { motif: 'etatVerrouille' };
+  if (type?.lockedUntil && !evalCondition(type.lockedUntil, vue, cat)) return { motif: 'verrouDeLEtat', etat: { id: inst.id } };
   return undefined;
 }
 
 /** La raison du verrou qui tient l'État `name` de `c` (`raisonVerrouEtat`), `undefined` s'il est absent ou libre. */
-export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function raisonVerrouDe(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const inst = c.conditions.find((x) => x.id === name);
   return inst && raisonVerrouEtat(inst, c, cat);
 }
@@ -806,7 +804,7 @@ export function fenetreDetermination(c: Combatant, conditionId: string, now: num
  * (`raisonVerrouEtat`), sauf dépense `verrouCompris`, puis la fenêtre `'none'` du retrait (`fenetreDuRetrait`). LDB 17 l.61 ;
  * LDB 16 l.117 ; LDB 20 l.188 ; CRB 042 l.33, l.137
  */
-export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function raisonRefusDetermination(c: Combatant, conditionId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const inst = c.conditions.find((x) => x.id === conditionId);
   // La dépense REND d'abord les Blessures que l'État déclare (LDB 17 l.61) : le verrou s'évalue sur le
   // porteur TEL QU'IL SERA. Ce qui refuse encore refuserait aussi après le soin (LDB 18). CRB 042 l.33
@@ -818,15 +816,12 @@ export function raisonRefusDetermination(c: Combatant, conditionId: string, cat:
   }
   const src = inst?.derivedFrom?.src;
   if (!src || fenetreDuRetrait(c, conditionId, cat) !== 'none') return undefined;
-  return t('cond.refusDeterminationVerrou', {
-    cond: libelleDeRef('etats', { id: conditionId }, undefined, cat),
-    src: libelleDeRef(src.category, { id: src.id }, undefined, cat),
-  });
+  return { motif: 'determinationSansFenetre', etat: { id: conditionId }, source: src };
 }
 
 /** Verdict de RÉSERVE d'une dépense de Détermination (LDB 17 l.57) — `undefined` = au moins un point. */
-export function refusDeReserveDeDetermination(resolve: number): string | undefined {
-  return resolve > 0 ? undefined : t('agate.noResolve');
+export function refusDeReserveDeDetermination(resolve: number): RaisonDuRefus | undefined {
+  return resolve > 0 ? undefined : { motif: 'sansDetermination' };
 }
 
 /**
@@ -834,10 +829,10 @@ export function refusDeReserveDeDetermination(resolve: number): string | undefin
  * le geste `depenserLaDetermination` et par `DeterminationButton`. `conditionId` absent : seule la réserve compte ; l'offre
  * de la dépense se juge sur sa donnée (`depense-offerte`). LDB 17 l.59-61
  */
-export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+export function refusDeDetermination(c: Combatant, conditionId: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const reserve = refusDeReserveDeDetermination(determinationDe(c));
   if (reserve || !conditionId) return reserve;
-  if (!c.conditions.some((x) => x.id === conditionId) || !entreeDe('etats', conditionId, cat)) return t('agate.stateNotCarried');
+  if (!c.conditions.some((x) => x.id === conditionId) || !entreeDe('etats', conditionId, cat)) return { motif: 'etatNonPorte' };
   return raisonRefusDetermination(c, conditionId, cat);
 }
 
@@ -1063,7 +1058,7 @@ function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue):
 import { passivePartLine } from './trauma';
 import { nomDe } from './nom';
 import { determinationDe, effectiveTalents } from './talentEffects';
-import { campDuJet, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from './journal';
 export { passivePartLine };
 
 // `effectRef` (couture UNIQUE effet→fiche Codex) vit dans `types.ts`, à côté de la table

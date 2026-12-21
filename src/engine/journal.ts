@@ -4,7 +4,7 @@ import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
+import type { CauseDuDeces, ConditionUnlock, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -30,6 +30,7 @@ import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
+import type { HealMode } from './healing';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -307,7 +308,15 @@ export type RaisonDuRefus =
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: PlayerText; par: PlayerText }
   | { motif: 'talentDePriereManquant'; qui: PlayerText; talent: 'beni' | 'invocation' }
   | { motif: 'talentRetireParLePeche'; qui: PlayerText; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
-  | { motif: 'priereImposee'; qui: PlayerText; source: PlayerText };
+  | { motif: 'priereImposee'; qui: PlayerText; source: PlayerText }
+  | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'
+      | 'sansSoinAuxAnimaux' | 'pasUnAnimal' | 'soinAuxAnimauxHorsActe' | 'dexteriteSansFiche' | 'bandageHorsEtatPanse'
+      | 'dexteriteHorsEtatPanse' | 'dexteriteSansBandages' | 'soinIncidentUtilise' | 'soinDejaRecu' | 'soinHorsCombat'
+      | 'etatVerrouille' | 'sansDetermination' | 'etatNonPorte' }
+  | { motif: 'rienATraiter'; acte: HealMode }
+  | { motif: 'verrouParActe' | 'verrouJusquALaFinDeLaRencontre'; acte: ConditionUnlock }
+  | { motif: 'verrouDeLEtat'; etat: { id: string } }
+  | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 

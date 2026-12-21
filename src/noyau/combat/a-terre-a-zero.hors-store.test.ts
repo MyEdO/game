@@ -70,7 +70,7 @@ describe('À Terre à zéro Blessure', () => {
 
   it.each(['4e', '5e'] as const)('le verrou de type et le geste de relèvement suivent le cœur %s', (coeur) => {
     const { banc, porteur, lever, catalogue } = auSol(coeur);
-    expect(raisonVerrouDe(porteur(), etat.id, catalogue)).toBe(coeur === '4e' ? raison : undefined);
+    expect(raisonVerrouDe(porteur(), etat.id, catalogue)).toEqual(coeur === '4e' ? { motif: 'verrouDeLEtat', etat: { id: etat.id } } : undefined);
     expect(lever.ok).toBe(coeur === '5e');
     banc.getState().seRelever();
     expect(porteur().conditions.length).toBe(coeur === '4e' ? 1 : 0);

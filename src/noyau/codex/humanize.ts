@@ -32,6 +32,7 @@ import {
   genreDArmeSchema,
   posteDeRecompenseSchema,
   symptomSeveritySchema,
+  acteDeDeverrouillageSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
@@ -96,6 +97,8 @@ import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/s
 import { payeurSchema, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
+import { estActeDuCorps, type ActeDuCorps } from '../../engine/healing';
+import { dataLabel } from '../../data/schemas/dataLabel';
 
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
@@ -1224,8 +1227,27 @@ const CLE_DU_MOTIF = {
   offreRetiree: 'lm.offreAbsente',
   sansPriant: 'eff.petitePriereSansPriant',
   poursuiteSansParticipant: 'pursuit.none',
+  sansFournitures: 'heal.sansFournitures',
+  poseSansTest: 'heal.poseSansTest',
+  bandageAEngager: 'heal.bandageAEngager',
+  exigeSoinAuxAnimaux: 'heal.exigeSoinAuxAnimaux',
+  sansGuerison: 'heal.raisonSansGuerison',
+  sansSoinAuxAnimaux: 'heal.raisonSansSoinAuxAnimaux',
+  pasUnAnimal: 'heal.raisonPasUnAnimal',
+  soinAuxAnimauxHorsActe: 'heal.raisonSoinAuxAnimauxHorsActe',
+  dexteriteSansFiche: 'heal.raisonDexteriteSansFiche',
+  bandageHorsEtatPanse: 'heal.bandageHorsEtatPanse',
+  dexteriteHorsEtatPanse: 'heal.raisonDexteriteHorsEtatPanse',
+  dexteriteSansBandages: 'heal.raisonDexteriteSansBandages',
+  soinIncidentUtilise: 'heal.soinIncidentUtilise',
+  soinDejaRecu: 'heal.raisonSoinDejaRecu',
+  soinHorsCombat: 'heal.raisonHorsCombat',
+  etatVerrouille: 'cond.locked',
+  sansDetermination: 'agate.noResolve',
+  etatNonPorte: 'agate.stateNotCarried',
 } as const satisfies Record<Exclude<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
-  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }>['motif'],
+  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
+  | { acte: unknown } | { etat: unknown }>['motif'],
   'etapesDues'>, MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
@@ -1268,6 +1290,14 @@ const CLE_DE_L_ID = {
   adversaireAttendu: 'combat.refus.adversaireAttendu',
   adversaireSansEmplacement: 'combat.refus.adversaireSansEmplacement',
 } as const satisfies Record<Extract<RaisonDuRefus, { id: string; compagnie?: never }>['motif'], MsgKey>;
+
+/** Ce que dit l'acte du corps `acte` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
+const SANS_BESOIN = {
+  blessures: 'heal.raisonPleinesBlessures', traumatisme: 'heal.raisonSansDechirure',
+  chirurgie: 'heal.raisonSansChirurgie', reeducation: 'heal.raisonSansMembre',
+  infection: 'heal.raisonSansInfection',
+  bandage: 'heal.raisonSansPlaieOuverte',
+} as const satisfies Record<ActeDuCorps, MsgKey>;
 
 /** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
 const CLE_DU_SORT_DU_NOMME = {
@@ -1325,6 +1355,12 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'talentRetireParLePeche':
       return t('cf.talentRetireParLePeche', { cult: refLabel('gods', r.culte, undefined, cat), name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), sin: r.peche, threshold: r.seuil });
     case 'priereImposee': return t('agate.prayerForAction', { name: r.qui, source: r.source });
+    case 'rienATraiter': return estActeDuCorps(r.acte) ? t(SANS_BESOIN[r.acte]) : t('heal.raisonSansEtat', { etat: entreeDe('etats', r.acte, cat)?.label ?? r.acte });
+    case 'verrouParActe': case 'verrouJusquALaFinDeLaRencontre':
+      return t(r.motif === 'verrouParActe' ? 'cond.lockedByAct' : 'cond.lockedJusquALaFinDeLaRencontre', { acte: libelleDeValeur(acteDeDeverrouillageSchema, r.acte) });
+    case 'verrouDeLEtat': { const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason; return raison != null ? dataLabel(raison) : t('cond.locked'); }
+    case 'determinationSansFenetre':
+      return t('cond.refusDeterminationVerrou', { cond: refLabel('etats', r.etat, undefined, cat), src: refLabel(r.source.category, { id: r.source.id }, undefined, cat) });
     case 'etapesDues': return libelleDeLaFermeture('etapesDues');
     default: return t(CLE_DU_MOTIF[r.motif]);
   }

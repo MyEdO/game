@@ -21,11 +21,14 @@ const catalogue = (coeur: Coeur, base: Soins, variante: Soins) => {
   return composer({ ...BIBLIOTHEQUE, ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [fixture]) }, { coeur, regles: {} });
 };
 
-/** Ce que les trois soins décident sous `cat` : Guérison refusée sur un animal, dé de maladresse d'une chirurgie, plaies. */
+/** Le refus de la Guérison sur un animal, quand Soin aux animaux le soigne. */
+const EXIGE = { motif: 'exigeSoinAuxAnimaux' } as const;
+
+/** Ce que les trois soins décident sous `cat` : refus de la Guérison sur un animal, dé de maladresse d'une chirurgie, plaies. */
 const soinsDe = (cat: ReturnType<typeof catalogue>) => {
   const animal = combattantDeTest({ groups: ['bete'], traits: [{ id: 'bestial' }] });
   return {
-    guerisonRefuseeALAnimal: refusDuTestDeSoin(null, 'blessures', { test: 'guerison', bandages: false }, animal, cat) !== null,
+    refusDeLaGuerisonALAnimal: refusDuTestDeSoin(null, 'blessures', { test: 'guerison', bandages: false }, animal, cat),
     maladresseDeLaChirurgie: exigeLeDeDeMaladresse({ test: 'guerison', roll: 66, success: false }, 'chirurgie', cat),
     plaiesOuvertes: plaiesOuvertesActives(cat),
   };
@@ -37,16 +40,16 @@ describe('Soins de la Guérison des Blessures', () => {
     { coeur: '5e', attendu: true },
   ] as const)('sous $coeur, chaque soin suit sa déclaration', ({ coeur, attendu }) => {
     expect(soinsDe(catalogue(coeur, tous(false), tous(true)))).toEqual({
-      guerisonRefuseeALAnimal: attendu, maladresseDeLaChirurgie: attendu, plaiesOuvertes: attendu,
+      refusDeLaGuerisonALAnimal: attendu ? EXIGE : null, maladresseDeLaChirurgie: attendu, plaiesOuvertes: attendu,
     });
   });
 
   it('le champ déclaré décide, pas le cœur de la partie', () => {
     expect(soinsDe(catalogue('4e', tous(true), tous(false)))).toEqual({
-      guerisonRefuseeALAnimal: true, maladresseDeLaChirurgie: true, plaiesOuvertes: true,
+      refusDeLaGuerisonALAnimal: EXIGE, maladresseDeLaChirurgie: true, plaiesOuvertes: true,
     });
     expect(soinsDe(catalogue('5e', tous(true), tous(false)))).toEqual({
-      guerisonRefuseeALAnimal: false, maladresseDeLaChirurgie: false, plaiesOuvertes: false,
+      refusDeLaGuerisonALAnimal: null, maladresseDeLaChirurgie: false, plaiesOuvertes: false,
     });
   });
 });
