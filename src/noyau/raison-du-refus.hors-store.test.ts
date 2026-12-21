@@ -20,7 +20,12 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
 import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
-import { firedAttackBlock, heldGroundStanceBlock } from './combatFlow';
+import { attackPlan, firedAttackBlock, heldGroundStanceBlock } from './combatFlow';
+import { refusActionDepensee, refusEngage, refusSetDejaChange } from './refusDuTour';
+import { refusDEmpoignade, refusDuPrixDeLEmpoignade, selectedAttackOption } from './combatManeuvers';
+import { refusDAttaque } from './targetingModes';
+import { setEngaged } from '../engine/engagement';
+import { cleDeLaPriseResolue } from '../engine/grapple';
 import { applyEffects } from './combatEffects';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
@@ -512,6 +517,74 @@ describe('le tir, l’attaque et les postures de tir rendent leur raison typée'
       t('cf.zoneHorsDePortee', { spell: refLabel('spells', { id: sort.id }, undefined, catalogueDuBanc()), range: 6 }),
       t('cf.ligneDeVueMasquee'),
       t('agate.stanceNoCrowd'),
+    ]);
+  });
+});
+
+describe('les refus du tour, de l’Empoignade et de l’attaque rendent leur raison typée', () => {
+  const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+
+  it('le tour : l’Action dépensée, le set changé, déjà Engagé ; l’Empoignade : hors de prise, puis la prise déjà résolue', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    const battle = banc.getState().battle!;
+    const libre = [refusActionDepensee(battle), refusSetDejaChange(battle), refusEngage(battle.combatants, heros), refusDEmpoignade(battle, heros, ennemi, undefined)];
+    setEngaged(heros, ennemi);
+    heros.freeAttacksThisTurn = { [cleDeLaPriseResolue(ennemi)]: 1 };
+    expect([libre, [
+      refusActionDepensee({ acted: true }), refusSetDejaChange({ loadoutSwapped: true }), refusEngage(battle.combatants, heros),
+      refusDEmpoignade(battle, heros, ennemi, undefined), refusDuPrixDeLEmpoignade(battle, heros, ennemi, undefined),
+    ]]).toEqual([[null, null, null, { motif: 'sansCandidatDuContexte' }], [
+      { motif: 'actionSpent' }, { motif: 'loadoutSwapped' }, { motif: 'alreadyEngaged' }, { motif: 'sansCandidatDuContexte' }, { motif: 'grappleResolved' },
+    ]]);
+  });
+
+  it('`refusDAttaque` : la cible hors d’Allonge sans Charge armée, nommée ; la Charge armée l’ouvre', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [EPEE] });
+    const ennemi = combattantDeTest({ id: 'e', label: 'Gobelin', kind: 'ennemi', pos: { x: 3, y: 0 } });
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    const s = banc.getState();
+    const option = garanti(selectedAttackOption(s.scene, heros, s.battle!, s.catalogue), heros.id, 'attaque d’arme');
+    const plan = attackPlan(banc.getState, heros, ennemi);
+    expect([refusDAttaque(banc.getState, heros, ennemi, option, plan, { approche: false }), refusDAttaque(banc.getState, heros, ennemi, option, plan, { approche: true })])
+      .toEqual([{ reason: 'approche-non-armee', raison: { motif: 'refusApprocheNonArmee', qui: nomDe(ennemi) } }, null]);
+  });
+
+  it('la table rédige chaque forme de raison du tour, de l’attaque et de la Défense', () => {
+    const navire = CHARRETTE;
+    expect([
+      humanizeRefus({ motif: 'montureEmportee', qui: HILDA }),
+      humanizeRefus({ motif: 'frenzyMustAttack', qui: HILDA, cible: MULE }),
+      humanizeRefus({ motif: 'refusEngageAilleurs', qui: HILDA, cible: MULE }),
+      humanizeRefus({ motif: 'refusCibleGratuite', qui: MULE, attaque: DAGUE }),
+      humanizeRefus({ motif: 'refusCibleNonVivante', qui: MULE, attaque: DAGUE }),
+      humanizeRefus({ motif: 'binomeAuBouclier', bouclier: DAGUE, tientLeBouclier: true }),
+      humanizeRefus({ motif: 'binomeAuBouclier', bouclier: DAGUE, tientLeBouclier: false }),
+      humanizeRefus({ motif: 'bordeeNoArc', navire, cote: 'tribord' }),
+      humanizeRefus({ motif: 'refusBordeeHorsPortee', navire }),
+      humanizeRefus({ motif: 'defenseNonGagnee', geste: 'riposte' }),
+      humanizeRefus({ motif: 'defenseNonGagnee', geste: 'degats' }),
+      humanizeRefus({ motif: 'defenseNonGagnee', geste: 'repousser' }),
+      humanizeRefus({ motif: 'ripostesPortees', n: 2, plafond: 2 }),
+      humanizeRefus({ motif: 'encercle' }),
+      humanizeRefus({ motif: 'elanInsuffisant', qui: HILDA, cout: 2, avantage: 1 }),
+    ]).toEqual([
+      t('agate.montureEmportee', { name: HILDA }),
+      t('cs.frenzyMustAttack', { name: HILDA, foe: MULE }),
+      t('cs.refusEngageAilleurs', { name: HILDA, foe: MULE }),
+      t('cs.refusCibleGratuite', { name: MULE, attaque: DAGUE }),
+      t('cs.refusCibleNonVivante', { name: MULE, attaque: DAGUE }),
+      t('agate.binomeTientLeBouclier', { bouclier: DAGUE }),
+      t('agate.binomeCouvert', { bouclier: DAGUE }),
+      t('cs.bordeeNoArc', { ship: navire, side: 'tribord' }),
+      t('cs.refusBordeeHorsPortee', { ship: navire }),
+      t('defense.refus.riposteSansDefenseGagnee'),
+      t('defense.refus.degatsSansDefenseGagnee'),
+      t('defense.refus.pousseeSansDefenseGagnee'),
+      t('defense.refus.ripostesPortees', { n: 2, plafond: 2 }),
+      t('agate.encercle'),
+      t('defense.refus.avantages', { cout: 2, nom: HILDA, avantage: 1 }),
     ]);
   });
 });

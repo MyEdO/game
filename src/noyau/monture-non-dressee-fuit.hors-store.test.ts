@@ -14,7 +14,8 @@ import { seedBattleRng } from './battleRng';
 import { crochetDePoussee, mobileDuTour, sacrifierLAvantagePourPartir, startDisengage } from './combatFlow';
 import { combatAdvanceBlocked } from './combatGate';
 import { ACTION_GATES } from './actionRegistry';
-import { refusEngage } from './refusDuTour';
+import { refusDeLaMontureEmportee, refusEngage } from './refusDuTour';
+import { nomDe } from '../engine/nom';
 import { applyEffects } from './combatEffects';
 import { poserLeRecul, reculPerturbant } from './combatPlacement';
 import { planifierTranslationFormation } from './monde/shipPostes';
@@ -216,13 +217,20 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
     expect([ici('H').engagedWith, ici('M').engagedWith, ici('E').engagedWith, ici('E2').engagedWith], 'sacrifice').toEqual([[], [], [], []]);
   });
 
+  it('la monture Brisée l’emporte : le cavalier ne la mène pas, et le refus le nomme (CRB 032 l.55)', () => {
+    poser('heros', () => {});
+    const avant = refusDeLaMontureEmportee(g().battle!, ici('H'), g().catalogue);
+    poserLEtat(ici('M'), 'brise', 1, g().catalogue);
+    expect([avant, refusDeLaMontureEmportee(g().battle!, ici('H'), g().catalogue)]).toEqual([null, { motif: 'montureEmportee', qui: nomDe(ici('H')) }]);
+  });
+
   it('seuil : au clic du cavalier dont seule la monture est Engagée, le Désengagement s’ouvre, aux deux cœurs', () => {
     for (const cat of [catalogue({ regles: {} }), catalogue({ regles: { [REGLE]: false }, coeur: '5e' })]) {
       poser('heros', ({ M, E }) => engage(E, M), cat, { size: 'moyenne' });
       ouvrirLeTourSuivant(banc, 'E', 'H');
       expect(mobileDuTour(g(), g().battle!)).toMatchObject({ refus: 'engage' });
       expect(ACTION_GATES.engage({ scene: g().scene, active: ici('H'), battle: g().battle!, gameTime: 0 }), 'l’action Se désengager est offerte').toEqual({ ok: true });
-      expect(refusEngage(g().battle!.combatants, ici('H')), 'le refus « déjà Engagé » vaut pour le couple').toBeTruthy();
+      expect(refusEngage(g().battle!.combatants, ici('H')), 'le refus « déjà Engagé » vaut pour le couple').toEqual({ motif: 'alreadyEngaged' });
       g().cliquerLaCaseDuCombat({ x: 6, y: 10 }, { confirm: true });
       expect(g().pendingDisengage, 'le Désengagement s’ouvre').toBeTruthy();
       expect([ici('H').pos, ici('M').pos], 'le couple reste').toEqual([{ x: 10, y: 10 }, { x: 10, y: 10 }]);

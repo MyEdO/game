@@ -1893,6 +1893,13 @@ export function previewAttack(
   };
 }
 
+/** Ce qui empêche le jet de l'aperçu `p` : la cause d'`attackEnv` (Ligne de Vue, temps), puis la portée ; `null` s'il se
+ *  jette. Lu par `attackPlan` et la fenêtre d'attaque (`fenetreDAttaque.bloque`). */
+export function refusDeLApercu(p: Pick<AttackPreview, 'blocked' | 'inRange' | 'weapon'>): RaisonDuRefus | null {
+  if (p.blocked) return p.blocked === 'temps' ? { motif: 'tirEmpecheParLeTemps', arme: dataLabel(p.weapon.label) } : { motif: 'sansLigneDeVue' };
+  return p.inRange ? null : { motif: 'cibleHorsDePortee' };
+}
+
 /** La Difficulté d'une attaque APERÇUE, telle que la modale du jet la dira — la DONNÉE (cran de
  *  l'échelle + modificateur combiné quand la composition ne tombe sur aucun cran), que l'affichage met
  *  en mots par l'unique `noyau/difficultyText`. `undefined` sur un aperçu sans cible atteignable (hors
@@ -2187,7 +2194,7 @@ export function startDisengage(get: Get, set: SetFn, mover: Combatant): void {
   const canSacrifice = peutSacrifierLAvantage(ctx, get().catalogue);
   const refusEsquive = refusDEsquiveDeDesengagement(ctx, get().catalogue);
   const canFuir = peutFuir(ctx);
-  if (!canSacrifice && refusEsquive && !canFuir) return void refuserGesteDuSiege(get, set, refusEsquive);
+  if (!canSacrifice && refusEsquive && !canFuir) return void refuserGesteDuSiege(get, set, humanizeRefus(refusEsquive, get().catalogue));
   // Ouvre le MENU de choix contre l'adversaire de référence (`adversaireDeReference`), son jet de CC figé d'avance.
   const foe = garanti(adversaireDeReference(ctx, get().catalogue), mover.id, 'adversaire du Désengagement');
   const atk = rollDisengageAttack(foe, battleRng(), get().catalogue);
@@ -2396,7 +2403,7 @@ function ouvertureDEmpoignade(get: Get, actor: Combatant, foe: Combatant, membre
   const refus = refusDuPrixDeLEmpoignade(get().battle!, actor, foe, membre, get().catalogue);
   return choiceStep({
     id: idDansLaSequence(get, 'ouvertureDEmpoignade'), kind: 'ouvertureDEmpoignade', label: tr('fenetre.empoignade'), actorId: actor.id,
-    options: (['tester', 'briser'] as const).map((key) => ({ key, label: tr(`valeur.${key}`), ...(key === 'tester' && refus ? { refus } : {}) })),
+    options: (['tester', 'briser'] as const).map((key) => ({ key, label: tr(`valeur.${key}`), ...(key === 'tester' && refus ? { refus: humanizeRefus(refus, get().catalogue) } : {}) })),
     defaultChoice: refus ? 'briser' : voie,
     stakeRule: { category: 'regles', id: GRAPPLE_SOURCE.id }, meta: { source: GRAPPLE_SOURCE, adversaire: foe.id, ...(membre ? { membre } : {}) },
     annulable: {},
@@ -2662,10 +2669,8 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   const decisive = (opts?.weaponUid ? active.weapons.find((w) => w.uid === opts.weaponUid) : undefined)
     ?? assertAttackWeapon(active.weapons, false, get().catalogue);
   if (!opts?.forceMelee && decisive.type === 'distance') {
-    const p = previewAttack(get, active, target, undefined, { weaponUid: opts?.weaponUid });
-    if (p.blocked) return { kind: 'bloque', reason: p.blocked === 'temps' ? { motif: 'tirEmpecheParLeTemps', arme: dataLabel(p.weapon.label) } : { motif: 'sansLigneDeVue' } };
-    if (!p.inRange) return { kind: 'bloque', reason: { motif: 'cibleHorsDePortee' } };
-    return { kind: 'attaque' };
+    const refus = refusDeLApercu(previewAttack(get, active, target, undefined, { weaponUid: opts?.weaponUid }));
+    return refus ? { kind: 'bloque', reason: refus } : { kind: 'attaque' };
   }
   // Mêlée hors d'Allonge :
   // Une STRUCTURE (ADE II 8) est inanimée : pas de Charge ni d'approche-puis-frappe implicite (la

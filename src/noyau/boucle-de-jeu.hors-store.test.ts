@@ -1281,7 +1281,7 @@ describe('Boucle de jeu (store)', () => {
     st = banc.getState();
     // Pas de NOUVELLE Esquive (l'Action est dépensée, LDB 15 l.49) : seule la Fuite, « coup dans le dos », reste
     // (LDB 15 l.49, l.61).
-    expect(st.pendingDisengage).toMatchObject({ refusEsquive: t('agate.actionSpent'), canFuir: true, canSacrifice: false });
+    expect(st.pendingDisengage).toMatchObject({ refusEsquive: { motif: 'actionSpent' }, canFuir: true, canSacrifice: false });
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(posBefore); // ni déplacement libre
   });
 

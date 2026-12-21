@@ -376,8 +376,17 @@ export type RaisonDuRefus =
       | 'unableToAct' | 'actionSpent' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noFrenzy'
       | 'noIntimiderTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
-      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' }
-  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote'; qui: NomDeDonnee }
+      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
+      | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'refusFrappeEnAttente' | 'refusFormationBloquee' | 'refusSansSortDissipable' }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'refusApprocheNonArmee'; qui: NomDeDonnee }
+  | { motif: 'frenzyMustAttack' | 'refusEngageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
+  | { motif: 'refusCibleGratuite' | 'refusCibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
+  | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }
+  | { motif: 'bordeeNoArc'; navire: NomDeDonnee; cote: FireArc }
+  | { motif: 'refusBordeeHorsPortee'; navire: NomDeDonnee }
+  | { motif: 'defenseNonGagnee'; geste: 'riposte' | 'degats' | 'repousser' }
+  | { motif: 'ripostesPortees'; n: number; plafond: number }
+  | { motif: 'elanInsuffisant'; qui: NomDeDonnee; cout: number; avantage: number }
   | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceNotAShot'
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansPartenaire' }

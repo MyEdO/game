@@ -16,6 +16,8 @@ import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention } from '../noyau/index';
 import { initialNet, type BattleState } from '../noyau/etat';
 import { attackPlan, castRefused, openAttackCascade } from '../noyau/combatFlow';
+import { fenetreDAttaque } from '../noyau/fenetreDAttaque';
+import { hoverTargeting } from '../noyau/targeting';
 import { catalogueSousLesTempsDeTest } from '../noyau/meteoDuLieu.testkit';
 import type { RaisonDuRefus } from '../engine/journal';
 import { ALDO, BRUNA, etatAttable } from '../noyau/taverneAttablee.testkit';
@@ -91,6 +93,13 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
     banc.getState().jetLancer('attaque');
     expect([plan, banc.getState().refus?.texte]).toEqual([{ kind: 'bloque', reason: raison }, humanizeRefus(raison as RaisonDuRefus)]);
+  });
+
+  it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 08 l.127)', () => {
+    const { banc, h, e, arbalete } = combat({ blizzard: true });
+    const survol = hoverTargeting(banc.getState, h, e);
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    expect([survol, fenetreDAttaque(banc.getState())?.bloque]).toEqual([{ kind: 'invalid', reason: 'tirEmpecheParLeTemps' }, { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) }]);
   });
 
   it('lanceur de l’IA, non contrôlé : son incantation refusée n’est pas dite ; celle du héros l’est', () => {

@@ -29,7 +29,8 @@ import type { ReactionDeBouclier } from './pendings';
 import { bouclierDeLaDefense, reactionsDuBouclier, reactionSurDefenseGagnee } from './combat/porteBouclier';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type { EntreeDuCoup } from '../engine/journal';
+import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
+import { refusDit } from './codex/humanize';
 import { libelleDElan } from '../engine/elan';
 
 /** La réaction de la Défense : chaque mode offert porte la cible de son jet (`ligneDeDefense`), réglé comme le réglage
@@ -95,21 +96,21 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
   const choix = <V extends string | boolean>(reglage: ReglageDu<'defense'>, choisie: V | null, options: ChoixNomme<V>['options'], libelle = libelleDuReglage('defense', reglage, cat)): ChoixNomme<V> => ({ geste: gesteDuReglage('defense', reglage), libelle, choisie, options });
   const res = pd.result;
   const gagnee = !!res && defenseGagneeEnMelee(attaquant, defenseur, pd.weapon, res, cat);
-  const jetLance = t('defense.refus.jetLance');
+  const jetLance: RaisonDuRefus = { motif: 'jetFerme', fermeture: 'jetNonLance' };
   // AA 13 l.84 ; LDB 13 l.123 ; CRB 021 l.592
   const coutDuBouclier = shieldReactionCost(defenseur, bouclierDeLaDefense(defenseur, pd.mode === 'parade' ? parade : undefined, cat), cat);
-  const refusDuBouclier = (genre: ReactionDeBouclier): string | null => {
-    if (res) return reactionSurDefenseGagnee(genre, cat) && !gagnee ? t(genre === 'degats' ? 'defense.refus.degatsSansDefenseGagnee' : 'defense.refus.pousseeSansDefenseGagnee') : jetLance;
+  const refusDuBouclier = (genre: ReactionDeBouclier): RaisonDuRefus | null => {
+    if (res) return reactionSurDefenseGagnee(genre, cat) && !gagnee ? { motif: 'defenseNonGagnee', geste: genre } : jetLance;
     if (pd.shieldReaction === genre) return null;
-    if (defenseur.usedShieldReactionRound) return t('defense.refus.bouclierUtilise');
+    if (defenseur.usedShieldReactionRound) return { motif: 'bouclierUtilise' };
     const avantage = spendableAdvantage(s.battle, defenseur);
-    return avantage < coutDuBouclier ? libelleDElan('manqueALaDefense', { cout: coutDuBouclier, nom: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), avantage }, cat) : null;
+    return avantage < coutDuBouclier ? { motif: 'elanInsuffisant', qui: garanti(nomEnVue(s, defenseur.id), defenseur.id, 'défenseur'), cout: coutDuBouclier, avantage } : null;
   };
   // LDB 10 l.1037 ; CRB 021 l.526
   const contre = contreSurDefenseGagnee(defenseur, pd.mode === 'parade' ? parade : undefined, cat);
   const portees = contre ? contresEpuisees(defenseur, contre) : null;
   const plafond = contre?.plafond;
-  const refusDeLaRiposte = portees != null && plafond != null ? t('defense.refus.ripostesPortees', { n: portees, plafond }) : null;
+  const refusDeLaRiposte: RaisonDuRefus | null = portees != null && plafond != null ? { motif: 'ripostesPortees', n: portees, plafond } : null;
   const grapple = pd.suite.mode === 'pilotee' ? pd.suite.pa.grapple : pd.suite.coup.grapple;
   const auJet = res && coupAApplique(res, grapple, defenseur);
   const coup = auJet ? coupAuJet(defenseur, auJet, pd.weapon, attaquant, cat) : null;
@@ -131,14 +132,14 @@ export function fenetreDeDefense(s: Jeu & Partial<CatalogueDeLaPartie>): Fenetre
       : null,
     porteBouclier: coutDuBouclier > 0
       ? choix('porteBouclier', pd.shieldReaction ?? null, [
-        { valeur: null, libelle: t('valeur.aucun'), refus: res ? jetLance : null },
-        ...reactionsDuBouclier(cat).map((genre) => ({ valeur: genre, libelle: t(`valeur.${genre}`), refus: refusDuBouclier(genre) })),
+        { valeur: null, libelle: t('valeur.aucun'), refus: refusDit(res ? jetLance : null, cat) },
+        ...reactionsDuBouclier(cat).map((genre) => ({ valeur: genre, libelle: t(`valeur.${genre}`), refus: refusDit(refusDuBouclier(genre), cat) })),
       ], t('defense.porteBouclier', { cout: libelleDElan('cout', { cout: coutDuBouclier }, cat) }))
       : null,
     riposte: contre?.choisie
       ? choix('riposte', refusDeLaRiposte ? null : pd.riposte !== false, [
-        { valeur: true, libelle: t('valeur.oui'), refus: refusDeLaRiposte ?? (res ? (gagnee ? jetLance : t('defense.refus.riposteSansDefenseGagnee')) : null) },
-        { valeur: false, libelle: t('valeur.non'), refus: refusDeLaRiposte ?? (res ? jetLance : null) },
+        { valeur: true, libelle: t('valeur.oui'), refus: refusDit(refusDeLaRiposte ?? (res ? (gagnee ? jetLance : { motif: 'defenseNonGagnee', geste: 'riposte' }) : null), cat) },
+        { valeur: false, libelle: t('valeur.non'), refus: refusDit(refusDeLaRiposte ?? (res ? jetLance : null), cat) },
       ])
       : null,
     jet: ligne && { ...ligne, difficulte: difficultyText(ligne.difficulty, ligne.difficultyCombined) },

@@ -437,7 +437,7 @@ function refusDuTourDe(s: Jeu, acteurId: string, horsDuTour: string): string | n
  *  changé ce tour (`refusSetDejaChange`) ; puis le set introuvable. Verdict UNIQUE de `prendreLaPanoplie` et de son offre
  *  (`gesteDeLaPanoplie`). LDB 13 l.106 */
 export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, loadoutId: string): string | null {
-  const enCombat = s.battle ? refusDuTourDe(s, hero.id, t('cs.horsDuTour', { name: nomDe(hero) })) ?? refusSetDejaChange(s.battle) : null;
+  const enCombat = s.battle ? refusDuTourDe(s, hero.id, t('cs.horsDuTour', { name: nomDe(hero) })) ?? refusDit(refusSetDejaChange(s.battle), catalogueDu(s)) : null;
   if (enCombat) return enCombat;
   const lo = hero.loadouts?.find((l) => l.id === loadoutId);
   if (!lo) return t('pf.loadoutNotFound');
@@ -451,7 +451,7 @@ export function refusDePrendreLaPanoplie(s: Jeu & Partial<CatalogueDeLaPartie>, 
 function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined, fromGrimoire = false): string | null {
   const cat = catalogueDu(s);
   if (s.battle) {
-    return refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) })) ?? refusActionDepensee(s.battle) ?? refusDuSortDeDomaine(lanceur, spell, cat);
+    return refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) })) ?? refusDit(refusActionDepensee(s.battle), cat) ?? refusDuSortDeDomaine(lanceur, spell, cat);
   }
   if (isMagicMissile(spell)) return humanizeRefus({ motif: 'projectileSansCible', sort: { id: spell.id } }, cat);
   const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
@@ -1162,7 +1162,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const { active, battle } = barre;
       // Le Test opposé coûte l'Action.
       const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue);
-      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      if (refus) return void refuserGesteDuSiege(get, set, humanizeRefus(refus, get().catalogue));
       const foe = inBattleId(battle, targetId);
       if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
       startAuContact(get, set, active, foe);
@@ -1175,7 +1175,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const foe = inBattleId(battle, targetId);
       if (!foe) return void refuserGesteDuSiege(get, set, t('offre.sansCandidatDuContexte'));
       const refus = refusDEmpoignade(battle, active, foe, membre, get().catalogue);
-      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      if (refus) return void refuserGesteDuSiege(get, set, humanizeRefus(refus, get().catalogue));
       startGrapple(get, set, active, foe, membre);
     },
     cliquerLaCaseDuCombat: (pt: Pt, opts?: OptionsDuClic) => {
@@ -1407,7 +1407,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
       const { active } = barre;
       const refus = refusDeCourse(get().scene, barre.battle, active, get().catalogue);
-      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      if (refus) return void refuserGesteDuSiege(get, set, humanizeRefus(refus, get().catalogue));
       if (isActionLocked(active, get().catalogue)) lacherLeBouclierDuBinome(get, set, active);
       const voie = chemin ? { status: 'possible' as const, path: chemin } : resolveMovement(get, dest);
       if (voie.status === 'bloque') return;
@@ -1452,7 +1452,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // ARC et PORTÉE jugés AU COMMIT, par la MÊME mesure que le survol (`batteryBlock`) : sans elle, le
       // clic tirait hors de portée, et l'arc ne se disait qu'au journal — invisible en combat.
       const block = batteryBlock(get, ship, target);
-      if (block) return void refuserGeste(get, set, block.detail);
+      if (block) return void refuserGeste(get, set, humanizeRefus(block.refus, get().catalogue));
       const side = targetArc(capEnCombat(get(), ship.id) ?? 'N', ship.pos, target.pos); // bord qui porte (auto-dérivé de la cible)
       const opened = openCrewTestPending(get, ship, 'batterie'); // Artilleurs (UN jet/poste)
       if (!opened) return; // aucun Artilleur apte → pas de bordée
@@ -2258,7 +2258,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // jamais une branche par-nom) ; les manœuvres gratuites (Se relever, Se désengager…) sont des slots
       // DIRECTS qui n'appellent pas armerLeMode.
       const horsDEtat = a !== null ? refusHorsDEtatDAgir(active, get().catalogue) : null;
-      if (horsDEtat) return void refuserGesteDuSiege(get, set, horsDEtat);
+      if (horsDEtat) return void refuserGesteDuSiege(get, set, humanizeRefus(horsDEtat, get().catalogue));
       // Quitter le mode incantation oublie le sort sélectionné. Le déplacement et l'attaque sont
       // implicites au clic (cliquerLaCaseDuCombat/cliquerLeCombattant), sans mode : le reachable stocké ne
       // porte que les budgets spéciaux (Course, post-Désengagement), on ne le touche pas ici.

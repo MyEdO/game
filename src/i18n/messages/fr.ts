@@ -202,7 +202,6 @@ export const fr = {
   'defense.secondaire': '{arme} (2nde)',
   // Les choix de la Défense (`fenetreDeDefense`) et la raison qui ferme chacun. AA 13 l.84 ; LDB 10 l.1037 ; LDB 13 l.123.
   'defense.porteBouclier': 'Porte-bouclier ({cout})',
-  'defense.refus.jetLance': 'Le jet est lancé : la réaction se déclare avant.',
   'defense.refus.degatsSansDefenseGagnee': 'Défense non gagnée : pas de Dégâts.',
   'defense.refus.pousseeSansDefenseGagnee': 'Défense non gagnée : pas de poussée.',
   'defense.refus.riposteSansDefenseGagnee': 'Défense non gagnée : pas de Riposte.',
@@ -1709,8 +1708,6 @@ export const fr = {
   'attaque.retenir.noteCrb': 'Les Blessures critiques sont ignorées, même en cas de dépassement. Dévastatrice, Taille, Empaleuse et Perforante sont sans effet.',
   'attaque.retenir.noteLdb': 'Non létal : tout Coup Critique est ignoré.',
   'attaque.empoigner.note': 'Sur une touche : aucun Dégât ; Empoignade + Empêtré (cible).',
-  'attaque.sansLigneDeVue': 'Pas de ligne de vue',
-  'attaque.horsDePortee': 'Hors de portée',
   // Localisations par forme de corps (LDB 76 l.17-29) — lu par `BODY_SHAPE_LOC_LABELS` (`engine/types.ts`).
   'hitloc.quadrupede.brasG': 'Membre antérieur gauche',
   'hitloc.quadrupede.brasD': 'Membre antérieur droit',

@@ -292,7 +292,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLEtat(H, 'sonne', 1, catalogueDuProcessus());
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('agate.unableToAct'), canFuir: true });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'unableToAct' }, canFuir: true });
       envoyer(partie, 'jetLancer', 'desengagement');
       expect(partie.etat().pendingDisengage, 'l’Esquive fermée s’est jouée').toMatchObject({ phase: 'choix', def: null });
     } finally {
@@ -308,7 +308,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       expect(partie.etat().battle!.acted, 'témoin : l’Action est dépensée').toBe(true);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: t('agate.actionSpent'), canFuir: true });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: false, refusEsquive: { motif: 'actionSpent' }, canFuir: true });
       envoyer(partie, 'jetRegler', 'desengagement', 'fuir', true);
       expect(partie.etat().pendingDisengage?.phase, 'la Fuite ne s’ouvre pas').toBe('fuir');
     } finally {
@@ -338,7 +338,7 @@ describe('Désengagement (LDB 15 l.43-49) : une option par verdict', () => {
       poserLElan(H, 2);
       expect(actionGate('desengagement', contexte(partie))).toEqual({ ok: true });
       envoyer(partie, 'rompreLEngagement');
-      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: t('agate.actionSpent'), canFuir: false });
+      expect(partie.etat().pendingDisengage).toMatchObject({ canSacrifice: true, refusEsquive: { motif: 'actionSpent' }, canFuir: false });
     } finally {
       partie.fermer();
     }

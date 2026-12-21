@@ -19,7 +19,7 @@ import { inBattleId } from './monde/combatants';
 import { humanizeRefus } from './codex/humanize';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv,
+  surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv, refusDeLApercu,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
@@ -67,7 +67,7 @@ import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages'
 import type { ReglageDu } from './reglagesDuJet';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
-import type { EntreeDuCoup } from '../engine/journal';
+import type { EntreeDuCoup, RaisonDuRefus } from '../engine/journal';
 
 const NOTE_DE_RETENUE = {
   ldb: 'attaque.retenir.noteLdb', aa: 'attaque.retenir.noteAa', crb: 'attaque.retenir.noteCrb',
@@ -129,8 +129,8 @@ export interface FenetreDAttaque {
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
   empoigner: BasculeNommee | null;
-  /** Pourquoi aucun jet n'est possible (ligne de vue, portée), `null` sinon. */
-  bloque: string | null;
+  /** Pourquoi aucun jet n'est possible (`refusDeLApercu` : ligne de vue, temps, portée), `null` sinon. */
+  bloque: RaisonDuRefus | null;
   /** La ligne de l'attaquant : le jet tombé, ou l'aperçu à jeter ; `null` quand le coup est bloqué ou que le jet
    *  n'a pas de détail. */
   jet: { d: RollBreakdown } | { pending: AttaqueAJeter } | null;
@@ -232,7 +232,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, defenseEnv: lignesDeDefense, ...(feinte && pa.feinte ? { sub: substitutionJetee(cible, feinte.id, cat) } : {}) }, cat);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
-  const bloque = apercu && (apercu.blocked || !apercu.inRange) ? t(apercu.blocked ? 'attaque.sansLigneDeVue' : 'attaque.horsDePortee') : null;
+  const bloque = apercu && refusDeLApercu(apercu);
   const defenseAttendue = !!res && surfacedDefensePending(s, attaquant, cible, arme, pa);
   const bascule = (reglage: ReglageDu<'attaque'>, active: boolean, note: string | null): BasculeNommee => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), active, note });
   const choix = <V extends string>(reglage: ReglageDu<'attaque'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> => ({ geste: gesteDuReglage('attaque', reglage), libelle: libelleDuReglage('attaque', reglage, cat), choisie, options });

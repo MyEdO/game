@@ -13,6 +13,7 @@ import { effectiveMovement } from '../engine/encumbrance';
 import { chebyshev } from '../engine/grid';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDeCharge } from './refusDuTour';
+import { refusDit } from './codex/humanize';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combatReduit } from './combatDeTest.testkit';
@@ -250,7 +251,7 @@ describe('clic-ennemi implicite', () => {
     cliquerSurLeCombattant(banc.getState, e.id, { confirm: true, intentionId: 'charge' });
     banc.reprendreLesEnAttente();
     const st = banc.getState();
-    expect(st.refus?.texte).toBe(refusDeCharge(st.scene, st.battle!, st.battle!.combatants.find((c) => c.id === H.id)!));
+    expect(st.refus?.texte).toBe(refusDit(refusDeCharge(st.scene, st.battle!, st.battle!.combatants.find((c) => c.id === H.id)!)));
     expect(st.battle!.combatants.find((c) => c.id === H.id)!.pos).toEqual(pos0);
     expect(st.pendingAttack).toBeNull();
     expect(st.battle!.movementUsed).toBe(1);

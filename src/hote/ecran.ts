@@ -435,7 +435,7 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     a.degats === null ? null : puce('degats', t('ecran.degats'), avecSigne(a.degats)),
     posture('tirDansLeTas', a.tirDansLeTas),
     posture('tirImmobile', a.tirImmobile),
-    a.bloque === null ? null : ligne('bloque', a.bloque, 'alerte'),
+    a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
     jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, detailDInversion) : null,
     defenseAnnoncee,
     lecture?.oppose ? drNet('drNet', lecture.oppose.drNet) : null,

@@ -1421,13 +1421,25 @@ const CLE_DU_MOTIF = {
   sansJeteur: 'jet.refus.participants.sansJeteur',
   sansPartenaire: 'cs.refus.sansPartenaire',
   sansLigneDeVue: 'cf.ligneDeVueMasquee',
+  loadoutSwapped: 'agate.loadoutSwapped',
+  hullHasNoBody: 'agate.hullHasNoBody',
+  alreadyEngaged: 'agate.alreadyEngaged',
+  cannotMove: 'agate.cannotMove',
+  prone: 'agate.prone',
+  cannotRun: 'agate.cannotRun',
+  encercle: 'agate.encercle',
+  grappleResolved: 'agate.grappleResolved',
+  refusFrappeEnAttente: 'cs.refusFrappeEnAttente',
+  refusFormationBloquee: 'cs.refusFormationBloquee',
+  refusSansSortDissipable: 'cs.refusSansSortDissipable',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
   | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
   | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown } | { max: unknown }
   | { compagnie: unknown } | { siege: unknown } | { signe: unknown } | { px: unknown }
   | { edition: unknown } | { carriere: unknown } | { profil: unknown } | { talent: unknown } | { raison: unknown }
-  | { par: unknown } | { vent: unknown } | { action: unknown } | { arme: unknown }>['motif'], MsgKey>;
+  | { par: unknown } | { vent: unknown } | { action: unknown } | { arme: unknown } | { bouclier: unknown } | { navire: unknown } | { geste: unknown }
+  | { n: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1461,8 +1473,10 @@ const CLE_DU_NOMME = {
   mouvementEpuise: 'geste.refus.mouvementEpuise',
   mouvementEntrelace: 'geste.refus.mouvementEntrelace',
   nonPilote: 'barre.nonPilote',
+  montureEmportee: 'agate.montureEmportee',
+  refusApprocheNonArmee: 'cs.refusApprocheNonArmee',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never
-  cout?: never; quoi?: never; competence?: never; raison?: never; arme?: never }>['motif']>, MsgKey>;
+  cout?: never; quoi?: never; competence?: never; raison?: never; arme?: never; cible?: never; attaque?: never }>['motif']>, MsgKey>;
 
 /** La clé de chaque refus d'une attaque de `qui` à l'arme `arme` (`refusDeLArmeSansCible`). */
 const CLE_DU_REFUS_D_ARME = {
@@ -1531,6 +1545,13 @@ const CLE_DU_TALENT_DE_PRIERE = {
   invocation: 'cf.talentInvocation',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { talent: string }>['talent']>, MsgKey>;
 
+/** La clé du geste de défense qu'une Défense non gagnée ferme (`fenetreDeDefense`). */
+const SANS_DEFENSE_GAGNEE = {
+  riposte: 'defense.refus.riposteSansDefenseGagnee',
+  degats: 'defense.refus.degatsSansDefenseGagnee',
+  repousser: 'defense.refus.pousseeSansDefenseGagnee',
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { motif: 'defenseNonGagnee' }>['geste']>, MsgKey>;
+
 /** La clé de la réparation fluviale que personne ne peut tenter. */
 const CLE_DE_LA_REPARATION = {
   greement: 'step.riverRepair',
@@ -1563,8 +1584,18 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
     case 'poserHorsDuTour': case 'mainsGantelees': case 'unknownSlot': case 'mainSansEntrainement': case 'seuilDeCorruption':
     case 'partyDuplicate': case 'prosthesisNotTrainable': case 'mouvementEpuise': case 'mouvementEntrelace':
-    case 'nonPilote':
+    case 'nonPilote': case 'montureEmportee': case 'refusApprocheNonArmee':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
+    case 'frenzyMustAttack': case 'refusEngageAilleurs':
+      return t(r.motif === 'frenzyMustAttack' ? 'cs.frenzyMustAttack' : 'cs.refusEngageAilleurs', { name: r.qui, foe: r.cible });
+    case 'refusCibleGratuite': case 'refusCibleNonVivante':
+      return t(r.motif === 'refusCibleGratuite' ? 'cs.refusCibleGratuite' : 'cs.refusCibleNonVivante', { name: r.qui, attaque: r.attaque });
+    case 'binomeAuBouclier': return t(r.tientLeBouclier ? 'agate.binomeTientLeBouclier' : 'agate.binomeCouvert', { bouclier: r.bouclier });
+    case 'bordeeNoArc': return t('cs.bordeeNoArc', { ship: r.navire, side: r.cote });
+    case 'refusBordeeHorsPortee': return t('cs.refusBordeeHorsPortee', { ship: r.navire });
+    case 'defenseNonGagnee': return t(SANS_DEFENSE_GAGNEE[r.geste]);
+    case 'ripostesPortees': return t('defense.refus.ripostesPortees', { n: r.n, plafond: r.plafond });
+    case 'elanInsuffisant': return libelleDElan('manqueALaDefense', { cout: r.cout, nom: r.qui, avantage: r.avantage }, cat);
     case 'apparenceNonAdmise': case 'apparenceSansCatalogue': case 'poserConjure': case 'poserSansScene': case 'ramasserHorsDePortee':
     case 'componentNotAComponent':
       return t(CLE_DE_L_OBJET[r.motif], { item: r.objet });

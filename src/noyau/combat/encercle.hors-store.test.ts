@@ -19,7 +19,6 @@ import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { regle, type Catalogue, type Composition } from '../../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { terrainDeTest } from '../monde/sceneCatalogue.testkit';
-import { t } from '../../i18n';
 import type { Combatant, LigneDeModificateur, Weapon } from '../../engine/types';
 
 /**
@@ -149,7 +148,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
     poserLElan(vif(H), 1);
     expect(offre(H)?.gate.ok, 'l’offre reste ouverte par la Fuite').toBe(true);
     banc.getState().rompreLEngagement();
-    expect(menu()).toEqual({ canSacrifice: false, refusEsquive: t('agate.encercle'), canFuir: true });
+    expect(menu()).toEqual({ canSacrifice: false, refusEsquive: { motif: 'encercle' }, canFuir: true });
   });
 
   it('la retraite couverte du Drilled est refusée à l’Encerclé (CRB 021 l.228)', () => {
@@ -157,7 +156,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
     const { H, E } = encercle(CAT_5E, regle('encercle-seuil', CAT_5E), undefined, [D]);
     for (const e of E) setEngaged(vif(D), vif(e));
     banc.getState().rompreLEngagement();
-    expect([menu(), vif(H).engagedWith?.length]).toEqual([{ canSacrifice: false, refusEsquive: t('agate.encercle'), canFuir: true }, E.length]);
+    expect([menu(), vif(H).engagedWith?.length]).toEqual([{ canSacrifice: false, refusEsquive: { motif: 'encercle' }, canFuir: true }, E.length]);
   });
 
   it('le refus vient de l’Encerclé : seuil relevé d’un cran, le Drilled couvre tous ses adversaires, Avantage et Esquive rouverts ; au seuil, tout fermé', () => {
@@ -173,7 +172,7 @@ describe('l’Encerclé au Désengagement : « you cannot Disengage at all », l
       expect({ voie: voieDeDepartLibre(ctx, cat), couverts: adversairesCouverts(ctx, cat).length, avantage: voieDAvantage(ctx, cat), esquive: refusDEsquiveDeDesengagement(ctx, cat) }, ouvert ? 'seuil relevé' : 'seuil atteint')
         .toEqual(ouvert
           ? { voie: 'retraite-couverte', couverts: E.length, avantage: 'momentum', esquive: null }
-          : { voie: null, couverts: 0, avantage: null, esquive: t('agate.encercle') });
+          : { voie: null, couverts: 0, avantage: null, esquive: { motif: 'encercle' } });
     }
   });
 

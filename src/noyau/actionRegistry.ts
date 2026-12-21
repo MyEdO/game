@@ -17,7 +17,7 @@
 import { elanDe, libelleDElan } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus } from './codex/humanize';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -143,7 +143,7 @@ export const GATE_ETAT_PORTE = 'etat-porte' satisfies GateDAction;
 const ok: ActionGate = { ok: true };
 const no = (reason: string): ActionGate => ({ ok: false, reason });
 /** Un refus élémentaire (`refusDuTour.ts`) en verdict de gate. */
-const verdict = (refus: string | null): ActionGate => (refus ? no(refus) : ok);
+const verdict = (refus: RaisonDuRefus | null, cat: Catalogue): ActionGate => (refus ? no(humanizeRefus(refus, cat)) : ok);
 
 /** L'ÉTAT qu'une entrée de remède déclare (`rule`, de type `etat`). FAIL-FAST : une entrée
  *  portée au gate `etat-porte` sans État déclaré est un bug de donnée, que la garde de registre
@@ -162,13 +162,13 @@ const instanceDeLEtat = ({ active, def }: ActionCtx) =>
  *  `refusVerrouDAction`) ? `LDB 16 l.52`. Ce qui sert la fuite ne le compose pas (course,
  *  mouvement, désengagement, se relever) ; tout ce qui coûte l'Action le compose par `action-libre`. */
 function horsVerrouDEtat(ctx: ActionCtx): ActionGate {
-  return verdict(refusDit(refusVerrouDAction(ctx.active, catalogueDu(ctx)), catalogueDu(ctx)));
+  return verdict(refusVerrouDAction(ctx.active, catalogueDu(ctx)), catalogueDu(ctx));
 }
 
 /** Le porteur PEUT-il effectuer une Action (`canTakeAction`, `LDB 16 l.125`) ? Composé par `actionLibre`,
  *  et seul par l'entrée qui n'engage pas l'Action du Tour elle-même (`attaque-trait`). */
 function peutAgir(ctx: ActionCtx): ActionGate {
-  return verdict(refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)));
+  return verdict(refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)), catalogueDu(ctx));
 }
 
 /** `peut-agir`, sauf pour une attaque d'Empoignade, qui juge l'état d'agir à son ouverture (`ouvrirLEmpoignade`) :
@@ -183,38 +183,39 @@ function peutAgirHorsEmpoignade(ctx: ActionCtx): ActionGate {
  *  verrouillée par un État (`horsVerrouDEtat`), ou due à une Prière (`prierePourLAction`). La Frénésie est
  *  un gate à part (`action-libre-hors-frenesie`). */
 function actionLibre(ctx: ActionCtx): ActionGate {
-  return verdict(refusActionDepensee(ctx.battle) ?? refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)) ?? refusDit(refusVerrouDAction(ctx.active, catalogueDu(ctx)), catalogueDu(ctx)) ?? prierePourLAction(ctx));
+  const cat = catalogueDu(ctx);
+  return verdict(refusActionDepensee(ctx.battle) ?? refusHorsDEtatDAgir(ctx.active, cat) ?? refusVerrouDAction(ctx.active, cat) ?? prierePourLAction(ctx), cat);
 }
 
 /** L'Action est due à une Prière (`refusPriereImposee`) : seule la case d'un sort qui EST une Prière y
  *  satisfait. LDB 40 l.74 */
-function prierePourLAction(ctx: ActionCtx): string | null {
+function prierePourLAction(ctx: ActionCtx): RaisonDuRefus | null {
   const sort = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
-  const { active } = ctx;
-  return sort && castInfoIsPrayer(sort) ? null : refusDit(refusPriereImposee(active), catalogueDu(ctx));
+  return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(ctx.active);
 }
 
 /** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
  *  l'Esquive, l'Avantage ou le départ libre. Sa pertinence (être Engagé) est le gate `engage`. */
 function desengagementGate(ctx: ActionCtx): ActionGate {
   const refus = refusDEsquiveDeDesengagement(ctx, catalogueDu(ctx));
-  return !refus || desengagementSansAction(ctx, catalogueDu(ctx)) ? ok : no(refus);
+  return !refus || desengagementSansAction(ctx, catalogueDu(ctx)) ? ok : verdict(refus, catalogueDu(ctx));
 }
 
 /** Le Mouvement du Tour est-il ENCORE INTACT ? Prédicat PARTAGÉ (gestes qui exigent l'élan complet). */
-function mouvementIntact({ active, battle, scene }: ActionCtx): ActionGate {
+function mouvementIntact(ctx: ActionCtx): ActionGate {
+  const { active, battle, scene } = ctx;
   // Un porteur qu'un État CLOUE (`gating.movement: 'none'` — Inconscient, Surpris ; LDB 16 l.113/l.132)
   // n'a aucun Mouvement à dépenser : le geste qui en coûte se REFUSE en le disant, au lieu de laisser
   // le verbe rendre en silence. Le budget est celui de la monture s'il en a une (`mountMovement`).
-  return verdict(refusSansMouvement(scene, battle, active) ?? refusMouvementEntame(battle));
+  return verdict(refusSansMouvement(scene, battle, active) ?? refusMouvementEntame(battle), catalogueDu(ctx));
 }
 
 /** L'acteur a-t-il un CORPS de fantassin ? Une coque n'en a pas (`engine/vehicle.ts` : « ni arme
  *  tenue, ni sort, ni marche de fantassin ») : les gestes du corps — marcher, courir, se mettre sur
  *  la défensive — ne lui sont pas offerts, et le refus le DIT au lieu de dépenser son Action. Un
  *  navire agit par ses Tests d'équipage et sa barre. */
-function fantassin({ active }: ActionCtx): ActionGate {
-  return verdict(refusCoque(active));
+function fantassin(ctx: ActionCtx): ActionGate {
+  return verdict(refusCoque(ctx.active), catalogueDu(ctx));
 }
 
 /** ET séquentiel de gates : le PREMIER refus l'emporte, avec SA raison (aucune raison fabriquée). */
@@ -256,19 +257,20 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  SNAPSHOT, pas le compteur — `seRelever` écrit `movementUsed` sans en poser un, et le
    *  verbe n'aurait rien à défaire. Le contrôle du siège n'entre pas ici (il est au verbe
    *  et aux contextes de surface : `live` pour la console, `cur` pour la touche). */
-  'deplacement-annulable': ({ battle }) => {
+  'deplacement-annulable': (ctx) => {
+    const { battle } = ctx;
     if (!battle.moveSnapshot || (battle.movementUsed ?? 0) === 0) return no(humanizeRefus({ motif: 'noMoveToUndo' }));
-    return verdict(refusActionDepensee(battle));
+    return verdict(refusActionDepensee(battle), catalogueDu(ctx));
   },
   /** Charge — fiche `regles/charger` (`LDB 15 l.35-37`), foyer du verbatim au Codex. */
-  'charge-possible': (ctx) => verdict(refusDeCharge(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
+  'charge-possible': (ctx) => verdict(refusDeCharge(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)), catalogueDu(ctx)),
   'mouvement-restant': (ctx) => {
     const mouvement = refusDuMouvement(ctx.battle, ctx.active, sceneMetresPerTile(ctx.scene));
-    return verdict(refusDeLaMontureEmportee(ctx.battle, ctx.active, catalogueDu(ctx)) ?? refusDit(mouvement && { motif: mouvement, qui: nomDe(ctx.active) }, catalogueDu(ctx)));
+    return verdict(refusDeLaMontureEmportee(ctx.battle, ctx.active, catalogueDu(ctx)) ?? (mouvement && { motif: mouvement, qui: nomDe(ctx.active) }), catalogueDu(ctx));
   },
   desengagement: desengagementGate,
   /** Course — verdict `refusDeCourse` (`refusDuTour.ts`, LDB 15 l.41), que lisent aussi `ouvrirLaCourse` et `computeRunReach`. */
-  'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
+  'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx)), catalogueDu(ctx)),
   /** La dépense que l'entrée joue (`run`) est-elle offerte par la réserve qu'elle déclare (`rule`, de type
    *  `characteristic`), dans la liste de l'édition de la partie ? LDB 17 l.59-61 ; CRB 025 l.7-11 */
   'depense-offerte': ({ def, ...ctx }) => {
@@ -278,12 +280,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return reserve && depenseOfferteDe(reserve.id, def.run, cat) ? ok : no(humanizeRefus({ motif: 'offreAbsente', action: { id: def.id } }, cat));
   },
   /** Verdict `refusDeDetermination` (LDB 17 l.59-61, LDB 20 l.188), que lisent aussi `depenserLaDetermination` et `DeterminationButton`. */
-  'determination-en-reserve': (ctx) => verdict(refusDit(refusDeDetermination(ctx.active, ctx.args?.conditionId, catalogueDu(ctx)) ?? null, catalogueDu(ctx))),
+  'determination-en-reserve': (ctx) => verdict(refusDeDetermination(ctx.active, ctx.args?.conditionId, catalogueDu(ctx)) ?? null, catalogueDu(ctx)),
   'attaque-libre-frenesie': (ctx) =>
     hasFreeWeaponAttack(ctx.active, catalogueDu(ctx)) ? ok : no(humanizeRefus({ motif: 'noFreeWeaponAttack' })),
   'pietinement-gratuit': (ctx) =>
     availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((o) => o.freeKind === 'pietinement') ? ok : no(humanizeRefus({ motif: 'noTrample' })),
-  'set-commutable': ({ active, battle }) => ((active.loadouts?.length ?? 0) < 2 ? no(humanizeRefus({ motif: 'singleLoadout' })) : verdict(refusSetDejaChange(battle))),
+  'set-commutable': (ctx) => ((ctx.active.loadouts?.length ?? 0) < 2 ? no(humanizeRefus({ motif: 'singleLoadout' })) : verdict(refusSetDejaChange(ctx.battle), catalogueDu(ctx))),
   /** PERTINENCE d'un remède : le porteur a l'État que l'entrée déclare. */
   [GATE_ETAT_PORTE]: (ctx) => (instanceDeLEtat(ctx) ? ok : no(humanizeRefus({ motif: 'etatNonPorte' }, catalogueDu(ctx)))),
   /** Le porteur n'a pas l'État que l'entrée déclare, miroir d'`etat-porte`. CRB 037 l.27 */

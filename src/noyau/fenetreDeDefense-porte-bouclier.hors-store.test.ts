@@ -14,6 +14,7 @@ import { fenetreDeDefense } from './fenetreDeDefense';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -88,8 +89,8 @@ describe('fenêtre de Défense — Porte-Bouclier (AA 13 l.84)', () => {
     g().jetLancer('defense');
     g().jetImposerLeResultat('defense', 99);
     const r = refus();
-    expect(r.repousser).toBe(t('defense.refus.jetLance'));
-    expect(r.degats).toBe(t('defense.refus.degatsSansDefenseGagnee'));
-    expect(r.null).toBe(t('defense.refus.jetLance'));
+    expect([r.repousser, r.degats, r.null]).toEqual([
+      humanizeRefus({ motif: 'jetFerme', fermeture: 'jetLance' }), humanizeRefus({ motif: 'defenseNonGagnee', geste: 'degats' }), humanizeRefus({ motif: 'jetFerme', fermeture: 'jetLance' }),
+    ]);
   });
 });

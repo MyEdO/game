@@ -21,7 +21,7 @@ import type {
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
 import type { SaisonDeMeteo } from '../engine/travelStages';
-import type { EntreeDuJournal, RefusNonTentable } from '../engine/journal';
+import type { EntreeDuJournal, RefusNonTentable, RaisonDuRefus } from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
@@ -1154,7 +1154,7 @@ export interface PendingDisengage {
   foeId: string; // adversaire de référence (meilleure CC) pour l'Esquive et la Fuite
   canSacrifice: boolean; // option « Utiliser l'Avantage » ouverte (`peutSacrifierLAvantage`)
   /** Raison qui ferme l'Esquive (`refusDEsquiveDeDesengagement`, `noyau/combat/desengagement.ts`). Absente = ouverte. */
-  refusEsquive?: string;
+  refusEsquive?: RaisonDuRefus;
   /** Fuite ouverte (`peutFuir`, LDB 15 l.61). Absente = ouverte. */
   canFuir?: boolean;
   /** Représentation (Acrobaties) offerte au lieu de l'Esquive (`acrobatiesOffertes`). CRB 035 l.49 */
