@@ -23,6 +23,7 @@ import { bumperLesRegles, memoParVersion } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
 import { composer, coeurDeLaPartie, entreeDe, regle as regleDuCatalogue, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
+import type { RaisonDuRefus } from './journal';
 
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
 export type RegleOptionnelleId = IdsParEspace['reglesOptionnelles.json'];
@@ -120,7 +121,7 @@ export function surchargerUneSaisie(id: RegleOptionnelleId, value: RuleValue): v
  *  conforme LÈVE (#1463 LD.1). */
 function surcharger(id: RegleOptionnelleId, value: RuleValue): void {
   const refus = refusDeSurcharge(id, value);
-  if (refus) throw new Error(refus);
+  if (refus) throw new Error(JSON.stringify(refus));
   overrides.set(id, value);
   surchargesChangees();
 }
@@ -159,16 +160,16 @@ export const memesRegles = (a: Readonly<Record<string, unknown>>, b: Readonly<Re
 /** Pourquoi la surcharge `v` de la règle `id` ne se pose pas — un id hors du registre, ou une valeur non conforme à
  *  sa règle (`valeurConforme`) —, `undefined` si elle se pose. SEUL juge d'une surcharge : écriture (`setRule`) et
  *  documents persistés (`refusDesSurcharges`). */
-function refusDeSurcharge(id: string, v: unknown): string | undefined {
+function refusDeSurcharge(id: string, v: unknown): RaisonDuRefus | undefined {
   const regle = regleParId(id);
-  if (!regle) return t('houseRules.refus.inconnue', { id });
-  return valeurConforme(regle, v) ? undefined : t('houseRules.refus.valeur', { valeur: JSON.stringify(v), id });
+  if (!regle) return { motif: 'regleOptionnelleInconnue', id };
+  return valeurConforme(regle, v) ? undefined : { motif: 'valeurNonConforme', id, valeur: JSON.stringify(v) };
 }
 
 /** Une surcharge refusée : l'id qu'elle nomme et la raison du refus. */
 export interface RefusDeSurcharge {
   id: string;
-  raison: string;
+  raison: RaisonDuRefus;
 }
 
 /** Les surcharges refusées d'un jeu venu d'HORS du corpus (sauvegarde, `localStorage`, en-tête d'une partie de

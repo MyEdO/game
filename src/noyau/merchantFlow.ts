@@ -1243,7 +1243,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): string | null {
   const t = ficheDObjetPorte(item, resolveTrapping);
   if (!t) return null;
-  if (!valeurNette(item, t) && !isTradable(t.availability)) return outOfTradeReason(t.label);
+  if (!valeurNette(item, t) && !isTradable(t.availability)) return humanizeRefus(outOfTradeReason(t.label), cat);
   if (!visite || !t.aliment) return null;
   const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, visite);
@@ -1258,7 +1258,7 @@ export const BAISSES_DE_PRIX_MAX = 4;
  *  la comparaison n'a pas de terme et le RATIO n'existe pas. */
 function barterRefusal(t: TrappingData | undefined): string | null {
   if (!t) return null;
-  return isTradable(t.availability) ? null : outOfTradeReason(t.label);
+  return isTradable(t.availability) ? null : humanizeRefus(outOfTradeReason(t.label));
 }
 
 export function refusDuBienDeTroc(trapping: TrappingData | undefined, visite: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): string | null {

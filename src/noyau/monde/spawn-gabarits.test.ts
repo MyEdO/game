@@ -317,8 +317,8 @@ describe('gabarits de Troll (TT 10 l.95-227)', () => {
   it('refuse les sorts que l’auteur choisit en plus d’un gabarit qui donne les siens (TT 10 l.227)', () => {
     const gabarits = [{ id: 'riviere-de-test' }, { id: 'sorciere-de-test' }];
     const c = spawn(TROLL.id, gabarits);
-    expect(refusDesSortsChoisis(c, ['choc'], cat, fixtures(gabarits))).toMatch(/gabarit donne ses sorts/);
-    expect(refusDesSortsChoisis(c, ['choc'], cat, fixtures([{ id: 'riviere-de-test' }]))).not.toMatch(/gabarit donne ses sorts/);
+    expect(refusDesSortsChoisis(c, ['choc'], cat, fixtures(gabarits))).toEqual({ motif: 'sortsDuGabarit' });
+    expect(refusDesSortsChoisis(c, ['choc'], cat, fixtures([{ id: 'riviere-de-test' }]))).not.toEqual({ motif: 'sortsDuGabarit' });
   });
 
   it('un bonus négatif et le Mouvement se cumulent (Troll affamé)', () => {
