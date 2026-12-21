@@ -4,14 +4,15 @@
  */
 import { COMBATTANTS, DIT, TOUR_D_ILYANWE } from './dome.ts';
 import { bouton, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Element } from '../../../../../../src/hote/elements.ts';
 
 /** L'état `nom` sur le tour d'Ilyanwe : le jet qu'elle montre (`rangee`, le double raté ou la table tirée et son
  *  sceau), la table qu'il lui impose (`table`), le geste qui avance. */
-const maladresse = (nom: string, rangee: Element[], table: Element[], geste: string): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'jet' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée : maladresse (66) !']),
+const maladresse = (nom: string, rangee: Element[], table: Element[], geste: string): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'jet' }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée : maladresse (66) !']),
     'fenetre.titre': [ligne('titre', 'Maladresse')],
     'fenetre.corps': [
       entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [

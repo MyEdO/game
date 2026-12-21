@@ -7,10 +7,10 @@
  * `chanterLaChanson`, `servirLePoste`, `quitterLePoste` (`src/noyau/combatSlice.ts`), les fenêtres `manoeuvreDuNavire` et
  * `tirDeBatterie` (`src/noyau/modalArbiter.ts`).
  */
-import { actifDuTour, avantLeDe, boutonsDuJet, offre, offreParCandidat, offres, regler, reservesDuJet, TOUR } from './dome.ts';
+import { actifDuTour, avantLeDe, boutonsDuJet, offre, offreParCandidat, offres, regler, reservesDuJet, TOUR, type EntreeDuJournal } from './dome.ts';
 import { combattants, RESERVES } from './compagnie.ts';
-import { bouton, entite, jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Case, Ecran, EntreeDuJournal, EtatDeLaFenetre, MerDuCombat } from './maquette.ts';
+import { bouton, entite, jet, ligne, puce, zonesDeLaFenetre, zonesDuTour } from './elements.ts';
+import type { Case, Ecran, EtatDeCombat, MerDuCombat } from './maquette.ts';
 import type { Choix, Element, Jet } from '../../../../../../src/hote/elements.ts';
 
 const COMBATTANTS = combattants({
@@ -35,9 +35,10 @@ const ROLE_ESSENTIEL = [puce('roleEssentiel', 'Rôle essentiel', '×2')];
 const rangees = (...rangs: [Heros, string, string, number][]): Element[] =>
   [ligne('rangees', 'Chacun lance son jet, les DR s’additionnent'), ...rangs.map(([qui, poste, competence, seuil]) => aSonPoste(`rangee/${qui}`, qui, poste, competence, seuil))];
 /** L'état `nom` du Test de `testeur`, son corps et ses réglages. */
-const fenetre = (nom: string, titre: string, testeur: Heros, corps: Element[], reglages: Choix[]): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: MER, combattants: COMBATTANTS, combat: TOUR_DE_MIRA,
+const fenetre = (nom: string, titre: string, testeur: Heros, corps: Element[], reglages: Choix[]): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', kit: 'fenetreDeCombat', cour: MER, combattants: COMBATTANTS,
   zones: zonesDeLaFenetre({
+    ...TOUR_DE_MIRA,
     'fenetre.titre': [ligne('titre', titre)], 'fenetre.corps': corps, 'fenetre.reglages': reglages,
     'fenetre.gestes': boutonsDuJet(avantLeDe(RESERVES[testeur]), 'cascade'),
   }),
@@ -66,9 +67,9 @@ export default {
       ['Jacques Bret a rencontré notre acier sur les mers !', 'jacquesBret', { detail: '+1 DR sur tout Test de Corps à corps réussi' }],
     ])]),
     {
-      nom: 'meuble-piece-de-bord', gabarit: 'combat', cour: MER, combattants: COMBATTANTS,
-      combat: TOUR(4, 6, ['bjorn', 'greta'], JOURNAL, { suivant: ['aldric', 'mira', 'cogue', 'pirate'], qui: COMBATTANTS }),
-      zones: {
+      nom: 'meuble-piece-de-bord', gabarit: 'combat', kit: 'combat', cour: MER, combattants: COMBATTANTS,
+      zones: zonesDuTour({
+        ...TOUR(4, 6, ['bjorn', 'greta'], JOURNAL, { suivant: ['aldric', 'mira', 'cogue', 'pirate'], qui: COMBATTANTS }),
         'combat.actif': [actifDuTour('bjorn', 'Canon (petit) de bâbord', { charge: [1, 1], determination: RESERVES.bjorn.determination, rapides: false, qui: COMBATTANTS })],
         'combat.offres': offres([
           offre('manoeuvre-du-navire', 'Manœuvrer', 'action'), offre('bordee', 'Bordée', 'action'), offre('attaque', 'Attaque', 'action'),
@@ -77,8 +78,8 @@ export default {
             .map(([id, nom, n], k) => ({ ...bouton(`munition/${id}`, String(nom), { suite: [] }, k === 0), page: entite(`munition/${id}`, String(nom), [puce('nombre', `${n} en soute`, null)]) }))),
           offre('avantage', 'Compétence', 'gestes'), offre('usage-objet', 'Objet', 'gestes'), offre('panoplie', 'Armes', 'gestes'),
         ]),
-      },
-      pressee: 'munition',
+      }),
+      tenue: { pressee: 'munition' },
     },
   ],
 } satisfies Ecran;

@@ -19,7 +19,7 @@ import {
   valider,
 } from './dome.ts';
 import { entite, jet, ligne, portrait, zonesDeLaFenetre } from './elements.ts';
-import type { Cour, Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Cour, Ecran, EtatDeCombat } from './maquette.ts';
 
 /** Le premier tour du round 2, dont le journal dit `journal`. */
 const tour = (journal: string[]) => TOUR(1, 4, ['ilyanwe', 'berta', 'chamane', 'orc'], journal, { round: 2 });
@@ -30,9 +30,10 @@ const TEST = 'Langue (Magick) · coûte l’Action';
 /** Le Chamane gobelin, ce qu'il est pour la Dissipation, sa vie. */
 const chamane = (comme: string) => entite('autre/chamane', COMBATTANTS.chamane.nom, [portrait('chamane'), ligne('comme', comme), { type: 'jauge', id: 'blessures', ton: 'neutre', libelle: 'Blessures', courant: 11, max: 11, texte: '11 / 11' }]);
 /** Le Test étendu avant le dé : le Sort et son Niveau d'incantation, le cumul de ses DR, le lanceur visé. */
-const AVANT_LE_DE: EtatDeLaFenetre = {
-  nom: 'dissipation-avant-le-de', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, combat: ENTAME,
+const AVANT_LE_DE: EtatDeCombat<'fenetreDeCombat'> = {
+  nom: 'dissipation-avant-le-de', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...ENTAME,
     'fenetre.titre': [ligne('titre', 'Dissipation')], 'fenetre.etape': [ligne('etape', 'Dôme')],
     'fenetre.corps': [
       ligne('ni', 'Niveau d’incantation 7'), ligne('sorte', 'Test étendu'),
@@ -45,9 +46,10 @@ const AVANT_LE_DE: EtatDeLaFenetre = {
   }),
 };
 /** Le Test étendu tombé, et le cumul qu'il porte. */
-const TOMBE: EtatDeLaFenetre = {
-  nom: 'dissipation', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, combat: ENTAME,
+const TOMBE: EtatDeCombat<'fenetreDeCombat'> = {
+  nom: 'dissipation', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...ENTAME,
     'fenetre.titre': [ligne('titre', 'Dissipation')],
     'fenetre.corps': [
       ligne('sujet', 'Dôme · Niveau d’incantation 7'),
@@ -63,8 +65,9 @@ const TOMBE: EtatDeLaFenetre = {
 export default {
   etats: [
     {
-      nom: 'dissipation-entree', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, combat: tour(['Chamane gobelin lance Arme aethyrique.', DOME, DIT.defensive]),
+      nom: 'dissipation-entree', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...tour(['Chamane gobelin lance Arme aethyrique.', DOME, DIT.defensive]),
         'fenetre.titre': [ligne('titre', 'Dissipation')],
         'fenetre.corps': [
           entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [portrait('ilyanwe'), ligne('test', 'Langue (Magick) ≤ 85'), ligne('cout', 'Coûte l’Action')]),

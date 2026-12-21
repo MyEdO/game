@@ -216,15 +216,6 @@
       testeurs: f.heros?.parmi && testeursDu(f.heros) }, plaques, { reserve });
   };
 
-  /* 5. Combat, le tour : le gabarit du kit (`Kit.monterLeGabarit('combat')`) sur le chrome et les zones de l'état, le
-     contrôle pressé et l'élément survolé ; la raison d'un refus survolé en bulle ouverte (`survole`) ; chaque pastille
-     du champ sur l'entité qui la porte, sa case et sa hauteur au-dessus (`data-sur`) ; la fiche ouverte au clic d'un
-     rang, au gabarit de la fiche, posée sur le tour (`#fiche-lue`, en surcouche) */
-  const ENTITES = { monture: [[9, 9], 138], piece: [[11.5, 8.5], 86] };
-  const surLeChamp = (html) => html.replace(/data-sur="([^"]*)"/g, (_, sur) => { const [[i, j], haut] = ENTITES[sur]; const [x, y] = P(i, j); return `style="left:${x / 12.8}%;top:${y - haut}px"`; });
-  const tourDeCombat = (e) => [SYSTEME, surLeChamp(survole(Kit.monterLeGabarit('combat', { ...e.combat, ...e.zones }, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDe }, { pressee: e.pressee, survol: e.survol }), e.survol, e.zones)),
-    e.fiche ? `<div id="fiche-lue">${Kit.monterLeGabarit('fiche', e.fiche, { icone: (id) => Kit.ICON_DEFS[id], fond: () => '', portrait: (id, taille = 'affiche') => portraitDuBuste(id, { taille }), table: Kit.tableDuLivre }, { pressee: 'section/attaques' }).replace(/data-piece="/g, 'data-surcouche data-piece="')}</div>` : ''];
-
   /* ───────── les options ───────── */
   const curseur = (v, min, max, texte = v, l = 118) => `<span class="curseur">${Kit.reglette((v - min) / (max - min), l)}<span class="val gothique">${texte}</span></span>`;
   const valeurDe = (p, l) => ('oui' in p ? ouiNon(p.oui) : 'pourcent' in p ? curseur(p.pourcent, 0, 100, `${p.pourcent} %`, 104)
@@ -1071,14 +1062,22 @@
     else b.insertAdjacentHTML('afterend', bulle);
     return t.innerHTML;
   };
-  /* un état au gabarit `kit` du kit, sa tenue (l'élément pressé ouvert, l'avis) : l'élément survolé (`survole`) ; la fenêtre
-     qui tient la main, posée par-dessus ses cadres ; les coins du hors-combat, sauf sur un écran qui les couvre
-     (`coins`) */
+  /* un état au gabarit `kit` du kit, monté sur ses zones aux dessins des maquettes (`dessins`, ceux qu'un décor change),
+     sous sa tenue (l'élément pressé ouvert, l'avis, l'élément survolé) : la bulle ouverte de l'élément survolé (`survole`) */
+  const monterAuKit = (e, dessins = {}) => survole(Kit.monterLeGabarit(e.kit, e.zones,
+    { icone: (id) => Kit.ICON_DEFS[id], fond: globalThis.fondDuHeros, portrait: (id, taille = 'affiche', choisi = false) => portraitDuBuste(id, { taille, choisi }), table: Kit.tableDuLivre, ...dessins },
+    { ...e.tenue, survol: e.survol, ...(e.tenue?.avis ? { avis: raison(echapper(e.tenue.avis)) } : {}) }), e.survol, e.zones);
+  /* un état du kit hors combat : la fenêtre qui tient la main, posée par-dessus ses cadres ; les coins du hors-combat,
+     sauf sur un écran qui les couvre (`coins`) */
   const poserAuKit = (e, { coins = true } = {}) => [
-    survole(Kit.monterLeGabarit(e.kit, e.zones, { icone: (id) => Kit.ICON_DEFS[id], fond: globalThis.fondDuHeros, portrait: (id, taille = 'affiche', choisi = false) => portraitDuBuste(id, { taille, choisi }), table: Kit.tableDuLivre },
-      { ...e.tenue, ...(e.tenue?.avis ? { avis: raison(echapper(e.tenue.avis)) } : {}) }), e.survol, e.zones).replace('data-piece="fenetre"', 'data-piece="fenetre" data-surcouche'),
+    monterAuKit(e).replace('data-piece="fenetre"', 'data-piece="fenetre" data-surcouche'),
     ...(coins ? [coinsHorsCombat()] : []),
   ];
+  /* un état du combat au kit, sur la cour ou la mer : le système, puis son gabarit aux portraits de ses combattants
+     (`portraitDe`) ; la fiche ouverte au clic d'un rang, au gabarit de la fiche, posée sur le tour (`#fiche-lue`, en
+     surcouche, sans le fond du héros) */
+  const poserSurLaCour = (e) => [SYSTEME, monterAuKit(e, { portrait: portraitDe }),
+    e.fiche ? `<div id="fiche-lue">${monterAuKit(e.fiche, { fond: () => '' }).replace(/data-piece="/g, 'data-surcouche data-piece="')}</div>` : ''];
 
   /* la progression : l'identité qui porte les PX et ce que le niveau exige ; ses gestes, ou le niveau achevé */
   const exigence = (e) => Kit.ligneDeListe({ marque: e.fait ? Kit.rond(dessin('coche'), 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: echapper(e.texte), cle: echapper(e.texte), fin: e.compte ? `<span class="cpt chiffres">${e.compte.n} / ${e.compte.sur}</span>` : '' });
@@ -1132,17 +1131,18 @@
   const HEROS_EN_FICHE = (e) => ('kit' in e ? [poserAuKit, () => Kit.tracerLaFrise(document)] : 'competences' in e ? [depense] : [changement, tracerLeChemin]);
 
   /* ───────── les gabarits : leurs feuilles, leurs scripts, leur pose ───────── */
-  /* la cour du combat, ou la mer du combat naval (`voyage/navale.js`) */
+  /* la cour du combat (`combat/cour.js`), où se pose ce qui suit une entité du champ (`poserSurLeChamp`), ou la mer du
+     combat naval (`voyage/navale.js`) */
   const NAVALE = etat.cour && 'navires' in etat.cour;
   const COUR = NAVALE
     ? { feuilles: ['combat/combat.css', 'combat-suite/suite.css', 'voyage/navale.css'], scripts: ['combat/socle.js', 'voyage/navale.js'], tracer: (e) => merDuCombat(e.cour) }
-    : { feuilles: ['combat/combat.css', 'combat-suite/suite.css'], scripts: ['combat/socle.js', 'combat/cour.js'] };
+    : { feuilles: ['combat/combat.css', 'combat-suite/suite.css'], scripts: ['combat/socle.js', 'combat/cour.js'], tracer: () => poserSurLeChamp() };
   const GABARITS = {
-    /* 6. Fenêtre de combat du kit (`Kit.monterLeGabarit('fenetreDeCombat')`), posée sur le tour qui se joue ou, hors
-       combat, seule sur la cour ; l'élément survolé en bulle ouverte (`survole`) */
-    fenetreDeCombat: { ...COUR, poser: (e) => [SYSTEME, survole(Kit.monterLeGabarit('fenetreDeCombat', { ...e.zones, ...e.combat }, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDe }, { pressee: e.pressee }), e.survol, e.zones)] },
-    /* 5. Combat : le tour de l'actif ; la fiche ouverte au clic d'un rang, aux feuilles de la fiche */
-    combat: { ...COUR, ...(etat.fiche ? { feuilles: [...COUR.feuilles, 'heros/heros.css', '../../../../kit/heros.css'] } : {}), poser: tourDeCombat },
+    /* 6. Fenêtre de combat du kit (`GABARITS.fenetreDeCombat`), posée sur le tour qui se joue ou, hors combat, seule sur
+       la cour */
+    fenetreDeCombat: { ...COUR, poser: poserSurLaCour },
+    /* 5. Combat : le tour de l'actif (`GABARITS.combat`) ; la fiche ouverte au clic d'un rang, aux feuilles de la fiche */
+    combat: { ...COUR, ...(etat.fiche ? { feuilles: [...COUR.feuilles, 'heros/heros.css', '../../../../kit/heros.css'] } : {}), poser: poserSurLaCour },
     /* 7. Issue d'un combat : le système, puis le récit du kit (`Kit.monterLeGabarit('recit')`) : la bannière, ce que la
        victoire rend dans la fenêtre du bas, le geste qui la ferme */
     recit: { ...COUR, poser: (e) => [SYSTEME, Kit.monterLeGabarit('recit', e.zones, { icone: (id) => Kit.ICON_DEFS[id], portrait: portraitDuBuste })] },

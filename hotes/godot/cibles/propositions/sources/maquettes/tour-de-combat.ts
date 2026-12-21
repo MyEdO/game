@@ -23,11 +23,12 @@ import {
   TOUR_D_ILYANWE,
   valeurDuChoix,
   valider,
+  type ChromeDuCombat,
 } from './dome.ts';
-import { bouton, entite, jauge, jet, ligne, portrait, puce, zonesDeLaFenetre, type ZonesDuKit } from './elements.ts';
+import { bouton, entite, jauge, jet, ligne, portrait, puce, zonesDeLaFenetre, zonesDuTour, type ZonesDuKit } from './elements.ts';
 import { BERTA_AU_TOUR, PROFIL_D_ILYANWE } from './fiche-du-heros.ts';
 import type { Bouton, Choix, Entite, Ligne } from '../../../../../../src/hote/elements.ts';
-import type { ChromeDuCombat, Combattant, Ecran } from './maquette.ts';
+import type { Combattant, Ecran } from './maquette.ts';
 
 /** Les actions qui coûtent l'Action ; `attaque`, armée par la cible survolée ; `course`, fermée de sa raison. */
 const action = ({ armee = false, course = null as string | null, adverse = null as string | null } = {}): Bouton[] => [
@@ -52,13 +53,13 @@ const LISTE_DES_SORTS = offreParCandidat('incantation', 'Sort', 'gestes', 'Lance
   .map((n) => ({ ...bouton(`incantation/${n}`, n, { suite: [] }, n === 'Fléchette'), ...(n === 'Fléchette' ? { page: FLECHETTE } : {}) })));
 
 /** La barre d'Ilyanwe : son actif, ses emplacements rapides (`arme`, l'emplacement armé), ses offres ; `armee`, l'Attaque armée. */
-const barreDIlyanwe = ({ armee = false, arme = null as number | null } = {}): Partial<ZonesDuKit<'fenetreDeCombat'>> => ({
+const barreDIlyanwe = ({ armee = false, arme = null as number | null } = {}): Partial<ZonesDuKit<'combat'>> => ({
   'combat.actif': [actifDuTour('ilyanwe', 'Bâton de combat', { pas: [4, 4] })],
   'combat.rapides': rapides(SORTS, arme),
   'combat.offres': offres([...action({ armee }), LISTE_DES_SORTS, offre('focalisation', 'Focaliser', 'gestes'), offre('avantage', 'Compétence', 'gestes'), offre('depot', 'Poser au sol', 'gestes'), offre('panoplie', 'Armes', 'gestes'), ...OUTILS]),
 });
 /** La barre de Berta, ses combattants `qui`, son arme, ses pas, ses offres, ses emplacements tous libres. */
-const barreDeBerta = (arme: string, pas: number, boutons: (Bouton | Choix)[], qui: Record<string, Combattant> = COMBATTANTS): Partial<ZonesDuKit<'fenetreDeCombat'>> => ({
+const barreDeBerta = (arme: string, pas: number, boutons: (Bouton | Choix)[], qui: Record<string, Combattant> = COMBATTANTS): Partial<ZonesDuKit<'combat'>> => ({
   'combat.actif': [actifDuTour('berta', arme, { pas: [pas, pas], determination: RESERVES.berta.determination, qui })],
   'combat.rapides': rapides(Array(6).fill(null), null),
   'combat.offres': offres([...boutons, ...OUTILS]),
@@ -85,71 +86,73 @@ const CIBLE_ORC = { ...ligne('apercu', 'Orc'), page: entite('orc', 'Orc', [
 export default {
   etats: [
     {
-      nom: 'combat-rapides', gabarit: 'combat', cour: { etat: 'combat-rapides' }, combattants: COMBATTANTS, combat: ILYANWE,
-      zones: barreDIlyanwe({ arme: 0 }), survol: 'rapide/1',
+      nom: 'combat-rapides', gabarit: 'combat', cour: { etat: 'combat-rapides' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({ ...ILYANWE, ...barreDIlyanwe({ arme: 0 }) }), survol: 'rapide/1',
     },
     {
-      nom: 'combat-liste', gabarit: 'combat', cour: { etat: 'combat-liste' }, combattants: COMBATTANTS, combat: ILYANWE,
-      zones: barreDIlyanwe(), pressee: 'incantation', survol: 'incantation/Fléchette',
+      nom: 'combat-liste', gabarit: 'combat', cour: { etat: 'combat-liste' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({ ...ILYANWE, ...barreDIlyanwe() }), tenue: { pressee: 'incantation' }, survol: 'incantation/Fléchette',
     },
     {
-      nom: 'cible-survolee', gabarit: 'combat', cour: { etat: 'cible-survolee' }, combattants: COMBATTANTS, combat: ILYANWE,
-      zones: { ...barreDIlyanwe({ armee: true }), 'combat.apercu': [CIBLE_ORC] },
+      nom: 'cible-survolee', gabarit: 'combat', cour: { etat: 'cible-survolee' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({ ...ILYANWE, ...barreDIlyanwe({ armee: true }), 'combat.apercu': [CIBLE_ORC] }),
     },
     {
-      nom: 'tour-adverse', gabarit: 'combat', cour: { etat: 'tour-adverse' }, combattants: COMBATTANTS,
-      combat: TOUR_DE_L_ORC([DIT.defensive, DIT.tir, 'Orc s’avance vers Ilyanwe la Voilée.']),
-      zones: {
+      nom: 'tour-adverse', gabarit: 'combat', cour: { etat: 'tour-adverse' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({
+        ...TOUR_DE_L_ORC([DIT.defensive, DIT.tir, 'Orc s’avance vers Ilyanwe la Voilée.']),
         'combat.actif': [actifDuTour('orc', 'Hache', { rapides: false })],
         'combat.offres': offres([], { ...FIN, refus: 'Tour adverse.' }),
-      },
+      }),
     },
     {
-      nom: 'journal-ouvert', gabarit: 'combat', cour: { etat: 'journal-ouvert' }, combattants: COMBATTANTS,
-      combat: TOUR(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], [
-        { round: 1 }, 'Le combat commence !', DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée rate son incantation (Fléchette).', DIT.defensive, DIT.tir, 'Orc s’avance dans la cour.',
-        { round: 2 }, DIT.gobelin, DIT.orc,
-      ], { round: 2 }),
-      zones: barreDIlyanwe(), pressee: 'journal',
+      nom: 'journal-ouvert', gabarit: 'combat', cour: { etat: 'journal-ouvert' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({
+        ...TOUR(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], [
+          { round: 1 }, 'Le combat commence !', DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée rate son incantation (Fléchette).', DIT.defensive, DIT.tir, 'Orc s’avance dans la cour.',
+          { round: 2 }, DIT.gobelin, DIT.orc,
+        ], { round: 2 }),
+        ...barreDIlyanwe(),
+      }),
+      tenue: { pressee: 'journal' },
     },
     {
-      nom: 'fiche-au-clic', gabarit: 'combat', cour: { etat: 'fiche-au-clic' }, combattants: COMBATTANTS,
-      combat: TOUR(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], [{ round: 1, commence: true }, DIT.gobelin, DIT.orc], { lu: 'berta' }), zones: barreDIlyanwe(), fiche: BERTA_AU_TOUR,
+      nom: 'fiche-au-clic', gabarit: 'combat', cour: { etat: 'fiche-au-clic' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({ ...TOUR(1, 4, ['ilyanwe', 'berta', 'gobelin', 'orc'], [{ round: 1, commence: true }, DIT.gobelin, DIT.orc], { lu: 'berta' }), ...barreDIlyanwe() }),
+      fiche: { kit: 'fiche', zones: BERTA_AU_TOUR, tenue: { pressee: 'section/attaques' } },
     },
     {
-      nom: 'meuble-engage-a-terre', gabarit: 'combat', cour: { etat: 'meuble-engage-a-terre' }, combattants: AU_SOL,
-      combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.'], AU_SOL),
-      zones: barreDeBerta('Épée', 2, [
+      nom: 'meuble-engage-a-terre', gabarit: 'combat', cour: { etat: 'meuble-engage-a-terre' }, combattants: AU_SOL, kit: 'combat',
+      zones: zonesDuTour({ ...TOUR_DE_BERTA([DIT.gobelin, DIT.orc, 'Berta est À Terre.'], AU_SOL), ...barreDeBerta('Épée', 2, [
         ...action({ course: 'ne peut que ramper : se relever d’abord' }),
         ...[['desengagement', 'Se désengager'], ['relevement', 'Se relever'], ['battement', 'Battement'], ['distraire', 'Distraire'], ['frenesie', 'Frénésie']].map(([id, libelle]) => offre(id, libelle, 'situation')),
         ...COMMUNS,
-      ], AU_SOL),
+      ], AU_SOL) }),
       survol: 'course',
     },
     {
-      nom: 'meuble-tireur', gabarit: 'combat', cour: { etat: 'meuble-tireur' }, combattants: COMBATTANTS,
-      combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, SE_DEFEND]),
-      zones: barreDeBerta('Arbalète', 4, [
+      nom: 'meuble-tireur', gabarit: 'combat', cour: { etat: 'meuble-tireur' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({ ...TOUR_DE_BERTA([DIT.gobelin, DIT.orc, SE_DEFEND]), ...barreDeBerta('Arbalète', 4, [
         ...action(), offre('visee', 'Viser', 'situation'), offre('rechargement', 'Recharger', 'situation', { refus: 'L’arbalète est chargée.' }),
         offre('munition', 'Munition', 'gestes'), ...COMMUNS,
         auChamp('mise-en-selle', 'Monter', 'monture'), auChamp('service-poste', 'Servir', 'piece'),
-      ]),
-      pressee: 'onglet/situation',
+      ]) }),
+      tenue: { pressee: 'onglet/situation' },
     },
     {
-      nom: 'meuble-chef-de-piece', gabarit: 'combat', cour: { etat: 'meuble-chef-de-piece' }, combattants: COMBATTANTS,
-      combat: A_LA_PIECE('Berta sert la Baliste.'),
-      zones: barreDeBerta('Baliste', 4, [
+      nom: 'meuble-chef-de-piece', gabarit: 'combat', cour: { etat: 'meuble-chef-de-piece' }, combattants: COMBATTANTS, kit: 'combat',
+      zones: zonesDuTour({ ...A_LA_PIECE('Berta sert la Baliste.'), ...barreDeBerta('Baliste', 4, [
         ...action(), offre('rechargement-piece', 'Recharger', 'situation'), offre('direction-equipe', 'Diriger l’équipe', 'situation'), offre('abandon-poste', 'Quitter la pièce', 'situation'),
         ...COMMUNS, auChamp('poussee', 'Pousser', 'piece'),
-      ]),
-      pressee: 'onglet/situation',
+      ]) }),
+      tenue: { pressee: 'onglet/situation' },
     },
     {
       nom: 'cible-montee', gabarit: 'fenetreDeCombat', cour: { etat: 'cible-montee' },
       combattants: { ...COMBATTANTS, cheval: { nom: 'Cheval', buste: 'cheval', ennemi: true, blessures: 22, max: 22, etats: [] } },
-      combat: TOUR_DE_BERTA([DIT.gobelin, DIT.orc, SE_DEFEND]),
+      kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...TOUR_DE_BERTA([DIT.gobelin, DIT.orc, SE_DEFEND]),
         'fenetre.titre': [ligne('titre', 'Combat monté')],
         'fenetre.corps': [entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), ligne('arme', 'Épée')])],
         'fenetre.reglages': [choixSansDe('cibleDeMonture', 'cible', '', [
@@ -160,9 +163,9 @@ export default {
       }),
     },
     {
-      nom: 'visee-de-siege', gabarit: 'fenetreDeCombat', cour: { etat: 'visee-de-siege' }, combattants: COMBATTANTS,
-      combat: A_LA_PIECE('Berta sert le Mortier.'),
+      nom: 'visee-de-siege', gabarit: 'fenetreDeCombat', cour: { etat: 'visee-de-siege' }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...A_LA_PIECE('Berta sert le Mortier.'),
         'fenetre.titre': [ligne('titre', 'Viser')],
         'fenetre.corps': [
           entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), puce('pilonnage', 'Pilonnage', null), ligne('arme', 'Mortier')]),

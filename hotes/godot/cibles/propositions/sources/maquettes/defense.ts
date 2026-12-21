@@ -5,7 +5,7 @@
  */
 import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, regler, RESERVES, reservesDuJet, TOUR_DE_L_ORC } from './dome.ts';
 import { jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Choix, Element } from '../../../../../../src/hote/elements.ts';
 
 /** Le coup de l'Orc, tombé. */
@@ -15,10 +15,11 @@ const REACTIONS: [string, string, { detail: string }][] = [['Parade', 'parade', 
 const reaction = (liste: typeof REACTIONS, tenue: number) => regler('defense', 'reaction', 'Réaction', liste.map(([nom, v, o], k) => [nom, v, { ...o, presse: k === tenue }]));
 
 /** La réaction de Berta avant son dé, sous `test`, ses réglages, ce qui s'ajoute au corps. */
-const avant = (nom: string, test: string, seuil: number, reglages: Choix[], corps: Element[] = []): EtatDeLaFenetre => ({
+const avant = (nom: string, test: string, seuil: number, reglages: Choix[], corps: Element[] = []): EtatDeCombat<'fenetreDeCombat'> => ({
   nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: COMBATTANTS,
-  combat: TOUR_DE_L_ORC([DIT.tir, 'Orc s’avance vers Berta.', 'Orc attaque Berta.']),
+  kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_DE_L_ORC([DIT.tir, 'Orc s’avance vers Berta.', 'Orc attaque Berta.']),
     'fenetre.titre': [ligne('titre', 'Défense')],
     'fenetre.corps': [
       ligne('arme', 'Hache'), ligne('cible', 'Cible : Berta'), ligne('sorte', 'Test opposé'),
@@ -46,8 +47,9 @@ export default {
     avant('defense-sociale', 'Intimidation', 38, [reaction([...REACTIONS, ['Intimidation', 'social', { detail: '≤ 38' }]], 2)], [puce('sociale', 'À la place de Corps à corps', 'Orc a peur de Berta')]),
     {
       nom: 'jet-de-defense', gabarit: 'fenetreDeCombat', cour: { etat: 'jet-de-defense' }, combattants: COMBATTANTS,
-      combat: TOUR_DE_L_ORC([DIT.tir, 'Orc s’avance vers Ilyanwe la Voilée.', 'Orc attaque Ilyanwe la Voilée.']),
+      kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...TOUR_DE_L_ORC([DIT.tir, 'Orc s’avance vers Ilyanwe la Voilée.', 'Orc attaque Ilyanwe la Voilée.']),
         'fenetre.titre': [ligne('titre', 'Défense')],
         'fenetre.corps': [
           ligne('arme', 'Hache'), ligne('cible', 'Cible : Ilyanwe la Voilée'),

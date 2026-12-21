@@ -26,8 +26,9 @@ const COUR = { etat: 'jet-de-defense', marques: ['vise' as const] };
 export default {
   etats: [
     {
-      nom: 'contre-sort-declaration', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, combat: COMBAT,
+      nom: 'contre-sort-declaration', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...COMBAT,
         'fenetre.titre': [ligne('titre', 'Contre-sort')],
         'fenetre.corps': [entite('annonce', 'Fléchette', [ligne('lanceur', COMBATTANTS.chamane.nom), ligne('cible', 'Cible : Berta')])],
         'fenetre.reglages': [choixSansDe('contreSort', 'voie', '', [
@@ -39,8 +40,9 @@ export default {
       }),
     },
     {
-      nom: 'contre-sort', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, combat: COMBAT,
+      nom: 'contre-sort', gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...COMBAT,
         'fenetre.titre': [ligne('titre', 'Contre-sort')],
         'fenetre.corps': [
           ligne('sujet', 'Fléchette'), ligne('cible', 'Cible : Berta'),
