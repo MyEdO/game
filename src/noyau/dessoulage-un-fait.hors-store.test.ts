@@ -1,6 +1,7 @@
 /**
- * Le dessoûlage, un fait (#4574, #6952, #6849) : la rangée de Dessoûlage validée dit l'ivresse dissipée par le fait
- * `ivresse` −1, sans durée, puis insère la gueule de bois. LDB 09 l.485
+ * Le dessoûlage, un fait (#4574, #6952, #6849) : la rangée de Dessoûlage validée fixe l'échéance de l'ivresse à 10 – DR
+ * heures et la dit par le fait `ivresse` −1 et son délai ; à cette échéance, l'ivresse part et la gueule de bois du
+ * Tableau d'Ivresse se joue. LDB 09 l.485
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
@@ -15,6 +16,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { t } from '../i18n';
+import { drunkPenalty } from '../engine/drunkenness';
+import { stacks } from '../engine/conditions';
 
 const source = { book: 'livre-de-base', page: 1 };
 const catalogue = catalogueDeTest({
@@ -30,13 +33,16 @@ const catalogue = catalogueDeTest({
   ],
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
   'skills.json': [{ type: 'skills', id: 'resistance-a-l-alcool', label: 'Résistance à l’alcool (fixture)', characteristic: 'endurance', acces: 'base', source }],
-  'stakes.json': ['dessoulage', 'dessoulage-gueule-de-bois'].map((id) => ({ id, type: 'stakes' as const, cascade: 'nuit' as const, label: `Enjeu ${id}`,
-    template: 'Enjeu de fixture.', form: 'descripteur' as const, source })),
+  'stakes.json': [{ id: 'dessoulage', type: 'stakes', cascade: 'nuit', label: 'Enjeu dessoulage', template: 'Enjeu de fixture.', form: 'descripteur', source }],
+  'drunkenness.json': {
+    id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source, gueuleDeBois: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
+    entries: [{ id: 'hardiesse', label: 'Hardiesse', outcome: 'bravoure', min: 1, max: 10 }],
+  },
   'etats.json': [{ type: 'etats', id: 'extenue', label: 'Exténué (fixture)', marqueCouleur: '#ffffff', source }],
 });
 
-describe('la rangée de Dessoûlage dit l’ivresse dissipée par son fait (LDB 09 l.485)', () => {
-  it('héros ivre sous un −10 CC d’ivresse : le fait ivresse −1 seul, puis la gueule de bois insérée', () => {
+describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit par son fait (LDB 09 l.485, #6849)', () => {
+  it('au DR 3 : le fait ivresse −1 et ses 7 h ; l’ivresse tient jusqu’à l’échéance, puis part, la gueule de bois jouée', () => {
     const banc = ouvrirLeBanc({ catalogue });
     const h = combattantDeTest({
       id: 'h1', label: 'Hardi', kind: 'heros', conditions: [], activeEffects: [], advantage: elanFixe(0), wounds: blessuresDeBase(12),
@@ -44,7 +50,6 @@ describe('la rangée de Dessoûlage dit l’ivresse dissipée par son fait (LDB 
     });
     applyOps(h, [{ op: 'intoxicate', tantQuIvre: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }] }],
       { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue });
-    expect(h.activeEffects?.map((e) => [e.effectId, e.characteristic, e.bonus])).toEqual([['ivresse', 'capacite-de-combat', -10]]);
     banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null, pendingRest: null,
       party: [h], gameTime: 0, lastUpkeepDay: 0, lastNightDay: 0 });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
@@ -52,9 +57,14 @@ describe('la rangée de Dessoûlage dit l’ivresse dissipée par son fait (LDB 
     avanceEtapeCascade(banc.getState, (_etape, rangee) => (rangee ? 1 : undefined));
     expect(entrees).toEqual([
       ligneDeTexte(t('roll.dieFixedBy', { name: nomDe(h), n: 1 })),
-      { sorte: 'fait', fait: { genre: 'ivresse', cible: 'h1', camp: 'groupe', valeur: -1 }, nom: nomDe(h) },
+      { sorte: 'fait', fait: { genre: 'ivresse', cible: 'h1', camp: 'groupe', valeur: -1, duree: { minutes: 420 } }, nom: nomDe(h) },
     ]);
-    expect(banc.getState().party[0].activeEffects).toEqual([]);
-    expect(banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'dessoulage-gueule-de-bois').map((s) => s.participants!.map((r) => r.id))).toEqual([['h1']]);
+    const lu = () => banc.getState().party[0];
+    const echeance = banc.getState().gameTime + 420;
+    expect(lu().activeEffects?.map((e) => [e.effectId, e.duration])).toEqual([['ivresse', { scale: 'clock', until: echeance }], ['ivresse', { scale: 'clock', until: echeance }]]);
+    banc.getState().avancerLeTemps(419);
+    expect([drunkPenalty(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([-10, 0]);
+    banc.getState().avancerLeTemps(1);
+    expect([lu().activeEffects, drunkPenalty(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([[], 0, 1]);
   });
 });

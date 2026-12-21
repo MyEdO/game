@@ -676,12 +676,17 @@ export function lireDeEtape(roll: number, target: number, evaluation?: StepEvalu
 
 /** Le jet de Test d'une étape (#4848) : son porteur (`null` pour une étape du MONDE) et ce qu'elle teste. */
 export function jetDeLEtape(st: CascadeTestStep): JetDeTest {
-  return { porteur: st.actorId ?? null, teste: st.teste };
+  return { porteur: st.actorId ?? null, teste: st.teste, ...sujetDuJet(st) };
 }
 
 /** Le jet de Test d'une rangée de bande (#4848) : son porteur (`null` pour le MONDE) et ce qu'elle teste. */
 export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
-  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste };
+  return { porteur: p.id === WORLD_STEP_OWNER ? null : p.id, teste: p.teste, ...sujetDuJet(p) };
+}
+
+/** Le contexte et le Trait Psychologique résisté que porte une étape ou une rangée, pour son jet. */
+function sujetDuJet(p: Pick<JetDeTest, 'contexte' | 'psych'>): Pick<JetDeTest, 'contexte' | 'psych'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}) };
 }
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde

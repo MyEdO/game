@@ -111,9 +111,10 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
 
 /**
  * Plafond des entrées IRRÉSOLUES — ni desc verbatim, ni titre de section : ce que la garde ne PEUT
- * pas juger. 488 au relevé du 2026-09-23 (#1897), `normMap` lisant le `<br>` d'une cellule de table
- * comme une espace et la voie desc situant une tête de chapitre par `preMarkerRange`, dont
- * `trappings.json` 93, `mutations.json` 69, `careers.json` 49, `gods.json` 37, `sea-events.json` 34
+ * pas juger. 472 au relevé du 2026-12-21, `normMap` lisant le `<br>` d'une cellule de table
+ * comme une espace et enjambant l'ancre de page vide d'une prose à cheval sur deux folios, et la voie desc
+ * situant une tête de chapitre par `preMarkerRange`, dont `mutations.json` 70, `trappings.json` 49,
+ * `careers.json` 47, `creatures.json` 41, `gods.json` 39
  * (la liste complète est rendue par le dernier `it` de ce bloc). C'est la
  * POPULATION auditée qui le fixe : l'audit ne voit qu'une entrée à `desc`, et chaque famille qui y
  * entre apporte ses irrésolues. Il ne descend qu'en recollant des descs au verbatim (règle 5) ou en
@@ -126,7 +127,7 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
  *    contenants`, `69 - Outils professionnels et Ateliers` et `72 - Herbes et potions` (verdict
  *    `sans-marqueur`).
  */
-const UNRESOLVED_MAX = 490;
+const UNRESOLVED_MAX = 472;
 
 describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce qui reste (#1200)', () => {
   it('aucune entrée ne déclare un folio réfuté par le titre de sa section (#1225)', () => {
@@ -227,6 +228,25 @@ describe('preuve de folio en TÊTE de chapitre — située par continuité (#189
   it('une desc avant le premier marqueur de son chapitre reçoit le folio que la partition établit', () => {
     const r = auditFolio({ book: 'zoo-imperial', page: 82, desc: PASSAGE_EN_TETE }, LIVRE_TETE);
     expect(r.ranges).toEqual([{ lo: 82, hi: 82, file: '11 - Suivant.md' }]);
+    expect(r.verdict).toBe('folio-ok');
+  });
+});
+
+/**
+ * PROSE À CHEVAL sur deux folios : l'ancre de page vide que Marker sème entre deux blocs (`<span id="page-…"
+ * data-folio="N"></span>`) n'est pas du texte, la desc qui l'enjambe se localise et s'encadre des deux folios.
+ * Fixture FORGÉE.
+ */
+const AVANT_LA_PAGE = 'Un premier paragraphe forgé qui finit sa page, sous le folio quarante et un du livre.';
+const APRES_LA_PAGE = '**UNE TABLE FORGÉE** qui ouvre la page suivante.';
+const LIVRE_A_CHEVAL = livreForge('zoo-imperial', {
+  '12 - A cheval.md': `# A cheval\n\n<span id="page-40-0" data-folio="41"></span>\n\n${AVANT_LA_PAGE}\n\n<span id="page-41-0" data-folio="42"></span>${APRES_LA_PAGE}\n\n<span id="page-42-0" data-folio="43"></span>\n\nLa page 43.\n`,
+});
+
+describe('preuve de folio d’une prose à cheval sur deux folios', () => {
+  it('la desc qui enjambe une ancre de page se localise, encadrée de ses deux folios', () => {
+    const r = auditFolio({ book: 'zoo-imperial', page: 41, desc: `${AVANT_LA_PAGE}\n\n${APRES_LA_PAGE}` }, LIVRE_A_CHEVAL);
+    expect(r.ranges).toEqual([{ lo: 41, hi: 42, file: '12 - A cheval.md' }]);
     expect(r.verdict).toBe('folio-ok');
   });
 });

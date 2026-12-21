@@ -1140,11 +1140,15 @@ function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
 }
 
 /** La phrase d'un Test de Résistance à l'alcool raté : les échecs et leur pénalité, puis la rangée du Tableau d'Ivresse
- *  tirée au seuil, son texte lu au Codex (AGENTS.md règle 5) ; ou celle du dessoûlage. LDB 09 l.475, l.485 */
+ *  tirée, son texte lu au Codex (AGENTS.md règle 5), son libellé sans texte ; ou celle du dessoûlage et de son délai.
+ *  LDB 09 l.475, l.485 ; CRB 028 l.212 */
 function texteDIvresse(f: FaitDIvresse, name: string): string {
-  if (f.valeur === -1) return t('drunk.soberUp', { name });
+  if (f.valeur === -1) return t('drunk.soberUp', { name, duree: texteDeDuree(f.duree) });
+  const ivre = f.ivre === undefined ? undefined : rangeeDIvresse(f.ivre);
+  const etat = ivre && t('drunk.isDrunk', { name, desc: ivre.desc ?? ivre.label });
+  if (f.valeur === 0) return garanti(etat, f.ivre, 'rangée d’un Ivre');
   const echecs = t('drunk.failedTest', { name, n: f.total, malus: avecSigne(penaliteDIvresse(f.total)) });
-  return f.ivre ? `${echecs} ${t('drunk.isDrunk', { name, desc: rangeeDIvresse(f.ivre).desc })}` : echecs;
+  return etat ? `${echecs} ${etat}` : echecs;
 }
 
 /** La phrase d'un objet tenu par l'issue d'un fait d'objet ; `null` : un objet sauvé par son dé, que sa rangée dit. */

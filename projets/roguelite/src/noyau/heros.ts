@@ -170,7 +170,7 @@ export function nouvelleRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat'>, g
   const designations = identite.designations ?? [];
   for (const { id, spec, niveau } of designations.filter((x) => x.niveau > 1)) {
     const r = designationDeCompetence(c, niveau, { id, spec });
-    if ('refus' in r) throw new Error(`Désignation ${id} (${spec}) au niveau ${niveau} de ${carriere} : ${r.refus}`);
+    if ('refus' in r) throw new Error(`Désignation ${id} (${spec}) au niveau ${niveau} de ${carriere} : ${refusDit(r.refus)}`);
     c = r.heros;
   }
   return c;

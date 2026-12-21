@@ -11,7 +11,7 @@ import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
-import { refusDit } from './codex/humanize';
+import { refusDit, humanizeRefus } from './codex/humanize';
 import { porteursDuGroupe } from './monde/combatants';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -690,7 +690,7 @@ export const OUVERTS_DU_CHOIX = {
       libelle: libelleDuChoix('creation', 'renommer'), courant: s.creation?.brouillon.label ?? null,
       valeurs: null, bornes: null, note: null, texteLibre: true,
     }),
-    jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, g.refus)) : [])),
+    jouer: reglage('creation', 'jouer', (s, _pid, cat) => (s.creation ? gestesOfferts(s.creation.brouillon, cat).map((g) => ouverte(g.cle, g.geste.geste, refusDit(g.refus, cat))) : [])),
   },
   // LDB 05 l.793-841, LDB 17 l.81, CRB 017 l.23-25, l.70 : chaque case que le modèle d'un héros porte se coche ou se
   // décoche jusqu'à la fin de la séance, par le siège du MJ (#5295).
@@ -784,7 +784,7 @@ export function refusDuChoixNomme(
   if (!garanti(fenetreDuRegistre(fenetre), fenetre, 'fenêtre à choix').ouverte(s)) return t('choix.refus.fermee');
   if ((pid !== undefined) !== (declaration.portee === 'rangee')) return t('choix.refus.rangee');
   const duMonde = declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return duMonde;
+  if (duMonde) return humanizeRefus(duMonde, catalogueDu(s));
   if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return t('choix.refus.autreSiege');
   const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid, cat);
   if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : t('choix.refus.valeur');

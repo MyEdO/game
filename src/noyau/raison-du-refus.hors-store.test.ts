@@ -19,7 +19,7 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import type { Combatant } from '../engine/types';
+import { CHAR_LABELS, type Combatant } from '../engine/types';
 import { applyEffects } from './combatEffects';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
@@ -32,7 +32,12 @@ import { refusDuReposClos } from './restFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDeLaDesignation } from './campagne';
 import { refusDuMarchand } from './merchantFlow';
-import type { Jeu } from './etat';
+import { initialNet, type Jeu } from './etat';
+import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './partyFlow';
+import { refusDuBudget } from './creation/engagement';
+import { refusDeDecisionDeGroupe } from './netOwnership';
+import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
+import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -81,6 +86,50 @@ describe('le moteur rend la raison, la table la rédige', () => {
       t('pos.embarquerPasAvecLeGroupe'),
       t('pos.embarkNatureRefused', { childNature: 'engin', hostNature: 'navire' }),
       t('pos.embarkCapacityRefused', { used: 320, capacity: 300 }),
+    ]);
+  });
+
+  it('la table rédige les refus de la dépense de PX : cibles d’avancement, nombres, enveloppes, composants', () => {
+    const cat = banc.getState().catalogue;
+    const [qui, objet] = [HILDA, DAGUE];
+    const [savoir, lireEcrire, drain] = [refLabel('skills', { id: 'savoir' }, undefined, cat), refLabel('talents', { id: 'lire-ecrire' }, undefined, cat), refLabel('spells', { id: 'drain' }, undefined, cat)];
+    const competence = { id: 'savoir' };
+    expect([
+      humanizeRefus({ motif: 'figee' }),
+      humanizeRefus({ motif: 'texte', max: 200 }),
+      humanizeRefus({ motif: 'unknownSlot', qui }),
+      humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui, cout: 25 }),
+      humanizeRefus({ motif: 'charNeedsMentor', qui, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }),
+      humanizeRefus({ motif: 'advancedSkillOutOfCareer', qui, competence }),
+      humanizeRefus({ motif: 'skillNotAcquirable', qui, competence }),
+      humanizeRefus({ motif: 'talentOutOfCareer', qui, talent: { id: 'lire-ecrire' } }),
+      humanizeRefus({ motif: 'progressionRefusee', qui, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } }),
+      humanizeRefus({ motif: 'progressionRefusee', qui, quoi: { kind: 'competence', competence }, raison: { motif: 'pxInsuffisantsDuHeros', qui, cout: 10 } }),
+      humanizeRefus({ motif: 'careerRefused', qui, raison: { motif: 'talentMax' } }),
+      humanizeRefus({ motif: 'designateRefused', qui, raison: { motif: 'alreadyDesignated' } }),
+      humanizeRefus({ motif: 'sortAbsent', id: 'drain-inexistant' }),
+      humanizeRefus({ motif: 'spellUnknown', qui, sort: { id: 'drain' } }),
+      humanizeRefus({ motif: 'componentArcaneOnly', sort: { id: 'drain' } }),
+      humanizeRefus({ motif: 'componentNotAComponent', objet }),
+      humanizeRefus({ motif: 'componentAlreadyBound', objet, sort: { id: 'drain' } }),
+    ]).toEqual([
+      t('pf.destinee.figee'),
+      t('pf.destinee.texte', { max: 200 }),
+      t('pf.unknownSlot', { name: qui }),
+      t('pf.notEnoughXp', { name: qui, cost: 25 }),
+      t('pf.charNeedsMentor', { name: qui, what: CHAR_LABELS['capacite-de-combat'] }),
+      t('pf.advancedSkillOutOfCareer', { name: qui, what: savoir }),
+      t('pf.skillNotAcquirable', { name: qui, what: savoir }),
+      t('pf.talentOutOfCareer', { name: qui, label: lireEcrire }),
+      t('pf.refused', { name: qui, what: lireEcrire, reason: t('adv.talentMax') }),
+      t('pf.refused', { name: qui, what: savoir, reason: t('pf.notEnoughXp', { name: qui, cost: 10 }) }),
+      t('pf.careerRefused', { name: qui, reason: t('adv.talentMax') }),
+      t('pf.designateRefused', { name: qui, reason: humanizeRefus({ motif: 'alreadyDesignated' }) }),
+      t('pf.spellNotFound', { id: 'drain-inexistant' }),
+      t('pf.spellUnknown', { name: qui, spell: drain }),
+      t('pf.componentArcaneOnly', { spell: drain }),
+      t('pf.componentNotAComponent', { item: objet }),
+      t('pf.componentAlreadyBound', { item: objet, spell: drain }),
     ]);
   });
 
@@ -223,3 +272,63 @@ describe('le verdict d’ouverture d’un Effet rend sa raison typée', () => {
     ]).toEqual([{ motif: 'sceneInconnue', id: 'nulle-part' }, { motif: 'sansHerosVivant' }, { motif: 'marchandAbsent', id: 'absent' }]);
   });
 });
+
+describe('la composition du groupe, la table et l’engagement rendent leur raison typée', () => {
+  const etat = () => banc.getState();
+  const HEROS = combattantDeTest({ id: 'hilda', label: 'Hilda', kind: 'heros' });
+
+  it('`refusDeLancer` : invité, groupe vide ; `refusComposition` : combat ; `refusDeMettreEnReserve` : héros hors du groupe', () => {
+    expect([
+      refusDeLancer({ ...etat(), net: { ...initialNet(), mode: 'invite' } }),
+      refusDeLancer({ ...etat(), party: [] }),
+      refusComposition({ battle: {} as Jeu['battle'] }),
+      refusDeMettreEnReserve({ ...etat(), party: [HEROS], tientUneReserve: true }, 'absent'),
+    ]).toEqual([{ motif: 'waiting' }, { motif: 'empty' }, { motif: 'partyInCombat' }, { motif: 'herosInconnu', id: 'absent' }]);
+  });
+
+  it('`refusDeDecisionDeGroupe` nomme le siège qui décide ; `refusDAttribuerLeHeros`, `refusDuSiegeMJ` : héros absent, siège hors de la table', () => {
+    const net = { ...initialNet(), mode: 'hote' as const, seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] };
+    banc.setState({ net });
+    expect([
+      refusDeDecisionDeGroupe({ ...etat(), net: { ...net, mySeat: 1 } }),
+      refusAttribution(net),
+      refusDuSiegeMJ(net, 7),
+    ]).toEqual([{ motif: 'siege', siege: nomDuSiege(net, 0) }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);
+  });
+
+  it('`refusDuBudget` : un budget non entier ou négatif', () => {
+    const argent = { gold: 0, silver: -1, brass: 0 };
+    expect(refusDuBudget({ px: 1.5, argent })).toEqual({ motif: 'budgetInvalide', px: 1.5, argent });
+  });
+
+  it('la table rédige les raisons de la composition, de la table et de l’engagement, chaque nom à sa place', () => {
+    const cat = etat().catalogue;
+    expect([
+      humanizeRefus({ motif: 'partyFull', max: 4 }),
+      humanizeRefus({ motif: 'partyDuplicate', qui: HILDA }),
+      humanizeRefus({ motif: 'prosthesisTrained', qui: HILDA, objet: DAGUE }),
+      humanizeRefus({ motif: 'tenueParLIA', compagnie: MULE }),
+      humanizeRefus({ motif: 'siege', siege: CHARRETTE }),
+      humanizeRefus({ motif: 'creationDejaOuverte', siege: CHARRETTE }),
+      humanizeRefus({ motif: 'budgetInvalide', px: 1.5, argent: { gold: 2, silver: 3, brass: 4 } }),
+      humanizeRefus({ motif: 'editionHorsCoeur', edition: '5e', coeur: '4e' }),
+      humanizeRefus({ motif: 'niveauHorsCarriere', carriere: { id: 'chasseur' }, niveau: 9 }, cat),
+      humanizeRefus({ motif: 'repartitionDesPoints', raison: { motif: 'partyInCombat' } }),
+      humanizeRefus({ motif: 'ficheInconnue', id: 'gobelin' }),
+    ]).toEqual([
+      t('pf.partyFull', { max: 4 }),
+      t('pf.partyDuplicate', { name: HILDA }),
+      t('pf.prosthesisTrained', { name: HILDA, item: DAGUE }),
+      t('compagnie.tenueParLIA', { compagnie: MULE }),
+      t('groupe.refus.siege', { siege: CHARRETTE }),
+      t('creation.refus.ouverte', { siege: CHARRETTE }),
+      t('party.budgetInvalide', { px: 1.5, or: 2, argent: 3, cuivre: 4 }),
+      t('party.editionHorsCoeur', { edition: '5e', coeur: '4e' }),
+      t('parcours.refus.niveau', { carriere: careerLabelFor({ career: 'chasseur' }, cat), niveau: 9 }),
+      t('crea.repartitionDesPoints', { raison: t('pf.partyInCombat') }),
+      t('party.ficheInconnue', { id: 'gobelin' }),
+    ]);
+  });
+});
+
+const refusAttribution = (net: Jeu['net']) => refusDAttribuerLeHeros(net, [], 'absent', 0);

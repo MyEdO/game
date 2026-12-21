@@ -17,6 +17,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
+import type { ContexteDeTest } from './types';
 
 /** Chiffre des dizaines d'un d100 (00 = 100 → 10). SOURCE UNIQUE du calcul de DR. */
 export const tens = (n: number): number => Math.floor(n / 10);
@@ -171,8 +172,9 @@ export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R
  *  (`massBattle.ts`, ADE II), seul Test qui ne vise pas une fiche. */
 export type CeQueTeste = TestDesigne | { readonly puissance: true; readonly skill?: undefined; readonly characteristic?: undefined };
 
-/** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche) et ce qu'il teste. */
-export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste }
+/** Un jet de Test (#4848) : qui le jette (`null` : un porteur sans fiche), ce qu'il teste, son contexte et, sous le
+ *  contexte `psych`, le Trait Psychologique résisté. LDB 09 l.126 ; CRB 028 l.220 */
+export interface JetDeTest { readonly porteur: string | null; readonly teste: CeQueTeste; readonly contexte?: ContexteDeTest; readonly psych?: string }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
 export interface OrigineDuJet { readonly relance?: true; readonly forcee?: true }

@@ -6,6 +6,7 @@
  * de l'hôte (`intentAllowedFor`).
  */
 import { describe, it, expect, vi } from 'vitest';
+import { refusDit } from './codex/humanize';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention, type Partie } from './index';
 import { initialNet, type Jeu, type NetState } from './etat';
 import { ACTIONS_DU_MONDE } from './classesDesActions';
@@ -62,7 +63,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
         expect([0, 1, 2].filter((x) => intentAllowedFor(s, x, verbe, [])), `${verbe} : la route`).toEqual(admis);
         for (const siege of [0, 1, 2]) {
           const local: Jeu = { ...s, net: { ...s.net, mode: siege === 0 ? 'hote' : 'invite', mySeat: siege } };
-          expect(refusDeLIntention(local, { type: verbe }), `${verbe} au siège ${siege}`).toBe(admis.includes(siege) ? null : refusAuSiegeDuMonde(local));
+          expect(refusDit(refusDeLIntention(local, { type: verbe })), `${verbe} au siège ${siege}`).toBe(admis.includes(siege) ? null : refusAuSiegeDuMonde(local));
         }
       }
     } finally {

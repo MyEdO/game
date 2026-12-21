@@ -232,6 +232,7 @@ import { nomOuAbsence } from '../engine/nom';
 import { entreeDeFait } from '../engine/faits';
 import { ev, prolonger } from './combatLog';
 import type { IssueDuDe } from '../engine/reverseToken';
+import { refusDit } from './codex/humanize';
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
@@ -2001,7 +2002,7 @@ function refusDuReglage(s: Jeu, flux: unknown, reglage: unknown, pid: unknown): 
   const declaration = declarationDuReglage(flux, reglage);
   if (!declaration) return t('jet.refus.reglageAbsent');
   if (typeof pid === 'string' ? declaration.portee !== 'rangee' : declaration.portee === 'rangee') return t('jet.refus.rangee');
-  return declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
+  return declaration.qui === 'monde' ? refusDit(refusDeDecisionDeGroupe(s)) : null;
 }
 
 /** Ce qui ferme maintenant le réglage `reglage` du flux `flux`, sur la rangée `pid` d'un réglage de rangée : sa phase

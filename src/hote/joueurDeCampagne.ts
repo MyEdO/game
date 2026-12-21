@@ -1,5 +1,5 @@
 /** La partie distincte d'un groupe sur la carte initiale d'une campagne. */
-import { flowFromEffects, lieuDuGroupe, refusDeLancer, refusDeSauvegarde, type Coeur } from '../noyau/index';
+import { flowFromEffects, lieuDuGroupe, refusDeLancer, refusDeSauvegarde, type Coeur, refusDit } from '../noyau/index';
 import type { PanneauDeLHote } from './elements';
 import { jouerLeResultat, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import type { PartieDeCampagne } from './partieDeCampagne';
@@ -17,7 +17,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, depart: string,
     o,
     depart: origine.label,
     ici: () => lieuDuGroupe(etat())?.label,
-    refusDuDepart: () => refusDeLancer(etat()),
+    refusDuDepart: () => refusDit(refusDeLancer(etat()), etat().catalogue),
     sauvegardable: () => !refusDeSauvegarde(etat(), 0),
     commencer(poser: (coup: CoupJoue) => void) {
       const scene = etat().campaignDoc!.scenes.find((x) => x.id === origine.scene.id)!;

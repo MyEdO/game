@@ -15,6 +15,7 @@ import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe } from './netOwner
 import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
 
 /** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
 export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;
@@ -79,7 +80,7 @@ export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): strin
   const sortie = garanti(sortieDeLaFenetre(fenetre), fenetre, 'sortie déclarée');
   if (!sortie.ouverte(s)) return t('sortie.refus.fermee');
   const duMonde = sortie.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return duMonde;
+  if (duMonde) return humanizeRefus(duMonde);
   const fermee = fermetureDeLaSortie(s, fenetre);
   return fermee && libelleDeLaFermeture(fermee);
 }

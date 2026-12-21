@@ -259,6 +259,8 @@ export interface SequenceCombinedRules {
   test?: JetFixe;
   /** LDB 09 l.475 */
   ops?: readonly GameOp[];
+  /** Ce que la réussite du Test à échéance applique au buveur. CRB 028 l.212 */
+  opsSurReussite?: readonly GameOp[];
   /** Le camp qui obtient le MOINS de DR à la première lecture prend une MARQUE (`l.90`). */
   markLoser?: boolean;
   /** État dont l'apparition ARRÊTE la partie avant terme — id d'`etats.json`, DÉCLARÉ (le code ne
@@ -284,6 +286,8 @@ export interface SequenceThrowerPenalty {
   points?: number;
   /** Ce que l'échec applique au LANCEUR (`GameOp[]`). */
   ops?: readonly GameOp[];
+  /** Ce que la réussite applique au LANCEUR (`GameOp[]`). CRB 028 l.212 */
+  opsSurReussite?: readonly GameOp[];
   /** BALAYAGE FINAL (l.111) — points RETIRÉS à son camp par chaque lanceur qui n'a pas roulé sur le
    *  Tableau d'Ivresse à la fin de la partie. Le PRÉDICAT reste au moteur (`engine/drunkenness`) :
    *  ce nombre en est le prix, et son absence éteint le balayage. */

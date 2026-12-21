@@ -55,7 +55,7 @@ describe('la taille engagée du groupe', () => {
     expect(emplacementsDuGroupe(banc.getState()).map((e) => e.siege)).toEqual([...Array(8).fill(0), ...Array(7).fill(1)]);
 
     for (const id of ids(8, 'hote')) banc.getState().recruterLeHeros(engage(id));
-    expect(refusDeLancer(banc.getState())).toBe(t('party.action.start.guestPending'));
+    expect(refusDeLancer(banc.getState())).toEqual({ motif: 'guestPending' });
     for (const id of ids(8, 'inv')) withActingSeat(1, () => banc.getState().recruterLeHeros(engage(id)));
     const s = banc.getState();
     expect(emplacementsDuGroupe(s).map((e) => [e.heroId, e.proprietaire])).toEqual([

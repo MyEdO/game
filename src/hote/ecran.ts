@@ -125,6 +125,7 @@ import {
   opRow,
   libelleDElan,
   libelleDeLUnite,
+  refusDit,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { avecSigne } from '../lib/avecSigne';
@@ -1423,8 +1424,8 @@ function choixPortes(elements: readonly Element[]): Set<string> {
 /** Le refus du siège local pour le jeu `jeu` (`refusDuSiege`) : celui de son verbe, le premier d'une suite ; `null`
  *  pour un jeu de l'hôte. */
 function refusDuSiegeAuJeu(etat: Jeu, jeu: JeuDeLHote): string | null {
-  if ('type' in jeu) return refusDuSiege(etat, jeu);
-  return 'suite' in jeu ? jeu.suite.reduce<string | null>((r, a) => r ?? refusDuSiege(etat, a), null) : null;
+  if ('type' in jeu) return refusDit(refusDuSiege(etat, jeu));
+  return 'suite' in jeu ? jeu.suite.reduce<string | null>((r, a) => r ?? refusDit(refusDuSiege(etat, a)), null) : null;
 }
 
 /** L'élément `e` refusé d'abord au siège local qui ne joue pas son geste (`refusDuSiege`, #5298), comme son clic : un
@@ -1433,7 +1434,7 @@ function refusDuSiegeAuJeu(etat: Jeu, jeu: JeuDeLHote): string | null {
 function auSiege(etat: Jeu, e: Element): Element {
   switch (e.type) {
     case 'bouton': return { ...e, refus: refusDuSiegeAuJeu(etat, e.jeu) ?? e.refus };
-    case 'formulaire': return { ...e, refus: refusDuSiege(etat, { type: e.verbe, args: e.champs.map((c) => (c.type === 'fixe' ? c.valeur : undefined)) }) ?? e.refus };
+    case 'formulaire': return { ...e, refus: refusDit(refusDuSiege(etat, { type: e.verbe, args: e.champs.map((c) => (c.type === 'fixe' ? c.valeur : undefined)) })) ?? e.refus };
     case 'choix':
     case 'liste': {
       const refus = e.valeurs.map((v) => refusDuSiegeAuJeu(etat, v.jeu));
@@ -1533,7 +1534,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton)
     case 'chute': return puce(`${cle}/chute/${i}`, t('ecran.chute', { m: f.valeur }), null, null, ton);
     case 'dureeDeMaladie': return puce(`${cle}/dureeDeMaladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }), t('ecran.maladie.jours', { n: avecSigne(f.valeur) }), null, ton);
     case 'aideMedicale': return puce(`${cle}/aideMedicale/${i}`, t('ecran.aideMedicale'), null, null, ton);
-    case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), f.valeur === -1 ? t('ecran.ivresse.dissipee') : avecSigne(penaliteDIvresse(f.total)), null, ton);
+    case 'ivresse': return puce(`${cle}/ivresse/${i}`, t('ecran.ivresse'), f.valeur === -1 ? t('ecran.ivresse.dissipee', { duree: texteDeDuree(f.duree) }) : f.valeur === 0 ? t('ecran.ivresse.ivre') : avecSigne(penaliteDIvresse(f.total)), null, ton);
     case 'corruption': return puce(`${cle}/corruption/${i}`, t('ecran.corruption'), avecSigne(f.valeur), null, ton);
     case 'argent': return puce(`${cle}/argent/${i}`, t('ecran.argent'), avecSigne(f.valeur, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
@@ -1916,7 +1917,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, ouverte: 
         ...etatsEnPuces(f.etats, catalogueDu(etat)),
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),
-        ...(partieEnCours(etat) ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: refusDeRenvoyer(etat, h.id) } satisfies Bouton]),
+        ...(partieEnCours(etat) ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: refusDit(refusDeRenvoyer(etat, h.id), catalogueDu(etat)) } satisfies Bouton]),
       ],
     };
   });

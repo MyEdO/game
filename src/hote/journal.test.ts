@@ -72,8 +72,7 @@ import { DIFFICULTE_PAR_DEFAUT, type CauseDuDeces, type CharKey, type Difficulty
 import { constaterDeces, entiteDeLaCause } from '../engine/fortune';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import type { VainqueurOppose } from '../engine/tests';
-import { RESERVES, redigerLEntree, texteDeDuree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
-import { soberUpHangover } from '../engine/drunkenness';
+import { RESERVES, redigerLEntree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import type { TavernGameResult } from '../engine/tavernGame';
 import type { CodexTarget } from '../engine/ruleRefs';
 
@@ -91,13 +90,6 @@ describe('le journal rédige la possession et la donnée désignée', () => {
     const etat = refLabel('etats', { id: 'sonne' });
     expect(redigerLEntree(entreeDeFait(c, sonne, { libelle: fixtureText('Nausée') }))).toBe(`Cobaye reçoit 1 État ${etat} (Nausée).`);
     expect(redigerLEntree(entreeDeFait(c, sonne))).toBe(`Cobaye reçoit 1 État ${etat}.`);
-  });
-
-  it('la gueule de bois se rédige en État temporaire : sa durée et l’étape qui la pose (LDB 09 l.485)', () => {
-    const c = heros();
-    expect(soberUpHangover(c, 0, 2).map(redigerLEntree)).toEqual([t('op.etatTemporaire', {
-      name: 'Cobaye', v: 1, cond: refLabel('etats', { id: 'extenue' }), roundsTxt: texteDeDuree({ minutes: 180 }), src: t('op.frag.source', { src: t('step.gueuleDeBois') }),
-    })]);
   });
 
   it('un fait de Blessures dit la source qui les inflige, et rien sans elle', () => {
@@ -232,11 +224,11 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
 
 describe('le journal rédige le dessoûlage et la réparation (LDB 09 l.485 ; LDB 63 l.64 ; LDB 62 l.135)', () => {
   const sur = { cible: 'h', camp: 'groupe' } as const;
-  it('l’ivresse dissipée, sans durée ; l’objet remis en état, par son nom', () => {
+  it('l’ivresse qui se dissipera, et dans quel délai ; l’objet remis en état, par son nom', () => {
     expect([
-      redigerLEntree(entreeDeFait(heros(), { genre: 'ivresse', ...sur, valeur: -1 })),
+      redigerLEntree(entreeDeFait(heros(), { genre: 'ivresse', ...sur, valeur: -1, duree: { minutes: 420 } })),
       redigerLEntree(entreeDeFait(heros(), { genre: 'objet', ...sur, objet: { id: 'dague', nom: fixtureText('Dague') }, issue: 'reparee', valeur: 1 })),
-    ]).toEqual(['Cobaye dessoûle.', 'Cobaye fait réparer Dague.']);
+    ]).toEqual(['Cobaye dessoûle : l’ivresse se dissipera dans 7 heures.', 'Cobaye fait réparer Dague.']);
   });
 });
 

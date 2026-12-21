@@ -82,7 +82,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { libelleDeLaFermeture } from '../libelles';
 import { coeurDeLaPartie, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../engine/croissances';
-import { qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { careerLabelFor, qualityRefLabel, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { findFallTable } from '../../data/schemas/catalogue/shipCriticals';
 import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
 import { deDeTirageDe } from '../../data/schemas/rangees';
@@ -713,9 +713,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       if (o.duBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });
       const main = o.weaponHand ? t(`codex.op.modificateurDeTest.main.${o.weaponHand}`) : '';
       const mod = montantAffiche(o.unite === 'desavantage' ? { sens: o.unite } : o.unite === 'dr' ? { dr: o.amount } : { value: o.amount });
-      return o.characteristic
+      const phrase = o.characteristic
         ? t(o.amount >= 0 ? 'codex.op.modificateurDeTest.car.gagne' : 'codex.op.modificateurDeTest.car.subit', { mod, car: deElide(CHAR_LABELS[o.characteristic]), main })
         : t(o.amount >= 0 ? 'codex.op.modificateurDeTest.gagne' : 'codex.op.modificateurDeTest.subit', { mod, main });
+      return o.psych ? `${phrase}${t('codex.op.modificateurDeTest.contre', { traits: o.psych.map((id) => refLabel('psychology', { id }, undefined, cat)).join(t('codex.ou')) })}` : phrase;
     }
     case 'weatherWard': return t('codex.op.protectionContreLaMeteo');
     case 'deathWard': return t('codex.op.mortSuspendue');
@@ -869,6 +870,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'senseLoss': return t('codex.op.perd', { quoi: t(`codex.sens.${o.sense}`) });
     case 'loseTurn': return t('codex.op.perd', { quoi: quoiDuTourPerdu(o) });
     case 'testDAgir': return t('codex.op.testDAgir', { car: deElide(CHAR_LABELS[o.characteristic]) });
+    case 'mouvementOuAction': return t('codex.op.mouvementOuAction');
     case 'diseaseTestMod': return t(o.amount >= 0 ? 'codex.op.modificateurDeTestDeMaladie.gagne' : 'codex.op.modificateurDeTestDeMaladie.subit', { mod: avecSigne(o.amount) })
       + (o.diseases?.length ? t('codex.op.modificateurDeTestDeMaladie.cible', { noms: o.diseases.map((id) => refLabel('maladies', { id }, undefined, cat)).join(', ') }) : '');
     case 'suppressSymptom': return t('codex.op.suppressionDeSymptome', { nom: refLabel('symptoms', { id: o.symptom.id }, undefined, cat) });
@@ -888,7 +890,10 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount }, cat);
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
     case 'visionNocturne': return t('codex.op.visionNocturne', { portee: o.porteeM, extension: o.extensionM });
-    case 'intoxicate': return o.tantQuIvre?.length ? t('codex.op.ivresse.effet', { ops: o.tantQuIvre.map((op) => humanizeOp(op, cat)).join(' ; ') }) : t('codex.op.ivresse');
+    case 'intoxicate': {
+      const cause = t(o.ivre ? 'codex.op.ivresse.ivre' : o.reussi ? 'codex.op.ivresse.reussi' : 'codex.op.ivresse');
+      return o.tantQuIvre?.length ? t('codex.op.ivresse.effet', { cause, ops: o.tantQuIvre.map((op) => humanizeOp(op, cat)).join(' ; ') }) : cause;
+    }
     case 'narrative': return o.nombre === undefined ? o.text : t('codex.op.nombreNarratif', { text: o.text, n: humanizeFormula(o.nombre, cat) });
     case 'shipMorale': return t('codex.op.moralDEquipage', { delta: formatEffetSigne(o.delta) });
     case 'manann': return 'facteur' in o && o.facteur !== undefined
@@ -1312,10 +1317,56 @@ const CLE_DU_MOTIF = {
   aucunNavire: 'pos.aucunNavire',
   calesPleines: 'pos.calesPleines',
   pasAvecLeGroupe: 'pos.pasAvecLeGroupe',
+  heroOfAnotherSeat: 'pf.heroOfAnotherSeat',
+  champFerme: 'pf.historique.champFerme',
+  personnage: 'pf.destinee.personnage',
+  attente: 'pf.destinee.attente',
+  proposee: 'pf.destinee.proposee',
+  figee: 'pf.destinee.figee',
+  hoteSeul: 'coop.hoteSeul',
+  siegeHoteSeul: 'coop.siegeHoteSeul',
+  rienAREpartir: 'crea.vue.rienAREpartir',
+  cotiersAvantLeJet: 'crea.vue.cotiersAvantLeJet',
+  empty: 'party.action.start.empty',
+  guestPending: 'party.action.start.guestPending',
+  waiting: 'party.guest.waiting',
+  niveauEtBudget: 'party.niveauEtBudget',
+  sansFormat: 'contenuDuProjet.sansFormat',
+  partyInCombat: 'pf.partyInCombat',
+  seatSlotsSpent: 'pf.seatSlotsSpent',
+  herosDecede: 'pf.herosDecede',
+  horsDeLaReserve: 'pf.horsDeLaReserve',
+  horsDUneReserve: 'pf.horsDUneReserve',
+  sansReserve: 'pf.sansReserve',
+  dejaDeLaCompagnie: 'pf.dejaDeLaCompagnie',
+  lie: 'pf.hommeDeMain.lie',
+  retourAGages: 'pf.retourAGages',
+  horsDesPlaces: 'pf.hommeDeMain.horsDesPlaces',
+  sansPatron: 'pf.hommeDeMain.sansPatron',
+  soiMeme: 'pf.hommeDeMain.soiMeme',
+  dejaCePatron: 'pf.hommeDeMain.dejaCePatron',
+  patronMort: 'pf.hommeDeMain.patronMort',
+  patronLie: 'pf.hommeDeMain.patronLie',
+  aDesHommesDeMain: 'pf.hommeDeMain.aDesHommesDeMain',
+  autreCompagnie: 'pf.hommeDeMain.autreCompagnie',
+  autreSiege: 'pf.hommeDeMain.autreSiege',
+  hommeDeMainMort: 'pf.hommeDeMain.mort',
+  siegeHorsDeLaTable: 'coop.assign.seatUnknown',
+  herosAbsentDuGroupe: 'coop.assign.heroAbsent',
+  hommeDeMainSuitSonPatron: 'coop.assign.hommeDeMain',
+  emplacementInconnu: 'coop.assign.slotUnknown',
+  emplacementOccupe: 'coop.assign.slotTaken',
+  compagnieHorsDeLaPartie: 'coop.assign.compagnieInconnue',
+  compagnieDuGroupe: 'coop.assign.compagnieDuGroupe',
+  siegeDuMonde: 'coop.assign.siegeDuMonde',
+  participantInconnu: 'coop.participant.inconnu',
+  siegeEnReconnexion: 'coop.participant.siegeAbsent',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
   | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
-  | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown }>['motif'], MsgKey>;
+  | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown } | { max: unknown }
+  | { compagnie: unknown } | { siege: unknown } | { signe: unknown } | { px: unknown }
+  | { edition: unknown } | { carriere: unknown } | { profil: unknown } | { talent: unknown } | { raison: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1341,7 +1392,13 @@ const CLE_DU_NOMME = {
   acteNonPropose: 'medic.acteNonPropose',
   poserHorsDuTour: 'cs.poserHorsDuTour',
   mainsGantelees: 'pf.mainsGantelees',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never }>['motif']>, MsgKey>;
+  unknownSlot: 'pf.unknownSlot',
+  mainSansEntrainement: 'pf.mainSansEntrainement',
+  seuilDeCorruption: 'pf.seuilDeCorruption',
+  partyDuplicate: 'pf.partyDuplicate',
+  prosthesisNotTrainable: 'pf.prosthesisNotTrainable',
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never
+  cout?: never; quoi?: never; competence?: never; raison?: never }>['motif']>, MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme un objet porté (`objet`), hors `outOfTrade`, qui le dit `{label}`. */
 const CLE_DE_L_OBJET = {
@@ -1350,14 +1407,15 @@ const CLE_DE_L_OBJET = {
   poserConjure: 'pf.poserConjure',
   poserSansScene: 'pf.poserSansScene',
   ramasserHorsDePortee: 'pf.ramasserHorsDePortee',
-} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { objet: NomDeDonnee; qui?: never; porteur?: never }>, { motif: 'outOfTrade' }>['motif']>, MsgKey>;
+  componentNotAComponent: 'pf.componentNotAComponent',
+} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { objet: NomDeDonnee; qui?: never; porteur?: never; sort?: never }>, { motif: 'outOfTrade' }>['motif']>, MsgKey>;
 
 /** La clé de chaque motif de refus qui désigne une entrée par son id. */
 const CLE_DE_L_ID = {
   herosInconnu: 'eff.herosInconnu',
   lanceurAbsent: 'eff.lanceurAbsent',
   cibleAbsente: 'eff.cibleAbsente',
-  sortAbsent: 'eff.sortAbsent',
+  sortAbsent: 'pf.spellNotFound',
   medecinAbsent: 'eff.medecinSansPnj',
   documentInconnu: 'eff.documentInconnu',
   entiteAbsente: 'eff.entiteAbsente',
@@ -1371,6 +1429,8 @@ const CLE_DE_L_ID = {
   adversaireAttendu: 'combat.refus.adversaireAttendu',
   adversaireSansEmplacement: 'combat.refus.adversaireSansEmplacement',
   regleOptionnelleInconnue: 'houseRules.refus.inconnue',
+  ficheInconnue: 'party.ficheInconnue',
+  pretireInconnu: 'party.pretireInconnu',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { id: string; compagnie?: never; valeur?: never }>['motif']>, MsgKey>;
 
 /** Ce que dit l'acte du corps `acte` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
@@ -1386,13 +1446,14 @@ const CLE_DU_SORT_DU_NOMME = {
   sortDejaConnu: 'pf.spellAlreadyKnown',
   sortInapprenable: 'pf.spellCannotLearn',
   grimoireRefuse: 'cf.grimoireRefuse',
+  spellUnknown: 'pf.spellUnknown',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort: { id: string } }>['motif']>, MsgKey>;
 
 /** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
 const CLE_DU_TALENT_DE_PRIERE = {
   beni: 'cf.talentBeni',
   invocation: 'cf.talentInvocation',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { talent: unknown }>['talent']>, MsgKey>;
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { talent: string }>['talent']>, MsgKey>;
 
 /** La clé de la réparation fluviale que personne ne peut tenter. */
 const CLE_DE_LA_REPARATION = {
@@ -1404,6 +1465,12 @@ const CLE_DE_LA_REPARATION = {
  *  action. */
 function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
   return 'action' in quoi ? t('refus.quoiAction', { action: quoi.action }) : t('refus.quoiTest', { de: deElide(testSkillLabel(quoi, cat)) });
+}
+
+/** Ce qu'une progression refusée visait, sous le catalogue : une Caractéristique, une Compétence ou un Talent. */
+function cibleDeProgression(quoi: Extract<RaisonDuRefus, { motif: 'progressionRefusee' }>['quoi'], cat: Catalogue): string {
+  if ('talent' in quoi) return refLabel('talents', quoi.talent, undefined, cat);
+  return quoi.kind === 'caracteristique' ? CHAR_LABELS[quoi.char] : refLabel('skills', quoi.competence, undefined, cat);
 }
 
 /** La phrase joueur d'un refus (`RaisonDuRefus`) : la table UNIQUE que lisent le journal de l'hôte et les chaînes du
@@ -1418,10 +1485,36 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
     case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
     case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
-    case 'poserHorsDuTour': case 'mainsGantelees':
+    case 'poserHorsDuTour': case 'mainsGantelees': case 'unknownSlot': case 'mainSansEntrainement': case 'seuilDeCorruption':
+    case 'partyDuplicate': case 'prosthesisNotTrainable':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'apparenceNonAdmise': case 'apparenceSansCatalogue': case 'poserConjure': case 'poserSansScene': case 'ramasserHorsDePortee':
+    case 'componentNotAComponent':
       return t(CLE_DE_L_OBJET[r.motif], { item: r.objet });
+    case 'texte': return t('pf.destinee.texte', { max: r.max });
+    case 'pxInsuffisantsDuHeros': return t('pf.notEnoughXp', { name: r.qui, cost: r.cout });
+    case 'charNeedsMentor': return t('pf.charNeedsMentor', { name: r.qui, what: cibleDeProgression(r.quoi, cat) });
+    case 'advancedSkillOutOfCareer': case 'skillNotAcquirable':
+      return t(r.motif === 'skillNotAcquirable' ? 'pf.skillNotAcquirable' : 'pf.advancedSkillOutOfCareer', { name: r.qui, what: refLabel('skills', r.competence, undefined, cat) });
+    case 'talentOutOfCareer': return t('pf.talentOutOfCareer', { name: r.qui, label: refLabel('talents', r.talent, undefined, cat) });
+    case 'progressionRefusee': return t('pf.refused', { name: r.qui, what: cibleDeProgression(r.quoi, cat), reason: humanizeRefus(r.raison, cat) });
+    case 'careerRefused': case 'designateRefused':
+      return t(r.motif === 'careerRefused' ? 'pf.careerRefused' : 'pf.designateRefused', { name: r.qui, reason: humanizeRefus(r.raison, cat) });
+    case 'componentArcaneOnly': return t('pf.componentArcaneOnly', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'componentAlreadyBound': return t('pf.componentAlreadyBound', { item: r.objet, spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'partyFull': return t('pf.partyFull', { max: r.max });
+    case 'prosthesisTrained': return t('pf.prosthesisTrained', { name: r.qui, item: r.objet });
+    case 'tenueParLIA': return t('compagnie.tenueParLIA', { compagnie: r.compagnie });
+    case 'siege': case 'creationDejaOuverte': return t(r.motif === 'siege' ? 'groupe.refus.siege' : 'creation.refus.ouverte', { siege: r.siege });
+    case 'varianteDUnAutreSigne': return t('crea.vue.variantesDUnAutreSigne', { signe: r.signe });
+    case 'budgetInvalide': return t('party.budgetInvalide', { px: r.px, or: r.argent.gold, argent: r.argent.silver, cuivre: r.argent.brass });
+    case 'editionHorsCoeur': return t('party.editionHorsCoeur', { edition: r.edition, coeur: r.coeur });
+    case 'niveauHorsCarriere': return t('parcours.refus.niveau', { carriere: careerLabelFor({ career: r.carriere.id }, cat), niveau: r.niveau });
+    case 'planHorsCarriere': return t('party.planHorsCarriere', { plan: r.plan.id, carriere: careerLabelFor({ career: r.carriere.id }, cat) });
+    case 'aucuneEspece': return t('profil.aucuneEspece', { carriere: r.carriere.id });
+    case 'profilInconnu': return t('compagnie.profilInconnu', { profil: r.profil.id });
+    case 'maxiAtteint': return t('crea.maxiAtteint', { talent: refLabel('talents', r.talent, undefined, cat) });
+    case 'repartitionDesPoints': return t('crea.repartitionDesPoints', { raison: humanizeRefus(r.raison, cat) });
     case 'stowTooBig': return t('pf.stowTooBig', { name: r.qui, item: r.objet });
     case 'giveSelf': case 'poserHorsDuGroupe': return t(r.motif === 'giveSelf' ? 'pf.giveSelf' : 'pf.poserHorsDuGroupe', { from: r.porteur, item: r.objet });
     case 'giveNotColocated': return t('pf.giveNotColocated', { from: r.porteur, to: r.destinataire, item: r.objet });
@@ -1433,6 +1526,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
+    case 'ficheInconnue': case 'pretireInconnu':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'valeurNonConforme': return t('houseRules.refus.valeur', { valeur: r.valeur, id: r.id });
     case 'pointsManquants': return t('crea.points.manquant', { car: CHAR_LABELS[r.car] });
@@ -1444,7 +1538,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'horsListes': return t('sortsDuPnj.refus.horsListes', { sort: refLabel('spells', r.sort, undefined, cat) });
     case 'quota': return t('sortsDuPnj.refus.quota', { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': case 'spellUnknown': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     case 'enCombat': return t('refus.enCombat', { effet: libelleEffet(r.effet) });
     case 'regleEteinte': return t('refus.regleEteinte', { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) });
