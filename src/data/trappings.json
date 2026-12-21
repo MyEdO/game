@@ -2838,6 +2838,13 @@
       "book": "livre-de-base",
       "page": 295
     },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine-compagnon",
+        "page": 97,
+        "quote": "Chacun jette une bombe sifflante depuis un toit"
+      }
+    ],
     "shape": {
       "id": "bombe"
     },
@@ -12678,6 +12685,13 @@
       "book": "livre-de-base",
       "page": 307
     },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine-compagnon",
+        "page": 58,
+        "quote": "une boîte contenant 6 décoctions de guérison"
+      }
+    ],
     "consumable": {
       "kind": "si",
       "condition": {
@@ -18921,6 +18935,13 @@
       "page": 28,
       "note": "ZI 02 l.171"
     },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine",
+        "page": 143,
+        "quote": "Boulet et chaîne"
+      }
+    ],
     "shape": {
       "id": "fleau"
     },
@@ -26873,6 +26894,1547 @@
           "sum": "856570732d89414e"
         }
       ]
+    }
+  },
+  {
+    "id": "ghal-maraz",
+    "type": "trappings",
+    "label": "Ghal-Maraz",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "incassable"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "rune-maitresse-de-bris-de-cranes"
+      },
+      {
+        "id": "rune-de-tuegobelin"
+      }
+    ],
+    "desc": "**Arme magique :** Ghal-Maraz est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Nimbe rayonnant :** le Marteau brille de pouvoir sacré. Les créatures dotées du Trait Instable Engagées contre son porteur perdent 3 Blessures à la fin de chaque Round.\n\n**Rune de Tuegobelin :** ajoutez l'Atout *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin. Les gobelins considèrent que le porteur possède le Trait de Créature Peur 1.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "engages",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "instable"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 3,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 160,
+      "note": "EER 085 l.23 ; EER 084 l.447-450"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "ghal-maraz-regenere",
+    "type": "trappings",
+    "label": "Ghal-Maraz régénéré",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "incassable"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "rune-maitresse-de-bris-de-cranes"
+      },
+      {
+        "id": "rune-de-tuegobelin"
+      },
+      {
+        "id": "rune-de-feu"
+      },
+      {
+        "id": "rune-de-courage"
+      },
+      {
+        "id": "rune-de-brise-sort"
+      }
+    ],
+    "desc": "**Arme magique :** Ghal-Maraz est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Nimbe rayonnant :** le Marteau brille de pouvoir sacré. Les créatures dotées du Trait Instable Engagées contre son porteur perdent 3 Blessures à la fin de chaque Round.\n\n**Rune de Tuegobelin :** ajoutez l'Atout *Percutante* à l'arme si la cible est un orc, un gobelin, un snotling ou un hobgobelin. Les gobelins considèrent que le porteur possède le Trait de Créature Peur 1.\n\nLe pouvoir de l'arme a été régénéré. Ghal-Maraz s'est réveillé.",
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "contexte": "psych",
+        "psych": [
+          "peur",
+          "terreur"
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "engages",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "instable"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 3,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 160,
+      "note": "EER 084 l.447-453 ; EER 085 l.23 ; régénération : EER 093 l.129-137"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "imitation-de-ghal-maraz",
+    "type": "trappings",
+    "label": "Imitation de Ghal-Maraz",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "lente"
+      },
+      {
+        "id": "magique"
+      },
+      {
+        "id": "rune-de-tuegobelin"
+      },
+      {
+        "id": "rune-de-feu"
+      }
+    ],
+    "desc": "**Arme magique :** l'imitation de Ghal-Maraz est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Halo radieux :** le marteau émet une faible lueur de pouvoir sacré. Les créatures dotées du Trait Instable Engagées dans un combat contre le porteur perdent 1 Blessure à la fin de chaque Round.",
+    "effects": [
+      {
+        "trigger": "onRoundEnd",
+        "on": "engages",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "instable"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 1,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 27,
+      "note": "EER 010 l.527-541 ; marteau de guerre : LDB 62 l.44"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "elthrai-cadaith",
+    "type": "trappings",
+    "label": "Elthrai Cadaith",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "precise"
+      },
+      {
+        "id": "rapide"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "**Arme magique :** Elthrai Cadaith est magique et peut blesser les créatures immunisées contre les attaques non-magiques.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 150,
+      "note": "EER 084 l.41-43"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "feu-pur",
+    "type": "trappings",
+    "label": "Feu pur",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "**Arme magique :** Feu pur est magique et peut blesser les créatures immunisées contre les attaques non magiques.\n\n**Fléau des corrompus :** contre les suivants du Chaos, l'arme possède des Dégâts de BF+5.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 174,
+      "note": "EER 093 l.29-33"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "taille-rats",
+    "type": "trappings",
+    "label": "Taille-Rats",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "taille"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "une épée à deux mains magique, Taille-Rats, qui bénéficie de l'Atout *Percutante* lorsqu'elle est utilisée contre des skavens.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 29,
+      "note": "EER 010 l.579 ; Zweihänder : LDB 62 l.46"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "hache-marteau-de-skoll",
+    "type": "trappings",
+    "label": "Hache-marteau de Skoll",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "une arme à deux mains légendaire qui aurait été en la possession de chaque Ar-Ulric depuis le début de l'ère de Sigmar. Cette arme est magique. De plus, quand elle est levée volontairement par un disciple d'Ulric qui a été Béni, un Test de **Prière Intermédiaire (+0)** est requis. Pour chaque DR obtenu, son détenteur peut choisir un des Atouts d'arme suivants : Dévastatrice, Empaleuse, Percutante ou Perforante.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 30,
+      "note": "EER 010 l.651 ; Dégâts : EER 010 l.645, Arme +12 (BF 5, Coup puissant 1)"
+    },
+    "shape": {
+      "id": "grande_hache"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "plateloup",
+    "type": "trappings",
+    "label": "Plateloup",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": "Tous",
+    "pa": 4,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "quand elle est portée, cette armure de plates magique procure 4 PA à toutes les Localisations et les Traits suivants : Immunité (Feu), Résistance à la Magie (2), Protection 9+.",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "immunite",
+          "arg": "feu"
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 2
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection",
+          "value": 9
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 30,
+      "note": "EER 010 l.653"
+    },
+    "shape": {
+      "id": "armure-complete"
+    }
+  },
+  {
+    "id": "croc-d-horros",
+    "type": "trappings",
+    "label": "Croc d'Horros",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "incassable"
+      },
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "En plus d'être considéré comme magique et d'infliger des Dégâts supplémentaires, le Croc d'Horros possède les Atouts *Raffiné, Incassable* et *Dévastatrice*.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 31,
+      "note": "EER 010 l.705 ; Dégâts : EER 010 l.699, Arme +12 (BF 5, Coup puissant 1) ; épée : LDB 62 l.32"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "dague-d-emmanuelle",
+    "type": "trappings",
+    "label": "Dague d'Emmanuelle",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": "Très courte",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "magique"
+      }
+    ],
+    "desc": "une petite dague raffinée (chaque coup qui blesse inflige 1 État *Hémorragique*).",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "hemorragique"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 26,
+      "note": "EER 010 l.487 ; dague magique : EER 010 l.483"
+    },
+    "shape": {
+      "id": "dague"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "bombe-d-acide",
+    "type": "trappings",
+    "label": "Bombe d'acide",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "range": {
+      "bf": 1
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "desc": "Toute cible touchée subit 1d10 Dégâts, modifiés par le BE et l'Armure",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "weaponHit": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 33,
+      "note": "EERC 036 l.25-27"
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
+    }
+  },
+  {
+    "id": "perche-a-morveux",
+    "type": "trappings",
+    "label": "Perche à morveux",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "immobilisante"
+      }
+    ],
+    "desc": "bâton de combat doté de l'Atout *Immobilisante*",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 142,
+      "note": "EER 079 l.241 ; bâton de combat : LDB 62 l.23"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "fleche-a-plumes-bleues",
+    "type": "trappings",
+    "label": "Flèche à plumes bleues",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arc"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "desc": "Ces objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Flèches empennées de plumes d’un seigneur du changement | +2 |",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58,
+      "note": "EERC 075 l.17"
+    }
+  },
+  {
+    "id": "carreau-a-plumes-bleues",
+    "type": "trappings",
+    "label": "Carreau à plumes bleues",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arbalete"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "desc": "Ces objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Flèches empennées de plumes d’un seigneur du changement | +2 |",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58,
+      "note": "EERC 075 l.17"
+    }
+  },
+  {
+    "id": "sceau-d-argent",
+    "type": "trappings",
+    "label": "Sceau d'argent",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Le porteur du sceau bénéficie des Traits de créature suivants : Protection 8+ et Résistance à la Magie 2.",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection",
+          "value": 8
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 2
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 27,
+      "note": "EER 010 l.545"
+    }
+  },
+  {
+    "id": "amulette-de-jade",
+    "type": "trappings",
+    "label": "Amulette de jade",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "accordant le Trait de créature Régénération au porteur",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "regeneration"
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 23,
+      "note": "EER 010 l.347"
+    },
+    "alsoIn": [
+      {
+        "book": "empire-en-ruine-compagnon",
+        "page": 53
+      }
+    ],
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "griffon-de-jade",
+    "type": "trappings",
+    "label": "Griffon de jade",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "accorde le Trait de créature Régénération à celui qui la porte.",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "regeneration"
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 25,
+      "note": "EER 010 l.439"
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "baton-de-commandement",
+    "type": "trappings",
+    "label": "Bâton de commandement",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "quand il porte le bâton de commandement, le Grand Théogoniste bénéficie d'une Bénédiction de Puissance permanente (ajoutez +10 à sa F).",
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "force",
+        "mod": 10
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 25,
+      "note": "EER 010 l.441"
+    }
+  },
+  {
+    "id": "pendentif-des-todbringer",
+    "type": "trappings",
+    "label": "Pendentif des Todbringer",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Il lui confère l'équivalent de 3 PA à toutes les Localisations, ainsi que le Trait Résistance à la Magie 3 (aux yeux de ceux qui ignorent ses propriétés magiques, ce collier a une valeur d'au moins 25 CO, mais pour ceux qui s'en aperçoivent, sa valeur est d'au moins 250 CO).",
+    "passive": [
+      {
+        "op": "ap",
+        "amount": 3
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "resistance-a-la-magie",
+          "value": 3
+        }
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 29,
+      "note": "EER 010 l.607"
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "banniere-de-carroburg",
+    "type": "trappings",
+    "label": "Bannière de Carroburg",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Le porteur de cette bannière bénéficie de +1 DR sur les Tests de Commandement réussis.",
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "commandement"
+        },
+        "bonus": 1
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 67,
+      "note": "EER 039 l.19"
+    }
+  },
+  {
+    "id": "pendentif-predateur-proie",
+    "type": "trappings",
+    "label": "Pendentif prédateur-proie",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Cet objet fournit un **bonus de +20** sur les trois prochains Tests que le Personnage effectue avec l'une des Compétences suivantes : Discrétion (Rurale), Pistage, Survie en extérieur, Natation, Perception, Intuition.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 116,
+      "note": "EER 068 l.23"
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "plume-du-heraut",
+    "type": "trappings",
+    "label": "Plume du héraut",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La plume contient un sort *Tempête de feu de Tzeentch* à usage unique.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153,
+      "note": "EER 084 l.170"
+    }
+  },
+  {
+    "id": "oeil-fletri-du-heraut",
+    "type": "trappings",
+    "label": "Œil flétri du héraut",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "L'œil flétri contient un sort *Éclair du changement* à usage unique. Si le minotaure est la cible du sort, il se dissout et se reconstitue sous la forme d'une engeance du Chaos, qui a subi le même nombre de Blessures et de Traumatismes qu'avant sa transformation.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153,
+      "note": "EER 084 l.172"
+    }
+  },
+  {
+    "id": "griffe-du-heraut",
+    "type": "trappings",
+    "label": "Griffe du héraut",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La griffe contient un sort *Feu spirituel* à usage unique. La cible rate automatiquement son Test de **Calme** et subit la Corruption mentale Colère impie (et reçoit également l'État *En flammes* comme décrit dans les effets du sort). Tant qu'elle est en *Frénésie*, elle attaque toujours la cible la plus proche, amie ou ennemie.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153,
+      "note": "EER 084 l.174"
+    }
+  },
+  {
+    "id": "langue-du-heraut",
+    "type": "trappings",
+    "label": "Langue du héraut",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La langue contient une malédiction magique. Quand elle est activée, elle produit les effets suivants :\n\n**Portée :** (Intelligence) mètres\n\n**Cible :** ZdE de 9 mètres\n\n**Durée :** Instantané\n\n**Effet :** chacune des horreurs roses présentes dans la ZdE sont instantanément tuées et remplacées par deux horreurs bleues.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 153,
+      "note": "EER 084 l.176-184"
+    }
+  },
+  {
+    "id": "relique-sacree",
+    "type": "trappings",
+    "label": "Relique sacrée",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Un Personnage qui prend un os ou un fragment du marteau de guerre comme relique sacrée peut immédiatement restaurer toute sa Chance et toute sa Détermination, et pourra dépenser le pouvoir de sa relique pour éviter de dépenser un Point de Destin ou de Résilience. Chaque Joueur ne peut gagner ce pouvoir qu'une fois, même s'il a pris plus d'une relique. Pour bénéficier de ce bonus, les Personnages doivent agir avec toute la révérence appropriée ; s'ils manquent de respect à la dépouille ou jettent la relique plus tard, le bonus est perdu.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 149,
+      "note": "EER 083 l.21-23"
+    }
+  },
+  {
+    "id": "crane-d-englebrecht-le-sage",
+    "type": "trappings",
+    "label": "Crâne d'Englebrecht le Sage",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Quiconque possède ce crâne est immunisé contre l'État *En flammes*.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 7,
+      "note": "EERC 008 l.43"
+    }
+  },
+  {
+    "id": "tete-de-la-hache-de-margritte",
+    "type": "trappings",
+    "label": "Tête de la hache de Margritte",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Quiconque porte ne serait-ce qu'un morceau de la hache de Margritte ajoute +1 aux Dégâts de toute hache qu'il manie.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 7,
+      "note": "EERC 008 l.47"
+    }
+  },
+  {
+    "id": "fragment-de-l-illustre-pierre",
+    "type": "trappings",
+    "label": "Fragment de l'Illustre pierre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Ce morceau d'obsidienne noir n'a aucun pouvoir propre, mais s'il est rapporté au sanctuaire par un suivant de Sigmar ou d'Ulric, cette personne peut retirer tous les Points de Péché qu'elle avait accumulés à ce moment précis. Si elle n'a pas de Points de Péché, elle peut ajouter le Talent Béni à sa Carrière actuelle à la place.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 7,
+      "note": "EERC 008 l.51"
+    }
+  },
+  {
+    "id": "medaille-magique",
+    "type": "trappings",
+    "label": "Médaille magique",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "La médaille est en fait un artefact magique qui attire les Vents de Magie et ajoute +1 DR à tous les Tests de Focalisation réussis par celui qui la porte.\n\nCes objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Médaillon magique | +2 |",
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "focalisation"
+        },
+        "bonus": 1
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "valeurDeRevente": true,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58,
+      "note": "EERC 075 l.11"
+    }
+  },
+  {
+    "id": "pierre-a-spirale",
+    "type": "trappings",
+    "label": "Pierre à spirale",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "le Personnage qui la porte bénéficie d'un Point de Chance supplémentaire par séance de jeu jusqu'à la manifestation de Sheerargetru.\n\nCes objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Signe porte-bonheur de la spirale mystique | +1 |",
+    "passive": [
+      {
+        "op": "attrMod",
+        "attr": "fortune",
+        "mod": 1
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58,
+      "note": "EERC 075 l.15"
+    }
+  },
+  {
+    "id": "fiole-d-ichor-demoniaque",
+    "type": "trappings",
+    "label": "Fiole d'ichor démoniaque",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Ces objets sont tous imprégnés d'une signification rituelle pour l'invocation d'un démon et s'ils sont présents lorsque Sheerargetru est invoqué, ils affectent l'invocation des manières suivantes :\n\n| Objet présent | Puissance |\n| --- | --- |\n| Fiole d’ichor démoniaque | +1 |",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 58,
+      "note": "EERC 075 l.13"
+    },
+    "shape": {
+      "id": "fiole"
+    }
+  },
+  {
+    "id": "amulette-de-scarabee",
+    "type": "trappings",
+    "label": "Amulette de scarabée",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "À sa mort, le scarabée libère son esprit sous forme de fantôme et tombe en poussière ce faisant",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 115,
+      "note": "EERC 119 l.53"
+    },
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    }
+  },
+  {
+    "id": "potion-du-don-de-shallya",
+    "type": "trappings",
+    "label": "Potion du Don de Shallya",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Boire une dose de la potion guérit 1d10 Blessures. Le flacon contient quatre doses.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "heal",
+            "amount": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            }
+          }
+        ]
+      }
+    },
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 149,
+      "note": "EER 083 l.29"
+    },
+    "shape": {
+      "id": "fiole"
+    }
+  },
+  {
+    "id": "huile-sainte-de-morr",
+    "type": "trappings",
+    "label": "Huile sainte de Morr",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Même si les prêtres de Morr l'appellent avec révérence l'huile sainte de Morr, la plupart des gens qui ont dû utiliser cette teinture chatoyante pour affronter les morts-vivants l'appellent l'antifantôme ou juste le « jus ». Les esprits, les spectres, les fantômes, les banshees et les autres morts-vivants éthérés qui ne pourraient normalement être blessés que par des armes magiques peuvent être touchés par une arme enduite d'antifantôme. Une application dure une heure dans des conditions idéales, mais peut se détacher de la lame plus rapidement s'il pleut beaucoup ou si la lame est plongée dans de l'eau. De plus, si l'arme est utilisée pour blesser une créature vivante alors qu'elle est enduite d'antifantôme, l'effet de l'huile se dissipe instantanément, car la mêler à du sang vivant la rend inactive.\n\nL'antifantôme n'est jamais vendu, mais seulement créé en cas de besoin par des prêtres de Morr dévots. Pour cela, ils doivent disposer d'ingrédients valant 3 couronnes d'or et passer une nuit à prier fiévreusement. L'antifantôme peut être stocké pendant un an avant de perdre son efficacité.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 111,
+      "note": "EERC 117 l.25-27"
+    },
+    "shape": {
+      "id": "fiole"
+    }
+  },
+  {
+    "id": "purge-de-taal",
+    "type": "trappings",
+    "label": "Purge de Taal",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "Quiconque ingère cette pâte immonde doit réussir un Test de **Résistance Difficile (–20)** sous peine de subir un État *Empoisonné*, et de devoir vider ses entrailles au moins une fois toutes les dix minutes.",
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Purge de Taal"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "empoisonne"
+              },
+              "value": 1
+            }
+          ]
+        }
+      }
+    },
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 75,
+      "note": "EERC 090 l.37"
+    }
+  },
+  {
+    "id": "amanite-mauve",
+    "type": "trappings",
+    "label": "Amanite mauve",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "desc": "1d10 Rounds après avoir consommé une amanite mauve, le Personnage doit effectuer un Test comme s'il avait consommé un morceau de mystracine. S'il succombe à la drogue, sa vue se brouille et il voit des motifs colorés tourbillonner autour de lui, qui rappellent les peintures de Glouss'crach'. Des silhouettes vagues, ressemblant presque à des formes de vie, nagent dans l'air. Progressivement, le Personnage se met à avoir des visions vivaces.",
+    "price": null,
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 31,
+      "note": "EERC 033 l.15"
     }
   }
 ]
