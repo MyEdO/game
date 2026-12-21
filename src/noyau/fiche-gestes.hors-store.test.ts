@@ -429,6 +429,7 @@ describe('ouvrirLeMedecin — le verdict (`refusDeSoins`) est celui du geste', (
       partie.envoyer({ type: 'ouvrirLeMedecin', args: [H.id] });
       expect(partie.etat().medic).toBeFalsy();
       expect(partie.etat().refus?.texte).toBe(t('medic.inCombat'));
+      expect(refusDeSoins(partie.etat(), H.id)).toEqual({ motif: 'soinsParLaBarre' });
     });
   });
 
@@ -438,7 +439,10 @@ describe('ouvrirLeMedecin — le verdict (`refusDeSoins`) est celui du geste', (
       const appel = partie.envoyer({ type: 'ouvrirLeMedecin', args: [heros.id] });
       expect(partie.etat().medic, 'l’infirmerie s’est ouverte sur un héros indemne').toBeFalsy();
       expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('medic.rienASoigner', { name: nomDe(heros) }) });
-      expect(refusDeSoins(partie.etat(), heros.id), 'l’écran lit le refus que rend le geste').toBe(partie.etat().refus?.texte);
+      const raison = refusDeSoins(partie.etat(), heros.id);
+      expect(raison).toEqual({ motif: 'rienASoigner', qui: nomDe(heros) });
+      expect(humanizeRefus(raison!), 'l’écran lit le refus que rend le geste').toBe(partie.etat().refus?.texte);
+      expect(refusDeSoins(partie.etat()), 'sans patient demandé, personne ne s’offre').toEqual({ motif: 'personneASoigner' });
     });
   });
 });

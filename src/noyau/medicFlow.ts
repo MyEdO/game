@@ -32,7 +32,8 @@ import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { refusEnCombat } from './verrousDeFiche';
+import { humanizeRefus, refusDit } from './codex/humanize';
+import type { RaisonDuRefus } from '../engine/journal';
 import { finishPlayerAction, instantaneAvantLeCoup, openContractionCascade, perdreDesBlessures } from './combatFlow';
 import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
 import { pushDie } from './rollSeam';
@@ -68,18 +69,17 @@ import { nomDe } from '../engine/nom';
  *  soins passent par la console. Sur un patient DEMANDÉ (`heroId`), son refus (`refusDuPatient`) ; sinon, il faut un
  *  patient qui s'offre, et le refus dit pourquoi le premier blessé ne s'offre pas. Verdict UNIQUE du geste
  *  `ouvrirLeMedecin` et de son offre (`gesteDeSoins`). */
-export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: MedicNpc): string | null {
-  const enCombat = refusEnCombat('medic.inCombat')(s);
-  if (enCombat) return enCombat;
+export function refusDeSoins(s: EtatDesPatients, patientId?: string, npc?: MedicNpc): RaisonDuRefus | null {
+  if (s.battle) return { motif: 'soinsParLaBarre' };
   if (patientId != null) return refusDuPatient(s, patientId, { npc });
   if (patientParDefaut(s, npc)) return null;
   const blesse = porteursDuGroupe(s).find((c) => isHealable(c, catalogueDu(s)));
-  return blesse ? refusDuPatient(s, blesse.id, { npc }) : t('medic.personneASoigner');
+  return blesse ? refusDuPatient(s, blesse.id, { npc }) : { motif: 'personneASoigner' };
 }
 
 /** L'offre de soigner le patient `patientId` (`ouvrirLeMedecin`) : son refus, `refusDeSoins`. PUR. */
 export function gesteDeSoins(s: EtatDesPatients, patientId: string): GesteFermable {
-  return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDeSoins(s, patientId) };
+  return { geste: { verbe: 'ouvrirLeMedecin', args: [patientId] }, refus: refusDit(refusDeSoins(s, patientId), catalogueDu(s)) };
 }
 
 /** Le premier patient que l'infirmerie soigne (`porteursDuGroupe`, `refusDuPatient`, MyEdO/game#5251). */
@@ -90,7 +90,7 @@ const patientParDefaut = (s: EtatDesPatients, npc?: MedicNpc): string | undefine
  *  refus (`refusDeSoins`). Patient : celui demandé, sinon le premier qui s'offre. */
 export function ouvrirLeMedecin(get: Get, set: Set, patientId?: string, npc?: MedicNpc): void {
   const refus = refusDeSoins(get(), patientId, npc);
-  if (refus) return void refuserGeste(get, set, refus);
+  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
   set({ medic: { npc, patientId: patientId ?? garanti(patientParDefaut(get(), npc), undefined, 'patient de l’infirmerie') } });
 }
 
@@ -274,7 +274,7 @@ export function lancerLActeDeSoin(get: Get, set: Set, p: PendingHeal): boolean {
   const etat = get();
   const refus = refusDeLActeALInfirmerie(etat, p.mode);
   if (refus) {
-    refuserGesteDuSiege(get, set, refus);
+    refuserGesteDuSiege(get, set, humanizeRefus(refus, etat.catalogue));
     return false;
   }
   const m = garanti(etat.medic, p.mode, 'infirmerie du lancer');

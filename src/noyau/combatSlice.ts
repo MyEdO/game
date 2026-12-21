@@ -2278,7 +2278,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (refuseParSonEntree(get, set, 'soins', healer, battle)) return;
       if (battle.action !== 'soins') return void refuserGesteDuSiege(get, set, t('heal.soinNonArme')); // le commit du mode armé (`HEAL_MODE`)
       const target = inBattleId(battle, targetId);
-      if (!target) return void refuserGesteDuSiege(get, set, t('medic.patientIntrouvable'));
+      if (!target) return void refuserGesteDuSiege(get, set, humanizeRefus({ motif: 'patientIntrouvable' }, get().catalogue));
       if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, t('cf.horsDePortee'));
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
       const cat = get().catalogue;

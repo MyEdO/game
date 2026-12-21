@@ -11,6 +11,7 @@ import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
+import { refusDit } from './codex/humanize';
 import { porteursDuGroupe } from './monde/combatants';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -456,9 +457,9 @@ export const OUVERTS_DU_CHOIX = {
   },
   relacheATerre: { accorder: reglage('relacheATerre', 'accorder', ouiNon((s) => !!s.pendingShoreLeave)) },
   infirmerie: {
-    patient: reglage('infirmerie', 'patient', (s) => {
+    patient: reglage('infirmerie', 'patient', (s, _pid, cat) => {
       const verrou = soinEnCours(s) ? libelleDeLaFermeture('soinEnCours') : null;
-      return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDuPatient(s, h.id, s.medic ?? {})));
+      return porteursDuGroupe(s).map((h) => ouverte(h.id, nomDuMembre(s, h), verrou ?? refusDit(refusDuPatient(s, h.id, s.medic ?? {}), cat)));
     }, (s) => s.medic?.patientId ?? null),
     abandon: reglage('infirmerie', 'abandon', (s) => {
       if (s.pendingSurgery?.roll != null && s.pendingSurgery.drCible == null) return [];

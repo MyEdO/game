@@ -1227,6 +1227,15 @@ const CLE_DU_MOTIF = {
   offreRetiree: 'lm.offreAbsente',
   sansPriant: 'eff.petitePriereSansPriant',
   poursuiteSansParticipant: 'pursuit.none',
+  soinsParLaBarre: 'medic.inCombat',
+  personneASoigner: 'medic.personneASoigner',
+  patientIntrouvable: 'medic.patientIntrouvable',
+  infirmerieFermee: 'medic.fermee',
+  jetDeSoinEnCours: 'medic.jetEnCours',
+  operationEnCours: 'medic.operationEnCours',
+  aideMedicaleRequise: 'medic.aidRequired',
+  aucunChirurgien: 'medic.aucunChirurgien',
+  aucunSoigneurDAnimal: 'medic.aucunSoigneurDAnimal',
   sansFournitures: 'heal.sansFournitures',
   poseSansTest: 'heal.poseSansTest',
   bandageAEngager: 'heal.bandageAEngager',
@@ -1269,6 +1278,9 @@ const CLE_DU_NOMME = {
   compagnieSansMembre: 'combat.refus.compagnieSansMembre',
   membreEnDouble: 'combat.refus.membreEnDouble',
   membreMort: 'combat.refus.membreMort',
+  rienASoigner: 'medic.rienASoigner',
+  soigneurSansActe: 'medic.soigneurSansActe',
+  acteNonPropose: 'medic.acteNonPropose',
 } as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never; par?: never; talent?: never; source?: never }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui désigne une entrée par son id. */
@@ -1328,7 +1340,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
     case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
     case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
-    case 'membreEnDouble': case 'membreMort':
+    case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':

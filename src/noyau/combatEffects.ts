@@ -2299,7 +2299,7 @@ export function actesDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extr
   const npc = soigneurDuSoinPayant(s, e);
   if ('refus' in npc) return { refus: humanizeRefus(npc.refus, catalogueDu(s)) };
   const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
-  return npc.acts.map((a) => ({ ...a, refus: refusDeLActeALInfirmerie(infirmerie, a.act) }));
+  return npc.acts.map((a) => ({ ...a, refus: refusDit(refusDeLActeALInfirmerie(infirmerie, a.act), catalogueDu(s)) }));
 }
 
 /**
@@ -3248,7 +3248,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     group: 'Combat & social', label: libelleEffet('medicalAid'), icon: 'medical/soins-payants',
     // tarif par défaut : « aide médicale 4-6 pistoles » (LDB 75) → 5 pa
     make: () => ({ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: '' } }),
-    refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? humanizeRefus(soigneur.refus, catalogueDu(s)) : refusDeSoins(s, undefined, soigneur); },
+    refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? humanizeRefus(soigneur.refus, catalogueDu(s)) : refusDit(refusDeSoins(s, undefined, soigneur), catalogueDu(s)); },
     apply: (e, env) => { openMedicalAidEffect(env.get, env.set, e); }, // soins payants d'un PNJ : ouvre son infirmerie (actes tarifés)
     // Le soigneur PORTE ses stats (LDB 09 l.30) ; un soigneur absent de la scène, le parse le refuse
     // (`PERSONNAGES_DE_LA_SCENE`).

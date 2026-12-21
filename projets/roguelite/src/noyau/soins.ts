@@ -35,6 +35,7 @@ import {
   retraitParSoins,
   limiteDeCritiques,
   refusDeLActeALInfirmerie,
+  humanizeRefus,
 } from '../../../../src/noyau';
 import type { Visee } from './epreuve';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
@@ -78,7 +79,7 @@ export type IssueDuSoin = { groupe: Combatant[]; journal: string[] } & VerdictDu
 /** Le verdict repose sur le même brouillon que la fenêtre de l'infirmerie, sans ouvrir de partie ni tirer de dé. */
 export function verdictDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): VerdictDuSoin {
   const refus = refusDuPatient(monde, patient.id);
-  if (refus) return { refus };
+  if (refus) return { refus: humanizeRefus(refus) };
   const { pendingHeal: soin } = brouillonTenu({ ...monde, battle: null, medic: { patientId: patient.id }, pendingHeal: null, pendingSurgery: null });
   if (!soin) return { refus: `${patient.label} : rien à soigner.` };
   if (soin.healerId !== soigneur.id) {

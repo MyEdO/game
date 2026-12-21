@@ -94,7 +94,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     const autre = acte === 'blessures' ? 'hemorragique' : 'blessures';
     poser(flow, [PATIENTS[autre]()]);
     const refusee = jouerLOffre();
-    expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(t('medic.acteNonPropose', { pnj: 'Sœur' }));
+    expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(humanizeRefus({ motif: 'acteNonPropose', qui: fixtureText('Sœur') }));
     expect(refusee.dit, 'le verbe dit le refus de l’offre').toBe(refusee.refus);
     expect(refusee.minutes, 'un soin refusé ne coûte pas d’horloge').toBe(0);
     expect(refusee.toujoursOfferte, 'une action `unique` refusée reste offerte').toBe(true);
@@ -117,7 +117,7 @@ describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
     expect(r.dit).toBe(r.refus);
 
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }, { act: 'chirurgie' }] }), [PATIENTS.chirurgie()], soeur(false));
-    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(t('medic.acteNonPropose', { pnj: 'Sœur' }));
+    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(humanizeRefus({ motif: 'acteNonPropose', qui: fixtureText('Sœur') }));
 
     const ctx = { catalogue: banc.getState().catalogue, sceneIds: new Set<string>(), entityIds: new Set([SOEUR]), npcSheet: () => combattantDeTest({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] }), within: () => true, walkable: () => true };
     expect(EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] }, ctx).map((i) => i.level)).toEqual(['error']);

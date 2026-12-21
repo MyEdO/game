@@ -11,7 +11,6 @@ import type { Possession } from '../engine/possession';
 import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { refusDeSoins } from './medicFlow';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -58,11 +57,11 @@ describe('infirmerie des bêtes (#6145, LDB 09 l.521-528)', () => {
     poser([heros('doc', ['soin-aux-animaux'])]);
     g().ouvrirLeMedecin('pos-chien');
     soignerAvecSucces();
-    expect(refusDeLActeALInfirmerie(g(), 'blessures')).toBe(t('heal.raisonSoinDejaRecu'));
+    expect(refusDeLActeALInfirmerie(g(), 'blessures')).toEqual({ motif: 'soinDejaRecu' });
   });
 
   it('sans Guérison ni Soin aux animaux au groupe, le refus le dit', () => {
     poser([heros('doc', [])]);
-    expect(refusDeSoins(g(), 'pos-chien')).toBe(t('medic.aucunSoigneurDAnimal'));
+    expect(refusDeSoins(g(), 'pos-chien')).toEqual({ motif: 'aucunSoigneurDAnimal' });
   });
 });

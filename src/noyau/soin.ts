@@ -74,8 +74,8 @@ export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | '
   if (ph.roll != null) return t('heal.testJetFait');
   if (s.battle || !s.medic) return t('heal.soigneurEnCombat');
   if (s.medic.npc) return t('medic.soigneurPnj', { pnj: s.medic.npc.label });
-  if (s.medic.surgery) return t('medic.operationEnCours');
-  return refusDeLActeALInfirmerie({ ...s, medic: { ...s.medic, soigneurId } }, ph.mode);
+  if (s.medic.surgery) return humanizeRefus({ motif: 'operationEnCours' }, catalogueDu(s));
+  return refusDit(refusDeLActeALInfirmerie({ ...s, medic: { ...s.medic, soigneurId } }, ph.mode), catalogueDu(s));
 }
 
 /** Pourquoi l'acte `mode` est refusé au soin en cours, `null` s'il s'offre : en combat, le patient
@@ -84,7 +84,7 @@ export function refusDuSoigneur(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | '
 export function refusDuModeDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic'>, mode: HealMode): string | null {
   const ph = garanti(s.pendingHeal, mode, 'soin de l’acte');
   if (ph.roll != null) return t('heal.testJetFait');
-  if (!s.battle) return refusDeLActeALInfirmerie(s, mode);
+  if (!s.battle) return refusDit(refusDeLActeALInfirmerie(s, mode), catalogueDu(s));
   const patient = patientDuSoinEnCours(s, ph);
   const cat = catalogueDu(s);
   const refus = refusDit(raisonDeModeDeSoinEnCombat(patient, mode, cat), cat);
