@@ -12,6 +12,7 @@
     "hotes/godot/recettes/*.ts",
     "scripts/maquettes/rendre.mjs",
     "hotes/godot/cibles/propositions/sources/paquet-du-kit.ts",
+    "hotes/godot/cibles/propositions/sources/maquettes/*.ts",
     "projets/roguelite/src/main.ts",
     "projets/roguelite/recette/*.{mjs,ts}",
     "projets/roguelite/{balayage,equilibrage,catalogue}.ts",
