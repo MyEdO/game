@@ -502,7 +502,7 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
   it('le Noble porte des bijoux valant 3d10 couronnes d’or, au prix tiré (LDB 08 l.965)', () => {
     const bijoux = heros('noble').items!.filter((i) => i.trappingId === 'bijoux');
     expect(bijoux).toHaveLength(1);
-    const p = bijoux[0].price!;
+    const p = bijoux[0].valeurDeMarche!;
     expect([p.silver, p.brass, p.gold >= 3 && p.gold <= 30], String(p.gold)).toEqual([0, 0, true]);
   });
 

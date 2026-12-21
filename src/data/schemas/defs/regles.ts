@@ -15,7 +15,7 @@ import { document } from '../grammaire/document';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe, peurInfligeeSchema, quantiteDuTestSchema } from '../grammaire/mecanique';
+import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe, peurInfligeeSchema, quantiteDuTestSchema, groupeDeSymptomesSchema } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';
@@ -90,6 +90,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: { label: 'Test' },
 });
 
+
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
@@ -103,6 +104,7 @@ const doc = document(
   {
     rangees: listeCle(rangeeSchema, 'id').optional(),
     tests: listeCle(testDeRegleSchema, 'id').optional(),
+    groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id', { espace: {} }).optional(),
     exclusDeCorruption: refs('creature', { min: 1 }).optional(),
     motifExclusionDeCorruption: maisonSchema.optional(),
     /** LDB 14 l.183 ; CRB 036 l.243 */
@@ -141,6 +143,7 @@ const doc = document(
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
     tests: { label: 'Tests nommés', hint: 'Les Tests que la règle nomme, lus par le moteur' },
+    groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes de chaque groupe de symptômes' },
     exclusDeCorruption: { label: 'Profils exclus de la Corruption personnelle' },
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
     chargeAvecLaTailleDeLaMonture: { label: 'Charge avec la Taille de la monture', hint: 'Vrai : la Charge montée prend la Force et la Taille de la monture ; faux : le meilleur Bonus de Force du couple, la Taille du cavalier' },

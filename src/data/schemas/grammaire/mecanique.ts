@@ -104,6 +104,7 @@ import {
   mainSchema,
   messageDeTermeDeJet,
   maisonSchema,
+  moneySchema,
   meteoImposeeSchema,
   statutSchema,
   ouReserve,
@@ -702,7 +703,7 @@ export type TenantDesigne = z.output<typeof tenantDesigneSchema>;
  *  tout catalogue. #5753 */
 export const compagnieDeLaPartieSchema = ref(z.string());
 
-/** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `withArg` (`noyau/triggeredEffects`). */
+/** Une formule, ou l'Indice de l'instance porteuse (`INDICE_TEMPLATE`), substitué par `avecLArgument` (`engine/flowCore`). */
 const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ [INDICE_TEMPLATE]: 'valeur de l’indice' }), { label: 'valeur de l’indice' }));
 
 /**
@@ -1701,7 +1702,7 @@ const DECLARATIONS_D_OPS = {
     daysPerSL: perSLSchema.optional(),
   }), { op: { label: "opération"  }, days: { label: "jours" }, dice: { label: "dés" }, disease: { label: "maladie", texte: { regime: "technique"} }, oncePerDisease: { label: "une fois par maladie" }, daysPerSL: { label: "jours par DR" } }),
   diseaseTestMod: nommerChamps(z.strictObject({ op: z.literal('diseaseTestMod'), diseases: refs('maladie').optional(), amount: z.number() }), { op: { label: "opération"  }, diseases: { label: "maladies" , texte: { regime: "technique"} }, amount: { label: "quantité" } }),
-  suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref('symptome') }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
+  suppressSymptom: nommerChamps(z.strictObject({ op: z.literal('suppressSymptom'), symptom: ref(ouReserve(idDe('symptome', undefined, { nue: true }), ARG_TEMPLATE)) }), { op: { label: "opération"  }, symptom: { label: "symptôme" , texte: { regime: "technique"} } }),
   giveTrapping: nommerChamps(avecApparenceDObjetDonne(z.strictObject({
     op: z.literal('giveTrapping'),
     apparence: ref('apparence').optional(),
@@ -2629,6 +2630,19 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
 }), { raison: 'la Peur qu’une règle fait subir : seul le def des Règles la compose', ticket: 6165 });
 
+/** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
+ *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
+ *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
+export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  id: z.string(),
+  prix: moneySchema,
+  difficulte: difficultySchema,
+}), {
+  id: { label: 'Identifiant', texte: { regime: 'technique' } },
+  prix: { label: 'Prix d’un remède' },
+  difficulte: { label: 'Difficulté du remède' },
+}), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
+
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
  *  document (le résolveur reste la seule porte du texte). Les `values` des trous sont CALCULÉES par le
@@ -2855,8 +2869,8 @@ function regardeALaVue(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCt
 }
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
- *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `withArg`
- *  (`noyau/triggeredEffects.ts`) remplace AVANT elle. */
+ *  seule, ses modificateurs de situation, et le marqueur `argDifficulty` (LDB 85 l.423-425) que `avecLArgument`
+ *  (`engine/flowCore.ts`) remplace AVANT elle. */
 const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(),
   /** Les DR que le jeteur ajoute à son Test, opposé ou non. LDB 62 l.280 ; CRB 086 l.272 */
@@ -3848,7 +3862,7 @@ function construire<R extends Regimes>(regimes: R) {
   const effectOp = effetDOperations(gameOp, regimes);
 
   // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/indiceDeLInstance::INDICE_TEMPLATE`) — accepté AU PARSE
-  // seulement : `withArg` (`noyau/triggeredEffects`) le remplace par l'Indice de l'instance porteuse.
+  // seulement : `avecLArgument` (`engine/flowCore`) le remplace par l'Indice de l'instance porteuse.
   // Le Test de flux de la famille, `chacun` seulement là où `runFlow` la joue : la sortie de l'arbre est la plus large.
   const testDeFlux: z.ZodType<z.output<typeof flowTestDeSceneSchema>> = joueParRunFlow(regimes) ? flowTestDeSceneSchema : flowTestSchema;
   const flow = arbreDeFlow(effectOp, condition, ouReserve(z.number(), INDICE_TEMPLATE), testDeFlux);

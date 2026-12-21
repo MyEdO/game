@@ -491,9 +491,20 @@ export const classeDeQualiteSchema = enumNomme({ qualite: 'de qualité', haute: 
 export type ClasseDeQualite = z.infer<typeof classeDeQualiteSchema>;
 
 /** Dotation d'un objet du catalogue : l'objet, et son emplacement « Atouts au choix » (`qualityChoice`), sa classe de
- *  qualité. LDB 60 */
-const formeDObjetDote = <S extends typeof objetDeCatalogueSansApparence.shape>(objet: z.ZodObject<S>, id = objet.shape.id) =>
-  marquerProduit(z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional() }), 'dotationDObjet', 'objet', { id });
+ *  qualité, ou son emplacement « spécialisation au choix » (`choix`), parmi le pool de la source que déclare son objet
+ *  (`specsSource`), sans précision imprimée. LDB 60 ; CRB 018 l.1385 */
+const formeDObjetDote = <S extends typeof objetDeCatalogueSansApparence.shape>(objet: z.ZodObject<S>, id = objet.shape.id) => {
+  const forme = z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional(), choix: z.literal(true).optional() });
+  return marquerProduit(forme.check(raffinementDeCatalogue((lire) => {
+    const cat = lire.catalogueLu('trapping');
+    return (valeur, ctx) => {
+      const v = valeur as { id: string; spec?: string; choix?: true };
+      if (!v.choix) return;
+      if (v.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['choix'], message: `« ${v.id} » : une spécialisation au choix ne porte pas de précision (« spec »).` });
+      if (!entreeDe('trappings', v.id, cat())?.specsSource) ctx.addIssue({ code: 'custom', path: ['choix'], message: `« ${v.id} » : l'objet ne déclare aucune source de spécialisations (« specsSource ») où choisir.` });
+    };
+  })), 'dotationDObjet', 'objet', { id });
+};
 
 function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
   objet: z.ZodObject<S>,
@@ -502,7 +513,7 @@ function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
 ) {
   const forme = formeDObjetDote(objet, id);
   return nommerNoeud(nommerChamps(controler?.(forme) ?? forme, {
-    ...metaDesChamps(objet, { exigees: true }), qualityChoice: { label: 'qualité au choix' },
+    ...metaDesChamps(objet, { exigees: true }), qualityChoice: { label: 'qualité au choix' }, choix: { label: 'spécialisation au choix' },
   }), { label: 'objet du catalogue' });
 }
 export const dotationDeCatalogueSchema = dotationDObjet(objetDeCatalogueSchema, undefined, avecApparenceDeDotation);
@@ -548,7 +559,7 @@ export type DotationDePossession = z.infer<typeof dotationDePossessionSchema>;
 export type ObjetDeCatalogue = z.infer<typeof objetDeCatalogueSchema>;
 type ObjetDeCreature = z.infer<typeof objetDeCatalogueSansApparence>;
 type FormeSansTexte<O = ObjetDeCatalogue> =
-  | (O & { qualityChoice?: ClasseDeQualite })
+  | (O & { qualityChoice?: ClasseDeQualite; choix?: true })
   | DotationDePossession
   | Somme;
 type LotDeDotation = { lot: (ObjetDeCreature | DotationDePossession)[] };

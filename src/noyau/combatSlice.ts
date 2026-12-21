@@ -2359,7 +2359,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       const it = (porteur.items ?? []).find((i) => i.uid === uid)!;
       const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
-      const flow = consommableDe(it, resolveTrapping);
+      const flow = consommableDe(it, resolveTrapping, get().catalogue);
       if (!flow) return void refuserGesteDuSiege(get, set, t('cs.objetNonConsommable', { item: it.label }));
       if (refuseSi(get, set, (s) => refusDeConsommer(s, porteur, it, flow))) return;
       const entite = entiteDAction('usage-objet')!;
