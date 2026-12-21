@@ -277,7 +277,7 @@ describe('Brisé en donnée (LDB 16 l.52, `restrictsAction`) : la Marche du verr
   });
 });
 
-/** Marche jusqu'au bout, puis l'Action : plus de Mouvement après l'Action (`canMove`). */
+/** Marche jusqu'au bout, puis l'Action : plus de Mouvement après l'Action (`refusDuMouvement`). */
 function actionEtMouvementDepenses(partie: Partie): void {
   envoyer(partie, 'cliquerLaCase', laPlusLointaine(computeMoveReach(lire(partie))), undefined, { confirm: true });
   envoyer(partie, 'prendreLaDefensive');

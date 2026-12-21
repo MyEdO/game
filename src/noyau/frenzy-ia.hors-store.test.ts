@@ -204,7 +204,7 @@ describe('Frénésie IA — entrée par le geste du joueur, puis le tour continu
   });
 });
 
-describe('IA — la porte de Mouvement du joueur (`canMove`, LDB 13 l.14)', () => {
+describe('IA — la porte de Mouvement du joueur (`refusDuMouvement`, LDB 13 l.14)', () => {
   it('l’Action prise après un Mouvement entamé : plus de Mouvement à décider', () => {
     const { E } = heroFaceAUnEnnemi(banc, testScene());
     E.pos = { x: 16, y: 10 };

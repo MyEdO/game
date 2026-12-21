@@ -17,6 +17,7 @@ import { aRecharger } from '../engine/weaponLoad';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { composerLeJeu } from '../hote/catalogue';
@@ -167,7 +168,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
     try {
       const ctx = contexte(partie);
       expect(ctx.active.weapons.some((w) => aRecharger(ctx.active, w)), 'témoin : une arme est à recharger').toBe(false);
-      expect(actionGate('rechargement', ctx)).toEqual({ ok: false, reason: t('agate.nothingToReload') });
+      expect(actionGate('rechargement', ctx)).toEqual({ ok: false, reason: humanizeRefus({ motif: 'nothingToReload' }) });
     } finally {
       partie.fermer();
     }
@@ -183,7 +184,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
       jouer(partie, partie.envoyer({ type: 'terminerLeTour', args: [] }));
       jusquAuTour(partie, (c) => c.id === id && !partie.etat().battle!.acted);
       const ctx = contexte(partie);
-      expect(actionGate('visee', ctx)).toEqual({ ok: false, reason: t('agate.alreadyAiming') });
+      expect(actionGate('visee', ctx)).toEqual({ ok: false, reason: humanizeRefus({ motif: 'alreadyAiming' }) });
       expect(offresDeLActif({ ...ctx, state: partie.etat() }).some((o) => o.actionId === 'visee'), 'Viser reste offert en joue').toBe(false);
     } finally {
       partie.fermer();
@@ -196,7 +197,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
       const ctx = contexte(partie);
       expect(actionGate('bordee', ctx), 'témoin : pièces chargées, la Bordée est ouverte').toEqual({ ok: true });
       for (const p of ctx.active.postes!) p.loaded = false;
-      expect(actionGate('bordee', ctx)).toEqual({ ok: false, reason: t('agate.noLoadedPostes') });
+      expect(actionGate('bordee', ctx)).toEqual({ ok: false, reason: humanizeRefus({ motif: 'noLoadedPostes' }) });
     } finally {
       partie.fermer();
     }
@@ -206,10 +207,10 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
     const partie = auTour('duel-naval', (c) => !!c.postes?.length && c.kind === 'heros');
     try {
       const ctx = contexte(partie);
-      expect(actionGate('chanson-de-marin', { ...ctx, args: { shipId: ctx.active.id } }).reason).toBe(t('agate.noShantySinger'));
+      expect(actionGate('chanson-de-marin', { ...ctx, args: { shipId: ctx.active.id } }).reason).toBe(humanizeRefus({ motif: 'noShantySinger' }));
       const poste = ctx.active.postes![0];
       expect(poste.loaded, 'témoin : la pièce est chargée').not.toBe(false);
-      expect(actionGate('rechargement-piece', { ...ctx, args: { weaponUid: poste.item.uid } }).reason).toBe(t('agate.nothingToReload'));
+      expect(actionGate('rechargement-piece', { ...ctx, args: { weaponUid: poste.item.uid } }).reason).toBe(humanizeRefus({ motif: 'nothingToReload' }));
     } finally {
       partie.fermer();
     }

@@ -4970,7 +4970,6 @@ export const fr = {
   // ZI 13 l.193 (`noyau/combat/surnombre.bouclierDuBinome`).
   'agate.binomeTientLeBouclier': 'tient {bouclier} du binôme : le poser au sol d’abord',
   'agate.binomeCouvert': 'couvert par {bouclier} d’un allié : il doit le poser au sol d’abord',
-  'agate.noMovementLeft': 'plus de Mouvement ce tour',
   'agate.noResolve': 'aucun point de Détermination',
   'agate.noFreeWeaponAttack': 'aucune attaque d’Arme gratuite disponible',
   'agate.noTrample': 'aucun Piétinement disponible',
@@ -4983,7 +4982,6 @@ export const fr = {
   'agate.loadoutSwapped': 'set d’armes déjà changé ce tour',
   'agate.localGame': 'sans effet en partie locale : ce geste s’adresse aux autres joueurs d’une partie en ligne',
   'agate.notAVessel': 'pas un navire',
-  'agate.vesselActionSpent': 'Action du navire déjà dépensée',
   'agate.advantageCapped': 'Avantage au plafond ({n})',
   'agate.momentumCapped': 'Momentum au plafond ({n})',
   'agate.stateNotCarried': 'l’État n’est pas porté',

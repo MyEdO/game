@@ -13,6 +13,7 @@ import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -100,8 +101,8 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     appliquerLIntentionDUnSiege(banc.getState, 1, 'incanterLeSort', [doc.id, 'arme-aethyrique'], refus);
     expect(refus.mock.calls).toEqual([
       [t('cs.magicMissileNeedsTarget', { spell: findSpellById('flechette')!.label })],
-      [t('agate.spellNotFocusable')],
-      [t('agate.focusBlocked', { reason: 'Vue assombrie' })],
+      [humanizeRefus({ motif: 'spellNotFocusable' })],
+      [humanizeRefus({ motif: 'focusBlocked', par: dataLabel('Vue assombrie') })],
       [t('cf.incantationImpossible', { name: nomDe(doc), reason: 'Propos ésotériques' })],
     ]);
     expect(banc.getState().journal).toEqual([]);

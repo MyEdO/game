@@ -97,6 +97,7 @@ import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/s
 import { payeurSchema, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
+import { focusWindLabel } from '../../engine/magic';
 import { estActeDuCorps, type ActeDuCorps } from '../../engine/healing';
 import { dataLabel } from '../../data/schemas/dataLabel';
 
@@ -1356,12 +1357,40 @@ const CLE_DU_MOTIF = {
   siegeDuMonde: 'coop.assign.siegeDuMonde',
   participantInconnu: 'coop.participant.inconnu',
   siegeEnReconnexion: 'coop.participant.siegeAbsent',
+  adversairesPlusGrands: 'agate.adversairesPlusGrands',
+  alreadyAiming: 'agate.alreadyAiming',
+  aucuneArmeADesarmer: 'agate.aucuneArmeADesarmer',
+  frenzyOnly: 'agate.frenzyOnly',
+  localGame: 'agate.localGame',
+  noBattement: 'agate.noBattement',
+  noBattementTarget: 'agate.noBattementTarget',
+  noDesarmement: 'agate.noDesarmement',
+  noDistraireTarget: 'agate.noDistraireTarget',
+  noEntanglingWeapon: 'agate.noEntanglingWeapon',
+  noFreeWeaponAttack: 'agate.noFreeWeaponAttack',
+  noLoadedPostes: 'agate.noLoadedPostes',
+  noMeleeSet: 'agate.noMeleeSet',
+  noMoveToUndo: 'agate.noMoveToUndo',
+  noPushbackWeapon: 'agate.noPushbackWeapon',
+  noRangedWeapon: 'agate.noRangedWeapon',
+  noShantySinger: 'agate.noShantySinger',
+  nothingToReload: 'agate.nothingToReload',
+  noTrample: 'agate.noTrample',
+  pushUndercrew: 'agate.pushUndercrew',
+  shantyQuartSung: 'agate.shantyQuartSung',
+  singleLoadout: 'agate.singleLoadout',
+  sousLEtat: 'agate.sousLEtat',
+  spellNotFocusable: 'agate.spellNotFocusable',
+  stateNoRecoverTest: 'agate.stateNoRecoverTest',
+  unableToAct: 'agate.unableToAct',
+  actionSpent: 'agate.actionSpent',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
   | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
   | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown } | { max: unknown }
   | { compagnie: unknown } | { siege: unknown } | { signe: unknown } | { px: unknown }
-  | { edition: unknown } | { carriere: unknown } | { profil: unknown } | { talent: unknown } | { raison: unknown }>['motif'], MsgKey>;
+  | { edition: unknown } | { carriere: unknown } | { profil: unknown } | { talent: unknown } | { raison: unknown }
+  | { par: unknown } | { vent: unknown } | { action: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1392,6 +1421,8 @@ const CLE_DU_NOMME = {
   seuilDeCorruption: 'pf.seuilDeCorruption',
   partyDuplicate: 'pf.partyDuplicate',
   prosthesisNotTrainable: 'pf.prosthesisNotTrainable',
+  mouvementEpuise: 'geste.refus.mouvementEpuise',
+  mouvementEntrelace: 'geste.refus.mouvementEntrelace',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never
   cout?: never; quoi?: never; competence?: never; raison?: never }>['motif']>, MsgKey>;
 
@@ -1442,7 +1473,7 @@ const CLE_DU_SORT_DU_NOMME = {
   sortInapprenable: 'pf.spellCannotLearn',
   grimoireRefuse: 'cf.grimoireRefuse',
   spellUnknown: 'pf.spellUnknown',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort: { id: string } }>['motif']>, MsgKey>;
+} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort: { id: string } }>, { motif: 'noFocusSkill' }>['motif']>, MsgKey>;
 
 /** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
 const CLE_DU_TALENT_DE_PRIERE = {
@@ -1481,7 +1512,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
     case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
     case 'poserHorsDuTour': case 'mainsGantelees': case 'unknownSlot': case 'mainSansEntrainement': case 'seuilDeCorruption':
-    case 'partyDuplicate': case 'prosthesisNotTrainable':
+    case 'partyDuplicate': case 'prosthesisNotTrainable': case 'mouvementEpuise': case 'mouvementEntrelace':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'apparenceNonAdmise': case 'apparenceSansCatalogue': case 'poserConjure': case 'poserSansScene': case 'ramasserHorsDePortee':
     case 'componentNotAComponent':
@@ -1510,6 +1541,14 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'profilInconnu': return t('compagnie.profilInconnu', { profil: r.profil.id });
     case 'maxiAtteint': return t('crea.maxiAtteint', { talent: refLabel('talents', r.talent, undefined, cat) });
     case 'repartitionDesPoints': return t('crea.repartitionDesPoints', { raison: humanizeRefus(r.raison, cat) });
+    case 'noFocusSkill': {
+      const sort = entreeDe('spells', r.sort.id, cat);
+      const wind = sort && focusWindLabel(sort, cat);
+      return wind ? t('agate.noFocusSkillWind', { name: r.qui, wind }) : t('agate.noFocusSkill', { name: r.qui });
+    }
+    case 'focusBlocked': return t('agate.focusBlocked', { reason: r.par });
+    case 'reserveDUnAutreVent': return t('agate.reserveDUnAutreVent', { wind: r.vent });
+    case 'offreAbsente': return t('jouerAction.refus.offreAbsente', { action: refLabel('actions', r.action, undefined, cat) });
     case 'stowTooBig': return t('pf.stowTooBig', { name: r.qui, item: r.objet });
     case 'giveSelf': case 'poserHorsDuGroupe': return t(r.motif === 'giveSelf' ? 'pf.giveSelf' : 'pf.poserHorsDuGroupe', { from: r.porteur, item: r.objet });
     case 'giveNotColocated': return t('pf.giveNotColocated', { from: r.porteur, to: r.destinataire, item: r.objet });
