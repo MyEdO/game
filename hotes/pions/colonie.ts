@@ -1,6 +1,6 @@
 /** Gestion d'un comptoir et de ses expéditions avec l'hôte local. MyEdO/game#6497, #5236 */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
-import { motifsDesPlans, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
+import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
@@ -14,7 +14,7 @@ import type { Stockage } from '../../src/lib/stockage';
 import { lieuDesigne } from '../kit/elements';
 import { enTeteDuComptoir, pagesDuComptoir, tableauDuComptoir } from '../kit/comptoir';
 import { rondDuMenu } from '../kit/ouverture';
-import { dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
+import { carteFigee, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { sortirDeLaVille } from './ecranDeLaCarte';
 import { dessinsDeLaPage } from './page';
@@ -43,9 +43,8 @@ export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'reprendre'
  *  du plan qu'elle montre. Un clic choisit un lieu, sur une sortie celui où elle mène (`lieuDesigne`) ; son départ se joue au
  *  comptoir, jamais au premier clic. MyEdO/game#7024, MyEdO/game#7300 */
 function carteDeLaPartie(monde: MondeAMontrer, choisi?: string): string {
-  const motifs = motifsDesPlans();
   const [, , largeur, hauteur] = viewBoxDeLaVue(monde, VUE_D_ENSEMBLE).split(' ');
-  return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}"><div class="plan-de-la-carte">${dessinerLeSol(monde, motifs, VUE_D_ENSEMBLE)}${dessinerLaCarte(monde, motifs, VUE_D_ENSEMBLE, { choisi })}</div></div>${sortirDeLaVille(monde)}`;
+  return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}">${carteFigee(monde, VUE_D_ENSEMBLE, choisi)}</div>${sortirDeLaVille(monde)}`;
 }
 
 export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, graine: number, config: Colonie, vue: typeof vueDeGestion) {
@@ -101,12 +100,12 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if (sauve) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, titre ? null : etat), confirmation, refus });
     if (titre) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     if (vueDuJeu) {
-      const { lieu, zones, disposition } = vue(o, panneau, () => null);
+      const { lieu, zones, disposition, monde } = vue(o, panneau, () => null);
       const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [] };
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
       const menu = { menu: menuDe(true) };
       if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus });
-      else afficher({ type: 'panneau', ...menu, disposition, zones: contenu, refus, etape: { fond, objectif, aide } });
+      else afficher({ type: 'panneau', ...menu, disposition, zones: contenu, refus, etape: { fond, objectif, aide }, monde });
       return enTete(true);
     }
     const { zones, monde } = vue(o, panneau, () => null, true);

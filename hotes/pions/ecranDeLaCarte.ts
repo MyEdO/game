@@ -21,7 +21,7 @@ import {
   dessinerLesCompagnies, ecuDeLaCompagnie, emblemeDeLaCompagnie, pointDeLaRencontre,
   type CompagnieAMontrer, type RencontreAMarquer,
 } from './compagnies';
-import { ajusterLaScene, cadreA, CADRES, ecran, place, type Rect } from '../kit/ecran';
+import { ajusterLaScene, cadreA, CADRES, ecran, place, PLACES_SUR_LA_SURFACE } from '../kit/ecran';
 import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultation, type Registre } from '../kit/domaines';
 import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/elements';
 import { carte, cartouche } from '../kit/figures';
@@ -59,14 +59,6 @@ export interface EcranDeLaCarte {
 
 /** Le choix du joueur : une compagnie, un lieu, ou un panneau du projet. */
 type Choix = { compagnie: string } | { lieu: string } | { panneau: string; fiche?: Consultation; filtre?: string } | null;
-
-/** Les places de l'écran, sur la scène fixe du kit (1280 × 720) : le cartouche du kit, et les ronds des panneaux, le
- *  panneau, l'appel au-dessus du coin du socle, la mini-carte, son zoom, et la colonne de gauche, l'avertissement au-dessus
- *  du panneau de gauche. */
-const PLACES = {
-  ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
-  zoom: [282, 442, 48, 108], gauche: [24, 124, 306, 262],
-} satisfies Record<string, Rect>;
 
 /** La durée d'un glissement de la vue, et celle du pas d'un pion au tour, en millisecondes. */
 const GLISSEMENT = 260;
@@ -243,7 +235,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     echelle = echelleDuFond();
     const lieux = dessinerLaCarte(m.monde, m.motifs, vue, { apercuDuLieu: (l) => apercuDuLieu(m.monde, l), calque: calque(), echelle, choisi: choix && 'lieu' in choix ? choix.lieu : null });
     if (neuf !== sol || !ancienne) { sol = neuf; fond.innerHTML = `<div class="plan-de-la-carte">${sol}${lieux}</div>`; } else ancienne.outerHTML = lieux;
-    for (const c of couches()) { c.setAttribute('preserveAspectRatio', 'xMidYMid slice'); c.setAttribute('viewBox', viewBox); }
+    for (const c of couches()) c.setAttribute('viewBox', viewBox);
   };
   /** Le cadre de vue de la mini-carte, à la vue. */
   const poserLeCadreDeVue = () => {
@@ -259,11 +251,11 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       const p = m.panneaux.find((x) => x.id === (choix as { panneau: string }).panneau)!;
       const lieu = choix.fiche?.lieu;
       const contenu = typeof p.contenu === 'string' ? p.contenu : registreDesDomaines({ ...p.contenu, carte: m.monde.lieux.some((l) => l.id === lieu) }, choix.fiche, choix.filtre);
-      return cadreA(PLACES.panneau, contenu, { ...o, ruban: esc(p.nom) });
+      return cadreA(PLACES_SUR_LA_SURFACE.panneau, contenu, { ...o, ruban: esc(p.nom) });
     }
-    if ('lieu' in choix) return cadreA(PLACES.panneau, panneauDuLieu(m, choix.lieu, teinte()), { ...o, ruban: esc(nomDuLieu(m.monde, choix.lieu)) });
+    if ('lieu' in choix) return cadreA(PLACES_SUR_LA_SURFACE.panneau, panneauDuLieu(m, choix.lieu, teinte()), { ...o, ruban: esc(nomDuLieu(m.monde, choix.lieu)) });
     const c = m.monde.compagnies.find((x) => x.id === (choix as { compagnie: string }).compagnie)!;
-    return cadreA(PLACES.panneau, panneauDeLaCompagnie(m, c, teinte()(c.faction)), { ...o, ruban: 'Compagnie' });
+    return cadreA(PLACES_SUR_LA_SURFACE.panneau, panneauDeLaCompagnie(m, c, teinte()(c.faction)), { ...o, ruban: 'Compagnie' });
   };
   /** La colonne de gauche : l'avertissement, puis le panneau de gauche ouvert, sa liste seule, des lieux du plan montré
    *  sans ses sorties. */
@@ -276,7 +268,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
         fond: 'parchemin', ruban: esc(p.nom), classe: 'pan panneau-a-gauche', tete: croix(m.icones.fermer, `data-panneau="${esc(p.id)}"`, 'petit'),
       })
       : '';
-    return avis || ouvert ? `<div class="place-cadre gauche-de-la-carte" ${place(PLACES.gauche)}>${avis}${ouvert}</div>` : '';
+    return avis || ouvert ? `<div class="place-cadre gauche-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.gauche)}>${avis}${ouvert}</div>` : '';
   };
   /** Chaque registre ouvert, filtré par sa recherche. */
   const filtrer = () => {
@@ -288,7 +280,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   /** Pose le focus en tête du registre ouvert à droite. */
   const viserLeRegistre = () => hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
   /** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
-  const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES.zoom));
+  const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES_SUR_LA_SURFACE.zoom));
   const poserLeHud = () => {
     const t = teinte();
     const liste = () => hud.querySelector<HTMLElement>('.panneau-a-gauche > .fond');
@@ -305,11 +297,11 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       nom: m.titre.nom, classe: 'lieu',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}${sortirDeLaVille(m.monde)}</div>`
         + colonneDeGauche()
-        + `<div class="ronds-de-la-carte" ${place(PLACES.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}</div>`
+        + `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}</div>`
         + panneau()
-        + cadreA(PLACES.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
+        + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()
-        + `<div class="appel-de-la-carte" ${place(PLACES.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
+        + `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
     filtrer();

@@ -1,27 +1,38 @@
-/* Le lieu où le groupe se tient, hors interlude. MyEdO/game#7025 */
-.lieu-ouvert .ecran-plein.lieu { pointer-events: auto; background: radial-gradient(ellipse at center, var(--chene-nuit), #090705); }
-.lieu-ouvert .recit-du-lieu .glose { color: var(--ivoire); font-size: 15px; line-height: 1.4; }
-.lieu-ouvert .plan-du-lieu > .fond { position: relative; padding: 0; overflow: hidden; }
-/* le plan couvre son cadre, centré : ce qui déborde est la campagne autour du lieu */
-.lieu-ouvert .plan-du-lieu [data-element="plan"] { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-.lieu-ouvert .plan-du-lieu [data-element="plan"] > svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: auto; height: auto; min-width: 100%; min-height: 100%; max-width: none; }
-.lieu-ouvert .sur-place > .fond { padding-top: 24px; }
-.lieu-ouvert .sur-place .defile { display: flex; flex-direction: column; gap: 7px; }
-.lieu-ouvert .sur-place .defile > * { flex: none; }
+/* Le lieu où le groupe se tient, hors interlude, sur sa carte plein écran. MyEdO/game#7025 */
+.lieu-ouvert .surface-de-l-ecran > .plan-de-la-carte > svg { pointer-events: none; }
+/* le cartouche se serre sur son nom, ses gestes à côté */
+.lieu-ouvert .place-cadre:has(> .de-titre) { justify-content: flex-start; }
+.lieu-ouvert .de-titre { flex: 0 1 auto; width: auto; }
+.lieu-ouvert .de-titre + .gestes { flex: none; align-self: center; }
+/* chaque cadre prend la hauteur de ce qu'il dit, sans dépasser sa place */
+.lieu-ouvert :is(.sur-place, .nouvelles > .cadre) { flex: 1; align-self: flex-start; max-height: 100%; }
+.lieu-ouvert .sur-place > .fond { gap: 7px; padding-top: 24px; }
+.lieu-ouvert .sur-place > .fond > * { flex: none; }
 .lieu-ouvert .service { display: flex; flex-direction: column; gap: 6px; }
 .lieu-ouvert .service .tete { display: flex; align-items: center; gap: 8px; }
 .lieu-ouvert .sur-place .plaque { height: auto; max-width: 100%; }
 .lieu-ouvert .sur-place .plaque > div { white-space: normal; min-height: 28px; }
+.lieu-ouvert .sur-place .rang > .plaque { margin-left: auto; }
 .lieu-ouvert .nouvelles .avis { display: flex; align-items: center; gap: 10px; }
-.lieu-ouvert .nouvelles .avis > div { flex: 1; }
-.lieu-ouvert .sur-place .rang > .sous-titre, .lieu-ouvert .sur-place .rang > .plaque { margin-left: auto; }
-.lieu-ouvert .sur-place [data-ton="alerte"] .glose { color: var(--or-eclat); }
+.lieu-ouvert .nouvelles .avis > * { flex: none; }
+.lieu-ouvert .nouvelles .avis > :nth-child(2) { flex: 1; min-width: 0; }
+/* le socle se serre sur les héros présents */
+.lieu-ouvert .socle-compagnie { flex: 0 1 auto; margin-inline: auto; }
+.lieu-ouvert .socle-compagnie .rang-heros { grid-auto-columns: 220px; }
+/* au téléphone, le plan se voit entre le cartouche et ce qu'on fait sur place */
 @media (max-width: 899px) {
-  .lieu-ouvert .scene-fixe { display: flex; flex-direction: column; }
-  .lieu-ouvert .place-cadre:has(> .sur-place) { order: 1; }
-  .lieu-ouvert .nouvelles { order: 1; margin: 0 16px 24px; }
-  .lieu-ouvert .ouvrir, .lieu-ouvert .retour { order: 2; }
-  .lieu-ouvert .place-cadre:has(> .plan-du-lieu) { order: 2; height: 280px !important; }
-  .lieu-ouvert .place-cadre:has(> .recit-du-lieu) { order: 3; }
-  .lieu-ouvert .socle { order: 4; }
+  .lieu-ouvert .scene-fixe {
+    display: grid; box-sizing: border-box; min-height: 100%; gap: 10px 0;
+    grid-template: "titre titre" auto "ronds ronds" auto "plan plan" minmax(130px, 1fr) "avis avis" auto "place place" auto "retour appel" auto "socle socle" auto / auto minmax(0, 1fr);
+  }
+  .lieu-ouvert .scene-fixe > [data-rect] { min-width: 0; margin-block: 0; }
+  .lieu-ouvert .place-cadre:has(> .de-titre) { grid-area: titre; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .lieu-ouvert .de-titre { max-width: 100%; }
+  .lieu-ouvert .de-titre + .gestes { align-self: flex-start; }
+  .lieu-ouvert .ronds-de-la-carte { position: static; grid-area: ronds; justify-content: flex-start; }
+  .lieu-ouvert .nouvelles { grid-area: avis; }
+  .lieu-ouvert .place-cadre:has(> .sur-place) { grid-area: place; }
+  .lieu-ouvert .scene-fixe > .retour { grid-area: retour; }
+  .lieu-ouvert .appel-de-la-carte { position: static; grid-area: appel; place-self: center end; }
+  .lieu-ouvert .place-cadre:has(> .socle-compagnie) { grid-area: socle; }
 }

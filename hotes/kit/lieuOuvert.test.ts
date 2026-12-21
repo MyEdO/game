@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
 import type { DessinsDeLHote } from './elements';
-import { lieuOuvert } from './lieuOuvert';
+import { lieuOuvert, type PagesDuLieu } from './lieuOuvert';
 
 const dessins: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -21,12 +21,12 @@ const service = entite('service/halle', 'La halle', [
   entite('offre/garde', 'Garder la halle', [bouton('prendre', 'Prendre', 'prendreLOffre')]),
 ]);
 
-const poser = (corps: Element[], o: Parameters<typeof lieuOuvert>[2] = {}) => {
+const poser = (corps: Element[], o: PagesDuLieu = {}) => {
   const page = document.createElement('main');
   page.innerHTML = lieuOuvert({
     'fenetre.titre': [ligne('titre', 'Le bourg')], 'fenetre.corps': [ligne('lieu/date', '3 Jahrdrung'), ...corps],
     'fenetre.gestes': [bouton('sortir', 'Explorer', 'fenetreFermer')], 'groupe.heros': [], 'carnet.titre': [], 'journal.lignes': [ligne('journal/0', 'Il pleut.')],
-  }, dessins, o);
+  }, dessins, '<svg data-carte></svg>', o);
   return page;
 };
 
@@ -39,21 +39,26 @@ describe('lieuOuvert', () => {
     expect(page.querySelector('[data-id="service/halle"]')!.textContent).toContain('Du travail pour qui en veut.');
   });
 
-  it('les départs fermés de la même raison la disent une fois, sans bouton ; un départ ouvert montre les modes de chacun, le fermé à sa raison', () => {
+  it('les départs fermés de la même raison ne disent qu’elle, une fois ; un départ ouvert montre les modes de chacun, le fermé à sa raison', () => {
     const fermes = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
     expect(fermes.textContent!.split('La herse est baissée.')).toHaveLength(2);
     expect(fermes.querySelector('[data-jeu*="partirEnVoyage"]')).toBeNull();
-    expect(fermes.querySelector('[data-id="trajet/b"]')!.textContent).toBe('Le moulin4 km');
     const ouverts = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
     expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-jeu*="partirEnVoyage"]')].map((b) => b.disabled)).toEqual([false, true]);
   });
 
+  it('la carte s’ouvre d’un rond, sauf quand la page pose sa sortie', () => {
+    const carte = bouton('lieu/carte', 'Ouvrir la carte', 'ouvrirLaCarte');
+    const ouvre = (o?: PagesDuLieu) => poser([carte], o).querySelectorAll('[data-jeu*="ouvrirLaCarte"]').length;
+    expect([ouvre(), ouvre({ sortie: '<button>Retour</button>' })]).toEqual([1, 0]);
+  });
+
   it('le journal prend la place de ce qu’on fait sur place, et la lui rend', () => {
     const ferme = poser([service]);
-    expect(ferme.querySelector('[data-a="journal"]')!.getAttribute('aria-pressed')).toBe('false');
-    const ouvert = poser([service], { journal: true });
+    expect(ferme.querySelector('[data-volet="journal"]')!.getAttribute('aria-pressed')).toBe('false');
+    const ouvert = poser([service], { volet: 'journal' });
     expect(ouvert.querySelector('[data-zone="journal.lignes"]')!.textContent).toContain('Il pleut.');
     expect(ouvert.querySelector('[data-id="service/halle"]')).toBeNull();
-    expect(ouvert.querySelector('[data-a="journal"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(ouvert.querySelector('[data-volet="journal"]')!.getAttribute('aria-pressed')).toBe('true');
   });
 });

@@ -12,7 +12,7 @@ import type { TenueDuCompendium } from '../kit/compendium';
 import { annoncesDuService, offresDe } from '../kit/carnet';
 import { monterLeGabarit } from '../kit/gabarits';
 import { bulle, cadre, coins, esc, onglets, plaque } from '../kit/kit';
-import { lieuOuvert } from '../kit/lieuOuvert';
+import { lieuOuvert, type PagesDuLieu, type VoletDuLieu } from '../kit/lieuOuvert';
 import { sceau } from '../kit/marques';
 import { commerce, lieuDeCommerce, suiteDuCommerce, repriseDuMarche, type Commerce } from '../kit/commerce';
 import { halteDeNuit } from '../kit/nuit';
@@ -25,6 +25,7 @@ import { repartirLesRegles } from '../kit/options';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { etiquette, glose, nom, rubrique } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
+import { carteFigee, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
 import { dessinerLesZones } from './elements';
 import { installerLaPage } from './page';
@@ -58,7 +59,7 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'gestion'; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; suite?: string; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
+  | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; auLieu?: Omit<PagesDuLieu, 'volet'>; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
@@ -131,8 +132,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // Le tableau d'annonces ouvert au lieu en page du carnet : l'id de son service, que son enseigne ouvre et sa croix
   // ferme, et l'annonce qu'il tient ouverte. MyEdO/game#7025
   let tableau: { service: string; pressee: string } | undefined;
-  // Le journal tient, au lieu, la place de ce qu'on fait sur place.
-  let auJournal = false;
+  // Ce que montre le panneau de l'écran du lieu.
+  let volet: VoletDuLieu = 'surPlace';
   // Les entrées du carnet de la dernière vue, et celles que la vue montrée y ajoute, dites au lieu.
   let inscrites: ReadonlySet<string> | undefined;
   let neuves: Entite[] = [];
@@ -159,8 +160,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       else tableau = undefined;
       return afficher(montree);
     }
-    if (montree && (ev.target as Element).closest('[data-a="journal"]')) {
-      auJournal = !auJournal;
+    const auVolet = (ev.target as Element).closest<HTMLElement>('[data-volet]')?.dataset.volet as VoletDuLieu | undefined;
+    if (montree && auVolet) {
+      volet = volet === auVolet ? 'surPlace' : auVolet;
       return afficher(montree);
     }
     const section = (ev.target as Element).closest<HTMLElement>('[data-piece="sections-du-heros"] [data-a="onglet"]');
@@ -243,7 +245,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     montree = v;
     if (v.type !== 'panneau' || !v.zones['carnet.titre'].length) carnet.ouvert = false;
-    if (v.type !== 'panneau' || v.disposition !== 'ecranDuLieu') auJournal = false;
+    if (v.type !== 'panneau' || v.disposition !== 'ecranDuLieu') volet = 'surPlace';
     const annonces = tableau && v.type === 'panneau' ? annoncesDe(v.zones, tableau.service) : undefined;
     if (!annonces) tableau = undefined;
     escale = v.type === 'panneau' ? v : undefined;
@@ -346,7 +348,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           return poserLEcranPlein();
         }
         if (v.disposition === 'ecranDuLieu') {
-          vue.innerHTML = lieuOuvert(v.zones, dessins, { avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : ''), suite: v.suite, journal: auJournal });
+          const ici = v.monde?.lieux.find((l) => l.ici);
+          vue.innerHTML = lieuOuvert(v.zones, dessins, v.monde ? carteFigee(v.monde, ici ? { niveau: 1, centre: ici } : VUE_D_ENSEMBLE, ici?.id) : '', {
+            ...v.auLieu, volet, avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : '') + (v.auLieu?.avis ?? ''),
+          });
           return poserLEcranPlein();
         }
         const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);
