@@ -30,6 +30,11 @@ function sauvegarde(graine, preparer) {
 const sons = fileURLToPath(new URL('../sons/', dossier))
 await deposerLesSons(sons)
 const navigateur = await lancerLeNavigateurEpingle()
+/** Quitte l'écran titre : « Continuer » sur la sauvegarde du stockage, sinon « Jouer ». */
+async function entrer(page) {
+  await page.locator('[data-piece="entrees"]').waitFor()
+  await page.locator('[data-piece="entrees"] :is([data-id="continuer"], [data-id="jouer"])').first().click()
+}
 async function partie(graine, preparer, jouer) {
   const contexte = await navigateur.newContext({ viewport: { width: 1280, height: 720 }, storageState: sauvegarde(graine, preparer) })
   try {
@@ -47,6 +52,7 @@ async function partie(graine, preparer, jouer) {
         ? route.fulfill({ path }) : route.fulfill({ status: 404 })
     })
     await page.goto(origine + '/index.html')
+    await entrer(page)
     const cliquer = async (selecteur) => {
       await page.locator(selecteur).first().click()
       assert.equal(await page.locator('.refus').count(), 0, 'un geste a été refusé')
@@ -87,6 +93,7 @@ async function fondation(page, clic) {
   await clic('.vue [data-id^="renvoyer/"]')
   assert.equal(await page.locator(membres).count(), MEMBRES_POUR_LIVRER - 1)
   await page.reload()
+  await entrer(page)
   await clic('.vue [data-geste="menu"]')
   await clic('.pause [data-id="sauvegardes"]')
   await clic('[data-id="charger/2"]')
@@ -104,6 +111,7 @@ async function fondation(page, clic) {
   assert.ok(adversaires)
   // Une coupure en pleine bataille reprend avant la levée de la compagnie adverse.
   await page.reload()
+  await entrer(page)
   await clic('[data-geste="bataille"]')
   assert.equal(await effectif('heros'), MEMBRES_POUR_LIVRER)
   assert.equal(await effectif('ennemi'), adversaires)
@@ -182,6 +190,7 @@ async function interlude(page, clic) {
   const revenus = '[data-id="activite/0"]'
   await clic(revenus)
   await page.reload()
+  await entrer(page)
   assert.equal(await page.locator(revenus).getAttribute('aria-pressed'), 'true')
   assert.equal(await page.locator('.perte').count(), 0)
   for (const [width, height] of [[1280, 720], [1707, 780], [390, 820]]) {

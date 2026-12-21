@@ -6,6 +6,7 @@
  * seul interprète ; le geste qui avance, propre à l'écran que le projet monte, lui est passé à part.
  * MyEdO/game#5236, MyEdO/game#5742
  */
+import type { ZonesDeLAccueil, ZonesDeLEcranTitre } from '../../src/hote/accueil';
 import type { ZonesDeLEcran, ZonesDeLaSuite } from '../../src/hote/ecran';
 import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
@@ -37,7 +38,7 @@ import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
 import { CARNET, carnet } from './carnet';
 import { SAUVEGARDES, sauvegardes } from './sauvegardes';
-import { MENU, menuDeLaPartie } from './ouverture';
+import { ACCUEIL, MENU, ecranTitre, menuDeLaPartie } from './ouverture';
 import { OPTIONS, ecranDesOptions } from './options';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
@@ -48,7 +49,7 @@ import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
-type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur & ZonesDesSauvegardes & ZonesDeLaPause & ZonesDesReglages & ZonesDeLaPageDesReglages;
+type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur & ZonesDesSauvegardes & ZonesDeLaPause & ZonesDesReglages & ZonesDeLaPageDesReglages & ZonesDeLAccueil & ZonesDeLEcranTitre;
 /** Une zone que nomme un gabarit. */
 type Zone = keyof Zones;
 
@@ -82,7 +83,7 @@ export interface Gabarit {
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
  *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
- *  sauvegarde (`sauvegardes`), un feuillet chacun. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
+ *  sauvegarde (`sauvegardes`), un feuillet chacun. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
  *  préférences et le registre des règles maison.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
@@ -93,6 +94,7 @@ const GABARITS_PAR_ZONES = {
   compendium: COMPENDIUM,
   carnet: CARNET,
   sauvegardes: SAUVEGARDES,
+  accueil: ACCUEIL,
   menu: MENU,
   options: OPTIONS,
   parcours: {
@@ -279,6 +281,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
+  if (nom === 'accueil') return ecranTitre(lues, d);
   if (nom === 'menu') return menuDeLaPartie(lues, d, o);
   if (nom === 'options') return ecranDesOptions(lues, d, o);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];

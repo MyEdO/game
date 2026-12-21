@@ -11,6 +11,7 @@ import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { chargerLesPreferences } from '../../src/hote/preferences';
+import type { TitreDuJeu } from '../../src/hote/accueil';
 import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
@@ -18,7 +19,7 @@ import { dansLaCarte } from '../kit/elements';
 import type { BandeAMontrer } from './bande';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
-import { monterLaGestion, vueDesSauvegardes } from './pageDeGestion';
+import { monterLaGestion, vueDeLAccueil, vueDesSauvegardes } from './pageDeGestion';
 import { menuDeLaPage } from './pause';
 import { demarrerLaColonie, type Colonie } from './colonie';
 
@@ -37,6 +38,8 @@ export interface GestionDeCompagnie {
   reprendre: (stockage: Stockage | null, slot?: AnySlot) => Partie | null;
   garder: (o: Partie, stockage: Stockage | null, date: string, slot?: AnySlot) => boolean;
   jeu: JeuQuiRelitSesSauvegardes;
+  /** Le titre du jeu à son écran titre. */
+  accueil: TitreDuJeu;
   candidats: (o: Partie) => Ligne[];
   fondation: (etat: Etat) => boolean;
   titre: () => { nom: string; aide: string };
@@ -76,9 +79,10 @@ export function pageDeGestion(config: GestionDeCompagnie) {
 /** Les commandes de la vue ne survivent pas au rechargement. Seul l'état fourni par la partie fait foi. */
 function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, graine: number, config: GestionDeCompagnie): void {
   chargerLesPreferences(stockage);
-  const reprise = config.reprendre(stockage);
-  let o = reprise ?? config.ouvrir(graine);
-  let lignes = reprise ? [] : config.candidats(o);
+  let o = config.ouvrir(graine);
+  let lignes = config.candidats(o);
+  // L'écran titre, montré d'abord : « Jouer » le quitte pour la partie neuve, une sauvegarde chargée pour la sienne.
+  let accueil = true;
   let panneau: PanneauDeLHote = null;
   let onglet = 'partie';
   let fonder = config.fondation(o.partie.etat());
@@ -89,7 +93,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   const { afficher, combat, brancher, ecouter } = monterLaGestion(racine, dessins);
   const rendre = (): void => {
     const etat = o.partie.etat();
-    if (sauvegardes) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
+    if (sauvegardes) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, accueil ? null : etat), confirmation, refus });
+    if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu);
     const vue = () => {
       const { lieu, zones, disposition } = vueDeGestion(o, panneau, config.refusDuJeu);
@@ -169,6 +174,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     lignes = depart;
     onglet = 'partie';
     sauvegardes = false;
+    accueil = false;
     fonder = config.fondation(o.partie.etat());
   };
   const livrer = (): void => {
@@ -186,6 +192,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     });
   };
   brancher((jeu) => {
+    if ('accueil' in jeu) return tenter(() => { accueil = false; }, false);
     if ('sauvegardes' in jeu) return tenter(() => { sauvegardes = jeu.sauvegardes; }, false);
     if ('sauvegarder' in jeu) return tenter(() => {
       garder(jeu.sauvegarder);

@@ -1984,6 +1984,7 @@ export const fr = {
   'ecran.reglages.inconnu': 'réglage inconnu : « {id} »',
   'ecran.reglages.nonConforme': 'valeur {valeur} non conforme au réglage « {id} »',
   'ecran.accueil.jouer': 'Jouer',
+  'ecran.accueil.continuer': 'Continuer',
   'ecran.accueil.reprendre': 'Reprendre',
   'ecran.accueil.reprendre.aucune': 'Aucune sauvegarde à reprendre',
   'ecran.accueil.combat': 'Combat',
