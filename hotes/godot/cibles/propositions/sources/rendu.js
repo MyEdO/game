@@ -210,41 +210,6 @@
       testeurs: f.heros?.parmi && testeursDu(f.heros) }, plaques, { reserve });
   };
 
-  /* ───────── les options ───────── */
-  const curseur = (v, min, max, texte = v, l = 118) => `<span class="curseur">${Kit.reglette((v - min) / (max - min), l)}<span class="val gothique">${texte}</span></span>`;
-  const valeurDe = (p, l) => ('oui' in p ? ouiNon(p.oui) : 'pourcent' in p ? curseur(p.pourcent, 0, 100, `${p.pourcent} %`, 104)
-    : 'valeurs' in p ? Kit.segments(p.valeurs.map((v, k) => [String(k), echapper(v)]), String(p.tenue), '')
-      : 'liste' in p ? `<span class="pas-a-pas">${Kit.picto(dessin('gauche'), 15, '#5a4530', 2)}<b class="rubrique">${echapper(p.liste)}</b>${Kit.picto(dessin('droite'), 15, '#5a4530', 2)}</span>`
-        : curseur(p.valeur, p.min, p.max, p.signe ? Kit.avecSigne(p.valeur) : p.valeur, l));
-  const pref = (p) => `<div class="pref"><div class="l"><b>${echapper(p.nom)}</b>${valeurDe(p, 104)}</div>${p.aide ? Kit.glose({ texte: echapper(p.aide) }) : ''}</div>`;
-  /* une règle maison ; la pointée lit son aide, et la raison qui ferme les règles quand un combat les verrouille */
-  const regleMaison = (verrou) => (r) => `<div class="regle ${r.aide ? 'pointee' : ''} ${r.modifiee ? 'modifiee' : ''}">
-    <div class="t"><b data-texte="règle ${echapper(r.nom)}">${echapper(r.nom)}</b>${r.maison ? '<span class="ref rubrique">hors du livre</span>' : ''}</div>
-    <div class="c">${r.modifiee ? Kit.etiquette({ texte: `${Kit.picto(dessin('annuler'), 12, '', 2)}Défaut` }) : ''}${valeurDe(r, 118)}</div>
-    ${r.aide ? Kit.glose({ texte: echapper(r.aide), cle: 'aide', secondaire: true }) : ''}${r.action ? `<div class="action">${Kit.plaque(echapper(r.action), '', { armee: true, icone: dessin('etoile') })}</div>` : ''}${verrou && r.aide ? raison(echapper(verrou)) : ''}</div>`;
-  const ecranDesOptions = (o) => {
-    const { ouvert } = o;
-    const domaine = o.domaines.find((d) => d.nom === ouvert.domaine);
-    const modifiees = ouvert.gauche.concat(ouvert.droite).filter((r) => r.modifiee).length;
-    return [fondDeTable(),
-      Kit.cartouche({ icone: dessin('systeme'), nom: echapper(o.titre.nom), sous: echapper(o.titre.sous), taille: 'titre', cle: 'titre', attrs: AU_TITRE }),
-      Kit.cadre(`${o.son.map(pref).join('')}${Kit.filet()}${o.jeu.map(pref).join('')}`, { fond: 'bois', ruban: 'Préférences', attrs: pose('preferences', { piece: 'colonne-gestion' }) }),
-      Kit.signets(o.domaines.map((d) => ({ id: echapper(d.nom), nom: echapper(d.nom), compte: d.regles, marque: !!d.modifiees })), echapper(ouvert.domaine), { attrs: 'data-piece="signets"' }),
-      `<div id="registre" class="reglages${o.verrou ? ' verrou' : ''}" data-piece="registre"><div class="tranche"></div>
-        <div class="feuille g parchemin">
-          <div class="tete">${Kit.titre({ texte: echapper(domaine.nom), cle: 'domaine' })}${Kit.sousTitre({ texte: `Règles maison${Kit.separateur()}${pluriel(domaine.regles, 'règle')}` })}</div>
-          ${Kit.filet({ losange: true })}${ouvert.gauche.map(regleMaison(o.verrou)).join('')}
-          <div class="pied">${Kit.rond(dessin('gauche'), 'Précédent', '', 'petit', { ferme: ouvert.feuillet === 1 })}${Kit.glose({ texte: `Feuillet ${ouvert.feuillet} sur ${ouvert.feuillets}` })}${modifiees ? `<span class="marque">${Kit.sceau(dessin('plume'), 'menu')}<i>${pluriel(modifiees, 'règle')} ${modifiees > 1 ? 'modifiées' : 'modifiée'}</i></span>` : ''}</div>
-        </div>
-        ${ouvert.droite.length ? `<div class="feuille d parchemin">
-          <div class="tete">${Kit.sousTitre({ texte: `${echapper(domaine.nom)}, suite` })}${Kit.sousTitre({ texte: `Règles ${ouvert.gauche.length + 1} à ${ouvert.gauche.length + ouvert.droite.length} sur ${domaine.regles}` })}</div>
-          ${Kit.filet({ losange: true })}${ouvert.droite.map(regleMaison(o.verrou)).join('')}
-          <div class="pied"><span class="suite"><span class="rubrique">Feuillet suivant</span>${Kit.rond(dessin('droite'), 'Suivant', '', 'petit')}</span></div>
-        </div>` : '<div class="feuille d parchemin"></div>'}
-        ${CLOUS}</div>`,
-      Kit.croix(dessin('croix'), 'data-piece="fermer"')];
-  };
-
   /* ───────── le système : la fin de séance ───────── */
   /* un instant de la partie : sa date impériale, son heure ; le lieu en tête */
   const dateDe = (i) => `${i.jour} ${echapper(i.mois)} ${i.annee} CI`;
@@ -1020,6 +985,11 @@
     const t = document.createElement('template');
     t.innerHTML = html;
     const [e, b] = elementsDe(Object.values(zones).flat(), id).map((x) => [x, t.content.querySelector(`[data-element="${x.type}"][data-id="${id}"]`)]).find(([, n]) => n);
+    if (e.type === 'entite') {
+      const refus = e.elements.find((x) => x.refus)?.refus;
+      if (refus) b.insertAdjacentHTML('beforeend', raison(echapper(refus)));
+      return t.innerHTML;
+    }
     const refuse = e.type === 'bouton' || e.type === 'liste';
     if (refuse && !e.refus) return html;
     const bulle = raison(e.type === 'jet' ? e.modificateurs.map((m) => echapper([m.libelle, m.valeur].filter(Boolean).join(' '))).join('<br>')
@@ -1165,10 +1135,8 @@
   }[{ menu: 'jeu' }[etat.kit] ?? etat.decor];
   /* 2. Gestion : sur la table, les options, les sauvegardes ou la coop ; le carnet posé sur la salle ; la
      nouvelle partie dans la salle commune ; la fin de séance sur le jeu */
-  const OUTILS = { feuilles: ['accueil-et-systeme/options.css', 'outils/outils.css'], scripts: ['outils/outils.js'] };
-  const SUR_LA_TABLE = 'domaines' in etat ? { feuilles: ['accueil-et-systeme/options.css'], scripts: [], poser: ecranDesOptions }
-    : 'sieges' in etat ? { ...OUTILS, poser: coop }
-        : { feuilles: ['../../../../kit/sauvegardes.css'], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
+  const SUR_LA_TABLE = 'sieges' in etat ? { feuilles: ['outils/outils.css'], scripts: ['outils/outils.js'], poser: coop }
+    : { feuilles: [`../../../../kit/${etat.kit}.css`], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
@@ -1177,7 +1145,7 @@
     jeu: { ...JEU, feuilles: [...JEU.feuilles, 'accueil-et-systeme/seance.css'], scripts: [...JEU.scripts, 'accueil-et-systeme/seance.js'], poser: finDeSeance, tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
   /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */
-  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table' }[etat.kit] ?? etat.decor];
+  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table', options: 'table' }[etat.kit] ?? etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
   GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document

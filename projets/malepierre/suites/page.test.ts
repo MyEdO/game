@@ -385,7 +385,11 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(suite.every((c) => c.patron === chef!.id && !!c.gages)).toBe(true);
     expect(p.$('.vue [data-geste="composer"]')).toBeNull();
     expect(livrer(p)?.disabled).toBe(false);
-    p.cliquer(p.$('.vue #menu-de-partie [data-id="sauvegardes"]'));
+    expect(p.$('.pause [data-piece="entrees"]'), 'le menu de la partie reste fermé').toBeNull();
+    p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
+    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages')]);
+    p.cliquer(p.$('.pause [data-id="sauvegardes"]'));
+    expect(p.$('.pause [data-piece="entrees"]'), 'un geste joué referme le menu').toBeNull();
     p.cliquer(p.$('.vue [data-id="sauvegarder/2"]'));
     expect(p.$('.vue [role="status"]')?.textContent).toBe(t('store.saveOk', { slot: 2 }));
     p.cliquer(p.$('.vue [data-id="fermer"]'));
@@ -393,7 +397,11 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(p.gardee().party).toHaveLength(MEMBRES_POUR_LIVRER - 1);
     const q = page(stockage);
     expect(livrer(q)?.disabled).toBe(true);
-    q.cliquer(q.$('.vue #menu-de-partie [data-id="sauvegardes"]'));
+    q.cliquer(q.$('.vue .coin-de-partie [data-geste="menu"]'));
+    q.cliquer(q.$('.pause [data-geste="reprendre"]'));
+    expect(q.$('.pause [data-piece="entrees"]'), '« Reprendre » referme le menu').toBeNull();
+    q.cliquer(q.$('.vue .coin-de-partie [data-geste="menu"]'));
+    q.cliquer(q.$('.pause [data-id="sauvegardes"]'));
     q.cliquer(q.$('.vue [data-id="charger/2"]'));
     expect(q.gardee().party.map((h) => h.id)).toEqual([chef!.id, ...suite.map((h) => h.id)]);
     expect(q.$('.preparation [data-geste="bataille"]')?.hasAttribute('disabled')).toBe(false);
@@ -638,7 +646,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
     solde(avant, p.gardee());
   }, 60_000);
 
-  it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; la page offre le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
+  it('basculée en auto en plein combat, la bataille pose ses pas un à un jusqu’à la fenêtre de fin, puis se solde ; les options de la page offrent le choix de la cadence, et repassée en manuel, la bataille suivante s’ouvre la main posée', () => {
     const { p, avant, combat, racine, remontes, stockage } = livree();
     vi.runAllTimers();
     jouerAuClic(combat, () => !!racine.querySelector('.pion.actif.camp-heros'));
@@ -650,10 +658,15 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
       vi.runAllTimers();
     }
     expect([combat.hidden, remontes()], 'la bataille finie, aucun clic remonté à la page').toEqual([true, 0]);
-    const choix = () => p.racine.querySelector<HTMLElement>('.choix-de-partie .cadence [data-id="preference/combat-cadence/manuel"]');
-    expect(choix()?.getAttribute('aria-pressed'), 'la page n’offre pas le choix de la cadence').toBe('false');
+    expect(p.$('.vue [data-id^="preference/"]'), 'la cadence ne se choisit qu’aux options').toBeNull();
+    p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
+    p.cliquer(p.$('.pause [data-id="reglages"]'));
+    const choix = () => p.racine.querySelector<HTMLElement>('.vue [data-piece="colonne-gestion"] [data-id="preference/combat-cadence/manuel"]');
+    expect(choix()?.getAttribute('aria-pressed'), 'les options n’offrent pas le choix de la cadence').toBe('false');
     p.cliquer(choix());
     expect(choix()?.getAttribute('aria-pressed'), 'manuel non tenu').toBe('true');
+    p.cliquer(p.$('.vue [data-piece="fermer"]'));
+    expect(p.$('.vue [data-piece="registre"]'), 'la croix referme les options').toBeNull();
     soignerLaBande(stockage);
     const suivante = page(stockage);
     suivante.geste('bataille');

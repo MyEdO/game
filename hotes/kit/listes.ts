@@ -72,6 +72,8 @@ export function montrerLesCochees(racine: ParentNode): void {
 
 /** Entre deux textes d'une même ligne : le point médian entre deux espaces, où la ligne peut se couper. */
 export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';
+/** Le texte `texte` de l'hôte, ses points médians en séparateurs (`separateur`). */
+export const auxSeparateurs = (texte: string) => esc(texte).split(' · ').join(separateur());
 
 /** Le filet : `fondu` s'éteint vers les bords, `losange` au milieu, `or` sur un fond sombre. */
 export const filet = ({ fondu = false, losange = false, or = false } = {}) =>

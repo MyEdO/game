@@ -26,6 +26,14 @@ export const MENU = {
   socle: [],
 } as const satisfies Gabarit;
 
+/** Le geste local qui ouvre le menu de la partie, que la page écoute. */
+export const OUVRIR_LE_MENU = 'menu';
+
+/** Le rond qui ouvre le menu de la partie (`partie.menu` : son nom, son dessin), au coin de la page : le geste local
+ *  `OUVRIR_LE_MENU`. */
+export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone'>): string =>
+  (z['partie.menu'] ?? []).map((m) => `<div class="coin-de-partie">${rond(d.icone(m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`).join('');
+
 /** Le grand titre libre, chaque part à sa place (`titre-libre/*`) : son sur-titre, son nom en gothique dorée, le filet,
  *  ce qui le suit ; sous le cadre, la toile et le corps ; `attrs`, ceux du cadre, qui le nomment. */
 export const titreLibre = ({ sur, nom, filet: trait = false, suite = '', toile = '', corps = '', attrs = '' }: { sur: string; nom: string; filet?: boolean; suite?: string; toile?: string; corps?: string; attrs?: string }): string =>

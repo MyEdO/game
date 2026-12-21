@@ -72,6 +72,9 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   centre.
 
 ## options
+- Le gabarit `options` du kit (`hotes/kit/options.ts`, dessiné par `hotes/kit/options.css`) monte l'écran sur les zones
+  des réglages de l'hôte (`zonesDesReglages` et `zonesDeLaPageDesReglages`, `src/hote/reglages.ts`) ; la page web le
+  monte par le même gabarit.
 - Préférences sur un volet de bois toujours visible (son, volumes, cadence de combat, dés fixés :
   `src/noyau/preferences.ts:36-83`) ; règles maison dans un registre relié, quinze signets (un domaine chacun, avec
   son compte), douze règles par feuillet ; l'aide se déplie sur la règle pointée ; une règle modifiée passe au rouge

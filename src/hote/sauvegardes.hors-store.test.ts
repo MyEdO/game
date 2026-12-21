@@ -121,6 +121,16 @@ describe('les zones des sauvegardes (MyEdO/game#7160)', () => {
   });
 });
 
+describe('le focus des sauvegardes (MyEdO/game#7160)', () => {
+  it('« Charger » de la sauvegarde la plus récente porte le focus, les autres non', () => {
+    const s = stockageEnMemoire();
+    ecrireLaSauvegarde(s, JEU, AUTO_SLOT, { ...save(), savedAt: '2026-10-27T10:00:00.000Z' });
+    ecrireLaSauvegarde(s, JEU, 2, { ...save(), savedAt: '2026-10-28T10:00:00.000Z' });
+    const focus = zonesDesSauvegardes(s, JEU, null)['sauvegardes.emplacements'].flatMap((e) => e.elements.flatMap((x) => (x.type === 'bouton' ? [[x.id, x.focus]] : [])));
+    expect(focus).toEqual([['charger/auto', false], ['charger/2', true]]);
+  });
+});
+
 describe('la zone de la pause (MyEdO/game#7160)', () => {
   it('dit le sur-titre du menu de la partie, puis l’heure de jeu de la sauvegarde automatique quand son emplacement en porte une', () => {
     const s = stockageEnMemoire();

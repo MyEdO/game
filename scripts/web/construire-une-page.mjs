@@ -26,7 +26,7 @@ const pions = '../pions/pions.css';
 const cadres = [page, 'ecran.css', pions, 'tour.css'];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
 const atelier = [...cadres, ...edition, '../pions/plateaux/plateaux.css', 'themes/atelier.css', 'themes/atelier/encadre.css', 'themes/atelier/impression.css'];
-const gestion = [...cadres, 'lieu.css', 'nuit.css', 'route.css', 'arrivee.css', 'bord.css', 'dossier.css', 'carnet.css', 'sauvegardes.css', 'ouverture.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'port.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
+const gestion = [...cadres, 'lieu.css', 'nuit.css', 'route.css', 'arrivee.css', 'bord.css', 'dossier.css', 'carnet.css', 'sauvegardes.css', 'ouverture.css', 'options.css', 'heros.css', 'parcours.css', 'compendium.css', 'commerce.css', 'port.css', 'cote.css', 'colonie.css', 'themes/gestion.css'];
 const THEMES = {
   edition: [...cadres, ...edition],
   campagne: [...gestion, '../pions/pageDeCampagne.css'],
