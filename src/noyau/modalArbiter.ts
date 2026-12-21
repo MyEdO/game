@@ -23,7 +23,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import type { PendingKey } from './stateFields';
 import { PORTEURS_D_ETAPE, sansCorps } from './slotsDeJet';
 import { porteurParId } from './monde/combatants';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 
 /** État partiel accepté par l'arbitre (les tests passent des objets minces). */
 export type ArbiterState = Partial<Jeu>;

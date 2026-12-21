@@ -524,7 +524,7 @@ describe('jour fluvial sans personne qui sache : les refus sont des entrées `re
     const { log } = buildRiverDayCascade(get, set, r);
     const refus = log.filter((e) => e.sorte === 'refus');
     expect(refus).toEqual([
-      { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { action: t('step.riverRepair') } } },
+      { sorte: 'refus', raison: { motif: 'reparationNonTentable', reparation: 'greement' } },
       { sorte: 'refus', raison: { motif: 'nonTentable', qui: null, quoi: { skill: competence } } },
     ]);
     expect(get().travelPlan?.river?.day).toMatchObject({ sansReparateur: true, sansBarreur: true });

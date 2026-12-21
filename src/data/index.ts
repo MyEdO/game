@@ -3,7 +3,7 @@
  * écran 'dataEditor'). Les *.json de ce dossier sont la SOURCE CANONIQUE app-owned, curée à la main :
  * aucune migration ne les régénère.
  */
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
@@ -1563,7 +1563,7 @@ export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */
-export function refLabel(category: string, ref: RefASpecialisation, repli = ref.id): PlayerText {
+export function refLabel(category: string, ref: RefASpecialisation, repli = ref.id): NomDeDonnee {
   return refLabelSousCatalogue(category, ref, repli, catalogueDuProcessus());
 }
 export { qualityInstance } from './schemas/catalogue/objets';

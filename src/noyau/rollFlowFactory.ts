@@ -19,7 +19,7 @@
  * générés ici — câblés dans le store sous des noms `*Roll`/`*Reroll`/… que le test statique
  * `roll-modal-invariant.hors-store.test.ts` continue de vérifier.
  */
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type FermetureDuJet } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -92,18 +92,6 @@ import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits
 // (`onReroll`/`onDarkPact`/`onForce`) — un flux qui n'offre pas la Résilience ne passe pas `onForce`,
 // et aucun booléen ne peut le rallumer.
 
-
-/** Ce qui ferme un verbe du cycle de jet, ou la sortie d'une fenêtre (`sortieFermee`, `modalArbiter.ts`), maintenant ;
- *  `libelleDeLaFermeture` donne son libellé. */
-export type FermetureDuJet =
-  | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
-  | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance' | 'dejaPris'
-  | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
-  | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
-  | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
-  | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
-  | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
-  | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
 
 /** Les fermetures dont la fenêtre affiche le geste refusé avec sa raison. */
 export const FERMETURES_DITES: ReadonlySet<FermetureDuJet> = new Set<FermetureDuJet>([

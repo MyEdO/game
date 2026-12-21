@@ -26,6 +26,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { humanizeRefus } from './codex/humanize';
 import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -101,7 +102,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     const autre = acte === 'blessures' ? 'hemorragique' : 'blessures';
     poser(flow, [PATIENTS[autre]()]);
     const refusee = jouerLOffre();
-    expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(humanizeRefus({ motif: 'acteNonPropose', qui: fixtureText('Sœur') }));
+    expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(t('medic.acteNonPropose', { name: 'Sœur' }));
     expect(refusee.dit, 'le verbe dit le refus de l’offre').toBe(refusee.refus);
     expect(refusee.minutes, 'un soin refusé ne coûte pas d’horloge').toBe(0);
     expect(refusee.toujoursOfferte, 'une action `unique` refusée reste offerte').toBe(true);
@@ -125,7 +126,7 @@ describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
     expect(r.dit).toBe(r.refus);
 
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }, { act: 'chirurgie' }] }), [PATIENTS.chirurgie()], soeur(false));
-    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(humanizeRefus({ motif: 'acteNonPropose', qui: fixtureText('Sœur') }));
+    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(t('medic.acteNonPropose', { name: 'Sœur' }));
 
     const ctx = { catalogue: banc.getState().catalogue, sceneIds: new Set<string>(), entityIds: new Set([SOEUR]), npcSheet: () => combattantDeTest({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] }), within: () => true, walkable: () => true };
     expect(EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] }, ctx).map((i) => i.level)).toEqual(['error']);
@@ -137,9 +138,8 @@ describe('la Guérison d’un PNJ soigneur (LDB 09 l.30)', () => {
     const sansGuerison = { ...soeur(false), statblock: { ...soeur(false).statblock, skills: [] } } as SceneEntity;
     const e: Effect = { type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }] };
     poser(effet(e), [PATIENTS.blessures()], sansGuerison);
-    const raison: RaisonDuRefus = { motif: 'sansCompetenceDeSoin', qui: fixtureText('Sœur') };
-    expect(EFFECT_HANDLERS.medicalAid.refusDOuverture(e as Extract<Effect, { type: 'medicalAid' }>, banc.getState())).toEqual(raison);
-    expect(jouerLOffre().refus).toBe(humanizeRefus(raison));
+    expect(EFFECT_HANDLERS.medicalAid.refusDOuverture(e as Extract<Effect, { type: 'medicalAid' }>, banc.getState())).toEqual({ motif: 'sansCompetenceDeSoin', qui: fixtureText('Sœur') });
+    expect(jouerLOffre().refus).toBe(t('eff.medecinSansCompetenceDeSoin', { name: 'Sœur' }));
   });
 });
 
@@ -175,6 +175,7 @@ describe('`jouerAction` sous une fenêtre qui tient la main', () => {
 describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre et dit par le verbe', () => {
   const mort = () => heros({ dead: true });
   /** effet, état posé, raison attendue */
+  const FERME = { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Pousser', drCible: 5, flag: 'pousse', gate: { kind: 'flag', expr: 'jamais' } } as const satisfies Effect;
   const CAS: [string, Effect, () => Partial<Jeu>, RaisonDuRefus][] = [
     ['castSpell', { type: 'castSpell', casterId: 'absent', sort: { id: 'fleche-aethyrique' }, mode: 'jet' }, () => ({}), { motif: 'lanceurAbsent', id: 'absent' }],
     ['castSpell (cible absente)', { type: 'castSpell', casterId: SOEUR, sort: { id: 'fleche-aethyrique' }, targetId: 'absent', mode: 'jet' }, () => ({}), { motif: 'cibleAbsente', id: 'absent' }],
@@ -199,7 +200,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['developper', { type: 'developper', cible: { lieu: { id: lieuDeTest('altdorf') } } }, () => ({ worldMap: null }), { motif: 'lieuInconnu', id: lieuDeTest('altdorf') }],
     ['batir', { type: 'batir', sortes: [SANS_NIVEAU], sorte: { id: SANS_NIVEAU } }, () => ({}), { motif: 'sansNiveau', sorte: { id: SANS_NIVEAU } }],
     ['medicalAid', { type: 'medicalAid', entityId: { id: 'absent' }, acts: [{ act: 'blessures' }] }, () => ({}), { motif: 'medecinAbsent', id: 'absent' }],
-    ['extendedTest (fermé)', { type: 'extendedTest', characteristic: 'force', difficulty: 'intermediaire', label: 'Pousser', drCible: 5, flag: 'pousse', gate: { kind: 'flag', expr: 'jamais' } }, () => ({}), { motif: 'testFerme', qui: fixtureText('Pousser') }],
+    ['extendedTest (fermé)', FERME, () => ({}), { motif: 'testFerme', qui: dataLabel(FERME.label) }],
     ['petitePriere (sans priant)', { type: 'petitePriere', reward: { kind: 'sequence', etapes: [] } }, () => { reglerLaPartie('priere-petites', true); return { party: [mort()] }; }, { motif: 'sansPriant' }],
   ];
   /** La raison du handler de l'effet `e`, lue au registre sur l'état posé. */
@@ -214,7 +215,8 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     expect(r.minutes).toBe(0);
   });
 
-  const NARRATIF = { ...emptyNarratif(), indices: [{ id: 'lettre', affaireId: 'aff', kind: 'indice', titre: 'La lettre', stades: [{ id: 'lue', prose: 'a' }] }] } as unknown as Jeu['campaignNarratif'];
+  const LETTRE = { id: 'lettre', affaireId: 'aff', kind: 'indice', titre: 'La lettre', stades: [{ id: 'lue', prose: 'a' }] } as const;
+  const NARRATIF = { ...emptyNarratif(), indices: [LETTRE] } as unknown as Jeu['campaignNarratif'];
   const revelee: Effect = { type: 'revealClue', indiceId: 'lettre' };
   const ecartee: Effect = { type: 'discreditClue', indiceId: 'lettre' };
   /** effet, état posé, geste du jeu joué avant l'offre, raison attendue : l'effet qui ne ferait RIEN dans cet état. */
@@ -234,8 +236,8 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['waterExposure', { type: 'waterExposure', mode: 'ingestion', target: 'groupe' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['inflictPsychology', { type: 'inflictPsychology', kind: 'peur', indice: 1, label: 'Vision', target: 'groupe' }, () => ({ party: [mort()] }), null, { motif: 'aucuneCible' }],
     ['ambitionLost', { type: 'ambitionLost' }, () => { banc.recomposer(catalogueDuBanc({ 'psycho-acquisition-optionnelle': false })); return {}; }, null, { motif: 'regleEteinte', regle: { id: 'psycho-acquisition-optionnelle' } }],
-    ['revealClue', revelee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [revelee]), { motif: 'indiceSansNouveau', qui: fixtureText('La lettre') }],
-    ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), { motif: 'indiceSansNouveau', qui: fixtureText('La lettre') }],
+    ['revealClue', revelee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [revelee]), { motif: 'indiceSansNouveau', qui: dataLabel(LETTRE.titre) }],
+    ['discreditClue', ecartee, () => ({ campaignNarratif: NARRATIF }), () => applyEffects(banc.getState, banc.setState, [ecartee]), { motif: 'indiceSansNouveau', qui: dataLabel(LETTRE.titre) }],
     ['moveEntity', { type: 'moveEntity', id: { id: 'statue' }, to: { x: 3, y: 3 } }, () => ({}), null, { motif: 'entiteAbsente', id: 'statue' }],
     ['endDialogue', { type: 'endDialogue' }, () => ({}), null, { motif: 'aucunDialogue' }],
     ['inflictDisease (héros absent)', { type: 'inflictDisease', disease: 'infection-mineure', heroId: 'absent' }, () => ({}), null, { motif: 'aucuneCible' }],

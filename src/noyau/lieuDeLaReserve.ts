@@ -210,7 +210,7 @@ export function refusDesSejoursDus(s: Jeu & Partial<CatalogueDeLaPartie>, ref: R
     for (const sejour of sejours) {
       if (cleDuNoeud(sejour.noeud) !== cle) continue;
       const couchage = serviceDuLieu(heros, sejour.noeud, s).couchage !== null;
-      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return { motif: 'etapesDues' };
+      if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return { motif: 'jetFerme', fermeture: 'etapesDues' };
     }
   }
   return null;

@@ -12,7 +12,7 @@ import { garanti } from '../lib/garanti';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import { cibleMesuree, ISSUE_AVANT_LE_JET } from '../engine/tests';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
@@ -53,7 +53,7 @@ import { actorIn, betesHorsRencontre, ecrireActeur } from './monde/combatants';
  *  une RÉFÉRENCE portant sa valeur de Test imprimée (`SkillRef`) — le PNJ n'a pas de fiche. */
 export interface MedicNpc {
   id: string;
-  label: PlayerText;
+  label: NomDeDonnee;
   skill: SkillRef;
   soinAnimal?: number;
   intBonus: number;

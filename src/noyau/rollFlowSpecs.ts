@@ -58,6 +58,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { drDuSoin } from './drDuSoin';
 import { bandageSeul, HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
+import type { FermetureDuJet } from '../engine/journal';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, fluxAccepte, rangeeFacultative, viseUneRangee, type FlowKey, type FluxDuVerbe, type RollVerb } from './flowVerbs';
 import { refuserGeste } from './refusVisible';
@@ -65,7 +66,6 @@ import {
   deDuJet,
   FERMETURES_DITES,
   makeRollFlow,
-  type FermetureDuJet,
   type ForcedPick,
   type RollFlowSpec,
   type RollFlowHandlers,

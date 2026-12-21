@@ -26,7 +26,7 @@ import type { AdversaireDuCombat } from './compagnies';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { humanizeRefus } from './codex/humanize';
-import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 const L = [lieuDeTest('l1'), lieuDeTest('l2'), lieuDeTest('l3'), lieuDeTest('l4'), lieuDeTest('l5')] as const;
 const [L1, L2, L3, L4, L5] = L;
@@ -114,7 +114,7 @@ describe('#5474 — une rencontre entre deux compagnies au même lieu', () => {
     expect(g().party.map((h) => h.id)).toEqual(['c1']);
 
     const avant = g();
-    expect(() => entrer({ compagnie: A, membres: ['a1'] })).toThrow(humanizeRefus({ motif: 'compagnieAilleurs', qui: fixtureText(compagnieParId(avant, A)!.label) }));
+    expect(() => entrer({ compagnie: A, membres: ['a1'] })).toThrow(humanizeRefus({ motif: 'compagnieAilleurs', qui: dataLabel(compagnieParId(avant, A)!.label) }));
     expect(g()).toBe(avant);
 
     entrer({ compagnie: B, membres: ['b1'] });
@@ -146,7 +146,7 @@ describe('#5474 — une rencontre entre deux compagnies au même lieu', () => {
     g().recruterLeHeros(engage('d1'), D);
     g().recruterLeHeros(engage('a1'));
     deplacer({ lieu: { id: L1 } });
-    expect(() => entrer({ compagnie: D, membres: ['d1'] })).toThrow(humanizeRefus({ motif: 'compagnieAilleurs', qui: fixtureText('Errants') }));
+    expect(() => entrer({ compagnie: D, membres: ['d1'] })).toThrow(humanizeRefus({ motif: 'compagnieAilleurs', qui: dataLabel(compagnieParId(g(), D)!.label) }));
 
     g().partirEnVoyage('r12', 'pied', { cadence: 'jourParJour' });
     expect(g().travelPlan).not.toBeNull();

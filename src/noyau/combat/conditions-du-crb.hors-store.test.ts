@@ -40,7 +40,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { TIME_COST } from '../../engine/timeCost';
 import { emptyScene } from '../monde/scene';
 import { FLOWS } from '../rollFlowSpecs';
-import type { FermetureDuJet } from '../rollFlowFactory';
+import type { FermetureDuJet } from '../../engine/journal';
 import { applyTriggeredEffects, faitsDeLArmeAdverse, fireConditionEffects, sourcesDEtats } from '../triggeredEffects';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];

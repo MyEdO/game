@@ -1,5 +1,5 @@
 import type { IconId } from '../data/schemas/icons';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
@@ -261,14 +261,29 @@ export type FaitDuTour = { numero: number } & (
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
 export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'collision';
 
+/** Ce qui ferme un verbe du cycle de jet, ou la sortie d'une fenêtre (`sortieFermee`, `noyau/modalArbiter.ts`), maintenant ;
+ *  `libelleDeLaFermeture` (`noyau/libelles.ts`) donne son libellé. */
+export type FermetureDuJet =
+  | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
+  | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'dejaRelance' | 'dejaPris'
+  | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'reserveAuxHeros'
+  | 'deNonFixable' | 'desFixesInactifs' | 'sansVoieDInversion' | 'sansMenace' | 'sansResistance'
+  | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
+  | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
+  | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
+  | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
+
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
-export type QuoiRefuse = TestDesigne | { action: PlayerText };
+export type QuoiRefuse = TestDesigne | { action: NomDeDonnee };
 /** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` : le sujet nommé du
  *  refus (personne, compagnie, établissement, indice, Test authoré), figé à sa naissance ; absent (`null`) : personne
- *  dans le groupe. LDB 09 l.30 */
+ *  dans le groupe. Un champ de nom est un `NomDeDonnee`, jamais une phrase composée. `jetFerme` : ce qui ferme le verbe
+ *  (`FermetureDuJet`). `reparationNonTentable` : personne dans le groupe ne peut tenter la réparation fluviale
+ *  `reparation`. LDB 09 l.30 */
 export type RaisonDuRefus =
-  | { motif: 'nonTentable'; qui: PlayerText | null; quoi: QuoiRefuse }
-  | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: PlayerText }
+  | { motif: 'nonTentable'; qui: NomDeDonnee | null; quoi: QuoiRefuse }
+  | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
+  | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'prixSansPayeur' | 'calePleine' | 'surcharge' | 'chantierInterrompu' }
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
@@ -279,36 +294,37 @@ export type RaisonDuRefus =
       | 'enRoute' }
   | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte'
       | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
-  | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'etapesDues' | 'sansRepos' }
+  | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'sansRepos' }
+  | { motif: 'jetFerme'; fermeture: FermetureDuJet }
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
       | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
-      | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose'; qui: PlayerText }
+      | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose'; qui: NomDeDonnee }
   | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement'; id: string }
   | { motif: 'sansApprenti'; sort: { id: string } }
-  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse'; qui: PlayerText; sort: { id: string } }
+  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   | { motif: 'offreRetiree' }
-  | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number }
+  | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
   | { motif: 'enCombat'; effet: Effect['type'] }
   | { motif: 'regleEteinte'; regle: { id: RegleOptionnelleId } }
   | { motif: 'poseurAbsent'; faction: { id: string } }
   | { motif: 'roleSansTitulaire'; role: { id: string } }
-  | { motif: 'maladieDejaPortee'; qui: PlayerText; maladie: { id: string } }
+  | { motif: 'maladieDejaPortee'; qui: NomDeDonnee; maladie: { id: string } }
   | { motif: 'sansNiveau'; sorte: { id: string } }
-  | { motif: 'accesReserve'; texte: PlayerText }
+  | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
   | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
   | { motif: 'sortHorsDePortee'; sort: { id: string }; portee: number }
-  | { motif: 'incantationBloquee' | 'priereBloquee'; qui: PlayerText; par: PlayerText }
-  | { motif: 'talentDePriereManquant'; qui: PlayerText; talent: 'beni' | 'invocation' }
-  | { motif: 'talentRetireParLePeche'; qui: PlayerText; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
-  | { motif: 'priereImposee'; qui: PlayerText; source: PlayerText }
+  | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
+  | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
+  | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
+  | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
       | 'operationEnCours' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
   | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'
@@ -328,7 +344,7 @@ export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 export type FaitDuGrappin =
   | { genre: 'tient' | 'rompue'; nom: PlayerText }
   | { genre: 'halage'; coque: PlayerText; rangees: number }
-  | { genre: 'retenue'; coque: PlayerText; refus: RaisonDuRefusDePose }
+  | { genre: 'retenue'; coque: NomDeDonnee; refus: RaisonDuRefusDePose }
   | { genre: 'reunies'; coque: PlayerText }
   | { genre: 'echappee' };
 

@@ -18,7 +18,7 @@ function sauvegarde(o: PartieDeLHote): Record<string, string> {
 }
 
 function halle() {
-  const o = ouvrir(2);
+  const o = ouvrir(8);
   const etat = o.partie.etat;
   const { passer, choisir, agir, decider } = pilote(o);
   const jusqua = (cle: string) => () => fenetreDuJeu(etat())?.cle === cle;

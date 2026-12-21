@@ -26,6 +26,7 @@ import {
   ligneDeTexte,
   type EffetDeBataille,
   type EntreeDuJournal,
+  type FermetureDuJet,
   type RaisonDuRefus,
   entreeDeDonnee,
 } from '../engine/journal';
@@ -75,7 +76,6 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
-import type { FermetureDuJet } from './rollFlowFactory';
 import { nomDe } from '../engine/nom';
 
 /** Une armée engagée dans la Puissance de Bataille, modélisée comme un COMBATTANT INANIMÉ à Blessures

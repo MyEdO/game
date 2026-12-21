@@ -4,11 +4,11 @@
  * (`brancherLeJeu`, sur `nomEnVue`). Absent ⇒ le `label` (création de perso, tests purs).
  */
 import type { Combatant } from './types';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { libelleOuAbsence, type NatureAbsente } from '../data/schemas/catalogue/libelles';
 
 /** Le nom du combattant `id` tel que le groupe le connaît ; `null` quand il ne le porte pas. */
-export type Nommeur = (id: string) => PlayerText | null;
+export type Nommeur = (id: string) => NomDeDonnee | null;
 
 let nommeur: Nommeur | undefined;
 
@@ -20,12 +20,12 @@ export function poserLeNommeur(fn: Nommeur | undefined): Nommeur | undefined {
 }
 
 /** Le nom de `c` dans un texte joueur : la réponse du nommeur posé, sinon son `label`. */
-export function nomDe(c: Pick<Combatant, 'id' | 'label'>): PlayerText {
-  // eslint-disable-next-line murs/marques -- #4017 : minteur de `PlayerText` — sans nommeur posé, le `label` du combattant.
-  return nommeur?.(c.id) ?? (c.label as PlayerText);
+export function nomDe(c: Pick<Combatant, 'id' | 'label'>): NomDeDonnee {
+  // eslint-disable-next-line murs/marques -- #4017 #6853 : minteur de `NomDeDonnee` — sans nommeur posé, le `label` du combattant.
+  return nommeur?.(c.id) ?? (c.label as NomDeDonnee);
 }
 
 /** Le nom de `c` quand il est là, sinon l'absence du catalogue (`libelleOuAbsence`) pour l'`id` cherché. */
-export function nomOuAbsence(c: Combatant | undefined, nature: NatureAbsente, id: string): PlayerText {
+export function nomOuAbsence(c: Combatant | undefined, nature: NatureAbsente, id: string): NomDeDonnee {
   return c ? nomDe(c) : libelleOuAbsence(undefined, nature, id);
 }
