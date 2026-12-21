@@ -45,6 +45,7 @@ import {
   aggravateDiseaseSymptom,
   attenuateDiseaseSymptom,
   grantDiseaseSymptom,
+  leverLesPertesLocalisees,
   suspendSymptom,
 } from './disease';
 import { groupMatch, groupesDe } from './groups';
@@ -2001,6 +2002,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         ];
         // Cumuls (LDB 18 l.247/251/273/277/281) : agrégation + escalade au seuil, au MÊME point que la pose.
         lines.push(...poserLesSequelles(target, poses, ctx.critiqueId), ...consolidateAmputations(target, cat));
+        for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.176
         break;
       }
       case 'grantTalent': {

@@ -7,6 +7,7 @@ import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
 import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
+import { critTableSchema } from './criticals';
 
 export const file = 'maladies.json';
 export const famille = 'entite';
@@ -16,11 +17,14 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
   severity: symptomSeveritySchema.optional(),
   difficulty: difficultySchema.optional(),
   spec: z.string().optional(),
+  /** Lustria 79 l.105 */
+  localisation: critTableSchema.optional(),
 }), {
   symptomId: { label: 'symptôme' },
   severity: { label: 'gravité' },
   difficulty: { label: 'difficulté' },
   spec: { label: 'spécialisation' },
+  localisation: { label: 'Localisation imposée' },
 });
 
 type TestsDeFin = { id: string; endTestDifficulty?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };

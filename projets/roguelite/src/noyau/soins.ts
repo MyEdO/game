@@ -21,7 +21,6 @@ import {
   peutTenter,
   cibleDuTest,
   probabiliteDeReussite,
-  maladieDeclaree,
   MINUTES_PER_DAY,
   corruptionThreshold,
   HEAL_SKILL,
@@ -48,10 +47,11 @@ export type { QualiteDeRepos };
 /** Le nom d'une maladie de `maladies.json`. */
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
-/** Les maladies portées : libellé, phase (incubation ou déclarée), jours restants dans la phase, symptômes. LDB 20 */
-export const maladies = (c: Combatant): { id: string; label: string; declaree: boolean; jours: number; symptomes: string[] }[] =>
+/** Les maladies portées : libellé, phase, jours restants dans la phase (aucun pour une séquelle, qui dure jusqu'à la perte de
+ *  sa Localisation), symptômes. LDB 20 ; LDB 20 l.176 */
+export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; jours?: number; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
-    id: d.id, label: diseaseLabel(d.id), declaree: maladieDeclaree(d), jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY),
+    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' ? {} : { jours: Math.ceil(d.minutesLeft / MINUTES_PER_DAY) }),
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptomId)),
   }));
 

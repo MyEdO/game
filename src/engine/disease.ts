@@ -18,7 +18,7 @@
  *    de la branche `echec`), DIFFÉRÉE en cascade influençable (`maladie-test-quotidien`) ; soit une conséquence
  *    CERTAINE (`ops`), appliquée sans jet.
  *  - `capabilities` (drapeaux irréductibles lus par la machinerie de CYCLE ci-dessous) : `blocksHealing`
- *    (Blessé/Gangrène), `amputation` (Gangrène), `contagious` (Toux),
+ *    (Blessé), `contagious` (Toux),
  *    `nausea` (combat), `endTest` (Persistant).
  */
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -38,8 +38,8 @@ import {
 import type { Duration } from './duration';
 import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
-import { findTableEntry } from './tables';
-import { evalCondition, spellOps, type FlowTestNode } from './flowCore';
+import { evalCondition, flattenFlow, isEffectOp, spellOps, type FlowTestNode } from './flowCore';
+import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
 import { entreeDeFait, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -76,12 +76,6 @@ export {
 const diseaseLabel = (id: string, cat: Catalogue): PlayerText => refLabel('maladies', { id }, undefined, cat);
 const symptomLabel = (id: string, cat: Catalogue): PlayerText => refLabel('symptoms', { id }, undefined, cat);
 
-/** MSRC 16 l.140 */
-function rollBlisterLocation(rng: RNG, cat: Catalogue): HitLocation {
-  const table = garanti(cat['localisation.json']?.personnage.shapes.humanoide, 'humanoide', 'localisation.json');
-  return findTableEntry(table, roll(1, 100, rng)).loc;
-}
-
 /** Unité d'un temps de maladie (incubation/durée). La base de calcul/stockage reste la MINUTE (`clock.ts`). */
 const UNITES_DE_DUREE = {
   weeks: { label: 'dz.unitWeeks' },
@@ -111,8 +105,10 @@ export function formatDiseaseTime(time: DureeDeMaladie): string {
 export interface Disease {
   /** id de la maladie (`maladies.json`) — ≠ libellé (résolu à l'affichage via `diseaseLabel`). #598 */
   id: string;
-  symptoms: DiseaseSymptom[];
-  phase: 'incubation' | 'active';
+  /** `deLaLocalisation` : posé quand la Localisation tombe (`localiserLaMaladie`), levé avec elle. LDB 20 l.176 */
+  symptoms: (DiseaseSymptom & { deLaLocalisation?: true })[];
+  /** `sequelle` : guérie, elle garde ses seuls symptômes `jusquALaPerte`, sans Durée. LDB 20 l.176 */
+  phase: 'incubation' | 'active' | 'sequelle';
   /** MINUTES restantes dans la phase courante (incubation, puis durée active). Base = la minute
    *  (`clock.ts`) → une incubation/durée sous-journalière (heures/minutes) est décomptée fidèlement. */
   minutesLeft: number;
@@ -120,10 +116,8 @@ export interface Disease {
   durationMinutes: number;
   /** Difficulté du Test de fin de Durée (`difficulteDePersistance`). */
   persistDifficulty?: Difficulty;
-  /** Gangrène (l.135+) : échecs cumulés du Test journalier — au-delà du BE, la Localisation est perdue. */
-  gangreneFails?: number;
-  /** Gangrène : la Localisation est devenue inutilisable (Amputation requise — journalisé). */
-  gangreneLost?: boolean;
+  /** Échecs cumulés du Test de `perteLocalisee`. LDB 20 l.176 ; CRB 039 l.181 */
+  echecsDePerte?: number;
   /** Bénédiction de Convalescence reçue (LDB 41 : « une fois par maladie et par personne » — le champ
    *  vit sur l'instance de Disease, qui appartient à un seul Combatant). */
   convalescenceBlessed?: boolean;
@@ -140,9 +134,9 @@ export interface Disease {
   /** MINUTES totales écoulées depuis la CONTRACTION (toutes phases) — base de la rampe « −5 par période
    *  complète de 30 jours d'infection » des passifs d'infection (Vers du Reik, MSRC 16 l.138). */
   infectedMinutes?: number;
-  /** Localisation de la lésion (cloque du Vers du Reik) TIRÉE à l'entrée en phase active (jet de
-   *  Localisation canonique) — gate les `visiblePassive` d'un symptôme (−10 Soc si visible, MSRC 16 l.140). */
-  blisterLocation?: import('./types').HitLocation;
+  /** Localisation de la maladie, tirée à la porte ou imposée par l'instance (`localiserLaMaladie`). MSRC 16 l.140 ;
+   *  LDB 20 l.176 ; Lustria 79 l.105 */
+  localisation?: HitLocation;
 }
 
 /** Régime de bord d'un porteur. MDG 14 l.230-232 */
@@ -433,7 +427,7 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
  *  Lustria 79 l.134 */
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
-  if ((c.diseases ?? []).some((d) => d.id === diseaseName)) return sans('porteur');
+  if ((c.diseases ?? []).some((d) => d.id === diseaseName && d.phase !== 'sequelle')) return sans('porteur');
   if (survecue(c, diseaseName) && entreeDe('maladies', diseaseName, cat)?.apresGuerison === 'immunite') return sans('immunise');
   const seul = entreeDe('maladies', diseaseName, cat)?.neToucheQue;
   if (!seul) return null;
@@ -543,7 +537,7 @@ export function contractDiseaseOnce(
   opts: { incubation?: 'instantanee' | 'raw'; contraction?: boolean } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Applique {
-  if ((c.diseases ?? []).some((d) => d.id === name)) {
+  if ((c.diseases ?? []).some((d) => d.id === name && d.phase !== 'sequelle')) {
     const re = entreeDe('maladies', name, cat)?.reExposition;
     if (!re) return [];
     const days = rollDiseaseTime(re.prolonge, rng, cat) / MINUTES_PER_DAY;
@@ -553,12 +547,9 @@ export function contractDiseaseOnce(
   return contracter(c, name, rng, opts?.incubation === 'raw' ? undefined : 0, cat);
 }
 
-/** LDB 20 l.12-14 ; MSRC 16 l.140 ; EDOC 09 l.21 */
-export function declareDisease(c: PorteurDeMaladies, dz: Disease, rng: RNG, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+/** LDB 20 l.12-14 ; EDOC 09 l.21 */
+export function declareDisease(c: PorteurDeMaladies, dz: Disease): EntreeDuJournal[] {
   if (dz.phase !== 'incubation') return [];
-  if (dz.symptoms.some((s) => entreeDe('symptoms', s.symptomId, cat)?.visiblePassive?.length)) {
-    dz.blisterLocation = rollBlisterLocation(rng, cat);
-  }
   dz.phase = 'active';
   dz.minutesLeft = dz.durationMinutes;
   return [entreeDeMaladie(c, dz.id, { issue: 'declaree', valeur: 1 })];
@@ -576,16 +567,67 @@ export function prolongDisease(c: PorteurDeMaladies, name: string, days: number)
   return true;
 }
 
-/** LDB 20 l.172-178 */
-export function applyDiseaseGangrene(c: Combatant, diseaseName: string, success: boolean, be: number): EntreeDuJournal[] {
-  if (success) return [];
-  const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && maladieDeclaree(d));
+/** Le symptôme de `dz` qui déclare une `perteLocalisee`, et ce champ. LDB 20 l.176 ; CRB 039 l.179-181 */
+function perteDe(dz: Disease, cat: Catalogue) {
+  for (const inst of dz.symptoms) {
+    const perte = entreeDe('symptoms', inst.symptomId, cat)?.perteLocalisee;
+    if (perte) return { inst, perte };
+  }
+  return undefined;
+}
+
+/** Les ops d'un Flow sans Test, joué à la Localisation `location`. */
+const opsALaLocalisation = (flow: Parameters<typeof flattenFlow>[0], location: HitLocation, cat: Catalogue): GameOp[] =>
+  flattenFlow(flow, { flags: {}, gameTime: 0, location }, cat).flatMap((e) => (isEffectOp(e) ? e.ops : []));
+
+/** Une Localisation est-elle due à `dz`, sans que son instance l'impose : un symptôme la lit (`visiblePassive`,
+ *  `perteLocalisee`). MSRC 16 l.140 ; LDB 20 l.176 */
+function localisationDue(dz: Disease, cat: Catalogue): boolean {
+  return maladieDeclaree(dz) && !dz.localisation && dz.symptoms.some((s) => {
+    const def = entreeDe('symptoms', s.symptomId, cat);
+    return !s.localisation && (!!def?.visiblePassive?.length || !!def?.perteLocalisee);
+  });
+}
+
+/** Pose la Localisation `loc` de la maladie `maladieId` de `c` ; sa `perteLocalisee` y pose ses symptômes, ou tombe s'il n'y a
+ *  rien à perdre. Rend les ops `aLaLocalisation`, à jouer à `loc`. Mute `c`. MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179 */
+export function localiserLaMaladie(c: PorteurDeMaladies, maladieId: string, loc: HitLocation, cat: Catalogue): GameOp[] {
+  const dz = (c.diseases ?? []).find((d) => d.id === maladieId && maladieDeclaree(d) && !d.localisation);
   if (!dz) return [];
-  const echecs = (dz.gangreneFails ?? 0) + 1;
-  dz.gangreneFails = echecs;
+  dz.localisation = loc;
+  const de = perteDe(dz, cat);
+  if (!de) return [];
+  if (!opsALaLocalisation(de.perte.aLaPerte, loc, cat).length) dz.symptoms = dz.symptoms.filter((s) => s !== de.inst);
+  else dz.symptoms = [...dz.symptoms, ...(de.perte.symptomesDeLaLocalisation ?? []).map((s) => ({ symptomId: s.symptomId, deLaLocalisation: true as const }))];
+  return de.perte.aLaLocalisation ? opsALaLocalisation(de.perte.aLaLocalisation, loc, cat) : [];
+}
+
+/** L'échec ou la réussite du Test de `perteLocalisee` de la maladie `diseaseName` de `c`, `be` son Bonus d'Endurance : au-delà
+ *  de `be` échecs, `perte` rend les ops `aLaPerte`, à jouer à sa Localisation. Mute `c`. LDB 20 l.176 ; CRB 039 l.181 */
+export function compterLaPerteLocalisee(
+  c: Combatant, diseaseName: string, success: boolean, be: number, cat: Catalogue,
+): { applique: EntreeDuJournal[]; perte?: { ops: GameOp[]; localisation: HitLocation } } {
+  const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && d.phase === 'active' && d.localisation);
+  const de = dz && perteDe(dz, cat);
+  if (success || !dz?.localisation || !de) return { applique: [] };
+  const echecs = (dz.echecsDePerte ?? 0) + 1;
+  dz.echecsDePerte = echecs;
+  const localisation = dz.localisation;
   const perdue = echecs > be;
-  if (perdue) dz.gangreneLost = true;
-  return [entreeDeMaladie(c, dz.id, { issue: 'gangrene', valeur: 1, echecs, ...(perdue ? { perdue: true } : {}) })];
+  const applique = [entreeDeMaladie(c, dz.id, { issue: 'perteLocalisee', valeur: 1, echecs, localisation, ...(perdue ? { perdue: true } : {}) })];
+  return perdue ? { applique, perte: { ops: opsALaLocalisation(de.perte.aLaPerte, localisation, cat), localisation } } : { applique };
+}
+
+/** Une perte de la Localisation `loc` de `c` lève la `perteLocalisee` qui la vise, avec ses symptômes ; une séquelle à `loc`
+ *  est retirée. Mute `c`. LDB 20 l.176 */
+export function leverLesPertesLocalisees(c: PorteurDeMaladies, loc: HitLocation, cat: Catalogue): void {
+  c.diseases = (c.diseases ?? []).flatMap((dz) => {
+    if (dz.localisation !== loc) return [dz];
+    if (dz.phase === 'sequelle') return [];
+    const de = perteDe(dz, cat);
+    if (de) dz.symptoms = dz.symptoms.filter((s) => s !== de.inst && !s.deLaLocalisation);
+    return [dz];
+  });
 }
 
 /** La survie de `p` à la maladie `id`, quand elle déclare ce qui suit sa guérison (`apresGuerison`). Mute `p`.
@@ -600,6 +642,13 @@ export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, sour
   marquerLaSurvie(p, dz.id, cat);
   const fins = 'characteristics' in p && maladieDeclaree(dz) ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptomId, cat)?.aLaFin) : [];
   if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ maladie: dz.id, symptome: s.symptomId }))];
+  // LDB 20 l.176
+  const restent = new Set<string>((perteDe(dz, cat)?.perte.symptomesDeLaLocalisation ?? []).filter((s) => s.jusquALaPerte).map((s) => s.symptomId));
+  const sequelle = dz.symptoms.filter((s) => s.deLaLocalisation && restent.has(s.symptomId));
+  if (sequelle.length) {
+    dz.phase = 'sequelle';
+    dz.symptoms = sequelle;
+  }
   return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
 }
 
@@ -613,7 +662,10 @@ export function applyDiseasePersist(
   dz.endTestPending = undefined;
   const log: EntreeDuJournal[] = [];
   const remove = () => { c.diseases = (c.diseases ?? []).filter((d) => d !== dz); };
-  const cure = () => { remove(); log.push(guerison(c, dz, cat)); };
+  const cure = () => {
+    log.push(guerison(c, dz, cat));
+    if (dz.phase !== 'sequelle') remove();
+  };
   const seuils = getTestPolicy(cat).paliers;
   if (success) cure();
   else if (entreeDe('maladies', dz.id, cat)?.endTestDifficulty) {
@@ -701,7 +753,7 @@ export function avancerLesMaladies(
       dz.infectedMinutes = (dz.infectedMinutes ?? 0) + stepMin; // MSRC 16 l.138
       if (dz.phase === 'incubation') {
         dz.minutesLeft = Math.max(0, dz.minutesLeft - stepMin);
-        if (dz.minutesLeft === 0 && fiche?.peutDeclarer?.(dz.id) !== false) log.push(...declareDisease(p, dz, rng, cat));
+        if (dz.minutesLeft === 0 && fiche?.peutDeclarer?.(dz.id) !== false) log.push(...declareDisease(p, dz));
         survivors.push(dz);
         continue;
       }
@@ -715,14 +767,14 @@ export function avancerLesMaladies(
         dz.activeDaysElapsed = (dz.activeDaysElapsed ?? 0) + 1; // MSRC 16 l.90, l.142
         fiche?.journeeActive(dz, contractOnce, log);
         // EDOC 08 l.122
-        const mut = entreeDe('maladies', dz.id, cat)?.mutation;
+        const mut = dz.phase === 'active' ? entreeDe('maladies', dz.id, cat)?.mutation : undefined;
         if (mut && dz.activeDaysElapsed > mut.afterDays) {
           log.push(entreeDeMaladie(p, dz.id, { issue: 'muee', valeur: 1, vers: mut.into }));
           contractOnce(mut.into);
           continue;
         }
       }
-      const ecoule = sansEcheance(dz.id, cat) ? 0 : entreeDe('maladies', dz.id, cat)?.dureeAuFrais ? auFrais : stepMin;
+      const ecoule = dz.phase === 'sequelle' || sansEcheance(dz.id, cat) ? 0 : entreeDe('maladies', dz.id, cat)?.dureeAuFrais ? auFrais : stepMin;
       if (ecoule === 0) {
         survivors.push(dz);
         continue;
@@ -754,6 +806,7 @@ export function avancerLesMaladies(
         continue;
       }
       log.push(guerison(p, dz, cat));
+      if (dz.phase === 'sequelle') survivors.push(dz);
     }
     p.diseases = survivors;
   }
@@ -764,26 +817,27 @@ export function avancerLesMaladies(
 /**
  * Décompte de `minutes` de maladie écoulées pour `c` (l'entretien quotidien feed `MINUTES_PER_DAY` par
  * journée calendaire ; les tests peuvent passer un délai sous-journalier). Mute `c.diseases`, renvoie le
- * journal. `beForGangrene` = Bonus d'Endurance (seuil de Gangrène, l.176), passé par l'appelant (cycle
+ * journal. `bonusDEndurance` = Bonus d'Endurance (seuil de `perteLocalisee`, LDB 20 l.176), passé par l'appelant (cycle
  * évité). AUCUNE valeur de Test n'entre ici : le nœud NOMME ce qu'il teste, la porte le calcule.
  *
  * La progression (pas, incubation, Durée, mue) est `avancerLesMaladies` ; ce qui exige une fiche vit ici :
- *  - active, sur une JOURNÉE PLEINE : symptômes à `onTick` (Blessé, Toxine) → Test de cycle quotidien,
- *    `dailyTest` de la maladie, capacité `amputation` (Gangrène) → Test journalier ;
+ *  - active, sur une JOURNÉE PLEINE : à la première, la Localisation imposée par l'instance, sinon son tirage différé
+ *    (`localisation-de-maladie`) ; symptômes à `onTick` (Blessé, Toxine) → Test de cycle quotidien,
+ *    `dailyTest` de la maladie, `perteLocalisee` localisée → Test journalier ;
  *  - fin de Durée : capacité `endTest`/`persistDifficulty` (l.162) → Test de fin, sinon guérison avec
  *    résidu d'infection ;
  *  - décroissance du résidu post-infection.
  *
- * `defer` (#1657 B3-3) : TOUT Test du cycle (`onTick` de symptôme, `dailyTest` de maladie, gangrène,
- * fin de Durée) est COLLECTÉ — le moteur n'en roule AUCUN. Il DIT ce qui est testé (`test`, ids lus au
+ * `defer` (#1657 B3-3) : TOUT Test du cycle (`onTick` de symptôme, `dailyTest` de maladie, `perteLocalisee`,
+ * fin de Durée) et le tirage de Localisation sont COLLECTÉS — le moteur n'en roule AUCUN. Il DIT ce qui est testé (`test`, ids lus au
  * nœud) et ses modificateurs NOMMÉS (`mods`) ; la porte calcule la valeur (`testValue`), ouvre la
  * fenêtre et applique. L'état avance ici (incubation/durée), la maladie en fin de durée reste
  * `endTestPending` jusqu'à la validation de son étape. La conséquence d'un `onTick` (GameOp `onFail`)
- * est appliquée par l'applier `maladie-test-quotidien` côté state (restFlow) ; gangrène/persistant par
- * `applyDiseaseGangrene/Persist`.
+ * est appliquée par l'applier `maladie-test-quotidien` côté state (restFlow) ; perte/persistant par
+ * `compterLaPerteLocalisee`/`applyDiseasePersist`.
  */
 export function tickDisease(
-  c: Combatant, minutes: number, rng: RNG, defer: UpkeepDeferTest, beForGangrene = 0,
+  c: Combatant, minutes: number, rng: RNG, defer: UpkeepDeferTest, bonusDEndurance = 0,
   peutDeclarer: CycleDeFiche['peutDeclarer'] = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal[] {
@@ -796,6 +850,12 @@ export function tickDisease(
     journeeActive(dz, contractOnce, log) {
       const mods = diseaseTestModLines(c, dz.id, cat);
       const activeDay = dz.activeDaysElapsed ?? 0;
+      // MSRC 16 l.140 ; LDB 20 l.176 ; Lustria 79 l.105
+      const imposee = dz.symptoms.find((s) => s.localisation)?.localisation;
+      if (activeDay === 1 && imposee) applyOnFailInline(c, dz.id, localiserLaMaladie(c, dz.id, localisationDeLaZone(imposee), cat), contractOnce, log, cat);
+      else if (activeDay === 1 && localisationDue(dz, cat)) {
+        defer({ kind: 'localisation-de-maladie', label: diseaseLabel(dz.id, cat), tirage: { forme: c.bodyShape ?? 'humanoide' }, meta: { diseaseName: dz.id } });
+      }
       // LDB 20 l.145, l.212-215
       for (const inst of dz.symptoms) {
         if (symptomSuppressed(c, inst.symptomId)) continue; // LDB 72 l.28
@@ -819,19 +879,20 @@ export function tickDisease(
           });
         }
       }
-      // LDB 20 l.176
-      if (diseaseHasCapability(dz, 'amputation', cat) && !dz.gangreneLost) {
+      // LDB 20 l.176 ; CRB 039 l.181
+      const de = perteDe(dz, cat);
+      if (de && dz.localisation && !symptomSuppressed(c, de.inst.symptomId)) {
         defer({
-          kind: 'maladie-gangrene',
-          label: symptomLabel('gangrene', cat),
-          test: TEST_RESISTANCE,
-          difficulty: 'accessible',
+          kind: 'maladie-perte-localisee',
+          label: t('step.sujetPrecision', { sujet: symptomLabel(de.inst.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
+          test: idsDuNoeud(de.perte.test),
+          difficulty: de.perte.test.test.difficulty,
           ...mods,
-          meta: { diseaseName: dz.id, symptomId: 'gangrene', be: beForGangrene },
+          meta: { diseaseName: dz.id, symptomId: de.inst.symptomId, be: bonusDEndurance, localisation: dz.localisation },
         });
       }
       // EDOC 08 l.104-108 ; #674
-      const daily = structuredClone(entreeDe('maladies', dz.id, cat)?.dailyTest); // #2097
+      const daily = dz.phase === 'active' ? structuredClone(entreeDe('maladies', dz.id, cat)?.dailyTest) : undefined; // #2097
       if (daily && !symptomSuppressed(c, daily.symptomId)) {
         const difficulty = daily.test.test.difficulty;
         const onFail = opsDeLEchec(daily.test);

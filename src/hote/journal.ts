@@ -1121,11 +1121,11 @@ function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation'; besoin
   return t(textes.tombe, { name });
 }
 
-/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.172-178, l.200 ; EDOC 08 l.122 */
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.176, l.200 ; EDOC 08 l.122 */
 function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   switch (f.issue) {
-    case 'gangrene': return t(f.perdue ? 'journal.maladie.gangrene.perdue' : 'journal.maladie.gangrene', { name, echecs: f.echecs });
+    case 'perteLocalisee': return t(f.perdue ? 'journal.maladie.perteLocalisee.perdue' : 'journal.maladie.perteLocalisee', { name, disease, echecs: f.echecs, localisation: locationLabel(f.localisation) });
     case 'aggravee': case 'muee': return t(`journal.maladie.${f.issue}`, { name, disease, vers: refLabel('maladies', { id: f.vers }) });
     default: return t(`journal.maladie.${f.issue}`, { name, disease });
   }
