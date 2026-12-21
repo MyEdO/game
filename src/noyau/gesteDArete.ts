@@ -84,8 +84,8 @@ const REFUS_DU_TOUR: Readonly<Record<RefusDuTour, MsgKey>> = {
   nonControle: 'geste.refus.pasLaMain',
   montureEnFuite: 'agate.montureEmportee',
   engage: 'geste.refus.engage',
-  mouvementEpuise: 'geste.refus.mouvementEpuise',
-  mouvementEntrelace: 'geste.refus.mouvementEntrelace',
+  mouvementEpuise: 'refus.mouvementEpuise',
+  mouvementEntrelace: 'refus.mouvementEntrelace',
 };
 
 /** LDB 14 l.179 ; CRB 032 l.53 ; #2205. */
@@ -118,7 +118,8 @@ function porteurDeCombat(s: Jeu, battle: BattleState): VerdictGeste {
   const tour = mobileDuTour(s, battle);
   if (!('refus' in tour)) return tour;
   if (!tour.mobile) return refus(REFUS_DU_TOUR[tour.refus]);
-  return refus(REFUS_DU_TOUR[tour.refus], { name: nomDe(tour.mobile) });
+  const nom = nomDe(tour.mobile);
+  return refus(REFUS_DU_TOUR[tour.refus], { name: nom, qui: nom });
 }
 
 export function gesteDArete(s: Jeu): GesteOuvert | RefusGeste {

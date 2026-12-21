@@ -55,7 +55,7 @@ describe('le contenu du projet', () => {
     const journal = capterLeJournal(banc);
     banc.getState().poserLeContenuDuProjet(DONNEES);
     expect(banc.getState().contenuDuProjet).toBeNull();
-    expect([journal, banc.getState().refus?.texte]).toEqual([[], t('contenuDuProjet.sansFormat')]);
+    expect([journal, banc.getState().refus?.texte]).toEqual([[], t('refus.sansFormat')]);
   });
 
   it('l’instantané coop le diffuse, sans le format que chaque client tient de son jeu ; un invité ne le pose pas', () => {

@@ -25,7 +25,7 @@ import {
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
 import { refusAQuai, rolesRecrutables } from './portFlow';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { plafondDePlanque } from './seaActivities';
 import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';

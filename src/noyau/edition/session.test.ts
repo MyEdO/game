@@ -101,7 +101,7 @@ import {
   TAVERN_GAMES,
 } from '../../data';
 import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
-import { refusDit } from '../codex/humanize';
+import { refusDit } from '../codex/refus';
 import { inventaireApres } from '../../engine/items';
 import type { Segment } from './formulaire';
 import { seatSlotsOf } from '../monde/seating';

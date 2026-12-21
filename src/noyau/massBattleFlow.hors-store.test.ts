@@ -1201,9 +1201,9 @@ describe('Activité SOUTENABLE — Planification (l.81 : « peut aider au Test �
     expect(mbState().assignment).toEqual({ planification: [b] });
     banc.getState().fenetreFermer('batailleDeMasse');
     expect(banc.getState().massBattle).not.toBeNull();
-    expect(derniereLigne()).toBe(t('jet.ferme.preparationDeBataille'));
+    expect(derniereLigne()).toBe(t('refus.jetFerme.preparationDeBataille'));
     banc.getState().fenetreValider('batailleDeMasse');
-    expect([mbState().phase, derniereLigne()]).toEqual(['prep', t('jet.ferme.preparationDeBataille')]);
+    expect([mbState().phase, derniereLigne()]).toEqual(['prep', t('refus.jetFerme.preparationDeBataille')]);
   });
 
   it('aucun autre PJ posté → meneur SEUL', () => {
@@ -1563,7 +1563,7 @@ describe('Aléa & fermeture', () => {
     banc.getState().fenetreFermer('batailleDeMasse');
     expect(banc.getState().massBattle, 'l’étape lit la bataille jusqu’à son issue').not.toBeNull();
     expect(etape()).toEqual(e);
-    expect(derniereLigne()).toBe(t('jet.ferme.etapesDues'));
+    expect(derniereLigne()).toBe(t('refus.jetFerme.etapesDues'));
   });
 });
 

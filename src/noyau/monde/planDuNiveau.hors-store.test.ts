@@ -35,7 +35,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { corruptionThreshold } from '../../engine/corruption';
 import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
-import { humanizeRefus } from '../codex/humanize';
+import { humanizeRefus } from '../codex/refus';
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 
 /** Le plan de test d'une carrière de chasseur : un Talent offert au niveau 1 hors de l'ordre de la vue, un Talent par
@@ -545,7 +545,7 @@ describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
     const cat = catalogueAuxSorts([MINEUR_A]);
     brancherLeCatalogue(() => cat);
     const c = lanceur(null);
-    const refus = t('pf.spellCannotLearn', { name: nomDe(c), spell: sortDe(cat, MINEUR_A).label });
+    const refus = t('refus.sortInapprenable', { qui: nomDe(c), sort: sortDe(cat, MINEUR_A).label });
     expect(simulerAchatsDeProgression(etat(cat), c, [geste(c, MINEUR_A)]).refus).toBe(refus);
     expect(planDuNiveau(c, undefined, cat).some((x) => x.genre === 'sort')).toBe(false);
   });

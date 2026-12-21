@@ -29,7 +29,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { COLERE, PRIERE, SOEUR, blesse, poserLaPrierePnj, sansPriere } from './pnjPriant.testkit';
 import { refusDeJouer } from './tavernFlow';
 import { refusNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { HEAL_SKILL } from '../engine/healing';
 import { applyOps } from '../engine/ops';

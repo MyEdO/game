@@ -20,7 +20,7 @@ import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
-import { refusDit, humanizeRefus } from './codex/humanize';
+import { refusDit, humanizeRefus } from './codex/refus';
 import { refusDeLEdition } from './creation/engagement';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import type { CampsDeLaRencontre } from './compagnies';

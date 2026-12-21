@@ -9,7 +9,7 @@ import { findCrewRoleById } from '../data';
 import { propulsionDuNavire } from './shipBuild';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { humanizeRefus } from '../noyau/codex/humanize';
+import { humanizeRefus } from '../noyau/codex/refus';
 
 /** Compétence de Navigation d'une Cogue (`propulsionDuNavire`, MDG 13 l.18-19). */
 const NAVIGATION = propulsionDuNavire('cogue', undefined, 'maritime')!.competence;

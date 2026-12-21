@@ -75,7 +75,7 @@ describe('l’entraînement d’une prothèse (LDB 73 l.19, l.23)', () => {
     banc.setState({ party: [h], battle: null });
     const entrees = capterLesEntrees(banc);
     banc.getState().entrainerLaProthese(objet.uid);
-    expect([entrees, banc.getState().refus?.texte]).toEqual([[], t('pf.prosthesisTrained', { name: nomDe(h), item: objet.label })]);
+    expect([entrees, banc.getState().refus?.texte]).toEqual([[], t('refus.prosthesisTrained', { qui: nomDe(h), objet: objet.label })]);
   });
 });
 

@@ -45,14 +45,14 @@ describe('Sièges en coop : la même lecture chez l’hôte et chez l’invité'
     const { hote, invite, host, guest } = table();
     expect(emplacementsDuGroupe(invite.etat)).toEqual(emplacementsDuGroupe(hote.getState()));
     expect(refusDeLancer(hote.getState())).toEqual({ motif: 'guestPending' });
-    expect(refusDeLancer(invite.etat)).toEqual({ motif: 'waiting' });
+    expect(refusDeLancer(invite.etat)).toEqual({ motif: 'lancementParLHote' });
 
     guest.sendIntent('recruterLeHeros', [{ pretire: PRETIRE_DE_TEST.id }]);
     host.broadcastSnapshot();
     expect(emplacementsDuGroupe(invite.etat)).toEqual(emplacementsDuGroupe(hote.getState()));
     expect(emplacementsDuGroupe(hote.getState())[2]).toEqual({ rang: 2, siege: 1, heroId: idDuPretire(PRETIRE_DE_TEST.id), proprietaire: 1 });
     expect(refusDeLancer(hote.getState())).toBeNull();
-    expect(refusDeLancer(invite.etat), 'son emplacement rempli, l’invité ne lance toujours pas').toEqual({ motif: 'waiting' });
+    expect(refusDeLancer(invite.etat), 'son emplacement rempli, l’invité ne lance toujours pas').toEqual({ motif: 'lancementParLHote' });
   });
 
   it('un `affecterLEmplacementAuSiege` émis par l’invité est refusé ; le même joué par l’hôte déplace l’emplacement', () => {

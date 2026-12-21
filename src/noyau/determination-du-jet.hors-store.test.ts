@@ -14,7 +14,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { intentAllowedFor } from './netOwnership';
 import { startCascade } from './cascade';
 import { fenetreDeDetermination } from './determinationDuJet';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture } from './codex/refus';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { isPsychImmune } from '../engine/psychology';
@@ -100,7 +100,7 @@ describe('`fenetreDeDetermination` : la bande offre l’immunité à chacun de s
     const f = fenetreDeDetermination(banc.getState())!;
     expect(f.porteur.options).toEqual([
       { valeur: 'h2', libelle: 'h2', refus: null },
-      { valeur: 'h3', libelle: 'h3', refus: t('agate.noResolve') },
+      { valeur: 'h3', libelle: 'h3', refus: t('refus.sansDetermination') },
     ]);
     expect(f.option.options.map((o) => o.valeur)).toEqual(['immuniserALaPsychologie']);
     expect(f.etat.options.map((o) => o.valeur)).toEqual([null]);

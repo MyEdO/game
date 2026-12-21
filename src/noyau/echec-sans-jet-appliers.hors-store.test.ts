@@ -14,7 +14,7 @@ import { ECHEC_SANS_JET } from '../engine/tests';
 import { activityById, applyTravelActivityResult, travelActivitySpec } from '../engine/activities';
 import { activiteMer, avecActivite } from '../engine/activiteMer.testkit';
 import { refusNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { datasetFile, datasetSerializeRoot, setDataset } from '../data/overrides';
 import { validateDataset } from '../data/schemas/validate';
 import { hasCondition } from '../engine/conditions';

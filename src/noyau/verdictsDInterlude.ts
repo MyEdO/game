@@ -116,7 +116,8 @@ import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
 import { garanti } from '../lib/garanti';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { humanizeRefus, humanizeSansObjet, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
+import { humanizeSansObjet } from './codex/humanize';
 import type { PlayerText } from '../i18n/playerText';
 
 /** L'état que lisent les verdicts d'interlude. */
@@ -195,7 +196,7 @@ function refusDOffrande(s: EtatDeChangement, hero: Combatant, newCareer: string,
   const cat = catalogueDu(s);
   const exigee = newLevel > (hero.careerLevel ?? 1) && !hero.offrandeAuNiveau
     && regle('ascension-vers-le-pouvoir', cat) && entreeDe('careers', newCareer, cat)?.ascension === true;
-  return exigee ? t('pf.careerRefused', { name: nomDe(hero), reason: t('adv.offrandeExigee') }) : null;
+  return exigee ? t('refus.careerRefused', { qui: nomDe(hero), raison: t('adv.offrandeExigee') }) : null;
 }
 
 /** Refus de changer de carrière (`refusDeChangerDeCarriere`), puis, en partie, de l'offrande d'une carrière d'ascension

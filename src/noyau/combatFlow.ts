@@ -1038,7 +1038,7 @@ import {
   entreeDeJalon,
   type RaisonDuRefus,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 

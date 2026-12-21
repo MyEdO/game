@@ -46,7 +46,7 @@ describe('depenserLaDetermination — verdict `refusDeDetermination` (LDB 17 l.6
     projeterLesEtats(H, [{ id: 'sonne', value: 1 }] as ConditionInstance[]);
     expect(refusDeDetermination(vivant(H.id), 'sonne', banc.getState().catalogue)).toEqual({ motif: 'sansDetermination' });
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'sonne');
-    expect(banc.getState().refus?.texte).toBe(t('agate.noResolve'));
+    expect(banc.getState().refus?.texte).toBe(t('refus.sansDetermination'));
     expect(stacks(vivant(H.id), 'sonne')).toBe(1);
   });
 
@@ -56,7 +56,7 @@ describe('depenserLaDetermination — verdict `refusDeDetermination` (LDB 17 l.6
     projeterLesEtats(H, []);
     expect(refusDeDetermination(vivant(H.id), 'sonne', banc.getState().catalogue)).toEqual({ motif: 'etatNonPorte' });
     banc.getState().depenserLaDetermination(H.id, 'retirerUnEtat', 'sonne');
-    expect(banc.getState().refus?.texte).toBe(t('agate.stateNotCarried'));
+    expect(banc.getState().refus?.texte).toBe(t('refus.etatNonPorte'));
     expect(vivant(H.id).resolve).toBe(1);
   });
 });

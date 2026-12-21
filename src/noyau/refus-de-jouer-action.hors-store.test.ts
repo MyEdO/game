@@ -24,7 +24,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { traumaAvecConvalescence, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
@@ -105,7 +105,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
     const autre = acte === 'blessures' ? 'hemorragique' : 'blessures';
     poser(flow, [PATIENTS[autre]()]);
     const refusee = jouerLOffre();
-    expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(t('medic.acteNonPropose', { name: 'Sœur' }));
+    expect(refusee.refus, 'un patient que l’acte ne traite pas').toBe(t('refus.acteNonPropose', { qui: 'Sœur' }));
     expect(refusee.dit, 'le verbe dit le refus de l’offre').toBe(refusee.refus);
     expect(refusee.minutes, 'un soin refusé ne coûte pas d’horloge').toBe(0);
     expect(refusee.toujoursOfferte, 'une action `unique` refusée reste offerte').toBe(true);
@@ -115,7 +115,7 @@ describe('chaque soin `medicalAid` offert : le refus de l’offre est celui que 
   it('un groupe sans blessure : « personne à soigner », dit par l’offre et par le verbe', () => {
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }] }), [heros()]);
     const r = jouerLOffre();
-    expect(r).toEqual({ refus: t('medic.personneASoigner'), dit: t('medic.personneASoigner'), minutes: 0, toujoursOfferte: true });
+    expect(r).toEqual({ refus: t('refus.personneASoigner'), dit: t('refus.personneASoigner'), minutes: 0, toujoursOfferte: true });
   });
 });
 
@@ -125,11 +125,11 @@ describe('le Talent Chirurgie d’un PNJ (LDB 10 l.184)', () => {
     poser(flow, [PATIENTS.chirurgie()], soeur(false));
     expect(EFFECT_HANDLERS.medicalAid.refusDOuverture({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] }, banc.getState())).toEqual({ motif: 'sansActeDeSoin', qui: fixtureText('Sœur') });
     const r = jouerLOffre();
-    expect(r.refus).toBe(t('eff.medecinSansActe', { name: 'Sœur' }));
+    expect(r.refus).toBe(t('refus.sansActeDeSoin', { qui: 'Sœur' }));
     expect(r.dit).toBe(r.refus);
 
     poser(effet({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }, { act: 'chirurgie' }] }), [PATIENTS.chirurgie()], soeur(false));
-    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(t('medic.acteNonPropose', { name: 'Sœur' }));
+    expect(jouerLOffre().refus, 'elle soigne les Blessures, n’opère pas').toBe(t('refus.acteNonPropose', { qui: 'Sœur' }));
 
     const ctx = { catalogue: banc.getState().catalogue, sceneIds: new Set<string>(), entityIds: new Set([SOEUR]), npcSheet: () => combattantDeTest({ skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] }), within: () => true, walkable: () => true };
     expect(EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'chirurgie' }] }, ctx).map((i) => i.level)).toEqual(['error']);
@@ -142,7 +142,7 @@ describe('la Guérison d’un PNJ soigneur (LDB 09 l.30)', () => {
     const e: Effect = { type: 'medicalAid', entityId: { id: SOEUR }, acts: [{ act: 'blessures' }] };
     poser(effet(e), [PATIENTS.blessures()], sansGuerison);
     expect(EFFECT_HANDLERS.medicalAid.refusDOuverture(e as Extract<Effect, { type: 'medicalAid' }>, banc.getState())).toEqual({ motif: 'sansCompetenceDeSoin', qui: fixtureText('Sœur') });
-    expect(jouerLOffre().refus).toBe(t('eff.medecinSansCompetenceDeSoin', { name: 'Sœur' }));
+    expect(jouerLOffre().refus).toBe(t('refus.sansCompetenceDeSoin', { qui: 'Sœur' }));
   });
 });
 

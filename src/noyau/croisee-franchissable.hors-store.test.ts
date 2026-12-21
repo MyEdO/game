@@ -240,7 +240,7 @@ describe('enjamber la croisée — combat', () => {
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject({ x: 1, y: 1 });
     expect(b.movementUsed).toBe(1);
-    expect(refusDit()).toBe(t('geste.refus.mouvementEntrelace', { name: nomDe(H) }));
+    expect(refusDit()).toBe(t('refus.mouvementEntrelace', { qui: nomDe(H) }));
   });
 
   it('case d’arrivée occupée → refus NOMMÉ, rien ne bouge', () => {

@@ -511,6 +511,17 @@
         "quote": "Chaloupe"
       }
     ],
+    "travel": {
+      "movement": 4,
+      "medium": "fluvial",
+      "classes": [
+        {
+          "id": "a-bord",
+          "label": "À bord",
+          "brassPerKm": 1
+        }
+      ]
+    },
     "hull": {
       "char": {
         "endurance": 35,
