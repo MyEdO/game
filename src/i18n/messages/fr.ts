@@ -2100,6 +2100,7 @@ export const fr = {
   'cargo.chargeNominale': 'Charge nominale',
   'op.err.recurrenceHorloge': "op « condition » ({id}) : « perRound » ne se combine qu'avec « durationRounds » — la récurrence se compte en Rounds, une durée d'horloge n'a pas de frontière de Round.",
   'op.err.porteSansDuree': "op « condition » ({id}) : « carried » exige une DURÉE — ni l'op ni sa source n'en déclarent, l'État serait porté à jamais. Aucun État posé.",
+  'op.err.octroiSansDuree': "op « grantSymptom » ({id}) : un symptôme octroyé sans maladie exige une DURÉE — ni l'op ni sa source n'en déclarent, il serait porté à jamais. Aucun symptôme octroyé.",
   'op.etatTemporaire': '{name} reçoit {v} État {cond} ({roundsTxt}){src}.',
   'op.etat': '{name} reçoit {v} État {cond}{src}.',
   'op.etatRetire': '{name} retire {what} {cond}{src}.',

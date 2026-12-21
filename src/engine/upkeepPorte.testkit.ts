@@ -12,7 +12,7 @@
  */
 import type { EntreeDuJournal } from './journal';
 import { idsDeTest } from './idsDeTest.testkit';
-import type { Combatant, UpkeepDeferTest } from './types';
+import type { Combatant, EffectSource, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
 import { applyOps, type GameOp } from './ops';
 import { compterLaPerteLocalisee } from './disease';
@@ -46,6 +46,7 @@ export function applique(
     return perte ? [...journal, ...applyOps(c, perte.ops, { auteurId: null, idNeuf: idsDeTest, rng, location: perte.localisation, source, catalogue })] : journal;
   }
   if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
-  // MÊME ancrage que l'applier de nuit : la maladie est l'entité SOURCE de ce que son échec inflige.
-  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, source, catalogue });
+  // MÊME ancrage que l'applier de nuit : l'origine du symptôme est l'entité SOURCE de ce que son échec inflige.
+  const origine = meta.source as EffectSource | undefined;
+  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, ...(origine ? { source: origine } : {}), catalogue });
 }

@@ -23,16 +23,17 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 }) as unknown as Combatant);
 
 const wakeMod = () => hitModifiers().find((m) => m.id === 'wake-sleeper')!;
+let banc: ReturnType<typeof ouvrirLeBanc>;
 const ecrit = (attacker: Combatant, target: Combatant, autoKill = true): { res: AttackResult; applique: Applique } => {
   const issue = wakeMod().toucher({
     attacker, target, weapon: { type: 'melee', name: 'Épée' } as never, attaque: 'melee', differe: false,
     res: { hit: true, autoKill } as unknown as AttackResult, etat: { battle: { combatants: [] } } as never,
   });
-  return { res: issue.res, applique: issue.ecrire?.() ?? [] };
+  return { res: issue.res, applique: issue.ecrire?.({ get: banc.getState, set: banc.setState }) ?? [] };
 };
 const run = (attacker: Combatant, target: Combatant, autoKill = true): AttackResult => ecrit(attacker, target, autoKill).res;
 
-beforeEach(() => { ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc(); });
 
 describe('isMagicallyAsleep — dormeur ≠ KO', () => {
   it('Inconscient À DURÉE + PB > 0 = endormi magiquement', () => {

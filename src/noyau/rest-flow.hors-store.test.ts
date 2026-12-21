@@ -191,7 +191,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     const bande = (id: string) => cascadeDeTest([
       { id, kind: 'maladie-test-quotidien', label: fixtureText('Fièvre (Pneumonie)'), aggregate: 'none',
         participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
-          meta: { diseaseName: 'pneumonie', symptomId: 'fievre', opsEchec: onFail },
+          meta: { source: { kind: 'maladie', id: 'pneumonie' }, symptomId: 'fievre', opsEchec: onFail },
           result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) } }] },
     ], { title: 'Entretien', purpose: 'night' });
 

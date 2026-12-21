@@ -227,7 +227,7 @@ describe('Test à la fin d’un symptôme (LDB 20 l.163 ; CRB 039 l.197)', () =>
     const banc = bancDe(coeur, [heros('h')], { id: 'h', maladie: 'verole-du-banc' });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     const etape = etapeOuverte(banc, 'maladie-fin-de-symptome');
-    expect([etape.meta?.diseaseName, etape.meta?.symptomId, etape.participants?.map((r) => r.teste)]).toEqual(['verole-du-banc', 'pustules-du-banc', [{ skill: { id: attendue } }]]);
+    expect([etape.meta?.source, etape.meta?.symptomId, etape.participants?.map((r) => r.teste)]).toEqual([{ kind: 'maladie', id: 'verole-du-banc' }, 'pustules-du-banc', [{ skill: { id: attendue } }]]);
   });
   it.each([
     [19, 'jambeD', 30],

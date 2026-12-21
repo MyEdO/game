@@ -41,23 +41,35 @@ import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
 import { evalCondition, flattenFlow, isEffectOp, spellOps, type FlowTestNode } from './flowCore';
 import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
-import { entreeDeFait, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
+import { entreeDeFait, sourceDuLot, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { GameOp, RaisonSansObjet } from './ops';
 import type { PsychTrait } from './psychology';
 import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import { fateSaveOrDie } from './fortune';
+import { causeDuDecesDe, fateSaveOrDie } from './fortune';
 import { loseWounds, poserLEtat } from './conditions';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
-import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, symptomSuppressed } from './passifsDeMaladie';
+import {
+  activeSymptoms,
+  diseasePassiveOps,
+  maladieDeclaree,
+  severiteDuSymptome,
+  severiteEffective,
+  srcSymptome,
+  symptomSuppressed,
+  type OrigineDeSymptome,
+  type SymptomeActif,
+} from './passifsDeMaladie';
 import type { DiseaseSymptom, DiseaseTime, DureeDeMaladie } from '../data/schemas/defs/maladies';
 import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
+import { estOpDuCycleCertain, type OpDuCycleCertain } from './opsDuCycleCertain';
 import type { SujetContextualise } from './skills';
 import { infectionsDePlaie, plaiesOuvertesActives } from './plaiesOuvertes';
 import { nomDe } from './nom';
@@ -66,6 +78,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
 export {
+  activeSymptoms,
   attenuationEchelons,
   diseasePassiveOps,
   maladieDeclaree,
@@ -254,14 +267,6 @@ function snapshotInfectionResidual(c: Combatant, dz: Disease, cat: Catalogue): v
   for (const op of entreeDe('maladies', dz.id, cat)?.infectionPassive ?? []) if (op.op === 'diseaseTestMod') mag += Math.abs(op.amount) * periods;
   if (mag > 0) c.residualDiseaseTestMod = (c.residualDiseaseTestMod ?? 0) + mag;
 }
-/** Instances de symptôme ACTIVES et NON suspendues du porteur (maladies en phase `active`, hors
- *  `suppressSymptom`) — ACCESSEUR CANONIQUE unique. Base commune de `diseasePassiveOps` (canal passif)
- *  et des `effects` DÉCLENCHÉS des symptômes (source du dispatcher, `noyau/triggeredEffects`). */
-export function activeSymptoms(c: Combatant): DiseaseSymptom[] {
-  return (c.diseases ?? [])
-    .filter(maladieDeclaree)
-    .flatMap((d) => d.symptoms.filter((s) => !symptomSuppressed(c, s.symptomId)));
-}
 /** Traits PSYCHOLOGIQUES conférés par les symptômes ACTIFS — op `grantPsychTrait` du MÊME canal `passive`
  *  que les pénalités continues (Rage meurtrière → Haine (toutes les choses vivantes) + Frénésie,
  *  Middenheim p.131). DÉRIVÉS, pas attachés : présents tant que la maladie est active (filtre de
@@ -283,7 +288,7 @@ export function diseasePsychTraits(c: Combatant, cat: Catalogue = catalogueDuPro
  */
 export type CycleQuotidien =
   | { difficulty: Difficulty; test: TestIds; onFail: GameOp[]; afterDays?: number; once?: boolean }
-  | { difficulty?: undefined; test?: undefined; onFail: GameOp[]; afterDays?: number; once?: boolean };
+  | { difficulty?: undefined; test?: undefined; onFail: OpDuCycleCertain[]; afterDays?: number; once?: boolean };
 
 /** LDB 20 l.145, l.159, l.212-215 ; MSRC 16 l.90, l.142 */
 export function symptomOnTick(
@@ -296,7 +301,7 @@ export function symptomOnTick(
     ...(tick.afterDays !== undefined ? { afterDays: dureeEnJours(tick.afterDays, cat) } : {}),
     ...(tick.once !== undefined ? { once: tick.once } : {}),
   };
-  if (!tick.test) return { onFail: tick.ops ?? [], ...cadence };
+  if (!tick.test) return { onFail: enOpsCertaines(tick.ops ?? [], inst.symptomId), ...cadence };
   const bySeverity = inst.severity && tick.difficultyBySeverity?.[inst.severity];
   const difficulty = bySeverity || tick.test.test.difficulty;
   return { difficulty, test: idsDuNoeud(tick.test), onFail: opsDeLEchec(tick.test), ...cadence };
@@ -324,33 +329,42 @@ export function idsDuNoeud(node: FlowTestNode): TestIds {
 function opsDeLEchec(node: FlowTestNode): GameOp[] {
   return spellOps(node.echec, 'target');
 }
+/** `ops`, toutes de conséquence certaine (`OpDuCycleCertain`) : une autre op est refusée, jamais ignorée. `ou` nomme l'entrée
+ *  qui les porte. */
+const enOpsCertaines = (ops: readonly GameOp[], ou: string): OpDuCycleCertain[] =>
+  ops.map((op) => garanti(estOpDuCycleCertain(op) ? op : undefined, ou, 'op de conséquence certaine'));
 /** Ops d'un cycle de `maladieId` dont l'`aggravateSymptom` sans maladie vise la maladie du cycle, et non la première qui
  *  porte le symptôme (`aggravateDiseaseSymptom`). #7047 */
-const dansLaMaladie = (ops: readonly GameOp[], maladieId: string): GameOp[] =>
-  ops.map((op) => op.op === 'aggravateSymptom' ? { ...op, disease: op.disease ?? { id: maladieId as Id<'maladie'> } } : op);
-/** Interprète INLINE le sous-ensemble d'ops `onFail`/inconditionnelles que le cycle de maladie peut
- *  appliquer SANS `applyOps` (contrainte sans-cycle ops↔disease de l'en-tête) : contraction, mort (Destin,
- *  MSRC 16 l.101), Blessure directe + État (éclatement du Vers du Reik, l.142). Les ops RICHES à dés/table
- *  (`rollTable`/`charDamage` — table du Vers de carie, l.90) passent par la voie DIFFÉRÉE (`maladie-test-quotidien`
- *  → `applyOps` côté state, vocabulaire complet) ; elles sont IGNORÉES ici (jamais roulées à l'aveugle). */
+const dansLaMaladie = <O extends GameOp>(ops: readonly O[], maladieId: string): O[] =>
+  ops.map((op) => (op.op === 'aggravateSymptom' ? Object.assign({}, op, { disease: op.disease ?? { id: maladieId as Id<'maladie'> } }) : op));
+/** Les ops d'un cycle de l'instance d'origine `origine` : celles de sa maladie (`dansLaMaladie`), sinon telles quelles. */
+const opsDeLOrigine = <O extends GameOp>(ops: readonly O[], origine: OrigineDeSymptome): O[] =>
+  ('maladie' in origine ? dansLaMaladie(ops, origine.maladie.id) : [...ops]);
+/** L'entité qui inflige ce que le cycle d'une instance d'origine `origine` applique : sa maladie, sinon la source de l'effet
+ *  qui l'octroie. */
+function entiteDeLOrigine(origine: OrigineDeSymptome): EffectSource | undefined {
+  return 'maladie' in origine ? { kind: 'maladie', id: origine.maladie.id } : origine.effet.source;
+}
+/** La source du fait de ce que le cycle d'une instance d'origine `origine` applique. */
+const sourceDeLOrigine = (origine: OrigineDeSymptome): SourceDuFait =>
+  ('maladie' in origine ? { entite: { kind: 'maladie', id: origine.maladie.id } } : sourceDuLot({ source: origine.effet.source, label: origine.effet.label }));
+/** La conséquence certaine `onFail` du cycle de l'instance d'origine `origine`, appliquée sans jet ni `applyOps` (en-tête du
+ *  module). MSRC 16 l.101, l.142 ; LDB 20 l.159 ; `OpDuCycleCertain` (engine/opsDuCycleCertain) */
 function applyOnFailInline(
-  c: Combatant, maladieId: string, onFail: GameOp[], contractOnce: (name: string) => boolean, sortie: Applique, cat: Catalogue,
+  c: Combatant, origine: OrigineDeSymptome, onFail: readonly OpDuCycleCertain[], contractOnce: (name: string) => boolean, sortie: Applique, cat: Catalogue,
 ): void {
-  const log = sortie;
-  const source: SourceDuFait = { entite: { kind: 'maladie', id: maladieId } };
-  for (const op of dansLaMaladie(onFail, maladieId)) {
-    if (op.op === 'aggravateSymptom') {
-      if (aggravateDiseaseSymptom(c, op, source, log) === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie, cat);
-    } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op, source));
-    else if (op.op === 'contractDisease') contractOnce(op.disease.id);
-    else if (op.op === 'kill') fateSaveOrDie(c, { genre: 'maladie', maladieId }, null, false, sortie, cat);
-    else if (op.op === 'wounds') {
-      const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
-      loseWounds(c, n, null, sortie, 'sans', cat); // MSRC 16 l.142
-    } else if (op.op === 'condition') {
-      // Pose par la SOURCE UNIQUE (LDB 16 l.115 non-cumul, l.7 perte d'Avantage, déclencheur de gain).
-      const valeur = typeof op.value === 'number' ? op.value : 1;
-      sortie.push(...poserLEtat(c, op.id.id, valeur, cat, { auteur: null }));
+  const source = sourceDeLOrigine(origine);
+  for (const op of opsDeLOrigine(onFail, origine)) {
+    switch (op.op) {
+      case 'aggravateSymptom':
+        if (aggravateDiseaseSymptom(c, op, source, sortie) === 'deja' && op.otherwise?.length) applyOnFailInline(c, origine, op.otherwise, contractOnce, sortie, cat);
+        break;
+      case 'grantSymptom': sortie.push(...grantDiseaseSymptom(c, op, source)); break;
+      case 'contractDisease': contractOnce(op.disease.id); break;
+      case 'kill': fateSaveOrDie(c, causeDuDecesDe(source.entite), null, false, sortie, cat); break;
+      case 'wounds': loseWounds(c, op.amount, null, sortie, 'sans', cat); break;
+      // LDB 16 l.115, l.7
+      case 'condition': sortie.push(...poserLEtat(c, op.id.id, op.value ?? 1, cat, { auteur: null, source })); break;
     }
   }
 }
@@ -364,16 +378,27 @@ export type IssueAggravation = 'bouge' | 'deja' | 'absent';
 const entreeDeSymptome = (c: Combatant, op: OpAppliquee, source: SourceDuFait | undefined): EntreeDuJournal =>
   entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), op, valeur: 1 }, source);
 
-/** Sans `disease`, la première maladie de `c` qui porte le symptôme. EDOC 08 l.104 ; CRB 039 l.147 */
+/** L'instance que vise l'op `o` : celle de sa maladie `disease`, sinon la première instance active de `c` qui porte le
+ *  symptôme. */
+function instanceVisee(c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>): SymptomeActif | undefined {
+  if (!o.disease) return activeSymptoms(c).find((s) => s.inst.symptomId === o.symptom.id);
+  const maladie = (c.diseases ?? []).find((d) => d.id === o.disease!.id);
+  const inst = maladie?.symptoms.find((s) => s.symptomId === o.symptom.id);
+  return maladie && inst && { inst, origine: { maladie } };
+}
+
+/** EDOC 08 l.104 ; CRB 039 l.147 */
 export function aggravateDiseaseSymptom(
   c: Combatant, o: Extract<GameOp, { op: 'aggravateSymptom' }>, source: SourceDuFait | undefined, a: Applique,
 ): IssueAggravation {
-  const dz = (c.diseases ?? []).find((d) => (o.disease ? d.id === o.disease.id : d.symptoms.some((s) => s.symptomId === o.symptom.id)));
-  const inst = dz?.symptoms.find((s) => s.symptomId === o.symptom.id);
-  if (!dz || !inst) return 'absent';
-  if (inst.severity === o.severity) return 'deja';
-  dz.symptoms = dz.symptoms.map((s) => (s === inst ? { ...s, severity: o.severity } : s));
-  const { otherwise: _echelonSuivant, ...op } = { ...o, disease: { id: dz.id as Id<'maladie'> } };
+  const visee = instanceVisee(c, o);
+  if (!visee) return 'absent';
+  if (visee.inst.severity === o.severity) return 'deja';
+  const aggravee = { ...visee.inst, severity: o.severity };
+  const { origine } = visee;
+  if ('effet' in origine) origine.effet.grantedSymptom = aggravee;
+  else origine.maladie.symptoms = origine.maladie.symptoms.map((s) => (s === visee.inst ? aggravee : s));
+  const { otherwise: _echelonSuivant, ...op } = 'maladie' in origine ? { ...o, disease: { id: origine.maladie.id as Id<'maladie'> } } : o;
   a.push(entreeDeSymptome(c, op, source));
   return 'bouge';
 }
@@ -392,11 +417,14 @@ export function attenuateDiseaseSymptom(c: Combatant, diseaseId: string, symptom
 }
 
 /** EDOC 08 l.106-108 */
-export function grantDiseaseSymptom(c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }>, source: SourceDuFait | undefined): Applique {
+export function grantDiseaseSymptom(
+  c: Combatant, o: Extract<GameOp, { op: 'grantSymptom' }> & { disease: NonNullable<Extract<GameOp, { op: 'grantSymptom' }>['disease']> }, source: SourceDuFait | undefined,
+): Applique {
   const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
   if (!dz || dz.symptoms.some((s) => s.symptomId === o.symptom.id)) return [];
   dz.symptoms = [...dz.symptoms, { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
-  return [entreeDeSymptome(c, o, source)];
+  const { durationMinutes: _sansDureePropre, durationHours: _ni, ...pose } = o;
+  return [entreeDeSymptome(c, pose, source)];
 }
 
 /** Un symptôme (par id) porte-t-il la capacité `cap` (lue sur sa donnée) ? */
@@ -412,13 +440,10 @@ export function hasActiveCapability(c: Combatant, cap: keyof SymptomCapabilities
   return symptomeALaCapacite(c, cap, cat) !== undefined;
 }
 
-/** Le symptôme d'une maladie ACTIVE de `c` qui porte la capacité `cap`, en entité source ; aucun sans lui. */
+/** Le symptôme actif de `c` qui porte la capacité `cap`, en entité source ; aucun sans lui. */
 export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities, cat: Catalogue = catalogueDuProcessus()): EffectSource | undefined {
-  for (const d of c.diseases ?? []) {
-    const s = maladieDeclaree(d) ? d.symptoms.find((x) => symptomHasCapability(x.symptomId, cap, cat)) : undefined;
-    if (s) return { kind: 'symptome', id: s.symptomId };
-  }
-  return undefined;
+  const s = activeSymptoms(c).find((x) => symptomHasCapability(x.inst.symptomId, cap, cat));
+  return s && { kind: 'symptome', id: s.inst.symptomId };
 }
 
 /** Pourquoi un Test de Contraction de `diseaseName` ne tomberait pas pour `c` : il la porte déjà, il en est immunisé, ou
@@ -504,7 +529,8 @@ export function applyContraction(
 
 /** LDB 20 l.145, l.176 */
 export function diseaseBlesseCount(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return (c.diseases ?? []).filter((d) => maladieDeclaree(d) && diseaseHasCapability(d, 'blocksHealing', cat)).length;
+  const origines = activeSymptoms(c).filter((s) => symptomHasCapability(s.inst.symptomId, 'blocksHealing', cat)).map((s) => ('maladie' in s.origine ? s.origine.maladie : s.origine.effet));
+  return new Set(origines).size;
 }
 
 /** LDB 20 l.206 ; MDG 14 l.208 */
@@ -641,7 +667,7 @@ export function marquerLaSurvie(p: PorteurDeMaladies, id: string, cat: Catalogue
 export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, source?: SourceDuFait): EntreeDuJournal {
   marquerLaSurvie(p, dz.id, cat);
   const fins = 'characteristics' in p && maladieDeclaree(dz) ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptomId, cat)?.aLaFin) : [];
-  if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ maladie: dz.id, symptome: s.symptomId }))];
+  if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ source: { kind: 'maladie' as const, id: dz.id }, symptome: s.symptomId }))];
   // LDB 20 l.176
   const restent = new Set<string>((perteDe(dz, cat)?.perte.symptomesDeLaLocalisation ?? []).filter((s) => s.jusquALaPerte).map((s) => s.symptomId));
   const sequelle = dz.symptoms.filter((s) => s.deLaLocalisation && restent.has(s.symptomId));
@@ -852,33 +878,11 @@ export function tickDisease(
       const activeDay = dz.activeDaysElapsed ?? 0;
       // MSRC 16 l.140 ; LDB 20 l.176 ; Lustria 79 l.105
       const imposee = dz.symptoms.find((s) => s.localisation)?.localisation;
-      if (activeDay === 1 && imposee) applyOnFailInline(c, dz.id, localiserLaMaladie(c, dz.id, localisationDeLaZone(imposee), cat), contractOnce, log, cat);
+      if (activeDay === 1 && imposee) applyOnFailInline(c, { maladie: dz }, enOpsCertaines(localiserLaMaladie(c, dz.id, localisationDeLaZone(imposee), cat), dz.id), contractOnce, log, cat);
       else if (activeDay === 1 && localisationDue(dz, cat)) {
         defer({ kind: 'localisation-de-maladie', label: diseaseLabel(dz.id, cat), tirage: { forme: c.bodyShape ?? 'humanoide' }, meta: { diseaseName: dz.id } });
       }
-      // LDB 20 l.145, l.212-215
-      for (const inst of dz.symptoms) {
-        if (symptomSuppressed(c, inst.symptomId)) continue; // LDB 72 l.28
-        const tick = symptomOnTick({ ...inst, severity: severiteEffective(c, dz.id, inst) }, cat);
-        if (!tick) continue;
-        // MSRC 16 l.90, l.142
-        if (tick.afterDays != null && activeDay < tick.afterDays) continue;
-        if (tick.once && activeDay !== tick.afterDays) continue;
-        if (tick.difficulty == null) {
-          const sortie: Applique = [];
-          applyOnFailInline(c, dz.id, tick.onFail, contractOnce, sortie, cat);
-          log.push(...sortie);
-        } else {
-          defer({
-            kind: 'maladie-test-quotidien',
-            label: t('step.sujetPrecision', { sujet: symptomLabel(inst.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
-            test: tick.test,
-            difficulty: tick.difficulty,
-            ...mods,
-            meta: { diseaseName: dz.id, symptomId: inst.symptomId, opsEchec: dansLaMaladie(tick.onFail, dz.id) },
-          });
-        }
-      }
+      for (const s of activeSymptoms(c)) if ('maladie' in s.origine && s.origine.maladie === dz) cycleDuSymptome(c, s, contractOnce, log, defer, cat);
       // LDB 20 l.176 ; CRB 039 l.181
       const de = perteDe(dz, cat);
       if (de && dz.localisation && !symptomSuppressed(c, de.inst.symptomId)) {
@@ -902,7 +906,7 @@ export function tickDisease(
           test: idsDuNoeud(daily.test),
           difficulty,
           ...mods,
-          meta: { diseaseName: dz.id, symptomId: daily.symptomId, opsEchec: dansLaMaladie(onFail, dz.id) },
+          meta: { source: { kind: 'maladie', id: dz.id }, symptomId: daily.symptomId, opsEchec: dansLaMaladie(onFail, dz.id) },
         });
       }
     },
@@ -916,6 +920,40 @@ export function tickDisease(
       return false;
     },
   }, cat);
+}
+
+/** Le cycle quotidien de l'instance active `s` de `c` : sa conséquence certaine appliquée dans `log`, ou son Test différé
+ *  à `defer`, dont l'échec s'applique au nom de l'origine de `s`. LDB 20 l.145, l.212-215 ; MSRC 16 l.90, l.142 ;
+ *  CRB 039 l.195 */
+export function cycleDuSymptome(
+  c: Combatant, s: SymptomeActif, contractOnce: (name: string) => boolean, log: EntreeDuJournal[], defer: UpkeepDeferTest, cat: Catalogue,
+): void {
+  const tick = symptomOnTick({ ...s.inst, severity: severiteDuSymptome(c, s) }, cat);
+  if (!tick) return;
+  const { origine } = s;
+  if ('maladie' in origine) {
+    const activeDay = origine.maladie.activeDaysElapsed ?? 0;
+    if (tick.afterDays != null && activeDay < tick.afterDays) return;
+    if (tick.once && activeDay !== tick.afterDays) return;
+  }
+  if (tick.difficulty == null) {
+    const sortie: Applique = [];
+    applyOnFailInline(c, origine, tick.onFail, contractOnce, sortie, cat);
+    log.push(...sortie);
+    return;
+  }
+  const entite = entiteDeLOrigine(origine);
+  defer({
+    kind: 'maladie-test-quotidien',
+    label: t('step.sujetPrecision', {
+      sujet: symptomLabel(s.inst.symptomId, cat),
+      precision: 'maladie' in origine ? diseaseLabel(origine.maladie.id, cat) : dataLabel(origine.effet.label),
+    }),
+    test: tick.test,
+    difficulty: tick.difficulty,
+    ...('maladie' in origine ? diseaseTestModLines(c, origine.maladie.id, cat) : {}),
+    meta: { ...(entite ? { source: entite } : {}), symptomId: s.inst.symptomId, opsEchec: opsDeLOrigine(tick.onFail, origine) },
+  });
 }
 
 /** Le Test de fin de Durée de `dz`, que `c` doit : celui que déclare la maladie (MDG 14 l.220), sinon celui de son
@@ -939,7 +977,7 @@ export function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDefe
 export function infectionsActives(c: Combatant, cat: Catalogue): number {
   if (!plaiesOuvertesActives(cat)) return 0;
   let nombre = infectionsDePlaie(c);
-  for (const s of activeSymptoms(c)) if (symptomHasCapability(s.symptomId, 'infectionDePlaie', cat)) nombre++;
+  for (const s of activeSymptoms(c)) if (symptomHasCapability(s.inst.symptomId, 'infectionDePlaie', cat)) nombre++;
   return nombre;
 }
 

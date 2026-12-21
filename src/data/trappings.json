@@ -11947,26 +11947,9 @@
                 "flow": {
                   "kind": "si",
                   "condition": {
-                    "kind": "all",
-                    "of": [
-                      {
-                        "kind": "woundsDealt",
-                        "op": ">",
-                        "value": 0
-                      },
-                      {
-                        "kind": "not",
-                        "of": {
-                          "kind": "compare",
-                          "subject": {
-                            "who": "target",
-                            "condition": "empoisonne"
-                          },
-                          "op": ">=",
-                          "value": 1
-                        }
-                      }
-                    ]
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
                   },
                   "alors": {
                     "kind": "test",
@@ -12016,7 +11999,91 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 313,
+          "note": "CRB 096 l.13 ; CRB 031 l.91"
+        },
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "complexe",
+                          "gate": {
+                            "kind": "not",
+                            "of": {
+                              "kind": "has",
+                              "who": "target",
+                              "what": "immunity",
+                              "ref": {
+                                "id": "poison"
+                              }
+                            }
+                          },
+                          "menace": "poison"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "empoisonne"
+                                },
+                                "value": 2,
+                                "valuePerSL": {
+                                  "every": 1,
+                                  "amount": 1,
+                                  "onFailure": true
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "malepierre-brute",
@@ -12805,26 +12872,9 @@
                 "flow": {
                   "kind": "si",
                   "condition": {
-                    "kind": "all",
-                    "of": [
-                      {
-                        "kind": "woundsDealt",
-                        "op": ">",
-                        "value": 0
-                      },
-                      {
-                        "kind": "not",
-                        "of": {
-                          "kind": "compare",
-                          "subject": {
-                            "who": "target",
-                            "condition": "empoisonne"
-                          },
-                          "op": ">=",
-                          "value": 1
-                        }
-                      }
-                    ]
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
                   },
                   "alors": {
                     "kind": "test",
@@ -13014,9 +13064,94 @@
           "silver": 1,
           "brass": 0
         },
-        "availability": "rare"
+        "availability": "rare",
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "accessible",
+            "gate": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "menace": "poison",
+            "label": "Juck"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "grantSymptom",
+                  "symptom": {
+                    "id": "demangeaisons"
+                  },
+                  "durationMinutes": {
+                    "sum": [
+                      40,
+                      {
+                        "times": {
+                          "of": {
+                            "sl": true
+                          },
+                          "factor": -10
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "CRB 031 l.94 : la ligne ne dit ni « Pass Test or » ni « Test not Fumbled » ; lecture maison révisable : la démangeaison ne suit que l’échec, comme les « per -SL » des lignes l.89-91, la table écrivant « Test not Fumbled » quand l’effet joue aussi sur une réussite (l.98)."
       }
-    ]
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "delayed",
+            "afterMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "forMinutes": {
+              "dice": {
+                "n": 2,
+                "sides": 10,
+                "plus": 40
+              }
+            },
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -20
+              }
+            ]
+          }
+        ]
+      }
+    }
   },
   {
     "id": "schlafenkraut",
@@ -13095,28 +13230,150 @@
             "etapes": []
           },
           "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 1,
+                      "valuePerSL": {
+                        "every": 1,
+                        "amount": 1,
+                        "onFailure": true
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": {
+                    "who": "target",
+                    "characteristic": "endurance",
+                    "bonus": true,
+                    "factor": -1
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "inconscient"
+                        },
+                        "durationHours": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10,
+                            "plus": 4
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "CRB 031 l.96 : le « deep slumber » n’a pas de durée ; valeur maison révisable : celle du sommeil de belladone, 1d10 + 4 heures (CRB 097 l.39). « More Fatigued Conditions than your Toughness Bonus » se lit sur les États reçus de la dose : 1 + (–DR) > BE, soit DR ≤ –BE."
+      }
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "not",
+        "of": {
+          "kind": "has",
+          "who": "target",
+          "what": "immunity",
+          "ref": {
+            "id": "poison"
+          }
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "delayed",
+              "afterMinutes": {
+                "dice": {
+                  "n": 2,
+                  "sides": 10,
+                  "plus": 10
+                }
+              },
+              "forHours": 4,
               "ops": [
                 {
                   "op": "condition",
                   "id": {
-                    "id": "extenue"
+                    "id": "inconscient"
                   },
-                  "value": 1,
-                  "valuePerSL": {
-                    "every": 1,
-                    "amount": 1,
-                    "onFailure": true
-                  }
+                  "durationHours": 4
+                },
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onReveilDuDormeur",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "characteristic": "endurance",
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "intermediaire",
+                          "label": "Schlafenkraut"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "extenue"
+                                },
+                                "value": 3
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
-          }
+          ]
         }
       }
-    ]
+    }
   },
   {
     "id": "assortiment-d-herbes",
@@ -22579,7 +22836,56 @@
       "page": 313,
       "note": "CRB 096 l.17"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "complexe",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Poison à rats"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "besmirched"
+              },
+              "value": 1
+            },
+            {
+              "op": "condition",
+              "id": {
+                "id": "empoisonne"
+              },
+              "value": 2
+            }
+          ]
+        }
+      }
+    }
   },
   {
     "id": "racine-vipere",
@@ -22757,7 +23063,62 @@
       "page": 313,
       "note": "CRB 096 l.14 ; CRB 031 l.92"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Dent-de-démon"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "grantSymptom",
+              "symptom": {
+                "id": "convulsions"
+              }
+            },
+            {
+              "op": "grantSymptom",
+              "symptom": {
+                "id": "fievre"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 2,
+          "sides": 10
+        }
+      }
+    }
   },
   {
     "id": "bile-de-nain",
@@ -22785,7 +23146,62 @@
       "page": 313,
       "note": "CRB 096 l.15 ; CRB 031 l.93"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "intermediaire",
+        "gate": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Bile de nain"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "grantSymptom",
+              "symptom": {
+                "id": "malaise"
+              }
+            },
+            {
+              "op": "grantSymptom",
+              "symptom": {
+                "id": "nausee"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 2,
+          "sides": 10
+        }
+      }
+    }
   },
   {
     "id": "crachat-d-araignee",

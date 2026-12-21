@@ -152,7 +152,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
-      meta: { diseaseName: 'toxine-aigue-du-banc', symptomId: toxine, opsEchec },
+      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptomId: toxine, opsEchec },
     }]);
   });
 
@@ -164,7 +164,7 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, undefined, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty: 'intermediaire', test,
-      meta: { diseaseName: maladieId, symptomId: fievre, opsEchec: [aggravation] },
+      meta: { source: { kind: 'maladie', id: maladieId }, symptomId: fievre, opsEchec: [aggravation] },
     }]);
   });
 });
