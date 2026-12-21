@@ -1,7 +1,7 @@
 /**
  * Ivresse portée par UN effet actif (`ActiveEffect.ivre`) : au cœur 4e, l'échec compté jusqu'au Bonus d'Endurance et le
- * dessoûlage (LDB 09 l.475-485, #6849) ; au cœur 5e, le Carousing (CRB 028 l.212-214) ; d'emblée et à durée (CRB 031
- * l.89, l.98). La rangée tirée passe par la porte des dés et vit sous l'effet, qui l'emporte à son échéance.
+ * dessoûlage (LDB 09 l.475-485, #6849) ; au cœur 5e, le Carousing (CRB 028 l.212-214) ; d'emblée et à durée
+ * (CRB 031 l.89, l.98). La rangée tirée passe par la porte des dés et vit sous l'effet, qui l'emporte à son échéance.
  */
 import { describe, it, expect } from 'vitest';
 import { elanFixe } from './elan.testkit';
