@@ -12,7 +12,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import type { TitreDuJeu } from '../../src/hote/accueil';
-import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import { avisDeRemplacement, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import { dansLaCarte } from '../kit/elements';
@@ -83,6 +83,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   let lignes = config.candidats(o);
   // L'écran titre, montré d'abord : « Jouer » le quitte pour la partie neuve, une sauvegarde chargée pour la sienne.
   let accueil = true;
+  // La partie ouverte a déjà pris l'emplacement automatique : une partie neuve ne le prend qu'au premier geste qui la change.
+  let engagee = false;
   let panneau: PanneauDeLHote = null;
   let onglet = 'partie';
   let fonder = config.fondation(o.partie.etat());
@@ -110,7 +112,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
         ...e, nom, elements: e.elements.map((x) => x.type === 'ligne' ? { ...x, texte: aide } : x),
       }));
       return afficher({
-        type: 'gestion', refus, menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
+        type: 'gestion', refus, avis: engagee ? null : avisDeRemplacement(stockage, config.jeu), menu, geste: geste(config.bataille), titre: t(config.onglets.bande),
         raccourcis: bande.membres.length || etat.creation ? [] : [{ id: config.composer.id, libelle: t(config.composer.titre), refus: null }],
         zones: { ...z, 'groupe.titre': titres },
       });
@@ -152,15 +154,17 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   };
   const garder = (slot?: AnySlot): void => {
     if (!config.garder(o, stockage, new Date().toISOString(), slot)) throw new Error(t('saveload.error.save'));
+    engagee ||= slot === undefined;
   };
   const tenter = (faire: () => void, automatique = true): void => {
     if (combatOuvert()) return;
     refus = null;
     confirmation = '';
+    const avant = o.partie.etat();
     try {
       faire();
       // La reprise d'une rencontre interrompue repart de l'avant-bataille, sans adversaire en double.
-      if (automatique && !combatOuvert()) garder();
+      if (automatique && !combatOuvert() && !accueil && (engagee || o.partie.etat() !== avant)) garder();
     } catch (e) {
       refus = e instanceof Error ? e.message : String(e);
     }
@@ -202,6 +206,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       const chargee = config.reprendre(stockage, jeu.charger);
       if (!chargee) throw new Error(t('ecran.accueil.reprendre.aucune'));
       remplacer(chargee, []);
+      engagee = true;
     });
     if ('coeur' in jeu) return tenter(() => {
       const demande = coeurARouvrir(o.partie.etat(), jeu.coeur);
@@ -209,7 +214,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       if ('refus' in demande) throw new Error(demande.refus);
       const rouverte = config.ouvrir(demande.graine, jeu.coeur);
       remplacer(rouverte, config.candidats(rouverte));
-    });
+    }, engagee);
     tenter(() => {
       const raison = config.refusDuJeu(o.partie.etat(), jeu);
       if (raison) throw new Error(raison);
