@@ -52,6 +52,10 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   gothique, date impériale, heure réelle : `src/noyau/persistance/save.ts:26-34`) ; avis de retrait scellé.
 - Entrées : emplacements (`src/hote/sauvegardes.ts:32-34`, `:139`), Charger si plein (`:146`), Sauvegarder sur les
   manuels (`:147`), avis de retrait (`:153`).
+- Monté par le gabarit `sauvegardes` du kit (`hotes/kit/sauvegardes.ts`) sur les zones `sauvegardes.*` de l'hôte
+  (`zonesDesSauvegardes`, `src/hote/sauvegardes.ts`) : chaque emplacement plein porte sa sauvegarde en `page` ; le
+  cartouche lit l'instant de la partie ouverte à la `page` du menu de la partie (`partie.menu`, `src/hote/groupe.ts`) ;
+  la page web des jeux de gestion le monte de même (`hotes/pions/pageDeGestion.ts`) (#7160).
 - État `combat` : chaque « Sauvegarder » fermé, « Impossible de sauvegarder en plein combat. »
   au survol (`MESSAGE_DU_REFUS`, `src/hote/sauvegardes.ts`) ; chez l'invité, « Seul l’hôte de la partie sauvegarde. ».
 - À valider : état sans partie non dessiné.

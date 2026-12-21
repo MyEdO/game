@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
-  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | Sauvegardes | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
+  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -1264,28 +1264,6 @@ export interface FinDeSeance {
   titre: { nom: string; instant: Instant };
   seance: Seance;
   action: string;
-}
-
-/** Un emplacement de sauvegarde : son nom ; ce qu'il porte (l'instant de la partie, le jour et l'heure réels) ; `auto`, il
- *  ne se réécrit pas ; `vise`, celui que l'on charge ; `survol`, le curseur sur son « Sauvegarder ». */
-export interface Emplacement {
-  nom: string;
-  partie?: { instant: Instant; le: { date: string; heure: string } };
-  auto?: true;
-  vise?: true;
-  survol?: true;
-}
-
-/** Les sauvegardes, sur la table : le titre et l'instant, les emplacements, l'avis d'un emplacement retiré ; la raison qui
- *  ferme « Sauvegarder ». */
-export interface Sauvegardes {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'table';
-  titre: { nom: string; instant: Instant };
-  emplacements: Emplacement[];
-  avis?: string;
-  refus?: string;
 }
 
 /** Un voyageur à recruter, debout dans la salle : son id (son buste et sa silhouette), son nom, sa carrière ; `vise`. */

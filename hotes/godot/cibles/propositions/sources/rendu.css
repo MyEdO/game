@@ -135,17 +135,9 @@
    sous la croix */
 #affaire>.fond{height:100%;box-sizing:border-box}
 
-/* 2. Gestion, les sauvegardes : un feuillet par emplacement, tendus en rangée d'une marge à l'autre sous le cartouche,
-   l'avis dessous */
-#feuillets{position:absolute;gap:18px}
-.feuillet{flex:1 1 0;width:auto;min-width:0}
-.feuillet .date{font-size:13px}
-.feuillet .filet{margin:10px 30px}
-.feuillet .gestes .plaque{flex:1 1 0;min-width:0}
-.feuillet .blanc{padding:0 30px}
-
 /* 2. Gestion, la fin de séance : un feuillet par héros tendu sous le cartouche, le groupe au bas jusqu'à l'action de
    coin */
+#feuillets{position:absolute}
 #feuillets:has(>.seance-heros){gap:12px}
 
 /* 1. Ouverture : le grand titre à 84 du bord gauche, la colonne des entrées à 88 dessous ; à l'accueil les outils au coin
