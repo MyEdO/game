@@ -28,7 +28,7 @@ import { coeurDeLaPartie, depenseOfferteDe, entreeOfferteDe, type Catalogue, typ
 import type { TestPolicy } from '../engine/testPolicy';
 import { POLITIQUES_DU_COEUR } from '../engine/politiqueDuCoeur';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
-import { libelleDeLaFermeture } from './libelles';
+import { libelleDeLaFermeture } from './codex/refus';
 import type { Combatant, ContexteDeTest, Difficulty, LigneDeSource, ReverseQuery } from '../engine/types';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refLabel } from '../data/schemas/catalogue/libelles';

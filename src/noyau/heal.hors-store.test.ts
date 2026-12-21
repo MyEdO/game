@@ -568,7 +568,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], pendingHeal: null, pendingSurgery: null, medic: null });
     banc.getState().ouvrirLeMedecin('p');
     expect(banc.getState().medic, 'aucun acte ne s’offre : l’infirmerie ne s’ouvre pas').toBeNull();
-    expect(banc.getState().refus?.texte, 'le refus dit l’Aide Médicale requise').toBe(t('medic.aidRequired'));
+    expect(banc.getState().refus?.texte, 'le refus dit l’Aide Médicale requise').toBe(t('refus.aideMedicaleRequise'));
   });
 
   it('acte ammo hors combat : proposé seulement si munition logée, retire au succès (LDB 62 l.250, #494)', () => {

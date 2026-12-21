@@ -292,7 +292,7 @@ import {
   type RaisonDuRefus,
   type RefusNonTentable,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 import { entreeDeFait, faitDAmelioration, faitDeChargement, faitDeJauge, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { recapDe } from './recapLine';

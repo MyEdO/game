@@ -88,7 +88,7 @@ export function ruleDef(id: string): OptionalRule | undefined {
 /** La règle `id` du registre ; un id hors du registre LÈVE (#1463 LD.1, #2995). */
 function regleExigee(id: string): OptionalRule {
   const regle = regleParId(id);
-  if (!regle) throw new Error(t('houseRules.refus.inconnue', { id }));
+  if (!regle) throw new Error(t('refus.regleOptionnelleInconnue', { id }));
   return regle;
 }
 

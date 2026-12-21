@@ -16,7 +16,7 @@ import { lieuEnVue } from './lieuEnVue';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDuMontant } from './bourseFlow';
 import { refusAQuai } from './portFlow';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import { fromBrass } from '../engine/money';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';

@@ -29,7 +29,7 @@ import { herosHorsScene } from './compagnies';
 import { refusDePrendreLaPanoplie } from './combatSlice';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import type { RaisonDuRefus } from '../engine/journal';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 
 /** Une main du set actif : si elle tient l'objet (son geste la vide alors). */
 export interface MainDuSet extends GesteFermable { tenue: boolean }

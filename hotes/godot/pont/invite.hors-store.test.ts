@@ -363,7 +363,7 @@ describe('le pont rejoint un salon', () => {
     const ws = await assis(appel);
     suiteDe(appel('nouvelles'));
     const texte = t('cs.refusCourseNonArmee');
-    const autre = t('coop.intentRefused');
+    const autre = t('refus.jetFerme.horsSiege');
     const verdicts = [texte, autre, texte];
     for (const verdict of verdicts) {
       await recevoir(ws, serializeMessage({ kind: 'intent-refused', texte: verdict }));
@@ -399,10 +399,10 @@ describe('le pont rejoint un salon', () => {
     expect(await intentionsParties(ws), '(a)').toEqual(partiesEnA);
     expect(offre(suiteDe(appel('jouer', { type: 'armerLIntention', args: ['course'] })), 'course'), 'la course ne s’est pas armée chez l’invité').toMatchObject({ presse: true });
     expect(await intentionsParties(ws), '(b) le verbe `local` est parti').toEqual(partiesEnA);
-    expect(erreurDe(appel('jouer', { type: 'affecterLeSiegeMJ', args: [1] }))).toEqual({ categorie: 'regle', message: t('coop.hoteSeul') });
+    expect(erreurDe(appel('jouer', { type: 'affecterLeSiegeMJ', args: [1] }))).toEqual({ categorie: 'regle', message: t('refus.hoteSeul') });
     expect(await intentionsParties(ws), '(c) le verbe de l’hôte est parti').toEqual(partiesEnA);
     const { message } = erreurDe(appel('jouer', { type: 'ouvrirLaCarte', args: [] }));
-    expect(message, '(c) un verbe du monde, hors du siège du monde').toBe(t('groupe.refus.siege', { siege: nomDuSiege(net as never, 0) }));
+    expect(message, '(c) un verbe du monde, hors du siège du monde').toBe(t('refus.decideParUnAutreSiege', { siege: nomDuSiege(net as never, 0) }));
     expect(await intentionsParties(ws), '(c) le verbe du monde est parti d’un siège qui ne le tient pas').toEqual(partiesEnA);
   });
 
@@ -442,7 +442,7 @@ describe('le pont rejoint un salon', () => {
     await recevoir(ws, instantane);
     suiteDe(appel('nouvelles'));
     const avant = [...stockage.contenu];
-    expect(erreurDe(appel('lancer', { lancer: campagneDeTest.id }))).toEqual({ categorie: 'regle', message: t('party.guest.waiting') });
+    expect(erreurDe(appel('lancer', { lancer: campagneDeTest.id }))).toEqual({ categorie: 'regle', message: t('refus.lancementParLHote') });
     expect(erreurDe(appel('reglages', { type: 'regle', args: [PLAFOND.id, 3] }))).toEqual({ categorie: 'regle', message: t('houseRules.lockedForGuest') });
     expect(plafondDe(appel), 'les règles de l’hôte ont changé').toBe(12);
     expect([...stockage.contenu], 'le stockage du joueur a changé').toEqual(avant);
@@ -455,7 +455,7 @@ describe('le pont rejoint un salon', () => {
     await recevoir(ws, instantanes[instantanes.length - 1]);
     suiteDe(appel('nouvelles'));
     const envoyes = ws.sent.length;
-    expect(erreurDe(appel('jouer', { type: 'renvoyerLeHeros', args: ['pretire-harbull-piedvelu'], siege: 1 }))).toEqual({ categorie: 'regle', message: t('coop.siegeHoteSeul') });
+    expect(erreurDe(appel('jouer', { type: 'renvoyerLeHeros', args: ['pretire-harbull-piedvelu'], siege: 1 }))).toEqual({ categorie: 'regle', message: t('refus.siegeHoteSeul') });
     const refus = suiteDe(appel('nouvelles'));
     expect(textesDuJournal(refus.journal)).toEqual([]);
     expect(refus.vue.zones['groupe.heros'].map((h) => h.id), 'l’intention du siège s’est jouée chez l’invité').toContain('heros/pretire-harbull-piedvelu');

@@ -284,7 +284,7 @@ describe('siegesOfferts (#3009)', () => {
             expect(offerts, cas).not.toContain(`emplacement/${e.rang}`);
             const partie = creerPartie(etat, ENTREES);
             try {
-              expect(ditParLAppel(partie, partie.envoyer({ type: 'affecterLEmplacementAuSiege', args: [e.rang, 0] })), cas).toEqual({ journal: [], refus: t('coop.assign.slotTaken') });
+              expect(ditParLAppel(partie, partie.envoyer({ type: 'affecterLEmplacementAuSiege', args: [e.rang, 0] })), cas).toEqual({ journal: [], refus: t('refus.emplacementOccupe') });
             } finally {
               partie.fermer();
             }

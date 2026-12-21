@@ -19,7 +19,7 @@ import { canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interludeFlow';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
 
 let banc: Banc;
@@ -139,7 +139,7 @@ describe('la délégation respecte la main et les sièges (MyEdO/game#5214 D1, D
     const issue = appliquerLIntentionDUnSiege(g, 1, 'suivreLePlanDuHeros', ['a1'], (x) => refus.push(x));
     stop();
     expect(issue).toBe('appliquee');
-    expect(refus, 'les PX achetés, le refus de l’objet se dit au siège').toEqual([t('groupe.refus.siege', { siege: 'Hôte' })]);
+    expect(refus, 'les PX achetés, le refus de l’objet se dit au siège').toEqual([t('refus.decideParUnAutreSiege', { siege: 'Hôte' })]);
     expect(ouvertures, 'l’étal ne s’ouvre jamais').toEqual([]);
     expect(g().merchantStocks[ETAL], 'aucun stock tiré ni persisté').toBeUndefined();
     expect(unites('a1')).toBe(0);

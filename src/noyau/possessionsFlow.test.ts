@@ -17,6 +17,7 @@ import {
 } from './possessionsFlow';
 import { heroCombatMount, heroMount, partyFullyMounted } from '../engine/mountTravel';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from './etat';
 import { renvoyerLeHeros } from './partyFlow';
 import { creditBourse } from './bourseFlow';
@@ -165,7 +166,8 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uidA = ajouterLaPossession(get, set, barge('h1'));
     const uidB = ajouterLaPossession(get, set, barge('h1'));
-    expect(refusGestePossession(get(), uidA, { kind: 'embarquer', hostUid: uidB })).toEqual({ motif: 'embarquementNature', enfant: 'navire', hote: 'navire' });
+    const [enfant, hote] = [uidA, uidB].map((uid) => dataLabel(possessionLabel(get().possessions.find((p) => p.uid === uid)!)));
+    expect(refusGestePossession(get(), uidA, { kind: 'embarquer', hostUid: uidB })).toEqual({ motif: 'embarquementNature', enfant, hote });
     embarquer(get, set, uidA, uidB);
     expect(get().possessions.find((p) => p.uid === uidA)?.location).toEqual({ kind: 'avec-son-proprietaire' });
     remiserLaPossession(get, set, uidA);
@@ -365,7 +367,7 @@ describe('mise en selle hors combat : monter, descendre (#4804, LDB 85 l.112)', 
   it('refus de monter : détention, hors du groupe, bête qui ne peut être montée, cavalier refusé, bataille', () => {
     const { get, set, a, b } = deuxChevaux();
     const refus = (uid: string) => refusGestePossession(get(), uid, { kind: 'monter' });
-    expect(refus('inconnue')).toEqual({ motif: 'introuvable' });
+    expect(refus('inconnue')).toEqual({ motif: 'possessionIntrouvable' });
     remiserLaPossession(get, set, a);
     expect(refus(a)).toEqual({ motif: 'pasAvecLeGroupe' });
     expect(refus(ajouterLaPossession(get, set, vehicule('h1', 'charrette')))).toEqual({ motif: 'pasMontable' });
