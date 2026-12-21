@@ -76,8 +76,8 @@ try {
     await clic('[data-colonie=fonder]');
   };
   const recommencer = async (graine) => {
-    await clic('[popovertarget="menu-de-partie"]');
-    await clic('#menu-de-partie [data-colonie=nouvelle]');
+    await clic('[data-geste="menu"]');
+    await clic('.pause [data-id="quitter"]');
     await fonder(graine);
     await avancer(activites);
   };
@@ -96,7 +96,7 @@ try {
     await capture('semaine');
     await avancer();
     await capture('comptoir');
-    await clic('[popovertarget="menu-de-partie"]');
+    await clic('[data-geste="menu"]');
     await capture('pause');
     await p.keyboard.press('Escape');
     await clic('[data-colonie=carte]');

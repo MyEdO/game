@@ -1,8 +1,12 @@
 /** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
 import { t } from '../../src/i18n';
-import type { ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import { zonesDeLaPause, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
-import type { Bouton, Choix, Jeu } from '../../src/hote/elements';
+import { zonesDeLaPartie } from '../../src/hote/groupe';
+import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
+import { reglesDuStockage } from '../../src/hote/reglesMaison';
+import type { Stockage } from '../../src/lib/stockage';
+import type { Appel, Bouton, Choix, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
 import { bouton, brancherLesElements, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import type { TenueDuCompendium } from '../kit/compendium';
@@ -15,26 +19,44 @@ import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { tracerLaFrise } from '../kit/etapes';
 import { segments } from '../kit/saisies';
-import { menuDePartie } from '../kit/menuDePartie';
+import { feuilletDuClic, jeuDeLaReglette, pageDuClic, repartirLesRegles } from '../kit/options';
+import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { glose, rubrique } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
-import { dessinerLaCadence } from './cadence';
 import { combatOuvert } from './ecranDeCombat';
 import { dessinerLesZones } from './elements';
 import { installerLaPage } from './page';
 
 type ZonesDuPanneau = Parameters<typeof dessinerLesZones>[0];
 
-type Vue = { refus: string | null } & (
+/** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
+ *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`). */
+type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
+
+/** Le menu de la partie `etat` du jeu `jeu` sur `stockage` : les options, que la page ouvre elle-même, et les gestes de
+ *  la partie que son projet sert (`sert`), puis ses `raccourcis`. */
+export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Parameters<typeof zonesDeLaPartie>[0] & Parameters<typeof zonesDesReglages>[2], sert: (jeu: Jeu) => boolean, raccourcis: GesteDePage[] = []): Menu {
+  const partie = zonesDeLaPartie(etat, null, []);
+  return {
+    zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), ...zonesDeLaPause(stockage, jeu) }, raccourcis,
+    reglages: { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() },
+  };
+}
+
+/** La vue des sauvegardes du jeu `jeu` sur `stockage`, la partie `etat` ouverte : ses emplacements, et l'instant de la
+ *  partie à son cartouche. */
+export const vueDesSauvegardes = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Parameters<typeof zonesDeLaPartie>[0] & Parameters<typeof zonesDesSauvegardes>[2]) =>
+  ({ type: 'sauvegardes' as const, zones: { ...zonesDesSauvegardes(stockage, jeu, etat), 'partie.menu': zonesDeLaPartie(etat, null, [])['partie.menu'] } });
+
+type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
-  | { type: 'gestion'; menu?: Bouton; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
+  | { type: 'gestion'; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
-  | { type: 'lieu'; menu?: Bouton; options?: string; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; menu?: Bouton; options?: string; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
+  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
+  | { type: 'panneau'; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
-    menu: Bouton;
     bataille: GesteDePage;
     formation: { nom: string; rang: Choix }[];
     gestes: GesteDePage[];
@@ -46,11 +68,36 @@ type Vue = { refus: string | null } & (
 
 /** Une seule installation des gestes et des survols pour toutes les vues de la page. */
 export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, poserLaVue = installerLaPage()) {
-  racine.innerHTML = '<div class="vue"></div><div class="combat" hidden></div>';
-  const cadence = document.createElement('div');
-  cadence.className = 'cadence';
+  racine.innerHTML = '<div class="vue"></div><div class="pause" hidden></div><div class="combat" hidden></div>';
   const vue = racine.querySelector<HTMLElement>('.vue')!;
   const combat = racine.querySelector<HTMLElement>('.combat')!;
+  // Le menu de la partie, posé sur la vue qu'il voile : le rond du coin l'ouvre, « Reprendre », son rond et Échap le
+  // referment, comme tout geste qui s'y joue.
+  const pause = racine.querySelector<HTMLElement>('.pause')!;
+  let menu: Menu | undefined;
+  // Les options, que le menu ouvre sur la vue et que leur croix referme : le domaine du registre qu'elles tiennent
+  // ouvert (l'id de son premier feuillet), et le rang de la première règle de chaque page tournée, la montrée en dernier.
+  let options: { domaine?: string; rangs: number[] } | undefined;
+  let montree: Vue | undefined;
+  const REPRENDRE = 'reprendre';
+  const poserLaPause = (ouverte: boolean): void => {
+    pause.hidden = !ouverte || !menu;
+    pause.innerHTML = pause.hidden || !menu ? '' : monterLeGabarit('menu', menu.zones, dessins, {
+      geste: { id: REPRENDRE, libelle: t('ecran.partie.reprendre'), refus: null, icone: 'interface/jouer' }, raccourcis: menu.raccourcis,
+    });
+    if (pause.hidden) return;
+    taille?.observe(pause.querySelector('.ecran-plein')!);
+    poserLaVue(pause, 720);
+    pause.querySelector<HTMLElement>(`[data-piece="entrees"] [data-geste="${REPRENDRE}"]`)?.focus();
+  };
+  racine.addEventListener('click', (ev) => {
+    if (combatOuvert()) return;
+    const geste = (ev.target as Element).closest<HTMLButtonElement>(`[data-geste="${OUVRIR_LE_MENU}"], .pause :is([data-geste], [data-jeu])`);
+    if (geste && !geste.disabled) poserLaPause(geste.dataset.geste === OUVRIR_LE_MENU);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && !pause.hidden) poserLaPause(false);
+  });
 
   let lieu: Extract<Vue, { type: 'lieu' }> | undefined;
   let negoce: { type: Commerce; page: Extract<Vue, { type: 'panneau' }>; selection: string } | undefined;
@@ -151,6 +198,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
 
   const afficher = (v: Vue): void => {
     taille?.disconnect();
+    montree = v;
     lieu = v.type === 'lieu' ? v : undefined;
     escale = v.type === 'panneau' ? v : undefined;
     if (escale?.disposition !== 'voyage') postes = false;
@@ -158,7 +206,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (v.type === 'onglets' || v.type === 'gestion') selection = {};
     const avis = v.refus ? glose({ texte: esc(v.refus), variante: 'avertissement' }) : '';
     const message = avis ? `<div class="refus" role="alert">${avis}</div>` : '';
-    const coin = 'menu' in v && v.menu ? menuDePartie(bouton(v.menu, dessins) + ('options' in v ? v.options ?? '' : ''), dessins) : '';
+    menu = v.menu;
+    const coin = menu ? rondDuMenu(menu.zones, dessins) : '';
+    if (!pause.hidden) poserLaPause(true);
+    if (!menu) options = undefined;
     // Un écran plein couvre la page : le menu de la partie se pose au coin bas-droit de sa scène, sous le journal s'il y est.
     const poserLEcranPlein = (): void => {
       const scene = vue.querySelector('.ecran-plein > .scene-fixe');
@@ -210,8 +261,13 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       poserLaVue(vue, 720);
       return tracerLaFrise(vue);
     }
+    if (options && menu) {
+      vue.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: options.domaine, rang: options.rangs[options.rangs.length - 1] });
+      taille?.observe(vue.querySelector('.ecran-plein')!);
+      poserLaVue(vue, 720);
+      return repartirLesRegles(vue);
+    }
     if (v.type !== 'onglets') {
-      cadence.replaceChildren();
       if (v.type === 'repos') { vue.replaceChildren(); return; }
       if (v.type === 'sauvegardes') {
         vue.innerHTML = monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') });
@@ -276,31 +332,49 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     const journal = z['journal.lignes']?.length ? cadre(`<div data-zone="journal.lignes">${dessinerLesElements(z['journal.lignes'], dessins)}</div>`,
       { ruban: t('ecran.journal'), fond: 'parchemin' }) : '';
     const plan = `<div class="compagnie">${equipe}<div class="etapes">${combatSuivant}${halte}</div></div>`;
-    const menuOuvert = 'showPopover' in vue && vue.querySelector('#menu-de-partie')?.matches(':popover-open');
     vue.innerHTML = coin + navigation + message + panneaux + plan + journal;
-    cadence.innerHTML = dessinerLaCadence(dessins);
-    vue.querySelector('.choix-de-partie')!.append(cadence);
-    if (menuOuvert) vue.querySelector<HTMLElement>('#menu-de-partie')!.showPopover();
     poserLaVue(vue);
   };
 
   const ecouter = (actions: Record<'onglet' | 'geste' | 'membre', (id: string) => void>) => {
     racine.addEventListener('click', (ev) => {
       if (combatOuvert()) return;
+      if (options) return;
       const cible = ev.target as Element;
       const ong = cible.closest<HTMLElement>('[data-a="onglet"]');
       if (ong) return actions.onglet(ong.dataset.k!);
       const geste = cible.closest<HTMLButtonElement>('[data-geste]');
-      if (geste && !geste.disabled) return actions.geste(geste.dataset.geste!);
+      if (geste && !geste.disabled && geste.dataset.geste !== OUVRIR_LE_MENU && geste.dataset.geste !== REPRENDRE) return actions.geste(geste.dataset.geste!);
       const membre = cible.closest<HTMLElement>('.membre[data-id]');
       if (membre) actions.membre(membre.dataset.id!);
     });
   };
+  // Dans les options, un signet ouvre son domaine, un rond du pied tourne la page, la réglette d'un curseur le règle.
+  racine.addEventListener('click', (ev) => {
+    if (!options || !montree || combatOuvert()) return;
+    const domaine = feuilletDuClic(ev.target);
+    const page = pageDuClic(ev.target);
+    const reglage = jeuDeLaReglette(ev.target, ev.clientX);
+    if (domaine) options = { domaine, rangs: [0] };
+    else if (page === 'avant') options.rangs.pop();
+    else if (page !== null) options.rangs.push(page);
+    else if (reglage) return jouer?.(reglage);
+    else return;
+    afficher(montree);
+  });
   return {
-    afficher, combat, cadence, ecouter,
-    brancher: (j: (jeu: Jeu) => void) => {
-      jouer = j;
-      brancherLesElements(racine, j);
+    afficher, combat, ecouter,
+    /** `j` joue un geste de la partie ; `regler`, celui d'une page qui montre un menu de la partie, un geste des
+     *  réglages (`jouerUnReglage`) pressé dans les options, que la page ouvre et ferme elle-même. */
+    brancher: (j: (jeu: Jeu) => void, regler: (reglage: Appel) => void = j) => {
+      jouer = (jeu) => {
+        if ('reglages' in jeu) {
+          options = jeu.reglages ? { rangs: [0] } : undefined;
+          if (montree) afficher(montree);
+        } else if (options && 'type' in jeu) regler(jeu);
+        else j(jeu);
+      };
+      brancherLesElements(racine, jouer);
     },
   };
 }

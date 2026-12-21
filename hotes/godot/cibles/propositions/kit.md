@@ -106,7 +106,7 @@ Variantes : **4**, celles du kit. La place d'un emplacement (largeur d'une plaqu
 | `ruban(libelle)` ; `ruban` de `hotes/kit/kit.ts`, sous `Kit` | une forme : gothique 18, inter-lettre 0,6 (`hotes/kit/titres.css`) ; sa place hors du bord haut de son cadre se pose par un sélecteur de son conteneur ; les onglets la gardent (`.onglets .ruban`) | C | 1 |
 | `cartouche({ icone, nom, sous, marque, taille, ferme, cle, attrs })` ; `cartouche` de `hotes/kit/figures.ts`, sous `Kit` | `titre` 31 / 44, marge −6 0 −5 (`hotes/kit/cadres.css`), dans le `cadre` du kit, `attrs` ceux de ce cadre (`AU_TITRE` de `S/gestes.js`), seule taille variable : la réduction par script d'un nom long (`R:1816`) ; `ligne` : son nom au cran `grand` du `nom`, le cartouche ouvert de la fiche du héros compris | C, C | 2 |
 | `titre({ texte, cle, ecran })` ; `titre` de `hotes/kit/textes.ts`, sous `Kit` | le titre d'un panneau : gothique 28 / 40, marge −7 0 −5 (`hotes/kit/titres.css`), `--ivoire` ombré sur bois, `--sepia` sans ombre sur parchemin ; `ecran` : la forme du cartouche de titre, pour un titre de barre (Compendium, éditeurs) ; `cle` : le `data-texte` du relevé | C | 2 |
-| `titreLibre` ; `R:621` | 80 px (`S/accueil-et-systeme/ouverture.css:5`) | C | 1 |
+| `titreLibre({ sur, nom, filet, suite, toile, corps })` ; `titreLibre` de `hotes/kit/ouverture.ts`, sous `Kit` | 80 px (`hotes/kit/ouverture.css:6`) | C | 1 |
 | `nom({ texte, taille, cle })` ; `nom` de `hotes/kit/textes.ts`, sous `Kit`, `hotes/kit/titres.css` | le nom gothique d'un acteur, trois crans : `grand` 22 / 30, `moyen` 18 / 24, `petit` 16 / 22 ; `--ivoire` ombré, `--sepia` sans ombre sur parchemin ; la classe émise est `.nom-propre` | C | 3 |
 
 Variantes : **9**, celles du kit. Aucune feuille de famille ne change la forme d'un titre de ces rôles ; la disposition seule place ses voisins.
@@ -468,7 +468,7 @@ primitive peint au sien : rond `menu` 3, plaque 1,7, sceau 1,9, puce 2, place li
 | `<div class="filet">` (bois, 4 feuilles) | `filet({ fondu: true })` |
 | `.page .filet` | `filet()` |
 | `.orne`, `#feuille .filet` (`i` + `b`) | `filet({ losange: true })` |
-| `.filet-l` (+ `i`) | `filet({ losange: true })`, `filet({ losange: true, or: true })` à l'accueil ; le `::before` court de `accueil-et-systeme/ouverture.css:5` reste une règle de l'ouverture |
+| `.filet-l` (+ `i`) | `filet({ losange: true })`, `filet({ losange: true, or: true })` à l'accueil ; le `::before` court de `hotes/kit/ouverture.css:8` reste une règle de l'ouverture |
 | `.losange` (`heros.css:45`) | `<i class="losange">` du kit, marge de page gardée |
 | `class="lin"`, `class="lineale"` | `class="chiffres"` |
 | `clouer(b)` | `clouer()` ; bandeau des héros : `clouer(cases)` |

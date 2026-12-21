@@ -1,23 +1,8 @@
 /* La page de rendu des maquettes (#4411) : chaque bloc d'un gabarit ancré dans la vue logique (`../dispositions.md`,
    § « Vue de référence et ancrages »), par-dessus les feuilles des pièces qu'elle charge. Se lie en dernier. */
-/* 2. Gestion : le cartouche 24 / 20, la croix 22 / 18, le panneau de commande à gauche sous le cartouche, jusqu'à 24
-   du bas puis il défile ; le registre tendu jusqu'aux signets, au bord droit, et à 24 du bas (80 sous une action de
-   coin), ses lignes défilent */
-#preferences .fond{overflow-y:auto;scrollbar-width:none}
-/* une préférence dont la valeur ne tient pas à côté de son nom passe dessous */
-.pref .l{flex-wrap:wrap;row-gap:6px}
-.pref .l>:last-child{margin-left:auto}
-#registre .feuille{min-width:0;overflow-y:auto;scrollbar-width:none}
-#registre .regle{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:0;padding-top:6px;padding-bottom:6px}
-#registre .regle .t{flex:1 1 190px;min-width:0}
-#registre .regle .c{margin-left:auto}
-#registre .regle .glose,#registre .regle .action{flex:1 0 100%;margin-top:0}
-#registre .feuille .tete{gap:0 12px;height:auto;flex-wrap:wrap}
-#registre .regle .action .plaque{width:100%}
-#registre .feuille .tete .rubrique{font-size:13px;color:#5a2a12;white-space:nowrap}
-#registre .feuille .pied .rubrique{font-size:12.5px;color:#5a4530;white-space:nowrap}
-#registre .feuille .pied .marque .rubrique{color:#6b1c10}
-
+/* 2. Gestion : le volet des préférences des options déborde de 5 px sous sa dernière aide ; sa barre de défilement
+   ne se montre pas */
+.preferences>.fond{scrollbar-width:none}
 /* 4. Lieu : le cartouche 24 / 20, le récit 20 dessous, le panneau d'activité au coin haut-droit 24 / 20, le bandeau
    centré à 8 du bas */
 .paysage{width:100%;height:100%}
@@ -143,7 +128,6 @@
 /* 1. Ouverture : le grand titre à 84 du bord gauche, la colonne des entrées à 88 dessous ; à l'accueil les outils au coin
    bas-droit, au menu la pastille du système 30 / 23 du coin ; au chapitre le carton, la compagnie au bandeau, ou la fin de
    séance à 8 du bas tendue de la marge à l'action de coin, les gestes en action de coin */
-#blason,#pause,#carton,#entrees,#outils,#pastille{position:absolute}
 
 /* 2. Gestion, la nouvelle partie : recruter sous le cartouche, les campagnes au bord droit sous la croix jusqu'au-dessus
    du bandeau, les voyageurs entre les deux */

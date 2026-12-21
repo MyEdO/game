@@ -110,7 +110,7 @@ export interface ZonesDeLaPartie {
    * « Sauvegardes », dont le `jeu` `{ sauvegardes: true }` ouvre le panneau des sauvegardes (méthode `sauvegardes`),
    * « Options », dont le `jeu` `{ reglages: true }` ouvre le panneau des réglages (méthode `reglages`),
    * « Jouer en ligne », dont le `jeu` `{ salon: true }` ouvre le panneau du salon (méthode `salon`), puis
-   * « Quitter la partie », dont le `jeu` `{ quitter: true }` appelle la méthode `quitter`.
+   * « Quitter la partie », dont le `jeu` `{ quitter: true }` appelle la méthode `quitter` ; chacun avec son dessin (`icone`).
    */
   'partie.gestes': Bouton[];
   /** le menu qui offre les gestes du groupe et de la partie (`groupe.gestes`, `partie.gestes`) : son nom, que dit son
@@ -151,15 +151,15 @@ export function zonesDeLaPartie(
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
   const gestes: Bouton[] = [
-    bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }),
-    bouton('reglages', t('ecran.partie.reglages'), { reglages: true }),
-    bouton('salon', t('coop.title.local'), { salon: true }),
-    bouton('quitter', t('ecran.partie.quitter'), { quitter: true }),
+    { ...bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), icone: 'fichier/enregistrer' },
+    { ...bouton('reglages', t('ecran.partie.reglages'), { reglages: true }), icone: 'interface/reglages' },
+    { ...bouton('salon', t('coop.title.local'), { salon: true }), icone: 'navigation/en-ligne' },
+    { ...bouton('quitter', t('ecran.partie.quitter'), { quitter: true }), icone: 'interface/sortir' },
   ];
   const menu: Entite[] = [{
     ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]),
     ...(partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0
-      ? { page: instantDeJeu('instant', etat.scene ? nomDeLaScene(etat) : '', etat.gameTime, catalogueDu(etat)) } : {}),
+      ? { page: instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) } : {}),
   }];
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
   const refus = refusDeLancer(etat);
