@@ -17,6 +17,7 @@ import { refusDeSoins } from './medicFlow';
 import { activeLoadout, itemFromTrappingById } from '../engine/items';
 import { createHero } from '../engine/character';
 import { possessionLabel, type Possession } from '../engine/possession';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { humanizeRefus } from './codex/humanize';
@@ -65,11 +66,10 @@ describe('garnirLaPanoplie — le verdict de main (`refusEmplacementDeMain`) est
       const lu = () => partie.etat().battle!.combatants.find((c) => c.id === H.id)!;
       const set = activeLoadout(lu())!;
       expect(set.main, 'témoin : le héros du duel tient une arme').toBeTruthy();
-      const attendu = refusEmplacementDeMain(partie.etat(), lu(), set.id, 'main', null);
-      expect(attendu).toBe(t('pf.inventoryLocked'));
+      expect(refusEmplacementDeMain(partie.etat(), lu(), set.id, 'main', null)).toEqual({ motif: 'inventoryLocked' });
       partie.envoyer({ type: 'garnirLaPanoplie', args: [H.id, set.id, 'main', null] });
       expect(activeLoadout(lu())!.main, 'la main principale a changé en plein combat').toBe(set.main);
-      expect(partie.etat().refus?.texte).toBe(attendu);
+      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'inventoryLocked' }));
     });
   });
 
@@ -80,11 +80,11 @@ describe('garnirLaPanoplie — le verdict de main (`refusEmplacementDeMain`) est
     avecPartie({ ...etatInitialDuJeu(), party: [heros] }, (partie) => {
       const lu = () => partie.etat().party[0];
       const set = activeLoadout(lu())!;
-      const attendu = refusEmplacementDeMain(partie.etat(), lu(), set.id, 'secondaire', arc.uid);
-      expect(attendu, 'un arc long n’est ni une arme de mêlée à une main ni un pistolet').toBeTruthy();
+      expect(refusEmplacementDeMain(partie.etat(), lu(), set.id, 'secondaire', arc.uid), 'un arc long n’est ni une arme de mêlée à une main ni un pistolet')
+        .toEqual({ motif: 'offHandIneligible' });
       const appel = partie.envoyer({ type: 'garnirLaPanoplie', args: [heros.id, set.id, 'secondaire', arc.uid] });
       expect(activeLoadout(lu())!.secondaire, 'l’arc a été pris en seconde main').not.toBe(arc.uid);
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: attendu });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'offHandIneligible' }) });
     });
   });
 });
@@ -101,10 +101,10 @@ describe('gestes de set — le verrou (`refusDInventaire`) est celui des gestes'
         ['supprimerLaPanoplie', () => partie.envoyer({ type: 'supprimerLaPanoplie', args: [H.id, autre.id] })],
       ];
       for (const [nom, envoyer] of appels) {
-        expect(refusNeuf(partie, envoyer), `${nom} n’a pas prononcé son propre refus`).toBe(t('pf.inventoryLocked'));
+        expect(refusNeuf(partie, envoyer), `${nom} n’a pas prononcé son propre refus`).toBe(humanizeRefus({ motif: 'inventoryLocked' }));
         expect({ loadouts: lu().loadouts, actif: lu().activeLoadoutId }, `${nom} a touché aux sets en combat`).toEqual(avant);
       }
-      expect(refusDInventaire(partie.etat()), 'l’écran lit le verrou que rendent les gestes').toBe(t('pf.inventoryLocked'));
+      expect(refusDInventaire(partie.etat()), 'l’écran lit le verrou que rendent les gestes').toEqual({ motif: 'inventoryLocked' });
     });
   });
 });
@@ -119,8 +119,8 @@ describe('supprimerLaPanoplie — le verdict (`refusDeSupprimerSet`) est celui d
       expect(lu().loadouts!.map((l) => l.id), 'témoin : un set sur deux se supprime').toEqual([ids[1]]);
       const appel = partie.envoyer({ type: 'supprimerLaPanoplie', args: [lu().id, ids[1]] });
       expect(lu().loadouts!.map((l) => l.id), 'le dernier set a été supprimé').toEqual([ids[1]]);
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pf.loadoutLast') });
-      expect(refusDeSupprimerSet(partie.etat(), lu(), ids[1]), 'l’écran lit le refus que rend le geste').toBe(t('pf.loadoutLast'));
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'loadoutLast' }) });
+      expect(refusDeSupprimerSet(partie.etat(), lu(), ids[1]), 'l’écran lit le refus que rend le geste').toEqual({ motif: 'loadoutLast' });
     });
   });
 });
@@ -137,7 +137,7 @@ describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, 
       partie.envoyer({ type: 'transmettreLObjet', args: [armure.uid, 'pos-1'] });
       expect(lu().items!.some((i) => i.uid === armure.uid), 'l’armure a quitté le héros en plein combat').toBe(true);
       expect(partie.etat().possessions[0].items).toEqual([]);
-      expect(partie.etat().refus?.texte).toBe(refusDInventaire(partie.etat()));
+      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'inventoryLocked' }));
     }, { possessions: [mule(H0.id)] });
   });
 
@@ -149,7 +149,7 @@ describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, 
       const sac = avant!.find((i) => i.container);
       partie.envoyer({ type: 'rangerLObjet', args: [objet.uid, sac?.uid ?? null] });
       expect(lu().items).toEqual(avant);
-      expect(partie.etat().refus?.texte).toBe(t('pf.inventoryLocked'));
+      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'inventoryLocked' }));
     });
   });
 
@@ -159,9 +159,12 @@ describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, 
     avecPartie({ ...etatInitialDuJeu(), party: [heros], possessions: [mule(heros.id, { kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } })] }, (partie) => {
       const loin = partie.envoyer({ type: 'transmettreLObjet', args: [objet.uid, 'pos-1'] });
       expect(partie.etat().possessions[0].items, 'l’objet a voyagé jusqu’à la mule laissée ailleurs').toEqual([]);
-      expect(ditParLAppel(partie, loin)).toEqual({ journal: [], refus: t('pf.giveNotColocated', { from: nomDe(heros), to: possessionLabel(partie.etat().possessions[0]), item: objet.label }) });
+      const dite = dataLabel(objet.label);
+      expect(ditParLAppel(partie, loin)).toEqual({ journal: [], refus: humanizeRefus({
+        motif: 'giveNotColocated', porteur: nomDe(heros), destinataire: dataLabel(possessionLabel(partie.etat().possessions[0])), objet: dite,
+      }) });
       const soi = partie.envoyer({ type: 'transmettreLObjet', args: [objet.uid, heros.id] });
-      expect(ditParLAppel(partie, soi)).toEqual({ journal: [], refus: t('pf.giveSelf', { from: nomDe(heros), item: objet.label }) });
+      expect(ditParLAppel(partie, soi)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'giveSelf', porteur: nomDe(heros), objet: dite }) });
       expect(partie.etat().party[0].items!.filter((i) => i.uid === objet.uid)).toHaveLength(1);
     });
   });
@@ -181,7 +184,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
         ['evaluerLObjet (detect)', () => partie.envoyer({ type: 'evaluerLObjet', args: [inconnu.uid, 'detection'] })],
       ];
       for (const [nom, envoyer] of gestes) {
-        expect(refusNeuf(partie, envoyer), `${nom} n’a pas prononcé son refus`).toBe(refusDInventaire(partie.etat()));
+        expect(refusNeuf(partie, envoyer), `${nom} n’a pas prononcé son refus`).toBe(humanizeRefus({ motif: 'inventoryLocked' }));
         expect(lu().items, `${nom} a touché à l’objet en combat`).toEqual(avant);
         expect(partie.etat().party[0].items, `${nom} a touché à la copie du groupe`).toEqual(H0.items);
         expect(partie.etat().pendingCascade?.participants.some((e) => e.kind === 'marchand-evaluation') ?? false, `${nom} a ouvert une évaluation en combat`).toBe(false);
@@ -203,9 +206,11 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
     enCombat((partie, H) => {
       const lu = () => partie.etat().party.find((c) => c.id === H.id)!;
       const motivation = lu().motivation;
-      expect(refusNeuf(partie, () => partie.envoyer({ type: 'ecrireLHistorique', args: [H.id, { motivation: 'Venger mon frère' }] }))).toBe(refusDuBackground(partie.etat()));
+      expect(refusDuBackground(partie.etat())).toEqual({ motif: 'backgroundInCombat' });
+      expect(refusNeuf(partie, () => partie.envoyer({ type: 'ecrireLHistorique', args: [H.id, { motivation: 'Venger mon frère' }] }))).toBe(humanizeRefus({ motif: 'backgroundInCombat' }));
       expect(lu().motivation, 'le background a changé en combat').toBe(motivation);
-      expect(refusNeuf(partie, () => partie.envoyer({ type: 'rompreLaFaveur', args: [H.id, 'faveur-1'] }))).toBe(refusDeRompreUneFaveur(partie.etat()));
+      expect(refusDeRompreUneFaveur(partie.etat())).toEqual({ motif: 'breakInCombat' });
+      expect(refusNeuf(partie, () => partie.envoyer({ type: 'rompreLaFaveur', args: [H.id, 'faveur-1'] }))).toBe(humanizeRefus({ motif: 'breakInCombat' }));
       expect(partie.etat().favors?.map((f) => f.id), 'la Faveur a été rompue en combat').toEqual(['faveur-1']);
     }, (H) => ({ favors: [{ id: 'faveur-1', heroId: H.id, level: 'mineure', sens: 'due' as const, owedTo: 'Gotthard', desc: 'x', progress: 0 }] }));
   });
@@ -232,7 +237,7 @@ describe('equiperLObjet — le verrou (`refusDInventaire`) est celui du geste', 
       expect(armure, 'témoin : le héros du duel porte une armure').toBeTruthy();
       partie.envoyer({ type: 'equiperLObjet', args: [armure!.uid, false] });
       expect(lu().items!.find((i) => i.uid === armure!.uid)!.equipped, 'l’armure a été retirée en plein combat').toBe(true);
-      expect(partie.etat().refus?.texte).toBe(refusDInventaire(partie.etat()));
+      expect(partie.etat().refus?.texte).toBe(humanizeRefus({ motif: 'inventoryLocked' }));
     });
   });
 });
@@ -336,12 +341,12 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
   it('embarquer sur un navire laissé à quai ailleurs : refusé, la mule reste avec le groupe', () => {
     const etat = { ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } })] };
     avecPartie(etat, (partie) => {
-      const attendu = refusGestePossession(partie.etat(), mule.uid, { kind: 'embarquer', hostUid: 'pos-2' });
-      expect(attendu).toBe(t('pos.ailleurs', { chose: possessionLabel(partie.etat().possessions[1]) }));
+      const attendu = { motif: 'ailleurs', chose: dataLabel(possessionLabel(partie.etat().possessions[1])) } as const;
+      expect(refusGestePossession(partie.etat(), mule.uid, { kind: 'embarquer', hostUid: 'pos-2' })).toEqual(attendu);
       const appel = partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
       expect(partie.etat().possessions[0].location, 'la mule a embarqué sur un navire absent').toEqual({ kind: 'avec-son-proprietaire' });
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: attendu });
-      expect(ciblesDEmbarquement(partie.etat(), mule.uid)).toEqual({ cibles: [], refus: t('pos.aucunNavire') });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus(attendu) });
+      expect(ciblesDEmbarquement(partie.etat(), mule.uid)).toEqual({ cibles: [], refus: { motif: 'aucunNavire' } });
     });
   });
 
@@ -360,7 +365,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
       expect(partie.etat().possessions[0].location, 'la mule a rejoint le groupe depuis un autre Lieu').toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } });
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pos.ailleurs', { chose: possessionLabel(aAltdorf) }) });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'ailleurs', chose: dataLabel(possessionLabel(aAltdorf)) }) });
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
@@ -376,7 +381,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
       expect(partie.etat().possessions[0].location, 'la mule a quitté un navire resté à Altdorf').toEqual({ kind: 'embarquee', hostUid: 'pos-2' });
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pos.ailleurs', { chose: possessionLabel(aQuai) }) });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'ailleurs', chose: dataLabel(possessionLabel(aQuai)) }) });
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
@@ -398,10 +403,10 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     const orpheline = { ...mule, uid: 'pos-3', ownerId: 'parti' } as Possession;
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, orpheline] }, (partie) => {
       const debarque = partie.envoyer({ type: 'debarquer', args: [mule.uid] });
-      expect(ditParLAppel(partie, debarque)).toEqual({ journal: [], refus: t('pos.dejaAvecLeGroupe') });
+      expect(ditParLAppel(partie, debarque)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'dejaAvecLeGroupe' }) });
       const abandon = partie.envoyer({ type: 'cederLaPossession', args: [orpheline.uid] });
       expect(partie.etat().possessions[1].destroyed, 'une possession hors du groupe a été abandonnée').toBeFalsy();
-      expect(ditParLAppel(partie, abandon)).toEqual({ journal: [], refus: t('pos.horsDuGroupe') });
+      expect(ditParLAppel(partie, abandon)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'possessionHorsDuGroupe' }) });
     });
   });
 
@@ -410,7 +415,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [orpheline, navire({ kind: 'avec-son-proprietaire' })] }, (partie) => {
       partie.envoyer({ type: 'embarquer', args: [orpheline.uid, 'pos-2'] });
       expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
-      expect(refusGestePossession(partie.etat(), orpheline.uid, { kind: 'abandonner' })).toBe(t('pos.horsDuGroupe'));
+      expect(refusGestePossession(partie.etat(), orpheline.uid, { kind: 'abandonner' })).toEqual({ motif: 'possessionHorsDuGroupe' });
     });
   });
 

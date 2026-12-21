@@ -4,7 +4,8 @@ import { AVAILABILITIES, type Availability, type TestedAvailability } from './ty
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dispoPctAvailabilitySchema, type Settlement } from '../data/schemas/grammaire/valeurs';
-import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
+import type { RaisonDuRefus } from './journal';
 import { garanti } from '../lib/garanti';
 import type { Season } from './travelStages';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -70,9 +71,9 @@ export function estDisponibiliteTestee(av: unknown): av is TestedAvailability {
   return dispoPctAvailabilitySchema.safeParse(av).success;
 }
 
-/** Raison AFFICHABLE d'un refus de commerce — le refus porte sa cause, jamais un silence. */
-export function outOfTradeReason(label: string): string {
-  return t('trade.outOfTrade', { label });
+/** Le refus de commerce de l'objet nommé `label` — le refus porte sa cause, jamais un silence. */
+export function outOfTradeReason(label: string): RaisonDuRefus {
+  return { motif: 'outOfTrade', objet: dataLabel(label) };
 }
 
 export function rollAvailability(av: Availability, settlement: Settlement, rng: RNG, pctBonus = 0, cat: Catalogue = catalogueDuProcessus()): { inStock: boolean; qty: number; test?: JetDeDisponibilite } {

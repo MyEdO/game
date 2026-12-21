@@ -6,6 +6,7 @@ import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
+import { zonesDeLaPartie } from '../../src/hote/groupe';
 import { zonesDesSauvegardes, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
@@ -88,7 +89,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     if (sauve || vueDuJeu) tableau.replaceChildren();
     tableau.hidden = sauve || vueDuJeu;
     if (!vueDuJeu) enTete(false);
-    if (sauve) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
+    if (sauve) return afficher({ type: 'sauvegardes', zones: { ...zonesDesSauvegardes(stockage, config.jeu, etat), 'partie.menu': zonesDeLaPartie(etat, null, [])['partie.menu'] }, confirmation, refus });
     if (vueDuJeu) {
       const { lieu, zones, disposition } = vue(o, panneau, () => null);
       const contenu = { ...zones, 'journal.lignes': lieu ? lignes : [], 'groupe.gestes': [] };

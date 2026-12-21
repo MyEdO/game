@@ -1075,8 +1075,9 @@ function prendreUnContrat(get: Get, id: IdDeCompagnie): void {
 }
 
 /** Étape 2 : chaque ordre révélé s'écrit au journal, avec le motif gardé de sa compagnie (`Compagnie.pilotage.motif`) ;
- *  chaque compagnie qui tient ou travaille au lieu de son motif `commercer` y vend ses prises (`vendreSesPrises`), au lieu
- *  de son motif `servir` y prend un contrat (`prendreUnContrat`), au lieu de son motif `explorer` sans expédition en cours y
+ *  chaque compagnie en lice (`enLice`) dont le profil pèse `commercer` (`ordres.buts`) vend ses prises à l'étal de son lieu
+ *  (`vendreSesPrises`), avant tout départ et quel que soit son motif ; chaque compagnie qui tient ou travaille au lieu de
+ *  son motif `servir` y prend un contrat (`prendreUnContrat`), au lieu de son motif `explorer` sans expédition en cours y
  *  part en expédition (`partirEnExpedition`, à l'origine de son ordre) et visite son site (`visiterOuAttendre`, au rang
  *  de son fait `expedition-partie`) ; à l'ordre `travailler`, elle se met au travail
  *  (`seMettreAuTravail`), à tout autre, elle quitte le travail (`quitterLeTravail`) ; chaque compagnie qui marche paie son passage au devis de sa marche (`marcheOrdonnee`, dont
@@ -1085,22 +1086,25 @@ function prendreUnContrat(get: Get, id: IdDeCompagnie): void {
  *  arrivée à la minute où elle a marché les heures du plan de ce devis (`minuteDeMarche`), quitte son logement
  *  (`quitterLeLogement`) et prend la route ; partie au motif `explorer` sans expédition en cours, elle part en expédition
  *  vers sa cible (`partirEnExpedition`), à l'origine de son ordre.
- *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7126 */
+ *  LDB 51 l.172, l.178 ; plan § 3.18 ; MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7126,
+ *  MyEdO/game#7346 */
 function revelerEtPartir(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const s = get();
     const { numero, debut, ordres } = s.tourDeCampagne!;
     const ordre = ordres[id];
     if (!ordre) continue;
-    const motif = compagnieParId(s, id)?.pilotage?.motif;
+    const compagnie = compagnieParId(s, id);
+    const pilotage = compagnie?.pilotage;
+    const motif = pilotage?.motif;
     const faitDeLOrdre = journaliser(get, {
       genre: 'ordre', numero, compagnie: designeLaCompagnie(s, id), vers: ordre.verbe === 'deplacer' ? designeLeLieu(s.worldMap, ordre.vers.lieu) : null,
       ...(ordre.verbe === 'travailler' ? { travail: true as const } : {}),
       ...(motif ? { but: motif.but, cible: designeLeLieu(s.worldMap, motif.cible.lieu) } : {}),
     });
+    if (pilotage && compagnie && enLice(s, compagnie) && (s.profilsDeCompagnie[pilotage.profil]?.ordres?.buts.commercer ?? 0) > 0) vendreSesPrises(get, id);
     if (ordre.verbe !== 'deplacer') {
       const auLieuDuMotif = motif?.cible.lieu === compagnieParId(s, id)?.position?.lieu;
-      if (auLieuDuMotif && motif?.but === 'commercer') vendreSesPrises(get, id);
       if (auLieuDuMotif && motif?.but === 'servir') prendreUnContrat(get, id);
       if (auLieuDuMotif && motif?.but === 'explorer' && !compagnieParId(get(), id)?.pilotage?.expedition) {
         visiterOuAttendre(get, set, id, motif.cible, partirEnExpedition(get, set, id, motif.cible, faitDeLOrdre));

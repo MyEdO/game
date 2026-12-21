@@ -45,6 +45,7 @@ import { nomDEntite, sceneNpc } from './monde/sceneNpc';
 import { possesses } from '../engine/skills';
 import { HEAL_SKILL } from '../engine/healing';
 import { refusDesSortsChoisis } from '../engine/sortsDuPnj';
+import { humanizeRefus } from './codex/humanize';
 import { tailleEcrite } from '../engine/croissances';
 import { objetInstanciableDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import {
@@ -410,7 +411,7 @@ export function validateScene(project: Scene[], worldMap: WorldMap | null | unde
       if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
       const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
       const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? [], cat, e.combat?.gabarits);
-      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → ${refusDesSorts}`);
+      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → ${humanizeRefus(refusDesSorts, cat)}`);
       // LDB 09 l.265 ; un veilleur sans fiche a déjà la faute de tout personnage sans fiche (#1882)
       const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
       if (veilleur && !possesses(veilleur, { id: HEAL_SKILL }, cat)) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} veille les malades sans la Compétence Guérison sur sa fiche.`);

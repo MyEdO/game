@@ -11,6 +11,7 @@ import type { ZonesDeLEditeur } from '../../src/hote/editeur';
 import type { Bouton, Choix, Element, Entite } from '../../src/hote/elements';
 import type { ZonesDuRecit } from '../../src/hote/recit';
 import type { ZonesDuSalon } from '../../src/hote/salon';
+import type { ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import { barreDEdition } from './barreDEdition';
 import { voletsDEdition } from './voletsDEdition';
 import { inspecteurDEdition } from './inspecteurDEdition';
@@ -34,6 +35,7 @@ import { defile } from './pages';
 import { TOUR, tourDeCombat, FENETRE_DE_COMBAT, fenetreDeCombat } from './tour';
 import { dossier } from './dossier';
 import { CARNET, carnet } from './carnet';
+import { SAUVEGARDES, sauvegardes } from './sauvegardes';
 import { CREATION } from './creation';
 import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
@@ -43,7 +45,7 @@ import { listeAChoisir } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
-type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur;
+type Zones = ZonesDeLEcran & ZonesDeLaSuite & ZonesDuSalon & ZonesDuRecit & ZonesDeLEditeur & ZonesDesSauvegardes;
 /** Une zone que nomme un gabarit. */
 type Zone = keyof Zones;
 
@@ -76,7 +78,8 @@ export interface Gabarit {
  *  de pas, le groupe en bande et, devant lui, la fenêtre qui tient la main. `gestion` : la compagnie à composer (`nouvelle-partie`), créer le sien avant de recruter.
  *  `recit` : la fin d'un combat (`fin-du-combat`), l'issue en bannière, ce que la victoire rend dans la fenêtre du bas.
  *  `compendium` : le Compendium (`compendiumDuKit`), sa barre, sa liste, sa fiche et son Index. `carnet` : le carnet
- *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte.
+ *  d'enquête (`carnet`), ses affaires, ses documents remis et l'affaire ouverte. `sauvegardes` : les emplacements de
+ *  sauvegarde (`sauvegardes`), un feuillet chacun.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
@@ -85,6 +88,7 @@ const GABARITS_PAR_ZONES = {
   fiche: FICHE,
   compendium: COMPENDIUM,
   carnet: CARNET,
+  sauvegardes: SAUVEGARDES,
   parcours: {
     cadres: [
       { role: 'etapes', ruban: '', zones: ['creation.titre', 'groupe.gestes'] },
@@ -268,6 +272,7 @@ export function monterLeGabarit(...montage: Montage<keyof Gabarits>): string {
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
+  if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
   const zone = (z: Zone): readonly Element[] => lues[z] ?? [];
   const t = g.titre;
   const titre = t ? zone(t.zone).filter((e): e is Entite => e.type === 'entite') : [];

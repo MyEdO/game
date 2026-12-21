@@ -18,8 +18,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { TraitInstance } from './statEntry';
 import { traitLisible } from './traits/dispatch';
-import type { PlayerText } from '../i18n/playerText';
-import { t } from '../i18n';
+import type { NomDeDonnee } from '../i18n/playerText';
+import type { RaisonDuRefus } from './journal';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 
@@ -28,7 +28,7 @@ type SpellData = EntreeDuDataset<'spells'>;
 /** Une liste de sorts qu'ouvre un Talent ou un Trait de lanceur, et le nombre de Sorts qu'il en donne d'office. */
 export interface ListeDeSorts {
   /** Le Talent ou le Trait qui l'ouvre, avec sa spécialisation. */
-  libelle: PlayerText;
+  libelle: NomDeDonnee;
   /** Ce qui distingue son tirage parmi les listes du porteur. */
   cle: string;
   /** Absent : l'auteur en choisit autant qu'il veut, rien n'est tiré. */
@@ -145,10 +145,10 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
 /** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota qui l'admet, sinon sur la
  *  première qui l'admet sous son quota. `pris`, le nombre de choix par liste ; `admis`, les choix placés ; `refus`, la
  *  raison du premier choix qu'aucune ne prend. */
-function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], cat: Catalogue): { pris: number[]; admis: string[]; refus?: PlayerText } {
+function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], cat: Catalogue): { pris: number[]; admis: string[]; refus?: RaisonDuRefus } {
   const pris = listes.map(() => 0);
   const admis: string[] = [];
-  let refus: PlayerText | undefined;
+  let refus: RaisonDuRefus | undefined;
   for (const id of choisis) {
     const sp = entreeDe('spells', id, cat);
     const ouvertes = sp ? listes.flatMap((l, i) => (l.admet(sp) ? [i] : [])) : [];
@@ -158,10 +158,9 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
       admis.push(id);
       continue;
     }
-    const sort = sp?.label ?? id;
     refus ??= ouvertes.length
-      ? t('sortsDuPnj.refus.quota', { sort, liste: listes[ouvertes[0]].libelle, n: listes[ouvertes[0]].quota! })
-      : t('sortsDuPnj.refus.horsListes', { sort });
+      ? { motif: 'quota', sort: { id }, liste: listes[ouvertes[0]].libelle, n: listes[ouvertes[0]].quota! }
+      : { motif: 'horsListes', sort: { id } };
   }
   return { pris, admis, refus };
 }
@@ -171,11 +170,11 @@ function repartir(listes: readonly ListeDeSorts[], choisis: readonly string[], c
  *  d'aucune liste que `c` ouvre (`listesDeSorts`), un sort au-delà du quota de chaque liste qui l'admet
  *  (`quotasDesGabarits`). Un id absent du catalogue n'est pas le sien : le schéma de la scène le refuse déjà
  *  (`refs('spell')`). MyEdO/game#6016 */
-export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), gabarits?: readonly GabaritApplique[]): PlayerText | undefined {
+export function refusDesSortsChoisis(c: Combatant, choisis: readonly string[], cat: Catalogue = catalogueDuProcessus(), gabarits?: readonly GabaritApplique[]): RaisonDuRefus | undefined {
   const connus = choisis.filter((id) => entreeDe('spells', id, cat));
   if (!connus.length) return undefined;
-  if (sortsImprimes(c.porteurDeFiche, cat)) return t('sortsDuPnj.refus.imprimes');
-  if (sortsConnusDesGabarits(gabarits, cat).length) return t('sortsDuPnj.refus.gabarit');
+  if (sortsImprimes(c.porteurDeFiche, cat)) return { motif: 'sortsImprimes' };
+  if (sortsConnusDesGabarits(gabarits, cat).length) return { motif: 'sortsDuGabarit' };
   return repartir(listesDeSorts(c, cat, quotasDesGabarits(gabarits, cat)), connus, cat).refus;
 }
 

@@ -161,7 +161,7 @@ const instanceDeLEtat = ({ active, def }: ActionCtx) =>
  *  `refusVerrouDAction`) ? `LDB 16 l.52`. Ce qui sert la fuite ne le compose pas (course,
  *  mouvement, désengagement, se relever) ; tout ce qui coûte l'Action le compose par `action-libre`. */
 function horsVerrouDEtat(ctx: ActionCtx): ActionGate {
-  return verdict(refusVerrouDAction(ctx.active, catalogueDu(ctx)));
+  return verdict(refusDit(refusVerrouDAction(ctx.active, catalogueDu(ctx)), catalogueDu(ctx)));
 }
 
 /** Le porteur PEUT-il effectuer une Action (`canTakeAction`, `LDB 16 l.125`) ? Composé par `actionLibre`,
@@ -182,7 +182,7 @@ function peutAgirHorsEmpoignade(ctx: ActionCtx): ActionGate {
  *  verrouillée par un État (`horsVerrouDEtat`), ou due à une Prière (`prierePourLAction`). La Frénésie est
  *  un gate à part (`action-libre-hors-frenesie`). */
 function actionLibre(ctx: ActionCtx): ActionGate {
-  return verdict(refusActionDepensee(ctx.battle) ?? refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)) ?? refusVerrouDAction(ctx.active, catalogueDu(ctx)) ?? prierePourLAction(ctx));
+  return verdict(refusActionDepensee(ctx.battle) ?? refusHorsDEtatDAgir(ctx.active, catalogueDu(ctx)) ?? refusDit(refusVerrouDAction(ctx.active, catalogueDu(ctx)), catalogueDu(ctx)) ?? prierePourLAction(ctx));
 }
 
 /** L'Action est due à une Prière (`refusPriereImposee`) : seule la case d'un sort qui EST une Prière y

@@ -132,6 +132,7 @@ import { findTableEntry } from '../../engine/tables';
 import { cleDuTrait } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
 import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs';
+import { humanizeRefus } from '../codex/humanize';
 
 type SpeciesData = EntreeDuDataset<'species'>;
 type CareerData = EntreeDuDataset<'careers'>;
@@ -1174,7 +1175,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return t('crea.tirerCaracteristiques');
     if (d.charMode === 'repartition') {
       const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points, pointsARepartir(d, cat));
-      if (!v.ok) return t('crea.repartitionDesPoints', { raison: v.reason });
+      if (!v.ok) return t('crea.repartitionDesPoints', { raison: humanizeRefus(v.reason, cat) });
     }
     if (d.charMode === 'reassigne') {
       const idx = CHAR_KEYS.map((k) => d.assignment[k]);

@@ -6,7 +6,18 @@
  */
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
-import { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, formatMoney, gardeRobe, memoByRef, type Coeur } from '../noyau/index';
+import {
+  CADRE_DES_MOTIFS,
+  DESSINS_DES_MOTIFS,
+  formatMoney,
+  gardeRobe,
+  heureImperiale,
+  jourImperial,
+  memoByRef,
+  toDate,
+  type Catalogue,
+  type Coeur,
+} from '../noyau/index';
 import type {
   CoutDeLaValeur,
   DecorDuPlan,
@@ -464,6 +475,13 @@ export const entite = (id: string, nom: string, elements: Element[], ton: Ton = 
 
 /** Une ligne. */
 export const ligne = (id: string, texte: string, ton: Ton = 'neutre', detail: string | null = null): Ligne => ({ type: 'ligne', id, ton, texte, detail, touche: null });
+
+/** L'instant de jeu `minutes` au lieu `lieu`, en entité `id` nommée de ce lieu : sa date impériale (`date`), son heure
+ *  (`heure`). */
+export function instantDeJeu(id: string, lieu: string, minutes: number, cat: Catalogue): Entite {
+  const d = toDate(minutes, cat);
+  return entite(id, lieu, [ligne('date', jourImperial(d)), ligne('heure', heureImperiale(d))]);
+}
 
 /** Une puce : son libellé, sa valeur, ce qu'elle tait. */
 export const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null, ton: Ton = 'neutre'): Puce => ({ type: 'puce', id, ton, libelle, valeur, detail, jeu: null });

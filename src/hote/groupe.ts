@@ -17,6 +17,7 @@ import {
   herosDuRosterOfferts,
   membresDeLaCompagnieDuGroupe,
   memoByRef,
+  nomDeLaScene,
   paquetDuJeu,
   partieEnCours,
   pretiresOfferts,
@@ -30,7 +31,22 @@ import { garanti } from '../lib/garanti';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { coeurSchema } from '../data/schemas/grammaire/valeurs';
-import { avecCout, bouton, choix, jauge, ligne, puce, type Bouton, type Choix, type Entite, type Ligne, type Portrait, type Puce } from './elements';
+import {
+  avecCout,
+  bouton,
+  choix,
+  entite,
+  instantDeJeu,
+  jauge,
+  ligne,
+  puce,
+  type Bouton,
+  type Choix,
+  type Entite,
+  type Ligne,
+  type Portrait,
+  type Puce,
+} from './elements';
 import type { ContenuDUnJeu } from './contenu';
 import type { RosterMontre } from './roster';
 import { valider } from './partie';
@@ -98,7 +114,8 @@ export interface ZonesDeLaPartie {
    */
   'partie.gestes': Bouton[];
   /** le menu qui offre les gestes du groupe et de la partie (`groupe.gestes`, `partie.gestes`) : son nom, que dit son
-   *  infobulle, et son icône. */
+   *  infobulle, et son icône ; en `page`, l'instant de la partie (`instantDeJeu` : sa scène, sans nom hors d'une
+   *  scène, sa date, son heure), absent tant qu'aucune partie n'est en cours et que la compagnie n'a aucun membre. */
   'partie.menu': Entite[];
 }
 
@@ -129,7 +146,7 @@ const afficheDeLaCampagne = memoByRef((c: BuiltinCampaign): Entite | undefined =
  *  (`offreLesPretires`) et du roster `roster` de l'hôte, `null` pour un jeu sans roster, et la campagne à lancer,
  *  parmi les campagnes `campagnes` du jeu. */
 export function zonesDeLaPartie(
-  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires'> & { readonly catalogue?: Catalogue },
+  etat: Parameters<typeof herosDuRosterOfferts>[0] & Parameters<typeof candidatsOfferts>[0] & Pick<Partie, 'scene' | 'pendingCampaign' | 'offreLesPretires' | 'gameTime'> & { readonly catalogue?: Catalogue },
   roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
@@ -139,7 +156,11 @@ export function zonesDeLaPartie(
     bouton('salon', t('coop.title.local'), { salon: true }),
     bouton('quitter', t('ecran.partie.quitter'), { quitter: true }),
   ];
-  const menu: Entite[] = [{ type: 'entite', id: 'menu', ton: 'neutre', nom: t('ecran.partie.menu'), elements: [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }] }];
+  const menu: Entite[] = [{
+    ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]),
+    ...(partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0
+      ? { page: instantDeJeu('instant', etat.scene ? nomDeLaScene(etat) : '', etat.gameTime, catalogueDu(etat)) } : {}),
+  }];
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
   const refus = refusDeLancer(etat);
   const coeur = coeurDeLaPartie(catalogueDu(etat));

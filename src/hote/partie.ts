@@ -13,6 +13,7 @@ import {
   etatInitialDuJeu,
   preferenceDef,
   refusDesSurcharges,
+  humanizeRefus,
   valeurDEntree,
   cumulerLesRetraits,
   premierTour,
@@ -100,7 +101,7 @@ export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; 
   valider(Number.isInteger(graine), `graine non entière : ${graine}`);
   const regles = options.regles ?? {};
   const refus = refusDesSurcharges(regles);
-  valider(refus.length === 0, `règles refusées : ${refus.map((r) => r.raison).join(' ; ')}`);
+  valider(refus.length === 0, `règles refusées : ${refus.map((r) => humanizeRefus(r.raison)).join(' ; ')}`);
   const coeur = options.coeur === undefined ? undefined : coeurSchema.safeParse(options.coeur);
   valider(coeur === undefined || coeur.success, `cœur de règles non conforme : ${JSON.stringify(options.coeur)} (${coeurSchema.options.join(', ')})`);
   return {

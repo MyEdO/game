@@ -1284,9 +1284,43 @@ const CLE_DU_MOTIF = {
   takenByOther: 'slot.takenByOther',
   darkOnlyOne: 'slot.darkOnlyOne',
   darkNeedsNormal: 'slot.darkNeedsNormal',
+  sortsImprimes: 'sortsDuPnj.refus.imprimes',
+  sortsDuGabarit: 'sortsDuPnj.refus.gabarit',
+  inventoryLocked: 'pf.inventoryLocked',
+  backgroundInCombat: 'pf.backgroundInCombat',
+  xpInCombat: 'pf.xpInCombat',
+  breakInCombat: 'favor.breakInCombat',
+  objetSansPorteur: 'pf.objetSansPorteur',
+  giveNotFound: 'pf.giveNotFound',
+  loadoutNotFound: 'pf.loadoutNotFound',
+  loadoutConjured: 'pf.loadoutConjured',
+  loadoutLast: 'pf.loadoutLast',
+  loadoutItemNotFound: 'pf.loadoutItemNotFound',
+  loadoutWorn: 'pf.loadoutWorn',
+  mainInutilisable: 'pf.mainInutilisable',
+  offHandIneligible: 'pf.offHandIneligible',
+  offHandTwoHanded: 'pf.offHandTwoHanded',
+  sangleIncompatible: 'pf.sangleIncompatible',
+  ramasserInconnu: 'pf.ramasserInconnu',
+  ramasserSansHeros: 'pf.ramasserSansHeros',
+  introuvable: 'pos.introuvable',
+  dejaAbandonnee: 'pos.dejaAbandonnee',
+  possessionHorsDuGroupe: 'pos.horsDuGroupe',
+  dejaAvecLeGroupe: 'pos.dejaAvecLeGroupe',
+  reprendreEmbarquee: 'pos.reprendreEmbarquee',
+  pasEmbarquee: 'pos.pasEmbarquee',
+  embarkNotFound: 'pos.embarkNotFound',
+  batailleEnCours: 'pos.batailleEnCours',
+  pasMontable: 'pos.pasMontable',
+  refuseLeCavalier: 'pos.refuseLeCavalier',
+  pasMontee: 'pos.pasMontee',
+  aucunNavire: 'pos.aucunNavire',
+  calesPleines: 'pos.calesPleines',
+  pasAvecLeGroupe: 'pos.pasAvecLeGroupe',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
-  | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }>['motif'], MsgKey>;
+  | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
+  | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1310,7 +1344,18 @@ const CLE_DU_NOMME = {
   rienASoigner: 'medic.rienASoigner',
   soigneurSansActe: 'medic.soigneurSansActe',
   acteNonPropose: 'medic.acteNonPropose',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never }>['motif']>, MsgKey>;
+  poserHorsDuTour: 'cs.poserHorsDuTour',
+  mainsGantelees: 'pf.mainsGantelees',
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never }>['motif']>, MsgKey>;
+
+/** La clé de chaque motif de refus qui nomme un objet porté (`objet`), hors `outOfTrade`, qui le dit `{label}`. */
+const CLE_DE_L_OBJET = {
+  apparenceNonAdmise: 'pf.apparenceNonAdmise',
+  apparenceSansCatalogue: 'pf.apparenceSansCatalogue',
+  poserConjure: 'pf.poserConjure',
+  poserSansScene: 'pf.poserSansScene',
+  ramasserHorsDePortee: 'pf.ramasserHorsDePortee',
+} as const satisfies Record<NonVide<Exclude<Extract<RaisonDuRefus, { objet: NomDeDonnee; qui?: never; porteur?: never }>, { motif: 'outOfTrade' }>['motif']>, MsgKey>;
 
 /** La clé de chaque motif de refus qui désigne une entrée par son id. */
 const CLE_DE_L_ID = {
@@ -1330,7 +1375,8 @@ const CLE_DE_L_ID = {
   rencontreInconnue: 'combat.refus.rencontreInconnue',
   adversaireAttendu: 'combat.refus.adversaireAttendu',
   adversaireSansEmplacement: 'combat.refus.adversaireSansEmplacement',
-} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { id: string; compagnie?: never }>['motif']>, MsgKey>;
+  regleOptionnelleInconnue: 'houseRules.refus.inconnue',
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { id: string; compagnie?: never; valeur?: never }>['motif']>, MsgKey>;
 
 /** Ce que dit l'acte du corps `acte` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
 const SANS_BESOIN = {
@@ -1377,12 +1423,31 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
     case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
     case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
+    case 'poserHorsDuTour': case 'mainsGantelees':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
+    case 'apparenceNonAdmise': case 'apparenceSansCatalogue': case 'poserConjure': case 'poserSansScene': case 'ramasserHorsDePortee':
+      return t(CLE_DE_L_OBJET[r.motif], { item: r.objet });
+    case 'stowTooBig': return t('pf.stowTooBig', { name: r.qui, item: r.objet });
+    case 'giveSelf': case 'poserHorsDuGroupe': return t(r.motif === 'giveSelf' ? 'pf.giveSelf' : 'pf.poserHorsDuGroupe', { from: r.porteur, item: r.objet });
+    case 'giveNotColocated': return t('pf.giveNotColocated', { from: r.porteur, to: r.destinataire, item: r.objet });
+    case 'ailleurs': return t('pos.ailleurs', { chose: r.chose });
+    case 'pasAvecLeGroupe': return t(r.geste === 'embarquer' ? 'pos.embarquerPasAvecLeGroupe' : CLE_DU_MOTIF.pasAvecLeGroupe);
+    case 'embarquementNature': return t('pos.embarkNatureRefused', { childNature: r.enfant, hostNature: r.hote });
+    case 'embarquementCapacite': return t('pos.embarkCapacityRefused', { used: r.used, capacity: r.capacity });
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
-    case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement':
+    case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
+    case 'valeurNonConforme': return t('houseRules.refus.valeur', { valeur: r.valeur, id: r.id });
+    case 'pointsManquants': return t('crea.points.manquant', { car: CHAR_LABELS[r.car] });
+    case 'pointsSousLeMinimum': return t('crea.points.minimum', { car: CHAR_LABELS[r.car], min: r.min });
+    case 'pointsAuDelaDuMaximum': return t('crea.points.maximum', { car: CHAR_LABELS[r.car], max: r.max });
+    case 'totalDesPoints': return t('crea.points.total', { pose: r.pose, total: r.total });
+    case 'stateLockFlee': return t('cs.stateLockFlee', { name: r.qui, etat: refLabel('etats', r.etat, undefined, cat) });
+    case 'outOfTrade': return t('trade.outOfTrade', { label: r.objet });
+    case 'horsListes': return t('sortsDuPnj.refus.horsListes', { sort: refLabel('spells', r.sort, undefined, cat) });
+    case 'quota': return t('sortsDuPnj.refus.quota', { sort: refLabel('spells', r.sort, undefined, cat), liste: r.liste, n: r.n });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
     case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });

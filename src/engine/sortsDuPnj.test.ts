@@ -14,6 +14,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { CAT_DE_SORTS as CAT, CREATURE_A_SORTS, SORTS_IMPRIMES, TALENT_MINEUR, dieuDeTest, sortDeTest } from './grimoireCatalogue.testkit';
 import type { Combatant, TalentInstance } from './types';
 import type { TraitInstance } from './statEntry';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 
 const pnj = (talents: TalentInstance[], traits: TraitInstance[] = [], id = 'pnj'): Combatant =>
   combattantDeTest({ id, talents, traits, porteurDeFiche: { ref: 'humain' } });
@@ -112,16 +113,18 @@ describe('Magie des Arcanes et Traits de lanceur : rien d’office, l’auteur c
 describe('le choix de l’auteur est borné', () => {
   it('un sort d’aucune liste ouverte est refusé, et n’est pas porté', () => {
     const c = pnj([{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }]);
-    expect(refusDesSortsChoisis(c, ['destrier-d-ombre'], CAT)).toMatch(/aucune liste/);
+    expect(refusDesSortsChoisis(c, ['destrier-d-ombre'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'destrier-d-ombre' } });
     expect(sortsDuPnj(c, ['destrier-d-ombre'], CAT)).toEqual([]);
-    expect(refusDesSortsChoisis(pnj([], [{ id: 'miracles', arg: 'taal' }]), ['feu-de-l-ame'], CAT)).toMatch(/aucune liste/);
-    expect(refusDesSortsChoisis(pnj([], [{ id: 'lanceur-de-sorts' }]), ['feu-de-l-ame'], CAT)).toMatch(/aucune liste/);
+    expect(refusDesSortsChoisis(pnj([], [{ id: 'miracles', arg: 'taal' }]), ['feu-de-l-ame'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'feu-de-l-ame' } });
+    expect(refusDesSortsChoisis(pnj([], [{ id: 'lanceur-de-sorts' }]), ['feu-de-l-ame'], CAT)).toEqual({ motif: 'horsListes', sort: { id: 'feu-de-l-ame' } });
   });
 
   it('au-delà d’un quota chiffré, refusé : un quatrième Sort mineur, un second Miracle', () => {
     expect(refusDesSortsChoisis(pnj([MINEURE]), ['alerte', 'bruits', 'choc'], CAT)).toBeUndefined();
-    expect(refusDesSortsChoisis(pnj([MINEURE]), ['alerte', 'bruits', 'choc', 'conservation'], CAT)).toMatch(/Magie mineure : 3/);
-    expect(refusDesSortsChoisis(pnj([{ talentId: 'invocation', spec: 'sigmar', times: 1 }]), ['comete-a-deux-queues', 'feu-de-l-ame'], CAT)).toMatch(/: 1\./);
+    expect(refusDesSortsChoisis(pnj([MINEURE]), ['alerte', 'bruits', 'choc', 'conservation'], CAT))
+      .toEqual({ motif: 'quota', sort: { id: 'conservation' }, liste: refLabel('talents', { id: TALENT_MINEUR }, undefined, CAT), n: 3 });
+    expect(refusDesSortsChoisis(pnj([{ talentId: 'invocation', spec: 'sigmar', times: 1 }]), ['comete-a-deux-queues', 'feu-de-l-ame'], CAT))
+      .toEqual({ motif: 'quota', sort: { id: 'feu-de-l-ame' }, liste: refLabel('talents', { id: 'invocation', spec: 'sigmar' }, undefined, CAT), n: 1 });
   });
 
   it('un sort qu’ouvrent deux listes va d’abord à celle sans quota', () => {
@@ -136,7 +139,7 @@ describe('une liste imprimée au profil fait foi', () => {
     expect(sortsDuPnj(imprime(), [], CAT)).toEqual(SORTS_IMPRIMES);
   });
   it('aucun choix d’auteur admis', () => {
-    expect(refusDesSortsChoisis(imprime(), ['choc'], CAT)).toMatch(/imprime/);
+    expect(refusDesSortsChoisis(imprime(), ['choc'], CAT)).toEqual({ motif: 'sortsImprimes' });
     expect(sortsDuPnj(imprime(), ['choc'], CAT)).not.toContain('choc');
   });
 });
