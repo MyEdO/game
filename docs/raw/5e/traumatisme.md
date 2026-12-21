@@ -167,6 +167,10 @@ Les **Spells** et les **Blessings** peuvent aussi soigner des Wounds, mais tous 
 - `CRB 038 l.33-35` — **Magic, Alchemy, and Healing** : Spells et Blessings soignent des Wounds ; rares et/ou chers
 - `CRB 039 l.171-175` — Symptom *Infection* et retrait selon la cause — aire `maladies`
 - `CRB 039 l.205-213` — *Cures and Tonics*, efficacité des remèdes préparés contre *Infection*
+- `CRB 039 l.95-105` — *Packer's Pox* : Easy (+4 SL) Endurance, 1d10 jours, 5d10 jours, *Pox* et *Infection* — aire `maladies`
+- `CRB 039 l.107-117` — *Ratte Fever* : Average (+2 SL) après blessure d'un rongeur *Infected*, ou Easy (+4 SL) par la bouche ; 3d10+5 jours, 3d10+10 jours ; *Fever*, *Malaise*, *Pox* — aire `maladies`
+- `CRB 039 l.119-127` — *Sea Sickness* : Challenging (+0 SL) au premier voyage, Average (+2 SL) par gros temps ; Average (+2 SL) chaque jour (ou chaque heure) pour en sortir ; *Nausea* — aire `maladies`
+- `CRB 039 l.129-139` — *Weevil Cough* : Average (+2 SL) Endurance, 1d10 jours, 1d10 jours, *Coughs and Sneezes* et *Malaise* — aire `maladies`
 - `CRB 097 l.35`, `l.37` — *Healing Poultice* (pas d'*Infections* d'une Critical Wound traitée), *Remedy (Symptom)* — aire `equipement`
 - `CRB 100 l.12`, `l.44` — Bandage — aire `equipement`
 

@@ -215,10 +215,11 @@ describe('SEAM `onOwnTestFailed` : un échec sans jet est un Test raté de son p
         { trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'si', condition: { kind: 'slThreshold', op: '<', value: 0 }, alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } } } },
       ],
     } as never]);
+    banc.recomposerSurLaBase();
     banc.setState({ party: [porteur()], journal: [], pendingCascade: null });
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'mono-sans-jet': spyApplier([], () => null), 'bande-sans-jet': spyApplier([], () => null) } });
   });
-  afterEach(() => setDataset('symptoms', SYMPTOMES_LIVRES));
+  afterEach(() => { setDataset('symptoms', SYMPTOMES_LIVRES); banc.recomposerSurLaBase(); });
 
   it('étape MONO sans jet : le porteur subit l’effet de son Test raté, à DR 0', () => {
     const hero = banc.getState().party[0];
