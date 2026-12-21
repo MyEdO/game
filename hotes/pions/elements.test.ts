@@ -40,7 +40,7 @@ import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
 import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-voyage-maritime';
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { projeter } from '../../src/hote/projection';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
@@ -72,7 +72,7 @@ function gestionDUnBien() {
   const vue = (objet?: string) => {
     const s = getState();
     const zones = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur, ...(objet ? { objet } : {}) } }, null, []);
-    return { type: 'panneau' as const, refus: null, zones };
+    return { type: 'panneau' as const, monde: null, refus: null, zones };
   };
   const racine = document.createElement('div');
   return { racine, vue, dossier: `bien/${uid}`, ...monterLaGestion(racine, DESSINS, () => {}) };
@@ -90,6 +90,16 @@ function auBourg(etat: Partial<EtatDeJeu> = {}, conditions: Combatant['condition
     ...etat,
   }, { graine: 7, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
   return { partie, jetons: tenueDesJetons(partie), lignes: 0, jour: null };
+}
+
+/** La page de gestion au lieu ouvert de `auBourg` : `lieu(zones)`, la vue de son écran, une ligne au journal, `zones` par-dessus. */
+function pageDuLieu() {
+  const zones = { ...zonesDeLEtat(auBourg().partie.etat()), 'journal.lignes': [{ type: 'ligne' as const, id: 'journal/0', ton: 'neutre' as const, texte: 'Il pleut.', detail: null, touche: null }] };
+  const racine = document.createElement('div');
+  return {
+    racine, page: monterLaGestion(racine, DESSINS, () => {}),
+    lieu: (autres: Partial<ZonesDeLEcran> & { 'journal.lignes'?: typeof zones['journal.lignes'] } = {}) => ({ type: 'panneau' as const, monde: null, disposition: 'ecranDuLieu', refus: null, zones: { ...zones, ...autres } }),
+  };
 }
 
 /** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`) : la fiche ouverte au
@@ -137,6 +147,44 @@ function ecran(o: PartieDeLHote) {
 }
 
 describe('les éléments de la vue joués aux clics dans les pions (#5205)', () => {
+  it('au lieu, le journal s’ouvre et se referme ; celui de l’interlude ne l’y laisse pas ouvert, et sans ligne le lieu montre ce qu’on y fait (#7025)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    const zone = () => racine.querySelector<HTMLElement>('.sur-place')?.dataset.zone;
+    const presser = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
+    page.afficher({ type: 'lieu', refus: null, zones: { ...lieu().zones, 'fenetre.corps': [] } });
+    presser('[data-service="journal"]');
+    page.afficher(lieu());
+    expect(zone(), 'après le journal de l’interlude').toBe('fenetre.corps');
+    presser('[data-volet="journal"]');
+    expect(zone()).toBe('journal.lignes');
+    page.afficher(lieu({ 'journal.lignes': [] }));
+    expect(zone(), 'un journal vide').toBe('fenetre.corps');
+    page.afficher(lieu());
+    presser('[data-volet="journal"]');
+    expect(zone(), 'refermé').toBe('fenetre.corps');
+  });
+
+  it('au lieu, une entrée neuve du carnet se dit une fois ; celles d’une autre partie ne se disent pas, et son carnet ne reste pas ouvert (#7025)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    const note = () => racine.querySelector('.lieu-ouvert .avis')?.textContent ?? null;
+    const tenu = { 'carnet.titre': [entite('carnet', 'Carnet', [])], 'carnet.affaires': [entite('objectif/chasse', 'La chasse', [])] };
+    page.afficher(lieu());
+    page.afficher(lieu(tenu));
+    expect(note()).toContain('La chasse');
+    racine.querySelector<HTMLElement>('.avis [data-a="carnet"]')!.click();
+    expect(racine.querySelector('.lieu-ouvert'), 'le carnet couvre le lieu').toBeNull();
+    page.afficher({ type: 'repos', refus: null });
+    page.afficher(lieu(tenu));
+    expect([!!racine.querySelector('.lieu-ouvert'), note()], 'une autre partie ouverte').toEqual([true, null]);
+  });
+
+  it('au lieu, la consigne de l’étape et les gestes de la page restent à l’écran (#7025)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.' }, auLieu: { sortie: '<button data-page>Sortir</button>' } });
+    expect(racine.querySelector('.lieu-ouvert')!.textContent).toContain('Tenir la côte · Envoyez vos colons.');
+    expect(racine.querySelector('.lieu-ouvert [data-page]')).not.toBeNull();
+  });
+
   it('le carnet s’ouvre par sa pastille au gabarit du kit, montre les pistes et pièces révélées, transmet les clics de lecture et d’épingle et se ferme par sa croix (#4411, #7160)', () => {
     const dossier = structuredClone(narratif);
     dossier.documents.push({ id: 'pli', titre: 'Pli du soir', prose: 'Le rendez-vous est à minuit.' });
@@ -145,7 +193,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const o = auBourg({ lieuOuvert: false, campaignNarratif: dossier, clues: revealClue({}, indice, 0) });
     const racine = document.createElement('div');
     const page = monterLaGestion(racine, DESSINS, () => {});
-    const afficher = () => page.afficher({ type: 'panneau', refus: null, zones: zonesDeLEtat(o.partie.etat(), null) });
+    const afficher = () => page.afficher({ type: 'panneau', monde: null, refus: null, zones: zonesDeLEtat(o.partie.etat(), null) });
     page.brancher((jeu) => {
       jouerLeJeu(o, jeu, null);
       afficher();
@@ -159,14 +207,14 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(affaire().textContent).not.toContain(cache.titre);
     expect(affaire().textContent).not.toContain(indice.stades[1].prose);
     expect(affaire().querySelector('.lu')?.textContent).toContain('Le rendez-vous est à minuit.');
-    expect(racine.querySelector('[data-place="colonne-gestion/documents"]')?.textContent).toContain('Pli du soir');
+    expect(racine.querySelector('[data-piece="colonne-gestion"] .documents')?.textContent).toContain('Pli du soir');
     const z = zonesDeLEtat(o.partie.etat(), null);
     const lu = z['carnet.affaires'].flatMap((a) => a.elements).find((x) => x.type === 'entite' && x.id === `indice/${indice.id}`);
     const titre = lu?.type === 'entite' ? lu.elements.find((x) => x.type === 'ligne' && x.id.startsWith('titre/')) : undefined;
     expect(titre?.type === 'ligne' && titre.page, 'le titre du stade lu porte le document qu’il nomme').toEqual(z['carnet.documents'].find((d) => d.id === 'document/pli'));
     affaire().querySelector<HTMLElement>('[data-id="epingle"]')!.click();
     expect(o.partie.etat().clues[indice.id].épinglé).toBe(true);
-    expect(racine.querySelector('[data-place="colonne-gestion/plein"] .plaque .prix')?.textContent, 'le compte des épinglés suit l’hôte').toBe('1');
+    expect(racine.querySelector('[data-piece="colonne-gestion"] .rubrique-du-rail .plaque .prix')?.textContent, 'le compte des épinglés suit l’hôte').toBe('1');
     affaire().querySelector<HTMLElement>('[data-id="lecture"]')!.click();
     expect(affaire().querySelector('[data-id="lecture"]')).toBeNull();
     racine.querySelector<HTMLElement>('[data-piece="fermer"]')!.click();
@@ -354,7 +402,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const { afficher } = monterLaGestion(racine, DESSINS, () => {});
     const zones = zonesDeLEtat(o.partie.etat(), panneau);
     const menu = { zones: { 'partie.menu': [entite('menu', t('ecran.partie.menu'), [])], 'partie.gestes': [bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true })], 'partie.pause': [] }, raccourcis: [], reglages: { ...zonesDesReglages(null, {}, null), ...zonesDeLaPageDesReglages() } };
-    afficher({ type: 'panneau', refus: null, menu, zones });
+    afficher({ type: 'panneau', monde: null, refus: null, menu, zones });
     expect(racine.querySelector('[data-piece="etapes"]'), 'au gabarit `parcours`').not.toBeNull();
     const rond = racine.querySelector<HTMLElement>('[data-piece="coins"] > .coin-de-partie [data-geste="menu"]')!;
     expect(rond.getAttribute('aria-label'), 'le rond du menu de la partie au coin de l’écran').toBe(t('ecran.partie.menu'));
@@ -363,7 +411,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(racine.querySelector('.pause [data-piece="entrees"] [data-id="sauvegardes"]'), 'le rond ouvre le menu de la partie sur la vue').not.toBeNull();
     racine.querySelector<HTMLElement>('.pause [data-piece="coins"] [data-geste="reprendre"]')!.click();
     expect(racine.querySelector<HTMLElement>('.pause')!.hidden, 'son rond armé le referme').toBe(true);
-    afficher({ type: 'panneau', refus: null, zones });
+    afficher({ type: 'panneau', monde: null, refus: null, zones });
     expect(racine.querySelector('.coin-de-partie'), 'sans menu, aucun coin').toBeNull();
   });
 
@@ -403,7 +451,7 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     const s = getState();
     const zones = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), { fiche: { porteur } }, null, []);
     const racine = document.createElement('div');
-    monterLaGestion(racine, dessinsDeLaPage(() => getState()), () => {}).afficher({ type: 'panneau', refus: null, zones });
+    monterLaGestion(racine, dessinsDeLaPage(() => getState()), () => {}).afficher({ type: 'panneau', monde: null, refus: null, zones });
     const releve = [...racine.querySelectorAll<HTMLElement>('#bandeau .case-du-heros')]
       .map((c) => [c.dataset.id, c.classList.contains('choisi'), c.querySelector('.portrait.choisi') !== null]);
     expect(releve.filter(([, choisi, portrait]) => choisi || portrait)).toEqual([[`heros/${porteur}`, true, true]]);

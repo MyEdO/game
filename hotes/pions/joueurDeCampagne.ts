@@ -34,7 +34,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     let fermerLeLieu: Jeu | null = null;
     const rendre = () => {
       const s = etat();
-      const { lieu, disposition, zones: vue } = vueDeGestion(o, panneau, () => null);
+      const { lieu, disposition, monde, zones: vue } = vueDeGestion(o, panneau, () => null);
       const ici = joueur.ici();
       const ou = commencee ? ici ?? 'En route' : joueur.depart;
       const aide = commencee ? (memoire ? 'Sauvegarde en mémoire uniquement, jusqu’au rechargement.' : 'Sauvegarde automatique.')
@@ -43,10 +43,12 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         b.type === 'bouton' && !b.refus && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.fenetreFermer);
       fermerLeLieu = fermer && fermer.type === 'bouton' ? fermer.jeu : null;
       const semaine = commencee && !s.interlude && !panneau && (!disposition || fermerLeLieu) && ici;
+      const attendre = (o: Parameters<typeof plaque>[2]) => (semaine ? plaque('Une semaine d’interlude', 'data-interlude', o) : '');
       const observer = plaque('Retour à la carte', 'data-observer', { taille: 'petite', fermee: !joueur.sauvegardable() });
+      const avertissement = memoire ? glose({ texte: aide, variante: 'avertissement' }) : '';
       barre.innerHTML = (lieu ? '' : observer)
         + glose({ texte: esc('Partie joueur · ' + ou + ' · ' + aide) })
-        + (semaine ? plaque('Une semaine d’interlude', 'data-interlude', { armee: true }) : '');
+        + attendre({ armee: true });
       const zones = { ...vue, 'journal.lignes': journal };
       if (!commencee && !panneau) return afficher({
         type: 'gestion', zones, refus, titre: 'Votre groupe', aide: 'Créez un héros ou recrutez un personnage dans le registre.',
@@ -54,9 +56,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       });
       if (lieu) return afficher({
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
-        retour: observer + (memoire ? glose({ texte: aide, variante: 'avertissement' }) : ''),
+        retour: observer + avertissement,
       });
-      afficher({ type: 'panneau', zones, disposition, refus });
+      afficher({ type: 'panneau', zones, disposition, refus, monde, auLieu: { sortie: observer, appel: attendre({ taille: 'appel' }), avis: avertissement } });
     };
     const poserLeCoup = (c: CoupJoue) => {
       panneau = c.panneau;

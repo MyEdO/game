@@ -1,6 +1,8 @@
 /* Le carnet d'enquête (`carnet`, `carnet.ts`) : les affaires, les objectifs et les Ambitions sous leur rubrique du rail,
    les documents remis dessous ; l'affaire ouverte sur sa page, ses lectures défilent, les précédentes atténuées ; l'objectif
    ouvert en trois blocs (récit, contrat, lieu) ; l'Ambition ouverte, son avancement et ses étapes en liste cochée. */
+#rail>.fond{display:flex;flex-direction:column;padding:20px 15px}
+#rail>.fond>.defile{flex:1;display:flex;flex-direction:column;gap:6px}
 #rail .documents{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(226,192,106,.28)}
 #rail .documents .rub{text-align:center}
 #rail .plaque .prix{margin-left:auto}
@@ -27,6 +29,8 @@
 #rail .rubrique-du-rail>.plaque svg{flex:none}
 #affaire .entree{height:100%;display:flex;flex-direction:column;min-height:0}
 #affaire .entree .titre{white-space:normal}
+#affaire .entree>.tete>.plaque{flex:none;width:136px;margin-left:16px}
+#affaire .entree>.glose{margin:0 0 12px}
 #affaire .entree>.filet{margin:11px 0}
 #affaire .blocs{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-auto-rows:min-content;gap:16px 26px;align-items:start}
 #affaire .bloc{padding:14px 20px 12px;border-radius:2px;background:var(--voile);box-shadow:0 0 0 1px var(--filet-encre),0 3px 8px var(--brou)}
