@@ -894,18 +894,20 @@ export const variantWhenSchema = nommerChamps(z.strictObject({
  * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
  *
  * `exigees` : les champs qu'une variante COMPLÈTE déclare tous, `null` disant le champ absent de l'entrée effective ;
- * une variante qui en omet un ne se charge pas (#6165).
+ * une variante qui en omet un ne se charge pas (#6165). `nullables` : les champs qu'elle PEUT déclarer `null` sans les
+ * devoir (`maison` d'une variante complète : l'entrée exige sa redéclaration quand la base le porte, #7047).
  */
 export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, string>>(
   entrySchema: z.ZodObject<T>,
   resolved: readonly K[],
   exigees: readonly K[] = [],
+  nullables: readonly K[] = [],
 ) {
   const mask = tableTotale(resolved, () => true);
   const noms = metaDesChamps(entrySchema, { exigees: true });
   const final = marquerProduit(
     (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
-      .extend(tableTotale(exigees, (cle) => {
+      .extend(tableTotale([...exigees, ...nullables], (cle) => {
         const champ = entrySchema.shape[cle] as unknown as z.ZodType;
         return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
       }))

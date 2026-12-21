@@ -197,7 +197,7 @@ function construireScene(cat: Catalogue): Scene {
           { type: 'journal', desc: 'La bande de Knud Cratinx gît à son tour. La route, enfin, se tait.' },
           { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
           effetDArgentDuGroupe({ silver: 15 }),
-          { type: 'giveTrapping', objet: { id: 'arbalete' }, identified: true },
+          { type: 'giveTrapping', objet: { id: 'arbalete' } },
         ]),
       },
     ],

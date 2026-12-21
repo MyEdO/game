@@ -9,7 +9,7 @@ import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/
 import { zonesDesSauvegardes, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
-import { bouton } from '../kit/elements';
+import { bouton, lieuDesigne } from '../kit/elements';
 import { enTeteDuComptoir, optionsDuComptoir, tableauDuComptoir } from '../kit/comptoir';
 import { dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type MondeAMontrer } from './carte';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
@@ -36,7 +36,8 @@ export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'reprendre'
 }
 
 /** La carte de la partie `monde` à sa vue d'ensemble, par le dessin commun, le lieu `choisi` cerclé, et le geste qui sort
- *  du plan qu'elle montre. Un clic choisit un lieu ; son départ se joue au comptoir, jamais au premier clic. MyEdO/game#7024 */
+ *  du plan qu'elle montre. Un clic choisit un lieu, sur une sortie celui où elle mène (`lieuDesigne`) ; son départ se joue au
+ *  comptoir, jamais au premier clic. MyEdO/game#7024, MyEdO/game#7300 */
 function carteDeLaPartie(monde: MondeAMontrer, choisi?: string): string {
   const motifs = motifsDesPlans();
   const [, , largeur, hauteur] = viewBoxDeLaVue(monde, VUE_D_ENSEMBLE).split(' ');
@@ -103,7 +104,8 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const base = domaines.find((d) => d.colonie);
     const ici = domaines.find((d) => d.ici);
     const carte = !accueil && (page === 'carte' || (page === 'jeu' && ici && ici !== base));
-    const lieu = carte ? domaines.find((d) => d.id === destination) ?? ici : base;
+    const vise = destination !== undefined && monde ? lieuDesigne(monde.lieux, destination) : destination;
+    const lieu = carte ? domaines.find((d) => d.id === vise) ?? ici : base;
     const plan = carte && monde ? carteDeLaPartie(monde, lieu?.id) : undefined;
     tableau.innerHTML = tableauDuComptoir({
       nom: config.titre, introduction: config.introduction, aide, accueil, fondee, fin, jouer, page, depart,

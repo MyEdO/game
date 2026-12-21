@@ -5434,7 +5434,7 @@
           {
             "op": "exposeDisease",
             "disease": {
-              "id": "flux-sanglant-5e"
+              "id": "flux-sanglant"
             }
           }
         ]

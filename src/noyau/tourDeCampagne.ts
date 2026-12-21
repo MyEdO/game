@@ -61,6 +61,7 @@ import {
 } from './compagnies';
 import { detachesDeLaCompagnie, estTenueParUnSiege, nomDuSiege, siegeDeLaCompagnie, siegesDeLaRencontre, tenuParUnHumain, worldSeat } from './sieges';
 import {
+  arcsDesRoutes,
   distancesDepuis,
   otherEnd,
   placeById,
@@ -650,7 +651,7 @@ export function ordreDeLIA(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie): { o
   const expedition = c!.pilotage!.expedition;
   const visitee = expedition?.visitee === true;
   const chemins = (evites?: ReadonlySet<IdDeLieu>) => {
-    const { distance, premierPas } = distancesDepuis(depart, (l) => routesOuvertes(s, id, l), (r) => r.km, evites);
+    const { distance, premierPas } = distancesDepuis(depart, (l) => arcsDesRoutes(routesOuvertes(s, id, l), l, (r) => r.km), evites);
     return { distance, premierPas, lieux: [...distance.keys()].filter((l) => !(c!.vaincue && l === depart) && !(visitee && l === expedition!.site)).sort() };
   };
   type Chemins = ReturnType<typeof chemins>;

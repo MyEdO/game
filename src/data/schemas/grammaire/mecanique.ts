@@ -1860,11 +1860,11 @@ const delayedDe = <O,>(opsDifferees: z.ZodType<O>) => marquerProduit(nommerChamp
 const declarationsDOpsRecursives = <O, P, F, D, FS>(liens: LiensChampsDOps<O, P, F, D, FS>) => ({
   aggravateSymptom: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('aggravateSymptom'),
-    disease: ref('maladie'),
+    disease: ref('maladie').optional(),
     symptom: ref('symptome'),
     severity: symptomSeveritySchema,
     otherwise: executeesDe(liens.op()).optional(),
-  }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, severity: { label: "gravité"  }, otherwise: { label: "sinon" } }), 'declarationsDOpsRecursives', 'aggravateSymptom'),
+  }), { op: { label: "opération"  }, disease: { label: "maladie", hint: "Absente : la maladie qui porte le symptôme", texte: { regime: "technique"} }, symptom: { label: "symptôme" , texte: { regime: "technique"} }, severity: { label: "gravité"  }, otherwise: { label: "sinon" } }), 'declarationsDOpsRecursives', 'aggravateSymptom'),
   attenuateSymptom: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('attenuateSymptom'),
     disease: ref('maladie'),

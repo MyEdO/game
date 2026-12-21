@@ -95,7 +95,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'plancherDuSoin'] as const;
 
 const doc = document(
   'regles',
@@ -131,6 +131,8 @@ const doc = document(
     chuteSansCritique: z.boolean().optional(),
     /** LDB 15 l.82 ; CRB 032 l.43 */
     reductionDeChute: quantiteDuTestSchema.optional(),
+    /** LDB 09 l.265 ; CRB 039 l.201 */
+    plancherDuSoin: z.number().int().min(0).optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -150,6 +152,7 @@ const doc = document(
     penaliteDEchec: { label: 'Pénalité d’échec', hint: 'Ce qu’inflige un Test de privation échoué : −10 aux Caractéristiques nommées, ou le Désavantage aux Tests qu’elles fondent' },
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
+    plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
   },
   {
     codex: { keys: ['regles'] },

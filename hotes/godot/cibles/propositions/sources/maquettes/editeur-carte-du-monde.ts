@@ -9,6 +9,10 @@ import { bouton, choix, ligne } from './elements.ts';
 import type { Ecran } from './maquette.ts';
 
 const MODES = ['pied', 'diligence'];
+/** La place de chaque lieu de la carte, en fractions du plan : celle de son point, et les bouts du tracé de ses routes. */
+const POINTS: Record<string, { x: number; y: number }> = {
+  'la-diligence': { x: 0.26, y: 0.68 }, 'route-principale': { x: 0.36, y: 0.59 }, 'auberge-des-sept-rayons': { x: 0.44, y: 0.51 }, altdorf: { x: 0.72, y: 0.26 },
+};
 
 export default {
   etats: [
@@ -59,13 +63,13 @@ export default {
           type: 'plan', id: 'carte/plan', unites: 100, cadre: { w: 100, h: 64 }, emprise: { x: 0, y: 0, largeur: 1, hauteur: 1 }, noms: null, ecran: null, niveaux: [1], pions: [],
           symbole: 0.042, decor: { fragments: [], poses: [] }, esquisse: null, surligne: null,
           points: [
-            { type: 'point', id: 'la-diligence', nom: 'Auberge La Diligence', x: 0.26, y: 0.68, ton: 'alerte', elements: [], symbole: 'lieu/auberge/1' },
-            { type: 'point', id: 'route-principale', nom: 'La route principale', x: 0.36, y: 0.59, ton: 'neutre', elements: [] },
-            { type: 'point', id: 'auberge-des-sept-rayons', nom: 'Auberge des Sept Rayons', x: 0.44, y: 0.51, ton: 'neutre', elements: [], symbole: 'lieu/auberge/1' },
-            { type: 'point', id: 'altdorf', nom: 'Altdorf', x: 0.72, y: 0.26, ton: 'neutre', elements: [], symbole: 'lieu/capitale/1', bandeau: 'capitale' },
+            { type: 'point', id: 'la-diligence', nom: 'Auberge La Diligence', ...POINTS['la-diligence'], ton: 'alerte', elements: [], symbole: 'lieu/auberge/1' },
+            { type: 'point', id: 'route-principale', nom: 'La route principale', ...POINTS['route-principale'], ton: 'neutre', elements: [] },
+            { type: 'point', id: 'auberge-des-sept-rayons', nom: 'Auberge des Sept Rayons', ...POINTS['auberge-des-sept-rayons'], ton: 'neutre', elements: [], symbole: 'lieu/auberge/1' },
+            { type: 'point', id: 'altdorf', nom: 'Altdorf', ...POINTS.altdorf, ton: 'neutre', elements: [], symbole: 'lieu/capitale/1', bandeau: 'capitale' },
           ],
           traits: [['route-la-diligence-route-principale', 'la-diligence', 'route-principale'], ['route-route-principale-sept-rayons', 'route-principale', 'auberge-des-sept-rayons'], ['route-sept-rayons-altdorf', 'auberge-des-sept-rayons', 'altdorf']]
-            .map(([id, de, vers]) => ({ id, de, vers, ton: 'neutre' })),
+            .map(([id, de, vers]) => ({ id, de, vers, trace: [de, vers].map((n) => POINTS[n]), ton: 'neutre' })),
         }],
       },
       tenue: {

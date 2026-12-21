@@ -50,7 +50,7 @@ import { momentDeLaRecuperation, regimeDesBlessures } from './regimeDesBlessures
 import { applyHealWounds, cappedHealAmount, soinBloqueAZero } from './healing';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
@@ -91,7 +91,7 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
 /**
  * UNE journée de maladie (LDB 20) pour `c` — appelée par l'entretien quotidien (#T3) à CHAQUE
  * franchissement de jour (repos OU PAS) : fait avancer incubation/durée (`tickDisease`), applique les
- * soins d'un soignant (LDB 09 l.265) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
+ * soins d'un soignant (LDB 09 l.265 ; CRB 039 l.201) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
  * les États PORTÉS par les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient
  * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme.
  * Mute `c`, renvoie le journal.
@@ -104,9 +104,10 @@ export function dailyDiseaseUpkeep(
   const duree = new Map(c.diseases.filter(maladieDeclaree).map((dz) => [dz, dz.minutesLeft]));
   const log = tickDisease(c, MINUTES_PER_DAY, rng, defer, bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat);
   if (caredFor) {
+    const plancher = garanti(entreeDe('regles', 'traitement-des-maladies', cat)?.plancherDuSoin, 'traitement-des-maladies', 'plancher du soin') * MINUTES_PER_DAY;
     for (const dz of c.diseases ?? []) {
-      // LDB 09 l.265 ; MDG 14 l.232
-      if (dz.minutesLeft < (duree.get(dz) ?? 0) && dz.minutesLeft > MINUTES_PER_DAY) dz.minutesLeft -= MINUTES_PER_DAY;
+      // LDB 09 l.265 ; CRB 039 l.201 ; MDG 14 l.232
+      if (dz.minutesLeft < (duree.get(dz) ?? 0) && dz.minutesLeft > plancher) dz.minutesLeft = Math.max(0, dz.minutesLeft - MINUTES_PER_DAY);
     }
   }
   log.push(...syncDerivedConditions(c, cat));

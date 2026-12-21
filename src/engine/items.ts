@@ -507,6 +507,12 @@ export function objetTenu(x: Weapon | ItemInstance): ObjetTenu {
   return 'type' in x ? { id: weaponIdentity(x), nom: dataLabel(x.label) } : { id: x.trappingId ?? x.uid, nom: dataLabel(x.label) };
 }
 
+/** L'objet `o` révélé : identifié, ses Particularités soupçonnées tombent. #4880 */
+export function revelerLObjet(o: { identified?: false; suspectedQualities?: string[] }): void {
+  delete o.identified;
+  delete o.suspectedQualities;
+}
+
 /** Variante ItemInstance (objet d'inventaire) : RÉUTILISE `buildWeapon` pour le cœur (Dégâts, uid,
  *  qualities copiées, défauts) puis ne fait que la bascule `Weapon`→`ItemInstance` (`type`→`kind` + les
  *  champs propres à l'OBJET : enc/equipped/conjured). Utilisé par l'arme INVOQUÉE (op `grantWeapon`) posée

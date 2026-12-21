@@ -227,6 +227,15 @@ describe('l’éditeur montre un cadre de la carte à la fois, le monde ou une v
     expect(carte(versLeSymbole)).toEqual(A_VILLE);
   });
 
+  it('en ville, la sortie de mer d’un lieu que la piste rejoint aussi désigne ce lieu au pointeur : sélectionnée, et bout de l’outil Chemin (MyEdO/game#7300)', () => {
+    const parMer: WorldMap = { ...A_VILLE, routes: [...A_VILLE.routes, { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true }] };
+    const enVille = jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: parMer } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: ALTDORF });
+    const sortie = planDuCadre(parMer, ALTDORF, parMer, () => undefined, enVille.catalogue).noeuds.find((n) => n.id === 'bourg/mer')!;
+    const tiree = jouer(enVille, { geste: 'outil', outil: { mode: 'chemin' } }, { geste: 'appui', point: pt(sortie.pos.x, sortie.pos.y) }, { geste: 'relache', point: pt(50, 50) });
+    expect([sortie.l.sortie?.lieu, jouer(enVille, ...clic(sortie.pos.x, sortie.pos.y)).sel, carte(tiree).routes.slice(-1)[0]])
+      .toEqual(['bourg', { type: 'place', id: 'bourg' }, expect.objectContaining({ a: { id: 'bourg' }, b: { id: 'palais' } })]);
+  });
+
   it('en ville, un lieu neuf prend la région de la ville et une région neuve la ville pour parente, au pointeur comme au bouton, hors des nœuds du cadre ; au monde, hors du symbole', () => {
     const pose = jouer(EN_VILLE, { geste: 'outil', outil: { mode: 'lieu' } }, ...clic(20, 30));
     expect(lieu(pose, pose.sel!.type === 'place' ? (pose.sel as { id: string }).id : '')).toMatchObject({ pos: { x: 20, y: 30 }, region: { id: ALTDORF } });

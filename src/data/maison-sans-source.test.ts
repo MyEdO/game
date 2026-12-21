@@ -85,14 +85,16 @@ describe('maison sans source — collections nominatives', () => {
 
   });
 
-  it('`maison` est TOUJOURS une chaîne — zéro drapeau booléen, à TOUTE profondeur des deux racines', () => {
+  it('`maison` est TOUJOURS une chaîne, ou le `null` d’une variante complète — zéro drapeau booléen, à TOUTE profondeur des deux racines', () => {
 
     const fautifs: string[] = [];
     const walk = (n: unknown, ou: string): void => {
       if (Array.isArray(n)) return n.forEach((x, i) => walk(x, `${ou}[${i}]`));
       if (!n || typeof n !== 'object') return;
       const r = n as Record<string, unknown>;
-      if (r.maison !== undefined && typeof r.maison !== 'string') fautifs.push(`${ou}.maison = ${JSON.stringify(r.maison)} (${typeof r.maison})`);
+      // `null` d'une variante COMPLÈTE dit le champ absent de l'entrée effective (#6165, #7047) : ni drapeau ni raison.
+      const retireeParSaVariante = r.maison === null && /\.variants\[\d+\]$/.test(ou);
+      if (r.maison !== undefined && typeof r.maison !== 'string' && !retireeParSaVariante) fautifs.push(`${ou}.maison = ${JSON.stringify(r.maison)} (${typeof r.maison})`);
       for (const [k, v] of Object.entries(r)) walk(v, `${ou}.${k}`);
     };
     for (const [dir, etiquette] of [

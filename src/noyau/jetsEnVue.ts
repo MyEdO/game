@@ -89,6 +89,7 @@ import { tonDuFait } from './recapLine';
 import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
 import {
   type ChampDeReserve,
+  type ConnaissanceDObjet,
   type DureeDuFait,
   type FaitApplique,
   type FaitDeChargement,
@@ -258,8 +259,14 @@ export interface DetailDObjet {
   forme?: BodyShape;
   /** Ce que la conséquence en fait : `usee`, `brisee`, `lachee`, `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable), `sauvee`
    *  (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé) ou `reparee` (objet tenu remis en état chez un
-   *  artisan). */
-  issue: IssueDObjet | 'reparee';
+   *  artisan) ; ou ce que la cible en apprend (`ConnaissanceDObjet`). */
+  issue: IssueDObjet | 'reparee' | ConnaissanceDObjet['issue'];
+  /** `identifiee` : la magie de l'objet connue avec lui. */
+  magie?: true;
+  /** `evaluee` : l'estimation en sous de cuivre, absente pour un objet sans prix de catalogue. LDB 59 l.41 */
+  estimation?: { min: number; max: number };
+  /** `meprise` : les Particularités soupçonnées à tort. ADE II 04 l.51-52 */
+  soupcons?: readonly { id: string }[];
 }
 
 /**
