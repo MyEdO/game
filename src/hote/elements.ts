@@ -74,9 +74,10 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 /** Le nom d'une action d'entrée de l'hôte (son `InputMap`), qui dit la touche qu'il y lie. */
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
-/** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, le premier paragraphe de son texte au livre
- *  (Markdown) et sa source au pied (`apercuDuTerme`, `src/hote/ficheDePnj.ts`). */
-export interface Apercu { nom: string; nature?: string; texte?: string; pied?: string }
+/** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, ses faits en ligne (ses chiffres, ses
+ *  qualités), le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
+ *  `src/hote/ficheDePnj.ts`). */
+export interface Apercu { nom: string; nature?: string; faits?: string; texte?: string; pied?: string }
 
 /** Une puce : un libellé et sa valeur (un État et son nombre, un modificateur et son signe). `detail` : ce qu'elle
  *  change, montré à la demande ; `jeu` : ce qu'elle joue, pressée (le terme d'une fiche ouvre le Compendium sur

@@ -53,6 +53,10 @@ export interface GestionDeCompagnie {
   apres: (o: Partie, jeu: Jeu) => { journal: Ligne[]; refus?: string };
 }
 
+/** Les deux réponses à l'avis d'une partie gardée (`avisDeRemplacement`), sous l'id de leur bouton : `accepte`, la partie
+ *  neuve s'ouvre ; sinon l'écran titre revient. */
+const REPONSES_A_L_AVIS = [{ id: 'remplacer', accepte: true }, { id: 'annuler', accepte: false }] as const;
+
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
@@ -235,7 +239,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   ecouter({
     onglet: (id) => { onglet = id; rendre(); },
     geste: (id) => tenter(() => {
-      if (id === 'remplacer' || id === 'annuler') { accepte = id === 'remplacer'; accueil = !accepte; return; }
+      const reponse = REPONSES_A_L_AVIS.find((r) => r.id === id);
+      if (reponse) { accepte = reponse.accepte; accueil = !accepte; return; }
       if (id === config.bataille.id) return livrer();
       if (id === config.composer.id && fonder && !o.partie.etat().creation && !config.bande(o.partie.etat()).membres.length) {
         lignes.push(...config.composer.jouer(o));

@@ -151,7 +151,7 @@ export const apercuDe = (a: Apercu | undefined) => (a ? ` data-apercu="${esc(JSO
 /** L'aperçu d'une chose, en HTML : son nom, ce qu'elle est, son `corps` (un emplacement, que l'interface remplit), sa
  *  `planche` sur bois sombre, son pied ; `vers` : le bord dont la pointe montre ce qu'il qualifie ; `attrs`,
  *  ceux de sa racine. Ses textes sont du HTML (`esc` d'un texte brut). `./survols` le pose au survol. */
-export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte'> & { corps?: string }, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
+export const apercu = ({ nom: nomme, nature = '', corps = '', planche = '', pied = '' }: Omit<Apercu, 'texte' | 'faits'> & { corps?: string }, { vers = 'gauche' as 'gauche' | 'droite' | 'haut' | 'bas', attrs = '' } = {}): string =>
   `<div class="apercu ${planche ? 'bois' : 'parchemin'} vers-${vers}"${attrs ? ` ${attrs}` : ''} data-primitive="apercu"><div class="tete">${nom({ texte: nomme, taille: 'grand' })}${nature ? sousTitre({ texte: nature }) : ''}</div>${corps}${planche ? `<div class="planche-apercu">${planche}</div>` : ''}${pied ? `<div class="pied glose avertissement">${pied}</div>` : ''}</div>`;
 
 /** La bulle sur parchemin : la raison d'un refus, ou le détail de ce qu'elle qualifie (HTML) ; `attrs`, ceux de sa racine.

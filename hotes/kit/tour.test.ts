@@ -429,7 +429,7 @@ describe('la fenêtre place par place', () => {
   it('pose un dé sans seuil au large, ce qu’il lit et ce que l’étape en dit à côté (#7160)', () => {
     const page = places([mira([ligne('motif', 'Dégâts')]), { ...table([puce('de', 'Dégâts', '7'), ligne('lu', 'Sept'), ligne('dit/0', 'Trois Blessures.')]), id: 'tirage' }]);
     const de = page.querySelector('[data-place="fenetre/large"] .de-seul')!;
-    expect([de.querySelector('[data-primitive="d10"]')!.textContent, ...[...de.querySelectorAll('div > *')].map((e) => e.textContent)]).toEqual(['7', 'Sept', 'Trois Blessures.']);
+    expect([de.querySelector('[data-primitive="d10"]')!.textContent, ...[...de.querySelectorAll('.nom-propre, .glose')].map((e) => e.textContent)]).toEqual(['7', 'Sept', 'Trois Blessures.']);
   });
 
   it('pose le testeur d’un jet à seuil à gauche, ses dés avant le sceau vide, et la consigne au centre', () => {

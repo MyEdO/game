@@ -32,7 +32,7 @@ export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefine
  *  paragraphe de son texte, sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
 export const apercuDuTerme = (nom: string, lu: Terme | undefined): Apercu | undefined => lu && {
   nom, ...(lu.nature ? { nature: lu.nature } : {}),
-  ...(lu.faits || lu.texte ? { texte: [lu.faits, lu.texte && coupe(lu.texte, 'paragraphe')].filter(Boolean).join('\n\n') } : {}), ...(lu.source ? { pied: lu.source } : {}),
+  ...(lu.faits ? { faits: lu.faits } : {}), ...(lu.texte ? { texte: coupe(lu.texte, 'paragraphe') } : {}), ...(lu.source ? { pied: lu.source } : {}),
 };
 
 /** L'aperçu de la chose `r` (`renvoyable`) sous le catalogue `cat` : celui du terme du Compendium qu'elle désigne
