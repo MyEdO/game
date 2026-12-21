@@ -9,7 +9,7 @@ import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { redigerLEntree } from '../hote/journal';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -37,7 +37,6 @@ import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './party
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 import { ACTION_GATES, refusDeFocalisation } from './actionRegistry';
 import { focusWindLabel, isArcaneSpell } from '../engine/magic';
 import { garanti } from '../lib/garanti';
@@ -347,7 +346,8 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
     const commun = garanti(sorts.find((s) => isArcaneSpell(s) && !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
     const profane = combattantDeTest(LANCEUR);
     const mage = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION] });
-    const aveugle = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION], castPenalties: [{ label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 }] });
+    const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
+    const aveugle = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION], castPenalties: [vue] });
     expect([
       refusDeFocalisation(mage, mineur, cat),
       refusDeFocalisation(profane, commun, cat),
@@ -356,7 +356,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
     ]).toEqual([
       { motif: 'spellNotFocusable' },
       { motif: 'noFocusSkill', qui: nomDe(profane), sort: { id: commun.id } },
-      { motif: 'focusBlocked', par: dataLabel('Vue assombrie') },
+      { motif: 'focusBlocked', par: dataLabel(vue.label) },
       null,
     ]);
   });
