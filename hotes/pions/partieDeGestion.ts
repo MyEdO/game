@@ -6,18 +6,19 @@ import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { coeurARouvrir, zonesDeLaPartie } from '../../src/hote/groupe';
+import { coeurARouvrir } from '../../src/hote/groupe';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
+import { jouerUnReglage } from '../../src/hote/reglages';
+import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { chargerLesPreferences } from '../../src/hote/preferences';
-import { zonesDesSauvegardes, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { AnySlot, JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { t, type MsgKey } from '../../src/i18n';
 import { dansLaCarte } from '../kit/elements';
 import type { BandeAMontrer } from './bande';
-import { brancherLaCadence } from './cadence';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
-import { monterLaGestion } from './pageDeGestion';
+import { menuDeLaPage, monterLaGestion, vueDesSauvegardes } from './pageDeGestion';
 import { demarrerLaColonie, type Colonie } from './colonie';
 
 type Resultat = Parameters<typeof jouerLeResultat>[1];
@@ -84,11 +85,11 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   let confirmation = '';
   let refus: string | null = null;
   const dessins = dessinsDeLaPage(() => o.partie.etat());
-  const { afficher, combat, cadence, brancher, ecouter } = monterLaGestion(racine, dessins);
-  const menu = bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true });
+  const { afficher, combat, brancher, ecouter } = monterLaGestion(racine, dessins);
   const rendre = (): void => {
     const etat = o.partie.etat();
-    if (sauvegardes) return afficher({ type: 'sauvegardes', zones: { ...zonesDesSauvegardes(stockage, config.jeu, etat), 'partie.menu': zonesDeLaPartie(etat, null, [])['partie.menu'] }, confirmation, refus });
+    if (sauvegardes) return afficher({ ...vueDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
+    const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu);
     const vue = () => {
       const { lieu, zones, disposition } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
@@ -213,8 +214,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
       lignes.push(...suite.journal);
       refus = suite.refus ?? null;
     });
-  });
-  brancherLaCadence(cadence, stockage, null, (regler) => tenter(() => void regler()));
+  }, (reglage) => tenter(() => void jouerUnReglage(stockage, reglesDuStockage(stockage), reglage, o.partie)));
   ecouter({
     onglet: (id) => { onglet = id; rendre(); },
     geste: (id) => tenter(() => {

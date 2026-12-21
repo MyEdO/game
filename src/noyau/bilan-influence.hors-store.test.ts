@@ -12,6 +12,8 @@ import type { CascadeStep, CascadeRoll } from './pendings';
 import { fixtureText } from '../i18n/fixtureText';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
+import { aDessouler, porteurDIvresse } from '../engine/drunkenness';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -155,8 +157,8 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
     expect(aEnd.hunger!.failures).toBe(1);
   });
 
-  it('avancerLeTemps 24h, héros IVRE → étape de Dessoûlage DIFFÉRÉE, Chance proposable, dessoûlé 1×', () => {
-    const a = hero({ id: 'A', label: 'Éméché', drunk: { failedTests: 2, drunk: true }, fortune: 2 });
+  it('avancerLeTemps 24h, héros IVRE → étape de Dessoûlage DIFFÉRÉE, Chance proposable, échéance fixée 1×', () => {
+    const a = hero({ id: 'A', label: 'Éméché', activeEffects: [effetDIvresseDeTest(2)], fortune: 2 });
     banc.setState({ party: [a], gameTime: 0, lastUpkeepDay: 0, lastNightDay: 0, pendingCascade: null });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
 
@@ -165,16 +167,17 @@ describe("#253 — AVANCE D'HORLOGE (avancerLeTemps) : bilan en cascade influen�
     const step = stepOfKind('dessoulage');
     expect(step).toBeTruthy();
     expect(step!.participants!.map((r) => r.id)).toEqual(['A']);
-    expect(banc.getState().party.find((h) => h.id === 'A')!.drunk).toBeTruthy(); // DIFFÉRÉ : encore ivre tant que non validé
+    const lu = () => banc.getState().party.find((h) => h.id === 'A')!;
+    expect(aDessouler(lu())).toBe(true); // DIFFÉRÉ : sans échéance tant que non validé
 
     forceFail(step!.id, 'A');
-    const fortuneBefore = banc.getState().party.find((h) => h.id === 'A')!.fortune;
+    const fortuneBefore = lu().fortune;
     banc.getState().jetRelancer('cascadeEnBande', 'A');
-    expect(banc.getState().party.find((h) => h.id === 'A')!.fortune).toBe((fortuneBefore ?? 0) - 1);
+    expect(lu().fortune).toBe((fortuneBefore ?? 0) - 1);
 
-    // Dessoûlage appliqué 1× à la validation (`soberUpDissipate` lève l'état, quelle que soit l'issue du DR).
+    // LDB 09 l.485 : le 1er Test fixe l'échéance, quelle que soit l'issue du DR.
     banc.getState().jetValider('cascade');
-    expect(banc.getState().party.find((h) => h.id === 'A')!.drunk).toBeUndefined();
+    expect([aDessouler(lu()), porteurDIvresse(lu())?.duration.scale]).toEqual([false, 'clock']);
   });
 
   it('avancerLeTemps 24h SANS jet (ration consommée) → témoin groupé en ÉTAPE d’affichage de la MÊME séquence', () => {

@@ -202,4 +202,37 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     expect(routes).toContain('70,38.4 90,44.8 95,32');
     autre.remove();
   });
+
+  it('le panneau qui se tient à gauche s’ouvre à l’arrivée, sa recherche ne filtre que lui, et un lieu qu’on y ouvre s’affiche à droite (#7320)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    const domaines = [['bourg', 'Le Bourg'], ['gue', 'Le Gué']].map(([id, nom]) => ({
+      id, nom, colonie: false, ici: false, faits: [],
+      etablissements: [{ id: `${id}-auberge`, nom: `L'auberge de ${nom}`, sorte: 'Auberge', entreprise: false, faits: [] }],
+    }));
+    const panneaux = [
+      { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const }, aGauche: true as const },
+      { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },
+    ];
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), panneaux }));
+    const q = (sel: string) => autre.querySelector<HTMLElement>(sel);
+    const clic = (sel: string) => q(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const visibles = (sel: string) => [...autre.querySelectorAll<HTMLElement>(`${sel} [data-resultats] > :not([hidden]) [data-domaine]`)].map((b) => b.dataset.domaine);
+    const chercher = (sel: string, texte: string) => {
+      const champ = q(`${sel} [data-recherche-domaine]`) as HTMLInputElement;
+      champ.value = texte;
+      champ.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    expect([visibles('.panneau-a-gauche'), q('.ronds-de-la-carte [data-panneau="lieux"]')!.getAttribute('aria-pressed'), q('.panneau-de-la-carte')]).toEqual([['bourg', 'gue'], 'true', null]);
+    clic('[data-panneau="etablissements"]');
+    chercher('.panneau-a-gauche', 'gue');
+    expect([visibles('.panneau-a-gauche'), visibles('.panneau-de-la-carte')], 'chaque recherche filtre son registre').toEqual([['gue'], ['bourg', 'gue']]);
+    clic('.panneau-a-gauche [data-domaine="gue"]');
+    expect([q('.panneau-de-la-carte [data-fiche-domaine] .rub')!.textContent, visibles('.panneau-a-gauche')], 'la fiche à droite, la liste à gauche').toEqual([expect.stringContaining('Le Gué'), ['gue']]);
+    clic('.panneau-de-la-carte [data-registre]');
+    expect([q('.panneau-de-la-carte'), visibles('.panneau-a-gauche')], 'la liste reste à gauche').toEqual([null, ['gue']]);
+    clic('[data-panneau="lieux"]');
+    expect([q('.panneau-a-gauche'), q('.ronds-de-la-carte [data-panneau="lieux"]')!.getAttribute('aria-pressed')]).toEqual([null, 'false']);
+    autre.remove();
+  });
 });

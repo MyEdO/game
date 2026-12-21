@@ -15,8 +15,10 @@
 import {
   CAUSES_DE_REFUS_DE_SAVE,
   formatImperial,
+  heureImperiale,
   lireSave,
   refusDeSauvegarde,
+  toDate,
   type Jeu as Partie,
   type ObsoleteCause,
   type RefusDeSauvegarde,
@@ -27,7 +29,7 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import type { JeuOuvert } from './partie';
 import { composerLeJeu } from './catalogue';
 import { lireLeTexte, retirerLaCle, type Stockage } from '../lib/stockage';
-import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne } from './elements';
+import { instantDeJeu, ligne, type Bouton, type Entite, type Ligne, type ZoneDuKit } from './elements';
 import { prendreLeTemoin, temoigner, type FormeDeTemoin } from './temoin';
 
 export type SaveSlot = 1 | 2 | 3;
@@ -128,7 +130,7 @@ export interface ZonesDesSauvegardes {
    * chaque emplacement en entité, l'automatique d'abord : son nom, puis la scène, la date de jeu et l'heure réelle de
    * sa sauvegarde, ou « vide » ; en `page`, la sauvegarde qu'il porte : une entité nommée de sa scène, sa date (`date`)
    * et son heure (`heure`) de jeu, le moment réel où elle fut écrite (`le`) ; « Charger » s'il porte une sauvegarde, dont le `jeu` `{ charger }` porte
-   * l'emplacement que la méthode `charger` reçoit ; « Sauvegarder » sur un emplacement manuel quand une partie est
+   * l'emplacement que la méthode `charger` reçoit, au focus sur la sauvegarde la plus récente ; « Sauvegarder » sur un emplacement manuel quand une partie est
    * ouverte, dont le `jeu` `{ sauvegarder }` porte l'emplacement que la méthode `sauvegarder` reçoit, refusé avec la
    * raison du noyau (`refusDeSauvegarde` : en combat, siège invité).
    */
@@ -146,8 +148,9 @@ const bouton = (id: string, libelle: string, jeu: Bouton['jeu'], refus: string |
 export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Partie | null): ZonesDesSauvegardes {
   const catalogue = composerLeJeu(jeu.composition);
   const refus = etat ? refusDeSauvegarde(etat, etat.net.mySeat) : null;
-  const emplacements = [AUTO_SLOT, ...SAVE_SLOTS].map((slot): Entite => {
-    const save = lireLaSauvegarde(stockage, jeu, slot);
+  const lues = [AUTO_SLOT, ...SAVE_SLOTS].map((slot) => ({ slot, save: lireLaSauvegarde(stockage, jeu, slot) }));
+  const recente = lues.reduce<string | null>((max, { save }) => (save && (max === null || save.savedAt > max) ? save.savedAt : max), null);
+  const emplacements = lues.map(({ slot, save }): Entite => {
     const le = save && new Date(save.savedAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
     const fiche = save && le ? [save.sceneLabel, formatImperial(save.gameTime, catalogue), le].join(t('ecran.separateur')) : t('saveload.slot.empty');
     const instant = save && le ? instantDeJeu(`sauvegarde/${slot}`, save.sceneLabel, save.gameTime, catalogue) : null;
@@ -155,7 +158,7 @@ export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitS
       type: 'entite', id: `emplacement/${slot}`, ton: 'neutre', nom: nomDEmplacement(slot),
       elements: [
         ligne('fiche', fiche),
-        ...(save ? [bouton(`charger/${slot}`, t('saveload.btn.load'), { charger: slot })] : []),
+        ...(save ? [{ ...bouton(`charger/${slot}`, t('saveload.btn.load'), { charger: slot }), focus: save.savedAt === recente }] : []),
         ...(etat && slot !== AUTO_SLOT ? [bouton(`sauvegarder/${slot}`, t('saveload.btn.save'), { sauvegarder: slot }, refus && t(MESSAGE_DU_REFUS[refus]))] : []),
       ],
       ...(instant && le ? { page: { ...instant, elements: [...instant.elements, ligne('le', t('saveload.slot.le', { quand: le }))] } } : {}),
@@ -165,5 +168,23 @@ export function zonesDesSauvegardes(stockage: Stockage | null, jeu: JeuQuiRelitS
     'sauvegardes.emplacements': emplacements,
     'sauvegardes.avis': prendreLesRetraitsDeSauvegardes(stockage, jeu).map((r) => ligne(`retrait/${r.slot}`, t(MESSAGE_DU_RETRAIT[r.cause], { emplacement: nomDEmplacement(r.slot) }), 'alerte')),
     'sauvegardes.gestes': [bouton('fermer', t('saveload.btn.close'), { sauvegardes: false })],
+  };
+}
+
+/** La zone de la pause, que le menu de la partie lit hors des zones de la partie (`zonesDeLaPartie`, sans stockage). */
+export interface ZonesDeLaPause {
+  /** ce que le menu de la partie dit hors de ses gestes : son sur-titre (`sur`) puis, quand l'emplacement automatique
+   *  porte une sauvegarde, l'heure de jeu de celle-ci (`auto`). */
+  'partie.pause': ZoneDuKit<Ligne[]>;
+}
+
+/** La zone de la pause du jeu `jeu` sur `stockage`. */
+export function zonesDeLaPause(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): ZonesDeLaPause {
+  const auto = lireLaSauvegarde(stockage, jeu, AUTO_SLOT);
+  return {
+    'partie.pause': [
+      ligne('sur', t('ecran.partie.pause')),
+      ...(auto ? [ligne('auto', t('ecran.partie.derniereAuto', { heure: heureImperiale(toDate(auto.gameTime, composerLeJeu(jeu.composition))) }))] : []),
+    ],
   };
 }

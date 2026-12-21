@@ -43,7 +43,12 @@
       "max": 6,
       "label": "Pourquoi est-ce que la pièce tourne ?",
       "outcome": "staggering",
-      "desc": "« Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux."
+      "desc": "« Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.",
+      "ops": [
+        {
+          "op": "mouvementOuAction"
+        }
+      ]
     },
     {
       "id": "tous-un-par-un",
@@ -70,12 +75,295 @@
       "max": 10,
       "label": "Comment je suis arrivé là ?",
       "outcome": "blackout",
-      "desc": "« Comment je suis arrivé là ? » : Vous vous réveillez le lendemain, avec une gueule de bois de tous les diables et peu de souvenirs de ce qui s'est passé. Réussissez un Test de Résistance à l'alcool ou gagnez un État Empoisonné."
+      "desc": "« Comment je suis arrivé là ? » : Vous vous réveillez le lendemain, avec une gueule de bois de tous les diables et peu de souvenirs de ce qui s'est passé. Réussissez un Test de Résistance à l'alcool ou gagnez un État Empoisonné.",
+      "ops": [
+        {
+          "op": "atExpiry",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance-a-l-alcool"
+              },
+              "difficulty": "intermediaire",
+              "label": "Comment je suis arrivé là ?",
+              "stake": {
+                "key": {
+                  "dataset": "flux",
+                  "kind": "ivresse-reveil"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "source": {
     "book": "livre-de-base",
     "page": 129,
-    "note": "Tableau d'Ivresse, LDB 09 l.475-481"
-  }
+    "note": "Tableau d'Ivresse et dessoûlage, LDB 09 l.475-485"
+  },
+  "gueuleDeBois": {
+    "kind": "test",
+    "test": {
+      "skill": {
+        "id": "resistance-a-l-alcool"
+      },
+      "difficulty": "intermediaire",
+      "label": "Gueule de bois",
+      "stake": {
+        "key": {
+          "dataset": "nuit",
+          "kind": "dessoulage-gueule-de-bois"
+        }
+      }
+    },
+    "reussite": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1,
+            "durationHours": {
+              "minimum": 1,
+              "of": {
+                "sum": [
+                  5,
+                  {
+                    "times": {
+                      "of": {
+                        "sl": true
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1,
+            "durationHours": {
+              "minimum": 1,
+              "of": {
+                "sum": [
+                  5,
+                  {
+                    "times": {
+                      "of": {
+                        "sl": true
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "maison": "LDB 09 l.483 : le Test de Résistance à l'alcool du réveil n'a pas de Difficulté ; valeur maison révisable : Intermédiaire (+0), celle des deux Tests du dessoûlage (LDB 09 l.485). LDB 09 l.485 : l'Exténué de la gueule de bois tient 5 – DR heures, sans rien dire d'un DR de 5 ou plus ; valeur maison révisable : une heure au moins.",
+  "variants": [
+    {
+      "when": {
+        "coeur": "5e"
+      },
+      "source": {
+        "book": "core-rulebook-5e",
+        "page": 144,
+        "note": "Carousing et table STINKING DRUNK, CRB 028 l.212-224"
+      },
+      "descRef": {
+        "book": "core-rulebook-5e",
+        "ch": "028",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "carousing",
+            "secOcc": 1,
+            "b0": 0,
+            "b1": 4,
+            "sum": "821e406428746151"
+          }
+        ]
+      },
+      "entries": [
+        {
+          "id": "bravoure-marienburgher",
+          "min": 1,
+          "max": 2,
+          "label": "Bravoure du Marienburgher !",
+          "outcome": "bravoure",
+          "ops": [
+            {
+              "op": "testMod",
+              "amount": 2,
+              "unite": "dr",
+              "contexte": "psych",
+              "psych": [
+                "peur"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meilleur-ami",
+          "min": 3,
+          "max": 4,
+          "label": "Vous êtes mon meilleur ami !",
+          "outcome": "ami",
+          "ops": [
+            {
+              "op": "ignoreAnimosity"
+            }
+          ]
+        },
+        {
+          "id": "piece-tourne",
+          "min": 5,
+          "max": 6,
+          "label": "Pourquoi est-ce que la pièce tourne ?",
+          "outcome": "staggering",
+          "ops": [
+            {
+              "op": "mouvementOuAction"
+            }
+          ]
+        },
+        {
+          "id": "tous-un-par-un",
+          "min": 7,
+          "max": 8,
+          "label": "Je vais tous vous prendre un par un !",
+          "outcome": "belligerent",
+          "ops": [
+            {
+              "op": "grantPsychTrait",
+              "psychType": {
+                "id": "animosite"
+              },
+              "cible": {
+                "id": "tout"
+              }
+            }
+          ]
+        },
+        {
+          "id": "comment-arrive",
+          "min": 9,
+          "max": 10,
+          "label": "Comment je suis arrivé là ?",
+          "outcome": "blackout",
+          "ops": [
+            {
+              "op": "atExpiry",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance-a-l-alcool"
+                  },
+                  "difficulty": "intermediaire",
+                  "label": "Comment je suis arrivé là ?",
+                  "stake": {
+                    "key": {
+                      "dataset": "flux",
+                      "kind": "ivresse-reveil"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empoisonne"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "gueuleDeBois": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "extenue"
+              },
+              "value": 1,
+              "durationHours": {
+                "sum": [
+                  12,
+                  {
+                    "times": {
+                      "of": {
+                        "bonusOf": "endurance"
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "maison": "CRB 028 l.212 : « if you keep drinking » se lit sur tout verre bu tant que dure l'effet ouvert par un verre au Test raté, quelle que soit l'issue de son propre Test ; valeur maison révisable : cet effet, comme l'Ivresse, dure deux heures après le dernier verre qui compte (CRB 028 l.214), et l'Exténué du verre raté, sans durée, se retire à une nuit de sommeil, lu comme celui d'un poison ingéré (CRB 042 l.95). Le Test de Consume Alcohol du réveil (CRB 028 l.224) n'a pas de Difficulté ; valeur maison révisable : Challenging (+0 SL)."
+    }
+  ]
 }

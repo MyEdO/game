@@ -7,10 +7,8 @@
  *     rangées de même id dans une seule (elles seraient INJOIGNABLES : les surfaces de rangée keyent
  *     par id nu) ; et l'INVARIANT structurel « aucune bande ne contient deux rangées de même id » ;
  *  2. une bande = N rangées (Faim de plusieurs affamés dans la MÊME fenêtre) ;
- *  3. la gueule de bois est due par TOUTE rangée du dessoûlage (LDB 09 l.485 : « Une fois tous les
- *     effets dissipés, effectuez un nouveau Test »), et forme UNE bande ;
- *  4. une bande par MALADIE (la contagion ne mélange pas deux entrées de règle) ;
- *  5. la file de fin de combat est SCINDÉE par pilote : rangées manuelles influençables, témoins
+ *  3. une bande par MALADIE (la contagion ne mélange pas deux entrées de règle) ;
+ *  4. la file de fin de combat est SCINDÉE par pilote : rangées manuelles influençables, témoins
  *     résolus d'office DANS LEUR PROPRE bande (jamais `interactive:false` dans la bande jouée).
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -44,6 +42,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { MenaceId } from '../engine/menace';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -91,7 +90,7 @@ beforeEach(() => {
 
 describe('CLÉ de bande = (entrée de règle, JOUR)', () => {
   it('3 jours franchis, 1 héros ivre → TROIS bandes de Dessoûlage (une par jour), jamais une bande à 3 rangées', () => {
-    set({ party: [h('h1', { drunk: { failedTests: 3, drunk: true } })] } as never);
+    set({ party: [h('h1', { activeEffects: [effetDIvresseDeTest(3)] })] } as never);
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
 
     const bandes = bandsOf('dessoulage');
@@ -103,7 +102,7 @@ describe('CLÉ de bande = (entrée de règle, JOUR)', () => {
   /** SONDE du juge de design : aucune fenêtre ne peut contenir deux rangées de même porteur — une
    *  seconde serait INJOIGNABLE (les verbes de rangée s'adressent à `part.id`). */
   it('INVARIANT : aucune bande de nuit ne contient deux rangées de même id', () => {
-    set({ party: [h('h1', { drunk: { failedTests: 2, drunk: true } }), h('h2', { drunk: { failedTests: 1, drunk: true } })] } as never);
+    set({ party: [h('h1', { activeEffects: [effetDIvresseDeTest(2)] }), h('h2', { activeEffects: [effetDIvresseDeTest(1)] })] } as never);
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
 
     const doublons: string[] = [];
@@ -259,26 +258,6 @@ describe('POSSESSION d’une bande de nuit (#1268)', () => {
   });
 });
 
-describe('gueule de bois (LDB 09 l.485) — due par TOUTE rangée du dessoûlage', () => {
-  it('deux ivres, l’un réussit l’autre rate → UNE bande de gueule de bois à DEUX rangées', () => {
-    set({ party: [h('h1', { drunk: { failedTests: 2, drunk: true } }), h('h2', { drunk: { failedTests: 4, drunk: true } })] } as never);
-    get().avancerLeTemps(MINUTES_PER_DAY);
-    const desso = bandsOf('dessoulage')[0];
-    expect(desso.participants).toHaveLength(2);
-
-    const p = get().pendingCascade!;
-    const rows = desso.participants!.map((r, i) => ({
-      ...r, result: i === 0 ? { roll: 1, target: r.target, sl: drFixe(3), success: verdictFixe(true) } : { roll: 99, target: r.target, sl: drFixe(-3), success: verdictFixe(false) },
-    }));
-    set({ pendingCascade: { ...p, participants: p.participants.map((s) => (s.id === desso.id ? { ...s, participants: rows } : s)) } });
-    get().jetValider('cascade');
-
-    const hangover = bandsOf('dessoulage-gueule-de-bois');
-    expect(hangover, 'le 2ᵉ Test est dû « une fois tous les effets dissipés », pas aux seuls perdants').toHaveLength(1);
-    expect(hangover[0].participants!.map((r) => r.id)).toEqual(['h1', 'h2']);
-  });
-});
-
 describe('une bande par MALADIE', () => {
   const contagion = (id: string, hero: string, maladie: string) => nuit({
     id, kind: 'contagion', hero, label: `Contagion (${maladie})`,
@@ -425,35 +404,15 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
 });
 
 /**
- * SONDE B — les ids de BANDE doivent rester uniques dans une séquence : deux insertions issues du
- * MÊME `step.id` (la gueule de bois `dessoulage-hangover-<héros>` de deux Dessoûlages) proviennent de
- * DEUX appels distincts à la fabrique, qui ne peut donc pas les dédoublonner entre elles — c'est le
- * DISCRIMINANT de clé porté par l'id (le jour, sinon le rang) qui les sépare.
+ * SONDE B — les ids de BANDE restent uniques dans une séquence : deux insertions issues du MÊME `step.id` à des jours
+ * différents proviennent de DEUX appels distincts à la fabrique, qui ne peut donc pas les dédoublonner entre elles — c'est
+ * le DISCRIMINANT de clé porté par l'id (le jour, sinon le rang) qui les sépare.
  */
 describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
-  it('deux jours de Dessoûlage → deux bandes de gueule de bois aux ids DISTINCTS', () => {
-    set({ party: [h('h1', { drunk: { failedTests: 3, drunk: true } })] } as never);
-    get().avancerLeTemps(2 * MINUTES_PER_DAY);
-    expect(bandsOf('dessoulage')).toHaveLength(2);
-
-    // Déroule TOUTE la séquence (chaque Dessoûlage INSÈRE sa gueule de bois derrière lui) en relevant
-    // les fenêtres traversées : les insertions viennent de DEUX appels distincts à la fabrique.
-    const vus: { kind: string; id: string }[] = [];
-    let guard = 0;
-    while (get().pendingCascade && guard++ < 30) {
-      const p = get().pendingCascade!;
-      const cur = p.participants[p.cursor];
-      vus.push({ kind: cur.kind, id: String(cur.id) });
-      const rows = cur.participants!.map((r) => ({ ...r, result: { roll: 50, target: r.target, sl: drFixe(0), success: verdictFixe(true) } }));
-      set({ pendingCascade: { ...p, participants: p.participants.map((s, k) => (k === p.cursor ? { ...s, participants: rows } : s)) } });
-      get().jetValider('cascade');
-    }
-
-    const hangovers = vus.filter((v) => v.kind === 'dessoulage-gueule-de-bois');
-    expect(hangovers, 'chaque Dessoûlage doit sa gueule de bois (LDB 09 l.485)').toHaveLength(2);
-    const ids = vus.map((v) => v.id);
-    const doublons = ids.filter((id, i) => ids.indexOf(id) !== i);
-    expect(doublons, `ids de bande DUPLIQUÉS dans la séquence : ${doublons.join(',')}`).toEqual([]);
+  it('la même étape insérée deux jours, par deux appels à la fabrique → deux bandes aux ids DISTINCTS', () => {
+    const [j1] = nightBands([nuit({ id: 'faim-h1', kind: 'faim', meta: { day: 1 } })]);
+    const [j2] = nightBands([nuit({ id: 'faim-h1', kind: 'faim', meta: { day: 2 } })]);
+    expect(j1.id).not.toBe(j2.id);
   });
 });
 

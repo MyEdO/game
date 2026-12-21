@@ -516,7 +516,8 @@ export interface FaitDAideMedicale extends FaitSurUneCible {
   valeur: 1;
 }
 
-/** Un Test de Résistance à l'alcool raté (+1), ou l'ivresse dissipée au dessoûlage (−1). LDB 09 l.475, l.485 */
+/** Un Test de Résistance à l'alcool raté au cœur 4e (+1), un Ivre sans échec compté (0), ou le dessoûlage (−1), l'ivresse
+ *  dissipée au bout de `duree`. LDB 09 l.475, l.485 ; CRB 028 l.212 ; CRB 031 l.89, l.98 */
 export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
   | {
     valeur: 1;
@@ -525,7 +526,12 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
     /** Id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
     ivre?: string;
   }
-  | { valeur: -1 });
+  | {
+    valeur: 0;
+    /** Id de la rangée du Tableau d'Ivresse tirée (`drunkenness.json`). */
+    ivre: string;
+  }
+  | { valeur: -1; duree: { minutes: number } });
 
 /** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.684 */
 export interface FaitDeChute extends FaitSurUneCible {

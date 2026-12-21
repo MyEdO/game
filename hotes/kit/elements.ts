@@ -108,7 +108,7 @@ export const jetonsDesReserves = (jetons: readonly Puce[], d: DessinsDeLHote): R
   jetons.map((p) => ({ valeur: Number(p.valeur), icone: p.icone ? picto(d.icone(p.icone), 20, '', 1.8) : '', nom: esc(p.libelle), attrs: designe('puce', p.id) }));
 
 /** Le geste local à une page, sans commande du noyau à sérialiser. */
-export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus'>;
+export type GesteDePage = Pick<Bouton, 'id' | 'libelle' | 'refus' | 'icone'>;
 
 /** Le bouton joue une commande de l'hôte ou signale un geste local à la page ; pressé (la valeur tenue d'un choix), il le
  *  dit (`aria-pressed`, la tenue armée de `plaques.css`). */

@@ -47,7 +47,7 @@ describe('l’accueil de la colonie de Lustrie', () => {
     expect(titre().querySelector('[data-primitive="choixDesRegles"]'), 'le choix ne vaut qu’à la fondation').toBeNull();
     expect(document.querySelector('.navigation-colonie .glose'), 'aucune aide flottante sous le cartouche').toBeNull();
     expect(document.querySelector('.etape-comptoir .decision > .glose:first-child')!.textContent, 'l’aide en tête des décisions').not.toBe('');
-    expect(document.querySelector('.navigation-colonie .coin-de-partie [popover]'), 'le menu de la partie').not.toBeNull();
+    expect(document.querySelector('.navigation-colonie .coin-de-partie [data-geste="menu"]'), 'le rond du menu de la partie').not.toBeNull();
   });
 
   it('pendant une étape, les pages du comptoir sont les onglets de l’en-tête ; sur l’écran plein du lieu, le menu de la partie descend au coin de la scène et les porte', () => {
@@ -67,11 +67,17 @@ describe('l’accueil de la colonie de Lustrie', () => {
     for (let i = 0; i < 40 && !document.querySelector('.interlude'); i++) presser('.etape-comptoir .decision button:not(:disabled)');
     expect(document.querySelector('.interlude .ecran-plein'), 'le lieu de l’interlude, en écran plein').not.toBeNull();
     expect(document.querySelector('.navigation-colonie')!.children, 'l’en-tête couvert ne se dessine pas').toHaveLength(0);
-    expect(document.querySelectorAll('#menu-de-partie'), 'un seul menu de la partie').toHaveLength(1);
-    const menu = document.querySelector('.interlude .scene-fixe > [data-primitive="coins"] > .coin-de-partie #menu-de-partie')!;
-    expect(menu.querySelector('[data-id="sauvegardes"]'), 'les sauvegardes').not.toBeNull();
-    expect([...menu.querySelectorAll<HTMLElement>('[data-colonie]')].map((b) => b.dataset.colonie)).toEqual(['nouvelle', 'colonie', 'carte', 'journal']);
-    presser('#menu-de-partie [data-colonie="carte"]');
+    expect(document.querySelectorAll('[data-geste="menu"]'), 'un seul rond du menu de la partie').toHaveLength(1);
+    presser('.interlude .scene-fixe > [data-primitive="coins"] > .coin-de-partie [data-geste="menu"]');
+    const entrees = () => [...document.querySelectorAll<HTMLElement>('.pause [data-piece="entrees"] button')].map((b) => b.dataset.geste ?? b.dataset.id);
+    expect(entrees(), 'reprendre, les sauvegardes, les options, les pages du comptoir, puis quitter la partie').toEqual(['reprendre', 'sauvegardes', 'reglages', 'colonie', 'carte', 'journal', 'quitter']);
+    presser('.pause [data-geste="carte"]');
     expect(document.querySelector('.tableau-colonie .carte-de-la-partie [data-lieu]'), 'la carte s’ouvre depuis le menu').not.toBeNull();
+    expect(entrees(), 'le menu se referme').toEqual([]);
+    presser('.navigation-colonie .coin-de-partie [data-geste="menu"]');
+    expect(entrees(), 'hors de l’écran plein, l’en-tête porte les pages').toEqual(['reprendre', 'sauvegardes', 'reglages', 'quitter']);
+    presser('.pause [data-id="quitter"]');
+    expect(document.querySelector('.navigation-colonie .de-titre .sous-titre')!.textContent, 'quitter la partie ramène à la fondation').toBe('Fondation de la colonie');
+    expect(document.querySelector('.tableau-colonie [data-colonie="jeu"]'), 'que l’on annule').not.toBeNull();
   });
 });
