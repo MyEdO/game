@@ -254,7 +254,8 @@ export {
   type ChoixDeDotation,
   type EmplacementDeDotation,
 } from '../engine/trappingChoices';
-export { PENTE_TOIT_DEG } from '../data/schemas/defs-scenes/scene';
+export { empriseSchema, fichierEnseigneSchema, PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+export { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
@@ -309,12 +310,16 @@ export {
   cataloguesDeComposition,
   emplacementsDeRangement,
   lireApparenceDAuteur,
+  lireCoiffureEtPieces,
   lireComposition,
   lireSurchargesDEmblemes,
   porteeDeComposition,
+  porteesDeCoiffureEtPieces,
   porteesDeLaTenueDeRace,
   presetDeComposition,
+  type CoiffureEtPieces,
   type Composition,
+  type Palette,
   type LectureAuSchema,
   type Portee,
   type PorteeDeComposition,
@@ -341,7 +346,8 @@ export {
   type CoqueDeLaScene,
   type StationDeNavire,
 } from './planDeNavire';
-export type { Sexe } from '../data/schemas/grammaire/valeurs';
+export { formesDeTeteSchema, type FormesDeTete, type Sexe } from '../data/schemas/grammaire/valeurs';
+export { estFormeDeTete } from '../lib/formesDeTete';
 export { SLOTS } from '../lib/palette';
 export { mouvementDuTour } from './mount';
 export { coteDeLEmpreinte, distanceDeCombat, entiteFootTiles, footprintN } from './monde/footprint';
@@ -384,6 +390,8 @@ export { DESIGNATIONS, type Designation, type IdDEntiteDeScene, type IdDeHeros }
 export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
 export { apercuDuPreview, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
+export { itineraireDeVille, passageEnVille } from './monde/itinerairesDeVille';
+export { horaireDeVilleActif, lireLesHorairesDeVille, type HoraireDeVille } from './monde/horairesDeVille';
 export { capDuGroupe, casesDuGroupe, meneurDuMonde, porteurParId } from './monde/combatants';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
@@ -393,6 +401,7 @@ export {
   areteDessinee,
   aretesDeLaCouche,
   aretesDeLaScene,
+  cleDInstance,
   dessinsDesAretes,
   masqueDuRegard,
   murDeLApparence,
@@ -405,9 +414,34 @@ export {
   type PlateauDeLaScene,
   type Regard,
 } from './monde/aretes';
+export type { LotDeBati, PointDeBati } from './monde/bati/atelier';
+export { atelierDuMonde } from './monde/bati/atelierDuMonde';
+export { axeDuPortail } from './monde/bati/clotures';
+export type { VisExterieure } from './monde/bati/visExterieure';
+export type { Conduit } from './monde/bati/cheminees';
+export {
+  completerParallelogramme, creerEmprise, guiderPoint, hauteurAuxNiveaux, lireEmprises, modifierContour, modifierTourelle, segmentsDeToit, toitAutomatique, tracerPans, tracerToit,
+  trajetDeVis, verifierLargeurDesPortes, verifierTourelles,
+  type GuideTrace, type PointTrace, type RepereTrace, type SegmentTrace, type TourelleDeToit,
+} from './monde/bati/tracerEmprise';
+export {
+  coteDuPalier,
+  DEMI_PALIER_RAD,
+  ligneDeFoulee,
+  MARGE_SOUS_TOIT_M,
+  SORTIE_DU_PALIER_M,
+  type EscalierDeTour,
+  type EscalierDuBati,
+} from './monde/bati/escaliersDuBati';
+export { dansLeContour } from './decorDeCarte';
+export { abscisseSurLeSegment, carreDeLaDistanceAuSegment, contourDuNiveau, pointDEcartNul } from '../geometry/contour';
+export { RETOUR_DE_POSE_M } from '../data/schemas/piecesDArete';
+export { cransDepuisCapIdentite } from '../data/schemas/props.types';
+export type { PorteDuBati } from './monde/bati/portesDuBati';
+export { NB_PANS_CINTRE } from './monde/bati/charniere';
 export { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches } from './monde/cotesDeMarches';
 export { piecesDeToitDeLaScene, type PieceDeToitPosee } from './monde/piecesDeToit';
-export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
+export type { Dialogue, DialogueChoice, DialogueNode, Emprise, Scene, SceneEntity } from './monde/scene';
 export { emptyNarratif } from './monde/campaignNarratif';
 export { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs';
@@ -425,6 +459,8 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
+export { longueurSousLimon, obstaclesDeLaVolee, passageDeLOeil, passageEntreConduits, RAYON_DE_L_OEIL_M } from './monde/volume/partsDesCases';
+export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
 export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
@@ -526,6 +562,7 @@ export {
 } from './codex/editFields';
 export { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition/formulaire';
+export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, monteeDEmprise } from './edition/formulaireDEmprise';
 export {
   atelierIdentifiable,
   categorieOfferte,
@@ -628,8 +665,9 @@ export {
 } from './visionDuGroupe';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
 export { musiqueDeLaPartie, type MusiqueDeLaPartie } from './musiqueDeLaPartie';
-export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
-export { meteoDuLieu } from './meteoDuLieu';
+export { fxDuLieu, meteoDuRegard, meteoSurLesBandes, voilesDuLieu, type FxDuLieu, type MeteoDuRegard } from './monde/meteo';
+export { meteoDuLieu, type MeteoDuLieu } from './meteoDuLieu';
+export { sceneSun } from './monde/soleil';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';

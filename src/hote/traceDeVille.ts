@@ -1,0 +1,15 @@
+/**
+ * Les opérations du noyau qu'emploie l'Atelier des villes pour tracer le bâti d'une ville et en régler les valeurs : le
+ * projet les lit à la porte du noyau et les passe à la porte de l'hôte (`hotes/pions/pageDAtelierDeVille.ts`), qui en
+ * tire ses types par leurs signatures.
+ */
+import type * as Noyau from '../noyau/index';
+
+/** Les opérations du tracé, sous leurs noms et leurs signatures du noyau. */
+export type OperationsDuTrace = Pick<typeof Noyau,
+  | 'axeDuPortail' | 'completerParallelogramme' | 'creerEmprise' | 'guiderPoint' | 'modifierContour' | 'modifierTourelle'
+  | 'segmentsDeToit' | 'toitAutomatique' | 'tracerPans' | 'tracerToit' | 'trajetDeVis' | 'verifierLargeurDesPortes'
+  | 'fichierEnseigneSchema' | 'lireEmprises' | 'hauteurAuxNiveaux'>;
+
+/** Le formulaire tiré du schéma d'une emprise : ses champs, l'écriture d'une valeur, la montée d'un élément de liste, et l'emprise neuve. */
+export type FormulaireDuTrace = Pick<typeof Noyau, 'formulaireDEmprise' | 'ecritureDEmprise' | 'monteeDEmprise' | 'empriseNeuve'>;

@@ -13,12 +13,19 @@ import { listeCle } from './collection-cle';
 import { ref } from './ref';
 import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema, pointDuPlanSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
+import { contourSeCroise } from '../../../geometry/contour';
 
 const DU_DECOR = { raison: 'le décor de la carte du monde, que seule la carte compose', ticket: 5630 } as const;
 
 /** Un contour fermé du plan : au moins trois sommets, le dernier relié au premier. Celui d'une zone du décor, et d'une
  *  région (MyEdO/game#5490). */
 export const contourSchema = z.array(pointDuPlanSchema).min(3);
+
+/** Un contour fermé SIMPLE : `contourSchema`, refusé au parse quand deux de ses côtés non adjacents se coupent
+ *  (`contourSeCroise`). Celui d'une emprise de scène (`empriseSchema`). */
+export const contourSimpleSchema = contourSchema.refine((contour) => !contourSeCroise(contour), {
+  message: 'le contour se croise : deux de ses côtés non adjacents se coupent',
+});
 
 /** Une pose du décor : un motif posé seul à sa position. */
 export const poseDeDecorSchema = structureDuDomaine(nommerChamps(z.strictObject({

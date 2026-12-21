@@ -1,0 +1,162 @@
+/** Une seule atmosphère pour le décor, le ciel et les reflets, du sol à la vue en plan. */
+import {
+  Color, DirectionalLight, EquirectangularReflectionMapping, FogExp2, HemisphereLight, MathUtils, PCFShadowMap,
+  RepeatWrapping, SRGBColorSpace, TextureLoader, Vector3, type PerspectiveCamera, type Scene, type WebGLRenderer,
+} from 'three';
+import { type sceneSun, voilesDuLieu } from '../../src/noyau/index';
+import type { Atmosphere, InstantDuCiel } from './atmosphere';
+import { miroirDuPanorama, type EauDuPanorama } from './eau';
+import { vouteDuCiel } from './horizon';
+
+/** Le facteur qui porte une énergie du noyau à une intensité three. */
+export const ENERGIE_EN_THREE = Math.PI;
+/** Le plan proche et le plan lointain de l'œil, en mètres (caméra de `makeCity`, `city.js`). */
+export const PRES_DE_L_OEIL = 0.065;
+export const LOIN_DE_L_OEIL = 3980;
+const PANORAMA = 'textures/sky.png';
+
+/** Pas de l’ombre en mètres par texel, élargi par paliers pour éviter le scintillement au zoom. */
+function suivreLOmbre(rendu: WebGLRenderer, soleil: DirectionalLight, direction: Vector3) {
+  const cadre = soleil.shadow.camera;
+  const droite = new Vector3(), haut = new Vector3(), visee = new Vector3();
+  const ancre = new Vector3(Infinity, 0, Infinity), cap = new Vector3();
+  let dernierRayon = 0;
+  return (camera: PerspectiveCamera, plan: boolean) => {
+    const hauteur = Math.max(0, camera.position.y);
+    const rayon = plan || hauteur > 240 ? 640 : hauteur > 88 ? 350 : hauteur > 26 ? 196 : hauteur > 12 ? 94 : 54;
+    camera.getWorldDirection(visee);
+    const portee = hauteur > 12 ? Math.min(1.25 * rayon, hauteur / Math.max(0.08, -visee.y)) : 0;
+    visee.multiplyScalar(portee).add(camera.position);
+    visee.y = 0;
+    if (rayon === dernierRayon && cap.distanceToSquared(direction) < 1e-10 && ancre.distanceTo(visee) < rayon * 0.095) return;
+    if (rayon !== dernierRayon) {
+      dernierRayon = rayon;
+      Object.assign(cadre, { left: -rayon, right: rayon, bottom: -rayon, top: rayon, near: 1, far: 4 * rayon + 100 });
+      cadre.updateProjectionMatrix();
+      soleil.shadow.normalBias = 0.022 * Math.sqrt(rayon / 54);
+    }
+    ancre.copy(visee);
+    cap.copy(direction);
+    droite.crossVectors(cadre.up, direction).normalize();
+    haut.crossVectors(direction, droite).normalize();
+    const texel = 2 * rayon / soleil.shadow.mapSize.x;
+    const cible = soleil.target.position.copy(ancre);
+    const caler = (axe: Vector3) => {
+      const d = cible.dot(axe);
+      cible.addScaledVector(axe, Math.round(d / texel) * texel - d);
+    };
+    caler(droite);
+    caler(haut);
+    soleil.position.copy(cible).addScaledVector(direction, 2 * rayon + 50);
+    rendu.shadowMap.needsUpdate = true;
+  };
+}
+
+export function eclairer(scene: Scene, rendu: WebGLRenderer, atmosphere: Atmosphere, dessiner: () => void,
+  origine: { x: number; z: number }, eau: EauDuPanorama | undefined, soleilA: (minute: number) => ReturnType<typeof sceneSun>) {
+  let actif = true;
+  rendu.shadowMap.enabled = true;
+  rendu.shadowMap.type = PCFShadowMap;
+  rendu.shadowMap.autoUpdate = false;
+  const panorama = new TextureLoader().load(PANORAMA, () => {
+    if (!actif) return;
+    reflets.needsUpdate = true;
+    dessiner();
+  });
+  panorama.wrapS = panorama.wrapT = RepeatWrapping;
+  panorama.anisotropy = Math.min(8, rendu.capabilities.getMaxAnisotropy());
+  panorama.colorSpace = SRGBColorSpace;
+  const reflets = panorama.clone();
+  reflets.mapping = EquirectangularReflectionMapping;
+  scene.environment = reflets;
+  const brume = new FogExp2(0xa6a7b2, 0.00139);
+  scene.fog = brume;
+  const soleil = new DirectionalLight();
+  soleil.castShadow = true;
+  soleil.shadow.mapSize.setScalar(Math.min(2048, rendu.capabilities.maxTextureSize));
+  soleil.shadow.bias = -0.00008;
+  const hemi = new HemisphereLight(0xcadaf4, 0x897165);
+  const direction = new Vector3(0, 1, -1).normalize();
+  const ombre = suivreLOmbre(rendu, soleil, direction);
+  const ciel = vouteDuCiel(panorama, atmosphere, brume, direction);
+  const surface = eau && miroirDuPanorama(rendu, eau, atmosphere, brume, direction, origine);
+  scene.add(soleil, soleil.target, hemi, ciel.voute);
+  if (surface) scene.add(surface.miroir);
+
+  const ton = new Color();
+  let minute = NaN, resserrement = 1;
+  let temps: InstantDuCiel['fx']['temps'], visibilite: InstantDuCiel['fx']['visibilite'];
+  function actualiserLeTemps(instant: InstantDuCiel) {
+    const { fx } = instant;
+    if (minute === Math.floor(instant.minute) && temps === fx.temps && visibilite === fx.visibilite) return;
+    minute = Math.floor(instant.minute);
+    temps = fx.temps;
+    visibilite = fx.visibilite;
+    const pluie = temps?.precip;
+    const intensite = pluie ? Math.min(1, pluie.density * 2) * MathUtils.smoothstep(pluie.fallMs, 4, 9) : 0;
+    atmosphere.rain.value = intensite;
+    atmosphere.wet.value = 0.17 + 0.83 * intensite;
+    const course = soleilA(minute);
+    const soleilDuJour = course?.elevationDeg ?? 0;
+    if (course) direction.copy(course.dir);
+    else direction.set(0, -0.8, -1).normalize();
+    soleil.visible = soleilDuJour > 0.001;
+    const jour = MathUtils.smoothstep(soleilDuJour, 0, 16);
+    const clair = MathUtils.smoothstep(soleilDuJour, 0, 30);
+    const nuit = 1 - jour;
+    atmosphere.night.value = Math.min(1, 0.16 + nuit);
+    brume.color.set(0x233349).lerp(ton.set(0xa6a7b2), jour);
+    hemi.color.set(0x7794c2).lerp(ton.set(0xcadaf4), jour);
+    soleil.color.set(0xffa464).lerp(ton.set(0xffcf95), clair)
+      .lerp(ton.set(0xffedcd), MathUtils.smoothstep(soleilDuJour, 31, 54));
+    ciel.voute.material.color.set(0x7890bf).lerp(ton.set(0xffffff), jour);
+    let transmission = 1;
+    resserrement = 1;
+    for (const v of voilesDuLieu(fx)) {
+      const alpha = MathUtils.clamp(v.alpha, 0, 1);
+      transmission *= 1 - alpha;
+      ton.set(v.tint);
+      soleil.color.lerp(ton, alpha);
+      hemi.color.lerp(ton, alpha);
+      ciel.voute.material.color.lerp(ton, alpha);
+      brume.color.lerp(ton.multiplyScalar(0.13 + 0.87 * jour), alpha);
+      if (v.brume) {
+        resserrement = Math.min(resserrement, v.brume.povTightenK ?? 1);
+        const transparence = v.brume.layers.reduce((p, couche) => p * (1 - couche.alpha), 1);
+        brume.color.lerp(ton.set(v.brume.color).multiplyScalar(0.13 + 0.87 * jour), 1 - transparence);
+      }
+    }
+    ciel.voile.value = 1 - transmission * resserrement;
+    ciel.voute.material.color.multiplyScalar(0.125 + 0.933 * jour);
+    scene.environmentIntensity = (0.17 + 0.74 * jour) * transmission;
+    hemi.intensity = (0.50 + 1.26 * jour) * (0.6 + 0.4 * transmission);
+    soleil.intensity = 6.255 * jour * transmission ** 2;
+    if (surface) surface.lumiere.value = (0.14 + jour) * transmission;
+  }
+
+  return {
+    reflets,
+    actualiser(camera: PerspectiveCamera, instant: InstantDuCiel) {
+      actualiserLeTemps(instant);
+      const plan = camera.projectionMatrix.elements[15] === 1;
+      const hauteur = Math.max(0, camera.position.y);
+      const densite = 0.00139 / Math.max(1, 1 + (hauteur - 45) / 135);
+      brume.density = (plan ? 0.00014 : densite) / resserrement;
+      ciel.voute.scale.setScalar(camera.far * 0.88);
+      if (soleil.visible) ombre(camera, plan);
+      if (surface) surface.densite.value = brume.density;
+    },
+    demonter() {
+      actif = false;
+      surface?.demonter();
+      ciel.demonter();
+      scene.remove(soleil, soleil.target, hemi);
+      scene.environment = null;
+      scene.fog = null;
+      soleil.dispose();
+      hemi.dispose();
+      panorama.dispose();
+      reflets.dispose();
+    },
+  };
+}

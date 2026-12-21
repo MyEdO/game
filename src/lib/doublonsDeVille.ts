@@ -1,0 +1,59 @@
+/**
+ * Les ids d'une ville qui doivent rester uniques entre ses secteurs, que son chargement exige : ceux des secteurs, ceux
+ * des quais et des pontons ensemble, ceux des emprises et ceux des décors. Pur et sans import : le serveur des villes
+ * (`hotes/godot/servir.mjs`) le charge sous node seul, et `lireVille` (`src/scenes/villes/ville.ts`) le partage.
+ */
+
+/** Un secteur de ville, tel que le fichier le porte : seuls ses ids comptent ici. */
+export interface SecteurAuxIds {
+  id: string;
+  emprises?: readonly unknown[];
+  quais?: readonly { id: string }[];
+  pontons?: readonly { id: string }[];
+  decors?: readonly unknown[];
+}
+
+/** L'espace d'ids où un id se trouve en double. */
+export type EspaceDIds = 'secteur' | 'quai ou ponton' | 'emprise' | 'décor';
+
+/** Un id en double : son espace, puis le secteur qui le porte en premier et celui qui le porte en second, dans l'ordre
+ *  de la ville. */
+export interface DoublonDeVille {
+  id: string;
+  espace: EspaceDIds;
+  premier: string;
+  second: string;
+}
+
+const idDe = (x: unknown): string | undefined =>
+  typeof x === 'object' && x !== null && typeof (x as { id?: unknown }).id === 'string' ? (x as { id: string }).id : undefined;
+
+/** Le premier id en double de `secteurs`, dans l'ordre de la ville, parmi les quatre espaces ; `undefined` s'il n'y en a
+ *  aucun. */
+export function doublonDeVille(secteurs: readonly SecteurAuxIds[]): DoublonDeVille | undefined {
+  const vus: Record<EspaceDIds, Map<string, string>> = {
+    secteur: new Map(), 'quai ou ponton': new Map(), emprise: new Map(), décor: new Map(),
+  };
+  for (const secteur of secteurs) {
+    const espaces: [EspaceDIds, readonly unknown[]][] = [
+      ['secteur', [secteur]],
+      ['quai ou ponton', [...(secteur.quais ?? []), ...(secteur.pontons ?? [])]],
+      ['emprise', secteur.emprises ?? []],
+      ['décor', secteur.decors ?? []],
+    ];
+    for (const [espace, elements] of espaces) {
+      for (const element of elements) {
+        const id = idDe(element);
+        if (id === undefined) continue;
+        const premier = vus[espace].get(id);
+        if (premier !== undefined) return { id, espace, premier, second: secteur.id };
+        vus[espace].set(id, secteur.id);
+      }
+    }
+  }
+  return undefined;
+}
+
+/** Le message d'un id en double : l'id, son espace et ses deux secteurs. */
+export const messageDuDoublon = ({ id, espace, premier, second }: DoublonDeVille): string =>
+  `Identifiant ${espace === 'emprise' ? 'd’' : 'de '}${espace} en double : ${id}, dans les secteurs ${premier} et ${second}.`;

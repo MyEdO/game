@@ -7,6 +7,7 @@
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
+import type { Visite } from './immersion';
 import { joueurDeCampagne } from './joueurDeCampagne';
 import type { JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
@@ -22,6 +23,8 @@ import type { RencontreJouee, TourJoue } from '../../src/hote/tour';
 import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
+
+export type { Visite } from './immersion';
 
 /** Une rencontre jouée dans la session, au tour `numero`. */
 interface RencontreDuTour { numero: number; jouee: RencontreJouee }
@@ -121,6 +124,8 @@ interface Campagne {
   titre: string;
   adresse: string;
   joueur?: JeuQuiRelitSesSauvegardes;
+  visites?: ReadonlyMap<string, Visite>;
+  survol?: { accueil: Visite; vues: readonly string[] };
 }
 
 /** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
@@ -138,7 +143,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement, comme les rencontres jouées et la chronique. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur }: Campagne, stockage: Stockage | null): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, visites, survol }: Campagne, stockage: Stockage | null): void {
   page.classList.add('page-de-campagne');
   page.innerHTML = '<div class="monde"></div><div class="combat" hidden></div>';
   const poser = installerLaPage();
@@ -159,11 +164,28 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     racine.removeAttribute('aria-busy');
     combats.push(...rendu.combats);
     dernier = rendu.modele;
-    if (joueur) for (const p of dernier.panneaux) {
-      if (typeof p.contenu !== 'string') p.contenu.joueur = true;
+    for (const p of dernier.panneaux) {
+      if (typeof p.contenu === 'string') continue;
+      if (joueur) p.contenu.joueur = true;
+      if (visites) p.contenu.lieuxAExplorer = visites;
     }
     if (!ecran) {
       ecran = ouvrirLEcranDeLaCarte(racine, modele);
+      if (survol) {
+        racine.insertAdjacentHTML('beforeend', plaque('Panoramas', 'data-panorama title="Voir la ville en 3D"', { taille: 'petite' }));
+        const ouvrir = () => {
+          if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;
+          racine.hidden = true;
+          const panorama = survol.vues.find((id) => location.hash === '#' + id) ?? survol.vues[0];
+          explorer(page, { ...survol.accueil, panorama }, () => revenirALaCarte('[data-panorama]'));
+        };
+        racine.querySelector('[data-panorama]')!.addEventListener('click', ouvrir);
+        const depuisLeLien = () => {
+          if (survol.vues.some((id) => location.hash === '#' + id)) ouvrir();
+        };
+        window.addEventListener('hashchange', depuisLeLien);
+        queueMicrotask(depuisLeLien);
+      }
       return;
     }
     enCours = false;
@@ -194,9 +216,23 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     }
   };
   demander({ ouvrir: titre });
-  const jouer = joueur && joueurDeCampagne(partie, joueur, stockage, poser);
+  const revenirALaCarte = (selecteur: string) => {
+    racine.hidden = false;
+    ecran?.redessiner();
+    racine.querySelector<HTMLElement>(selecteur)?.focus();
+  };
+  const jouer = joueur && joueurDeCampagne(partie, joueur, stockage, poser, visites && survol ? {
+    destination: (lieu) => visites.get(lieu),
+    ouvrir: (visite, retour) => explorer(page, visite, retour),
+  } : undefined);
   racine.addEventListener('click', (e) => {
     const cible = e.target as Element;
+    const lieu = cible.closest<HTMLElement>('[data-explorer]')?.dataset.explorer;
+    const visite = lieu && visites?.get(lieu);
+    if (visite && !enCours && !racine.hidden) {
+      racine.hidden = true;
+      return explorer(page, visite, () => revenirALaCarte('[data-explorer]'));
+    }
     const ici = cible.closest<HTMLElement>('[data-jouer-ici]');
     if (ici && jouer && !enCours && !racine.hidden) {
       const theme = page.dataset.theme;
@@ -209,9 +245,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
         section.remove();
         if (theme) page.dataset.theme = theme;
         else delete page.dataset.theme;
-        racine.hidden = false;
-        ecran?.redessiner();
-        racine.querySelector<HTMLElement>('[data-jouer-ici]')?.focus();
+        revenirALaCarte('[data-jouer-ici]');
       });
     }
     if (cible.closest('[data-recommencer]')) {
@@ -231,6 +265,69 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     if (!revoir) return;
     ouvrirLeCombat(combat, { issue: combats[Number(revoir.dataset.revoir)], suite: '', fin: () => {} });
   });
+}
+
+function explorer(page: HTMLElement, visite: Visite, retour: () => void) {
+  const retourVers = visite.service ? 'au groupe' : 'à la carte';
+  const section = document.createElement('section');
+  section.className = 'visite-de-campagne';
+  section.innerHTML = '<div class="vue-de-la-visite"></div>'
+    + plaque('Retour ' + retourVers, 'data-retour-carte', { taille: 'petite' })
+    + `<div role="status">${glose({ texte: 'Chargement de la visite…' })}</div>`;
+  page.append(section);
+  const vue = section.querySelector<HTMLElement>('.vue-de-la-visite')!;
+  vue.tabIndex = -1;
+  const bouton = section.querySelector<HTMLElement>('[data-retour-carte]')!;
+  const aide = section.querySelector<HTMLElement>('[role="status"]')!;
+  const controle = new AbortController();
+  const { signal } = controle;
+  const fermer = () => {
+    if (signal.aborted) return;
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (visite.ville && location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+    controle.abort();
+    section.remove();
+    retour();
+  };
+  bouton.addEventListener('click', fermer, { signal });
+  bouton.focus();
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.repeat || section.hidden) return;
+    if (document.pointerLockElement) document.exitPointerLock();
+    else fermer();
+  }, { signal });
+  void import('./immersion').then(async ({ ouvrirLaVisite }) => {
+    if (signal.aborted) return;
+    await ouvrirLaVisite(vue, visite, signal);
+    if (signal.aborted) return;
+    if (visite.ville) {
+      aide.remove();
+      return;
+    }
+    const afficherLesCommandes = () => {
+      const regard = vue.contains(document.pointerLockElement)
+        ? 'Souris pour regarder · Échap pour libérer la souris'
+        : 'Glisser avec le bouton gauche pour regarder · Échap pour revenir';
+      aide.innerHTML = glose({ texte: `ZQSD pour marcher · Maj pour courir · ← → pour tourner · E ou clic pour les portes · ${regard}` });
+    };
+    document.addEventListener('pointerlockchange', afficherLesCommandes, { signal });
+    afficherLesCommandes();
+  }).catch((erreur: unknown) => {
+    if (signal.aborted) return;
+    console.error('Impossible d’ouvrir la visite 3D.', erreur);
+    vue.replaceChildren();
+    aide.setAttribute('role', 'alert');
+    aide.innerHTML = glose({ texte: `Impossible d’ouvrir la visite 3D. Revenez ${retourVers} pour réessayer.`, variante: 'avertissement' });
+  });
+  return {
+    fermer,
+    suspendre(pause: boolean) {
+      if (signal.aborted) return;
+      if (pause && vue.contains(document.pointerLockElement)) document.exitPointerLock();
+      section.hidden = pause;
+      if (!pause) vue.focus({ preventScroll: true });
+    },
+  };
 }
 
 /** La partie du jeu de campagne `partie` jouée dans un fil de fond, lancé depuis le module `adresse` : chaque demande

@@ -23,7 +23,7 @@ import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
 import { mutationDeLaScene, sceneDeLaMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
-import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import { placeOfScene } from './worldMap';
 import { refusDesCompagniesDeDepart, refusDuReglageDuTour } from './tourDeCampagne';
 import { refusDuProfil } from './profilsDeCompagnie';
@@ -50,7 +50,7 @@ export const refusDeQuitterLaScene = (sceneId: string): string | null =>
 
 export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
   return {
-    lancerLaScene: (authored, narratif) => {
+    lancerLaScene: (authored, narratif, heure) => {
       const s = get();
       const scene = registerScene(authored, s.catalogue);
       const start = scene.entities.find((e) => e.kind === 'heroStart');
@@ -68,7 +68,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const { compagnies } = avecLaPosition(s, null);
       const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
-      const neuf = etatInitialDuJeu(campaignStart(s.catalogue));
+      const debut = campaignStart(s.catalogue);
+      const neuf = etatInitialDuJeu(heure === undefined ? debut : debut + minutesUntilNext(debut, heure));
       set({
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,

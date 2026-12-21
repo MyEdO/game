@@ -462,6 +462,27 @@ const NOMMES = [
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie, et l'axe de groupe d'une Ambition.
   'conquerir|defendre|chasser|explorer|commercer|servir',
   'ambitionCourte|ambitionLongue',
+  // `modeles-de-batiment.json` : le palier de moyens et l'architecture régionale d'un modèle de bâtiment.
+  'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
+  'naine|nordique',
+  // `champsDesValeursDeMaison` : le genre, la couverture, la girouette et le remplissage d'ossature d'une maison marchande.
+  'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
+  'planches|tuiles',
+  'cometeDoree|cometeBrunie',
+  'fieldstone|clay|worn',
+  // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
+  'poivriere|coupole',
+  // `batisseurSchema` : la nature d'une clôture.
+  'mur|muret|pilier',
+  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
+  // enseigne suspendue, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
+  'stone',
+  'versDebut|versFin',
+  'comedie|tragedie',
+  'potence|applique',
+  'pointe|queueDAronde|effrangee',
+  'complet|bas',
+  'etude|accesGauche|accesDroit|etageNeuf|echafaudage',
 ].sort();
 
 /**

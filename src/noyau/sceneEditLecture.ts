@@ -12,6 +12,7 @@ import {
   type DialogueChoice,
   type DialogueNode,
   type EncounterDef,
+  type Emprise,
   type EntityKind,
   type FaceDArete,
   type Scene,
@@ -28,6 +29,7 @@ import {
 import { sceneMetresPerTile } from '../geometry/grid';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import { empriseSchema, pontonLibreSchema } from '../data/schemas/grammaire/bati';
 import {
   dialogueSchema,
   encounterDefSchema,
@@ -102,7 +104,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeEmbarquee as trappingEntree } from '../data/schemas/defs/trappings';
 import { traitInstanceSchema } from '../data/schemas/grammaire/reference';
 import { champsDeclares, choixDuNoeud, formeAuPoint, recordDuNoeud, type ChoixDuContexte, type FieldDesc } from './codex/editFields';
-import { variantesAChoisir } from './valeursNeuves';
+import { valeurNeuveDe, variantesAChoisir } from './valeursNeuves';
 import { cleDuTrait, isOptionalNote } from '../engine/statEntry';
 import { chargeLArme, gabaritDObjet } from '../engine/items';
 import { travelModeLabels, vehicleTravel } from '../engine/travel';
@@ -1281,6 +1283,21 @@ function choixDeLAmbition(ambition: Ambition, chemin: readonly Segment[], { proj
   return poseNeuf({ id: idFrais('etape', ambition.etapes, narratif.ambitions.flatMap((a) => a.etapes)), desc: t('ecran.editeur.narratif.etapeNeuve'), quand: { kind: 'always' } });
 }
 
+/** Les emprises de la scène (`Scene.emprises`). */
+const EMPRISES = ['emprises'] as const;
+
+/** Le choix que le contexte de la scène `scene`, dans le cadre `cadre`, pose au rang qui suit sa dernière emprise :
+ *  l'emprise neuve, de valeur neuve tirée de son schéma (`valeurNeuveDe`), d'identifiant frais (`idFrais`), son contour le
+ *  carré d'une case au coin du plan, que le formulaire déplace ; au rang qui suit son dernier quai ou son dernier ponton, le
+ *  sien, d'identifiant frais parmi les deux, sa géométrie à l'origine du plan relevé. */
+function choixDeLaScene(scene: Scene, chemin: readonly Segment[], { catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+  const { emprises = [], quais = [], pontons = [] } = scene;
+  if (auRangNeuf(chemin, ['quais'], quais.length)) return poseNeuf<NonNullable<Scene['quais']>[number]>({ id: idFrais('quai', quais, pontons), bord: [{ x: 0, z: 0 }, { x: 4, z: 0 }], arriere: [{ x: 0, z: 2 }, { x: 4, z: 2 }] });
+  if (auRangNeuf(chemin, ['pontons'], pontons.length)) return poseNeuf<NonNullable<Scene['pontons']>[number]>({ ...(valeurNeuveDe(pontonLibreSchema, catalogue) as NonNullable<Scene['pontons']>[number]), id: idFrais('ponton', pontons, quais), passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }] });
+  if (!auRangNeuf(chemin, EMPRISES, emprises.length)) return undefined;
+  return poseNeuf<Emprise>({ ...(valeurNeuveDe(empriseSchema, catalogue) as Emprise), id: idFrais('emprise', emprises), contour: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }] });
+}
+
 /** Les champs d'une valeur d'une ligne d'identité, hors de son repère, que posent la couverture de l'identité
  *  (`etatCouvert`) et le renommage du repère (`renommeAuProjet`). */
 const CHAMPS_DE_LA_VALEUR_D_IDENTITE = champsSauf(valeurDIdentiteSchema, ['repere']);
@@ -1392,7 +1409,8 @@ const FORMULAIRE_DU_TYPE: { readonly [K in EntityKind]: Omit<FormulaireDuPorteur
  *  condition d'entrée et son flux ; d'une entité, celui de son type (`FORMULAIRE_DU_TYPE`) ; d'un dialogue, son nœud de
  *  départ, ses nœuds et les entrées qu'il couvre, aux choix de son contexte (`choixDuDialogue`) ; d'une rencontre, ses
  *  circonstances, sa fin et les entrées qu'elle couvre, et de ses membres leur seule monture (`CHAMPS_DE_LA_RENCONTRE`) ;
- *  de la scène, porteur singulier de son document, son message de départ et les champs de ses couchages d'auberge déclarés
+ *  de la scène, porteur singulier de son document, son message de départ, l'origine de son plan relevé, ses quais et ses pontons, les champs de ses emprises bâties (`champsDesElements`), aux choix de son contexte
+ *  (`choixDeLaScene`), et les champs de ses couchages d'auberge déclarés
  *  (`champsDesCouchages`), le couchage s'ajoutant et se retirant par son écrivain (`PatchDeScene.repos.couchage`) ; d'un lieu, ses champs (`champsDuLieu`), aux
  *  choix de son contexte (`choixDuLieu`) ; d'une route, les siens (`CHAMPS_DE_LA_ROUTE`), aux choix de son contexte
  *  (`choixDeLaRoute`) ; d'une pose, d'une zone et d'un tracé du décor, porteurs que le plan désigne et que la zone Logique liste, leur motif et leur
@@ -1416,7 +1434,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
-  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ...champsDesCouchages(['rest'], scene.rest?.couchages)] },
+  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['origineDuReleve'], ['quais'], ['pontons'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),

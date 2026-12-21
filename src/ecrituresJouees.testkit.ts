@@ -195,7 +195,8 @@ function cheminDeLElement(donnee: unknown, id: string): Segment[] | undefined {
  *  porteur singulier du document ouvert (`identifier`), ou d'un élément de ce porteur désigné par ses saisies fixes,
  *  son parent puis lui (`identifier/<famille>/[<parent>/]<élément>`), est joué sous l'identifiant `vers`, ses saisies
  *  fixes dans leur ordre ; l'écriture, avec son chemin depuis le document du porteur, descendu de saisie fixe en saisie
- *  fixe jusqu'à l'élément (`cheminDeLElement`), s'ajoute à `out`. */
+ *  fixe jusqu'à l'élément (`cheminDeLElement`, ou la liste que nomme le parent d'un quai ou d'un ponton), s'ajoute à
+ *  `out`. */
 function identifier(s: SessionDEdition, id: string, vers: string, out: EcritureJouee[]): SessionDEdition {
   const zones = inspecteur(s);
   const formulaire = zones['editeur.inspecteur'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === id);
@@ -206,7 +207,7 @@ function identifier(s: SessionDEdition, id: string, vers: string, out: EcritureJ
   const suite = jouer(s, geste);
   const { donnee, chemin } = porteurDu(s, porteur)!;
   const element = fixes.reduce<{ donnee: unknown; chemin: Segment[] }>((acc, fixe) => {
-    const sous = cheminDeLElement(acc.donnee, fixe)!;
+    const sous = estObjet(acc.donnee) && Array.isArray(acc.donnee[fixe]) ? [fixe] : cheminDeLElement(acc.donnee, fixe)!;
     return { donnee: auChemin(acc.donnee, sous), chemin: [...acc.chemin, ...sous] };
   }, { donnee, chemin: [] }).chemin;
   out.push({
@@ -390,7 +391,8 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
   out.push({ avant: documentDu(s, 'scene'), apres: documentDu(tracee, 'scene'), chemin: ['zoneJouable'], valeur: sceneEditee(tracee).zoneJouable, saisie: 'bouton' });
 }
 
-/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
+/** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, l'emprise, puis le quai et le ponton qu'il y
+ *  ajoute renommés (`identifierChaque`), puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
  *  scène neuve du projet de test, le manifeste du `Source/` servi, chacun posé à son outil (Zone,
  *  Personnage), le personnage tenant un objet (`tenirUnObjet`), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
  *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), joués à son inspecteur après un point
@@ -412,7 +414,8 @@ export function ecrituresJouees(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   let s = sceneNeuve();
   out.push(...ecrituresDesOutilsDeScene(s, { presser, cliquer, poserUnNavire }));
-  jouerLInspecteur(s, out);
+  identifierChaque(jouerLInspecteur(s, out), out);
+  identifierChaque(jouerLInspecteur(s, out, ['valeur/quais/ajouter', 'valeur/pontons/ajouter']), out);
   const aubergiste = consigner(consigner(presser(s, 'scene/repos/auberge'), 'scene/repos/couchage/repas/retirer', ['rest'], out), 'scene/repos/couchage/ajouter/repas', ['rest'], out);
   consigner(jouerLInspecteur(aubergiste, out, ['valeur/rest/']), 'scene/repos/couchages/retirer', ['rest'], out);
   for (const [sorte, de, a, boutons] of ZONES) {

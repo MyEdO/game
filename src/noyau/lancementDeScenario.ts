@@ -51,6 +51,8 @@ export interface LancementDeScenario extends ContenuDeScenario {
   bourse?: Money;
   combatDirect?: string;
   semainesDInterlude?: number;
+  /** Minute du jour où la partie s'ouvre (`lancerLaScene`). */
+  heure?: number;
 }
 
 /** Le lancement du projet `projet` joué par le groupe `party`, sa scène `entree` à l'entrée, sous l'identité
@@ -91,7 +93,7 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) {
     get().chargerLeProjet({ scenes, entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
   }
-  else get().lancerLaScene(l.scene);
+  else get().lancerLaScene(l.scene, undefined, l.heure);
 }
 
 /** DÉMARRAGE du lancement posé : bourse, navire, combat direct, interlude, puis bataille de masse dont il est la

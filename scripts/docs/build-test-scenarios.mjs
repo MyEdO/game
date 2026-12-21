@@ -226,7 +226,7 @@ function rendu(DIR = DIR_DU_COMMUN) {
     '};',
     '```',
     '',
-    "La FICHE (`id`…`partyNote`, `autoCombat`, `money`, `rules`, `interludeWeeks`) ne lit aucun dataset ;",
+    "La FICHE (`id`…`partyNote`, `autoCombat`, `money`, `rules`, `interludeWeeks`, `heure`) ne lit aucun dataset ;",
     "tout ce qui se construit (groupe, scène, `extraScenes`, `worldMap`, `narratif`, `vessel`, `massBattle`)",
     "sort de la fabrique `construire`, appelée à chaque lancement par `lancementDuScenario` (`src/scenes/test-scenarios/_shared.ts`).",
     '',

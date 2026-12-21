@@ -70,8 +70,10 @@ export const CI_SEULEMENT_DE_GATE = {
     gates: ['personnage-3d:tests'],
   },
   [COMMANDE_RECUPERER_MODELES]: {
-    raison: 'GLB épinglés du cache des modèles et textures épinglées, que le seul `personnage-3d:tests` lit dans le job `migrations`, sautables avec lui',
-    gates: ['personnage-3d:tests'],
+    raison: 'GLB épinglés et textures épinglées, que lit `personnage-3d:tests` dans le job `migrations`, et ' +
+      '`atelier-des-villes:construire` dans le job `roguelite-recette`, où `ubersreik:construire` ne joue que si elle joue ' +
+      '(son `lit` contient le sien, ECRIT_LU) ; sautables avec la gate qu’ils servent dans leur job',
+    gates: ['personnage-3d:tests', 'atelier-des-villes:construire'],
   },
   [COMMANDE_RENDU_LOGICIEL]: {
     raison: 'écran virtuel et rendu logiciel du seul `godot:rendus`, sautable avec lui',

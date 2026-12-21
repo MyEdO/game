@@ -117,7 +117,7 @@ const cercle = (c: Point, r: number) => `M${n(c.x - r)} ${n(c.y)}A${n(r)} ${n(r)
 
 /** L'enveloppe convexe des points `points` (chaîne monotone), ses sommets dans le sens des angles croissants du cadre,
  *  sans sommet aligné ni doublon : un seul sommet pour des points confondus. */
-function enveloppeConvexe(points: readonly Point[]): Point[] {
+export function enveloppeConvexe(points: readonly Point[]): Point[] {
   const tries = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
   const croix = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
   const demi = (suite: readonly Point[]) => suite.reduce<Point[]>((h, p) => {

@@ -7,7 +7,7 @@
  *
  * ORDRE DE COMPILATION (verrouillé par `mapSpec.test.ts`) :
  *   1. base       : `emptyScene(id,w,h)` + scalaires directs (id/nom/… comme les SceneProps de l'éditeur),
- *                   `metresPerTile`/`ambientLight`/`flags` via leurs primitives.
+ *                   `metresPerTile`/`ambientLight`/`northDeg`/`flags` via leurs primitives.
  *   2. terrain    : scan des marqueurs (`scanMarkers`) puis parse ASCII (`parseAsciiRows`) par étage,
  *                   posé via `putLayer`. Marqueurs nettoyés → base propre. Les grilles `walled` (box-drawing)
  *                   parsent tuiles + murs d'arête (`parseWalledAscii`) — les murs sont posés à l'étape 4.
@@ -17,7 +17,7 @@
  *                   pathfinding).
  *   4. walls      : murs d'arête (`setEdgeWall` + `patchWall` structure) / diagonales (`toggleDiagonalWall`).
  *   5. architecture : `spec.architecture` copié tel quel (masses/façades), devant le corps d'ouvrage de `cells` —
- *                   non encore validé.
+ *                   non encore validé ; `spec.emprises` par `setSceneEmprises`.
  *   6. entities   : `spec.entities` bruts + heroStart + interprétation du `bind` aux positions scannées.
  *   7. zones      : entryPoints / restZones / effectZones / triggers / dialogues.
  *   8. encounters : `buildEncounters` (terse → entités cachées + members).
@@ -42,6 +42,7 @@ import type {
   WallClimb,
   WallSecret,
   ArchitectureBody,
+  Emprise,
   CellSide,
   WallOverlay,
   WallSeg,
@@ -50,7 +51,8 @@ import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './mon
 // PLAGE de pente : la source UNIQUE est le schéma de scène, qui en borne DÉJÀ le parse
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.
-import { PENTE_TOIT_DEG, sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
+import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
+import { sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -88,6 +90,8 @@ import {
   pasteEntity,
   addRestZone,
   setSceneScalaires,
+  setNorthDeg,
+  setSceneEmprises,
   setSceneFlags,
   realFloorAt,
   roofExclusionsByZ,
@@ -227,6 +231,12 @@ export interface MapSpec {
   visibilite?: Scene['visibilite'];
   ambientLight?: string;
   metresPerTile?: number;
+  /** NORD de la carte (`Scene.northDeg`), posé par `setNorthDeg`. */
+  northDeg?: number;
+  /** Origine du plan relevé (`Scene.origineDuReleve`). */
+  origineDuReleve?: Scene['origineDuReleve'];
+  quais?: Scene['quais'];
+  pontons?: Scene['pontons'];
   music?: Scene['music'];
   startMessage?: Scene['startMessage'];
   rest?: Scene['rest'];
@@ -264,6 +274,8 @@ export interface MapSpec {
   relief?: ReliefSpec[];
   terrainRects?: { rect: [number, number, number, number]; terrain: Terrain; z?: number }[];
   architecture?: ArchitectureBody[];
+  /** Emprises bâties (`Scene.emprises`), posées par `setSceneEmprises`. */
+  emprises?: Emprise[];
   /** Cases d'étage dont le plancher NE REPOSE PAS sur quelque chose (vide/terre nue au-dessous) —
    *  défaut de plan MESURÉ et déjà signalé, toléré ICI par la case NOMMÉE (jamais un contournement
    *  silencieux) le temps du lot de correction du plan qui les traite (`validateFloorSupport`). */
@@ -651,10 +663,14 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.weather !== undefined) s.weather = spec.weather;
   if (spec.visibilite !== undefined) s.visibilite = spec.visibilite;
   if (spec.music !== undefined) s.music = spec.music;
+  if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
+  if (spec.quais?.length) s.quais = spec.quais;
+  if (spec.pontons?.length) s.pontons = spec.pontons;
   if (spec.rest !== undefined) s.rest = spec.rest;
   if (spec.startMessage !== undefined) s.startMessage = spec.startMessage;
   if (spec.metresPerTile !== undefined) s = setSceneScalaires(s, { metresPerTile: spec.metresPerTile });
   if (spec.ambientLight !== undefined) s = setSceneScalaires(s, { ambientLight: spec.ambientLight });
+  if (spec.northDeg !== undefined) s = setNorthDeg(s, spec.northDeg);
   s = setSceneFlags(s, spec.flags ?? {});
 
   // 2. terrain + scan des marqueurs
@@ -858,6 +874,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   // 5. architecture (copie non validée — la validation tourne en fin de fonction, §9, une fois les
   //    zones connues : les masses se valident contre le plancher RÉEL, pas contre elles-mêmes).
   if (spec.architecture?.length) s = { ...s, architecture: [...copyArchitecture(spec.architecture), ...(s.architecture ?? [])] };
+  if (spec.emprises) s = setSceneEmprises(s, spec.emprises);
 
   // 6. entities brutes + heroStart + bind
   if (spec.entities?.length) s = { ...s, entities: [...s.entities, ...spec.entities] };

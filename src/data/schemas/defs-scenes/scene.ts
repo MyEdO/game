@@ -58,6 +58,7 @@ import { cleDArete, wallSegSchema, wallSideSchema } from '../grammaire/arete';
 import { entityKindSchema, kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from '../grammaire/entiteDeScene';
 import { offreSchema } from '../grammaire/offre';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
+import { empriseSchema, origineDuReleveSchema, PENTE_TOIT_DEG, pontonLibreSchema, quaiSchema, typeDeBatimentSchema } from '../grammaire/bati';
 import { porteLeMarqueur } from '../catalogue/marqueurs';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
 import { parcoursDe, refusDuParcours, type ParcoursDeCarriere } from '../../../engine/pnjDeCarriere';
@@ -75,6 +76,8 @@ import { capDecorAdmis } from '../props.types';
 import { estUnNavireAPonts, refusDePoseDesPonts } from '../catalogue/poseDesPonts';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { estCardinal } from '../../../geometry/dir8';
+import { contourDuNiveau } from '../../../geometry/contour';
+import { sceneMetresPerTile } from '../../../geometry/grid';
 import { PARTS_RELIEF } from '../materials.types';
 
 /** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
@@ -461,9 +464,6 @@ export const eaveSideSchema = z.enum(['N', 'E', 'S', 'O', 'cour']);
  * dessus.
  */
 const couvertureSchema: z.ZodType<{ id: string }, { id: string }> = ref('material', undefined, 'roof');
-/** TYPE de bâtiment d'un corps architectural : `ref('building')`, sortie élargie comme `couvertureSchema`
- *  (`ArchitectureBody` est lu par l'éditeur et par l'authoring TS des scénarios). */
-const typeDeBatimentSchema: z.ZodType<{ id: string }, { id: string }> = ref('building');
 /** Matière de RELIEF — `ref('material')` sur la sous-liste `relief` de `materials.json` (une couverture de
  *  toit ou une matière de décor posée sur une falaise n'entre pas), sortie élargie comme `couvertureSchema`. */
 const matiereReliefSchema: z.ZodType<{ id: string }, { id: string }> = ref('material', undefined, 'relief');
@@ -489,14 +489,6 @@ export type ReliefDefaults = z.infer<typeof reliefDefaultsSchema>;
  * semence admettre une ambiance que la scène refuse.
  */
 export const ambianceSchema = z.enum(['interieur', 'exterieur']);
-/**
- * PLAGE de pente d'une toiture, en DEGRÉS — source UNIQUE des deux portes qui la tiennent : le PARSE
- * (`sceneRoofDefaultsSchema` et `roofDefaultsSchema` ci-dessous, une pente authorée hors plage est
- * refusée nommément) et la VALIDATION d'une masse matérialisée (`validateScene.ts`, qui SIGNALE au
- * lieu de refuser : une masse dérivée tient sa pente de `fittedPitchDeg`, rabattue par la portée).
- * Deux littéraux séparés laisseraient les deux portes diverger sans le dire.
- */
-export const PENTE_TOIT_DEG = { min: 5, max: 75 } as const;
 /**
  * TOITURE PAR DÉFAUT de la scène (#1715) — les trois valeurs que la dérivation des masses LIT quand
  * ni le corps ni le TYPE de bâtiment ne les surchargent (`toitureEffective`, `noyau/sceneEdit.ts`).
@@ -616,7 +608,6 @@ export const architectureBodySchema = nommerChamps(z.strictObject({
    *  étage — surcharge NÉGATIVE (#829), symétrique des `masses` (surcharge positive). */
   roofExclusions: z.array(nommerChamps(z.strictObject({ z: z.number(), rect: rectDeCasesSchema }), { z: { label: "étage" }, rect: { label: "rectangle" } })).optional(),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, style: { label: "style" , texte: { regime: "technique"} }, storeys: { label: "étages" }, facades: { label: "façades" }, masses: { label: "toitures" }, roofDefaults: { label: "toit par défaut" }, roofExclusions: { label: "exclusions de toit" } });
-
 // ── Dialogue ────────────────────────────────────────────────────────────────────────────────────
 
 /** `DialogueChoice` — `when` gate l'AFFICHAGE, `prix` est débité AVANT le flow. */
@@ -903,6 +894,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   ambientLight: ouReserve(idDe('lightLevel', undefined, { nue: true }), 'auto').optional(),
   /** NORD de la carte — rotation horaire en degrés `[0,360[` du nord réel (posé par `setNorthDeg`). */
   northDeg: z.number().optional(),
+  /** Point du plan relevé, en mètres, sur lequel la case (0, 0) est centrée : le repère des emprises (`repere`). */
+  origineDuReleve: origineDuReleveSchema.optional(),
   rest: nommerChamps(
     z.strictObject({ ...restPlacesSchema.shape, ...reposDAubergeSchema.shape }),
     { ...metaDesChamps(restPlacesSchema, { exigees: true }), ...metaDesChamps(reposDAubergeSchema, { exigees: true }) },
@@ -931,6 +924,10 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   /** `SeatAssignments` (`noyau/monde/seating.ts`) — `propId → slotId → occupant` (rang du groupe ou entité). */
   seatAssignments: z.record(z.string(), z.record(z.string(), seatOccupantSchema)).optional(),
   architecture: listeCle(architectureBodySchema, 'id').optional(),
+  /** Les emprises bâties de la scène (`empriseSchema`), voisines des corps de l'architecture. */
+  emprises: listeCle(empriseSchema, 'id').optional(),
+  quais: listeCle(quaiSchema, 'id').optional(),
+  pontons: listeCle(pontonLibreSchema, 'id').optional(),
   dialogues: dialoguesSchema.optional(),
   triggers: triggersSchema.optional(),
   encounters: encountersSchema.optional(),
@@ -976,6 +973,48 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       const message = refusDePoseDesPonts(scene, entite, cat());
       if (message) ctx.addIssue({ code: 'custom', path: ['entities', i, 'pos'], message });
     });
+    const idsOuvrages = new Set<string>();
+    for (const champ of ['quais', 'pontons'] as const) {
+      scene[champ]?.forEach(({ id }, i) => {
+        if (idsOuvrages.has(id))
+          ctx.addIssue({ code: 'custom', path: [champ, i, 'id'], message: 'Identifiant de quai ou de ponton en double : ' + id });
+        idsOuvrages.add(id);
+      });
+    }
+    // la longueur d'un côté est en mètres : l'échelle de la scène la donne, le contour en cases de l'emprise non
+    const mpc = sceneMetresPerTile(scene);
+    (scene.emprises ?? []).forEach(({ batisseur: b, contour }, i) => {
+      if (b?.type !== 'maisonMarchande') return;
+      if (b.retraitsDeNiveau?.length) {
+        const niveaux = new Set(b.retraitsDeNiveau.map((r) => r.niveau));
+        for (const niveau of niveaux) {
+          try {
+            contourDuNiveau(contour, b.retraitsDeNiveau, niveau, mpc);
+          } catch (erreur) {
+            if (!(erreur instanceof Error)) throw erreur;
+            ctx.addIssue({ code: 'custom', path: ['emprises', i, 'batisseur', 'retraitsDeNiveau'], message: `Niveau ${niveau} — ${erreur.message}` });
+          }
+        }
+      }
+      if (!b.visExterieure) return;
+      const { cote, largeurM, rapportSommet, niveau } = b.visExterieure;
+      if (cote >= contour.length) return;
+      const a = contour[cote], fin = contour[(cote + 1) % contour.length];
+      const k = 1 - (1 - rapportSommet) * ((niveau - 1) * b.story + 2.35) / (b.h - b.story);
+      if (mpc * Math.hypot(fin.x - a.x, fin.y - a.y) * k <= Math.max(1.4, largeurM))
+        ctx.addIssue({ code: 'custom', path: ['emprises', i, 'batisseur', 'visExterieure', 'cote'], message: 'Le pan est trop étroit pour le débouché de la vis extérieure.' });
+    });
+    (scene.emprises ?? []).forEach((emprise, e) => (emprise.ajouts ?? []).forEach((ajout, i) => {
+      if ((ajout.type !== 'partiesDuChantier' && ajout.type !== 'mascaron') || ajout.cote === undefined || ajout.cote >= emprise.contour.length) return;
+      const a = emprise.contour[ajout.cote], b = emprise.contour[(ajout.cote + 1) % emprise.contour.length];
+      const longueur = mpc * Math.hypot(b.x - a.x, b.y - a.y);
+      if (ajout.type === 'mascaron') {
+        if (Math.abs(ajout.x) + ajout.w / 2 > longueur / 2)
+          ctx.addIssue({ code: 'custom', path: ['emprises', e, 'ajouts', i, 'w'], message: `Le mascaron dépasse du côté ${ajout.cote}, long de ${longueur} m.` });
+      } else if (Math.abs(ajout.x) + ajout.largeur / 2 > longueur / 2) {
+        ctx.addIssue({ code: 'custom', path: ['emprises', e, 'ajouts', i, 'largeur'], message: `parties du chantier de ${ajout.largeur} m centrées en ${ajout.x} : elles sortent du côté ${ajout.cote}, long de ${longueur} m` });
+      }
+    }));
     const zone = scene.zoneJouable;
     if (zone && (zone.x + zone.w > scene.dimensions.w || zone.y + zone.h > scene.dimensions.h)) {
       ctx.addIssue({
@@ -985,7 +1024,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, quais: { label: "quais" }, pontons: { label: "pontons" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

@@ -22,6 +22,7 @@
     "projets/chroniques/page.ts",
     "projets/ubersreik/page.ts",
     "projets/atelier-pnj/page.ts",
+    "projets/atelier-des-villes/page.ts",
     "projets/jeu-de-role/{godot,contenu}.ts",
     "projets/jeu-de-role/recettes/*.mjs",
     "projets/jeu-de-role/campagnes/*/generate.mjs"

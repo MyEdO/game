@@ -167,6 +167,7 @@ import type * as calendarIntercalaryDef from './schemas/defs/calendarIntercalary
 import type * as calendarPhasesDef from './schemas/defs/calendarPhases';
 import type * as merchantsDef from './schemas/defs/merchants';
 import type * as buildingsDef from './schemas/defs/buildings';
+import type * as modelesDeBatimentDef from './schemas/defs/modeles-de-batiment';
 import type * as structuresDef from './schemas/defs/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/calendarWeekdays';
 import type * as qualitySubtypesDef from './schemas/defs/qualitySubtypes';
@@ -221,6 +222,7 @@ import type * as materialsDef from './schemas/defs/materials';
 import terrainsJson from './terrains.json';
 import type * as terrainsDef from './schemas/defs/terrains';
 import buildingsJson from './buildings.json';
+import modelesDeBatimentJson from './modeles-de-batiment.json';
 import ambianceJson from './ambiance.json';
 import localisationJson from './localisation.json';
 import type * as localisationDef from './schemas/defs/localisation';
@@ -840,6 +842,8 @@ export type KitDeToit = NonNullable<RoofMaterialDef['kit']>;
 
 /** Les types de bâtiment (#1715), au catalogue de donnée vivante. */
 export const buildings = datasetDe<typeof buildingsDef>(buildingsJson);
+/** Le catalogue des modèles de bâtiment, au catalogue de donnée vivante. */
+export const modelesDeBatiment = datasetDe<typeof modelesDeBatimentDef>(modelesDeBatimentJson);
 
 /**
  * Les matières d'UN domaine — vue DÉRIVÉE du document, jamais un second catalogue, et jamais un

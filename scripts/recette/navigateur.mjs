@@ -44,27 +44,42 @@ export async function lancerLeNavigateurEpingle(options = {}) {
   return navigateur
 }
 
-/** Le navigateur épinglé d'une recette de page (`lancerLeNavigateurEpingle`), celui de sa référence d'images, sous les
- *  polices système et le rendu de texte de `polices.conf`, ceux de tout poste. */
-export const lancerSousLesPolices = () =>
-  lancerLeNavigateurEpingle({ env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) } })
+/** Le navigateur épinglé d'une recette de page (`lancerLeNavigateurEpingle`, ses `options` de `chromium.launch`, dont
+ *  les arguments du WebGL logiciel, `WEBGL_LOGICIEL` de `hotes/godot/servir.mjs`), celui de sa référence d'images, sous
+ *  les polices système et le rendu de texte de `polices.conf`, ceux de tout poste. */
+export const lancerSousLesPolices = (options = {}) =>
+  lancerLeNavigateurEpingle({ ...options, env: { ...process.env, FONTCONFIG_FILE: fileURLToPath(new URL('./polices.conf', import.meta.url)) } })
 
 /** La page construite sous `sortie`, chargée sous l'origine `origine` dans un contexte neuf du `navigateur`, servie par
- *  l'interception de ses requêtes (`BrowserContext.route`), sans serveur ni port, à la vue `[largeur, hauteur]`, sur le
- *  stockage `entrees` (`{ clé: valeur }`, vide : une partie neuve), prête quand `attendre` paraît ; ses erreurs de page
- *  vont dans `erreurs`. */
-export async function pageServie(navigateur, { sortie, origine, erreurs }, [width, height], entrees, attendre) {
+ *  l'interception de ses requêtes (`BrowserContext.route`), sans serveur ni port, ou, sans `sortie`, par le serveur
+ *  d'`origine` (`hotes/godot/servir.mjs`) ; ouverte à `chemin` (query comprise, `/index.html` par défaut), à la vue
+ *  `[largeur, hauteur]` et à la densité `densite` (`deviceScaleFactor`, 1 par défaut), sur le stockage `entrees`
+ *  (`{ clé: valeur }`, vide : une partie neuve), prête quand `attendre` paraît ; ses erreurs de page vont dans
+ *  `erreurs`, et, si `echecs` est donné, chaque erreur de console, requête échouée et réponse en erreur (statut 400 ou
+ *  plus) dans `echecs`. Sous `sortie`, un chemin de `reponses` (`{ '/chemin': corps JSON }`) répond son corps au lieu
+ *  du fichier construit. */
+export async function pageServie(navigateur, { sortie, origine, erreurs, echecs, chemin = '/index.html', densite = 1, reponses = {} }, [width, height], entrees, attendre) {
   const contexte = await navigateur.newContext({
     viewport: { width, height },
+    deviceScaleFactor: densite,
     storageState: { cookies: [], origins: [{ origin: origine, localStorage: Object.entries(entrees).map(([name, value]) => ({ name, value })) }] },
   })
-  await contexte.route(`${origine}/**`, (r) => {
-    const fichier = join(sortie, new URL(r.request().url()).pathname)
-    return existsSync(fichier) ? r.fulfill({ path: fichier }) : r.fulfill({ status: 404 })
-  })
+  if (sortie) {
+    await contexte.route(`${origine}/**`, (r) => {
+      const { pathname } = new URL(r.request().url())
+      if (Object.hasOwn(reponses, pathname)) return r.fulfill({ body: reponses[pathname], contentType: 'application/json' })
+      const fichier = join(sortie, pathname)
+      return existsSync(fichier) ? r.fulfill({ path: fichier }) : r.fulfill({ status: 404 })
+    })
+  }
   const p = await contexte.newPage()
   p.on('pageerror', (e) => erreurs.push(e.message))
-  await p.goto(`${origine}/index.html`)
+  if (echecs) {
+    p.on('console', (m) => { if (m.type() === 'error') echecs.push(`console : ${m.text()}`) })
+    p.on('requestfailed', (r) => echecs.push(`requête échouée : ${r.url()} (${r.failure()?.errorText})`))
+    p.on('response', (r) => { if (r.status() >= 400) echecs.push(`réponse ${r.status()} : ${r.url()}`) })
+  }
+  await p.goto(`${origine}${chemin}`)
   await p.waitForSelector(attendre)
   return p
 }

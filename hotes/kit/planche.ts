@@ -39,6 +39,7 @@ import {
 } from './kit';
 import {
   calqueDEffets,
+  densiteDeLEcran,
   PROJECTILES,
   secouer,
   TRAINEES,
@@ -425,7 +426,7 @@ function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
  *  sur sa figure. */
 export function jouerLesEffets(racine: HTMLElement): void {
   const k = 1.2;
-  const finesse = Math.min(2, window.devicePixelRatio || 1);
+  const finesse = densiteDeLEcran(window.devicePixelRatio);
   for (const el of racine.querySelectorAll<HTMLElement>('.scene-d-effet')) {
     const calque = calqueDEffets(el, { x: 0, y: 0, largeur: el.clientWidth, hauteur: el.clientHeight }, finesse);
     let graine = 1;

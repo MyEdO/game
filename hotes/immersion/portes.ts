@@ -1,0 +1,273 @@
+import {
+  Box3, BoxGeometry, type BufferGeometry, Color, Float32BufferAttribute, type Group, InstancedMesh, type Material,
+  Matrix4, type PerspectiveCamera, Ray, Raycaster, TorusGeometry, Vector2, Vector3,
+} from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { seCoupent } from '../../src/geometry/contour';
+import { battantDePorte, distanceAuDebattement, type PorteDuBati, RAYON_DE_L_OEIL_M, vantauxDePorte } from '../../src/noyau/index';
+import { maillageDuLot } from './lotDuBati';
+
+type Point = { x: number; z: number };
+export type Passant = (zone: (position: Point) => boolean) => boolean;
+const plan = ({ x, z }: Point) => ({ x, y: z });
+const PORTEE_M = 3.6;
+const DUREE_S = 0.6;
+
+/** Un seul modèle par matière, exprimé en fractions de largeur et de hauteur depuis le gond, profondeur en mètres. */
+function menuiserie() {
+  const cadre: BufferGeometry[] = [], planches: BufferGeometry[] = [], ferrures: BufferGeometry[] = [];
+  const peindre = (g: BufferGeometry, teinte: number) => {
+    const couleur = new Color(teinte);
+    const valeurs = new Float32Array(g.getAttribute('position').count * 3);
+    for (let i = 0; i < valeurs.length; i += 3) couleur.toArray(valeurs, i);
+    return g.setAttribute('color', new Float32BufferAttribute(valeurs, 3));
+  };
+  const boite = (lot: BufferGeometry[], teinte: number, x: number, y: number, z: number, l: number, h: number, p: number, angle = 0) => {
+    const g = new BoxGeometry(l, h, p);
+    const uv = g.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, x + l * uv.getX(i), y + h * 1.4 * uv.getY(i));
+    lot.push(peindre(g.rotateZ(angle).translate(x, y, z), teinte));
+  };
+  for (const x of [-0.039, 1.039]) {
+    boite(cadre, 0x75472b, x, 0.5, 0, 0.082, 1, 0.096);
+    boite(cadre, 0xa9774c, x, 0.1, 0, 0.113, 0.2, 0.13);
+    boite(cadre, 0x996c44, x, 0.95, 0, 0.113, 0.1, 0.125);
+  }
+  boite(cadre, 0x835136, 0.5, 1.029, 0, 1.2, 0.063, 0.105);
+  boite(planches, 0x412719, 0.5, 0.5, 0, 0.996, 0.997, 0.062);
+  for (let i = 0; i < 10; i++) {
+    boite(planches, [0x966345, 0x895536, 0xa16a43, 0x865231][i % 4], (i + 0.5) / 10, 0.502, 0, 0.094, 0.986, 0.083);
+  }
+  const fer = 0x453e39, bronze = 0xd5a266;
+  for (const s of [-1, 1]) {
+    for (const y of [0.21, 0.8]) {
+      boite(ferrures, fer, 0.36, y, s * 0.052, 0.72, 0.037, 0.027);
+      boite(ferrures, fer, 0.035, y, s * 0.071, 0.045, 0.09, 0.056);
+      for (const direction of [-1, 1]) boite(ferrures, fer, 0.67, y + direction * 0.034, s * 0.051, 0.18, 0.018, 0.024, direction * 0.41);
+      for (let i = 0; i < 5; i++) boite(ferrures, bronze, 0.1 + i * 0.126, y, s * 0.07, 0.022, 0.014, 0.014);
+    }
+    boite(ferrures, fer, 0.81, 0.51, s * 0.06, 0.114, 0.132, 0.044);
+    boite(ferrures, bronze, 0.81, 0.54, s * 0.093, 0.04, 0.028, 0.063);
+    ferrures.push(peindre(new TorusGeometry(0.083, 0.014, 6, 18).scale(0.75, 0.47, 1).translate(0.81, 0.502, s * 0.122), bronze));
+  }
+  return { cadre: mergeGeometries(cadre), planches: mergeGeometries(planches), ferrures: mergeGeometries(ferrures) };
+}
+
+export async function poserLesPortes(
+  racine: HTMLElement, monde: Group, camera: PerspectiveCamera, portes: readonly PorteDuBati[],
+  milieu: { origine: Point; contours: readonly (readonly Point[])[] }, matiere: (nom: string) => Promise<Material>,
+  passant?: Passant,
+) {
+  if (!portes.length) return null;
+  const [bois, metal] = await Promise.all([matiere('ash'), matiere('iron')]);
+  const modele = menuiserie();
+  const vantaux = portes.map(vantauxDePorte);
+  const debattements = vantaux.map((groupe) => groupe.map(distanceAuDebattement));
+  const occupee = (i: number, point: Point) => debattements[i].some((distance) => distance(plan(point)) < RAYON_DE_L_OEIL_M - 1e-8);
+  const simples = portes.filter((p) => !p.vantail);
+  const nombreDePlanches = vantaux.reduce((n, groupe) => n + (groupe[0].vantail ? 0 : groupe.length), 0);
+  const instances = (g: BufferGeometry, m: Material, nombre = nombreDePlanches) => {
+    const lot = new InstancedMesh(g, m, nombre);
+    lot.castShadow = lot.receiveShadow = true;
+    monde.add(lot);
+    return lot;
+  };
+  const cadre = instances(modele.cadre, bois, simples.length + simples.filter((p) => !p.maconnerie).length);
+  const planches = instances(modele.planches, bois), ferrures = instances(modele.ferrures, metal);
+  const { origine } = milieu;
+  const murs = milieu.contours.map((contour) => contour.map(plan));
+  const yeux = () => ({ x: camera.position.x + origine.x, z: camera.position.z + origine.z });
+  const ouvertes = new Set(portes.filter((p) => p.ouverteAuDepart).map((p) => p.id));
+  const animations = new Map<number, { ouvre: boolean; temps: number }>();
+  const estOuverte = (p: PorteDuBati) => ouvertes.has(p.id);
+  const matrice = new Matrix4();
+  const pose = (p: PorteDuBati, fraction: number) => {
+    const [a, b] = battantDePorte(p, fraction);
+    const x = b.x - a.x, z = b.z - a.z;
+    return matrice.set(
+      x, 0, -z / p.largeur, a.x - origine.x,
+      0, p.hauteur, 0, (p.leveeM ?? 0) * fraction,
+      z, 0, x / p.largeur, a.z - origine.z,
+      0, 0, 0, 1,
+    );
+  };
+  const retourner = new Matrix4().makeRotationY(Math.PI).setPosition(1, 0, 0);
+  const interieur = new Matrix4().makeTranslation(0, 0, -0.235), exterieur = new Matrix4().makeTranslation(0, 0, 0.165);
+  const dormant = new Matrix4();
+  let rang = 0, encadrement = 0;
+  for (const p of simples) {
+    const fixe = pose(p, 0);
+    if (p.gondADroite) fixe.multiply(retourner);
+    cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, interieur));
+    if (!p.maconnerie) cadre.setMatrixAt(encadrement++, dormant.multiplyMatrices(fixe, exterieur));
+  }
+  async function monterVantail(p: PorteDuBati) {
+    if (p.vantail) {
+      const maillages = await Promise.all(p.vantail.map((lot) => maillageDuLot(lot, matiere)));
+      // Le modèle vient centré en mètres. Son décor reste dehors quel que soit le côté du gond.
+      const repere = new Matrix4().makeScale(1 / p.largeur, 1 / p.hauteur, p.gondADroite ? -1 : 1).setPosition(0.5, 0, 0);
+      for (const o of maillages) {
+        o.matrixAutoUpdate = false;
+        monde.add(o);
+      }
+      return {
+        maillages,
+        placer(m: Matrix4) {
+          m.multiply(repere);
+          for (const o of maillages) {
+            o.matrix.copy(m);
+            o.matrixWorldNeedsUpdate = true;
+          }
+        },
+      };
+    }
+    const i = rang++;
+    return {
+      maillages: [],
+      placer(m: Matrix4) {
+        planches.setMatrixAt(i, m);
+        ferrures.setMatrixAt(i, m);
+        planches.instanceMatrix.needsUpdate = ferrures.instanceMatrix.needsUpdate = true;
+      },
+    };
+  }
+  const mobiles = await Promise.all(vantaux.map((groupe) => Promise.all(groupe.map(monterVantail))));
+  function placer(i: number, fraction: number) {
+    for (let j = 0; j < vantaux[i].length; j++) mobiles[i][j].placer(pose(vantaux[i][j], fraction));
+  }
+  portes.forEach((p, i) => placer(i, estOuverte(p) ? 1 : 0));
+
+  const rayon = new Raycaster(), local = new Ray();
+  const baie = new Box3(new Vector3(-0.02, 0, -0.07), new Vector3(1.02, 1, 0.07));
+  const impact = new Vector3();
+  function touche(p: PorteDuBati, fraction: number) {
+    local.copy(rayon.ray).applyMatrix4(pose(p, fraction).invert());
+    if (!local.intersectBox(baie, impact)) return false;
+    const naissance = p.seuil?.naissance;
+    const y = impact.y * p.hauteur;
+    return naissance === undefined || y <= naissance || Math.hypot((impact.x - 0.5) * p.largeur, y - naissance) <= p.largeur / 2;
+  }
+  const visee = (clic?: PointerEvent) => {
+    if (camera.position.y > 3) return -1;
+    if (clic) {
+      const r = racine.getBoundingClientRect();
+      camera.updateMatrixWorld();
+      rayon.setFromCamera(new Vector2(2 * (clic.clientX - r.left) / r.width - 1, 1 - 2 * (clic.clientY - r.top) / r.height), camera);
+    }
+    const oeil = yeux();
+    const depart = plan(camera.position);
+    const dx = -Math.sin(camera.rotation.y), dz = -Math.cos(camera.rotation.y);
+    let indice = -1, meilleur = Infinity;
+    for (let i = 0; i < portes.length; i++) {
+      const p = portes[i], x = p.x - oeil.x, z = p.z - oeil.z;
+      const lateral = p.leveeM ? Math.max(-p.largeur / 2, Math.min(p.largeur / 2, x * p.nz - z * p.nx)) : 0;
+      const u = x - lateral * p.nz, v = z + lateral * p.nx;
+      const d2 = u * u + v * v;
+      if (d2 > PORTEE_M ** 2 || animations.has(i)) continue;
+      const devant = dx * x + dz * z;
+      const ecart = Math.abs(dx * z - dz * x);
+      if (clic) {
+        if (!touche(p, 0) && !(estOuverte(p) && vantaux[i].some((v) => touche(v, 1)))) continue;
+      } else {
+        const distanceAuPlan = x * p.nx + z * p.nz;
+        const face = dx * p.nx + dz * p.nz;
+        const auContact = Math.abs(distanceAuPlan) <= RAYON_DE_L_OEIL_M + 0.25
+          && face * distanceAuPlan > 0 && Math.abs(x * p.nz - z * p.nx) <= p.largeur / 2;
+        if (!auContact) {
+          const h = camera.position.y + devant * Math.tan(camera.rotation.x);
+          if (devant <= 0 || ecart > p.largeur / 2 + 0.19 * devant || h < -0.4 * devant || h > p.hauteur + 0.4 * devant) {
+            if (!p.seuil?.deuxVantaux || !estOuverte(p)) continue;
+            rayon.ray.origin.copy(camera.position);
+            camera.getWorldDirection(rayon.ray.direction);
+            if (!vantaux[i].some((v) => touche(v, 1))) continue;
+          }
+        }
+      }
+      const score = d2 + (clic ? 0 : 5 * (p.leveeM ? Math.max(0, ecart - p.largeur / 2) : ecart) ** 2);
+      if (score >= meilleur) continue;
+      const cible = { x: depart.x + u * 0.999, y: depart.y + v * 0.999 };
+      if (murs.some((mur) => mur.some((a, j) => seCoupent(depart, cible, a, mur[(j + 1) % mur.length])))) continue;
+      indice = i;
+      meilleur = score;
+    }
+    return indice;
+  };
+  const aide = racine.ownerDocument.createElement('button');
+  aide.type = 'button';
+  aide.hidden = true;
+  Object.assign(aide.style, {
+    position: 'absolute', zIndex: '1', bottom: '19%', left: '50%', transform: 'translateX(-50%)', cursor: 'pointer',
+    background: 'var(--chene-nuit)', color: 'var(--ivoire)', border: '1px solid var(--or-moyen)',
+    padding: '7px 14px', font: 'inherit', whiteSpace: 'nowrap',
+  });
+  racine.append(aide);
+  const indiquer = (auRez = true) => {
+    const i = auRez ? visee() : -1;
+    aide.hidden = i < 0;
+    if (i < 0) return;
+    const p = portes[i];
+    aide.disabled = occupee(i, yeux());
+    const texte = p.leveeM
+      ? aide.disabled ? 'Reculez pour dégager la herse' : estOuverte(p) ? 'E · Abaisser la herse' : 'E · Lever la herse'
+      : aide.disabled ? 'Reculez pour dégager la porte' : estOuverte(p) ? 'E · Fermer la porte' : 'E · Ouvrir la porte';
+    if (aide.textContent !== texte) aide.textContent = texte;
+  };
+  const actionner = (clic?: PointerEvent) => {
+    const i = visee(clic);
+    if (i < 0) return false;
+    const p = portes[i];
+    if (!occupee(i, yeux())) {
+      if ((!p.leveeM || estOuverte(p)) && passant?.((point) => occupee(i, point))) {
+        aide.hidden = aide.disabled = false;
+        aide.textContent = estOuverte(p) ? 'Un passant empêche la fermeture · E pour réessayer'
+          : 'Un passant empêche l’ouverture · E pour réessayer';
+        return true;
+      }
+      animations.set(i, { ouvre: !estOuverte(p), temps: 0 });
+      ouvertes.delete(p.id);
+      aide.hidden = true;
+    }
+    return true;
+  };
+  aide.onclick = () => actionner();
+  return {
+    estOuverte, actionner, indiquer,
+    horsDebattement(x: number, z: number) {
+      const point = { x, z };
+      return !debattements.some((_, i) => occupee(i, point));
+    },
+    passageLibre(x: number, z: number) {
+      for (const i of animations.keys()) {
+        if (occupee(i, { x: x + origine.x, z: z + origine.z })) return false;
+      }
+      return true;
+    },
+    avancer(dt: number) {
+      if (!animations.size) return false;
+      for (const [i, mouvement] of animations) {
+        const p = portes[i];
+        mouvement.temps += dt;
+        const t = Math.min(1, mouvement.temps / (p.leveeM ? 2 : DUREE_S));
+        const f = t * t * (3 - 2 * t);
+        placer(i, mouvement.ouvre ? f : 1 - f);
+        if (t === 1) {
+          if (mouvement.ouvre) ouvertes.add(p.id);
+          animations.delete(i);
+        }
+      }
+      return true;
+    },
+    demonter() {
+      aide.remove();
+      for (const groupe of mobiles) for (const { maillages } of groupe) for (const o of maillages) {
+        monde.remove(o);
+        o.geometry.dispose();
+      }
+      for (const lot of [cadre, planches, ferrures]) {
+        monde.remove(lot);
+        lot.dispose();
+        lot.geometry.dispose();
+      }
+    },
+  };
+}

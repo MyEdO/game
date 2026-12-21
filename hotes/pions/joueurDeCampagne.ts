@@ -1,6 +1,8 @@
 /** Un groupe jouable sur la carte initiale du projet. La chronique en observation reste dans son fil. */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
-import type { Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
+import type { Bouton, Jeu, Ligne, PanneauDeLHote } from '../../src/hote/elements';
+import type { ServiceDeVisite } from '../immersion/immersion';
+import type { Visite } from './immersion';
 import { jouerLeJeu, type CoupJoue } from '../../src/hote/jouerLeJeu';
 import type { PartieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { coeurARouvrir } from '../../src/hote/groupe';
@@ -15,7 +17,12 @@ import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { monterLaGestion } from './pageDeGestion';
 import { vueDeGestion } from './partieDeGestion';
 
-export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>) {
+interface Promenade {
+  destination(lieu: string): Visite | undefined;
+  ouvrir(visite: Visite, retour: () => void): { suspendre(pause: boolean): void; fermer(): void };
+}
+
+export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, promenade?: Promenade) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   type Sauvegarde = ReturnType<PartieDeCampagne['sauver']>;
   let memoire: Sauvegarde | null = null;
@@ -32,6 +39,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const journal: Ligne[] = [];
     let commencee = !!reprise;
     let fermerLeLieu: Jeu | null = null;
+    let destination: Visite | undefined;
+    let visite: { controle: ReturnType<Promenade['ouvrir']>; lieu: string; marchand: boolean } | undefined;
     const rendre = () => {
       const s = etat();
       const { lieu, disposition, zones: vue } = vueDeGestion(o, panneau, () => null);
@@ -43,9 +52,21 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         b.type === 'bouton' && !b.refus && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.fenetreFermer);
       fermerLeLieu = fermer && fermer.type === 'bouton' ? fermer.jeu : null;
       const semaine = commencee && !s.interlude && !panneau && (!disposition || fermerLeLieu) && ici;
+      const lieuActuel = joueur.lieu();
+      if (visite && !section.hidden) {
+        if (refus !== null || lieuActuel !== visite.lieu) visite.controle.fermer();
+        else if (disposition === 'marchand') visite.marchand = true;
+        else if (visite.marchand && disposition === 'ecranDuLieu') {
+          visite.marchand = false;
+          section.hidden = true;
+          visite.controle.suspendre(false);
+        } else if (!visite.marchand || !s.merchant) visite.controle.fermer();
+      }
+      destination = commencee && disposition === 'ecranDuLieu' && lieuActuel ? promenade?.destination(lieuActuel) : undefined;
       const observer = plaque('Retour à la carte', 'data-observer', { taille: 'petite', fermee: !joueur.sauvegardable() });
       barre.innerHTML = (lieu ? '' : observer)
         + glose({ texte: esc('Partie joueur · ' + ou + ' · ' + aide) })
+        + (destination ? plaque('Parcourir à pied', 'data-parcourir', { taille: 'petite' }) : '')
         + (semaine ? plaque('Une semaine d’interlude', 'data-interlude', { armee: true }) : '');
       const zones = { ...vue, 'journal.lignes': journal };
       if (!commencee && !panneau) return afficher({
@@ -69,6 +90,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       try {
         agir();
         if (etat().battle) {
+          visite?.controle.fermer();
           ouvrirLeCombat(combat, { partie: o, dessins, stockage, recus: [], fin: () => tenter(() => {}) });
           return;
         }
@@ -81,11 +103,36 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       }
       rendre();
     };
+    const consulter: ServiceDeVisite = (lieu, service) => {
+      const active = visite;
+      if (!active || active.lieu !== lieu || joueur.lieu() !== lieu) return { refus: 'Cet établissement est dans un autre quartier. Rejoignez-le avec le groupe depuis la carte.' };
+      const { disposition, zones } = vueDeGestion(o, panneau, () => null);
+      const entite = zones['fenetre.corps'].find((e) => e.id === 'service/' + service);
+      if (disposition !== 'ecranDuLieu' || entite?.type !== 'entite') {
+        return { refus: 'Cet établissement ne propose aucun service au groupe pour le moment.' };
+      }
+      const offres = entite.elements
+        .filter((b): b is Bouton => b.type === 'bouton' && 'type' in b.jeu && b.jeu.type === NOM_DE_VERBE.prendreLOffre)
+        .map(({ id, libelle, refus, jeu }) => ({
+          id, libelle, refus,
+          prendre: () => {
+            if (refus !== null || visite !== active || !section.hidden) return;
+            tenter(() => {
+              active.controle.suspendre(true);
+              section.hidden = false;
+              if (joueur.lieu() !== lieu) throw new Error('Le groupe a quitté ce quartier.');
+              poserLeCoup(jouerLeJeu(o, jeu, panneau));
+            });
+          },
+        }));
+      return offres.length ? { offres } : { refus: 'Aucune offre n’est disponible dans cet établissement.' };
+    };
     brancher((jeu) => tenter(() => {
       if (!('coeur' in jeu)) return poserLeCoup(jouerLeJeu(o, jeu, panneau));
       const demande = coeurARouvrir(etat(), jeu.coeur);
       if (!demande) return;
       if ('refus' in demande) throw new Error(demande.refus);
+      visite?.controle.fermer();
       o.partie.fermer();
       joueur = ouvrirLaPartieJoueur(campagne, depart, null, jeu.coeur);
       ({ o } = joueur);
@@ -94,6 +141,18 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     }));
     section.addEventListener('click', (e) => {
       const cible = e.target as Element;
+      if (cible.closest('[data-parcourir]') && destination && promenade && !visite && !combatOuvert()) {
+        const lieu = joueur.lieu();
+        if (!lieu) return;
+        section.hidden = true;
+        const controle = promenade.ouvrir({ ...destination, climat: joueur.climat, service: consulter }, () => {
+          visite = undefined;
+          section.hidden = false;
+          section.querySelector<HTMLElement>('[data-parcourir]')?.focus();
+        });
+        visite = { controle, lieu, marchand: false };
+        return;
+      }
       if (cible.closest('[data-continuer]')) return rendre();
       if (cible.closest('[data-observer]:enabled') && !commencee && (etat().party.length || etat().creation)) {
         barre.innerHTML = glose({ texte: 'Abandonner la préparation du groupe ?' })
@@ -101,6 +160,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
         return;
       }
       if (cible.closest('[data-observer]:enabled, [data-abandonner]')) {
+        visite?.controle.fermer();
         afficher({ type: 'repos', refus: null });
         o.partie.fermer();
         return retour();

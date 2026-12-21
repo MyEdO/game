@@ -235,10 +235,10 @@ function masqueDe(etat: AvecScene, cat: Catalogue): { masque: string; cle: strin
     });
     octets.copyWithin(n * h * w, 0, n * h * w);
     const toits = new Map<number, number>();
-    for (const { mass, cells } of resolveNappes(scene, cat).values()) {
-      const i = scene.layers.findIndex((l) => l.z === mass.z);
+    for (const { z, cells } of resolveNappes(scene, cat).values()) {
+      const i = scene.layers.findIndex((l) => l.z === z);
       if (i < 0) continue;
-      const octet = OCTET[etatDuPied(mass.z, cells, connue)];
+      const octet = OCTET[etatDuPied(z, cells, connue)];
       for (const key of cells) {
         const [x, y] = key.split(',').map(Number);
         if (!caseDansGrille(scene.dimensions, x, y)) continue;

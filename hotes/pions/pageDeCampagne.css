@@ -78,3 +78,28 @@ body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit)
 .joueur-de-campagne > header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .joueur-de-campagne > header .glose { color: var(--ivoire); flex: 1 1 260px; }
 .joueur-de-campagne:has(.ecran-plein) > header { display: none; }
+.joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg { display: block; width: 100%; height: auto; }
+.joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg > g > g[data-id] > text {
+  font: 1.55px "Fell SC", serif; letter-spacing: .06px; text-anchor: middle;
+  fill: var(--encre); stroke: var(--parchemin-clair); stroke-width: .32; stroke-linejoin: round; paint-order: stroke fill;
+}
+.joueur-de-campagne [data-element="plan"][data-id$="/plan"] > svg > g > g[data-ton="alerte"] > text {
+  fill: var(--ivoire); stroke: var(--lie-sombre); stroke-width: .5;
+}
+
+.visite-de-campagne, .vue-de-la-visite { position: absolute; inset: 0; overflow: hidden; }
+.page-de-campagne .monde > [data-panorama] { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); }
+.visite-de-campagne > [data-retour-carte] { position: absolute; top: 16px; left: 16px; z-index: 3; }
+.visite-de-campagne:has(.sans-commandes) > :is([data-retour-carte], [role]) { display: none; }
+@media (max-width: 899px) {
+  .page-de-campagne .monde > [data-panorama] { top: auto; bottom: 130px; }
+  .page-de-campagne .monde:has(.panneau-de-la-carte) > [data-panorama] { display: none; }
+}
+@media (max-width: 640px) {
+  .visite-de-campagne > [data-retour-carte] { top: auto; bottom: 8px; left: 8px; }
+}
+.visite-de-campagne > [role] {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  width: max-content; max-width: 90%; padding: 6px 12px; background: var(--chene-nuit); text-align: center;
+}
+.visite-de-campagne .glose { color: var(--ivoire); }

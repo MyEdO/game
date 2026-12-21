@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
+import { sceneMetresPerTile } from '../../../geometry/grid';
+import { scenarioDeVille } from '../../../scenes/villes/ville';
+import type { Emprise } from '../scene';
+import { atelierDeBati } from './atelier';
+import { atelierDuMonde } from './atelierDuMonde';
+import { poserArchesFluviales } from './archesFluviales';
+import type { TraveeDeRonde } from './ronde';
+import { creerEmprise, modifierContour } from './tracerEmprise';
+
+const cat = catalogueDuProcessus();
+const semence = cat['semences-de-scene.json'];
+const m = sceneMetresPerTile(semence);
+const rep = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: m };
+const enCases = (points: number[][]) => points.map(([x, y]) => ({ x: x / m, y: y / m }));
+const rectangle = (x0: number, y0: number, x1: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+/** Une maison sans fenêtres ni porte relevée, son contour en mètres. */
+function maison(id: string, points: number[][], ajouts?: Emprise['ajouts']): Emprise {
+  const e = creerEmprise(id, enCases(points), rep, { style: { id: 'maison' }, batisseur: {
+    type: 'maisonMarchande', genre: 'marchand', floors: 2, story: 3.2, h: 6.72, rise: 1.72, couleurDuToit: '#41444b', enduit: '#afa08a', pierre: '#999183',
+    style: 0, cheminee: false, sansFenetres: !ajouts,
+  } });
+  return ajouts ? { ...e, ajouts } : e;
+}
+
+function batir(coteM: number, emprises: Emprise[]) {
+  const cote = Math.ceil(coteM / m);
+  const ville = { id: 'essai', label: 'Essai', scene: {
+    id: 'essai', label: 'Essai', desc: 'Essai du bâti.', size: [cote, cote] as [number, number], terrain: semence.terrain.id, ambiance: semence.ambiance, northDeg: 0,
+    origineDuReleve: rep.origineDuReleve, heroStart: [0, 0] as [number, number],
+  }, secteurs: [{ id: 'essai', emprises, decors: [] }] };
+  let n = 0;
+  return atelierDuMonde(scenarioDeVille(ville).construire(() => `e${n++}`, cat).scene, cat);
+}
+
+describe('escaliersDuBati', () => {
+  it('rend sans escalier une emprise trop étroite pour un palier, et garde ceux des autres', () => {
+    const { escaliers, lots } = batir(40, [maison('etroite', rectangle(4, 4, 5.6, 5.6)), maison('large', rectangle(15, 15, 27, 25))]);
+    expect(escaliers.map((s) => s.emprise)).toEqual(['large']);
+    expect(lots.length).toBeGreaterThan(0);
+  });
+});
+
+describe('portesDuBati', () => {
+  /** `fond` est enclavée dans l'échancrure de `cour` ; seule `rue`, à `ecartM` de son mur, peut la desservir. */
+  const enclave = (ecartM: number) => batir(40, [
+    maison('cour', [[10, 10], [28.4, 10], [28.4, 22], [22.4, 22], [22.4, 14], [16, 14], [16, 22], [10, 22]]),
+    maison('fond', rectangle(16.2, 14.2, 22.2, 19)),
+    maison('rue', rectangle(16.2, 19 + ecartM, 22.2, 30)),
+  ]).portes.filter((p) => p.emprise === 'fond').map((p) => p.voisine?.emprise);
+
+  it.each([0, 0.05, 0.1])('ouvre une communication entre deux murs en regard écartés de %d m', (ecartM) => {
+    expect(enclave(ecartM)).toEqual(['rue']);
+  });
+
+  it('n’en ouvre pas entre deux murs écartés d’un mètre', () => {
+    expect(enclave(1)).not.toContain('rue');
+  });
+
+  it('ouvre les maisons sur la rue, même plus petite que la cour qu’elles ferment', () => {
+    const { portes } = batir(46, [
+      maison('nord', rectangle(2, 2, 42, 8)), maison('sud', rectangle(2, 36, 42, 42)),
+      maison('ouest', rectangle(2, 8, 8, 36)), maison('est', rectangle(36, 8, 42, 36)),
+    ]);
+    const dehors = Object.fromEntries(portes.map((p) => [p.emprise, [Math.round(p.nx), Math.round(p.nz)].map((v) => v + 0)]));
+    expect(dehors).toEqual({ nord: [0, -1], sud: [0, 1], ouest: [-1, 0], est: [1, 0] });
+  });
+});
+
+describe('poserArchesFluviales', () => {
+  const hauteurs = (sol: number, matiere: string) => {
+    const travee: TraveeDeRonde = {
+      emprise: 'tour', centre: { x: 0, z: 0 }, angle: 0, sol, type: 'chenal', coupes: [-2.2, 2.2], gauche: () => 0, droite: () => 14, l: 0.85, r: 13.15,
+    };
+    const atelier = atelierDeBati();
+    poserArchesFluviales(atelier, { travees: [travee], baies: [] });
+    return atelier.pieces.flatMap((p) => p.faces).filter((f) => f.mat === matiere && f.pts.every(([x]) => Math.abs(x - 7) < 2)).flatMap((f) => f.pts.map(([, y]) => y));
+  };
+
+  it.each([8.5, 10.2, 17])('tient l’arche et la herse du chenal sous une ronde à %d m', (sol) => {
+    const herse = hauteurs(sol, 'oak');
+    expect(Math.max(...herse)).toBeLessThan(sol - 2);
+    expect(Math.min(...herse)).toBeGreaterThan(1);
+    expect(Math.max(...hauteurs(sol, 'stone'))).toBeLessThan(sol + 1.7);
+  });
+});
+
+describe('modifierContour', () => {
+  const etage = { type: 'fenetre', cote: 0, y: 4.5, z: 0.1, w: 1, h: 1.26, couleur: '#584333', graine: 1, volets: false } as const;
+  const enseigne = { type: 'enseignePeinte', cote: 0, x: -3.5, y: 3, z: 0.1, w: 1.32, h: 0.54, texte: 'AUX ESSAIS', couleur: '#583522' } as const;
+  const retoucher = (ajouts: Emprise['ajouts'], points: number[][]) => modifierContour(maison('m', rectangle(0, 0, 10, 8), ajouts), enCases(points), rep);
+
+  it.each([['fenêtre', { ...etage, x: 3.5 }], ['enseigne', enseigne]] as const)('refuse de raccourcir le mur sous une %s', (_nom, ajout) => {
+    expect(() => retoucher([ajout], rectangle(0, 0, 7, 8))).toThrow('Le mur est trop court');
+    expect(retoucher([ajout], rectangle(0, 0, 9.5, 8)).ajouts).toEqual([ajout]);
+  });
+
+  it('accepte une retouche qui n’aggrave pas un débord déjà tracé', () => {
+    const debordante = { ...etage, x: 4.8 };
+    expect(retoucher([debordante], rectangle(0, 0, 10, 6)).ajouts).toEqual([debordante]);
+    expect(retoucher([debordante], rectangle(0, 0, 10.2, 8)).ajouts).toEqual([debordante]);
+    expect(() => retoucher([debordante], rectangle(0, 0, 9.9, 8))).toThrow('Le mur est trop court');
+  });
+});
