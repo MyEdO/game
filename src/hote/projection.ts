@@ -78,7 +78,7 @@ import {
   catalogueDu,
   conversationEnVue,
   toDate,
-  jourImperial,
+  formatImperial,
   dayPhase,
   toutesLesAretesDeLaScene,
   dessinsDesAretes,
@@ -535,10 +535,7 @@ export interface EtapeProjetee {
 }
 
 /** Le moment de jeu `minute` en texte : sa date impériale (`jourImperial`) et son heure, « 33 Jahrdrung 2512 CI · 08:00 ». */
-export function quandDuMonde(minute: number): string {
-  const d = toDate(minute);
-  return `${jourImperial(d)} · ${String(d.hour).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
-}
+export const quandDuMonde = (minute: number): string => formatImperial(minute);
 
 /** La projection : ce que la vue montre, et rien de plus. Les listes `cibles`, `offres`, `voisins`, `gestes` et
  *  `entites` sont bornées (`BornesDeLaProjection`), le reste compté ; `jets`, `exploration.heros`, `voyage`, `carte`,
