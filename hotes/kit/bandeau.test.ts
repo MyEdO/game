@@ -2,7 +2,7 @@
 // MyEdO/game#7160
 import { expect, it } from 'vitest';
 import type { Entite } from '../../src/hote/elements';
-import { bandeauDuGroupe, caseDuHeros } from './bandeau';
+import { bandeauDesHeros } from './bandeau';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 
 const dessins = {
@@ -22,7 +22,7 @@ const heros = (id: string, nom: string, lue: boolean): Entite => ({
 });
 const poser = (cases: Entite[]) => {
   const page = document.createElement('div');
-  page.innerHTML = bandeauDuGroupe(cases.map((e) => caseDuHeros(e, dessins)));
+  page.innerHTML = bandeauDesHeros(cases, dessins);
   return page;
 };
 
@@ -34,8 +34,8 @@ it('pose une case par héros au socle, celui dont la fiche est ouverte en lumiè
   expect(jeuDuClic(cases[1]!.querySelector('.nom-propre'))).toEqual({ fiche: { porteur: 'bjorn' } });
 });
 
-it('au-delà de quatre héros, range les cases de même largeur dans une rangée qui défile', () => {
+it('au-delà de quatre héros, serre toutes les cases sur deux rangées, leurs portraits petits', () => {
   const page = poser(['a', 'b', 'c', 'd', 'e'].map((id) => heros(id, id, false)));
   expect(page.querySelectorAll('[data-place^="socle/case-"]')).toHaveLength(0);
-  expect(page.querySelectorAll('.cases-du-bandeau > .place > .case-du-heros')).toHaveLength(5);
+  expect([...page.querySelectorAll('.cases-du-bandeau[data-defile] > .place > .case-du-heros > .buste')].map((b) => b.getAttribute('data-taille'))).toEqual(Array(5).fill('petit'));
 });

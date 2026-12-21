@@ -155,11 +155,11 @@ export function passer(racine: Element): boolean {
   return !!rond;
 }
 
-/** Règle la réglette du curseur `id` des options posées à la part `part` de sa largeur. */
-export function reglerLaReglette(racine: Element, id: string, part: number) {
-  const barre = racine.querySelector<HTMLElement>(`.pause [data-id="${id}"] .reglette`)!;
-  barre.getBoundingClientRect = () => ({ left: 0, width: 100 }) as DOMRect;
-  barre.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 100 * part }));
+/** Règle la réglette du curseur `id` des options posées à la valeur `valeur`. */
+export function reglerLaReglette(racine: Element, id: string, valeur: number) {
+  const prise = racine.querySelector<HTMLInputElement>(`.pause [data-id="${id}"] .reglette > input`)!;
+  prise.value = String(valeur);
+  for (const type of ['input', 'change']) prise.dispatchEvent(new Event(type, { bubbles: true }));
 }
 
 /** Règle la cadence de combat à `cadence` dans les options du combat, puis les referme. */

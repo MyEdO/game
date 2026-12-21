@@ -1,28 +1,38 @@
 /** Le contenu de l'encadré d'un PNJ et ses exports texte et Markdown, issus de la fiche du noyau. MyEdO/game#5236 */
 import { t, type MsgKey } from '../i18n';
-import { codexLookupById, formatMoney, weaponStatParts, type Catalogue, type FicheDuPorteur, type Renvoyable } from '../noyau';
+import { codexLookupById, formatMoney, weaponStatParts, type Catalogue, type CodexItem, type FicheDuPorteur, type Renvoyable } from '../noyau';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import type { Apercu } from './elements';
 
 /** Le renvoi d'un terme de la fiche au catalogue : sa catégorie et son id. */
 export interface Renvoi { categorie: string; id: string }
-/** Ce que l'encadré lit du catalogue pour un terme : sa nature, son texte (Markdown), sa source. */
-export interface Terme { nature?: string; texte?: string; source?: string }
+/** Ce que l'encadré lit du catalogue pour un terme : sa nature, ses faits (ses chiffres, ses Atouts et Défauts), son
+ *  texte (Markdown), sa source. */
+export interface Terme { nature?: string; faits?: string; texte?: string; source?: string }
 
 /** Le folio d'une source du Compendium, à la suite de son livre ; rien sous un livre sans folio. */
 export const folioDe = ({ page }: { page?: number }): string => (page === undefined ? '' : ` p.${page}`);
 
-/** Le terme du Compendium du catalogue `cat` que désigne le renvoi `r` : sa nature (son sous-titre), son texte, sa
- *  source ; rien sans renvoi. MyEdO/game#5817 */
+/** Les faits de l'entrée `x`, en ligne : ses chiffres, puis les qualités d'arme et d'armure qu'elle porte. */
+const faitsDe = (x: CodexItem): string => [
+  ...(x.meta ?? []).map((f) => `${f.label} : ${f.value}`),
+  ...(x.sections ?? []).flatMap((s) => (!s.inverse && s.rows.every((r) => r.t === 'ref' && r.category === 'qualities')
+    ? [`${s.title} : ${s.rows.map((r) => (r.t === 'ref' ? r.show : '')).join(', ')}`] : [])),
+].join(' · ');
+
+/** Le terme du Compendium du catalogue `cat` que désigne le renvoi `r` : sa nature (son sous-titre), ses faits, son
+ *  texte, sa source ; rien sans renvoi. MyEdO/game#5817 */
 export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefined {
   const x = r ? codexLookupById(r.categorie, r.id, bibliothequeDe(cat), cat) : undefined;
-  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };
+  const faits = x && faitsDe(x);
+  return x && { ...(x.sub ? { nature: x.sub } : {}), ...(faits ? { faits } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };
 }
 
-/** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : sa nature, le premier paragraphe de son
- *  texte, sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
+/** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : sa nature, ses faits puis le premier
+ *  paragraphe de son texte, sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
 export const apercuDuTerme = (nom: string, lu: Terme | undefined): Apercu | undefined => lu && {
-  nom, ...(lu.nature ? { nature: lu.nature } : {}), ...(lu.texte ? { texte: coupe(lu.texte, 'paragraphe') } : {}), ...(lu.source ? { pied: lu.source } : {}),
+  nom, ...(lu.nature ? { nature: lu.nature } : {}),
+  ...(lu.faits || lu.texte ? { texte: [lu.faits, lu.texte && coupe(lu.texte, 'paragraphe')].filter(Boolean).join('\n\n') } : {}), ...(lu.source ? { pied: lu.source } : {}),
 };
 
 /** L'aperçu de la chose `r` (`renvoyable`) sous le catalogue `cat` : celui du terme du Compendium qu'elle désigne

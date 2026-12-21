@@ -205,7 +205,7 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       const touchee: MutationRecord[] = [];
       const observateur = new MutationObserver((rs) => touchee.push(...rs));
       observateur.observe(main, { childList: true, subtree: true, attributes: true });
-      reglerLaReglette(t.racine, 'preference/volume-effets', 0.4);
+      reglerLaReglette(t.racine, 'preference/volume-effets', 40);
       vi.runAllTimers();
       expect(gainDuSon(pas), 'le volume réglé').toBeCloseTo(0.2);
       cliquer(pause.querySelector('[data-id="preference/son-coupe/true"]')!);

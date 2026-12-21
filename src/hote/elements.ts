@@ -15,6 +15,7 @@ import {
   jourImperial,
   memoByRef,
   toDate,
+  verbeDeJetDe,
   type Catalogue,
   type Coeur,
 } from '../noyau/index';
@@ -551,12 +552,15 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   }
 }
 
+/** Les verbes qui font avancer une fenêtre : hors d'un jet, ou son lancer et sa validation. */
+const DEROULE_LE_JET: ReadonlySet<ReturnType<typeof verbeDeJetDe>> = new Set([null, 'lancer', 'valider']);
+
 /** Les gestes ouverts de la fenêtre, chacun en élément d'après son rendu, refusé avec sa raison. Le geste que le
  *  drive de la fenêtre joue maintenant (`attendu`) prend le focus quand il en prend un (une rangée de choix n'en prend pas), à
- *  défaut le premier bouton qui n'est pas un réglage. */
+ *  défaut le premier bouton qui n'est pas un réglage et, parmi les verbes de jet, celui qui lance ou qui valide. */
 export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton | Choix | Formulaire)[] {
   const ouverts = gestes.filter((g) => g.ouvert);
-  const focus = ouverts.find((g) => g.attendu && g.rendu !== 'choix' && g.rendu !== 'selection') ?? ouverts.find((g) => g.rendu === 'bouton' && !g.reglage);
+  const focus = ouverts.find((g) => g.attendu && g.rendu !== 'choix' && g.rendu !== 'selection') ?? ouverts.find((g) => g.rendu === 'bouton' && !g.reglage && DEROULE_LE_JET.has(verbeDeJetDe(g.verbe)));
   return ouverts.map((g) => {
     const enFocus = g === focus;
     switch (g.rendu) {

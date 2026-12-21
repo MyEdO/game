@@ -3,7 +3,7 @@
 body { margin: 0; height: 100vh; overflow: hidden; background: var(--chene-nuit); color: var(--ivoire); }
 .page-de-campagne .attente-de-campagne { width: min(390px, 90vw); margin: 20vh auto 0; }
 .attente-de-campagne > .fond { display: grid; gap: 12px; text-align: center; }
-.ecran-de-la-carte .avertissement-de-la-carte .glose { color: var(--or); background: var(--chene-nuit); padding: 4px 8px; }
+.ecran-de-la-carte .avertissement-de-la-carte .glose { background: var(--chene-nuit); padding: 4px 8px; }
 .ecran-de-la-carte .gauche-de-la-carte { flex-direction: column; gap: 6px; pointer-events: none; }
 .ecran-de-la-carte .gauche-de-la-carte > * { pointer-events: auto; }
 .panneau-de-la-carte .aucune { margin: 0; text-align: center; }

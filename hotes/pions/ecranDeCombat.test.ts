@@ -626,7 +626,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
     const valeur = () => ecran.querySelector('.pause [data-id="preference/volume-effets"] .val')!.textContent;
     ouvrirLesOptions(ecran);
     expect(valeur()).toBe('100 %');
-    reglerLaReglette(ecran, 'preference/volume-effets', 0.4);
+    reglerLaReglette(ecran, 'preference/volume-effets', 40);
     expect(gainDuSon(son('pas'))).toBeCloseTo(0.2);
     expect(audio.lus[0].volume, 'la boucle qui joue baisse').toBeCloseTo(0.2);
     expect(valeur(), 'les options redessinées disent la valeur réglée').toBe('40 %');

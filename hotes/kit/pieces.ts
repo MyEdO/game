@@ -28,8 +28,9 @@ import { d10, disque, rangDePas, reserves, sceau } from './marques';
 import { defile, prose } from './pages';
 import { de, etiquette, glose, ligne, nom as nomme, rubrique, sousTitre, titre } from './textes';
 
-/** Les mots qu'une place donne à sa pièce : sa rubrique, sa note, la classe de sa liste. */
-export interface MotsDeLaPiece { rubrique?: string; note?: string; classe?: string }
+/** Les mots qu'une place donne à sa pièce : sa rubrique, sa note, la classe de sa liste ; `ouvre` : le détail
+ *  montre le choix de la place. */
+export interface MotsDeLaPiece { rubrique?: string; note?: string; classe?: string; ouvre?: boolean }
 
 /** Les mots des pièces que les éléments ne portent pas : le jet d'une Caractéristique réassignée et ce qu'en
  *  prendre un autre fait ; ce qui se prend à un palier de l'espèce, combien, la place encore libre ; un Talent acquis,
@@ -114,12 +115,13 @@ const pasDuCompteur = (valeurs: readonly Bouton[]) => {
 };
 
 /** Une option d'un choix en ligne cochée : le nom de sa page et sa spécialisation (`nomPrecise`), sinon son libellé ; ses
- *  gains (au laiton, la choisie) quand `avecGains`, sinon sa plage au dé de la table qui la tire (`plage`). */
-const optionDe = (b: Bouton, d: DessinsDeLHote, avecGains = true) => {
+ *  gains (au laiton, la choisie) quand `avecGains`, sinon sa plage au dé de la table qui la tire (`plage`) ; `ouvre`, l'id du choix dont elle montre
+ *  le détail en se choisissant (`data-ouvre`). */
+const optionDe = (b: Bouton, d: DessinsDeLHote, { avecGains = true, ouvre = '' } = {}) => {
   const cle = esc(b.page?.nom ?? b.libelle);
   const plage = parId(b.page?.elements, 'puce', 'plage');
   return ligneDeListe({ marque: puceDeListe(b.presse ? d.icone('interface/fait') : undefined), nom: b.page ? nomPrecise(b.page) : cle, cle,
-    fin: avecGains ? gains(b.page, b.presse ? 'or' : '') : plage ? `<em class="chiffres">${esc(texteDe(plage))}</em>` : '', choisie: b.presse, refus: b.refus, attrs: gesteDuBouton(b) });
+    fin: avecGains ? gains(b.page, b.presse ? 'or' : '') : plage ? `<em class="chiffres">${esc(texteDe(plage))}</em>` : '', choisie: b.presse, refus: b.refus, attrs: gesteDuBouton(b) + (ouvre && ` data-ouvre="${esc(ouvre)}"`) });
 };
 
 /** Une ligne d'un compteur réparti : la Caractéristique qu'il règle, son nom, ses pas (la pressée sur la dernière), son
@@ -187,8 +189,8 @@ export const PIECES = {
    *  note de la place, dans sa liste (`classe`). */
   options: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) => {
     const niveau = parId(pageDe(els[0])?.elements, 'ligne', 'note');
-    const options = els.flatMap(valeursDe);
-    return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.map((b) => optionDe(b, d)).join('')}</div>`;
+    const options = els.flatMap((e) => valeursDe(e).map((b) => optionDe(b, d, { ouvre: p.ouvre ? e.id : '' })));
+    return !options.length ? '' : `${rubrique({ texte: `${esc(p.rubrique ?? '')}${niveau ? `${separateur()}${esc(niveau.texte)}` : ''}`, note: esc(p.note ?? '') })}<div class="${p.classe ?? ''}">${options.join('')}</div>`;
   },
   /** Le tirage : le dé d'avant le jet, la rubrique, le geste qui tire et son gain ; sans lui, ce qu'il reste à répartir des
    *  éléments qui se règlent et leurs bornes. */
@@ -313,7 +315,7 @@ export const PIECES = {
    *  tête que fait la rubrique de la place, sinon le libellé du choix. */
   liste: (els: readonly Element[], p: MotsDeLaPiece, d: DessinsDeLHote) =>
     els.filter((e): e is Choix => e.type === 'choix' || e.type === 'liste').map((c) =>
-      `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? c.libelle) }), '')}${defile(c.valeurs.map((b) => optionDe(b, d, false)).join(''), { classe: 'lignes', liste: true })}`).join(''),
+      `${teteDeListe(rubrique({ texte: esc(p.rubrique ?? c.libelle) }), '')}${defile(c.valeurs.map((b) => optionDe(b, d, { avecGains: false })).join(''), { classe: 'lignes', liste: true })}`).join(''),
   /** Les Compétences de race en ligne, leurs paliers en pastilles. */
   paliers: listeDesCompetences(ligneDuPalier),
   /** Les Compétences de carrière en ligne, chacune réglée. */

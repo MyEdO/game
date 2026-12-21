@@ -46,7 +46,6 @@ import {
   type Point,
 } from '../kit/effets';
 import { poserLesMarques } from '../kit/etats';
-import { repartirLesRegles } from '../kit/options';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, PIED_DU_PION, placeDuPion, poserALEchelle, TETE, type Plateau } from './plateau';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
@@ -55,6 +54,7 @@ import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon, vitesseDuCombat } from '../../src/hote/preferences';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
+import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { lecteurDeSons, type Son } from '../kit/sons';
 import { clicAuxOptions, menuDeLaPage, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type OptionsTenues } from './pause';
 import { t } from '../../src/i18n';
@@ -520,11 +520,11 @@ function tenirLaPause(pause: NonNullable<typeof enCours>['pause']) {
   if (pause === null) place.replaceChildren();
   planifier();
   if (pause === null) return;
-  if (pause === 'menu') poserLeMenu(place, menuDuCombat(), dessinsDeLaPause());
-  else poserLesOptions(place, menuDuCombat(), pause, dessinsDeLaPause());
-  ajusterLaScene(HAUTEUR_DE_LA_SCENE);
-  if (pause === 'menu') repriseDuMenu(place)?.focus();
-  else repartirLesRegles(place);
+  const ajuster = () => ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+  if (pause !== 'menu') return poserLesOptions(place, menuDuCombat(), pause, dessinsDeLaPause(), ajuster);
+  poserLeMenu(place, menuDuCombat(), dessinsDeLaPause());
+  ajuster();
+  repriseDuMenu(place)?.focus();
 }
 
 /** Joue le réglage `reglage` pressé dans les options de la pause, persisté au stockage de l'écran (`jouerUnReglage`), un
@@ -534,7 +534,7 @@ function regler(reglage: Appel) {
   const r = enCours!;
   const v = r.vivant;
   try {
-    const reprise = jouerUnReglage(r.stockage, {}, reglage, v?.partie.partie ?? null).reprise;
+    const reprise = jouerUnReglage(r.stockage, reglesDuStockage(r.stockage), reglage, v?.partie.partie ?? null).reprise;
     if (v && reprise) jouerDansLaPartie(() => jouerLeResultat(v.partie, reprise, v.panneau, v.releve.relever));
   } catch (e) {
     if (!(e instanceof ErreurDeGeste)) throw e;
@@ -1077,8 +1077,7 @@ function cliquer(ev: MouseEvent) {
   if (geste === REPRENDRE) return tenirLaPause(null);
   if (r.pause !== null) {
     const suite = r.pause === 'menu' ? null : clicAuxOptions(r.pause, ev);
-    if (suite && 'rangs' in suite) return tenirLaPause(suite);
-    if (suite && 'type' in suite) regler(suite);
+    if (suite) tenirLaPause(suite);
     return;
   }
   const rond = cible.closest<HTMLElement>('[data-zoom]');

@@ -18,7 +18,6 @@ import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { tracerLaFrise } from '../kit/etapes';
 import { segments } from '../kit/saisies';
-import { repartirLesRegles } from '../kit/options';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { glose, rubrique } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
@@ -152,6 +151,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       fiche.presseeAuDossier = fiche.presseeAuDossier === ouvre.dataset.id ? '' : ouvre.dataset.id ?? '';
       return afficher(fiche.vue);
     }
+    // Choisir une option montre son détail : son geste se joue ensuite, et sa vue redessine le parcours.
+    const option = (ev.target as Element).closest<HTMLElement>('.parcours-par-etapes [data-ouvre]');
+    if (option && parcours) parcours.pressee = option.dataset.ouvre!;
     const presse = (ev.target as Element).closest<HTMLElement>('.parcours-par-etapes [data-a="presse"]');
     if (presse && parcours) {
       parcours.pressee = presse.dataset.id ?? '';
@@ -208,10 +210,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (!pause.hidden) poserLaPause(true);
     if (!menu) options = undefined;
     if (options && menu) {
-      poserLesOptions(vue, menu, options, dessins);
-      taille?.observe(vue.querySelector('.ecran-plein')!);
-      poserLaVue(vue, 720);
-      return repartirLesRegles(vue);
+      return poserLesOptions(vue, menu, options, dessins, () => {
+        taille?.observe(vue.querySelector('.ecran-plein')!);
+        poserLaVue(vue, 720);
+      });
     }
     // Un écran plein couvre la page : le menu de la partie se pose au coin bas-droit de sa scène, sous le journal s'il y est.
     const poserLEcranPlein = (): void => {
@@ -351,12 +353,11 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (membre) actions.membre(membre.dataset.id!);
     });
   };
-  // Dans les options, un signet ouvre son domaine, un rond du pied tourne la page, la réglette d'un curseur le règle.
+  // Dans les options, un signet ouvre son domaine, un rond du pied tourne la page.
   racine.addEventListener('click', (ev) => {
     if (!options || !montree || combatOuvert()) return;
     const suite = clicAuxOptions(options, ev);
     if (!suite) return;
-    if (!('rangs' in suite)) return jouer?.(suite);
     options = suite;
     afficher(montree);
   });

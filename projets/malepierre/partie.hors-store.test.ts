@@ -3,7 +3,9 @@
  *  MyEdO/game#5201 § 1 ; MyEdO/game#5236 */
 import { describe, expect, it } from 'vitest';
 import { candidatsOfferts, placeDuHeros } from '../../src/noyau';
+import type { Jeu } from '../../src/hote/elements';
 import { jouerLeJeu } from '../../src/hote/jouerLeJeu';
+import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { t } from '../../src/i18n';
 import { entrerALaBande, leverLaBande, leverLesCandidats, ouvrir } from './partie';
 
@@ -36,5 +38,22 @@ describe('l’entrée à la bande d’un candidat engagé', () => {
     expect(entree).toEqual({ refus: t('pf.partyFull', { max: 15 }) });
     expect(placeDuHeros(s, id)).toMatchObject({ ou: 'reserve', compagnie: s.compagnieDuGroupe });
     expect(s.party).toHaveLength(15);
+  });
+}, 60_000);
+
+describe('la bande dont le chef est renvoyé (#5202)', () => {
+  it('se refonde : sa richesse de départ revient au chef suivant, et ses gages se paient', () => {
+    const o = ouvrir(7);
+    try {
+      leverLaBande(o, 1);
+      const [chef] = o.partie.etat().party;
+      const jouer = (jeu: Jeu) => expect(jouerLeJeu(o, jeu, null).resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
+      jouer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [chef.id] });
+      expect(o.partie.etat().party).toEqual([]);
+      leverLaBande(o, 5);
+      expect(o.partie.etat().party).toHaveLength(5);
+    } finally {
+      o.partie.fermer();
+    }
   });
 }, 60_000);

@@ -6,7 +6,7 @@
 /* la ligne libellé-valeur : le libellé en rubrique, la valeur sur la ligne du libellé, en Fell 15 ou en chiffres 14 ;
    empilée, la valeur dessous ; la jauge d'une mesure sous les deux ; tabulaire, une entrée en Spectral 13,5 et sa
    valeur à droite, sur 24 */
-div.libelle-valeur{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px}
+div.libelle-valeur{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,max-content);align-items:baseline;column-gap:10px}
 div.libelle-valeur>.valeur{font-family:"Fell",serif;font-size:15px;line-height:20px;color:var(--ivoire);text-align:right}
 .parchemin div.libelle-valeur>.valeur{color:var(--encre)}
 div.libelle-valeur>.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;font-size:14px;letter-spacing:.2px}
@@ -23,11 +23,13 @@ tr.libelle-valeur>td.valeur{text-align:right;white-space:nowrap}
 tr.libelle-valeur.somme>td{border-top:1px solid var(--filet-encre);font-weight:600}
 tr.libelle-valeur.tombee>td{color:var(--sang);font-weight:600}
 tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;letter-spacing:.2px;line-height:20px}
-/* la note : Spectral italique 12,5 / 16 ; sur parchemin, à l'encre brune ; la consigne 17 / 23 à l'encre, son filet à gauche ; l'avertissement au sang */
+/* la note : Spectral italique 12,5 / 16 ; sur parchemin, à l'encre brune ; la consigne 17 / 23 à l'encre, son filet à gauche ; l'avertissement en or, sur parchemin au sang */
 .glose{display:block;font-family:"Spectral",serif;font-style:italic;font-weight:400;font-size:12.5px;line-height:16px;letter-spacing:0;color:var(--creme-2)}
 .parchemin .glose{color:var(--encre-2)}
+.parchemin :is(.bois,.plaque) .glose{color:var(--creme-2)}
 .glose.consigne{font-size:17px;line-height:23px;color:var(--encre);padding-left:24px;border-left:1px solid var(--filet-encre)}
-.glose.avertissement{color:var(--sang)}
+.glose.avertissement,.parchemin .plaque .glose.avertissement,.parchemin .bois .glose.avertissement{color:var(--or)}
+.parchemin .glose.avertissement{color:var(--sang)}
 /* l'étiquette : rectangle, pastille ou compte (en chiffres) ; au repos, le voile de son fond : sur bois, l'ivoire sur l'ombre au liseré d'or,
    sur parchemin, l'encre sur le voile au trait d'encre ; teintes or, cire, fer ; la valeur qui suit le texte, en chiffres */
 .etiquette{display:inline-flex;align-items:center;gap:5px;flex:none;box-sizing:border-box;margin:0;white-space:nowrap;font-style:normal;text-shadow:none;text-transform:none;border:1px solid var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}

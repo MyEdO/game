@@ -1,6 +1,5 @@
 /* Le bandeau du groupe au socle (`bandeauDuGroupe`, `bandeau.ts`) : une case par héros, son portrait à gauche, son nom,
-   ce qu'il est, ses Blessures et ce que l'écran dit de lui ; celui dont la fiche est ouverte en lumière ; au-delà de
-   quatre, la rangée défile. Le portrait d'un héros prend le retrait de sa case. */
+   ce qu'il est, ses Blessures et ce que l'écran dit de lui ; celui dont la fiche est ouverte en lumière. Le portrait d'un héros prend le retrait de sa case. */
 .case-du-heros{position:relative;display:flex;gap:9px;min-width:0;height:100%;padding:11px 10px 0}
 .case-du-heros>.portrait.heros{padding:11px 10px 0}
 .place+.place>.case-du-heros{border-left:1px solid rgba(0,0,0,.6);box-shadow:inset 1px 0 0 rgba(255,220,160,.07)}
@@ -10,6 +9,14 @@
 .case-du-heros .sous-titre{white-space:nowrap}
 .case-du-heros .pv{font-size:10.5px;color:#e6dabd;white-space:nowrap}
 .case-du-heros .jauge{margin-top:5px}
+.case-du-heros .suite{display:flex;gap:4px;margin-top:5px;min-width:0;overflow:hidden}
+.case-du-heros .suite>*{flex:none}
 .case-du-heros.choisi{background:radial-gradient(120% 100% at 30% 40%,rgba(255,214,140,.16),rgba(255,214,140,0) 70%)}
-.cases-du-bandeau{display:flex;height:100%;overflow-x:auto;overflow-y:hidden}
-.cases-du-bandeau>.place{flex:none}
+/* au-delà de quatre héros : quatre cases serrées par rangée, deux rangées à la hauteur du socle, le reste en défilant */
+.cases-du-bandeau{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:50%;height:100%}
+.cases-du-bandeau>.place{min-width:0}
+.cases-du-bandeau>.place:nth-child(4n+1)>.case-du-heros{border-left:0;box-shadow:none}
+.cases-du-bandeau>.place:nth-child(n+5)>.case-du-heros{border-top:1px solid rgba(0,0,0,.6)}
+.cases-du-bandeau .case-du-heros{box-sizing:border-box;align-items:center;padding:4px 10px}
+.cases-du-bandeau .case-du-heros :is(.jauge,.suite){margin-top:3px}
+.cases-du-bandeau .case-du-heros>.portrait.heros{padding:3px}
