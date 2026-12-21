@@ -12,6 +12,7 @@ import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
@@ -451,11 +452,11 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) })) ?? refusActionDepensee(s.battle) ?? refusDuSortDeDomaine(lanceur, spell, cat);
   }
-  if (isMagicMissile(spell)) return t('cs.magicMissileNeedsTarget', { spell: spell.label });
+  if (isMagicMissile(spell)) return humanizeRefus({ motif: 'projectileSansCible', sort: { id: spell.id } }, cat);
   const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
   if (domaine) return domaine;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
-  return cible ? refusDuLancer(s, lanceur, cible, spell, fromGrimoire) : t('cs.cibleHorsDuGroupe', { spell: spell.label, id: cibleId! });
+  return cible ? refusDit(refusDuLancer(s, lanceur, cible, spell, fromGrimoire), cat) : t('cs.cibleHorsDuGroupe', { spell: spell.label, id: cibleId! });
 }
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe

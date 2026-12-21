@@ -1247,7 +1247,7 @@ const CLE_DU_NOMME = {
   compagnieSansMembre: 'combat.refus.compagnieSansMembre',
   membreEnDouble: 'combat.refus.membreEnDouble',
   membreMort: 'combat.refus.membreMort',
-} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never }>['motif'], MsgKey>;
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never; par?: never; talent?: never; source?: never }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui désigne une entrée par son id. */
 const CLE_DE_L_ID = {
@@ -1273,7 +1273,14 @@ const CLE_DE_L_ID = {
 const CLE_DU_SORT_DU_NOMME = {
   sortDejaConnu: 'pf.spellAlreadyKnown',
   sortInapprenable: 'pf.spellCannotLearn',
+  grimoireRefuse: 'cf.grimoireRefuse',
 } as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort: { id: string } }>['motif'], MsgKey>;
+
+/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
+const CLE_DU_TALENT_DE_PRIERE = {
+  beni: 'cf.talentBeni',
+  invocation: 'cf.talentInvocation',
+} as const satisfies Record<Extract<RaisonDuRefus, { talent: unknown }>['talent'], MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1299,7 +1306,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     case 'enCombat': return t('refus.enCombat', { effet: libelleEffet(r.effet) });
     case 'regleEteinte': return t('refus.regleEteinte', { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) });
@@ -1310,6 +1317,14 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'accesReserve': return r.texte;
     case 'adversaireTropNombreux': return t('combat.refus.adversaireTropNombreux', { engages: r.engages, max: r.max });
     case 'membreHorsReserve': return t('combat.refus.membreHorsReserve', { id: r.id, compagnie: r.compagnie });
+    case 'projectileSansCible': return t('cs.magicMissileNeedsTarget', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sansLigneDeVue': return t('cf.sansLigneDeVue', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortHorsDePortee': return t('cf.sortHorsDePortee', { spell: refLabel('spells', r.sort, undefined, cat), range: r.portee });
+    case 'incantationBloquee': case 'priereBloquee': return t(r.motif === 'priereBloquee' ? 'cf.priereImpossible' : 'cf.incantationImpossible', { name: r.qui, reason: r.par });
+    case 'talentDePriereManquant': return t('cf.talentDePriereManquant', { name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) });
+    case 'talentRetireParLePeche':
+      return t('cf.talentRetireParLePeche', { cult: refLabel('gods', r.culte, undefined, cat), name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), sin: r.peche, threshold: r.seuil });
+    case 'priereImposee': return t('agate.prayerForAction', { name: r.qui, source: r.source });
     case 'etapesDues': return libelleDeLaFermeture('etapesDues');
     default: return t(CLE_DU_MOTIF[r.motif]);
   }

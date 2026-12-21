@@ -115,6 +115,7 @@ import { bus, EVT } from './bus';
 import { t } from '../i18n';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { campDuJet, entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
+import { refusDit } from './codex/humanize';
 import type { TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
@@ -259,7 +260,7 @@ export function gratuiteDeLaPrise(battle: BattleState, c: Combatant, foe: Combat
  *  Tentacule qui le tient (`gratuiteDeLaPrise`). LDB 14 l.161 ; LDB 40 l.74 ; LDB 85 l.405 */
 export function refusDuPrixDeLEmpoignade(battle: BattleState, c: Combatant, foe: Combatant, membre: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (c.freeAttacksThisTurn?.[cleDeLaPriseResolue(foe)]) return t('agate.grappleResolved');
-  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusPriereImposee(c);
+  if (!membre) return refusActionIndisponible(battle, c, cat) ?? refusDit(refusPriereImposee(c), cat);
   return gratuiteDeLaPrise(battle, c, foe, cat)?.kind === membre ? refusHorsDEtatDAgir(c, cat) : t('offre.sansCandidatDuContexte');
 }
 

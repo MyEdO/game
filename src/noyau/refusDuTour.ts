@@ -3,7 +3,7 @@
  * (`actionRegistry.ts`) et les verdicts de geste (`refusDeCourse`, `combat/desengagement.ts`) les composent :
  * chaque condition n'a qu'un site. Purs, ils ne lisent que l'acteur, son combat et sa scène ; imports du noyau :
  * `mount.ts` (`mountMovement`, `isControlledMount`), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
- * (`bouclierDuBinome`).
+ * (`bouclierDuBinome`), `codex/humanize.ts` (`refusDit`).
  */
 import type { Combatant, EffectSource } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -20,6 +20,9 @@ import { isControlledMount, mountMovement } from './mount';
 import { inBattleId } from './monde/combatants';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import type { RaisonDuRefus } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { refusDit } from './codex/humanize';
 
 /** L'Action du Tour est dépensée. */
 export function refusActionDepensee(battle: Pick<BattleState, 'acted'>): string | null {
@@ -67,9 +70,9 @@ export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: C
 
 /** Le porteur doit effectuer des Tests de Prière pour son Action (`prayerForActionBy`) : un geste qui
  *  coûte l'Action sans être une Prière est refusé. LDB 40 l.74 */
-export function refusPriereImposee(c: Combatant): string | null {
+export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
   const source = prayerForActionBy(c);
-  return source ? t('agate.prayerForAction', { name: nomDe(c), source }) : null;
+  return source ? { motif: 'priereImposee', qui: nomDe(c), source: dataLabel(source) } : null;
 }
 
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */
@@ -120,7 +123,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), hors de l'économie du Tour. */
 function refusDeCourseDuPorteur(roster: readonly Combatant[], c: Combatant, cat: Catalogue): string | null {
-  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusPriereImposee(c) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
+  return refusCoque(c) ?? refusHorsDEtatDAgir(c, cat) ?? refusDit(refusPriereImposee(c), cat) ?? refusEngage(roster, c) ?? refusRampe(c, cat) ?? refusSansCourse(c, cat);
 }
 
 /** Verdict de la Course (LDB 15 l.41), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
@@ -130,7 +133,7 @@ export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Comba
 
 /** Verdict de la Charge (LDB 15 l.35-37), lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
+  return refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusDit(refusPriereImposee(c), cat) ?? refusSansMouvement(scene, battle, c) ?? refusMouvementEntame(battle);
 }
 
 /** Les budgets d'allure `budgets` que la porte du joueur laisse à `c` : la Charge et la Course, `null` quand elle les
