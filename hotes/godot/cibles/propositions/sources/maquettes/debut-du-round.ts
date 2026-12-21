@@ -4,7 +4,7 @@
  */
 import { choixSansDe, COMBATTANTS, DIT, RESERVES, TOUR, valeurDuChoix, valider } from './dome.ts';
 import { entite, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Choix } from '../../../../../../src/hote/elements.ts';
 
 /** Le deuxième round qui débute : aucun combattant n'a encore la main. */
@@ -15,9 +15,10 @@ const premier = (presse: boolean): Choix => choixSansDe('debutDuRound', 'promouv
 ], entite('heros/berta', COMBATTANTS.berta.nom, [portrait('berta'), { ...puce('reserve/fortune', `Chance de ${COMBATTANTS.berta.nom}`, String(RESERVES.berta.chance)), icone: 'interface/etoile' }]));
 
 /** L'état `nom` du round qui débute, ses choix. */
-const debut = (nom: string, reglages: Choix[]): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: COMBATTANTS, combat: ROUND_2,
+const debut = (nom: string, reglages: Choix[]): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: nom }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...ROUND_2,
     'fenetre.titre': [ligne('titre', 'Début du round')],
     'fenetre.corps': [entite('annonce', 'Round 2', [ligne('sous', 'le round débute')])],
     'fenetre.reglages': reglages,

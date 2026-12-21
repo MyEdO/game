@@ -5,7 +5,7 @@
  */
 import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, DIT, jetTombe, RESERVES, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
 import { entite, jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 
 /** Ce que la Focalisation ouvre (LDB 46 l.132, l.136). */
 const OUVRE = [
@@ -18,9 +18,10 @@ const OUVRE_LE = 'Ce que la Focalisation ouvre';
 const ouvre = (tombee: number | null) => entite('enjeu', OUVRE_LE, OUVRE.map((o, k) => puce(`issue/${k}`, o.issue, o.effet, null, k === tombee ? 'reussite' : 'neutre')));
 const FOCALISE = 'Ilyanwe la Voilée focalise la magie du Dôme.';
 /** La Focalisation avant le dé : le Sort et son Niveau d'incantation, le cumul de ses DR, ce qu'elle ouvre. */
-const AVANT_LE_DE: EtatDeLaFenetre = {
-  nom: 'focalisation-avant-le-de', gabarit: 'fenetreDeCombat', cour: { etat: 'incantation' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE([DIT.orc, DIT.defensive, FOCALISE]),
+const AVANT_LE_DE: EtatDeCombat<'fenetreDeCombat'> = {
+  nom: 'focalisation-avant-le-de', gabarit: 'fenetreDeCombat', cour: { etat: 'incantation' }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_D_ILYANWE([DIT.orc, DIT.defensive, FOCALISE]),
     'fenetre.titre': [ligne('titre', 'Focalisation')], 'fenetre.etape': [ligne('etape', 'Dôme')],
     'fenetre.corps': [
       ligne('ni', 'Niveau d’incantation 7'), ligne('sorte', 'Test étendu'),
@@ -34,9 +35,10 @@ const AVANT_LE_DE: EtatDeLaFenetre = {
 };
 /** L'état `nom` : le jet tombé sur `des` à `dr` DR, critique ou non, le cumul, la phrase, la ligne atteinte, ce que dit
  *  le journal. */
-const focaliser = (nom: string, des: [number, number], dr: string, cumul: number, phrase: string, tombee: number | null, dit: string, critique = false): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE([DIT.orc, DIT.defensive, dit]),
+const focaliser = (nom: string, des: [number, number], dr: string, cumul: number, phrase: string, tombee: number | null, dit: string, critique = false): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation' }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_D_ILYANWE([DIT.orc, DIT.defensive, dit]),
     'fenetre.titre': [ligne('titre', 'Focalisation')],
     'fenetre.corps': [
       ligne('sujet', 'Dôme · Niveau d’incantation 7'),

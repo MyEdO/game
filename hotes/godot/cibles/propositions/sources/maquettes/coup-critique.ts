@@ -13,8 +13,9 @@ const TOUCHE = { ...COMBATTANTS, orc: { ...COMBATTANTS.orc, blessures: 9 } };
 export default {
   etats: [{
     nom: 'coup-critique', gabarit: 'fenetreDeCombat', cour: { etat: 'coup-critique' }, combattants: TOUCHE,
-    combat: TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée touche Orc (Tête) : 10 dégâts − 7 (BE+PA) = 3 Blessures — CRITIQUE !'], TOUCHE),
+    kit: 'fenetreDeCombat',
     zones: zonesDeLaFenetre({
+      ...TOUR_D_ILYANWE([DIT.orc, DIT.charge, 'Ilyanwe la Voilée touche Orc (Tête) : 10 dégâts − 7 (BE+PA) = 3 Blessures — CRITIQUE !'], TOUCHE),
       'fenetre.titre': [ligne('titre', 'Coup critique')],
       'fenetre.corps': [
         entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [portrait('ilyanwe'), ligne('critique', 'Critique sur Orc')]),

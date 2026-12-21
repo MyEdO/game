@@ -48,9 +48,13 @@ export type GabaritDuKit = keyof typeof GABARITS;
 /** Les zones que le gabarit `N` du kit lit. */
 export type ZonesDuKit<N extends GabaritDuKit> = Parameters<typeof monterLeGabarit<N>>[1];
 
-/** Les zones de la fenêtre de combat : celles de `zones`, les autres vides. */
-export const zonesDeLaFenetre = (zones: Partial<ZonesDuKit<'fenetreDeCombat'>>): ZonesDuKit<'fenetreDeCombat'> => ({
-  'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [],
+/** Les zones du tour de combat : celles de `zones`, les autres vides. */
+export const zonesDuTour = (zones: Partial<ZonesDuKit<'combat'>>): ZonesDuKit<'combat'> => ({
   'combat.actif': [], 'combat.avis': [], 'combat.apercu': [], 'combat.offres': [], 'combat.rapides': [],
   'combat.tour': [], 'combat.ordre': [], 'journal.titre': [], 'journal.lignes': [], ...zones,
+});
+
+/** Les zones de la fenêtre de combat : celles de `zones`, les autres vides. */
+export const zonesDeLaFenetre = (zones: Partial<ZonesDuKit<'fenetreDeCombat'>>): ZonesDuKit<'fenetreDeCombat'> => ({
+  'fenetre.titre': [], 'fenetre.etape': [], 'fenetre.corps': [], 'fenetre.reglages': [], 'fenetre.gestes': [], ...zonesDuTour({}), ...zones,
 });

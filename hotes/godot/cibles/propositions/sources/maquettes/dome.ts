@@ -2,9 +2,9 @@
  * LE COMBAT DU DÔME (#4411) : ce que les états de la famille combat partagent : les combattants de la cour, les tours
  * qui s'y jouent, les gestes d'un jet avant et après le dé, les réserves des deux héros (`../combat/socle.js`).
  */
-import { bouton, choix, entite, jauge, jet, ligne, portrait, puce } from './elements.ts';
+import { bouton, choix, entite, jauge, jet, ligne, portrait, puce, type ZonesDuKit } from './elements.ts';
 import type { Bouton, Choix, Entite, Jet, Puce, Ton } from '../../../../../../src/hote/elements.ts';
-import type { ChromeDuCombat, Combattant, EntreeDuJournal, Geste, Reserve } from './maquette.ts';
+import type { Combattant, Geste, Reserve } from './maquette.ts';
 
 /** Les combattants de la cour. */
 export const COMBATTANTS: Record<string, Combattant> = {
@@ -14,6 +14,13 @@ export const COMBATTANTS: Record<string, Combattant> = {
   gobelin: { nom: 'Tireur gobelin', buste: 'gobelin', ennemi: true, blessures: 11, max: 11, etats: [] },
   chamane: { nom: 'Chamane gobelin', buste: 'gobelin', ennemi: true, blessures: 11, max: 11, etats: [] },
 };
+
+/** Une ligne du journal : une phrase, ou la borne d'un round ; `commence`, celle du premier. */
+export type EntreeDuJournal = string | { round: number; commence?: true };
+
+/** Le chrome du combat sous une fenêtre ou un tour, en zones de l'hôte (`CHROME`, `hotes/kit/tour.ts`) : le round et le
+ *  tour, l'ordre du tour, le journal, la fin du tour. */
+export type ChromeDuCombat = Pick<ZonesDuKit<'combat'>, 'combat.tour' | 'combat.ordre' | 'journal.titre' | 'journal.lignes' | 'combat.offres'>;
 
 /** Les lignes du journal que les tours du dôme répètent. */
 export const DIT = {
