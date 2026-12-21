@@ -388,7 +388,7 @@ export function hitModifiers(): readonly HitModifier[] {
 export const TABLES = {
   modificateursDeTouche: [
     {
-      // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 ; capacité `wakelessBite` (Trait `salive-analgesique`, MSRC p.89)
+      // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
       toucher: ({ etat, attacker, target, res }) => {
