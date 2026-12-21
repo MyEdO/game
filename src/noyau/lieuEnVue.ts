@@ -28,7 +28,7 @@ import { wallApp } from './monde/volume/structures';
 import type { RecitEnVue } from './recitEnVue';
 import { ECRAN_DU_PLAN_DU_LIEU, planDepuis, trajetsDepuis, type PlanMisEnPage, type TrajetEnVue } from './carteEnVue';
 import { offresDeLaCaleSeche } from './seaVoyageFlow';
-import { entreesDuLieu, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
+import { entreesDuLieu, offreTenue, refusDEntrerAuPoint, refusDePrendreLOffre, servicesDuLieu } from './lieuFlow';
 import { libelleDAction } from './monde/usable';
 import { identitesResolues, nommer } from './monde/identites';
 import { fenetreDuJeu } from './combatAuto';
@@ -44,11 +44,11 @@ import { garanti } from '../lib/garanti';
 import type { Designe } from '../engine/journal';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
-/** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, la faction de son poseur
+/** Ce qu'une offre engage, lu sur l'effet de son Flow : l'objectif que pose `setObjective`, son récit (`desc`), la faction de son poseur
  *  désignée, son délai en jours (`afterDays`) et son montant au solde en sous (`montantAuSoldeDeLObjectif`) ; ou
  *  l'Ambition que pose `poserAmbition`, désignée comme au carnet (`carnetEnVue`). MyEdO/game#7024 */
 export type EngagementDeLOffre =
-  | { nature: 'objectif'; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
+  | { nature: 'objectif'; recit?: string; poseur?: Designe; delaiJours?: number; montantAuSolde?: number }
   | { nature: 'ambition'; ambition: Designe };
 
 /** Ce qu'on fait à un service : son nom, son verbe, pourquoi il ne se joue pas maintenant (`null` : il se joue), et ce
@@ -115,6 +115,7 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {
         nature: 'objectif',
+        ...(e.desc ? { recit: e.desc } : {}),
         ...(e.poseur ? { poseur: { id: e.poseur.faction.id, nom: garanti(entreeDe('factions', e.poseur.faction.id, catalogueDu(s)), e.poseur.faction.id, 'faction du poseur').label } } : {}),
         ...(e.afterDays === undefined ? {} : { delaiJours: e.afterDays }),
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
@@ -127,11 +128,11 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
   return engage;
 }
 
-/** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`), prise par
- *  `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce qu'elle engage
- *  (`engagementDuFlow`). */
+/** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`) que le groupe ne tient
+ *  pas déjà (`offreTenue`), prise par `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce
+ *  qu'elle engage (`engagementDuFlow`). MyEdO/game#7025 */
 function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
-  return svc.offres.map((offre) => {
+  return svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre) => {
     const engage = engagementDuFlow(s, offre.flow);
     return { id: offre.id, libelle: libelleDAction(offre), geste: { verbe: 'prendreLOffre', args: [svc.id, offre.id] }, refus: refusDePrendreLOffre(s, svc.id, offre.id), ...(engage ? { engage } : {}) };
   });

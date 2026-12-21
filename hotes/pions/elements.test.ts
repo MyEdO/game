@@ -159,14 +159,14 @@ describe('les éléments de la vue joués aux clics dans les pions (#5205)', () 
     expect(affaire().textContent).not.toContain(cache.titre);
     expect(affaire().textContent).not.toContain(indice.stades[1].prose);
     expect(affaire().querySelector('.lu')?.textContent).toContain('Le rendez-vous est à minuit.');
-    expect(racine.querySelector('[data-place="colonne-gestion/documents"]')?.textContent).toContain('Pli du soir');
+    expect(racine.querySelector('[data-piece="colonne-gestion"] .documents')?.textContent).toContain('Pli du soir');
     const z = zonesDeLEtat(o.partie.etat(), null);
     const lu = z['carnet.affaires'].flatMap((a) => a.elements).find((x) => x.type === 'entite' && x.id === `indice/${indice.id}`);
     const titre = lu?.type === 'entite' ? lu.elements.find((x) => x.type === 'ligne' && x.id.startsWith('titre/')) : undefined;
     expect(titre?.type === 'ligne' && titre.page, 'le titre du stade lu porte le document qu’il nomme').toEqual(z['carnet.documents'].find((d) => d.id === 'document/pli'));
     affaire().querySelector<HTMLElement>('[data-id="epingle"]')!.click();
     expect(o.partie.etat().clues[indice.id].épinglé).toBe(true);
-    expect(racine.querySelector('[data-place="colonne-gestion/plein"] .plaque .prix')?.textContent, 'le compte des épinglés suit l’hôte').toBe('1');
+    expect(racine.querySelector('[data-piece="colonne-gestion"] .rubrique-du-rail .plaque .prix')?.textContent, 'le compte des épinglés suit l’hôte').toBe('1');
     affaire().querySelector<HTMLElement>('[data-id="lecture"]')!.click();
     expect(affaire().querySelector('[data-id="lecture"]')).toBeNull();
     racine.querySelector<HTMLElement>('[data-piece="fermer"]')!.click();

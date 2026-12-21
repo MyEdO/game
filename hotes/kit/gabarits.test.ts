@@ -390,13 +390,13 @@ const carnet = (zones: Parameters<typeof monterLeGabarit<'carnet'>>[1], o?: Para
   return document.body;
 };
 /** Les lignes du rail : libellé et compte. */
-const railDuCarnet = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('[data-piece="colonne-gestion"] [data-place="colonne-gestion/plein"] .plaque')]
+const railDuCarnet = (page: HTMLElement) => [...page.querySelectorAll<HTMLElement>('[data-piece="colonne-gestion"] .rubrique-du-rail .plaque')]
   .map((p) => `${p.querySelector('span')!.textContent} ${p.querySelector('.prix')!.textContent}${p.classList.contains('armee') ? ' armée' : ''}`);
 
 describe('le gabarit du carnet (#4411, #7160)', () => {
   it('le rail compte les indices épinglés de toutes les affaires, puis chaque affaire et ses indices, l’ouverte armée', () => {
     expect(railDuCarnet(carnet(CARNET))).toEqual(['Épinglés 1', 'Un héritage 1 armée', 'La guilde 2']);
-    expect(document.querySelector('[data-place="colonne-gestion/documents"]')!.textContent).toContain('La lettre');
+    expect(document.querySelector('[data-piece="colonne-gestion"] .documents')!.textContent).toContain('La lettre');
   });
 
   it('l’affaire ouverte est celle que la tenue presse, la première sans elle', () => {

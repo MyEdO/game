@@ -147,9 +147,6 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      ses sections, une section absente laissant le sien vide */
   'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
-  /* le rail du carnet d'enquête (`carnet`, `carnet.ts`) : les affaires en plein, la note sous elles, les documents remis
-     sous la note */
-  'colonne-gestion/plein': [15, 20, 324, 228], 'colonne-gestion/note': [15, 254, 324, 17], 'colonne-gestion/documents': [12, 278, 330, 252],
   /* le grand titre libre de l'ouverture (`titreLibre`, `ouverture.ts`) : le sur-titre, le nom, le filet, ce qui le suit ;
      sous le cadre, le chapitre sur sa toile et le corps */
   'titre-libre/sur': [4, 0, 976, 20], 'titre-libre/nom': [0, 20, 980, 92], 'titre-libre/filet': [4, 118, 560, 7], 'titre-libre/suite': [4, 130, 760, 42],
