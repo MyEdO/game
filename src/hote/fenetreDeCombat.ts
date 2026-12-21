@@ -1,0 +1,308 @@
+/**
+ * LA FENÊTRE QUI TIENT LA MAIN EN COMBAT, AUX PLACES DE SA MAQUETTE (#6896, #7160) : ce que `zonesDeLEcran` dit d'un jet, d'une
+ * réaction, d'un Coup Critique, d'un choix sans dé ou d'une fin de round, sous les ids que la table du gabarit
+ * (`FENETRE_DE_COMBAT`, `hotes/kit/tour.ts`) place : qui jette et qui répond, sur quoi le jet porte, ses conséquences en
+ * puces, la phrase de son issue. Lecteur PUR : aucune règle, aucun verbe de plus que ceux des zones reçues.
+ */
+import {
+  armesDuCombattant,
+  bandeCourante,
+  catalogueDu,
+  codexLookupById,
+  enTeteDuPorteur,
+  entreeDe,
+  faitsDeLEtape,
+  fenetreDeDefense,
+  fenetreDuJeu,
+  freeActFirst,
+  nomEnVue,
+  porteurEnVue,
+  porteurParId,
+  type Catalogue,
+  type JetEnVue,
+  type Jeu,
+  type LigneDeJet,
+} from '../noyau/index';
+import { avecSigne } from '../lib/avecSigne';
+import { t } from '../i18n';
+import { faitsDuJet, rangeeDuCritique, type FaitVisible, type ZonesDeLEcran } from './ecran';
+import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Portrait, type Puce } from './elements';
+import { reservesDuPorteur } from './fiche';
+import type { FenetreADessiner } from './gestes';
+import { combattantDeLEcran, type Projection } from './projection';
+
+type Fenetre = Pick<ZonesDeLEcran, 'fenetre.titre' | 'fenetre.etape' | 'fenetre.corps' | 'fenetre.reglages' | 'fenetre.gestes'>;
+type Partie = Jeu & { readonly catalogue?: Catalogue };
+
+/** Le dessin d'une conséquence, par le genre de son fait ; un État porte le sien, un autre genre s'écrit. */
+const ICONE_DU_FAIT: Partial<Record<string, string>> = { localisation: 'action/viser', avantage: 'action/tester' };
+
+const capitale = (texte: string): string => texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
+const sous = (prefixe: string) => (e: Element): boolean => e.id === prefixe || e.id.startsWith(`${prefixe}/`);
+
+/** Le portrait de `id`, aucun hors de la vue du groupe ou sans corps à l'écran. */
+const visage = (etat: Partie, id: string): Portrait[] =>
+  porteurEnVue(etat, id) && combattantDeLEcran(etat, id) ? [{ type: 'portrait', id: 'portrait', combattant: id }] : [];
+
+/** La puce `x` du fait `fait` au dessin de son genre, ce que le dessin tait en détail : son nom, qui le subit. */
+function dessinee(etat: Partie, fait: FaitVisible, x: Puce): Puce {
+  const icone = fait.genre === 'etat' ? entreeDe('etats', fait.id, catalogueDu(etat))?.icon : ICONE_DU_FAIT[fait.genre];
+  return { ...x, detail: [nomEnVue(etat, fait.cible), x.libelle, x.detail].filter(Boolean).join(t('ecran.separateur')), ...(icone ? { icone } : {}) };
+}
+
+/** Les conséquences des jets tombés, en puces. */
+const consequences = (etat: Partie, p: Projection): Puce[] =>
+  p.jets.flatMap((j) => faitsDuJet(etat, 'consequence', j).map(({ fait, puce: x }) => dessinee(etat, fait, x.id === 'consequence/localisation' ? { ...x, id: `${x.id}/${fait.cible}` } : x)));
+
+/** L'opposition tranchée du jet `j`, vue de sa rangée `rang` : le DR net, au signe de qui l'emporte ; et l'issue du Test
+ *  opposé quand le jet de la rangée, seul, dirait le contraire. */
+function opposition(j: JetEnVue | undefined, rang: number, reussi: boolean): Element[] {
+  if (!j?.oppose) return [];
+  const { gagnante, drNet } = j.oppose;
+  const ecart = Math.abs(drNet);
+  const net = ligne('drNet', t('ecran.drNet', { dr: avecSigne(gagnante === null || gagnante === rang ? ecart : -ecart) }));
+  if (gagnante === null) return [net, ligne('verdict', t('ecran.jet.nul'))];
+  const gagne = gagnante === rang;
+  return [net, ...(gagne === reussi ? [] : [ligne('verdict', capitale(t(gagne ? 'ecran.jet.reussite' : 'ecran.jet.echec')), gagne ? 'reussite' : 'echec')])];
+}
+
+/** Le jet `e` sous l'id `id`, son verdict en capitale ; masqué, son dé tu se dit à la suite de son Test. */
+function jetSous(e: Jet, id: string, masque: boolean): Jet {
+  return {
+    ...e, id, verdict: e.verdict && capitale(e.verdict),
+    ...(masque && e.resultat ? { resultat: null, libelle: [e.libelle, e.resultat].join(t('ecran.separateur')) } : {}),
+  };
+}
+
+/** Le double raté dont vient la Maladresse que l'étape tire : le Test du coup que son porteur a jeté, `null` hors d'un coup. */
+function doubleRate(etat: Partie): { libelle: string; resultat: string } | null {
+  const pc = etat.pendingCascade;
+  const etape = pc?.participants[pc.cursor];
+  const coup = etape?.maladresse?.coup;
+  if (!etape || !coup) return null;
+  const jete = etape.actorId === coup.attackerId ? coup.res.attackerDetail : coup.res.defenderDetail;
+  return jete ? { libelle: jete.label, resultat: String(jete.roll) } : null;
+}
+
+/** Un tirage sans seuil (une table, un dé) : qui tire et son dé à gauche, ce qu'il lit au centre ; une table au large, sous son
+ *  nom, son dé et ce que sa rangée fait, son porteur menacé, le double raté d'une Maladresse sous son nom. */
+function tirage(etat: Partie, e: Jet, table: boolean, dits: readonly string[]): Element[] {
+  const lu = e.verdict ? capitale(e.verdict) : null;
+  const porteur = (elements: Element[]) => entite(`heros/${e.combattant ?? e.id}`, e.qui ?? e.libelle, [...(e.combattant ? visage(etat, e.combattant) : []), ...elements], table ? 'alerte' : 'neutre');
+  if (!table) {
+    const dit = lu ?? e.resultat;
+    return [porteur([ligne('motif', e.libelle), puce('tirage', e.libelle, e.resultat)]), ...(dit ? [ligne('verdict', dit)] : [])];
+  }
+  const rate = doubleRate(etat);
+  const cause = rate ? [ligne('motif', t('ecran.maladresse.cause', { jet: rate.resultat }))] : [];
+  const issue = rate ? [ligne('issue/table', e.libelle, 'alerte')] : [];
+  const tire = e.resultat ? [{ ...e, verdict: null }, puce('tirage', e.libelle, e.resultat)] : [];
+  return [
+    porteur([...cause, ...(tire.length ? tire : rate ? [{ ...e, id: 'jet', ...rate, verdict: null }] : []), ...issue]),
+    entite('table', e.libelle, [
+      ...(tire.length ? [] : [{ ...e, id: 'tirage', libelle: '', verdict: null }, ligne('tirage/dit', t('ecran.tirage.aTirer'))]),
+      ligne('texte', [...(lu ? [lu] : []), ...dits].join(' ')),
+    ]),
+  ];
+}
+
+/** La Défense surfacée (`fenetreDeDefense`) : le défenseur à gauche, l'attaquant à droite. */
+function defense(etat: Partie, p: Projection, corps: readonly Element[]): Element[] {
+  const d = fenetreDeDefense(etat);
+  if (!d) return [];
+  const vu = p.jets.find((j) => j.flux === 'defense');
+  const lignes = vu?.lignes ?? [];
+  const masque = lignes.find((l) => l.id !== 'defenseur')?.etat === 'masque';
+  const jets = corps.filter((e): e is Jet => e.type === 'jet');
+  const tenu = jets.find((e) => e.id === 'defense/jet' || e.id === 'jets/0/1');
+  const coup = jets.find((e) => e !== tenu);
+  return [
+    ligne('arme', d.arme), ligne('cible', t('ecran.attaque.cible', { cible: nomEnVue(etat, d.defenseurId) ?? '' })),
+    ...(d.jete ? [] : [ligne('sorte', t('ecran.sorte.oppose'))]),
+    ...(d.reaction?.choisie === 'social' ? [puce('sociale', t('ecran.defense.sociale'), t('ecran.defense.peur', { attaquant: nomEnVue(etat, d.attaquantId) ?? '', defenseur: nomEnVue(etat, d.defenseurId) ?? '' }))] : []),
+    ...(tenu ? [jetSous(tenu, 'defense/jet', false)] : []), ...(coup ? [jetSous(coup, 'attaque', masque)] : []),
+    ...consequences(etat, p),
+    ...opposition(vu, vu?.lignes.findIndex((l) => l.id === 'defenseur') ?? 1, tenu?.ton === 'reussite'),
+    ...corps.flatMap((e): Element[] => (e.id === 'defense/issue' ? [{ ...e, id: 'issue' }] : [])),
+  ];
+}
+
+/** Un Coup Critique révélé : celui dont c'est le tour à gauche s'il ne le subit pas, le touché à droite, sa partie marquée ; au centre, le nom de
+ *  sa rangée, son effet et ce qu'il inflige. */
+function critique(etat: Partie, p: Projection, corps: readonly Element[], espace: string): Element[] {
+  const pc = etat.pendingCascade;
+  const etape = pc?.participants[pc.cursor];
+  if (!etape?.reveal) return [];
+  const rangee = etape.reveal.lines.flatMap((l) => rangeeDuCritique(l) ?? [])[0];
+  const faits = faitsDeLEtape(etat, etape);
+  const lieu = faits.find((f) => f.genre === 'localisation');
+  const touche = lieu?.cible ?? etape.actorId;
+  if (!touche) return [];
+  const dit = (e: Element, k: number): Element[] => (e.type === 'ligne' ? [{ ...e, id: `effet/${k}` }] : []);
+  const auTour = p.combat?.actif;
+  const nom = nomEnVue(etat, touche) ?? '';
+  const partie = corps.find((e): e is Puce => e.type === 'puce' && e.id === `${espace}/localisation`);
+  // `revelationDeLEtape` dit chaque fait de l'étape en puce, dans leur ordre.
+  const puces = corps.filter((e): e is Puce => e.type === 'puce');
+  const blessures = faits.flatMap((f, k) => (f.genre === 'blessures' && f.cible === touche && puces[k] ? [puces[k]] : []));
+  return [
+    ...(auTour && auTour.id !== touche ? [entite(`heros/${auTour.id}`, nomEnVue(etat, auTour.id) ?? '', [...visage(etat, auTour.id), ligne('critique', t('ecran.critique.sur', { cible: nom }))])] : []),
+    entite(`autre/${touche}`, nom, [
+      ...visage(etat, touche), ...(partie ? [ligne('atteinte', t('ecran.critique.atteinte', { lieu: partie.valeur ?? '' }))] : []),
+      ...(lieu ? [puce(String(lieu.valeur), partie?.libelle ?? '', partie?.valeur ?? null)] : []),
+      ...blessures.flatMap((x) => [{ ...x, id: 'blessures', valeur: (x.valeur ?? '').replace(/^[−-]/, '') }, ligne('issue/blessures', t('ecran.critique.perdues'), 'alerte')]),
+    ], 'alerte'),
+    entite('critique', (rangee && codexLookupById(rangee.category, rangee.id)?.label) ?? t('ecran.critique.sansNom'), corps.filter((e) => e.id.startsWith(`${espace}/effet/`)).flatMap(dit)),
+  ];
+}
+
+/** Les jets d'une étape : le premier à gauche, celui qui lui répond ou les autres de la bande à droite ; ce que l'étape
+ *  annonce en phrase avant le dé, son issue après lui. */
+function jets(etat: Partie, p: Projection, corps: readonly Element[]): Element[] {
+  const [premier, ...autres] = corps.filter((e): e is Jet => e.type === 'jet');
+  const lues: LigneDeJet[] = p.jets.flatMap((j) => j.lignes);
+  const duel = premier.id === 'jets/0/reponse' || premier.id === 'jets/0/fige';
+  const ligneDe = (e: Jet) => lues.find((l) => l.qui !== null && l.qui === e.combattant) ?? lues[Number(e.id.split('/')[2])];
+  const masque = (e: Jet) => (duel ? lues[e.id === 'jets/0/fige' ? 0 : 1] : ligneDe(e))?.etat === 'masque';
+  const issues = corps.filter((e) => e.type === 'ligne' && (sous('issue')(e) || e.id === 'jets/0/issue' || sous('revelation')(e)));
+  const annonces = corps.filter((e) => e.type === 'ligne' && e.id.endsWith('/enjeu'));
+  const textes = (els: readonly Element[]) => els.flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
+  if (premier.cible === null && !masque(premier)) {
+    const faits = consequences(etat, p);
+    const table = ligneDe(premier)?.genre === 'table';
+    return [
+      ...tirage(etat, premier, table, [...textes(annonces), ...textes(issues), ...(table ? faits.map((f) => [f.libelle, f.valeur].filter(Boolean).join(' ')) : [])]),
+      ...(table ? [] : [...annonces, ...issues].map((e, k) => ({ ...e, id: `consigne/${k}` }))),
+    ];
+  }
+  const enjeux = premier.poste?.enjeux ?? [];
+  const tombe = premier.resultat !== null && !masque(premier);
+  const sorte = duel ? 'oppose' : p.jets[0]?.sorte === 'etendu' ? 'etendu' : 'simple';
+  return [
+    ...(tombe ? [] : [ligne('sorte', t(`ecran.sorte.${sorte}`))]),
+    jetSous(premier, 'jet', masque(premier)),
+    ...autres.map((e, k) => jetSous(e, duel ? 'defense' : `rangee/${k}`, masque(e))),
+    ...corps.filter((e) => e.type === 'puce' && e.id.startsWith('jets/')).map((e, k) => ({ ...e, id: `modificateur/${k}` })),
+    ...(enjeux.length ? [entite('enjeu', premier.poste!.nom, enjeux.map(({ genre, titre, effet }, k) => puce(`enjeu/${k}`, titre || t(`ecran.jet.${genre === 'reussite' ? 'reussite' : 'echec'}`), effet)))] : []),
+    ...consequences(etat, p),
+    ...opposition(p.jets[0], premier.id === 'jets/0/fige' ? 0 : 1, premier.ton === 'reussite'),
+    ...(tombe ? issues.map((e) => ({ ...e, id: 'issue' })) : []),
+    ...annonces.filter(() => !tombe).map((e) => ({ ...e, id: 'phrase' })),
+  ];
+}
+
+/** Le Sauvetage par le Destin : le héros menacé à gauche, ses Points au pied, chaque issue en carte avec ce qu'elle coûte. */
+function destin(etat: Partie, corps: readonly Element[], choix: Choix): { corps: Element[]; reglages: Choix[] } | null {
+  const menace = etat.pendingFateSave;
+  if (!menace) return null;
+  const heros = [entite(`heros/${menace.heroId}`, nomEnVue(etat, menace.heroId) ?? '', visage(etat, menace.heroId))];
+  const enjeu = corps.find((e) => e.id === 'destin/enjeu');
+  const points = corps.find((e): e is Puce => e.type === 'puce' && e.id === 'destin/points');
+  const issues: Record<string, { nom?: string; suite: string }> = {
+    eviter: { nom: t('ecran.destin.eviter'), suite: t('ecran.destin.issue.eviter') },
+    survivre: { nom: t('ecran.destin.survivre'), suite: t('ecran.destin.issue.survivre') },
+    accepter: { suite: enjeu?.type === 'ligne' ? enjeu.detail ?? '' : '' },
+  };
+  const valeurs = choix.valeurs.map((b): Bouton => {
+    const issue = 'args' in b.jeu ? String(b.jeu.args[2]) : '';
+    const libelle = issues[issue]?.nom ?? b.libelle;
+    return { ...b, libelle, page: entite(issue, libelle, [ligne('suite', issues[issue]?.suite ?? '')], issue === 'accepter' ? 'alerte' : 'neutre') };
+  });
+  return {
+    corps: heros.map((h) => ({ ...h, ton: 'alerte', elements: [...h.elements, ...(enjeu?.type === 'ligne' ? [ligne('menace', enjeu.texte)] : [])] })),
+    reglages: [{ ...choix, libelle: '', valeurs, page: { ...heros[0], elements: [...heros[0].elements, ...(points ? [{ ...points, id: 'reserve/fate', icone: 'ressource/destin' }] : [])] } }],
+  };
+}
+
+/** L'axe que règle un choix de la fenêtre, au bout de son id (`<verbe>@<fenêtre>#<axe>`). */
+const axeDuChoix = ({ id }: Pick<Element, 'id'>): string | undefined => id.split('#')[1];
+
+/** Un choix du début du round, `choix` : chaque combattant qu'il nomme en carte, son portrait, sa carrière ou l'arme qu'il
+ *  arme, ce que son choix coûte ; la Chance des héros qui peuvent agir en premier en réserve. LDB 17 l.25, LDB 11 l.97-103 */
+function duDebutDuRound(etat: Partie, choix: Choix): Choix {
+  const premier = axeDuChoix(choix) === 'promouvoir';
+  const reserves: Puce[] = [];
+  const valeurs = choix.valeurs.map((b): Bouton => {
+    const id = 'args' in b.jeu ? b.jeu.args[2] : null;
+    const c = typeof id === 'string' ? porteurParId(etat, id) : undefined;
+    if (!c) return b;
+    const paie = premier && !freeActFirst(c);
+    if (paie) reserves.push(...reservesDuPorteur(c, 'test').filter((r) => r.id === 'reserve/fortune').map((r) => ({ ...r, detail: t('ecran.debut.reserve', { reserve: r.libelle, nom: b.libelle }) })));
+    const sousLeNom = premier ? enTeteDuPorteur(etat, c.id)?.carriere?.libelle : armesDuCombattant(c, catalogueDu(etat)).tenues.map(({ arme }) => arme.label).join(', ');
+    return { ...b, page: entite(c.id, b.libelle, [
+      ...visage(etat, c.id), ...(sousLeNom ? [ligne('sous', sousLeNom)] : []),
+      ...(paie ? [puce('marque', t('ecran.fiche.chance'), '1')] : premier ? [] : [puce('marque', t('ecran.debut.viser.cout'), null)]),
+    ]) };
+  });
+  return { ...choix, valeurs, ...(reserves.length ? { page: entite('reserves', choix.libelle, reserves) } : {}) };
+}
+
+/** Les choix que la fenêtre `z` joue au clic, sans geste qui les valide : un premier clic retient une valeur, le second ou
+ *  « Confirmer » la joue. */
+const choixARetenir = (z: Pick<Fenetre, 'fenetre.gestes'>): Choix[] => {
+  const gestes = z['fenetre.gestes'];
+  return gestes.some((g) => g.type !== 'choix') ? [] : gestes.filter((g): g is Choix => g.type === 'choix');
+};
+
+/** Ce que joue une valeur, écrit : la clé sous laquelle elle se retient. */
+export const cleDuJeu = (jeu: Bouton['jeu']): string => JSON.stringify(jeu);
+
+/** Les clés (`cleDuJeu`) des valeurs que la fenêtre `z` retient avant de les jouer (`choixARetenir`). */
+export const clesARetenir = (z: Pick<Fenetre, 'fenetre.gestes'>): ReadonlySet<string> =>
+  new Set(choixARetenir(z).flatMap((c) => c.valeurs.map((b) => cleDuJeu(b.jeu))));
+
+/** Le geste qui joue la valeur retenue parmi `valeurs`, fermé sans elle. */
+function confirmer(valeurs: readonly Bouton[]): Bouton {
+  const tenue = valeurs.find((b) => b.presse);
+  return { ...bouton('confirmer', t('parametre.confirm'), (tenue ?? valeurs[0]).jeu, false, tenue ? null : t('ecran.choix.refus')), focus: true };
+}
+
+/** La fenêtre `fenetre` sous les ids que le gabarit de la fenêtre de combat place. Son étape la titre quand elle est un jet
+ *  de son flux, une révélation (Défense, Coup Critique, Maladresse) ou la suite d'un jet qui a nommé la séquence (Déroute,
+ *  Blessure critique) ; sinon elle dit sur quoi le jet porte. `retenue`, la clé (`cleDuJeu`) de la valeur retenue. */
+export function fenetreDuCombat(etat: Partie, p: Projection, fenetre: FenetreADessiner, z: Fenetre, retenue: string | null = null): Fenetre {
+  const pc = etat.pendingCascade;
+  const etape = pc?.participants[pc.cursor];
+  const [ouvrante] = pc?.participants ?? [];
+  const nommeeParSonOuverture = etape !== ouvrante && !!(ouvrante?.jet || ouvrante?.label === pc?.title);
+  const propre = !!fenetre.etape && !!(etape?.jet || etape?.reveal || nommeeParSonOuverture);
+  const titre = propre ? fenetre.etape! : fenetre.titre;
+  const corps = z['fenetre.corps'];
+  const reglages = z['fenetre.reglages'];
+  const rendre = (c: Element[], r = reglages, g = z['fenetre.gestes']): Fenetre => ({
+    'fenetre.titre': [ligne('titre', titre)], 'fenetre.etape': !propre && fenetre.etape && fenetre.etape !== titre ? [ligne('etape', fenetre.etape)] : [],
+    'fenetre.corps': c, 'fenetre.reglages': r, 'fenetre.gestes': g,
+  });
+  if (etape?.jet === 'defense' && fenetreDeDefense(etat)) return rendre(defense(etat, p, corps));
+  const testeur = corps.find((e): e is Jet => e.type === 'jet' && e.id === 'jet');
+  if (testeur) {
+    const repond = corps.some((e) => e.id === 'defense');
+    return rendre([
+      ...(testeur.resultat === null && etape?.jet === 'attaque' ? [ligne('sorte', t(`ecran.sorte.${repond ? 'oppose' : 'simple'}`))] : []),
+      ...corps.filter((e) => e.id !== 'drNet').map((e) => (e.type === 'jet' ? jetSous(e, e.id, p.jets.some((j) => j.lignes.some((l) => l.etat === 'masque' && l.id === (e.id === 'jet' ? 'attaquant' : 'defenseur')))) : e.id === 'zone' ? { ...e, id: 'modificateur/zone' } : e)),
+      ...opposition(p.jets.find((j) => j.oppose), 0, testeur.ton === 'reussite'),
+      ...consequences(etat, p),
+    ]);
+  }
+  const espace = etape?.reveal?.kind;
+  if (espace && corps.some((e) => e.id.startsWith(`${espace}/effet/`))) return rendre(critique(etat, p, corps, espace));
+  if (corps.some((e) => e.type === 'jet')) return rendre(jets(etat, p, corps));
+  // Un choix sans dé se règle en cartes, même quand le noyau le joue comme un geste.
+  const aRetenir = choixARetenir(z);
+  const offerts = z['fenetre.gestes'].filter((g): g is Choix => g.type === 'choix')
+    .map((c) => (aRetenir.includes(c) ? { ...c, valeurs: c.valeurs.map((b) => ({ ...b, presse: cleDuJeu(b.jeu) === retenue })) } : c));
+  const regles = [...reglages, ...offerts].map((r) => (r.type !== 'choix' ? r : etat.pendingRoundStart ? duDebutDuRound(etat, r) : axeDuChoix(r) === 'choix' ? { ...r, libelle: '' } : r));
+  const gestes = aRetenir.length ? [confirmer(offerts.flatMap((c) => c.valeurs))] : z['fenetre.gestes'].filter((g) => g.type !== 'choix');
+  const sauvetage = offerts.length ? destin(etat, corps, offerts[0]) : null;
+  if (sauvetage) return rendre(sauvetage.corps, sauvetage.reglages, gestes);
+  const enChoix = regles.some((r) => r.type === 'choix');
+  const proprietaire = fenetreDuJeu(etat)?.proprietaire;
+  const qui = proprietaire && porteurParId(etat, proprietaire) && !bandeCourante(etat) ? proprietaire : null;
+  const dits = corps.filter((e) => e.type === 'ligne');
+  const motifs = [...(etat.pendingRoundStart ? [ligne('sous', t('ecran.debut.sous'))] : []), ...(fenetre.etape && !propre && fenetre.etape !== titre ? [ligne('motif', fenetre.etape)] : []), ...(enChoix ? dits : [])];
+  return { ...rendre([
+    ...(qui ? [entite(`heros/${qui}`, nomEnVue(etat, qui) ?? '', [...visage(etat, qui), ...motifs])]
+      : etape?.reveal ? [] : [entite('annonce', p.combat ? t('ecran.round', { round: p.combat.round }) : titre, motifs)]),
+    ...(enChoix ? [] : dits.map((e, k) => ({ ...e, id: `consigne/${k}` }))), ...corps.filter((e) => e.type !== 'ligne'),
+  ], regles, gestes), 'fenetre.etape': [] };
+}

@@ -15,7 +15,7 @@ import {
   type DessinDIcone,
 } from './kit';
 import { clouer } from './marques';
-import { issue } from './pages';
+import { defile, issue } from './pages';
 import { glose, releve } from './textes';
 
 /** Un rectangle de la scène fixe : x, y, largeur, hauteur. */
@@ -87,6 +87,9 @@ const PLACES_DE_L_ISSUE = { sous: [308, 14, 326, 14], mot: [308, 28, 326, 38], c
 const prefixees = (prefixe: string, table: Record<string, number[]>): Record<string, Rect> =>
   Object.fromEntries(Object.entries(table).map(([nom, rect]) => [`${prefixe}${nom}`, rect as Rect]));
 
+/** Le nombre de plaques que tient un rang des gestes de la fenêtre. */
+const PLAQUES_PAR_RANG = 6;
+
 /** La table place → rect (x, y, largeur, hauteur) dans le fond de son cadre (`<cadre>/<place>`), la même dans tous les
  *  états et sur tous les écrans : ce qui manque à un état laisse sa place vide, rien ne glisse (fiche
  *  `user-doctrine-boites-fixes-d-un-ecran-a-l-autre`, `hotes/godot/cibles/propositions/dispositions.md` § « Grille
@@ -95,7 +98,7 @@ const prefixees = (prefixe: string, table: Record<string, number[]>): Record<str
  *  droite ; trois emplacements de carte de même largeur, chacun sous sa ligne de rubrique, que la liste paginée, la
  *  table tirée ou la table de Tests remplacent par la place large, et dont le troisième cède sa colonne à ce que le choix
  *  vise ; les trois colonnes sur toute la hauteur (`pleine-*`) ; la réserve et six places de plaque dans la rangée des
- *  gestes, la principale dans la première ; les testeurs à désigner au bout de la rangée, à la place des deux dernières
+ *  gestes, la principale dans la première, les suivantes au rang d'après, que la rangée fait défiler ; les testeurs à désigner au bout de la rangée, à la place des deux dernières
  *  plaques ; le camp d'un testeur dans la place `gauche` ou `droite` (`PLACES_DU_CAMP`).
  *  L'identité d'un héros (`ficheDuHeros`, `fiche.ts`) : son portrait, ses réserves à côté de lui, son nom et ce qu'il
  *  est, ses mesures, sa bourse et ses États, son profil ; les cinq onglets de ses sections, une section absente laissant
@@ -121,7 +124,7 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      l'identité et sa rangée à sa gauche */
   'fenetre/cible-portrait': [852, 14, 74, 92], 'fenetre/cible-identite': [726, 14, 116, 64], 'fenetre/cible-des': [726, 78, 116, 50], 'fenetre/cible-issue': [726, 112, 200, 14],
   'fenetre/gestes': [20, 141, 902, 40], 'fenetre/reserve': [20, 140, 214, 42], 'fenetre/testeurs': [702, 141, 219, 40],
-  ...Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * k, 141, 105, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`fenetre/plaque-${k + 1}`, [246 + 114 * (k % PLAQUES_PAR_RANG), 141 + 46 * Math.floor(k / PLAQUES_PAR_RANG), 105, 40] as Rect])),
   'issue/suite': [0, 168, 560, 26], 'issue/geste': [153, 214, 254, 52],
   'carton/vignette': [20, 24, 140, 140], 'carton/tete': [184, 22, 734, 34], 'carton/texte': [184, 60, 654, 154], 'carton/texte-plein': [184, 60, 734, 154],
   'identite-du-heros/portrait': [19, 15, 136, 168], 'identite-du-heros/reserves': [165, 15, 98, 168], 'identite-du-heros/nom': [19, 189, 244, 76],
@@ -204,7 +207,7 @@ export const fenetreDuBas = (ruban: string, places: AuxPlaces, plaques: readonly
   const rangee = auxPlaces('fenetre', { reserve, ...Object.fromEntries(plaques.map((p, k) => [`plaque-${k + 1}`, p])) }, 'fenetreDuBas', gestes);
   return cadre(`
   ${auxPlaces('fenetre', places, 'fenetreDuBas')}
-  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${rangee}</div>`}
+  ${rangee && `<div id="suites" data-primitive="fenetreDuBas" data-place="fenetre/gestes" data-zone="fenetre.gestes" style="position:absolute;left:${gestes[0]}px;top:${gestes[1]}px;width:${gestes[2]}px;height:${gestes[3]}px">${plaques.length > PLAQUES_PAR_RANG ? defile(rangee) : rangee}</div>`}
 `, { fond: `parchemin ${classe}`, ruban, tete: clouer(), attrs: `id="jet" data-piece="fenetre" ${place(CADRES.fenetre)}` });
 };
 

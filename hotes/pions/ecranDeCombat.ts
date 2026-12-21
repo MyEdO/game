@@ -28,6 +28,7 @@ import { defilerAuPied } from '../kit/listes';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { combatAutomatique } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
+import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource, redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/projection';
 import { esc, portrait, rondsDuZoom, ruban } from '../kit/kit';
@@ -241,13 +242,16 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> 
 };
 
 /** La source vivante ouverte : la partie, le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
- *  rendue (`null` avant), le panneau tenu et le refus du dernier geste. */
+ *  rendue (`null` avant), le panneau tenu et le refus du dernier geste ; les clés des valeurs que la fenêtre retient avant de
+ *  les jouer (`clesARetenir`) et celle que le joueur a retenue. */
 interface Vivant extends SourceVivante {
   releve: ReturnType<typeof releveDuCombat>;
   clore: ReturnType<typeof temoinDeLaRencontre>;
   close: RencontreClose | null;
   panneau: PanneauDeLHote;
   refus: string | null;
+  aRetenir: ReadonlySet<string>;
+  retenue: string | null;
 }
 
 /** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
@@ -349,7 +353,7 @@ function garderLActifEnVue(anime = false) {
   const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
   const [px, py] = piedDe(actif);
   const cadre = $('.plateau-cadre');
-  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>(':is(.main, .attente-du-tour) :is(#barre, .barre-du-tour)')?.getBoundingClientRect().height ?? 0);
+  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>(':is(.main, .attente-du-tour) :is(#barre, #jet)')?.getBoundingClientRect().height ?? 0);
   if (!champ.clientWidth) return;
   champ.scrollTo({
     left: cadre.offsetLeft + (px - plateau.cadrage.x) * k - champ.clientWidth / 2,
@@ -401,6 +405,10 @@ function brancherLesClics(ecran: HTMLElement) {
     if (enCours.pause !== null) return 'type' in jeu ? regler(jeu) : undefined;
     if ('finDuCombat' in jeu) return fermerLeCombat();
     const v = enCours.vivant;
+    if (v?.aRetenir.has(cleDuJeu(jeu)) && v.retenue !== cleDuJeu(jeu)) {
+      v.retenue = cleDuJeu(jeu);
+      return rattraper();
+    }
     if (v) jouerDansLaPartie(() => jouerLeJeu(v.partie, jeu, v.panneau, v.releve.relever));
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
@@ -463,7 +471,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null };
+  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, aRetenir: new Set() };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   poserLeRondDuMenu();
   for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
@@ -480,6 +488,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   if (v.close) return;
   const rattrapee = r.i >= r.pas.length - 1;
   v.refus = null;
+  v.retenue = null;
   try {
     const c = coup();
     if (c) v.panneau = c.panneau;
@@ -579,7 +588,8 @@ function rattraper() {
   if (!v) return terminerLeCombat();
   if (!v.close) {
     $('.attente-du-tour').replaceChildren();
-    const jeteurs = poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins);
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue);
+    v.aRetenir = aRetenir;
     // Lors d'une réaction, le héros qui se défend n'est pas le personnage qui joue son tour.
     for (const rang of $('.chrome-du-combat').querySelectorAll<HTMLElement>('[data-entite][data-id^="ordre/"]')) {
       rang.classList.toggle('au-jet', jeteurs.includes(rang.dataset.id!.slice('ordre/'.length)));
