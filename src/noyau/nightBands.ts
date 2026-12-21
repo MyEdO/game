@@ -52,12 +52,14 @@ import type { StakeRef } from '../data';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type Applique } from '../engine/faits';
 
-/** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie et son symptôme
+/** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie (ou l'origine `source` d'un symptôme
+ *  octroyé) et son symptôme
  *  (`maladie-test-quotidien`/`maladie-gangrene`/`maladie-persistance`/`maladie-fin-de-duree`/`contagion` sont des entrées DIFFÉRENTES), le volet
  *  froid/chaleur de l'Exposition (LDB 18 l.330 vs l.334) et sa VAGUE. */
 function bandEntry(step: CascadeStep): string {
   const m = step.meta ?? {};
-  return [m.diseaseName, m.symptomId, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
+  const origine = m.source && `${m.source.kind}:${m.source.id}`;
+  return [m.diseaseName ?? origine, m.symptomId, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
 }
 
 /** CLÉ de bande d'une étape de nuit : (`kind`, entrée de règle, JOUR). */

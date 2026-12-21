@@ -1482,11 +1482,11 @@ export const TABLES = {
       const opsEchec = row.meta?.opsEchec ?? [];
       // `sl` (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
-      // La MALADIE est l'entité SOURCE de ce qu'elle inflige : tout effet actif posé par ces ops (Trait
-      // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
-      const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
+      // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
+      // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
+      const source = row.meta?.source;
       const { forgerUnId, catalogue } = get();
-      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, source, catalogue, ...crochetDePerteHorsCoup(get, set) }) };
+      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, ...(source ? { source } : {}), catalogue, ...crochetDePerteHorsCoup(get, set) }) };
     }),
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
       return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };
@@ -1523,7 +1523,7 @@ export const TABLES = {
       if (jet.success) return {};
       const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
       const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
-      const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName) };
+      const source = garanti(row.meta?.source, symptome, 'origine de la fin du symptôme');
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
         ...applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, location: lieu, source, catalogue }),

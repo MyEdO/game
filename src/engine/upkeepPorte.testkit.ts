@@ -12,7 +12,7 @@
  */
 import type { EntreeDuJournal } from './journal';
 import { idsDeTest } from './idsDeTest.testkit';
-import type { Combatant, UpkeepDeferTest } from './types';
+import type { Combatant, EffectSource, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
 import { applyOps, type GameOp } from './ops';
 import { applyDiseaseGangrene } from './disease';
@@ -42,7 +42,7 @@ export function applique(
   if (spec.kind === 'maladie-persistance' || spec.kind === 'maladie-fin-de-duree') return applyDiseaseEnd(c, String(meta.diseaseName ?? ''), res.success, sl, rng, catalogue);
   if (spec.kind === 'maladie-gangrene') return applyDiseaseGangrene(c, String(meta.diseaseName ?? ''), res.success, Number(meta.be ?? 0));
   if (res.success) return []; // `maladie-test-quotidien` : la réussite n'applique RIEN (branche `success` vide au schéma)
-  // MÊME ancrage que l'applier de nuit : la maladie est l'entité SOURCE de ce que son échec inflige.
-  const source = { kind: 'maladie' as const, id: String(meta.diseaseName ?? '') };
-  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, source, catalogue });
+  // MÊME ancrage que l'applier de nuit : l'origine du symptôme est l'entité SOURCE de ce que son échec inflige.
+  const source = meta.source as EffectSource | undefined;
+  return applyOps(c, (meta.opsEchec ?? []) as GameOp[], { auteurId: null, idNeuf: idsDeTest, rng, sl, ...(source ? { source } : {}), catalogue });
 }

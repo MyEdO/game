@@ -855,6 +855,10 @@ export interface ActiveEffect {
    *  échéance ne passe pas par ici — il est structurel (`engine/ops.ts`, op `grantTalent`). Rendu à
    *  l'affichage par `talentConcrete`. */
   grantedTalent?: { talentId: string; spec?: string };
+  /** Instance de symptôme OCTROYÉE sans maladie par cet effet (op `grantSymptom` sans `disease`), lue tant que l'effet
+   *  dure par la porte des symptômes actifs `activeSymptoms`, comme `grantedTalent` par `effectiveTalents`. CRB 040 l.7 ;
+   *  CRB 031 l.92-94 */
+  grantedSymptom?: import('../data/schemas/defs/maladies').DiseaseSymptom;
   /** DURÉE d'un enchantement d'arme (op `augmentWeapon`) : l'enchant vit sur l'OBJET
    *  (`ItemInstance.enchants`, replié dans l'arme par `recomputeLoadout`) ; cet effet ne porte que sa
    *  durée + la réf de l'enchant à retirer à l'expiration (`dropExpiredGrantedWeapons`). Calqué sur
@@ -1820,9 +1824,9 @@ export interface Combatant {
   /** Maladies dont le porteur est protégé un jour donné (`jour` = `dayIndex`) : toute exposition de ce jour est sans
    *  objet. CRB 039 l.29, l.201 ; LDB 09 l.265 */
   protectionsDeMaladie?: { maladie: string; jour: number }[];
-  /** Symptômes dont la fin, à la guérison de leur maladie, doit son Test (`aLaFin`) à l'entretien suivant. LDB 20 l.163 ;
-   *  CRB 039 l.197 */
-  finsDeSymptome?: { maladie: string; symptome: string }[];
+  /** Symptômes dont la fin, à la guérison de leur maladie ou au retrait de l'effet qui les octroie, doit son Test (`aLaFin`) à
+   *  l'entretien suivant, au nom de `source`. LDB 20 l.163 ; CRB 039 l.197 */
+  finsDeSymptome?: { source: EffectSource; symptome: string }[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie
    *  à `infectionPassive` (Vers du Reik : « Cette pénalité est réduite de 1 point par jour après la mort
    *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`tickDisease`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */

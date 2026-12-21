@@ -118,6 +118,7 @@ import {
 import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from './plaiesOuvertes';
 import { applyHealWounds, cappedHealAmount, plaieAPanser, soinMagiqueOperant } from './healing';
 import {
+  causeDuDecesDe,
   fateSaveOrDie,
   constaterDeces,
 } from './fortune';
@@ -1025,12 +1026,12 @@ export function messageRecurrenceHorloge(id: string): string {
   return t('op.err.recurrenceHorloge', { id });
 }
 
-/** Message UNIQUE du refus « État PORTÉ sans durée » (#1695) — rendu au PARSE du document de Sort
- *  (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort est
- *  instantanée ou absente) et à l'application (`applyOps`, quand `durationFromOp` rend `permanent`),
- *  mot pour mot. Jumeau de ci-dessus. */
-export function messagePorteSansDuree(id: string): string {
-  return t('op.err.porteSansDuree', { id });
+/** Message UNIQUE du refus « porté sans durée » d'un État porté (#1695) ou d'un symptôme octroyé sans maladie — rendu au
+ *  PARSE du document de Sort (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort
+ *  est instantanée ou absente) et à l'application (`applyOps`, quand `durationFromOp` rend `permanent`), mot pour mot.
+ *  Jumeau de ci-dessus. */
+export function messagePorteSansDuree(op: 'condition' | 'grantSymptom', id: string): string {
+  return t('op.err.porteSansDuree', { op, id });
 }
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
@@ -1591,7 +1592,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             // « Porté » sans source DATÉE n'a aucun sens : le pion serait PERMANENT, anonyme et hors de
             // portée de la Détermination. REFUS journalisé, aucun effet posé : une donnée fautive se VOIT au
             // journal, elle ne tue pas l'incantation en cours.
-            lines.push(ligneDeTexte(messagePorteSansDuree(id)));
+            lines.push(ligneDeTexte(messagePorteSansDuree('condition', id)));
             break;
           }
           target.activeEffects = [...(target.activeEffects ?? []), {
@@ -1972,11 +1973,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'kill': {
-        const source = ctx.source;
-        const cause = source?.kind === 'maladie' && source.id
-          ? { genre: 'maladie' as const, maladieId: source.id }
-          : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
-        fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie, cat);
+        fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat);
         break;
       }
       case 'cureCriticalWound': {
@@ -2202,8 +2199,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'diseaseTestMod': {
         const duree = durationFromCtx(ctx);
-        // Bonus aux Tests liés à une maladie (Fleur de lune/Racine de terre/Tonique digestif) — sommé par
-        // `activeDiseaseTestMod` (engine/disease) aux Tests de contraction/cycle/fin.
+        // LDB 72 l.28 ; sommé par `diseaseTestModLines` (engine/disease).
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
@@ -2219,8 +2215,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           absorber(traiterUneInfectionDePlaie(target));
           break;
         }
-        // Suspension d'un symptôme par id (Racine de terre → bubons) — les canaux passive/onTick du
-        // symptôme sont ignorés tant que l'effet dure (`symptomSuppressed`), restitués à l'expiration.
+        // LDB 72 l.28 ; lu par `symptomSuppressed`, levé à l'expiration de l'effet.
         const duree = durationFromCtx(ctx);
         suspendSymptom(target, o.symptom.id, duree, nomDeSource(ctx));
         appliquer(o, duree);
@@ -2241,7 +2236,24 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'grantSymptom': {
-        absorber(grantDiseaseSymptom(target, o, sourceDuLot(ctx)));
+        if (o.disease) {
+          absorber(grantDiseaseSymptom(target, { ...o, disease: o.disease }, sourceDuLot(ctx)));
+          break;
+        }
+        // CRB 040 l.7 ; CRB 039 l.197
+        const duree = durationFromOp(o, ctx, sujets);
+        if (duree.scale === 'permanent') {
+          lines.push(ligneDeTexte(messagePorteSansDuree('grantSymptom', o.symptom.id)));
+          break;
+        }
+        const origine = sourceDuCtx(ctx);
+        const memeOrigine = (e: ActiveEffect) => e.grantedSymptom?.symptomId === o.symptom.id && e.source?.kind === origine?.kind && e.source?.id === origine?.id;
+        if ((target.activeEffects ?? []).some(memeOrigine)) break;
+        target.activeEffects = [...(target.activeEffects ?? []), {
+          label: nomDeSource(ctx), bonus: 0, duration: duree,
+          grantedSymptom: { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) },
+        }];
+        appliquer(sansDuree(o), duree);
         break;
       }
       case 'testDAgir': {
