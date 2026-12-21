@@ -228,7 +228,8 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
   it('dit l’Exténué dissipé par son fait, au bilan du héros et au journal sous le nom du héros', () => {
     const h = hero({ id: 'a', conditions: [{ id: 'extenue', value: 1 }] });
     banc.setState({ party: [h], gameTime: 12 * 60, lastUpkeepDay: 0 });
-    const ancien = poserLeNommeur((id) => id === 'a' ? fixtureText('Autre') : null);
+    const autre = nomDe({ id: 'autre', label: 'Autre' });
+    const ancien = poserLeNommeur((id) => id === 'a' ? autre : null);
     try {
       const bilan = sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
       const dissipe = { sorte: 'fait', fait: { genre: 'etat', cible: 'a', id: 'extenue', valeur: -1 } };
@@ -326,7 +327,8 @@ describe('sleepParty — le couvert du jour, offert ou payé par la compagnie (L
 describe('sleepParty — le constat de nuit nomme son sujet par le nommeur (#4017)', () => {
   it('un nommeur qui rend un autre nom que le `label` : le constat de non-récupération porte ce nom', () => {
     banc.setState({ party: [hero({ id: 'a' })], gameTime: 12 * 60, lastUpkeepDay: 0 }); // sans ration : la nuit dit la Faim
-    const pose = poserLeNommeur((id) => (id === 'a' ? fixtureText('Autre') : null));
+    const autre = nomDe({ id: 'autre', label: 'Autre' });
+    const pose = poserLeNommeur((id) => (id === 'a' ? autre : null));
     try {
       const issues = sleepParty(banc.getState, banc.setState as never, 1).filter((e) => e.actorId === 'a').flatMap((e) => e.issue ?? []);
       expect(issues).toContainEqual({ sorte: 'sansObjet', nom: fixtureText('Autre'), raison: { motif: 'sansRecuperation', cause: 'prive' } });

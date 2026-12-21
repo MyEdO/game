@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { nomDe, poserLeNommeur, type Nommeur } from './nom';
-import { t } from '../i18n';
-import { fixtureText } from '../i18n/fixtureText';
 
 const gobelin = { id: 'g1', label: 'Gobelin' };
+/** Un nom frappé par le minteur, sans nommeur posé : le `label`. */
+const silhouette = nomDe({ id: 's1', label: 'Silhouette' });
 
 describe('nomDe — le nom d’un combattant dans un texte du moteur (#4017)', () => {
   let pose: Nommeur | undefined;
@@ -15,8 +15,8 @@ describe('nomDe — le nom d’un combattant dans un texte du moteur (#4017)', (
   });
 
   it('nommeur posé, sa réponse pour l’id du combattant', () => {
-    pose = poserLeNommeur((id) => (id === 'g1' ? t('vision.horsDeVue') : fixtureText('autre')));
-    expect(nomDe(gobelin)).toBe('Inconnu');
+    pose = poserLeNommeur((id) => (id === 'g1' ? silhouette : null));
+    expect(nomDe(gobelin)).toBe('Silhouette');
   });
 
   it('nommeur qui rend `null`, son `label`', () => {
@@ -25,7 +25,7 @@ describe('nomDe — le nom d’un combattant dans un texte du moteur (#4017)', (
   });
 
   it('`poserLeNommeur` rend le nommeur précédent', () => {
-    const premier: Nommeur = () => fixtureText('premier');
+    const premier: Nommeur = () => silhouette;
     pose = poserLeNommeur(premier);
     expect(poserLeNommeur(undefined)).toBe(premier);
     expect(poserLeNommeur(undefined)).toBeUndefined();

@@ -13,7 +13,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { verbeDeJetDe, type FlowKey } from './flowVerbs';
 import type { CleDeRegistre, GesteDuJeu } from './modalArbiter';
 import type { HostJet } from './slotsDeJet';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { PlayerText } from '../i18n/playerText';

@@ -16,7 +16,7 @@ import type { Get, Set } from './flowTypes';
 import { libelleDeLaFermeture } from './libelles';
 import { estFenetreAValider, seanceDuChapitre, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
 import { noteDAubergeCouverte } from './restFlow';
 import { semaineAReprendre } from './choixDeFenetre';

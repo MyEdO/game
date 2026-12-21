@@ -216,7 +216,7 @@ export const fr = {
   // d'attaque et tout hôte.
   'verbe.lancer': 'Lancer',
   'verbe.lancerAll': 'Tout lancer',
-  // Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`, `noyau/rollFlowFactory.ts`), lu par le web et par tout hôte.
+  // Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`, `engine/journal.ts`), lu par le web et par tout hôte.
   'jet.ferme.sansJet': 'Aucun jet ouvert.',
   'jet.ferme.nonOffert': 'Ce jet ne l’offre pas.',
   'jet.ferme.sansActeur': 'Personne ne porte ce jet.',

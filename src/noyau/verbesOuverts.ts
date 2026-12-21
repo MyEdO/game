@@ -13,7 +13,8 @@ import { cleDuGeste, type CleDeRegistre, type FenetreAValider, type FenetreQuiSe
 import { fermetureDeLaSortie } from './sortieDeFenetre';
 import { fermetureDeLaValidation } from './validationDeFenetre';
 import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
-import type { FermetureDuJet, FermeturesDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
+import type { FermeturesDuJet } from './rollFlowFactory';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
 
 /** Ce qui ferme chaque verbe du cycle du flux `flux` sur le slot `pid` (`null` : ouvert) ; sans `pid`, un flux à

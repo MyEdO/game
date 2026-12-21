@@ -41,6 +41,7 @@ import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { ligneeDeRegion, villesDe, villesParentesDe, type regionSchema } from '../data/schemas/grammaire/region';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import type { NomDeDonnee } from '../i18n/playerText';
 import { noeudDe } from '../engine/factions';
 import { compagnieParId } from './compagnies';
 import type { IdDeCompagnie } from './designations';
@@ -380,9 +381,10 @@ export function nomDeLaRoute(map: WorldMap | null | undefined, route: Pick<MapRo
 
 /** Le nom du lieu `id` de la carte `map` que désigne le sujet d'un objet (`SourceDeLieux`) : une route (`nomDeLaRoute`)
  *  ou une région (son libellé) ; `null` quand la carte ne le porte pas. EDOC 08 l.161, l.163 ; MDG 15 l.290 */
-export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string) {
+export function nomDuSujetDeCarte(map: WorldMap | null | undefined, id: string): NomDeDonnee | null {
   const route = map?.routes.find((r) => r.id === id);
-  if (route) return nomDeLaRoute(map, route);
+  // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` (`NommeurDeLieu`) — le nom d'une route est celui de ses deux bouts.
+  if (route) return nomDeLaRoute(map, route) as NomDeDonnee;
   const region = map?.regions?.find((r) => r.id === id);
   return region ? dataLabel(region.label) : null;
 }

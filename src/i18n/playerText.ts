@@ -33,6 +33,14 @@ declare const PLAYER_TEXT: unique symbol;
 /** Texte destiné à l'ŒIL DU JOUEUR, sorti d'un des minteurs (cf. JSDoc ci-dessus). */
 export type PlayerText = string & { readonly [PLAYER_TEXT]: true };
 
+declare const NOM_DE_DONNEE: unique symbol;
+
+/** Le NOM d'une donnée ou d'une personne (champ de nom de `RaisonDuRefus`) : un `PlayerText` sorti d'un minteur de nom,
+ *  jamais d'une phrase composée par `t()`. Ses minteurs : `nomDe` et `nomOuAbsence` (`engine/nom.ts`), les nommeurs
+ *  `Nommeur` et `NommeurDeLieu`, `nomEnVue` et `nomObserve` (`noyau/visionDuGroupe.ts`), `dataLabel`, les deux `refLabel`,
+ *  `libelleOuAbsence`, `ammoFamilyLabel` et `libelleMunitionRequise` (`engine/items.ts`). #6853 */
+export type NomDeDonnee = PlayerText & { readonly [NOM_DE_DONNEE]: true };
+
 declare const NON_AFFICHABLE: unique symbol;
 
 /** Marque d'une chaîne qui n'est PAS du texte joueur (une `CiblePsy`, #3045) : `Params` de `t()` la refuse.
