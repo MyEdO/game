@@ -19,6 +19,9 @@ import { SON_COUPE_DEFAUT, VOLUME_DEFAUT, couperLeSon, reglerLeVolume, sonCoupe,
 
 export type PrefValue = boolean | number | string;
 
+/** Les volets des préférences : le son, la conduite du jeu. */
+export type VoletDePreference = 'son' | 'jeu';
+
 /** La forme d'une entrée de la table : ses champs, et la forme de son contrôle. */
 type FormeDePreference = FormeDeControle & {
   id: string;
@@ -28,6 +31,8 @@ type FormeDePreference = FormeDeControle & {
   hint?: string;
   /** Le libellé affiché de chaque choix d'un `mode`, par sa valeur (l'id stable). */
   libelles?: Readonly<Record<string, string>>;
+  /** Le volet des préférences où elle se range. */
+  volet: VoletDePreference;
   default: PrefValue;
   /** Lecture de la valeur effective, dans son module feuille. */
   get(): PrefValue;
@@ -46,6 +51,7 @@ const LIBELLES_DES_VOLUMES: Record<CanalDeSon, string> = {
 const volume = <C extends CanalDeSon>(canal: C) => ({
   id: `volume-${canal}` as const,
   label: LIBELLES_DES_VOLUMES[canal],
+  volet: 'son' as const,
   kind: 'param' as const,
   min: 0,
   max: 1,
@@ -59,6 +65,7 @@ const TABLE = [
   {
     id: 'son-coupe',
     label: 'Couper le son',
+    volet: 'son',
     kind: 'flag',
     default: SON_COUPE_DEFAUT,
     get: sonCoupe,
@@ -68,6 +75,7 @@ const TABLE = [
   {
     id: 'combat-cadence',
     label: 'Cadence de combat',
+    volet: 'jeu',
     kind: 'mode',
     options: CADENCE_MODES,
     libelles: { manuel: 'Manuel', rapide: 'Rapide', auto: 'Auto' } satisfies Record<Cadence, string>,
@@ -79,6 +87,7 @@ const TABLE = [
   {
     id: 'des-fixes',
     label: 'Dés fixés',
+    volet: 'jeu',
     kind: 'flag',
     default: DES_FIXES_DEFAULT,
     hint: 'ajoute, sur les jets que vous contrôlez (vos héros ; les ennemis et le monde seulement si le siège MJ est le vôtre), un champ pour saisir vous-même la valeur du d100 — avant de lancer comme après. Le jet saisi est évalué normalement (réussite, DR, double → Critique/Maladresse), ne coûte aucun point, et porte la mention « dé fixé » dans la rangée et le journal. Le champ n’apparaît que sur les jets dont le moteur sait re-dériver l’issue depuis le dé.',

@@ -6,7 +6,8 @@ Compte rendu des huit écrans, sans cible écrite. Contenu lu au code, pas le de
 `nouvelle-partie` (`pretires`, `roster`, `coop`), `sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
 `options` (`options`, `chance`, `verrou`), `chapitre` (`ouverture`, `fin`) et `fin-de-seance` ; `maquettes/systeme.ts`
 porte l'instant et la séance qu'ils partagent. Les décors (la crête au couchant, la salle commune, l'auberge-relais,
-Altdorf au matin, le jeu assombri) et les feuilles de la famille vivent dans `sources/accueil-et-systeme/`.
+Altdorf au matin, le jeu assombri) et les feuilles de la famille vivent dans `sources/accueil-et-systeme/` ; le grand
+titre libre et la colonne des entrées sont des pièces du kit (`hotes/kit/ouverture.ts`, `ouverture.css`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
 - À valider (#4585) : le grand titre libre a une taille (80) et une grille pour l'accueil, le menu de la partie et le
   chapitre (sur-titre, nom, filet, suite ; au chapitre la toile et le corps), monté de 20 ; la fin de chapitre porte le
@@ -63,10 +64,17 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
 ## menu-de-la-partie
 - Le jeu flouté et assombri ; la colonne de l'accueil : Sauvegardes, Options, Jouer en ligne, Quitter la partie
   (`src/hote/groupe.ts:72-75`). Aucune plaque de fin de séance : le scénario l'ouvre (#5295).
+- Monté par le gabarit `menu` du kit (`hotes/kit/ouverture.ts`) : le nom du menu et l'instant de la partie (`partie.menu`),
+  ses gestes à leur dessin (`partie.gestes`, `zonesDeLaPartie`, `src/hote/groupe.ts`), le sur-titre et l'heure de la
+  dernière sauvegarde automatique (`partie.pause`, `zonesDeLaPause`, `src/hote/sauvegardes.ts`, zone du kit que Godot ne
+  lit pas) ; « Reprendre » et le rond du coin sont le geste local de la page qui referme le menu (#7160).
 - À valider : geste « Reprendre » absent du jeu ; sur-titre « Partie en pause » ; colonne à gauche plutôt qu'au
   centre.
 
 ## options
+- Le gabarit `options` du kit (`hotes/kit/options.ts`, dessiné par `hotes/kit/options.css`) monte l'écran sur les zones
+  des réglages de l'hôte (`zonesDesReglages` et `zonesDeLaPageDesReglages`, `src/hote/reglages.ts`) ; la page web le
+  monte par le même gabarit.
 - Préférences sur un volet de bois toujours visible (son, volumes, cadence de combat, dés fixés :
   `src/noyau/preferences.ts:36-83`) ; règles maison dans un registre relié, quinze signets (un domaine chacun, avec
   son compte), douze règles par feuillet ; l'aide se déplie sur la règle pointée ; une règle modifiée passe au rouge

@@ -15,6 +15,7 @@ import {
   refusDOuvrirLaCreation,
   type GesteDuJeu,
   type ResultatDeLAppel,
+  humanizeRefus,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
@@ -65,7 +66,7 @@ function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau): { creation: Cre
   const etat = o.partie.etat();
   if (creationDuSiege(etat)) return { creation: { page: null } };
   const refus = refusDOuvrirLaCreation(etat, {});
-  if (refus) return { refus };
+  if (refus) return { refus: humanizeRefus(refus, etat.catalogue) };
   hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ idDeLEntree: idDEntropie(GENRE_DU_HEROS) }] }));
   return { creation: { page: null } };
 }

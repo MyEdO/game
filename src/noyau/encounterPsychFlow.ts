@@ -80,7 +80,7 @@ function psychRow(hero: Combatant, kind: string, sansPeur: boolean, cat: Catalog
   return {
     id: hero.id, interactive: true, result: null,
     label: sansPeur ? stepSansPeur(label, cat) : label, teste: { skill: structuredClone(skill) }, difficulty, // #2097
-    ...rollStep({ actor: hero, test: { skill, contexte: 'psych' }, difficulty }, cat), // LDB 21 l.9
+    ...rollStep({ actor: hero, test: { skill, contexte: 'psych', psych: kind }, difficulty }, cat), // LDB 21 l.9 ; CRB 028 l.218
     ...(sansPeur ? { meta: { sansPeur: true } } : {}),
   };
 }

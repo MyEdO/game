@@ -19,7 +19,6 @@ import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { actorIn } from './monde/combatants';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
-import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 
@@ -336,8 +335,8 @@ export function sujetsDuTransfert(
 }
 
 /** Le refus d'un geste humain sur ce que tient la compagnie `tenante` de l'IA ; `null` sans elle. MyEdO/game#5214 */
-export const refusDeLaTenue = (tenante: Compagnie | undefined): string | null =>
-  (tenante ? t('compagnie.tenueParLIA', { compagnie: tenante.label }) : null);
+export const refusDeLaTenue = (tenante: Compagnie | undefined): RaisonDuRefus | null =>
+  (tenante ? { motif: 'tenueParLIA', compagnie: dataLabel(tenante.label) } : null);
 
 /** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */
 export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? placeDuHeros(s, id)?.heros;

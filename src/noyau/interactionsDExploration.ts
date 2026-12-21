@@ -129,7 +129,7 @@ function refusDeJouerAction(s: JeuDExploration, entityId: string, actionId: stri
   if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
   if (achatDInterlude) {
     const refus = refusDeDecisionDeGroupe(s);
-    if (refus) return refus;
+    if (refus) return humanizeRefus(refus, catalogueDu(s));
   }
   if (!ent || !offre) return t('jouerAction.refus.offreAbsente', { action: actionId });
   if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
@@ -426,7 +426,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
     cliquerLaCase: (pt, entite, opts) => {
       if (get().battle) return void (entite ? get().cliquerLeCombattant(entite, opts) : get().cliquerLaCaseDuCombat(pt, opts));
       const refus = refusDeDecisionDeGroupe(get());
-      if (refus) return void refuserGeste(get, set, refus);
+      if (refus) return void refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
       const intention = intentionDuClicDExploration(get(), pt, entite ?? null);
       if (!intention) return;
       switch (intention.kind) {

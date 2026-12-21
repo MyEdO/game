@@ -24,7 +24,7 @@ import {
   refusDeLancer,
   type BuiltinCampaign,
   type Catalogue,
-  type Jeu as Partie,
+  type Jeu as Partie, refusDit,
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -110,7 +110,7 @@ export interface ZonesDeLaPartie {
    * « Sauvegardes », dont le `jeu` `{ sauvegardes: true }` ouvre le panneau des sauvegardes (méthode `sauvegardes`),
    * « Options », dont le `jeu` `{ reglages: true }` ouvre le panneau des réglages (méthode `reglages`),
    * « Jouer en ligne », dont le `jeu` `{ salon: true }` ouvre le panneau du salon (méthode `salon`), puis
-   * « Quitter la partie », dont le `jeu` `{ quitter: true }` appelle la méthode `quitter`.
+   * « Quitter la partie », dont le `jeu` `{ quitter: true }` appelle la méthode `quitter` ; chacun avec son dessin (`icone`).
    */
   'partie.gestes': Bouton[];
   /** le menu qui offre les gestes du groupe et de la partie (`groupe.gestes`, `partie.gestes`) : son nom, que dit son
@@ -151,18 +151,18 @@ export function zonesDeLaPartie(
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
   const gestes: Bouton[] = [
-    bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }),
-    bouton('reglages', t('ecran.partie.reglages'), { reglages: true }),
-    bouton('salon', t('coop.title.local'), { salon: true }),
-    bouton('quitter', t('ecran.partie.quitter'), { quitter: true }),
+    { ...bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), icone: 'fichier/enregistrer' },
+    { ...bouton('reglages', t('ecran.partie.reglages'), { reglages: true }), icone: 'interface/reglages' },
+    { ...bouton('salon', t('coop.title.local'), { salon: true }), icone: 'navigation/en-ligne' },
+    { ...bouton('quitter', t('ecran.partie.quitter'), { quitter: true }), icone: 'interface/sortir' },
   ];
   const menu: Entite[] = [{
     ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]),
     ...(partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0
-      ? { page: instantDeJeu('instant', etat.scene ? nomDeLaScene(etat) : '', etat.gameTime, catalogueDu(etat)) } : {}),
+      ? { page: instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) } : {}),
   }];
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
-  const refus = refusDeLancer(etat);
+  const refus = refusDit(refusDeLancer(etat), catalogueDu(etat));
   const coeur = coeurDeLaPartie(catalogueDu(etat));
   const refusDuCoeur = etat.net.mode !== 'local' ? t('ecran.groupe.coeur.refus.salon')
     : membresDeLaCompagnieDuGroupe(etat).length > 0 ? t('ecran.groupe.coeur.refus.groupe') : null;
@@ -178,7 +178,7 @@ export function zonesDeLaPartie(
     'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
-      bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, c.refus),
+      bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, refusDit(c.refus, catalogueDu(etat))),
     ])),
     'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)]), page: herosDuPretire(p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [

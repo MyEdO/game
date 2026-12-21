@@ -144,7 +144,7 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
     });
     expect(applyIntent(1, 'recruterLeHeros', [engage('g1')])).toBe('appliquee');
     expect(banc.getState().party.map((h) => h.id)).toEqual(['h1', 'h2', 'h3', 'h4']);
-    expect(refusDAjoutAuGroupe(banc.getState(), 1)).toBe('Le groupe est complet (4 héros).');
+    expect(refusDAjoutAuGroupe(banc.getState(), 1)).toEqual({ motif: 'partyFull', max: 4 });
   });
 
   it('composition : l’intent d’un invité au quota épuisé atteint le geste, qui le refuse ; le verdict de SON siège le dit', () => {
@@ -152,7 +152,7 @@ describe('appliquerLIntentionDUnSiege — allowlist, possession, siège du trans
     expect(applyIntent(1, 'recruterLeHeros', [engage('g1')])).toBe('appliquee');
     expect(applyIntent(1, 'recruterLeHeros', [engage('g2')])).toBe('appliquee');
     expect(banc.getState().party.map((h) => h.id)).toEqual(['g1']);
-    expect(refusDAjoutAuGroupe(banc.getState(), 1)).toBe('Tous vos emplacements du groupe sont remplis.');
+    expect(refusDAjoutAuGroupe(banc.getState(), 1)).toEqual({ motif: 'seatSlotsSpent' });
   });
 
   it('composition : `remplacerLeHeros` aussi', () => {

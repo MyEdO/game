@@ -942,6 +942,12 @@ export interface ActiveEffect {
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.480) : ignore Préjugés et Animosités
    *  existants tant que l'effet dure. */
   ignoreAnimosity?: boolean;
+  /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.475) et la
+   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance. CRB 028 l.212-214 */
+  ivre?: { echecs: number; rangee?: string };
+  /** Le tour du porteur n'admet qu'un Mouvement ou une Action (op `mouvementOuAction`), lu par `resolveActGates`.
+   *  LDB 09 l.481 ; CRB 028 l.222 */
+  mouvementOuAction?: true;
   /** Modificateur GLOBAL à TOUS les Tests du porteur (Malédiction de malchance : −10 ; bénédictions
    *  futures : +N) — STACKE par-dessus la pénalité d'État (≠ État, donc non soumis au non-cumul ni à
    *  `ignoreStatePenalties`). Lu par `combatTestPenalty`/`testStatePenalty` (engine/conditions). */
@@ -965,6 +971,9 @@ export interface ActiveEffect {
   /** RESTREINT `testMod` aux Tests de ce contexte (op `testMod.contexte`), lu par `effectGlobalTestLines` contre le contexte
    *  du Test (`EtatTestCtx.contexte`). LDB 09 l.126 */
   testModContexte?: ContexteDeTest;
+  /** RESTREINT un `testModContexte:'psych'` aux Tests contre ces Traits Psychologiques (op `testMod.psych`), lu par
+   *  `effectGlobalTestLines` et `drDesEffets`. CRB 028 l.220 */
+  testModPsych?: readonly string[];
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
    *  `fortune`/`resolve` par `fortuneMax`/`resolveMax` (talentEffects). */
@@ -1813,9 +1822,6 @@ export interface Combatant {
   /** Soif (LDB 18 l.340) : jours sans eau, Tests tentés (−10 cumulatif), échecs (malus de caracs lus
    *  par `thirstCharPenalties`). Absent = désaltéré. Entretien quotidien : `dailyWaterUpkeep`. */
   thirst?: import('./provisions').ThirstState;
-  /** Ivresse (LDB 09 l.471-487) : échecs de Résistance à l'alcool (−10/échec aux CC/CT/Ag/Dex/Int, lus
-   *  par `drunkCharPenalties`) + seuil d'Ivresse + résultat du Tableau. Absent = sobre. */
-  drunk?: import('./drunkenness').DrunkState;
   /** Compte de la semaine du train de vie (règle `conserver-les-apparences`). Absent = aucun compte ouvert. LDB 08 l.93-101 */
   trainDeVie?: import('./trainDeVie').TrainDeVie;
   /** Maladies guéries qui déclarent ce qui suit leur guérison (`apresGuerison`) : immunité, ou Test une fois par jour
@@ -2069,7 +2075,7 @@ export const NIGHT_TEST_KINDS = [
   'faim', 'soif', 'recuperation', 'cauchemar', 'exposition-nocturne', 'merExposition', 'exposition-delestage',
   'plaie-ouverte', 'infection-plaie',
   'marche-forcee', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie', 'maladie-persistance',
-  'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'dessoulage', 'dessoulage-gueule-de-bois', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
+  'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'dessoulage', 'campement', 'campement-resistance', 'animal-neglige', 'soin-des-animaux',
   'etapeExposition',
 ] as const;
 /** `kind` d'une étape qui se jette en bande de nuit — union FERMÉE dérivée de `NIGHT_TEST_KINDS`. */

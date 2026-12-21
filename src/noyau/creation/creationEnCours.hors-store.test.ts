@@ -24,6 +24,7 @@ import { fermerLeSiege } from '../sieges';
 import { brouillonComplet } from './engagement.testkit';
 import { brouillonAuxJets } from './remplir.testkit';
 import { t } from '../../i18n';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { draineCascade } from '../cascade.testkit';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { findTableEntry } from '../../engine/tables';
@@ -256,7 +257,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     const pages = pagesDeCreation(brouillon, cat);
     const bloquante = pages.findIndex((p) => refusDeLaPage(brouillon, p, cat) !== null);
     const [au_dela] = pages.slice(bloquante + 1).filter((p) => p !== 'presentation').flatMap((p) => rubriquesDeLaPage(brouillon, p, undefined, cat))
-      .flatMap((r): { geste: GesteDuBrouillon; refus: string | null }[] => (r.genre === 'geste' ? [r] : r.genre === 'choix' ? r.options : [])).filter((o) => o.refus === null);
+      .flatMap((r): { geste: GesteDuBrouillon; refus: RaisonDuRefus | null }[] => (r.genre === 'geste' ? [r] : r.genre === 'choix' ? r.options : [])).filter((o) => o.refus === null);
     expect(au_dela, 'témoin : un geste ouvert à l’écran d’une page au-delà').toBeDefined();
     const cle = cleDuGesteDeCreation(au_dela.geste);
     const refus = refusDuChoix(banc.getState(), 'creation', 'jouer', cle);

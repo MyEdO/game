@@ -203,7 +203,7 @@ function refusDOffrande(s: EtatDeChangement, hero: Combatant, newCareer: string,
  *  d'Activité restante à son coût. Verdict UNIQUE du geste `changerDeCarriere` et de la vue d'avancement. CRB 045 l.66 ;
  *  CRB 048 l.45, l.72 ; MSRC 17 l.303 */
 export function refusDuChangementDeCarriere(s: EtatDeChangement, hero: Combatant, newCareer: string, newLevel: number, completed: boolean): string | null {
-  const refus = refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel));
+  const refus = refusDit(refusDeChangerDeCarriere(s, hero, newCareer, newLevel, completed), catalogueDu(s)) ?? (s.horsPartie ? null : refusDOffrande(s, hero, newCareer, newLevel));
   const activite = refus || s.horsPartie ? undefined : activiteDuChangement(hero, newCareer, newLevel, catalogueDu(s));
   if (!activite) return refus;
   return s.interlude?.perHero[hero.id]
@@ -574,7 +574,7 @@ export function refusDApprentissage(s: EtatDeComposition, heroId: string, activi
   const cat = catalogueDu(s);
   const opt = learnOptionOf(h, talentId, cat);
   if (!opt) return refusDuTalentAApprendre(h, talentId, cat);
-  return refusDePx(h, opt.xpCost) ?? refusDuTuteurAuPlusBas(s, h, prixDuTuteurALaPeriode(s, heroId, activiteId, opt));
+  return refusDit(refusDePx(h, opt.xpCost), cat) ?? refusDuTuteurAuPlusBas(s, h, prixDuTuteurALaPeriode(s, heroId, activiteId, opt));
 }
 
 /** L'option d'Entraînement (`entrainementOptions`) de clé `cle` (`cleDEntrainement`), ou `undefined` : hors carrière
@@ -601,7 +601,7 @@ export function refusDEntrainement(s: EtatDeComposition, heroId: string, activit
   const opt = optionDEntrainement(h, cle, catalogueDu(s));
   if (!opt) return t('if.entrainementUnknown', { name: nomDe(h) });
   return refusDExpert(s, h, activiteDuVerbe(h, 'entrainement', catalogueDu(s)), opt.advanced)
-    ?? refusDePx(h, opt.xpCost) ?? refusDuTuteurAuPlusBas(s, h, prixDuTuteurALaPeriode(s, heroId, activiteId, opt));
+    ?? refusDit(refusDePx(h, opt.xpCost), catalogueDu(s)) ?? refusDuTuteurAuPlusBas(s, h, prixDuTuteurALaPeriode(s, heroId, activiteId, opt));
 }
 
 /** Refus de Passer commande `trappingId` : Activité (celle de l'édition du héros, `activiteDuVerbe`), expert, puis le
@@ -1369,7 +1369,7 @@ export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: Confirmation
   const opt = pa.talent ? learnOptionOf(h, pa.talent, cat) : undefined;
   return (def?.resolver === 'dressageAnimal' ? refusDeDressage(s, h, pa.dressage ?? {}, true) : null)
     ?? (pa.talent && !opt ? refusDuTalentAApprendre(h, pa.talent, cat) : null)
-    ?? (opt && pa.success ? refusDePx(h, opt.xpCost) : null)
+    ?? (opt && pa.success ? refusDit(refusDePx(h, opt.xpCost), cat) : null)
     ?? refusDuPrixDeLEtape(s, pa)
     ?? (pa.costBrass ? refusDeBourse(h, fromBrass(pa.costBrass), 'if.reputationPurseKo') : null);
 }

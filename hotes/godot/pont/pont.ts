@@ -140,6 +140,7 @@ import {
   entreesDesFiches,
   paquetDisqueDuJeu,
   type Livre,
+  humanizeRefus,
 } from '../../../src/noyau/index';
 import {
   ErreurDeGeste,
@@ -1441,7 +1442,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const etat = o.partie.etat();
       valider(!partieEnCours(etat), 'lancer : la partie est déjà en cours ; quitter, puis ouvrir, pour en lancer une autre');
       const refus = refusDeLancer(etat);
-      if (refus) throw new ErreurDeGeste('regle', refus);
+      if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, etat.catalogue));
       const lancee = campagneDuJeu(campagne!);
       o.partie.lancer(lancementDuProjet(lancee, etat.party, lancee.startSceneId, lancee.projet));
       o.pas++;

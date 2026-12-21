@@ -23,6 +23,7 @@ import { nomDe } from '../engine/nom';
 import { refKey } from '../engine/careerSlots';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 
 /** Ce qu'un achat change au héros `heroId` de l'état `s` : ses PX, ses sorts, ses objets et sa bourse. */
 function empreinteDAchat(s: Jeu, heroId: string): string {
@@ -62,7 +63,7 @@ function payerALEtal(actions: ActionsDuNoyau, get: Get, heroId: string, id: stri
  *  de s'ouvrir (#273) rend `plan.refus.tirageEnAttente`. */
 function acheterLObjet(actions: ActionsDuNoyau, get: Get, heroId: string, a: AchatDObjet): string | null {
   const duGroupe = refusDeDecisionDeGroupe(get());
-  if (duGroupe) return duGroupe;
+  if (duGroupe) return humanizeRefus(duGroupe, get().catalogue);
   const compagnie = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), heroId), heroId, 'héros placé'));
   for (const { echoppe: svc, offre } of echoppesAchetables(get(), compagnie).filter((x) => refusDeLOffreDuService(get(), x.echoppe.id, x.offre.id, compagnie) === null)) {
     actions.prendreLOffre(svc.id, offre.id, compagnie);

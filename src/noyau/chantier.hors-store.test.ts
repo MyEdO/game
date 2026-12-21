@@ -214,7 +214,7 @@ describe('#3059 — siège invité : les dépenses du chantier sont au siège du
       expect(v.crew ?? []).toEqual([]);
       const refus = refusAuSiegeDuMonde(partie.etat());
       expect(dits).toEqual(Array(4).fill({ journal: [], refus }));
-      expect(refusDeDecisionDeGroupe(partie.etat()), 'le refus que lit l’écran').toBe(refus);
+      expect(refusDit(refusDeDecisionDeGroupe(partie.etat())), 'le refus que lit l’écran').toBe(refus);
     } finally {
       partie.fermer();
     }

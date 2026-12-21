@@ -251,13 +251,21 @@ const traverse = (document: unknown, chemin: readonly (string | number)[], entre
   return noeud === entree;
 };
 
+/** La chaîne `d` est-elle l'`id` d'une rangée qu'une variante réglée du document de la rangée `hors` republie
+ *  (`variants[i].entries[j].id`, `chargeDeRangees`) : la même rangée sous un autre cœur, pas une désignation. */
+const rangeeRepubliee = (d: Designation, hors: unknown): boolean => {
+  const [variantes, , charge, , cle] = d.chemin;
+  return d.chemin.length === 5 && variantes === 'variants' && charge === 'entries' && cle === 'id'
+    && estObjet(d.document) && Array.isArray(d.document.entries) && d.document.entries.includes(hors);
+};
+
 /** Les désignations de l'id `id` (`indexDesReferences`, sous le catalogue `cat`) : une référence typée de l'une des
  *  cibles `cibles`, ou une chaîne égale à `id` qu'aucune référence typée n'attribue à un autre espace, hors de l'objet
  *  `hors` qui le porte ; chacune dite « fichier › chemin » (`cheminLisible`). Une collision d'ids entre espaces non
  *  typés désigne. */
 function designationsHors(cibles: readonly CibleDeReference[], id: string, hors: unknown, paquets: readonly PaquetLu[], cat: Catalogue, memeDocument?: (d: Designation) => boolean): string[] {
   const { typees, chaines } = indexDesReferences(paquets, cat);
-  return [...cibles.flatMap((cible) => (typees.get(cleDeReference(cible, id)) ?? []).filter((d) => !cible.startsWith('local:') || memeDocument!(d))), ...(chaines.get(id) ?? [])]
+  return [...cibles.flatMap((cible) => (typees.get(cleDeReference(cible, id)) ?? []).filter((d) => !cible.startsWith('local:') || memeDocument!(d))), ...(chaines.get(id) ?? []).filter((d) => !rangeeRepubliee(d, hors))]
     .filter((d) => hors === undefined || !traverse(d.document, d.chemin, hors))
     .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, cat))}`);
 }

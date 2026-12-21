@@ -46,7 +46,8 @@ import { carriereSousLEdition } from '../../data/schemas/catalogue/carrieresAlea
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { remettreEtPorter } from '../remiseDObjets';
 import { garanti } from '../../lib/garanti';
-import { t } from '../../i18n';
+import type { RaisonDuRefus } from '../../engine/journal';
+import { humanizeRefus, refusDit } from '../codex/humanize';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
 
 /** La fiche de recrutement peut prévoir des spécialisations et des objets hors de sa dotation de création. */
@@ -60,11 +61,11 @@ export type InitialisationDuRecrute = {
 export interface BudgetDEngagement { px: number; argent: Money }
 
 /** Ce qui refuse le budget `b` : des PX ou des pièces non entiers ou négatifs ; `null` s'il est admis. MyEdO/game#5214 */
-export function refusDuBudget(b: BudgetDEngagement): string | null {
+export function refusDuBudget(b: BudgetDEngagement): RaisonDuRefus | null {
   const { px, argent } = b;
   return [px, argent.gold, argent.silver, argent.brass].every((v) => Number.isInteger(v) && v >= 0)
     ? null
-    : t('party.budgetInvalide', { px, or: argent.gold, argent: argent.silver, cuivre: argent.brass });
+    : { motif: 'budgetInvalide', px, argent };
 }
 
 /** Un brouillon de création engagé : l'id du héros qu'il bâtit posé quand le roster du siège le garde (absent : un id
@@ -96,7 +97,7 @@ export type HerosEngage = EngagementDuBrouillon | { pretire: IdDePretire } | { f
  *  créature (`refusDuParcours`) ; `null` si elle est admise. MyEdO/game#5958 */
 export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | null {
   const creature = entreeDe('creatures', f.ref, cat);
-  if (!creature) return t('party.ficheInconnue', { id: f.ref });
+  if (!creature) return humanizeRefus({ motif: 'ficheInconnue', id: f.ref }, cat);
   return (f.parcours && refusDuParcours(f.parcours, porteurDuProfil(creature, cat), cat)) ?? null;
 }
 
@@ -111,14 +112,14 @@ export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): string | nul
 export function verdictDEngagement(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, h: HerosEngage): { id: string | undefined } | { refus: string } {
   const cat = catalogueDu(s);
   const refus = refusDeLEdition(editionDeLEngagement(h, cat), cat);
-  return refus === null ? verdictDeLaForme(s, h, cat) : { refus };
+  return refus === null ? verdictDeLaForme(s, h, cat) : { refus: humanizeRefus(refus, cat) };
 }
 
 /** Le verdict de `h` dans `s` sous `cat` propre à sa forme (`verdictDEngagement`). */
 function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>, h: HerosEngage, cat: Catalogue): { id: string | undefined } | { refus: string } {
   if ('pretire' in h) {
     const def = entreeDe('pregens', h.pretire, cat);
-    return def ? { id: idDuPretire(def.id) } : { refus: t('party.pretireInconnu', { id: String(h.pretire) }) };
+    return def ? { id: idDuPretire(def.id) } : { refus: humanizeRefus({ motif: 'pretireInconnu', id: String(h.pretire) }, cat) };
   }
   if ('fiche' in h) {
     const refus = refusDeLaFiche(h.fiche, cat);
@@ -126,18 +127,17 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   }
   const refus = refusDuBrouillon(h.brouillon, cat);
   if (refus) return { refus };
-  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau, cat)) {
-    return { refus: t('party.niveauHorsCarriere', { carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat), niveau: h.niveau }) };
-  }
-  if (h.niveau !== undefined && h.budget) return { refus: t('party.niveauEtBudget') };
+  const carriere = { id: h.brouillon.careerId };
+  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau, cat)) return { refus: humanizeRefus({ motif: 'niveauHorsCarriere', carriere, niveau: h.niveau }, cat) };
+  if (h.niveau !== undefined && h.budget) return { refus: humanizeRefus({ motif: 'niveauEtBudget' }, cat) };
   const refusB = h.budget ? refusDuBudget(h.budget) : null;
-  if (refusB) return { refus: refusB };
+  if (refusB) return { refus: humanizeRefus(refusB, cat) };
   const plan = h.plan === undefined ? undefined : entreeDe('plansDeCarriere', h.plan, cat);
   if (h.plan !== undefined && (!plan || carriereSousLEdition(plan.carriere.id, cat) !== h.brouillon.careerId)) {
-    return { refus: t('party.planHorsCarriere', { plan: h.plan, carriere: carriereDansLeCatalogue({ career: h.brouillon.careerId }, cat) }) };
+    return { refus: humanizeRefus({ motif: 'planHorsCarriere', plan: { id: h.plan }, carriere }, cat) };
   }
   const refusDuSiege = ((h.niveau ?? 1) > 1 || h.initialisation || h.budget) ? refusDeDecisionDeGroupe(s) : null;
-  if (refusDuSiege) return { refus: refusDuSiege };
+  if (refusDuSiege) return { refus: humanizeRefus(refusDuSiege, cat) };
   return { id: h.id };
 }
 
@@ -216,11 +216,11 @@ function editionDeLEngagement(h: HerosEngage, cat: Catalogue): Coeur {
 /** Ce qui refuse un héros de l'édition `edition` (`cleDeProgression`, `editionDeLEngagement`) sous le cœur de `cat`
  *  (`coeurDeLaPartie`) : une autre édition sous un cœur qui n'offre pas la règle `creation-5e` (`regleOffertePour`) ;
  *  `null` s'il est admis. #6161 #6167 */
-export function refusDeLEdition(edition: Coeur, cat: Catalogue): string | null {
+export function refusDeLEdition(edition: Coeur, cat: Catalogue): RaisonDuRefus | null {
   const coeur = coeurDeLaPartie(cat);
   if (edition === coeur) return null;
   const creation5e = garanti(entreeDe('reglesOptionnelles', 'creation-5e', cat), 'creation-5e', 'règle optionnelle');
-  return regleOffertePour(creation5e, coeur) ? null : t('party.editionHorsCoeur', { edition, coeur });
+  return regleOffertePour(creation5e, coeur) ? null : { motif: 'editionHorsCoeur', edition, coeur };
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à
@@ -301,7 +301,7 @@ export interface CandidatOffert {
   carriere: string | null;
   gages: Money;
   engagement: Extract<Intention, { type: 'changerDeCompagnie' }>;
-  refus: string | null;
+  refus: RaisonDuRefus | null;
 }
 
 /** L'état que lisent les offres de places : le transfert et la tenue. */
@@ -349,7 +349,7 @@ export type EntreeAJuger = { heroId?: IdDeHeros } | { compagnie: IdDeCompagnie }
 /** Le refus de l'entrée `entree` pour le siège qui décide : en édition du héros `heroId`, le refus de le composer
  *  (`refusDeComposerLeHeros`) ; sinon le refus de l'entrée d'un héros nouveau dans la compagnie qui le lève, celle du
  *  groupe par défaut (`refusDEntree`). `null` s'il entre. */
-export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJuger): string | null {
+export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJuger): RaisonDuRefus | null {
   if ('compagnie' in entree) return refusDEntree(s, undefined, entree.compagnie);
   return entree.heroId ? refusDeComposerLeHeros(s, entree.heroId, decidingSeat(s)) : refusDEntree(s, undefined);
 }
@@ -359,7 +359,7 @@ export function refusDeLEntreeDeLEngagement(s: EtatDeLEntree, entree: EntreeAJug
  *  (`refusDuBrouillon`). `null` s'il s'engage. #6168 */
 export function refusDEngagement(s: EtatDeLEntree & Partial<CatalogueDeLaPartie>, d: CreatorDraft, entree: EntreeAJuger): string | null {
   const cat = catalogueDu(s);
-  return refusDeLEntreeDeLEngagement(s, entree) ?? refusDeLEdition(d.procedure, cat) ?? refusDuBrouillon(d, cat);
+  return refusDit(refusDeLEntreeDeLEngagement(s, entree) ?? refusDeLEdition(d.procedure, cat), cat) ?? refusDuBrouillon(d, cat);
 }
 
 /** Ce que l'engagement de `d` écrit au roster : le héros sous l'id `heroId` (celui du héros édité, ou celui de son

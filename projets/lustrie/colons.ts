@@ -4,7 +4,7 @@ import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   brouillonDeLaPartie, buildHero, careersForSpecies, carriereSousLEdition, domainesEnVue, equiperDuPlan, especesOffertes, fabriqueLocale, lieuDuGroupe,
   makeRNG, rangeesDuTirageDEspece, refusDeRenvoyer, remettreEtPorter, withCareer, withSpecies,
-  type Catalogue, type Combatant, type DotationResolue, type FabriqueDId, type Id, type Partie, type RNG,
+  type Catalogue, type Combatant, type DotationResolue, type FabriqueDId, type Id, type Partie, type RNG, refusDit,
 } from '../../src/noyau';
 import { COLONIE, RELAIS_DU_COMPTOIR } from './cote';
 
@@ -106,7 +106,7 @@ export function recrues(o: PartieDeLHote) {
   const secours = s.party.every((h) => h.dead);
   const indisponible = !relais ? 'Bâtissez un relais pour recruter.' : relais.vacant ? 'Le relais est vacant.'
     : relais.refus;
-  const refus = (secours ? null : indisponible) ?? (sortant ? refusDeRenvoyer(s, sortant.id) : null);
+  const refus = (secours ? null : indisponible) ?? (sortant ? refusDit(refusDeRenvoyer(s, sortant.id), s.catalogue) : null);
   return POSTES.map((poste) => ({
     id: 'recruter/' + poste, titre: 'Recruter · ' + METIERS[poste], refus,
     jouer: () => {

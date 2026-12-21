@@ -417,14 +417,16 @@ export interface DetailDeMonture {
 
 /**
  * @contrat Vue
- * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté. L'ivresse dissipée au
- * dessoûlage n'en porte aucun. LDB 09 l.475
+ * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté (`total`), la rangée du Tableau
+ * d'Ivresse tirée (`ivre`), ou le délai du dessoûlage (`duree`). LDB 09 l.475, l.485 ; CRB 028 l.212
  */
 export interface DetailDIvresse {
   /** Les Tests de Résistance à l'alcool ratés après le fait. */
-  total: number;
-  /** L'id de la rangée du Tableau d'Ivresse tirée au seuil (`drunkenness.json`). */
+  total?: number;
+  /** L'id de la rangée du Tableau d'Ivresse tirée (`drunkenness.json`). */
   ivre?: string;
+  /** Le délai au bout duquel l'ivresse se dissipe. */
+  duree?: { minutes: number };
 }
 
 /**

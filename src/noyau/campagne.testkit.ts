@@ -2,6 +2,7 @@ import type { CampagneLancee } from './persistance/bibliotheque';
 import type { Get } from './flowTypes';
 import { lancementDuProjet, poserLeLancement } from './lancementDeScenario';
 import { refusDeLancer } from './partyFlow';
+import { humanizeRefus } from './codex/humanize';
 
 /** POSE la campagne lancée `lancee` (`campagneDuJeu`) par le groupe en place, sur les primitives que joue le pont d'un
  *  hôte (`lancer`) : le refus du groupe (`refusDeLancer`), puis le lancement du projet (`lancementDuProjet`) posé sans
@@ -9,7 +10,7 @@ import { refusDeLancer } from './partyFlow';
  *  campagne est posée. */
 export function poserLaCampagne(get: Get, lancee: CampagneLancee, sceneId: string = lancee.startSceneId): string | null {
   const refus = refusDeLancer(get());
-  if (refus) return refus;
+  if (refus) return humanizeRefus(refus, get().catalogue);
   poserLeLancement(get, lancementDuProjet(lancee, get().party, sceneId, lancee.projet));
   return null;
 }

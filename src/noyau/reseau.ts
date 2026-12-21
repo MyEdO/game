@@ -15,6 +15,8 @@ import {
 } from './sieges';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
+import { humanizeRefus } from './codex/humanize';
+import type { RaisonDuRefus } from '../engine/journal';
 
 /**
  * Le sort d'UNE action de l'allowlist chez l'invité, dans cet ordre :
@@ -65,9 +67,9 @@ export function creerActionsDuReseau(get: Get, set: Set) {
   };
   /** Pose le réseau `apres(net)`, sauf si `refus` tombe : il se dit alors au siège qui décide (`refuserGesteDuSiege`)
    *  et `net` reste inchangé. */
-  const affecter = (refus: string | null, apres: (net: NetState) => NetState) => {
+  const affecter = (refus: RaisonDuRefus | null, apres: (net: NetState) => NetState) => {
     if (refus !== null) {
-      refuserGesteDuSiege(get, set, refus);
+      refuserGesteDuSiege(get, set, humanizeRefus(refus, get().catalogue));
       return;
     }
     poserLeReseau(apres(get().net));

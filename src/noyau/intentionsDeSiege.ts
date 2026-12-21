@@ -16,7 +16,9 @@ import { compagnieTenueDeLIntention, intentAllowedFor, refusDeDecisionDeGroupe, 
 import { ACTIONS_DU_MONDE, ACTIONS_INVITEES, CLASSE_DES_ACTIONS_DU_NOYAU, type ActionDeClasse, type ClasseCoop } from './classesDesActions';
 import { worldSeat } from './sieges';
 import { refusDeLaTenue } from './compagnies';
-import { t } from '../i18n';
+import type { RaisonDuRefus } from '../engine/journal';
+import { humanizeRefus } from './codex/humanize';
+import { catalogueDu } from '../engine/catalogueDu';
 
 type Table = typeof FLOW_VERBS;
 
@@ -40,7 +42,7 @@ function classeDe(action: string): ClasseCoop | undefined {
  *  que la table ne route pas au siège (ni `invité`, ni de jet, ni `monde`), ou que la route donne à ce siège ; le geste
  *  qu'elle donne au siège du monde dit le refus de la décision de groupe (`refusDeDecisionDeGroupe`), tout autre
  *  `coop.intentRefused`. */
-export function refusDuSiege(s: Jeu, appel: { type: string; args?: readonly unknown[] }): string | null {
+export function refusDuSiege(s: Jeu, appel: { type: string; args?: readonly unknown[] }): RaisonDuRefus | null {
   const args = [...(appel.args ?? [])];
   const tenue = refusDeLaTenue(compagnieTenueDeLIntention(s, appel.type, args));
   if (tenue) return tenue;
@@ -48,7 +50,7 @@ export function refusDuSiege(s: Jeu, appel: { type: string; args?: readonly unkn
   const classe = classeDe(appel.type);
   if (classe !== 'invité' && classe !== 'monde') return null;
   if (intentAllowedFor(s, s.net.mySeat, appel.type, args)) return null;
-  return (intentAllowedFor(s, worldSeat(s), appel.type, args) ? refusDeDecisionDeGroupe(s) : null) ?? t('coop.intentRefused');
+  return (intentAllowedFor(s, worldSeat(s), appel.type, args) ? refusDeDecisionDeGroupe(s) : null) ?? { motif: 'jetFerme', fermeture: 'horsSiege' };
 }
 
 /** Le refus de l'intention au siège qui l'envoie, avant tout effet ou envoi ; `null` : elle se joue ou part.
@@ -57,16 +59,16 @@ export function refusDuSiege(s: Jeu, appel: { type: string; args?: readonly unkn
  *    d'un verbe `invité` part : l'hôte la juge ; portée d'un siège, la route la juge chez l'hôte
  *    (`appliquerLIntentionDUnSiege`) ;
  *  - chez un invité, une intention qui porte un siège (#3009), ou dont le verbe est de classe `hôte` (#2895). */
-export function refusDeLIntention(s: Jeu, intention: { type: string; args?: readonly unknown[]; siege?: number }): string | null {
+export function refusDeLIntention(s: Jeu, intention: { type: string; args?: readonly unknown[]; siege?: number }): RaisonDuRefus | null {
   const classe = classeDe(intention.type);
   if (intention.siege === undefined && (classe === 'monde' || s.net.mode !== 'invite')) {
     const refus = refusDuSiege(s, intention);
     if (refus) return refus;
   }
   if (s.net.mode !== 'invite') return null;
-  if (intention.siege !== undefined) return t('coop.siegeHoteSeul');
+  if (intention.siege !== undefined) return { motif: 'siegeHoteSeul' };
   if (classe !== 'hôte') return null;
-  return t('coop.hoteSeul');
+  return { motif: 'hoteSeul' };
 }
 
 /** Allowlist côté hôte / interception côté invité : la classe `invité`, les verbes de jet, et la classe `monde`, que le
@@ -129,7 +131,7 @@ export function appliquerLIntentionDUnSiege(
   if (!GUEST_INTENTS.has(action)) return 'hors-allowlist';
   const etat = get();
   if (!intentAllowedFor(etat, siege, action, [...args])) {
-    rendreLeRefus?.(t('coop.intentRefused'));
+    rendreLeRefus?.(humanizeRefus({ motif: 'jetFerme', fermeture: 'horsSiege' }, catalogueDu(etat)));
     return 'refusee';
   }
   const fn = (etat as unknown as Record<string, unknown>)[action];

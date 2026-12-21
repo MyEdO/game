@@ -2,9 +2,8 @@
 import type { DomaineEnVue } from '../../src/hote/domaines';
 import type { Entite, Ligne } from '../../src/hote/elements';
 import { panoramaDeLaColonie } from './cote';
-import { menuDePartie } from './menuDePartie';
 import { champ } from './saisies';
-import { type DessinsDeLHote, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
+import { type DessinsDeLHote, type GesteDePage, carteDeLEntite, dansLaCarte, dessinerLesElements } from './elements';
 import { cartouche, choixDesRegles } from './figures';
 import { cadre, esc, onglets, plaque } from './kit';
 import { glose, ligne, rubrique } from './textes';
@@ -15,6 +14,7 @@ const faits = (liste: { libelle: string; valeur: string }[]) =>
 
 interface Entete {
   titre: string;
+  /** Le rond qui ouvre le menu de la partie (`rondDuMenu`), vide sans partie à mettre en pause. */
   menu: string;
   fondee: boolean;
   accueil: boolean;
@@ -26,20 +26,19 @@ interface Entete {
   regles: readonly { valeur: string; presse: boolean }[];
 }
 
-/** Les pages du comptoir que le joueur consulte. */
-const PAGES: [string, string][] = [['colonie', 'Colonie'], ['carte', 'Carte'], ['journal', 'Journal']];
+/** Les pages du comptoir que le joueur consulte, chacune à son dessin. */
+const PAGES: [id: string, nom: string, icone: string][] = [['colonie', 'Colonie', 'scenario/port'], ['carte', 'Carte', 'expedition/cartographie'], ['journal', 'Journal', 'navigation/journal']];
 
-/** Ce que le menu de la partie offre au comptoir après ses sauvegardes : recommencer et, sur un écran plein qui couvre
- *  l'en-tête (`pages`), les pages à consulter. */
-export const optionsDuComptoir = (pages: boolean) => lien('nouvelle', 'Recommencer…') + (pages ? PAGES.map(([id, nom]) => lien(id, nom)).join('') : '');
+/** Les pages du comptoir en gestes de la page, que le menu de la partie offre sur un écran plein qui couvre l'en-tête,
+ *  chacune à son dessin. */
+export const pagesDuComptoir = (): GesteDePage[] => PAGES.map(([id, libelle, icone]) => ({ id, libelle, refus: null, icone }));
 
-/** L'en-tête du comptoir : le menu de la partie, les pages à consulter pendant une étape (`onglets`), puis le cartouche
+/** L'en-tête du comptoir : le rond du menu de la partie, les pages à consulter pendant une étape (`onglets`), puis le cartouche
  *  de titre du kit, son nom, ce que l'écran sert en sous-titre (la fondation, le journal ou l'objectif) et, pendant la
  *  fondation, le choix des règles à son bout. */
 export function enTeteDuComptoir({ titre, menu, fondee, accueil, journal, objectif, etape, regles }: Entete, dessins: DessinsDeLHote) {
-  const options = fondee && !accueil ? menu + optionsDuComptoir(false) : '';
   const fin = accueil ? choixDesRegles({ libelle: 'Règles', valeurs: regles.map((r) => ({ libelle: esc(r.valeur), presse: r.presse, refus: null, attrs: `data-colonie="coeur" data-coeur="${esc(r.valeur)}" aria-pressed="${r.presse}"` })) }) : '';
-  return menuDePartie(options, dessins) + (etape ? onglets(PAGES, '') : '')
+  return (fondee && !accueil ? menu : '') + (etape ? onglets(PAGES.map(([id, nom]) => [id, nom]), '') : '')
     + cartouche({ icone: dessins.icone('scenario/port'), nom: esc(titre), sous: esc(accueil ? 'Fondation de la colonie' : journal ? 'Journal' : objectif), taille: 'titre', cle: 'titre', fin });
 }
 

@@ -28,7 +28,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { RefusNonTentable } from '../engine/journal';
-import { testStatePenaltyParts } from '../engine/conditions';
+import { drDesEffets, testStatePenaltyParts } from '../engine/conditions';
 import { avecSource, clampTarget, cibleDuTest, cibleMesuree, DIFFICULTY_LADDER, type CibleMesuree } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 
@@ -180,7 +180,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease, contexte: t.contexte, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill?.id, { sense: t.sense, disease: t.disease, contexte: t.contexte, psych: t.psych, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 
@@ -203,7 +203,7 @@ function combatValueSplit(
     ? skillBaseValue(actor, t, cat)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) - charLines.reduce((s, l) => s + l.value, 0);
   const parts = canal.kind === 'test'
-    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte }, cat)]
+    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte, psych: t?.psych }, cat)]
     : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon, cat)];
   const sum = parts.reduce((s, p) => s + p.value, 0);
   if (nue + sum + fused !== sup.base) return { ...sup, exact: false };
@@ -215,7 +215,7 @@ function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat,
   if (!actor) return 0;
   return canal.kind === 'test'
     ? rawCombatTestBase(actor, t, t.sense, cat)
-      + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte }, cat).reduce((s, m) => s + m.value, 0)
+      + conditionModLines(actor, { skill: t?.skill?.id, sense: t?.sense, disease: t?.disease, contexte: t?.contexte, psych: t?.psych }, cat).reduce((s, m) => s + m.value, 0)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) + combatValueModParts(actor, canal.kind, canal.weapon, cat).reduce((s, m) => s + m.value, 0);
 }
 
@@ -313,11 +313,13 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
   const compo = plafonne ? composeDifficulty(spec.difficulty, surLaCible, cat) : undefined;
   if (compo) assertSeparabilite(surLaCible, combine, compo.circCombined);
   const policy = getTestPolicy(cat);
-  const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(spec.surLeDR));
+  // CRB 024 l.58-63 ; CRB 028 l.220
+  const surLeDR = [...(spec.surLeDR ?? []), ...(spec.actor ? drDesEffets(spec.actor, t) : [])];
+  const cible = cibleDuTest(value, spec.difficulty, combine, policy, sommeDesModificateursDR(surLeDR));
   const sens = spec.actor && t.sense ? atteinteDuSens(spec.actor, entreeDe('skills', t.skill?.id, cat), t.sense) : [];
   return {
     base: split.base - fusedSum,
-    ...(spec.surLeDR?.length ? { modsDR: spec.surLeDR } : {}),
+    ...(surLeDR.length ? { modsDR: surLeDR } : {}),
     mods: [...split.mods, ...dansLaValeur, ...(compo ? compo.mods : surLaCible)],
     ...cibleMesuree(clampTarget([...(spec.sources ?? []), ...sens].reduce(avecSource, cibleSoutenue(cible, spec.soutien)), policy)),
     difficulty: compo?.difficulty ?? spec.difficulty,

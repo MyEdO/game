@@ -210,9 +210,9 @@ export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): strin
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
     ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
-    ?? refusDeLaTenue(compagnieTenante(s, compagnie))
+    ?? refusDit(refusDeLaTenue(compagnieTenante(s, compagnie)))
     ?? (siege === worldSeat(s) ? null : t('pf.compagnieDUnSiege', { nom: c?.label ?? compagnie, siege: nomDuSiege(s.net, siege) }))
-    ?? refusDEntretienDu(s)
+    ?? refusDit(refusDEntretienDu(s))
     ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
 }
 
@@ -333,7 +333,7 @@ export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: str
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
   if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return t('jouerAction.refus.mainTenue');
   if (s.battle || s.mode !== 'exploration') return t('jouerAction.refus.enCombat');
-  return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
+  return (achatDInterlude ? refusDit(refusDeDecisionDeGroupe(s)) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
 
 /** L'identité de la prise d'une offre d'établissement, que l'étape de son Marchandage porte et que sa conclusion

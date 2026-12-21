@@ -5,6 +5,7 @@ import { CHAR_KEYS } from '../../engine/types';
 import { remplirJusquAuTirage } from './defauts';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { humanizeRefus } from '../codex/humanize';
 
 /** Les jets que reçoivent les tirages d'un remplissage : celui de l'espèce et celui de la carrière, 1 par défaut (la
  *  première rangée) ; les faces des dix 2d10, 5 chacune par défaut. Le signe tombe sur la première rangée. */
@@ -26,7 +27,7 @@ export function brouillonAuxJets(d: CreatorDraft, upto: StepId, cat: Catalogue =
   let cur = d;
   for (;;) {
     const pas = remplirJusquAuTirage(cur, upto, cat);
-    if ('refus' in pas) throw new Error(pas.refus);
+    if ('refus' in pas) throw new Error(humanizeRefus(pas.refus, cat));
     if (!pas.tirage) return pas.brouillon;
     const { geste } = pas.tirage;
     if (geste === 'tirerLEspece') cur = avecLeJetDEspece(pas.brouillon, jets.espece ?? 1, cat);

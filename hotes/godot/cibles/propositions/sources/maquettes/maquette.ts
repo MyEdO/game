@@ -14,8 +14,8 @@ export interface Ecran {
   etats: [Etat, ...Etat[]];
 }
 
-export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | Options | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
-  | Accueil | MenuDeLaPartie | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
+export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
+  | Accueil | EtatDuKit<'menu', 'ouverture'> | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -593,41 +593,6 @@ export interface Interlude {
   groupe: HerosDuGroupe[];
 }
 
-/* ───────── les options ───────── */
-
-/** Une préférence : son nom, sa valeur (oui ou non, un pourcentage, une valeur parmi d'autres), son aide. */
-export type Preference = { nom: string; aide?: string } & ({ oui: boolean } | { pourcent: number } | { valeurs: string[]; tenue: number });
-
-/** Une règle maison : son nom, sa référence, sa valeur ; `maison`, une valeur maison ; `modifiee`, écartée du défaut ;
- *  son aide, son action. */
-export type RegleMaison = { nom: string; maison?: true; modifiee?: true; aide?: string; action?: string } & (
-  | { oui: boolean }
-  | { valeur: number; min: number; max: number; signe?: true }
-  | { valeurs: string[]; tenue: number }
-  | { liste: string }
-);
-
-/** Un domaine des règles maison : son nom, ses règles, celles qui sont modifiées. */
-export interface Domaine {
-  nom: string;
-  regles: number;
-  modifiees: number;
-}
-
-/** Les options, sur la table : le titre, les préférences (le son puis le jeu), les domaines, le domaine ouvert et son premier
- *  feuillet, à deux pages ; `verrou`, la raison qui ferme les règles maison, lue au survol de la règle pointée. */
-export interface Options {
-  nom: string;
-  gabarit: 'gestion';
-  decor: 'table';
-  titre: { nom: string; sous: string };
-  son: Preference[];
-  jeu: Preference[];
-  domaines: Domaine[];
-  ouvert: { domaine: string; feuillet: number; feuillets: number; gauche: RegleMaison[]; droite: RegleMaison[] };
-  verrou?: string;
-}
-
 /* ───────── les lieux : leur hôte, leurs services, leur argent ───────── */
 
 /** Une somme, en sous de cuivre (une couronne d'or vaut vingt pistoles, une pistole douze sous). */
@@ -1202,19 +1167,6 @@ export interface Accueil {
   entrees: Entree[];
   derniere: Instant;
   outils: Entree[];
-}
-
-/** Le menu de la partie, sur le jeu assombri : le sur-titre, le titre, l'instant ; les entrées, puis la sortie ; l'heure de
- *  la dernière sauvegarde automatique. */
-export interface MenuDeLaPartie {
-  nom: string;
-  gabarit: 'ouverture';
-  decor: 'jeu';
-  titre: { sur: string; nom: string };
-  instant: Instant;
-  entrees: Entree[];
-  quitter: Entree;
-  derniereAuto: string;
 }
 
 /** Ce qu'une séance vaut à un héros : son id (son buste), son nom, sa carrière ; sa Motivation, ses Ambitions écrites

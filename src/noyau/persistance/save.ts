@@ -23,14 +23,16 @@ import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
 import { combattantsReecrits } from '../combattantsDeLEtat';
 import { refusDeLEntrepriseDeDepart } from '../entreprises';
-import { herosPlaces } from '../compagnies';
+import { designeLaCompagnie, herosPlaces } from '../compagnies';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { sequenceRelue } from '../tavernFlow';
 import { FORMAT_SAVE } from './formats.generated';
 import {
   exigerUnRefus,
+  lieuDuGroupe,
   modeDesservi,
   parseSceneDeProjet,
+  type EtatDuLieuDuGroupe,
   type Region,
 } from '../worldMap';
 import { allureRefusee } from '../tourDeCampagne';
@@ -99,8 +101,13 @@ const HORS_SAVE = {
 /** Le `data` d'une save : `EtatDeJeu` moins `HORS_SAVE`. */
 export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
 
-/** Le nom de la scène de `etat`, celui que sa sauvegarde garde (`SaveGame.sceneLabel`). */
-export const nomDeLaScene = (etat: Pick<EtatDeJeu, 'scene'>): string => etat.scene?.label ?? etat.scene?.id ?? 'Sans scène';
+/** Le nom de la scène de `etat`, `null` hors scène. */
+export const nomDeLaScene = (etat: Pick<EtatDeJeu, 'scene'>): string | null => etat.scene?.label ?? etat.scene?.id ?? null;
+
+/** Où se tient la partie `etat`, le nom que sa sauvegarde garde (`SaveGame.sceneLabel`) : sa scène, hors scène le lieu de
+ *  la carte où se tient le groupe (`lieuDuGroupe`), hors carte la compagnie du groupe (`designeLaCompagnie`). */
+const ouSeTientLaPartie = (etat: Pick<EtatDeJeu, 'scene'> & EtatDuLieuDuGroupe): string =>
+  nomDeLaScene(etat) ?? lieuDuGroupe(etat)?.label ?? designeLaCompagnie(etat, etat.compagnieDuGroupe).nom;
 
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
  *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`). */
@@ -117,7 +124,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
   return {
     version: FORMAT_SAVE,
     savedAt,
-    sceneLabel: nomDeLaScene(etat),
+    sceneLabel: ouSeTientLaPartie(etat),
     gameTime: etat.gameTime,
     data: copie,
     rules: { ...etat.catalogue.composition.regles },

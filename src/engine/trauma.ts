@@ -1126,7 +1126,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   }
   // Ivresse (LDB 09 l.475) : kind `ivresse`. Gaté à la
   // SOURCE par la Détermination : « ignorer les modificateurs négatifs de l'ivresse » (flag `drunkIgnore`).
-  if (c.drunk && !hasActiveFlag(c, 'drunkIgnore')) {
+  if (!hasActiveFlag(c, 'drunkIgnore')) {
     for (const key of CHAR_KEYS) for (const mod of drunkCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, kind: 'ivresse', label: tr('tra.kindIvresse'), src: { category: 'skills', id: 'resistance-a-l-alcool' } });
   }
   // États (LDB 16) : leur `passive: OpPassive[]` (pénalité de Test → `testMod`, bonus à l'attaquant →

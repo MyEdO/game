@@ -43,7 +43,7 @@ import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
-import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
+import { dessouler } from '../engine/drunkenness';
 import { COND, hasCondition, poserLEtat } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
@@ -1337,7 +1337,7 @@ const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
-  'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
+  'soif', 'dessoulage', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
   'maladie-persistance', 'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
@@ -1478,25 +1478,8 @@ export const TABLES = {
       const cat = get().catalogue;
       return { applique: applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', cat)), battleRng(), cat).log };
     }),
-    dessoulage: bandeDeNuit((get, _set, band, _row, hero) => {
-      // LDB 09 l.485 ; #253
-      const { catalogue } = get();
-      const retraits: Applique = [];
-      const dissipee = soberUpDissipate(hero, retraits);
-      const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
-      const hangover = monoStep({
-        id: `dessoulage-hangover-${hero.id}`, kind: 'dessoulage-gueule-de-bois', actor: hero, icon: 'temps/nuit',
-        rollLabel: testSkillLabel(alcool, catalogue) ?? SKILL_RESISTANCE(catalogue), label: t('step.gueuleDeBois'), difficulty: 'intermediaire',
-        stake: stakeRef('nuit', 'dessoulage-gueule-de-bois', undefined, catalogue),
-        ligne: { test: alcool },
-        ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}),
-      }, catalogue);
-      return { applique: [...dissipee, ...retraits], insert: hangover ? [hangover] : [] };
-    }),
-    'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
-      // LDB 09 l.485
-      return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl) };
-    }),
+    // LDB 09 l.485 ; #253 ; #6849
+    dessoulage: bandeDeNuit((get, _set, _band, row, hero) => ({ applique: dessouler(hero, get().gameTime, row.result!.sl, get().catalogue) })),
     'convalescence-fracture': bandeDeNuit((get, _set, _band, row, hero) => {
       const applique: Applique = [];
       const lignes = applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback')), get().catalogue, applique, row.meta?.crb === true ? true : undefined);

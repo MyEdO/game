@@ -47,6 +47,7 @@ import { findTrappingById, talentConcrete } from '../data';
 import { baseWithTalents } from '../engine/talentEffects';
 import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { makeRNG } from '../engine/dice';
@@ -1503,7 +1504,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     const heros = mkHero({ career: 'erudit', xp: 1000 });
     const option = { id: 'savoir', spec: 'histoire' };
     const verdict = designationDeCompetence(heros, 2, option);
-    if ('refus' in verdict) throw new Error(verdict.refus);
+    if ('refus' in verdict) throw new Error(humanizeRefus(verdict.refus));
 
     const choix = Object.entries(verdict.heros.careerSlotChoices?.erudit ?? {});
     expect(choix).toHaveLength(1);
@@ -1517,8 +1518,8 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     set1(heros);
     banc.getState().designerLeCreneau(heros.id, creneau, option);
     expect(h0().careerSlotChoices?.erudit).toBeUndefined();
-    expect(designationDeCompetence(verdict.heros, 2, { id: 'savoir', spec: 'loi' })).toEqual({ refus: t('slot.alreadyDesignated') });
-    expect(designationDeCompetence(heros, 5, option)).toEqual({ refus: t('pf.unknownSlot', { name: nomDe(heros) }) });
+    expect(designationDeCompetence(verdict.heros, 2, { id: 'savoir', spec: 'loi' })).toEqual({ refus: { motif: 'alreadyDesignated' } });
+    expect(designationDeCompetence(heros, 5, option)).toEqual({ refus: { motif: 'unknownSlot', qui: nomDe(heros) } });
   });
 
   it('emplacement « (Au choix) » : désignation gratuite d\'un talent d\'espèce, puis montée ×2 à 200 PX', () => {

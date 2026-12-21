@@ -1,0 +1,87 @@
+/**
+ * L'ouverture (#4411, MyEdO/game#7160) : le grand titre libre en gothique dorée et la colonne des entrées, que portent
+ * les écrans posés hors du jeu ; le menu de la partie (`menuDeLaPartie`), la pause par-dessus le jeu, sur les zones
+ * `partie.*` de l'hôte (`zonesDeLaPartie` de `src/hote/groupe.ts`, `zonesDeLaPause` de `src/hote/sauvegardes.ts`).
+ * Chaînes HTML que dessine `ouverture.css`.
+ */
+import type { ZonesDeLEcran } from '../../src/hote/ecran';
+import type { Entite, Ligne } from '../../src/hote/elements';
+import type { ZonesDeLaPause } from '../../src/hote/sauvegardes';
+import { CADRES, auxPlaces, ecran, place } from './ecran';
+import { bouton, type DessinsDeLHote, type GesteDePage } from './elements';
+import type { Gabarit } from './gabarits';
+import { coins, esc, plaque, rond } from './kit';
+import { filet, separateur } from './listes';
+import { releve } from './textes';
+
+/** Le gabarit du menu de la partie : au grand titre libre, le nom du menu sous ce que la pause en dit ; la colonne des
+ *  entrées, les gestes de la partie et ce que la pause dit de la dernière sauvegarde. Son icône est celle du rond qui
+ *  l'ouvre et le referme. */
+export const MENU = {
+  titre: { icone: 'interface/reglages', zone: 'partie.menu', au: 'libre' },
+  cadres: [
+    { role: 'titre-libre', ruban: '', zones: ['partie.pause'] },
+    { role: 'entrees', ruban: '', zones: ['partie.gestes', 'partie.pause'] },
+  ],
+  socle: [],
+} as const satisfies Gabarit;
+
+/** Le geste local qui ouvre le menu de la partie, que la page écoute. */
+export const OUVRIR_LE_MENU = 'menu';
+
+/** Le rond qui ouvre le menu de la partie (`partie.menu` : son nom, son dessin), au coin de la page : le geste local
+ *  `OUVRIR_LE_MENU`. */
+export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone'>): string =>
+  (z['partie.menu'] ?? []).map((m) => `<div class="coin-de-partie">${rond(d.icone(m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`).join('');
+
+/** Le grand titre libre, chaque part à sa place (`titre-libre/*`) : son sur-titre, son nom en gothique dorée, le filet,
+ *  ce qui le suit ; sous le cadre, la toile et le corps ; `attrs`, ceux du cadre, qui le nomment. */
+export const titreLibre = ({ sur, nom, filet: trait = false, suite = '', toile = '', corps = '', attrs = '' }: { sur: string; nom: string; filet?: boolean; suite?: string; toile?: string; corps?: string; attrs?: string }): string =>
+  `<div class="titre-libre"${attrs ? ` ${attrs}` : ''} data-piece="titre-libre" ${place(CADRES['titre-libre'])} data-primitive="titreLibre">${auxPlaces('titre-libre', {
+    sur: `<div class="sur rubrique ombre">${sur}</div>`, nom: `<div class="nom gothique"${releve('titre')}>${nom}</div>`,
+    filet: trait && filet({ losange: true, or: true }), suite, toile, corps,
+  }, 'titreLibre')}</div>`;
+
+/** La colonne des entrées, chacune à sa place (`entrees/*`) : la principale, sous elle ce qu'elle reprend, les autres et
+ *  ce qui les suit. */
+export const entrees = ({ principale, reprise = '', autres }: { principale: string; reprise?: string; autres: string }): string =>
+  `<div data-piece="entrees" ${place(CADRES.entrees)} data-primitive="entrees">${auxPlaces('entrees', {
+    principale, reprise: reprise && `<div class="reprise ombre">${reprise}</div>`, autres,
+  }, 'entrees')}</div>`;
+
+/** Les lignes de l'entité `e`, par leur id. */
+const ligneDe = (e: Entite, id: string): string => e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id)?.texte ?? '';
+
+/** Un instant de jeu (`instantDeJeu`, une entité nommée de son lieu) sous l'entrée qui le reprend : son lieu en petites
+ *  capitales, sa date, son heure ; le lieu absent se tait. */
+export const instantRepris = (i: Entite): string =>
+  [i.nom && `<span class="rubrique">${esc(i.nom)}</span>`, esc(ligneDe(i, 'date')), esc(ligneDe(i, 'heure'))].filter(Boolean).join(separateur());
+
+/** Un geste local de la page en entrée : sa plaque d'appel à son dessin, armée quand elle est la principale. */
+const entreeLocale = (g: GesteDePage, d: DessinsDeLHote, armee = false): string =>
+  plaque(esc(g.libelle), `data-geste="${esc(g.id)}"`, { armee, fermee: g.refus !== null, titre: esc(g.refus ?? ''), icone: g.icone ? d.icone(g.icone) : undefined, taille: 'appel' });
+
+/** Le menu de la partie sur les zones `partie.*` : le grand titre, le nom du menu sous le sur-titre de la pause ; la
+ *  colonne des entrées : `o.geste`, le geste local qui reprend la partie, armé, et sous lui l'instant de la partie (la
+ *  `page` du menu) ; les gestes de la partie, puis ceux que la page y ajoute (`o.raccourcis`) ; sous un trait, le geste
+ *  qui la quitte ; ce que la pause dit de la dernière sauvegarde automatique ; au coin, le rond du menu, armé, qui le
+ *  referme. Posé sur le jeu, qu'il voile. */
+export function menuDeLaPartie(z: Partial<Pick<ZonesDeLEcran, 'partie.menu' | 'partie.gestes'> & ZonesDeLaPause>, d: DessinsDeLHote, o: { geste?: GesteDePage; raccourcis?: readonly GesteDePage[] } = {}): string {
+  const menu = z['partie.menu']?.[0];
+  if (!menu) return '';
+  const dit = (id: string): string => z['partie.pause']?.find((l) => l.id === id)?.texte ?? '';
+  const gestes = z['partie.gestes'] ?? [];
+  const sorties = gestes.filter((b) => 'quitter' in b.jeu);
+  const auto = dit('auto');
+  const cadres = [
+    titreLibre({ sur: esc(dit('sur')), nom: esc(menu.nom), filet: true }),
+    entrees({
+      principale: o.geste ? entreeLocale(o.geste, d, true) : '',
+      reprise: menu.page ? instantRepris(menu.page) : '',
+      autres: `${gestes.filter((b) => !sorties.includes(b)).map((b) => bouton(b, d, 'appel')).join('')}${(o.raccourcis ?? []).map((g) => entreeLocale(g, d)).join('')}${
+        sorties.length ? `${filet({ fondu: true, or: true })}${sorties.map((b) => bouton(b, d, 'appel')).join('')}` : ''}${auto ? `<div class="dernier ombre">${esc(auto)}</div>` : ''}`,
+    }),
+    o.geste ? coins(rond(d.icone(menu.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(menu.nom), `data-geste="${esc(o.geste.id)}"`, 'grand', { arme: true }), `data-piece="coins" ${place(CADRES.coins)}`) : '',
+  ].join('');
+  return ecran({ nom: menu.nom, cadres, classe: 'sur-le-jeu' });
+}
