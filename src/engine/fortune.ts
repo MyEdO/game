@@ -83,6 +83,11 @@ export function survivreParLeDestin(
   return true;
 }
 
+/** La cause du décès que provoque l'entité `source` : la maladie qu'elle est, sinon l'effet qu'elle applique. */
+export function causeDuDecesDe(source: EffectSource | undefined): CauseDuDeces {
+  return source?.kind === 'maladie' && source.id ? { genre: 'maladie', maladieId: source.id } : { genre: 'effet', ...(source?.id ? { source } : {}) };
+}
+
 /** LDB 17 l.29-37 ; ISS 14 l.31 ; les faits de la mort suspendue, de la survie, ou celui de la mort, sont émis dans `a`.
  *  Rend `true` si `c` reste en vie. */
 export function fateSaveOrDie(

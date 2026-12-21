@@ -47,6 +47,7 @@ import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
+import { humanizeRefus, refusDit } from '../codex/humanize';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
 export interface CharAdvanceRow extends GesteFermable {
@@ -190,7 +191,7 @@ export type EtatDAvancement = Pick<Jeu, 'flags'> & EtatDeChangement;
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
   const cat = catalogueDu(s);
   const xp = hero.xp ?? 0;
-  const refus = refusDepensePx(s);
+  const refus = refusDit(refusDepensePx(s), cat);
   const refusPx = (cost: number): string | null => refus ?? refusDePx(hero, cost);
   /** Prochaine Augmentation de `cible` : son coût, et son refus (`refusDAugmentation`). */
   const augmentation = (cible: CibleDAugmentation, inCareer: boolean, what: string, discount = 0) => {
@@ -336,7 +337,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     if (!gmJump && l.level > careerLevel + 1) continue; // pas de saut de niveau sans l'accord du MJ
     const v = validateCareerChange(hero, career, l.level, contexteDeChangement(hero, career, l.level, completed, cat));
     targets.push({
-      career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.reason,
+      career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.ok ? undefined : humanizeRefus(v.reason, cat),
       geste: { verbe: 'changerDeCarriere', args: [hero.id, career, l.level] },
       refus: refusDuChangementDeCarriere(s, hero, career, l.level, completed),
     });

@@ -1243,7 +1243,7 @@ export function sellGain(item: ItemInstance, m: MerchantState, resolveTrapping: 
 export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolver, visite?: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): string | null {
   const t = ficheDObjetPorte(item, resolveTrapping);
   if (!t) return null;
-  if (!valeurNette(item, t) && !isTradable(t.availability)) return outOfTradeReason(t.label);
+  if (!valeurNette(item, t) && !isTradable(t.availability)) return humanizeRefus(outOfTradeReason(t.label), cat);
   if (!visite || !t.aliment) return null;
   const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, visite);
@@ -1258,7 +1258,7 @@ export const BAISSES_DE_PRIX_MAX = 4;
  *  la comparaison n'a pas de terme et le RATIO n'existe pas. */
 function barterRefusal(t: TrappingData | undefined): string | null {
   if (!t) return null;
-  return isTradable(t.availability) ? null : outOfTradeReason(t.label);
+  return isTradable(t.availability) ? null : humanizeRefus(outOfTradeReason(t.label));
 }
 
 export function refusDuBienDeTroc(trapping: TrappingData | undefined, visite: CotationDeLaVisite, cat: Catalogue = catalogueDuProcessus()): string | null {
@@ -1735,7 +1735,7 @@ export function refusDEvaluation(
 /** Évaluation (LDB 59 l.41) ou Détection d'artefact (LDB 10 l.336) d'un objet porté par un héros, ou d'une ligne de
  *  butin ENCORE en fenêtre, révélée avant de choisir qui l'emporte. Chaque refus est dit. */
 export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation = MODE_D_EVALUATION_PAR_DEFAUT): void {
-  if (porteurDeLObjet(get(), aEvaluer) && (refuseSi(get, set, refusDInventaire) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, aEvaluer)))) return;
+  if (porteurDeLObjet(get(), aEvaluer) && (refuseSi(get, set, (s) => refusDit(refusDInventaire(s))) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, aEvaluer)))) return;
   const cat = get().catalogue;
   const cible = cibleAEvaluer(get(), aEvaluer, cat);
   if (!cible) return void refuserGeste(get, set, t('pf.objetSansPorteur'));

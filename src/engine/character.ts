@@ -645,7 +645,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     const slot = slotsDuNiveau[i];
     if (!slot?.needsChoice) continue;
     const designation = designateSlot(heroSoFar, opts.careerId, slot, designee.id, designee.spec, sSlots, cat);
-    if (!designation.ok) throw new Error(`Compétence de carrière « ${refKey(designee.id, designee.spec)} » : ${designation.reason} (LDB 05 l.535).`);
+    if (!designation.ok) throw new Error(`Compétence de carrière « ${refKey(designee.id, designee.spec)} » : ${designation.reason.motif} (LDB 05 l.535).`);
   }
   if (chosenTalent) designerLeTalentDeCarriere(heroSoFar, opts.careerId, levels, 1, chosenTalent, cat);
 

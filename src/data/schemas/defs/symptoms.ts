@@ -5,6 +5,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe, flowSchema, noeudTestFixe, passifDuSymptome, perteLocaliseeSchema, triggeredEffectSchema } from '../grammaire/mecanique';
+import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../grammaire/valeurs';
 
 export const file = 'symptoms.json';
@@ -54,6 +55,13 @@ const onTickSchema = nommerChamps(z
       ctx.addIssue({
         code: 'custom',
         message: 'un cycle porte SOIT une épreuve (`test`) SOIT une conséquence certaine (`ops`) — jamais les deux, jamais aucune.',
+      });
+    }
+    if (v.ops && !v.ops.every(estOpDuCycleCertain)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ops'],
+        message: 'une conséquence certaine n’applique que `aggravateSymptom`, `grantSymptom` à sa maladie, `contractDisease`, `kill`, `wounds` et `condition` à valeur littérale : une op riche (table, dégâts de caractéristique, formule, octroi à durée) passe par une épreuve (`test`, voie différée).',
       });
     }
     if (v.difficultyBySeverity && !v.test) {
@@ -109,7 +117,7 @@ const doc = document(
     },
     visibleLocations: { label: 'Localisations visibles' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
-    aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué quand la maladie qui le porte guérit ; la branche d’échec reçoit la Localisation des dés inversés' },
+    aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué à l’entretien qui suit la guérison de la maladie qui le porte, ou le retrait de l’effet qui l’octroie ; la branche d’échec reçoit la Localisation des dés inversés' },
     perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },
   },
   {

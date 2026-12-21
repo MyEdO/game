@@ -25,7 +25,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
-import type { BodyShape, Combatant } from '../engine/types';
+import type { BodyShape, Combatant, EffectSource } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
@@ -504,11 +504,12 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
-/** Les ops `ops` de la maladie `source`, jouées à son porteur `hero` : la maladie est l'entité SOURCE de ce qu'elle inflige. */
-function opsDeLaMaladie(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: { kind: 'maladie'; id: string },
+/** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
+ *  SOURCE de ce qu'elles infligent. */
+function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'sl'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, source, catalogue, ...ctx, ...crochetDePerteHorsCoup(get, set) });
+  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetDePerteHorsCoup(get, set) });
 }
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
@@ -1519,14 +1520,15 @@ export const TABLES = {
       const opsEchec = row.meta?.opsEchec ?? [];
       // `sl` (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
-      const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
-      return { applique: opsDeLaMaladie(get, set, hero, opsEchec, source, { sl: row.result!.sl }) };
+      // L'ORIGINE du symptôme (sa maladie, ou l'objet qui l'octroie) est l'entité SOURCE de ce qu'il inflige : tout effet
+      // actif posé par ces ops (Trait octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
+      return { applique: opsDeLaSource(get, set, hero, opsEchec, row.meta?.source, { sl: row.result!.sl }) };
     }),
     // LDB 20 l.176 ; CRB 039 l.181
     'maladie-perte-localisee': bandeDeNuit((get, set, _band, row, hero) => {
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
       const { applique, perte } = compterLaPerteLocalisee(hero, source.id, row.result!.success, Number(row.meta?.be ?? 0), get().catalogue);
-      return { applique: perte ? [...applique, ...opsDeLaMaladie(get, set, hero, perte.ops, source, { location: perte.localisation })] : applique };
+      return { applique: perte ? [...applique, ...opsDeLaSource(get, set, hero, perte.ops, source, { location: perte.localisation })] : applique };
     }),
     // MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179
     'localisation-de-maladie': (get, set, step, hero) => {
@@ -1537,7 +1539,7 @@ export const TABLES = {
       const ops = localiserLaMaladie(hero, source.id, lieu, get().catalogue);
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
-        ...opsDeLaMaladie(get, set, hero, ops, source, { location: lieu }),
+        ...opsDeLaSource(get, set, hero, ops, source, { location: lieu }),
       ] };
     },
     'maladie-persistance': appliquerLaFinDeDuree,
@@ -1572,10 +1574,10 @@ export const TABLES = {
       if (jet.success) return {};
       const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
       const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
-      const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName) };
+      const source = garanti(row.meta?.source, symptome, 'origine de la fin du symptôme');
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
-        ...opsDeLaMaladie(get, set, hero, ops, source, { location: lieu }),
+        ...opsDeLaSource(get, set, hero, ops, source, { location: lieu }),
       ] };
     }),
     contagion: appliquerContagion,

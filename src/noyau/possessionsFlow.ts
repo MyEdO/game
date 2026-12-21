@@ -9,7 +9,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
-import { idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete, type RefusDEmbarquement } from '../engine/possession';
+import { idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
 import { betesQuiPeuventLePorter, heroCombatMount } from '../engine/mountTravel';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
@@ -18,7 +18,7 @@ import type { Get, Set } from './flowTypes';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/ops';
-import { entreeDeDonnee, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { garanti } from '../lib/garanti';
@@ -88,12 +88,7 @@ export type GesteDePossession =
  *  engagée (`rencontreEngagee`). */
 export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
 
-const texteDEmbarquement = (child: Possession, host: Possession, r: RefusDEmbarquement): string =>
-  r.motif === 'nature'
-    ? t('pos.embarkNatureRefused', { childNature: child.nature, hostNature: host.nature })
-    : t('pos.embarkCapacityRefused', { used: r.used, capacity: r.capacity });
-
-type Condition<G extends GesteDePossession> = (p: Possession, s: EtatDesPossessions, geste: G) => string | null;
+type Condition<G extends GesteDePossession> = (p: Possession, s: EtatDesPossessions, geste: G) => RaisonDuRefus | null;
 
 /** Règle d'un geste : sa condition propre (forme de la localisation), et l'AUTRE BOUT du déplacement entre
  *  le groupe et une possession — la chose qui revient au groupe (`reprendre`), l'hôte qu'on quitte
@@ -114,43 +109,42 @@ function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
 const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePossession, { kind: K }>> } = {
   laisser: {
     condition: (p, s) =>
-      p.location.kind !== 'avec-son-proprietaire' ? t('pos.pasAvecLeGroupe') : positionDuGroupe(s) === null ? humanizeRefus({ motif: 'horsDesLieux' }) : null,
+      p.location.kind !== 'avec-son-proprietaire' ? { motif: 'pasAvecLeGroupe' } : positionDuGroupe(s) === null ? { motif: 'horsDesLieux' } : null,
   },
   reprendre: {
     condition: (p) => {
       if (p.location.kind === 'au-lieu') return null;
-      return p.location.kind === 'avec-son-proprietaire' ? t('pos.dejaAvecLeGroupe') : t('pos.reprendreEmbarquee');
+      return p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'reprendreEmbarquee' };
     },
     autreBout: (p) => p,
   },
   debarquer: {
     condition: (p) =>
-      p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? t('pos.dejaAvecLeGroupe') : t('pos.pasEmbarquee'),
+      p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? { motif: 'dejaAvecLeGroupe' } : { motif: 'pasEmbarquee' },
     autreBout: hoteDe,
   },
   abandonner: { condition: () => null },
   embarquer: {
     condition: (p, s, { hostUid }) => {
-      if (p.location.kind !== 'avec-son-proprietaire') return t('pos.embarquerPasAvecLeGroupe');
+      if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe', geste: 'embarquer' };
       const host = s.possessions.find((h) => h.uid === hostUid && !h.destroyed);
-      if (!host) return t('pos.embarkNotFound');
-      const r = refusDEmbarquer(p, host, s.possessions);
-      return r ? texteDEmbarquement(p, host, r) : null;
+      if (!host) return { motif: 'embarkNotFound' };
+      return refusDEmbarquer(p, host, s.possessions);
     },
     autreBout: (_p, s, { hostUid }) => s.possessions.find((h) => h.uid === hostUid && !h.destroyed),
   },
   monter: {
     condition: (p, s) => {
-      if (rencontreEngagee(s)) return t('pos.batailleEnCours');
-      if (p.location.kind !== 'avec-son-proprietaire') return t('pos.pasAvecLeGroupe');
-      if (p.nature !== 'bete' || !possessionRideable(p)) return t('pos.pasMontable');
-      return accepteUnCavalier(profilDeLaBete(p), proprietaire(p, s)) ? null : t('pos.refuseLeCavalier');
+      if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
+      if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe' };
+      if (p.nature !== 'bete' || !possessionRideable(p)) return { motif: 'pasMontable' };
+      return accepteUnCavalier(profilDeLaBete(p), proprietaire(p, s)) ? null : { motif: 'refuseLeCavalier' };
     },
   },
   descendre: {
     condition: (p, s) => {
-      if (rencontreEngagee(s)) return t('pos.batailleEnCours');
-      return heroCombatMount(proprietaire(p, s), s.possessions)?.uid === p.uid ? null : t('pos.pasMontee');
+      if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
+      return heroCombatMount(proprietaire(p, s), s.possessions)?.uid === p.uid ? null : { motif: 'pasMontee' };
     },
   },
 };
@@ -161,19 +155,19 @@ const proprietaire = (p: Possession, s: EtatDesPossessions): Combatant => s.part
 /** La possession `chose` est-elle là où est le groupe (`possessionLaOuEstLeGroupe`) ? `null` = oui ; sinon la raison,
  *  dite au bout de sa chaîne d'hôtes. Condition PARTAGÉE de tout geste qui déplace une possession entre le groupe et un
  *  autre endroit. */
-export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): string | null {
-  if (!chose) return t('pos.introuvable');
+export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): RaisonDuRefus | null {
+  if (!chose) return { motif: 'introuvable' };
   if (possessionLaOuEstLeGroupe(s, chose)) return null;
   if (chose.location.kind === 'embarquee' && !vus.has(chose.uid)) {
     const hote = hoteDe(chose, s);
-    return hote ? refusDAcces(s, hote, new Set([...vus, chose.uid])) : t('pos.introuvable');
+    return hote ? refusDAcces(s, hote, new Set([...vus, chose.uid])) : { motif: 'introuvable' };
   }
-  return t('pos.ailleurs', { chose: possessionLabel(chose) });
+  return { motif: 'ailleurs', chose: dataLabel(possessionLabel(chose)) };
 }
 
 /** Refus d'un geste de localisation sur la possession `uid` : la raison affichée, ou `null`. Verdict
  *  UNIQUE des gestes ci-dessous et du registre `PossessionsScreen`. */
-export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: GesteDePossession): string | null {
+export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: GesteDePossession): RaisonDuRefus | null {
   const p = s.possessions.find((x) => x.uid === uid);
   const regle = REGLES[geste.kind] as RegleDeGeste<GesteDePossession>;
   return refusDeDetention(s, p)
@@ -182,21 +176,21 @@ export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: 
 }
 
 /** Refus commun à tout geste : la possession existe, n'est pas abandonnée, et appartient au groupe. */
-function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): string | null {
-  if (!p) return t('pos.introuvable');
-  if (p.destroyed) return t('pos.dejaAbandonnee');
-  return s.party.some((h) => h.id === p.ownerId) ? null : t('pos.horsDuGroupe');
+function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
+  if (!p) return { motif: 'introuvable' };
+  if (p.destroyed) return { motif: 'dejaAbandonnee' };
+  return s.party.some((h) => h.id === p.ownerId) ? null : { motif: 'possessionHorsDuGroupe' };
 }
 
 /** Navires qui accueillent `uid` MAINTENANT (le joueur CHOISIT sa cale), et la raison quand il n'y en a
  *  aucun. */
-export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cibles: Possession[]; refus: string | null } {
+export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cibles: Possession[]; refus: RaisonDuRefus | null } {
   const navires = s.possessions.filter((h) => h.nature === 'navire' && !h.destroyed && refusDAcces(s, h) == null);
   const cibles = navires.filter((h) => refusGestePossession(s, uid, { kind: 'embarquer', hostUid: h.uid }) == null);
   if (cibles.length) return { cibles, refus: null };
   const p = s.possessions.find((x) => x.uid === uid);
   const refus = refusDeDetention(s, p)
-    ?? (p!.location.kind !== 'avec-son-proprietaire' ? t('pos.embarquerPasAvecLeGroupe') : navires.length === 0 ? t('pos.aucunNavire') : t('pos.calesPleines'));
+    ?? (p!.location.kind !== 'avec-son-proprietaire' ? { motif: 'pasAvecLeGroupe', geste: 'embarquer' } : navires.length === 0 ? { motif: 'aucunNavire' } : { motif: 'calesPleines' });
   return { cibles, refus };
 }
 
@@ -206,7 +200,7 @@ type Patch = (s: EtatDesPossessions) => (p: Possession) => Possession;
 /** Applique `geste` s'il n'est pas refusé — sinon le refus se DIT (`refuserGeste`). */
 function gesteDePossession(get: Get, set: Set, uid: string, geste: GesteDePossession, patch: Patch): void {
   const refus = refusGestePossession(get(), uid, geste);
-  if (refus) return void refuserGeste(get, set, refus);
+  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
   const ecrire = patch(get());
   set((s) => ({ possessions: s.possessions.map(ecrire) }));
 }
@@ -267,7 +261,7 @@ const sansLeDrapeau = (b: Possession & { nature: 'bete' }): Possession => {
  *  où elle se trouvait. */
 export function cederLaPossession(get: Get, set: Set, uid: string): void {
   const refus = refusGestePossession(get(), uid, { kind: 'abandonner' });
-  if (refus) return void refuserGeste(get, set, refus);
+  if (refus) return void refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
   const hote = garanti(get().possessions.find((p) => p.uid === uid), uid, 'possession cédée');
   set((s) => ({ possessions: s.possessions.map((p) => (!p.destroyed && p.location.kind === 'embarquee' && p.location.hostUid === uid ? { ...p, location: hote.location } : p)) }));
   get().ecrireAuJournal(detruireLaPossession(get, set, uid, { libelle: t('ecran.bien.abandonner') }));

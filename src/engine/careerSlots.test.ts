@@ -109,6 +109,13 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
     expect(designateSlot(h, 'C1', slots2[0], 'sens-aiguise', 'ouie', all, cat).ok).toBe(true);
   });
 
+  it('un emplacement déjà désigné ne se redésigne pas sur une autre spécialisation (alreadyDesignated)', () => {
+    const h = hero();
+    const slots1 = talentSlots(C1, 1, cat);
+    expect(designateSlot(h, 'C1', slots1[0], 'sens-aiguise', 'ouie', slots1, cat)).toEqual({ ok: true });
+    expect(designateSlot(h, 'C1', slots1[0], 'sens-aiguise', 'gout', slots1, cat)).toEqual({ ok: false, reason: { motif: 'alreadyDesignated' } });
+  });
+
   it('3) changement de carrière : les désignations sont PAR carrière — tout sens redevient désignable', () => {
     const h = hero({ talents: [{ talentId: 'sens-aiguise', spec: 'gout', times: 1 }, { talentId: 'sens-aiguise', spec: 'ouie', times: 1 }] });
     const slots1 = talentSlots(C1, 1, cat);
@@ -130,7 +137,7 @@ describe('scénario complet : Sens aiguisé espèce + emplacements « (Au choix)
     }];
     const h = hero();
     const slots = talentSlots(LV, 1, cat);
-    expect(designateSlot(h, 'C1', slots[1], 'sens-aiguise', 'vue', slots, cat).ok).toBe(false);
+    expect(designateSlot(h, 'C1', slots[1], 'sens-aiguise', 'vue', slots, cat)).toEqual({ ok: false, reason: { motif: 'takenByOther' } });
     expect(designateSlot(h, 'C1', slots[1], 'sens-aiguise', 'odorat', slots, cat).ok).toBe(true);
   });
 
@@ -226,7 +233,7 @@ describe('un emplacement « (Au choix) » se désigne par une spécialisation (L
   it('freeSlotFor / designateSlot refusent Béni nu', () => {
     expect(freeSlotFor(tSlots, {}, 'beni', undefined, undefined, cat)).toBeUndefined();
     const h = hero({ career: 'pretre' });
-    expect(designateSlot(h, 'pretre', beni, 'beni', undefined, tSlots, cat).ok).toBe(false);
+    expect(designateSlot(h, 'pretre', beni, 'beni', undefined, tSlots, cat)).toEqual({ ok: false, reason: { motif: 'notCovered' } });
     expect(designationsFor(h, 'pretre', cat)).toEqual({});
   });
 });
@@ -278,9 +285,7 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
 
   it('REFUSÉ : un lanceur non-elfe ne peut pas apprendre un 2e Domaine non sombre (plafond 1)', () => {
     const h = hero({ talents: [domainTalent('feu')] });
-    const gate = arcaneDomainGate(h, 'metal', cat);
-    expect(gate.ok).toBe(false);
-    expect(gate.reason).toMatch(/plafond/);
+    expect(arcaneDomainGate(h, 'metal', cat)).toEqual({ ok: false, reason: { motif: 'domainCap', cap: 1 } });
   });
 
   it('REFUSÉ : un lanceur elfe sous le plafond mais Domaine précédent pas assez maîtrisé', () => {
@@ -290,9 +295,7 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
       talents: [domainTalent('feu')],
       skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }],
     });
-    const gate = arcaneDomainGate(h, 'metal', cat);
-    expect(gate.ok).toBe(false);
-    expect(gate.reason).toMatch(/Domaine précédent.*Feu.*5\/20.*0\/8/);
+    expect(arcaneDomainGate(h, 'metal', cat)).toEqual({ ok: false, reason: { motif: 'prevDomain', domain: { id: 'feu' }, advances: 5, known: 0 } });
   });
 
   it('AUTORISÉ : le même lanceur elfe, Domaine précédent MAÎTRISÉ (20 Améliorations Focalisation + 8 Sorts)', () => {
@@ -312,16 +315,12 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
   });
 
   it('REFUSÉ : un Domaine sombre ne peut pas être le PREMIER Domaine appris (LDB 46 l.177 : « en plus d\'un autre Domaine »)', () => {
-    const gate = arcaneDomainGate(hero(), 'necromancie', cat);
-    expect(gate.ok).toBe(false);
-    expect(gate.reason).toMatch(/en plus d.un autre Domaine/);
+    expect(arcaneDomainGate(hero(), 'necromancie', cat)).toEqual({ ok: false, reason: { motif: 'darkNeedsNormal' } });
   });
 
   it('REFUSÉ : un 2e Domaine sombre (un seul autorisé)', () => {
     const h = hero({ talents: [domainTalent('necromancie')] });
-    const gate = arcaneDomainGate(h, 'demonologie', cat);
-    expect(gate.ok).toBe(false);
-    expect(gate.reason).toMatch(/sombre/);
+    expect(arcaneDomainGate(h, 'demonologie', cat)).toEqual({ ok: false, reason: { motif: 'darkOnlyOne' } });
   });
 
   it('Domaine déjà possédé : toujours autorisé (relève de talentMaxReached, pas de ce gate)', () => {
@@ -354,7 +353,7 @@ describe('portée de l\'exclusion : les emplacements du MÊME niveau (LDB 05 l.5
 
     const glad = skillSlots(levelsForCareer('gladiateur', cat), 1, cat);
     const joker1 = glad.find((s) => s.needsChoice)!;
-    expect(designateSlot(hero({ career: 'gladiateur', careerSlotChoices: {} }), 'gladiateur', joker1, 'corps-a-corps', 'bagarre', glad, cat).ok).toBe(false);
+    expect(designateSlot(hero({ career: 'gladiateur', careerSlotChoices: {} }), 'gladiateur', joker1, 'corps-a-corps', 'bagarre', glad, cat)).toEqual({ ok: false, reason: { motif: 'takenByOther' } });
   });
 });
 

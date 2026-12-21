@@ -412,7 +412,7 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   }
   // L'Empoignade juge l'état d'agir et la Prière imposée à son ouverture (`refusDEmpoignade`) : « Briser » n'est pas une
   // Action. LDB 14 l.161
-  const horsDAgir = option.targeting === 'grapple' ? refusVerrouDAction(active, cat) : refusHorsDEtatDAgir(active, cat) ?? refusVerrouDAction(active, cat) ?? (option.cost.action ? refusDit(refusPriereImposee(active), cat) : null);
+  const horsDAgir = option.targeting === 'grapple' ? refusDit(refusVerrouDAction(active, cat), cat) : refusHorsDEtatDAgir(active, cat) ?? refusDit(refusVerrouDAction(active, cat), cat) ?? (option.cost.action ? refusDit(refusPriereImposee(active), cat) : null);
   if (horsDAgir) return { reason: 'hors-d-etat', texte: horsDAgir };
   const ft = isFrenzied(active) ? frenzyTarget(get, active) : null;
   if (ft && ft.id !== target.id) return { reason: 'frenesie-cible', texte: t('cs.frenzyMustAttack', { name: nomDe(active), foe: nomDe(ft) }) };

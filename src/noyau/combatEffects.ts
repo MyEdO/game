@@ -3299,7 +3299,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const cat = catalogueDu(ctx);
       const imprimes = sortsImprimes(npc.porteurDeFiche, cat);
       const refus = !imprimes
-        ? refusDesSortsChoisis(npc, [e.sort.id], cat)
+        ? refusDit(refusDesSortsChoisis(npc, [e.sort.id], cat) ?? null, cat)
         : imprimes.includes(e.sort.id)
           ? undefined
           : t('sortsDuPnj.refus.horsImprimes', { sort: e.sort.id });

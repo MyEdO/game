@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { humanizeRefus } from '../noyau/codex/humanize';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
@@ -32,7 +34,7 @@ const porteur = () => combattantDeTest({
   id: 'h', label: 'Hilda', kind: 'heros',
   items: [objet({ uid: 'sac', label: 'Sac', enc: 1, container: { capacity: 1 } } as Partial<ItemInstance> & Pick<ItemInstance, 'uid' | 'label'>), objet({ uid: 'enclume', label: 'Enclume', enc: 5 })],
 });
-const tropGrand = () => t('pf.stowTooBig', { name: nomDe(porteur()), item: 'Enclume' });
+const tropGrand = () => humanizeRefus({ motif: 'stowTooBig', qui: nomDe(porteur()), objet: dataLabel(porteur().items![1].label) });
 
 describe('hors combat, le refus d’un geste local se dit à l’écran, hors du journal', () => {
   it('ranger un objet trop grand dans un contenant : journal et compte inchangés, le refus posé', () => {

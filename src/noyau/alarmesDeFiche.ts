@@ -3,6 +3,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Combatant } from '../engine/types';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
+import { activeSymptoms } from '../engine/passifsDeMaladie';
 import { isPsychAfflictionActive } from '../engine/psychology';
 import { identiteDeCiblage, libelleDePsy, type NomDIndividu } from '../engine/psych/ciblage';
 
@@ -28,6 +29,9 @@ export function sheetAlarms(
 
   for (const d of hero.diseases ?? []) {
     out.push({ key: `maladie-${d.id}`, label: refLabel('maladies', { id: d.id }, undefined, cat) });
+  }
+  for (const { inst, origine } of activeSymptoms(hero)) {
+    if ('effet' in origine) out.push({ key: `symptome-${inst.symptomId}`, label: refLabel('symptoms', { id: inst.symptomId }, undefined, cat) });
   }
 
   const mutationList = hero.mutations ?? [];

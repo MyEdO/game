@@ -41,6 +41,7 @@ const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } satisfies 
 /** Une action authorée de la donnée, nommée comme `engine/activities.ts` nomme la sienne (`dataLabel(def.label)`). */
 const ACTION_AUTHOREE = { label: 'Calfatage d’urgence' };
 const CALFATAGE = dataLabel(ACTION_AUTHOREE.label);
+const [HILDA, DAGUE, MULE, CHARRETTE] = [{ label: 'Hilda' }, { label: 'Dague' }, { label: 'Mule' }, { label: 'Charrette' }].map((e) => dataLabel(e.label));
 
 describe('le moteur rend la raison, la table la rédige', () => {
   it('`refusNePeutTenter` et `refusPersonneNePeutTenter` rendent la raison `nonTentable`, sans texte', () => {
@@ -54,6 +55,33 @@ describe('le moteur rend la raison, la table la rédige', () => {
     const guerison = refLabel('skills', { id: 'guerison' }, undefined, banc.getState().catalogue);
     expect(humanizeRefus(refusNePeutTenter(c, { skill: { id: 'guerison' } }))).toBe(`Hilda ne peut pas tenter le Test de ${guerison}.`);
     expect(humanizeRefus(refusPersonneNePeutTenter({ action: CALFATAGE }))).toBe('Personne dans le groupe ne peut tenter « Calfatage d’urgence ».');
+  });
+
+  it('la table rédige les refus des gestes de l’objet et du bien : chaque nom à sa place, le geste choisit la clé de « pas avec le groupe »', () => {
+    const [qui, objet, porteur, destinataire] = [HILDA, DAGUE, MULE, CHARRETTE];
+    expect([
+      humanizeRefus({ motif: 'poserConjure', objet }),
+      humanizeRefus({ motif: 'stowTooBig', qui, objet }),
+      humanizeRefus({ motif: 'giveSelf', porteur, objet }),
+      humanizeRefus({ motif: 'poserHorsDuGroupe', porteur, objet }),
+      humanizeRefus({ motif: 'giveNotColocated', porteur, destinataire, objet }),
+      humanizeRefus({ motif: 'ailleurs', chose: porteur }),
+      humanizeRefus({ motif: 'pasAvecLeGroupe' }),
+      humanizeRefus({ motif: 'pasAvecLeGroupe', geste: 'embarquer' }),
+      humanizeRefus({ motif: 'embarquementNature', enfant: 'engin', hote: 'navire' }),
+      humanizeRefus({ motif: 'embarquementCapacite', used: 320, capacity: 300 }),
+    ]).toEqual([
+      t('pf.poserConjure', { item: objet }),
+      t('pf.stowTooBig', { name: qui, item: objet }),
+      t('pf.giveSelf', { from: porteur, item: objet }),
+      t('pf.poserHorsDuGroupe', { from: porteur, item: objet }),
+      t('pf.giveNotColocated', { from: porteur, to: destinataire, item: objet }),
+      t('pos.ailleurs', { chose: porteur }),
+      t('pos.pasAvecLeGroupe'),
+      t('pos.embarquerPasAvecLeGroupe'),
+      t('pos.embarkNatureRefused', { childNature: 'engin', hostNature: 'navire' }),
+      t('pos.embarkCapacityRefused', { used: 320, capacity: 300 }),
+    ]);
   });
 
   it('le grappin retenu rédige sa raison de pose par la même table', () => {

@@ -142,7 +142,7 @@ describe('l’achat paie par les bourses des héros', () => {
     expect(panoplie(h).main?.mains).toBe(2);
     const bourses = e.roster.map((x) => couronnes([x]));
     const objets = h.c.items!.map((i) => i.uid);
-    expect(acheterUneArme(e, h.c.id, 'bouclier')).toBe(t('pf.offHandTwoHanded'));
+    expect(acheterUneArme(e, h.c.id, 'bouclier')).toBe(humanizeRefus({ motif: 'offHandTwoHanded' }));
     expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
     expect(e.heros(h.c.id)!.c.items!.map((i) => i.uid)).toEqual(objets);
   });

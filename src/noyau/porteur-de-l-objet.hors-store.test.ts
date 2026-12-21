@@ -12,6 +12,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { itemFromTrappingById } from '../engine/items';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { creditBourse } from './bourseFlow';
 import { emptyScene, type Scene } from './monde/scene';
@@ -215,16 +216,17 @@ describe('coop : le geste d’un porteur revient au siège de ce porteur, lu dan
 
 describe('poserLApparence : chaque refus est dit', () => {
   it('un objet hors du catalogue n’a pas d’apparence à choisir', () => {
-    banc.setState({ party: [heros('a', { items: [objet({ uid: 'caillou', label: 'Caillou' })] })] });
+    const caillou = objet({ uid: 'caillou', label: 'Caillou' });
+    banc.setState({ party: [heros('a', { items: [caillou] })] });
     g().poserLApparence('caillou', 'hache');
-    expect(dernier()).toBe(t('pf.apparenceSansCatalogue', { item: 'Caillou' }));
+    expect(dernier()).toBe(humanizeRefus({ motif: 'apparenceSansCatalogue', objet: dataLabel(caillou.label) }));
   });
 
   it('une apparence que l’objet n’admet pas : refusée, l’objet garde la sienne', () => {
     const arme = { ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'arme', apparence: 'hache' };
     banc.setState({ party: [heros('a', { items: [arme] })] });
     g().poserLApparence('arme', 'zweihander');
-    expect([dernier(), objetDe('a', 'arme')?.apparence]).toEqual([t('pf.apparenceNonAdmise', { item: arme.label }), 'hache']);
+    expect([dernier(), objetDe('a', 'arme')?.apparence]).toEqual([humanizeRefus({ motif: 'apparenceNonAdmise', objet: dataLabel(arme.label) }), 'hache']);
   });
 });
 

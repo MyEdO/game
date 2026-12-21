@@ -51,6 +51,8 @@ import { actorIn } from '../monde/combatants';
 import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
+import { emitCombatEvent } from '../combatEvents';
+import { battleRng } from '../battleRng';
 
 // ── Helpers propres aux sauvegardes ──
 
@@ -247,6 +249,7 @@ function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnTy
  *  incidents d'un modifier vont dans `res.incidents`. */
 export interface HitModifierCtx {
   get: Get;
+  set: SetFn;
   attacker: Combatant;
   target: Combatant;
   /** L'ARME du coup — absente quand la touche n'en a pas (Projectile magique) : les modifiers qui la
@@ -288,7 +291,7 @@ export interface IssueDuModifier {
   seuils?: SeuilDeSauvegarde[];
   destin?: true;
   encaisse?: { porteur: Combatant; pb: number };
-  ecrire?: () => EntreeDuJournal[];
+  ecrire?: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => EntreeDuJournal[];
 }
 
 /** Un modifier de touche = une sauvegarde NOMMÉE qui TRANSFORME `res`. `order` fixe sa position dans la séquence
@@ -352,7 +355,7 @@ function enchainer(
 export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
   const consequences: EntreeDuJournal[] = [];
   const fin = enchainer(ctx.get, ctx, (issue) => {
-    consequences.push(...(issue.ecrire?.() ?? []));
+    consequences.push(...(issue.ecrire?.(ctx) ?? []));
     if (issue.encaisse) ctx.encaisse?.(issue.encaisse.porteur, issue.encaisse.pb);
     return issue.res;
   });
@@ -385,17 +388,18 @@ export function hitModifiers(): readonly HitModifier[] {
 export const TABLES = {
   modificateursDeTouche: [
     {
-      // Sommeil (Magie mineure) / Belladone : un dormeur MAGIQUE (Inconscient À DURÉE, PB > 0) se RÉVEILLE
-      // quand on l'attaque (LDB 47 l.277). Le dormeur n'est PAS achevé (≠ coup de grâce d'un Inconscient
-      // à 0 PB, LDB 16 l.113 → `autoKill` annulé) : il encaisse une attaque normale et se relève. EXCEPTION :
-      // Salive analgésique (capability `wakelessBite`) — la morsure INDOLORE s'accroche à la proie sans la réveiller.
+      // LDB 47 l.277 ; LDB 16 l.113 ; MSRC 04 l.258 ; capacité `wakelessBite` (Trait `salive-analgesique`)
       id: 'wake-sleeper',
       order: 5,
       toucher: ({ etat, attacker, target, res }) => {
         if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
-          ecrire: () => retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat)),
+          ecrire: ({ get, set }) => {
+            const lignes = retirerLEtat(target, COND.inconscient, 1, catalogueDu(etat));
+            emitCombatEvent('onReveilDuDormeur', { get, set, battle: get().battle, self: target, audience: [target], sink: (e) => lignes.push(e), triggerCtx: { victim: attacker, rng: battleRng() } });
+            return lignes;
+          },
         };
       },
     },

@@ -217,10 +217,13 @@ describe('répartition de 100 Points (LDB 05 l.341 : min 4, max 18)', () => {
     expect(validatePointBuy(alloc(10)).ok).toBe(true);
     expect(POINT_BUY_TOTAL).toBe(100);
   });
-  it('refus : total ≠ 100, min < 4, max > 18', () => {
-    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 11 }).ok).toBe(false); // 101
-    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 3, 'capacite-de-tir': 17 }).ok).toBe(false); // min
-    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 19, 'capacite-de-tir': 1 }).ok).toBe(false); // max
+  it('refus : valeur manquante, min < 4, max > 18, total ≠ 100', () => {
+    expect(validatePointBuy({ ...alloc(10), force: 9.5 })).toEqual({ ok: false, reason: { motif: 'pointsManquants', car: 'force' } });
+    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 3, 'capacite-de-tir': 17 }))
+      .toEqual({ ok: false, reason: { motif: 'pointsSousLeMinimum', car: 'capacite-de-combat', min: 4 } });
+    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 19, 'capacite-de-tir': 1 }))
+      .toEqual({ ok: false, reason: { motif: 'pointsAuDelaDuMaximum', car: 'capacite-de-combat', max: 18 } });
+    expect(validatePointBuy({ ...alloc(10), 'capacite-de-combat': 11 })).toEqual({ ok: false, reason: { motif: 'totalDesPoints', pose: 101, total: 100 } });
   });
 });
 

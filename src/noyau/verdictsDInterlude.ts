@@ -501,7 +501,7 @@ export function refusDArtisanat(s: EtatDInterlude, heroId: string, def: Pick<Act
   const tr = findTrappingEnVente(trappingId, catalogueDu(s));
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
   const spec = craftSpecOf(tr, facteurDePrixALaNaissance(tr, h.size, catalogueDu(s)));
-  if (!spec) return t('trade.craftRefused', { reason: outOfTradeReason(tr.label) });
+  if (!spec) return t('trade.craftRefused', { reason: humanizeRefus(outOfTradeReason(tr.label), catalogueDu(s)) });
   return refusDeBourse(h, fromBrass(spec.materialsBrass), 'if.craftMaterialsKo');
 }
 
@@ -618,7 +618,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, trappingId: s
   const tr = findTrappingEnVente(trappingId, catalogueDu(s));
   if (!tr) return t('if.trappingUnknown', { id: trappingId });
   const block = orderBlockOf(tr);
-  if (block === 'sans-prix') return t('trade.orderRefused', { reason: outOfTradeReason(tr.label) });
+  if (block === 'sans-prix') return t('trade.orderRefused', { reason: humanizeRefus(outOfTradeReason(tr.label), catalogueDu(s)) });
   if (block === 'stock-ordinaire') return t('if.orderInShops', { label: tr.label, availability: libelleDeValeur(availabilitySchema, String(tr.availability)) });
   return refusDeBourse(h, priceToMoney(tr.price), 'if.orderTooExpensive');
 }

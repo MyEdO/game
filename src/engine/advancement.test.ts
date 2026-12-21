@@ -15,10 +15,14 @@ import {
   validateCareerChange,
   inCareerChar,
   mentorBlocks,
+  type AdvanceResult,
 } from './advancement';
 import { skillSlots, talentSlots, type EmplacementsDuNiveau } from './careerSlots';
 import { CareerLevelData, type AdvancementRef } from '../data';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { garanti } from '../lib/garanti';
 
 /** Fixtures : références d'avancement par id. */
 const A = (ids: string[]): AdvancementRef[] => ids.map((id) => ({ id }));
@@ -47,9 +51,12 @@ function advanceCost(n: number, kind: 'caracteristique' | 'competence', inCareer
   h.charAdvances = { agilite: n };
   h.skills[0].advances = n;
   const c = coutDeLAugmentation(h, kind === 'caracteristique' ? { kind, char: 'agilite' } : { kind, competence: { id: 'discretion' } }, inCareer);
-  if (!c.ok) throw new Error(c.raison);
+  if (!c.ok) throw new Error(c.raison.motif);
   return c.cout;
 }
+
+/** La raison d'un refus d'avancement ; `null` s'il est accordé. */
+const raisonDe = (r: AdvanceResult) => (r.ok ? null : r.reason);
 
 /** Coût de la prochaine prise d'un Talent (`coutDuTalent`) par un héros 4e qui l'a déjà pris `n` fois. */
 function talentCost(n: number): number {
@@ -124,8 +131,7 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
   it('buyCharAdvance : PX insuffisants → refus, rien n’est appliqué', () => {
     const h = hero(10);
     const r = buyCharAdvance(h, 'force');
-    expect(r.ok).toBe(false);
-    expect(r.reason).toBe('PX insuffisants');
+    expect(raisonDe(r)).toEqual({ motif: 'pxInsuffisants' });
     expect(h.characteristics.force).toBe(30); // inchangé
     expect(h.xp).toBe(10);
   });
@@ -135,10 +141,10 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
     expect(r).toEqual({ ok: true, cost: 10 });
     expect(h.skills.find((s) => s.id === 'discretion')!.advances).toBe(1);
     expect(h.xp).toBe(990);
-    expect(buySkillAdvance(h, { id: 'inconnue' }).ok).toBe(false); // compétence non connue
+    expect(raisonDe(buySkillAdvance(h, { id: 'inconnue' }))).toEqual({ motif: 'unknownSkill' }); // compétence non connue
     // Une AUTRE spec du même groupe est une Compétence distincte (LDB 09 l.42).
     h.skills.push({ id: 'discretion', spec: 'urbaine', characteristic: 'agilite', advances: 0 });
-    expect(buySkillAdvance(h, { id: 'discretion', spec: 'rurale' }).ok).toBe(false); // (Rurale) non connue
+    expect(raisonDe(buySkillAdvance(h, { id: 'discretion', spec: 'rurale' }))).toEqual({ motif: 'unknownSkill' }); // (Rurale) non connue
     expect(buySkillAdvance(h, { id: 'discretion', spec: 'urbaine' })).toEqual({ ok: true, cost: 10 });
     expect(h.skills.find((s) => s.spec === 'urbaine')!.advances).toBe(1);
     expect(h.skills.find((s) => !s.spec && s.id === 'discretion')!.advances).toBe(1); // inchangée
@@ -160,6 +166,13 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
     const h = hero(1000);
     h.talents.push({ talentId: 'haine', spec: 'peau-verte', times: 1 });
     expect(buyTalent(h, 'haine', 'mort-vivant')).toEqual({ ok: true, cost: 200 });
+  });
+  it('buyTalent : un Talent à son Maxi est refusé (talentMax), rien n’est payé (LDB 10 l.18)', () => {
+    const h = hero(1000);
+    const talent = garanti(collectionDuCatalogue('talents', catalogueDuProcessus()).find((e) => typeof e.max === 'number'), 'talents', 'Talent à Maxi chiffré');
+    h.talents.push({ talentId: talent.id, times: talent.max as number });
+    expect(raisonDe(buyTalent(h, talent.id))).toEqual({ motif: 'talentMax' });
+    expect(h.xp).toBe(1000);
   });
   it('buyTalent : un nouveau Domaine est un nouveau Talent Magie des Arcanes (LDB 46 l.177)', () => {
     const h = hero(1000);
@@ -262,18 +275,24 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   it('validateCareerChange : niveau suivant EXIGE la complétion (l.137) ; pas de saut', () => {
     const h = completedHero(500);
     expect(validateCareerChange(h, 'Test', 2, { completed: true, sameClass: true, targetLevelExists: true }).ok).toBe(true);
-    expect(validateCareerChange(h, 'Test', 2, { completed: false, sameClass: true, targetLevelExists: true })).toMatchObject({
-      ok: false,
-      reason: expect.stringContaining('non complété'),
-    });
-    expect(validateCareerChange(h, 'Test', 3, { completed: true, sameClass: true, targetLevelExists: true }).ok).toBe(false); // saut
+    expect(raisonDe(validateCareerChange(h, 'Test', 2, { completed: false, sameClass: true, targetLevelExists: true }))).toEqual({ motif: 'levelNotCompleted' });
+    expect(raisonDe(validateCareerChange(h, 'Test', 3, { completed: true, sameClass: true, targetLevelExists: true }))).toEqual({ motif: 'jumpNeedsGm' }); // saut
   });
   it('validateCareerChange : autre carrière → niveau 1 imposé (LDB 07 l.144), +100 hors Classe', () => {
     const h = completedHero(500);
-    expect(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: true, targetLevelExists: true }).ok).toBe(false);
+    expect(raisonDe(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: true, targetLevelExists: true }))).toEqual({ motif: 'newCareerFirstLevel' });
     expect(validateCareerChange(h, 'Érudit', 1, { completed: true, sameClass: true, targetLevelExists: true }).cost).toBe(100);
     expect(validateCareerChange(h, 'Érudit', 1, { completed: true, sameClass: false, targetLevelExists: true }).cost).toBe(200);
     expect(validateCareerChange(h, 'Érudit', 1, { completed: false, sameClass: false, targetLevelExists: true }).cost).toBe(300);
+  });
+  it('validateCareerChange : Niveau absent, même Niveau, Espèce fermée, descente fermée au 5e — chacun son motif (LDB 07 l.137 ; CRB 048 l.72)', () => {
+    const h = completedHero(500);
+    const ctx = { completed: true, sameClass: true, targetLevelExists: true };
+    expect(raisonDe(validateCareerChange(h, 'Test', 2, { ...ctx, targetLevelExists: false }))).toEqual({ motif: 'unknownLevel' });
+    expect(raisonDe(validateCareerChange(h, 'Test', 1, ctx))).toEqual({ motif: 'sameLevel' });
+    expect(raisonDe(validateCareerChange(h, 'Érudit', 1, { ...ctx, especeFermee: true }))).toEqual({ motif: 'especeFermee' });
+    const h5 = { ...completedHero(500), progression: '5e', careerLevel: 2 } as Combatant;
+    expect(raisonDe(validateCareerChange(h5, 'Test', 1, ctx))).toEqual({ motif: 'descenteFermee' });
   });
   it('validateCareerChange : redescendre à un niveau inférieur de la même carrière', () => {
     const h = completedHero(500);
@@ -290,8 +309,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     const poor = hero(50);
     poor.career = 'Test';
     const refused = changeCareer(poor, 'Soldat', 1, { completed: false, sameClass: true, targetLevelExists: true }); // 200 PX requis
-    expect(refused.ok).toBe(false);
-    expect(refused.reason).toBe('PX insuffisants');
+    expect(raisonDe(refused)).toEqual({ motif: 'pxInsuffisants' });
   });
 
   it("changeCareer : `careerHistory` garde chaque Carrière portée à son plus haut Niveau atteint, qu'une rétrogradation ne baisse pas (AA 12 l.5 ; EDOC 13 l.143)", () => {
@@ -306,20 +324,20 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
 
   it('gmJump : SAUT de Niveau supérieur non-adjacent — refusé sans accord MJ, permis avec (l.140)', () => {
     const h = completedHero(500); // Test niv.1 complété
-    expect(validateCareerChange(h, 'Test', 3, { completed: true, sameClass: true, targetLevelExists: true })).toMatchObject({ ok: false });
+    expect(raisonDe(validateCareerChange(h, 'Test', 3, { completed: true, sameClass: true, targetLevelExists: true }))).toEqual({ motif: 'jumpNeedsGm' });
     expect(validateCareerChange(h, 'Test', 3, { completed: true, sameClass: true, targetLevelExists: true, gmJump: true })).toMatchObject({ ok: true, cost: 100 });
   });
   it('gmJump : MÊME Niveau d’une autre Carrière de la Classe — exige complétion + même Classe (l.148)', () => {
     const h = completedHero(500); // niv.1
     // Sans accord MJ : autre carrière → niveau 1 seulement (le niveau courant ≠ 1 refusé)
     h.careerLevel = 2;
-    expect(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: true, targetLevelExists: true })).toMatchObject({ ok: false });
+    expect(raisonDe(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: true, targetLevelExists: true }))).toEqual({ motif: 'newCareerFirstLevel' });
     // Avec accord MJ + complété + même Classe : accès au MÊME niveau (2) pour 100 PX
     expect(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: true, targetLevelExists: true, gmJump: true })).toMatchObject({ ok: true, cost: 100 });
     // Classe différente : refusé même avec accord MJ (le même-niveau exige la MÊME Classe)
-    expect(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: false, targetLevelExists: true, gmJump: true })).toMatchObject({ ok: false });
+    expect(raisonDe(validateCareerChange(h, 'Érudit', 2, { completed: true, sameClass: false, targetLevelExists: true, gmJump: true }))).toEqual({ motif: 'newCareerFirstLevel' });
     // Non complété : refusé
-    expect(validateCareerChange(h, 'Érudit', 2, { completed: false, sameClass: true, targetLevelExists: true, gmJump: true })).toMatchObject({ ok: false });
+    expect(raisonDe(validateCareerChange(h, 'Érudit', 2, { completed: false, sameClass: true, targetLevelExists: true, gmJump: true }))).toEqual({ motif: 'newCareerFirstLevel' });
   });
 });
 
