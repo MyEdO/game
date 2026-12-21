@@ -4,7 +4,20 @@
  * localisation qu'elle choisit pour son Critique (LDB 17 l.68), sur la cour (`../../combat.md`, sections
  * `jet-avant-le-de`).
  */
-import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, DIT, regler, RESERVES, reservesDuJet, TOUR_D_ILYANWE, TOUR_DE_BERTA, type ChromeDuCombat, type Reserves } from './dome.ts';
+import {
+  apresLeDe,
+  avantLeDe,
+  boutonsDuJet,
+  COMBATTANTS,
+  DIT,
+  regler,
+  RESERVES,
+  reservesDuJet,
+  TOUR_D_ILYANWE,
+  TOUR_DE_BERTA,
+  type ChromeDuCombat,
+  type Reserves,
+} from './dome.ts';
 import { entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Bouton, Choix, Element, Jet } from '../../../../../../src/hote/elements.ts';

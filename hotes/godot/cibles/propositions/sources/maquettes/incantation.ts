@@ -4,7 +4,19 @@
  * qu'elle impose, à tirer puis tirée (LDB 46 l.28, l.36-55), sur la cour (`../../combat-suite.md`, sections
  * `surincantation` à `incantation-imparfaite`).
  */
-import { apresLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, regler, RESERVES, reservesDuJet, TOUR_D_ILYANWE, type EntreeDuJournal } from './dome.ts';
+import {
+  apresLeDe,
+  boutonsDuJet,
+  COMBATTANTS,
+  consequence,
+  DIT,
+  jetTombe,
+  regler,
+  RESERVES,
+  reservesDuJet,
+  TOUR_D_ILYANWE,
+  type EntreeDuJournal,
+} from './dome.ts';
 import { bouton, choix, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
 import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Element } from '../../../../../../src/hote/elements.ts';

@@ -93,6 +93,8 @@ const poserSurLeChamp = () => document.querySelectorAll('#ui [data-sur]').forEac
   const [[i, j], haut] = SUR_LE_CHAMP[e.dataset.sur], [x, y] = P(i, j);
   Object.assign(e.style, { left: `${x / 12.8}%`, top: `${y - haut}px` });
 });
+// Partagé avec la page de rendu, chargée avant ce script.
+Object.assign(globalThis, { poserSurLeChamp });
 const GOBELIN = VAR === 'seconde' ? [11, 9] : VAR === 'montee' ? MONTURE : [12, -1];
 /* AA 10 l.169, l.171 : la case que le curseur survole, centre de l'aire du tir indirect */
 const IMPACT = [14, 6];
