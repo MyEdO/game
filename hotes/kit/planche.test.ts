@@ -16,8 +16,8 @@ const OUTILS = new Set([
   // Les gabarits de gestion composent les primitives à partir des zones du moteur.
   'commerce', 'lieuDeCommerce', 'suiteDuCommerce', 'contexteDuMarche', 'repriseDuMarche',
   'enTeteDuComptoir', 'pagesDuComptoir', 'tableauDuComptoir', 'etapeDuComptoir', 'decorDuMarche', 'pagesDeLEchoppe',
-  'halle', 'marchandage', 'menuDePartie', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
-  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'sauvegardes', 'menuDeLaPartie', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'jeuDeLaReglette', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
+  'halle', 'marchandage', 'halteDeNuit', 'pagesDuPort', 'routeDeVoyage',
+  'decisionDuGroupe', 'vignette', 'frise', 'arrivee', 'bordDuNavire', 'dossier', 'carnet', 'sauvegardes', 'menuDeLaPartie', 'ecranTitre', 'instantRepris', 'rondDuMenu', 'ecranDesOptions', 'feuilletDuClic', 'jeuDeLaReglette', 'pageDuClic', 'repartirLesRegles', 'auxSeparateurs', 'pionDuDecor',
   'filtrerLesDomaines', 'filtrerLeVolet', 'pourLeFiltre',
   'barreDEdition', 'voletsDEdition', 'logiqueDuVoletDeCarte', 'inspecteurDEdition',
   'echelleDeLaScene', 'ancrerLeCadre', 'estUnePlanche', 'choisirUnePlanche', 'choisirUnFichier',

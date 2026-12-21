@@ -241,18 +241,6 @@
   ];
 
   /* ───────── l'ouverture ───────── */
-  /* un instant de la partie, son lieu en petites capitales */
-  const lieuEtInstant = (i) => `<span class="rubrique">${echapper(i.lieu)}</span>${Kit.separateur()}${dateDe(i)}${Kit.separateur()}${i.heure}`;
-  const plaqueDEntree = (e) => Kit.plaque(echapper(e.libelle), '', { armee: !!e.principale, icone: dessin(e.id), taille: 'appel' });
-  /* la colonne des entrées, chacune à sa place (`entrees/*`) : la principale, sous elle l'instant qu'elle reprend, les
-     autres ; `fin` : ce qui suit les autres */
-  const entreesDe = (entrees, instant) => Kit.entrees({ principale: plaqueDEntree(entrees[0]), reprise: lieuEtInstant(instant), autres: entrees.slice(1).map(plaqueDEntree).join('') });
-  /* l'écran titre : le titre, les entrées de jeu (la dernière sauvegarde sous la principale, qu'elle charge), les outils */
-  const accueil = (a) => [
-    Kit.titreLibre({ sur: echapper(a.titre.sur), nom: echapper(a.titre.nom), filet: true, suite: `<div class="campagne gothique ombre">${echapper(a.titre.campagne)}</div>` }),
-    entreesDe(a.entrees, a.derniere),
-    `<div id="outils" data-piece="outils">${a.outils.map((o) => Kit.outil(dessin(o.id), echapper(o.libelle), '', { taille: 'grand' })).join('')}</div>`,
-  ];
   /* la clôture d'un chapitre : son sous-titre, ce que la route retiendra (les objectifs soldés, les PX), les lieux révélés,
      les héros tombés */
   const bande = (titre, droite = '') => `<div class="bande rubrique ombre"><span>${titre}</span>${droite}</div>`;
@@ -1128,11 +1116,11 @@
   const OUVERTURE = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/ouverture.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js'] };
   const CHAPITRE = { ...OUVERTURE, feuilles: [...OUVERTURE.feuilles, 'accueil-et-systeme/chapitre.css', 'accueil-et-systeme/seance.css'], scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/seance.js', 'accueil-et-systeme/chapitre.js'], poser: chapitre };
   GABARITS.ouverture = {
-    couchant: { ...OUVERTURE, scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/accueil.js'], poser: accueil },
+    couchant: { ...OUVERTURE, scripts: [...OUVERTURE.scripts, 'accueil-et-systeme/accueil.js'], poser: (e) => poserAuKit(e, { coins: false }) },
     jeu: { ...OUVERTURE, poser: (e) => poserAuKit(e, { coins: false }), tracer: () => assombrirLeJeu({ gauche: true }) },
     relais: { ...CHAPITRE, tracer: () => peindreLOuverture() },
     altdorf: { ...CHAPITRE, tracer: () => peindreLaCloture() },
-  }[{ menu: 'jeu' }[etat.kit] ?? etat.decor];
+  }[{ accueil: 'couchant', menu: 'jeu' }[etat.kit] ?? etat.decor];
   /* 2. Gestion : sur la table, les options, les sauvegardes ou la coop ; le carnet posé sur la salle ; la
      nouvelle partie dans la salle commune ; la fin de séance sur le jeu */
   const SUR_LA_TABLE = 'sieges' in etat ? { feuilles: ['outils/outils.css'], scripts: ['outils/outils.js'], poser: coop }

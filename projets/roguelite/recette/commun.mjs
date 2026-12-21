@@ -89,19 +89,19 @@ const GESTE_DU_RECIT = '#combat .ecran-plein :is(#fin, [data-piece="issue"]) [da
 const fenetreDuCombat = async (p) => await p.$(`#combat .main [data-zone^="fenetre."] .plaque.armee[data-jeu]:not([disabled]), ${GESTE_DU_RECIT}:not([disabled])`)
   ?? p.$('#combat .main [data-zone="fenetre.gestes"] [data-jeu]:not([disabled])');
 
-const menuDuCombat = '#combat [popovertarget="menu-du-combat"]:not([popovertargetaction])';
-
+/** Règle la cadence `auto` aux options que le menu de la partie ouvre sur le combat, et la vitesse `vitesse` du combat
+ *  quand elle est donnée, puis les referme par leur croix. */
 async function automatiser(p, vitesse) {
-  await p.click(menuDuCombat);
-  const auto = '#menu-du-combat [data-id="preference/combat-cadence/auto"]';
-  if (await p.$(`${auto}[aria-pressed="false"]`)) await p.click(auto);
-  if (vitesse) await p.click(`#menu-du-combat [data-v="${vitesse}"]`);
-  await p.click('#menu-du-combat [popovertargetaction="hide"]');
+  await p.click('#combat .combat-tete [data-geste="menu"]');
+  await p.click('#combat .pause [data-id="reglages"]');
+  await p.click('#combat .pause [data-id="preference/combat-cadence/auto"]');
+  if (vitesse) await p.click(`#combat .pause [data-id="preference/combat-vitesse/${vitesse}"]`);
+  await p.click('#combat .pause [data-piece="fermer"]');
 }
 
+/** Presse « Passer », au rond de la fin du tour tant que le combat se déroule. */
 async function passer(p) {
-  await p.click(menuDuCombat);
-  await p.click('#menu-du-combat [data-v="0"]');
+  await p.evaluate(() => document.querySelector('#combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]')?.click());
 }
 
 /** Joue jusqu'à son issue le combat ouvert dans l'écran vivant des pions (`#combat`) : la cadence `auto` pressée dans

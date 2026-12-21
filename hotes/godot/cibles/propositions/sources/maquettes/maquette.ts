@@ -15,7 +15,7 @@ export interface Ecran {
 }
 
 export type Etat = EtatDeCombat<'fenetreDeCombat'> | EtatDeCombat<'combat'> | IssueDuCombat | EtatDuKit<'options', 'gestion'> | Nuit | Poursuite | BatailleDeMasse | Interlude | Soins | Commerce | Voyage | Bord | Exploration | CarteDuMonde | EtatDuKit<'carnet', 'gestion'> | EtatDuKit<'fiche'> | EtatDuKit<'parcours', 'fiche'> | DepenseDExperience | ChangementDeCarriere
-  | Accueil | EtatDuKit<'menu', 'ouverture'> | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
+  | EtatDuKit<'accueil', 'ouverture'> | EtatDuKit<'menu', 'ouverture'> | Chapitre | FinDeSeance | EtatDuKit<'sauvegardes', 'gestion'> | NouvellePartie | Compendium | Coop | EtatDEdition | EtatDuKit<'lieu'>;
 
 /** Un état que le kit monte (`Kit.monterLeGabarit`, `monterAuKit` de `../rendu.js`) : son gabarit de maquette `G`, le
  *  gabarit du kit `kit` qui le monte sur les zones `zones` que l'hôte projette, sous la tenue de vue `tenue` (le contrôle
@@ -1148,25 +1148,6 @@ export interface Instant {
   mois: string;
   annee: number;
   heure: string;
-}
-
-/** Une entrée d'un écran d'ouverture, ou un outil : son id (son pictogramme), son libellé ; `principale`. */
-export interface Entree {
-  id: string;
-  libelle: string;
-  principale?: true;
-}
-
-/** L'écran titre, sur le couchant : le sur-titre, le titre, la campagne ; les entrées de jeu, la dernière sauvegarde que
- *  « Continuer » charge ; les outils. */
-export interface Accueil {
-  nom: string;
-  gabarit: 'ouverture';
-  decor: 'couchant';
-  titre: { sur: string; nom: string; campagne: string };
-  entrees: Entree[];
-  derniere: Instant;
-  outils: Entree[];
 }
 
 /** Ce qu'une séance vaut à un héros : son id (son buste), son nom, sa carrière ; sa Motivation, ses Ambitions écrites

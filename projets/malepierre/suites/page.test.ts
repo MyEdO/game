@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  ouvrirLesOptions,
+  passer,
   avancerJusquALaMain,
   basculer,
   jouerAuClic,
@@ -23,6 +23,7 @@ import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { bourg } from '../bourg';
 import { vueDeGestion } from '../../../hotes/pions/partieDeGestion';
 import { demarrer } from '../page';
+import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
@@ -45,6 +46,7 @@ function page(stockage: Stockage) {
   const racine = document.createElement('main');
   document.body.replaceChildren(racine);
   demarrer(racine, stockage, 1);
+  quitterLAccueil(racine);
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   /** Clique `cible`, puis exige qu'aucun refus ne s'affiche. */
   const cliquer = (cible: HTMLElement | null) => {
@@ -89,7 +91,7 @@ function page(stockage: Stockage) {
     expect(combat.hidden, 'l’écran de combat posé').toBe(false);
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
     for (let n = 0; n < 10 && !combat.hidden; n++) {
-      cliquer(ouvrirLesOptions(combat).querySelector<HTMLElement>('[data-v="0"]'));
+      passer(combat);
       if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>(PLAQUE_DE_LA_FENETRE));
     }
     expect(combat.hidden, 'l’écran de combat fermé').toBe(true);
@@ -125,6 +127,28 @@ function stockageDUneBande(graine: number, membres: number, avant: (o: PartieDeL
 describe('la page du projet malepierre jouée au clic (#5205)', () => {
   poserLEcranDeJsdom();
   sousLaCadence('auto');
+
+  it('la page s’ouvre sur l’écran titre : « Jouer » ouvre la fondation ; une bande gardée, « Continuer » la charge (MyEdO/game#7160)', () => {
+    const stockage = stockageEnMemoire();
+    let racine = document.createElement('main');
+    document.body.replaceChildren(racine);
+    demarrer(racine, stockage, 1);
+    const titre = racine.querySelector('[data-piece="titre-libre"]')!;
+    expect([titre.querySelector('.sur')!.textContent, titre.querySelector('.nom')!.textContent, titre.querySelector('.campagne')!.textContent]).toEqual(['Warhammer Fantasy', 'Malepierre', 'La bande']);
+    const entrees = () => [...racine.querySelectorAll<HTMLButtonElement>('[data-piece="entrees"] button')].map((b) => [b.dataset.id, b.disabled]);
+    expect(entrees(), 'sans sauvegarde, rien à continuer').toEqual([['jouer', false], ['sauvegardes', false]]);
+    expect(stockage.contenu(), 'le titre n’écrit aucune sauvegarde').toBe('[]');
+    entreeDeLAccueil(racine, 'jouer')!.click();
+    expect(racine.querySelector('.fondation'), '« Jouer » ouvre la fondation').not.toBeNull();
+    racine.querySelector<HTMLElement>('[data-geste="composer"]')!.click();
+    racine = document.createElement('main');
+    document.body.replaceChildren(racine);
+    demarrer(racine, stockage, 2);
+    expect(entrees(), 'la bande gardée s’offre à continuer').toEqual([['continuer', false], ['jouer', false], ['sauvegardes', false]]);
+    entreeDeLAccueil(racine, 'continuer')!.click();
+    expect(racine.querySelector('[data-piece="titre-libre"]'), 'le titre quitté').toBeNull();
+    expect(racine.querySelectorAll('[data-zone="groupe.heros"] > *').length, 'la bande composée, rechargée').toBeGreaterThan(0);
+  });
 
   it('le rang de chaque membre se prépare sans changer le meneur et se retire après rechargement (#4990)', () => {
     const stockage = stockageDUneBande(12, MEMBRES_POUR_LIVRER);
