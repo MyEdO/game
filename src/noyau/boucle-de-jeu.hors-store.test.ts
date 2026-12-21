@@ -3128,7 +3128,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     H.weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }];
     expect(offerte('visee'), 'sans arme à distance, Viser n’est pas offert').toBe(false);
     banc.getState().prendreLaVisee();
-    expect(banc.getState().refus?.texte).toBe(t('agate.noRangedWeapon'));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'noRangedWeapon' }));
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.aiming).toBeFalsy();
     expect(banc.getState().battle!.acted, 'l’Action n’est pas dépensée').toBe(false);
   });
@@ -3137,7 +3137,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H } = archer();
     expect(offerte('repousse'), 'arbalète seule : Repousser n’est pas offert').toBe(false);
     banc.getState().basculerLeModeDeTouche('repousse');
-    expect(banc.getState().refus?.texte).toBe(t('agate.noPushbackWeapon'));
+    expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'noPushbackWeapon' }));
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.modeDeTouche).toBeFalsy();
   });
 

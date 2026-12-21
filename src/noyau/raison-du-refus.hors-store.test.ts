@@ -9,7 +9,7 @@ import { entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { redigerLEntree } from '../hote/journal';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -37,7 +37,9 @@ import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './party
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { careerLabelFor } from '../data/schemas/catalogue/libelles';
+import { ACTION_GATES, refusDeFocalisation } from './actionRegistry';
+import { focusWindLabel, isArcaneSpell } from '../engine/magic';
+import { garanti } from '../lib/garanti';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -332,3 +334,67 @@ describe('la composition du groupe, la table et l’engagement rendent leur rais
 });
 
 const refusAttribution = (net: Jeu['net']) => refusDAttribuerLeHeros(net, [], 'absent', 0);
+
+describe('les verdicts d’offre du registre rendent leur raison typée', () => {
+  const LANCEUR = { id: 'mage', label: 'Hilda', kind: 'heros' as const };
+  const FOCALISATION = { id: 'focalisation', advances: 10, characteristic: 'force-mentale' as const };
+
+  it('`refusDeFocalisation` : sort non focalisable, Focalisation non maîtrisée, Focalisation bloquée, sinon rien', () => {
+    const cat = banc.getState().catalogue;
+    const sorts = collectionDuCatalogue('spells', cat);
+    const mineur = garanti(sorts.find((s) => !isArcaneSpell(s)), 'mineur', 'sort hors Arcane');
+    const commun = garanti(sorts.find((s) => isArcaneSpell(s) && !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const profane = combattantDeTest(LANCEUR);
+    const mage = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION] });
+    const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
+    const aveugle = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION], castPenalties: [vue] });
+    expect([
+      refusDeFocalisation(mage, mineur, cat),
+      refusDeFocalisation(profane, commun, cat),
+      refusDeFocalisation(aveugle, commun, cat),
+      refusDeFocalisation(mage, commun, cat),
+    ]).toEqual([
+      { motif: 'spellNotFocusable' },
+      { motif: 'noFocusSkill', qui: nomDe(profane), sort: { id: commun.id } },
+      { motif: 'focusBlocked', par: dataLabel(vue.label) },
+      null,
+    ]);
+  });
+
+  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
+    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
+    poserLeCombat(banc, [navire], navire.id);
+    const battle = { ...banc.getState().battle!, acted: true };
+    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
+      .toEqual({ ok: false, reason: humanizeRefus({ motif: 'actionSpent' }) });
+  });
+
+  it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
+    const cat = banc.getState().catalogue;
+    const sorts = collectionDuCatalogue('spells', cat).filter((s) => isArcaneSpell(s));
+    const venteux = garanti(sorts.find((s) => focusWindLabel(s, cat)), 'venteux', 'sort d’Arcane à Vent');
+    const commun = garanti(sorts.find((s) => !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const action = garanti(collectionDuCatalogue('actions', cat)[0], 'action', 'action');
+    expect([
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id } }, cat),
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: commun.id } }, cat),
+      humanizeRefus({ motif: 'focusBlocked', par: DAGUE }),
+      humanizeRefus({ motif: 'reserveDUnAutreVent', vent: MULE }),
+      humanizeRefus({ motif: 'offreAbsente', action: { id: action.id } }, cat),
+      humanizeRefus({ motif: 'actionSpent' }),
+      humanizeRefus({ motif: 'mouvementEpuise', qui: HILDA }),
+      humanizeRefus({ motif: 'mouvementEntrelace', qui: HILDA }),
+      humanizeRefus({ motif: 'noTrample' }),
+    ]).toEqual([
+      t('agate.noFocusSkillWind', { name: HILDA, wind: focusWindLabel(venteux, cat)! }),
+      t('agate.noFocusSkill', { name: HILDA }),
+      t('agate.focusBlocked', { reason: DAGUE }),
+      t('agate.reserveDUnAutreVent', { wind: MULE }),
+      t('jouerAction.refus.offreAbsente', { action: action.label }),
+      t('agate.actionSpent'),
+      t('geste.refus.mouvementEpuise', { name: HILDA }),
+      t('geste.refus.mouvementEntrelace', { name: HILDA }),
+      t('agate.noTrample'),
+    ]);
+  });
+});

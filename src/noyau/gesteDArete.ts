@@ -85,6 +85,7 @@ const REFUS_DU_TOUR: Readonly<Record<RefusDuTour, MsgKey>> = {
   montureEnFuite: 'agate.montureEmportee',
   engage: 'geste.refus.engage',
   mouvementEpuise: 'geste.refus.mouvementEpuise',
+  mouvementEntrelace: 'geste.refus.mouvementEntrelace',
 };
 
 /** LDB 14 l.179 ; CRB 032 l.53 ; #2205. */
@@ -117,12 +118,7 @@ function porteurDeCombat(s: Jeu, battle: BattleState): VerdictGeste {
   const tour = mobileDuTour(s, battle);
   if (!('refus' in tour)) return tour;
   if (!tour.mobile) return refus(REFUS_DU_TOUR[tour.refus]);
-  const vars = { name: nomDe(tour.mobile) };
-  // `canMove` refuse deux cas : Mouvement épuisé, ou Mouvement → Action → Mouvement (`mount.ts:canMove`).
-  if (tour.refus === 'mouvementEpuise' && movementRemaining(battle, tour.mobile, sceneMetresPerTile(s.scene)) > 0) {
-    return refus('geste.refus.mouvementEntrelace', vars);
-  }
-  return refus(REFUS_DU_TOUR[tour.refus], vars);
+  return refus(REFUS_DU_TOUR[tour.refus], { name: nomDe(tour.mobile) });
 }
 
 export function gesteDArete(s: Jeu): GesteOuvert | RefusGeste {

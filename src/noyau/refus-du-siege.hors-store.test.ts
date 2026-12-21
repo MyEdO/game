@@ -13,6 +13,7 @@ import { seedBattleRng } from './battleRng';
 import { initialNet } from './etat';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -88,8 +89,9 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     poser('hote');
     const [doc] = banc.getState().party;
     doc.skills = [...doc.skills, { id: 'focalisation', advances: 10, characteristic: 'force-mentale' }];
+    const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
     doc.castPenalties = [
-      { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 },
+      vue,
       { label: 'Propos ésotériques', skill: 'langue', blocked: true, roundsLeft: 3 },
     ];
     banc.setState({ mode: 'exploration', battle: null, journal: [] });
@@ -100,8 +102,8 @@ describe('Refus d’un geste en coop : dit au siège qui a agi, jamais chez l’
     appliquerLIntentionDUnSiege(banc.getState, 1, 'incanterLeSort', [doc.id, 'arme-aethyrique'], refus);
     expect(refus.mock.calls).toEqual([
       [t('cs.magicMissileNeedsTarget', { spell: findSpellById('flechette')!.label })],
-      [t('agate.spellNotFocusable')],
-      [t('agate.focusBlocked', { reason: 'Vue assombrie' })],
+      [humanizeRefus({ motif: 'spellNotFocusable' })],
+      [humanizeRefus({ motif: 'focusBlocked', par: dataLabel(vue.label) })],
       [t('cf.incantationImpossible', { name: nomDe(doc), reason: 'Propos ésotériques' })],
     ]);
     expect(banc.getState().journal).toEqual([]);
