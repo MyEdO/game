@@ -2287,6 +2287,7 @@ export const fr = {
   'carnet.nouveau': 'Nouveau',
   'carnet.poseur': 'Poseur',
   'carnet.echeance': 'Échéance',
+  'carnet.delai': 'Délai',
   'carnet.montant': 'Montant',
   'carnet.restant': 'Reste',
   'carnet.lieu': 'Lieu',

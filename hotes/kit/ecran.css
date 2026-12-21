@@ -129,3 +129,6 @@
   .edition-complete .couches-du-plan { position: static; }
   .edition-complete .pied-du-plan { flex-wrap: wrap; padding-block: 6px; }
 }
+/* Les points d'un plan du kit (`plan`, `elements.ts`), où que la page le pose : leur nom sous leur symbole. */
+[data-element="plan"] > svg > g > g[data-id] { fill: var(--sepia); }
+[data-element="plan"] > svg > g > g[data-id] > text { text-anchor: middle; font: 1.55px "Fell SC", serif; letter-spacing: .06px; }

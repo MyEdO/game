@@ -8,12 +8,12 @@
  */
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Bouton, Entite, Ligne, Puce } from '../../src/hote/elements';
-import { CADRES, aLaPlace, auxPlaces, cartoucheAuTitre, ecran, place } from './ecran';
+import { CADRES, cartoucheAuTitre, ecran, place } from './ecran';
 import { TEINTE, designe, gesteDuBouton, presse, type DessinsDeLHote } from './elements';
 import type { Gabarit } from './gabarits';
 import { cadre, croix, esc, plaque, ruban } from './kit';
 import { filet, ligneDeListe, puce } from './listes';
-import { colonne, defile, prose } from './pages';
+import { defile, prose } from './pages';
 import { etiquette, glose, ligne, nom, pluriel, rubrique, sousTitre, titre } from './textes';
 
 /** Le gabarit du carnet : le titre au cartouche, le rail des affaires et des documents remis, la page de l'affaire
@@ -32,11 +32,11 @@ const MOTS = {
   sous: 'Affaires, objectifs et ambitions',
   affaires: 'Affaires',
   epingles: 'Épinglés',
-  note: 'Un indice caché ne s’y lit pas',
   documents: 'Documents remis',
   relire: 'Un document remis se relit ici',
   derniere: 'Dernière lecture',
   precedentes: 'Lectures précédentes',
+  annonces: 'Annonces',
   objectifs: 'Objectifs',
   ambitions: 'Ambitions',
   contrat: 'Contrat',
@@ -75,16 +75,19 @@ function indice(i: Entite, d: DessinsDeLHote): string {
 /** Les puces `p` de l'entrée `e`. */
 const pucesDe = (e: Entite) => e.elements.filter((x): x is Puce => x.type === 'puce');
 
-/** La page d'un objectif ouvert : son titre, puis trois blocs, chacun absent sans rien à dire : son récit (`recit`) ; son
+/** La page d'un objectif ouvert, ou d'une annonce d'un tableau (`offre/<id>`) : son titre et, pour l'annonce, le geste
+ *  qui la prend (`prendre`, fermé par sa raison), puis trois blocs, chacun absent sans rien à dire : son récit (`recit`) ; son
  *  contrat, chaque puce valuée en ligne libellé-valeur, son état en étiquette ; le lieu que vise sa condition de solde
  *  (`lieu`). */
 function objectif(o: Entite): string {
+  const prendre = boutonDe(o, 'prendre');
   const recit = o.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'recit');
   const puces = pucesDe(o);
   const lieu = puces.find((p) => p.id === 'lieu');
   const etat = puces.find((p) => p.id === 'etat');
   const termes = puces.filter((p) => p !== lieu && p.valeur !== null);
-  return `<div class="entree">${titre({ texte: esc(o.nom), cle: 'affaire' })}${filet()}<div class="blocs">${[
+  const geste = prendre ? plaque(esc(prendre.libelle), gesteDuBouton(prendre), { taille: 'petite', armee: !prendre.refus, fermee: prendre.refus !== null, titre: esc(prendre.refus ?? '') }) : '';
+  return `<div class="entree"><div class="tete">${titre({ texte: esc(o.nom), cle: 'affaire' })}${geste}</div>${filet()}${prendre?.refus ? glose({ texte: esc(prendre.refus) }) : ''}<div class="blocs">${[
     recit ? `<section class="bloc recit">${prose([recit.texte], 'récit de l’objectif')}</section>` : '',
     termes.length || etat ? `<section class="bloc contrat">${rubrique({ texte: MOTS.contrat, fin: etat ? etiquette({ texte: esc(etat.libelle), teinte: TEINTE[etat.ton] }) : '' })}${termes.map((p) => ligne({ libelle: esc(p.libelle), valeur: esc(p.valeur ?? ''), cle: p.id })).join('')}</section>` : '',
     lieu ? `<section class="bloc lieu">${rubrique({ texte: esc(lieu.libelle) })}${nom({ texte: esc(lieu.valeur ?? ''), cle: 'lieu' })}</section>` : '',
@@ -103,14 +106,27 @@ function ambition(a: Entite, d: DessinsDeLHote): string {
   }).join('')}</div></div>`;
 }
 
-/** Une rubrique du rail et ses plaques, absente sans plaque. */
-const sousRubrique = (texte: string, plaques: string[]) => (plaques.length ? `<div class="rubrique-du-rail">${rubrique({ texte })}${plaques.join('')}</div>` : '');
+/** Une rubrique du rail et ses plaques, absente sans plaque ; sans `texte`, les plaques seules. */
+const sousRubrique = (texte: string, plaques: string[]) => (plaques.length ? `<div class="rubrique-du-rail">${texte ? rubrique({ texte }) : ''}${plaques.join('')}</div>` : '');
+
+/** Les offres (`offre/<id>`) d'un service du lieu (`service/<id>`, `ecranDuLieu` de `src/hote/ecran.ts`). */
+export const offresDe = (service: Entite) => service.elements.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('offre/'));
+
+/** Le tableau d'annonces d'un service du lieu aux zones du carnet : son nom au cartouche, le lieu `ici` sous lui, ses
+ *  offres (`offresDe`) au rail ; `undefined` sans offre. MyEdO/game#7025 */
+export function annoncesDuService(service: Entite, ici: string): Pick<ZonesDeLEcran, 'carnet.titre' | 'carnet.affaires' | 'carnet.documents'> | undefined {
+  const offres = offresDe(service);
+  if (!offres.length) return undefined;
+  const sous: Ligne = { type: 'ligne', id: 'sous', ton: 'neutre', texte: ici, detail: null, touche: null };
+  return { 'carnet.titre': [{ type: 'entite', id: 'carnet', ton: 'neutre', nom: service.nom, elements: [sous] }], 'carnet.affaires': offres, 'carnet.documents': [] };
+}
 
 /** Le carnet d'enquête sur les zones `carnet.*`, vide sans affaire ni objectif : le cartouche de son titre ; le rail, sous
  *  leur rubrique, les affaires (la ligne des indices épinglés et leur compte, une ligne par affaire et son nombre
- *  d'indices), les objectifs et les Ambitions, chacun à son titre, l'ouvert armé, la note s'il a une affaire, les documents
- *  remis ; la page de l'entrée ouverte (`pressee`, son id, la première sans elle) : pour une affaire son nom, son compte
- *  d'indices, le geste qui les marque lus, ses indices ; un objectif (`objectif`) ; une Ambition (`ambition`) ; la croix si
+ *  d'indices), les objectifs et les Ambitions, chacun à son titre, l'ouvert armé, puis les documents remis, s'il y en a,
+ *  le tout défilé d'un bloc ; un tableau d'annonces (que des `offre/<id>`) sous le ruban des annonces, sa ligne `sous`
+ *  au cartouche (MyEdO/game#7025) ; la page de l'entrée ouverte (`pressee`, son id, la première sans elle) : pour une affaire son nom, son compte
+ *  d'indices, le geste qui les marque lus, ses indices ; un objectif ou une annonce (`objectif`) ; une Ambition (`ambition`) ; la croix si
  *  l'appelant a de quoi le fermer (`fermer`). */
 export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { pressee?: string; fermer?: true } = {}): string {
   const tete = z['carnet.titre']?.[0];
@@ -118,6 +134,8 @@ export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { presse
   const ouverte = entrees.find((a) => a.id === o.pressee) ?? entrees[0];
   if (!tete || !ouverte) return '';
   const affaires = entrees.filter((a) => a.id.startsWith('affaire/'));
+  const annonces = entrees.every((a) => a.id.startsWith('offre/'));
+  const sous = tete.elements.find((e): e is Ligne => e.type === 'ligne' && e.id === 'sous');
   const epingles = affaires.flatMap(indicesDe).filter((i) => boutonDe(i, 'epingle')?.presse).length;
   const engagements = (prefixe: string, icone: string) => entrees.filter((a) => a.id.startsWith(prefixe))
     .map((a) => plaque(esc(a.nom), presse(a, a === ouverte), { icone: d.icone(icone), armee: a === ouverte, gauche: true }));
@@ -128,18 +146,18 @@ export function carnet(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { presse
     ] : []),
     sousRubrique(MOTS.objectifs, engagements('objectif/', 'fichier/document')),
     sousRubrique(MOTS.ambitions, engagements('ambition/', 'interface/etoile')),
+    sousRubrique('', engagements('offre/', 'fichier/document')),
   ].join('');
   const documents = (z['carnet.documents'] ?? []).map((doc) => plaque(esc(doc.nom), designe('entite', doc.id), { icone: d.icone('fichier/lettre') })).join('');
   const lire = boutonDe(ouverte, 'lecture');
   const indices = indicesDe(ouverte);
-  const page = ouverte.id.startsWith('objectif/') ? objectif(ouverte)
+  const page = /^(objectif|offre)\//.test(ouverte.id) ? objectif(ouverte)
     : ouverte.id.startsWith('ambition/') ? ambition(ouverte, d)
       : `<div class="tete">${titre({ texte: esc(ouverte.nom), cle: 'affaire' })}${sousTitre({ texte: pluriel(indices.length, 'indice') })}${lire ? plaque(esc(lire.libelle), gesteDuBouton(lire), { taille: 'petite' }) : ''}</div>${filet()}${indices.map((i) => indice(i, d)).join('')}`;
   const cadres = [
-    cartoucheAuTitre({ icone: d.icone(CARNET.titre.icone), nom: esc(tete.nom), sous: MOTS.sous, cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
-    cadre(`${colonne({ corps: rail, note: affaires.length ? glose({ texte: MOTS.note }) : '', place: (p) => aLaPlace('colonne-gestion', p === 'corps' ? 'plein' : p, 'carnet') })}${auxPlaces('colonne-gestion', {
-      documents: documents && `<div class="documents">${rubrique({ texte: MOTS.documents })}${documents}${glose({ texte: MOTS.relire })}</div>`,
-    }, 'carnet')}`, { fond: 'bois', tete: ruban(CARNET.cadres[0].ruban), attrs: `id="rail" data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
+    cartoucheAuTitre({ icone: d.icone(CARNET.titre.icone), nom: esc(tete.nom), sous: esc(sous?.texte ?? MOTS.sous), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
+    cadre(defile(rail + (documents && `<div class="documents">${rubrique({ texte: MOTS.documents })}${documents}${glose({ texte: MOTS.relire })}</div>`), { liste: true }),
+      { fond: 'bois', tete: ruban(annonces ? MOTS.annonces : CARNET.cadres[0].ruban), attrs: `id="rail" data-piece="colonne-gestion" ${place(CADRES['colonne-gestion'])}` }),
     cadre(page, { fond: 'parchemin', classe: 'page', attrs: `id="affaire" data-piece="affaire" ${place(CADRES.affaire)}` }),
     o.fermer ? croix(d.icone('interface/fermer'), 'data-piece="fermer" data-a="fermer-panneau"') : '',
   ].join('');
