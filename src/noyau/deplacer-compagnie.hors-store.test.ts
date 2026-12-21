@@ -16,7 +16,6 @@ import type { GameOp } from '../engine/ops';
 import type { Condition } from '../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import type { WorldMap } from './worldMap';
-import { humanizeRefus } from './codex/humanize';
 import { avecLaPosition, compagnieParId, positionDuGroupe } from './compagnies';
 import { deuxCompagnies } from './compagnies.testkit';
 
@@ -84,8 +83,8 @@ describe('#5474 — `deplacerCompagnie`', () => {
   });
 
   it('refuse un lieu absent de la carte, un établissement absent du lieu', () => {
-    expect(refusDe(deplacer({ lieu: { id: lieuDeTest('ailleurs') } }))).toBe(humanizeRefus({ motif: 'lieuInconnu', id: 'ailleurs' }));
-    expect(refusDe(deplacer({ lieu: { id: BOURG }, etablissement: { id: etablissementDeTest('forge') } }))).toBe(humanizeRefus({ motif: 'lieuInconnu', id: 'forge' }));
+    expect(refusDe(deplacer({ lieu: { id: lieuDeTest('ailleurs') } }))).toEqual({ motif: 'lieuInconnu', id: 'ailleurs' });
+    expect(refusDe(deplacer({ lieu: { id: BOURG }, etablissement: { id: etablissementDeTest('forge') } }))).toEqual({ motif: 'lieuInconnu', id: 'forge' });
     expect(refusDe(deplacer({ lieu: { id: HAMEAU } }))).toBeNull();
     expect(refusDe(deplacer(null))).toBeNull();
   });
@@ -93,8 +92,8 @@ describe('#5474 — `deplacerCompagnie`', () => {
   it('refuse le groupe en route ; jouée quand même, elle laisse la position intacte', () => {
     g().partirEnVoyage('r1', 'pied');
     expect(g().travelPlan).not.toBeNull();
-    expect(refusDe(deplacer({ lieu: { id: HAMEAU } }))).toBe(humanizeRefus({ motif: 'enRoute' }));
-    expect(refusDe(deplacer(null))).toBe(humanizeRefus({ motif: 'enRoute' }));
+    expect(refusDe(deplacer({ lieu: { id: HAMEAU } }))).toEqual({ motif: 'enRoute' });
+    expect(refusDe(deplacer(null))).toEqual({ motif: 'enRoute' });
     const avant = positionDuGroupe(g());
     runFlow(g, banc.setState, { kind: 'effet', effet: { type: 'ops', ops: [deplacer({ lieu: { id: HAMEAU } })] } });
     expect(positionDuGroupe(g())).toEqual(avant);
@@ -103,7 +102,7 @@ describe('#5474 — `deplacerCompagnie`', () => {
   it('se joue sans référent : un groupe sans héros la joue, et son refus passe avant le référent', () => {
     banc.setState({ party: [] });
     expect(refusDe(deplacer({ lieu: { id: HAMEAU } }))).toBeNull();
-    expect(refusDe(deplacer({ lieu: { id: lieuDeTest('ailleurs') } }))).toBe(humanizeRefus({ motif: 'lieuInconnu', id: 'ailleurs' }));
+    expect(refusDe(deplacer({ lieu: { id: lieuDeTest('ailleurs') } }))).toEqual({ motif: 'lieuInconnu', id: 'ailleurs' });
     runFlow(g, banc.setState, { kind: 'effet', effet: { type: 'ops', ops: [deplacer({ lieu: { id: HAMEAU } })] } });
     expect(positionDuGroupe(g())).toEqual({ lieu: HAMEAU });
   });
@@ -135,7 +134,7 @@ describe('#5753 — `deplacerCompagnie` désigne une compagnie de la partie (`co
   it('refuse une compagnie que la partie n’a pas ; jouée quand même, elle laisse les compagnies intactes', () => {
     deuxCompagnies(g);
     const op = deplacerLa('fantome', { lieu: { id: HAMEAU } });
-    expect(refusDe(op)).toBe(humanizeRefus({ motif: 'compagnieInconnue', id: 'fantome' }));
+    expect(refusDe(op)).toEqual({ motif: 'compagnieInconnue', id: 'fantome' });
     const { compagnies, lieuOuvert } = g();
     runFlow(g, banc.setState, { kind: 'effet', effet: { type: 'ops', ops: [op] } });
     expect(g().compagnies).toEqual(compagnies);

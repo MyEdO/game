@@ -10,7 +10,6 @@ import { grantTrait } from '../engine/grantedTraits';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
-import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import {
@@ -153,7 +152,7 @@ it.each(['peur', 'terreur'] as const)('le filtre d’ouverture et la rangée de 
     applyEffects(banc.getState, banc.setState, [effet]);
     const step = banc.getState().pendingCascade?.participants[0];
     return [refus, step?.psychologieDeRencontre?.kind, step?.participants?.map((rang) => rang.id)];
-  })).toEqual([[t('eff.aucuneCible'), undefined, undefined], [null, kind, ['h']], [t('eff.aucuneCible'), undefined, undefined]]);
+  })).toEqual([[{ motif: 'aucuneCible' }, undefined, undefined], [null, kind, ['h']], [{ motif: 'aucuneCible' }, undefined, undefined]]);
 });
 
 it('le solde de l’objectif lit la classe du groupe et archive le même objectif', () => {
