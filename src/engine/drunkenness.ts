@@ -1,97 +1,142 @@
-/** Ivresse : Résistance à l'alcool, Tableau d'Ivresse, dessoûlage. LDB 09 l.471-487 */
-import type { Combatant } from './types';
-import { RNG, rollDice } from './dice';
+/** Ivresse : Test d'alcool raté, Tableau d'Ivresse, Ivre à durée, dessoûlage. LDB 09 l.471-487 ; CRB 028 l.212-224 */
+import type { ActiveEffect, Combatant } from './types';
+import type { Duration } from './duration';
 import { findTableEntry } from './tables';
 import type { GameOp } from './ops';
-import { poserLEtat, removeActiveEffects } from './conditions';
+import { poserLEtat } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as ivresse from '../data/schemas/defs/drunkenness';
-import { t } from '../i18n';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { bonus, effectiveChar } from './characteristics';
+import type { DiceSpec } from './dice';
+import { porteurDIvresse } from './passifsDIvresse';
 
-export { DRUNK_CARACS, alcoholFailures, drunkPenalty, drunkCharPenalties, penaliteDIvresse } from './passifsDIvresse';
+export { DRUNK_CARACS, alcoholFailures, drunkPenalty, drunkCharPenalties, penaliteDIvresse, porteurDIvresse } from './passifsDIvresse';
 
-/** État d'ivresse d'un personnage (absent = sobre). */
-export interface DrunkState {
-  /** Tests de Résistance à l'alcool ratés (−10/échec aux DRUNK_CARACS, plafond −30). */
-  failedTests: number;
-  /** Seuil d'Ivresse franchi (échecs ≥ BE) : un résultat du Tableau d'Ivresse a été tiré. */
-  drunk?: boolean;
-  /** id du résultat d'Ivresse tiré (`drunkenness.json`). */
-  result?: string;
-}
+/** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
+export const EFFET_D_IVRESSE = 'ivresse';
+
+/** CRB 028 l.212 ; CRB 024 l.108 */
+const ECHEC_RETENTISSANT = -5;
+
+/** CRB 028 l.214 */
+const HEURES_APRES_BOIRE = 2;
 
 /** Entrée du Tableau d'Ivresse. */
 type DrunkEntry = RangeeDe<typeof ivresse>;
+
+/** Le Tableau d'Ivresse du cœur de `cat` (`drunkenness.json`, sa variante effective). */
+function tableauDIvresse(cat: Catalogue) {
+  return garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json');
+}
+
 /** La rangée `id` du Tableau d'Ivresse au catalogue `cat`. */
 export function rangeeDIvresse(id: string, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
   return garanti(entreeDe('drunkenness', id, cat), id, 'rangée du Tableau d’Ivresse');
 }
 
-/** Ivre (seuil BE d'échecs franchi) ? */
+/** Le dé du Tableau d'Ivresse de `cat`, copié : la porte le pose dans l'étape qu'elle ouvre. */
+export const deDuTableauDIvresse = (cat: Catalogue): DiceSpec => ({ ...deDeTirageDe<typeof ivresse>(tableauDIvresse(cat)) });
+
+/** Ivre : une rangée du Tableau d'Ivresse tirée tient sur `c`. */
 export function isDrunk(c: Combatant): boolean {
-  return c.drunk?.drunk === true;
+  return porteurDIvresse(c)?.ivre?.rangee !== undefined;
 }
 
-/** Un Test de Résistance à l'alcool raté par `c`, de Bonus d'Endurance `be` : un échec de plus, et au seuil la rangée du
- *  Tableau d'Ivresse tirée (`applyDrunkResult`). Mute `c`, verse le fait à `a`, rend les ops de la rangée tirée, que
- *  l'appelant joue. LDB 09 l.475 */
-export function applyAlcoholTest(c: Combatant, be: number, rng: RNG, a: Applique, cat: Catalogue = catalogueDuProcessus()): GameOp[] {
-  const s: DrunkState = c.drunk ?? { failedTests: 0 };
-  s.failedTests += 1;
-  c.drunk = s;
-  const fait = { genre: 'ivresse', cible: c.id, camp: campOf(c), valeur: 1, total: s.failedTests } as const;
-  if (s.drunk || s.failedTests < Math.max(1, be)) {
-    a.push(entreeDeFait(c, fait));
-    return [];
-  }
-  const entry = applyDrunkResult(c, rng, cat);
-  a.push(entreeDeFait(c, { ...fait, ivre: entry.id }));
-  return entry.ops ?? [];
+/** L'Ivresse de `c` attend-elle le Test de dessoûlage : son effet tient sans échéance. LDB 09 l.485 */
+export function aDessouler(c: Combatant): boolean {
+  return porteurDIvresse(c)?.duration.scale === 'permanent';
 }
 
-/** Passe le personnage Ivre : tire le dé du Tableau d'Ivresse (`die`) et enregistre le résultat (`c.drunk`).
- *  La MÉCANIQUE (Bravoure → +20 Calme ; « meilleur ami » → ignore Préjugés/Animosités ; « tous » →
- *  Animosité (Tout le monde)) est `entry.ops` (`GameOp[]` de `drunkenness.json`) — RENDUE, pas exécutée
- *  ici (cf. en-tête) ; c'est `applyAlcoholTest`/l'appelant qui la joue via `applyOps`. La gueule de bois
- *  et le risque d'Empoisonné du résultat « blackout » restent résolus au dessoûlage (`soberUpDissipate`, `soberUpHangover`). Mute `c`. */
-export function applyDrunkResult(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): DrunkEntry {
-  const tableau = garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json');
-  const entry = findTableEntry(rangeesDe<typeof ivresse>(tableau), rollDice(deDeTirageDe<typeof ivresse>(tableau), rng));
-  const s = c.drunk ?? { failedTests: 0 };
-  s.drunk = true;
-  s.result = entry.id;
-  c.drunk = s;
-  // 'staggering' : `drunkStaggers`, #6181 ; 'blackout' résolu au dessoûlage.
-  return entry;
+/** Ce que dit l'op `intoxicate` du verre : Ivre d'emblée (`ivre`), ou bu à un Test d'alcool réussi (`reussi`). */
+type VerreBu = { ivre?: true; reussi?: true };
+
+/** Ce qu'un verre lit de l'ivresse de son buveur : l'effet porté, ses Tests ratés comptés et sa rangée tirée. */
+interface CompteDIvresse { porte: boolean; echecs: number; rangee: boolean }
+
+const compteDe = (c: Combatant): CompteDIvresse => {
+  const p = porteurDIvresse(c);
+  return { porte: p !== undefined, echecs: p?.ivre?.echecs ?? 0, rangee: p?.ivre?.rangee !== undefined };
+};
+
+/** Le verre `o` compte-t-il sur `k` : un verre réussi ne compte qu'au cœur 5e, bu dans l'effet d'un verre raté.
+ *  LDB 09 l.475 ; CRB 028 l.212 */
+const verreQuiCompte = (k: CompteDIvresse, o: VerreBu, coeur5e: boolean): boolean => !o.reussi || (coeur5e && k.porte);
+
+/** Le verre `o` tire-t-il le Tableau sur `k`, au Test de DR `sl`, au Bonus d'Endurance `be`. LDB 09 l.475 ; CRB 028 l.212 */
+function tire(k: CompteDIvresse, o: VerreBu, sl: number | undefined, be: number, coeur5e: boolean): boolean {
+  if (k.rangee || !verreQuiCompte(k, o, coeur5e)) return false;
+  if (o.ivre) return true;
+  if (coeur5e) return k.porte || (sl ?? 0) <= ECHEC_RETENTISSANT;
+  return k.echecs + 1 >= Math.max(1, be);
 }
 
-/** Résultat d'Ivresse « la pièce tourne » (l.481) : le tour n'autorise QUE Mouvement OU Action, pas les
- *  deux. #6181 */
-export function drunkStaggers(c: Combatant): boolean {
-  return c.drunk?.result === 'piece-tourne';
+/** `k` après le verre `o`, qui a tiré la rangée (`tiree`) ou non. LDB 09 l.475 ; CRB 028 l.212 */
+function apresLeVerre(k: CompteDIvresse, o: VerreBu, tiree: boolean, coeur5e: boolean): CompteDIvresse {
+  if (!verreQuiCompte(k, o, coeur5e)) return k;
+  return { porte: true, echecs: k.echecs + (o.ivre || coeur5e ? 0 : 1), rangee: k.rangee || tiree };
 }
 
-/** Id des ActiveEffect d'ivresse : posé par l'op d'alcool (`applyOps`), retiré au dessoûlage. */
-export const EFFET_D_IVRESSE = 'ivresse';
-
-/** 1ᵉʳ Test du dessoûlage : lève l'état d'Ivresse et retire les ActiveEffect d'ivresse (marqués `effectId:'ivresse'`),
- *  leurs retraits versés à `recueil` ; rend le fait d'ivresse −1, rien si `c` n'était pas ivre. Mute `c`. LDB 09 l.485 ;
- *  #6849 */
-export function soberUpDissipate(c: Combatant, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): Applique {
-  if (!c.drunk) return [];
-  removeActiveEffects(c, (e) => e.effectId === EFFET_D_IVRESSE, recueil, cat);
-  c.drunk = undefined;
-  return [entreeDeFait(c, { genre: 'ivresse', cible: c.id, camp: campOf(c), valeur: -1 })];
+/** L'op `o` tire-t-elle le Tableau d'Ivresse sur `c`, au Test de DR `sl`, sous le cœur de `cat`, après les verres
+ *  `avant` de la même liste d'ops. LDB 09 l.475 ; CRB 028 l.212 */
+export function tireLeTableau(c: Combatant, o: VerreBu, sl: number | undefined, cat: Catalogue, avant: readonly VerreBu[] = []): boolean {
+  const coeur5e = coeurDeLaPartie(cat) === '5e';
+  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const k = avant.reduce((x, v) => apresLeVerre(x, v, tire(x, v, sl, be, coeur5e), coeur5e), compteDe(c));
+  return tire(k, o, sl, be, coeur5e);
 }
 
-/** 2ᵉ Test du dessoûlage : la gueule de bois que fixe le DR `drHangover`, posée à durée d'horloge dès `now` (minute
- *  `gameTime`) ; rend son fait. Mute `c`. LDB 09 l.485 */
-export function soberUpHangover(c: Combatant, now: number, drHangover: number, cat: Catalogue = catalogueDuProcessus()): Applique {
-  const hangoverH = Math.max(1, 5 - drHangover);
-  return poserLEtat(c, 'extenue', 1, cat, { duree: { depuis: now, minutes: hangoverH * 60 }, source: { libelle: t('step.gueuleDeBois') } });
+/** La plus tardive de deux échéances : une Ivresse sans échéance le reste. */
+const plusTardive = (a: Duration, b: Duration): Duration =>
+  a.scale === 'permanent' ? a : a.scale === 'clock' && b.scale === 'clock' && a.until >= b.until ? a : b;
+
+/** Pose l'échéance `d` sur chaque effet d'ivresse de `c` : l'effet `ivre` et ce qui vit sous lui finissent ensemble. */
+function fixerLEcheanceDIvresse(c: Combatant, d: Duration): void {
+  for (const e of c.activeEffects ?? []) if (e.effectId === EFFET_D_IVRESSE) e.duration = d;
+}
+
+/** L'op d'ivresse `o` jouée sur `c` à la minute `now`, d'un Test de DR `sl` : l'effet `ivre` posé ou repris, la rangée
+ *  que tire le dé `de` quand `tireLeTableau`, son échéance (`duree` d'un Ivre d'emblée) et sa gueule de bois. Verse ses
+ *  faits à `a` ; rend les ops de la rangée et la durée sous laquelle l'appelant les joue, rien si le verre réussi ne
+ *  compte pas. Mute `c`.
+ *  LDB 09 l.475 ; CRB 028 l.212-214 ; CRB 031 l.89, l.98 */
+export function boire(
+  c: Combatant, o: VerreBu, q: { sl?: number; now: number; de: () => number; duree?: Duration }, a: Applique, cat: Catalogue,
+): { ops: readonly GameOp[]; duree: Duration } | undefined {
+  const coeur5e = coeurDeLaPartie(cat) === '5e';
+  const k = compteDe(c);
+  if (!verreQuiCompte(k, o, coeur5e)) return undefined;
+  const avant = porteurDIvresse(c);
+  const tableau = tableauDIvresse(cat);
+  const rangee = tireLeTableau(c, o, q.sl, cat) ? findTableEntry(rangeesDe<typeof ivresse>(tableau), q.de()) : undefined;
+  if (!o.ivre && !o.reussi && coeur5e) a.push(...poserLEtat(c, 'extenue', 1, cat));
+  const echeance: Duration = o.ivre ? garanti(q.duree, 'intoxicate', 'durée de l’Ivre d’emblée')
+    : coeur5e ? { scale: 'clock', until: q.now + HEURES_APRES_BOIRE * 60 } : { scale: 'permanent' };
+  const porteur: ActiveEffect = avant ?? { label: tableau.label, bonus: 0, duration: echeance, effectId: EFFET_D_IVRESSE, ivre: { echecs: 0 } };
+  if (!avant) (c.activeEffects ??= []).push(porteur);
+  else fixerLEcheanceDIvresse(c, plusTardive(avant.duration, echeance));
+  const etat = garanti(porteur.ivre, 'ivresse', 'effet d’ivresse');
+  etat.echecs = apresLeVerre(k, o, rangee !== undefined, coeur5e).echecs;
+  if (!o.ivre && !coeur5e) delete porteur.flowAtExpiry;
+  if (rangee) etat.rangee = rangee.id;
+  if (rangee && !o.ivre && coeur5e) porteur.flowAtExpiry = structuredClone(tableau.gueuleDeBois);
+  const fait = { genre: 'ivresse', cible: c.id, camp: campOf(c) } as const;
+  if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, ...(rangee ? { ivre: rangee.id } : {}) }));
+  else if (rangee) a.push(entreeDeFait(c, { ...fait, valeur: 0, ivre: rangee.id }));
+  return { ops: rangee?.ops ?? [], duree: porteur.duration };
+}
+
+/** 1ᵉʳ Test du dessoûlage de `c`, de DR `dr`, à la minute `now` : l'échéance de son ivresse et sa gueule de bois ; rend
+ *  le fait d'ivresse −1 et son délai, rien si `c` n'a pas bu. Mute `c`. LDB 09 l.485 ; #6849 */
+export function dessouler(c: Combatant, now: number, dr: number, cat: Catalogue = catalogueDuProcessus()): Applique {
+  const porteur = porteurDIvresse(c);
+  if (!porteur) return [];
+  const minutes = Math.max(0, 10 - dr) * 60;
+  fixerLEcheanceDIvresse(c, { scale: 'clock', until: now + minutes });
+  porteur.flowAtExpiry = structuredClone(tableauDIvresse(cat).gueuleDeBois);
+  return [entreeDeFait(c, { genre: 'ivresse', cible: c.id, camp: campOf(c), valeur: -1, duree: { minutes } })];
 }

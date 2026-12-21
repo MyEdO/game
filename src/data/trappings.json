@@ -7378,8 +7378,16 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "effet",
@@ -7673,8 +7681,16 @@
         "difficulty": "difficile"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "effet",
@@ -7815,8 +7831,35 @@
         "difficulty": "intermediaire"
       },
       "reussite": {
-        "kind": "sequence",
-        "etapes": []
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            },
+            {
+              "op": "intoxicate",
+              "reussi": true,
+              "tantQuIvre": [
+                {
+                  "op": "skillMod",
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "mod": -20
+                },
+                {
+                  "op": "grantTrait",
+                  "trait": {
+                    "id": "perturbant"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       },
       "echec": {
         "kind": "effet",
@@ -12238,6 +12281,127 @@
         "book": "aventures-a-ubersreik-2",
         "page": 25,
         "quote": "Des plants de mystracine ont poussé près de l'un des murs de l'auberge."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 313,
+          "note": "CRB 096 l.20 ; CRB 031 l.98"
+        },
+        "consumable": {
+          "kind": "test",
+          "test": {
+            "characteristic": "endurance",
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "tresFacile",
+            "gate": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "menace": "poison",
+            "label": "Mystracine"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "aveugle"
+                  },
+                  "value": 1,
+                  "carried": true
+                },
+                {
+                  "op": "testMod",
+                  "amount": 2,
+                  "unite": "dr",
+                  "contexte": "psych"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "maladresse"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "intoxicate",
+                    "ivre": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "value": 2,
+                    "carried": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    },
+                    "value": 2,
+                    "carried": true
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "value": 1,
+                    "carried": true
+                  },
+                  {
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "contexte": "psych"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "consumableDuration": {
+          "hours": {
+            "dice": {
+              "n": 2,
+              "sides": 10
+            }
+          }
+        }
       }
     ]
   },
@@ -22944,6 +23108,18 @@
         "effet": {
           "type": "ops",
           "ops": [
+            {
+              "op": "intoxicate",
+              "ivre": true,
+              "durationHours": {
+                "times": {
+                  "of": {
+                    "sl": true
+                  },
+                  "factor": -1
+                }
+              }
+            },
             {
               "op": "condition",
               "id": {

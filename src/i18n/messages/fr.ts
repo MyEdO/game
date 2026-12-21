@@ -724,7 +724,8 @@ export const fr = {
   'ecran.depot.solde': 'retiré',
   'ecran.aideMedicale': 'Aide Médicale',
   'ecran.ivresse': 'Ivresse',
-  'ecran.ivresse.dissipee': 'dissipée',
+  'ecran.ivresse.dissipee': 'dissipée dans {duree}',
+  'ecran.ivresse.ivre': 'ivre',
   'ecran.experience': 'PX',
   'ecran.activites': 'Activités',
   'ecran.prix.achat': 'Prix d’achat',
@@ -2074,6 +2075,8 @@ export const fr = {
   // Le dé de DURÉE d'une zone posée hors sort, tel que la porte le montre (#1508) — #4202.
   'op.zone.deDuree': 'Durée de la zone',
   'op.rollThreshold.de': 'Jet à paliers (d{faces})',
+  'op.ivresse.de': 'Tableau d’Ivresse',
+  'op.err.ivreSansDuree': "op « intoxicate » ({id}) : « ivre » exige une DURÉE — ni l'op ni sa source n'en déclarent, l'Ivresse serait portée à jamais. Aucune Ivresse posée.",
   'op.reconstitution.deDelai': 'Délai de la reconstitution',
   'op.reconstitution.deNombre': 'Nombre de créatures reconstituées',
   'op.gainDAvantage': '{name} gagne {n} Avantage{s}.',
@@ -3082,7 +3085,6 @@ export const fr = {
   'step.froid': 'froid',
   'step.chaleur': 'chaleur',
   'step.possessionLourde': 'Possession lourde',
-  'step.gueuleDeBois': 'Gueule de bois',
   'step.marcheForcee': 'Marche forcée',
   'step.contagion': 'Contagion',
   'step.abriDeFortune': 'Abri de fortune',
@@ -4821,7 +4823,7 @@ export const fr = {
   // ── #1318 V8c₅ — IVRESSE (`engine/drunkenness.ts`, `drunk.*`, LDB 09 l.471-487).
   'drunk.failedTest': '{name} : {n} échec(s) à l’alcool, {malus} aux CC, CT, Ag, Dex et Int.',
   'drunk.isDrunk': '{name} est IVRE ! {desc}',
-  'drunk.soberUp': '{name} dessoûle.',
+  'drunk.soberUp': '{name} dessoûle : l’ivresse se dissipera dans {duree}.',
 
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items.ts`, `ammo.*`, hint
   // d'achat/chargement quand carquois et coffre sont vides ; LDB 62 l.110-123, MDG 12 l.410-424).
@@ -5817,6 +5819,8 @@ export const fr = {
   'codex.op.mainRequise': "doit réussir un Test avant d'agir de cette main",
   'codex.op.tourPerdu.tout': 'son Action et son Mouvement',
   'codex.op.testDAgir': 'doit réussir un Test {car} chaque Round pour agir',
+  'codex.op.mouvementOuAction': 'à son tour, un Mouvement ou une Action, pas les deux',
+  'codex.op.modificateurDeTest.contre': ' contre {traits}',
   'codex.op.modificateurDeTestDeMaladie.gagne': 'gagne {mod} aux Tests de maladie',
   'codex.op.modificateurDeTestDeMaladie.subit': 'subit {mod} aux Tests de maladie',
   'codex.op.modificateurDeTestDeMaladie.cible': ' ({noms})',
@@ -5935,7 +5939,9 @@ export const fr = {
   'codex.op.lumiere': 'émet de la lumière sur {n} m',
   'codex.op.visionNocturne': 'voit clairement à {portee} m sous une lumière, et étend de {extension} m le rayon de toute lumière',
   'codex.op.ivresse': "échoue à résister à l'alcool",
-  'codex.op.ivresse.effet': "échoue à résister à l'alcool ; tant qu'ivre : {ops}",
+  'codex.op.ivresse.effet': "{cause} ; tant qu'ivre : {ops}",
+  'codex.op.ivresse.ivre': 'est Ivre d’emblée (Tableau d’Ivresse)',
+  'codex.op.ivresse.reussi': 'boit en résistant à l’alcool',
   'codex.op.nombreNarratif': '{text} : {n}',
   'codex.flow.si': 'Si {cond}, {alors}',
   'codex.flow.sinon': ' ; sinon {sinon}',

@@ -20,6 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { coeurDeLaPartie } from '../data/schemas/catalogue/catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, ErreurDeGeste, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
 import { rouverteChangee } from '../hote/sauvegardes.testkit';
+import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import { jouerLeTourDeCampagne } from '../hote/tour';
 import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
@@ -900,13 +901,13 @@ const suiteDesSequences = (o: PartieAuGroupe): string[] => {
   const s = o.partie.etat();
   return [...(s.pendingCascade ? [s.pendingCascade] : []), ...s.suspendedCascades].flatMap((c) => c.apresSequence ?? []).map((c) => c.verbe);
 };
-/** Un tour de 24 h d'un groupe vivant hors de la carte dont le `meneur` est ivre (`drunk`), cadence `manuel`, lancé sur
+/** Un tour de 24 h d'un groupe vivant hors de la carte dont le `meneur` a bu (`effetDIvresseDeTest`), cadence `manuel`, lancé sur
  *  la scène de route ; les conquérants `ma`, nourris, en X ; un Test de Force programmé à `minutes` (`delayedEffect`),
  *  sinon aucun. MyEdO/game#5904 */
 function tourDUnGroupeIvre(minutes: number | null): PartieAuGroupe {
   const carte = carteDeBase(40);
   const scenes = [...carte.places.map((p) => p.id), 'route'].map((l) => sceneDu(l));
-  const ivre = { ...heros('meneur', 40, []), drunk: { failedTests: 1 } };
+  const ivre = { ...heros('meneur', 40, []), activeEffects: [effetDIvresseDeTest(1)] };
   const o = ouvrirLeLancement({ ...ENTREES, cadence: 'manuel' }, JEU_D_UN_JOUR,
     () => lancementDuProjet({ scenes, worldMap: carte, narratif: emptyNarratif() }, [ivre], scenes[scenes.length - 1].id, null), () => {});
   poserSous(o, 'Conquérants', ['ma'], X, GUILDE, 'conquerants');
@@ -1178,7 +1179,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       auSiege(o, 'resoudreLeTour');
       expect(o.partie.etat().pendingCascade?.purpose, 'le dessoûlage au slot').toBe('upkeep');
       expect(suiteDesSequences(o), 'la suite du pas confiée à la séquence').toEqual(['reprendreLeTour']);
-      expect(videEnTenantLeTour(o), 'le dessoûlage, puis la gueule de bois').toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(o), 'le dessoûlage').toEqual(['dessoulage']);
     } finally {
       o.partie.fermer();
     }
@@ -1188,7 +1189,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(1300);
     try {
       auSiege(o, 'resoudreLeTour');
-      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();
@@ -1199,7 +1200,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
     const o = tourDUnGroupeIvre(120);
     try {
       auSiege(o, 'resoudreLeTour');
-      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(o)).toEqual(['jetDeTestDeScene', 'dessoulage']);
       expect(issuesDuTest(o), 'le Test, joué une fois').toHaveLength(1);
     } finally {
       o.partie.fermer();
@@ -1215,7 +1216,7 @@ describe('l’allure et la fatigue de marche des compagnies (MyEdO/game#5803 ; p
       if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
       rouverte = rouvrirLaSauvegarde(lue, JEU_D_UN_JOUR, () => {});
       expect(suiteDesSequences(rouverte), 'la suite du pas, sauvegardée avec sa séquence').toEqual(['reprendreLeTour']);
-      expect(videEnTenantLeTour(rouverte)).toEqual(['dessoulage', 'dessoulage-gueule-de-bois']);
+      expect(videEnTenantLeTour(rouverte)).toEqual(['dessoulage']);
     } finally {
       o.partie.fermer();
       rouverte?.partie.fermer();

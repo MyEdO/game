@@ -2,8 +2,11 @@
  * Le jeu à lanceurs, joué sur le jeu de fixture `TORCHON_DE_FIXTURE` : le tour d'un lanceur contre un danseur tiré au
  * sort, le barème lu sur le DR net, la sanction du raté et le balayage final. NADJ 16 l.109-111
  */
+import { stacks } from '../engine/conditions';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
+import { alcoholFailures } from '../engine/drunkenness';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { sequenceTableRow } from './sequenceCore';
@@ -259,7 +262,17 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     expect(sanctionsDe(party[0].id), 'le pot non vidé se compte').toEqual([
       entreeDeCompte({ flux: 'jeuDeTaverne', quoi: 'sanction', jeu: { category: 'tavernGames', id: TORCHON.id }, lanceur: { id: party[0].id, nom: party[0].label } }),
     ]);
-    expect(get().party.find((h) => h.id === party[0].id)!.drunk?.failedTests, 'l’op `intoxicate` a joué').toBe(1);
+    expect(alcoholFailures(get().party.find((h) => h.id === party[0].id)!), 'l’op `intoxicate` a joué').toBe(1);
+  });
+
+  it('RÉUSSI : la pinte vidée joue ses ops de réussite au lanceur, sans rien coûter à son camp (CRB 028 l.212)', () => {
+    const party = partie(1);
+    const seq = get().sequence!;
+    const sanction = garanti(seq.parametres.throwerPenalty, TORCHON.id, 'sanction du lanceur');
+    banc.setState({ sequence: { ...seq, parametres: { ...seq.parametres, throwerPenalty: { ...sanction, opsSurReussite: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } } });
+    poseLancer(0, 5, 2);
+    expect(sanctionsDe(party[0].id)).toEqual([]);
+    expect(stacks(get().party.find((h) => h.id === party[0].id)!, 'extenue', get().catalogue)).toBe(1);
   });
 
   it('BALAYAGE FINAL (l.111) : qui n’a pas roulé sur le Tableau Ivre coûte 1 point — et qui l’a fait, non', () => {
@@ -277,7 +290,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
 
   /** NADJ 16 l.111 : c'est l'ÉTAT du personnage qui répond, sans borne de partie. */
   it('BALAYAGE : un lanceur DÉJÀ ivre en arrivant ne compte pas parmi les trop sobres', () => {
-    partie(1, { drunk: { failedTests: 3, drunk: true, result: 'piece-tourne' } });
+    partie(1, { activeEffects: [effetDIvresseDeTest(3, 'piece-tourne')] });
     poseLancer(7, 1);
 
     expect(get().sequence).toBeNull();
