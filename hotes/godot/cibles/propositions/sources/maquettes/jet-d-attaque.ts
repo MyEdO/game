@@ -15,10 +15,11 @@ import {
   TOUR,
   TOUR_D_ILYANWE,
   TOUR_DE_BERTA,
+  type EntreeDuJournal,
   type Reserves,
 } from './dome.ts';
 import { bouton, jet, ligne, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EntreeDuJournal, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Bouton, Element } from '../../../../../../src/hote/elements.ts';
 
 /** La Parade de l'Orc, tombée. */
@@ -30,9 +31,10 @@ const APRES_RELANCE = { ...RESERVES.ilyanwe, chance: RESERVES.ilyanwe.chance - 1
 /** L'attaque d'Ilyanwe tombée sur `des` à `dr` DR, réussie ou non, ses réserves `r` sur son jet, ce que le corps dit de
  *  plus avant le jet (`avant`) et après lui (`apres`), ses gestes, l'élément `survol` sous le curseur ; le journal dit
  *  `journal`. */
-const attaque = (nom: string, journal: EntreeDuJournal[], des: [number, number], dr: string, reussite: boolean, r: Reserves, avant: Element[], apres: Element[], gestes: Bouton[], survol?: string): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'jet' }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal),
+const attaque = (nom: string, journal: EntreeDuJournal[], des: [number, number], dr: string, reussite: boolean, r: Reserves, avant: Element[], apres: Element[], gestes: Bouton[], survol?: string): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'jet' }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_D_ILYANWE(journal),
     'fenetre.titre': [ligne('titre', 'Attaque')],
     'fenetre.corps': [
       ligne('arme', 'Bâton de combat'), ligne('cible', 'Cible : Orc'), ...avant,
@@ -46,7 +48,7 @@ const attaque = (nom: string, journal: EntreeDuJournal[], des: [number, number],
 
 /** Le jet relancé par la Chance ; `chanceSurvolee` : le jeton de Chance sous le curseur, sa bulle ouverte, sinon la
  *  raison du Relancer fermé. */
-const relance = (nom: string, chanceSurvolee: boolean): EtatDeLaFenetre => attaque(nom, [DIT.charge, 'Ilyanwe la Voilée rate son attaque (98).', 'Ilyanwe la Voilée relance son Test (Chance).'], [20, 7], '+2', true, APRES_RELANCE,
+const relance = (nom: string, chanceSurvolee: boolean): EtatDeCombat<'fenetreDeCombat'> => attaque(nom, [DIT.charge, 'Ilyanwe la Voilée rate son attaque (98).', 'Ilyanwe la Voilée relance son Test (Chance).'], [20, 7], '+2', true, APRES_RELANCE,
   [puce('relance', 'relancé', '98')],
   [consequence('localisation', 'Localisation', 'Corps', 'reussite', 'action/viser'), ligne('drNet', 'DR net +6'), ligne('issue', 'Ilyanwe la Voilée touche Orc au corps.')],
   boutonsDuJet(apresLeDe(APRES_RELANCE, { relance: true }), 'attaque'), chanceSurvolee ? 'reserve/fortune' : 'jetRelancer@attaque');
@@ -63,8 +65,9 @@ export default {
     relance('relance-chance-survolee', true),
     {
       nom: 'seconde-frappe', gabarit: 'fenetreDeCombat', cour: { etat: 'seconde-frappe' }, combattants: TOUCHE,
-      combat: TOUR_DE_BERTA([DIT.orc, 'Berta attaque Orc.', 'Berta touche Orc (Corps) : 10 dégâts − 7 (BE+PA) = 3 Blessures'], TOUCHE),
+      kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...TOUR_DE_BERTA([DIT.orc, 'Berta attaque Orc.', 'Berta touche Orc (Corps) : 10 dégâts − 7 (BE+PA) = 3 Blessures'], TOUCHE),
         'fenetre.titre': [ligne('titre', 'Second coup')],
         'fenetre.corps': [
           jet('jet', { ...BERTA, libelle: 'Bouclier (2nde −20)', cible: '≤ 21', resultat: '02', modificateurs: [puce('jet/inversion', 'Jet inversé', '20 → 02')] }),
@@ -75,8 +78,9 @@ export default {
     },
     {
       nom: 'frappe-mortelle', gabarit: 'fenetreDeCombat', cour: { etat: 'frappe-mortelle' }, combattants: COMBATTANTS,
-      combat: TOUR(2, 3, ['berta', 'orc'], [DIT.orc, 'Berta attaque Tireur gobelin.', 'Berta tue Tireur gobelin d’un seul coup.']),
+      kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...TOUR(2, 3, ['berta', 'orc'], [DIT.orc, 'Berta attaque Tireur gobelin.', 'Berta tue Tireur gobelin d’un seul coup.']),
         'fenetre.titre': [ligne('titre', 'Enchaînement')],
         'fenetre.corps': [
           jet('jet', { ...BERTA, libelle: 'Épée', cible: '≤ 41', modificateurs: [puce('jet/enchainement', 'Enchaînement', '1 sur 4')] }),

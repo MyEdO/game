@@ -4,17 +4,30 @@
  * qu'elle impose, à tirer puis tirée (LDB 46 l.28, l.36-55), sur la cour (`../../combat-suite.md`, sections
  * `surincantation` à `incantation-imparfaite`).
  */
-import { apresLeDe, boutonsDuJet, COMBATTANTS, consequence, DIT, jetTombe, regler, RESERVES, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
+import {
+  apresLeDe,
+  boutonsDuJet,
+  COMBATTANTS,
+  consequence,
+  DIT,
+  jetTombe,
+  regler,
+  RESERVES,
+  reservesDuJet,
+  TOUR_D_ILYANWE,
+  type EntreeDuJournal,
+} from './dome.ts';
 import { bouton, choix, entite, jet, ligne, portrait, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EntreeDuJournal, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 import type { Element } from '../../../../../../src/hote/elements.ts';
 
 const IMPARFAITE = 'Incantation Imparfaite Mineure';
 /** L'Incantation Imparfaite `nom` sur le tour d'Ilyanwe, dont le journal dit `journal` : ce qui l'y mène (`motif`), le
  *  d100 qui l'impose (`resultat`) et ce qu'il en lit (`issue`), la table qu'elle tire, le geste qui avance. */
-const imparfaite = (nom: string, journal: EntreeDuJournal[], motif: string, resultat: string, [lu, de]: [string, string], table: Element[], geste: string): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal),
+const imparfaite = (nom: string, journal: EntreeDuJournal[], motif: string, resultat: string, [lu, de]: [string, string], table: Element[], geste: string): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_D_ILYANWE(journal),
     'fenetre.titre': [ligne('titre', 'Incantation Imparfaite')],
     'fenetre.corps': [
       entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [
@@ -27,9 +40,10 @@ const imparfaite = (nom: string, journal: EntreeDuJournal[], motif: string, resu
 });
 /** Fléchette lancée sur l'Orc, dont le journal dit `journal` ; le Relancer fermé, sa raison lue ; `fige`, le jet figé par
  *  le Contre-sort qui lui a répondu. */
-const lancer = (nom: string, journal: EntreeDuJournal[], { fige = false } = {}): EtatDeLaFenetre => ({
-  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS, combat: TOUR_D_ILYANWE(journal),
+const lancer = (nom: string, journal: EntreeDuJournal[], { fige = false } = {}): EtatDeCombat<'fenetreDeCombat'> => ({
+  nom, gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_D_ILYANWE(journal),
     'fenetre.titre': [ligne('titre', 'Incantation')],
     'fenetre.corps': [
       ligne('sujet', 'Fléchette · Niveau d’incantation 0'), ligne('cible', 'Cible : Orc'),
@@ -50,8 +64,9 @@ export default {
     lancer('incantation-apres-contre-sort', [DIT.orc, 'Ilyanwe la Voilée incante Fléchette.', 'Contre-sort de Chamane gobelin : raté.'], { fige: true }),
     {
       nom: 'surincantation', gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: ['cerne'] }, combattants: COMBATTANTS,
-      combat: TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée incante Fléchette.']),
+      kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, 'Ilyanwe la Voilée incante Fléchette.']),
         'fenetre.titre': [ligne('titre', 'Incantation')],
         'fenetre.corps': [
           jet('jet', { qui: COMBATTANTS.ilyanwe.nom, combattant: 'ilyanwe', libelle: 'Langue (Magick)', cible: '≤ 85', resultat: '34', dr: 'DR +5', verdict: 'Réussite', ton: 'reussite', reserves: reservesDuJet(RESERVES.ilyanwe) }),
@@ -71,8 +86,9 @@ export default {
     },
     {
       nom: 'incantation-critique', gabarit: 'fenetreDeCombat', cour: { etat: 'incantation', marques: [] }, combattants: COMBATTANTS,
-      combat: TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, CRITIQUE]),
+      kit: 'fenetreDeCombat',
       zones: zonesDeLaFenetre({
+        ...TOUR_D_ILYANWE([DIT.gobelin, DIT.orc, CRITIQUE]),
         'fenetre.titre': [ligne('titre', 'Incantation Critique')],
         'fenetre.corps': [jetTombe('jet', 'ilyanwe', 'Langue (Magick) · Fléchette sur Orc', 85, [30, 3], '+5', true, { reserves: reservesDuJet(RESERVES.ilyanwe), critique: true, verdict: 'Critique' })],
         // LDB 46 l.28-32

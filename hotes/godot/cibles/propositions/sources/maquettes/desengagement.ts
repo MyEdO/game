@@ -9,8 +9,9 @@ import type { Ecran } from './maquette.ts';
 export default {
   etats: [{
     nom: 'desengagement', gabarit: 'fenetreDeCombat', cour: { etat: 'desengagement' }, combattants: COMBATTANTS,
-    combat: TOUR_D_ILYANWE([DIT.charge, 'Orc touche Ilyanwe la Voilée au bras droit.', 'Ilyanwe la Voilée veut rompre le combat.']),
+    kit: 'fenetreDeCombat',
     zones: zonesDeLaFenetre({
+      ...TOUR_D_ILYANWE([DIT.charge, 'Orc touche Ilyanwe la Voilée au bras droit.', 'Ilyanwe la Voilée veut rompre le combat.']),
       'fenetre.titre': [ligne('titre', 'Se désengager')],
       'fenetre.corps': [entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [portrait('ilyanwe'), ligne('engagee', 'Engagée'), ligne('avantage', 'Avantage 0'), ligne('adverse', `${COMBATTANTS.orc.nom} 1`)])],
       'fenetre.reglages': [choixSansDe('desengagement', 'voie', '', [

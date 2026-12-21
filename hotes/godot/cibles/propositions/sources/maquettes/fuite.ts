@@ -5,15 +5,16 @@
  */
 import { apresLeDe, boutonsDuJet, COMBATTANTS, consequence, jetTombe, RESERVES, reservesDuJet, TOUR_D_ILYANWE } from './dome.ts';
 import { ligne, puce, zonesDeLaFenetre } from './elements.ts';
-import type { Ecran, EtatDeLaFenetre } from './maquette.ts';
+import type { Ecran, EtatDeCombat } from './maquette.ts';
 
 const CALME = 'Calme · Touché en fuyant';
 
 /** La fuite, le seuil de l'Orc survolé ou non. */
-const fuite = (nom: string, survol: boolean): EtatDeLaFenetre => ({
+const fuite = (nom: string, survol: boolean): EtatDeCombat<'fenetreDeCombat'> => ({
   nom, gabarit: 'fenetreDeCombat', cour: { etat: 'fuite' }, combattants: COMBATTANTS,
-  combat: TOUR_D_ILYANWE(['Orc touche Ilyanwe la Voilée au bras droit.', 'Ilyanwe la Voilée veut rompre le combat.', 'Ilyanwe la Voilée fuit — Orc frappe dans le dos.']),
+  kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({
+    ...TOUR_D_ILYANWE(['Orc touche Ilyanwe la Voilée au bras droit.', 'Ilyanwe la Voilée veut rompre le combat.', 'Ilyanwe la Voilée fuit — Orc frappe dans le dos.']),
     'fenetre.titre': [ligne('titre', 'Fuite')],
     'fenetre.corps': [
       ligne('sujet', CALME),
