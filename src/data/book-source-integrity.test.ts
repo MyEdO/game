@@ -111,8 +111,8 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
 
 /**
  * Plafond des entrées IRRÉSOLUES — ni desc verbatim, ni titre de section : ce que la garde ne PEUT
- * pas juger. 472 au relevé du 2026-12-21, `normMap` lisant le `<br>` d'une cellule de table
- * comme une espace et enjambant l'ancre de page vide d'une prose à cheval sur deux folios, et la voie desc
+ * pas juger. 447 au relevé du 2026-12-21, `normMap` lisant le `<br>` d'une cellule de table
+ * comme une espace, ôtant la marque `#` d'un titre ATX et enjambant l'ancre de page vide d'une prose à cheval sur deux folios, et la voie desc
  * situant une tête de chapitre par `preMarkerRange`, dont `mutations.json` 70, `trappings.json` 49,
  * `careers.json` 47, `creatures.json` 41, `gods.json` 39
  * (la liste complète est rendue par le dernier `it` de ce bloc). C'est la
@@ -127,7 +127,7 @@ describe('intégrité du folio — source.page pointe sur la page qui porte la d
  *    contenants`, `69 - Outils professionnels et Ateliers` et `72 - Herbes et potions` (verdict
  *    `sans-marqueur`).
  */
-const UNRESOLVED_MAX = 472;
+const UNRESOLVED_MAX = 447;
 
 describe('intégrité du folio — voie TITRE de section, et skip BRUYANT de ce qui reste (#1200)', () => {
   it('aucune entrée ne déclare un folio réfuté par le titre de sa section (#1225)', () => {
@@ -247,6 +247,24 @@ describe('preuve de folio d’une prose à cheval sur deux folios', () => {
   it('la desc qui enjambe une ancre de page se localise, encadrée de ses deux folios', () => {
     const r = auditFolio({ book: 'zoo-imperial', page: 41, desc: `${AVANT_LA_PAGE}\n\n${APRES_LA_PAGE}` }, LIVRE_A_CHEVAL);
     expect(r.ranges).toEqual([{ lo: 41, hi: 42, file: '12 - A cheval.md' }]);
+    expect(r.verdict).toBe('folio-ok');
+  });
+});
+
+/**
+ * TITRE ATX que l'adresse rend en gras : la marque `#` du Source n'est pas du texte, la desc qui porte le
+ * titre se localise. Fixture FORGÉE.
+ */
+const TITRE_FORGE = '**UN TITRE DE TABLE FORGÉ**';
+const PROSE_SOUS_LE_TITRE = 'Une prose forgée sous le titre, assez longue pour que la voie desc la juge au folio.';
+const LIVRE_A_TITRE = livreForge('zoo-imperial', {
+  '13 - Titres.md': `# Titres\n\n<span id="page-50-0" data-folio="51"></span>\n\n# ${TITRE_FORGE}\n\n${PROSE_SOUS_LE_TITRE}\n\n<span id="page-51-0" data-folio="52"></span>\n\nLa page 52.\n`,
+});
+
+describe('preuve de folio d’une desc qui porte un titre ATX', () => {
+  it('la desc qui rend un titre `#` en gras se localise à son folio', () => {
+    const r = auditFolio({ book: 'zoo-imperial', page: 51, desc: `${TITRE_FORGE}\n\n${PROSE_SOUS_LE_TITRE}` }, LIVRE_A_TITRE);
+    expect(r.ranges).toEqual([{ lo: 51, hi: 51, file: '13 - Titres.md' }]);
     expect(r.verdict).toBe('folio-ok');
   });
 });
