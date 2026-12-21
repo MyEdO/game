@@ -235,6 +235,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   });
 
   const afficher = (v: Vue): void => {
+    // Le combat ouvert tient l'écran et la main : la vue ne dessine rien sous lui.
+    if (combatOuvert()) return vue.replaceChildren();
     taille?.disconnect();
     const auCarnet = v.type === 'lieu' || v.type === 'panneau' ? v.zones['carnet.affaires'] : undefined;
     if (!auCarnet) inscrites = undefined;
