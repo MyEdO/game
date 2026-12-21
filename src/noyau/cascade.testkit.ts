@@ -192,6 +192,18 @@ export function draineEtapes(get: () => Jeu, max = 200, poser?: PoseDe, choisir?
   return etapes;
 }
 
+/** Joue les étapes de la cascade ouverte, dés posés par `poser`, jusqu'à la première du genre `kind`, qu'il rend. */
+export function avanceJusquAuGenre(get: () => Jeu, kind: string, poser?: PoseDe, max = 200): CascadeStep {
+  for (let i = 0; i < max; i++) {
+    const p = get().pendingCascade;
+    if (!p) break;
+    const cur = p.participants[p.cursor];
+    if (cur?.kind === kind) return cur;
+    avanceEtapeCascade(get, poser);
+  }
+  throw new Error(`[cascade de test] aucune étape « ${kind} » à venir`);
+}
+
 /** `draineEtapes`, réduit aux `kind` rencontrés. */
 export function draineCascade(get: () => Jeu, max = 200, poser?: PoseDe, choisir?: ChoisitCle): string[] {
   return draineEtapes(get, max, poser, choisir).map((e) => e.kind);

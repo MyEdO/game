@@ -108,7 +108,7 @@ it('part de la déclaration observée quand la phase bascule sans temps d’infe
   const groupe = [[source, temoin]];
   expect(calculerLesTestsDExposition(banc.getState, banc.setState, 10, groupe)).toEqual([]);
   banc.getState().avancerLHorloge(100);
-  declareDisease(source.porteur, maladie, rng);
+  declareDisease(source.porteur, maladie);
   const dus = calculerLesTestsDExposition(banc.getState, banc.setState, 1440, groupe);
   expect(heures(dus)).toBe(24);
 });

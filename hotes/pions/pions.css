@@ -246,6 +246,7 @@
   .fenetre-du-tour #jet { height: auto !important; }
   .fenetre-du-tour #jet > .duel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 14px 8px 8px; }
   .fenetre-du-tour #jet .place, .fenetre-du-tour #jet #suites { position: static !important; width: auto !important; height: auto !important; max-height: 180px; }
+  .fenetre-du-tour #jet .place:has(> .enjeu-du-jet) { padding-bottom: 3px; }
   .fenetre-du-tour #jet #suites { grid-column: 1 / -1; overflow: auto; }
   .fenetre-du-tour #fin { flex-direction: row; width: auto !important; height: auto !important; }
   .fenetre-du-tour #fin .bouton-rond { width: 44px; height: 44px; }

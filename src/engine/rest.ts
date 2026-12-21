@@ -149,9 +149,10 @@ export function applyDiseaseEnd(
   return log;
 }
 
-/** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée. */
+/** Les maladies portées que guérirait `cureDiseases`, la seule `disease` quand elle est nommée ; une séquelle a déjà guéri.
+ *  LDB 20 l.176 */
 export const maladiesAGuerir = (c: Combatant, disease: string | undefined): Disease[] =>
-  (c.diseases ?? []).filter((d) => !disease || d.id === disease);
+  (c.diseases ?? []).filter((d) => d.phase !== 'sequelle' && (!disease || d.id === disease));
 
 /** Retire jusqu'à `n` maladies de `c`, la seule `disease` quand elle est nommée, actives d'abord, l'immunité après
  *  guérison et les États que portaient leurs symptômes compris. Mute `c`, renvoie le journal. LDB 43 l.54-60 ;
@@ -164,6 +165,7 @@ export function cureDiseases(
   const removed = new Set(order.slice(0, n));
   c.diseases = c.diseases.filter((d) => !removed.has(d));
   const log = [...removed].map((d) => guerison(c, d, cat, source));
+  c.diseases.push(...[...removed].filter((d) => d.phase === 'sequelle'));
   log.push(...syncDerivedConditions(c, cat));
   return log;
 }
@@ -173,7 +175,7 @@ export interface OptionsDeBenediction { disease?: string; once?: boolean }
 
 /** La maladie ACTIVE à Durée décomptée que raccourcirait `blessDiseaseDuration`, ou `undefined`. LDB 41 l.84 ; MSR 08 l.74 */
 export function maladieABenir(c: Combatant, opts: OptionsDeBenediction = {}, cat: Catalogue = catalogueDuProcessus()): Disease | undefined {
-  return (c.diseases ?? []).find((d) => maladieDeclaree(d) && !sansEcheance(d.id, cat)
+  return (c.diseases ?? []).find((d) => d.phase === 'active' && !sansEcheance(d.id, cat)
     && (!opts.disease || d.id === opts.disease)
     && (!opts.once || !d.convalescenceBlessed));
 }

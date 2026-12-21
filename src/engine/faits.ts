@@ -469,8 +469,8 @@ export type IssueDeMaladie =
   | { issue: 'contractee'; valeur: 1 }
   /** LDB 20 l.12-14 */
   | { issue: 'declaree'; valeur: 1 }
-  /** LDB 20 l.172-178 */
-  | { issue: 'gangrene'; valeur: 1; echecs: number; perdue?: true }
+  /** LDB 20 l.176 ; CRB 039 l.181 */
+  | { issue: 'perteLocalisee'; valeur: 1; echecs: number; localisation: HitLocation; perdue?: true }
   /** LDB 20 l.13 */
   | { issue: 'guerie'; valeur: -1 }
   /** LDB 20 l.200 ; EDOC 08 l.122 */

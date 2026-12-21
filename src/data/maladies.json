@@ -1785,7 +1785,7 @@
       },
       {
         "symptomId": "gangrene",
-        "spec": "Jambes"
+        "localisation": "jambe"
       },
       {
         "symptomId": "malaise"
@@ -1798,7 +1798,8 @@
       "book": "lustria",
       "page": 187,
       "note": "Lustria 79 l.97"
-    }
+    },
+    "maison": "Lustria 79 l.105 « Gangrene (affecting the Legs) » ne dit pas le côté : la Localisation imposée est la jambe droite, comme le membre d’une attaque sans côté (#6026)."
   },
   {
     "id": "fievre-des-marais",

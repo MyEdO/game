@@ -22,6 +22,7 @@ import {
   diseaseTestModLines,
   expositionSansObjet,
   contractionSansObjet,
+  localiserLaMaladie,
 } from './disease';
 import { effectivePsychTraits, isFrenzyCapable } from './psychology';
 import type { GameOp } from './ops';
@@ -565,17 +566,25 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
 });
 
 describe('MSRC 16 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + éclatement au 7ᵉ jour', () => {
-  it('−5 Agilité toujours ; −10 Sociabilité SEULEMENT si la cloque est à un endroit VISIBLE (jet de Localisation)', () => {
-    const vis = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 1 })!] });
-    avancer(vis, MINUTES_PER_DAY, seq([5]), ignore); // transition → localisation 5 = Tête (VISIBLE)
-    expect(vis.diseases![0].blisterLocation).toBe('tete');
-    expect(diseasePassiveOps(vis, catalogue).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'agilite' });
-    expect(diseasePassiveOps(vis, catalogue).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -10, characteristic: 'sociabilite' });
-    const cov = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 1 })!] });
-    avancer(cov, MINUTES_PER_DAY, seq([50]), ignore); // transition → localisation 50 = Corps (COUVERT)
-    expect(cov.diseases![0].blisterLocation).toBe('corps');
-    expect(diseasePassiveOps(cov, catalogue).map((m) => m.op)).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'agilite' });
-    expect(diseasePassiveOps(cov, catalogue).some(({ op: o }) => o.op === 'testMod' && o.characteristic === 'sociabilite')).toBe(false);
+  it('la Localisation de la cloque part à la porte au premier jour actif, sans un dé du moteur', () => {
+    const { specs, defer } = porteEntretien();
+    const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 1 })!] });
+    avancer(c, MINUTES_PER_DAY, seq([]), defer);
+    avancer(c, 2 * MINUTES_PER_DAY, seq([]), defer);
+    expect(specs.filter((s) => s.kind === 'localisation-de-maladie').map(({ tirage, meta }) => ({ tirage, meta })))
+      .toEqual([{ tirage: { forme: 'humanoide' }, meta: { diseaseName: 'vers-du-reik' } }]);
+    expect(c.diseases![0].localisation).toBeUndefined();
+  });
+
+  it.each([
+    ['tete', true],
+    ['corps', false],
+  ] as const)('−5 Agilité toujours ; −10 Sociabilité à la Localisation %s : %s (visible)', (loc, visible) => {
+    const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 0 })!] });
+    localiserLaMaladie(c, 'vers-du-reik', loc, catalogue);
+    const ops = diseasePassiveOps(c, catalogue).map((m) => m.op);
+    expect(ops).toContainEqual({ op: 'testMod', amount: -5, characteristic: 'agilite' });
+    expect(ops.some((o) => o.op === 'testMod' && o.characteristic === 'sociabilite')).toBe(visible);
   });
 
   it('éclatement au 7ᵉ jour actif (inconditionnel) : 1 Blessure + État Sonné', () => {
