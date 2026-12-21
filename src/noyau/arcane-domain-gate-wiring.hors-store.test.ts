@@ -90,6 +90,6 @@ describe('acheterLeTalent — Maxi de Magie des Arcanes compté par Domaine (LDB
     const after = banc.getState().party[0];
     expect(after.talents.find((t) => t.talentId === 'magie-des-arcanes' && t.spec === 'feu')?.times).toBe(1);
     expect(after.xp).toBe(500);
-    expect(banc.getState().refus?.texte).toMatch(/Maxi atteint/);
+    expect(banc.getState().refus?.texte).toMatch(/Maxi du Talent atteint/);
   });
 });

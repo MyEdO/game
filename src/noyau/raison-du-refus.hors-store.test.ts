@@ -19,7 +19,7 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import type { Combatant } from '../engine/types';
+import { CHAR_LABELS, type Combatant } from '../engine/types';
 import { applyEffects } from './combatEffects';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
@@ -81,6 +81,50 @@ describe('le moteur rend la raison, la table la rédige', () => {
       t('pos.embarquerPasAvecLeGroupe'),
       t('pos.embarkNatureRefused', { childNature: 'engin', hostNature: 'navire' }),
       t('pos.embarkCapacityRefused', { used: 320, capacity: 300 }),
+    ]);
+  });
+
+  it('la table rédige les refus de la dépense de PX : cibles d’avancement, nombres, enveloppes, composants', () => {
+    const cat = banc.getState().catalogue;
+    const [qui, objet] = [HILDA, DAGUE];
+    const [savoir, lireEcrire, drain] = [refLabel('skills', { id: 'savoir' }, undefined, cat), refLabel('talents', { id: 'lire-ecrire' }, undefined, cat), refLabel('spells', { id: 'drain' }, undefined, cat)];
+    const competence = { id: 'savoir' };
+    expect([
+      humanizeRefus({ motif: 'figee' }),
+      humanizeRefus({ motif: 'texte', max: 200 }),
+      humanizeRefus({ motif: 'unknownSlot', qui }),
+      humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui, cout: 25 }),
+      humanizeRefus({ motif: 'charNeedsMentor', qui, quoi: { kind: 'caracteristique', char: 'capacite-de-combat' } }),
+      humanizeRefus({ motif: 'advancedSkillOutOfCareer', qui, competence }),
+      humanizeRefus({ motif: 'skillNotAcquirable', qui, competence }),
+      humanizeRefus({ motif: 'talentOutOfCareer', qui, talent: { id: 'lire-ecrire' } }),
+      humanizeRefus({ motif: 'progressionRefusee', qui, quoi: { talent: { id: 'lire-ecrire' } }, raison: { motif: 'talentMax' } }),
+      humanizeRefus({ motif: 'progressionRefusee', qui, quoi: { kind: 'competence', competence }, raison: { motif: 'pxInsuffisantsDuHeros', qui, cout: 10 } }),
+      humanizeRefus({ motif: 'careerRefused', qui, raison: { motif: 'talentMax' } }),
+      humanizeRefus({ motif: 'designateRefused', qui, raison: { motif: 'alreadyDesignated' } }),
+      humanizeRefus({ motif: 'sortAbsent', id: 'drain-inexistant' }),
+      humanizeRefus({ motif: 'spellUnknown', qui, sort: { id: 'drain' } }),
+      humanizeRefus({ motif: 'componentArcaneOnly', sort: { id: 'drain' } }),
+      humanizeRefus({ motif: 'componentNotAComponent', objet }),
+      humanizeRefus({ motif: 'componentAlreadyBound', objet, sort: { id: 'drain' } }),
+    ]).toEqual([
+      t('pf.destinee.figee'),
+      t('pf.destinee.texte', { max: 200 }),
+      t('pf.unknownSlot', { name: qui }),
+      t('pf.notEnoughXp', { name: qui, cost: 25 }),
+      t('pf.charNeedsMentor', { name: qui, what: CHAR_LABELS['capacite-de-combat'] }),
+      t('pf.advancedSkillOutOfCareer', { name: qui, what: savoir }),
+      t('pf.skillNotAcquirable', { name: qui, what: savoir }),
+      t('pf.talentOutOfCareer', { name: qui, label: lireEcrire }),
+      t('pf.refused', { name: qui, what: lireEcrire, reason: t('adv.talentMax') }),
+      t('pf.refused', { name: qui, what: savoir, reason: t('pf.notEnoughXp', { name: qui, cost: 10 }) }),
+      t('pf.careerRefused', { name: qui, reason: t('adv.talentMax') }),
+      t('pf.designateRefused', { name: qui, reason: humanizeRefus({ motif: 'alreadyDesignated' }) }),
+      t('pf.spellNotFound', { id: 'drain-inexistant' }),
+      t('pf.spellUnknown', { name: qui, spell: drain }),
+      t('pf.componentArcaneOnly', { spell: drain }),
+      t('pf.componentNotAComponent', { item: objet }),
+      t('pf.componentAlreadyBound', { item: objet, spell: drain }),
     ]);
   });
 

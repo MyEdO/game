@@ -46,6 +46,7 @@ import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { nomDe } from '../engine/nom';
 import { baseWithTalents, determinationDe, varierLaReserve } from '../engine/talentEffects';
 import { HORS_COMBAT } from './monde/planDuNiveau';
@@ -273,7 +274,7 @@ describe('gesteDAchatDuSort — apprendre un sort désigné', () => {
   it('PX insuffisants, sort déjà connu, sort introuvable : le refus de l’offre est celui du verbe', () => {
     avecGroupe([sorcier(10)], (partie) => {
       const w = partie.etat().party[0];
-      expect(gesteDAchatDuSort(partie.etat(), w.id, 'drain')!.refus).toBe(t('pf.notEnoughXp', { name: nomDe(w), cost: 50 }));
+      expect(gesteDAchatDuSort(partie.etat(), w.id, 'drain')!.refus).toBe(humanizeRefus({ motif: 'pxInsuffisantsDuHeros', qui: nomDe(w), cout: 50 }));
       for (const sort of ['drain', 'choc', 'sort-inconnu']) refuseCommeLeVerbe(partie, gesteDAchatDuSort(partie.etat(), w.id, sort));
       expect(partie.etat().party[0].spells).toEqual(['flechette', 'choc']);
     });

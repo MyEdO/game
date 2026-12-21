@@ -32,6 +32,8 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
 import type { Possession } from './possession';
+import type { CibleDAugmentation } from './advancement';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -280,7 +282,7 @@ export type QuoiRefuse = TestDesigne | { action: NomDeDonnee };
  *  refus (personne, compagnie, établissement, indice, Test authoré), figé à sa naissance ; absent (`null`) : personne
  *  dans le groupe. Un champ de nom est un `NomDeDonnee`, jamais une phrase composée. `jetFerme` : ce qui ferme le verbe
  *  (`FermetureDuJet`). `reparationNonTentable` : personne dans le groupe ne peut tenter la réparation fluviale
- *  `reparation`. LDB 09 l.30 */
+ *  `reparation`. `raison` : le refus intérieur qu'une enveloppe emboîte (`progressionRefusee`, `careerRefused`). LDB 09 l.30 */
 export type RaisonDuRefus =
   | { motif: 'nonTentable'; qui: NomDeDonnee | null; quoi: QuoiRefuse }
   | { motif: 'reparationNonTentable'; reparation: 'greement' | 'breche' }
@@ -335,8 +337,20 @@ export type RaisonDuRefus =
   | { motif: 'ailleurs'; chose: NomDeDonnee }
   | { motif: 'embarquementNature'; enfant: Possession['nature']; hote: Possession['nature'] }
   | { motif: 'embarquementCapacite'; used: number; capacity: number }
+  | { motif: 'heroOfAnotherSeat' | 'champFerme' | 'personnage' | 'attente' | 'proposee' | 'figee' }
+  | { motif: 'texte'; max: number }
+  | { motif: 'unknownSlot' | 'mainSansEntrainement' | 'seuilDeCorruption'; qui: NomDeDonnee }
+  | { motif: 'pxInsuffisantsDuHeros'; qui: NomDeDonnee; cout: number }
+  | { motif: 'charNeedsMentor'; qui: NomDeDonnee; quoi: CibleDAugmentation }
+  | { motif: 'advancedSkillOutOfCareer' | 'skillNotAcquirable'; qui: NomDeDonnee; competence: RefDesignee }
+  | { motif: 'talentOutOfCareer'; qui: NomDeDonnee; talent: RefDesignee }
+  | { motif: 'progressionRefusee'; qui: NomDeDonnee; quoi: CibleDAugmentation | { talent: RefDesignee }; raison: RaisonDuRefus }
+  | { motif: 'careerRefused' | 'designateRefused'; qui: NomDeDonnee; raison: RaisonDuRefus }
+  | { motif: 'componentArcaneOnly'; sort: { id: string } }
+  | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
+  | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansApprenti'; sort: { id: string } }
-  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse' | 'spellUnknown'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   | { motif: 'offreRetiree' }
   | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
