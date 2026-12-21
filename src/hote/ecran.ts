@@ -769,18 +769,19 @@ function domaineSurPlace(etat: Jeu): Entite[] {
 }
 
 /** Le geste `g` d'un service : une offre qui engage le groupe en entité `offre/<id>`, nommée par son libellé, ce qu'elle
- *  engage en puces (le poseur, l'échéance et le montant d'un objectif ; l'Ambition qu'elle pose) puis le bouton qui la
- *  prend, fermé par sa raison ; tout autre geste, son bouton. MyEdO/game#7024 */
+ *  engage (le récit, le poseur, le montant et le délai d'un objectif ; l'Ambition qu'elle pose) puis le bouton `prendre`,
+ *  fermé par sa raison, la forme d'une annonce du carnet (`carnet`, `hotes/kit/carnet.ts`) ; tout autre geste, son
+ *  bouton. MyEdO/game#7024 ; MyEdO/game#7025 */
 function gesteDuServiceEnElement(g: GesteDuService): Element {
-  const prendre = (id: string, libelle: string) => boutonDeGeste(id, libelle, g.geste, g.refus);
   const e = g.engage;
-  if (!e) return prendre(g.id, g.libelle);
+  if (!e) return boutonDeGeste(g.id, g.libelle, g.geste, g.refus);
   const engage = e.nature === 'ambition' ? [puce('ambition', t('carnet.ambition'), e.ambition.nom)] : [
+    ...(e.recit ? [ligne('recit', e.recit)] : []),
     ...(e.poseur ? [puce('poseur', t('carnet.poseur'), e.poseur.nom)] : []),
-    ...(e.delaiJours === undefined ? [] : [puce('echeance', t('carnet.echeance'), t('op.frag.jours', { n: e.delaiJours, s: pluriel(e.delaiJours) }))]),
     ...(e.montantAuSolde === undefined ? [] : [puce('montant', t('carnet.montant'), formatMoney(fromBrass(e.montantAuSolde)))]),
+    ...(e.delaiJours === undefined ? [] : [puce('delai', t('carnet.delai'), t('op.frag.jours', { n: e.delaiJours, s: pluriel(e.delaiJours) }))]),
   ];
-  return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, prendre(g.id, t('lieu.prendre'))] };
+  return { type: 'entite', id: `offre/${g.id}`, ton: 'neutre', nom: g.libelle, elements: [...engage, boutonDeGeste('prendre', t('lieu.prendre'), g.geste, g.refus)] };
 }
 
 /** L'écran du lieu (`lieuEnVue`), dont le nom est le titre de la fenêtre : la date impériale (`lieu/date`), puis sa

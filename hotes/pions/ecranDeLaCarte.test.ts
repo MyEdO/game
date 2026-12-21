@@ -229,10 +229,39 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     expect([visibles('.panneau-a-gauche'), visibles('.panneau-de-la-carte')], 'chaque recherche filtre son registre').toEqual([['gue'], ['bourg', 'gue']]);
     clic('.panneau-a-gauche [data-domaine="gue"]');
     expect([q('.panneau-de-la-carte [data-fiche-domaine] .rub')!.textContent, visibles('.panneau-a-gauche')], 'la fiche à droite, la liste à gauche').toEqual([expect.stringContaining('Le Gué'), ['gue']]);
+    expect(document.activeElement, 'le clavier suit à droite').toBe(q('.panneau-de-la-carte [data-registre]'));
     clic('.panneau-de-la-carte [data-registre]');
     expect([q('.panneau-de-la-carte'), visibles('.panneau-a-gauche')], 'la liste reste à gauche').toEqual([null, ['gue']]);
+    clic('.panneau-a-gauche [data-domaine="gue"]');
     clic('[data-panneau="lieux"]');
     expect([q('.panneau-a-gauche'), q('.ronds-de-la-carte [data-panneau="lieux"]')!.getAttribute('aria-pressed')]).toEqual([null, 'false']);
+    clic('.panneau-de-la-carte [data-registre]');
+    expect([q('.panneau-de-la-carte'), visibles('.panneau-a-gauche')], '« Liste » rouvre la liste refermée').toEqual([null, ['gue']]);
+    autre.remove();
+  });
+
+  it('la liste de gauche tait les sorties du plan ; un lieu qu’elles atteignent garde ses gestes, et celui d’un autre plan n’offre pas d’y centrer la carte (#7320)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    const domaines = ['bourg', 'port', 'ailleurs'].map((id) => ({ id, nom: id, colonie: false, ici: false, faits: [], etablissements: [{ id: `${id}-quai`, nom: `Quai ${id}`, sorte: 'Quai', entreprise: false, faits: [] }] }));
+    const panneaux = [
+      { id: 'lieux', nom: 'Lieux', icone: { trace: '' }, contenu: { domaines, entree: 'lieux' as const, joueur: true }, aGauche: true as const },
+      { id: 'etablissements', nom: 'Établissements', icone: { trace: '' }, contenu: { domaines, entree: 'etablissements' as const } },
+    ];
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES, panneaux }));
+    const q = (sel: string) => autre.querySelector<HTMLElement>(sel);
+    const clic = (sel: string) => q(sel)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect([...autre.querySelectorAll<HTMLElement>('.panneau-a-gauche [data-domaine]')].map((b) => b.dataset.domaine)).toEqual(['bourg']);
+    clic('.lieux .lieu[data-lieu="port"] .prise');
+    expect(['[data-jouer-ici="port"]', '[data-ouvrir-registre]'].map((sel) => !!q(`.panneau-de-la-carte ${sel}`))).toEqual([true, true]);
+    clic('[data-panneau="etablissements"]');
+    const surLaCarte = (id: string) => {
+      clic(`.panneau-de-la-carte [data-domaine="${id}"]`);
+      const offre = !!q('.panneau-de-la-carte [data-choisir-lieu]');
+      clic('.panneau-de-la-carte [data-registre]');
+      return offre;
+    };
+    expect([surLaCarte('port'), surLaCarte('ailleurs')]).toEqual([true, false]);
     autre.remove();
   });
 });

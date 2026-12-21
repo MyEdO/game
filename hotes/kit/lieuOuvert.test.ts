@@ -1,0 +1,64 @@
+// @vitest-environment jsdom
+/** Le lieu où le groupe se tient, aux rôles des maquettes validées `interlude-interlude-en-ville` et `arrivee-*`
+ *  (`hotes/godot/cibles/validees.json`) : ce qu'on fait sur place, les départs, le journal. MyEdO/game#7025 */
+import { describe, expect, it } from 'vitest';
+import type { Bouton, Element, Entite, Ligne } from '../../src/hote/elements';
+import type { DessinsDeLHote } from './elements';
+import { lieuOuvert, type PagesDuLieu } from './lieuOuvert';
+
+const dessins: DessinsDeLHote = {
+  icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
+  motifs: { largeur: 100, hauteur: 100, dessins: {} }, decor: { largeur: 100, hauteur: 64 },
+};
+const ligne = (id: string, texte: string): Ligne => ({ type: 'ligne', id, ton: 'neutre', texte, detail: null, touche: null });
+const bouton = (id: string, libelle: string, verbe: string, refus: string | null = null): Bouton =>
+  ({ type: 'bouton', id, libelle, jeu: { type: verbe, args: [id] } as Bouton['jeu'], presse: false, focus: false, detail: null, touche: null, refus });
+const entite = (id: string, nom: string, elements: Element[]): Entite => ({ type: 'entite', id, nom, ton: 'neutre', elements });
+const trajet = (id: string, nom: string, distance: string, modes: Bouton[]) =>
+  entite(`trajet/${id}`, nom, [{ type: 'choix', id, ton: 'neutre', focus: false, refus: null, libelle: distance, valeurs: modes }]);
+const service = entite('service/halle', 'La halle', [
+  { type: 'icone', id: 'icone', icone: 'repos/chope' }, ligne('accueil', 'Du travail pour qui en veut.'),
+  entite('offre/garde', 'Garder la halle', [bouton('prendre', 'Prendre', 'prendreLOffre')]),
+]);
+
+const poser = (corps: Element[], o: PagesDuLieu = {}) => {
+  const page = document.createElement('main');
+  page.innerHTML = lieuOuvert({
+    'fenetre.titre': [ligne('titre', 'Le bourg')], 'fenetre.corps': [ligne('lieu/date', '3 Jahrdrung'), ...corps],
+    'fenetre.gestes': [bouton('sortir', 'Explorer', 'fenetreFermer')], 'groupe.heros': [], 'carnet.titre': [], 'journal.lignes': [ligne('journal/0', 'Il pleut.')],
+  }, dessins, '<svg data-carte></svg>', o);
+  return page;
+};
+
+describe('lieuOuvert', () => {
+  it('chaque offre d’un service s’ouvre d’un bouton à son nom, sans se prendre d’ici', () => {
+    const page = poser([service]);
+    const annonce = page.querySelector<HTMLElement>('[data-id="service/halle"] button')!;
+    expect([annonce.textContent!.trim(), annonce.dataset.tableau, annonce.dataset.annonce]).toEqual(['Garder la halle', 'service/halle', 'offre/garde']);
+    expect(page.querySelector('[data-jeu*="prendreLOffre"]')).toBeNull();
+    expect(page.querySelector('[data-id="service/halle"]')!.textContent).toContain('Du travail pour qui en veut.');
+  });
+
+  it('les départs fermés de la même raison ne disent qu’elle, une fois ; un départ ouvert montre les modes de chacun, le fermé à sa raison', () => {
+    const fermes = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
+    expect(fermes.textContent!.split('La herse est baissée.')).toHaveLength(2);
+    expect(fermes.querySelector('[data-jeu*="partirEnVoyage"]')).toBeNull();
+    const ouverts = poser([trajet('a', 'Le port', '2 km', [bouton('pied', 'À pied', 'partirEnVoyage')]), trajet('b', 'Le moulin', '4 km', [bouton('pied', 'À pied', 'partirEnVoyage', 'La herse est baissée.')])]);
+    expect([...ouverts.querySelectorAll<HTMLButtonElement>('[data-jeu*="partirEnVoyage"]')].map((b) => b.disabled)).toEqual([false, true]);
+  });
+
+  it('la carte s’ouvre d’un rond, sauf quand la page pose sa sortie', () => {
+    const carte = bouton('lieu/carte', 'Ouvrir la carte', 'ouvrirLaCarte');
+    const ouvre = (o?: PagesDuLieu) => poser([carte], o).querySelectorAll('[data-jeu*="ouvrirLaCarte"]').length;
+    expect([ouvre(), ouvre({ sortie: '<button>Retour</button>' })]).toEqual([1, 0]);
+  });
+
+  it('le journal prend la place de ce qu’on fait sur place, et la lui rend', () => {
+    const ferme = poser([service]);
+    expect(ferme.querySelector('[data-volet="journal"]')!.getAttribute('aria-pressed')).toBe('false');
+    const ouvert = poser([service], { volet: 'journal' });
+    expect(ouvert.querySelector('[data-zone="journal.lignes"]')!.textContent).toContain('Il pleut.');
+    expect(ouvert.querySelector('[data-id="service/halle"]')).toBeNull();
+    expect(ouvert.querySelector('[data-volet="journal"]')!.getAttribute('aria-pressed')).toBe('true');
+  });
+});

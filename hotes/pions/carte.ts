@@ -12,6 +12,7 @@
  * plan pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5630, MyEdO/game#5642, MyEdO/game#5651,
  * MyEdO/game#5652, MyEdO/game#5728
  */
+import { motifsDesPlans } from '../../src/hote/elements';
 import {
   etiquetteAuNiveau,
   HERALDIQUE_DE_LA_CARTE,
@@ -95,7 +96,7 @@ export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet, vue?
   const { w: L, h: H } = monde.cadre;
   const ref = refDesMotifs(monde.decor.poses.map((p) => p.symbole), 'sol-');
   const routes = monde.routes.map((r) => `<polyline class="route" data-route="${esc(r.route)}" fill="none" points="${pointsAuCadre(r.trace, L, H)}"/>`);
-  return `<svg class="sol-de-la-carte"${vue ? ` viewBox="${viewBoxDeLaVue(monde, vue)}"` : ''} aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
+  return `<svg class="sol-de-la-carte" preserveAspectRatio="xMidYMid slice"${vue ? ` viewBox="${viewBoxDeLaVue(monde, vue)}"` : ''} aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
 }
 
 /** Le `<svg>` des lieux du plan `monde` à la vue `vue`, au repère de son cadre, par-dessus son sol (`dessinerLeSol`) :
@@ -159,6 +160,12 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const e = etiquetteAuNiveau(l, niveau);
     return e ? [noeud(l, nomPose(l, ...point.get(l.id)!, e))] : [];
   });
-  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="group" aria-label="${esc(monde.ville?.nom ?? 'Carte du monde')}">`
+  return `<svg class="carte-du-monde" preserveAspectRatio="xMidYMid slice" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="group" aria-label="${esc(monde.ville?.nom ?? 'Carte du monde')}">`
     + `<defs>${symbolesDesMotifs(ref, motifs)}${symbolesDesEmblemes(refEmblemes, motifs.emblemes)}</defs><g class="lieux">${marques.join('')}</g>${o.calque ?? ''}<g class="noms">${noms.join('')}</g></svg>`;
+}
+
+/** La carte `monde` figée à la vue `vue`, son sol sous ses lieux, le lieu `choisi` cerclé. */
+export function carteFigee(monde: MondeAMontrer, vue: VueDeLaCarte, choisi?: string): string {
+  const motifs = motifsDesPlans();
+  return `<div class="plan-de-la-carte">${dessinerLeSol(monde, motifs, vue)}${dessinerLaCarte(monde, motifs, vue, { choisi })}</div>`;
 }

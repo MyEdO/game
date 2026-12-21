@@ -60,6 +60,14 @@ export const CADRES = {
   /* l'outil d'édition */
   'barre-d-outils': [12, 10, 1256, 66], volets: [12, 92, 240, 616], plan: [264, 84, 692, 576], pied: [264, 672, 692, 36], inspecteur: [968, 84, 300, 624],
 } satisfies Record<string, Rect>;
+/** Les places d'un écran à surface (`.ecran-a-surface`), où une carte prend tout l'écran sous ses pièces : à côté du
+ *  cartouche et du socle de `CADRES`, les ronds qui ouvrent, le panneau à droite, l'appel au-dessus du coin du socle, la
+ *  mini-carte, son zoom, et la colonne de gauche ; `titre` et `appelLong`, le cartouche et l'appel au texte long. */
+export const PLACES_SUR_LA_SURFACE = {
+  ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
+  zoom: [282, 442, 48, 108], gauche: [24, 124, 306, 262],
+  titre: [24, 20, 640, 96], appelLong: [980, 492, 276, 56],
+} satisfies Record<string, Rect>;
 /** Les places du camp d'un testeur dans la place `gauche` de la fenêtre, en miroir dans `droite` : le portrait,
  *  l'identité, la rangée des dés à un y fixe, l'issue (le verdict et le DR, une ligne) du pied du portrait sur la largeur
  *  du camp, à 10 px au-dessus de la rangée des gestes (`camp`, `jet.ts`). */
@@ -150,9 +158,6 @@ export const PLACES: Readonly<Record<string, Rect>> = {
      ses sections, une section absente laissant le sien vide */
   'identite/tete': [19, 15, 284, 168], 'identite/mesures': [19, 183, 284, 100], 'identite/reserves': [19, 283, 284, 221],
   ...Object.fromEntries(Array.from({ length: 5 }, (_, k) => [`sections/onglet-${k + 1}`, [8 + 128 * k, -18, 124, 32] as Rect])),
-  /* le rail du carnet d'enquête (`carnet`, `carnet.ts`) : les affaires en plein, la note sous elles, les documents remis
-     sous la note */
-  'colonne-gestion/plein': [15, 20, 324, 228], 'colonne-gestion/note': [15, 254, 324, 17], 'colonne-gestion/documents': [12, 278, 330, 252],
   /* le grand titre libre de l'ouverture (`titreLibre`, `ouverture.ts`) : le sur-titre, le nom, le filet, ce qui le suit ;
      sous le cadre, le chapitre sur sa toile et le corps */
   'titre-libre/sur': [4, 0, 976, 20], 'titre-libre/nom': [0, 20, 980, 92], 'titre-libre/filet': [4, 118, 560, 7], 'titre-libre/suite': [4, 130, 760, 42],
