@@ -106,7 +106,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
       const fond = etat.interlude && !panneau ? domainesDeLaPartie(etat).find((d) => d.ici && d.colonie) : undefined;
       const menu = { menu: menuDe(true) };
       if (lieu) afficher({ type: 'lieu', ...menu, zones: contenu, colonie: fond, consigne: { objectif, aide }, refus });
-      else afficher({ type: 'panneau', ...menu, disposition, zones: contenu, refus, etape: { fond, aide } });
+      else afficher({ type: 'panneau', ...menu, disposition, zones: contenu, refus, etape: { fond, objectif, aide } });
       return enTete(true);
     }
     const { zones, monde } = vue(o, panneau, () => null, true);

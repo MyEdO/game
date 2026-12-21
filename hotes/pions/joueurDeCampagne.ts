@@ -45,6 +45,8 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       const semaine = commencee && !s.interlude && !panneau && (!disposition || fermerLeLieu) && ici;
       const attendre = (armee: boolean) => (semaine ? plaque('Une semaine d’interlude', 'data-interlude', { armee }) : '');
       const observer = plaque('Retour à la carte', 'data-observer', { taille: 'petite', fermee: !joueur.sauvegardable() });
+      // Ce que la barre porte et qu'un écran plein couvre.
+      const sortie = observer + (memoire ? glose({ texte: aide, variante: 'avertissement' }) : '');
       barre.innerHTML = (lieu ? '' : observer)
         + glose({ texte: esc('Partie joueur · ' + ou + ' · ' + aide) })
         + attendre(true);
@@ -55,9 +57,9 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       });
       if (lieu) return afficher({
         type: 'lieu', zones, refus, colonie: domainesDeLaPartie(s).find((d) => d.ici && d.colonie),
-        retour: observer + (memoire ? glose({ texte: aide, variante: 'avertissement' }) : ''),
+        retour: sortie,
       });
-      afficher({ type: 'panneau', zones, disposition, refus, suite: attendre(false) });
+      afficher({ type: 'panneau', zones, disposition, refus, suite: attendre(false) + sortie });
     };
     const poserLeCoup = (c: CoupJoue) => {
       panneau = c.panneau;

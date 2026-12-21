@@ -5,7 +5,7 @@ import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauve
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
 import type { Stockage } from '../../src/lib/stockage';
-import type { Appel, Bouton, Choix, Element as ElementDeVue, Entite, Jeu } from '../../src/hote/elements';
+import type { Appel, Bouton, Choix, Entite, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
 import { bouton, brancherLesElements, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote, type GesteDePage } from '../kit/elements';
 import type { TenueDuCompendium } from '../kit/compendium';
@@ -49,13 +49,16 @@ export const vueDeLAccueil = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauv
   },
 });
 
+/** La consigne du moment : l'objectif, et ce qui y mène. */
+interface Consigne { objectif: string; aide: string }
+
 type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'repos' }
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
   | { type: 'gestion'; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
-  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
-  | { type: 'panneau'; disposition?: string; suite?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
+  | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
+  | { type: 'panneau'; disposition?: string; suite?: string; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
   | {
     type: 'onglets';
     ouvrir: Bouton;
@@ -68,24 +71,17 @@ type Vue = { refus: string | null; menu?: Menu } & (
   }
 );
 
-/** Les services du lieu aux zones `z` (`service/<id>`, `ecranDuLieu`) qui tiennent un tableau d'annonces (`offresDe`). */
-const tableauxDe = (z: ZonesDuPanneau) => (z['fenetre.corps'] ?? []).filter((e): e is Entite => e.type === 'entite' && offresDe(e).length > 0);
+const texteDeLaConsigne = ({ objectif, aide }: Consigne) => glose({ texte: '<strong>' + esc(objectif) + '</strong> · ' + esc(aide) });
 
 /** Le tableau d'annonces du service `service` aux zones `z`, aux zones du carnet (`annoncesDuService`), le lieu nommé par
  *  le titre de sa fenêtre ; `undefined` sans offre. MyEdO/game#7025 */
 function annoncesDe(z: ZonesDuPanneau, service: string) {
-  const svc = tableauxDe(z).find((e) => e.id === service);
+  const svc = z['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === service && offresDe(e).length > 0);
   return svc && annoncesDuService(svc, z['fenetre.titre']?.[0]?.texte ?? '');
 }
 
-/** Les zones `z`, chaque tableau d'annonces sans ses offres, que montre sa page du carnet (`annoncesDe`). */
-function sansLesAnnonces(z: ZonesDuPanneau): ZonesDuPanneau {
-  const offres = new Set<ElementDeVue>(tableauxDe(z).flatMap(offresDe));
-  return offres.size ? { ...z, 'fenetre.corps': z['fenetre.corps'].map((e) => (e.type === 'entite' ? { ...e, elements: e.elements.filter((x) => !offres.has(x)) } : e)) } : z;
-}
-
-/** Les engagements neufs du carnet, `entrees` (`carnet.affaires`), chacun à son sceau : son nom, et, où la page ouvre le carnet (`lire`), le geste qui l'y lit. */
-const noteDuCarnet = (entrees: readonly Entite[], d: DessinsDeLHote, lire = false) => entrees.map((e) => `<div class="avis pris" role="status">${sceau(d.icone('interface/fait'))}<div>${etiquette({ texte: 'Inscrit au carnet', teinte: 'or' })}${nom({ texte: esc(e.nom), taille: 'petit' })}</div>${lire ? plaque('Lire', `data-a="carnet" data-id="${esc(e.id)}"`, { taille: 'petite' }) : ''}</div>`).join('');
+/** Les engagements neufs du carnet, `entrees` (`carnet.affaires`), chacun à son sceau : son nom et le geste qui l'y lit. */
+const noteDuCarnet = (entrees: readonly Entite[], d: DessinsDeLHote) => entrees.map((e) => `<div class="avis pris" role="status">${sceau(d.icone('interface/fait'))}<div>${etiquette({ texte: 'Inscrit au carnet', teinte: 'or' })}${nom({ texte: esc(e.nom), taille: 'petit' })}</div>${plaque('Lire', `data-a="carnet" data-id="${esc(e.id)}"`, { taille: 'petite' })}</div>`).join('');
 
 /** Une seule installation des gestes et des survols pour toutes les vues de la page. */
 export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, poserLaVue = installerLaPage()) {
@@ -135,6 +131,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // Le tableau d'annonces ouvert au lieu en page du carnet : l'id de son service, que son enseigne ouvre et sa croix
   // ferme, et l'annonce qu'il tient ouverte. MyEdO/game#7025
   let tableau: { service: string; pressee: string } | undefined;
+  // Le journal tient, au lieu, la place de ce qu'on fait sur place.
+  let auJournal = false;
   // Les entrées du carnet de la dernière vue, et celles que la vue montrée y ajoute, dites au lieu.
   let inscrites: ReadonlySet<string> | undefined;
   let neuves: Entite[] = [];
@@ -159,6 +157,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (!tableau) tableau = { service: auTableau.dataset.tableau ?? '', pressee: auTableau.dataset.annonce ?? '' };
       else if (auTableau.dataset.a === 'presse') tableau.pressee = auTableau.dataset.id ?? '';
       else tableau = undefined;
+      return afficher(montree);
+    }
+    if (montree && (ev.target as Element).closest('[data-a="journal"]')) {
+      auJournal = !auJournal;
       return afficher(montree);
     }
     const section = (ev.target as Element).closest<HTMLElement>('[data-piece="sections-du-heros"] [data-a="onglet"]');
@@ -226,23 +228,23 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (!cible || !montree) return;
     const { membreDuLieu, service } = cible.dataset;
     if (membreDuLieu) selection.membre = membreDuLieu;
-    if (service !== undefined) {
-      selection.service = service;
-      tableau = { service, pressee: '' };
-    }
+    if (service) selection.service = service;
     afficher(montree);
   });
 
   const afficher = (v: Vue): void => {
     taille?.disconnect();
     const auCarnet = v.type === 'lieu' || v.type === 'panneau' ? v.zones['carnet.affaires'] : undefined;
-    if (v !== montree && auCarnet) {
+    if (!auCarnet) inscrites = undefined;
+    else if (v !== montree) {
       neuves = inscrites ? auCarnet.filter((e) => !inscrites!.has(e.id)) : [];
       inscrites = new Set(auCarnet.map((e) => e.id));
       if (neuves.length) tableau = undefined;
     }
     montree = v;
-    const annonces = tableau && (v.type === 'lieu' || v.type === 'panneau') ? annoncesDe(v.zones, tableau.service) : undefined;
+    if (v.type !== 'panneau' || !v.zones['carnet.titre'].length) carnet.ouvert = false;
+    if (v.type !== 'panneau' || v.disposition !== 'ecranDuLieu') auJournal = false;
+    const annonces = tableau && v.type === 'panneau' ? annoncesDe(v.zones, tableau.service) : undefined;
     if (!annonces) tableau = undefined;
     escale = v.type === 'panneau' ? v : undefined;
     if (escale?.disposition !== 'voyage') postes = false;
@@ -327,8 +329,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
         return poserLEcranPlein();
       }
       if (v.type === 'lieu') {
-        const consigne = v.consigne ? glose({ texte: '<strong>' + esc(v.consigne.objectif) + '</strong> · ' + esc(v.consigne.aide) }) : '';
-        vue.innerHTML = monterLeGabarit('lieu', { ...sansLesAnnonces(v.zones), 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: (v.retour ?? '') + avis + noteDuCarnet(neuves, dessins) + consigne });
+        vue.innerHTML = monterLeGabarit('lieu', { ...v.zones, 'journal.lignes': v.zones['journal.lignes'] ?? [] }, dessins, { selection: { ...selection, colonie: v.colonie }, avis: (v.retour ?? '') + avis + (v.consigne ? texteDeLaConsigne(v.consigne) : '') });
         return poserLEcranPlein();
       }
       if (v.type === 'panneau') {
@@ -340,12 +341,12 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
           vue.innerHTML = trajet;
           return poserLEcranPlein();
         }
-        if (carnet.ouvert && v.zones['carnet.titre'].length) {
+        if (carnet.ouvert) {
           vue.innerHTML = message + monterLeGabarit('carnet', v.zones, dessins, { fermer: true, pressee: carnet.pressee });
           return poserLEcranPlein();
         }
         if (v.disposition === 'ecranDuLieu') {
-          vue.innerHTML = lieuOuvert(v.zones, dessins, { avis: message + noteDuCarnet(neuves, dessins, true), suite: v.suite, journal: selection.service === 'journal' });
+          vue.innerHTML = lieuOuvert(v.zones, dessins, { avis: message + noteDuCarnet(neuves, dessins) + (v.etape ? texteDeLaConsigne(v.etape) : ''), suite: v.suite, journal: auJournal });
           return poserLEcranPlein();
         }
         const panneaux = dessinerLesZones(v.etape ? { ...v.zones, 'groupe.heros': [] } : v.zones, dessins, disposition);

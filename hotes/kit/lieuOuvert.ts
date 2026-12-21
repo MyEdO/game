@@ -56,6 +56,7 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: { avis?: string; suit
   const carte = deType('bouton', 'lieu/carte');
   const trajets = famille('trajet/');
   const lignes = z['journal.lignes'] ?? [];
+  const journal = !!o.journal && lignes.length > 0;
   const services = famille('service/').map((e) => service(e, d)).join('') + famille('poi/').map((e) => rangDeLEntite(e, d)).join('') + dessinerLesElements(famille('domaine/'), d);
   const surPlace = (services || glose({ texte: MOTS.rien, variante: 'vide' })) + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (o.suite ?? '');
   const carnet = z['carnet.titre'].map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"')).join('');
@@ -64,10 +65,10 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: { avis?: string; suit
     prose ? cadreA(CADRES['colonne-gauche'], defile(glose({ texte: esc(prose.texte) }), { liste: true }), { fond: 'bois', classe: 'recit-du-lieu' }) : '',
     o.avis ? `<div class="place-cadre nouvelles" ${place(CADRES.note)}>${o.avis}</div>` : '',
     plan ? cadreA(CADRES['carte-de-la-ville'], dessinerLesElements([plan], d), { fond: 'parchemin', classe: 'plan-du-lieu' }) : '',
-    o.journal ? cadreA(CADRES['colonne-droite'], defile(dessinerLesElements(lignes, d), { liste: true }), { fond: 'bois', ruban: MOTS.journal, classe: 'sur-place', attrs: 'data-zone="journal.lignes"' })
+    journal ? cadreA(CADRES['colonne-droite'], defile(dessinerLesElements(lignes, d), { liste: true }), { fond: 'bois', ruban: MOTS.journal, classe: 'sur-place', attrs: 'data-zone="journal.lignes"' })
       : cadreA(CADRES['colonne-droite'], defile(surPlace, { liste: true }), { fond: 'bois', ruban: MOTS.surPlace, classe: 'sur-place', attrs: 'data-zone="fenetre.corps"' }),
     carte ? ouvrir(esc(carte.libelle), d.icone('expedition/cartographie'), `${place(CADRES['ouvrir-1'])} ${attributs(carte)}`) : '',
-    lignes.length ? ouvrir(MOTS.journal, d.icone('navigation/journal'), `${place(CADRES['ouvrir-2'])} data-service="${o.journal ? '' : 'journal'}" aria-pressed="${!!o.journal}"`) : '',
+    lignes.length ? ouvrir(MOTS.journal, d.icone('navigation/journal'), `${place(CADRES['ouvrir-2'])} data-a="journal" aria-pressed="${journal}"`) : '',
     ...z['fenetre.gestes'].map((g) => (g.type === 'bouton' ? retour(esc(g.libelle), d.icone('voyage/boussole'), `${place(CADRES.retour)} ${attributs(g)}`) : dessinerLesElements([g], d))),
     carnet ? coins(carnet, place(CADRES.coins)) : '',
   ].join('');

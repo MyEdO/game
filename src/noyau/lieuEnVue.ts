@@ -128,8 +128,8 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
   return engage;
 }
 
-/** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`) que le groupe ne tient
- *  pas déjà (`offreTenue`), prise par `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce
+/** Ce qu'on fait au service `svc` du lieu : chacune de ses offres (`ResolvedPlaceService.offres`) encore à prendre
+ *  (`offreTenue`), prise par `prendreLOffre`, refusée par la raison de son verbe (`refusDePrendreLOffre`), et ce
  *  qu'elle engage (`engagementDuFlow`). MyEdO/game#7025 */
 function gestesDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService): GesteDuService[] {
   return svc.offres.filter((offre) => !offreTenue(s, offre)).map((offre) => {

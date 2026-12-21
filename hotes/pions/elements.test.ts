@@ -40,7 +40,7 @@ import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { lancerLeScenario } from '../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../src/scenes/test-scenarios/_shared';
 import { scenario as voyageMaritime } from '../../src/scenes/test-scenarios/14-voyage-maritime';
-import { zonesDeLEcran } from '../../src/hote/ecran';
+import { zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { projeter } from '../../src/hote/projection';
 
 /** Les dessins de l'hôte de test : les icônes et les motifs du registre, un fond, un paysage et un portrait par id. */
@@ -92,6 +92,16 @@ function auBourg(etat: Partial<EtatDeJeu> = {}, conditions: Combatant['condition
   return { partie, jetons: tenueDesJetons(partie), lignes: 0, jour: null };
 }
 
+/** La page de gestion au lieu ouvert de `auBourg` : `lieu(zones)`, la vue de son écran, une ligne au journal, `zones` par-dessus. */
+function pageDuLieu() {
+  const zones = { ...zonesDeLEtat(auBourg().partie.etat()), 'journal.lignes': [{ type: 'ligne' as const, id: 'journal/0', ton: 'neutre' as const, texte: 'Il pleut.', detail: null, touche: null }] };
+  const racine = document.createElement('div');
+  return {
+    racine, page: monterLaGestion(racine, DESSINS, () => {}),
+    lieu: (autres: Partial<ZonesDeLEcran> & { 'journal.lignes'?: typeof zones['journal.lignes'] } = {}) => ({ type: 'panneau' as const, disposition: 'ecranDuLieu', refus: null, zones: { ...zones, ...autres } }),
+  };
+}
+
 /** L'écran de `o` rendu dans un conteneur, rejoué à chaque jeu de ses éléments (`jouerLeJeu`) : la fiche ouverte au
  *  gabarit du kit, sa section `pressee` ouverte, et la création au gabarit `parcours` hors d'une fenêtre, comme la page de
  *  gestion (`monterLaGestion`) ; les autres zones en panneaux (`dessinerLesZones`). */
@@ -137,6 +147,44 @@ function ecran(o: PartieDeLHote) {
 }
 
 describe('les éléments de la vue joués aux clics dans les pions (#5205)', () => {
+  it('au lieu, le journal s’ouvre et se referme ; celui de l’interlude ne l’y laisse pas ouvert, et sans ligne le lieu montre ce qu’on y fait (#7025)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    const zone = () => racine.querySelector<HTMLElement>('.sur-place')?.dataset.zone;
+    const presser = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
+    page.afficher({ type: 'lieu', refus: null, zones: { ...lieu().zones, 'fenetre.corps': [] } });
+    presser('[data-service="journal"]');
+    page.afficher(lieu());
+    expect(zone(), 'après le journal de l’interlude').toBe('fenetre.corps');
+    presser('[data-a="journal"]');
+    expect(zone()).toBe('journal.lignes');
+    page.afficher(lieu({ 'journal.lignes': [] }));
+    expect(zone(), 'un journal vide').toBe('fenetre.corps');
+    page.afficher(lieu());
+    presser('[data-a="journal"]');
+    expect(zone(), 'refermé').toBe('fenetre.corps');
+  });
+
+  it('au lieu, une entrée neuve du carnet se dit une fois ; celles d’une autre partie ne se disent pas, et son carnet ne reste pas ouvert (#7025)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    const note = () => racine.querySelector('.lieu-ouvert .avis')?.textContent ?? null;
+    const tenu = { 'carnet.titre': [entite('carnet', 'Carnet', [])], 'carnet.affaires': [entite('objectif/chasse', 'La chasse', [])] };
+    page.afficher(lieu());
+    page.afficher(lieu(tenu));
+    expect(note()).toContain('La chasse');
+    racine.querySelector<HTMLElement>('.avis [data-a="carnet"]')!.click();
+    expect(racine.querySelector('.lieu-ouvert'), 'le carnet couvre le lieu').toBeNull();
+    page.afficher({ type: 'repos', refus: null });
+    page.afficher(lieu(tenu));
+    expect([!!racine.querySelector('.lieu-ouvert'), note()], 'une autre partie ouverte').toEqual([true, null]);
+  });
+
+  it('au lieu, la consigne de l’étape et les gestes de la page restent à l’écran (#7025)', () => {
+    const { racine, page, lieu } = pageDuLieu();
+    page.afficher({ ...lieu(), etape: { objectif: 'Tenir la côte', aide: 'Envoyez vos colons.' }, suite: '<button data-page>Sortir</button>' });
+    expect(racine.querySelector('.lieu-ouvert')!.textContent).toContain('Tenir la côte · Envoyez vos colons.');
+    expect(racine.querySelector('.sur-place [data-page]')).not.toBeNull();
+  });
+
   it('le carnet s’ouvre par sa pastille au gabarit du kit, montre les pistes et pièces révélées, transmet les clics de lecture et d’épingle et se ferme par sa croix (#4411, #7160)', () => {
     const dossier = structuredClone(narratif);
     dossier.documents.push({ id: 'pli', titre: 'Pli du soir', prose: 'Le rendez-vous est à minuit.' });

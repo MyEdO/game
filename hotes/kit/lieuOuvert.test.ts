@@ -50,10 +50,10 @@ describe('lieuOuvert', () => {
 
   it('le journal prend la place de ce qu’on fait sur place, et la lui rend', () => {
     const ferme = poser([service]);
-    expect(ferme.querySelector<HTMLElement>('[data-service]')!.dataset.service).toBe('journal');
+    expect(ferme.querySelector('[data-a="journal"]')!.getAttribute('aria-pressed')).toBe('false');
     const ouvert = poser([service], { journal: true });
     expect(ouvert.querySelector('[data-zone="journal.lignes"]')!.textContent).toContain('Il pleut.');
     expect(ouvert.querySelector('[data-id="service/halle"]')).toBeNull();
-    expect(ouvert.querySelector<HTMLElement>('[data-service]')!.dataset.service).toBe('');
+    expect(ouvert.querySelector('[data-a="journal"]')!.getAttribute('aria-pressed')).toBe('true');
   });
 });

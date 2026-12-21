@@ -257,19 +257,22 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const o = { classe: 'panneau-de-la-carte', tete: croix(m.icones.fermer, 'data-lacher', 'petit') };
     if ('panneau' in choix) {
       const p = m.panneaux.find((x) => x.id === (choix as { panneau: string }).panneau)!;
-      const contenu = typeof p.contenu === 'string' ? p.contenu : registreDesDomaines(p.contenu, choix.fiche, choix.filtre);
+      const lieu = choix.fiche?.lieu;
+      const contenu = typeof p.contenu === 'string' ? p.contenu : registreDesDomaines({ ...p.contenu, carte: m.monde.lieux.some((l) => l.id === lieu) }, choix.fiche, choix.filtre);
       return cadreA(PLACES.panneau, contenu, { ...o, ruban: esc(p.nom) });
     }
     if ('lieu' in choix) return cadreA(PLACES.panneau, panneauDuLieu(m, choix.lieu, teinte()), { ...o, ruban: esc(nomDuLieu(m.monde, choix.lieu)) });
     const c = m.monde.compagnies.find((x) => x.id === (choix as { compagnie: string }).compagnie)!;
     return cadreA(PLACES.panneau, panneauDeLaCompagnie(m, c, teinte()(c.faction)), { ...o, ruban: 'Compagnie' });
   };
-  /** La colonne de gauche : l'avertissement, puis le panneau de gauche ouvert, sa liste seule. */
+  /** La colonne de gauche : l'avertissement, puis le panneau de gauche ouvert, sa liste seule, des lieux du plan montré
+   *  sans ses sorties. */
   const colonneDeGauche = (): string => {
     const p = panneauAGauche();
+    const surLePlan = new Set(m.monde.lieux.flatMap((l) => (l.sortie ? [] : [l.id])));
     const avis = m.avertissement ? `<div class="avertissement-de-la-carte">${glose({ texte: esc(m.avertissement), variante: 'avertissement' })}</div>` : '';
     const ouvert = p && gauche.ouvert
-      ? cadre(typeof p.contenu === 'string' ? p.contenu : registreDesDomaines(p.contenu, undefined, gauche.filtre), {
+      ? cadre(typeof p.contenu === 'string' ? p.contenu : registreDesDomaines({ ...p.contenu, domaines: p.contenu.domaines.filter((d) => surLePlan.has(d.id)) }, undefined, gauche.filtre), {
         fond: 'parchemin', ruban: esc(p.nom), classe: 'pan panneau-a-gauche', tete: croix(m.icones.fermer, `data-panneau="${esc(p.id)}"`, 'petit'),
       })
       : '';
@@ -282,10 +285,14 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     if (a) filtrerLesDomaines(a, gauche.filtre);
     if (d && choix && 'panneau' in choix) filtrerLesDomaines(d, choix.filtre ?? '');
   };
+  /** Pose le focus en tête du registre ouvert à droite. */
+  const viserLeRegistre = () => hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
   /** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
   const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES.zoom));
   const poserLeHud = () => {
     const t = teinte();
+    const liste = () => hud.querySelector<HTMLElement>('.panneau-a-gauche > .fond');
+    const haut = liste()?.scrollTop ?? 0;
     const ouvert = choix && 'panneau' in choix ? choix.panneau : null;
     const arme = (p: PanneauDeLaCarte) => (p.aGauche ? gauche.ouvert : p.id === ouvert);
     const cartes = m.monde.compagnies.map((c) => carte({
@@ -306,6 +313,8 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
     filtrer();
+    const relue = liste();
+    if (relue) relue.scrollTop = haut;
     ajusterLaScene(720);
   };
 
@@ -459,13 +468,16 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const fiche = cible.closest<HTMLElement>('[data-domaine]');
     const consultation = fiche && { lieu: fiche.dataset.domaine!, etablissement: fiche.dataset.etablissement };
     if (fiche?.dataset.ouvrirRegistre) return choisir({ panneau: fiche.dataset.ouvrirRegistre, fiche: { lieu: fiche.dataset.domaine! } });
-    if (consultation && cible.closest('.panneau-a-gauche')) return choisir({ panneau: panneauAGauche()!.id, fiche: consultation });
+    if (consultation && cible.closest('.panneau-a-gauche')) { choisir({ panneau: panneauAGauche()!.id, fiche: consultation }); return viserLeRegistre(); }
     if (choix && 'panneau' in choix && (consultation || cible.closest('[data-registre]'))) {
-      if (!consultation && choix.panneau === panneauAGauche()?.id) return choisir(null);
+      if (!consultation && choix.panneau === panneauAGauche()?.id) {
+        gauche.ouvert = true;
+        choisir(null);
+        return hud.querySelector<HTMLElement>('.panneau-a-gauche [data-recherche-domaine]')?.focus();
+      }
       choix.fiche = consultation ?? undefined;
       poserLeHud();
-      hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
-      return;
+      return viserLeRegistre();
     }
     if (cible.closest('[data-lacher]')) return choisir(null);
     if (cible.closest('[data-centrer]')) { const q = pointDuChoix(); return q ? centrer(q) : undefined; }

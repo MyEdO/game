@@ -45,6 +45,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
       clic('[data-reprendre]');
       clic('.joueur-de-campagne [data-jeu*="ouvrirLeLieu"]');
 
+      expect($('.lieu-ouvert [data-observer]'), 'le retour à la carte, à l’écran du lieu').not.toBeNull();
       clic('[data-annonce="offre/chasse"]');
       expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent, 'le tableau en page du carnet').toContain(PAQUET.worldMap!.places.find((p) => p.id === 'tour-d-eriksson')!.label);
       const chasse = OFFRES.find((o) => o.id === 'chasse')!;
