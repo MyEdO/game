@@ -30,7 +30,6 @@ import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { effetActif, loseWounds, reconcilierLesBlessures } from '../engine/conditions';
 import { EFFET_BATTU, applyActiveEffect } from '../engine/effetsActifs';
-import { t } from '../i18n';
 import { humanizeRefus } from './codex/humanize';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -420,7 +419,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
         port === 'tenu' || ['tete', 'corps', 'brasG'].includes(loc) ? 2 : 0));
       expect([elanDe(vif(H)), vif(H).usedShieldReactionRound]).toEqual([0, true]);
       poserLElan(vif(H), 1);
-      expect(offre(H, 'protection-du-bouclier')?.gate).toEqual({ ok: false, reason: t('defense.refus.bouclierUtilise') });
+      expect(offre(H, 'protection-du-bouclier')?.gate).toEqual({ ok: false, reason: humanizeRefus({ motif: 'bouclierUtilise' }) });
       expect(offre(H, 'repousse'), 'ni la poussée en attaque').toBeUndefined();
       const round = banc.getState().battle!.round;
       while (banc.getState().battle!.round === round) advanceTurn(banc.getState, banc.setState);

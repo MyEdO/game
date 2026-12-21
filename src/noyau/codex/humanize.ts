@@ -1384,6 +1384,30 @@ const CLE_DU_MOTIF = {
   stateNoRecoverTest: 'agate.stateNoRecoverTest',
   unableToAct: 'agate.unableToAct',
   actionSpent: 'agate.actionSpent',
+  movementStarted: 'agate.movementStarted',
+  noDistraire: 'agate.noDistraire',
+  noDressageEnCombat: 'agate.noDressageEnCombat',
+  noDresserTarget: 'agate.noDresserTarget',
+  noFrenzy: 'agate.noFrenzy',
+  noIntimiderTarget: 'agate.noIntimiderTarget',
+  noMomentum: 'agate.noMomentum',
+  noPosteManned: 'agate.noPosteManned',
+  noRank: 'agate.noRank',
+  noReserveToVent: 'agate.noReserveToVent',
+  noShieldsman: 'agate.noShieldsman',
+  noTeamToAid: 'agate.noTeamToAid',
+  notAVehicle: 'agate.notAVehicle',
+  notAVessel: 'agate.notAVessel',
+  notAtHelm: 'agate.notAtHelm',
+  notEngaged: 'agate.notEngaged',
+  notMounted: 'agate.notMounted',
+  notRoundStart: 'agate.notRoundStart',
+  mainTenue: 'barre.mainTenue',
+  personneNAgit: 'barre.personneNAgit',
+  bouclierUtilise: 'defense.refus.bouclierUtilise',
+  sansCandidat: 'offre.sansCandidat',
+  sansCandidatDuContexte: 'offre.sansCandidatDuContexte',
+  sansEntree: 'offre.sansEntree',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
   | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
@@ -1423,6 +1447,7 @@ const CLE_DU_NOMME = {
   prosthesisNotTrainable: 'pf.prosthesisNotTrainable',
   mouvementEpuise: 'geste.refus.mouvementEpuise',
   mouvementEntrelace: 'geste.refus.mouvementEntrelace',
+  nonPilote: 'barre.nonPilote',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never
   cout?: never; quoi?: never; competence?: never; raison?: never }>['motif']>, MsgKey>;
 
@@ -1457,6 +1482,7 @@ const CLE_DE_L_ID = {
   regleOptionnelleInconnue: 'houseRules.refus.inconnue',
   ficheInconnue: 'party.ficheInconnue',
   pretireInconnu: 'party.pretireInconnu',
+  actionInconnue: 'agate.actionInconnue',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { id: string; compagnie?: never; valeur?: never }>['motif']>, MsgKey>;
 
 /** Ce que dit l'acte du corps `acte` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
@@ -1513,6 +1539,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
     case 'poserHorsDuTour': case 'mainsGantelees': case 'unknownSlot': case 'mainSansEntrainement': case 'seuilDeCorruption':
     case 'partyDuplicate': case 'prosthesisNotTrainable': case 'mouvementEpuise': case 'mouvementEntrelace':
+    case 'nonPilote':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'apparenceNonAdmise': case 'apparenceSansCatalogue': case 'poserConjure': case 'poserSansScene': case 'ramasserHorsDePortee':
     case 'componentNotAComponent':
@@ -1560,7 +1587,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
     case 'lieuInconnu': case 'compagnieInconnue': case 'factionInconnue': case 'etablissementInconnu':
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement': case 'regleOptionnelleInconnue':
-    case 'ficheInconnue': case 'pretireInconnu':
+    case 'ficheInconnue': case 'pretireInconnu': case 'actionInconnue':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'valeurNonConforme': return t('houseRules.refus.valeur', { valeur: r.valeur, id: r.id });
     case 'pointsManquants': return t('crea.points.manquant', { car: CHAR_LABELS[r.car] });

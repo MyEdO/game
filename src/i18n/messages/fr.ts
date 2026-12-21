@@ -4958,6 +4958,7 @@ export const fr = {
   'agate.encercle': 'Encerclé : impossible de se Désengager',
   'agate.notEngaged': 'pas Engagé',
   'agate.movementStarted': 'Mouvement déjà entamé ce tour',
+  'agate.actionInconnue': 'action inconnue : {id}',
   'agate.cannotMove': 'hors d’état de se mouvoir',
   'agate.montureEmportee': 'sa monture l’emporte dans sa fuite : {name} ne la mène pas',
   'agate.noMoveToUndo': 'aucun déplacement à annuler',

@@ -37,7 +37,9 @@ import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './party
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { ACTION_GATES, refusDeFocalisation } from './actionRegistry';
+import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGeste } from './actionRegistry';
+import { nomEnVue } from './visionDuGroupe';
+import type { GesteDuNoyau } from './actionsDuNoyau';
 import { focusWindLabel, isArcaneSpell } from '../engine/magic';
 import { garanti } from '../lib/garanti';
 
@@ -395,6 +397,62 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       t('geste.refus.mouvementEpuise', { name: HILDA }),
       t('geste.refus.mouvementEntrelace', { name: HILDA }),
       t('agate.noTrample'),
+    ]);
+  });
+});
+
+describe('la barre et les offres du registre rendent leur raison typée', () => {
+  const HEROS = { id: 'h', label: 'Hilda', kind: 'heros' as const };
+  const ENNEMI = { id: 'e', label: 'Gorbad', kind: 'ennemi' as const };
+
+  it('`etatDeLaBarre` : personne n’agit, l’actif n’est pas piloté, une fenêtre tient la main', () => {
+    const [heros, ennemi] = [combattantDeTest(HEROS), combattantDeTest(ENNEMI)];
+    const barre = () => etatDeLaBarre(banc.getState());
+    const formes = [barre()];
+    poserLeCombat(banc, [ennemi, heros], ennemi.id);
+    formes.push(barre());
+    const qui = garanti(nomEnVue(banc.getState(), ennemi.id), ennemi.id, 'nom de l’ennemi');
+    poserLeCombat(banc, [heros, ennemi], heros.id);
+    banc.setState({ pendingDualStrike: { attackerId: heros.id } as never });
+    formes.push(barre());
+    expect(formes).toEqual([
+      { forme: 'spectatrice', raison: humanizeRefus({ motif: 'personneNAgit' }) },
+      { forme: 'spectatrice', raison: humanizeRefus({ motif: 'nonPilote', qui }) },
+      { forme: 'tenue', raison: humanizeRefus({ motif: 'mainTenue' }) },
+    ]);
+  });
+
+  it('une action inconnue, un geste qu’aucune offre ne déclare, et les gates de la barre', () => {
+    const heros = combattantDeTest(HEROS);
+    poserLeCombat(banc, [heros, combattantDeTest(ENNEMI)], heros.id);
+    const battle = banc.getState().battle!;
+    const ctx = { active: heros, battle, scene: null, gameTime: 0 };
+    expect([
+      actionGate('action-inexistante', ctx),
+      refusDuGeste(banc.getState(), { verbe: 'verbe-inexistant', args: [] } as unknown as GesteDuNoyau),
+      ACTION_GATES.monte(ctx),
+      ACTION_GATES['pause-de-round'](ctx),
+      ACTION_GATES['reaction-de-bouclier-disponible']({ ...ctx, active: { ...heros, usedShieldReactionRound: true } }),
+    ]).toEqual([
+      { ok: false, reason: humanizeRefus({ motif: 'actionInconnue', id: 'action-inexistante' }) },
+      { refus: humanizeRefus({ motif: 'sansEntree' }) },
+      { ok: false, reason: humanizeRefus({ motif: 'notMounted' }) },
+      { ok: false, reason: humanizeRefus({ motif: 'notRoundStart' }) },
+      { ok: false, reason: humanizeRefus({ motif: 'bouclierUtilise' }) },
+    ]);
+  });
+
+  it('la table rédige les raisons de la barre et des offres', () => {
+    expect([
+      humanizeRefus({ motif: 'nonPilote', qui: HILDA }),
+      humanizeRefus({ motif: 'actionInconnue', id: 'action-inexistante' }),
+      humanizeRefus({ motif: 'mainTenue' }),
+      humanizeRefus({ motif: 'sansCandidatDuContexte' }),
+    ]).toEqual([
+      t('barre.nonPilote', { name: HILDA }),
+      t('agate.actionInconnue', { id: 'action-inexistante' }),
+      t('barre.mainTenue'),
+      t('offre.sansCandidatDuContexte'),
     ]);
   });
 });

@@ -24,6 +24,7 @@ import { reglerUneRegleMaison } from '../hote/reglesMaison';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { findCreatureById } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -298,6 +299,6 @@ describe('approvisionnerLArme : une munition que le porteur de l’arme ne porte
     const H = archer();
     g().approvisionnerLArme(uid);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
-    expect([g().refus?.texte, ranged(h).ammoUid]).toEqual([t('offre.sansCandidatDuContexte'), 'am1']);
+    expect([g().refus?.texte, ranged(h).ammoUid]).toEqual([humanizeRefus({ motif: 'sansCandidatDuContexte' }), 'am1']);
   });
 });

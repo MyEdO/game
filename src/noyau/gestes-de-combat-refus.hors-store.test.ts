@@ -12,6 +12,8 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { COND } from '../engine/conditions';
 import { initialNet } from './etat';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
+import { nomEnVue } from './visionDuGroupe';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -78,14 +80,14 @@ describe('le verdict de la barre : chaque geste refusé le dit, et ne change rie
     enBataille({ over: 'victoire' });
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('barre.personneNAgit'), avant]);
+    expect([refus(), empreinte()]).toEqual([humanizeRefus({ motif: 'personneNAgit' }), avant]);
   });
 
   it.each(GESTES)('%s : l’actif n’est pas piloté, et hors de vue il n’est pas nommé', (_v, geste) => {
     enBataille({ order: ['e', 'a', 'b'] });
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('barre.nonPilote', { name: t('vision.horsDeVue') }), avant]);
+    expect([refus(), empreinte()]).toEqual([humanizeRefus({ motif: 'nonPilote', qui: nomEnVue(g(), 'e')! }), avant]);
   });
 
   it.each(GESTES)('%s : une modale tient la main', (_v, geste) => {
@@ -93,7 +95,7 @@ describe('le verdict de la barre : chaque geste refusé le dit, et ne change rie
     banc.setState({ pendingDualStrike: { attackerId: 'a' } as never });
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('barre.mainTenue'), avant]);
+    expect([refus(), empreinte()]).toEqual([humanizeRefus({ motif: 'mainTenue' }), avant]);
   });
 
   it.each(GESTES)('%s : un Sort qui désigne ses cibles tient la main', (_v, geste) => {
@@ -101,7 +103,7 @@ describe('le verdict de la barre : chaque geste refusé le dit, et ne change rie
     banc.setState({ pendingCast: { casterId: 'a', spellId: 'x', pickingTargets: true } as never });
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('barre.mainTenue'), avant]);
+    expect([refus(), empreinte()]).toEqual([humanizeRefus({ motif: 'mainTenue' }), avant]);
   });
 });
 
@@ -111,7 +113,7 @@ describe('coop : un siège qui ne pilote pas l’actif est refusé, et le refus 
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { a: 1, b: 0 }, slots: [1, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } } });
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('barre.nonPilote', { name: 'A' }), avant]);
+    expect([refus(), empreinte()]).toEqual([humanizeRefus({ motif: 'nonPilote', qui: nomEnVue(g(), 'a')! }), avant]);
   });
 });
 
@@ -148,7 +150,7 @@ describe('les refus propres à chaque geste sont dits', () => {
     enBataille();
     const avant = empreinte();
     geste();
-    expect([refus(), empreinte()]).toEqual([t('offre.sansCandidatDuContexte'), avant]);
+    expect([refus(), empreinte()]).toEqual([humanizeRefus({ motif: 'sansCandidatDuContexte' }), avant]);
   });
 
   it('ouvrirLAuContact : l’actif hors d’état d’agir', () => {
@@ -172,7 +174,7 @@ describe('les refus propres à chaque geste sont dits', () => {
   it('dissiperLeSort : un Sort que le porteur ne porte pas', () => {
     enBataille();
     g().dissiperLeSort('a', 'malefice', 'personne');
-    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([t('offre.sansCandidatDuContexte'), null]);
+    expect([refus(), etapeDuGenre(g, 'dissipation') ?? null]).toEqual([humanizeRefus({ motif: 'sansCandidatDuContexte' }), null]);
   });
 });
 
