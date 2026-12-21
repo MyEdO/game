@@ -4,8 +4,9 @@
  * prix de la bourse de celle-ci au vendeur ; l'achat, le Troc et la réparation y créditent l'or payé ou y font passer les
  * biens cédés ; l'or de la partie (`orDeLaPartie`) ne bouge pas. L'échoppe d'une faction sans sa compagnie au lieu est
  * fermée ; sans tenant, l'étal reste un marchand de scène. Une contrepartie achète les prises que sa bourse paie. Une
- * compagnie de l'IA qui porte une prise prend le but `commercer`, marche à l'acheteuse et vend au tour où elle tient à
- * son lieu. Lustria 85 l.7 ; LDB 59 l.54 ; MyEdO/game#7129.
+ * compagnie de l'IA qui porte une prise prend le but `commercer` et marche à l'acheteuse ; dont le profil pèse
+ * `commercer`, elle vend à l'étal de son lieu avant tout départ, quel que soit son motif. Lustria 85 l.7 ; LDB 59 l.54 ;
+ * MyEdO/game#7129 ; MyEdO/game#7346.
  *
  * Carte, scènes, échoppe, articles et prise DÉCLARÉS par la suite.
  */
@@ -42,6 +43,7 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { COMBAT_DE_ROUTE, CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
+import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { JeuOuvert } from '../hote/partie';
 import type { GameOp } from '../engine/ops';
 import type { Tenant } from '../data/schemas/grammaire/faction';
@@ -359,19 +361,25 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
   const carteDuTour: WorldMap = {
     ...carte(true), routes: [{ id: ROUTE, a: { id: X }, b: { id: Y }, km: 4, modes: ['pied'], ambush: COMBAT_DE_ROUTE }],
   } as never;
-  /** Les marchands : ils tiennent. Les vendeurs : au seul but `commercer`. */
+  /** Les marchands : ils tiennent. Les vendeurs : au seul but `commercer`. Les gardiens : au seul but `defendre`. */
   const MARCHANDS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
   const VENDEURS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { commercer: 1 }, portee: 10 } };
-  const jeuDuCommerce = { ...jeu(REGLAGE), profilsDeCompagnie: { marchands: MARCHANDS, vendeurs: VENDEURS } } as JeuOuvert;
+  const jeuDuCommerce = { ...jeu(REGLAGE), profilsDeCompagnie: { marchands: MARCHANDS, vendeurs: VENDEURS, gardiens: MARCHANDS } } as JeuOuvert;
+  /** L'Ambition de groupe dont l'étape, qui ne se solde pas, conduit à défendre le Hameau. */
+  const GARDER_LE_HAMEAU: Ambition = {
+    id: 'garder-le-hameau', desc: 'Garder le Hameau.', groupe: 'ambitionLongue',
+    etapes: [{ id: 'hameau-garde', desc: 'Garder le Hameau.', quand: { kind: 'flag', expr: 'jamais' }, conduite: { but: 'defendre', lieu: { id: Y } } }],
+  };
 
   function lancer(): PartieAuGroupe {
     const scenes = [X, Y, 'route'].map((l) => sceneDu(l));
-    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+    return ouvrirLeLancement({ ...ENTREES } as typeof ENTREES, jeuDuCommerce, () => lancementDuProjet({ scenes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [GARDER_LE_HAMEAU] } }, [], scenes[0].id, null), () => {});
   }
-  /** Pose les marchands de la guilde au Bourg, à 100 CO chacun, et les vendeurs à `depuis`, la prise chez leur membre. */
-  function poser(o: PartieAuGroupe, depuis: string): IdDeCompagnie {
+  /** Pose les marchands de la guilde au Bourg, à 100 CO chacun, et les vendeurs, sous le profil `profil`, à `depuis`, la
+   *  prise chez leur membre. */
+  function poser(o: PartieAuGroupe, depuis: string, profil = 'vendeurs'): IdDeCompagnie {
     const marchands = poserSous(o, 'Marchands', ['m1'], X, GUILDE, 'marchands');
-    const vendeurs = poserSous(o, 'Vendeurs', ['v1'], depuis, null, 'vendeurs');
+    const vendeurs = poserSous(o, 'Vendeurs', ['v1'], depuis, null, profil);
     o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'm1', ops: [{ op: 'money', montant: { brass: 24_000 } } as GameOp] } } });
     o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v1', ops: [{ op: 'giveTrapping', objet: { id: PRISE } } as GameOp] } } });
     expect(compagnieParId(o.partie.etat(), marchands)?.position?.lieu).toBe(X);
@@ -425,6 +433,20 @@ describe('le but `commercer` d’une compagnie de l’IA (MyEdO/game#7016)', () 
       resoudreLeTour(o);
       expect(prisesDe(o, vendeurs), 'vendue au tour suivant').toEqual([]);
     } finally { o.partie.fermer(); }
+  }, 60_000);
+
+  it('à l’étal de son lieu, une Ambition la fait partir défendre le Hameau : elle vend avant de partir, son motif celui de l’étape ; au profil qui ne pèse pas `commercer`, elle part sans vendre (MyEdO/game#7346)', () => {
+    for (const [profil, vendue] of [['vendeurs', true], ['gardiens', false]] as const) {
+      const o = lancer();
+      try {
+        const vendeurs = poser(o, X, profil);
+        expect(o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'poserAmbition', ambitionId: GARDER_LE_HAMEAU.id, heroId: 'v1' } } }).issue).toBe('appliquee');
+        resoudreLeTour(o);
+        expect(leFait(o, 'ordre'), profil).toContainEqual(expect.objectContaining({ compagnie: expect.objectContaining({ id: vendeurs }), vers: expect.objectContaining({ id: Y }), but: 'defendre', cible: expect.objectContaining({ id: Y }) }));
+        expect(compagnieParId(o.partie.etat(), vendeurs)?.position?.lieu, `${profil} : partie`).toBe(Y);
+        expect(prisesDe(o, vendeurs), `${profil} : la prise ${vendue ? 'vendue' : 'gardée'}`).toHaveLength(vendue ? 0 : 1);
+      } finally { o.partie.fermer(); }
+    }
   }, 60_000);
 
   it('un lieu dont l’acheteuse ne paie pas n’est pas candidat : elle tient sans motif', () => {
