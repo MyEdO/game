@@ -494,8 +494,7 @@ export type ClasseDeQualite = z.infer<typeof classeDeQualiteSchema>;
  *  qualité, ou son emplacement « spécialisation au choix » (`choix`), parmi le pool de la source que déclare son objet
  *  (`specsSource`), sans précision imprimée. LDB 60 ; CRB 018 l.1385 */
 const formeDObjetDote = <S extends typeof objetDeCatalogueSansApparence.shape>(objet: z.ZodObject<S>, id = objet.shape.id) => {
-  const forme = z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional(), choix: z.literal(true).optional() });
-  return marquerProduit(forme.check(raffinementDeCatalogue((lire) => {
+  return marquerProduit(z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional(), choix: z.literal(true).optional() }).check(raffinementDeCatalogue((lire) => {
     const cat = lire.catalogueLu('trapping');
     return (valeur, ctx) => {
       const v = valeur as { id: string; spec?: string; choix?: true };

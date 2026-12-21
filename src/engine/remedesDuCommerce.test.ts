@@ -15,7 +15,7 @@ import { buildInventory, prixListeDeLObjet } from './items';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { emplacementsDeDotation, resolveTrappingChoices, valeursDeLEmplacement } from './trappingChoices';
 
-const CRB = { book: 'core-rulebook-5e', page: 182 } as const;
+const CRB = { book: 'livre-coeur-5e-de-test', page: 182 } as const;
 const vide = catalogueDeTest({});
 const REMEDE = idDeFixtureSousCatalogue('trapping', 'remede-de-test', undefined, vide);
 const HERBORISTE = idDeFixtureSousCatalogue('career', 'herboriste-de-test', undefined, vide);
@@ -38,8 +38,8 @@ const remede: Objet = {
 const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   coeur,
   'books.json': [
-    { id: 'livre-de-base', type: 'books', label: 'Cœur 4e', abbr: 'LDB', language: 'VF', folder: null, coeur: '4e' },
-    { id: 'core-rulebook-5e', type: 'books', label: 'Cœur 5e', abbr: 'CRB', language: 'VO', folder: null, coeur: '5e' },
+    { id: 'livre-coeur-4e-de-test', type: 'books', label: 'Cœur 4e de test', abbr: 'C4T', language: 'VF', folder: null, coeur: '4e' },
+    { id: 'livre-coeur-5e-de-test', type: 'books', label: 'Cœur 5e de test', abbr: 'C5T', language: 'VO', folder: null, coeur: '5e' },
   ],
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', specs: [], source: CRB }],
   'regles.json': [{
