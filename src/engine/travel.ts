@@ -133,7 +133,7 @@ export function travelSpeed(
   }
   if (mode === 'monture') return movementOverride ?? mountedSpeedKmh(partyMounts(party, possessions, cat), allure ?? 'pas', cat);
   const t = vehicleTravel(mode, cat);
-  if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (barque de descente jouée, MSRC 7) : pas de km/h
+  if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (coque de descente jouée, MSRC 7) : pas de km/h
   if (allure === 'galop' && t.draft) {
     // Allure forcée d'un attelage (EDOC 07 l.229) : vitesse au pas de course = M de l'attelage × 3 (l.140).
     const p = mountProfileById(t.draft.montureId, cat);
