@@ -3,7 +3,7 @@ import { formuleDeMonnaie } from '../../../engine/money';
 import { nomDeLieu } from '../../../engine/nomDeLieu';
 import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine/types';
 import { listeEt, t, type MsgKey } from '../../../i18n';
-import type { PlayerText } from '../../../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -26,8 +26,9 @@ import type { SkillRef, TalentRef } from './refFormatLivre';
 export type NatureAbsente = 'heros' | 'combattant' | 'objet' | 'lieu' | 'navire' | 'saison' | 'mois' | 'race' | 'carriere' | 'classe' | 'rangee';
 /** Le libellé d'une entité résolue, ou son ABSENCE nommée en français de joueur par sa nature (#1906) —
  *  jamais un littéral qui la masque. Une absence IMPOSSIBLE ne passe pas ici : elle lève. */
-export function libelleOuAbsence(e: { label: string } | undefined, nature: NatureAbsente, id: string): PlayerText {
-  return e ? dataLabel(e.label) : t(`absent.${nature}`, { id });
+export function libelleOuAbsence(e: { label: string } | undefined, nature: NatureAbsente, id: string): NomDeDonnee {
+  // eslint-disable-next-line murs/marques -- #1906 #6853 : minteur de `NomDeDonnee` — l'absence nommée tient la place du nom.
+  return e ? dataLabel(e.label) : t(`absent.${nature}`, { id }) as NomDeDonnee;
 }
 
 /** Le sigle du livre qui porte la source, ou son id si le catalogue ne le contient pas. */
@@ -200,10 +201,12 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
 }
 
 /** Libellé d'une référence, avec sa spécialisation ou son choix. */
-export function refLabel(category: string, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): PlayerText {
-  if (ref.choix != null) return choixLabel(category, ref.id, ref.choix, cat);
+export function refLabel(category: string, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): NomDeDonnee {
   const base = dataLabel(entreeDuCodex(category, ref.id, cat)?.label, repli ?? ref.id);
-  return ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : base;
+  const precise = ref.choix != null ? choixLabel(category, ref.id, ref.choix, cat)
+    : ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : null;
+  // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le libellé d'une référence, sa spécialisation ou son choix compris.
+  return precise === null ? base : precise as NomDeDonnee;
 }
 
 export function skillRefLabel(ref: SkillRef, cat: Catalogue): PlayerText {

@@ -77,7 +77,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/humanize';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee } from '../i18n/playerText';
 
 /** Une offre d'achat générée à l'étape (l.36-42) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
  *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, l.93-104). `wine` : cargaison à
@@ -273,7 +273,7 @@ export type RefusDAchatDeCargaison =
   | { motif: 'rien' }
   | { motif: 'lot-minimal'; min: number }
   | { motif: 'sans-porteur' }
-  | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number }
+  | { motif: 'contenance'; porteur: NomDeDonnee; libre: number; capacite: number }
   | { motif: 'bourse'; plancher: number }
   | { motif: 'prix-regional'; raison: string };
 

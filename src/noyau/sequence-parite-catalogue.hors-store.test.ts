@@ -29,7 +29,8 @@ import type { PlayerText } from '../i18n/playerText';
 import { ammoFamilyLabel } from '../engine/items';
 import { spellMoney } from '../engine/money';
 import { traitArgSkeleton } from '../engine/traits/dispatch';
-import { validateCareerChange } from '../engine/advancement';
+import { validateCareerChange, type AdvanceResult } from '../engine/advancement';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { talentMaxLabel } from '../engine/careerSlots';
 import type { Combatant } from '../engine/types';
 import { entreeDeCompte, entreeDeDonnee, entreeDeJalon } from '../engine/journal';
@@ -48,6 +49,9 @@ interface Site {
 }
 
 /* ── V8b : les positions NOMMÉES du contrat de séquence (`noyau/sequenceContract.ts`) ────────────*/
+
+/** La raison d'un refus d'avancement ; `null` s'il est accordé. */
+const raisonDe = (r: AdvanceResult) => (r.ok ? null : r.reason);
 
 const MANCHE = 3, DIST = { distance: 4, escapeAt: 10 };
 const distanceDite = (p: { distance: number; escapeAt: number }): PlayerText =>
@@ -270,11 +274,6 @@ const V8C2: Site[] = [
     site: 'disease.ts — maladie prolongée (+1d10 jours)',
     avant: `${HEROS3} : ${MALADIE} persiste (+${7} jours).`,
     apres: t('dz.persists', { name: HEROS3, disease: MALADIE, days: 7 }),
-  },
-  {
-    site: 'disease.ts — Gangrène qui progresse (« échec(s) » invariable)',
-    avant: `${HEROS3} : la Gangrène progresse (${2} échec(s)).`,
-    apres: t('journal.maladie.gangrene', { name: HEROS3, echecs: 2 }),
   },
   {
     site: 'disease.ts — restant d’une instance à l’échelle du jour (unité accolée)',
@@ -542,11 +541,11 @@ const V8C5: Site[] = [
   {
     site: 'advancement.ts — refus de changement de carrière (PRODUCTION)',
     avant: 'nouvelle carrière : 1er niveau uniquement',
-    apres: validateCareerChange(
+    apres: refusDit(raisonDe(validateCareerChange(
       { career: 'roturier', careerLevel: 1, xp: 1000 } as Combatant,
       'chasseur-de-primes', 3,
       { completed: true, targetLevelExists: true, sameClass: false, gmJump: false },
-    ).reason!,
+    )), catalogueDuBanc())!,
   },
   {
     site: 'careerSlots.ts — Maxi d’un Talent « Bonus de X » (PRODUCTION)',
@@ -556,7 +555,7 @@ const V8C5: Site[] = [
   {
     site: 'careerSlots.ts — Domaine précédent pas assez maîtrisé (LDB 46 l.177)',
     avant: `Domaine précédent (${'Feu'}) pas assez maîtrisé : ${12}/20 Améliorations Focalisation, ${3}/8 Sorts`,
-    apres: t('slot.prevDomain', { domain: 'Feu', advances: 12, known: 3 }),
+    apres: humanizeRefus({ motif: 'prevDomain', domain: { id: 'feu' }, advances: 12, known: 3 }, catalogueDuBanc()),
   },
 ];
 
@@ -573,11 +572,11 @@ describe('#1318 V8b/V8b₂/V8c₀/V8c₁/V8c₂ — la migration au catalogue es
     expect(MARQUAGE.length, 'les sites rougis par le MARQUAGE du contrat (V8b₂), panneau compris').toBe(9);
     expect(COMBAT.length, 'les littéraux de combatFlow rendus au catalogue (V8c₀)').toBe(5);
     expect(V8C1.length, 'échantillons des trois flux passés MIGRÉS par V8c₁ (interlude / bataille de masse / marchand)').toBe(9);
-    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(12);
+    expect(V8C2.length, 'échantillons des cinq fichiers passés MIGRÉS par V8c₂ (effets / store / voyage terrestre / fluvial / maladies)').toBe(11);
     expect(V8C3.length, 'échantillons des fichiers passés MIGRÉS par V8c₃ (mer / guérison / repos / nuit / équipage / séquelles)').toBe(9);
     expect(V8C4.length, 'échantillons des DOUZE fichiers de la longue traîne passés MIGRÉS par V8c₄').toBe(12);
     expect(V8C5.length, 'échantillons de la TRANCHE FINALE (18 fichiers gelés + advancement/careerSlots)').toBe(15);
-    expect(TOUS.length).toBe(79);
+    expect(TOUS.length).toBe(78);
   });
 
   it('MUTATION : l’oracle est SENSIBLE — un tiret cadratin changé en tiret court diverge', () => {

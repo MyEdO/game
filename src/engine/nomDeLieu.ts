@@ -4,10 +4,10 @@
  * du monde : le noyau pose le nommeur (`brancherLeJeu`, sur la carte de l'état). Absent ou muet ⇒ `null`.
  * EDOC 08 l.161, l.163 ; MDG 15 l.290
  */
-import type { PlayerText } from '../i18n/playerText';
+import type { NomDeDonnee } from '../i18n/playerText';
 
 /** Le nom du lieu `id` de la carte du monde ; `null` quand la carte ne le porte pas. */
-export type NommeurDeLieu = (id: string) => PlayerText | null;
+export type NommeurDeLieu = (id: string) => NomDeDonnee | null;
 
 let nommeur: NommeurDeLieu | undefined;
 
@@ -19,4 +19,4 @@ export function poserLeNommeurDeLieu(fn: NommeurDeLieu | undefined): NommeurDeLi
 }
 
 /** Le nom du lieu `id`, `null` sans nommeur posé ou quand il se tait. */
-export const nomDeLieu = (id: string): PlayerText | null => nommeur?.(id) ?? null;
+export const nomDeLieu = (id: string): NomDeDonnee | null => nommeur?.(id) ?? null;

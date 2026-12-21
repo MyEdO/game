@@ -4,7 +4,7 @@ import { catalogueDu } from './catalogueDu';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   diseaseDefs, contractDisease, applyContraction, tickDisease, diseasePassiveOps,
-  diseaseBlesseCount, hasActiveCapability, contagiousDiseases, Disease,
+  hasActiveCapability, contagiousDiseases, Disease,
 } from './disease';
 import { makeRNG } from './dice';
 import { MINUTES_PER_DAY } from './clock';
@@ -13,8 +13,6 @@ import { porteEntretien, applique } from './upkeepPorte.testkit';
 import type { GameOp } from './ops';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
-import { faitsDe } from './faits';
-import { campOf } from './relations';
 
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const refs = catalogueDeTest({});
@@ -37,7 +35,6 @@ const catalogue = catalogueDeTest({
     maladie('bubons-du-banc', 'bubons-du-banc'),
     maladie('convulsions-du-banc', 'convulsions-du-banc'),
     maladie('demangeaisons-du-banc', 'demangeaisons-du-banc'),
-    maladie('gangrene-du-banc', 'gangrene'),
     maladie('nausee-du-banc', 'nausee-du-banc'),
     maladie('verole-du-banc', 'toux-du-banc', 'immunite'),
   ],
@@ -45,7 +42,6 @@ const catalogue = catalogueDeTest({
     symptome('bubons-du-banc', { passive: penalites(-10, [...physiques, 'sociabilite']) }),
     symptome('convulsions-du-banc', { passive: penalites(-10, physiques), passiveBySeverity: { moderee: penalites(-20, physiques) } }),
     symptome('demangeaisons-du-banc', { passive: penalites(-10, ['sociabilite']) }),
-    symptome('gangrene', { capabilities: { blocksHealing: true, amputation: true }, passive: penalites(-10, ['sociabilite']) }),
     symptome('nausee-du-banc', { capabilities: { nausea: true } }),
     symptome('toux-du-banc', { capabilities: { contagious: true } }),
   ],
@@ -121,11 +117,6 @@ describe('nouveaux symptômes — pénalités (LDB 20 l.99-200)', () => {
     expect(pen(c, 'sociabilite')).toContain(-10);
     expect(pen(c, 'force')).toEqual([]);
   });
-  it('gangrène : compte comme Blessé (bloque 1 PB de guérison) + −10 Soc', () => {
-    const c = mk({ diseases: [active('gangrene-du-banc')] });
-    expect(diseaseBlesseCount(c, catalogue)).toBeGreaterThanOrEqual(1);
-    expect(pen(c, 'sociabilite')).toContain(-10);
-  });
   it('nausée / toux : prédicats pour les câblages (Sonné sur Esquive ratée, contagion)', () => {
     const c = mk({ diseases: [active('nausee-du-banc')] });
     expect(hasActiveCapability(c, 'nausea', catalogue)).toBe(true);
@@ -146,23 +137,5 @@ describe('Vérole Urticante — immunité après guérison (l.97)', () => {
     const log = applyContraction(c, 'verole-du-banc', false, makeRNG(4), 0, undefined, catalogue);
     expect(log).toEqual([]);
     expect(c.diseases).toEqual([]);
-  });
-});
-
-describe('gangrène — progression journalière (l.135+)', () => {
-  it('échecs cumulés > BE → Localisation perdue (journalisée)', () => {
-    const c = mk({ diseases: [contractDisease('gangrene-du-banc', makeRNG(5), { incubation: 0, duration: 30 }, catalogue)!] });
-    // Le Test journalier de Gangrène part à la porte (« Test de Résistance Accessible (+20) »,
-    // LDB 20 l.176) ; issues INJECTÉES : tout raté, BE 0 → Localisation perdue dès le 1er échec.
-    const { specs, defer } = porteEntretien();
-    tickDisease(c, 3 * MINUTES_PER_DAY, makeRNG(6), defer, 0, undefined, catalogue);
-    const gangrenes = specs.filter((s) => s.kind === 'maladie-gangrene');
-    expect(gangrenes.length, 'un Test par journée pleine').toBe(3);
-    expect(gangrenes[0].test, 'la porte sait ce qui est testé').toEqual({ skill: { id: 'resistance' } });
-    expect(gangrenes[0].difficulty).toBe('accessible');
-    const log = gangrenes.flatMap((s) => applique(c, s, { success: false }, desDuTest, catalogue));
-    expect(faitsDe(log)[0], 'BE 0 : le premier échec perd la Localisation').toEqual(
-      { genre: 'maladie', cible: c.id, camp: campOf(c), id: 'gangrene-du-banc', issue: 'gangrene', echecs: 1, perdue: true, valeur: 1 });
-    expect(c.diseases![0].gangreneLost).toBe(true);
   });
 });

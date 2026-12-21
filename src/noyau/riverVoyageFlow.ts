@@ -383,7 +383,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
       stake: stakeRef('voyage', 'fleuve-reparation-greement', { values: { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty } }, catalogue),
     }, catalogue);
     if (reparation) steps.push(reparation);
-    else { logs.push(entreeDeRefus(refusPersonneNePeutTenter({ action: t('step.riverRepair') }))); patchDay(get, set, { sansReparateur: true }); }
+    else { logs.push(entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'greement' })); patchDay(get, set, { sansReparateur: true }); }
   }
 
   // MSRC 7 l.99 ; MDG 13 l.473
@@ -649,7 +649,7 @@ function holeBoat(get: Get, set: Set, tell: (l: EntreeDuJournal[]) => void, idPr
     stake: stakeRef('voyage', 'fleuve-calfatage', { values: { minutes } }, catalogue),
   }, catalogue);
   if (st) return [st];
-  tell([entreeDeRefus(refusPersonneNePeutTenter({ action: t('step.fleuveReparationDeBreche') })), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })]);
+  tell([entreeDeRefus({ motif: 'reparationNonTentable', reparation: 'breche' }), ...sinkBoat(get, set, { libelle: t('fleuve.naufrageParVoieDEau') })]);
   return [];
 }
 

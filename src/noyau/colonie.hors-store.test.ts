@@ -59,6 +59,7 @@ import type { PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import type { MapPlace, PlaceService } from './worldMap';
 import { humanizeRefus } from './codex/humanize';
 import { fixtureText } from '../i18n/fixtureText';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDeBatir } from './developpement';
 
 const source = { book: 'lustria', page: 212 };
@@ -401,7 +402,7 @@ function prendre(banc: Banc, offreId: string): string | null {
   conclureLaPrise(banc.getState, banc.setState, { offre, flow: offre.flow, nom: svc.label, libelle: offreId, clotures: [] }, 0);
   return null;
 }
-const vacant = (label: string) => ({ motif: 'etablissementVacant', qui: fixtureText(label) }) as const;
+const vacant = (label: string) => ({ motif: 'etablissementVacant', qui: dataLabel(label) }) as const;
 
 describe('la vacance des structures que le ravitaillement ne soutient plus (Lustria 86 l.30)', () => {
   const ferme = etablissements(FERME, 1);

@@ -48,7 +48,8 @@ import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import type { ArmeDerivee, ConsequenceDeManiement, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
-import { t } from '../i18n';
+import { t, type MsgKey } from '../i18n';
+import type { NomDeDonnee } from '../i18n/playerText';
 import {
   candidatsDApparenceDObjet,
   apparencesAdmissiblesDObjet,
@@ -2376,19 +2377,22 @@ export function ammoFamilyLabel(
   subType: string | undefined = undefined,
   defaultAmmo: string | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): string {
+): NomDeDonnee {
   if (defaultAmmo) {
     const label = resolveTrapping(defaultAmmo)?.label;
-    if (label) return label;
+    if (label) return dataLabel(label);
   }
+  let cle: MsgKey;
   switch (ammoFamily(subType, cat)) {
-    case 'artillerie': return t('ammo.artillerie');
-    case 'poudre-ingenierie': return t('ammo.poudreIngenierie');
-    case 'arc': return t('ammo.arc');
-    case 'arbalete': return t('ammo.arbalete');
-    case 'fronde': return t('ammo.fronde');
-    default: return t('ammo.generic');
+    case 'artillerie': cle = 'ammo.artillerie'; break;
+    case 'poudre-ingenierie': cle = 'ammo.poudreIngenierie'; break;
+    case 'arc': cle = 'ammo.arc'; break;
+    case 'arbalete': cle = 'ammo.arbalete'; break;
+    case 'fronde': cle = 'ammo.fronde'; break;
+    default: cle = 'ammo.generic';
   }
+  // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le libellé de la famille de munition.
+  return t(cle) as NomDeDonnee;
 }
 
 type ArmePourMunitions = Pick<Weapon, 'trappingId' | 'subType' | 'defaultAmmo'>;
@@ -2405,7 +2409,7 @@ export function libelleMunitionRequise(
   resolveTrapping: TrappingResolver,
   arme: ArmePourMunitions,
   cat: Catalogue = catalogueDuProcessus(),
-): string | undefined {
+): NomDeDonnee | undefined {
   const munitions = munitionsDeLArme(resolveTrapping, arme, cat);
   if (!munitions.length) return undefined;
   return ammoFamilyLabel(resolveTrapping, arme.subType, typeof munitions === 'string' ? arme.defaultAmmo : munitions[0], cat);

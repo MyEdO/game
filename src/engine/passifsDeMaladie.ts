@@ -10,8 +10,8 @@ import type { ActiveEffect } from './types';
 
 type PorteurDEffets = { readonly activeEffects?: readonly ActiveEffect[] };
 
-/** LDB 20 l.12-13 */
-export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase === 'active';
+/** LDB 20 l.12-13, l.176 */
+export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase !== 'incubation';
 
 /** LDB 20 l.157 */
 function symptomPassive(symptome: EntreeDuDataset<'symptoms'>, severity: DiseaseSymptom['severity']): OpPassive[] {
@@ -88,7 +88,7 @@ export function diseasePassiveOps(c: PorteurDeSymptomes, cat: Catalogue = catalo
     if (!sd) continue;
     const src = srcSymptome(s.inst.symptomId);
     for (const op of symptomPassive(sd, severiteDuSymptome(c, s))) out.push({ op, kind: 'maladie', src });
-    const lesion = 'maladie' in s.origine ? s.origine.maladie.blisterLocation : undefined;
+    const lesion = 'maladie' in s.origine ? s.origine.maladie.localisation : undefined;
     if (sd.visiblePassive?.length && lesion && (sd.visibleLocations ?? []).includes(lesion)) {
       for (const op of sd.visiblePassive) out.push({ op, kind: 'maladie', src, visible: true });
     }

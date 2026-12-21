@@ -888,7 +888,8 @@ const DECLARATIONS_D_OPS = {
       const sd = entreeDe('symptoms', id, cat());
       const caps = sd?.capabilities;
       const propresALaMaladie = [
-        ...(['contagious', 'persistentActive', 'endTest', 'amputation'] as const).filter((cap) => caps?.[cap]),
+        ...(['contagious', 'persistentActive', 'endTest'] as const).filter((cap) => caps?.[cap]),
+        ...(sd?.perteLocalisee ? ['perteLocalisee'] : []),
         ...(sd?.visiblePassive?.length ? ['visiblePassive'] : []),
         ...(sd?.onTick?.afterDays !== undefined || sd?.onTick?.once !== undefined ? ['onTick.afterDays/once'] : []),
       ];
@@ -4013,6 +4014,22 @@ type AuPeche<O> = O extends unknown ? { [K in keyof O]: FeuilleAuPeche<O[K]> } :
  *  moteur la lit par `gameOpSchema` après avoir lié le Péché (`engine/miscast.ts`). LDB 40 l.46 */
 export const opsAuPecheSchema = executeesDe(mecaniqueDe({ formule: 'peche' }).gameOp);
 export const flowSchema: z.ZodType<FlowAuteur> = FERMEE.flow;
+/** La perte d'une Localisation par une maladie : Test quotidien, conséquences à la Localisation et à la perte, symptômes de la
+ *  Localisation. LDB 20 l.176 ; CRB 039 l.179-181 */
+export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  test: noeudTestFixe(flowSchema, { echecSeulServi: 'plat' }),
+  aLaLocalisation: flowSchema.optional(),
+  aLaPerte: flowSchema,
+  symptomesDeLaLocalisation: z.array(structureDuDomaine(nommerChamps(z.strictObject({
+    symptomId: idDe('symptome'),
+    jusquALaPerte: z.literal(true).optional(),
+  }), { symptomId: { label: 'symptôme' }, jusquALaPerte: { label: 'Jusqu’à la perte' } }), { raison: 'les symptômes que pose la Localisation d’une perte localisée : seul le def des symptômes la compose', ticket: 7310 })).optional(),
+}), {
+  test: { label: 'Test quotidien' },
+  aLaLocalisation: { label: 'À la Localisation', hint: 'Joué une fois, quand la Localisation tombe' },
+  aLaPerte: { label: 'À la perte', hint: 'Joué quand les échecs dépassent le Bonus d’Endurance ; sans effet à la Localisation, le symptôme tombe' },
+  symptomesDeLaLocalisation: { label: 'Symptômes de la Localisation', hint: 'Rejoignent la maladie quand la Localisation tombe ; « jusqu’à la perte » survit à la guérison' },
+}), { raison: 'la perte d’une Localisation par la Gangrène d’une maladie : seul le def des symptômes la compose', ticket: 7310 });
 /** Le Flow d'un consommable, joué par `runConsumable` (`noyau/consumableFlow.ts`) : l'op différée s'y programme à sa
  *  feuille (`applyLeafOps`), en combat comme en scène. #2967 #5676 */
 export const flowDeConsommableSchema: z.ZodType<FlowDeConsommableAuteur> = mecaniqueDe({ opsDifferees: 'admis' }).flow;

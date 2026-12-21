@@ -14,7 +14,7 @@ import { estFenetreQuiSeFerme, sortieDeLaFenetre, type FenetreQuiSeFerme, type G
 import { decidingSeat, quorumAtteint, refusDeDecisionDeGroupe } from './netOwnership';
 import { worldSeat } from './sieges';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet } from './rollFlowFactory';
+import type { FermetureDuJet } from '../engine/journal';
 
 /** Le verbe qui ferme une fenêtre (`ActionsDuNoyau.fenetreFermer`). */
 export const VERBE_DE_SORTIE = 'fenetreFermer' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreFermer'>;

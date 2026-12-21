@@ -11,7 +11,7 @@ import type { Combatant, Weapon } from './types';
 import { applyOps, type OpsCtx, type GameOp } from './ops';
 import { syncDerivedConditions, COND, poserLEtat } from './conditions';
 import { type Applique, type FaitApplique, estUnGain, faitsDe } from './faits';
-import { poserLeNommeur } from './nom';
+import { nomDe, poserLeNommeur } from './nom';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { deFixe, desDuTest } from './dice.testkit';
@@ -189,7 +189,8 @@ describe('applyOps rend ses faits en entrées', () => {
   });
 
   it('l’entrée nomme la cible par le nommeur posé, jamais par son libellé (#4017)', () => {
-    const avant = poserLeNommeur((id) => (id === 'h' ? fixtureText('Silhouette') : null));
+    const silhouette = nomDe({ id: 'silhouette', label: 'Silhouette' });
+    const avant = poserLeNommeur((id) => (id === 'h' ? silhouette : null));
     try {
       const entrees = appliquer([{ op: 'wounds', amount: 3 }, { op: 'gainAdvantage', amount: 1 }, { op: 'corruption', amount: 1 }]);
       expect(entrees.map((e) => (e.sorte === 'fait' ? [e.fait.genre, e.nom] : null))).toEqual([['blessures', 'Silhouette'], ['avantage', 'Silhouette'], ['corruption', 'Silhouette']]);

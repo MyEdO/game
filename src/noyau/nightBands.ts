@@ -54,7 +54,7 @@ import { type Applique } from '../engine/faits';
 
 /** Discriminant d'ENTRÉE DE RÈGLE d'une étape de nuit, lu dans son `meta` : la maladie (ou l'origine `source` d'un symptôme
  *  octroyé) et son symptôme
- *  (`maladie-test-quotidien`/`maladie-gangrene`/`maladie-persistance`/`maladie-fin-de-duree`/`contagion` sont des entrées DIFFÉRENTES), le volet
+ *  (`maladie-test-quotidien`/`maladie-perte-localisee`/`maladie-persistance`/`maladie-fin-de-duree`/`contagion` sont des entrées DIFFÉRENTES), le volet
  *  froid/chaleur de l'Exposition (LDB 18 l.330 vs l.334) et sa VAGUE. */
 function bandEntry(step: CascadeStep): string {
   const m = step.meta ?? {};
@@ -85,7 +85,7 @@ function bandable(step: CascadeStep): boolean {
  * échéant ensemble, ouvrent une bande de PLUS), la place réservée et le mint (`bandStep`, qui pose la
  * POSSESSION : plusieurs dormeurs → `groupOwner`, un seul → SON `actorId`) sont ceux du socle. Le
  * `meta` COMMUN (l'entrée de règle mise en jeu, que porte la clé d'enjeu de l'étape) remonte par
- * `bandCommonMeta` ; ce qui DIVERGE d'un héros à l'autre (Bonus d'Endurance de la Gangrène, siège
+ * `bandCommonMeta` ; ce qui DIVERGE d'un héros à l'autre (Bonus d'Endurance d'une `perteLocalisee`, siège
  * d'une Convalescence) reste sur la rangée.
  *
  * ENTRE et SORT en étapes MINTÉES (#1262 V2) : ce qu'elle regroupe repasse par `bandStep`, ce qu'elle

@@ -216,7 +216,7 @@ export const fr = {
   // d'attaque et tout hôte.
   'verbe.lancer': 'Lancer',
   'verbe.lancerAll': 'Tout lancer',
-  // Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`, `noyau/rollFlowFactory.ts`), lu par le web et par tout hôte.
+  // Ce qui ferme un verbe du cycle de jet (`FermetureDuJet`, `engine/journal.ts`), lu par le web et par tout hôte.
   'jet.ferme.sansJet': 'Aucun jet ouvert.',
   'jet.ferme.nonOffert': 'Ce jet ne l’offre pas.',
   'jet.ferme.sansActeur': 'Personne ne porte ce jet.',
@@ -704,8 +704,8 @@ export const fr = {
   'ecran.retrait.finDInvocation': 'Dissipé',
   'ecran.maladie.contractee': 'contractée',
   'ecran.maladie.declaree': 'déclarée',
-  'ecran.maladie.gangrene': 'gangrène',
-  'ecran.maladie.gangrene.perdue': 'Localisation perdue',
+  'ecran.maladie.perteLocalisee': 'la Localisation s’aggrave',
+  'ecran.maladie.perteLocalisee.perdue': 'Localisation perdue',
   'ecran.maladie.guerie': 'guérie',
   'ecran.maladie.aggravee': 'aggravée',
   'ecran.maladie.muee': 'transformée',
@@ -3097,6 +3097,7 @@ export const fr = {
   'step.rencontreAuChoix': 'Table de la rencontre',
   'step.stageOrientation': 'Orientation avant le départ',
   'step.stageWeather': 'Météo de l’Étape',
+  'step.localisation': 'Localisation',
   'step.seaBoardEvent': 'Événement de bord',
   'sv.boardEventLine': 'Événement de bord : {label}.',
   'step.conduiteForcee': "Conduite d'attelage (allure forcée)",
@@ -4573,8 +4574,8 @@ export const fr = {
   'journal.mutation.note': '{name} mute : {mutation}{duree}. {note}',
   'journal.maladie.contractee': '{name} contracte : {disease}.',
   'journal.maladie.declaree': '{name} : les symptômes de « {disease} » se déclarent.',
-  'journal.maladie.gangrene': '{name} : la Gangrène progresse ({echecs} échec(s)).',
-  'journal.maladie.gangrene.perdue': '{name} : la Gangrène a gagné — la Localisation atteinte est inutilisable (Amputation requise).',
+  'journal.maladie.perteLocalisee': '{name} : « {disease} » progresse à la Localisation {localisation} ({echecs} échec(s)).',
+  'journal.maladie.perteLocalisee.perdue': '{name} : « {disease} » a gagné — la Localisation {localisation} est perdue.',
   'journal.maladie.guerie': '{name} guérit de : {disease}.',
   'journal.maladie.aggravee': '{name} : {disease} s’aggrave en {vers}.',
   'journal.maladie.muee': '{name} : « {disease} » se transforme en « {vers} ».',

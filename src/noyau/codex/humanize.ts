@@ -88,7 +88,7 @@ import { effectTableDie, findEffectTableById, rangeesNommees } from '../../data/
 import { deDeTirageDe } from '../../data/schemas/rangees';
 import { facesDuDe, fourchette } from '../../engine/tables';
 import { deElide, enTete, pluriel, t, type MsgKey } from '../../i18n';
-import type { PlayerText } from '../../i18n/playerText';
+import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import { libelleDEtat } from './libellesNarratifs';
@@ -1179,6 +1179,10 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
   return assertNever(r);
 }
 
+/** L'union `U` des clés d'une table de refus, refusée vide : un `Extract` qui ne garde plus aucun motif ferait de
+ *  `satisfies Record<U, MsgKey>` un `{}` qui accepte toute table. #6853 */
+type NonVide<U> = [U] extends [never] ? 'extraction vide' : U;
+
 const CLE_DE_LA_POSE = {
   horsDeLaZone: 'shipManv.refusHorsDeLaZone',
   echouage: 'shipManv.refusEchouage',
@@ -1186,7 +1190,7 @@ const CLE_DE_LA_POSE = {
   collision: 'shipManv.refusCollision',
 } as const satisfies Record<RaisonDuRefusDePose, MsgKey>;
 
-/** La clé de chaque motif de refus sans paramètre, hors `etapesDues` (`libelleDeLaFermeture`). */
+/** La clé de chaque motif de refus sans paramètre. */
 const CLE_DU_MOTIF = {
   prixSansPayeur: 'bourse.prixSansPayeur',
   calePleine: 'port.holdFull',
@@ -1258,10 +1262,26 @@ const CLE_DU_MOTIF = {
   etatVerrouille: 'cond.locked',
   sansDetermination: 'agate.noResolve',
   etatNonPorte: 'agate.stateNotCarried',
-} as const satisfies Record<Exclude<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
+  caracteristiqueInexistante: 'adv.caracteristiqueInexistante',
+  tableEpuisee: 'adv.tableEpuisee',
+  pxInsuffisants: 'adv.notEnoughXp',
+  talentMax: 'adv.talentMax',
+  unknownSkill: 'adv.unknownSkill',
+  unknownLevel: 'adv.unknownLevel',
+  sameLevel: 'adv.sameLevel',
+  descenteFermee: 'adv.descenteFermee',
+  levelNotCompleted: 'adv.levelNotCompleted',
+  jumpNeedsGm: 'adv.jumpNeedsGm',
+  especeFermee: 'adv.especeFermee',
+  newCareerFirstLevel: 'adv.newCareerFirstLevel',
+  notCovered: 'slot.notCovered',
+  alreadyDesignated: 'slot.alreadyDesignated',
+  takenByOther: 'slot.takenByOther',
+  darkOnlyOne: 'slot.darkOnlyOne',
+  darkNeedsNormal: 'slot.darkNeedsNormal',
+} as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
-  | { acte: unknown } | { etat: unknown }>['motif'],
-  'etapesDues'>, MsgKey>;
+  | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1285,7 +1305,7 @@ const CLE_DU_NOMME = {
   rienASoigner: 'medic.rienASoigner',
   soigneurSansActe: 'medic.soigneurSansActe',
   acteNonPropose: 'medic.acteNonPropose',
-} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never; par?: never; talent?: never; source?: never }>['motif'], MsgKey>;
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never }>['motif']>, MsgKey>;
 
 /** La clé de chaque motif de refus qui désigne une entrée par son id. */
 const CLE_DE_L_ID = {
@@ -1305,7 +1325,7 @@ const CLE_DE_L_ID = {
   rencontreInconnue: 'combat.refus.rencontreInconnue',
   adversaireAttendu: 'combat.refus.adversaireAttendu',
   adversaireSansEmplacement: 'combat.refus.adversaireSansEmplacement',
-} as const satisfies Record<Extract<RaisonDuRefus, { id: string; compagnie?: never }>['motif'], MsgKey>;
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { id: string; compagnie?: never }>['motif']>, MsgKey>;
 
 /** Ce que dit l'acte du corps `acte` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
 const SANS_BESOIN = {
@@ -1320,13 +1340,19 @@ const CLE_DU_SORT_DU_NOMME = {
   sortDejaConnu: 'pf.spellAlreadyKnown',
   sortInapprenable: 'pf.spellCannotLearn',
   grimoireRefuse: 'cf.grimoireRefuse',
-} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort: { id: string } }>['motif'], MsgKey>;
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort: { id: string } }>['motif']>, MsgKey>;
 
 /** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
 const CLE_DU_TALENT_DE_PRIERE = {
   beni: 'cf.talentBeni',
   invocation: 'cf.talentInvocation',
-} as const satisfies Record<Extract<RaisonDuRefus, { talent: unknown }>['talent'], MsgKey>;
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { talent: unknown }>['talent']>, MsgKey>;
+
+/** La clé de la réparation fluviale que personne ne peut tenter. */
+const CLE_DE_LA_REPARATION = {
+  greement: 'step.riverRepair',
+  breche: 'step.fleuveReparationDeBreche',
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { reparation: unknown }>['reparation']>, MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1339,6 +1365,7 @@ function quoiRefuse(quoi: QuoiRefuse, cat: Catalogue): PlayerText {
 export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   switch (r.motif) {
     case 'nonTentable': return r.qui === null ? t('refus.personneNePeutTenter', { quoi: quoiRefuse(r.quoi, cat) }) : t('refus.nePeutTenter', { qui: r.qui, quoi: quoiRefuse(r.quoi, cat) });
+    case 'reparationNonTentable': return t('refus.personneNePeutTenter', { quoi: t('refus.quoiAction', { action: t(CLE_DE_LA_REPARATION[r.reparation]) }) });
     case 'pose': return t(CLE_DE_LA_POSE[r.pose], { ship: r.navire });
     case 'bourseInsuffisante': return t('bourse.montantRefuse', { cost: formatMoney(r.cout) });
     case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
@@ -1377,7 +1404,9 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'verrouDeLEtat': { const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason; return raison != null ? dataLabel(raison) : t('cond.locked'); }
     case 'determinationSansFenetre':
       return t('cond.refusDeterminationVerrou', { cond: refLabel('etats', r.etat, undefined, cat), src: refLabel(r.source.category, { id: r.source.id }, undefined, cat) });
-    case 'etapesDues': return libelleDeLaFermeture('etapesDues');
+    case 'jetFerme': return libelleDeLaFermeture(r.fermeture);
+    case 'domainCap': return t('slot.domainCap', { cap: r.cap });
+    case 'prevDomain': return t('slot.prevDomain', { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }

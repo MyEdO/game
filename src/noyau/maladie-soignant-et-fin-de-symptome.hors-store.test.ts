@@ -6,7 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
 import {
   catalogueDeTest,
   idDeFixtureSousCatalogue,
@@ -68,7 +68,7 @@ const livre: Livre = {
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
       type: 'symptoms', id: PUSTULES, label: 'Pustules du banc', source, aLaFin: fin('calme'),
-      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), visiblePassive: null, visibleLocations: null, capabilities: null }],
+      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, visiblePassive: null, visibleLocations: null, capabilities: null }],
     },
   ],
   'maladies.json': [
@@ -98,11 +98,7 @@ function bancDe(coeur: Coeur, party: Combatant[], malade: { id: string; maladie:
 }
 
 /** L'étape `kind` de la cascade ouverte : on joue les étapes qui la précèdent au d100 de 100. */
-function etapeOuverte(banc: Banc, kind: string) {
-  const courante = () => garanti(banc.getState().pendingCascade, kind, 'fenêtre de l’entretien');
-  while (courante().participants[courante().cursor].kind !== kind) avanceEtapeCascade(banc.getState, () => 100);
-  return courante().participants[courante().cursor];
-}
+const etapeOuverte = (banc: Banc, kind: string) => avanceJusquAuGenre(banc.getState, kind, () => 100);
 const vif = (banc: Banc, id: string) => garanti(banc.getState().party.find((h) => h.id === id), id, 'héros du banc');
 
 describe('Test du soignant : sa réussite protège du jour veillé (LDB 09 l.265 ; CRB 039 l.201)', () => {

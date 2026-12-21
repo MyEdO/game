@@ -463,6 +463,11 @@ describe('#1318 V8a₀ — le lint mure les ROUTES DE FORGE du texte joueur', ()
     expect(await messagesDeVerrou(code), 'la route alias doit être MURÉE, pas seulement dite').toHaveLength(1);
   });
 
+  it('`x as NomDeDonnee` — la sous-marque du nom de donnée est sous le même mur : seuls ses minteurs la frappent (#6853)', async () => {
+    const code = "import type { NomDeDonnee } from '../i18n/playerText';\ndeclare const o: unknown;\nexport const g = o as NomDeDonnee;\n";
+    expect(await messagesDeVerrou(code)).toHaveLength(1);
+  });
+
   it('un type de SIGNATURE qui EXIGE du texte minté passe : employer la marque n’est pas la déguiser', async () => {
     const code = [
       "import type { PlayerText } from '../i18n/playerText';",

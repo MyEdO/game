@@ -5,7 +5,7 @@
  * LDB 75 ; LDB 12 l.170-174.
  */
 import { elanFixe } from '../engine/elan.testkit';
-import { fixtureText } from '../i18n/fixtureText';
+import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
@@ -34,7 +34,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSu
 } as Combatant) as Combatant;
 const GUERISON = [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] as Combatant['skills'];
 const blesse = (id: string) => mk(id, { wounds: blessuresDeBase(14, 4), conditions: [{ id: 'hemorragique', value: 2 }] });
-const BARBIER: MedicNpc = { id: 'medecin-de-scene', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 0, silver: 2, brass: 0 } }, { act: 'hemorragique', montant: { gold: 0, silver: 3, brass: 0 } }] };
+const BARBIER: MedicNpc = { id: 'medecin-de-scene', label: nomDe({ id: 'medecin-de-scene', label: 'Barbier' }), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 0, silver: 2, brass: 0 } }, { act: 'hemorragique', montant: { gold: 0, silver: 3, brass: 0 } }] };
 
 /** Le groupe `party` hors combat, en coop : chaque héros au siège que `sieges` lui donne. */
 function poser(party: Combatant[], sieges: Record<string, number>): void {

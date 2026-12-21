@@ -5,7 +5,7 @@
  * l'opération. Une raison par cas, oracle littéral.
  */
 import { elanFixe } from '../engine/elan.testkit';
-import { fixtureText } from '../i18n/fixtureText';
+import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
@@ -35,7 +35,7 @@ function hero(p: Partial<Combatant>): Combatant {
   }) as Combatant;
 }
 
-const BARBIER: MedicNpc = { id: 'barbier', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 50 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 5, silver: 0, brass: 0 } }] };
+const BARBIER: MedicNpc = { id: 'barbier', label: nomDe({ id: 'barbier', label: 'Barbier' }), skill: { id: 'guerison', value: 50 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 5, silver: 0, brass: 0 } }] };
 const chirurgien = () => hero({ id: 'doc', talents: [{ talentId: 'chirurgie', times: 1 }] });
 const saignant = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient', skills: [], conditions: [{ id: 'hemorragique', value: 1 }], ...p });
 

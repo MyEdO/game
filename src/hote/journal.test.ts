@@ -48,6 +48,7 @@ import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structur
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { nomDe } from '../engine/nom';
 import { careers, regles, refLabel, species } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -773,7 +774,7 @@ describe('le journal rédige la pose et la dissipation d’une zone de bataille 
 describe('le journal rédige les lignes de grappin (MSRC 14 l.159-161 ; EDO 11 l.95)', () => {
   it('chaque fait se dit sur les noms gelés de l’entrée, la coque retenue avec la raison de son refus', () => {
     const grappin = (fait: Extract<EntreeDuJournal, { sorte: 'grappin' }>['fait']): EntreeDuJournal => ({ sorte: 'grappin', fait });
-    const barge = fixtureText('La Mouette');
+    const barge = nomDe(combattantDeTest({ id: 'mouette', label: 'La Mouette' }));
     const entrees = [
       grappin({ genre: 'tient', nom: fixtureText('Pirate') }),
       grappin({ genre: 'halage', coque: barge, rangees: 2 }),
@@ -1038,8 +1039,10 @@ describe('le journal rédige l’issue d’une maladie, issue par issue (LDB 20 
   it.each<[string, FaitApplique, string]>([
     ['contractée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'contractee', valeur: 1 }, t('journal.maladie.contractee', { name: 'Cobaye', disease })],
     ['déclarée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'declaree', valeur: 1 }, t('journal.maladie.declaree', { name: 'Cobaye', disease })],
-    ['Gangrène qui progresse', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'gangrene', echecs: 2, valeur: 1 }, t('journal.maladie.gangrene', { name: 'Cobaye', echecs: 2 })],
-    ['Gangrène perdue', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'gangrene', echecs: 3, perdue: true, valeur: 1 }, t('journal.maladie.gangrene.perdue', { name: 'Cobaye' })],
+    ['Localisation qui s’aggrave', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'perteLocalisee', echecs: 2, localisation: 'jambeD', valeur: 1 },
+      t('journal.maladie.perteLocalisee', { name: 'Cobaye', disease, echecs: 2, localisation: locationLabel('jambeD') })],
+    ['Localisation perdue', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'perteLocalisee', echecs: 3, localisation: 'tete', perdue: true, valeur: 1 },
+      t('journal.maladie.perteLocalisee.perdue', { name: 'Cobaye', disease, echecs: 3, localisation: locationLabel('tete') })],
     ['guérie', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'guerie', valeur: -1 }, t('journal.maladie.guerie', { name: 'Cobaye', disease })],
     ['aggravée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'aggravee', vers: 'suite-du-banc', valeur: 1 }, t('journal.maladie.aggravee', { name: 'Cobaye', disease, vers })],
     ['muée', { genre: 'maladie', ...sur, id: 'mal-du-banc', issue: 'muee', vers: 'suite-du-banc', valeur: 1 }, t('journal.maladie.muee', { name: 'Cobaye', disease, vers })],

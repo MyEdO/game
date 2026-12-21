@@ -14,8 +14,9 @@ export default {
   etats: [{
     nom: 'sauvetage-par-le-destin', gabarit: 'fenetreDeCombat', cour: { etat: 'sauvetage-par-le-destin' },
     combattants: A_ZERO,
-    combat: TOUR_DE_L_ORC(['Orc s’avance vers Ilyanwe la Voilée.', 'Orc attaque Ilyanwe la Voilée.', 'Orc touche Ilyanwe la Voilée : un coup fatal.'], A_ZERO),
+    kit: 'fenetreDeCombat',
     zones: zonesDeLaFenetre({
+      ...TOUR_DE_L_ORC(['Orc s’avance vers Ilyanwe la Voilée.', 'Orc attaque Ilyanwe la Voilée.', 'Orc touche Ilyanwe la Voilée : un coup fatal.'], A_ZERO),
       'fenetre.titre': [ligne('titre', 'Le Destin')],
       'fenetre.corps': [entite('heros/ilyanwe', COMBATTANTS.ilyanwe.nom, [portrait('ilyanwe'), ligne('menace', 'Un coup fatal.')], 'alerte')],
       'fenetre.reglages': [choixSansDe('destin', 'issue', '', [
