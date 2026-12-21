@@ -29,7 +29,8 @@ import type { PlayerText } from '../i18n/playerText';
 import { ammoFamilyLabel } from '../engine/items';
 import { spellMoney } from '../engine/money';
 import { traitArgSkeleton } from '../engine/traits/dispatch';
-import { validateCareerChange } from '../engine/advancement';
+import { validateCareerChange, type AdvanceResult } from '../engine/advancement';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { talentMaxLabel } from '../engine/careerSlots';
 import type { Combatant } from '../engine/types';
 import { entreeDeCompte, entreeDeDonnee, entreeDeJalon } from '../engine/journal';
@@ -48,6 +49,9 @@ interface Site {
 }
 
 /* ── V8b : les positions NOMMÉES du contrat de séquence (`noyau/sequenceContract.ts`) ────────────*/
+
+/** La raison d'un refus d'avancement ; `null` s'il est accordé. */
+const raisonDe = (r: AdvanceResult) => (r.ok ? null : r.reason);
 
 const MANCHE = 3, DIST = { distance: 4, escapeAt: 10 };
 const distanceDite = (p: { distance: number; escapeAt: number }): PlayerText =>
@@ -537,11 +541,11 @@ const V8C5: Site[] = [
   {
     site: 'advancement.ts — refus de changement de carrière (PRODUCTION)',
     avant: 'nouvelle carrière : 1er niveau uniquement',
-    apres: validateCareerChange(
+    apres: refusDit(raisonDe(validateCareerChange(
       { career: 'roturier', careerLevel: 1, xp: 1000 } as Combatant,
       'chasseur-de-primes', 3,
       { completed: true, targetLevelExists: true, sameClass: false, gmJump: false },
-    ).reason!,
+    )), catalogueDuBanc())!,
   },
   {
     site: 'careerSlots.ts — Maxi d’un Talent « Bonus de X » (PRODUCTION)',
@@ -551,7 +555,7 @@ const V8C5: Site[] = [
   {
     site: 'careerSlots.ts — Domaine précédent pas assez maîtrisé (LDB 46 l.177)',
     avant: `Domaine précédent (${'Feu'}) pas assez maîtrisé : ${12}/20 Améliorations Focalisation, ${3}/8 Sorts`,
-    apres: t('slot.prevDomain', { domain: 'Feu', advances: 12, known: 3 }),
+    apres: humanizeRefus({ motif: 'prevDomain', domain: { id: 'feu' }, advances: 12, known: 3 }, catalogueDuBanc()),
   },
 ];
 

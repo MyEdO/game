@@ -1258,9 +1258,26 @@ const CLE_DU_MOTIF = {
   etatVerrouille: 'cond.locked',
   sansDetermination: 'agate.noResolve',
   etatNonPorte: 'agate.stateNotCarried',
+  caracteristiqueInexistante: 'adv.caracteristiqueInexistante',
+  tableEpuisee: 'adv.tableEpuisee',
+  pxInsuffisants: 'adv.notEnoughXp',
+  talentMax: 'adv.talentMax',
+  unknownSkill: 'adv.unknownSkill',
+  unknownLevel: 'adv.unknownLevel',
+  sameLevel: 'adv.sameLevel',
+  descenteFermee: 'adv.descenteFermee',
+  levelNotCompleted: 'adv.levelNotCompleted',
+  jumpNeedsGm: 'adv.jumpNeedsGm',
+  especeFermee: 'adv.especeFermee',
+  newCareerFirstLevel: 'adv.newCareerFirstLevel',
+  notCovered: 'slot.notCovered',
+  alreadyDesignated: 'slot.alreadyDesignated',
+  takenByOther: 'slot.takenByOther',
+  darkOnlyOne: 'slot.darkOnlyOne',
+  darkNeedsNormal: 'slot.darkNeedsNormal',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
-  | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown }>['motif'], MsgKey>;
+  | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1384,6 +1401,8 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'determinationSansFenetre':
       return t('cond.refusDeterminationVerrou', { cond: refLabel('etats', r.etat, undefined, cat), src: refLabel(r.source.category, { id: r.source.id }, undefined, cat) });
     case 'jetFerme': return libelleDeLaFermeture(r.fermeture);
+    case 'domainCap': return t('slot.domainCap', { cap: r.cap });
+    case 'prevDomain': return t('slot.prevDomain', { domain: refLabel('domains', r.domain, undefined, cat), advances: r.advances, known: r.known });
     default: return t(CLE_DU_MOTIF[r.motif]);
   }
 }

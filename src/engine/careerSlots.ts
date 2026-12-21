@@ -29,6 +29,7 @@ import { poolDeSpecs, refLueSous, refusDeSpec, specsLuesSous } from '../data/sch
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { t } from '../i18n';
+import type { RaisonDuRefus } from './journal';
 
 import { talentMaxReached, type PorteurDeTalents } from './acquisitionTalents';
 import { tirerUn, type RNG } from './dice';
@@ -311,15 +312,15 @@ export function designateSlot(
   spec: string | undefined,
   allSlots: CareerSlot[],
   cat: Catalogue = catalogueDuProcessus(),
-): { ok: boolean; reason?: string } {
-  if (!slotCovers(slot, optionId, spec, cat)) return { ok: false, reason: t('slot.notCovered') };
+): { ok: true } | { ok: false; reason: RaisonDuRefus } {
+  if (!slotCovers(slot, optionId, spec, cat)) return { ok: false, reason: { motif: 'notCovered' } };
   const key = refKey(optionId, spec);
   const designations = designationsFor(hero, career, cat);
   if (designations[slot.key] && designations[slot.key] !== key) {
-    return { ok: false, reason: t('slot.alreadyDesignated') };
+    return { ok: false, reason: { motif: 'alreadyDesignated' } };
   }
   if (prisParLesAutres(slot, allSlots, designations).has(key)) {
-    return { ok: false, reason: t('slot.takenByOther') };
+    return { ok: false, reason: { motif: 'takenByOther' } };
   }
   hero.careerSlotChoices = {
     ...(hero.careerSlotChoices ?? {}),
@@ -362,23 +363,22 @@ export function arcaneDomainCap(hero: Combatant, cat: Catalogue = catalogueDuPro
 /** Achat d'un NOUVEAU Domaine (spec d'un Talent `grantsArcaneDomain`) : autorisé/refusé avec raison
  *  LISIBLE (`LDB 46 l.177`, repris `VDM 02 l.190-192`). `domainId` déjà possédé → toujours autorisé
  *  (relève de `talentMaxReached`, pas de ce gate). */
-export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: boolean; reason?: string } {
+export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalogue = catalogueDuProcessus()): { ok: true } | { ok: false; reason: RaisonDuRefus } {
   const held = heldArcaneDomains(hero, cat);
   if (held.normal.includes(domainId) || held.dark.includes(domainId)) return { ok: true };
   if (entreeDe('domains', domainId, cat)?.dark) {
-    if (held.dark.length > 0) return { ok: false, reason: t('slot.darkOnlyOne') };
-    if (held.normal.length === 0) return { ok: false, reason: t('slot.darkNeedsNormal') };
+    if (held.dark.length > 0) return { ok: false, reason: { motif: 'darkOnlyOne' } };
+    if (held.normal.length === 0) return { ok: false, reason: { motif: 'darkNeedsNormal' } };
     return { ok: true };
   }
   const cap = arcaneDomainCap(hero, cat);
-  if (held.normal.length >= cap) return { ok: false, reason: t('slot.domainCap', { cap }) };
+  if (held.normal.length >= cap) return { ok: false, reason: { motif: 'domainCap', cap } };
   if (held.normal.length > 0) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
     const known = domainSpellsKnown(hero, prev, cat);
     if (advances < 20 || known < 8) {
-      const prevLabel = entreeDe('domains', prev, cat)?.label ?? prev;
-      return { ok: false, reason: t('slot.prevDomain', { domain: prevLabel, advances, known }) };
+      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known } };
     }
   }
   return { ok: true };

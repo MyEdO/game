@@ -9,6 +9,7 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { availableChars, candidatsDuSlot, designationsFor, skillSlots, talentSlots } from './careerSlots';
 import { isCareerLevelComplete, validateCareerChange } from './advancement';
+import { modeleDe } from './modeleDeProgression';
 import { isHeld } from './weaponLoad';
 import { loadoutSetActive, recomputeLoadout } from './items';
 import { findTableEntry } from './tables';
@@ -407,7 +408,7 @@ describe('joker de création — une référence déjà tenue par un autre empla
     createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'gladiateur', label: 'g', seed: 1, speciesSkillAdvances: sansEspece, specChoices: { [adresseDeCreation.carriereCompetence(2)]: spec } }, cat);
 
   it('gladiateur : le joker Corps à corps qui désigne Bagarre, déjà au Niveau 1, est refusé par son nom', () => {
-    expect(() => gladiateur('bagarre')).toThrow(/Compétence de carrière « corps-a-corps\|bagarre » : déjà pris par un autre emplacement/);
+    expect(() => gladiateur('bagarre')).toThrow(/Compétence de carrière « corps-a-corps\|bagarre » : takenByOther/);
   });
 
   it('gladiateur : le joker sur Base tient 8 Compétences et 40 Augmentations', () => {
@@ -526,14 +527,14 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     expect(acheve(h, 1)).toBe(true);
     expect(acheve(h, 2)).toBe(false);
     expect(availableChars(levels, 1).map((k) => h.charAdvances?.[k])).toEqual(availableChars(levels, 1).map(() => 5));
-    expect(validateCareerChange(h, 'chasseur', 3, ctx(acheve(h, 2))).ok).toBe(false);
+    expect(validateCareerChange(h, 'chasseur', 3, ctx(acheve(h, 2)))).toEqual({ ok: false, cost: modeleDe(h).passage.cout, reason: { motif: 'levelNotCompleted' } });
   });
 
   it('Chasseur 3 : Niveaux 1 et 2 achevés, le passage au Niveau 4 attend l\'achèvement du 3', () => {
     const h = recrue(3);
     expect([acheve(h, 2), acheve(h, 3)]).toEqual([true, false]);
     expect(availableChars(levels, 2).every((k) => (h.charAdvances?.[k] ?? 0) >= 10)).toBe(true);
-    expect(validateCareerChange(h, 'chasseur', 4, ctx(acheve(h, 3))).ok).toBe(false);
+    expect(validateCareerChange(h, 'chasseur', 4, ctx(acheve(h, 3)))).toEqual({ ok: false, cost: modeleDe(h).passage.cout, reason: { motif: 'levelNotCompleted' } });
   });
 
   it('les Valeurs suivent les Augmentations : chaque Augmentation achetée ajoute +1 (LDB 07 l.47)', () => {

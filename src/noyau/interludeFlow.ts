@@ -223,6 +223,7 @@ import {
   type SourceDuFait,
 } from '../engine/journal';
 import { refuserGeste } from './refusVisible';
+import { humanizeRefus } from './codex/humanize';
 
 export interface InterludeHeroState {
   /** L'Événement tiré : la table de l'étape (`tableDuHeros` à l'ouverture) et le jet d100 (LDB 22 ; Lustria 87 l.7).
@@ -1320,7 +1321,7 @@ export function orderItem(get: Get, set: Set, heroId: string, trappingId: string
  *  Talent acquis, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
 function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, tuteur: PrixResolu, source: SourceDuFait | undefined): EntreeDuJournal | null {
   const cat = get().catalogue;
-  let r: ReturnType<typeof engineBuyTalent> = { ok: false, cost: 0 };
+  let r: ReturnType<typeof engineBuyTalent> | undefined;
   depenserPx(get, set, h.id, (lu) => {
     const appris = structuredClone(lu);
     const maximaAvant = maximaDesReserves(appris, cat);
@@ -1330,7 +1331,7 @@ function apprendreLeTalent(get: Get, set: Set, h: Combatant, talentId: string, t
     reporterLaHausseDesMaxima(appris, maximaAvant, cat);
     return appris;
   }, source);
-  if (!r.ok) return null;
+  if (!r?.ok) return null;
   payerLePrix(get, set, tuteur, source);
   return entreeDeFait(h, faitDAcquis(h, { quoi: 'talent', talent: { id: talentId } }, true), source);
 }
@@ -1359,7 +1360,7 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
   const { kind, id, spec } = opt;
   const cat = get().catalogue;
   const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
-  let r: ReturnType<typeof engineBuyCharAdvance> = { ok: false, cost: 0 };
+  let r: ReturnType<typeof engineBuyCharAdvance> | undefined;
   const accepte = depenserPx(get, set, heroId, (lu) => {
     const entraine = structuredClone(lu);
     const maximaAvant = maximaDesReserves(entraine, cat);
@@ -1375,8 +1376,8 @@ function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef,
     return entraine;
   }, source);
   if (!accepte) return;
-  if (!r.ok) {
-    refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: r.reason ?? '' }));
+  if (r?.ok === false) {
+    refuserGeste(get, set, t('if.entrainementRefused', { name: nomDe(h), label: opt.label, reason: humanizeRefus(r.reason, cat) }));
     return;
   }
   // Tuteur débité APRÈS les Augmentations : la Bourse se lit sur l'acteur écrit (`actorIn`).
