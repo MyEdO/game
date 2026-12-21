@@ -18,7 +18,7 @@ const DATA = __dirname;
 /** Le champ porteur → sa racine. L'ordre compte : le plus spécifique d'abord. */
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string }[] = [
   { racine: 'critiqueDeCoque', champ: /\.crewHit\.test[.[]/ },
-  { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin)[.[]/ },
+  { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?\.consumable[.[]/ },
   { racine: 'sort', champ: /^(\.variants\[\d+\])?\.effects[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },

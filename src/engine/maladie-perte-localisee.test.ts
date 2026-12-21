@@ -1,0 +1,176 @@
+/** La Localisation d'une maladie et la perte qu'elle déclare. MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179-181 ; Lustria 79 l.105 */
+import { describe, it, expect } from 'vitest';
+import type { z } from 'zod';
+import type { Difficulty, HitLocation } from './types';
+import { MINUTES_PER_DAY } from './clock';
+import { compterLaPerteLocalisee, contractDisease, guerison, leverLesPertesLocalisees, localiserLaMaladie, tickDisease } from './disease';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import { desEnSuite, desDuTest } from './dice.testkit';
+import { idsDeTest } from './idsDeTest.testkit';
+import { applyOps } from './ops';
+import { applique, porteEntretien } from './upkeepPorte.testkit';
+import type { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+type OpDAuteur = z.output<typeof gameOpSchema>;
+const vide = catalogueDeTest({});
+const source = { book: 'livre-de-base', page: 189 };
+const id = <T extends 'symptome' | 'maladie' | 'trauma'>(type: T, nom: string) => idDeFixtureSousCatalogue(type, nom, undefined, vide);
+const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
+const [perte, perte5e, blesse, toxine] = ['perte', 'perte-5e', 'blesse', 'toxine'].map((n) => id('symptome', `${n}-du-banc`));
+const [gangrene, gangrene5e, pourriture, purulente] = ['gangrene', 'gangrene-5e', 'pourriture', 'purulente'].map((n) => id('maladie', `${n}-du-banc`));
+const [nez, main, pied] = ['nez', 'main', 'pied'].map((n) => id('trauma', `${n}-du-banc`));
+
+const vides = { kind: 'sequence' as const, etapes: [] };
+const effet = (...ops: OpDAuteur[]) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops } });
+const a = (...locs: HitLocation[]) => (locs.length === 1
+  ? { kind: 'location' as const, is: locs[0] }
+  : { kind: 'any' as const, of: locs.map((is) => ({ kind: 'location' as const, is })) });
+const si = (condition: ReturnType<typeof a>, ...ops: OpDAuteur[]) => ({ kind: 'si' as const, condition, alors: effet(...ops) });
+const epreuve = (difficulty: Difficulty) => ({ kind: 'test' as const, test: { skill: { id: resistance }, difficulty }, reussite: vides, echec: vides });
+const cycle = { test: { ...epreuve('accessible'), echec: effet({ op: 'kill' }) } };
+const aLaPerte = { kind: 'sequence' as const, etapes: [
+  si(a('tete'), { op: 'amputer', sequels: [nez] }),
+  si(a('brasG', 'brasD'), { op: 'amputer', sequels: [main], partieDuBras: 'main' }),
+  si(a('jambeG', 'jambeD'), { op: 'amputer', sequels: [pied], partieDeJambe: 'pied' }),
+] };
+const symptome = (sid: string, details: object) => ({ id: sid, type: 'symptoms' as const, label: sid, source, desc: 'Fixture.', ...details });
+const maladie = (mid: string, symptoms: NonNullable<LivreDeTest['maladies.json']>[number]['symptoms']) => ({
+  id: mid, type: 'maladies' as const, label: mid, source, desc: 'Fixture.', contractDifficulty: 'intermediaire' as const,
+  incubation: { dice: { n: 1, sides: 10 }, unit: 'days' as const }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' as const }, symptoms,
+});
+const trauma = (tid: string, details: object = {}) => ({ id: tid, type: 'traumas' as const, label: tid, desc: 'Fixture.', amputation: true as const, source, ...details });
+const cat = catalogueDeTest({
+  'skills.json': [{ type: 'skills', id: resistance, label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
+  'traumas.json': [trauma('amputation-plaie', { needsSurgery: true }), trauma(nez), trauma(main), trauma(pied)],
+  'symptoms.json': [
+    symptome(perte, { perteLocalisee: {
+      test: epreuve('difficile'), aLaPerte,
+      symptomesDeLaLocalisation: [{ symptomId: blesse }, { symptomId: toxine, jusquALaPerte: true }],
+    } }),
+    symptome(perte5e, { perteLocalisee: {
+      test: epreuve('difficile'), aLaPerte,
+      aLaLocalisation: si(a('corps'), { op: 'contractDisease', disease: { id: purulente } }),
+    } }),
+    symptome(blesse, { onTick: cycle }),
+    symptome(toxine, { onTick: cycle }),
+  ],
+  'maladies.json': [
+    maladie(gangrene, [{ symptomId: perte }]),
+    maladie(gangrene5e, [{ symptomId: perte5e }]),
+    maladie(pourriture, [{ symptomId: perte, localisation: 'jambe' }]),
+    maladie(purulente, []),
+  ],
+});
+
+const malade = (mid: string) => combattantDeTest({ id: 'm', diseases: [contractDisease(mid, desEnSuite([]), { incubation: 0, duration: 10 }, cat)!] });
+/** Les specs remises à la porte par une journée d'entretien de `c`, BE 2. */
+function journee(c: ReturnType<typeof malade>) {
+  const { specs, defer } = porteEntretien();
+  tickDisease(c, MINUTES_PER_DAY, desEnSuite([]), defer, 2, undefined, cat);
+  return specs;
+}
+const symptomesDe = (c: ReturnType<typeof malade>) => c.diseases![0].symptoms.map((s) => [s.symptomId, !!s.deLaLocalisation]);
+
+describe('le tirage de la Localisation part à la porte (MSRC 16 l.140 ; LDB 20 l.176)', () => {
+  it('au premier jour actif, une seule fois, à la forme du porteur, sans un dé du moteur', () => {
+    const c = malade(gangrene);
+    expect(journee(c)).toEqual([{ kind: 'localisation-de-maladie', label: gangrene, tirage: { forme: 'humanoide' }, meta: { diseaseName: gangrene } }]);
+    expect(journee(c)).toEqual([]);
+    expect(c.diseases![0].localisation).toBeUndefined();
+  });
+
+  it('la Localisation imposée par la maladie se pose sans tirage, côté droit, et le Test de perte part à la Difficulté de la donnée (Lustria 79 l.105)', () => {
+    const c = malade(pourriture);
+    const specs = journee(c);
+    expect(c.diseases![0].localisation).toBe('jambeD');
+    expect(specs.map((s) => s.kind)).toEqual(['maladie-test-quotidien', 'maladie-test-quotidien', 'maladie-perte-localisee']);
+    expect(specs[2]).toMatchObject({ test: { skill: { id: resistance } }, difficulty: 'difficile', meta: { diseaseName: pourriture, symptomId: perte, be: 2, localisation: 'jambeD' } });
+  });
+});
+
+describe('la Localisation tirée décide de la suite (LDB 20 l.176 ; CRB 039 l.179)', () => {
+  it('au Corps, rien à perdre : la perte tombe, aucun Test ne la suit', () => {
+    const c = malade(gangrene);
+    journee(c);
+    expect(localiserLaMaladie(c, gangrene, 'corps', cat)).toEqual([]);
+    expect(symptomesDe(c)).toEqual([]);
+    expect(journee(c)).toEqual([]);
+  });
+
+  it('au Corps, la maladie qui le déclare en contracte une autre', () => {
+    const c = malade(gangrene5e);
+    journee(c);
+    expect(localiserLaMaladie(c, gangrene5e, 'corps', cat)).toEqual([{ op: 'contractDisease', disease: { id: purulente } }]);
+  });
+
+  it.each(['tete', 'brasG', 'jambeD'] as const)('à %s, ses symptômes de Localisation la rejoignent', (loc) => {
+    const c = malade(gangrene);
+    journee(c);
+    expect(localiserLaMaladie(c, gangrene, loc, cat)).toEqual([]);
+    expect(c.diseases![0].localisation).toBe(loc);
+    expect(symptomesDe(c)).toEqual([[perte, false], [blesse, true], [toxine, true]]);
+  });
+});
+
+describe('la Localisation est perdue au-delà du Bonus d’Endurance (LDB 20 l.176 ; CRB 039 l.181)', () => {
+  it.each([
+    ['tete', nez, undefined],
+    ['brasD', main, { partieDuBras: 'main' }],
+    ['jambeG', pied, { partieDeJambe: 'pied' }],
+  ] as const)('à %s, le BE+1e échec ampute à la Localisation tirée et lève la perte', (loc, sequelle, partie) => {
+    const c = malade(gangrene);
+    journee(c);
+    localiserLaMaladie(c, gangrene, loc, cat);
+    const spec = journee(c).find((s) => s.kind === 'maladie-perte-localisee')!;
+    applique(c, spec, { success: false }, desDuTest, cat);
+    applique(c, spec, { success: false }, desDuTest, cat);
+    expect(c.traumas ?? []).toEqual([]);
+    expect(applique(c, spec, { success: true }, desDuTest, cat)).toEqual([]);
+    applique(c, spec, { success: false }, desDuTest, cat);
+    expect(c.traumas?.filter((t) => !t.needsSurgery)).toMatchObject([{ traumaId: sequelle, location: loc, ...partie }]);
+    expect(symptomesDe(c)).toEqual([]);
+  });
+
+  it('les échecs se comptent au porteur, BE compris', () => {
+    const c = malade(gangrene);
+    journee(c);
+    localiserLaMaladie(c, gangrene, 'tete', cat);
+    expect(compterLaPerteLocalisee(c, gangrene, false, 1, cat).perte).toBeUndefined();
+    expect(compterLaPerteLocalisee(c, gangrene, false, 1, cat).perte).toEqual({ ops: [{ op: 'amputer', sequels: [nez] }], localisation: 'tete' });
+  });
+});
+
+describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', () => {
+  const sequelleA = (loc: HitLocation) => {
+    const c = malade(gangrene);
+    journee(c);
+    localiserLaMaladie(c, gangrene, loc, cat);
+    guerison(c, c.diseases![0], cat);
+    return c;
+  };
+
+  it('guérie, la maladie ne garde que la Toxine, dont le Test quotidien part seul', () => {
+    const c = sequelleA('jambeD');
+    expect(c.diseases).toMatchObject([{ phase: 'sequelle', localisation: 'jambeD' }]);
+    expect(symptomesDe(c)).toEqual([[toxine, true]]);
+    expect(journee(c).map((s) => [s.kind, s.meta?.symptomId])).toEqual([['maladie-test-quotidien', toxine]]);
+  });
+
+  it('la perte de la Localisation, d’où qu’elle vienne, emporte la séquelle', () => {
+    const c = sequelleA('jambeD');
+    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeG' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(c.diseases).toHaveLength(1);
+    applyOps(c, [{ op: 'amputer', sequels: [pied], loc: 'jambeD' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
+    expect(c.diseases).toEqual([]);
+  });
+
+  it('une perte levée sur une maladie active ôte la perte et ses symptômes de Localisation', () => {
+    const c = malade(gangrene);
+    journee(c);
+    localiserLaMaladie(c, gangrene, 'brasG', cat);
+    leverLesPertesLocalisees(c, 'brasG', cat);
+    expect(symptomesDe(c)).toEqual([]);
+    expect(c.diseases![0].phase).toBe('active');
+  });
+});

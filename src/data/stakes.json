@@ -261,9 +261,40 @@
     "form": "descripteur"
   },
   {
-    "id": "maladie-gangrene",
+    "id": "localisation-de-maladie",
     "type": "stakes",
-    "label": "Gangrène",
+    "label": "Localisation d’une maladie",
+    "cascade": "nuit",
+    "template": "Effectuez un lancer de pourcentage pour déterminer une Localisation (voir **Combat**).",
+    "form": "verbatim",
+    "source": {
+      "book": "livre-de-base",
+      "page": 189,
+      "note": "LDB 20 l.176"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
+      "type": "regle"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Lancez les dés de pourcentage pour la Localisation : à la Tête, le nez ; au Bras, un doigt ; à la Jambe, un orteil ; au Corps, une Blessure purulente.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.179"
+        }
+      }
+    ]
+  },
+  {
+    "id": "maladie-perte-localisee",
+    "type": "stakes",
+    "label": "Perte d’une Localisation",
     "cascade": "nuit",
     "template": "Chaque jour, effectuez un Test de **Résistance Accessible (+20)**. Sur un succès, la *Gangrène* est contenue. Sur un échec, elle empire.",
     "form": "verbatim",
@@ -275,7 +306,21 @@
     "rule": {
       "id": "symptomes-des-maladies",
       "type": "regle"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Chaque jour, un Test de Résistance à +2 DR : une réussite contient la Gangrène, un échec l’aggrave ; au-delà du Bonus d’Endurance en échecs, la Localisation est perdue, comme une Amputation.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.181"
+        }
+      }
+    ]
   },
   {
     "id": "maladie-persistance",

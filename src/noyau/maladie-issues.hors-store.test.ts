@@ -1,7 +1,7 @@
 /**
  * L'issue d'une maladie portée, un fait (#4574, #6952) : sur le chemin réel de l'horloge (`avancerLeTemps`), et pour un
  * Test, par l'étape que la porte ouvre et le d100 posé par le geste « Dés fixés », chaque issue est EXACTEMENT le fait
- * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.172-178, l.200 ; EDOC 08 l.122
+ * `maladie` de son porteur, à la place de sa ligne. LDB 20 l.13, l.176, l.200 ; EDOC 08 l.122
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -32,7 +32,10 @@ const maladie = (id: string, details: Partial<MaladieDuBanc> = {}): MaladieDuBan
 });
 const vide = catalogueDeTest({});
 const persistant = idDeFixtureSousCatalogue('symptome', 'persistant-du-banc', undefined, vide);
+const perte = idDeFixtureSousCatalogue('symptome', 'perte-du-banc', undefined, vide);
 const suite = idDeFixtureSousCatalogue('maladie', 'suite-du-banc', undefined, vide);
+const pied = idDeFixtureSousCatalogue('trauma', 'pied-du-banc', undefined, vide);
+const aLaJambe = { kind: 'any' as const, of: [{ kind: 'location' as const, is: 'jambeG' as const }, { kind: 'location' as const, is: 'jambeD' as const }] };
 const catalogue = catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', ref: 'LDB 18 l.340', source: { book: 'livre-de-base', page: 181 },
@@ -60,18 +63,31 @@ const catalogue = catalogueDeTest({
     group: 'Social', kind: 'flag', default: false,
   }],
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
-  'stakes.json': ['maladie-persistance', 'maladie-fin-de-duree', 'maladie-gangrene', 'recuperation', 'faim', 'soif'].map((id) => ({
+  'stakes.json': ['maladie-persistance', 'maladie-fin-de-duree', 'maladie-perte-localisee', 'localisation-de-maladie', 'recuperation', 'faim', 'soif'].map((id) => ({
     type: 'stakes', id, label: id, cascade: 'nuit', template: 'Enjeu de fixture.', form: 'descripteur', source,
   }) as const),
   'skills.json': [{ type: 'skills', id: 'resistance', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'symptoms.json': [
     { type: 'symptoms', id: persistant, label: 'Persistant du banc', source, capabilities: { endTest: true } },
-    { type: 'symptoms', id: 'gangrene', label: 'Gangrène du banc', source, capabilities: { amputation: true } },
+    { type: 'symptoms', id: perte, label: 'Perte du banc', source, perteLocalisee: {
+      test: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
+      aLaPerte: { kind: 'si', condition: aLaJambe, alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'amputer', sequels: [pied], partieDeJambe: 'pied' }], on: 'target' } } },
+    } },
   ],
+  'traumas.json': [
+    { id: 'amputation-plaie', type: 'traumas', label: 'Plaie du banc', desc: 'Fixture.', needsSurgery: true, amputation: true, source },
+    { id: pied, type: 'traumas', label: 'Pied du banc', desc: 'Fixture.', amputation: true, source },
+  ],
+  'localisation.json': {
+    type: 'localisation', id: 'localisation', label: 'Localisations du banc',
+    personnage: { shapes: { humanoide: [{ min: 1, max: 9, loc: 'tete' }, { min: 10, max: 89, loc: 'corps' }, { min: 90, max: 100, loc: 'jambeD' }] } },
+    navire: { source, entries: [] }, 'navire-fluvial': { source, entries: [] },
+  },
   'maladies.json': [
     maladie('tenace-du-banc', { symptoms: [{ symptomId: persistant, difficulty: 'intermediaire' }] }),
     maladie('roulis-du-banc', { duration: { dice: { n: 0, sides: 0, plus: 1 }, unit: 'hours' }, endTestDifficulty: 'intermediaire' }),
-    maladie('pourriture-du-banc', { symptoms: [{ symptomId: 'gangrene' }] }),
+    maladie('pourriture-du-banc', { symptoms: [{ symptomId: perte, localisation: 'jambe' }] }),
+    maladie('gangrene-du-banc', { symptoms: [{ symptomId: perte }] }),
     maladie('infection-du-sang'),
     maladie('blessure-purulente'),
     maladie('mue-du-banc', { mutation: { afterDays: 1, into: suite } }),
@@ -116,14 +132,35 @@ describe('Test de fin d’un Persistant raté : l’aggravation, puis la contrac
   });
 });
 
-describe('Gangrène : chaque Test raté compte ses échecs, perdue au-delà du BE (LDB 20 l.172-178)', () => {
-  it('BE 2 : trois Tests ratés, le troisième perd la Localisation', () => {
+describe('Perte d’une Localisation : chaque Test raté compte ses échecs, perdue au-delà du BE (LDB 20 l.176 ; Lustria 79 l.105)', () => {
+  it('BE 2, jambe imposée : trois Tests ratés à la jambe droite, le troisième la perd', () => {
     const banc = bancDuMalade([{ id: 'pourriture-du-banc', jours: 10 }]);
-    const gangrene = (echecs: number, perdue?: true): EntreeDuJournal =>
-      E(banc, { genre: 'maladie', ...H, id: 'pourriture-du-banc', issue: 'gangrene', echecs, ...(perdue ? { perdue } : {}), valeur: 1 });
-    expect(jourAuDe(banc, 'maladie-gangrene', 100)).toEqual([pose(100), gangrene(1)]);
-    expect(jourAuDe(banc, 'maladie-gangrene', 100)).toEqual([pose(100), gangrene(2)]);
-    expect(jourAuDe(banc, 'maladie-gangrene', 100)).toEqual([pose(100), gangrene(3, true)]);
+    const perteLocalisee = (echecs: number, perdue?: true): EntreeDuJournal =>
+      E(banc, { genre: 'maladie', ...H, id: 'pourriture-du-banc', issue: 'perteLocalisee', echecs, localisation: 'jambeD', ...(perdue ? { perdue } : {}), valeur: 1 });
+    expect(jourAuDe(banc, 'maladie-perte-localisee', 100)).toEqual([pose(100), perteLocalisee(1)]);
+    expect(jourAuDe(banc, 'maladie-perte-localisee', 100)).toEqual([pose(100), perteLocalisee(2)]);
+    expect(jourAuDe(banc, 'maladie-perte-localisee', 100).slice(0, 2)).toEqual([pose(100), perteLocalisee(3, true)]);
+    expect(banc.getState().party[0].traumas?.filter((t) => !t.needsSurgery)).toMatchObject([{ traumaId: pied, location: 'jambeD', partieDeJambe: 'pied' }]);
+    expect(banc.getState().party[0].diseases?.[0].symptoms).toEqual([]);
+  });
+});
+
+describe('la Localisation d’une maladie se tire à la porte, sur la table de la forme du porteur (MSRC 16 l.140 ; LDB 20 l.176)', () => {
+  it.each([
+    [95, 'jambeD', ['maladie-perte-localisee']],
+    [50, 'corps', []],
+  ] as const)('d100 %i → %s ; le lendemain, Tests de perte : %j', (d100, lieu, tests) => {
+    const banc = bancDuMalade([{ id: 'gangrene-du-banc', jours: 10 }]);
+    const h = () => banc.getState().party[0];
+    expect(jourAuDe(banc, 'localisation-de-maladie', d100)).toEqual([
+      pose(d100),
+      entreeDeFait(h(), { genre: 'localisation', ...H, valeur: lieu }, { entite: { kind: 'maladie', id: 'gangrene-du-banc' } }),
+    ]);
+    expect(h().diseases?.[0].localisation).toBe(lieu);
+    while (banc.getState().pendingCascade) avanceEtapeCascade(banc.getState);
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    expect(garanti(banc.getState().pendingCascade, 'gangrene-du-banc', 'fenêtre de l’entretien').participants
+      .flatMap((p) => (p.kind.startsWith('maladie-') || p.kind === 'localisation-de-maladie' ? [p.kind] : []))).toEqual(tests);
   });
 });
 
