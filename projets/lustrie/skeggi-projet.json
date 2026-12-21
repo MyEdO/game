@@ -3687,17 +3687,6 @@
          "texte": "Aucun butin pris à la cité-temple n’est signalé, ou vous en détenez déjà."
         },
         "exclusif": true
-       },
-       {
-        "id": "carte",
-        "label": "Chercher une carte de la cité perdue de Huatl",
-        "flow": {
-         "kind": "effet",
-         "effet": {
-          "type": "poserAmbition",
-          "ambitionId": "trouver-une-carte"
-         }
-        }
        }
       ]
      }

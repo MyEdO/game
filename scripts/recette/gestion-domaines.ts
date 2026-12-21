@@ -17,8 +17,8 @@ let coup = jouerLeResultat(o, o.lancement, null);
 const lignes: CoupJoue['journal'] = [];
 function rendre() {
   lignes.push(...coup.journal);
-  const { zones, lieu } = vueDeGestion(o, coup.panneau, () => null);
-  afficher({ type: lieu ? 'lieu' : 'panneau', zones: { ...zones, 'journal.lignes': lignes },
+  const { zones, lieu, monde } = vueDeGestion(o, coup.panneau, () => null);
+  afficher({ type: lieu ? 'lieu' : 'panneau', monde, zones: { ...zones, 'journal.lignes': lignes },
     refus: coup.resultats.find((r) => r.refus)?.refus ?? null });
 }
 brancher((jeu) => {

@@ -99,8 +99,8 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
     if (accueil) return afficher({ ...vueDeLAccueil(stockage, config.jeu, config.accueil), refus });
     const menu = menuDeLaPage(stockage, config.jeu, etat, (jeu) => 'sauvegardes' in jeu);
     const vue = () => {
-      const { lieu, zones, disposition } = vueDeGestion(o, panneau, config.refusDuJeu);
-      return { disposition, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
+      const { lieu, zones, disposition, monde } = vueDeGestion(o, panneau, config.refusDuJeu);
+      return { disposition, monde, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };
     };
     if (etat.interlude || (fonder && panneau)) return afficher({ ...vue(), menu, refus });
     const bande = config.bande(etat);
