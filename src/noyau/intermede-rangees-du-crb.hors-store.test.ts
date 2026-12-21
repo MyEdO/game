@@ -11,6 +11,8 @@ import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
 import { findDiseaseById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDe, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { tableDIntermede, evenementDuJet } from './verdictsDInterlude';
@@ -92,8 +94,9 @@ describe('Malicious Malady — la maladie du CRB, par la porte de contagion (CRB
   const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'exposeDisease'));
   const maladie = findDiseaseById(opDe(r, 'exposeDisease').disease.id)!;
 
-  it('la rangée expose à une maladie du CRB, jamais à son jumeau du LDB (CRB 039 l.53)', () => {
-    expect(maladie.source?.book).toBe('core-rulebook-5e');
+  it('la rangée expose à une maladie que le CRB republie, lue sous le cœur 5e dans sa forme du CRB (CRB 039 l.53)', () => {
+    const sous5e = composer(bibliothequeDe(catalogueDuProcessus()), { ...catalogueDuProcessus().composition, coeur: '5e' });
+    expect(entreeDe('maladies', maladie.id, sous5e)?.source?.book).toBe('core-rulebook-5e');
   });
 
   it('chaque héros 5e passe le Test de Contraction de la maladie, à sa Difficulté', () => {

@@ -1,6 +1,7 @@
 /**
  * Une variante COMPLÈTE (`document(…, { variantes: 'completes' })`) déclare chaque champ du def hors affichage neutre :
- * une variante qui en omet un ne se charge pas, et un champ déclaré `null` est absent de l'entrée effective. #1816 ; #6165
+ * une variante qui en omet un ne se charge pas, et un champ déclaré `null` est absent de l'entrée effective ; une base à
+ * `maison` exige de chaque variante qu'elle redéclare le sien. #1816 ; #6165 ; #7047
  */
 import { describe, expect, it } from 'vitest';
 import { schema as etatsSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../defs/etats';
@@ -54,5 +55,14 @@ describe('variante complète', () => {
     expect('perStack' in effective).toBe(false);
     expect(effective.nonCumulable).toBe(true);
     expect(entreeEffective(entree as unknown as { variants: [] } & Record<string, unknown>, () => undefined, '4e').perStack).toBe(true);
+  });
+
+  it('une base à `maison` refuse la variante qui ne redéclare pas le sien ; `maison: null` le retire de l’entrée effective', () => {
+    const maisonDe = (variante: Record<string, unknown>) => etat(variante).map((e) => ({ ...e, maison: 'Lecture maison du livre de base.' }));
+    expect(messages(parserSousCatalogue(etatsSchema, maisonDe(varianteDEtat), cat))).toContain('déclare `maison`');
+    const [entree] = maisonDe({ ...varianteDEtat, maison: null });
+    expect(messages(parserSousCatalogue(etatsSchema, [entree], cat))).toBe('');
+    const effective = entreeEffective(entree as unknown as { variants: [] } & Record<string, unknown>, () => undefined, '5e');
+    expect('maison' in effective).toBe(false);
   });
 });

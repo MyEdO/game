@@ -31,11 +31,14 @@ function ouvrirLaCarte() {
 }
 
 /** Ce que la carte `carte` montre : au plan de la région où se tient la colonie, ses lieux et l'autre bout de chaque
- *  route qui en sort ; au monde, les lieux et les symboles des régions du cadre racine. */
+ *  route qui en sort, celui d'une route de mer à sa propre sortie (`<lieu>/mer`) quand une piste sort aussi vers lui
+ *  (MyEdO/game#7300) ; au monde, les lieux et les symboles des régions du cadre racine. */
 function cadres(carte: WorldMap) {
   const ville = carte.regions!.find((r) => r.id === cadreDe(carte, { lieu: COLONIE }))!;
   const auPlan = new Set(carte.places.filter((p) => cadreDe(carte, { lieu: p.id }) === ville.id).map((p) => p.id));
-  const bouts = carte.routes.flatMap((r) => (auPlan.has(r.a.id) !== auPlan.has(r.b.id) ? [auPlan.has(r.a.id) ? r.b.id : r.a.id] : []));
+  const sortantes = carte.routes.flatMap((r) => (auPlan.has(r.a.id) !== auPlan.has(r.b.id) ? [{ lieu: auPlan.has(r.a.id) ? r.b.id : r.a.id, sea: !!r.sea }] : []));
+  const aPied = new Set(sortantes.filter((x) => !x.sea).map((x) => x.lieu));
+  const bouts = sortantes.map((x) => (x.sea && aPied.has(x.lieu) ? `${x.lieu}/mer` : x.lieu));
   const monde = [
     ...carte.places.filter((p) => cadreDe(carte, { lieu: p.id }) === null).map((p) => p.id),
     ...(carte.regions ?? []).filter((r) => r.plan && cadreDe(carte, { ville: r.id }) === null).map((r) => r.id),
@@ -70,4 +73,19 @@ it('au clavier, Entrée choisit un lieu du plan, Entrée sur le symbole de la r�
   expect(lieux(), 'Entrée sur le symbole rouvre le plan').toEqual(plan);
   toucher(`.carte-de-la-partie .lieux [data-lieu="${sites[1]}"]`, ' ');
   expect(choisi(), 'Espace choisit le lieu').toBe(sites[1]);
+});
+
+it('chaque route se dessine par son tracé, une route de mer par la mer en plus de deux sommets ; un clic sur la sortie de mer d’un lieu que la piste rejoint aussi choisit ce lieu (MyEdO/game#7300)', () => {
+  const { carte } = ouvrirLaCarte();
+  const { plan } = cadres(carte);
+  const sommets = new Map([...document.querySelectorAll<SVGPolylineElement>('.carte-de-la-partie .sol-de-la-carte polyline.route')]
+    .map((p) => [p.dataset.route!, p.getAttribute('points')!.split(' ').length]));
+  const deMer = carte.routes.filter((r) => r.sea && sommets.has(r.id)).map((r) => r.id);
+  expect(deMer.filter((id) => sommets.get(id)! > 2), 'des routes de mer tracées par la mer').not.toEqual([]);
+  const pistes = carte.routes.filter((r) => !r.sea && sommets.has(r.id)).map((r) => sommets.get(r.id));
+  expect([pistes.length > 0, pistes.filter((n) => n !== 2)], 'chaque piste, ses deux bouts').toEqual([true, []]);
+  const parMer = plan.find((id) => id.endsWith('/mer'))!;
+  const lieu = parMer.slice(0, -'/mer'.length);
+  presser(`.carte-de-la-partie .lieux [data-lieu="${parMer}"]`);
+  expect([...document.querySelectorAll('.carte-de-la-partie .lieux .choisi')].map((g) => g.getAttribute('data-lieu')).sort(), 'le lieu où mène la sortie, ses deux sorties cerclées').toEqual([lieu, parMer]);
 });

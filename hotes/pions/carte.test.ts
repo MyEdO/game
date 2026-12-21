@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
-import { regionDeTest } from '../../src/engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
 
@@ -127,7 +127,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
   });
 
   it('le bout d’une route qui sort du plan y est sa flèche de sortie, large d’un symbole au niveau, sa pointe sur sa position, son trait vers l’intérieur, et son nom ; sans l’écu du tenant de sa destination (#7024)', () => {
-    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'tour' ? (({ symbole: _s, bandeau: _b, ...bout }) => ({ ...bout, sortie: { dx: 0.6, dy: -0.8 } }))(l) : l)) };
+    const monde = { ...MONDE, lieux: MONDE.lieux.map((l) => (l.id === 'tour' ? (({ symbole: _s, bandeau: _b, ...bout }) => ({ ...bout, sortie: { dx: 0.6, dy: -0.8, lieu: lieuDeTest('tour') } }))(l) : l)) };
     const racine = document.createElement('div');
     racine.innerHTML = dessinerLaCarte(monde, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
     const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
@@ -193,6 +193,23 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([...racine.querySelectorAll('.anneau-du-lieu')].map((c) => c.closest<SVGGElement>('.lieu')!.dataset.lieu)).toEqual(['gue']);
   });
 
+  it('au lieu où se tient le groupe, sous la feuille de l’hôte (`pions.css`), la prise cerne le symbole sans le couvrir ; un lieu sans symbole garde son disque plein (#7024)', () => {
+    const style = document.createElement('style');
+    const ici = dirname(fileURLToPath(import.meta.url));
+    style.textContent = ['../kit/jetons.css', 'pions.css'].map((f) => readFileSync(join(ici, f), 'utf8')).join('\n');
+    document.head.append(style);
+    const racine = document.createElement('div');
+    const groupe = new Set(['tour', 'gue']);
+    racine.innerHTML = dessinerLaCarte({ ...MONDE, lieux: MONDE.lieux.map((l) => ({ ...l, ici: groupe.has(l.id) })) }, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    document.body.append(racine);
+    const peinture = (el: Element) => { const c = getComputedStyle(el); return [c.fill, c.stroke]; };
+    const orEclat = 'rgb(243, 220, 147)';
+    expect(peinture(lieuDe(racine, 'tour').querySelector('.prise')!), 'la prise du lieu à symbole').toEqual(['rgba(0, 0, 0, 0)', orEclat]);
+    expect(peinture(lieuDe(racine, 'gue').querySelector('circle:not([class])')!)[0], 'le disque du lieu sans symbole').toBe(orEclat);
+    style.remove();
+    racine.remove();
+  });
+
   it('à l’échelle que l’écran donne, chaque nom se réduit autour de son ancre ; le symbole garde sa taille (#5858)', () => {
     const racine = document.createElement('div');
     racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, { niveau: 1, centre: { x: 0.5, y: 0.5 } }, { echelle: 0.5 });
@@ -224,12 +241,13 @@ describe('le sol de la carte du monde des pions, le même à tous les niveaux (#
     expect([...nombres(miroir, ['x', 'width']), miroir.getAttribute('transform')]).toEqual([...proches([60 - cote / 4, cote / 2]), 'matrix(-1 0 0 1 120 0)']);
   });
 
-  it('dessine un segment par route, d’un lieu à l’autre', () => {
-    const segments = [...solA().querySelectorAll<SVGLineElement>('line.route')];
-    expect(segments.map((l) => l.dataset.route)).toEqual(['bourg-gue', 'gue-tour']);
-    const cercle = (id: string) => lieuDe(carteA(VUE_D_ENSEMBLE), id).querySelector('circle')!;
-    expect(attributs(segments[0], ['x1', 'y1'])).toEqual(attributs(cercle('bourg'), ['cx', 'cy']));
-    expect(attributs(segments[0], ['x2', 'y2'])).toEqual(attributs(cercle('gue'), ['cx', 'cy']));
+  it('dessine chaque route en ligne brisée par chaque sommet de son tracé, au repère du cadre (#7300)', () => {
+    const racine = document.createElement('div');
+    const detour = [{ x: 0.2, y: 0.3 }, { x: 0.3, y: 0.6 }, { x: 0.5, y: 0.5 }];
+    racine.innerHTML = dessinerLeSol({ ...MONDE, routes: MONDE.routes.map((r) => (r.route === 'bourg-gue' ? { ...r, trace: detour } : r)) }, MOTIFS);
+    const lignes = [...racine.querySelectorAll<SVGPolylineElement>('polyline.route')];
+    expect(lignes.map((l) => [l.dataset.route, l.getAttribute('points')!.split(/[ ,]/).map(Number)]))
+      .toEqual([['bourg-gue', proches([20, 19.2, 30, 38.4, 50, 32])], ['gue-tour', proches([50, 32, 80, 12.8])]]);
   });
 });
 

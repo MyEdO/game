@@ -8,13 +8,15 @@ import {
   emptyNarratif,
   mondeEnVue,
   ouvrirLEdition,
+  planDuCadre,
+  type GesteDEdition,
   type LieuDuPlan,
   type PlanDeLaCarte,
   type WorldMap,
 } from '../noyau/index';
 import { emptyScene } from '../noyau/monde/scene';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
-import { carteEcrite } from '../noyau/worldMap';
+import { carteEcrite, emptyWorldMap } from '../noyau/worldMap';
 import { planDeLEdition, zonesDeLEditeur } from './editeur';
 import type { Bouton, Plan } from './elements';
 
@@ -153,6 +155,32 @@ describe('le surlignage de l’élément du décor sélectionné, quel que soit 
     expect(colline).toMatch(/^<path d="M[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
     expect(chene).toMatch(/^<path d="M[^"]+" fill="none" stroke="var\(--or-eclat\)"/);
     expect(colline).not.toBe(chene);
+  });
+});
+
+describe('le surlignage du lieu sélectionné sur chaque nœud qui le désigne (MyEdO/game#7300)', () => {
+  it('au plan d’Altdorf, un clic sur la sortie de mer du bourg allume ses deux sorties, la piste et la mer', () => {
+    const altdorf = regionDeTest('altdorf');
+    const carte: WorldMap = {
+      ...emptyWorldMap('monde'),
+      regions: [{ id: altdorf, label: 'Altdorf', plan: { pos: { x: 50, y: 50 } } }],
+      places: [
+        { id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 10, y: 10 }, scene: { id: 'atelier' } },
+        { id: lieuDeTest('docks'), label: 'Docks', pos: { x: 80, y: 80 }, scene: { id: 'atelier' }, region: { id: altdorf } },
+      ],
+      routes: [
+        { id: 'chemin', a: { id: lieuDeTest('bourg') }, b: { id: lieuDeTest('docks') }, km: 20, modes: ['pied'] },
+        { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true },
+      ],
+    };
+    const enVille = ([{ geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: altdorf }, { geste: 'outil', outil: { mode: 'selection' } }] as GesteDEdition[])
+      .reduce(editer, ouvrirLEdition({ scenes: [emptyScene('atelier', 8, 8)], narratif: emptyNarratif(), worldMap: carte } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }));
+    const { pos } = planDuCadre(carte, altdorf, carte, () => undefined, enVille.catalogue).noeuds.find((n) => n.id === 'bourg/mer')!;
+    const point = { case: { x: Math.floor(pos.x), y: Math.floor(pos.y) }, f: pos };
+    const clic = ([{ geste: 'appui', point }, { geste: 'relache', point }] as GesteDEdition[]).reduce(editer, enVille);
+    const plan = zonesDeLEditeur(clic)['editeur.carte'][0] as Plan;
+    expect(clic.sel).toEqual({ type: 'place', id: 'bourg' });
+    expect(plan.points.filter((p) => p.id.startsWith('bourg')).map((p) => [p.id, p.ton])).toEqual([['bourg', 'alerte'], ['bourg/mer', 'alerte']]);
   });
 });
 

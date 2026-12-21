@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte } from './ecranDeLaCarte';
 import { MONDE } from '../../src/hote/mondeDeTest.testkit';
 import { EMBLEME_DE_FIXTURE, MOTIFS } from './carte.testkit';
-import { regionDeTest } from '../../src/engine/lieuDeTest.testkit';
+import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';
 
 /** Le modèle de fixture, la ligne du cartouche à `sous`. */
 const modele = (sous: string): EcranDeLaCarte => ({
@@ -124,6 +124,21 @@ describe('l’écran de la carte du monde des pions (#5858)', () => {
   });
 });
 
+/** Le monde de fixture et le port hors du plan, en deux sorties : `port` au bout de la piste depuis le gué, `port/mer` au
+ *  bout de la route de mer depuis le fort, tracée en trois sommets ; une compagnie marche vers chacune. MyEdO/game#7300 */
+const MONDE_A_SORTIES = (() => {
+  const sortie = (id: string, x: number) => ({ id, nom: 'Le Port', x, y: 0.5, ici: false, etiquette: null, apparition: null, tenant: null, etablissements: [], sortie: { dx: 1, dy: 0, lieu: lieuDeTest('port') } });
+  return {
+    ...MONDE, lieux: [...MONDE.lieux, sortie('port', 1), sortie('port/mer', 0.95)],
+    routes: [...MONDE.routes,
+      { route: 'gue-port', de: 'gue', vers: 'port', trace: [{ x: 0.5, y: 0.5 }, { x: 1, y: 0.5 }], depuisIci: false },
+      { route: 'fort-port', de: 'fort', vers: 'port/mer', trace: [{ x: 0.7, y: 0.6 }, { x: 0.9, y: 0.7 }, { x: 0.95, y: 0.5 }], depuisIci: false }],
+    compagnies: [...MONDE.compagnies,
+      { id: 'caravane', nom: 'La Caravane', faction: null, membres: [], ou: { marche: { route: 'gue-port', de: 'gue', vers: 'port', depart: 0, arrivee: 600, part: 0.5 } } },
+      { id: 'flotte', nom: 'La Flotte', faction: null, membres: [], ou: { marche: { route: 'fort-port', de: 'fort', vers: 'port/mer', depart: 0, arrivee: 600, part: 0.5 } } }],
+  };
+})();
+
 describe('les emblèmes sur l’écran de la carte (#5638)', () => {
   it('seules les deux couches de la carte prennent la vue ; un emblème de lieu ou de pion garde son propre cadre, à chaque cran', () => {
     const autre = document.createElement('main');
@@ -152,6 +167,39 @@ describe('les emblèmes sur l’écran de la carte (#5638)', () => {
     const sortie = autre.querySelector<HTMLElement>('.gestes [data-jeu]')!;
     expect([entrees, autre.querySelector('.panneau-de-la-carte'), JSON.parse(sortie.dataset.jeu!), sortie.textContent])
       .toEqual([[['cite', { type: 'changerDeCadre', args: ['cite'] }]], null, { type: 'changerDeCadre', args: [null] }, 'Sortir de La Tour']);
+    autre.remove();
+  });
+
+  it('une sortie se choisit au lieu où elle mène : sa sortie de mer comme celle de sa piste ouvre son panneau, qui compte les routes des deux (#7300)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    autre.querySelector('.lieux .lieu[data-lieu="port/mer"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect([
+      [...autre.querySelectorAll<SVGGElement>('.lieux .lieu.choisi')].map((g) => g.dataset.lieu),
+      [...autre.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-lieu]')].map((b) => b.dataset.choisirLieu).sort(),
+    ]).toEqual([['port', 'port/mer'], ['fort', 'gue']]);
+    autre.remove();
+  });
+
+  it('le survol d’une sortie dit les compagnies du lieu où elle mène, comme la fiche que son clic ouvre (#7300)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    const apercu = (id: string) => JSON.parse(autre.querySelector<SVGGElement>(`.lieux .lieu[data-lieu="${id}"]`)!.getAttribute('data-apercu')!).texte;
+    const survols = [apercu('port'), apercu('port/mer')];
+    autre.querySelector('.lieux .lieu[data-lieu="port/mer"] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const fiche = [...autre.querySelectorAll<HTMLElement>('.panneau-de-la-carte [data-choisir-compagnie]')].map((b) => b.dataset.choisirCompagnie);
+    expect([survols, fiche]).toEqual([['En route vers lui : La Caravane, La Flotte.', 'En route vers lui : La Caravane, La Flotte.'], ['caravane', 'flotte']]);
+    autre.remove();
+  });
+
+  it('la mini-carte dessine chaque route par sa trace, ses sommets du milieu compris (#7300)', () => {
+    const autre = document.createElement('main');
+    document.body.append(autre);
+    ouvrirLEcranDeLaCarte(autre, () => ({ ...modele('Premier jour'), monde: MONDE_A_SORTIES }));
+    const routes = [...autre.querySelectorAll('svg.mini-carte-du-monde .routes polyline')].map((p) => p.getAttribute('points'));
+    expect(routes).toContain('70,38.4 90,44.8 95,32');
     autre.remove();
   });
 });

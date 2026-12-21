@@ -6,7 +6,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ChoiceSpec } from './rollSeam';
 import { baseHoursPerDay, devisDeTrajet } from './travelFlow';
-import { distancesDepuis, milieuxDe, ouSeTient, regionDe, trouveDans, type MapRoute, type OuSurLaCarte } from './worldMap';
+import { arcsDesRoutes, distancesDepuis, milieuxDe, ouSeTient, regionDe, trouveDans, type MapRoute, type OuSurLaCarte } from './worldMap';
 import { catalogueDu } from '../engine/catalogueDu';
 import { currentSeason } from '../engine/travelStages';
 import type { Availability } from '../engine/types';
@@ -41,7 +41,7 @@ export function zonesDeRecolte(s: Jeu & Partial<CatalogueDeLaPartie>): OuSurLaCa
   const marchables = carte.routes.filter((r) => heures.has(r.id));
   const depuis = (lieu: string): MapRoute[] => marchables.filter((r) => r.a.id === lieu || r.b.id === lieu);
   const budget = baseHoursPerDay(carte);
-  const { distance } = distancesDepuis(ou.lieu, depuis, (r) => heures.get(r.id)!);
+  const { distance } = distancesDepuis(ou.lieu, (lieu) => arcsDesRoutes(depuis(lieu), lieu, (r) => heures.get(r.id)!));
   const atteints = [...distance].filter(([, h]) => h <= budget).map(([lieu]) => lieu);
   const routes = marchables.filter((r) => atteints.includes(r.a.id) || atteints.includes(r.b.id));
   return [...atteints.map((lieu) => ({ lieu })), ...routes.map((r) => ({ route: r.id }))];

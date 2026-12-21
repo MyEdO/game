@@ -207,11 +207,13 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect([
       humanizeOp({ op: 'aggravateSymptom', ...symptome, severity: 'grave' }, CAT_DES_SYMPTOMES),
       humanizeOp({ op: 'aggravateSymptom', ...symptome, severity: 'moderee' }, CAT_DES_SYMPTOMES),
+      humanizeOp({ op: 'aggravateSymptom', symptom: symptome.symptom, severity: 'grave' }, CAT_DES_SYMPTOMES),
       humanizeOp({ op: 'grantSymptom', ...symptome, severity: 'grave' }, CAT_DES_SYMPTOMES),
       humanizeOp({ op: 'grantSymptom', ...symptome }, CAT_DES_SYMPTOMES),
     ]).toEqual([
       'voit le symptôme Fièvre devenir Grave',
       'voit le symptôme Fièvre devenir Modérée',
+      'voit le symptôme Fièvre de la maladie qui le porte devenir Grave',
       'développe le symptôme Fièvre (Grave)',
       'développe le symptôme Fièvre',
     ]);

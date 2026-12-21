@@ -59,7 +59,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
     const jets = draineCascade(get, 100, (e) => e.kind === 'infection-plaie' ? 100 : 1);
     expect(jets.filter((k) => k === 'equipage-voyage-rapide')).toHaveLength(1);
     expect(jets.filter((k) => k === 'infection-plaie')).toHaveLength(1);
-    expect(get().party[0].diseases).toMatchObject([{ id: 'blessure-purulente-5e', activeDaysElapsed: jours - 1 }]);
+    expect(get().party[0].diseases).toMatchObject([{ id: 'blessure-purulente', activeDaysElapsed: jours - 1 }]);
     expect(get().gameTime - debut).toBe(jours * MINUTES_PER_DAY);
     expect(get().pendingShoreLeave).toBeTruthy();
   });

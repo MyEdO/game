@@ -658,7 +658,7 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     pointer('appui', depart.x, depart.y);
     const tiree = pointer('glisse', 0.7, 0.2);
     expect([planDe(tiree).points.find((p) => p.id === 'brouillon/route'), planDe(tiree).traits.find((tr) => tr.id === 'brouillon/route')])
-      .toEqual([{ type: 'point', id: 'brouillon/route', nom: '', x: 0.7, y: 0.2, ton: 'neutre', elements: [] }, { id: 'brouillon/route', de: depart.id, vers: 'brouillon/route', ton: 'reussite' }]);
+      .toEqual([{ type: 'point', id: 'brouillon/route', nom: '', x: 0.7, y: 0.2, ton: 'neutre', elements: [] }, { id: 'brouillon/route', de: depart.id, vers: 'brouillon/route', ton: 'reussite', trace: [{ x: depart.x, y: depart.y }, { x: 0.7, y: 0.2 }] }]);
     const posee = pointer('relache', 0.85, 0.15);
     const route = planDe(posee).traits.find((tr) => tr.ton === 'reussite')!;
     expect([route.de, route.vers, planDe(posee).points.some((p) => p.id === 'brouillon/route')]).toEqual([depart.id, neuf, false]);

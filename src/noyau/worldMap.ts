@@ -866,33 +866,38 @@ export function otherEnd(route: MapRoute, placeId: IdDeLieu): IdDeLieu {
   return route.a.id === placeId ? route.b.id : route.a.id;
 }
 
-/** Les distances depuis le lieu `depart` (Dijkstra sur les routes `routesDe(lieu)`, chacune au coût `cout(route)`,
- *  lieux égaux à distance pris par id) et la route du premier pas vers chaque lieu atteint, sans jamais entrer dans un
- *  lieu de `evites`. PUR. */
-export function distancesDepuis(
-  depart: IdDeLieu, routesDe: (lieu: IdDeLieu) => readonly MapRoute[], cout: (route: MapRoute) => number,
-  evites: ReadonlySet<IdDeLieu> = new Set(),
-): { distance: Map<IdDeLieu, number>; premierPas: Map<IdDeLieu, MapRoute> } {
-  const distance = new Map<IdDeLieu, number>([[depart, 0]]);
-  const premierPas = new Map<IdDeLieu, MapRoute>();
-  const atteints = new Set<IdDeLieu>();
+/** Les distances depuis le nœud `depart` (Dijkstra sur les arcs `voisins(noeud)`, chacun vers son nœud à son coût,
+ *  nœuds égaux à distance pris par id), l'arc d'entrée de chaque nœud atteint (`precedent`) et l'arc du premier pas vers
+ *  lui (`premierPas`), sans jamais entrer dans un nœud de `evites`. PUR. */
+export function distancesDepuis<N extends string, A>(
+  depart: N, voisins: (noeud: N) => Iterable<{ noeud: N; cout: number; arc: A }>, evites: ReadonlySet<N> = new Set(),
+): { distance: Map<N, number>; precedent: Map<N, A>; premierPas: Map<N, A> } {
+  const distance = new Map<N, number>([[depart, 0]]);
+  const precedent = new Map<N, A>();
+  const premierPas = new Map<N, A>();
+  const atteints = new Set<N>();
   for (;;) {
-    let ici: IdDeLieu | undefined;
-    for (const [lieu, d] of distance) {
-      if (atteints.has(lieu)) continue;
-      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && lieu < ici)) ici = lieu;
+    let ici: N | undefined;
+    for (const [noeud, d] of distance) {
+      if (atteints.has(noeud)) continue;
+      if (ici === undefined || d < distance.get(ici)! || (d === distance.get(ici)! && noeud < ici)) ici = noeud;
     }
-    if (ici === undefined) return { distance, premierPas };
+    if (ici === undefined) return { distance, precedent, premierPas };
     atteints.add(ici);
-    for (const r of routesDe(ici)) {
-      const la = otherEnd(r, ici);
-      const d = distance.get(ici)! + cout(r);
+    for (const { noeud: la, cout, arc } of voisins(ici)) {
+      const d = distance.get(ici)! + cout;
       if (evites.has(la) || atteints.has(la) || (distance.has(la) && distance.get(la)! <= d)) continue;
       distance.set(la, d);
-      premierPas.set(la, premierPas.get(ici) ?? r);
+      precedent.set(la, arc);
+      premierPas.set(la, premierPas.get(ici) ?? arc);
     }
   }
 }
+
+/** Les arcs des routes `routes` qui partent du lieu `lieu`, chacune vers son autre bout (`otherEnd`) au coût
+ *  `cout(route)` : les voisins d'un lieu pour `distancesDepuis`. PUR. */
+export const arcsDesRoutes = (routes: readonly MapRoute[], lieu: IdDeLieu, cout: (route: MapRoute) => number) =>
+  routes.map((r) => ({ noeud: otherEnd(r, lieu), cout: cout(r), arc: r }));
 
 // ── Cadre du plan de la carte ─────────────────────────────────────────────────────────────
 /** Le cadre de la carte, en unités du viewBox. */
