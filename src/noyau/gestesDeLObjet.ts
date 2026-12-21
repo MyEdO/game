@@ -28,13 +28,15 @@ import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
 import { refusDePrendreLaPanoplie } from './combatSlice';
 import type { SansMarqueNonAffichable } from '../i18n/playerText';
+import type { RaisonDuRefus } from '../engine/journal';
+import { refusDit } from './codex/humanize';
 
 /** Une main du set actif : si elle tient l'objet (son geste la vide alors). */
 export interface MainDuSet extends GesteFermable { tenue: boolean }
 
 /** Un geste à choix : pourquoi il ne se joue pas maintenant, et chacun de ses choix, son nom (`libelle`) et le verbe
  *  qui le joue. */
-export interface GesteAChoix<T> { refus: string | null; choix: { cible: T; libelle: SansMarqueNonAffichable; geste: GesteDuNoyau }[] }
+export interface GesteAChoix<T> { refus: RaisonDuRefus | null; choix: { cible: T; libelle: SansMarqueNonAffichable; geste: GesteDuNoyau }[] }
 
 /** Les gestes d'un objet, chacun `null` quand il n'a pas d'objet pour lui. */
 export interface GestesDeLObjet {
@@ -72,9 +74,9 @@ export function gestesDeLObjet(
   const it = items.find((i) => i.uid === uid);
   if (!porteur || !it) return null;
   const verrou = refusDInventaire(s);
-  const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: string | null = null): GesteFermable => ({ geste: { verbe, args }, refus: verrou ?? refus });
-  const hero = porteur.kind === 'heros' ? porteur.hero : null;
   const cat = catalogueDu(s);
+  const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: string | null = null): GesteFermable => ({ geste: { verbe, args }, refus: refusDit(verrou, cat) ?? refus });
+  const hero = porteur.kind === 'heros' ? porteur.hero : null;
   const consommable = consommableDe(it, objetDuNarratif(s.campaignNarratif, cat));
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid, cat));
   const ici = porteurLocalise(s, porteur);
@@ -89,11 +91,11 @@ export function gestesDeLObjet(
   const main = (slot: Main): MainDuSet => {
     const tenue = set![slot] === uid;
     const vise = tenue ? null : uid;
-    return { tenue, geste: { verbe: 'garnirLaPanoplie', args: [porteurId, set!.id, slot, vise] }, refus: refusEmplacementDeMain(s, hero!, set!.id, slot, vise) };
+    return { tenue, geste: { verbe: 'garnirLaPanoplie', args: [porteurId, set!.id, slot, vise] }, refus: refusDit(refusEmplacementDeMain(s, hero!, set!.id, slot, vise), cat) };
   };
   const inconnu = hero && it.identified === false;
   return {
-    porter: isWearable(it, cat) && !consommable ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDePorter(hero, uid, cat) : null), porte: it.equipped } : null,
+    porter: isWearable(it, cat) && !consommable ? { ...sur('equiperLObjet', [uid, !it.equipped], hero && !it.equipped ? refusDit(refusDePorter(hero, uid, cat), cat) : null), porte: it.equipped } : null,
     mains: set ? { set: set.id, main: main('main'), secondaire: main('secondaire') } : null,
     ranger: contenants.length ? { refus: verrou, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
@@ -101,7 +103,7 @@ export function gestesDeLObjet(
       const [id, libelle] = porteurDit(c);
       return { cible: c, libelle, geste: { verbe: 'transmettreLObjet', args: [uid, id] } };
     }) } : null,
-    poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
+    poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDit(refusDePoser(s, uid), cat) },
     utiliser: hero && consommable ? sur('utiliserLObjet', [uid], refusDeConsommer(s, hero, it, consommable)) : null,
     evaluer: inconnu ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: inconnu ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,

@@ -47,7 +47,7 @@ import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
-import { humanizeRefus } from '../codex/humanize';
+import { humanizeRefus, refusDit } from '../codex/humanize';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
 export interface CharAdvanceRow extends GesteFermable {
@@ -191,7 +191,7 @@ export type EtatDAvancement = Pick<Jeu, 'flags'> & EtatDeChangement;
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
   const cat = catalogueDu(s);
   const xp = hero.xp ?? 0;
-  const refus = refusDepensePx(s);
+  const refus = refusDit(refusDepensePx(s), cat);
   const refusPx = (cost: number): string | null => refus ?? refusDePx(hero, cost);
   /** Prochaine Augmentation de `cible` : son coût, et son refus (`refusDAugmentation`). */
   const augmentation = (cible: CibleDAugmentation, inCareer: boolean, what: string, discount = 0) => {
