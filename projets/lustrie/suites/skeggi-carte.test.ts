@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
-import { paquetDuJeu } from '../../../src/noyau';
+import { devisDeTrajet, paquetDuJeu, toBrass } from '../../../src/noyau';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { cadreDe } from '../../../src/noyau/worldMap';
 import { contenu, partie } from '../skeggi';
@@ -16,6 +16,7 @@ const VILLE = CARTE.regions!.find((r) => r.plan)!;
 const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id).map((p) => p.id).sort();
 const DU_MONDE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null).map((p) => p.id).sort();
 const PISTE = CARTE.routes.find((r) => r.id === 'piste-playa-cast-away')!;
+const LAC = CARTE.routes.find((r) => r.a.id === PISTE.b.id)!;
 
 describe('la carte de Skeggi et Pahuax', () => {
   poserLEcranDeJsdom();
@@ -30,6 +31,21 @@ describe('la carte de Skeggi et Pahuax', () => {
       expect(bout.y, 'au bord haut du plan').toBe(0);
       expect(bout.sortie!.dy, 'la flèche monte').toBeLessThan(-Math.abs(bout.sortie!.dx));
       expect(plan.lieux.filter((l) => l.sortie).map((l) => l.id), 'aucune autre sortie').toEqual([PISTE.b.id]);
+    } finally { x.partie.fermer(); }
+  });
+
+  it('le lac du Cast Away ne se passe qu’en barque : la compagnie paie l’aller, le retour y est compris (Lustria 22 l.13, MyEdO/game#7321)', () => {
+    const x = partie.ouvrir(1);
+    try {
+      const s = x.partie.etat();
+      const compagnie = s.compagnies.find((c) => c.pilotage)!.id;
+      const passage = (depuis: typeof LAC.a.id) => LAC.modes.map((mode) => {
+        const { kmh, passage: p } = devisDeTrajet(s, { compagnie }, LAC, depuis, mode);
+        return { mode, avance: kmh > 0, sous: p?.cost ? toBrass(p.cost) : p && 0 };
+      });
+      expect(passage(LAC.a.id)).toEqual([{ mode: 'barque-fluviale', avance: true, sous: expect.any(Number) }]);
+      expect(passage(LAC.a.id)[0].sous, 'l’aller payé').toBeGreaterThan(0);
+      expect(passage(LAC.b.id), 'le retour').toEqual([{ mode: 'barque-fluviale', avance: true, sous: 0 }]);
     } finally { x.partie.fermer(); }
   });
 
