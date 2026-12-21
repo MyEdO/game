@@ -226,7 +226,7 @@ function essaiDeLArme(e: PartieDuRoguelite, h: Heros, armeId: string) {
   const essai = { ...gabaritDObjet(armeId)!, uid: '' };
   const slot: 'main' | 'secondaire' = tenue === 'secondaire' || (tenue === 'tir' && secondeArmeDeTir(h, lo.main, essai)) ? 'secondaire' : 'main';
   const avecLArme = { ...h.c, items: [essai, ...(h.c.items ?? [])] };
-  return refusEmplacementDeMain(e.etat, avecLArme, lo.id, slot, essai.uid) ?? { tenue, prix, lo, enMain, slot };
+  return refusDit(refusEmplacementDeMain(e.etat, avecLArme, lo.id, slot, essai.uid)) ?? { tenue, prix, lo, enMain, slot };
 }
 
 /** La forge joint au héros `id` un lot de la munition `munition` d'une arme de tir, sans prix. */

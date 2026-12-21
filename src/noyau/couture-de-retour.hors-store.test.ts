@@ -22,7 +22,7 @@ import { applyExposureFailure } from '../engine/exposure';
 import { calmeDAcquisition } from '../engine/psychology';
 import { entreeEnRencontre, carryOverState, isPersistentCondition, REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
-import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import type { Combatant } from '../engine/types';
 import { readFileSync } from 'node:fs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
@@ -434,7 +434,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
       const avant = structuredClone(cbt(h.id));
       depense(cbt(h.id));
       expect(cbt(h.id)).toEqual(avant);
-      expect(banc.getState().refus?.texte).toBe(t('pf.xpInCombat'));
+      expect(banc.getState().refus?.texte).toBe(humanizeRefus({ motif: 'xpInCombat' }));
 
       banc.setState({ battle: null, party: [{ ...heros(), id: h.id }], journal: [] });
       depense(grp(h.id));

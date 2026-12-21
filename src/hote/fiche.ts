@@ -39,6 +39,7 @@ import {
   rangeSpecLabel,
   refKey,
   refusDeSupprimerSet,
+  refusDit,
   setADeuxMains,
   weaponStatParts,
   wornArmourPoints,
@@ -587,7 +588,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
         main('main', lo.main),
         main('secondaire', lo.secondaire, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
         boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: NOM_DE_VERBE.prendreLaPanoplie, args: [f.id, lo.id] }, null, tenue),
-        boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: NOM_DE_VERBE.supprimerLaPanoplie, args: [f.id, lo.id] }, refusDeSupprimerSet(etat, heros, lo.id)),
+        boutonDeGeste('oter', t('ecran.fiche.oter'), { verbe: NOM_DE_VERBE.supprimerLaPanoplie, args: [f.id, lo.id] }, refusDit(refusDeSupprimerSet(etat, heros, lo.id), cat)),
       ], tenue ? 'reussite' : 'neutre');
     }),
     boutonDeGeste('creer', t('ecran.fiche.nouvellePanoplie'), { verbe: NOM_DE_VERBE.creerLaPanoplie, args: [f.id] }, null),
@@ -692,10 +693,10 @@ function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
 }
 
 /** Un geste à choix sur un objet : une liste dont chaque choix joue son geste, refusé avec elle. */
-const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>): Choix => ({
-  type: 'liste', id, ton: 'neutre', libelle, focus: false, refus: g.refus,
-  valeurs: g.choix.map((c, i) => boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, g.refus)),
-});
+const listeDObjet = (id: string, libelle: string, g: GesteAChoix<unknown>, cat: Catalogue): Choix => {
+  const refus = refusDit(g.refus, cat);
+  return { type: 'liste', id, ton: 'neutre', libelle, focus: false, refus, valeurs: g.choix.map((c, i) => boutonDeGeste(`${id}/${i}`, c.libelle, c.geste, refus)) };
+};
 
 type FormeDuBien = NonNullable<ReturnType<typeof dossierDuBien>>['nature'];
 
@@ -732,6 +733,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   const [, uid, volet = 'etat'] = objet.split('/');
   const b = dossierDuBien(etat, f.id, uid);
   if (!b) return [];
+  const cat = catalogueDu(etat);
   const choisir = (cle: string, libelle: string) => boutonDeFiche('volet/' + cle, libelle,
     { porteur: f.id, objet: 'bien/' + uid + '/' + cle }, volet === cle);
   const v = b.vehicule;
@@ -739,7 +741,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
   const attelage = v?.travel?.draft?.count;
-  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, catalogueDu(etat)) : [];
+  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : [];
   const caseDuProfil = (ab: string, nom: string, valeur?: number, ecrire: (n: number) => string = String) => {
     if (valeur !== undefined) profil.push(puce('profil/' + ab, ab, ecrire(valeur), nom));
   };
@@ -792,10 +794,10 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
   }]));
-  for (const g of [b.lieuDuBien, b.selle]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, g.refus));
+  for (const g of [b.lieuDuBien, b.selle]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, refusDit(g.refus, cat)));
   if (b.embarquer) gestes.push({
-    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: b.embarquer.refus,
-    valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, c.refus), page: pageDuPorteur('navire', c.nom, c) })),
+    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: refusDit(b.embarquer.refus, cat),
+    valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, refusDit(c.refus, cat)), page: pageDuPorteur('navire', c.nom, c) })),
   });
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
@@ -808,7 +810,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   ]));
   if (b.objets.length) chargement.push(entite('objets', t('ecran.statbloc.possessions'), b.objets.map((x, i) => ligne('objet/' + i, x))));
   if (b.embarques.length) chargement.push(entite('abord', t('ecran.bien.aBord'), b.embarques.map((x, i) => entite('bien/' + i, x.nom, [
-    puce('place', t('ecran.bien.place'), String(x.enc)), boutonDeGeste('debarquement/' + i, t(`ecran.bien.${NOM_DE_VERBE.debarquer}`), x.geste, x.refus),
+    puce('place', t('ecran.bien.place'), String(x.enc)), boutonDeGeste('debarquement/' + i, t(`ecran.bien.${NOM_DE_VERBE.debarquer}`), x.geste, refusDit(x.refus, cat)),
   ]))));
   const volets = [
     entite('etat', t('ecran.bien.etat'), etatDuBien),
@@ -821,7 +823,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     ...(n ? [entite('ameliorations', t('ecran.bien.ameliorations'), b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))])] : []),
   ];
   const actif = volet === 'abandon' && b.abandon ? entite('abandon', t('ecran.bien.abandonner'), [
-    ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, b.abandon.refus),
+    ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, refusDit(b.abandon.refus, cat)),
   ]) : volets.find((v) => v.id === volet) ?? volets[0];
   return [entite('dossier/' + uid, b.nom, [
     { ...entite('identite', b.nom, infos), compteurs }, entite('profil', mots.profil ? t(mots.profil) : b.modele, profil),
@@ -847,6 +849,7 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
   const p = f.possessions.find((x) => x.uid === ouverte.objet);
   const g = p && gestesDeLObjet(etat, f.id, p.uid);
   if (!p || !g) return [];
+  const cat = catalogueDu(etat);
   const simple = (id: 'porter' | 'utiliser' | 'sortir' | 'poser' | 'evaluer' | 'detecter', libelle = t(`ecran.objet.${id}`)): Bouton | null => {
     const x = g[id];
     return x && boutonDeGeste(id, libelle, x.geste, x.refus);
@@ -859,14 +862,13 @@ function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPort
     simple('porter', t(g.porter?.porte ? 'ecran.fiche.oter' : 'ecran.objet.porter')),
     ...(g.mains ? (['main', 'secondaire'] as const).map((m) => boutonDeGeste(m, t(`ecran.objet.${m}`), g.mains![m].geste, g.mains![m].refus, g.mains![m].tenue)) : []),
     simple('utiliser'),
-    g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger),
+    g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
     simple('sortir'),
-    g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner),
+    g.donner && listeDObjet('donner', t('ecran.objet.donner'), g.donner, cat),
     simple('poser'),
     simple('evaluer'),
     simple('detecter'),
   ];
-  const cat = catalogueDu(etat);
   const fiche = p.renvoi ? codexLookupById(p.renvoi.categorie, p.renvoi.id, bibliothequeDe(cat), cat) : undefined;
   return [{
     ...entite(p.uid, p.libelle, elements.filter((e): e is Element => e !== null), estEquipee(p) ? 'reussite' : 'neutre'),

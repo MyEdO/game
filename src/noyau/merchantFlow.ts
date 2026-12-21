@@ -1735,7 +1735,7 @@ export function refusDEvaluation(
 /** Évaluation (LDB 59 l.41) ou Détection d'artefact (LDB 10 l.336) d'un objet porté par un héros, ou d'une ligne de
  *  butin ENCORE en fenêtre, révélée avant de choisir qui l'emporte. Chaque refus est dit. */
 export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation = MODE_D_EVALUATION_PAR_DEFAUT): void {
-  if (porteurDeLObjet(get(), aEvaluer) && (refuseSi(get, set, refusDInventaire) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, aEvaluer)))) return;
+  if (porteurDeLObjet(get(), aEvaluer) && (refuseSi(get, set, (s) => refusDit(refusDInventaire(s))) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, aEvaluer)))) return;
   const cat = get().catalogue;
   const cible = cibleAEvaluer(get(), aEvaluer, cat);
   if (!cible) return void refuserGeste(get, set, t('pf.objetSansPorteur'));

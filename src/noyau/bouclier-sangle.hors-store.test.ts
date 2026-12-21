@@ -7,6 +7,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, mainLibrePour, recomputeLoadout } from '../engine/items';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { emptyScene } from './monde/scene';
 import { runEnemyAI } from './combatFlow';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -71,7 +72,7 @@ describe('Bouclier sanglé et panoplies (CRB 087 l.38)', () => {
     getState().equiperLObjet(bouclier.uid, false);
     getState().prendreLaPanoplie('h', 'longue');
     expect(lu().activeLoadoutId).toBe('longue');
-    expect(gestes().porter?.refus).toBe(t('pf.sangleIncompatible'));
+    expect(gestes().porter?.refus).toBe(humanizeRefus({ motif: 'sangleIncompatible' }));
     getState().equiperLObjet(bouclier.uid, true);
     expect(gestes().porter?.porte).toBe(false);
   });
@@ -82,7 +83,7 @@ describe('Bouclier sanglé et panoplies (CRB 087 l.38)', () => {
     expect([mainLibrePour(lu(), longue, CAT_5E), mainLibrePour(lu(), hast, CAT_5E)]).toEqual([undefined, 'main']);
     const lame = lu().items!.find((i) => i.uid === longue.uid)!;
     lame.inside = 'sac';
-    expect(gestesDeLObjet(getState(), 'h', longue.uid)?.mains?.main.refus).toBe(t('pf.sangleIncompatible'));
+    expect(gestesDeLObjet(getState(), 'h', longue.uid)?.mains?.main.refus).toBe(humanizeRefus({ motif: 'sangleIncompatible' }));
     getState().garnirLaPanoplie('h', 'libre', 'main', longue.uid);
     expect(lu().items!.find((i) => i.uid === longue.uid)?.inside).toBe('sac');
   });

@@ -165,8 +165,11 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uidA = ajouterLaPossession(get, set, barge('h1'));
     const uidB = ajouterLaPossession(get, set, barge('h1'));
+    expect(refusGestePossession(get(), uidA, { kind: 'embarquer', hostUid: uidB })).toEqual({ motif: 'embarquementNature', enfant: 'navire', hote: 'navire' });
     embarquer(get, set, uidA, uidB);
     expect(get().possessions.find((p) => p.uid === uidA)?.location).toEqual({ kind: 'avec-son-proprietaire' });
+    remiserLaPossession(get, set, uidA);
+    expect(refusGestePossession(get(), uidA, { kind: 'embarquer', hostUid: uidB })).toEqual({ motif: 'pasAvecLeGroupe', geste: 'embarquer' });
   });
 
   it('embarquer refuse si la capacité libre de l’hôte est dépassée', () => {
@@ -177,6 +180,7 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     embarquer(get, set, idA, hostUid);
     expect(get().possessions.find((p) => p.uid === idA)?.location).toEqual({ kind: 'embarquee', hostUid });
     const idB = ajouterLaPossession(get, set, vehicule('h1', 'chariot-leger'));
+    expect(refusGestePossession(get(), idB, { kind: 'embarquer', hostUid })).toEqual({ motif: 'embarquementCapacite', used: 320, capacity: 300 });
     embarquer(get, set, idB, hostUid); // 290 (charrette 10+280) déjà + 30 (chariot-leger) > 300
     expect(get().possessions.find((p) => p.uid === idB)?.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
@@ -361,25 +365,25 @@ describe('mise en selle hors combat : monter, descendre (#4804, LDB 85 l.112)', 
   it('refus de monter : détention, hors du groupe, bête qui ne peut être montée, cavalier refusé, bataille', () => {
     const { get, set, a, b } = deuxChevaux();
     const refus = (uid: string) => refusGestePossession(get(), uid, { kind: 'monter' });
-    expect(refus('inconnue')).toBe(t('pos.introuvable'));
+    expect(refus('inconnue')).toEqual({ motif: 'introuvable' });
     remiserLaPossession(get, set, a);
-    expect(refus(a)).toBe(t('pos.pasAvecLeGroupe'));
-    expect(refus(ajouterLaPossession(get, set, vehicule('h1', 'charrette')))).toBe(t('pos.pasMontable'));
+    expect(refus(a)).toEqual({ motif: 'pasAvecLeGroupe' });
+    expect(refus(ajouterLaPossession(get, set, vehicule('h1', 'charrette')))).toEqual({ motif: 'pasMontable' });
     set((s) => ({ possessions: s.possessions.map((p) => (p.uid === b && p.nature === 'bete' ? { ...p, mountInjury: 'boiteux' as const } : p)) }));
-    expect(refus(b)).toBe(t('pos.pasMontable'));
+    expect(refus(b)).toEqual({ motif: 'pasMontable' });
     set((s) => ({ party: s.party.map((h) => ({ ...h, size: 'enorme' as const })) }));
-    expect(refus(ajouterLaPossession(get, set, cheval('h1')))).toBe(t('pos.refuseLeCavalier'));
+    expect(refus(ajouterLaPossession(get, set, cheval('h1')))).toEqual({ motif: 'refuseLeCavalier' });
     set({ battle: { combatants: [] } as unknown as BattleState });
-    expect(refus(ajouterLaPossession(get, set, cheval('h2')))).toBe(t('pos.batailleEnCours'));
+    expect(refus(ajouterLaPossession(get, set, cheval('h2')))).toEqual({ motif: 'batailleEnCours' });
   });
 
   it('refus de descendre : bête que personne ne monte, bataille ; le refus ne change rien', () => {
     const { get, set, a, b, monture } = deuxChevaux();
-    expect(refusGestePossession(get(), b, { kind: 'descendre' })).toBe(t('pos.pasMontee'));
+    expect(refusGestePossession(get(), b, { kind: 'descendre' })).toEqual({ motif: 'pasMontee' });
     quitterLaSelle(get, set, b);
     expect(monture()).toBe(a);
     set({ battle: { combatants: [] } as unknown as BattleState });
-    expect(refusGestePossession(get(), a, { kind: 'descendre' })).toBe(t('pos.batailleEnCours'));
+    expect(refusGestePossession(get(), a, { kind: 'descendre' })).toEqual({ motif: 'batailleEnCours' });
     set({ battle: null });
     quitterLaSelle(get, set, a);
     expect(monture()).toBe(b);
@@ -388,8 +392,8 @@ describe('mise en selle hors combat : monter, descendre (#4804, LDB 85 l.112)', 
   it('une série d’attaques subies engage la rencontre (`rencontreEngagee`) : monter et descendre sont refusés', () => {
     const { get, set, a, b, monture } = deuxChevaux();
     set({ serieSubie: {} as SerieSubie });
-    expect(refusGestePossession(get(), b, { kind: 'monter' })).toBe(t('pos.batailleEnCours'));
-    expect(refusGestePossession(get(), a, { kind: 'descendre' })).toBe(t('pos.batailleEnCours'));
+    expect(refusGestePossession(get(), b, { kind: 'monter' })).toEqual({ motif: 'batailleEnCours' });
+    expect(refusGestePossession(get(), a, { kind: 'descendre' })).toEqual({ motif: 'batailleEnCours' });
     quitterLaSelle(get, set, a);
     expect(monture()).toBe(a);
   });

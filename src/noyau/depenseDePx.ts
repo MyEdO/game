@@ -13,7 +13,7 @@ import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
 import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
@@ -81,7 +81,7 @@ export function refusDAugmentation(
 ): string | null {
   const cat = catalogueDu(s);
   const c = coutDeLAugmentation(hero, cible, inCareer, remise, cat);
-  return refusDepensePx(s)
+  return refusDit(refusDepensePx(s), cat)
     ?? (mentorRequis(s, hero, inCareer, cat) ? t('pf.charNeedsMentor', { name: nomDe(hero), what }) : null)
     ?? (cible.kind === 'competence' ? refusDeCompetenceHorsCarriere(hero, cible.competence.id, what, inCareer, cat) : null)
     ?? (c.ok ? refusDePx(hero, c.cout) : t('pf.refused', { name: nomDe(hero), what, reason: humanizeRefus(c.raison, cat) }));
@@ -134,5 +134,5 @@ export function refusDeChangerDeCarriere(
   s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean,
 ): string | null {
   const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s)));
-  return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : t('pf.careerRefused', { name: nomDe(hero), reason: humanizeRefus(v.reason, catalogueDu(s)) }));
+  return refusDit(refusDepensePx(s), catalogueDu(s)) ?? (v.ok ? refusDePx(hero, v.cost) : t('pf.careerRefused', { name: nomDe(hero), reason: humanizeRefus(v.reason, catalogueDu(s)) }));
 }

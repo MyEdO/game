@@ -18,6 +18,7 @@ import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { tableTotale } from '../lib/tableTotale';
 import { sizeShipboardEnc, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
+import type { RaisonDuRefus } from './journal';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -246,20 +247,17 @@ export function embarkedEnc(hostUid: string, all: Possession[], cat: Catalogue =
     .reduce((s, p) => s + possessionTotalEnc(p, all, cat), 0);
 }
 
-/** Motif TYPÉ d'un embarquement refusé (§5) : nature incompatible (`canEmbark`), ou capacité libre de
- *  l'hôte dépassée (`used` = Enc embarqué AVEC l'enfant). */
-export type RefusDEmbarquement =
-  | { motif: 'nature' }
-  | { motif: 'capacite'; used: number; capacity: number };
-
-/** `child` peut-elle embarquer sur `host` MAINTENANT (nature ET capacité libre, §5) ? `null` = oui,
- *  sinon le motif. Verdict UNIQUE du geste (`noyau/possessionsFlow.ts`) et de ses cibles. PUR. */
-export function refusDEmbarquer(child: Possession, host: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus()): RefusDEmbarquement | null {
-  if (!canEmbark(child, host)) return { motif: 'nature' };
+/** `child` peut-elle embarquer sur `host` MAINTENANT (nature ET capacité libre, §5) ? `null` = oui, sinon la raison :
+ *  nature incompatible (`canEmbark`), ou capacité libre de l'hôte dépassée (`used` = Enc embarqué AVEC l'enfant).
+ *  Verdict UNIQUE du geste (`noyau/possessionsFlow.ts`) et de ses cibles. PUR. */
+export function refusDEmbarquer(
+  child: Possession, host: Possession, all: Possession[], cat: Catalogue = catalogueDuProcessus(),
+): Extract<RaisonDuRefus, { motif: 'embarquementNature' | 'embarquementCapacite' }> | null {
+  if (!canEmbark(child, host)) return { motif: 'embarquementNature', enfant: child.nature, hote: host.nature };
   const capacity = possessionCapacity(host, cat);
   if (capacity == null) return null;
   const used = embarkedEnc(host.uid, all, cat) + possessionTotalEnc(child, all, cat);
-  return used <= capacity ? null : { motif: 'capacite', used, capacity };
+  return used <= capacity ? null : { motif: 'embarquementCapacite', used, capacity };
 }
 
 /** Charge PORTÉE par une possession — items + cargaison + embarquées (Σ `possessionTotalEnc` pleine
