@@ -8,7 +8,7 @@ import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import type { AnySlot } from '../../src/hote/sauvegardes';
+import { avisDeRemplacement, type AnySlot } from '../../src/hote/sauvegardes';
 import { t } from '../../src/i18n';
 import type { Stockage } from '../../src/lib/stockage';
 import { lieuDesigne } from '../kit/elements';
@@ -119,7 +119,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
     const lieu = carte ? domaines.find((d) => d.id === vise) ?? ici : base;
     const plan = carte && monde ? carteDeLaPartie(monde, lieu?.id) : undefined;
     tableau.innerHTML = tableauDuComptoir({
-      nom: config.titre, introduction: config.introduction, aide, accueil, fondee, fin, jouer, page, depart,
+      nom: config.titre, introduction: config.introduction, avis: accueil ? avisDeRemplacement(stockage, config.jeu) : null, aide, accueil, fondee, fin, jouer, page, depart,
       plan, base, ici, lieu, carte: !!carte, batiment, commandes, lignes, heros: zones['groupe.heros'], refus,
     }, dessins);
   }
@@ -227,7 +227,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
         batiment = id;
         if (colonie === 'colonie') page = colonie;
       }
-      else if (colonie) { if (colonie === 'nouvelle') depart = graineDEntropie(); page = colonie; destination = batiment = undefined; }
+      else if (colonie) { if (colonie === 'nouvelle') depart = graineDEntropie(); if (!fondee) titre = true; page = colonie; destination = batiment = undefined; }
     });
   });
   rendre();

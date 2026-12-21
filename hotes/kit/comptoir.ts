@@ -46,6 +46,8 @@ interface Action { choix?: { activite: string; membre: string }; id: string; tit
 interface Tableau {
   nom: string;
   introduction: string;
+  /** Ce que la partie neuve remplacera (`avisDeRemplacement`), `null` si rien. */
+  avis: string | null;
   aide: string;
   accueil: boolean;
   fondee: boolean;
@@ -67,7 +69,7 @@ interface Tableau {
 }
 
 export function tableauDuComptoir({
-  nom, introduction, aide, accueil, fondee, fin, jouer, page, depart, plan, base, ici, lieu, carte,
+  nom, introduction, avis, aide, accueil, fondee, fin, jouer, page, depart, plan, base, ici, lieu, carte,
   batiment, commandes, lignes, heros, refus,
 }: Tableau, dessins: DessinsDeLHote) {
   const service = !carte && lieu?.etablissements.find((e) => e.id === batiment);
@@ -86,11 +88,10 @@ export function tableauDuComptoir({
   const route = carte && !disponibles.length && ici !== lieu
     ? glose({ texte: 'Aucun départ direct depuis ' + esc(ici?.nom ?? '') + '. Choisissez une étape reliée ou quittez le site.' }) : '';
   const boutons = accueil
-    ? lien('fonder', fondee ? 'Remplacer la partie automatique' : 'Fonder la colonie', true) + (fondee ? lien('jeu', 'Annuler') : '')
+    ? lien('fonder', avis ? 'Remplacer la partie automatique' : 'Fonder la colonie', true) + (fondee || avis ? lien('jeu', 'Annuler') : '')
     : fin ? lien('nouvelle', 'Nouvelle partie') : jouer ? lien('jeu', 'Reprendre la partie', true)
       : actions + route + (!carte ? lien('carte', 'Choisir une destination', true) : retour);
-  const note = accueil ? (fondee ? 'La sauvegarde automatique sera remplacée. Les sauvegardes manuelles sont conservées.'
-    : introduction) : aide;
+  const note = accueil ? avis ?? introduction : aide;
   const graineDuDepart = accueil ? champ('Graine de la partie', 'data-graine min="0" max="65535" step="1" required', { nature: 'nombre', valeur: String(depart) }) : '';
   const texte = `<div class="but-colonie">${accueil ? '' : rubrique({ texte: lieu?.ici ? 'Sur place' : 'Destination' })}${glose({ texte: esc(note) })}</div>`;
   const detail = service ? rubrique({ texte: esc(service.nom), fin: lien('retour', 'Retour') }) + faits(service.faits) : faits(lieu?.faits ?? []);

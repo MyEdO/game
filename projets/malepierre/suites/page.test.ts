@@ -12,11 +12,12 @@ import {
 import {
   candidatsOfferts, effectifDeLaCompagnie, entreeDe, flowFromEffects, gesteDuRepos, interludeEnVue, marchandEnVue, membresDeLaCompagnieDuGroupe, totalDesBourses, toBrass, type Jeu as Partie,
 } from '../../../src/noyau';
+import { AUTO_SLOT, cleDEmplacement } from '../../../src/hote/sauvegardes';
 import type { Stockage } from '../../../src/lib/stockage';
 import type { Jeu, Puce } from '../../../src/hote/elements';
 import { jouerLeJeu, type PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import {
-  refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre, sauver,
+  JEU, refusDuJeu, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, MEMBRES_POUR_LIVRER, optionsDuMembre, ouvrir, refusDeLivrer, reprendre, sauver,
 } from '../partie';
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
@@ -148,6 +149,45 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
     entreeDeLAccueil(racine, 'continuer')!.click();
     expect(racine.querySelector('[data-piece="titre-libre"]'), 'le titre quitté').toBeNull();
     expect(racine.querySelectorAll('[data-zone="groupe.heros"] > *').length, 'la bande composée, rechargée').toBeGreaterThan(0);
+  });
+
+  it('une bande gardée, un réglage à l’écran titre n’y touche pas ; « Jouer » avertit que la partie neuve la remplacera, le choix des règles l’épargne, et le premier geste la remplace (MyEdO/game#7160)', () => {
+    const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER);
+    const gardee = () => stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));
+    const bande = gardee();
+    const racine = document.createElement('main');
+    document.body.replaceChildren(racine);
+    demarrer(racine, stockage, 2);
+    const presser = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
+    entreeDeLAccueil(racine, 'reglages')!.click();
+    presser('.vue [data-id^="preference/"][aria-pressed="false"]:enabled');
+    presser('.vue [data-piece="fermer"]');
+    expect(gardee(), 'le réglage ne garde pas la partie que le titre couvre').toBe(bande);
+    entreeDeLAccueil(racine, 'jouer')!.click();
+    const avertie = () => racine.querySelector('.vue')!.textContent!.includes(t('saveload.slot.auto.remplacee'));
+    expect(avertie()).toBe(true);
+    presser('.vue [data-jeu*="coeur"][aria-pressed="false"]');
+    expect([gardee() === bande, avertie()], 'les règles choisies, rien n’est encore remplacé').toEqual([true, true]);
+    presser('[data-geste="composer"]');
+    expect([gardee() === bande, avertie()], 'la bande levée prend l’emplacement').toEqual([false, false]);
+  });
+
+  it('les options ouvertes depuis la fiche d’un membre ou la création la couvrent, et la rendent en se refermant (MyEdO/game#7160)', () => {
+    const p = page(stockageDUneBande(1, MEMBRES_POUR_LIVRER));
+    const options = () => p.$('.vue [data-piece="registre"]');
+    const depuisLeMenu = (dessous: string) => {
+      expect(p.$(dessous), 'l’écran d’où le menu s’ouvre').not.toBeNull();
+      p.cliquer(p.$('.vue [data-geste="menu"]'));
+      p.cliquer(p.$('.pause [data-id="reglages"]'));
+      expect([!!options(), !!p.$(dessous)], 'les options à la place de l’écran').toEqual([true, false]);
+      p.cliquer(p.$('.vue [data-piece="fermer"]'));
+      expect([!!options(), !!p.$(dessous)], 'l’écran revenu').toEqual([false, true]);
+    };
+    p.cliquer(p.jouant((jeu) => 'fiche' in jeu && jeu.fiche !== null)[0]);
+    depuisLeMenu('.vue [data-piece="sections-du-heros"]');
+    p.cliquer(p.jouant((jeu) => 'fiche' in jeu && jeu.fiche === null)[0]);
+    p.cliquer(p.$('.vue .renforts button'));
+    depuisLeMenu('.vue .parcours-par-etapes');
   });
 
   it('le rang de chaque membre se prépare sans changer le meneur et se retire après rechargement (#4990)', () => {
@@ -601,14 +641,14 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     const s4 = stockageEnMemoire();
     const p = page(s4);
     p.cliquer(valeur(p, '4e'));
-    expect([tenues(p), coeur(s4), p.gardee().suiteDesBrouillons.graine], 'rouverte sous la 4e, à la graine de la page').toEqual([[['4e', true], ['5e', false]], '4e', 1]);
+    expect(tenues(p), 'rouverte sous la 4e').toEqual([['4e', true], ['5e', false]]);
     expect(p.racine.querySelectorAll('.vue [data-entite][data-id^="candidat/"]').length, 'ses candidats levés').toBe(9);
-    expect(procedure(p)).toBe('4e');
+    expect([procedure(p), coeur(s4), p.gardee().suiteDesBrouillons.graine], 'à la graine de la page').toEqual(['4e', '4e', 1]);
     const s5 = stockageEnMemoire();
     const q = page(s5);
     q.cliquer(valeur(q, '4e'));
     q.cliquer(valeur(q, '5e'));
-    expect([tenues(q), coeur(s5), procedure(q)], 'rouverte sous la 5e').toEqual([[['4e', false], ['5e', true]], '5e', '5e']);
+    expect([tenues(q), procedure(q), coeur(s5)], 'rouverte sous la 5e').toEqual([[['4e', false], ['5e', true]], '5e', '5e']);
 
     const sb = stockageDUneBande(3, 1, (o) => leverLesCandidats(o, 2));
     const bande = page(sb);
