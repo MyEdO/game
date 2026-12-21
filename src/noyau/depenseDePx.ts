@@ -51,7 +51,7 @@ export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: 
   if (talentMaxReached(hero, talentId, spec, cat)) return t('pf.talentMaxed', { name: nomDe(hero), label });
   if (spec == null || !entreeDe('talents', talentId, cat)?.grantsArcaneDomain) return null;
   const gate = arcaneDomainGate(hero, spec, cat);
-  return gate.ok ? null : t('pf.refused', { name: nomDe(hero), what: label, reason: gate.reason ?? '' });
+  return gate.ok ? null : t('pf.refused', { name: nomDe(hero), what: label, reason: humanizeRefus(gate.reason, cat) });
 }
 
 /** Refus d'une dépense de `cost` PX que le héros n'a pas : la raison affichée, ou `null`. Verdict UNIQUE
@@ -84,7 +84,7 @@ export function refusDAugmentation(
   return refusDepensePx(s)
     ?? (mentorRequis(s, hero, inCareer, cat) ? t('pf.charNeedsMentor', { name: nomDe(hero), what }) : null)
     ?? (cible.kind === 'competence' ? refusDeCompetenceHorsCarriere(hero, cible.competence.id, what, inCareer, cat) : null)
-    ?? (c.ok ? refusDePx(hero, c.cout) : t('pf.refused', { name: nomDe(hero), what, reason: c.raison }));
+    ?? (c.ok ? refusDePx(hero, c.cout) : t('pf.refused', { name: nomDe(hero), what, reason: humanizeRefus(c.raison, cat) }));
 }
 
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
@@ -134,5 +134,5 @@ export function refusDeChangerDeCarriere(
   s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPartie>, hero: Combatant, newCareer: string, newLevel: number, completed: boolean,
 ): string | null {
   const v = validateCareerChange(hero, newCareer, newLevel, contexteDeChangement(hero, newCareer, newLevel, completed, catalogueDu(s)));
-  return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : t('pf.careerRefused', { name: nomDe(hero), reason: v.reason ?? '' }));
+  return refusDepensePx(s) ?? (v.ok ? refusDePx(hero, v.cost) : t('pf.careerRefused', { name: nomDe(hero), reason: humanizeRefus(v.reason, catalogueDu(s)) }));
 }

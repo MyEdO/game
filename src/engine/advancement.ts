@@ -17,7 +17,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { t } from '../i18n';
+import type { RaisonDuRefus } from './journal';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
@@ -63,16 +63,16 @@ export function augmentationsAchetees(hero: Combatant, cible: CibleDAugmentation
 }
 
 /** Le prix de la prochaine Augmentation, ou la raison qui la ferme. */
-export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: string };
+export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: RaisonDuRefus };
 
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
  *  d'une table fermée, ou d'une Caractéristique inexistante (`caracteristiqueInexistante`), l'Augmentation est refusée.
  *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.108 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
-  if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: t('adv.caracteristiqueInexistante') };
+  if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   const base = prixDeLAugmentation(hero, cible.kind, augmentationsAchetees(hero, cible), cat);
-  if (base === undefined) return { ok: false, raison: t('adv.tableEpuisee') };
+  if (base === undefined) return { ok: false, raison: { motif: 'tableEpuisee' } };
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * modeleDe(hero).horsCarriere.coefficient };
 }
 
@@ -105,11 +105,7 @@ export function talentSlotsAchetables(hero: Combatant, levels: readonly Emplacem
   return PORTEE_DES_TALENTS[modeleDe(hero).porteeDesTalents](levels, level, cat);
 }
 
-export interface AdvanceResult {
-  ok: boolean;
-  cost: number;
-  reason?: string;
-}
+export type AdvanceResult = { ok: true; cost: number } | { ok: false; cost: number; reason: RaisonDuRefus };
 
 /** Paie et applique UNE Augmentation de `cible` si elle est chiffrée et les PX suffisent : `pas` points ajoutés à la
  *  valeur et au compteur, case cochée en carrière. Mute le héros. LDB 07 l.47, l.80 ; CRB 045 l.15, l.27, l.54 */
@@ -117,7 +113,7 @@ function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCare
   const c = coutDeLAugmentation(hero, cible, inCareer, discount, cat);
   if (!c.ok) return { ok: false, cost: 0, reason: c.raison };
   const cost = c.cout;
-  if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: t('adv.notEnoughXp') };
+  if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: { motif: 'pxInsuffisants' } };
   hero.xp = (hero.xp ?? 0) - cost;
   ajouter(modeleDe(hero).pas);
   if (inCareer) cocherUnAchat(hero);
@@ -135,7 +131,7 @@ export function buyCharAdvance(hero: Combatant, char: CharKey, inCareer = true, 
 /** Achète UNE Augmentation pour une Compétence DÉJÀ connue — identité : la référence. LDB 09 l.44 */
 export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   const skill = hero.skills.find((s) => s.id === ref.id && memeSpecialisation(s.spec, ref.spec));
-  if (!skill) return { ok: false, cost: 0, reason: t('adv.unknownSkill') };
+  if (!skill) return { ok: false, cost: 0, reason: { motif: 'unknownSkill' } };
   return acheterLAugmentation(hero, { kind: 'competence', competence: ref }, inCareer, discount, (pas) => {
     skill.advances += pas;
   }, cat);
@@ -145,8 +141,8 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
  *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
 export function buyTalent(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   const cost = coutDuTalent(hero, talentId, spec, cat);
-  if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: t('adv.notEnoughXp') };
-  if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: t('adv.talentMax') };
+  if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: { motif: 'pxInsuffisants' } };
+  if (!acquerirTalent(hero, { id: talentId, spec }, cat)) return { ok: false, cost, reason: { motif: 'talentMax' } };
   hero.xp = (hero.xp ?? 0) - cost;
   return { ok: true, cost };
 }
@@ -276,25 +272,25 @@ export function validateCareerChange(
   newCareer: string,
   newLevel: number,
   ctx: CareerChangeContext,
-): { ok: boolean; cost: number; reason?: string } {
+): AdvanceResult {
   const m = modeleDe(hero);
   const base = coutDuChangement(hero, ctx.completed);
-  if (!ctx.targetLevelExists) return { ok: false, cost: base, reason: t('adv.unknownLevel') };
+  if (!ctx.targetLevelExists) return { ok: false, cost: base, reason: { motif: 'unknownLevel' } };
   const cur = hero.careerLevel ?? 1;
   if (newCareer === (hero.career ?? '')) {
-    if (newLevel === cur) return { ok: false, cost: base, reason: t('adv.sameLevel') };
-    if (newLevel < cur) return m.changement.descente ? { ok: true, cost: base } : { ok: false, cost: base, reason: t('adv.descenteFermee') };
+    if (newLevel === cur) return { ok: false, cost: base, reason: { motif: 'sameLevel' } };
+    if (newLevel < cur) return m.changement.descente ? { ok: true, cost: base } : { ok: false, cost: base, reason: { motif: 'descenteFermee' } };
     if (newLevel === cur + 1) {
-      if (!ctx.completed) return { ok: false, cost: m.passage.cout, reason: t('adv.levelNotCompleted') };
+      if (!ctx.completed) return { ok: false, cost: m.passage.cout, reason: { motif: 'levelNotCompleted' } };
       return { ok: true, cost: m.passage.cout };
     }
     if (ctx.gmJump) return { ok: true, cost: base };
-    return { ok: false, cost: base, reason: t('adv.jumpNeedsGm') };
+    return { ok: false, cost: base, reason: { motif: 'jumpNeedsGm' } };
   }
-  if (ctx.especeFermee) return { ok: false, cost: base, reason: t('adv.especeFermee') };
+  if (ctx.especeFermee) return { ok: false, cost: base, reason: { motif: 'especeFermee' } };
   if (newLevel === 1) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
   if (ctx.gmJump && ctx.sameClass && ctx.completed && newLevel === cur) return { ok: true, cost: base };
-  return { ok: false, cost: base, reason: t('adv.newCareerFirstLevel') };
+  return { ok: false, cost: base, reason: { motif: 'newCareerFirstLevel' } };
 }
 
 /** Une Augmentation hors carrière est-elle bloquée faute de mentor, la règle `progression-mentor` active ? LDB 07 l.89 */
@@ -320,8 +316,8 @@ export function niveauNeuf(hero: Pick<Combatant, 'career' | 'careerLevel' | 'car
  *  MSRC 17 l.303 */
 export function changeCareer(hero: Combatant, newCareer: string, newLevel: number, ctx: CareerChangeContext): AdvanceResult {
   const v = validateCareerChange(hero, newCareer, newLevel, ctx);
-  if (!v.ok) return { ok: false, cost: v.cost, reason: v.reason };
-  if ((hero.xp ?? 0) < v.cost) return { ok: false, cost: v.cost, reason: t('adv.notEnoughXp') };
+  if (!v.ok) return v;
+  if ((hero.xp ?? 0) < v.cost) return { ok: false, cost: v.cost, reason: { motif: 'pxInsuffisants' } };
   hero.xp = (hero.xp ?? 0) - v.cost;
   const history = carrieresAtteintes(hero);
   hero.careerHistory = { ...history, [newCareer]: Math.max(history[newCareer] ?? 0, newLevel) };

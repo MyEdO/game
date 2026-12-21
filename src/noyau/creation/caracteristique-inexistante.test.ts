@@ -66,8 +66,8 @@ describe('aucune Augmentation ne la monte', () => {
     const hero = buildHero(brouillonAuxJets(d, 'presentation', cat), idsDeTest, undefined, cat);
     hero.xp = 10_000;
     expect([hero.characteristics[CT], hero.charAdvances?.[CT]]).toEqual([0, undefined]);
-    expect(coutDeLAugmentation(hero, { kind: 'caracteristique', char: CT }, true, 0, cat).ok).toBe(false);
-    expect(buyCharAdvance(hero, CT, false, cat).ok).toBe(false);
+    expect(coutDeLAugmentation(hero, { kind: 'caracteristique', char: CT }, true, 0, cat)).toEqual({ ok: false, raison: { motif: 'caracteristiqueInexistante' } });
+    expect(buyCharAdvance(hero, CT, false, cat)).toEqual({ ok: false, cost: 0, reason: { motif: 'caracteristiqueInexistante' } });
     expect([hero.characteristics[CT], hero.xp]).toEqual([0, 10_000]);
   });
 });

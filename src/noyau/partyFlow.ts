@@ -132,7 +132,7 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
 import { entreeDeFait, faitDAcquis, faitDArgent, faitDeGages, faitDePossession, faitDePx, objetPossede, type FaitDAcquis } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
@@ -624,7 +624,7 @@ function resoudreAchatDeCaracteristique(s: EtatDAvancement, heros: Combatant, ch
   if (refus) return { refus };
   const clone = structuredClone(heros);
   const r = engineBuyCharAdvance(clone, char, inC, cat);
-  if (!r.ok) return { refus: t('pf.refused', { name: nomDe(clone), what, reason: r.reason ?? '' }) };
+  if (!r.ok) return { refus: t('pf.refused', { name: nomDe(clone), what, reason: humanizeRefus(r.reason, cat) }) };
   return { heros: clone, cout: r.cost, acquis: faitDAcquis(clone, { quoi: 'caracteristique', caracteristique: { id: char } }, !inC) };
 }
 
@@ -647,7 +647,7 @@ function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: 
   const clone = structuredClone(heros);
   if (!known) clone.skills.push({ id: skillId, spec, characteristic: skillCharacteristicById(skillId, cat), advances: 0 });
   const r = engineBuySkillAdvance(clone, skill, inC, discount, cat);
-  if (!r.ok) return { refus: t('pf.refused', { name: nomDe(clone), what, reason: r.reason ?? '' }) };
+  if (!r.ok) return { refus: t('pf.refused', { name: nomDe(clone), what, reason: humanizeRefus(r.reason, cat) }) };
   if (status === 'free') {
     const slots = [...ctx.sSlots, ...ctx.tSlots];
     const slot = freeSlotFor(ctx.sSlots, ctx.designations, skillId, spec, slots, cat);
@@ -661,7 +661,7 @@ function herosAvecDesignation(
 ): { heros: Combatant } | { refus: string } {
   const clone = structuredClone(heros);
   const verdict = designateSlot(clone, carriere, slot, option.id, option.spec, emplacements, cat);
-  return verdict.ok ? { heros: clone } : { refus: verdict.reason ?? '' };
+  return verdict.ok ? { heros: clone } : { refus: humanizeRefus(verdict.reason, cat) };
 }
 
 export function designationDeCompetence(heros: Combatant, niveau: number, option: RefDesignee, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant } | { refus: string } {
@@ -714,7 +714,7 @@ function resoudreAchatDeTalent(heros: Combatant, talent: RefDesignee, cat: Catal
   const clone = structuredClone(heros);
   const maximaAvant = maximaDesReserves(clone, cat);
   const r = engineBuyTalent(clone, talentId, spec, cat);
-  if (!r.ok) return { refus: t('pf.refused', { name: nomDe(clone), what: label, reason: r.reason ?? '' }) };
+  if (!r.ok) return { refus: t('pf.refused', { name: nomDe(clone), what: label, reason: humanizeRefus(r.reason, cat) }) };
   if (status === 'free') {
     const slot = freeSlotFor(ctx.tSlots, ctx.designations, talentId, spec, slots, cat);
     if (slot) designateSlot(clone, ctx.career, slot, talentId, spec, slots, cat);
@@ -1091,7 +1091,7 @@ function resoudreChangementDeCarriere(s: EtatDAvancement, heros: Combatant, newC
   if (refus) return { refus };
   const risque = niveauNeuf(clone, newCareer, newLevel) ? entreeDe('careers', newCareer, cat)?.mutationALEntreeDeNiveau : undefined;
   const r = engineChangeCareer(clone, newCareer, newLevel, contexteDeChangement(clone, newCareer, newLevel, completed, cat));
-  if (!r.ok) return { refus: t('pf.careerRefused', { name: nomDe(clone), reason: r.reason ?? '' }) };
+  if (!r.ok) return { refus: t('pf.careerRefused', { name: nomDe(clone), reason: humanizeRefus(r.reason, cat) }) };
   const carriere = { id: newCareer, nom: careerLabelFor({ career: newCareer, appearance: clone.appearance }, cat) };
   return { heros: clone, cout: r.cost, ...(risque ? { mutation: { carriere: newCareer, niveau: newLevel, risque } } : {}), acquis: faitDAcquis(clone, { quoi: 'carriere', carriere, niveau: newLevel }, false) };
 }
