@@ -1314,7 +1314,7 @@ export function creerActionsDuRepos(get: Get, set: Set) {
 /** Les tables de Localisation par forme du corps (`localisation.json`), tirées au d100. LDB 13 l.137 ; LDB 76 l.25 ;
  *  LDB 20 l.176 */
 const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
-  Object.entries(garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation').shapes).map(([forme, rangees]) => {
+  Object.entries(cat['localisation.json']?.personnage.shapes ?? {}).map(([forme, rangees]) => {
     const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.loc, label: locationLabel(r.loc, forme as BodyShape) }));
     return [`localisation-${forme}`, {
       label: t('step.localisation'),

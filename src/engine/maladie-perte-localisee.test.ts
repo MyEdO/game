@@ -165,6 +165,16 @@ describe('la Toxine survit à la guérison jusqu’à la perte (LDB 20 l.176)', 
     expect(c.diseases).toEqual([]);
   });
 
+  it('recontractée après sa séquelle, la maladie compte ses échecs de perte à sa nouvelle instance', () => {
+    const c = sequelleA('jambeD');
+    c.diseases!.push(contractDisease(gangrene, desEnSuite([]), { incubation: 0, duration: 10 }, cat)!);
+    journee(c);
+    localiserLaMaladie(c, gangrene, 'brasD', cat);
+    const issues = [1, 2, 3].map(() => compterLaPerteLocalisee(c, gangrene, false, 2, cat));
+    expect(issues[2].perte?.localisation).toBe('brasD');
+    expect(c.diseases!.map((d) => [d.phase, d.echecsDePerte])).toEqual([['sequelle', undefined], ['active', 3]]);
+  });
+
   it('une perte levée sur une maladie active ôte la perte et ses symptômes de Localisation', () => {
     const c = malade(gangrene);
     journee(c);

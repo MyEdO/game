@@ -607,7 +607,7 @@ export function localiserLaMaladie(c: PorteurDeMaladies, maladieId: string, loc:
 export function compterLaPerteLocalisee(
   c: Combatant, diseaseName: string, success: boolean, be: number, cat: Catalogue,
 ): { applique: EntreeDuJournal[]; perte?: { ops: GameOp[]; localisation: HitLocation } } {
-  const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && maladieDeclaree(d) && d.localisation);
+  const dz = (c.diseases ?? []).find((d) => d.id === diseaseName && d.phase === 'active' && d.localisation);
   const de = dz && perteDe(dz, cat);
   if (success || !dz?.localisation || !de) return { applique: [] };
   const echecs = (dz.echecsDePerte ?? 0) + 1;

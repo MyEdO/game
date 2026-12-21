@@ -5,7 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
 import {
   catalogueDeTest,
   idDeFixtureSousCatalogue,
@@ -111,8 +111,7 @@ const pose = (n: number): EntreeDuJournal => ligneDeTexte(t('roll.dieFixedBy', {
  *  `kind` au d100 `d100` posé (« Dés fixés ») ; rend les entrées écrites par ce geste : la pose du dé, puis la validation. */
 function jourAuDe(banc: Banc, kind: string, d100: number): EntreeDuJournal[] {
   banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-  const courante = () => garanti(banc.getState().pendingCascade, kind, 'fenêtre de l’entretien');
-  while (courante().participants[courante().cursor].kind !== kind) avanceEtapeCascade(banc.getState);
+  avanceJusquAuGenre(banc.getState, kind);
   const journal = capterLesEntrees(banc);
   avanceEtapeCascade(banc.getState, () => d100);
   return journal;
@@ -189,9 +188,7 @@ describe('Test de fin que déclare la maladie : un Test par Durée écoulée, ju
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     const tests: string[] = [];
     for (const d100 of [100, 100, 1]) {
-      const courante = () => garanti(banc.getState().pendingCascade, 'roulis-du-banc', 'fenêtre de l’entretien');
-      while (courante().participants[courante().cursor].kind !== 'maladie-fin-de-duree') avanceEtapeCascade(banc.getState);
-      tests.push(String(courante().participants[courante().cursor].meta?.diseaseName));
+      tests.push(String(avanceJusquAuGenre(banc.getState, 'maladie-fin-de-duree').meta?.diseaseName));
       avanceEtapeCascade(banc.getState, () => d100);
     }
     expect(tests).toEqual(['roulis-du-banc', 'roulis-du-banc', 'roulis-du-banc']);
