@@ -116,7 +116,7 @@ import { checkPartyWiped } from './partyWipe';
 import { appliquerLEchecDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
 import { refusDit } from './codex/humanize';
@@ -509,7 +509,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'sl'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetDePerteHorsCoup(get, set) });
+  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx, ...crochetsDeBlessure(get, set) });
 }
 
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */

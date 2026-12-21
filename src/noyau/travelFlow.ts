@@ -146,7 +146,7 @@ import {
   type RaisonDuRefus,
   campDuJet,
 } from '../engine/journal';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { hasCondition, poserLEtat } from '../engine/conditions';
 import { humanizeRefus } from './codex/humanize';
@@ -1172,7 +1172,7 @@ function resolveMountedTravelDay(get: Get, set: Set, hoursToday: number, allure:
   }
   log(get, set, lines);
   day.lines.push(...recapDe(lines));
-  for (const c of chutes) ouvrirChute(set, c.hero, c.metres);
+  for (const c of chutes) ouvrirChute(get, set, c.hero, c.metres);
 }
 
 /** Issue d'une journée d'attelage FORCÉ (collectée puis journalisée par l'appelant). */
@@ -1323,7 +1323,7 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
     const opLines: EntreeDuJournal[] = [];
     for (const h of get().party) {
       if (h.dead || h.outOfRencontre) continue;
-      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) }));
+      opLines.push(...applyOps(h, r.entry.occupantOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }));
     }
     set({ party: [...get().party] });
     lines.push(...opLines);

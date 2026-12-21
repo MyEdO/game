@@ -16,5 +16,11 @@ export const oupsTable = memoParIdentite((cat: Catalogue): BandeDesOups[] =>
 export const oupsMisfire = (cat: Catalogue) =>
   collectionDuCatalogue('oups', cat).find((e) => e.kind === 'misfire')!;
 
+/** Ce qui fait l'Incident de Tir du cœur. LDB 14 l.34 ; CRB 036 l.102 */
+export const incidentDeTirDuCoeur = (cat: Catalogue) => cat['oups.json'].incidentDeTir;
+
+/** La table de l'Incident de Tir du cœur ; absente quand le jet de la Maladresse le résout. CRB 036 l.108-113 */
+export const tableDIncidentDeTir = (cat: Catalogue) => incidentDeTirDuCoeur(cat).table;
+
 /** Le dé du Tableau des Oups ! */
 export const oupsDie = (cat: Catalogue): DeDeTable => deDeTirageDe<typeof tableauDesOups>(cat['oups.json']);

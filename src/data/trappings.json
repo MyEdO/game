@@ -23118,19 +23118,22 @@
                   },
                   "factor": -1
                 }
-              }
-            },
-            {
-              "op": "condition",
-              "id": {
-                "id": "sonne"
               },
-              "value": 0,
-              "valuePerSL": {
-                "every": 1,
-                "amount": 1,
-                "onFailure": true
-              }
+              "tantQuIvre": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "sonne"
+                  },
+                  "value": 0,
+                  "valuePerSL": {
+                    "every": 1,
+                    "amount": 1,
+                    "onFailure": true
+                  },
+                  "carried": true
+                }
+              ]
             }
           ]
         }

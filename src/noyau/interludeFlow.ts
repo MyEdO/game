@@ -174,7 +174,7 @@ import { focusSkillFor, consumeMalepierre } from '../engine/magic';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { fireOwnTestFailed } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
-import { crochetDePerteHorsCoup } from './combat/perteHorsCoup';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { depenserPx, jouerAchatDeProgression } from './partyFlow';
 import type { TestDesigne } from '../engine/skills';
 import { groupsFor } from '../engine/groups';
@@ -1422,7 +1422,7 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
   const lines: EntreeDuJournal[] = [];
   const sansObjet = reussiteSansObjet(h, ops, { sl, source });
   if (sansObjet) lines.push(entreeSansObjet(h, sansObjet));
-  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetDePerteHorsCoup(get, set) };
+  const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, rng: battleRng(), label: def.label, now: get().gameTime, source, sl, catalogue: get().catalogue, ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set) };
   const immediate = reporterALaProchaineAventure(get, set, h.id, ops, ctx);
   if (immediate.length) lines.push(...applyOps(h, immediate, ctx));
   return lines;
@@ -1757,7 +1757,7 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
     for (const { heroId, lots } of suite.lots) {
       const h = get().party.find((x) => x.id === heroId);
       if (!h || h.dead) continue;
-      for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime, catalogue: get().catalogue, ...crochetDePerteHorsCoup(get, set) }));
+      for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime, catalogue: get().catalogue, ...crochetsDeBlessure(get, set) }));
     }
     set({ party: [...get().party] });
     for (const l of after) get().ecrireAuJournal(l);

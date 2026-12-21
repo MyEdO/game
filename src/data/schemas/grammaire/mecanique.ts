@@ -773,6 +773,11 @@ const DECLARATIONS_D_OPS = {
     count: z.number().optional(),
     countPerSL: perSLSchema.optional(),
   }), { op: { label: "opération" }, count: { label: "nombre de Blessures critiques" }, countPerSL: { label: "nombre par DR" } }),
+  /** CRB 037 l.45 */
+  blessureCritique: nommerChamps(z.strictObject({
+    op: z.literal('blessureCritique'),
+    lieu: enumNomme({ jambe: 'à la jambe', aleatoire: 'à une Localisation aléatoire' }),
+  }), { op: { label: "opération" }, lieu: { label: "Localisation" } }),
   cureDisease: nommerChamps(z.strictObject({
     op: z.literal('cureDisease'),
     count: z.number().optional(),
@@ -3396,6 +3401,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reduceDiseaseDays: 'Raccourcir une maladie',
   preventInfection: 'Empêcher l’infection',
   aideMedicale: 'Aide Médicale',
+  blessureCritique: 'Subir une Blessure critique',
   cureCriticalWound: 'Guérir une Blessure critique',
   amputer: 'Amputer (plaie + séquelles permanentes)',
   diseaseTestMod: 'Modif. aux Tests d’une maladie',

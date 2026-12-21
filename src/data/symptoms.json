@@ -110,7 +110,8 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },
@@ -229,7 +230,18 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "complexe"
+          },
+          "contracteSiRate": {
+            "id": "blessure-purulente"
+          }
+        }
       }
     ]
   },
@@ -373,7 +385,8 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },
@@ -489,7 +502,8 @@
                         "n": 1,
                         "sides": 10
                       }
-                    }
+                    },
+                    "pionDistinct": true
                   }
                 ],
                 "on": "target"
@@ -534,7 +548,8 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },
@@ -945,7 +960,8 @@
         },
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },
@@ -1025,7 +1041,8 @@
         "visibleLocations": null,
         "capabilities": {
           "infectionDePlaie": true
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1146,7 +1163,8 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },
@@ -1236,7 +1254,8 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },
@@ -1350,7 +1369,8 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },
@@ -1428,7 +1448,8 @@
         "visibleLocations": null,
         "capabilities": {
           "contagious": true
-        }
+        },
+        "incision": null
       }
     ]
   },
@@ -1483,7 +1504,8 @@
         "perteLocalisee": null,
         "visiblePassive": null,
         "visibleLocations": null,
-        "capabilities": null
+        "capabilities": null,
+        "incision": null
       }
     ]
   },

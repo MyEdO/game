@@ -1,10 +1,12 @@
-/** CRB 036 l.72-74 ; CRB 038 l.45-53+72 ; #6164 c.7652331641 */
-import { expect, it } from 'vitest';
+/** CRB 036 l.72-74 ; CRB 037 l.45 ; CRB 038 l.45-53+72 ; #6164 c.7652331641 */
+import { describe, expect, it } from 'vitest';
+import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { bibliothequeDe, composer, regleActive } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import type { AttackResult } from '../engine/combat';
-import { stacks, retirerLEtat } from '../engine/conditions';
+import { CHUTE_DE_TEST } from '../engine/chute.testkit';
+import { hasCondition, stacks, retirerLEtat } from '../engine/conditions';
 import { critiqueTriviale, jeuDeCritique } from '../engine/critical';
 import { faitsDe, type Applique } from '../engine/faits';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -12,6 +14,8 @@ import { porteUnPionDuCritique } from '../engine/suiviDesCritiques';
 import { tirDOrigine } from '../engine/tests.testkit';
 import { applyFractureEnd, poserLesSequelles, removeSurgicalTrauma, tickTraumaRecovery, type SequelleNeuve } from '../engine/trauma';
 import type { Weapon } from '../engine/types';
+import { MAIN_RENDUE, runFlow } from './combatEffects';
+import { flowFromEffects } from './monde/flow';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult, applyCriticalToTarget, openCombatEndCascade, faitsPrevusDuCritique, previewCritEntry, resolveCritSeverity } from './combatFlow';
@@ -65,6 +69,64 @@ it('le dépassement du corps puis le double à la tête gardent chacun leur lieu
   const victime = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
   expect(victime.critEntriesSuffered).toEqual(['corps-haut', 'tete-bas']);
   expect(victime.wounds.current).toBe(0);
+});
+
+/** Tests et tirages de critique d'une chute de `metres` de `n` héros de Bonus d'Endurance 3 à `blessures` Blessures, joués
+ *  dans l'ordre où ils s'ouvrent, chaque Test d'Endurance au résultat `jet`, puis l'état de chacun. */
+function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { blessures = 20, n = 1 } = {}) {
+  const biblio = bibliothequeDe(catalogueDuJeu5e());
+  const cat = composer({ ...biblio, ...remplacerLesEntrees(biblio, 'regles', [CHUTE_DE_TEST]), 'criticals.json': tables.map((t) => ({ ...t, entries: [{ ...t.entries[0], max: null }] })) }, { coeur: '5e', regles: {} });
+  const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
+  const get = banc.getState;
+  const groupe = Array.from({ length: n }, (_, i) => blesseDeTest(blessures, { id: `c${i}`, kind: 'heros', characteristics: { endurance: 30 }, pos: { x: 2 + i, y: 1 } }));
+  banc.setState({ scene: emptyScene('chute'), party: groupe, ...(lieu === 'combat' ? { mode: 'battle', battle: {
+    combatants: groupe, order: groupe.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
+    movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  } } : { mode: 'exploration', battle: null }) });
+  expect(runFlow(get, banc.setState, { kind: 'sequence', etapes: [
+    flowFromEffects([{ type: 'fall', metres, target: 'groupe' }]),
+    { kind: 'effet', effet: { type: 'setFlag', flag: 'apres' } },
+  ] })).toBe(get().pendingCascade ? MAIN_RENDUE : undefined);
+  let tests = 0;
+  for (let i = 0; i < 30 && (get().pendingTest || get().pendingCascade); i++) {
+    const etape = get().pendingCascade?.participants[get().pendingCascade!.cursor];
+    if (etape?.kind !== 'critique') {
+      tests++;
+      expect(get().flags.apres, 'la suite du Flow attend le Test').toBeUndefined();
+    }
+    if (get().pendingTest) {
+      get().jetLancer('test');
+      get().jetImposerLeResultat('test', jet);
+      get().jetValider('test');
+    } else avanceEtapeCascade(get, () => jet);
+  }
+  expect(get().flags.apres).toBe(true);
+  return { tests, tombants: (get().battle?.combatants ?? get().party).map((c) => ({
+    blessures: c.wounds.current, aTerre: hasCondition(c, 'a-terre', cat), critiques: (c.critEntriesSuffered ?? []).map((id) => id.split('-')[0]),
+  })) };
+}
+
+describe.each(['combat', 'exploration'] as const)('chute en %s', (lieu) => {
+  it('perte sans excès sur le Bonus d’Endurance : ni Test ni suite', () => {
+    expect(tomber(lieu, 2, 99)).toEqual({ tests: 0, tombants: [{ blessures: 17, aTerre: false, critiques: [] }] });
+  });
+  it('Test réussi : la perte seule', () => {
+    expect(tomber(lieu, 3, 10)).toEqual({ tests: 1, tombants: [{ blessures: 14, aTerre: false, critiques: [] }] });
+  });
+  it('Test raté : À Terre et une Blessure critique à la jambe, pour chaque tombant', () => {
+    const tombant = { blessures: 14, aTerre: true, critiques: ['jambe'] };
+    expect(tomber(lieu, 3, 40)).toEqual({ tests: 1, tombants: [tombant] });
+    expect(tomber(lieu, 3, 40, { n: 2 })).toEqual({ tests: 2, tombants: [tombant, tombant] });
+  });
+  it('échec stupéfiant : une seconde Blessure critique, à une Localisation tirée', () => {
+    const { tests, tombants: [{ critiques, ...reste }] } = tomber(lieu, 3, 98);
+    expect({ tests, reste }).toEqual({ tests: 1, reste: { blessures: 14, aTerre: true } });
+    expect(critiques).toHaveLength(2);
+    expect(critiques[0]).toBe('jambe');
+  });
+  it('la perte au-delà de 0 Blessure ouvre aussi la sienne, au corps', () => {
+    expect(tomber(lieu, 3, 10, { blessures: 2 })).toMatchObject({ tests: 1, tombants: [{ blessures: 0, critiques: ['corps'] }] });
+  });
 });
 
 it.each(['melee', 'distance'] as const)('le double réussi du perdant et celui de la parade restent dus en %s', (type) => {

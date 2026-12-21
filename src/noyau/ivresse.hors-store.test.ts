@@ -23,6 +23,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { stacks } from '../engine/conditions';
+import { applyRecoveryDay } from '../engine/rest';
 import { attackModifiers } from '../engine/combat';
 import { cibleDe, jeterLeDe } from '../engine/tests';
 import { jetDeLaRangee } from './cascade';
@@ -47,7 +48,7 @@ const RANGEES: Rangee[] = [
 ];
 /** La gueule de bois du Carousing : un Exténué de 12 – Bonus d'Endurance heures. */
 const GUEULE_5E: NonNullable<LivreDeTest['drunkenness.json']>['gueuleDeBois'] = { kind: 'effet', effet: { type: 'ops', ops: [
-  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } },
+  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] }, pionDistinct: true },
 ] } };
 const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base' },
@@ -117,6 +118,54 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     g().avancerLeTemps(1);
     expect(isDrunk(g().party[0])).toBe(false);
     expect(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'etat' ? [[e.fait.id, e.fait.valeur, e.fait.duree]] : []))).toEqual([['extenue', 1, { minutes: 9 * 60 }]]);
+  });
+
+  /** Un buveur de Bonus d'Endurance 3, Exténué de ses deux verres ratés, sa gueule de bois de 9 heures ouverte. */
+  function cuve(): Combatant {
+    banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
+    const h = buveur(30);
+    banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
+    for (let verre = 0; verre < 2; verre++) applyOps(h, [{ op: 'intoxicate' }], ctxDe(deFixe(1), { sl: -1, now: g().gameTime }));
+    g().avancerLeTemps(120);
+    return g().party[0];
+  }
+  const extenues = () => stacks(g().party[0], 'extenue', g().catalogue);
+
+  it('déjà Exténué de deux verres : la gueule de bois seule part au bout de ses 9 heures', () => {
+    cuve();
+    expect(extenues()).toBe(3);
+    g().avancerLeTemps(9 * 60 - 1);
+    expect(extenues()).toBe(3);
+    g().avancerLeTemps(1);
+    expect(extenues()).toBe(2);
+  });
+
+  it('une nuit de repos ôte les Exténués des verres, jamais la gueule de bois avant son échéance', () => {
+    const h = cuve();
+    applyRecoveryDay(h, null, [], g().catalogue);
+    expect(extenues()).toBe(1);
+  });
+
+  it('un remède qui ôte tout Exténué ôte aussi la gueule de bois', () => {
+    const h = cuve();
+    applyOps(h, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(deFixe(1)));
+    expect(extenues()).toBe(0);
+  });
+});
+
+describe('des États tenus par l’ivresse (CRB 031 l.89)', () => {
+  it('trois Sonnés durent autant que l’ivresse de trois heures, Rounds de combat compris', () => {
+    banc = ouvrirLeBanc({ catalogue: avecLeTableau(catalogueDuJeu5e()) });
+    const h = buveur(30);
+    banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
+    applyOps(h, [{ op: 'intoxicate', ivre: true, durationHours: { times: { of: { sl: true }, factor: -1 } },
+      tantQuIvre: [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true }, carried: true }] }], ctxDe(deFixe(1), { sl: -3, now: g().gameTime }));
+    const etat = () => [isDrunk(g().party[0]), stacks(g().party[0], 'sonne', g().catalogue)];
+    expect(etat()).toEqual([true, 3]);
+    g().avancerLeTemps(3 * 60 - 1);
+    expect(etat()).toEqual([true, 3]);
+    g().avancerLeTemps(1);
+    expect(etat()).toEqual([false, 0]);
   });
 });
 

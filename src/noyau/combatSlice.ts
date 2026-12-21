@@ -262,6 +262,7 @@ import {
 } from '../engine/conditions';
 import { applyActiveEffect } from '../engine/effetsActifs';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
+import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import {
   bandageSeul,
   modesDOuverture,
@@ -3026,12 +3027,16 @@ function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladresse?: num
   } else if (retraitParSoins(ph.mode, st.catalogue)) {
     log.push(...resolveSoinDEtat(target, ph.mode, dr, ph.success, params, st.catalogue, ph.intBonus, deMaladresse));
   } else {
-    // CRB 038 l.19+224+230+240 ; LDB 18 l.222
+    // CRB 038 l.19+224+230+240 ; LDB 18 l.222 ; CRB 039 l.67, l.153
     if (ph.mode === 'infection') {
       if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
-    } else log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
-    if (ph.success && ph.mode !== 'infection') log.push(...panserLaPlaie(target)); // CRB 038 l.31
+    } else if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
+    else if (ph.mode === 'incision') log.push(...inciserLeSymptome(target, ph.success, battleRng(), st.catalogue));
+    else {
+      log.push(...treatTrauma(target, dr, ph.success, st.catalogue).map((l) => ligneDeTexte(l)));
+      if (ph.success) log.push(...panserLaPlaie(target)); // CRB 038 l.31
+    }
     if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
   }
   // LDB 18 l.308-311

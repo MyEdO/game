@@ -164,7 +164,8 @@
                   }
                 ]
               }
-            }
+            },
+            "pionDistinct": true
           }
         ]
       }
@@ -195,7 +196,8 @@
                   }
                 ]
               }
-            }
+            },
+            "pionDistinct": true
           }
         ]
       }
@@ -358,7 +360,8 @@
                     }
                   }
                 ]
-              }
+              },
+              "pionDistinct": true
             }
           ]
         }

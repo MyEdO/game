@@ -536,7 +536,8 @@
                 },
                 "factor": 24
               }
-            }
+            },
+            "pionDistinct": true
           }
         ],
         "escalation": {
@@ -5384,7 +5385,8 @@
                 },
                 "factor": 24
               }
-            }
+            },
+            "pionDistinct": true
           }
         ],
         "desc": "Un coup très puissant résonne contre votre crâne. Vous recevez 1 État Assourdi, 2 États Hémorragique et 1d10 États Sonné. Vous recevez également 1 État Exténué qui dure 1d10 jours.",

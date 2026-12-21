@@ -677,7 +677,8 @@
                 "n": 1,
                 "sides": 10
               }
-            }
+            },
+            "pionDistinct": true
           }
         ],
         "source": {
@@ -1434,7 +1435,8 @@
                 "n": 1,
                 "sides": 10
               }
-            }
+            },
+            "pionDistinct": true
           }
         ],
         "source": {

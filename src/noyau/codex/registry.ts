@@ -113,7 +113,8 @@ import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/sea-
 import { isEchangeable } from '../../engine/cargo';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
 import type { Formula } from '../../engine/ops';
-import { oupsDie } from '../../data/schemas/catalogue/oups';
+import { HEAL_SKILL } from '../../engine/healing';
+import { oupsDie, tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
 import { file as fichierDetails } from '../../data/schemas/defs/details';
 import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDeCouleur } from '../../data/schemas/catalogue/creation';
@@ -1744,6 +1745,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.contraction'), [testSkillLabelAuCatalogue(sujetDeContraction(m.id, cat), cat), libelleDeDifficulte(m.contractDifficulty, coeurDeLaPartie(cat))].join(' ')),
         fact(tr('codex.fiche.incubation'), formatDiseaseTime(m.incubation)),
         fact(tr('codex.fiche.duree'), formatDiseaseTime(m.duration)),
+        fact(tr('codex.fiche.traitement'), m.traitement ? [refLabelAuCatalogue('skills', { id: HEAL_SKILL }, undefined, cat), libelleDeDifficulte(m.traitement, coeurDeLaPartie(cat))].join(' ') : null),
         fact(tr('codex.fiche.neToucheQue'), m.neToucheQue ? humanizeCondition(m.neToucheQue, [], false, cat) : null),
         fact(tr('codex.fiche.phasesSuivantes'), m.suite?.map((p) => tr('codex.fiche.phase', {
           symptomes: p.symptoms.map((id) => refLabelAuCatalogue('symptoms', { id }, undefined, cat)).join(', '),
@@ -1774,6 +1776,15 @@ const CODEX_SPECS = {
                 s.onTick.afterDays ? ({ t: 'kv', k: tr('codex.fiche.declenchement'), v: tr('codex.fiche.jourDePhaseActive', { v: s.onTick.once ? tr('codex.fiche.uneFoisAu') : tr('codex.fiche.aPartirDu'), afterDays: dureeEnJours(s.onTick.afterDays) }) } as CodexRow) : null,
                 ...opRows(s.onTick.test ? spellOps(s.onTick.test.echec, 'target') : (s.onTick.ops ?? []), undefined, cat),
               ].filter((r): r is CodexRow => r != null),
+            }
+          : null,
+        s.incision
+          ? {
+              title: tr('codex.fiche.incision'), layout: 'list',
+              rows: [
+                { t: 'kv', k: tr('codex.fiche.incisionRatee'), v: refLabelAuCatalogue('maladies', s.incision.contracteSiRate, undefined, cat) } as CodexRow,
+                { t: 'kv', k: tr('codex.fiche.testApresLIncision'), v: [testSkillLabelAuCatalogue(s.incision.test, cat), libelleDeDifficulte(s.incision.test.difficulty, coeurDeLaPartie(cat))].join(' ') } as CodexRow,
+              ],
             }
           : null,
       ),
@@ -2148,13 +2159,20 @@ const CODEX_SPECS = {
     build: (_bibliotheque, cat) => {
       if (!cat[fichierOups]) return [];
       const de = oupsDie(cat);
-      return collectionDuCatalogue('oups', cat).map((o) => {
+      const incidentTire = tableDIncidentDeTir(cat);
+      // CRB 036 l.108-113
+      const issuesDIncident = incidentTire ? incidentTire.entries.map((o) => depuisEnveloppe(o, {
+        sub: bandeAuDe(deDeLaTableTiree(incidentTire), o.min, o.max),
+        meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', 'misfire'))),
+      }, cat)) : [];
+      const lignes = collectionDuCatalogue('oups', cat).filter((o) => !incidentTire || o.kind !== 'misfire');
+      return [...lignes.map((o) => {
         const range = o.kind !== 'misfire' ? bandeAuDe(de, o.min, o.max) : tr('codex.fiche.horsTableArmeAPoudreNoire');
         return depuisEnveloppe(o, {
           sub: range,
           meta: facts(fact(tr('codex.fiche.type'), valeurFR(fichierOups, 'kind', o.kind))),
         }, cat);
-      });
+      }), ...issuesDIncident];
     },
   },
   activities: {
