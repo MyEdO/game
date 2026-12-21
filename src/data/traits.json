@@ -1462,7 +1462,7 @@
       "page": 339
     },
     "capabilities": {
-      "damageImmunity": true
+      "damageImmunityByArg": true
     },
     "valeur": {
       "base": 100

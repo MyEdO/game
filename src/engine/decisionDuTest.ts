@@ -77,7 +77,7 @@ function groupesOuvrent(ft: TestAResoudre, sujet: Combatant | undefined, cat: Ca
 /** Les doses de sa menace que `ft` résiste sur le sujet, comptées au dosage de sa Taille quand le cœur dose cette menace,
  *  une sinon. CRB 040 l.11, l.15-21 */
 function dosesResistees(ft: TestAResoudre, sujet: Combatant | undefined, cat: Catalogue): number {
-  const dosage = dosageDe(cat);
+  const dosage = ft.menace && dosageDe(cat);
   return dosage && ft.menace === dosage.menace ? dosesALaTaille(ft.doses ?? 1, sujet?.size, dosage, cat) : 1;
 }
 

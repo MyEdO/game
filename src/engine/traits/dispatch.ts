@@ -248,8 +248,8 @@ export function traitAuras(traits: TraitList | undefined, cat: Catalogue = catal
  *  par la liste du Trait. LDB 85 l.174 ; CRB 040 l.23 */
 export function immunityTypes(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
   return (traits ?? []).flatMap((t) => {
-    const immunite = entreeDe('traits', t.id, cat)?.capabilities?.damageImmunity;
-    return immunite === true ? (t.arg ? [t.arg] : []) : (immunite ?? []);
+    const { damageImmunityByArg, damageImmunity = [] } = entreeDe('traits', t.id, cat)?.capabilities ?? {};
+    return damageImmunityByArg && t.arg ? [...damageImmunity, t.arg] : damageImmunity;
   });
 }
 

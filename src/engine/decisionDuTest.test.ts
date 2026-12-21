@@ -18,7 +18,7 @@ const FAUX: Condition = { kind: 'flag', expr: 'non' };
 const cc = { flags: { oui: true }, gameTime: 0 };
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const catalogue = catalogueDeTest({
-  'traits.json': [{ id: 'immunite', type: 'traits', label: 'Immunité de test', desc: 'Trait de la fixture.', source, capabilities: { damageImmunity: true } }],
+  'traits.json': [{ id: 'immunite', type: 'traits', label: 'Immunité de test', desc: 'Trait de la fixture.', source, capabilities: { damageImmunityByArg: true } }],
   'talents.json': [{ id: 'beni', type: 'talents', label: 'Talent de test', source, max: 1, test: null }],
   'groups.json': [{ id: 'tous-de-test', type: 'groups', label: 'Tous de test', matchesAll: true }],
 });
@@ -144,7 +144,7 @@ describe('Immunité d’un Trait au poison (CRB 040 l.23 ; LDB 85 l.174)', () =>
     id: 'mort-vivant-de-test', type: 'traits', label: 'Mort-vivant de test', desc: 'Trait de la fixture.', source, capabilities: { undead: true, grantGroups: ['mort-vivant'] },
     variants: [{ when: { coeur: '5e' }, source, capabilities: { undead: true, grantGroups: ['mort-vivant'], damageImmunity: ['poison'] } }],
   };
-  const sous = (coeur: '4e' | '5e') => catalogueDeTest({ coeur, 'sizes.json': TAILLES_DOSEES, 'traits.json': [MORT_VIVANT, { id: 'immunite', type: 'traits', label: 'Immunité de test', desc: 'Trait de la fixture.', source, capabilities: { damageImmunity: true } }] });
+  const sous = (coeur: '4e' | '5e') => catalogueDeTest({ coeur, 'sizes.json': TAILLES_DOSEES, 'traits.json': [MORT_VIVANT, { id: 'immunite', type: 'traits', label: 'Immunité de test', desc: 'Trait de la fixture.', source, capabilities: { damageImmunityByArg: true } }] });
   const mort = combattantDeTest({ traits: [{ id: MORT_VIVANT.id }] });
   const GATE: Condition = { kind: 'not', of: { kind: 'has', who: 'target', what: 'immunity', ref: { id: 'poison' } } };
 
