@@ -31,6 +31,7 @@ import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import type { PlayerText } from '../i18n/playerText';
+import { refusDit } from './codex/humanize';
 
 /** Un geste d'interlude : son nom, ce qu'il coûte (`null` : rien), le verbe qui le joue, et pourquoi il ne se joue pas
  *  maintenant (`null` s'il se joue). */
@@ -191,7 +192,7 @@ export function interludeEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): Interlude
     gaspille: gaspille ? fromBrass(gaspille) : null,
     regional: itl.regional?.roll == null ? null : evenementDe(itl.regional.tableId, itl.regional.roll, cat),
     achats: itl.phase === 'achats' ? echoppesDInterlude(s).map((echoppe) => ({
-      ...echoppe, cout: null, refus: refusDeDecisionDeGroupe(s) ?? echoppe.refus,
+      ...echoppe, cout: null, refus: refusDit(refusDeDecisionDeGroupe(s), cat) ?? echoppe.refus,
     })) : null,
     heros: s.party.filter((h) => !h.dead && itl.perHero[h.id]).map((h) => {
       const st = itl.perHero[h.id];

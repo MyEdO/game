@@ -33,12 +33,11 @@ import { coutDUnJour } from '../engine/trainDeVie';
 import { garanti } from '../lib/garanti';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusDit } from './codex/humanize';
+import { humanizeRefus } from './codex/humanize';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { t } from '../i18n';
 
 /** L'établissement que désigne le logement `ref` sur la carte de `s`, résolu sans la scène de son lieu, au niveau
  *  dont il a les avantages (`placeServices`, `niveauxEffectifs`) ; `undefined` : un lieu sans établissement, ou un nœud
@@ -141,10 +140,10 @@ type PorteeDeLInstallation = 'groupe' | 'toutes';
 export function refusDInstallerLeReserviste(
   s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'> & CatalogueDeLaPartie, membreId: string,
   logement: RefDeLieu | undefined, portee: PorteeDeLInstallation,
-): string | null {
+): RaisonDuRefus | null {
   const reserve = reserveDuHeros(s, membreId);
-  if (!reserve || (portee === 'groupe' && reserve.compagnie !== s.compagnieDuGroupe)) return t('pf.horsDeLaReserve');
-  return logement === undefined ? null : refusDit(refusDuNoeud(s, logement), catalogueDu(s));
+  if (!reserve || (portee === 'groupe' && reserve.compagnie !== s.compagnieDuGroupe)) return { motif: 'horsDeLaReserve' };
+  return logement === undefined ? null : refusDuNoeud(s, logement);
 }
 
 /** Loge le membre `membreId` de la réserve de la compagnie du groupe au nœud `logement` de la carte de l'état, depuis la
@@ -152,7 +151,7 @@ export function refusDInstallerLeReserviste(
  *  par `refusDInstallerLeReserviste`. */
 export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, logement?: RefDeLieu): void {
   const refus = refusDInstallerLeReserviste(get(), membreId, logement, 'groupe');
-  if (refus) refuserGeste(get, set, refus);
+  if (refus) refuserGeste(get, set, humanizeRefus(refus, catalogueDu(get())));
   else installerLeReserviste(get, set, [membreId], logement, 'groupe');
 }
 

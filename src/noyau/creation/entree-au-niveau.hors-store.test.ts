@@ -24,7 +24,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { makeRNG } from '../../engine/dice';
-import { humanizeRefus } from '../codex/humanize';
+import { humanizeRefus, refusDit } from '../codex/humanize';
 
 const livre = livreDe(catalogueDuBanc());
 let banc: Banc;
@@ -72,14 +72,14 @@ describe('entrée d’un héros au niveau N', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.refus?.texte).toBe(t('party.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }, catalogue()), niveau }));
+    expect(s.refus?.texte).toBe(t('parcours.refus.niveau', { carriere: careerLabelFor({ career: 'chasseur' }, catalogue()), niveau }));
   });
 
   it('un siège qui ne tient pas les décisions de groupe ne fait entrer qu’au niveau 1, sans consommer d’id', () => {
     banc.setState({ net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] } });
     const d = brouillon('4e', 'chasseur');
     const avant = banc.getState().prochainId;
-    const refus = withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState()));
+    const refus = refusDit(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState())));
     expect(refus).not.toBeNull();
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: d, id: 'g4', niveau: 4 }]);
     expect(banc.getState().party.some((h) => h.id === 'g4')).toBe(false);
@@ -136,7 +136,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const avant = banc.getState().prochainId;
     let refus: string | undefined;
     appliquerLIntentionDUnSiege(banc.getState, 1, 'recruterLeHeros', [{ brouillon: brouillon('4e', 'chasseur'), id: 'g1', budget: budget(0) }], (texte) => { refus = texte; });
-    expect(refus).toBe(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState())));
+    expect(refus).toBe(refusDit(withActingSeat(1, () => refusDeDecisionDeGroupe(banc.getState()))));
     expect(banc.getState().party).toEqual([]);
     expect(banc.getState().prochainId).toBe(avant);
   });

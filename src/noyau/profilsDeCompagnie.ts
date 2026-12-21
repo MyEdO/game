@@ -10,6 +10,7 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { especesQuiOffrent, newDraft } from './creation/brouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
@@ -66,7 +67,7 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | nul
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return t('profil.especeInconnue', { espece: r.espece });
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
   const offrent = especesQuiOffrent(newDraft(0, cat), carriere, cat);
-  if (r.espece === undefined && offrent.length === 0) return t('profil.aucuneEspece', { carriere: r.carriere });
+  if (r.espece === undefined && offrent.length === 0) return humanizeRefus({ motif: 'aucuneEspece', carriere: { id: r.carriere } }, cat);
   if (r.espece !== undefined && !offrent.some((e) => e.id === r.espece)) return t('profil.especeSansCarriere', { espece: r.espece, carriere: r.carriere });
   if (r.plan !== undefined) {
     const plan = entreeDe('plansDeCarriere', r.plan, cat);
@@ -74,7 +75,7 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): string | nul
     if (carriereSousLEdition(plan.carriere.id, cat) !== carriere) return t('profil.planHorsCarriere', { plan: r.plan, carriere: r.carriere });
   }
   const refus = refusDuBudget(r.budget);
-  return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus });
+  return refus === null ? null : t('profil.budgetDeLaRecrue', { carriere: r.carriere, refus: humanizeRefus(refus, cat) });
 }
 
 /** La première recrue refusée du profil (`refusDeLaRecrue`), mémoïsée par l'identité du profil, du catalogue et la

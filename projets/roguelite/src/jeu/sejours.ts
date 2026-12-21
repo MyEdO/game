@@ -1,6 +1,6 @@
 import {
   cleDuNoeud, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, NOM_DE_VERBE, redigerLEntree, refusDeMettreEnReserve, reserveDuGroupe,
-  sceneDeLAuberge, sceneDeLHospice, soeurDeShallya, type RefDeLieu,
+  sceneDeLAuberge, sceneDeLHospice, soeurDeShallya, type RefDeLieu, humanizeRefus,
 } from '../noyau';
 import type { PartieDuRoguelite } from './etat';
 import { SOEUR_DE_L_HOSPICE } from './valeurs';
@@ -27,7 +27,7 @@ export function installerLesResidents(e: PartieDuRoguelite): string | null {
     const engages = e.etat.party.map((h) => h.id);
     for (const id of engages) {
       const refus = refusDeMettreEnReserve(e.etat, id);
-      if (refus) return refus;
+      if (refus) return humanizeRefus(refus, e.etat.catalogue);
     }
     for (const id of engages) e.envoyer({ type: NOM_DE_VERBE.mettreEnReserve, args: [id] });
   }

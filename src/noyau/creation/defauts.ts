@@ -48,7 +48,7 @@ import {
 import { hashSeed } from '../../engine/dice';
 import { garanti } from '../../lib/garanti';
 import { rubriquesDeLaPage, type GesteDuBrouillon } from './vueDeLaCreation';
-import { t } from '../../i18n';
+import type { RaisonDuRefus } from '../../engine/journal';
 import { procedureDe } from './procedure';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
@@ -68,7 +68,7 @@ import {
 
 /** Un pas du remplissage : le brouillon rempli, et le tirage qu'il attend de la porte (`null` : aucun) ; ou le refus qui
  *  l'arrête. */
-export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouillon | null } | { refus: string };
+export type PasDuRemplissage = { brouillon: CreatorDraft; tirage: GesteDuBrouillon | null } | { refus: RaisonDuRefus };
 type Remplisseur = (d: CreatorDraft, cat: Catalogue) => CreatorDraft | PasDuRemplissage;
 
 /** Le geste de tirage `nom` que la page `page` du brouillon `d` offre. */
@@ -80,7 +80,7 @@ function tirageOffert(d: CreatorDraft, page: 'species' | 'career' | 'chars' | 's
 /** L'espèce : le tirage accepté (LDB 04 l.91 ; CRB 006 l.5-17), refusé si aucune espèce n'offre la carrière choisie. */
 function fillSpecies(d: CreatorDraft, cat: Catalogue): CreatorDraft | PasDuRemplissage {
   if (draftSpecies(d, cat)) return d;
-  if (!rangeesDuTirageDEspece(d, cat).length) return { refus: t('profil.aucuneEspece', { carriere: d.careerId }) };
+  if (!rangeesDuTirageDEspece(d, cat).length) return { refus: { motif: 'aucuneEspece', carriere: { id: d.careerId } } };
   return { brouillon: d, tirage: garanti(tirageOffert(d, 'species', 'tirerLEspece', cat), d.seed, 'tirage de l’espèce offert') };
 }
 

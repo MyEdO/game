@@ -32,7 +32,12 @@ import { refusDuReposClos } from './restFlow';
 import { refusDeQuitterLaScene } from './entreeEnScene';
 import { refusDeLaDesignation } from './campagne';
 import { refusDuMarchand } from './merchantFlow';
-import type { Jeu } from './etat';
+import { initialNet, type Jeu } from './etat';
+import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './partyFlow';
+import { refusDuBudget } from './creation/engagement';
+import { refusDeDecisionDeGroupe } from './netOwnership';
+import { refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
+import { careerLabelFor } from '../data/schemas/catalogue/libelles';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -267,3 +272,63 @@ describe('le verdict d’ouverture d’un Effet rend sa raison typée', () => {
     ]).toEqual([{ motif: 'sceneInconnue', id: 'nulle-part' }, { motif: 'sansHerosVivant' }, { motif: 'marchandAbsent', id: 'absent' }]);
   });
 });
+
+describe('la composition du groupe, la table et l’engagement rendent leur raison typée', () => {
+  const etat = () => banc.getState();
+  const HEROS = combattantDeTest({ id: 'hilda', label: 'Hilda', kind: 'heros' });
+
+  it('`refusDeLancer` : invité, groupe vide ; `refusComposition` : combat ; `refusDeMettreEnReserve` : héros hors du groupe', () => {
+    expect([
+      refusDeLancer({ ...etat(), net: { ...initialNet(), mode: 'invite' } }),
+      refusDeLancer({ ...etat(), party: [] }),
+      refusComposition({ battle: {} as Jeu['battle'] }),
+      refusDeMettreEnReserve({ ...etat(), party: [HEROS], tientUneReserve: true }, 'absent'),
+    ]).toEqual([{ motif: 'waiting' }, { motif: 'empty' }, { motif: 'partyInCombat' }, { motif: 'herosInconnu', id: 'absent' }]);
+  });
+
+  it('`refusDeDecisionDeGroupe` nomme le siège qui décide ; `refusDAttribuerLeHeros`, `refusDuSiegeMJ` : héros absent, siège hors de la table', () => {
+    const net = { ...initialNet(), mode: 'hote' as const, seatNames: { 0: 'Hôte', 1: 'Invité' }, slots: [0, 0, 0, 1] };
+    banc.setState({ net });
+    expect([
+      refusDeDecisionDeGroupe({ ...etat(), net: { ...net, mySeat: 1 } }),
+      refusAttribution(net),
+      refusDuSiegeMJ(net, 7),
+    ]).toEqual([{ motif: 'siege', siege: dataLabel('Hôte') }, { motif: 'herosAbsentDuGroupe' }, { motif: 'siegeHorsDeLaTable' }]);
+  });
+
+  it('`refusDuBudget` : un budget non entier ou négatif', () => {
+    const argent = { gold: 0, silver: -1, brass: 0 };
+    expect(refusDuBudget({ px: 1.5, argent })).toEqual({ motif: 'budgetInvalide', px: 1.5, argent });
+  });
+
+  it('la table rédige les raisons de la composition, de la table et de l’engagement, chaque nom à sa place', () => {
+    const cat = etat().catalogue;
+    expect([
+      humanizeRefus({ motif: 'partyFull', max: 4 }),
+      humanizeRefus({ motif: 'partyDuplicate', qui: HILDA }),
+      humanizeRefus({ motif: 'prosthesisTrained', qui: HILDA, objet: DAGUE }),
+      humanizeRefus({ motif: 'tenueParLIA', compagnie: MULE }),
+      humanizeRefus({ motif: 'siege', siege: CHARRETTE }),
+      humanizeRefus({ motif: 'creationDejaOuverte', siege: CHARRETTE }),
+      humanizeRefus({ motif: 'budgetInvalide', px: 1.5, argent: { gold: 2, silver: 3, brass: 4 } }),
+      humanizeRefus({ motif: 'editionHorsCoeur', edition: '5e', coeur: '4e' }),
+      humanizeRefus({ motif: 'niveauHorsCarriere', carriere: { id: 'chasseur' }, niveau: 9 }, cat),
+      humanizeRefus({ motif: 'repartitionDesPoints', raison: { motif: 'partyInCombat' } }),
+      humanizeRefus({ motif: 'ficheInconnue', id: 'gobelin' }),
+    ]).toEqual([
+      t('pf.partyFull', { max: 4 }),
+      t('pf.partyDuplicate', { name: HILDA }),
+      t('pf.prosthesisTrained', { name: HILDA, item: DAGUE }),
+      t('compagnie.tenueParLIA', { compagnie: MULE }),
+      t('groupe.refus.siege', { siege: CHARRETTE }),
+      t('creation.refus.ouverte', { siege: CHARRETTE }),
+      t('party.budgetInvalide', { px: 1.5, or: 2, argent: 3, cuivre: 4 }),
+      t('party.editionHorsCoeur', { edition: '5e', coeur: '4e' }),
+      t('parcours.refus.niveau', { carriere: careerLabelFor({ career: 'chasseur' }, cat), niveau: 9 }),
+      t('crea.repartitionDesPoints', { raison: t('pf.partyInCombat') }),
+      t('party.ficheInconnue', { id: 'gobelin' }),
+    ]);
+  });
+});
+
+const refusAttribution = (net: Jeu['net']) => refusDAttribuerLeHeros(net, [], 'absent', 0);

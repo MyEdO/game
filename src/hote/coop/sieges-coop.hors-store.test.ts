@@ -17,7 +17,6 @@ import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
 import { idDuPretire } from '../../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../../noyau/creation/pretireDeTest.testkit';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../../noyau/etat';
-import { t } from '../../i18n';
 import { engagerSurLeJeu } from '../roster.testkit';
 import { brouillonComplet } from '../../noyau/creation/engagement.testkit';
 
@@ -45,15 +44,15 @@ describe('Sièges en coop : la même lecture chez l’hôte et chez l’invité'
     poserLesPretires();
     const { hote, invite, host, guest } = table();
     expect(emplacementsDuGroupe(invite.etat)).toEqual(emplacementsDuGroupe(hote.getState()));
-    expect(refusDeLancer(hote.getState())).toBe(t('party.action.start.guestPending'));
-    expect(refusDeLancer(invite.etat)).toBe(t('party.guest.waiting'));
+    expect(refusDeLancer(hote.getState())).toEqual({ motif: 'guestPending' });
+    expect(refusDeLancer(invite.etat)).toEqual({ motif: 'waiting' });
 
     guest.sendIntent('recruterLeHeros', [{ pretire: PRETIRE_DE_TEST.id }]);
     host.broadcastSnapshot();
     expect(emplacementsDuGroupe(invite.etat)).toEqual(emplacementsDuGroupe(hote.getState()));
     expect(emplacementsDuGroupe(hote.getState())[2]).toEqual({ rang: 2, siege: 1, heroId: idDuPretire(PRETIRE_DE_TEST.id), proprietaire: 1 });
     expect(refusDeLancer(hote.getState())).toBeNull();
-    expect(refusDeLancer(invite.etat), 'son emplacement rempli, l’invité ne lance toujours pas').toBe(t('party.guest.waiting'));
+    expect(refusDeLancer(invite.etat), 'son emplacement rempli, l’invité ne lance toujours pas').toEqual({ motif: 'waiting' });
   });
 
   it('un `affecterLEmplacementAuSiege` émis par l’invité est refusé ; le même joué par l’hôte déplace l’emplacement', () => {

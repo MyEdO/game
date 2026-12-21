@@ -10,6 +10,9 @@ import { compagnieDeTenue, compagnieParId, compagnieTenante, effectifDeLaCompagn
 import { WORLD_STEP_OWNER } from './pendings';
 import { participantDuSiege, participantsConnus, sansParticipantDuSiege, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { t } from '../i18n';
+import type { NomDeDonnee } from '../i18n/playerText';
+import type { RaisonDuRefus } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 /**
  * Le réseau après la FERMETURE définitive d'un siège : ses héros et ses emplacements reviennent à l'hôte
@@ -31,9 +34,12 @@ export function fermerLeSiege(net: NetState, seat: number): NetState {
 }
 
 /** Le nom d'un siège de coop : celui que le joueur a donné, sinon « Hôte » (siège 0) ou « Joueur n » (#1906) —
- *  SOURCE UNIQUE, jamais « L'hôte » pour un invité. */
-export function nomDuSiege(net: Pick<NetState, 'seatNames'>, seat: number): string {
-  return net.seatNames[seat] ?? (seat === 0 ? t('party.seat.host') : t('party.seat.player', { n: seat + 1 }));
+ *  SOURCE UNIQUE, jamais « L'hôte » pour un invité. Minteur de `NomDeDonnee` (#6853). */
+export function nomDuSiege(net: Pick<NetState, 'seatNames'>, seat: number): NomDeDonnee {
+  const donne = net.seatNames[seat];
+  if (donne !== undefined) return dataLabel(donne);
+  // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le nom par défaut du siège tient la place du nom donné.
+  return (seat === 0 ? t('party.seat.host') : t('party.seat.player', { n: seat + 1 })) as NomDeDonnee;
 }
 
 /** Un siège de la table tel qu'il se montre : son nom, s'il est le siège local, s'il se reconnecte. */
@@ -110,21 +116,21 @@ export function rangDAjout(s: GroupeAssis, seat: number): number | null {
 }
 
 /** Le refus de `siege` comme destinataire d'une attribution : un siège absent de la table (`siegesDeLaTable`). */
-function refusDuSiegeInconnu(net: NetState, siege: number): string | null {
-  return siegesDeLaTable(net).some((x) => x.seat === siege) ? null : t('coop.assign.seatUnknown');
+function refusDuSiegeInconnu(net: NetState, siege: number): RaisonDuRefus | null {
+  return siegesDeLaTable(net).some((x) => x.seat === siege) ? null : { motif: 'siegeHorsDeLaTable' };
 }
 
 /** Le refus d'attribuer le héros `heroId` au siège `siege` : un héros hors du groupe, un Homme de main (le siège de son
  *  patron le tient, `siegeDuHeros`), un siège hors de la table ; `null` s'il s'attribue. */
-export function refusDAttribuerLeHeros(net: NetState, party: GroupeAssis['party'], heroId: string, siege: number): string | null {
+export function refusDAttribuerLeHeros(net: NetState, party: GroupeAssis['party'], heroId: string, siege: number): RaisonDuRefus | null {
   const heros = party.find((h) => h.id === heroId);
-  if (!heros) return t('coop.assign.heroAbsent');
-  if (heros.patron !== undefined) return t('coop.assign.hommeDeMain');
+  if (!heros) return { motif: 'herosAbsentDuGroupe' };
+  if (heros.patron !== undefined) return { motif: 'hommeDeMainSuitSonPatron' };
   return refusDuSiegeInconnu(net, siege);
 }
 
 /** Le refus de poser le rôle MJ au siège `siege` (`null` : l'IA, toujours permise) : un siège hors de la table. */
-export function refusDuSiegeMJ(net: NetState, siege: number | null): string | null {
+export function refusDuSiegeMJ(net: NetState, siege: number | null): RaisonDuRefus | null {
   return siege === null ? null : refusDuSiegeInconnu(net, siege);
 }
 
@@ -133,9 +139,9 @@ type GroupeALaTable = GroupeAssis & { net: NetState };
 
 /** Le refus d'attribuer l'emplacement `rang` au siège `siege` : un rang hors des emplacements, un emplacement occupé
  *  (`emplacementsDuGroupe`), un siège hors de la table ; `null` s'il s'attribue. */
-export function refusDAttribuerLEmplacement(s: GroupeALaTable, rang: number, siege: number): string | null {
-  if (!Number.isInteger(rang) || rang < 0 || rang >= s.tailleDuGroupe) return t('coop.assign.slotUnknown');
-  if (emplacementsDuGroupe(s)[rang]?.heroId) return t('coop.assign.slotTaken');
+export function refusDAttribuerLEmplacement(s: GroupeALaTable, rang: number, siege: number): RaisonDuRefus | null {
+  if (!Number.isInteger(rang) || rang < 0 || rang >= s.tailleDuGroupe) return { motif: 'emplacementInconnu' };
+  if (emplacementsDuGroupe(s)[rang]?.heroId) return { motif: 'emplacementOccupe' };
   return refusDuSiegeInconnu(s.net, siege);
 }
 
@@ -153,12 +159,12 @@ type CompagniesALaTable = Pick<Jeu, 'net' | 'party' | 'compagnies' | 'compagnieD
  *  inconnue, celle du groupe (chacun de ses héros a son siège, `siegeDuHeros`), une compagnie tenue par l'IA
  *  (`compagnieTenante`), le siège du monde (`worldSeat`, que `null` désigne), un siège hors de la table ; `null` si elle
  *  s'attribue. MyEdO/game#5221 */
-export function refusDAttribuerLaCompagnie(s: CompagniesALaTable, id: IdDeCompagnie, siege: number | null): string | null {
-  if (!compagnieParId(s, id)) return t('coop.assign.compagnieInconnue');
-  if (id === s.compagnieDuGroupe) return t('coop.assign.compagnieDuGroupe');
+export function refusDAttribuerLaCompagnie(s: CompagniesALaTable, id: IdDeCompagnie, siege: number | null): RaisonDuRefus | null {
+  if (!compagnieParId(s, id)) return { motif: 'compagnieHorsDeLaPartie' };
+  if (id === s.compagnieDuGroupe) return { motif: 'compagnieDuGroupe' };
   const tenue = refusDeLaTenue(compagnieTenante(s, id));
   if (tenue || siege === null) return tenue;
-  if (siege === worldSeat(s)) return t('coop.assign.siegeDuMonde');
+  if (siege === worldSeat(s)) return { motif: 'siegeDuMonde' };
   return refusDuSiegeInconnu(s.net, siege);
 }
 
@@ -217,10 +223,10 @@ export function attribuerLEmplacement(s: GroupeALaTable, slot: number, seat: num
 
 type ParticipantsAssis = Pick<Jeu, 'net' | 'participantsDeCampagne'>;
 
-export function refusDeRattacherUnParticipant(s: ParticipantsAssis, id: IdParticipantDeCampagne, siege: number): string | null {
-  if (id === 0 || !participantsConnus(s).some((p) => p.id === id)) return t('coop.participant.inconnu');
-  if (siege === 0) return t('coop.assign.seatUnknown');
-  return refusDuSiegeInconnu(s.net, siege) ?? (s.net.presence[siege] === 'absent' ? t('coop.participant.siegeAbsent') : null);
+export function refusDeRattacherUnParticipant(s: ParticipantsAssis, id: IdParticipantDeCampagne, siege: number): RaisonDuRefus | null {
+  if (id === 0 || !participantsConnus(s).some((p) => p.id === id)) return { motif: 'participantInconnu' };
+  if (siege === 0) return { motif: 'siegeHorsDeLaTable' };
+  return refusDuSiegeInconnu(s.net, siege) ?? (s.net.presence[siege] === 'absent' ? { motif: 'siegeEnReconnexion' } : null);
 }
 
 /** CRB 021 l.203 */

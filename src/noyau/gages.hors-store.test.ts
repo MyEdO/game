@@ -131,7 +131,7 @@ describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#
     const { annonce, s, avant, candidats } = transfert({ aGages: true }, true);
     const refus = humanizeRefus({ motif: 'bourseInsuffisante', cout: fromBrass(avant.semaine) });
     expect(s.refus?.texte, 'le refus dit').toBe(refus);
-    expect(annonce, 'le refus annoncé est celui que rend le verbe').toBe(refus);
+    expect(annonce, 'le refus annoncé est celui que rend le verbe').toEqual({ motif: 'bourseInsuffisante', cout: fromBrass(avant.semaine) });
     expect(placeDuHeros(s, 'm')).toMatchObject({ ou: 'reserve', compagnie: candidats });
     expect(bourseDans(s, 'b1') + bourseDans(s, 'b2')).toBe(avant.bande);
   });
@@ -267,7 +267,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
   it('rentré chez lui, son contrat a pris fin : sa compagnie ne le paie pas, et il n’y rentre pas à gages', () => {
     const { banc, bande, candidats } = reserviste();
     banc.getState().changerDeCompagnie('a2', candidats, { aGages: true });
-    expect(refusDeTransfererLeReserviste(banc.getState(), 'a2', bande, { aGages: true })).toBe(t('pf.retourAGages'));
+    expect(refusDeTransfererLeReserviste(banc.getState(), 'a2', bande, { aGages: true })).toEqual({ motif: 'retourAGages' });
     banc.getState().changerDeCompagnie('a2', bande);
     expect(placeDuHeros(banc.getState(), 'a2')).toMatchObject({ ou: 'reserve', compagnie: bande });
     expect(heros(banc, 'a2').gages).toBeUndefined();
@@ -326,7 +326,7 @@ describe('un héros du groupe engagé à gages chez une autre compagnie (`places
     try {
       p.envoyer({ type: 'changerDeCompagnie', args: ['c1', ia, { aGages: true }] });
       expect([p.etat().refus?.texte, placeDuHeros(p.etat(), 'c1')]).toEqual([tenue, expect.objectContaining({ compagnie: candidats })]);
-      expect(candidatsOfferts(p.etat()).find((c) => c.id === 'i1')?.refus, 'le héros de l’IA, refusé à l’affichage comme à l’action').toBe(tenue);
+      expect(candidatsOfferts(p.etat()).find((c) => c.id === 'i1')?.refus, 'le héros de l’IA, refusé à l’affichage comme à l’action').toEqual({ motif: 'tenueParLIA', compagnie: 'Pilotée' });
       const offerte = garanti(placesOffertes(p.etat()).find((o) => o.engagement.args[1] === ia), ia, 'place chez l’IA');
       expect(offerte.refus, 'la place offerte au héros du groupe').toBeNull();
       p.envoyer(offerte.engagement);

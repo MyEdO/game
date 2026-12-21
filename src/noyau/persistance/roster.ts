@@ -13,6 +13,7 @@ import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { refusDit } from '../codex/humanize';
 
 /** Un personnage du roster, tel que sorti du créateur : le héros, sa Richesse initiale (absente du Combatant), et
  *  `draft`, le brouillon EXACT du créateur qui le rouvre sans perte et que le geste engage au groupe, où le noyau
@@ -117,7 +118,7 @@ export function rosterImport(str: string, cat: Catalogue): RosterImportResult {
   if (!doc || typeof doc !== 'object' || doc.kind !== EXPORT_KIND) return { error: t('picker.import.error') };
   if (doc.version !== FORMAT_EXPORT_HEROS) return { error: t('picker.import.error.autreFormat') };
   if (!doc.hero || typeof doc.hero.id !== 'string' || !doc.wealth || !doc.draft) return { error: t('picker.import.error') };
-  const refus = refusDeLEdition(doc.draft.procedure, cat) ?? refusDuBrouillon(doc.draft, cat);
+  const refus = refusDit(refusDeLEdition(doc.draft.procedure, cat), cat) ?? refusDuBrouillon(doc.draft, cat);
   if (refus) return { error: refus };
   const { porteurs: [hero], retraits } = elaguerLePersiste({ porteurs: [doc.hero] }, cat);
   return { entry: { hero: { ...hero, id: doc.hero.id }, wealth: doc.wealth, draft: doc.draft }, ...(rienDElague(retraits) ? {} : { retraits }) };

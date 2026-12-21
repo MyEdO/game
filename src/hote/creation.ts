@@ -42,6 +42,7 @@ import {
   type PageDeCreation,
   type Renvoyable,
   type RubriqueDeCreation,
+  refusDit,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } from '../i18n';
@@ -156,7 +157,7 @@ function libelleDuGeste(r: Rubrique<'geste'>): string {
 /** Un jet tombé : son libellé au dé de sa table, son résultat (les jets de carrière et leur second lancer, la bourse),
  *  son détail (les espèces, le signe, les faces de la bourse) ; la page du signe (`pageDuSigneTire`), de la bourse
  *  (`pageDeLaBourse`). */
-function jetTombe(r: Rubrique<'jet'>): Jet {
+function jetTombe(r: Rubrique<'jet'>, cat: Catalogue): Jet {
   const j = r.jet;
   const [libelle, resultat, detail] = ((): [string, string, string | null] => {
     switch (j.tirage) {
@@ -170,7 +171,7 @@ function jetTombe(r: Rubrique<'jet'>): Jet {
       case 'bourse': return [t('crea.vue.bourse'), formatMoney(j.montant), j.faces.join(t('crea.vue.separateur'))];
     }
   })();
-  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle) : j.tirage === 'bourse' ? pageDeLaBourse(j, libelle) : undefined;
+  const page = j.tirage === 'signe' ? pageDuSigneTire(j, libelle, cat) : j.tirage === 'bourse' ? pageDeLaBourse(j, libelle) : undefined;
   return { type: 'jet', id: r.id, ton: 'neutre', qui: null, combattant: null, libelle, cible: null, resultat, dr: null, verdict: null, modificateurs: [], detail, ...(page ? { page } : {}) };
 }
 
@@ -190,12 +191,12 @@ const plage = (de: DeDeTable, v: { min: number; max: number }): string => fourch
 /** La page du jet du signe `j`, nommée `libelle` : ce que vaut le signe gardé tel que le dé l'a tiré (ADE II 03 l.36) ;
  *  la table du d10 de chaque signe qui en porte une, chaque variante à sa plage, la tirée pressée, refusée tant que le
  *  jet n'a pas tiré ce signe, la note du signe qui la porte. */
-function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>, libelle: string): Entite {
+function pageDuSigneTire(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'signe' }>, libelle: string, cat: Catalogue): Entite {
   return entite('tirage', libelle, [
     ligne('note', t('crea.vue.signeGardeTelQueTire')),
     ...j.tables.map((tb): Choix => ({
       type: 'choix', id: `variantes/${tb.signe.id}`, ton: 'neutre', libelle: t('crea.vue.varianteAuDe', { die: formatDice(tb.de) }), focus: false, refus: null,
-      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, v.refus, v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(tb.de, v))]) })),
+      valeurs: tb.variantes.map((v) => ({ ...bouton(`variantes/${tb.signe.id}/${v.id}`, v.nom, null, refusDit(v.refus, cat), v.tiree), page: entite('variante', v.nom, [puce('plage', formatDice(tb.de), plage(tb.de, v))]) })),
       page: entite(`variantes/${tb.signe.id}`, tb.signe.nom, [ligne('note', t('crea.vue.duSigneSeul', { signe: tb.signe.nom }))]),
     })),
   ]);
@@ -616,16 +617,16 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
     case 'geste': {
       const d = r.donnees;
       const page = d?.genre === 'tirage' || d?.genre === 'gain' ? pageDuGesteAGain(r, d) : undefined;
-      return { ...bouton(r.id, libelleDuGeste(r), r.geste, r.refus, r.presse), ...(page ? { page } : {}) };
+      return { ...bouton(r.id, libelleDuGeste(r), r.geste, refusDit(r.refus, cat), r.presse), ...(page ? { page } : {}) };
     }
-    case 'jet': return jetTombe(r);
+    case 'jet': return jetTombe(r, cat);
     case 'choix': {
       const libelle = libelleDuChoixDeCreation(r, cat);
       const page = pageDuChoix(r, libelle, faits, cat);
       const apercu = r.sujet?.genre === 'competence' ? apercuDuRenvoyable(renvoyable('skills', r.sujet.id, r.sujet.nom, cat), cat) : undefined;
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null,
-        valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, o.refus, o.choisie), ...libelleDOption(o, cat) })),
+        valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, refusDit(o.refus, cat), o.choisie), ...libelleDOption(o, cat) })),
         ...(page ? { page } : {}),
         ...(apercu ? { apercu } : {}),
       } satisfies Choix;
@@ -672,7 +673,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   const enCours = creationDuSiege(etat);
   const montree = enCours && c;
   const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
-  const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDOuvrir, !!montree);
+  const creer = bouton('creation', t('ecran.creation.creer'), montree ? null : { geste: 'ouvrir', args: [] }, montree ? null : refusDit(refusDOuvrir, catalogueDu(etat)), !!montree);
   if (!montree) return { 'groupe.gestes': [creer], 'creation.titre': [], 'creation.corps': [], 'creation.gestes': [] };
   const cat = catalogueDu(etat);
   const { brouillon, entree } = enCours;

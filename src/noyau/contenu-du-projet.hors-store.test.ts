@@ -65,6 +65,6 @@ describe('le contenu du projet', () => {
     expect(instantane.contenuDuProjet).toEqual({ format: FORMAT, donnees: DONNEES });
     expect('formatDuContenu' in instantane).toBe(false);
     const invite = { ...banc.getState(), net: { ...initialNet(), mode: 'invite' as const, mySeat: 1 } };
-    expect(refusDeLIntention(invite, { type: 'poserLeContenuDuProjet', args: [DONNEES] })).toBe(t('coop.hoteSeul'));
+    expect(refusDeLIntention(invite, { type: 'poserLeContenuDuProjet', args: [DONNEES] })).toEqual({ motif: 'hoteSeul' });
   });
 });

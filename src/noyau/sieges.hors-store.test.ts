@@ -15,6 +15,8 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
+import type { RaisonDuRefus } from '../engine/journal';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { composerLeJeu } from '../hote/catalogue';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { inscrireLeNouveauParticipant, participantDuSiege } from './participantsDeCampagne';
@@ -33,7 +35,7 @@ const groupe = [{ id: 'soldat-de-test' }];
 const assis = <N extends Pick<NetState, 'rangs' | 'slots' | 'ownership'>, P extends { id: string } = { id: string }>(net: N, party: P[] = []) =>
   ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [], compagnies: [], compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE, possessions: [] });
 
-const SIEGE_INCONNU = t('coop.assign.seatUnknown');
+const SIEGE_INCONNU = { motif: 'siegeHorsDeLaTable' } as const;
 
 describe('attribuerLeHeros', () => {
   it("l'hôte attribue un héros à un siège, puis le réattribue", () => {
@@ -47,8 +49,8 @@ describe('attribuerLeHeros', () => {
 
   it('refusé pour un siège hors de la table ou un héros hors du groupe : le réseau est rendu inchangé', () => {
     const hote = hoteADeuxInvites();
-    expect(refusDAttribuerLeHeros(hote, groupe, 'soldat-de-test', 3)).toBe(SIEGE_INCONNU);
-    expect(refusDAttribuerLeHeros(hote, groupe, 'absent', 1)).toBe(t('coop.assign.heroAbsent'));
+    expect(refusDAttribuerLeHeros(hote, groupe, 'soldat-de-test', 3)).toEqual(SIEGE_INCONNU);
+    expect(refusDAttribuerLeHeros(hote, groupe, 'absent', 1)).toEqual({ motif: 'herosAbsentDuGroupe' });
     expect(refusDAttribuerLeHeros(hote, groupe, 'soldat-de-test', 1)).toBeNull();
     expect(attribuerLeHeros(hote, groupe, 'soldat-de-test', 3)).toBe(hote);
     expect(attribuerLeHeros(hote, groupe, 'absent', 1)).toBe(hote);
@@ -76,16 +78,16 @@ describe('attribuerLaCompagnie (MyEdO/game#5221)', () => {
   it('refusée pour une compagnie inconnue, celle du groupe, une compagnie de l’IA, le siège du monde ou un siège hors de la table : le réseau est rendu inchangé', () => {
     const s = partie(hoteADeuxInvites());
     const mj = partie(poserLeSiegeMJ(hoteADeuxInvites(), 2));
-    const cas: [EtatDeJeu, string, number | null, string][] = [
-      [s, 'fantome', 1, t('coop.assign.compagnieInconnue')],
-      [s, s.compagnieDuGroupe, 1, t('coop.assign.compagnieDuGroupe')],
-      [s, 'pilotee', 1, t('compagnie.tenueParLIA', { compagnie: 'Pilotée' })],
-      [s, 'bande', 0, t('coop.assign.siegeDuMonde')],
-      [mj, 'bande', 2, t('coop.assign.siegeDuMonde')],
+    const cas: [EtatDeJeu, string, number | null, RaisonDuRefus][] = [
+      [s, 'fantome', 1, { motif: 'compagnieHorsDeLaPartie' }],
+      [s, s.compagnieDuGroupe, 1, { motif: 'compagnieDuGroupe' }],
+      [s, 'pilotee', 1, { motif: 'tenueParLIA', compagnie: dataLabel('Pilotée') }],
+      [s, 'bande', 0, { motif: 'siegeDuMonde' }],
+      [mj, 'bande', 2, { motif: 'siegeDuMonde' }],
       [s, 'bande', 5, SIEGE_INCONNU],
     ];
     for (const [etat, id, siege, refus] of cas) {
-      expect(refusDAttribuerLaCompagnie(etat, id, siege), `${id} → ${siege}`).toBe(refus);
+      expect(refusDAttribuerLaCompagnie(etat, id, siege), `${id} → ${siege}`).toEqual(refus);
       expect(attribuerLaCompagnie(etat.net, etat, id, siege), `${id} → ${siege}`).toBe(etat.net);
     }
     expect(refusDAttribuerLaCompagnie(mj, 'bande', 0), 'le siège 0 n’est pas le monde quand le MJ siège').toBeNull();
@@ -121,7 +123,7 @@ describe('poserLeSiegeMJ', () => {
 
   it('refusé pour un siège hors de la table, jamais pour l’IA', () => {
     const hote = hoteADeuxInvites();
-    expect(refusDuSiegeMJ(hote, 5)).toBe(SIEGE_INCONNU);
+    expect(refusDuSiegeMJ(hote, 5)).toEqual(SIEGE_INCONNU);
     expect(refusDuSiegeMJ(hote, null)).toBeNull();
     expect(poserLeSiegeMJ(hote, 5)).toBe(hote);
   });
@@ -135,7 +137,7 @@ describe('attribuerLEmplacement', () => {
 
   it('hors des emplacements, chez un invité ou en solo : le réseau est rendu inchangé', () => {
     const hote = hoteADeuxInvites();
-    expect(refusDAttribuerLEmplacement(assis(hote), 4, 1)).toBe(t('coop.assign.slotUnknown'));
+    expect(refusDAttribuerLEmplacement(assis(hote), 4, 1)).toEqual({ motif: 'emplacementInconnu' });
     expect(attribuerLEmplacement(assis(hote), 4, 1)).toBe(hote);
     expect(attribuerLEmplacement(assis(hote), -1, 1)).toBe(hote);
     for (const net of [inviteAnna(), solo()]) expect(attribuerLEmplacement(assis(net), 1, 1)).toBe(net);
@@ -143,9 +145,9 @@ describe('attribuerLEmplacement', () => {
 
   it('refusé sur un emplacement occupé ou vers un siège hors de la table : le réseau est rendu inchangé', () => {
     const hote = { ...hoteADeuxInvites(), rangs: { 'soldat-de-test': 1 } };
-    expect(refusDAttribuerLEmplacement(assis(hote, groupe), 1, 2)).toBe(t('coop.assign.slotTaken'));
+    expect(refusDAttribuerLEmplacement(assis(hote, groupe), 1, 2)).toEqual({ motif: 'emplacementOccupe' });
     expect(attribuerLEmplacement(assis(hote, groupe), 1, 2)).toBe(hote);
-    expect(refusDAttribuerLEmplacement(assis(hote, groupe), 0, 7)).toBe(SIEGE_INCONNU);
+    expect(refusDAttribuerLEmplacement(assis(hote, groupe), 0, 7)).toEqual(SIEGE_INCONNU);
     expect(attribuerLEmplacement(assis(hote, groupe), 0, 7)).toBe(hote);
   });
 });

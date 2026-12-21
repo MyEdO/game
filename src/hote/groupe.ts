@@ -24,7 +24,7 @@ import {
   refusDeLancer,
   type BuiltinCampaign,
   type Catalogue,
-  type Jeu as Partie,
+  type Jeu as Partie, refusDit,
 } from '../noyau/index';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -162,7 +162,7 @@ export function zonesDeLaPartie(
       ? { page: instantDeJeu('instant', etat.scene ? nomDeLaScene(etat) : '', etat.gameTime, catalogueDu(etat)) } : {}),
   }];
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
-  const refus = refusDeLancer(etat);
+  const refus = refusDit(refusDeLancer(etat), catalogueDu(etat));
   const coeur = coeurDeLaPartie(catalogueDu(etat));
   const refusDuCoeur = etat.net.mode !== 'local' ? t('ecran.groupe.coeur.refus.salon')
     : membresDeLaCompagnieDuGroupe(etat).length > 0 ? t('ecran.groupe.coeur.refus.groupe') : null;
@@ -178,7 +178,7 @@ export function zonesDeLaPartie(
     'groupe.candidats': candidatsOfferts(etat).map((c) => carte(`candidat/${c.id}`, c, [
       { type: 'portrait', id: 'portrait', combattant: c.id },
       puce('gages', t('ecran.groupe.gages'), formatMoney(c.gages)),
-      bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, c.refus),
+      bouton(`engager/${c.id}`, avecCout(t('ecran.groupe.engager'), { prix: c.gages }), c.engagement, false, refusDit(c.refus, catalogueDu(etat))),
     ])),
     'groupe.pretires': (etat.offreLesPretires ? pretiresOfferts(etat) : []).map((p) => ({ ...carte(`pretire/${p.id}`, p, [bouton(`recruter/${p.id}`, t('ecran.groupe.recruter'), p.recrutement, false, p.refus)]), page: herosDuPretire(p) })),
     'groupe.roster': (roster ? herosDuRosterOfferts(etat, roster.heros) : []).map((h) => carte(`roster/${h.id}`, h, [

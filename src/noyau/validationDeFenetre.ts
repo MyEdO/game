@@ -23,6 +23,7 @@ import { semaineAReprendre } from './choixDeFenetre';
 import { activitesDuNavireEnResolution } from './seaActivities';
 import { interludeDrawPending, obligationDeRevenus } from './verdictsDInterlude';
 import { fermetureDuRoundSuivant } from './massBattleFlow';
+import { humanizeRefus } from './codex/humanize';
 
 /** Le verbe qui valide une fenêtre (`ActionsDuNoyau.fenetreValider`). */
 export const VERBE_DE_VALIDATION = 'fenetreValider' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreValider'>;
@@ -75,7 +76,7 @@ export function refusDeLaValidationNommee(s: JeuAValider, fenetre: FenetreAValid
   const validation = garanti(validationDeLaFenetre(fenetre), fenetre, 'validation déclarée');
   if (!validation.ouverte(s)) return t('validation.refus.fermee');
   const duMonde = validation.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return duMonde;
+  if (duMonde) return humanizeRefus(duMonde, catalogueDu(s));
   const fermee = fermetureDeLaValidation(s, fenetre);
   return fermee && libelleDeLaFermeture(fermee);
 }

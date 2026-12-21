@@ -34,6 +34,7 @@ import type { HealMode } from './healing';
 import type { Possession } from './possession';
 import type { CibleDAugmentation } from './advancement';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Coeur } from './modeleDeProgression';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -312,7 +313,8 @@ export type RaisonDuRefus =
   | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
-      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue'; id: string }
+      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue' | 'ficheInconnue'
+      | 'pretireInconnu'; id: string }
   | { motif: 'valeurNonConforme'; id: string; valeur: string }
   | { motif: 'pointsManquants'; car: CharKey }
   | { motif: 'pointsSousLeMinimum'; car: CharKey; min: number }
@@ -346,6 +348,27 @@ export type RaisonDuRefus =
   | { motif: 'talentOutOfCareer'; qui: NomDeDonnee; talent: RefDesignee }
   | { motif: 'progressionRefusee'; qui: NomDeDonnee; quoi: CibleDAugmentation | { talent: RefDesignee }; raison: RaisonDuRefus }
   | { motif: 'careerRefused' | 'designateRefused'; qui: NomDeDonnee; raison: RaisonDuRefus }
+  | { motif: 'hoteSeul' | 'siegeHoteSeul' | 'rienAREpartir' | 'cotiersAvantLeJet' | 'empty' | 'guestPending' | 'waiting' | 'niveauEtBudget'
+      | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'horsDeLaReserve' | 'horsDUneReserve' | 'sansReserve'
+      | 'dejaDeLaCompagnie' | 'lie' | 'retourAGages' }
+  | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'aDesHommesDeMain'
+      | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
+  | { motif: 'siegeHorsDeLaTable' | 'herosAbsentDuGroupe' | 'hommeDeMainSuitSonPatron' | 'emplacementInconnu' | 'emplacementOccupe'
+      | 'compagnieHorsDeLaPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
+  | { motif: 'partyFull'; max: number }
+  | { motif: 'partyDuplicate' | 'prosthesisNotTrainable'; qui: NomDeDonnee }
+  | { motif: 'prosthesisTrained'; qui: NomDeDonnee; objet: NomDeDonnee }
+  | { motif: 'tenueParLIA'; compagnie: NomDeDonnee }
+  | { motif: 'siege' | 'creationDejaOuverte'; siege: NomDeDonnee }
+  | { motif: 'varianteDUnAutreSigne'; signe: NomDeDonnee }
+  | { motif: 'budgetInvalide'; px: number; argent: Money }
+  | { motif: 'editionHorsCoeur'; edition: Coeur; coeur: Coeur }
+  | { motif: 'niveauHorsCarriere'; carriere: { id: string }; niveau: number }
+  | { motif: 'planHorsCarriere'; plan: { id: string }; carriere: { id: string } }
+  | { motif: 'aucuneEspece'; carriere: { id: string } }
+  | { motif: 'profilInconnu'; profil: { id: string } }
+  | { motif: 'maxiAtteint'; talent: RefDesignee }
+  | { motif: 'repartitionDesPoints'; raison: RaisonDuRefus }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }

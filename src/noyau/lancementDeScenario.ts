@@ -20,7 +20,7 @@ import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { dayIndex, semainesCompletes } from '../engine/clock';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './combatEffects';
-import { refusDit } from './codex/humanize';
+import { refusDit, humanizeRefus } from './codex/humanize';
 import { refusDeLEdition } from './creation/engagement';
 import { cleDeProgression } from '../engine/modeleDeProgression';
 import type { CampsDeLaRencontre } from './compagnies';
@@ -84,7 +84,7 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
   const { catalogue } = get();
   for (const membre of l.party) {
     const refus = refusDeLEdition(cleDeProgression(membre), catalogue);
-    if (refus) throw new Error(refus);
+    if (refus) throw new Error(humanizeRefus(refus, catalogue));
   }
   exigerUnProjetJouable(scenes, l.worldMap, l.narratif, catalogue);
   exigerLeCombatDirect(get, l.scene, l.combatDirect);
