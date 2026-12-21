@@ -16,7 +16,7 @@ import type { PlaceDuGabarit } from './gabarits';
 import { cadre, coins, esc } from './kit';
 import { filet } from './listes';
 import { DETAILS, PIECES, dansLesPages } from './pieces';
-import { fenetreDeCombat } from './tour';
+import { fenetreEnBandeau } from './tour';
 
 /** Une place du choix d'une étape : les éléments qu'elle prend au corps du parcours (`PlaceDuGabarit` ; sans `ids`, ceux
  *  qu'aucune autre place ne prend), la pièce qui les rend (`PIECES`) ; `rubrique`, `note` : les mots qu'elle porte ;
@@ -69,7 +69,7 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
  *  détail a sa pièce du pressé, `presse`) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
  *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande et, au coin
  *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; la fenêtre qui tient la main
- *  (`decisionDuGroupe` à la disposition `o.disposition`, sinon `fenetreDeCombat`) posée à son rôle (`fenetreAuRole`) devant le parcours, inerte sous elle. Vide sans étape ouverte. */
+ *  (`decisionDuGroupe` à la disposition `o.disposition`, sinon `fenetreEnBandeau`) posée à son rôle (`fenetreAuRole`) devant le parcours, inerte sous elle. Vide sans étape ouverte. */
 export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; avis?: string; disposition?: string; coin?: string } = {}): string {
   const lues: Partial<Record<string, readonly Element[]>> = z;
   const zone = (nom: keyof Parcours['zones']) => lues[p.zones[nom]] ?? [];
@@ -98,7 +98,7 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const fenetre = (z['fenetre.gestes'] ?? []).length ? fenetreAuRole(decisionDuGroupe({
     'fenetre.titre': z['fenetre.titre'] ?? [], 'fenetre.etape': z['fenetre.etape'] ?? [], 'fenetre.corps': z['fenetre.corps'] ?? [],
     'fenetre.reglages': z['fenetre.reglages'] ?? [], 'fenetre.gestes': z['fenetre.gestes'] ?? [],
-  }, d, o.disposition ?? '') || fenetreDeCombat(z, d)) : '';
+  }, d, o.disposition ?? '') || fenetreEnBandeau(z, d)) : '';
   const cadres = [
     '<div id="mur" class="bois"></div>',
     `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, ouvrir, d), { fond: 'bois', attrs: 'id="etapes" data-piece="etapes"' })}</div>`,

@@ -8,7 +8,7 @@ import { cadre, esc, retour } from './kit';
 import { decorDuMarche } from './decorDuMarche';
 import { pagesDuPort } from './port';
 import { pagesDeLEchoppe } from './echoppe';
-import { fenetreDeCombat } from './tour';
+import { fenetreEnBandeau } from './tour';
 import { marchandage } from './marchandage';
 import { de } from './textes';
 
@@ -49,7 +49,7 @@ export function suiteDuCommerce(z: ZonesDeLEcran, d: DessinsDeLHote, disposition
   if (duel) return duel;
   if (!precedente || !disposition?.startsWith('cascade')) return '';
   if (z['fenetre.corps'].some((e) => e.type === 'jet')) {
-    return fenetreAuRole(fenetreDeCombat(z, d), 'marchandage');
+    return fenetreAuRole(fenetreEnBandeau(z, d), 'marchandage');
   }
   const titre = z['fenetre.titre'].map((l) => esc(l.texte)).join(' ');
   const contenu = (['fenetre.etape', 'fenetre.corps', 'fenetre.reglages', 'fenetre.gestes'] as const).map((id) =>

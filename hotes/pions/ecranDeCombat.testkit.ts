@@ -45,8 +45,8 @@ const zonesDuJeu = (racine: HTMLElement) => {
 
 /**
  * Le prochain élément que le joueur presse parmi ceux que l'écran montre : le geste mis en avant d'une fenêtre (jets
- * compris) ou celui qui ferme le récit de la fin du combat (`GESTE_DU_RECIT`), sinon son premier geste, sinon la première valeur d'un réglage qu'elle laisse à trancher (le choix d'une
- * étape, Dévier ou Subir, qui ouvre sa validation) ; à son tour, une cible désignée (`cible`), l'attaque armée puis désarmée, une
+ * compris) ou celui qui ferme le récit de la fin du combat (`GESTE_DU_RECIT`), sinon son premier geste, sinon la première carte d'un choix qu'elle laisse à trancher (Dévier ou Subir, qui ouvre sa
+ * validation) ; à son tour, une cible désignée (`cible`), l'attaque armée puis désarmée, une
  * case atteignable qui rapproche l'actif de l'ennemi le plus proche, l'attaque encore, puis la fin du tour. `null` :
  * rien à presser.
  */
@@ -54,7 +54,7 @@ function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   const { main, plateau, pions } = zonesDuJeu(racine);
   const jouables = (zone: Element, sel: string) => [...zone.querySelectorAll(sel)].filter((e) => !e.hasAttribute('disabled'));
   const fenetre = jouables(main, `[data-zone^="fenetre."] .plaque.armee[data-jeu], ${GESTE_DU_RECIT}`)[0] ?? jouables(main, '[data-zone="fenetre.gestes"] [data-jeu]')[0]
-    ?? jouables(main, '[data-zone="fenetre.reglages"] [data-jeu]:not([aria-pressed="true"])')[0];
+    ?? jouables(main, '#jet [data-place^="fenetre/carte-"] [data-jeu]:not([aria-pressed="true"])')[0];
   if (fenetre) return (m.compte.fenetre++, fenetre);
   const fin = jouables(main, '[data-id="fin-de-tour"]')[0];
   const actif = pions.querySelector<HTMLElement>('.pion.actif.camp-heros');
