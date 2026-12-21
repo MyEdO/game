@@ -4,7 +4,7 @@
  * redessinés à chaque cran, les noms au corps que le plan leur donne pour sa boîte (`Plan.ecran`), quelle que soit la
  * taille de l'écran, et par-dessus les pions ; par-dessus, la scène d'un lieu du kit (`ecran({ classe: 'lieu' })`) : le
  * cartouche de l'écran, les ronds des panneaux du projet, le panneau du choix du joueur (une compagnie, un lieu, ou un
- * panneau du projet), la mini-carte et son cadre de vue, le zoom, le geste du coin (l'appel du projet) et le socle,
+ * panneau du projet), à gauche le panneau du projet qui s'y tient (`aGauche`), la mini-carte et son cadre de vue, le zoom, le geste du coin (l'appel du projet) et le socle,
  * chaque compagnie en carte.
  *
  * On la glisse au pointeur, on la rapproche à la molette (`reconnaitreLesGestes`), au double clic, au clavier (flèches, + et −, Échap) et aux
@@ -26,14 +26,16 @@ import { accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Consultati
 import { cliquerAuClavier, joue, lieuDesigne, pointsAuCadre } from '../kit/elements';
 import { carte, cartouche } from '../kit/figures';
 import { reconnaitreLesGestes } from '../kit/gestes';
-import { croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
+import { cadre, croix, esc, jauge, plaque, reposerLesRondsDuZoom, rond, rondsDuZoom, type Apercu, type DessinDIcone } from '../kit/kit';
 import { ligneDeListe, puce } from '../kit/listes';
 import { glose, ligne, rubrique } from '../kit/textes';
 import { piedsDesPions, pointDeLaCompagnie, quandDuMonde, teintesDesFactions } from '../../src/hote/projection';
 import { deElide, enTete } from '../../src/i18n';
 
-/** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit). */
-export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre }
+/** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit) ;
+ *  `aGauche` : il se tient à gauche de la carte, ouvert dès l'arrivée sur un grand écran, et la fiche qu'on y ouvre
+ *  s'affiche au panneau de droite. MyEdO/game#7320 */
+export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre; aGauche?: true }
 
 /** Une rencontre à marquer sur la carte (`RencontreAMarquer`) et le libellé du geste qui la revoit. */
 export type RencontreDeLaCarte = RencontreAMarquer & { geste: string };
@@ -59,10 +61,11 @@ export interface EcranDeLaCarte {
 type Choix = { compagnie: string } | { lieu: string } | { panneau: string; fiche?: Consultation; filtre?: string } | null;
 
 /** Les places de l'écran, sur la scène fixe du kit (1280 × 720) : le cartouche du kit, et les ronds des panneaux, le
- *  panneau, l'appel au-dessus du coin du socle, la mini-carte, son zoom et l'avertissement. */
+ *  panneau, l'appel au-dessus du coin du socle, la mini-carte, son zoom, et la colonne de gauche, l'avertissement au-dessus
+ *  du panneau de gauche. */
 const PLACES = {
   ronds: [980, 18, 276, 56], panneau: [896, 98, 360, 380], appel: [1040, 492, 216, 56], miniCarte: [24, 396, 250, 154],
-  zoom: [282, 442, 48, 108], avertissement: [24, 124, 372, 0],
+  zoom: [282, 442, 48, 108], gauche: [24, 124, 306, 262],
 } satisfies Record<string, Rect>;
 
 /** La durée d'un glissement de la vue, et celle du pas d'un pion au tour, en millisecondes. */
@@ -205,6 +208,9 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   let m = modele();
   let vue: VueDeLaCarte = bornerLaVue(m.monde, VUE_D_ENSEMBLE);
   let choix: Choix = null;
+  /** Le panneau de gauche : ouvert, et ce que sa recherche filtre. */
+  const gauche = { ouvert: !matchMedia?.('(max-width: 899px)').matches, filtre: '' };
+  const panneauAGauche = () => m.panneaux.find((p) => p.aGauche);
   let sol = '';
   const svg = () => fond.querySelector<SVGSVGElement>('svg.carte-du-monde')!;
   /** Les deux `<svg>` de la carte, le sol puis les lieux, qui montrent la même `viewBox`, et le plan qui les porte, que
@@ -258,11 +264,30 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const c = m.monde.compagnies.find((x) => x.id === (choix as { compagnie: string }).compagnie)!;
     return cadreA(PLACES.panneau, panneauDeLaCompagnie(m, c, teinte()(c.faction)), { ...o, ruban: 'Compagnie' });
   };
+  /** La colonne de gauche : l'avertissement, puis le panneau de gauche ouvert, sa liste seule. */
+  const colonneDeGauche = (): string => {
+    const p = panneauAGauche();
+    const avis = m.avertissement ? `<div class="avertissement-de-la-carte">${glose({ texte: esc(m.avertissement), variante: 'avertissement' })}</div>` : '';
+    const ouvert = p && gauche.ouvert
+      ? cadre(typeof p.contenu === 'string' ? p.contenu : registreDesDomaines(p.contenu, undefined, gauche.filtre), {
+        fond: 'parchemin', ruban: esc(p.nom), classe: 'pan panneau-a-gauche', tete: croix(m.icones.fermer, `data-panneau="${esc(p.id)}"`, 'petit'),
+      })
+      : '';
+    return avis || ouvert ? `<div class="place-cadre gauche-de-la-carte" ${place(PLACES.gauche)}>${avis}${ouvert}</div>` : '';
+  };
+  /** Chaque registre ouvert, filtré par sa recherche. */
+  const filtrer = () => {
+    const a = hud.querySelector<HTMLElement>('.panneau-a-gauche');
+    const d = hud.querySelector<HTMLElement>('.panneau-de-la-carte');
+    if (a) filtrerLesDomaines(a, gauche.filtre);
+    if (d && choix && 'panneau' in choix) filtrerLesDomaines(d, choix.filtre ?? '');
+  };
   /** Les ronds du zoom, à leur place, chacun fermé au cran de sa borne. */
   const zoom = () => rondsDuZoom(m.icones, { rapprocher: vue.niveau < m.monde.niveaux.length - 1, eloigner: vue.niveau > 0 }, place(PLACES.zoom));
   const poserLeHud = () => {
     const t = teinte();
     const ouvert = choix && 'panneau' in choix ? choix.panneau : null;
+    const arme = (p: PanneauDeLaCarte) => (p.aGauche ? gauche.ouvert : p.id === ouvert);
     const cartes = m.monde.compagnies.map((c) => carte({
       nom: esc(c.nom), sous: esc('lieu' in c.ou ? `À ${nomDuLieu(m.monde, c.ou.lieu)}` : `Vers ${nomDuLieu(m.monde, c.ou.marche.vers)}`),
       attrs: `data-choisir-compagnie="${esc(c.id)}"`, apercu: apercuDeLaCompagnie(m.monde, c),
@@ -272,15 +297,15 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     hud.innerHTML = ecran({
       nom: m.titre.nom, classe: 'lieu',
       cadres: `<div class="place-cadre" ${place(CADRES.cartouche)}>${cartouche({ icone: m.titre.icone, nom: esc(m.titre.nom), sous: esc(m.titre.sous), marque: esc(m.titre.marque), taille: 'titre' })}${sortirDeLaVille(m.monde)}</div>`
-        + (m.avertissement ? `<div class="avertissement-de-la-carte" ${place(PLACES.avertissement)}>${glose({ texte: esc(m.avertissement), variante: 'avertissement' })}</div>` : '')
-        + `<div class="ronds-de-la-carte" ${place(PLACES.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${p.id === ouvert}"`, 'grand', { arme: p.id === ouvert })).join('')}</div>`
+        + colonneDeGauche()
+        + `<div class="ronds-de-la-carte" ${place(PLACES.ronds)}>${m.panneaux.map((p) => rond(p.icone, esc(p.nom), `data-panneau="${esc(p.id)}" aria-pressed="${arme(p)}"`, 'grand', { arme: arme(p) })).join('')}</div>`
         + panneau()
         + cadreA(PLACES.miniCarte, miniCarte(m, vue, t), { fond: 'bois', classe: 'mini-carte' })
         + zoom()
         + `<div class="appel-de-la-carte" ${place(PLACES.appel)}>${plaque(esc(m.appel.libelle), m.appel.attrs, { icone: m.appel.icone, armee: !m.appel.fermee, fermee: m.appel.fermee, taille: 'appel' })}</div>`,
       socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
     });
-    if (choix && 'panneau' in choix) filtrerLesDomaines(hud, choix.filtre ?? '');
+    filtrer();
     ajusterLaScene(720);
   };
 
@@ -338,7 +363,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     poserLaCarte();
     glisser(de);
     reposerLesRondsDuZoom(hud.querySelector('.ronds-du-zoom')!, zoom());
-    if (choix && 'panneau' in choix) filtrerLesDomaines(hud, choix.filtre ?? '');
+    filtrer();
     ajusterLaScene(720);
     poserLeCadreDeVue();
   };
@@ -417,10 +442,10 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   racine.addEventListener('pointerup', lacherLAppui);
   racine.addEventListener('pointercancel', lacherLAppui);
   hud.addEventListener('input', (e) => {
-    if (choix && 'panneau' in choix && e.target instanceof HTMLInputElement && e.target.hasAttribute('data-recherche-domaine')) {
-      choix.filtre = e.target.value;
-      filtrerLesDomaines(hud, choix.filtre);
-    }
+    if (!(e.target instanceof HTMLInputElement && e.target.hasAttribute('data-recherche-domaine'))) return;
+    if (e.target.closest('.panneau-a-gauche')) gauche.filtre = e.target.value;
+    else if (choix && 'panneau' in choix) choix.filtre = e.target.value;
+    filtrer();
   });
   cliquerAuClavier(racine);
   racine.addEventListener('click', (e) => {
@@ -429,13 +454,17 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
     const zoom = cible.closest<HTMLElement>('[data-zoom]');
     if (zoom) return zoomer(Number(zoom.dataset.zoom));
     const p = cible.closest<HTMLElement>('[data-panneau]');
+    if (p && p.dataset.panneau === panneauAGauche()?.id) { gauche.ouvert = !gauche.ouvert; return poserLeHud(); }
     if (p) return choisir(choix && 'panneau' in choix && choix.panneau === p.dataset.panneau ? null : { panneau: p.dataset.panneau! });
     const fiche = cible.closest<HTMLElement>('[data-domaine]');
+    const consultation = fiche && { lieu: fiche.dataset.domaine!, etablissement: fiche.dataset.etablissement };
     if (fiche?.dataset.ouvrirRegistre) return choisir({ panneau: fiche.dataset.ouvrirRegistre, fiche: { lieu: fiche.dataset.domaine! } });
-    if (choix && 'panneau' in choix && (fiche || cible.closest('[data-registre]'))) {
-      choix.fiche = fiche ? { lieu: fiche.dataset.domaine!, etablissement: fiche.dataset.etablissement } : undefined;
+    if (consultation && cible.closest('.panneau-a-gauche')) return choisir({ panneau: panneauAGauche()!.id, fiche: consultation });
+    if (choix && 'panneau' in choix && (consultation || cible.closest('[data-registre]'))) {
+      if (!consultation && choix.panneau === panneauAGauche()?.id) return choisir(null);
+      choix.fiche = consultation ?? undefined;
       poserLeHud();
-      hud.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
+      hud.querySelector<HTMLElement>('.panneau-de-la-carte :is([data-registre], [data-recherche-domaine])')?.focus();
       return;
     }
     if (cible.closest('[data-lacher]')) return choisir(null);
@@ -464,7 +493,7 @@ export function ouvrirLEcranDeLaCarte(racine: HTMLElement, modele: () => EcranDe
   });
   /** Au redimensionnement : la scène du kit suit, et les lieux se redessinent si l'échelle des noms a changé. */
   addEventListener('resize', () => {
-    if (choix && 'panneau' in choix) filtrerLesDomaines(hud, choix.filtre ?? '');
+    filtrer();
     ajusterLaScene(720);
     if (Math.abs(echelleDuFond() - echelle) > 0.02) poserLaCarte();
   });
