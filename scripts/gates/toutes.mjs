@@ -272,12 +272,12 @@ export const ECRIT_LU = {
   },
   'comptes:plage': {
     ecrit: [],
-    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', 'package.json', 'tsconfig.json'],
+    lit: [...DOSSIERS_DES_ZONES, 'scripts/', 'Source/', 'package.json', 'package-lock.json', 'tsconfig.json'],
     raison: RETRAIT_WORKTREE_FERME +
       'la porte des comptes (#2705, scripts/guards/lib/corpusDesComptes.mts) lit l’HISTOIRE par git — ' +
       '`merge-base origin/main..HEAD`, et les images de `src/`, `Source/`, `scripts/`, `package.json` et `tsconfig.json` aux deux bornes (`listerImage`, `lireEnLot`) — ' +
       'et pose chacune une fois sous un `mkdtempSync` d’os.tmpdir(), effacé à la sortie du processus, ' +
-      '`node_modules` lié (`lierDependances`) et ses cibles de code produites par SON `genererCode` dans un processus fils (cwd = l’image), ' +
+      '`node_modules` lié (`lierDependances`), celui de l’arbre ou, quand le verrou du commit en diffère, celui que `npm ci --ignore-scripts` installe sous un autre `mkdtempSync` effacé avec les images (`dependancesDe`), et ses cibles de code produites par SON `genererCode` dans un processus fils (cwd = l’image), ' +
       'puis, son `scripts/` retiré, la mesure deux fois : avec une COPIE de `scripts/`, `package.json` et `tsconfig.json` de l’arbre (le détecteur de la tête), ' +
       'puis avec ceux du commit de base lus par git (`detecteurDuCommit`), les déclarations `scripts/raw/decoupes/` de l’image reposées par-dessus chaque détecteur (`poserLesDeclarations`) ; une mesure en échec se rejoue sur une image neuve, effacée en finally, ' +
       'dont les cibles de code sont produites par le `genererCode` du détecteur ; chaque image se mesure dans un processus tsx fils ; ' +

@@ -61,7 +61,7 @@ import { analyserCorpus } from './dialecte.mjs';
 //    comme celui de la fonction ENGLOBANTE quand il y en a une (fail-closed) ; au niveau module, il
 //    ne l'est pas. Mesuré au 2026-09-02 : `src/engine/**` ne déclare aucun rouleur sous ces formes —
 //    0 morsure perdue. Les couvrir se fait AU SOCLE, pour les trois gardes à la fois, jamais ici seul.
-import * as tsModule from 'typescript/unstable/ast';
+import * as tsModule from 'typescript/ast';
 import { parUnitesDeCode } from './lister.mjs'
 
 /** @typedef {Pick<import('./sourceCorpus.mjs').CorpusFile, 'rel' | 'text'>} FichierLu */
@@ -104,7 +104,7 @@ function rawRollKind(node) {
 }
 
 /** Le type référence-t-il (nu, optionnel, en union/intersection, en générique) un type de nœud ?
- *  @param {import('typescript/unstable/ast').TypeNode | undefined} t @returns {boolean} */
+ *  @param {import('typescript/ast').TypeNode | undefined} t @returns {boolean} */
 function typeReferencesNode(t) {
   if (!t) return false;
   if (ts.isParenthesizedTypeNode(t)) return typeReferencesNode(t.type);

@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
-import { API } from 'typescript/unstable/sync';
+import { describe, it, expect } from 'vitest';
+import { API } from 'typescript/sync';
+import { espionner } from '../../scripts/guards/lib/apiTypeScript.testkit.mjs';
 import { readFileSync } from 'node:fs';
 import { computeOwnerSystems, scanAllPrimitives, scanGenericDomainImport } from '../../scripts/guards/lib/genericDomainImport.mjs';
 
@@ -53,8 +54,7 @@ describe('garde-fou « le générique n’importe pas le domanial » (#329)', ()
   });
 
   it('le cache amorcé par l’union garde les propriétaires de chaque clôture individuelle', () => {
-    const close = API.prototype.close;
-    const fermetures = vi.spyOn(API.prototype, 'close').mockImplementation(function (this: API) { return close.call(this); });
+    const fermetures = espionner(API.prototype, 'close');
     try {
       const owners = computeOwnerSystems([
         { id: 'coupe', modules: ['src/lib/coupeAuMot.mjs'] },
@@ -64,8 +64,8 @@ describe('garde-fou « le générique n’importe pas le domanial » (#329)', ()
         ['src/lib/coupeAuMot.mjs', ['coupe', 'commun']],
         ['src/lib/ordre.mjs', ['commun']],
       ]);
-      expect(fermetures).toHaveBeenCalledTimes(1);
-    } finally { fermetures.mockRestore(); }
+      expect(fermetures.mock.callCount()).toBe(1);
+    } finally { fermetures.mock.restore(); }
   });
 
   it('le batch des primitives conserve lectures, findings et chemins répétés dans leur ordre ; une cible qui est elle-même une primitive n’est pas domaniale', () => {
@@ -81,8 +81,7 @@ describe('garde-fou « le générique n’importe pas le domanial » (#329)', ()
       { id: 'ordre', modules: ['src/lib/ordre.mjs'] },
     ];
     const lectures: string[] = [];
-    const close = API.prototype.close;
-    const fermetures = vi.spyOn(API.prototype, 'close').mockImplementation(function (this: API) { return close.call(this); });
+    const fermetures = espionner(API.prototype, 'close');
     try {
       const findings = scanAllPrimitives(primitives, systemes, (fichier) => {
         lectures.push(fichier);
@@ -95,8 +94,8 @@ describe('garde-fou « le générique n’importe pas le domanial » (#329)', ()
         { primitiveId: 'alias', fichier: 'src/lib/../lib/BatchA.ts', target: 'src/lib/coupeAuMot.mjs', systemId: 'coupe' },
         { primitiveId: 'dernier', fichier: 'src/lib/BatchA.ts', target: 'src/lib/coupeAuMot.mjs', systemId: 'coupe' },
       ]);
-      expect(fermetures).toHaveBeenCalledTimes(2);
-    } finally { fermetures.mockRestore(); }
+      expect(fermetures.mock.callCount()).toBe(2);
+    } finally { fermetures.mock.restore(); }
   });
 
   it('deux lectures différentes d’un même chemin sont refusées avant le batch des primitives', () => {

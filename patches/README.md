@@ -1,6 +1,6 @@
 # Correctifs des dépendances
 
-## TypeScript 7.0.2 — décodeur WTF-8
+## TypeScript 7.1.2 — décodeur WTF-8
 
 Le constructeur de `Wtf8Decoder` configure `TextDecoder` avec `ignoreBOM: true`. Sans cette option, le texte d'une source perd son BOM initial tandis que ses positions natives le comptent ; les littéraux perdent aussi un caractère U+FEFF placé au début d'un segment décodé. La sonde native de `scripts/guards/contrat-typescript.mjs` vérifie le texte original, les littéraux, les positions et les diagnostics.
 

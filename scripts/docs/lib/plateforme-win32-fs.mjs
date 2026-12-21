@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { serverFS } from 'typescript/fs'
 import { cheminAbsent, listerDossier } from '../../guards/lib/lister.mjs'
 import { porteDeTousLesProjets } from '../../guards/lib/porteDesProjets.mjs'
 import { versPosix, versWindows } from './plateforme-win32-hooks.mjs'
@@ -24,7 +25,7 @@ function decoderDisque(octets) {
 }
 
 const disqueHote = {
-  readFile: (nom) => lireOuAbsent(() => decoderDisque(fs.readFileSync(nom)), null),
+  readFile: (nom) => lireOuAbsent(() => decoderDisque(fs.readFileSync(nom)), undefined),
   fileExists: (nom) => lireOuAbsent(() => fs.statSync(nom).isFile(), false),
   directoryExists: (nom) => lireOuAbsent(() => fs.statSync(nom).isDirectory(), false),
   // L'énumération de l'`include` du tsconfig descend dans `projets/` : l'hôte lit tous les projets (#5037).
@@ -39,16 +40,19 @@ const disqueHote = {
     return { files, directories }
   }, { files: [], directories: [] }),
   realpath: (nom) => lireOuAbsent(() => fs.realpathSync(nom), nom),
+  stat: (nom) => lireOuAbsent(() => {
+    const { mode, size, mtime } = fs.statSync(nom)
+    return { mode, size, mtime }
+  }, undefined),
 }
 
-// typescript/dist/api/fs.d.ts
-export function fsSousWin32(original = {}, disque = disqueHote) {
-  const resultat = { ...original }
-  for (const nom of ['readFile', 'fileExists', 'directoryExists', 'getAccessibleEntries', 'realpath']) {
+/** Les callbacks de fichiers (`FileSystemCallbacks`, `typescript/dist/api/fs.d.ts`) d'une API ouverte sous win32 simulé :
+ *  le disque de l'hôte, lu au chemin POSIX ; une écriture est une erreur. */
+export function fsSousWin32(disque = disqueHote) {
+  const resultat = { writeFile: serverFS.error, removeFile: serverFS.error }
+  for (const [nom, lire] of Object.entries(disque)) {
     resultat[nom] = (chemin) => {
-      const valeur = original[nom]?.(chemin)
-      if (valeur !== undefined) return valeur
-      const lue = disque[nom](versPosix(chemin))
+      const lue = lire(versPosix(chemin))
       return nom === 'realpath' ? versWindows(lue) : lue
     }
   }
