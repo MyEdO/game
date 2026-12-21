@@ -615,7 +615,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
       banc.setState({ refus: null });
       geste();
       expect({ verbe, cast: g().pendingCast, fortune: combattant('h').fortune, resilience: combattant('h').resilience }, `${verbe} ne change pas le jet figé`).toEqual({ verbe, ...avant });
-      expect(g().refus?.texte, `${verbe} : le refus se dit`).toBe(t('jet.ferme.jetFige'));
+      expect(g().refus?.texte, `${verbe} : le refus se dit`).toBe(t('refus.jetFerme.jetFige'));
     }
     g().jetValider('incantation');
     expect(g().pendingCast).toBeNull();

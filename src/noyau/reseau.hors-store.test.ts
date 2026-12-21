@@ -299,7 +299,7 @@ describe('les sièges de la coop : une attribution refusée laisse `net` inchang
     ].map((geste) => ditParLeGeste(banc, geste));
     expect(banc.getState().net).toBe(avant);
     expect(dits).toEqual([
-      t('coop.assign.slotTaken'), t('coop.assign.seatUnknown'), t('coop.assign.seatUnknown'), t('coop.assign.heroAbsent'), t('coop.assign.seatUnknown'),
+      t('refus.emplacementOccupe'), t('refus.siegeHorsDeLaTable'), t('refus.siegeHorsDeLaTable'), t('refus.herosAbsentDuGroupe'), t('refus.siegeHorsDeLaTable'),
     ].map((refus) => ({ journal: [], refus })));
   });
 

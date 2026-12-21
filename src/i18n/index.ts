@@ -8,6 +8,9 @@ import { fr } from './messages/fr';
 import type { PlayerText, SansMarqueNonAffichable } from './playerText';
 
 export type MsgKey = keyof typeof fr;
+type TrousDuTexte<T extends string> = T extends `${string}{${infer Trou}}${infer Suite}` ? Trou | TrousDuTexte<Suite> : never;
+/** Les noms des trous `{nom}` du texte de la clé `K`. #6853 */
+export type Trous<K extends MsgKey> = TrousDuTexte<(typeof fr)[K]>;
 /** Paramètres qui NOMMENT une entrée de donnée : leur valeur est le libellé minté (`psychologyLabel`,
  *  `groupLabel`, `groupesLabel`, `sansPeurLabel`), jamais l'id, qu'un `string` nu laisserait passer. #3045 */
 interface ParamsDeLibelle {

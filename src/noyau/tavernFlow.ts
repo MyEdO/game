@@ -160,7 +160,7 @@ import {
   type JalonDeFlux,
   type RaisonDuRefus,
 } from '../engine/journal';
-import { humanizeRefus, refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/refus';
 
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :

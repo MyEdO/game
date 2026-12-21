@@ -85,7 +85,7 @@ describe('la fenêtre à quorum : chaque siège requis se dit prêt, le dernier 
     expect(banc.getState().pendingVictory?.readyBySeat, 'l’hôte forçait la fermeture sans le quorum').toEqual({ 0: true });
     expect(fermetureDeLaSortie(banc.getState(), 'victoire')).toBe('quorumAttendu');
     banc.getState().fenetreFermer('victoire');
-    expect(banc.getState().refus?.texte).toBe(t('jet.ferme.quorumAttendu'));
+    expect(banc.getState().refus?.texte).toBe(t('refus.jetFerme.quorumAttendu'));
     expect(intentAllowedFor(banc.getState(), 1, 'fenetreFermer', ['victoire'])).toBe(true);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'fenetreFermer', ['victoire'])).toBe('appliquee');
     expect(banc.getState().pendingVictory, 'quorum atteint : la victoire se ferme').toBeNull();

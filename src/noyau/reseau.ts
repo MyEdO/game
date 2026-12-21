@@ -15,7 +15,7 @@ import {
 } from './sieges';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
 
 /**

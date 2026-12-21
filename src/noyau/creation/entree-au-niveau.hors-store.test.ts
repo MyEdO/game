@@ -24,7 +24,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDeDecisionDeGroupe, withActingSeat } from '../netOwnership';
 import { makeRNG } from '../../engine/dice';
-import { humanizeRefus, refusDit } from '../codex/humanize';
+import { humanizeRefus, refusDit } from '../codex/refus';
 
 const livre = livreDe(catalogueDuBanc());
 let banc: Banc;
@@ -72,7 +72,7 @@ describe('entrée d’un héros au niveau N', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.refus?.texte).toBe(t('parcours.refus.niveau', { carriere: careerLabelFor({ career: 'chasseur' }, catalogue()), niveau }));
+    expect(s.refus?.texte).toBe(t('refus.niveauHorsCarriere', { carriere: careerLabelFor({ career: 'chasseur' }, catalogue()), niveau }));
   });
 
   it('un siège qui ne tient pas les décisions de groupe ne fait entrer qu’au niveau 1, sans consommer d’id', () => {
@@ -121,14 +121,17 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     expect((h.items ?? []).filter((i) => i.trappingId === 'hallebarde')).toHaveLength(1);
   });
 
-  it.each([AUTRE.id, 'plan-inconnu'])('un plan qui ne vise pas la carrière du brouillon (%s) se refuse sans consommer d’id', (plan) => {
+  it.each([
+    { plan: AUTRE.id, refus: { motif: 'planHorsCarriere', plan: { id: AUTRE.id }, carriere: { id: 'chasseur' } } },
+    { plan: 'plan-inconnu', refus: { motif: 'planInconnu' } },
+  ] as const)('un plan qui ne vise pas la carrière du brouillon ($plan) se refuse sans consommer d’id', ({ plan, refus }) => {
     const d = brouillon('4e', 'chasseur');
     const avant = banc.getState().prochainId;
     banc.getState().recruterLeHeros({ brouillon: d, plan: plan as never });
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.refus?.texte).toBe(t('party.planHorsCarriere', { plan, carriere: careerLabelFor({ career: 'chasseur' }, catalogue()) }));
+    expect(s.refus?.texte).toBe(humanizeRefus(refus, catalogue()));
   });
 
   it('un budget relève de la décision de groupe', () => {
@@ -147,7 +150,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     const s = banc.getState();
     expect(s.party).toEqual([]);
     expect(s.prochainId).toBe(avant);
-    expect(s.refus?.texte).toBe(t('party.niveauEtBudget'));
+    expect(s.refus?.texte).toBe(t('refus.niveauEtBudget'));
   });
 
   it.each([
@@ -160,7 +163,7 @@ describe('engagement par plan et par budget (MyEdO/game#5601)', () => {
     banc.getState().recruterLeHeros({ brouillon: brouillon('4e', 'chasseur'), budget: b });
     const s = banc.getState();
     expect([s.party, s.prochainId, s.refus?.texte])
-      .toEqual([[], avant, t('party.budgetInvalide', { px: b.px, or: b.argent.gold, argent: b.argent.silver, cuivre: b.argent.brass })]);
+      .toEqual([[], avant, t('refus.budgetInvalide', { px: b.px, or: b.argent.gold, argent: b.argent.silver, cuivre: b.argent.brass })]);
   });
 
   it('une recrue au budget paie ses gages au Statut du niveau atteint, lu sans consommer d’id ; elle reçoit la Richesse de ce niveau plus le reliquat de son argent (LDB 05 l.574-580)', () => {

@@ -31,7 +31,7 @@ import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';
 import { nomEnVue } from './visionDuGroupe';
 import type { PlayerText } from '../i18n/playerText';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 
 /** Un geste d'interlude : son nom, ce qu'il coûte (`null` : rien), le verbe qui le joue, et pourquoi il ne se joue pas
  *  maintenant (`null` s'il se joue). */

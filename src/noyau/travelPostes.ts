@@ -39,7 +39,7 @@ import { rollStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import { entreeDeGeste, entreeDeRefus, type RefusNonTentable } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';

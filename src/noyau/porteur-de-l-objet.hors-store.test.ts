@@ -22,7 +22,7 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { porteurDeLObjet } from './monde/carrier';
 import { t } from '../i18n';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -123,7 +123,7 @@ describe('chaque verbe d’objet joue sur le porteur lu dans l’état, jamais s
 });
 
 describe('un objet que personne ne porte : chaque verbe le refuse et le dit', () => {
-  const sansPorteur = t('pf.objetSansPorteur');
+  const sansPorteur = t('refus.objetSansPorteur');
   it.each([
     ['equiperLObjet', () => g().equiperLObjet('personne', true)],
     ['rangerLObjet', () => g().rangerLObjet('personne', null)],

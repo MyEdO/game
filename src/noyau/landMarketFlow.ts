@@ -75,7 +75,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDePiste, entreeDeRefus, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { NomDeDonnee } from '../i18n/playerText';
 
@@ -227,7 +227,7 @@ export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu
 export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, cargoId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
   if (!s.landMarket) return t('lm.horsDeLaHalle');
   const offre = s.landMarket.offers.find((o) => o.cargoId === cargoId);
-  if (!offre) return t('lm.offreAbsente');
+  if (!offre) return t('refus.offreRetiree');
   if (!offre.wine) return t('lm.pasDuVin', { label: offre.label });
   if (offre.vinEvalue) return t('lm.vinEvalue', { label: offre.label });
   return appraiseRefus(s.party, cat);

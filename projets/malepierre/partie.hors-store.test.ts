@@ -33,7 +33,7 @@ describe('l’entrée à la bande d’un candidat engagé', () => {
 
   it('au groupe plein, il reste à la réserve de la compagnie du groupe et le refus se rend', () => {
     const { entree, s, id } = engager(15);
-    expect(entree).toEqual({ refus: t('pf.partyFull', { max: 15 }) });
+    expect(entree).toEqual({ refus: t('refus.partyFull', { max: 15 }) });
     expect(placeDuHeros(s, id)).toMatchObject({ ou: 'reserve', compagnie: s.compagnieDuGroupe });
     expect(s.party).toHaveLength(15);
   });

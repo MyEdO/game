@@ -11,7 +11,7 @@ import { lieuDuGroupe } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import type { Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
-import { refusDit } from './codex/humanize';
+import { refusDit } from './codex/refus';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';

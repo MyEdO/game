@@ -106,7 +106,7 @@ import {
 } from './tourDeCampagne.testkit';
 import { fluxDerive } from '../engine/dice';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import { humanizeRefus } from './codex/humanize';
+import { humanizeRefus } from './codex/refus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 const VIDE = catalogueDeTest({});
