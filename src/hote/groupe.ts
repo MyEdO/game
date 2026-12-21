@@ -159,7 +159,7 @@ export function zonesDeLaPartie(
   const menu: Entite[] = [{
     ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]),
     ...(partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0
-      ? { page: instantDeJeu('instant', etat.scene ? nomDeLaScene(etat) : '', etat.gameTime, catalogueDu(etat)) } : {}),
+      ? { page: instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) } : {}),
   }];
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
   const refus = refusDeLancer(etat);
