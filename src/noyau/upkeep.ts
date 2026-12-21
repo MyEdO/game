@@ -46,7 +46,6 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { estBateauFluvial } from './worldMap';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { avancerLesMaladies, infectionsActives, aggravationDeLInfection } from '../engine/disease';
-import { maladieDeclaree } from '../engine/passifsDeMaladie';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
 import {
@@ -78,7 +77,7 @@ import {
   syncDerivedConditions,
   finDEffet,
 } from '../engine/conditions';
-import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
+import { type CastPenalty, type Combatant, type ConditionInstance, type BodyShape, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
@@ -329,8 +328,9 @@ type Carnet = Map<string, { cotisation: Cotisation | undefined; du: number; part
 /** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
 const SOURCE_DU_COUVERT = { entite: { kind: 'regle', id: 'statut' } } as const;
 
-/** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit. */
-export interface DeferredUpkeepTest {
+/** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
+ *  (`tirage`, MSRC 16 l.140 ; LDB 20 l.176). */
+export type DeferredUpkeepTest = {
   heroId: string;
   /** L'id de l'enjeu de nuit du Test (#1117 point 5) — un kind inventé ne compile pas. */
   kind: Parameters<UpkeepDeferTest>[0]['kind'];
@@ -340,6 +340,8 @@ export interface DeferredUpkeepTest {
    *  entre dans la CLÉ de bande (`noyau/nightBands`) : sans lui, ces 3 jets seraient 3 rangées de
    *  même id dans une seule fenêtre — injoignables. */
   day: number;
+  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
+} & ({
   base: number;
   /** Ids du Test (`UpkeepDeferTest.test`) quand le producteur les porte — la base est alors le Niveau
    *  de Compétence NU et le libellé de compétence de l'étape s'en DÉRIVE (`testSkillLabel`). */
@@ -352,8 +354,11 @@ export interface DeferredUpkeepTest {
   target: number;
   /** Écrêtage RÉELLEMENT subi par la cible (`clampTarget`) — rendu « plafond 99 » sur la ligne. */
   clamped?: number;
-  meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel jusqu'à l'applier
-}
+  tirage?: never;
+} | {
+  tirage: { forme: BodyShape };
+  base?: never; test?: never; difficulty?: never; mods?: never; modsDR?: never; target?: never; clamped?: never;
+});
 
 /** Ce qu'une journée d'entretien sert à un héros (`journeeDuHeros`) : son garde-manger, l'eau, ses soins du jour. */
 interface ServiceDuJour {
@@ -369,24 +374,29 @@ interface ServiceDuJour {
  *  jets (`openSequence`) : ses conséquences précèdent les actes qui le suivent dans la boucle. MyEdO/game#5803 */
 export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest: (t: DeferredUpkeepTest) => void, cat: Catalogue): UpkeepDeferTest {
   return (spec) => {
-    // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
-    // (renvoi Codex) — il transporte.
-    const surLaCible = spec.mods ?? [];
-    // Le producteur DIT les ids de son Test (`spec.test`) → la valeur est celle de la PORTE (`testValue` : États,
-    // Encombrement, séquelles, passifs), décomposée en Niveau de Compétence nu + composantes NOMMÉES. Une `base` déjà
-    // calculée par le producteur (Faim/Soif/Dessoûlage) la remplace — `rollLine` vérifie qu'elle se reconstruit. Sans
-    // ids : valeur étrangère assumée.
-    const decl = !spec.test
-      ? { actor: h, valeur: spec.base, valeurEtrangere: true as const, difficulty: spec.difficulty, surLaCible }
-      : spec.base !== undefined
-        ? { actor: h, test: spec.test, valeur: spec.base, difficulty: spec.difficulty, surLaCible }
-        : { actor: h, test: spec.test, difficulty: spec.difficulty, surLaCible };
-    const test: DeferredUpkeepTest = {
-      heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
-      ...(spec.test ? { test: spec.test } : {}),
-      ...rollStep({ ...decl, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
-      meta: spec.meta,
-    };
+    let test: DeferredUpkeepTest;
+    // MSRC 16 l.140 ; LDB 20 l.176
+    if (spec.tirage) test = { heroId: h.id, kind: spec.kind, label: spec.label, day: d, tirage: spec.tirage, meta: spec.meta };
+    else {
+      // Les modificateurs du producteur passent TELS QUELS : ce site ne re-classe rien (famille) et ne perd rien
+      // (renvoi Codex) — il transporte.
+      const surLaCible = spec.mods ?? [];
+      // Le producteur DIT les ids de son Test (`spec.test`) → la valeur est celle de la PORTE (`testValue` : États,
+      // Encombrement, séquelles, passifs), décomposée en Niveau de Compétence nu + composantes NOMMÉES. Une `base` déjà
+      // calculée par le producteur (Faim/Soif/Dessoûlage) la remplace — `rollLine` vérifie qu'elle se reconstruit. Sans
+      // ids : valeur étrangère assumée.
+      const decl = !spec.test
+        ? { actor: h, valeur: spec.base, valeurEtrangere: true as const, difficulty: spec.difficulty, surLaCible }
+        : spec.base !== undefined
+          ? { actor: h, test: spec.test, valeur: spec.base, difficulty: spec.difficulty, surLaCible }
+          : { actor: h, test: spec.test, difficulty: spec.difficulty, surLaCible };
+      test = {
+        heroId: h.id, kind: spec.kind, label: spec.label, difficulty: spec.difficulty, day: d,
+        ...(spec.test ? { test: spec.test } : {}),
+        ...rollStep({ ...decl, surLeDR: spec.modsDR, ...(spec.sources?.length ? { sources: spec.sources } : {}) }, cat),
+        meta: spec.meta,
+      };
+    }
     if (!estReservisteHorsGroupe(get(), h.id)) return onDeferTest(test);
     openSequence(get, set, { title: dataLabel(spec.label), purpose: 'upkeep', steps: nightBands(deferredUpkeepSteps(get(), [test], compteurDeSequence(get(), 'upkeep'), cat)) });
   };
@@ -673,7 +683,7 @@ export function runDailyUpkeep(
         const valeur = (h: Combatant) => testValue(h, { skill: { id: HEAL_SKILL } }, undefined, cat);
         const soignant = candidats.filter((h) => porteurParId(get(), h.id)).reduce<Combatant | undefined>((meilleur, h) => (!meilleur || valeur(h) > valeur(meilleur) ? h : meilleur), undefined);
         if (!candidats.length) return false;
-        const maladies = (patient.diseases ?? []).filter(maladieDeclaree).map((dz) => dz.id);
+        const maladies = (patient.diseases ?? []).filter((dz) => dz.phase === 'active').map((dz) => dz.id);
         if (soignant && maladies.length) {
           const protection = testDeRegle('traitement-des-maladies', 'protection-du-soignant', cat);
           differe(get, set, soignant, d, opts.onDeferTest, cat)({

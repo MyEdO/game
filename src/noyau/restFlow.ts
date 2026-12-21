@@ -25,11 +25,15 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
-import type { Combatant } from '../engine/types';
+import type { BodyShape, Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import { cibleMesuree, estJete, reverseRoll } from '../engine/tests';
-import { hitLocationByShape, type RollBreakdown } from '../engine/combat';
+import { hitLocationByShape, locationLabel, type RollBreakdown } from '../engine/combat';
+import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
+import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import type { TableStepDef } from './cascade';
 import { entreeDeGeste, entreeDeJalon, ligneDeTexte, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireClockTriggers } from './clockHooks';
 import { battleRng } from './battleRng';
@@ -55,14 +59,15 @@ import {
 import {
   expositionDue,
   protegerDeLaMaladie,
-  applyDiseaseGangrene,
+  compterLaPerteLocalisee,
   differerLeTestDeFin,
+  localiserLaMaladie,
   tirageDeDureeDeLInfection,
   infectionsActives,
   issueDeLaPlaie,
   issueDeLInfection,
 } from '../engine/disease';
-import { applyOps } from '../engine/ops';
+import { applyOps, type OpsCtx } from '../engine/ops';
 import { flattenFlow } from '../engine/flowCore';
 import { applyFractureEnd, passiveMods } from '../engine/trauma';
 import type { CouvertDuJour, DeferredUpkeepTest } from './upkeep';
@@ -499,10 +504,18 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
+/** Les ops `ops` de la maladie `source`, jouées à son porteur `hero` : la maladie est l'entité SOURCE de ce qu'elle inflige. */
+function opsDeLaMaladie(get: Get, set: Set, hero: Combatant, ops: Parameters<typeof applyOps>[1], source: { kind: 'maladie'; id: string },
+  ctx: Pick<OpsCtx, 'location' | 'sl'>): EntreeDuJournal[] {
+  const { forgerUnId, catalogue } = get();
+  return applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, source, catalogue, ...ctx, ...crochetDePerteHorsCoup(get, set) });
+}
+
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
   'plaie-ouverte': 'medical/infection', 'infection-plaie': 'medical/infection',
-  faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',
+  faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-perte-localisee': 'medical/infection',
+  'localisation-de-maladie': 'medical/infection', 'maladie-persistance': 'medical/infection',
   'maladie-fin-de-duree': 'medical/infection', 'maladie-fin-de-symptome': 'medical/infection', 'protection-du-soignant': 'medical/infection',
   'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
   'animal-neglige': 'voyage/en-selle', 'soin-des-animaux': 'voyage/en-selle',
@@ -603,6 +616,12 @@ export function deferredUpkeepSteps(
   for (const t of tests) {
     const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
+    // MSRC 16 l.140 ; LDB 20 l.176
+    if (t.tirage) {
+      pousseSi(steps, tableStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
+        actorId: h.id, table: { tableId: tableDeLocalisation(t.tirage.forme, cat) }, stake: stakeRef('nuit', t.kind, undefined, cat), meta: { ...t.meta, day: t.day } as CascadeStepMeta }));
+      continue;
+    }
     const st = monoStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, actor: h, label: dataLabel(t.label),
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
       // l'alcool, LDB 09 l.485) ; sans ids, le repli reste la Résistance de l'entretien (LDB 18 l.338).
@@ -729,7 +748,7 @@ function construireLesEtapesDeLaNuitReglee(
     log.push(...nuitDuDormeur(h, (spec) => {
       const test = garanti(spec.test, spec.kind, 'Test du dormeur');
       pousseSi(steps, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
-        rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: spec.difficulty,
+        rollLabel: garanti(testSkillLabel(test, catalogue), spec.kind, 'compétence du Test du dormeur'), difficulty: garanti(spec.difficulty, spec.kind, 'Difficulté du Test du dormeur'),
         stake: stakeRef('nuit', spec.kind, undefined, catalogue),
         ligne: { test } }, catalogue));
     }, catalogue));
@@ -1292,6 +1311,24 @@ export function creerActionsDuRepos(get: Get, set: Set) {
   } satisfies FabriqueDuNoyau;
 }
 
+/** Les tables de Localisation par forme du corps (`localisation.json`), tirées au d100. LDB 13 l.137 ; LDB 76 l.25 ;
+ *  LDB 20 l.176 */
+const tablesDeLocalisation = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+  Object.entries(cat['localisation.json']?.personnage.shapes ?? {}).map(([forme, rangees]) => {
+    const rows = rangees.map((r) => ({ min: r.min, max: r.max, id: r.loc, label: locationLabel(r.loc, forme as BodyShape) }));
+    return [`localisation-${forme}`, {
+      label: t('step.localisation'),
+      die: deDeLaTableTiree({ die: { n: 1, sides: 100 } }),
+      rows,
+      lines: (die) => [garanti(findTableEntry(rows, die).label, forme, 'Localisation')],
+    }];
+  }),
+));
+
+/** La table de Localisation de la forme `forme`, celle de l'humanoïde à défaut, comme `hitLocationByShape`. LDB 76 l.25 */
+const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>
+  `localisation-${cat['localisation.json']?.personnage.shapes[forme] ? forme : 'humanoide'}`;
+
 /** La table des suites de la bête négligée (`tables.json`), et le genre de son étape. AA 09 l.15 */
 const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 
@@ -1299,7 +1336,7 @@ const ANIMAL_NEGLIGE_SUITE = 'animal-neglige-suite';
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'plaie-ouverte', 'infection-plaie', 'duree-infection',
-  'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
+  'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-perte-localisee', 'localisation-de-maladie',
   'maladie-persistance', 'maladie-fin-de-duree', 'maladie-fin-de-symptome', 'protection-du-soignant', 'contagion', 'campement', 'campement-resistance', 'animal-neglige', ANIMAL_NEGLIGE_SUITE, 'soin-des-animaux', 'suiteDuRepos',
 ] as const;
 
@@ -1482,15 +1519,27 @@ export const TABLES = {
       const opsEchec = row.meta?.opsEchec ?? [];
       // `sl` (DR négatif de l'échec) → alimente `rollTable{addNegativeSL}` (Vers de carie : « ajoutez le
       // nombre de DR négatifs », MSRC 16 l.90) et les échelles `perSL` de ces ops.
-      // La MALADIE est l'entité SOURCE de ce qu'elle inflige : tout effet actif posé par ces ops (Trait
-      // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
-      const { forgerUnId, catalogue } = get();
-      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, source, catalogue, ...crochetDePerteHorsCoup(get, set) }) };
+      return { applique: opsDeLaMaladie(get, set, hero, opsEchec, source, { sl: row.result!.sl }) };
     }),
-    'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };
+    // LDB 20 l.176 ; CRB 039 l.181
+    'maladie-perte-localisee': bandeDeNuit((get, set, _band, row, hero) => {
+      const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
+      const { applique, perte } = compterLaPerteLocalisee(hero, source.id, row.result!.success, Number(row.meta?.be ?? 0), get().catalogue);
+      return { applique: perte ? [...applique, ...opsDeLaMaladie(get, set, hero, perte.ops, source, { location: perte.localisation })] : applique };
     }),
+    // MSRC 16 l.140 ; LDB 20 l.176 ; CRB 039 l.179
+    'localisation-de-maladie': (get, set, step, hero) => {
+      const rangee = step.table?.result?.id;
+      if (!hero || !rangee) return;
+      const lieu = garanti(LOCALISATIONS_DE_COUP.find((l) => l === rangee), rangee, 'Localisation tirée');
+      const source = { kind: 'maladie' as const, id: String(step.meta?.diseaseName) };
+      const ops = localiserLaMaladie(hero, source.id, lieu, get().catalogue);
+      return { applique: [
+        entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
+        ...opsDeLaMaladie(get, set, hero, ops, source, { location: lieu }),
+      ] };
+    },
     'maladie-persistance': appliquerLaFinDeDuree,
     'maladie-fin-de-duree': appliquerLaFinDeDuree,
     // LDB 09 l.265 ; CRB 039 l.201
@@ -1515,8 +1564,8 @@ export const TABLES = {
       return {};
     }),
     // LDB 20 l.163 ; CRB 039 l.197
-    'maladie-fin-de-symptome': bandeDeNuit((get, _set, _band, row, hero) => {
-      const { catalogue, forgerUnId } = get();
+    'maladie-fin-de-symptome': bandeDeNuit((get, set, _band, row, hero) => {
+      const { catalogue } = get();
       const symptome = String(row.meta?.symptomId);
       const noeud = garanti(entreeDe('symptoms', symptome, catalogue)?.aLaFin, symptome, 'Test à la fin du symptôme');
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
@@ -1526,9 +1575,10 @@ export const TABLES = {
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName) };
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
-        ...applyOps(hero, ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, location: lieu, source, catalogue }),
+        ...opsDeLaMaladie(get, set, hero, ops, source, { location: lieu }),
       ] };
     }),
     contagion: appliquerContagion,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  famillesTirables: [tablesDeLocalisation],
 } satisfies FragmentDeTables;

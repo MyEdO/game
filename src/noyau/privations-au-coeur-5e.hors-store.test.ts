@@ -1,4 +1,5 @@
 /** CRB 037 l.63-67 et 038 l.210, LDB 18 l.338-342 */
+import { garanti } from '../lib/garanti';
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -49,8 +50,9 @@ describe('Faim et soif au cœur 5e', () => {
     banc.setState({ party: [h] });
     const differes: DeferredUpkeepTest[] = [];
     const defer: UpkeepDeferTest = (spec) => {
-      differes.push({ ...spec, heroId: h.id, day: differes.length + 1,
-        ...rollStep({ actor: h, test: spec.test, difficulty: spec.difficulty, surLaCible: spec.mods, surLeDR: spec.modsDR }, cat) });
+      const difficulty = garanti(spec.difficulty, spec.kind, 'Difficulté du Test de soif');
+      differes.push({ ...spec, heroId: h.id, day: differes.length + 1, difficulty, tirage: undefined,
+        ...rollStep({ actor: h, test: spec.test, difficulty, surLaCible: spec.mods, surLeDR: spec.modsDR }, cat) });
     };
     for (let i = 0; i < 3; i++) dailyWaterUpkeep(h, false, 30, 3, des(30), defer, cat);
     const bandes = nightBands(deferredUpkeepSteps(banc.getState(), differes, 0, cat));

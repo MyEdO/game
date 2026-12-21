@@ -4,7 +4,7 @@ import { nommerChamps } from '../grammaire/meta';
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { executeesDe, flowSchema, noeudTestFixe, passifDuSymptome, triggeredEffectSchema } from '../grammaire/mecanique';
+import { executeesDe, flowSchema, noeudTestFixe, passifDuSymptome, perteLocaliseeSchema, triggeredEffectSchema } from '../grammaire/mecanique';
 import { difficultySchema, dureeEnJoursSchema, hitLocationSchema } from '../grammaire/valeurs';
 
 export const file = 'symptoms.json';
@@ -14,7 +14,6 @@ export const famille = 'entite';
 export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
   blocksHealing: z.boolean().optional(),
   infectionDePlaie: z.boolean().optional(),
-  amputation: z.boolean().optional(),
   contagious: z.boolean().optional(),
   nausea: z.boolean().optional(),
   endTest: z.boolean().optional(),
@@ -22,7 +21,6 @@ export const symptomCapabilitiesSchema = nommerChamps(z.strictObject({
 }), {
   blocksHealing: { label: 'Soins bloqués' },
   infectionDePlaie: { label: 'Infection (5e)' },
-  amputation: { label: 'Amputation' },
   contagious: { label: 'Contagieux' },
   nausea: { label: 'Nausée' },
   endTest: { label: 'Test de fin' },
@@ -95,6 +93,7 @@ const doc = document(
     capabilities: symptomCapabilitiesSchema.optional(),
     /** LDB 20 l.163 ; CRB 039 l.197 */
     aLaFin: noeudTestFixe(flowSchema, { echecSeulServi: 'conditionnel' }).optional(),
+    perteLocalisee: perteLocaliseeSchema.optional(),
   },
   {
     passive: { label: 'Effets passifs' },
@@ -111,6 +110,7 @@ const doc = document(
     visibleLocations: { label: 'Localisations visibles' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué quand la maladie qui le porte guérit ; la branche d’échec reçoit la Localisation des dés inversés' },
+    perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },
   },
   {
     codex: { keys: ['symptoms'] },

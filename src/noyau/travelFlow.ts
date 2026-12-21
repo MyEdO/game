@@ -1444,7 +1444,7 @@ export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursD
   for (const h of [...effectifDesVoyageurs(get(), voyageurs), ...betesHorsRencontre(get(), voyageurs)]) {
     for (const dz of h.diseases ?? []) {
       if (dz.phase !== 'incubation' || avant.has(cleDeMaladieDeVoyage(h.id, dz.id))) continue;
-      lines.push(...declareDisease(h, dz, battleRng(), get().catalogue));
+      lines.push(...declareDisease(h, dz));
     }
   }
   if (lines.length) set(touchActors(get()));

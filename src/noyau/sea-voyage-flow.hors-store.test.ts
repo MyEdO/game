@@ -86,6 +86,7 @@ import {
   membresHorsDifficulte,
   soutienDe,
   avanceEtapeCascade,
+  avanceJusquAuGenre,
   draineCascade,
   draineEtapes,
   type PoseDe,
@@ -4762,7 +4763,7 @@ describe('Soutien — il entre dans la CIBLE de toute étape soutenue (#1117)', 
     seaDay({ forcePace: 1, paceToday: undefined });
     runSeaDay(get, set);
     const etape = () => get().pendingCascade!.participants.find((x) => x.kind === 'mer-forcer-le-rythme')!;
-    for (let n = 0; get().pendingCascade!.participants[get().pendingCascade!.cursor].kind !== 'mer-forcer-le-rythme' && n < 20; n++) avanceEtapeCascade(get);
+    avanceJusquAuGenre(get, 'mer-forcer-le-rythme');
     const [, second] = [...etape().candidats!].sort((a, b) => b.chance - a.chance);
     get().jetRegler('cascade', 'participants', [second.id], etape().id);
     expect(etape()).toMatchObject({ actorId: second.id, target: second.lignes[0].target });

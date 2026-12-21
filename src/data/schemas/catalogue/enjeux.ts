@@ -83,7 +83,7 @@ export const categorieAPool = (categorie: string): boolean =>
   estCategorieNommeeAPool(categorie) || CATEGORIES_A_POOL_DES_TABLES_TIREES.has(categorie);
 
 /** Les `kind` de la famille MALADIE : chacun joue un SYMPTÔME nommé. */
-const KINDS_A_SYMPTOME: readonly string[] = ['maladie-test-quotidien', 'maladie-gangrene', 'maladie-persistance', 'maladie-fin-de-symptome'];
+const KINDS_A_SYMPTOME: readonly string[] = ['maladie-test-quotidien', 'maladie-perte-localisee', 'maladie-persistance', 'maladie-fin-de-symptome'];
 
 /** Catégorie de l'ENTRÉE jouée d'une clé : celle que déclare l'enjeu `kind` de `stakes` (toutes cascades
  *  confondues), sinon celle de la famille maladie, sinon `key.entryCategory` s'il a un pool. */

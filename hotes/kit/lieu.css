@@ -29,6 +29,7 @@
 .interlude .en-cours i { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* l'étiquette d'une carte finit par une ellipse quand la carte est étroite : en bloc, son texte peut l'écrire */
 .interlude .carte .etiquette { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 17px; font-size: 10px; }
+.interlude .rang-heros.serre .carte .etiquette { padding-inline: 4px; letter-spacing: 0; }
 .interlude .avis { display: flex; align-items: flex-start; gap: 10px; font-style: italic; margin-bottom: 5px; }
 .interlude .avis > :first-child { flex: none; }
 .interlude .services .titre { font-size: 24px; }
