@@ -38,6 +38,7 @@
 .socle-compagnie .rang-heros.serre .carte > div { gap: 6px; padding: 4px; }
 .socle-compagnie .rang-heros.serre .carte .portrait { width: 56px; height: 70px; }
 .socle-compagnie .rang-heros.serre .carte .c { font-size: 11px; }
+.socle-compagnie .rang-heros.serre .carte.a-corps .n { display: -webkit-box; white-space: normal; font-size: 15px; line-height: 17px; }
 .socle-compagnie .rang-heros.serre .carte:not(.retrait) .libelle-valeur.mesure > .rub { visibility: hidden; }
 @media (max-width: 899px) {
   .ecran-plein { overflow-y: auto; }
@@ -54,7 +55,8 @@
   /* la croix au coin haut-droit de la scène, sur un rang qu'elle seule tient */
   .scene-fixe:has(> .croix) { padding-top: 66px; }
   .scene-fixe > .croix { position: absolute; right: 16px; top: 12px; z-index: 3; }
-  .scene-fixe > .coins-de-l-ecran, .scene-fixe > .parcours-par-etapes > .coins-de-l-ecran { position: static; width: auto !important; height: auto !important; flex-direction: row; justify-content: flex-end; margin: 0 16px 12px; }
+  .scene-fixe:has(> .coins-de-l-ecran) { display: flex; flex-direction: column; }
+  .scene-fixe > .coins-de-l-ecran, .scene-fixe > .parcours-par-etapes > .coins-de-l-ecran { position: static; order: -99; width: auto !important; height: auto !important; flex-direction: row; justify-content: flex-end; margin: 0 16px 12px; }
   /* les onglets d'un cadre posé, au-dessus de sa page, à la ligne quand le rang ne les tient pas */
   .place-cadre > .cadre:has(> .onglets) { flex-direction: column; }
   .place-cadre > .cadre > .onglets { position: relative; left: auto; right: auto; top: auto; order: -1; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -18px 0 6px; }
