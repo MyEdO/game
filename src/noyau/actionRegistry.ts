@@ -17,6 +17,7 @@
 import { elanDe, libelleDElan } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import type { IconId } from '../data/schemas/icons';
 import type { Combatant } from '../engine/types';
 import type { BattleState, Jeu } from './etat';
@@ -189,7 +190,7 @@ function actionLibre(ctx: ActionCtx): ActionGate {
 function prierePourLAction(ctx: ActionCtx): string | null {
   const sort = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
   const { active } = ctx;
-  return sort && castInfoIsPrayer(sort) ? null : refusPriereImposee(active);
+  return sort && castInfoIsPrayer(sort) ? null : refusDit(refusPriereImposee(active), catalogueDu(ctx));
 }
 
 /** Désengagement (LDB 15 l.43-49 ; CRB 035 l.45-51) : ouvert si l'UNE de ses options l'est (`noyau/combat/desengagement.ts`) —
@@ -277,14 +278,14 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return reserve && depenseOfferteDe(reserve.id, def.run, cat) ? ok : no(t('jouerAction.refus.offreAbsente', { action: def.label }));
   },
   /** Verdict `refusDeDetermination` (LDB 17 l.59-61, LDB 20 l.188), que lisent aussi `depenserLaDetermination` et `DeterminationButton`. */
-  'determination-en-reserve': (ctx) => verdict(refusDeDetermination(ctx.active, ctx.args?.conditionId, catalogueDu(ctx)) ?? null),
+  'determination-en-reserve': (ctx) => verdict(refusDit(refusDeDetermination(ctx.active, ctx.args?.conditionId, catalogueDu(ctx)) ?? null, catalogueDu(ctx))),
   'attaque-libre-frenesie': (ctx) =>
     hasFreeWeaponAttack(ctx.active, catalogueDu(ctx)) ? ok : no(t('agate.noFreeWeaponAttack')),
   'pietinement-gratuit': (ctx) =>
     availableAttacks(ctx.scene, ctx.active, ctx.battle, catalogueDu(ctx)).some((o) => o.freeKind === 'pietinement') ? ok : no(t('agate.noTrample')),
   'set-commutable': ({ active, battle }) => ((active.loadouts?.length ?? 0) < 2 ? no(t('agate.singleLoadout')) : verdict(refusSetDejaChange(battle))),
   /** PERTINENCE d'un remède : le porteur a l'État que l'entrée déclare. */
-  [GATE_ETAT_PORTE]: (ctx) => (instanceDeLEtat(ctx) ? ok : no(t('agate.stateNotCarried'))),
+  [GATE_ETAT_PORTE]: (ctx) => (instanceDeLEtat(ctx) ? ok : no(humanizeRefus({ motif: 'etatNonPorte' }, catalogueDu(ctx)))),
   /** Le porteur n'a pas l'État que l'entrée déclare, miroir d'`etat-porte`. CRB 037 l.27 */
   'sans-l-etat': (ctx) => (instanceDeLEtat(ctx) ? no(t('agate.sousLEtat')) : ok),
   /** REMÈDE ATTEIGNABLE : le porteur n'est pas hors d'état d'agir (`isOutOfAction`, lu aussi par
@@ -293,11 +294,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  verbes de remède partagent avec cette case. `LDB 18 l.15`. */
   'remede-atteignable': (ctx) => {
     const inst = instanceDeLEtat(ctx);
-    if (!inst) return no(t('agate.stateNotCarried'));
     const cat = catalogueDu(ctx);
+    if (!inst) return no(humanizeRefus({ motif: 'etatNonPorte' }, cat));
     if (isOutOfAction(ctx.active, cat)) return no(t('agate.unableToAct'));
     const verrou = raisonVerrouEtat(inst, ctx.active, cat);
-    return verrou ? no(verrou) : ok;
+    return verrou ? no(humanizeRefus(verrou, cat)) : ok;
   },
   /** L'État se retire-t-il par un TEST ? Prérequis du verbe `seRemettreDeLEtat` (`EtatData.recover`),
    *  pas une propriété du remède : un remède-GESTE ne le porte pas. */

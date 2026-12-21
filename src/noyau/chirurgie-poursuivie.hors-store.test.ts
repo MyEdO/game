@@ -122,7 +122,7 @@ describe('#5470 — une Hémorragie que seule la Chirurgie lève (LDB 18)', () =
     const p = patient(12);
     poserLEtat(p, 'hemorragique', 1, s().catalogue, { auteur: null, pose: { unlockBy: 'surgery' } });
     const bleed = p.conditions.find((x) => x.id === 'hemorragique')!;
-    expect(raisonDeModeDeSoin(p, 'hemorragique')).toBe(raisonVerrouEtat(bleed, p, s().catalogue));
+    expect(raisonDeModeDeSoin(p, 'hemorragique')).toEqual(raisonVerrouEtat(bleed, p, s().catalogue));
     expect(raisonDeModeDeSoin(p, 'hemorragique')).not.toBeNull();
   });
 });

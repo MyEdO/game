@@ -49,7 +49,7 @@ function halte(s: Etat): Commande[] {
   const repos = gesteDuRepos(s);
   return [
     { id: repos.geste.verbe, titre: 'Faire halte pour la nuit', refus: repos.refus, jouer: () => ({ type: repos.geste.verbe, args: repos.geste.args }) },
-    { id: NOM_DE_VERBE.ouvrirLeMedecin, titre: 'Soigner les blessés', refus: refusDeSoins(s), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLeMedecin, args: [] }) },
+    { id: NOM_DE_VERBE.ouvrirLeMedecin, titre: 'Soigner les blessés', refus: refusDit(refusDeSoins(s)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLeMedecin, args: [] }) },
     ...s.party.filter((h) => !h.dead).map((h) => ({
       id: 'inventaire/' + h.id, titre: 'Inventaire · ' + (nomEnVue(s, h.id) ?? h.id), refus: null,
       jouer: () => ({ fiche: { porteur: h.id } }),

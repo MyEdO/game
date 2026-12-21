@@ -14,6 +14,7 @@ import {
   retirerLEtat,
 } from './conditions';
 import { t } from '../i18n';
+import { humanizeRefus } from '../noyau/codex/humanize';
 import { applyOps } from './ops';
 import { spellOps } from './flowCore';
 import { miscastTableRows } from './miscast';
@@ -335,14 +336,18 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
     ajouter(c, 'a-terre', 1, { lockedUntil: noHemo });
     const inst = c.conditions.find((x) => x.id === 'a-terre')!;
     expect(isConditionLocked(inst, c, cat), 'l’Hémorragique tient encore : l’État est verrouillé').toBe(true);
-    expect(raisonVerrouEtat(inst, c, cat)).toBe(t('cond.locked'));
-    expect(raisonVerrouEtat(inst, c, cat), 'raison du verrou de TYPE alors que le porteur a 5 Blessures')
-      .not.toBe(entreeDe('etats', 'a-terre', cat)!.lockedReason);
+    expect(raisonVerrouEtat(inst, c, cat), 'la raison est celle du verrou d’instance, jamais celle du TYPE à 5 Blessures').toEqual({ motif: 'etatVerrouille' });
     // TÉMOIN — à 0 Blessure, sans verrou d'instance, c'est bien la raison du TYPE qui est rendue.
     const d = mk();
     d.wounds.current = 0;
     ajouter(d, 'a-terre', 1);
-    expect(raisonVerrouEtat(d.conditions[0], d, cat)).toBe(entreeDe('etats', 'a-terre', cat)!.lockedReason);
+    expect(raisonVerrouEtat(d.conditions[0], d, cat)).toEqual({ motif: 'verrouDeLEtat', etat: { id: 'a-terre' } });
+  });
+
+  it('un État posé jusqu’à la fin de la rencontre attend l’Aide Médicale, et son verrou le dit (LDB 18 l.53)', () => {
+    const c = mk();
+    poserLEtat(c, 'sonne', 1, cat, { duree: { finDeRencontre: true } });
+    expect(raisonVerrouEtat(c.conditions[0], c, cat)).toEqual({ motif: 'verrouJusquALaFinDeLaRencontre', acte: 'medicalAid' });
   });
 
   it('la donnée ne peut pas authorer un verrou de TYPE sur un sujet non garanti', () => {
@@ -379,12 +384,16 @@ describe('etats.json — verrou de type sans libellé, et soin de Détermination
     ajouter(c, 'sonne', 1, undefined, sansLibelle);
     const inst = c.conditions.find((x) => x.id === 'sonne')!;
     expect(isConditionLocked(inst, c, sansLibelle), 'le verrou de TYPE tient, libellé ou non').toBe(true);
-    expect(raisonVerrouEtat(inst, c, sansLibelle)).toBe(t('cond.locked'));
+    const raison = raisonVerrouEtat(inst, c, sansLibelle);
+    expect(raison).toEqual({ motif: 'verrouDeLEtat', etat: { id: 'sonne' } });
+    expect(humanizeRefus(raison!, sansLibelle)).toBe(t('cond.locked'));
     // TÉMOIN — l'État qui PORTE son libellé authoré rend celui-là, jamais le générique.
     const d = mk();
     d.wounds.current = 0;
     ajouter(d, 'a-terre', 1);
-    expect(raisonVerrouEtat(d.conditions[0], d, cat)).toBe(entreeDe('etats', 'a-terre', cat)!.lockedReason);
+    const libelle = raisonVerrouEtat(d.conditions[0], d, cat);
+    expect(libelle).toEqual({ motif: 'verrouDeLEtat', etat: { id: 'a-terre' } });
+    expect(humanizeRefus(libelle!, cat)).toBe(entreeDe('etats', 'a-terre', cat)!.lockedReason);
   });
 
   it('un soin de Détermination nul ou fractionnaire est refusé', () => {

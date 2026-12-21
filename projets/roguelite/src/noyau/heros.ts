@@ -25,6 +25,7 @@ import {
   fabriqueLocale,
   ficheDuCombattant,
   raisonVerrouEtat,
+  refusDit,
   makeRNG,
   memeSpecialisation,
   planDe,
@@ -211,7 +212,7 @@ export const nomDeCarriere = (c: { career?: string } & PorteurDeSexe): string =>
  *  de sa cause. */
 export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
   const src = e.derivedFrom?.src;
-  const verrou = raisonVerrouEtat(e, c);
+  const verrou = refusDit(raisonVerrouEtat(e, c) ?? null);
   return [
     ...(src ? [`Porté par : ${refLabel(src.category, { id: src.id })}.`] : []),
     ...(verrou ? [verrou] : []),

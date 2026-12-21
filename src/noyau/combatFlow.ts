@@ -1031,7 +1031,9 @@ import {
   ligneDeTexte,
   type EntreeDuJournal,
   entreeDeJalon,
+  type RaisonDuRefus,
 } from '../engine/journal';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { recapDe } from './recapLine';
 import { herosPlaces } from './compagnies';
 
@@ -6475,21 +6477,21 @@ export function finishPlayerAction(get: Get, set: SetFn, geste: { auteur: string
  * (`castClickCommit`) la DIT au point du geste. `range` null = portée non chiffrable (« le lanceur »,
  * « au toucher », spécial) → pas de gate. Un Souffle suit le TRAIT (BE+20 m, LDB 85), pas le champ Portée.
  */
-export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, spell: SpellData, target: Combatant): { reason: 'range' | 'los' | 'cible-invalide'; detail: PlayerText } | null {
+export function castTargetBlock(get: Get<JeuAvecCatalogue>, caster: Combatant, spell: SpellData, target: Combatant): { reason: 'range' | 'los' | 'cible-invalide'; refus: RaisonDuRefus } | null {
   const s = get();
   const cat = catalogueDu(s);
   if (ancreDeLaZdE(spell) === 'target'
     && (!s.battle || !target.pos || isOutOfAction(target, cat) || campOf(target) === 'neutre' || !effectivelyHostile(caster, target))) {
-    return { reason: 'cible-invalide', detail: tr('cs.magicMissileNeedsTarget', { spell: spell.label }) };
+    return { reason: 'cible-invalide', refus: { motif: 'projectileSansCible', sort: { id: spell.id } } };
   }
   if (!s.battle || !caster.pos || !target.pos || caster.id === target.id) return null;
   const range = spell.breathAttack
     ? porteeEnCases(bonus(effectiveChar(caster, 'endurance', cat)) + 20, sceneMetresPerTile(s.scene))
     : spellRangeTiles(spell.range, caster, sceneMetresPerTile(s.scene), cat);
   if (range != null && distanceDeCombat(s.scene, caster, target, cat) > range)
-    return { reason: 'range', detail: tr('cf.sortHorsDePortee', { spell: spell.label, range }) };
+    return { reason: 'range', refus: { motif: 'sortHorsDePortee', sort: { id: spell.id }, portee: range } };
   if (castTargetSightBlocked(get, caster.pos, target))
-    return { reason: 'los', detail: tr('cf.sansLigneDeVue', { spell: spell.label }) };
+    return { reason: 'los', refus: { motif: 'sansLigneDeVue', sort: { id: spell.id } } };
   return null;
 }
 
@@ -6576,26 +6578,26 @@ export function renoncerALIncantation(get: Get, set: SetFn): void {
  *  `castZoneSpell` : Sort quand l'Action est due à une Prière (LDB 40 l.74), contrecoup bloquant
  *  (« Propos ésotériques », « Vous abusez de ma patience »…, LDB 46/40), Talent de Prière que le lanceur ne possède pas (LDB 10 l.109, l.625), verrou de Péché du
  *  culte lu en DONNÉE (`GodData.sinLocks`, MDG 11 l.148). */
-function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): string | null {
+function refusDIncanter(caster: Combatant, spell: SpellData, cat: Catalogue): RaisonDuRefus | null {
   const priere = castInfoIsPrayer(spell);
   const imposee = priere ? null : refusPriereImposee(caster);
   if (imposee) return imposee;
   const blocked = castBlockedBy(caster, priere ? 'priere' : 'langue', cat);
-  if (blocked) return tr(priere ? 'cf.priereImpossible' : 'cf.incantationImpossible', { name: nomDe(caster), reason: blocked });
+  if (blocked) return { motif: priere ? 'priereBloquee' : 'incantationBloquee', qui: nomDe(caster), par: dataLabel(blocked) };
   const talentManquant = prayerTalentMissing(caster, spell, cat);
-  if (talentManquant) return tr('cf.talentDePriereManquant', { name: nomDe(caster), talent: tr(talentManquant === 'beni' ? 'cf.talentBeni' : 'cf.talentInvocation') });
+  if (talentManquant) return { motif: 'talentDePriereManquant', qui: nomDe(caster), talent: talentManquant };
   const sinLock = prayerSinLock(caster, spell, cat);
-  if (sinLock) return tr('cf.talentRetireParLePeche', { cult: sinLock.cult, name: nomDe(caster), talent: tr(sinLock.family === 'beni' ? 'cf.talentBeni' : 'cf.talentInvocation'), sin: String(caster.sinPoints ?? 0), threshold: String(sinLock.threshold) });
+  if (sinLock) return { motif: 'talentRetireParLePeche', qui: nomDe(caster), talent: sinLock.family, culte: { id: sinLock.cult }, peche: caster.sinPoints ?? 0, seuil: sinLock.threshold };
   return null;
 }
 
 /** Refus de lancer `spell` de `lanceur` sur `cible` : `refusDIncanter`, puis la lecture au grimoire (`canCastFromGrimoire`,
  *  LDB 47 l.21), puis la cible hors d'atteinte (`castTargetBlock`) — ou `null`. Verdict UNIQUE de `castSpell` et de l'incantation hors combat (`refusDIncantation`, `combatSlice.ts`). */
-export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData, fromGrimoire: boolean): string | null {
+export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant, spell: SpellData, fromGrimoire: boolean): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDIncanter(lanceur, spell, cat)
-    ?? (fromGrimoire && !canCastFromGrimoire(lanceur, spell, cat) ? tr('cf.grimoireRefuse', { name: nomDe(lanceur), spell: spell.label }) : null)
-    ?? castTargetBlock(() => s, lanceur, spell, cible)?.detail
+    ?? (fromGrimoire && !canCastFromGrimoire(lanceur, spell, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: spell.id } } : null)
+    ?? castTargetBlock(() => s, lanceur, spell, cible)?.refus
     ?? null;
 }
 
@@ -6613,7 +6615,7 @@ export function castSpell(
     castRefused(get, set, caster, tr('cf.sortIntrouvable', { spell: spellId }));
     return;
   }
-  const refus = refusDuLancer(get(), caster, target, spell, fromGrimoire);
+  const refus = refusDit(refusDuLancer(get(), caster, target, spell, fromGrimoire), get().catalogue);
   if (refus) {
     castRefused(get, set, caster, refus);
     return;
@@ -6860,7 +6862,7 @@ export function castZoneSpell(get: Get, set: SetFn, caster: Combatant, label: st
   const spell = resolveSpell(label, get().catalogue);
   if (!spell || ancreDeLaZdE(spell) === 'target') return false;
   if (!formeDeLaZdE(spell, caster, SANS_PALIER, sceneMetresPerTile(get().scene), get().catalogue)) return false;
-  const refus = refusDIncanter(caster, spell, get().catalogue);
+  const refus = refusDit(refusDIncanter(caster, spell, get().catalogue), get().catalogue);
   if (refus) {
     castRefused(get, set, caster, refus);
     return true; // c'était bien une zone — l'entrée est consommée (refus signalé)
@@ -6996,7 +6998,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   const refus = range != null && chebyshev(caster.pos, centre) > range
     ? tr('cf.zoneHorsDePortee', { spell: spell.label, range })
     : ancrage !== 'caster' && castSightBlocked(get, caster.pos, centre)
-      ? tr('cf.sansLigneDeVue', { spell: spell.label })
+      ? humanizeRefus({ motif: 'sansLigneDeVue', sort: { id: spell.id } }, get().catalogue)
       : null;
   if (refus) {
     if (controlsCombatant(get(), caster)) refuserGeste(get, set, refus);

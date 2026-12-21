@@ -4,7 +4,7 @@ import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { CauseDuDeces, Difficulty, EffectSource, HitLocation } from './types';
+import type { CauseDuDeces, ConditionUnlock, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -30,6 +30,7 @@ import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { RegleOptionnelleId } from './policy';
+import type { HealMode } from './healing';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -283,13 +284,13 @@ export type RaisonDuRefus =
   | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
       | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
       | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
-      | 'membreMort'; qui: PlayerText }
+      | 'membreMort' | 'rienASoigner' | 'soigneurSansActe' | 'acteNonPropose'; qui: PlayerText }
   | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
       | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement'; id: string }
   | { motif: 'sansApprenti'; sort: { id: string } }
-  | { motif: 'sortDejaConnu' | 'sortInapprenable'; qui: PlayerText; sort: { id: string } }
+  | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse'; qui: PlayerText; sort: { id: string } }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   | { motif: 'offreRetiree' }
   | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number }
@@ -301,7 +302,23 @@ export type RaisonDuRefus =
   | { motif: 'sansNiveau'; sorte: { id: string } }
   | { motif: 'accesReserve'; texte: PlayerText }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
-  | { motif: 'membreHorsReserve'; id: string; compagnie: string };
+  | { motif: 'membreHorsReserve'; id: string; compagnie: string }
+  | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
+  | { motif: 'sortHorsDePortee'; sort: { id: string }; portee: number }
+  | { motif: 'incantationBloquee' | 'priereBloquee'; qui: PlayerText; par: PlayerText }
+  | { motif: 'talentDePriereManquant'; qui: PlayerText; talent: 'beni' | 'invocation' }
+  | { motif: 'talentRetireParLePeche'; qui: PlayerText; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
+  | { motif: 'priereImposee'; qui: PlayerText; source: PlayerText }
+  | { motif: 'soinsParLaBarre' | 'personneASoigner' | 'patientIntrouvable' | 'infirmerieFermee' | 'jetDeSoinEnCours'
+      | 'operationEnCours' | 'aideMedicaleRequise' | 'aucunChirurgien' | 'aucunSoigneurDAnimal' }
+  | { motif: 'sansFournitures' | 'poseSansTest' | 'bandageAEngager' | 'exigeSoinAuxAnimaux' | 'sansGuerison'
+      | 'sansSoinAuxAnimaux' | 'pasUnAnimal' | 'soinAuxAnimauxHorsActe' | 'dexteriteSansFiche' | 'bandageHorsEtatPanse'
+      | 'dexteriteHorsEtatPanse' | 'dexteriteSansBandages' | 'soinIncidentUtilise' | 'soinDejaRecu' | 'soinHorsCombat'
+      | 'etatVerrouille' | 'sansDetermination' | 'etatNonPorte' }
+  | { motif: 'rienATraiter'; acte: HealMode }
+  | { motif: 'verrouParActe' | 'verrouJusquALaFinDeLaRencontre'; acte: ConditionUnlock }
+  | { motif: 'verrouDeLEtat'; etat: { id: string } }
+  | { motif: 'determinationSansFenetre'; etat: { id: string }; source: CodexTarget };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 

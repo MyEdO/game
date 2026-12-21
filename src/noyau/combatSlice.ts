@@ -13,6 +13,7 @@ import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { pointeurDeplace, type Jeu, type BattleState, type ShootingStanceKey } from './etat';
@@ -452,11 +453,11 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
   if (s.battle) {
     return refusDuTourDe(s, lanceur.id, t('cs.horsDuTour', { name: nomDe(lanceur) })) ?? refusActionDepensee(s.battle) ?? refusDuSortDeDomaine(lanceur, spell, cat);
   }
-  if (isMagicMissile(spell)) return t('cs.magicMissileNeedsTarget', { spell: spell.label });
+  if (isMagicMissile(spell)) return humanizeRefus({ motif: 'projectileSansCible', sort: { id: spell.id } }, cat);
   const domaine = fromGrimoire ? null : refusDuSortDeDomaine(lanceur, spell, cat);
   if (domaine) return domaine;
   const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId);
-  return cible ? refusDuLancer(s, lanceur, cible, spell, fromGrimoire) : t('cs.cibleHorsDuGroupe', { spell: spell.label, id: cibleId! });
+  return cible ? refusDit(refusDuLancer(s, lanceur, cible, spell, fromGrimoire), cat) : t('cs.cibleHorsDuGroupe', { spell: spell.label, id: cibleId! });
 }
 
 /** Refus de dépenser la Détermination de `porteur` pour `option` (l'État `etat` à retirer) : verdict UNIQUE du verbe
@@ -465,8 +466,8 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): string | null {
   if (!depenseOfferteDe('determination', option, catalogueDu(s))) return libelleDeLaFermeture('nonOffert');
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
-    : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
-      ?? (option === 'retirerUnEtat' ? (etat ? undefined : t('agate.stateNotCarried')) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
+    : refusDit(refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s)) ?? null, catalogueDu(s))
+      ?? (option === 'retirerUnEtat' ? (etat ? undefined : humanizeRefus({ motif: 'etatNonPorte' }, catalogueDu(s))) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
 }
 
 /** L'offre de dépenser la Détermination du combattant `combattantId` pour `option` (l'État `etat` à retirer) : le geste
@@ -1647,7 +1648,7 @@ export function createCombatSlice(get: Get, set: Set) {
       } else {
         const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
         const allie = brises.find((c) => c.id === allieId);
-        if (!allie) return void refuserGeste(get, set, t('agate.stateNotCarried'));
+        if (!allie) return void refuserGeste(get, set, humanizeRefus({ motif: 'etatNonPorte' }, cat));
         const proches = brises.filter((c) => c !== allie);
         let retiresAvant = 0;
         // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
@@ -2278,13 +2279,13 @@ export function createCombatSlice(get: Get, set: Set) {
       if (refuseParSonEntree(get, set, 'soins', healer, battle)) return;
       if (battle.action !== 'soins') return void refuserGesteDuSiege(get, set, t('heal.soinNonArme')); // le commit du mode armé (`HEAL_MODE`)
       const target = inBattleId(battle, targetId);
-      if (!target) return void refuserGesteDuSiege(get, set, t('medic.patientIntrouvable'));
+      if (!target) return void refuserGesteDuSiege(get, set, humanizeRefus({ motif: 'patientIntrouvable' }, get().catalogue));
       if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, t('cf.horsDePortee'));
       // L'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('soins', 'mode')`.
       const cat = get().catalogue;
       const mode = modesDOuverture(target, healer, cat)[0] ?? 'blessures';
       const ouverture = soinDOuverture(healer, mode, target, cat);
-      const raison = raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat));
+      const raison = refusDit(raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat)), cat);
       if (raison || !ouverture) return void refuserGesteDuSiege(get, set, garanti(raison, mode, 'refus du soin'));
       const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, target, cat);
       set({

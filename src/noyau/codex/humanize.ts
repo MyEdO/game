@@ -32,6 +32,7 @@ import {
   genreDArmeSchema,
   posteDeRecompenseSchema,
   symptomSeveritySchema,
+  acteDeDeverrouillageSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
@@ -96,6 +97,8 @@ import { attitudeSchema, type Relation as RelationDeFaction } from '../../data/s
 import { payeurSchema, type PrixDuChoix, type TenantDesigne } from '../../data/schemas/grammaire/mecanique';
 import type { RefDeLieuEcrite } from '../../data/schemas/grammaire/lieu';
 import { libelleDElan } from '../../engine/elan';
+import { estActeDuCorps, type ActeDuCorps } from '../../engine/healing';
+import { dataLabel } from '../../data/schemas/dataLabel';
 
 function assertNever(x: never): never {
   throw new Error(`humanize: cas non couvert — ${JSON.stringify(x)}`);
@@ -1224,8 +1227,36 @@ const CLE_DU_MOTIF = {
   offreRetiree: 'lm.offreAbsente',
   sansPriant: 'eff.petitePriereSansPriant',
   poursuiteSansParticipant: 'pursuit.none',
+  soinsParLaBarre: 'medic.inCombat',
+  personneASoigner: 'medic.personneASoigner',
+  patientIntrouvable: 'medic.patientIntrouvable',
+  infirmerieFermee: 'medic.fermee',
+  jetDeSoinEnCours: 'medic.jetEnCours',
+  operationEnCours: 'medic.operationEnCours',
+  aideMedicaleRequise: 'medic.aidRequired',
+  aucunChirurgien: 'medic.aucunChirurgien',
+  aucunSoigneurDAnimal: 'medic.aucunSoigneurDAnimal',
+  sansFournitures: 'heal.sansFournitures',
+  poseSansTest: 'heal.poseSansTest',
+  bandageAEngager: 'heal.bandageAEngager',
+  exigeSoinAuxAnimaux: 'heal.exigeSoinAuxAnimaux',
+  sansGuerison: 'heal.raisonSansGuerison',
+  sansSoinAuxAnimaux: 'heal.raisonSansSoinAuxAnimaux',
+  pasUnAnimal: 'heal.raisonPasUnAnimal',
+  soinAuxAnimauxHorsActe: 'heal.raisonSoinAuxAnimauxHorsActe',
+  dexteriteSansFiche: 'heal.raisonDexteriteSansFiche',
+  bandageHorsEtatPanse: 'heal.bandageHorsEtatPanse',
+  dexteriteHorsEtatPanse: 'heal.raisonDexteriteHorsEtatPanse',
+  dexteriteSansBandages: 'heal.raisonDexteriteSansBandages',
+  soinIncidentUtilise: 'heal.soinIncidentUtilise',
+  soinDejaRecu: 'heal.raisonSoinDejaRecu',
+  soinHorsCombat: 'heal.raisonHorsCombat',
+  etatVerrouille: 'cond.locked',
+  sansDetermination: 'agate.noResolve',
+  etatNonPorte: 'agate.stateNotCarried',
 } as const satisfies Record<Exclude<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
-  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }>['motif'],
+  | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
+  | { acte: unknown } | { etat: unknown }>['motif'],
   'etapesDues'>, MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
@@ -1247,7 +1278,10 @@ const CLE_DU_NOMME = {
   compagnieSansMembre: 'combat.refus.compagnieSansMembre',
   membreEnDouble: 'combat.refus.membreEnDouble',
   membreMort: 'combat.refus.membreMort',
-} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never }>['motif'], MsgKey>;
+  rienASoigner: 'medic.rienASoigner',
+  soigneurSansActe: 'medic.soigneurSansActe',
+  acteNonPropose: 'medic.acteNonPropose',
+} as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort?: never; maladie?: never; par?: never; talent?: never; source?: never }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui désigne une entrée par son id. */
 const CLE_DE_L_ID = {
@@ -1269,11 +1303,26 @@ const CLE_DE_L_ID = {
   adversaireSansEmplacement: 'combat.refus.adversaireSansEmplacement',
 } as const satisfies Record<Extract<RaisonDuRefus, { id: string; compagnie?: never }>['motif'], MsgKey>;
 
+/** Ce que dit l'acte du corps `acte` d'un patient qui ne porte rien qu'il traite (`besoinDuMode`). */
+const SANS_BESOIN = {
+  blessures: 'heal.raisonPleinesBlessures', traumatisme: 'heal.raisonSansDechirure',
+  chirurgie: 'heal.raisonSansChirurgie', reeducation: 'heal.raisonSansMembre',
+  infection: 'heal.raisonSansInfection',
+  bandage: 'heal.raisonSansPlaieOuverte',
+} as const satisfies Record<ActeDuCorps, MsgKey>;
+
 /** La clé de chaque refus d'apprendre un sort à un héros nommé. LDB 46 l.14-20 */
 const CLE_DU_SORT_DU_NOMME = {
   sortDejaConnu: 'pf.spellAlreadyKnown',
   sortInapprenable: 'pf.spellCannotLearn',
+  grimoireRefuse: 'cf.grimoireRefuse',
 } as const satisfies Record<Extract<RaisonDuRefus, { qui: PlayerText; sort: { id: string } }>['motif'], MsgKey>;
+
+/** La clé du Talent de Prière que nomme un refus. LDB 10 l.109, l.625 */
+const CLE_DU_TALENT_DE_PRIERE = {
+  beni: 'cf.talentBeni',
+  invocation: 'cf.talentInvocation',
+} as const satisfies Record<Extract<RaisonDuRefus, { talent: unknown }>['talent'], MsgKey>;
 
 /** Ce que nomme un refus de tentative, sous le catalogue : le Test d'une Compétence ou d'une Caractéristique, ou une
  *  action. */
@@ -1291,7 +1340,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'sansMise': case 'priantBeni': case 'sansCompetenceDeSoin': case 'sansActeDeSoin': case 'indiceSansNouveau': case 'testFerme':
     case 'compagnieAilleurs': case 'meceneDejaPose': case 'etablissementVacant': case 'echoppeFermee': case 'sansCommerce':
     case 'etablissementAcheve': case 'compagnieEnDouble': case 'compagnieTenueParUnSiege': case 'compagnieSansMembre':
-    case 'membreEnDouble': case 'membreMort':
+    case 'membreEnDouble': case 'membreMort': case 'rienASoigner': case 'soigneurSansActe': case 'acteNonPropose':
       return t(CLE_DU_NOMME[r.motif], { name: r.qui });
     case 'herosInconnu': case 'lanceurAbsent': case 'cibleAbsente': case 'sortAbsent': case 'medecinAbsent':
     case 'documentInconnu': case 'entiteAbsente': case 'sceneInconnue': case 'marchandAbsent':
@@ -1299,7 +1348,7 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'rencontreInconnue': case 'adversaireAttendu': case 'adversaireSansEmplacement':
       return t(CLE_DE_L_ID[r.motif], { id: r.id });
     case 'sansApprenti': return t('eff.sortSansApprenti', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sortDejaConnu': case 'sortInapprenable': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortDejaConnu': case 'sortInapprenable': case 'grimoireRefuse': return t(CLE_DU_SORT_DU_NOMME[r.motif], { name: r.qui, spell: refLabel('spells', r.sort, undefined, cat) });
     case 'contenance': return t('lm.contenance', { porteur: r.porteur, libre: r.libre, capacite: r.capacite });
     case 'enCombat': return t('refus.enCombat', { effet: libelleEffet(r.effet) });
     case 'regleEteinte': return t('refus.regleEteinte', { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) });
@@ -1310,6 +1359,20 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'accesReserve': return r.texte;
     case 'adversaireTropNombreux': return t('combat.refus.adversaireTropNombreux', { engages: r.engages, max: r.max });
     case 'membreHorsReserve': return t('combat.refus.membreHorsReserve', { id: r.id, compagnie: r.compagnie });
+    case 'projectileSansCible': return t('cs.magicMissileNeedsTarget', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sansLigneDeVue': return t('cf.sansLigneDeVue', { spell: refLabel('spells', r.sort, undefined, cat) });
+    case 'sortHorsDePortee': return t('cf.sortHorsDePortee', { spell: refLabel('spells', r.sort, undefined, cat), range: r.portee });
+    case 'incantationBloquee': case 'priereBloquee': return t(r.motif === 'priereBloquee' ? 'cf.priereImpossible' : 'cf.incantationImpossible', { name: r.qui, reason: r.par });
+    case 'talentDePriereManquant': return t('cf.talentDePriereManquant', { name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) });
+    case 'talentRetireParLePeche':
+      return t('cf.talentRetireParLePeche', { cult: refLabel('gods', r.culte, undefined, cat), name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]), sin: r.peche, threshold: r.seuil });
+    case 'priereImposee': return t('agate.prayerForAction', { name: r.qui, source: r.source });
+    case 'rienATraiter': return estActeDuCorps(r.acte) ? t(SANS_BESOIN[r.acte]) : t('heal.raisonSansEtat', { etat: entreeDe('etats', r.acte, cat)?.label ?? r.acte });
+    case 'verrouParActe': case 'verrouJusquALaFinDeLaRencontre':
+      return t(r.motif === 'verrouParActe' ? 'cond.lockedByAct' : 'cond.lockedJusquALaFinDeLaRencontre', { acte: libelleDeValeur(acteDeDeverrouillageSchema, r.acte) });
+    case 'verrouDeLEtat': { const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason; return raison != null ? dataLabel(raison) : t('cond.locked'); }
+    case 'determinationSansFenetre':
+      return t('cond.refusDeterminationVerrou', { cond: refLabel('etats', r.etat, undefined, cat), src: refLabel(r.source.category, { id: r.source.id }, undefined, cat) });
     case 'etapesDues': return libelleDeLaFermeture('etapesDues');
     default: return t(CLE_DU_MOTIF[r.motif]);
   }

@@ -669,7 +669,7 @@ describe('le niveau qui change le repos d’un établissement de la carte de l�
     banc.getState().avancerLHorloge(aubeApresNuits(0, 1));
     banc.getState().installerLeMembre('blesse', a('village'));
     expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('grand-relais')]);
-    expect(refusDOuvrirLeFlow(banc.getState(), developper)).toBe(t('jet.ferme.etapesDues'));
+    expect(refusDOuvrirLeFlow(banc.getState(), developper)).toEqual({ motif: 'etapesDues' });
     expect([refusDesSejoursDus(banc.getState(), a('grand-relais')), refusDesSejoursDus(banc.getState(), a('village'))]).toEqual([{ motif: 'etapesDues' }, null]);
     runFlow(banc.getState, banc.setState, developper);
     expect(niveauDe(banc.getState(), a('grand-relais'))).toBe(0);
