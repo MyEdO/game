@@ -1027,13 +1027,15 @@ export function messageRecurrenceHorloge(id: string): string {
   return t('op.err.recurrenceHorloge', { id });
 }
 
-/** Message UNIQUE du refus « porté sans durée » d'un État porté (#1695) ou d'un symptôme octroyé sans maladie — rendu au
- *  PARSE du document de Sort (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort
- *  est instantanée ou absente) et à l'application (`applyOps`, quand `durationFromOp` rend `permanent`), mot pour mot.
- *  Jumeau de ci-dessus. */
+/** Message du refus « porté sans durée » d'un État porté (#1695) ou d'un symptôme octroyé sans maladie — rendu au PARSE du
+ *  document de Sort (`data/schemas/defs/spells.ts`, quand l'op n'a pas de durée propre et que la Durée du sort est
+ *  instantanée ou absente) et à l'application (`ligneDeRefusSansDuree`), mot pour mot. Jumeau de ci-dessus. */
 export function messagePorteSansDuree(op: 'condition' | 'grantSymptom', id: string): string {
-  return t('op.err.porteSansDuree', { op, id });
+  return t(op === 'condition' ? 'op.err.porteSansDuree' : 'op.err.octroiSansDuree', { id });
 }
+
+/** La ligne de journal du refus d'une op `op` portée sans durée (`durationFromOp` rend `permanent`) : aucun effet posé. */
+const ligneDeRefusSansDuree = (op: 'condition' | 'grantSymptom', id: string): EntreeDuJournal => ligneDeTexte(messagePorteSansDuree(op, id));
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`) ou effets déclenchés (`effects`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
@@ -1593,7 +1595,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             // « Porté » sans source DATÉE n'a aucun sens : le pion serait PERMANENT, anonyme et hors de
             // portée de la Détermination. REFUS journalisé, aucun effet posé : une donnée fautive se VOIT au
             // journal, elle ne tue pas l'incantation en cours.
-            lines.push(ligneDeTexte(messagePorteSansDuree('condition', id)));
+            lines.push(ligneDeRefusSansDuree('condition', id));
             break;
           }
           target.activeEffects = [...(target.activeEffects ?? []), {
@@ -2245,7 +2247,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // CRB 040 l.7 ; CRB 039 l.197
         const duree = durationFromOp(o, ctx, sujets);
         if (duree.scale === 'permanent') {
-          lines.push(ligneDeTexte(messagePorteSansDuree('grantSymptom', o.symptom.id)));
+          lines.push(ligneDeRefusSansDuree('grantSymptom', o.symptom.id));
           break;
         }
         const origine = sourceDuCtx(ctx);
