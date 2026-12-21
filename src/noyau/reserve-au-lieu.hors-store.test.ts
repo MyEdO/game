@@ -32,7 +32,7 @@ import { hasCondition } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { installerLeReserviste, serviceDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
 import { niveauDe } from './developpement';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -50,6 +50,7 @@ import { idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/cata
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { faitsDe } from '../engine/faits';
 import { runDailyUpkeep } from './upkeep';
 import { coutDUnJour } from '../engine/trainDeVie';
@@ -491,8 +492,8 @@ describe('le logement de la réserve', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
     const refus: [string, RefDeLieu, string][] = [
       ['temoin', a('auberge-payante'), t('pf.horsDeLaReserve')],
-      ['membre', a('nulle-part'), t('carte.refus.lieuInconnu', { lieu: 'nulle-part' })],
-      ['membre', { lieu: lieuDeTest('ailleurs') }, t('carte.refus.lieuInconnu', { lieu: 'ailleurs' })],
+      ['membre', a('nulle-part'), humanizeRefus({ motif: 'lieuInconnu', id: 'nulle-part' })],
+      ['membre', { lieu: lieuDeTest('ailleurs') }, humanizeRefus({ motif: 'lieuInconnu', id: 'ailleurs' })],
     ];
     for (const [id, logement, message] of refus) {
       const avant = banc.getState().compagnies;
@@ -669,6 +670,7 @@ describe('le niveau qui change le repos d’un établissement de la carte de l�
     banc.getState().installerLeMembre('blesse', a('village'));
     expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('grand-relais')]);
     expect(refusDOuvrirLeFlow(banc.getState(), developper)).toBe(t('jet.ferme.etapesDues'));
+    expect([refusDesSejoursDus(banc.getState(), a('grand-relais')), refusDesSejoursDus(banc.getState(), a('village'))]).toEqual([{ motif: 'etapesDues' }, null]);
     runFlow(banc.getState, banc.setState, developper);
     expect(niveauDe(banc.getState(), a('grand-relais'))).toBe(0);
   });

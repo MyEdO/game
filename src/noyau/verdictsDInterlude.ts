@@ -116,7 +116,7 @@ import { bourseOf } from '../engine/bourse';
 import { aubeApresNuits, joursParSemaine } from '../engine/clock';
 import { garanti } from '../lib/garanti';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { humanizeRefus, humanizeSansObjet } from './codex/humanize';
+import { humanizeRefus, humanizeSansObjet, refusDit } from './codex/humanize';
 import type { PlayerText } from '../i18n/playerText';
 
 /** L'état que lisent les verdicts d'interlude. */
@@ -881,7 +881,7 @@ function refusDuPrixDeLaComposition(s: EtatDeComposition, heroId: string, def: A
  *  Lustria 88 l.39-41 ; ADE3 06 l.24 */
 function refusDuBatiment(s: EtatDeComposition, heroId: string, def: ActivityDef, c: CompositionDActivite, conclue: boolean): string | null {
   if (c.batiment === undefined) return conclue ? t('interlude.choisir.batiment') : null;
-  return refusDeBatir(s, c.batiment) ?? refusDuPrixDeLaComposition(s, heroId, def, c) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDeLaBenediction(s, c, conclue);
+  return refusDit(refusDeBatir(s, c.batiment), catalogueDu(s)) ?? refusDuPrixDeLaComposition(s, heroId, def, c) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDeLaBenediction(s, c, conclue);
 }
 
 /** L'Activité `def` développe-t-elle l'Entreprise de son preneur (un Effet `developper` sans `cible`) ? ADE3 08 l.5 */
@@ -956,7 +956,7 @@ function refusDeDevelopperLEntreprise(s: EtatDeComposition, heroId: string, def:
   const ref = entrepriseDuHeros(s, heroId);
   if (!ref) return t('entreprise.sansEntreprise', { name: nomDuHeros(s, heroId) });
   if (entrepriseDe(s, ref)?.dette && !offrePrise(s, heroId, def.id)?.malgreLaDette) return t('entreprise.detteEnCours');
-  return refusDeDevelopper(s, ref) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDuReleve(s, ref, c.cibles.sourceId, conclue);
+  return refusDit(refusDeDevelopper(s, ref), catalogueDu(s)) ?? refusDuFinancement(s, heroId, def, c, conclue) ?? refusDuReleve(s, ref, c.cibles.sourceId, conclue);
 }
 
 /** Refus de la Source `sourceId` que relève au choix le niveau suivant de l'Entreprise de l'établissement `ref` : à choisir

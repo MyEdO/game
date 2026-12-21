@@ -31,6 +31,7 @@ import {
   type TalentDesigne,
 } from './index';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
+import { refusDuRepos } from './restFlow';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { createHero } from '../engine/character';
@@ -448,6 +449,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
   it('hors de toute scène, pas de repos : le refus de l’offre est celui du verbe, et rien ne s’ouvre', () => {
     avecGroupe([malade()], (partie) => {
       refuseCommeLeVerbe(partie, gesteDuRepos(partie.etat()));
+      expect(refusDuRepos(partie.etat())).toEqual({ motif: 'sansRepos' });
       expect(partie.etat().pendingRest).toBeFalsy();
     });
   });

@@ -1267,11 +1267,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   niReserve?: number;
   /** Id de matière du domaine objet. */
   teinte?: string;
-  /** Objet NON identifié (objet magique/légendaire trouvé) : ses qualités sont MASQUÉES à l'affichage
-   *  (elles restent ACTIVES mécaniquement) tant qu'une Évaluation ne l'a pas révélé. Absent/true = identifié. */
-  identified?: boolean;
-  /** Aura magique DÉTECTÉE (Talent Détection d'artefact, LDB 10 l.336 : « vous sentez que
-   *  l'objet est magique ») — s'affiche « magique » même tant que ses règles restent non identifiées. */
+  /** Présent : l'objet n'est pas identifié ; absent : identifié. ADE II 04 l.43-52 ; LDB 59 l.41 ; #4880 */
+  identified?: false;
+  /** Aura connue du groupe. LDB 10 l.336 ; ACE 12 l.29-42 */
   magicKnown?: boolean;
   /** Les héros qui ont tenté la Détection d'artefact sur cet objet. LDB 10 l.336 */
   detectTriedBy?: string[];
@@ -1281,10 +1279,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Jour de campagne (`dayIndex`) où l'objet a pris son sujet de lieu (`spec`) à sa naissance (`sujetALaNaissance`) :
    *  la date du savoir qu'il porte. EDOC 08 l.163 ; MyEdO/game#7023 */
   jourDuSujet?: number;
-  /** FAUSSES Particularités soupçonnées (ADE II 4 : échec Impressionnant/Stupéfiant de
-   *  l'identification — « soupçonne que l'objet possède une Particularité qu'il n'a pas
-   *  réellement »). Affichées « soupçonné : … » tant que l'objet n'est pas identifié ; purgées
-   *  par une vraie révélation. AUCUN effet mécanique. */
+  /** Ids des Particularités (`qualities.json`) que le groupe soupçonne à tort. ADE II 04 l.51-52 */
   suspectedQualities?: string[];
   /** Prothèse ENTRAÎNÉE par dépense de PX (LDB 73) : une Fausse jambe « réapprise » (200 PX, second palier
    *  après `prosthesisMoveTrained`) annule AUSSI l'Esquive (sa séquelle passe de `'movement'` à `'all'`),

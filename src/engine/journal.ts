@@ -28,6 +28,8 @@ import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import type { SequencePotOutcome } from './sequenceVocab';
 import type { ExposureLevel } from './corruption';
 import type { Dir8 } from '../geometry/dir8';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
+import type { RegleOptionnelleId } from './policy';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -260,8 +262,9 @@ export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'col
 
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
 export type QuoiRefuse = TestDesigne | { action: PlayerText };
-/** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` absent (`null`) :
- *  personne dans le groupe. LDB 09 l.30 */
+/** Pourquoi un geste, un Test ou une étape de flux n'a pas lieu, rédigée par `humanizeRefus`. `qui` : le sujet nommé du
+ *  refus (personne, compagnie, établissement, indice, Test authoré), figé à sa naissance ; absent (`null`) : personne
+ *  dans le groupe. LDB 09 l.30 */
 export type RaisonDuRefus =
   | { motif: 'nonTentable'; qui: PlayerText | null; quoi: QuoiRefuse }
   | { motif: 'pose'; pose: RaisonDuRefusDePose; navire: PlayerText }
@@ -270,13 +273,35 @@ export type RaisonDuRefus =
   | { motif: 'sansNavire' | 'pasAQuai' | 'gesteMaritimeIndisponible' }
   | { motif: 'sansConstructeur' | 'sansReparateur' | 'sansMateriaux' | 'aucuneBlessureARestaurer' }
   | { motif: 'entretienSansNavire' | 'entretienIndisponible' }
-  | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin'; qui: PlayerText }
-  | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'; id: string }
+  | { motif: 'aucuneCible' | 'sansHerosVivant' | 'aucunDialogue' | 'aucuneSceneDOrigine' | 'atterrissageImpossible'
+      | 'etablissementNonDesigne' | 'interludeDejaOuvert' | 'nuitARegler' | 'sansCarte' | 'niLieuNiRoute' | 'horsDesLieux'
+      | 'enRoute' }
+  | { motif: 'horsDuTrajet' | 'horsDuTrajetParEtapes' | 'horsDEtape' | 'horsDeLaJournee' | 'etapeDejaOuverte'
+      | 'sansBeteEnSelle' | 'sansBeteEnFuite' | 'tenantIndesigne' }
+  | { motif: 'sansMarche' | 'sansPort' | 'pasUnEtablissement' | 'prerequisNonRempli' | 'etapesDues' | 'sansRepos' }
+  | { motif: 'campSansCompagnie' | 'groupeEngage' }
+  | { motif: 'sansMise' | 'priantBeni' | 'sansCompetenceDeSoin' | 'sansActeDeSoin' | 'indiceSansNouveau' | 'testFerme'
+      | 'compagnieAilleurs' | 'meceneDejaPose' | 'etablissementVacant' | 'echoppeFermee' | 'sansCommerce'
+      | 'etablissementAcheve' | 'compagnieEnDouble' | 'compagnieTenueParUnSiege' | 'compagnieSansMembre' | 'membreEnDouble'
+      | 'membreMort'; qui: PlayerText }
+  | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
+      | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
+      | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
+      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement'; id: string }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable'; qui: PlayerText; sort: { id: string } }
-  | { motif: 'petitesPrieresEteintes' | 'sansPriant' | 'batailleEnCombat' | 'poursuiteSansParticipant' }
+  | { motif: 'sansPriant' | 'poursuiteSansParticipant' }
   | { motif: 'offreRetiree' }
-  | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number };
+  | { motif: 'contenance'; porteur: PlayerText; libre: number; capacite: number }
+  | { motif: 'enCombat'; effet: Effect['type'] }
+  | { motif: 'regleEteinte'; regle: { id: RegleOptionnelleId } }
+  | { motif: 'poseurAbsent'; faction: { id: string } }
+  | { motif: 'roleSansTitulaire'; role: { id: string } }
+  | { motif: 'maladieDejaPortee'; qui: PlayerText; maladie: { id: string } }
+  | { motif: 'sansNiveau'; sorte: { id: string } }
+  | { motif: 'accesReserve'; texte: PlayerText }
+  | { motif: 'adversaireTropNombreux'; engages: number; max: number }
+  | { motif: 'membreHorsReserve'; id: string; compagnie: string };
 /** Le refus nommé d'une ligne non tentable (`RollLineBase.refus`, `ligneSansJet`). */
 export type RefusNonTentable = Extract<RaisonDuRefus, { motif: 'nonTentable' }>;
 

@@ -2,7 +2,8 @@
  * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le plan mis en page de la carte de la partie (`Projection.monde`,
  * `src/hote/projection.ts`) dessiné en deux `<svg>` superposés, cadrés sur une fenêtre de son emprise. Le sol
  * (`dessinerLeSol`), le même à tous les niveaux de zoom : le décor du plan (`DecorDuPlan`), ses fragments tels que le
- * noyau les compose, son sol d'abord, ses poses à l'échelle de la carte, et chaque route en segment d'un lieu à l'autre.
+ * noyau les compose, son sol d'abord, ses poses à l'échelle de la carte, et chaque route en ligne brisée par son tracé
+ * (`RouteDuPlan.trace`).
  * Les lieux (`dessinerLaCarte`), à l'un des niveaux : chaque lieu du plan à sa position, son symbole entier et son nom au
  * coin que le plan pose à partir de son niveau d'apparition, son symbole réduit avant lui, le bout d'une route qui sort
  * du plan en flèche de sortie (`LieuDuPlan.sortie`), le nom dessiné après toutes les marques des lieux. Un lieu ou une pose à symbole cite son dessin, que le projet donne (`DessinsDeLaCarte`), posé
@@ -18,7 +19,9 @@ import {
   teinteDeLEcu,
   type Projection,
 } from '../../src/hote/projection';
-import { flecheDeSortie, groupeDuDecor, joue, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet } from '../kit/elements';
+import {
+  flecheDeSortie, groupeDuDecor, joue, lieuDesigne, pointsAuCadre, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet,
+} from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
 
 /** Le plan mis en page que la projection porte. */
@@ -86,17 +89,12 @@ export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string 
 export interface OptionsDeLaCarte { apercuDuLieu?: (l: LieuAMontrer) => Apercu; calque?: string; echelle?: number; choisi?: string | null }
 
 /** Le `<svg>` du sol du plan `monde`, au repère de son cadre : son décor, ses symboles dessinés par `motifs`, et chaque
- *  route en segment d'un lieu à l'autre. Il ne change pas d'un niveau de zoom à l'autre : sans `vue`, sans `viewBox`
+ *  route en ligne brisée par son tracé (`RouteDuPlan.trace`). MyEdO/game#7300 Il ne change pas d'un niveau de zoom à l'autre : sans `vue`, sans `viewBox`
  *  (l'écran qui glisse la pose) ; avec, à la `viewBox` de cette vue, sous la carte figée qu'elle montre. */
 export function dessinerLeSol(monde: MondeAMontrer, motifs: MotifsDuProjet, vue?: VueDeLaCarte): string {
   const { w: L, h: H } = monde.cadre;
-  const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
   const ref = refDesMotifs(monde.decor.poses.map((p) => p.symbole), 'sol-');
-  const routes = monde.routes.map((r) => {
-    const [x1, y1] = point.get(r.de)!;
-    const [x2, y2] = point.get(r.vers)!;
-    return `<line class="route" data-route="${esc(r.route)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  });
+  const routes = monde.routes.map((r) => `<polyline class="route" data-route="${esc(r.route)}" fill="none" points="${pointsAuCadre(r.trace, L, H)}"/>`);
   return `<svg class="sol-de-la-carte"${vue ? ` viewBox="${viewBoxDeLaVue(monde, vue)}"` : ''} aria-hidden="true"><defs>${symbolesDesMotifs(ref, motifs)}</defs>${groupeDuDecor(monde.decor, ref, motifs, L, H, monde.symbole * L)}<g class="routes">${routes.join('')}</g></svg>`;
 }
 
@@ -128,8 +126,9 @@ export function dessinerLaCarte(monde: MondeAMontrer, motifs: DessinsDeLaCarte, 
     const [ox, oy] = [x + (e.pivot.dx * L) / z, y + (e.pivot.dy * H) / z];
     return k === 1 ? nom : `<g transform="matrix(${k} 0 0 ${k} ${ox * (1 - k)} ${oy * (1 - k)})">${nom}</g>`;
   };
-  /** Le nœud du lieu `l`, sa classe, son id et ses `attrs`, autour de `contenu`. */
-  const noeud = (l: LieuAMontrer, contenu: string, attrs = '') => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${l.id === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${attrs}${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
+  /** Le nœud du lieu `l`, sa classe, son id et ses `attrs`, autour de `contenu` ; choisi quand le lieu qu'il désigne
+   *  (`lieuDesigne` : celui où mène une sortie) est `o.choisi`. MyEdO/game#7300 */
+  const noeud = (l: LieuAMontrer, contenu: string, attrs = '') => `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}${lieuDesigne(monde.lieux, l.id) === o.choisi ? ' choisi' : ''}" data-lieu="${esc(l.id)}"${attrs}${l.ville ? ` ${joue({ type: l.ville.verbe, args: l.ville.args })}` : ''}${o.apercuDuLieu ? apercuDe(o.apercuDuLieu(l)) : ''}>${contenu}</g>`;
   /** Chaque lieu à sa position, lisible au survol : son symbole à son échelle au niveau (`marqueAuNiveau`), la flèche
    *  d'une sortie (`flecheDeSortie`) large d'un symbole, son cercle sans l'un ni l'autre, la pastille de son emblème au coin haut droit de sa marque, l'écu de sa marque à sa teinte
    *  (`teinteDeLEcu`) centré sur son coin haut gauche, et sa prise, un disque sans peinture large

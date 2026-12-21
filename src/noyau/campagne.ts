@@ -19,7 +19,7 @@ import { refuserGesteDuSiege } from './refusVisible';
 import { t } from '../i18n';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import type { DocumentDeNaufrage } from './shipwreck';
-import type { Designe } from '../engine/journal';
+import type { Designe, RaisonDuRefus } from '../engine/journal';
 import { findCargoById } from '../engine/cargo';
 import { rangeeDeRumeur } from '../engine/landCargo';
 import { nomDuLieu, placeById } from './worldMap';
@@ -34,7 +34,7 @@ export interface DocumentDAuteur { genre: 'auteur'; title: string; text: string;
 export type DocumentRemis = DocumentDAuteur | DocumentDeNaufrage;
 
 /** Pourquoi la désignation d'un héros (`ouvrirLaDesignation`) ne s'ouvre pas : aucun héros vivant ; `null` sinon. PUR. */
-export const refusDeLaDesignation = (s: Pick<Jeu, 'party'>): string | null => (s.party.some((h) => !h.dead) ? null : t('eff.designationSansHeros'));
+export const refusDeLaDesignation = (s: Pick<Jeu, 'party'>): RaisonDuRefus | null => (s.party.some((h) => !h.dead) ? null : { motif: 'sansHerosVivant' });
 
 export function creerActionsDeCampagne(get: Get, set: Set) {
   return {

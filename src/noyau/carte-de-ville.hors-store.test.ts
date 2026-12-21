@@ -147,10 +147,10 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
     charger({ ...c, places: c.places.map((p) => (p.id === 'bourg' ? { ...p, motif: 'lieu/ville' as const } : p)) }, 'palais');
     const plan = auCadre('port');
     const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
-    const sortie = (dx: number, dy: number) => ({ dx: dx / Math.hypot(dx, dy), dy: dy / Math.hypot(dx, dy) });
+    const sortie = (dx: number, dy: number, lieu: string) => ({ dx: dx / Math.hypot(dx, dy), dy: dy / Math.hypot(dx, dy), lieu });
     expect((({ id, nom, x, y, ici, symbole, bandeau, embleme, ville, sortie }) => ({ id, nom, x, y, ici, symbole, bandeau, embleme, ville, sortie }))(lieu('bourg')))
-      .toEqual({ id: 'bourg', nom: 'Le Bourg', ...auBord(-20, -30), ici: false, sortie: sortie(-20, -30) });
-    expect([lieu('docks').sortie, lieu('docks').etiquette?.ancre], 'sortie au coin haut gauche : le nom à droite, dans le cadre').toEqual([sortie(-10, -10), 'debut']);
+      .toEqual({ id: 'bourg', nom: 'Le Bourg', ...auBord(-20, -30), ici: false, sortie: sortie(-20, -30, 'bourg') });
+    expect([lieu('docks').sortie, lieu('docks').etiquette?.ancre], 'sortie au coin haut gauche : le nom à droite, dans le cadre').toEqual([sortie(-10, -10, 'docks'), 'debut']);
   });
 
   it('une sortie dit les faits de sa destination, ceux que le lieu montre à son propre cadre : sa Taille, son tenant, ses établissements ; sa marque, la flèche seule, ne porte pas l’écu du tenant (#7024)', () => {
@@ -181,9 +181,9 @@ describe('le plan d’une ville : ses lieux, ses rues, son décor', () => {
     const ids = Object.keys(dehors);
     const auCadreDe = (id: string) => ({ x: lieu(id).x * CADRE.w, y: lieu(id).y * CADRE.h });
     const ecarts = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => chebyshev(auCadreDe(a), auCadreDe(b))));
-    const direction = ({ x, y }: { x: number; y: number }) => ({ dx: (x - 30) / Math.hypot(x - 30, y - 40), dy: (y - 40) / Math.hypot(x - 30, y - 40) });
+    const direction = ([lieu, { x, y }]: [string, { x: number; y: number }]) => ({ dx: (x - 30) / Math.hypot(x - 30, y - 40), dy: (y - 40) / Math.hypot(x - 30, y - 40), lieu });
     expect(Math.min(...ecarts), 'chaque sortie à une largeur de symbole au moins des autres').toBeGreaterThanOrEqual(LARGEUR_DU_SYMBOLE * CADRE.w - 1e-9);
-    expect(ids.map((id) => lieu(id).sortie), 'chacune garde sa direction').toEqual(Object.values(dehors).map(direction));
+    expect(ids.map((id) => lieu(id).sortie), 'chacune garde sa direction').toEqual(Object.entries(dehors).map(direction));
     expect([['a3', 'a1', 'a2'].map((id) => lieu(id).y), ['a3', 'a1', 'a2'].every((id, i, t) => i === 0 || lieu(t[i - 1]).x < lieu(id).x)], 'au bas du plan, dans l’ordre de leurs directions').toEqual([[1, 1, 1], true]);
     expect([lieu('c3').y, lieu('c2').x, lieu('c3').x < lieu('c1').x || lieu('c1').y < lieu('c2').y], 'au coin, de part et d’autre, dans l’ordre').toEqual([0, 1, true]);
     expect(fautesDuPlan(plan)).toEqual([]);

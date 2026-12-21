@@ -19,6 +19,7 @@ import { createHero } from '../engine/character';
 import { possessionLabel, type Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { nomDe } from '../engine/nom';
 import { ditParLAppel } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
@@ -169,7 +170,7 @@ describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, 
 describe('gestes d’objet et de fiche en combat — un verdict par famille, celui des gestes', () => {
   it('evaluerLObjet : refusé en combat (`refusDInventaire`), rien ne change', () => {
     const H0 = heroDuDuel();
-    const inconnu = { ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'inconnu-1', identified: false };
+    const inconnu = { ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'inconnu-1', identified: false as const };
     H0.items = [...(H0.items ?? []), inconnu];
     H0.skills = [...H0.skills, { id: 'evaluation', characteristic: 'intelligence', advances: 10 }, { id: 'intuition', characteristic: 'initiative', advances: 10 }];
     enCombat((partie, H) => {
@@ -348,7 +349,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule] }, (partie) => {
       const appel = partie.envoyer({ type: 'remiserLaPossession', args: [mule.uid] });
       expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
-      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: t('pos.aucunLieu') });
+      expect(ditParLAppel(partie, appel)).toEqual({ journal: [], refus: humanizeRefus({ motif: 'horsDesLieux' }) });
     });
   });
 

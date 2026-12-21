@@ -20,6 +20,7 @@ import type {
   LieuDuPlan,
   PageDeCreation,
   PlanMisEnPage,
+  RouteDuPlan,
   SessionDuCompendium,
 } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
@@ -355,8 +356,9 @@ export interface PionDuPlan {
   vers: { x: number; y: number } | null;
 }
 
-/** Un trait du plan, d'un point à l'autre (leurs ids), à son ton. */
-export interface TraitDuPlan { id: string; de: string; vers: string; ton: Ton }
+/** Un trait du plan, d'un point à l'autre (leurs ids), tracé par la ligne brisée `trace`, ses sommets de `de` à `vers`
+ *  en fractions du plan comme un point (`RouteDuPlan.trace`), à son ton. MyEdO/game#7300 */
+export interface TraitDuPlan { id: string; de: string; vers: string; trace: RouteDuPlan['trace']; ton: Ton }
 
 /** Un plan : des points nommés posés dans un cadre, et les traits qui les relient ; `unites`, ce que vaut le côté du
  *  cadre au pointeur qui joue sur lui, absent quand aucun n'y joue ; `symbole`, la largeur d'un symbole en fraction de

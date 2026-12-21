@@ -11,7 +11,8 @@ import { lieuDuGroupe } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import type { Jeu } from './etat';
 import { refuserGeste } from './refusVisible';
-import { t } from '../i18n';
+import { refusDit } from './codex/humanize';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { type Applique } from '../engine/faits';
@@ -21,8 +22,8 @@ const INN_GOSSIP_KIND = 'rumeurDAuberge';
 
 /** Refus de `recueillirLesRumeurs` : à un lieu de la carte, l'établissement d'hébergement `hebergementId` inconnu
  *  (`hebergementsDuLieu`) ou fermé (`refusDuServiceFerme`) ; `null` : les rumeurs se recueillent. PUR. */
-export function refusDesRumeurs(s: Jeu, hebergementId: string): string | null {
-  if (lieuDuGroupe(s) && !hebergementsDuLieu(s).some((svc) => svc.id === hebergementId)) return t('lieu.hebergementInconnu', { service: hebergementId });
+export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | null {
+  if (lieuDuGroupe(s) && !hebergementsDuLieu(s).some((svc) => svc.id === hebergementId)) return { motif: 'etablissementInconnu', id: hebergementId };
   return refusDuServiceFerme(s, hebergementId);
 }
 
@@ -31,7 +32,7 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): string | null {
  *  l'offre `informations` joue et dont elle porte le temps (#5477). Silence attendu si aucun
  *  héros n'a la Compétence (`openRoll` : garde de la porte sans candidat, D3). */
 export function recueillirLesRumeurs(get: Get, set: Set, hebergementId: string): void {
-  const refus = refusDesRumeurs(get(), hebergementId);
+  const refus = refusDit(refusDesRumeurs(get(), hebergementId), get().catalogue);
   if (refus) return void refuserGeste(get, set, refus);
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);

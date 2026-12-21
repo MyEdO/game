@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+/** La carte de la page de Skeggi et Pahuax : l'arrière-pays au monde, Skeggi en région à plan ouverte par son symbole et
+ *  rendue par sa sortie, la piste du Cast Away sortie du plan par son bord haut. Les lieux attendus se lisent à la carte
+ *  du paquet. MyEdO/game#7024 */
+import { describe, expect, it } from 'vitest';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { paquetDuJeu } from '../../../src/noyau';
+import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { cadreDe } from '../../../src/noyau/worldMap';
+import { contenu, partie } from '../skeggi';
+import { demarrer } from '../skeggi-page';
+
+const CARTE = paquetDuJeu(contenu.campagnes[0]).worldMap!;
+const VILLE = CARTE.regions!.find((r) => r.plan)!;
+const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id).map((p) => p.id).sort();
+const DU_MONDE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null).map((p) => p.id).sort();
+const PISTE = CARTE.routes.find((r) => r.id === 'piste-playa-cast-away')!;
+
+describe('la carte de Skeggi et Pahuax', () => {
+  poserLEcranDeJsdom();
+
+  it('la piste du Cast Away sort du plan de Skeggi par son bord haut, en flèche de sortie', () => {
+    const x = partie.ouvrir(1);
+    try {
+      const plan = planDepuis(x.partie.etat(), CARTE, null, ECRAN_DE_LA_CARTE_DU_MONDE, VILLE.id);
+      const bout = plan.lieux.find((l) => l.id === PISTE.b.id)!;
+      expect([DE_LA_VILLE.includes(PISTE.a.id), DU_MONDE.includes(PISTE.b.id)], 'la piste part de la ville et mène au monde').toEqual([true, true]);
+      expect(plan.routes.filter((r) => r.route === PISTE.id).map((r) => [r.de, r.vers])).toEqual([[PISTE.a.id, PISTE.b.id]]);
+      expect(bout.y, 'au bord haut du plan').toBe(0);
+      expect(bout.sortie!.dy, 'la flèche monte').toBeLessThan(-Math.abs(bout.sortie!.dx));
+      expect(plan.lieux.filter((l) => l.sortie).map((l) => l.id), 'aucune autre sortie').toEqual([PISTE.b.id]);
+    } finally { x.partie.fermer(); }
+  });
+
+  it('la page s’ouvre sur le plan de Skeggi, chaque lieu de la ville à sa marque ; « Sortir de Skeggi » rend l’arrière-pays, le symbole de Skeggi rouvre son plan', () => {
+    const page = document.createElement('main');
+    page.dataset.theme = 'campagne';
+    document.body.append(page);
+    const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))].sort();
+    const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
+    try {
+      demarrer(page, stockageEnMemoire());
+      expect([lieux(), sortie()?.textContent], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
+      sortie()!.click();
+      expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE, VILLE.id].sort(), null]);
+      page.querySelector(`.lieu[data-lieu="${VILLE.id}"][data-jeu] .prise`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect([lieux(), sortie()?.textContent], 'le plan rouvert').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
+    } finally {
+      page.remove();
+    }
+  }, 120_000);
+});

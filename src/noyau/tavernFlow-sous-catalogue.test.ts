@@ -5,7 +5,6 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { EffetDePot } from '../engine/sequenceVocab';
-import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { activeSequence } from './sequenceCore';
 import { refusDOuvrirLaTaverne, TABLES } from './tavernFlow';
@@ -46,7 +45,7 @@ describe('flux de taverne sous le catalogue de la partie', () => {
     expect(lire(a)).toEqual(lectureA);
     expect(lire(b)).toEqual({
       label: 'Pot B', rows: [{ id: 'quitte-la-manche', label: 'Le tour est quitté', min: 1, max: 6 }],
-      lignes: ['Le tour est quitté'], refus: t('tavern.optionEteinte'),
+      lignes: ['Le tour est quitté'], refus: { motif: 'regleEteinte', regle: { id: 'jeux-de-taverne' } },
     });
     expect(lire(a)).toEqual(lectureA);
   });

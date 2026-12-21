@@ -38,7 +38,7 @@ import {
   type OpDuTrajet,
 } from '../engine/ops';
 import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
-import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesEnSelle } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { possessionLabel, type Possession } from '../engine/possession';
@@ -63,8 +63,6 @@ import {
   echangerDuRavitaillement,
   jungleQuiAvance,
   poserAuLieu,
-  refusDApporterDuFret,
-  refusDEchangerDuRavitaillement,
   refusDeLEtatDuLieu,
 } from './etatsDesLieux';
 import { choixDesDestructions, detruireDesStructures, detruireLesEtablissements, niveauDe, perdreUnNiveau, ravitaillementEnPlus } from './developpement';
@@ -111,7 +109,7 @@ type EtatDuRefus = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** Le refus PUR d'une op du trajet sur l'état `s` (`null` : elle se joue) et son geste, qui se fie au refus. */
 type GesteDuTrajet<N extends NomDOpDuTrajet> = {
-  refus: (s: EtatDuRefus) => string | null;
+  refus: (s: EtatDuRefus) => RaisonDuRefus | null;
   jouer: (get: Get, set: Set, o: Extract<GameOp, { op: N }>, ctx: ContexteDuMonde) => LigneDuMonde[];
 };
 
@@ -140,15 +138,15 @@ const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
  *  l.233 ; LDB 51 l.215 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
-    refus: (s) => (trajetTerrestre(s) ? null : t('eff.meteoHorsDuTrajet')),
+    refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
     jouer: (get, set, o) => poserLaMeteoDuProchainJet(get, set, o.mod),
   },
   etapes: {
     refus: (s) => {
       const plan = trajetTerrestre(s);
-      if (plan?.etapes === undefined) return t('eff.etapesHorsDuTrajet');
+      if (plan?.etapes === undefined) return { motif: 'horsDuTrajetParEtapes' };
       // #6498 lot E
-      return plan.etapesOuvertes ? t('eff.etapesDejaOuvertes') : null;
+      return plan.etapesOuvertes ? { motif: 'etapeDejaOuverte' } : null;
     },
     jouer: (get, set, o) => {
       reecrireLeTrajet(get, set, 'etapes', (plan) => ({ ...plan, etapes: Math.max(1, garanti(plan.etapes, 'etapes', 'Étapes du trajet') + o.n) }));
@@ -156,11 +154,11 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     },
   },
   activiteDeVoyageSupplementaire: {
-    refus: (s) => (trajetTerrestre(s)?.stage ? null : t('eff.activiteSupplementaireHorsDEtape')),
+    refus: (s) => (trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
     jouer: (get, set) => ouvrirLActiviteSupplementaire(get, set),
   },
   embuscadeDeRoute: {
-    refus: (s) => (trajetTerrestre(s)?.land ? null : t('eff.embuscadeHorsDuTrajet')),
+    refus: (s) => (trajetTerrestre(s)?.land ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set, o) => {
       const { worldMap, travelPlan } = get();
       const plan = garanti(travelPlan, 'embuscadeDeRoute', 'trajet terrestre');
@@ -169,11 +167,11 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     },
   },
   jourDeRetard: {
-    refus: (s) => (trajetTerrestre(s)?.land ? null : t('eff.jourDeRetardHorsDuTrajet')),
+    refus: (s) => (trajetTerrestre(s)?.land ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set) => prendreUnJourDeRetard(get, set),
   },
   montureEnFuite: {
-    refus: (s) => (!trajetTerrestre(s) ? t('eff.montureHorsDuTrajet') : betesTirables(s).length ? null : t('eff.montureSansBete')),
+    refus: (s) => (!trajetTerrestre(s) ? { motif: 'horsDuTrajet' } : betesTirables(s).length ? null : { motif: 'sansBeteEnSelle' }),
     jouer: (get, set, o, ctx) => {
       const betes = betesTirables(get());
       const cle = cleDeDe(0, 'monture');
@@ -188,14 +186,14 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     },
   },
   montureRetrouvee: {
-    refus: (s) => (beteEnFuite(s) ? null : t('eff.montureSansFuite')),
+    refus: (s) => (beteEnFuite(s) ? null : { motif: 'sansBeteEnFuite' }),
     jouer: (get, set) => {
       sansLaBeteEnFuite(get, set, 'montureRetrouvee');
       return [];
     },
   },
   monturePerdue: {
-    refus: (s) => (beteEnFuite(s) ? null : t('eff.montureSansFuite')),
+    refus: (s) => (beteEnFuite(s) ? null : { motif: 'sansBeteEnFuite' }),
     jouer: (get, set) => {
       const bete = garanti(beteEnFuite(get()), 'monturePerdue', 'bête en fuite');
       const cible = rangeeQuiLaCause(get(), 'monturePerdue');
@@ -205,7 +203,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
     },
   },
   testDExposition: {
-    refus: (s) => (trajetTerrestre(s)?.stage ? null : t('eff.expositionHorsDEtape')),
+    refus: (s) => (trajetTerrestre(s)?.stage ? null : { motif: 'horsDEtape' }),
     jouer: (get, set, _o, ctx) => ouvrirLeTestDExposition(get, set, ctx.heros()),
   },
 };
@@ -214,14 +212,12 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
 const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
 
 /** Le refus PUR de l'op du monde `o` sur l'état `s`, déclaré par sa famille ; `null` : elle se joue. */
-export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): string | null =>
+export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp): RaisonDuRefus | null =>
   (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s)
     : estOpDeDeplacement(o) ? refusDuDeplacement(o, s)
       : estOpDuTrajet(o) ? gesteDuTrajet(o).refus(s)
-        : estOpDuFretDuLieu(o) ? refusDApporterDuFret(s, o.cargo.id)
-          : estOpDuRavitaillementDuLieu(o) ? refusDEchangerDuRavitaillement(s)
-            : estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
-              : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
+        : estOpDuFretDuLieu(o) || estOpDuRavitaillementDuLieu(o) || estOpDesLieux(o) ? refusDeLEtatDuLieu(s)
+          : estOpDIntermede(o) ? refusDeLOpDIntermede(s, o) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à

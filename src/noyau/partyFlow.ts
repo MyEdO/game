@@ -110,6 +110,7 @@ import { corruptionThresholdExceeded, recoitLaCorruption } from '../engine/corru
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaFermeture } from './libelles';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { t } from '../i18n';
 import { decidingSeat, refusDeDecisionDeGroupe, seatSlotsRemaining } from './netOwnership';
@@ -1109,7 +1110,7 @@ export function refusComposition(s: Pick<Jeu, 'battle'>): string | null {
 
 /** Raison du refus d'un geste de compagnie tant qu'une cascade d'entretien attend (`suspendedCascades`), ou `null`. */
 export function refusDEntretienDu(s: Pick<Jeu, 'suspendedCascades'>): string | null {
-  return s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? t('jet.ferme.etapesDues') : null;
+  return s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? libelleDeLaFermeture('etapesDues') : null;
 }
 
 /** Raison du refus d'AJOUTER un héros au groupe pour `seat` : composition close (`refusComposition`),
@@ -1440,7 +1441,7 @@ export interface OptionsDeCreationDeCompagnie { sansRichesseDeDepart?: true }
 export function creerLaCompagnie(get: Get, set: Set, label: string, profil?: IdDeProfil, o: OptionsDeCreationDeCompagnie = {}): void {
   const avant = get();
   const profilInconnu = profil !== undefined && !Object.keys(avant.profilsDeCompagnie).includes(profil);
-  if (compositionRefusee(get, set, refusEnRoute(avant) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
+  if (compositionRefusee(get, set, refusDit(refusEnRoute(avant)) ?? (profilInconnu ? t('compagnie.profilInconnu', { profil }) : null))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
   const pilotage = profil === undefined ? {} : { pilotage: { profil, dernierTour: s.gameTime } };
@@ -1530,8 +1531,8 @@ export function refusDeChangerDeCompagnie(
     ?? (enReserve ? null : t('pf.horsDUneReserve'))
     ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null)
     ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.lie') : null)
-    ?? (enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
-    ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null);
+    ?? refusDit((enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
+      ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null));
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il

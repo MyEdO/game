@@ -72,7 +72,7 @@ export {
   type ChampDeReserve,
   type FaitDEtat,
   type FaitDObjet,
-  type ObjetTenu,
+  type IssueDObjet,
 } from '../engine/faits';
 export { fragmentDeRecuperation, humanizeLevee, humanizeOp, humanizeRefus, humanizeSansObjet, libelleDeLEntite, refusDit } from './codex/humanize';
 export { opRow } from './codex/opRows';
@@ -716,6 +716,7 @@ export {
   boitesAuNiveau,
   carteEnVue,
   coupe,
+  lieuDuNoeud,
   mondeEnVue,
   montreAuNiveau,
   planDuCadre,
@@ -730,6 +731,7 @@ export {
   type LieuMisEnPage,
   type PlanDeLaCarte,
   type PlanMisEnPage,
+  type RouteDuPlan,
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';

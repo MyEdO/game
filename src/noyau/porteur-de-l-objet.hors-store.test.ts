@@ -21,6 +21,7 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { porteurDeLObjet } from './monde/carrier';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
@@ -173,7 +174,7 @@ describe('ouvrirLaBoutique : chaque refus est dit', () => {
   it('sans lieu', () => {
     banc.setState({ party: [heros('a')] });
     g().ouvrirLaBoutique('forgeron');
-    expect([dernier(), g().merchant]).toEqual([t('mf.boutiqueSansLieu'), null]);
+    expect([dernier(), g().merchant]).toEqual([humanizeRefus({ motif: 'horsDesLieux' }), null]);
   });
 
   it('une échoppe que le lieu n’a pas', () => {
@@ -184,7 +185,7 @@ describe('ouvrirLaBoutique : chaque refus est dit', () => {
     g().fixerLeGroupe([heros('a')]);
     g().chargerLeProjet({ scenes: [place], entryId: 'place', worldMap, projet: null });
     g().ouvrirLaBoutique('forgeron');
-    expect([dernier(), g().merchant]).toEqual([t('mf.boutiqueInconnue', { service: 'forgeron' }), null]);
+    expect([dernier(), g().merchant]).toEqual([humanizeRefus({ motif: 'etablissementInconnu', id: 'forgeron' }), null]);
   });
 });
 
@@ -312,7 +313,7 @@ describe('quitterLaScene : une scène absente du registre est refusée et dite',
     g().fixerLeGroupe([heros('a')]);
     g().chargerLeProjet({ scenes: [place], entryId: 'place', worldMap: null, projet: null });
     g().quitterLaScene('nulle-part');
-    expect([dernier(), g().scene?.id]).toEqual([t('store.sceneMissing', { scene: 'nulle-part' }), 'place']);
+    expect([dernier(), g().scene?.id]).toEqual([humanizeRefus({ motif: 'sceneInconnue', id: 'nulle-part' }), 'place']);
   });
 });
 

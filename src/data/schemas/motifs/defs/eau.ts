@@ -1,6 +1,6 @@
 import type { FamilleDeMotifs } from '../types';
 import { n } from '../../paysages/formes';
-import { cerne, ligne, pt, variantes } from '../formes';
+import { cerne, ligne, pt, rocher, variantes } from '../formes';
 
 /** Une mare de marais centrée en `(50, 74)` : l'eau et son reflet, des touffes de roseaux aux massettes brunes, leur
  *  nombre et leur port tirés par `r`. */
@@ -19,7 +19,15 @@ function marais(r: () => number): string {
   return mare + touffe(x - rx * (0.45 + r() * 0.2), y - 4, 26) + touffe(x + rx * (0.3 + r() * 0.3), y - 1, 30) + touffe(x - 4 + r() * 8, y + 8, 22);
 }
 
-/* Les eaux : le marais semé en zone, le lac, la mer et le fleuve vu de près en aplat découpé par leur contour (ses
+/** Un écueil autour de `(50, 60)` : un à trois rochers, chacun dans son écume, leur place et leur taille tirées par `r`. */
+function ecueil(r: () => number): string {
+  return Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => [50 + (i ? (r() - 0.5) * 56 : 0), 60 + (i ? (r() - 0.5) * 40 : 0), 0.7 + r() * 0.5])
+    .sort((a, b) => a[1] - b[1])
+    .map(([x, y, e]) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(26 * e)}" ry="${n(11 * e)}" fill="var(--carte-eau-clair)" opacity="0.8"/>` + rocher(x, y - 2 * e, e, 2))
+    .join('');
+}
+
+/* Les eaux : le marais et le récif semés en zone, le lac, la mer et le fleuve vu de près en aplat découpé par leur contour (ses
  * rives), la rivière en tracé. */
 export const motifs: FamilleDeMotifs = [
   {
@@ -29,6 +37,14 @@ export const motifs: FamilleDeMotifs = [
     variantes: variantes(301, 4, marais),
     taille: 0.45,
     fond: 'fill="var(--carte-eau-clair)" fill-opacity="0.6"',
+  },
+  {
+    id: 'eau/recif',
+    nature: 'seme',
+    label: 'Récif',
+    variantes: variantes(311, 4, ecueil),
+    taille: 0.9,
+    fond: 'fill="var(--carte-eau-clair)" fill-opacity="0.35"',
   },
   {
     id: 'eau/lac',

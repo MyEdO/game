@@ -29,6 +29,7 @@ import type { Condition } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { catalogueDu } from '../engine/catalogueDu';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { evalCondition } from '../engine/flowCore';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { conditionCtxDe } from './bourseFlow';
@@ -36,7 +37,7 @@ import { refusDesSejoursDus } from './lieuDeLaReserve';
 import { avecLaPosition, avecLaReserve } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { ecrireAuLieu, entreeDeLEtat } from './etatsDesLieux';
-import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { avecLEntreprise, entrepriseDe, entrepriseInvestie, entrepriseReleve, type ApportsDEntreprise, type IdDeSource } from './entreprises';
 import type { NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import { garanti } from '../lib/garanti';
@@ -48,15 +49,15 @@ export const niveauDe = (monde: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): number =
 /** Pourquoi l'établissement `ref` ne monte pas d'un niveau : `ref` ne désigne aucun établissement de la carte de l'état, sa
  *  sorte n'a plus de niveau à lui donner, le prérequis de son niveau suivant est faux, ou ce niveau change le repos de
  *  logés dont une borne d'entretien reste due (`refusDesSejoursDus`) ; `null` : il monte. PUR. */
-export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): string | null {
+export function refusDeDevelopper(s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): RaisonDuRefus | null {
   const refus = refusDuNoeud(s, ref);
   if (refus) return refus;
   const service = etablissementDe(s.worldMap, ref);
-  if (!service) return t('eff.developper.pasUnEtablissement');
+  if (!service) return { motif: 'pasUnEtablissement' };
   const sorte = garanti(entreeDe('lieuxServices', service.kind.id, catalogueDu(s)), service.kind.id, 'sorte de l’établissement');
   const suivant = niveauQuiSuit(service, sorte.niveaux);
-  if (!suivant) return t('eff.developper.acheve', { etablissement: service.label ?? sorte.label });
-  if (suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s))) return t('eff.developper.prerequis');
+  if (!suivant) return { motif: 'etablissementAcheve', qui: dataLabel(service.label ?? sorte.label) };
+  if (suivant.prerequis && !evalCondition(suivant.prerequis, conditionCtxDe(s))) return { motif: 'prerequisNonRempli' };
   return suivant.apporte?.rest ? refusDesSejoursDus(s, ref) : null;
 }
 
@@ -100,12 +101,11 @@ export function perdreUnNiveau(get: Get, set: Set, ref: RefDeLieu): void {
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
  *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux ; `null` : elle se bâtit. Son coût se juge à
  *  part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 */
-export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: string): string | null {
-  const entree = entreeDe('lieuxServices', sorte, catalogueDu(s));
-  const premier = niveauQuiSuit({}, entree?.niveaux);
-  if (!premier) return t('eff.batir.sansNiveau', { sorte: entree?.label ?? sorte });
-  if (!lieuDuGroupe(s)) return t('eff.batir.sansLieu');
-  return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? t('eff.batir.prerequis', { sorte: entree?.label ?? sorte }) : null;
+export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: string): RaisonDuRefus | null {
+  const premier = niveauQuiSuit({}, entreeDe('lieuxServices', sorte, catalogueDu(s))?.niveaux);
+  if (!premier) return { motif: 'sansNiveau', sorte: { id: sorte } };
+  if (!lieuDuGroupe(s)) return { motif: 'horsDesLieux' };
+  return premier.prerequis && !evalCondition(premier.prerequis, conditionCtxDe(s)) ? { motif: 'prerequisNonRempli' } : null;
 }
 
 /** Bâtit au lieu du groupe un établissement neuf de la sorte `sorte` au niveau 1 (`etablissementNeuf`), avec la
