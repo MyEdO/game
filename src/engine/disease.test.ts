@@ -682,7 +682,7 @@ describe('fin d’un symptôme à Test de fin (LDB 20 l.163 ; CRB 039 l.197)', (
     const { specs, defer } = porteEntretien();
     dailyDiseaseUpkeep(c, desDuTest, defer, false, undefined, catalogue);
     expect([specs.map((r) => [r.kind, r.meta, r.test, r.difficulty]), c.finsDeSymptome]).toEqual([
-      [['maladie-fin-de-symptome', { diseaseName: 'pustules-du-banc', symptomId: 'cicatrisant' }, { skill: resistance }, 'accessible']],
+      [['maladie-fin-de-symptome', { source: { kind: 'maladie', id: 'pustules-du-banc' }, symptomId: 'cicatrisant' }, { skill: resistance }, 'accessible']],
       undefined,
     ]);
   });

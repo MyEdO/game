@@ -6,7 +6,7 @@ import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { graineDEntropie } from '../../src/hote/entropie';
 import { fenetreADessiner } from '../../src/hote/gestes';
-import { coeurARouvrir } from '../../src/hote/groupe';
+import { coeurARouvrir, zonesDeLaPartie } from '../../src/hote/groupe';
 import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
 import { chargerLesPreferences } from '../../src/hote/preferences';
 import { zonesDesSauvegardes, type AnySlot, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
@@ -88,7 +88,7 @@ function demarrerLaGestion(racine: HTMLElement, stockage: Stockage | null, grain
   const menu = bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true });
   const rendre = (): void => {
     const etat = o.partie.etat();
-    if (sauvegardes) return afficher({ type: 'sauvegardes', zones: zonesDesSauvegardes(stockage, config.jeu, etat), confirmation, refus });
+    if (sauvegardes) return afficher({ type: 'sauvegardes', zones: { ...zonesDesSauvegardes(stockage, config.jeu, etat), 'partie.menu': zonesDeLaPartie(etat, null, [])['partie.menu'] }, confirmation, refus });
     const vue = () => {
       const { lieu, zones, disposition } = vueDeGestion(o, panneau, config.refusDuJeu);
       return { disposition, type: lieu ? 'lieu' as const : 'panneau' as const, zones: { ...zones, 'journal.lignes': lignes } };

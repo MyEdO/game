@@ -251,23 +251,10 @@
       Kit.croix(dessin('croix'), 'data-piece="fermer"')];
   };
 
-  /* ───────── le système : les sauvegardes, la fin de séance ───────── */
+  /* ───────── le système : la fin de séance ───────── */
   /* un instant de la partie : sa date impériale, son heure ; le lieu en tête */
   const dateDe = (i) => `${i.jour} ${echapper(i.mois)} ${i.annee} CI`;
   const instantDe = (i) => `${echapper(i.lieu)}${Kit.separateur()}${dateDe(i)}${Kit.separateur()}${i.heure}`;
-  /* les sauvegardes : un feuillet par emplacement, ce que la sauvegarde porte ; « Charger » si plein, « Sauvegarder » sur
-     un emplacement manuel, fermé avec sa raison ; l'avis d'un emplacement retiré */
-  const emplacementDe = (s) => (e) => Kit.cadre(`
-    ${e.partie ? `${Kit.titre({ texte: echapper(e.partie.instant.lieu), cle: `lieu ${echapper(e.partie.instant.lieu)}` })}<div class="date rubrique">${dateDe(e.partie.instant)}${Kit.separateur()}${e.partie.instant.heure}</div>
-      ${Kit.filet({ losange: true })}<div class="reel chiffres">Sauvegardée le ${e.partie.le.date} ${e.partie.le.heure}</div>`
-    : `<div class="blanc">${Kit.filet({ losange: true })}<em>— vide —</em>${Kit.filet({ losange: true })}</div>`}
-    <div class="gestes">${e.partie ? Kit.plaque('Charger', '', { armee: !!e.vise }) : ''}${e.auto ? '' : s.refus ? Kit.plaque('Sauvegarder', '', { fermee: true, bulle: e.survol ? raison(echapper(s.refus)) : '' }) : Kit.plaque('Sauvegarder', '')}</div>
-  `, { fond: 'parchemin', ruban: echapper(e.nom), classe: `feuillet${e.vise ? ' vise' : ''}${e.partie ? '' : ' vide'}` });
-  const sauvegardes = (s) => [fondDeTable(),
-    Kit.cartouche({ icone: dessin('disque'), nom: echapper(s.titre.nom), sous: instantDe(s.titre.instant), taille: 'titre', cle: 'titre', attrs: AU_TITRE }), Kit.croix(dessin('croix'), 'data-piece="fermer"'),
-    `<div id="feuillets" data-piece="emplacements">${s.emplacements.map(emplacementDe(s)).join('')}</div>`,
-    ...(s.avis ? [`<div id="avis" data-piece="avis">${Kit.sceau(dessin('disque'))}<span class="ombre" data-texte="avis">${echapper(s.avis)}</span></div>`] : [])];
-
   /* la fin de séance : ce que la séance vaut à chaque héros (ses Ambitions et celles du groupe accomplies, +1 Détermination
      pour qui a agi selon sa Motivation), ses trois cases ; les deux cases du groupe */
   const TERMES = { courte: 'court', longue: 'long' };
@@ -1200,7 +1187,7 @@
   const OUTILS = { feuilles: ['accueil-et-systeme/options.css', 'outils/outils.css'], scripts: ['outils/outils.js'] };
   const SUR_LA_TABLE = 'domaines' in etat ? { feuilles: ['accueil-et-systeme/options.css'], scripts: [], poser: ecranDesOptions }
     : 'sieges' in etat ? { ...OUTILS, poser: coop }
-        : { feuilles: ['accueil-et-systeme/sauvegardes.css'], scripts: [], poser: sauvegardes };
+        : { feuilles: ['../../../../kit/sauvegardes.css'], scripts: [], poser: (e) => [fondDeTable(), ...poserAuKit(e, { coins: false })] };
   const GESTIONS = {
     table: { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', ...SUR_LA_TABLE.feuilles], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', ...SUR_LA_TABLE.scripts], poser: SUR_LA_TABLE.poser },
     salle: { feuilles: [...LIEU.feuilles, 'exploration-et-recit/recit.css', '../../../../kit/carnet.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/scene.js'], poser: (e) => poserAuKit(e, { coins: false }), tracer: () => sceneAuberge({ sombre: 0.62 }) },
@@ -1208,8 +1195,8 @@
       tracer: (n) => peindreLaSalleCommune(n.salle.voyageurs.map((v, k) => [placesDesVoyageurs(n.salle.voyageurs.length)[k][0], v.id, !!v.vise])) },
     jeu: { ...JEU, feuilles: [...JEU.feuilles, 'accueil-et-systeme/seance.css'], scripts: [...JEU.scripts, 'accueil-et-systeme/seance.js'], poser: finDeSeance, tracer: () => assombrirLeJeu({ voile: 0.38 }) },
   };
-  /* le carnet du kit (`Kit.monterLeGabarit('carnet')`) se pose sur la salle */
-  GABARITS.gestion = GESTIONS[etat.kit === 'carnet' ? 'salle' : etat.decor];
+  /* un état du kit se pose sur le décor de son gabarit : le carnet sur la salle, les sauvegardes sur la table */
+  GABARITS.gestion = GESTIONS[{ carnet: 'salle', sauvegardes: 'table' }[etat.kit] ?? etat.decor];
   /* 9. Consultation : le Compendium, sur la table */
   GABARITS.consultation = { feuilles: [...LIEU.feuilles, 'accueil-et-systeme/systeme.css', '../../../../kit/compendium.css', 'outils/outils.css'], scripts: [...LIEU.scripts, 'accueil-et-systeme/systeme.js', 'outils/outils.js'], poser: compendium };
   /* 8. Outil d'édition : le plan de travail du kit (`Kit.monterLeGabarit('edition')`) sur l'illustration du document

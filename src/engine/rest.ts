@@ -16,7 +16,7 @@
  * (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
  * importe `conditions` — interdit dans `disease.ts` (cycle d'import via characteristics).
  */
-import { Combatant, UpkeepDeferTest, type Difficulty } from './types';
+import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import { RNG } from './dice';
 import { rollTest, type TestResult } from './tests';
 import { effectiveChar, bonus } from './characteristics';
@@ -34,6 +34,9 @@ import {
 } from './conditions';
 import { type Applique, entreeDeFait } from './faits';
 import {
+  activeSymptoms,
+  contractDiseaseOnce,
+  cycleDuSymptome,
   tickDisease,
   diseaseBlesseCount,
   applyDiseasePersist,
@@ -95,8 +98,9 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
  * franchissement de jour (repos OU PAS) : fait avancer incubation/durée (`tickDisease`), applique les
  * soins d'un soignant (LDB 09 l.265 ; CRB 039 l.201) sur une Durée qui court ce jour-là (MDG 14 l.232), puis réconcilie
  * les États PORTÉS par les passifs des symptômes (Malaise → Exténué l.188, Fièvre (Grave) → Inconscient
- * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme —, et diffère le Test de chaque fin de
- * symptôme due (`finsDeSymptome`, LDB 20 l.163 ; CRB 039 l.197).
+ * l.170) — SOCLE `syncDerivedConditions`, jamais un delta de compte par symptôme —, joue le cycle quotidien des symptômes
+ * octroyés sans maladie (`cycleDuSymptome`), et diffère le Test de chaque fin de symptôme due (`finsDeSymptome`,
+ * LDB 20 l.163 ; CRB 039 l.197).
  * Mute `c`, renvoie le journal.
  */
 export function dailyDiseaseUpkeep(
@@ -117,15 +121,18 @@ export function dailyDiseaseUpkeep(
     }
     log.push(...syncDerivedConditions(c, cat));
   }
+  // CRB 040 l.7 ; CRB 039 l.195
+  const contracter = (maladie: string) => { log.push(...contractDiseaseOnce(c, maladie, rng, undefined, cat)); return true; };
+  for (const s of activeSymptoms(c)) if ('effet' in s.origine) cycleDuSymptome(c, s, contracter, log, defer, cat);
   // LDB 20 l.163 ; CRB 039 l.197
   for (const fin of c.finsDeSymptome ?? []) {
     const noeud = garanti(entreeDe('symptoms', fin.symptome, cat)?.aLaFin, fin.symptome, 'Test à la fin du symptôme');
     defer({
       kind: 'maladie-fin-de-symptome',
-      label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: refLabel('maladies', { id: fin.maladie }, undefined, cat) }),
+      label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: refLabel(CATEGORY_BY_SOURCE_KIND[fin.source.kind], { id: fin.source.id }, undefined, cat) }),
       test: idsDuNoeud(noeud),
       difficulty: noeud.test.difficulty,
-      meta: { diseaseName: fin.maladie, symptomId: fin.symptome },
+      meta: { source: fin.source, symptomId: fin.symptome },
     });
   }
   c.finsDeSymptome = undefined;

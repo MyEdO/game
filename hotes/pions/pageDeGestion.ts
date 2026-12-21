@@ -28,7 +28,7 @@ type ZonesDuPanneau = Parameters<typeof dessinerLesZones>[0];
 type Vue = { refus: string | null } & (
   | { type: 'repos' }
   | { type: 'gestion'; menu?: Bouton; aide?: string; titre: string; zones: ZonesDeLEcran; geste: GesteDePage; raccourcis: GesteDePage[] }
-  | { type: 'sauvegardes'; zones: ZonesDesSauvegardes; confirmation: string }
+  | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; menu?: Bouton; options?: string; zones: ZonesDuPanneau; consigne?: { objectif: string; aide: string }; retour?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; menu?: Bouton; options?: string; disposition?: string; zones: ZonesDuPanneau; etape?: { fond?: import('../../src/hote/domaines').DomaineEnVue; aide?: string } }
   | {
@@ -214,12 +214,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       cadence.replaceChildren();
       if (v.type === 'repos') { vue.replaceChildren(); return; }
       if (v.type === 'sauvegardes') {
-        const z = v.zones;
-        const statut = `<div role="status">${esc(v.confirmation)}</div>`;
-        vue.innerHTML = message + cadre(statut + dessinerLesElements(z['sauvegardes.avis'], dessins)
-          + z['sauvegardes.emplacements'].map((e) => rangDeLEntite(e, dessins)).join('')
-          + dessinerLesElements(z['sauvegardes.gestes'], dessins), { fond: 'parchemin', ruban: esc(t('ecran.partie.sauvegardes')) });
-        return poserLaVue(vue);
+        vue.innerHTML = monterLeGabarit('sauvegardes', v.zones, dessins, { avis: message + (v.confirmation ? `<span class="ombre" role="status">${esc(v.confirmation)}</span>` : '') });
+        return poserLEcranPlein();
       }
       if (v.type === 'lieu') {
         const consigne = v.consigne ? glose({ texte: '<strong>' + esc(v.consigne.objectif) + '</strong> · ' + esc(v.consigne.aide) }) : '';

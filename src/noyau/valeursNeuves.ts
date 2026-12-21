@@ -206,7 +206,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
     case 'aggravateSymptom': return { op: 'aggravateSymptom', symptom: { id: '' }, severity: 'grave' };
     case 'attenuateSymptom': return { op: 'attenuateSymptom', disease: { id: '' }, symptom: { id: '' } };
-    case 'grantSymptom': return { op: 'grantSymptom', disease: { id: '' }, symptom: { id: '' } };
+    case 'grantSymptom': return { op: 'grantSymptom', symptom: { id: '' } };
     case 'testDAgir': return { op: 'testDAgir', characteristic: 'force-mentale' };
     case 'delayed': return { op: 'delayed', afterHours: 1, ops: [] };
     case 'preventInfection': return { op: 'preventInfection' };

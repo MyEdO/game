@@ -65,8 +65,8 @@ describe('maladie et symptôme partagés à variante de cœur complète', () => 
   it('la contraction lit la Durée et les symptômes du cœur de la partie', () => {
     expect(malade('4e').dz.durationMinutes).toBe(5 * MINUTES_PER_DAY);
     expect(malade('5e').dz.durationMinutes).toBe(2 * MINUTES_PER_DAY);
-    expect(activeSymptoms(malade('4e').c).map((s) => s.symptomId)).toEqual(['symptome-partage-de-fixture', 'symptome-du-ldb-de-fixture']);
-    expect(activeSymptoms(malade('5e').c).map((s) => s.symptomId)).toEqual(['symptome-partage-de-fixture']);
+    expect(activeSymptoms(malade('4e').c).map((s) => s.inst.symptomId)).toEqual(['symptome-partage-de-fixture', 'symptome-du-ldb-de-fixture']);
+    expect(activeSymptoms(malade('5e').c).map((s) => s.inst.symptomId)).toEqual(['symptome-partage-de-fixture']);
   });
 
   it('les passifs du symptôme suivent sa variante de cœur', () => {
