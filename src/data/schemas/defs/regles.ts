@@ -15,7 +15,14 @@ import { document } from '../grammaire/document';
 import { difficultySchema, enumNomme, maisonSchema, palierSchema, porteeDAssautSchema, reachSchema, sourceRefSchema } from '../grammaire/valeurs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
-import { sensDuJetonSchema, testFixeSchema, porteurDeTestFixe, peurInfligeeSchema, quantiteDuTestSchema, groupeDeSymptomesSchema } from '../grammaire/mecanique';
+import {
+  sensDuJetonSchema,
+  testFixeSchema,
+  porteurDeTestFixe,
+  peurInfligeeSchema,
+  quantiteDuTestSchema,
+  groupeDeSymptomesSchema,
+} from '../grammaire/mecanique';
 
 export const file = 'regles.json';
 export const famille = 'entite';
