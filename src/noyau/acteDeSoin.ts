@@ -42,7 +42,8 @@ import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
 import { t } from '../i18n';
 import { refusDuMontant } from './bourseFlow';
-import { refusDit } from './codex/humanize';
+import { humanizeRefus, refusDit } from './codex/humanize';
+import type { RaisonDuRefus } from '../engine/journal';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
@@ -270,19 +271,19 @@ export function refusDeLActeALInfirmerie(s: EtatDesPatients & Pick<Jeu, 'medic' 
   if (m.surgery && !reprise && !estActeImmediat(act)) return t('medic.operationEnCours');
   const patient = patientDe(s, m.patientId);
   if (!patient) return t('medic.patientIntrouvable');
-  const duPatient = raisonDeModeDeSoin(patient, act, catalogueDu(s));
+  const duPatient = refusDit(raisonDeModeDeSoin(patient, act, catalogueDu(s)), catalogueDu(s));
   if (duPatient || reprise) return duPatient;
   if (act === 'reeducation' && !recoverableTraumas(patient).length) return t('medic.aidRequired'); // LDB 18 l.120/179
   if (m.npc) {
     const offer = m.npc.acts.find((a) => a.act === act);
     if (!offer || act === 'bandage') return t('medic.acteNonPropose', { pnj: m.npc.label });
-    const refus = testDuPraticien(patient, catalogueDu(s)) === 'soin-aux-animaux'
-      ? m.npc.soinAnimal == null ? t('heal.raisonSansSoinAuxAnimaux') : null
+    const refus: RaisonDuRefus | null = testDuPraticien(patient, catalogueDu(s)) === 'soin-aux-animaux'
+      ? m.npc.soinAnimal == null ? { motif: 'sansSoinAuxAnimaux' } : null
       : refusDuTestDeSoin(null, act, { test: 'guerison', bandages: false }, patient, catalogueDu(s));
-    if (refus) return refus;
+    if (refus) return humanizeRefus(refus, catalogueDu(s));
     return offer.montant ? refusDit(refusDuMontant(s, offer.montant, m.npc.portee)) : null;
   }
-  const fournitures = refusDesFournitures(act, patient, s.party, catalogueDu(s));
+  const fournitures = refusDit(refusDesFournitures(act, patient, s.party, catalogueDu(s)), catalogueDu(s));
   if (fournitures) return fournitures;
   if (bestHealerFor(s.party, act, patient, catalogueDu(s), m.soigneurId)) return null;
   if (m.soigneurId !== undefined) return t('medic.soigneurSansActe', { name: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) });

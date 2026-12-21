@@ -16,6 +16,7 @@ import { bandeCourante } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
 import { refusDeDetermination } from '../engine/conditions';
 import { catalogueDu } from '../engine/catalogueDu';
+import { refusDit } from './codex/humanize';
 import { depenseOfferteDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDeLaFermeture, libelleDuLitteral, libelleDuParametre } from './libelles';
 import { garanti } from '../lib/garanti';
@@ -43,7 +44,7 @@ export function refusDImmunite(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: C
   const jet = jetDuPorteur(s, porteur.id);
   if (jet?.lance) return libelleDeLaFermeture('jetLance');
   if (jet && !jet.psy) return t('cs.determinationSansMalusPsy');
-  return refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? (jet || s.battle ? undefined : t('cs.determinationHorsCombat'));
+  return refusDit(refusDeDetermination(porteur, undefined, catalogueDu(s)) ?? null, catalogueDu(s)) ?? (jet || s.battle ? undefined : t('cs.determinationHorsCombat'));
 }
 
 /** L'offre de la Détermination dans la fenêtre d'un jet où la Psychologie se joue : le porteur, chacun fermé par son

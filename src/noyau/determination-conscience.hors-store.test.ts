@@ -216,7 +216,7 @@ describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.188)',
 
   it('sur un État VERROUILLÉ, l’UI reçoit la RAISON du refus (jamais un bouton muet)', () => {
     const h = doubleMalade();
-    expect(raisonRefusDetermination(h, 'extenue')).toContain('guérison');
+    expect(raisonRefusDetermination(h, 'extenue')).toEqual({ motif: 'determinationSansFenetre', etat: { id: 'extenue' }, source: { category: 'symptoms', id: 'malaise' } });
     expect(raisonRefusDetermination(h, 'inconscient'), 'la Fièvre cède : aucune raison de refus').toBeUndefined();
   });
 
@@ -304,6 +304,6 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
     syncDerivedConditions(c);
     expect(derivedStacks(c, 'extenue'), 'le Malaise ne porte pas l’Exténué').toBe(1);
     expect(fenetreDetermination(c, 'extenue', 10_000, desDuTest)).toBeUndefined();
-    expect(raisonRefusDetermination(c, 'extenue')).toContain('Malaise');
+    expect(raisonRefusDetermination(c, 'extenue')).toEqual({ motif: 'determinationSansFenetre', etat: { id: 'extenue' }, source: { category: 'symptoms', id: 'malaise' } });
   });
 });

@@ -6,7 +6,9 @@ import {
   HEAL_SKILL, isHealable, availableHealModes, healableTargets,
   healWoundsDelta, pionsRetiresParSoins, applyHealWounds, resolveSoinDEtat, retraitParSoins,
   blessuresRetenues, healDifficulty, soinMagiqueOperant, resolveWoundsHeal, type ParametresDeSoin,
+  raisonDeModeDeSoin, raisonDeModeDeSoinEnCombat, refusDuTestDeSoin,
 } from './healing';
+import type { RaisonDuRefus } from './journal';
 import { VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../data/schemas/defs/etats';
 import { applyOps } from './ops';
 import { stacks } from './conditions';
@@ -380,5 +382,33 @@ describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’
   /** L'offre décide, pas le cœur : au 5e, la maladie d'un livre sans cœur est offerte et contractée. */
   it('au cœur 5e, la maladie d’un livre sans cœur est offerte et contractée', () => {
     expect(infecte(sousInfection('5e', 'aux-armes'))).toBe(true);
+  });
+});
+
+/** Chaque refus d'un soin naît en raison typée sur son producteur, sous une Hémorragie de fixture que le Bandage retire. */
+describe('le refus d’un soin rend sa raison', () => {
+  const HEMORRAGIE = {
+    id: 'hemorragique', type: 'etats', label: 'Hémorragie de fixture', desc: 'x', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff',
+    retireParSoins: { libelle: 'Panser la plaie', difficulty: 'intermediaire', bandage: true },
+  };
+  const sous = (coeur: '4e' | '5e') => composer({ 'etats.json': [HEMORRAGIE] }, { coeur, regles: {} });
+  const sansFiche = hero({ skills: [] });
+  const patient = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient', wounds: blessuresDeBase(12, 3), skills: [], ...p });
+  const dexterite = { test: 'dexterite', bandages: false } as const;
+  const guerison = { test: 'guerison', bandages: false } as const;
+  it.each<[RaisonDuRefus, () => RaisonDuRefus | null]>([
+    [{ motif: 'sansFournitures' }, () => refusDuTestDeSoin(sansFiche, 'blessures', guerison, patient(), sous('5e'))],
+    [{ motif: 'sansGuerison' }, () => refusDuTestDeSoin(sansFiche, 'blessures', guerison, patient(), sous('4e'))],
+    [{ motif: 'poseSansTest' }, () => refusDuTestDeSoin(null, 'bandage', guerison, patient(), sous('5e'))],
+    [{ motif: 'pasUnAnimal' }, () => refusDuTestDeSoin(sansFiche, 'blessures', { test: 'soin-aux-animaux', bandages: false }, patient(), sous('4e'))],
+    [{ motif: 'dexteriteSansFiche' }, () => refusDuTestDeSoin(null, 'blessures', dexterite, patient(), sous('4e'))],
+    [{ motif: 'bandageHorsEtatPanse' }, () => refusDuTestDeSoin(sansFiche, 'blessures', dexterite, patient(), sous('5e'))],
+    [{ motif: 'bandageAEngager' }, () => refusDuTestDeSoin(sansFiche, 'hemorragique', dexterite, patient(), sous('5e'))],
+    [{ motif: 'dexteriteHorsEtatPanse' }, () => refusDuTestDeSoin(sansFiche, 'blessures', dexterite, patient(), sous('4e'))],
+    [{ motif: 'dexteriteSansBandages' }, () => refusDuTestDeSoin(sansFiche, 'hemorragique', dexterite, patient(), sous('4e'))],
+    [{ motif: 'soinDejaRecu' }, () => raisonDeModeDeSoin(patient({ soinRencontreUtilise: true }), 'blessures', sous('4e'))],
+    [{ motif: 'soinHorsCombat' }, () => raisonDeModeDeSoinEnCombat(patient(), 'chirurgie', sous('4e'))],
+  ])('%o', (raison, verdict) => {
+    expect(verdict()).toEqual(raison);
   });
 });

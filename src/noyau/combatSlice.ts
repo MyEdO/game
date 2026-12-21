@@ -465,8 +465,8 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 function refusDeDepenserLaDetermination(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, option: OptionDeDetermination, etat?: string): string | null {
   if (!depenseOfferteDe('determination', option, catalogueDu(s))) return libelleDeLaFermeture('nonOffert');
   return (option === 'immuniserALaPsychologie' ? refusDImmunite(s, porteur)
-    : refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s))
-      ?? (option === 'retirerUnEtat' ? (etat ? undefined : t('agate.stateNotCarried')) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
+    : refusDit(refusDeDetermination(porteur, option === 'retirerUnEtat' ? etat : undefined, catalogueDu(s)) ?? null, catalogueDu(s))
+      ?? (option === 'retirerUnEtat' ? (etat ? undefined : humanizeRefus({ motif: 'etatNonPorte' }, catalogueDu(s))) : s.battle ? undefined : t('cs.determinationHorsCombat'))) ?? null;
 }
 
 /** L'offre de dépenser la Détermination du combattant `combattantId` pour `option` (l'État `etat` à retirer) : le geste
@@ -1647,7 +1647,7 @@ export function createCombatSlice(get: Get, set: Set) {
       } else {
         const brises = alliesAEncourager(get().scene, active, battle.combatants, etat, cat);
         const allie = brises.find((c) => c.id === allieId);
-        if (!allie) return void refuserGeste(get, set, t('agate.stateNotCarried'));
+        if (!allie) return void refuserGeste(get, set, humanizeRefus({ motif: 'etatNonPorte' }, cat));
         const proches = brises.filter((c) => c !== allie);
         let retiresAvant = 0;
         // L'allié à qui un État est retiré est lié au porteur : l'allié choisi d'office, un autre au DR qui lui en laisse un.
@@ -2284,7 +2284,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const cat = get().catalogue;
       const mode = modesDOuverture(target, healer, cat)[0] ?? 'blessures';
       const ouverture = soinDOuverture(healer, mode, target, cat);
-      const raison = raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat));
+      const raison = refusDit(raisonDeModeDeSoinEnCombat(target, mode, cat) ?? (ouverture ? null : refusDuTestDeSoin(healer, mode, { test: 'guerison', bandages: false }, target, cat)), cat);
       if (raison || !ouverture) return void refuserGesteDuSiege(get, set, garanti(raison, mode, 'refus du soin'));
       const { skillValue, difficulty, ligne } = jetDuSoigneur(healer, ouverture.test, mode, target, cat);
       set({

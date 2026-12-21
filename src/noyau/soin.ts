@@ -15,6 +15,7 @@ import {
 import { t } from '../i18n';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { catalogueDu } from '../engine/catalogueDu';
+import { humanizeRefus, refusDit } from './codex/humanize';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { PendingHeal } from './pendings';
@@ -47,7 +48,7 @@ export function jetDuSoigneur(soigneur: Combatant, test: TestDeSoin, mode: HealM
 export function refusDesBandages(s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party'> & Partial<CatalogueDeLaPartie>, porteurId: string | null): string | null {
   const ph = garanti(s.pendingHeal, porteurId ?? undefined, 'soin des Bandages');
   if (ph.roll != null) return t('heal.bandagesApresJet');
-  if (porteurId == null && bandageSeul(ph.test, catalogueDu(s), ph.roll, ph.mode)) return t('heal.bandageAEngager');
+  if (porteurId == null && bandageSeul(ph.test, catalogueDu(s), ph.roll, ph.mode)) return humanizeRefus({ motif: 'bandageAEngager' }, catalogueDu(s));
   if (porteurId == null) return ph.test === 'dexterite' ? t('heal.bandagesConditionDeLaDexterite') : null;
   if (!actePanse(ph.mode, catalogueDu(s))) return t('heal.bandagesSansEffet');
   if (s.battle && (ph.mode === 'bandage' || regimeDesBlessures(catalogueDu(s)).regime === 'crb') && porteurId !== ph.healerId && porteurId !== ph.targetId) return t('heal.bandagesHorsContact');
@@ -62,7 +63,7 @@ const patientDuSoinEnCours = (s: EtatDesPatients, ph: PendingHeal): Combatant =>
 export function refusDuTestDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal'>, test: TestDeSoin): string | null {
   const ph = garanti(s.pendingHeal, test, 'soin du Test');
   if (ph.roll != null) return t('heal.testJetFait');
-  return refusDuTestDeSoin(actorIn(s as Jeu, ph.healerId) ?? null, ph.mode, { test, bandages: ph.bandagesDe != null }, patientDuSoinEnCours(s, ph), catalogueDu(s), s.battle ? undefined : s.party);
+  return refusDit(refusDuTestDeSoin(actorIn(s as Jeu, ph.healerId) ?? null, ph.mode, { test, bandages: ph.bandagesDe != null }, patientDuSoinEnCours(s, ph), catalogueDu(s), s.battle ? undefined : s.party), catalogueDu(s));
 }
 
 /** Pourquoi le héros `soigneurId` ne peut pas prendre le soin en cours, `null` s'il le peut : seuls les héros soignent
@@ -86,11 +87,11 @@ export function refusDuModeDuSoin(s: EtatDesPatients & Pick<Jeu, 'pendingHeal' |
   if (!s.battle) return refusDeLActeALInfirmerie(s, mode);
   const patient = patientDuSoinEnCours(s, ph);
   const cat = catalogueDu(s);
-  const refus = raisonDeModeDeSoinEnCombat(patient, mode, cat);
+  const refus = refusDit(raisonDeModeDeSoinEnCombat(patient, mode, cat), cat);
   if (refus) return refus;
   const soigneur = actorIn(s as Jeu, ph.healerId) ?? null;
   if (ph.mode !== mode && (ph.mode === 'bandage' || mode === 'bandage') && soigneur && soinDOuverture(soigneur, mode, patient, cat)) return null;
-  return refusDuTestDeSoin(soigneur, mode, parametresDuSoin(ph), patient, cat);
+  return refusDit(refusDuTestDeSoin(soigneur, mode, parametresDuSoin(ph), patient, cat), cat);
 }
 
 /** La fenêtre du soin en données : le patient, le soigneur, l'acte, le Test et les Bandages engagés (réglages
