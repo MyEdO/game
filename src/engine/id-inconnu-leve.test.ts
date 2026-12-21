@@ -50,10 +50,13 @@ describe('policy — un id de règle hors du registre lève', () => {
 
   it.each([
     ['rule', () => rule(INCONNU)],
-    ['setRule', () => setRule(INCONNU, true)],
     ['resetRule', () => resetRule(INCONNU)],
   ])('%s', (_nom, appel) => {
     expect(appel).toThrow(REGLE_INCONNUE);
+  });
+
+  it('setRule lève la raison de son refus', () => {
+    expect(() => setRule(INCONNU, true)).toThrow(JSON.stringify({ motif: 'regleOptionnelleInconnue', id: INCONNU }));
   });
 
   it('un id du registre se lit, se surcharge et revient au défaut', () => {
@@ -64,16 +67,16 @@ describe('policy — un id de règle hors du registre lève', () => {
   });
 
   it('refusDesSurcharges refuse un jeu qui nomme un id hors du registre', () => {
-    expect(refusDesSurcharges({ [INCONNU]: true })).toEqual([{ id: INCONNU, raison: REGLE_INCONNUE }]);
+    expect(refusDesSurcharges({ [INCONNU]: true })).toEqual([{ id: INCONNU, raison: { motif: 'regleOptionnelleInconnue', id: INCONNU } }]);
   });
 
   it('refusDesSurcharges et surchargerUneSaisie refusent une valeur non conforme à la forme de sa règle', () => {
     for (const r of OPTIONAL_RULES) {
       const nonConforme = r.kind === 'flag' ? 'texte' : r.kind === 'param' ? 'texte' : 42;
-      const raison = t('houseRules.refus.valeur', { valeur: JSON.stringify(nonConforme), id: r.id });
+      const raison = { motif: 'valeurNonConforme', id: r.id, valeur: JSON.stringify(nonConforme) };
       expect(refusDesSurcharges({ [r.id]: nonConforme }), r.id).toEqual([{ id: r.id, raison }]);
       expect(refusDesSurcharges({ [r.id]: r.default }), r.id).toEqual([]);
-      expect(() => surchargerUneSaisie(r.id, nonConforme), r.id).toThrow(raison);
+      expect(() => surchargerUneSaisie(r.id, nonConforme), r.id).toThrow(JSON.stringify(raison));
       // `rule` ne lit qu'une règle que le cœur de la partie offre ; une autre lève.
       const coeur = coeurDeLaPartie(catalogueBranche());
       if (regleOffertePour(r, coeur)) expect(rule(r.id), r.id).toBe(r.default);

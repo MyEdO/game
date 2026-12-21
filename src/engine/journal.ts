@@ -4,7 +4,7 @@ import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { CauseDuDeces, ConditionUnlock, Difficulty, EffectSource, HitLocation } from './types';
+import type { CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -309,7 +309,17 @@ export type RaisonDuRefus =
   | { motif: 'herosInconnu' | 'lanceurAbsent' | 'cibleAbsente' | 'sortAbsent' | 'medecinAbsent'
       | 'documentInconnu' | 'entiteAbsente' | 'sceneInconnue' | 'marchandAbsent'
       | 'lieuInconnu' | 'compagnieInconnue' | 'factionInconnue' | 'etablissementInconnu'
-      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement'; id: string }
+      | 'rencontreInconnue' | 'adversaireAttendu' | 'adversaireSansEmplacement' | 'regleOptionnelleInconnue'; id: string }
+  | { motif: 'valeurNonConforme'; id: string; valeur: string }
+  | { motif: 'pointsManquants'; car: CharKey }
+  | { motif: 'pointsSousLeMinimum'; car: CharKey; min: number }
+  | { motif: 'pointsAuDelaDuMaximum'; car: CharKey; max: number }
+  | { motif: 'totalDesPoints'; pose: number; total: number }
+  | { motif: 'stateLockFlee'; qui: NomDeDonnee; etat: { id: string } }
+  | { motif: 'outOfTrade'; objet: NomDeDonnee }
+  | { motif: 'sortsImprimes' | 'sortsDuGabarit' }
+  | { motif: 'horsListes'; sort: { id: string } }
+  | { motif: 'quota'; sort: { id: string }; liste: NomDeDonnee; n: number }
   | { motif: 'sansApprenti'; sort: { id: string } }
   | { motif: 'sortDejaConnu' | 'sortInapprenable' | 'grimoireRefuse'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'sansPriant' | 'poursuiteSansParticipant' }

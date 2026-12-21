@@ -232,8 +232,7 @@ describe('hors commerce — `isTradable` et le chemin ACHAT', () => {
   });
 
   it('le refus porte sa RAISON, nommant l’objet', () => {
-    expect(outOfTradeReason('Licence de Guilde')).toContain('Licence de Guilde');
-    expect(outOfTradeReason('Licence de Guilde')).toContain('Disponibilité');
+    expect(outOfTradeReason('Licence de Guilde')).toEqual({ motif: 'outOfTrade', objet: 'Licence de Guilde' });
   });
 
   it('ACHAT : ni « ND » ni l’absence n’entrent en stock (rollStock comme fullStock)', () => {

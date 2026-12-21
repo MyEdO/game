@@ -19,6 +19,7 @@ import {
 } from '../data/schemas/catalogue/creation';
 import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
+import type { RaisonDuRefus } from './journal';
 import { bonus } from './characteristics';
 import { baseWithTalents } from './talentEffects';
 
@@ -96,15 +97,15 @@ export interface PointsARepartir { cles: readonly CharKey[]; total: number }
  *  CRB 014 l.17 */
 export function validatePointBuy(
   alloc: Record<CharKey, number>, { min, max }: BornesDesPoints = BORNES_DES_POINTS_LDB, { cles, total }: PointsARepartir = { cles: CHAR_KEYS, total: POINT_BUY_TOTAL },
-): { ok: true } | { ok: false; reason: string } {
-  for (const k of cles) {
-    const v = alloc[k];
-    if (v == null || !Number.isInteger(v)) return { ok: false, reason: `${k} : valeur manquante` };
-    if (v < min) return { ok: false, reason: `${k} : minimum ${min} Points` };
-    if (v > max) return { ok: false, reason: `${k} : maximum ${max} Points` };
+): { ok: true } | { ok: false; reason: RaisonDuRefus } {
+  for (const car of cles) {
+    const v = alloc[car];
+    if (v == null || !Number.isInteger(v)) return { ok: false, reason: { motif: 'pointsManquants', car } };
+    if (v < min) return { ok: false, reason: { motif: 'pointsSousLeMinimum', car, min } };
+    if (v > max) return { ok: false, reason: { motif: 'pointsAuDelaDuMaximum', car, max } };
   }
   const pose = cles.reduce((a, k) => a + alloc[k], 0);
-  if (pose !== total) return { ok: false, reason: `total ${pose}/${total} Points` };
+  if (pose !== total) return { ok: false, reason: { motif: 'totalDesPoints', pose, total } };
   return { ok: true };
 }
 

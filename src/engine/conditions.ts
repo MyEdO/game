@@ -1277,10 +1277,9 @@ export function restrictingConditions(c: Combatant, cat: Catalogue): { id: strin
 
 /** Refus de l'État qui verrouille l'Action et le Mouvement du porteur (`restrictsAction`), nommé depuis la
  *  donnée ; `null` s'il est libre. Lu par le gate `hors-verrou-d-etat` et par le clic d'attaque. `LDB 16 l.52`. */
-export function refusVerrouDAction(c: Combatant, cat: Catalogue): string | null {
+export function refusVerrouDAction(c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const verrou = restrictingConditions(c, cat)[0];
-  if (!verrou) return null;
-  return t('cs.stateLockFlee', { name: nomDe(c), etat: entreeDe('etats', verrou.id, cat)?.label ?? verrou.id });
+  return verrou ? { motif: 'stateLockFlee', qui: nomDe(c), etat: { id: verrou.id } } : null;
 }
 
 /** Le combattant porte-t-il un État qui VERROUILLE son Action (`restrictsAction`) ? Une seule vérité de
