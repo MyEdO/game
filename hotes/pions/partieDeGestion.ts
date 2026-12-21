@@ -18,7 +18,8 @@ import { dansLaCarte } from '../kit/elements';
 import type { BandeAMontrer } from './bande';
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { dessinsDeLaPage, racineDeLaPage, STOCKAGE_DE_LA_PAGE } from './page';
-import { menuDeLaPage, monterLaGestion, vueDesSauvegardes } from './pageDeGestion';
+import { monterLaGestion, vueDesSauvegardes } from './pageDeGestion';
+import { menuDeLaPage } from './pause';
 import { demarrerLaColonie, type Colonie } from './colonie';
 
 type Resultat = Parameters<typeof jouerLeResultat>[1];

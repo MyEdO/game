@@ -109,8 +109,7 @@ async function fondation(page, clic) {
   assert.equal(await effectif('ennemi'), adversaires)
   const fin = '.main .ecran-plein :is(#fin, [data-piece="issue"]) [data-jeu]'
   for (let n = 0; n < 20 && await page.locator('.combat').isVisible(); n++) {
-    await clic('.combat [popovertarget="menu-du-combat"]:not([popovertargetaction])')
-    await clic('#menu-du-combat [data-v="0"]')
+    await page.evaluate(() => document.querySelector('.combat :is(.chrome-du-combat, .attente-du-tour) #fin [data-jeu]')?.click())
     if (await page.locator('.combat').isVisible()) await clic('.main [data-zone^="fenetre."] .plaque.armee[data-jeu], ' + fin)
   }
   assert.equal(await page.locator('.combat').isVisible(), false, 'la bataille reste ouverte')

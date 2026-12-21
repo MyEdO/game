@@ -1,10 +1,8 @@
 /** La page de gestion d'une compagnie, son panneau, ses onglets et la place du combat. MyEdO/game#5236 */
 import { t } from '../../src/i18n';
-import { zonesDeLaPause, zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
+import { zonesDesSauvegardes, type JeuQuiRelitSesSauvegardes, type ZonesDesSauvegardes } from '../../src/hote/sauvegardes';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import { zonesDeLaPartie } from '../../src/hote/groupe';
-import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
-import { reglesDuStockage } from '../../src/hote/reglesMaison';
 import type { Stockage } from '../../src/lib/stockage';
 import type { Appel, Bouton, Choix, Jeu } from '../../src/hote/elements';
 import { ajusterLaScene } from '../kit/ecran';
@@ -19,29 +17,16 @@ import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { tracerLaFrise } from '../kit/etapes';
 import { segments } from '../kit/saisies';
-import { feuilletDuClic, jeuDeLaReglette, pageDuClic, repartirLesRegles } from '../kit/options';
+import { repartirLesRegles } from '../kit/options';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { glose, rubrique } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
-import { combatOuvert } from './ecranDeCombat';
+import { combatOuvert, fermerLeCombat } from './ecranDeCombat';
 import { dessinerLesZones } from './elements';
 import { installerLaPage } from './page';
+import { clicAuxOptions, poserLeMenu, poserLesOptions, REPRENDRE, repriseDuMenu, type Menu, type OptionsTenues } from './pause';
 
 type ZonesDuPanneau = Parameters<typeof dessinerLesZones>[0];
-
-/** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
- *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`). */
-type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
-
-/** Le menu de la partie `etat` du jeu `jeu` sur `stockage` : les options, que la page ouvre elle-même, et les gestes de
- *  la partie que son projet sert (`sert`), puis ses `raccourcis`. */
-export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes, etat: Parameters<typeof zonesDeLaPartie>[0] & Parameters<typeof zonesDesReglages>[2], sert: (jeu: Jeu) => boolean, raccourcis: GesteDePage[] = []): Menu {
-  const partie = zonesDeLaPartie(etat, null, []);
-  return {
-    zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), ...zonesDeLaPause(stockage, jeu) }, raccourcis,
-    reglages: { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() },
-  };
-}
 
 /** La vue des sauvegardes du jeu `jeu` sur `stockage`, la partie `etat` ouverte : ses emplacements, et l'instant de la
  *  partie à son cartouche. */
@@ -75,20 +60,16 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // referment, comme tout geste qui s'y joue.
   const pause = racine.querySelector<HTMLElement>('.pause')!;
   let menu: Menu | undefined;
-  // Les options, que le menu ouvre sur la vue et que leur croix referme : le domaine du registre qu'elles tiennent
-  // ouvert (l'id de son premier feuillet), et le rang de la première règle de chaque page tournée, la montrée en dernier.
-  let options: { domaine?: string; rangs: number[] } | undefined;
+  // Les options, que le menu ouvre sur la vue et que leur croix referme.
+  let options: OptionsTenues | undefined;
   let montree: Vue | undefined;
-  const REPRENDRE = 'reprendre';
   const poserLaPause = (ouverte: boolean): void => {
     pause.hidden = !ouverte || !menu;
-    pause.innerHTML = pause.hidden || !menu ? '' : monterLeGabarit('menu', menu.zones, dessins, {
-      geste: { id: REPRENDRE, libelle: t('ecran.partie.reprendre'), refus: null, icone: 'interface/jouer' }, raccourcis: menu.raccourcis,
-    });
-    if (pause.hidden) return;
+    if (pause.hidden || !menu) return pause.replaceChildren();
+    poserLeMenu(pause, menu, dessins);
     taille?.observe(pause.querySelector('.ecran-plein')!);
     poserLaVue(pause, 720);
-    pause.querySelector<HTMLElement>(`[data-piece="entrees"] [data-geste="${REPRENDRE}"]`)?.focus();
+    repriseDuMenu(pause)?.focus();
   };
   racine.addEventListener('click', (ev) => {
     if (combatOuvert()) return;
@@ -96,7 +77,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     if (geste && !geste.disabled) poserLaPause(geste.dataset.geste === OUVRIR_LE_MENU);
   });
   document.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && !pause.hidden) poserLaPause(false);
+    if (ev.key !== 'Escape') return;
+    if (combatOuvert()) return fermerLeCombat();
+    if (!pause.hidden) poserLaPause(false);
   });
 
   let lieu: Extract<Vue, { type: 'lieu' }> | undefined;
@@ -262,7 +245,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       return tracerLaFrise(vue);
     }
     if (options && menu) {
-      vue.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: options.domaine, rang: options.rangs[options.rangs.length - 1] });
+      poserLesOptions(vue, menu, options, dessins);
       taille?.observe(vue.querySelector('.ecran-plein')!);
       poserLaVue(vue, 720);
       return repartirLesRegles(vue);
@@ -352,14 +335,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // Dans les options, un signet ouvre son domaine, un rond du pied tourne la page, la réglette d'un curseur le règle.
   racine.addEventListener('click', (ev) => {
     if (!options || !montree || combatOuvert()) return;
-    const domaine = feuilletDuClic(ev.target);
-    const page = pageDuClic(ev.target);
-    const reglage = jeuDeLaReglette(ev.target, ev.clientX);
-    if (domaine) options = { domaine, rangs: [0] };
-    else if (page === 'avant') options.rangs.pop();
-    else if (page !== null) options.rangs.push(page);
-    else if (reglage) return jouer?.(reglage);
-    else return;
+    const suite = clicAuxOptions(options, ev);
+    if (!suite) return;
+    if (!('rangs' in suite)) return jouer?.(suite);
+    options = suite;
     afficher(montree);
   });
   return {

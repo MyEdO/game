@@ -770,10 +770,11 @@ export function fenetreDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: D
   return `<div class="barre-du-tour fenetre-du-tour">${chrome}${infos}${panneau}</div>`;
 }
 
-/** Le pas se joue sans main. Le personnage vient du pas courant, même si la partie a déjà avancé. */
-export function attenteDuTour(a: { nom: string; portrait: string; pv: number; max: number; annonce: string; fin: string; attente: DessinDIcone }): string {
+/** Le pas se joue sans main. Le personnage vient du pas courant, même si la partie a déjà avancé ; `fin`, le geste au
+ *  rond de la fin du tour : son dessin, son texte, les attributs de son geste, fermé sans eux. */
+export function attenteDuTour(a: { nom: string; portrait: string; pv: number; max: number; annonce: string; fin: { dessin: DessinDIcone; texte: string; attrs?: string } }): string {
   const panneau = cadre(`<div class="etat-du-tour">${mesureDesBlessures(a.pv, a.max)}</div>
     <div data-zone="combat.actif">${a.portrait}<b class="gothique">${esc(a.nom)}</b></div>
     <div class="actions-du-tour">${esc(a.annonce)}</div>`, { classe: 'socle-du-tour' });
-  return `<div class="barre-du-tour"><div data-zone="combat.offres">${panneau}${rondDeFin(a.attente, esc(a.fin), { ferme: true })}</div></div>`;
+  return `<div class="barre-du-tour"><div data-zone="combat.offres">${panneau}${rondDeFin(a.fin.dessin, esc(a.fin.texte), { ferme: a.fin.attrs === undefined, attrs: a.fin.attrs })}</div></div>`;
 }

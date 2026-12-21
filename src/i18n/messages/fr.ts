@@ -756,6 +756,8 @@ export const fr = {
   'ecran.issue.mort': 'Mort',
   'ecran.issue.horsDeCombat': 'Hors de combat',
   'ecran.issue.reprendre': 'Reprendre',
+  'ecran.combat.passer': 'Passer',
+  'ecran.combat.passer.detail': 'Sauter à la fin de ce qui se déroule.',
   'ecran.issue.sortie.reddition': 'S’est rendu',
   'ecran.issue.sortie.prise': 'Pris à l’abordage',
   'ecran.issue.sortie.destin': 'Sauvé par le Destin',

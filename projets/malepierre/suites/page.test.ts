@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  ouvrirLesOptions,
+  passer,
   avancerJusquALaMain,
   basculer,
   jouerAuClic,
@@ -88,7 +88,7 @@ function page(stockage: Stockage) {
     expect(combat.hidden, 'l’écran de combat posé').toBe(false);
     const adverses = [...combat.querySelectorAll<HTMLElement>('.camp-ennemi')].map((e) => e.dataset.bulle!);
     for (let n = 0; n < 10 && !combat.hidden; n++) {
-      cliquer(ouvrirLesOptions(combat).querySelector<HTMLElement>('[data-v="0"]'));
+      passer(combat);
       if (!combat.hidden) cliquer(combat.querySelector<HTMLElement>(PLAQUE_DE_LA_FENETRE));
     }
     expect(combat.hidden, 'l’écran de combat fermé').toBe(true);

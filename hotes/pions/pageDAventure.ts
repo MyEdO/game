@@ -56,8 +56,6 @@ export function monterLAventure<const C extends Catalogue>({ taille: preference,
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
-    const menu = document.getElementById('menu-du-combat');
-    if (menu && 'showPopover' in menu && menu.matches(':popover-open')) return;
     if (combatOuvert()) return fermerLeCombat();
     echapper();
   });

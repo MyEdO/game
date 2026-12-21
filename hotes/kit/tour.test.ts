@@ -136,7 +136,7 @@ describe('la fenêtre de combat du kit', () => {
   });
 
   it('le pas adverse affiche le combattant et ses blessures sans aucun geste actif', () => {
-    const page = poser(attenteDuTour({ nom: 'Orc', portrait: dessins.portrait('orc'), pv: 3, max: 14, annonce: 'Tour adverse', attente: dessins.icone('interface/attendre'), fin: 'Fin du tour' }));
+    const page = poser(attenteDuTour({ nom: 'Orc', portrait: dessins.portrait('orc'), pv: 3, max: 14, annonce: 'Tour adverse', fin: { texte: 'Fin du tour', dessin: dessins.icone('interface/attendre') } }));
     expect(page.querySelector('[data-portrait="orc"]')).not.toBeNull();
     expect(page.textContent).toContain('3 / 14');
     expect(page.querySelector('[data-jeu], button:enabled')).toBeNull();

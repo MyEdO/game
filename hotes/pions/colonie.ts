@@ -18,7 +18,8 @@ import { dessinerLaCarte, dessinerLeSol, viewBoxDeLaVue, VUE_D_ENSEMBLE, type Mo
 import { combatOuvert, ouvrirLeCombat } from './ecranDeCombat';
 import { sortirDeLaVille } from './ecranDeLaCarte';
 import { dessinsDeLaPage } from './page';
-import { menuDeLaPage, monterLaGestion, vueDesSauvegardes } from './pageDeGestion';
+import { monterLaGestion, vueDesSauvegardes } from './pageDeGestion';
+import { menuDeLaPage } from './pause';
 import type { GestionDeCompagnie, vueDeGestion } from './partieDeGestion';
 
 type Etat = ReturnType<PartieDeLHote['partie']['etat']>;
