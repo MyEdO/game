@@ -13,6 +13,7 @@ import { ACTION_GATES, actionGate, type ActionCtx } from './actionRegistry';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { findConditionById, type ActionDef } from '../data/index';
 import { t } from '../i18n';
+import { humanizeRefus } from './codex/humanize';
 import type { ConditionInstance } from '../engine/types';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema } from '../data/schemas/grammaire/valeurs';
@@ -75,6 +76,6 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
     expect(ACTION_GATES['remede-atteignable'](ctxDe(def)).ok, 'aucun verrou : le geste est atteignable').toBe(true);
     const parTest = ACTION_GATES['etat-recuperable-par-test'](ctxDe(def));
     expect(parTest.ok, 'cet État ne se retire pourtant par aucun Test').toBe(false);
-    expect(parTest.reason).toBe(t('agate.stateNoRecoverTest'));
+    expect(parTest.reason).toBe(humanizeRefus({ motif: 'stateNoRecoverTest' }));
   });
 });

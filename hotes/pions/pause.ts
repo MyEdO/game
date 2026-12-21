@@ -1,0 +1,63 @@
+/**
+ * LA PAUSE D'UNE PARTIE DANS LES PIONS (MyEdO/game#7160) : le menu de la partie (`monterLeGabarit('menu')`) et les options
+ * qu'il ouvre (`monterLeGabarit('options')`), sur les zones de l'hôte. Un seul code pour la page de gestion
+ * (`pageDeGestion.ts`) et l'écran de combat (`ecranDeCombat.ts`). Aucune règle n'y entre.
+ */
+import { t } from '../../src/i18n';
+import type { Jeu } from '../../src/hote/elements';
+import { zonesDeLaPartie, zonesDuMenuDeLaPartie } from '../../src/hote/groupe';
+import { zonesDeLaPageDesReglages, zonesDesReglages } from '../../src/hote/reglages';
+import { reglesDuStockage } from '../../src/hote/reglesMaison';
+import { zonesDeLaPause, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
+import type { Stockage } from '../../src/lib/stockage';
+import type { DessinsDeLHote, GesteDePage } from '../kit/elements';
+import { monterLeGabarit } from '../kit/gabarits';
+import { feuilletDuClic, jeuDeLaReglette, pageDuClic } from '../kit/options';
+
+/** Le menu de la partie d'une vue : ses zones (`monterLeGabarit('menu')`), les gestes de la page qu'il offre après
+ *  ceux de la partie, et les zones des options qu'il ouvre (`monterLeGabarit('options')`). */
+export type Menu = { zones: Parameters<typeof monterLeGabarit<'menu'>>[1]; raccourcis: GesteDePage[]; reglages: Parameters<typeof monterLeGabarit<'options'>>[1] };
+
+/** Le menu de la partie `etat` du jeu `jeu` sur `stockage` : les options, que la page ouvre elle-même, et les gestes de
+ *  la partie que son projet sert (`sert`), puis ses `raccourcis`. `etat` vaut `null` sans partie à lire (un combat
+ *  rejoué), `jeu` là où aucune sauvegarde ne se lit. */
+export function menuDeLaPage(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes | null, etat: (Parameters<typeof zonesDeLaPartie>[0] & NonNullable<Parameters<typeof zonesDesReglages>[2]>) | null, sert: (jeu: Jeu) => boolean, raccourcis: GesteDePage[] = []): Menu {
+  const partie = etat ? zonesDeLaPartie(etat, null, []) : zonesDuMenuDeLaPartie();
+  return {
+    zones: { 'partie.menu': partie['partie.menu'], 'partie.gestes': partie['partie.gestes'].filter((b) => 'reglages' in b.jeu || sert(b.jeu)), ...zonesDeLaPause(stockage, jeu) }, raccourcis,
+    reglages: { ...zonesDesReglages(stockage, reglesDuStockage(stockage), etat), ...zonesDeLaPageDesReglages() },
+  };
+}
+
+/** Le geste local qui referme le menu de la partie, que la page écoute. */
+export const REPRENDRE = 'reprendre';
+
+/** Pose dans `place` le menu de la partie `menu`, son geste qui reprend (`REPRENDRE`) en focus. */
+export function poserLeMenu(place: HTMLElement, menu: Menu, dessins: DessinsDeLHote): void {
+  place.innerHTML = monterLeGabarit('menu', menu.zones, dessins, {
+    geste: { id: REPRENDRE, libelle: t('ecran.partie.reprendre'), refus: null, icone: 'interface/jouer' }, raccourcis: menu.raccourcis,
+  });
+}
+
+/** Le geste qui reprend, dans le menu posé sous `place`, où porter le focus une fois sa scène posée à l'écran. */
+export const repriseDuMenu = (place: ParentNode): HTMLElement | null => place.querySelector<HTMLElement>(`[data-piece="entrees"] [data-geste="${REPRENDRE}"]`);
+
+/** Ce que la page tient des options ouvertes : le domaine du registre ouvert (l'id de son premier feuillet), et le rang
+ *  de la première règle de chaque page tournée, la montrée en dernier. */
+export interface OptionsTenues { domaine?: string; rangs: number[] }
+
+/** Pose dans `place` les options du menu `menu`, telles que la page les tient (`tenues`). */
+export function poserLesOptions(place: HTMLElement, menu: Menu, tenues: OptionsTenues, dessins: DessinsDeLHote): void {
+  place.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: tenues.domaine, rang: tenues.rangs[tenues.rangs.length - 1] });
+}
+
+/** Ce qu'un clic change aux options tenues `tenues` : ce que la page en tient ensuite (un signet ouvre son domaine, un
+ *  rond du pied tourne la page), le réglage que joue la réglette d'un curseur, ou `null`. */
+export function clicAuxOptions(tenues: OptionsTenues, ev: MouseEvent): OptionsTenues | Jeu | null {
+  const domaine = feuilletDuClic(ev.target);
+  if (domaine) return { domaine, rangs: [0] };
+  const page = pageDuClic(ev.target);
+  if (page === 'avant') return { ...tenues, rangs: tenues.rangs.slice(0, -1) };
+  if (page !== null) return { ...tenues, rangs: [...tenues.rangs, page] };
+  return jeuDeLaReglette(ev.target, ev.clientX);
+}

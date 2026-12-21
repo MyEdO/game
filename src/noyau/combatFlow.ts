@@ -700,7 +700,7 @@ import {
   chargeDmgProxy,
   mountableNear,
   movementRemaining,
-  canMove,
+  refusDuMouvement,
   riderFearSize,
   combatGeomOf,
   attackGeomOf,
@@ -2044,6 +2044,7 @@ export type MovementBlockReason =
   | 'engage'
   | 'montureEnFuite'
   | 'mouvementEpuise'
+  | 'mouvementEntrelace'
   | 'horsDePortee'
   | 'sansChemin'
   | 'courseNonArmee'
@@ -2054,7 +2055,7 @@ export type MovementResolution =
   | { status: 'bloque'; reason: MovementBlockReason };
 
 /** Les refus du PRÉFIXE commun à tout déplacement de combat (`mobileDuTour`). */
-export type RefusDuTour = Extract<MovementBlockReason, 'combatFini' | 'designation' | 'sansActeur' | 'nonControle' | 'montureEnFuite' | 'engage' | 'mouvementEpuise'>;
+export type RefusDuTour = Extract<MovementBlockReason, 'combatFini' | 'designation' | 'sansActeur' | 'nonControle' | 'montureEnFuite' | 'engage' | 'mouvementEpuise' | 'mouvementEntrelace'>;
 
 /**
  * PRÉFIXE de tout déplacement de combat : le combattant actif, piloté à la main par ce siège, peut-il
@@ -2071,7 +2072,8 @@ export function mobileDuTour(s: Jeu, battle: BattleState):
   if (!controlsCombatant(s, active)) return { refus: 'nonControle', mobile: active };
   if (refusDeLaMontureEmportee(battle, active)) return { refus: 'montureEnFuite', mobile: active };
   if (adversairesEngages({ active, battle }).length) return { refus: 'engage', mobile: active };
-  if (!canMove(battle, active, sceneMetresPerTile(s.scene))) return { refus: 'mouvementEpuise', mobile: active };
+  const mouvement = refusDuMouvement(battle, active, sceneMetresPerTile(s.scene));
+  if (mouvement) return { refus: mouvement, mobile: active };
   return { mobile: active, case: active.pos };
 }
 
@@ -7109,7 +7111,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const cloue = auContact && !departLibre(ctxDuContact, get().catalogue) && !peutSacrifierLAvantage(ctxDuContact, get().catalogue)
     && !(isActionLocked(enemy, get().catalogue) && (!refusDEsquiveDeDesengagement(ctxDuContact, get().catalogue) || peutFuir(ctxDuContact)));
   // Le budget et la géométrie du geste du joueur (`mountMovement`, `moveEnv`) : Marche ou Vol sous les États, monture.
-  const movement = cloue || refusDeLaMontureEmportee(battle, enemy, get().catalogue) || !canMove(battle, enemy, sceneMetresPerTile(scene)) ? 0 : movementRemaining(battle, enemy, sceneMetresPerTile(scene));
+  const movement = cloue || refusDeLaMontureEmportee(battle, enemy, get().catalogue) || refusDuMouvement(battle, enemy, sceneMetresPerTile(scene)) ? 0 : movementRemaining(battle, enemy, sceneMetresPerTile(scene));
   const tour = tourEnCoursDe(battle, enemy.id);
   const refuses = new Set(tour?.casesRefusees ?? []);
   const ciblesRefusees = new Set(tour?.ciblesRefusees ?? []);
@@ -9892,14 +9894,14 @@ function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant): void 
 }
 
 /** SEULE sortie d'un geste joué du tour de l'IA (#5179) : ses gratuites, l'Action prise (`drainerLesGratuites`), puis
- *  la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`canMove`,
+ *  la re-décision sur le budget vivant (`redeciderLeTour`), que la décision lit par les portes du joueur (`refusDuMouvement`,
  *  `sansAction`). Sans Action ni Mouvement, ou pour l'acteur que l'IA ne conduit plus ou hors de combat, le tour
  *  finit. LDB 13 l.14 */
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
   const battle = get().battle!;
-  if (battle.acted && !canMove(battle, acteur, sceneMetresPerTile(get().scene))) return advanceTurn(get, set);
+  if (battle.acted && refusDuMouvement(battle, acteur, sceneMetresPerTile(get().scene))) return advanceTurn(get, set);
   redeciderLeTour(get, set, acteur);
 }
 

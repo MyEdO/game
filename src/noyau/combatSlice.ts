@@ -686,6 +686,7 @@ const REFUS_DEPLACEMENT: Partial<Record<MovementBlockReason, (get: Get, active: 
   horsDePortee: () => t('cs.refusCaseHorsPortee'),
   montureEnFuite: (_get, active) => t('agate.montureEmportee', { name: nomDe(active) }),
   mouvementEpuise: () => t('cs.refusMouvementEpuise'),
+  mouvementEntrelace: (_get, active) => t('geste.refus.mouvementEntrelace', { name: nomDe(active) }),
   sansChemin: () => t('cs.refusAucunChemin'),
   courseNonArmee: () => t('cs.refusCourseNonArmee'),
   frenesieEloigne: (get, active) => t('cs.frenzyMustCharge', { name: nomDe(active), foe: nomDe(garanti(frenzyTarget(get, active), active.id, 'cible de Frénésie')) }),
@@ -2393,7 +2394,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
         const refusDuLanceur = refusDeFocalisation(lanceur, spell, s.catalogue);
-        if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
+        if (refusDuLanceur) return void refuserGeste(get, set, humanizeRefus(refusDuLanceur, s.catalogue));
       }
       const refus = !battle && canCastFromGrimoire(lanceur, spell, s.catalogue) ? null : refusDuSortDeDomaine(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);

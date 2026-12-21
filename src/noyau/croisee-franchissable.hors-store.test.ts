@@ -234,7 +234,7 @@ describe('enjamber la croisée — combat', () => {
     expect(refusDit()).toBe(t('enjamber.mouvementInsuffisant', { name: nomDe(H), cout: 2 }));
   });
 
-  it('Mouvement → Action → enjamber : refus NOMMÉ (`canMove`, `gesteDArete`), rien ne bouge', () => {
+  it('Mouvement → Action → enjamber : refus NOMMÉ (`refusDuMouvement`, `gesteDArete`), rien ne bouge', () => {
     const { H } = setup(1, { acted: true, movedPreAction: true }); // Marche 4 − 1 = 3 ≥ 2 : seul l'entrelacement refuse
     banc.getState().franchirLArete(dehors, 'enjamber');
     const b = banc.getState().battle!;

@@ -1,16 +1,18 @@
 /**
  * L'ouverture (#4411, MyEdO/game#7160) : le grand titre libre en gothique dorée et la colonne des entrées, que portent
- * les écrans posés hors du jeu ; le menu de la partie (`menuDeLaPartie`), la pause par-dessus le jeu, sur les zones
+ * les écrans posés hors du jeu ; l'écran titre (`ecranTitre`), devant toute partie, sur les zones `accueil.*` de l'hôte
+ * (`zonesDeLEcranTitre`, `zonesDeLAccueil` de `src/hote/accueil.ts`) ; le menu de la partie (`menuDeLaPartie`), la pause par-dessus le jeu, sur les zones
  * `partie.*` de l'hôte (`zonesDeLaPartie` de `src/hote/groupe.ts`, `zonesDeLaPause` de `src/hote/sauvegardes.ts`).
  * Chaînes HTML que dessine `ouverture.css`.
  */
+import type { ZonesDeLAccueil, ZonesDeLEcranTitre } from '../../src/hote/accueil';
 import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Entite, Ligne } from '../../src/hote/elements';
 import type { ZonesDeLaPause } from '../../src/hote/sauvegardes';
 import { CADRES, auxPlaces, ecran, place } from './ecran';
-import { bouton, type DessinsDeLHote, type GesteDePage } from './elements';
+import { bouton, gesteDuBouton, type DessinsDeLHote, type GesteDePage } from './elements';
 import type { Gabarit } from './gabarits';
-import { coins, esc, plaque, rond } from './kit';
+import { coins, esc, outil, plaque, rond } from './kit';
 import { filet, separateur } from './listes';
 import { releve } from './textes';
 
@@ -22,6 +24,19 @@ export const MENU = {
   cadres: [
     { role: 'titre-libre', ruban: '', zones: ['partie.pause'] },
     { role: 'entrees', ruban: '', zones: ['partie.gestes', 'partie.pause'] },
+  ],
+  socle: [],
+} as const satisfies Gabarit;
+
+/** Le gabarit de l'écran titre : au grand titre libre, le jeu sous son sur-titre, sa campagne dessous ; la colonne des
+ *  entrées, « Continuer » et la sauvegarde qu'il charge, les entrées de jeu, puis les gestes de la partie offerts sans
+ *  partie ouverte (les sauvegardes) ; la rangée des outils. */
+export const ACCUEIL = {
+  titre: { icone: '', zone: 'accueil.titre', au: 'libre' },
+  cadres: [
+    { role: 'titre-libre', ruban: '', zones: ['accueil.titre'] },
+    { role: 'entrees', ruban: '', zones: ['accueil.reprise', 'accueil.gestes', 'partie.gestes'] },
+    { role: 'outils', ruban: '', zones: ['accueil.gestes'] },
   ],
   socle: [],
 } as const satisfies Gabarit;
@@ -56,6 +71,28 @@ const ligneDe = (e: Entite, id: string): string => e.elements.find((x): x is Lig
  *  capitales, sa date, son heure ; le lieu absent se tait. */
 export const instantRepris = (i: Entite): string =>
   [i.nom && `<span class="rubrique">${esc(i.nom)}</span>`, esc(ligneDe(i, 'date')), esc(ligneDe(i, 'heure'))].filter(Boolean).join(separateur());
+
+/** L'écran titre sur les zones `accueil.*` : le grand titre, le nom du jeu sous son sur-titre, sa campagne sous le
+ *  filet ; la colonne des entrées : « Continuer » armé et, sous lui, l'instant qu'il reprend (sa `page`), puis les
+ *  entrées de jeu et les gestes de la partie, la première armée quand rien n'est à continuer ; la rangée des outils (la
+ *  `place` `outils`). */
+export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pick<ZonesDeLEcran, 'partie.gestes'>>, d: DessinsDeLHote): string {
+  const titre = z['accueil.titre']?.[0];
+  if (!titre) return '';
+  const gestes = z['accueil.gestes'] ?? [];
+  const outils = gestes.filter((b) => b.place === 'outils');
+  const [principale, ...autres] = [...(z['accueil.reprise'] ?? []), ...gestes.filter((b) => !outils.includes(b)), ...(z['partie.gestes'] ?? [])];
+  const cadres = [
+    titreLibre({ sur: esc(ligneDe(titre, 'sur')), nom: esc(titre.nom), filet: true, suite: `<div class="campagne gothique ombre">${esc(ligneDe(titre, 'campagne'))}</div>` }),
+    entrees({
+      principale: principale ? bouton({ ...principale, focus: true }, d, 'appel') : '',
+      reprise: principale?.page ? instantRepris(principale.page) : '',
+      autres: autres.map((b) => bouton(b, d, 'appel')).join(''),
+    }),
+    outils.length ? `<div data-piece="outils" ${place(CADRES.outils)}>${outils.map((b) => outil(d.icone(b.icone ?? ''), esc(b.libelle), gesteDuBouton(b), { taille: 'grand', ferme: b.refus !== null })).join('')}</div>` : '',
+  ].join('');
+  return ecran({ nom: titre.nom, cadres });
+}
 
 /** Un geste local de la page en entrée : sa plaque d'appel à son dessin, armée quand elle est la principale. */
 const entreeLocale = (g: GesteDePage, d: DessinsDeLHote, armee = false): string =>

@@ -316,7 +316,7 @@ export function budgetDuTourDeCourse(battle: BattleState, c: Combatant, dr: numb
 /** Cases de Mouvement encore disponibles ce Tour : budget du Tour moins le Mouvement déjà parcouru
  *  (déplacement DÉCOMPOSABLE — règle maison, cf. `BattleState.movementUsed`). Le budget est la Marche
  *  (de la monture si cavalier), ÉTENDU par la Course (`battle.runBudget` = Marche + Course + DR, LDB 15 l.41). Le
- *  reliquat ne se dépense que si `canMove` l'admet (aucune Marche avant l'Action). */
+ *  reliquat ne se dépense que si `refusDuMouvement` l'admet (aucune Marche avant l'Action). */
 export function movementRemaining(battle: BattleState, c: Combatant, metresPerTile: number): number {
   const budget = Math.max(battle.runBudget ?? 0, mountMovement(battle, c, metresPerTile));
   return Math.max(0, budget - (battle.movementUsed ?? 0));
@@ -329,12 +329,13 @@ export function mouvementDuTour(battle: BattleState, c: Combatant, metresPerTile
   return { restant, total: restant + (battle.movementUsed ?? 0) };
 }
 
-/** Ce combattant peut-il (encore) se déplacer librement ce Tour ? Mouvement décomposable, mais NON entrelacé
- *  avec l'Action (règle maison) : interdit une fois l'Action prise SI du Mouvement a déjà été parcouru avant
- *  elle (pas de « Mouvement → Action → Mouvement »). Faire « Action puis Mouvement » reste permis. */
-export function canMove(battle: BattleState, c: Combatant, metresPerTile: number): boolean {
-  if (battle.acted && battle.movedPreAction) return false;
-  return movementRemaining(battle, c, metresPerTile) > 0;
+/** Ce qui interdit à ce combattant de (encore) se déplacer librement ce Tour, sinon `null`. Mouvement décomposable,
+ *  mais NON entrelacé avec l'Action (règle maison) : `mouvementEntrelace` une fois l'Action prise SI du Mouvement a
+ *  déjà été parcouru avant elle (pas de « Mouvement → Action → Mouvement ») ; `mouvementEpuise` sans Mouvement
+ *  restant. Faire « Action puis Mouvement » reste permis. */
+export function refusDuMouvement(battle: BattleState, c: Combatant, metresPerTile: number): 'mouvementEpuise' | 'mouvementEntrelace' | null {
+  if (battle.acted && battle.movedPreAction) return 'mouvementEntrelace';
+  return movementRemaining(battle, c, metresPerTile) > 0 ? null : 'mouvementEpuise';
 }
 
 /** Les lignes de Combat monté de l'attaque de `attacker` sur `target` avec `weapon`, sur le canal de l'arme : la cible plus

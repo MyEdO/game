@@ -3,6 +3,7 @@
  *  compagnie ouvert par son symbole, rendu par sa sortie ; un lieu se choisit sans partir, au pointeur comme au clavier
  *  (`cliquerAuClavier`). Les lieux attendus se lisent à la carte du projet chargé. MyEdO/game#7024 */
 import { afterEach, expect, it } from 'vitest';
+import { quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { cadreDe, type WorldMap } from '../../../src/noyau/worldMap';
 import { COLONIE } from '../cote';
@@ -22,6 +23,7 @@ function ouvrirLaCarte() {
   document.body.innerHTML = '<main id="jeu" data-theme="gestion"></main>';
   const stockage = stockageEnMemoire();
   demarrer(document.querySelector<HTMLElement>('#jeu')!, stockage, 7);
+  quitterLAccueil(document);
   presser('[data-colonie="fonder"]');
   presser('.navigation-colonie [data-k="carte"]');
   const partie = reprendre(stockage)!;

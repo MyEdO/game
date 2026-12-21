@@ -369,6 +369,16 @@ export type RaisonDuRefus =
   | { motif: 'profilInconnu'; profil: { id: string } }
   | { motif: 'maxiAtteint'; talent: RefDesignee }
   | { motif: 'repartitionDesPoints'; raison: RaisonDuRefus }
+  | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
+      | 'noBattementTarget' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'noFreeWeaponAttack' | 'noLoadedPostes'
+      | 'noMeleeSet' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
+      | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
+      | 'unableToAct' | 'actionSpent' }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace'; qui: NomDeDonnee }
+  | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string } }
+  | { motif: 'focusBlocked'; par: NomDeDonnee }
+  | { motif: 'reserveDUnAutreVent'; vent: NomDeDonnee }
+  | { motif: 'offreAbsente'; action: { id: string } }
   | { motif: 'componentArcaneOnly'; sort: { id: string } }
   | { motif: 'componentNotAComponent'; objet: NomDeDonnee }
   | { motif: 'componentAlreadyBound'; objet: NomDeDonnee; sort: { id: string } }

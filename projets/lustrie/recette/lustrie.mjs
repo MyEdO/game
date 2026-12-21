@@ -1,7 +1,7 @@
 // Une expédition par les commandes du jeu publié. MyEdO/game#6497, #5236
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAPTURES, choisirSurLaCarte, erreurs, lancer, page, polices } from './commun.mjs';
+import { CAPTURES, choisirSurLaCarte, entrer, erreurs, lancer, page, polices } from './commun.mjs';
 
 const navigateur = await lancer();
 try {
@@ -78,6 +78,7 @@ try {
   const recommencer = async (graine) => {
     await clic('[data-geste="menu"]');
     await clic('.pause [data-id="quitter"]');
+    await clic('[data-piece="entrees"] [data-id="jouer"]');
     await fonder(graine);
     await avancer(activites);
   };
@@ -113,6 +114,7 @@ try {
     const fouilles = await p.locator(actions).allTextContents();
     assert.ok(fouilles.length);
     await p.reload();
+    await entrer(p);
     await p.locator(actions).first().waitFor({ timeout: 30000 });
     assert.deepEqual(await p.locator(actions).allTextContents(), fouilles);
     await p.setViewportSize({ width: 390, height: 844 });
@@ -188,6 +190,7 @@ try {
     await avancer();
     await capture('victoire');
     await p.reload();
+    await entrer(p);
     await p.locator('.tableau-colonie [data-colonie=carte]').first().waitFor();
     assert.equal(await objectif(), victoire);
     assert.match(await vue(), /Taille\s+2\s+Richesse\s+2/);
@@ -213,6 +216,7 @@ try {
     assert.equal(await objectif(), defaite);
     await capture('ruine');
     await p.reload();
+    await entrer(p);
     await p.locator(nouvelle).waitFor();
     assert.equal(await objectif(), defaite);
     assert.equal(await p.locator('[data-commande]').count(), 0);

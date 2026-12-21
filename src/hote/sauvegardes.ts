@@ -178,13 +178,13 @@ export interface ZonesDeLaPause {
   'partie.pause': ZoneDuKit<Ligne[]>;
 }
 
-/** La zone de la pause du jeu `jeu` sur `stockage`. */
-export function zonesDeLaPause(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes): ZonesDeLaPause {
-  const auto = lireLaSauvegarde(stockage, jeu, AUTO_SLOT);
+/** La zone de la pause du jeu `jeu` sur `stockage` ; `jeu` vaut `null` là où aucune sauvegarde ne se lit (un combat). */
+export function zonesDeLaPause(stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes | null): ZonesDeLaPause {
+  const auto = jeu && lireLaSauvegarde(stockage, jeu, AUTO_SLOT);
   return {
     'partie.pause': [
       ligne('sur', t('ecran.partie.pause')),
-      ...(auto ? [ligne('auto', t('ecran.partie.derniereAuto', { heure: heureImperiale(toDate(auto.gameTime, composerLeJeu(jeu.composition))) }))] : []),
+      ...(jeu && auto ? [ligne('auto', t('ecran.partie.derniereAuto', { heure: heureImperiale(toDate(auto.gameTime, composerLeJeu(jeu.composition))) }))] : []),
     ],
   };
 }

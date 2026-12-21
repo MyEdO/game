@@ -141,6 +141,18 @@ const afficheDeLaCampagne = memoByRef((c: BuiltinCampaign): Entite | undefined =
   };
 });
 
+/** Le menu de la partie et ses gestes, sans partie à lire : l'entité qui le nomme, à son dessin, `instant`, celui de la
+ *  partie qu'il reprend, en `page`, absent quand rien ne se reprend (un combat rejoué hors de toute partie). */
+export const zonesDuMenuDeLaPartie = (instant?: Entite): Pick<ZonesDeLaPartie, 'partie.gestes' | 'partie.menu'> => ({
+  'partie.gestes': [
+    { ...bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), icone: 'fichier/enregistrer' },
+    { ...bouton('reglages', t('ecran.partie.reglages'), { reglages: true }), icone: 'interface/reglages' },
+    { ...bouton('salon', t('coop.title.local'), { salon: true }), icone: 'navigation/en-ligne' },
+    { ...bouton('quitter', t('ecran.partie.quitter'), { quitter: true }), icone: 'interface/sortir' },
+  ],
+  'partie.menu': [{ ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]), ...(instant ? { page: instant } : {}) }],
+});
+
 /** Les zones de la partie `etat` hors de sa scène : le geste qui ouvre ses sauvegardes, celui qui la quitte, et,
  *  avant son lancement, son groupe à composer, des candidats à gages, des pré-tirés si le jeu les offre
  *  (`offreLesPretires`) et du roster `roster` de l'hôte, `null` pour un jeu sans roster, et la campagne à lancer,
@@ -150,17 +162,8 @@ export function zonesDeLaPartie(
   roster: RosterMontre | null,
   campagnes: ContenuDUnJeu['campagnes'],
 ): ZonesDeLaPartie {
-  const gestes: Bouton[] = [
-    { ...bouton('sauvegardes', t('ecran.partie.sauvegardes'), { sauvegardes: true }), icone: 'fichier/enregistrer' },
-    { ...bouton('reglages', t('ecran.partie.reglages'), { reglages: true }), icone: 'interface/reglages' },
-    { ...bouton('salon', t('coop.title.local'), { salon: true }), icone: 'navigation/en-ligne' },
-    { ...bouton('quitter', t('ecran.partie.quitter'), { quitter: true }), icone: 'interface/sortir' },
-  ];
-  const menu: Entite[] = [{
-    ...entite('menu', t('ecran.partie.menu'), [{ type: 'icone', id: 'icone', icone: 'interface/reglages' }]),
-    ...(partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0
-      ? { page: instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) } : {}),
-  }];
+  const { 'partie.gestes': gestes, 'partie.menu': menu } = zonesDuMenuDeLaPartie(
+    partieEnCours(etat) || membresDeLaCompagnieDuGroupe(etat).length > 0 ? instantDeJeu('instant', nomDeLaScene(etat) ?? '', etat.gameTime, catalogueDu(etat)) : undefined);
   if (partieEnCours(etat)) return { 'groupe.titre': [], 'groupe.coeur': [], 'groupe.candidats': [], 'groupe.pretires': [], 'groupe.roster': [], 'groupe.import': [], 'groupe.avis': [], 'groupe.campagnes': [], 'partie.gestes': gestes, 'partie.menu': menu };
   const refus = refusDit(refusDeLancer(etat), catalogueDu(etat));
   const coeur = coeurDeLaPartie(catalogueDu(etat));
