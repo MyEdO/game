@@ -321,11 +321,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
    *  du prédicat : la raison appartient à `STANCE_BLOCK`, jamais au gate. */
   'tir-immobile-armable': (ctx) => {
     const refus = STANCE_BLOCK.tirImmobile(ctx.scene, ctx.battle, ctx.active, undefined, undefined, catalogueDu(ctx));
-    return refus ? no(refus) : ok;
+    return refus ? no(humanizeRefus(refus, catalogueDu(ctx))) : ok;
   },
   'tir-dans-le-tas-armable': (ctx) => {
     const refus = STANCE_BLOCK.dansLeTas(ctx.scene, ctx.battle, ctx.active, undefined, undefined, catalogueDu(ctx));
-    return refus ? no(refus) : ok;
+    return refus ? no(humanizeRefus(refus, catalogueDu(ctx))) : ok;
   },
   /** Battement (`LDB 10 l.103` · `AA 13 l.11-17` · `LDB 13 l.114`) : la case porte le prédicat du
    *  verbe (`battementFoes`, `combatManeuvers.ts`) — offerte si et seulement si `faireUnBattement`

@@ -16,6 +16,7 @@ import { composeRollLabel, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
+import { humanizeRefus } from './codex/humanize';
 import {
   attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
   surfacedDefensePending, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, defenseEnv,
@@ -269,7 +270,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
             : t(tasSansObjet ? 'attaque.tas.sansObjet' : 'attaque.tas.nonArmee'),
           note: pa.dansLeTas
             ? t('attaque.tas.noteArmee', { n: auContact.length })
-            : tasSansObjet ? t('attaque.tas.noteSansObjet', { raison: raisonTas! }) : t('attaque.tas.noteNonArmee'),
+            : tasSansObjet ? t('attaque.tas.noteSansObjet', { raison: humanizeRefus(raisonTas!, cat) }) : t('attaque.tas.noteNonArmee'),
         }
       : null,
     tirImmobile: !res && tir && (!!pa.tirImmobile || (!pa.interrupt && !raisonImmobile) || immobileSansObjet)
@@ -279,7 +280,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
           etat: t(pa.tirImmobile ? 'attaque.immobile.arme' : immobileSansObjet ? 'attaque.immobile.sansObjet' : 'attaque.immobile.nonArme'),
           note: pa.tirImmobile
             ? t('attaque.immobile.noteArme')
-            : immobileSansObjet ? t('attaque.immobile.noteSansObjet', { raison: raisonImmobile! }) : t('attaque.immobile.noteNonArme'),
+            : immobileSansObjet ? t('attaque.immobile.noteSansObjet', { raison: humanizeRefus(raisonImmobile!, cat) }) : t('attaque.immobile.noteNonArme'),
         }
       : null,
     sansLaCorde: corde

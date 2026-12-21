@@ -175,8 +175,8 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
     const b = () => banc.getState().battle!;
     const par = (id: string) => b().combatants.find((c) => c.id === id)!;
     expect(STANCE_BLOCK.tirImmobile(banc.getState().scene, b(), par(H.id)), 'héros : armable').toBeNull();
-    expect(STANCE_BLOCK.tirImmobile(banc.getState().scene, b(), par(E.id))).toBe('seul un héros décide de tenir sa position');
-    expect(STANCE_BLOCK.dansLeTas(banc.getState().scene, b(), par(E.id))).toBe('seul un héros renonce à choisir sa cible');
+    expect(STANCE_BLOCK.tirImmobile(banc.getState().scene, b(), par(E.id))).toEqual({ motif: 'stanceHeroOnlyHold' });
+    expect(STANCE_BLOCK.dansLeTas(banc.getState().scene, b(), par(E.id))).toEqual({ motif: 'stanceHeroOnlyCrowd' });
   });
 
   it('GAIN : le tireur piloté ne brûle PAS son Mouvement, même `tirImmobile` posé sur le pending', () => {

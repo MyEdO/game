@@ -230,7 +230,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur'; // mur intercalé sur la ligne (x=3,y=0)
     const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
-    expect(previewAttack(get, a, b).blocked).toBe(true);
+    expect(previewAttack(get, a, b).blocked).toBe('ligneDeVue');
   });
 
   it('outOfSightTargetIds (grisage hors-LdV) : ennemi derrière un mur grisé au tir, pas en mêlée, pas les morts', () => {
@@ -442,9 +442,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur';
     const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
-    const plan = attackPlan(get, a, b);
-    expect(plan.kind).toBe('bloque');
-    expect((plan as { reason: string }).reason).toMatch(/ligne de vue/i);
+    expect(attackPlan(get, a, b)).toEqual({ kind: 'bloque', reason: { motif: 'sansLigneDeVue' } });
   });
 
   it('au-delà de Portée ×3 → blocked « hors de portée » ; à exactement ×3 → attack', () => {
@@ -452,9 +450,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
     const far = combatant({ id: 'B', kind: 'ennemi', pos: { x: 7, y: 0 } }); // 14 m > 12 m
     const edge = combatant({ id: 'C', kind: 'ennemi', pos: { x: 6, y: 0 } }); // 12 m = Extrême
     const get = mkGet([a, far, edge]);
-    const out = attackPlan(get, a, far);
-    expect(out.kind).toBe('bloque');
-    expect((out as { reason: string }).reason).toMatch(/hors de portée/i);
+    expect(attackPlan(get, a, far)).toEqual({ kind: 'bloque', reason: { motif: 'cibleHorsDePortee' } });
     expect(attackPlan(get, a, edge).kind).toBe('attaque');
   });
 });

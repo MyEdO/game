@@ -78,7 +78,7 @@ describe('firedWeapon — bélier ADE II (Équipe 6) : −20 plat en sous-effect
     const all = [mkEmplacement(poste), chef, mkCrewman('c1'), mkEnemy('cible', 6, 5)];
     applyShipPostes(all);
     const block = firedAttackBlock(mkGet(groundScene(), all), chef, mkEnemy('cible', 6, 5), poste.item.uid);
-    expect(block).toMatchObject({ reason: 'sous-effectif' });
+    expect(block).toMatchObject({ motif: 'refusSousEffectif' });
   });
 
   it('sous-effectif d’une machine ADE II à DISTANCE (baliste-ade2, Équipe 4) : même −20, sans passer par arme-d-equipe', () => {

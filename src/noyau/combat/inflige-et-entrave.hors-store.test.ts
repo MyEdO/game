@@ -9,6 +9,8 @@ import type { AttackResult } from '../../engine/combat';
 import { hasCondition, poserLEtat } from '../../engine/conditions';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items';
+import { nomDe } from '../../engine/nom';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import { issueDuCoupDeTest } from '../../engine/journal.testkit';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
@@ -79,6 +81,8 @@ function combat(coeur: Coeur, armes: Weapon[], victime: Partial<Combatant> = {},
   return banc;
 }
 const vivant = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
+/** Le refus de frapper avec l'arme `w` qui entrave un adversaire, au nom du porteur. */
+const entrave = (banc: Banc, w: Weapon) => ({ motif: 'refusArmeQuiEntrave', qui: nomDe(vivant(banc, 'porteur')), arme: dataLabel(w.label) });
 /** Le coup de `w`, réussi ou manqué, à la Localisation `location`, par le flux de la touche (`applyAttackResult`). */
 function frapper(banc: Banc, w: Weapon, hit = true, location: HitLocation = 'corps'): void {
   const res = {
@@ -162,17 +166,17 @@ describe('L’arme qui entrave ne frappe pas tant que dure l’entrave (LDB 62 l
     const lacet = arme('lacet', [{ id: IMMOBILISANTE }]);
     const dague = arme('dague', []);
     const banc = combat(coeur, [lacet, dague]);
-    const refus = (w: Weapon) => firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid)?.reason ?? null;
+    const refus = (w: Weapon) => firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid);
     frapper(banc, lacet);
     const pendant = { lacet: refus(lacet), dague: refus(dague) };
     appliquerLaRecuperation(banc.getState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 6 }, undefined);
-    expect({ pendant, apres: refus(lacet) }).toEqual({ pendant: { lacet: 'entrave', dague: null }, apres: null });
+    expect({ pendant, apres: refus(lacet) }).toEqual({ pendant: { lacet: entrave(banc, lacet), dague: null }, apres: null });
   });
   it('5e : deux armes tiennent chacune leur pion ; l’évasion d’un pion libère sa seule arme (CRB 042 l.79)', () => {
     const lacet = arme('lacet', [{ id: IMMOBILISANTE }]);
     const filet = arme('filet', [{ id: IMMOBILISANTE }]);
     const banc = combat('5e', [lacet, filet]);
-    const refus = () => Object.fromEntries([lacet, filet].map((w) => [w.uid, firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid)?.reason ?? null]));
+    const refus = () => Object.fromEntries([lacet, filet].map((w) => [w.uid, firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid)]));
     frapper(banc, lacet);
     frapper(banc, filet);
     const tenus = refus();
@@ -180,8 +184,8 @@ describe('L’arme qui entrave ne frappe pas tant que dure l’entrave (LDB 62 l
     const unPion = { pions: empetre(banc)?.value, refus: refus() };
     appliquerLaRecuperation(banc.getState, vivant(banc, 'victime'), 'empetre', { success: true, netSL: 1 }, undefined);
     expect({ tenus, unPion, aucun: refus() }).toEqual({
-      tenus: { lacet: 'entrave', filet: 'entrave' },
-      unPion: { pions: 1, refus: { lacet: null, filet: 'entrave' } },
+      tenus: { lacet: entrave(banc, lacet), filet: entrave(banc, filet) },
+      unPion: { pions: 1, refus: { lacet: null, filet: entrave(banc, filet) } },
       aucun: { lacet: null, filet: null },
     });
   });
@@ -197,7 +201,7 @@ describe('Mettre fin à l’entrave à volonté (LDB 62 l.258 ; CRB 086 l.238)',
     const lacet = arme('lacet', [{ id: IMMOBILISANTE }]);
     const filet = arme('filet', [{ id: IMMOBILISANTE }]);
     const banc = combat('5e', [lacet, filet], {}, { kind: 'heros', camp: 'heros' } as Partial<Combatant>);
-    const refus = (w: Weapon) => firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid)?.reason ?? null;
+    const refus = (w: Weapon) => firedAttackBlock(banc.getState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w.uid);
     const avant = offres(banc);
     frapper(banc, lacet);
     frapper(banc, filet);
@@ -205,7 +209,7 @@ describe('Mettre fin à l’entrave à volonté (LDB 62 l.258 ; CRB 086 l.238)',
     const action = banc.getState().battle!.acted;
     banc.jouerLaCase(RELACHER, { weaponUid: 'filet' });
     expect({ avant, tenues, pions: empetre(banc)?.value, filet: refus(filet), lacet: refus(lacet), action: banc.getState().battle!.acted === action, restantes: offres(banc) }).toEqual({
-      avant: [], tenues: [['lacet', true], ['filet', true]], pions: 1, filet: null, lacet: 'entrave', action: true, restantes: [['lacet', true]],
+      avant: [], tenues: [['lacet', true], ['filet', true]], pions: 1, filet: null, lacet: entrave(banc, lacet), action: true, restantes: [['lacet', true]],
     });
   });
 });

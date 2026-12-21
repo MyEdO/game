@@ -19,7 +19,8 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import { combatStakeRef } from '../data';
-import { CHAR_LABELS, type Combatant } from '../engine/types';
+import { CHAR_LABELS, type Combatant, type Weapon } from '../engine/types';
+import { firedAttackBlock, heldGroundStanceBlock } from './combatFlow';
 import { applyEffects } from './combatEffects';
 import { amorcerLaBataille } from './massBattleFlow';
 import { startGroundPursuit } from './pursuitFlow';
@@ -453,6 +454,64 @@ describe('la barre et les offres du registre rendent leur raison typée', () => 
       t('agate.actionInconnue', { id: 'action-inexistante' }),
       t('barre.mainTenue'),
       t('offre.sansCandidatDuContexte'),
+    ]);
+  });
+});
+
+describe('le tir, l’attaque et les postures de tir rendent leur raison typée', () => {
+  const ARC = { uid: 'arc', label: 'Arc court', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 50, qualities: [] } as unknown as Weapon;
+  const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
+
+  it('`heldGroundStanceBlock` : l’arme qui ne tire pas, l’arsenal sans tir, le Mouvement entamé, rien à céder', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', weapons: [ARC] });
+    poserLeCombat(banc, [heros, combattantDeTest({ id: 'e', kind: 'ennemi' })], heros.id);
+    const battle = banc.getState().battle!;
+    expect([
+      heldGroundStanceBlock(battle, heros, 2, EPEE),
+      heldGroundStanceBlock(battle, { ...heros, weapons: [EPEE] }, 2),
+      heldGroundStanceBlock({ ...battle, movementUsed: 1 }, heros, 2, ARC),
+      heldGroundStanceBlock(battle, { ...heros, movement: 0 }, 2, ARC),
+    ]).toEqual([{ motif: 'stanceNotAShot' }, { motif: 'noRangedWeapon' }, { motif: 'movementStarted' }, { motif: 'stanceNoMovementToYield' }]);
+  });
+
+  it('`firedAttackBlock` : l’arme à Recharge vide, puis les armes à distance bannies de la rencontre', () => {
+    const heros = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [{ ...ARC, reload: 1 } as Weapon] });
+    const cible = combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 4, y: 0 } });
+    poserLeCombat(banc, [heros, cible], heros.id);
+    const vide = firedAttackBlock(banc.getState, heros, cible, ARC.uid);
+    banc.setState({ battle: { ...banc.getState().battle!, banRanged: true } });
+    expect([vide, firedAttackBlock(banc.getState, heros, cible, ARC.uid)]).toEqual([
+      { motif: 'refusARecharger', qui: nomDe(heros), arme: dataLabel(ARC.label) },
+      { motif: 'armesADistanceBannies', arme: dataLabel(ARC.label) },
+    ]);
+  });
+
+  it('la table rédige chaque forme de raison du tir et de l’attaque', () => {
+    const arme = dataLabel(ARC.label);
+    const [bande, munition] = [{ label: 'Bout portant' }, { label: 'Flèches' }].map((e) => dataLabel(e.label));
+    const sort = collectionDuCatalogue('spells', catalogueDuBanc())[0]!;
+    expect([
+      humanizeRefus({ motif: 'refusARecharger', qui: HILDA, arme }),
+      humanizeRefus({ motif: 'tirTropProche', arme, bande }),
+      humanizeRefus({ motif: 'tirHorsArc', arme, cote: 'tribord' }),
+      humanizeRefus({ motif: 'armesADistanceBannies', arme }),
+      humanizeRefus({ motif: 'tirEmpecheParLeTemps', arme }),
+      humanizeRefus({ motif: 'sansMunition', arme, munition }),
+      humanizeRefus({ motif: 'fearNoApproach', qui: HILDA, source: DAGUE }),
+      humanizeRefus({ motif: 'zoneHorsDePortee', sort: { id: sort.id }, portee: 6 }),
+      humanizeRefus({ motif: 'sansLigneDeVue' }),
+      humanizeRefus({ motif: 'stanceNoCrowd' }),
+    ]).toEqual([
+      t('cf.refusARecharger', { name: HILDA, arme }),
+      t('cf.refusPorteeMin', { arme, bande }),
+      t('cf.refusArc', { arme, cote: 'tribord' }),
+      t('cf.refusArmeBannie', { arme }),
+      t('cf.tirEmpecheParLeTemps', { arme }),
+      t('cf.refusSansMunition', { munition, arme }),
+      t('cs.fearNoApproach', { name: HILDA, feared: DAGUE }),
+      t('cf.zoneHorsDePortee', { spell: refLabel('spells', { id: sort.id }, undefined, catalogueDuBanc()), range: 6 }),
+      t('cf.ligneDeVueMasquee'),
+      t('agate.stanceNoCrowd'),
     ]);
   });
 });

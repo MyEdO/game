@@ -232,7 +232,7 @@ describe('#4105 lot 3 — la herse baissée sépare pour le corps à corps', () 
     const { H, E } = herse();
     expect(lineOfSightCover(banc.getState().scene!, HAUT, BAS, []).blocked).toBe(false);
     const tir = attackEnv(banc.getState, H, E, ARC);
-    expect(tir.blocked).toBe(false);
+    expect(tir.blocked).toBeNull();
     expect(ligneDe(tir.env, refDeRegle('cible-sous-couverture'))).toBeUndefined();
   });
 

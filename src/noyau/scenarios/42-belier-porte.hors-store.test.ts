@@ -122,7 +122,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 4)) c.wounds = { ...c.wounds, current: 0 };
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
     const block = firedAttackBlock(() => banc.getState(), soldat, porte, belier.uid);
-    expect(block).toMatchObject({ reason: 'sous-effectif' });
+    expect(block).toMatchObject({ motif: 'refusSousEffectif' });
   });
 
   // ── Lot 2 (#156) : MOBILITÉ — « Pousser » l'engin (ADE II 8 l.258, mouvement simple, aucun jet) ──

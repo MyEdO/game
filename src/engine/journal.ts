@@ -4,7 +4,7 @@ import type { FaitApplique, ObjetTenu } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { TestDesigne } from './skills';
 import { palierDuJet, type CeQueTeste, type VainqueurOppose, type VerdictDuJet } from './tests';
-import type { CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, HitLocation } from './types';
+import type { CauseDuDeces, CharKey, ConditionUnlock, Difficulty, EffectSource, FireArc, HitLocation } from './types';
 import type { IncidentDuCoup, IssueDuCoup, IssueDuGroupe, SansPrise, ToucheDuCoup } from './combat';
 import type { TirageDeFiasco } from './miscast';
 import type { CritChoice } from './magic';
@@ -378,6 +378,17 @@ export type RaisonDuRefus =
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote'; qui: NomDeDonnee }
+  | { motif: 'stanceHeroOnlyCrowd' | 'stanceHeroOnlyHold' | 'stanceNoCrowd' | 'stanceNoMovementToYield' | 'stanceNotAShot'
+      | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
+      | 'sansJeteur' | 'sansPartenaire' }
+  | { motif: 'refusSousEffectif' | 'refusAttaqueInterdite' | 'refusArmeQuiEntrave' | 'refusHorsDeSaTaille' | 'refusSansSpecialisation'
+      | 'refusEngagePistolet' | 'refusARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
+  | { motif: 'tirTropProche'; arme: NomDeDonnee; bande: NomDeDonnee }
+  | { motif: 'tirHorsArc'; arme: NomDeDonnee; cote: FireArc }
+  | { motif: 'armesADistanceBannies'; arme: NomDeDonnee }
+  | { motif: 'tirEmpecheParLeTemps'; arme: NomDeDonnee }
+  | { motif: 'sansMunition'; arme: NomDeDonnee; munition: NomDeDonnee }
+  | { motif: 'fearNoApproach'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'actionInconnue'; id: string }
   | { motif: 'noFocusSkill'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'focusBlocked'; par: NomDeDonnee }
@@ -400,8 +411,9 @@ export type RaisonDuRefus =
   | { motif: 'accesReserve'; texte: NomDeDonnee }
   | { motif: 'adversaireTropNombreux'; engages: number; max: number }
   | { motif: 'membreHorsReserve'; id: string; compagnie: string }
-  | { motif: 'projectileSansCible' | 'sansLigneDeVue'; sort: { id: string } }
-  | { motif: 'sortHorsDePortee'; sort: { id: string }; portee: number }
+  | { motif: 'projectileSansCible'; sort: { id: string } }
+  | { motif: 'sansLigneDeVue'; sort?: { id: string } }
+  | { motif: 'sortHorsDePortee' | 'zoneHorsDePortee'; sort: { id: string }; portee: number }
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }

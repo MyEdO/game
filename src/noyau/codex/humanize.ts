@@ -1408,13 +1408,26 @@ const CLE_DU_MOTIF = {
   sansCandidat: 'offre.sansCandidat',
   sansCandidatDuContexte: 'offre.sansCandidatDuContexte',
   sansEntree: 'offre.sansEntree',
+  stanceHeroOnlyCrowd: 'agate.stanceHeroOnlyCrowd',
+  stanceHeroOnlyHold: 'agate.stanceHeroOnlyHold',
+  stanceNoCrowd: 'agate.stanceNoCrowd',
+  stanceNoMovementToYield: 'agate.stanceNoMovementToYield',
+  stanceNotAShot: 'agate.stanceNotAShot',
+  approcheToiPourFrapper: 'cf.approcheToiPourFrapper',
+  chargeHorsPortee: 'cf.chargeHorsPortee',
+  desengageAvantDeRejoindre: 'cf.desengageAvantDeRejoindre',
+  cibleHorsDePortee: 'cf.horsDePortee',
+  meleeOutOfRange: 'cs.meleeOutOfRange',
+  sansJeteur: 'jet.refus.participants.sansJeteur',
+  sansPartenaire: 'cs.refus.sansPartenaire',
+  sansLigneDeVue: 'cf.ligneDeVueMasquee',
 } as const satisfies Record<Exclude<RaisonDuRefus, { qui: unknown } | { id: unknown } | { sort: unknown } | { pose: unknown } | { cout: unknown }
   | { porteur: unknown } | { effet: unknown } | { regle: unknown } | { faction: unknown } | { role: unknown } | { sorte: unknown } | { texte: unknown } | { engages: unknown }
   | { acte: unknown } | { etat: unknown } | { fermeture: unknown } | { reparation: unknown } | { cap: unknown } | { domain: unknown }
   | { car: unknown } | { objet: unknown } | { chose: unknown } | { enfant: unknown } | { used: unknown } | { max: unknown }
   | { compagnie: unknown } | { siege: unknown } | { signe: unknown } | { px: unknown }
   | { edition: unknown } | { carriere: unknown } | { profil: unknown } | { talent: unknown } | { raison: unknown }
-  | { par: unknown } | { vent: unknown } | { action: unknown }>['motif'], MsgKey>;
+  | { par: unknown } | { vent: unknown } | { action: unknown } | { arme: unknown }>['motif'], MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme son sujet (`qui`). */
 const CLE_DU_NOMME = {
@@ -1449,7 +1462,18 @@ const CLE_DU_NOMME = {
   mouvementEntrelace: 'geste.refus.mouvementEntrelace',
   nonPilote: 'barre.nonPilote',
 } as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; sort?: never; maladie?: never; par?: never; talent?: never; source?: never; etat?: never; objet?: never
-  cout?: never; quoi?: never; competence?: never; raison?: never }>['motif']>, MsgKey>;
+  cout?: never; quoi?: never; competence?: never; raison?: never; arme?: never }>['motif']>, MsgKey>;
+
+/** La clé de chaque refus d'une attaque de `qui` à l'arme `arme` (`refusDeLArmeSansCible`). */
+const CLE_DU_REFUS_D_ARME = {
+  refusSousEffectif: 'cf.refusSousEffectif',
+  refusAttaqueInterdite: 'cf.refusAttaqueInterdite',
+  refusArmeQuiEntrave: 'cf.refusArmeQuiEntrave',
+  refusHorsDeSaTaille: 'cf.refusHorsDeSaTaille',
+  refusSansSpecialisation: 'cf.refusSansSpecialisation',
+  refusEngagePistolet: 'cf.refusEngagePistolet',
+  refusARecharger: 'cf.refusARecharger',
+} as const satisfies Record<NonVide<Extract<RaisonDuRefus, { qui: NomDeDonnee; arme: NomDeDonnee }>['motif']>, MsgKey>;
 
 /** La clé de chaque motif de refus qui nomme un objet porté (`objet`), hors `outOfTrade`, qui le dit `{label}`. */
 const CLE_DE_L_OBJET = {
@@ -1611,8 +1635,18 @@ export function humanizeRefus(r: RaisonDuRefus, cat: Catalogue = catalogueDuProc
     case 'adversaireTropNombreux': return t('combat.refus.adversaireTropNombreux', { engages: r.engages, max: r.max });
     case 'membreHorsReserve': return t('combat.refus.membreHorsReserve', { id: r.id, compagnie: r.compagnie });
     case 'projectileSansCible': return t('cs.magicMissileNeedsTarget', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sansLigneDeVue': return t('cf.sansLigneDeVue', { spell: refLabel('spells', r.sort, undefined, cat) });
-    case 'sortHorsDePortee': return t('cf.sortHorsDePortee', { spell: refLabel('spells', r.sort, undefined, cat), range: r.portee });
+    case 'sansLigneDeVue': return r.sort ? t('cf.sansLigneDeVue', { spell: refLabel('spells', r.sort, undefined, cat) }) : t(CLE_DU_MOTIF.sansLigneDeVue);
+    case 'sortHorsDePortee': case 'zoneHorsDePortee':
+      return t(r.motif === 'zoneHorsDePortee' ? 'cf.zoneHorsDePortee' : 'cf.sortHorsDePortee', { spell: refLabel('spells', r.sort, undefined, cat), range: r.portee });
+    case 'refusSousEffectif': case 'refusAttaqueInterdite': case 'refusArmeQuiEntrave': case 'refusHorsDeSaTaille': case 'refusSansSpecialisation':
+    case 'refusEngagePistolet': case 'refusARecharger':
+      return t(CLE_DU_REFUS_D_ARME[r.motif], { name: r.qui, arme: r.arme });
+    case 'tirTropProche': return t('cf.refusPorteeMin', { arme: r.arme, bande: r.bande });
+    case 'tirHorsArc': return t('cf.refusArc', { arme: r.arme, cote: r.cote });
+    case 'armesADistanceBannies': case 'tirEmpecheParLeTemps':
+      return t(r.motif === 'tirEmpecheParLeTemps' ? 'cf.tirEmpecheParLeTemps' : 'cf.refusArmeBannie', { arme: r.arme });
+    case 'sansMunition': return t('cf.refusSansMunition', { munition: r.munition, arme: r.arme });
+    case 'fearNoApproach': return t('cs.fearNoApproach', { name: r.qui, feared: r.source });
     case 'incantationBloquee': case 'priereBloquee': return t(r.motif === 'priereBloquee' ? 'cf.priereImpossible' : 'cf.incantationImpossible', { name: r.qui, reason: r.par });
     case 'talentDePriereManquant': return t('cf.talentDePriereManquant', { name: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) });
     case 'talentRetireParLePeche':
