@@ -287,7 +287,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue): string {
   if ('skill' in s) return t('codex.sujet.competence', { competence: refLabel('skills', s.skill, undefined, cat), qui: who });
   const FIELD: Record<typeof s.field, string> = {
     woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées',
+    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', joursSansManger: 'les jours sans manger',
   };
   return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
 }

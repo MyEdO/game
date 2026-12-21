@@ -22,7 +22,19 @@
  *    `nausea` (combat), `endTest` (Persistant).
  */
 import type { Id } from '../data/schemas/grammaire/ref';
-import { Combatant, Difficulty, UpkeepDeferTest, HitLocation, effectRef, type DiseaseExposure, type EffectSource, type ModLine, type TestIds } from './types';
+import {
+  Combatant,
+  Difficulty,
+  UpkeepDeferTest,
+  HitLocation,
+  effectRef,
+  type DiseaseExposure,
+  type EffectSource,
+  type LigneDeSource,
+  type ModLine,
+  type ModificateursDuTest,
+  type TestIds,
+} from './types';
 import type { Duration } from './duration';
 import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
@@ -145,7 +157,7 @@ export interface RegimeDeBord {
 }
 
 /** Ce que le cycle d'une maladie lit et écrit de son porteur. Précédent : `PorteurDeGroupes` (`groups.ts`). */
-export type MaladiesDuPorteur = Pick<Combatant, 'diseases' | 'diseaseImmunities' | 'regimeDeBord'>;
+export type MaladiesDuPorteur = Pick<Combatant, 'diseases' | 'maladiesSurvecues' | 'protectionsDeMaladie' | 'finsDeSymptome' | 'regimeDeBord'>;
 
 /** Le porteur d'une maladie, nommé par `nomDe` (#4017) : un combattant, ou l'équipage collectif à son id de monde. */
 export type PorteurDeMaladies = MaladiesDuPorteur & Pick<Combatant, 'id' | 'label' | 'kind'>;
@@ -206,8 +218,9 @@ function maladieAuxTempsConnus(def: EntreeDuDataset<'maladies'>, incub: number, 
 export function suspendSymptom(c: Combatant, symptomId: string, duration: Duration, label: string, effectId?: string): void {
   suspendSource(c, srcSymptome(symptomId), duration, label, effectId);
 }
-/** LDB 72 l.28 ; MSRC 16 l.138 */
-export function diseaseTestModLines(c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+/** Ce qui modifie un Test contre la maladie `diseaseName` : bonus d'effet, Infection, résidu, et l'Avantage du survivant
+ *  qui ne la porte pas (Test de Contraction). LDB 72 l.28 ; MSRC 16 l.138 ; CRB 039 l.29 ; CRB 024 l.50-54 */
+export function diseaseTestModLines(c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus()): ModificateursDuTest {
   const lignes: ModLine[] = [];
   for (const e of c.activeEffects ?? []) {
     const m = e.diseaseTestMod;
@@ -229,11 +242,15 @@ export function diseaseTestModLines(c: Combatant, diseaseName: string, cat: Cata
   // Résidu POST-fin qui décroît de 1/jour (Vers du Reik « réduite de 1 point par jour après la mort du
   // ver », MSRC 16 l.138) : magnitude ≥ 0 stockée sur le porteur, retranchée aux Tests (pénalité négative).
   if (c.residualDiseaseTestMod) lignes.push({ label: t('dz.residualMod'), famille: 'jet', value: -c.residualDiseaseTestMod, ref: { category: 'maladies', id: diseaseName } });
-  return lignes;
+  const survivant = survivantAvecAvantage(c, diseaseName, cat) && !(c.diseases ?? []).some((d) => d.id === diseaseName);
+  const sources: LigneDeSource[] = survivant
+    ? [{ label: diseaseLabel(diseaseName, cat), famille: 'jet', sens: 'avantage', cause: `maladies/${diseaseName}`, ref: { category: 'maladies', id: diseaseName } }]
+    : [];
+  return { mods: lignes, modsDR: [], sources };
 }
-/** Somme des modificateurs de `diseaseTestModLines`. */
+/** Somme des modificateurs de valeur de `diseaseTestModLines`. */
 export function activeDiseaseTestMod(c: Combatant, diseaseName: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return diseaseTestModLines(c, diseaseName, cat).reduce((s, m) => s + m.value, 0);
+  return diseaseTestModLines(c, diseaseName, cat).mods.reduce((s, m) => s + m.value, 0);
 }
 /** MSRC 16 l.138 */
 function snapshotInfectionResidual(c: Combatant, dz: Disease, cat: Catalogue): void {
@@ -299,7 +316,7 @@ const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } });
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
  *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
  *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
-function idsDuNoeud(node: FlowTestNode): TestIds {
+export function idsDuNoeud(node: FlowTestNode): TestIds {
   const { skill, characteristic } = node.test;
   if (skill) return { skill, ...(characteristic ? { characteristic } : {}) };
   if (characteristic) return { characteristic };
@@ -418,7 +435,7 @@ export function symptomeALaCapacite(c: Combatant, cap: keyof SymptomCapabilities
 export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
   const sans = (cause: 'porteur' | 'immunise' | 'horsDeSaCible') => ({ op: 'contractDisease' as const, maladie: diseaseName, cause });
   if ((c.diseases ?? []).some((d) => d.id === diseaseName)) return sans('porteur');
-  if ((c.diseaseImmunities ?? []).includes(diseaseName)) return sans('immunise');
+  if (survecue(c, diseaseName) && entreeDe('maladies', diseaseName, cat)?.apresGuerison === 'immunite') return sans('immunise');
   const seul = entreeDe('maladies', diseaseName, cat)?.neToucheQue;
   if (!seul) return null;
   const porteur = 'characteristics' in c ? buildActorView(c as Combatant, cat) : undefined;
@@ -428,6 +445,32 @@ export function contractionSansObjet(c: PorteurDeMaladies, diseaseName: string, 
 /** Un Test de Contraction de `diseaseName` tomberait-il pour `c` (`contractionSansObjet`) ? */
 export const contractionDue = (c: PorteurDeMaladies, diseaseName: string, cat: Catalogue): boolean =>
   contractionSansObjet(c, diseaseName, cat) === null;
+
+/** Pourquoi une EXPOSITION à `diseaseName` le jour `jour` ne demanderait pas de Test à `c` : l'état du porteur
+ *  (`contractionSansObjet`), ou une protection de ce jour (`protegerDeLaMaladie`). CRB 039 l.29, l.201 ; LDB 09 l.265 */
+export function expositionSansObjet(c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue): Extract<RaisonSansObjet, { op: 'contractDisease' }> | null {
+  const etat = contractionSansObjet(c, diseaseName, cat);
+  if (etat) return etat;
+  return (c.protectionsDeMaladie ?? []).some((p) => p.maladie === diseaseName && p.jour === jour)
+    ? { op: 'contractDisease', maladie: diseaseName, cause: 'protege' }
+    : null;
+}
+
+/** Une exposition à `diseaseName` le jour `jour` demanderait-elle un Test à `c` (`expositionSansObjet`) ? */
+export const expositionDue = (c: PorteurDeMaladies, diseaseName: string, jour: number, cat: Catalogue): boolean =>
+  expositionSansObjet(c, diseaseName, jour, cat) === null;
+
+/** Protège `p` de chacune des `maladies` le jour `jour`. Mute `p`. CRB 039 l.29, l.201 ; LDB 09 l.265 */
+export function protegerDeLaMaladie(p: PorteurDeMaladies, maladies: readonly string[], jour: number): void {
+  const neuves = maladies.filter((maladie) => !(p.protectionsDeMaladie ?? []).some((x) => x.maladie === maladie && x.jour === jour));
+  if (neuves.length) p.protectionsDeMaladie = [...(p.protectionsDeMaladie ?? []), ...neuves.map((maladie) => ({ maladie, jour }))];
+}
+
+const survecue = (p: PorteurDeMaladies, id: string): boolean => (p.maladiesSurvecues ?? []).includes(id);
+
+/** `p` a-t-il survécu à `id`, qui laisse au survivant un Test par jour avec Avantage ? CRB 039 l.29 */
+const survivantAvecAvantage = (p: PorteurDeMaladies, id: string, cat: Catalogue): boolean =>
+  survecue(p, id) && entreeDe('maladies', id, cat)?.apresGuerison === 'testQuotidienAvecAvantage';
 
 /** L'entrée de l'issue `issue` de la maladie `id` de `p` ; `source`, ce qui l'applique. LDB 20 l.10-14 */
 const entreeDeMaladie = (p: PorteurDeMaladies, id: string, issue: IssueDeMaladie, source?: SourceDuFait): EntreeDuJournal =>
@@ -450,16 +493,20 @@ function poserLaMaladie(p: PorteurDeMaladies, dz: Disease): Applique {
   return [entreeDeMaladie(p, dz.id, { issue: 'contractee', valeur: 1 })];
 }
 
-/** LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 */
+/** L'issue d'un Test de Contraction de `diseaseName` jeté le jour `jour` : la réussite d'un survivant le protège du
+ *  reste du jour. LDB 20 l.10-14 ; EDO 11 l.230 ; MSRC 16 l.49-63 ; CRB 039 l.29 */
 export function applyContraction(
   c: PorteurDeMaladies,
   diseaseName: string,
   success: boolean,
   rng: RNG,
+  jour: number,
   opts: { instant?: boolean } | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): Applique {
-  return success ? [] : contracter(c, diseaseName, rng, opts?.instant ? 0 : undefined, cat);
+  if (!success) return contracter(c, diseaseName, rng, opts?.instant ? 0 : undefined, cat);
+  if (survivantAvecAvantage(c, diseaseName, cat)) protegerDeLaMaladie(c, [diseaseName], jour);
+  return [];
 }
 
 /** LDB 20 l.145, l.176 */
@@ -542,15 +589,18 @@ export function applyDiseaseGangrene(c: Combatant, diseaseName: string, success:
   return [entreeDeMaladie(c, dz.id, { issue: 'gangrene', valeur: 1, echecs, ...(perdue ? { perdue: true } : {}) })];
 }
 
-/** L'immunité de `p` à la maladie `id`, quand elle en pose une (`immuneAfterCure`). Mute `p`. LDB 20 l.127-129 ;
- *  MDG 14 l.220 */
-export function immuniser(p: PorteurDeMaladies, id: string, cat: Catalogue): void {
-  if (entreeDe('maladies', id, cat)?.immuneAfterCure) p.diseaseImmunities = [...(p.diseaseImmunities ?? []), id];
+/** La survie de `p` à la maladie `id`, quand elle déclare ce qui suit sa guérison (`apresGuerison`). Mute `p`.
+ *  LDB 20 l.127-129 ; MDG 14 l.220 ; CRB 039 l.27-29 */
+export function marquerLaSurvie(p: PorteurDeMaladies, id: string, cat: Catalogue): void {
+  if (entreeDe('maladies', id, cat)?.apresGuerison && !survecue(p, id)) p.maladiesSurvecues = [...(p.maladiesSurvecues ?? []), id];
 }
 
-/** La guérison de `dz` par `p`, l'immunité qu'elle pose comprise ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129 */
+/** La guérison de `dz` par `p`, la survie qu'elle marque et les fins de symptôme qu'elle doit à un porteur à fiche
+ *  comprises ; `source`, ce qui la cause. Mute `p`. LDB 20 l.13, l.127-129, l.163 ; CRB 039 l.197 */
 export function guerison(p: PorteurDeMaladies, dz: Disease, cat: Catalogue, source?: SourceDuFait): EntreeDuJournal {
-  immuniser(p, dz.id, cat);
+  marquerLaSurvie(p, dz.id, cat);
+  const fins = 'characteristics' in p ? dz.symptoms.filter((s) => entreeDe('symptoms', s.symptomId, cat)?.aLaFin) : [];
+  if (fins.length) p.finsDeSymptome = [...(p.finsDeSymptome ?? []), ...fins.map((s) => ({ maladie: dz.id, symptome: s.symptomId }))];
   return entreeDeMaladie(p, dz.id, { issue: 'guerie', valeur: -1 }, source);
 }
 
@@ -765,7 +815,7 @@ export function tickDisease(
             label: t('step.sujetPrecision', { sujet: symptomLabel(inst.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
             test: tick.test,
             difficulty: tick.difficulty,
-            ...(mods.length ? { mods } : {}),
+            ...mods,
             meta: { diseaseName: dz.id, symptomId: inst.symptomId, opsEchec: dansLaMaladie(tick.onFail, dz.id) },
           });
         }
@@ -777,7 +827,7 @@ export function tickDisease(
           label: symptomLabel('gangrene', cat),
           test: TEST_RESISTANCE,
           difficulty: 'accessible',
-          ...(mods.length ? { mods } : {}),
+          ...mods,
           meta: { diseaseName: dz.id, symptomId: 'gangrene', be: beForGangrene },
         });
       }
@@ -791,7 +841,7 @@ export function tickDisease(
           label: t('step.sujetPrecision', { sujet: symptomLabel(daily.symptomId, cat), precision: diseaseLabel(dz.id, cat) }),
           test: idsDuNoeud(daily.test),
           difficulty,
-          ...(mods.length ? { mods } : {}),
+          ...mods,
           meta: { diseaseName: dz.id, symptomId: daily.symptomId, opsEchec: dansLaMaladie(onFail, dz.id) },
         });
       }
@@ -819,7 +869,7 @@ export function differerLeTestDeFin(c: Combatant, dz: Disease, defer: UpkeepDefe
     label: t('dz.endStep', { disease: diseaseLabel(dz.id, cat) }),
     test: TEST_RESISTANCE,
     difficulty: garanti(dz.persistDifficulty, dz.id, 'difficulté du Test de fin de Durée'),
-    ...(mods.length ? { mods } : {}),
+    ...mods,
     meta: declare ? { diseaseName: dz.id } : { diseaseName: dz.id, symptomId: 'persistant' },
   });
 }

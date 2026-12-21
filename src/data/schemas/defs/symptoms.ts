@@ -93,6 +93,8 @@ const doc = document(
     /** Localisations VISIBLES (`maison`) qui activent `visiblePassive`. */
     visibleLocations: z.array(hitLocationSchema).optional(),
     capabilities: symptomCapabilitiesSchema.optional(),
+    /** LDB 20 l.163 ; CRB 039 l.197 */
+    aLaFin: noeudTestFixe(flowSchema).optional(),
   },
   {
     passive: { label: 'Effets passifs' },
@@ -108,6 +110,7 @@ const doc = document(
     },
     visibleLocations: { label: 'Localisations visibles' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
+    aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué quand la maladie qui le porte guérit ; la branche d’échec reçoit la Localisation des dés inversés' },
   },
   {
     codex: { keys: ['symptoms'] },

@@ -1,6 +1,6 @@
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { contractionDue } from '../engine/disease';
+import { expositionDue } from '../engine/disease';
 import type { Difficulty } from '../engine/types';
 import { t } from '../i18n';
 import { battleRng } from './battleRng';
@@ -15,6 +15,8 @@ export interface ContagionSpec {
   diseaseName: string;
   difficulty: Difficulty;
   nombre: number;
+  /** Le jour (`dayIndex`) de l'exposition, celui dont une protection la rend sans objet. CRB 039 l.29, l.201 */
+  jour: number;
 }
 
 /** LDB 20 l.206 ; MDG 14 l.208 */
@@ -26,14 +28,14 @@ function bandeDeContagion(
   vague: number,
   dues: Iterable<ContagionSpec>,
 ): BuiltCascadeStep | undefined {
-  const rangees = [...dues].flatMap(({ porteurId, difficulty, nombre }) => {
+  const rangees = [...dues].flatMap(({ porteurId, difficulty, nombre, jour }) => {
     if (nombre <= 0) return [];
     const aLui = porteurs.find((p) => p.id === porteurId);
-    if (!aLui || !contractionDue(aLui.porteur, diseaseName, get().catalogue)) return [];
+    if (!aLui || !expositionDue(aLui.porteur, diseaseName, jour, get().catalogue)) return [];
     return [{
       ...aLui.contraction(diseaseName),
       difficulty,
-      meta: { contagionRestante: nombre - 1 },
+      meta: { contagionRestante: nombre - 1, jour },
     }];
   });
   if (!rangees.length) return undefined;
@@ -52,20 +54,18 @@ function bandeDeContagion(
 
 export function bandesDeContagion(get: Get, set: Set, dues: readonly ContagionSpec[]): BuiltCascadeStep[] {
   if (!dues.length) return [];
-  const maladies = new Map<string, Map<string, ContagionSpec>>();
+  const bandes = new Map<string, { maladie: string; jour: number; rangs: Map<string, ContagionSpec> }>();
   for (const due of dues) {
-    let rangs = maladies.get(due.diseaseName);
-    if (!rangs) {
-      rangs = new Map();
-      maladies.set(due.diseaseName, rangs);
-    }
-    const precedent = rangs.get(due.porteurId);
-    rangs.set(due.porteurId, precedent ? { ...precedent, nombre: precedent.nombre + due.nombre } : due);
+    const cle = `${due.diseaseName}|${due.jour}`;
+    const bande = bandes.get(cle) ?? { maladie: due.diseaseName, jour: due.jour, rangs: new Map<string, ContagionSpec>() };
+    bandes.set(cle, bande);
+    const precedent = bande.rangs.get(due.porteurId);
+    bande.rangs.set(due.porteurId, precedent ? { ...precedent, nombre: precedent.nombre + due.nombre } : due);
   }
 
   const porteurs = porteursDeMaladies(get, set);
-  return [...maladies].flatMap(([maladie, rangs]) =>
-    bandeDeContagion(get, porteurs, `contagion-${maladie}-${get().gameTime}`, maladie, 0, rangs.values()) ?? []);
+  return [...bandes.values()].flatMap(({ maladie, jour, rangs }) =>
+    bandeDeContagion(get, porteurs, `contagion-${maladie}-j${jour}-${get().gameTime}`, maladie, 0, rangs.values()) ?? []);
 }
 
 export const appliquerContagion: CascadeApplier = (get, set, step) => {
@@ -73,10 +73,11 @@ export const appliquerContagion: CascadeApplier = (get, set, step) => {
   if (typeof diseaseName !== 'string' || !step.participants) return;
   const dues: ContagionSpec[] = [];
   for (const row of step.participants) {
-    for (const l of denouerLaRangee(row, contracterABord(get, set, row, diseaseName, battleRng()))) get().ecrireAuJournal(l.entree);
+    const jour = Number(row.meta?.jour);
+    for (const l of denouerLaRangee(row, contracterABord(get, set, row, diseaseName, jour, battleRng()))) get().ecrireAuJournal(l.entree);
     const nombre = row.meta?.contagionRestante;
     if (typeof nombre === 'number' && nombre > 0 && row.difficulty) {
-      dues.push({ porteurId: row.id, diseaseName, difficulty: row.difficulty, nombre });
+      dues.push({ porteurId: row.id, diseaseName, difficulty: row.difficulty, nombre, jour });
     }
   }
   if (!dues.length) return {};

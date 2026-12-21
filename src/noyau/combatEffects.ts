@@ -109,7 +109,7 @@ import {
 } from './shipCrew';
 import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '../engine/harvest';
 import { applySummon } from './summonFlow';
-import { contractDiseaseOnce, exposerALaMaladie, applyContraction, contractionSansObjet } from '../engine/disease';
+import { contractDiseaseOnce, exposerALaMaladie, applyContraction, expositionSansObjet } from '../engine/disease';
 import { HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
 import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
@@ -1381,7 +1381,7 @@ function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp
 /** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.161 */
 function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositions: readonly DiseaseExposure[]): void {
   const cat = get().catalogue;
-  for (const d of contagionsDues(equipage.porteur, expositions, cat)) {
+  for (const d of contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), cat)) {
     openBand(get, set, {
       id: `${MALADIE_DE_L_EQUIPAGE}-${d.disease}`, kind: MALADIE_DE_L_EQUIPAGE, icon: 'medical/infection',
       label: d.label, menace: 'maladie', meta: { disease: d.disease, ...(d.instant ? { instant: true } : {}) },
@@ -2790,7 +2790,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!cible) return;
       const { catalogue } = env.get();
       const contractee = { ...cible };
-      const applique = applyContraction(contractee, e.disease, false, battleRng(), undefined, catalogue);
+      const applique = applyContraction(contractee, e.disease, false, battleRng(), dayIndex(env.get().gameTime), undefined, catalogue);
       if (!applique.length) return;
       const dz = garanti(contractee.diseases?.find((d) => d.id === e.disease), e.disease, 'maladie contractée');
       env.mutateHero(cible.id, (h) => ({ ...h, diseases: [...(h.diseases ?? []), structuredClone(dz)] }));
@@ -3380,8 +3380,9 @@ const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => 
   if (step.result.success) return { applique: [] };
   const cat = get().catalogue;
   const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng(), cat);
-  const sans = contractionSansObjet(hero, draw.disease, cat);
-  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : applyContraction(hero, draw.disease, false, battleRng(), undefined, cat) };
+  const jour = dayIndex(get().gameTime);
+  const sans = expositionSansObjet(hero, draw.disease, jour, cat);
+  return { applique: sans ? [entreeDeSansObjet(nomDe(hero), sans)] : applyContraction(hero, draw.disease, false, battleRng(), jour, undefined, cat) };
 };
 
 /**
@@ -3707,7 +3708,7 @@ export const TABLES = {
     },
     /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 15 l.161 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
-      applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), battleRng(), { instant: !!step.meta?.instant })),
+      applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), battleRng(), { instant: !!step.meta?.instant })),
     }),
     /** Le choix de la récolte : une dose de l'herbe choisie (`giveTrapping`), puis le choix du reste ; « Terminer » perd
      *  le DR qui reste. MSRC 04 l.63 */

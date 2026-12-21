@@ -312,6 +312,68 @@
     }
   },
   {
+    "id": "maladie-fin-de-symptome",
+    "type": "stakes",
+    "label": "Fin de symptôme",
+    "cascade": "nuit",
+    "template": "Lorsque les démangeaisons s'arrêtent, effectuez un Test de **Calme Accessible (+20)**. Sur un échec, intervertissez les deux chiffres du résultat et vous recevez une cicatrice permanente à la Localisation correspondante, montrant ainsi l'endroit où ces démangeaisons n'ont pas été correctement traitées. Si la Localisation est la Tête, perdez définitivement 1 Point de Sociabilité.",
+    "form": "verbatim",
+    "source": {
+      "book": "livre-de-base",
+      "page": 188,
+      "note": "LDB 20 l.163"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
+      "type": "regle"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Quand la Vérole s’arrête, réussissez un Test de Résistance à +2 DR. Sur un échec, les dés inversés donnent la Localisation d’une cicatrice permanente ; à la Tête, −1 Sociabilité définitif.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.197"
+        }
+      }
+    ]
+  },
+  {
+    "id": "protection-du-soignant",
+    "type": "stakes",
+    "label": "Protection du soignant",
+    "cascade": "nuit",
+    "template": "Si vous vous occupez d'une personne malade, un Test de Guérison réussi vous protège de la maladie pour ce jour. Chaque DR empêche également un autre Personnage qui rencontre le patient ce même jour de contracter la maladie.",
+    "form": "verbatim",
+    "source": {
+      "book": "livre-de-base",
+      "page": 123,
+      "note": "LDB 09 l.265"
+    },
+    "rule": {
+      "id": "traitement-des-maladies",
+      "type": "regle"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Un Test de Guérison à +0 DR réussi protège le soignant de la maladie ce jour ; chaque DR après le premier protège un autre personnage.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 182,
+          "note": "CRB 039 l.201"
+        }
+      }
+    ]
+  },
+  {
     "id": "contagion",
     "type": "stakes",
     "label": "Contagion",

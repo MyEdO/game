@@ -95,7 +95,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'plancherDuSoin'] as const;
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos'] as const;
 
 const doc = document(
   'regles',
@@ -133,6 +133,10 @@ const doc = document(
     reductionDeChute: quantiteDuTestSchema.optional(),
     /** LDB 09 l.265 ; CRB 039 l.201 */
     plancherDuSoin: z.number().int().min(0).optional(),
+    /** LDB 09 l.265 ; CRB 039 l.201 */
+    protegesDuSoin: quantiteDuTestSchema.optional(),
+    /** CRB 039 l.201 */
+    soinAuRepos: z.literal(true).optional(),
   },
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
@@ -153,6 +157,8 @@ const doc = document(
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     plancherDuSoin: { label: 'Plancher de la Durée soignée (jours)', hint: 'Jours de Durée en deçà desquels le jour veillé par un soignant ne réduit plus la maladie' },
+    protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
+    soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
   },
   {
     codex: { keys: ['regles'] },

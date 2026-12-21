@@ -250,10 +250,12 @@ const LIVRE_TESTS: Required<TestsDuCoeur> = {
     initier: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
   },
+  'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'LDB 09 l.265, l.269 (maison)' } },
 };
 
 const CRB_TESTS: TestsDuCoeur = {
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
+  'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
 };
 
 describe.each([

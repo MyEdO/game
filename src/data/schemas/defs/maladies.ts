@@ -5,7 +5,7 @@ import { document } from '../grammaire/document';
 import { flowSchema, hasConditionSchema, noeudTestFixe, passifsDe, sujetDuJetSchema, type SujetDuJet } from '../grammaire/mecanique';
 import { idDe, raffinementDeCatalogue, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
-import { difficultySchema, symptomSeveritySchema } from '../grammaire/valeurs';
+import { difficultySchema, enumNomme, symptomSeveritySchema } from '../grammaire/valeurs';
 import { delaiDeMaladieSchema, dureeDeMaladieSchema, phaseDeMaladieSchema } from '../grammaire/maladie';
 
 export const file = 'maladies.json';
@@ -46,8 +46,8 @@ const champs = {
   incubation: delaiDeMaladieSchema,
   duration: dureeDeMaladieSchema,
   symptoms: z.array(diseaseSymptomSchema),
-  /** LDB 20 l.127-129. */
-  immuneAfterCure: z.boolean().optional(),
+  /** LDB 20 l.127-129 ; CRB 039 l.27-29. */
+  apresGuerison: enumNomme({ immunite: 'Immunité', testQuotidienAvecAvantage: 'Un Test par jour, avec Avantage' }).optional(),
   /** MSRC 16 l.138. */
   infectionPassive: passifsDe().optional(),
   /** MDG 14 l.209. */
@@ -79,7 +79,7 @@ const doc = document(
     incubation: { label: 'Incubation', hint: 'Délai avant apparition des symptômes' },
     duration: { label: 'Durée', hint: 'Durée de la maladie' },
     symptoms: { label: 'Symptômes' },
-    immuneAfterCure: { label: 'Immunise après guérison' },
+    apresGuerison: { label: 'Après guérison', hint: 'Ce que la guérison laisse au survivant face à une nouvelle exposition' },
     infectionPassive: { label: 'Effets passifs (infection)', hint: 'Effets actifs en continu tant que l’infection dure' },
     contaminatesWaterBarrel: { label: 'Contamine un baril d’eau' },
     dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 08 l.104, #674) ; sa branche d’échec porte la conséquence' },

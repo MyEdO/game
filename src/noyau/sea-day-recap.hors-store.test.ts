@@ -55,7 +55,7 @@ it.each([
   });
   set({
     party: [{
-      ...heros, shipRole: vapeur ? 'capitaine' : 'repos', diseaseImmunities: ['mal-de-mer'],
+      ...heros, shipRole: vapeur ? 'capitaine' : 'repos', maladiesSurvecues: ['mal-de-mer'],
       ...(vapeur ? { skills: [...(heros.skills ?? []), { id: 'commandement', characteristic: 'sociabilite', advances: 10 }] } : {}),
     }],
     vessel: {

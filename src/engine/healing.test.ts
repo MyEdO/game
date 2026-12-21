@@ -365,7 +365,7 @@ describe('Infection mineure d’un Échec Stupéfiant de Guérison, lue sur l’
   };
   const infecte = (catalogue: Catalogue): boolean => {
     const patient = hero({ id: 'patient' });
-    resolveWoundsHeal(patient, 0, -6, false, desDuTest, { test: 'guerison', bandages: false }, catalogue);
+    resolveWoundsHeal(patient, 0, -6, false, desDuTest, 0, { test: 'guerison', bandages: false }, catalogue);
     return (patient.diseases ?? []).some((d) => d.id === 'infection-mineure');
   };
 

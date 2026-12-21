@@ -3844,6 +3844,31 @@
       "note": "LDB 09 l.265"
     },
     "plancherDuSoin": 1,
+    "tests": [
+      {
+        "id": "protection-du-soignant",
+        "label": "Protection du soignant",
+        "source": {
+          "book": "livre-de-base",
+          "page": 123,
+          "note": "LDB 09 l.265"
+        },
+        "maison": "LDB 09 l.265 ne nomme pas de Difficulté et LDB 09 l.269 laisse les modificateurs au MJ : Intermédiaire (+0), la seule Difficulté que la règle nomme, sans modificateur du MJ. Le soignant est celui qui a la meilleure valeur de Guérison, à égalité le premier du groupe ; les autres protégés sont les personnages vivants du groupe puis de la réserve, hors soignant et patient, d'abord ceux exposés à la maladie ce jour, puis dans l'ordre du groupe. Révisable.",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "protegesDuSoin": {
+      "aLaReussite": 1,
+      "perSL": {
+        "every": 1,
+        "amount": 1
+      }
+    },
     "variants": [
       {
         "when": {
@@ -3868,7 +3893,34 @@
           "page": 182,
           "note": "CRB 039 l.199-203"
         },
-        "plancherDuSoin": 0
+        "plancherDuSoin": 0,
+        "tests": [
+          {
+            "id": "protection-du-soignant",
+            "label": "Protection du soignant",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 182,
+              "note": "CRB 039 l.201"
+            },
+            "maison": "CRB 039 l.203 laisse les modificateurs au MJ : aucun. Le soignant est celui qui a la meilleure valeur de Guérison, à égalité le premier du groupe ; les autres protégés sont les personnages vivants du groupe puis de la réserve, hors soignant et patient, d'abord ceux exposés à la maladie ce jour, puis dans l'ordre du groupe. Révisable.",
+            "test": {
+              "skill": {
+                "id": "guerison"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
+        ],
+        "protegesDuSoin": {
+          "aLaReussite": 1,
+          "perSL": {
+            "every": 1,
+            "amount": 1,
+            "apresLePremier": true
+          }
+        },
+        "soinAuRepos": true
       }
     ]
   },

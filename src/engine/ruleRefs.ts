@@ -180,6 +180,7 @@ export const TESTS_DE_REGLE = {
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
+  'traitement-des-maladies': ['protection-du-soignant'],
 } as const satisfies Partial<Record<IdsParEspace['regles.json'], readonly string[]>>;
 
 export type RegleATest = keyof typeof TESTS_DE_REGLE;

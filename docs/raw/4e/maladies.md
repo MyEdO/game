@@ -714,7 +714,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Sources RAW** : `LDB 09 l.262-269` (compétence Guérison), `LDB 10 l.178-184` (Talent Chirurgie), `LDB 41 l.?` (Bénédiction de Convalescence), `LDB 42 l.?` (Miracle Amère Catharsis)
 
-- **Compétence Guérison** : Test réussi → protège le soignant pour ce jour ; chaque DR supplémentaire protège un autre personnage présent. Chaque journée complète aux bons soins : **durée maladie −1 (minimum 1)**. Échec stupéfiant : le patient contracte *Infection Mineure*.
+- **Compétence Guérison** : Test réussi → protège le soignant pour ce jour ; chaque DR protège en outre un autre Personnage qui rencontre le patient ce même jour (`LDB 09 l.265`). Chaque journée complète aux bons soins : **durée maladie −1 (minimum 1)**. Échec stupéfiant : le patient contracte *Infection Mineure*.
 - **Talent Chirurgie** : requis pour percer les Bubons (voir § Symptôme Bubons).
 - **Talent Résistance (Maladie)** (`LDB 10`) : réussir automatiquement le premier Test de résistance à la Maladie, une fois par séance.
 - **Bénédiction de Convalescence** (`LDB 41`) : réduire la durée d'une maladie active d'une journée. Une seule fois par maladie et par personne.

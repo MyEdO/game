@@ -70,7 +70,7 @@ import { dechargerApresUsage, posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
+import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import { ligneDeContraction } from './contraction';
 import { WORLD_STEP_OWNER, type BatchParticipant, type CascadeStepMeta } from './pendings';
 import type { BandPorteur } from './rollSeam';
@@ -245,14 +245,14 @@ const enContraction = (r: BandPorteur): BandPorteur => ({ ...r, menace: 'maladie
 function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteurDeLEquipage']): CampaignVessel {
   const { porteurDeLEquipage: _ancien, ...reste } = vessel;
   const diseases = equipage?.diseases?.length ? equipage.diseases : undefined;
-  const diseaseImmunities = equipage?.diseaseImmunities?.length ? equipage.diseaseImmunities : undefined;
+  const maladiesSurvecues = equipage?.maladiesSurvecues?.length ? equipage.maladiesSurvecues : undefined;
   const regimeDeBord = equipage?.regimeDeBord;
-  if (!diseases && !diseaseImmunities && !regimeDeBord) return reste;
+  if (!diseases && !maladiesSurvecues && !regimeDeBord) return reste;
   return {
     ...reste,
     porteurDeLEquipage: {
       ...(diseases ? { diseases } : {}),
-      ...(diseaseImmunities ? { diseaseImmunities } : {}),
+      ...(maladiesSurvecues ? { maladiesSurvecues } : {}),
       ...(regimeDeBord ? { regimeDeBord } : {}),
     },
   };
@@ -309,15 +309,17 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   }];
 }
 
-/** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId` : son porteur (`porteursDeMaladies`)
- *  contracte sur échec, puis son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ;
- *  MDG 14 l.208-209 */
+/** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId`, exposée le jour `jour` : sans objet
+ *  quand le porteur (`porteursDeMaladies`) ne la doit plus (`expositionSansObjet`), sinon il contracte sur échec ; puis
+ *  son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 ; CRB 039 l.29, l.201 */
 export function contracterABord(
-  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, rng: RNG, opts?: { instant?: boolean },
+  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, rng: RNG, opts?: { instant?: boolean },
 ): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return [];
-  const contraction = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, opts, get().catalogue);
+  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
+  if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
+  const contraction = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, jour, opts, get().catalogue);
   aLui.ecrire();
   return contraction;
 }

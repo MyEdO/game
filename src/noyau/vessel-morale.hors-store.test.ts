@@ -181,7 +181,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   function equipageMalade(maladie: string, incubationJours?: number): void {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, makeRNG(1));
+    if (incubationJours === undefined) applyContraction(e.porteur, maladie, false, makeRNG(1), 0);
     else e.porteur.diseases = [contractDisease(maladie, makeRNG(1), { incubation: incubationJours })!];
     e.ecrire();
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
@@ -207,7 +207,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   it('effectif PNJ à 0 → le collectif est vidé et n’est plus énuméré', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, recueillisSansSolde: [{ roleId: 'mousse', count: 15 }] } });
     const e = equipage()!;
-    applyContraction(e.porteur, 'scorbut', false, makeRNG(1));
+    applyContraction(e.porteur, 'scorbut', false, makeRNG(1), 0);
     e.ecrire();
     expect(banc.getState().vessel!.porteurDeLEquipage?.diseases).toHaveLength(1);
     applyVesselCrewLoss(banc.getState, banc.setState, 1000, () => 0, 'perte');

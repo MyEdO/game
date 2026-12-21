@@ -387,7 +387,7 @@ describe('Contagion de proximité en mer (LDB 20 l.206 ; MDG 14 l.208)', () => {
     const debut = get().gameTime;
     const verole = contractDisease('verole-urticante', makeRNG(3), { incubation: 0, duration: 5 })!;
     const [source, ...compagnons] = get().party;
-    const party = [{ ...source, diseases: [verole] }, ...compagnons.map((pj) => ({ ...pj, diseaseImmunities: [verole.id] }))];
+    const party = [{ ...source, diseases: [verole] }, ...compagnons.map((pj) => ({ ...pj, maladiesSurvecues: [verole.id] }))];
     set({ party, worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: 1 }] } });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const heures: number[] = [];
@@ -2918,7 +2918,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       expect(get().vessel!.porteurDeLEquipage?.diseases).toBeUndefined();
       const sauve = lireSave(JSON.stringify(snapshotSave(get(), '2026-11-19T00:00:00Z')), null);
       if (typeof sauve === 'string') throw new Error(sauve);
-      expect(chargerLaSave(sauve).etat.vessel?.porteurDeLEquipage?.diseaseImmunities).toEqual([verole.id]);
+      expect(chargerLaSave(sauve).etat.vessel?.porteurDeLEquipage?.maladiesSurvecues).toEqual([verole.id]);
       get().reprendreLeVoyage();
       expect(get().gameTime - avant).toBe(jours * MINUTES_PER_DAY);
       expect(contamines()).toEqual(pjs);
@@ -3701,12 +3701,12 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     const [a, b] = get().party;
     a.diseases = [];
     b.diseases = [];
-    a.diseaseImmunities = [];
-    b.diseaseImmunities = [];
+    a.maladiesSurvecues = [];
+    b.maladiesSurvecues = [];
     applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: a.id, success: verdictFixe(true) }]), a, { steps: [], index: 0 });
     applierDe('mer-mal-de-mer')!(get, set, bandeMalDeMer([{ id: b.id, success: verdictFixe(true) }], 'mal-de-mer-temporaire'), b, { steps: [], index: 0 });
     expect(get().party.flatMap((h) => h.diseases ?? [])).toHaveLength(0);
-    expect([a.id, b.id].map((id) => get().party.find((h) => h.id === id)!.diseaseImmunities)).toEqual([['mal-de-mer'], []]);
+    expect([a.id, b.id].map((id) => get().party.find((h) => h.id === id)!.maladiesSurvecues)).toEqual([['mal-de-mer'], []]);
   });
 
   it('le premier jour appelle chaque PJ non-elfe et ajoute la bande de tempête selon l’ordre du vent', () => {
@@ -3797,7 +3797,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
 
   it('déjà immunisé au `mal-de-mer` → aucune bande du premier voyage', () => {
     set({ net: mjAuSiege1(get().net) });
-    const party = get().party.map((h) => ({ ...h, diseaseImmunities: ['mal-de-mer'] }));
+    const party = get().party.map((h) => ({ ...h, maladiesSurvecues: ['mal-de-mer'] }));
     set({ party });
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
@@ -3808,7 +3808,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
 
   it('immunisé au `mal-de-mer` : toujours appelé à la bande du mauvais temps, de sa maladie (MDG 14 l.218, l.220)', () => {
     set({ net: mjAuSiege1(get().net) });
-    set({ party: get().party.map((h) => ({ ...h, diseaseImmunities: ['mal-de-mer'] })) });
+    set({ party: get().party.map((h) => ({ ...h, maladiesSurvecues: ['mal-de-mer'] })) });
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'vent-violent' } } } });
     continueSeaDayAfterCascade(get, set);
@@ -6159,6 +6159,8 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
   });
 
   it.each([{ graine: 2, tirage: 5 }, { graine: 4, tirage: 1 }])('après un événement dont l’applier tire $tirage (graine $graine), le suivant tombe $tirage jours plus tard', ({ graine, tirage }) => {
+    // Le groupe tient la traversée sans vivres : LDB 18 l.15, l.342.
+    set({ party: get().party.map((h) => blessuresSurLeProfil({ ...h, wounds: blessuresDeBase(40) })) });
     appareiller(graine, 1);
     const [soirDuJour1] = traverser(1);
     expect(joursDEvenement(), 'prémisse : l’événement du jour 1').toEqual([1]);

@@ -1,5 +1,6 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { contractionDue, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
+import { expositionDue, diseaseHasCapability, maladieDeclaree, type Disease } from '../engine/disease';
+import { dayIndex } from '../engine/clock';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
 import type { PorteurABord } from './shipCrew';
@@ -113,7 +114,7 @@ function intervallesParPorteur(
         const intervalle = periodeContagieuse(maladie, phase.origine, debut, fin, cat);
         if (intervalle.debut >= intervalle.fin) continue;
         for (const cible of groupe) {
-          if (cible.id === source.id || !contractionDue(cible.porteur, maladie.id, cat)) continue;
+          if (cible.id === source.id || !expositionDue(cible.porteur, maladie.id, dayIndex(debut), cat)) continue;
           const maladies = porteurs.get(cible.id) ?? new Map<string, Intervalle[]>();
           const intervalles = maladies.get(maladie.id) ?? [];
           intervalles.push(intervalle);
@@ -207,6 +208,7 @@ function preparerLePasDExposition(
       diseaseName: maladieId,
       difficulty: entreeDe('maladies', maladieId, catalogue)?.contractDifficulty ?? 'accessible',
       nombre: bilan.nombre,
+      jour: dayIndex(debut),
     });
     if (bilan.fin === fin) fenetres.push({ porteurId, maladieId, fin, prochaineHeure: bilan.prochaineHeure });
   }

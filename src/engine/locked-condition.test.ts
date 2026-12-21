@@ -430,4 +430,11 @@ describe('compare sur une Compétence et sur l’équipement du porteur', () => 
     expect(vaut(c, { who: 'target', field: 'meilleureArme' }, 9)).toBe(true);
     expect(vaut(c, { who: 'target', field: 'armesAPoudre' }, 1)).toBe(true);
   });
+
+  it('les jours sans manger se lisent sur la faim du porteur, 0 quand il est nourri (CRB 039 l.191)', () => {
+    const c = combattantDeTest({});
+    expect(vaut(c, { who: 'target', field: 'joursSansManger' }, 0)).toBe(true);
+    c.hunger = { days: 2, tests: 0, failures: 0 };
+    expect(vaut(c, { who: 'target', field: 'joursSansManger' }, 2)).toBe(true);
+  });
 });

@@ -57,7 +57,7 @@ export interface PorteurDeGroupes {
   faction?: Id<'faction'>;
   talents?: readonly { talentId: string; spec?: string }[];
   conditions?: readonly Pick<ConditionInstance, 'id'>[];
-  diseases?: readonly Pick<Disease, 'phase'>[];
+  diseases?: readonly Disease[];
   mutations?: readonly unknown[];
   mountId?: string;
   activeEffects?: readonly ActiveEffect[];

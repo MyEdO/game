@@ -6,7 +6,9 @@ import type { Disease } from './disease';
 import type { GameOp, OpPassive, PassiveMod } from './ops';
 import type { CodexTarget } from './ruleRefs';
 import { sourceSuspended } from './suspension';
-import type { Combatant } from './types';
+import type { ActiveEffect } from './types';
+
+type PorteurDEffets = { readonly activeEffects?: readonly ActiveEffect[] };
 
 /** LDB 20 l.12-13 */
 export const maladieDeclaree = (d: Pick<Disease, 'phase'>): boolean => d.phase === 'active';
@@ -37,7 +39,7 @@ export const srcSymptome = (symptomId: string): CodexTarget => ({ category: 'sym
 /** Le symptôme `symptomId` est-il SUSPENDU chez `c` ? SPÉCIALISATION mince de `sourceSuspended`
  *  (`engine/suspension.ts`) : ses canaux `passive`/`onTick` sont ignorés tant que l'effet dure ;
  *  restitués d'office à l'expiration (l'effet quitte la liste). */
-export function symptomSuppressed(c: Combatant, symptomId: string): boolean {
+export function symptomSuppressed(c: PorteurDEffets, symptomId: string): boolean {
   return sourceSuspended(c, srcSymptome(symptomId));
 }
 
@@ -45,19 +47,19 @@ const ECHELON_INFERIEUR: Record<'moderee' | 'grave', 'moderee' | undefined> = { 
 
 /** Nombre d'ÉCHELONS d'atténuation ACTIFS sur l'instance `symptomId` de `diseaseId` — un par effet
  *  `attenuatedSymptom` en cours (op `attenuateSymptom`, dose UNIQUE : 0 ou 1). Miroir de `symptomSuppressed`. */
-export function attenuationEchelons(c: Combatant, diseaseId: string, symptomId: string): number {
+export function attenuationEchelons(c: PorteurDEffets, diseaseId: string, symptomId: string): number {
   return (c.activeEffects ?? []).filter((e) => !!e.attenuatedSymptom && e.attenuatedSymptom.disease === diseaseId && e.attenuatedSymptom.symptomId === symptomId).length;
 }
 
 /** LDB 20 l.159 */
-export function severiteEffective(c: Combatant, diseaseId: string, inst: DiseaseSymptom): 'moderee' | 'grave' | undefined {
+export function severiteEffective(c: PorteurDEffets, diseaseId: string, inst: DiseaseSymptom): 'moderee' | 'grave' | undefined {
   let sev = inst.severity;
   for (let n = attenuationEchelons(c, diseaseId, inst.symptomId); n > 0 && sev; n--) sev = ECHELON_INFERIEUR[sev];
   return sev;
 }
 
 /** LDB 20 l.12-14, l.157-159 ; LDB 72 l.28 ; MSRC 16 l.140 */
-export function diseasePassiveOps(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+export function diseasePassiveOps(c: PorteurDEffets & { readonly diseases?: readonly Disease[] }, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const dz of (c.diseases ?? []).filter(maladieDeclaree)) {
     for (const inst of dz.symptoms) {

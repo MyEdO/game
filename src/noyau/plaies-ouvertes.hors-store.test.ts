@@ -50,12 +50,12 @@ describe('Plaies ouvertes', () => {
     resolveSoinDEtat(h, 'hemorragique', -1, false, { test: 'guerison', bandages: true, roll: 65 }, cat, 2);
     expect(clore(h)).toEqual([]);
     perdre(h);
-    resolveWoundsHeal(h, 3, 0, true, aucunDe, { test: 'soin-aux-animaux', bandages: false }, cat);
+    resolveWoundsHeal(h, 3, 0, true, aucunDe, 0, { test: 'soin-aux-animaux', bandages: false }, cat);
     expect(clore(h)).toEqual([]);
     perdre(h);
     applyHealWounds(h, 1, [], { magique: true }, cat);
     expect(clore(h)).toEqual([]);
-    resolveWoundsHeal(h, 3, -2, false, aucunDe, { test: 'guerison', bandages: true, roll: 99 }, cat, 1);
+    resolveWoundsHeal(h, 3, -2, false, aucunDe, 0, { test: 'guerison', bandages: true, roll: 99 }, cat, 1);
     expect(clore(h)).toHaveLength(1);
   });
 

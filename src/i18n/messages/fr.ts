@@ -2161,6 +2161,7 @@ export const fr = {
   'sansObjet.contagion.porteur': '{name} est déjà porteur de {maladie} : rien de nouveau.',
   'sansObjet.contagion.immunise': '{name} est immunisé contre {maladie} : rien de nouveau.',
   'sansObjet.contagion.horsDeSaCible': '{maladie} ne touche pas {name} : rien de nouveau.',
+  'sansObjet.contagion.protege': '{name} est protégé de {maladie} ce jour : rien de nouveau.',
   'sansObjet.sansRecuperation': '{name} ne récupère aucune Blessure : {raison}.',
   'sansObjet.equipageAuComplet': '{name} : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.',
   'sansObjet.equipageComplet': '{name} : plus aucune place à bord, ni dans la cale avant son plafond de surcharge : aucun « {role} » de plus.',
