@@ -938,7 +938,7 @@ export function careerTalentMessage(d: CreatorDraft, cat: Catalogue = catalogueD
     case 'sansSpec': return t('crea.talentCarriereSansSpec', { nom });
     case 'nonCouvert': return t('crea.talentCarriereNonCouvert', { nom });
   }
-  if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return t('crea.maxiAtteint', { nom });
+  if (talentMaxReached(probeHero(d, false, undefined, cat), id, spec, cat)) return humanizeRefus({ motif: 'maxiAtteint', talent: d.careerTalent }, cat);
   return null;
 }
 
@@ -1175,7 +1175,7 @@ const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => string | null> = {
     if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return t('crea.tirerCaracteristiques');
     if (d.charMode === 'repartition') {
       const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d).caracteristiques.points, pointsARepartir(d, cat));
-      if (!v.ok) return t('crea.repartitionDesPoints', { raison: humanizeRefus(v.reason, cat) });
+      if (!v.ok) return humanizeRefus({ motif: 'repartitionDesPoints', raison: v.reason }, cat);
     }
     if (d.charMode === 'reassigne') {
       const idx = CHAR_KEYS.map((k) => d.assignment[k]);

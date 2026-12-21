@@ -12,6 +12,7 @@ import {
   effectifDeLaCompagnie, flowFromEffects, intentionDAffectationAuPatron, intentionDEngagement,
   intentionDeCreationDeCompagnie, isOutOfAction, refusDEngager, snapshotSave,
   type AdversaireDuCombat, type Coeur, type Combatant, type JeuDuNoyau, type Jeu as Partie, type CreatorDraft, type EntreeDeLEngagement, type ResultatDeLAppel, type SaveGame,
+  humanizeRefus,
 } from '../../src/noyau';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, une bande de 5 à 15 membres
@@ -108,7 +109,7 @@ export function lierAuChef(o: PartieDeLHote, compagnie = o.partie.etat().compagn
  *  (`refusDEngager`). MyEdO/game#5201 § 1 */
 export function entrerALaBande(o: PartieDeLHote, heroId: string): { journal: Ligne[] } | { refus: string } {
   const refus = refusDEngager(o.partie.etat(), heroId);
-  return refus ? { refus } : { journal: jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [heroId] }, null).journal };
+  return refus ? { refus: humanizeRefus(refus, o.partie.etat().catalogue) } : { journal: jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [heroId] }, null).journal };
 }
 
 /** Les options d'un membre levé dans la compagnie `compagnie` de `o` : à gages quand elle a déjà son chef. */

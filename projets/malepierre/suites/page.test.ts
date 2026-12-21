@@ -27,6 +27,7 @@ import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { t } from '../../../src/i18n';
+import { humanizeRefus } from '../../../src/noyau';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -551,7 +552,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     p.cliquer(creation());
     const { refus } = candidatsOfferts(p.gardee())[0]!;
     expect([p.gardee().creation, fermes([engager(), livrer(p)])], 'abandonnée, chacun au seul refus de sa règle : la bourse du candidat, l’effectif de la bande')
-      .toEqual([null, [[refus !== null, refus ?? ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
+      .toEqual([null, [[refus !== null, refus ? humanizeRefus(refus) : ''], [true, t('malepierre.refus.bataille', { n: MEMBRES_POUR_LIVRER })]]]);
   }, 60_000);
 
   it('le choix des règles au bout du cartouche : la 5e du jeu tenue, sa création en procédure 5e ; la 4e rouvre la partie neuve à sa graine sous la 4e, sa création en procédure 4e, puis la 5e sous la 5e ; un membre à la bande, chaque valeur fermée, la raison dite, et refusée au clic (#7000)', () => {

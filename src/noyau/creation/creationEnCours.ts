@@ -56,7 +56,8 @@ import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalog
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { entreeDeDonnee } from '../../engine/journal';
+import { entreeDeDonnee, type RaisonDuRefus } from '../../engine/journal';
+import { humanizeRefus } from '../codex/humanize';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -80,8 +81,8 @@ export type BrouillonTire = Pick<CreationEnCours, 'brouillon' | 'porteur'>;
 
 /** Le refus d'ouvrir une création à engager par `entree` : une autre est en cours, nommée par le siège de son porteur ;
  *  sinon le refus de l'entrée (`refusDeLEntreeDeLEngagement`) ; `null` si elle s'ouvre. */
-export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typeof refusDeLEntreeDeLEngagement>[0], entree: EntreeAJuger): string | null =>
-  (s.creation ? t('creation.refus.ouverte', { siege: nomDuSiege(s.net, siegeDe(s, s.creation.porteur)) }) : refusDeLEntreeDeLEngagement(s, entree));
+export const refusDOuvrirLaCreation = (s: Pick<Jeu, 'creation'> & Parameters<typeof refusDeLEntreeDeLEngagement>[0], entree: EntreeAJuger): RaisonDuRefus | null =>
+  (s.creation ? { motif: 'creationDejaOuverte', siege: nomDuSiege(s.net, siegeDe(s, s.creation.porteur)) } : refusDeLEntreeDeLEngagement(s, entree));
 
 /** La création en cours que tient le siège qui décide (`decidingSeat`) ; `null` sans création, ou celle d'un autre siège. */
 export const creationDuSiege = (s: Pick<Jeu, 'creation' | 'battle' | 'net' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions'>): CreationEnCours | null =>
@@ -117,7 +118,7 @@ export function creerActionsDeLaCreation(get: Get, set: Set) {
     ouvrirLaCreation: (entree: EntreeDeLEngagement) => {
       const refus = refusDOuvrirLaCreation(get(), entree);
       if (refus) {
-        refuserGeste(get, set, refus);
+        refuserGeste(get, set, humanizeRefus(refus, get().catalogue));
         return;
       }
       poserLaCreation(get, set, { creation: { ...get().tirerUnBrouillon(), entree }, siege: decidingSeat(get()) });
@@ -392,7 +393,7 @@ export function creerLaLevee(get: Get, set: Set) {
     leverLeBrouillon: (depart, jusqua) => sousLaLevee(set, depart, () => {
       for (;;) {
         const pas = remplirJusquAuTirage(menee(get, 'levee').brouillon, jusqua, get().catalogue);
-        if ('refus' in pas) return pas;
+        if ('refus' in pas) return { refus: humanizeRefus(pas.refus, get().catalogue) };
         ecrire(get, set, 'levee', pas.brouillon);
         if (!pas.tirage) return pas.brouillon;
         leverUnTirage(get, set, pas.tirage);

@@ -70,7 +70,7 @@ describe('les Hommes de main', () => {
     expect(siegeDe(s, 'b')).toBe(1);
     expect(emplacementsDuGroupe(s).find((e) => e.heroId === 'b')?.proprietaire).toBe(1);
     expect(siegesOfferts(s).map((o) => o.id)).not.toContain('heros/b');
-    expect(refusDAttribuerLeHeros(s.net, s.party, 'b', 2)).toBe(t('coop.assign.hommeDeMain'));
+    expect(refusDAttribuerLeHeros(s.net, s.party, 'b', 2)).toEqual({ motif: 'hommeDeMainSuitSonPatron' });
 
     banc.getState().affecterLeHerosAuSiege('a', 2);
     const apres = banc.getState();
@@ -166,7 +166,7 @@ describe('les Hommes de main', () => {
     banc.getState().affecterAuPatron('b', 'a');
     banc.setState({ battle: { over: false, combatants: [] } as never });
     for (const [heros, patron] of [['c', 'a'], ['b', null], ['x', 'a']] as const) {
-      expect(refusDAffecterAuPatron(banc.getState(), heros, patron), `${heros} → ${patron}`).toBe(t('pf.partyInCombat'));
+      expect(refusDAffecterAuPatron(banc.getState(), heros, patron), `${heros} → ${patron}`).toEqual({ motif: 'partyInCombat' });
     }
     banc.getState().affecterAuPatron('b', null);
     expect(patronDe(banc, 'b')).toBe('a');

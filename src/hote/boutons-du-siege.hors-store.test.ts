@@ -27,6 +27,7 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { humanizeRefus } from '../noyau/codex/humanize';
 
 const REFUSEE = t('coop.intentRefused');
+const HORS_SIEGE = { motif: 'jetFerme', fermeture: 'horsSiege' } as const;
 /** Les régimes coop : sans MJ, MJ à l'hôte, MJ invité au siège 1. */
 const REGIMES = [['sans MJ', undefined], ['MJ à l’hôte', 0], ['MJ invité', 1]] as const;
 const appel = (b: Bouton): Appel => b.jeu as Appel;
@@ -54,10 +55,10 @@ describe('#5298 — la fiche de l’objet d’un joueur : ses gestes refusés au
 
     const hote = attables({ mode: 'hote', mySeat: 0, gmSeat });
     const chezLHote = gestesDeLObjet(hote);
-    expect(chezLHote.porter.map((b) => [b.refus, refusDeLIntention(hote, appel(b))]), 'Porter : le refus du clic').toEqual([[REFUSEE, REFUSEE]]);
+    expect(chezLHote.porter.map((b) => [b.refus, refusDeLIntention(hote, appel(b))]), 'Porter : le refus du clic').toEqual([[REFUSEE, HORS_SIEGE]]);
     const donner = chezLHote.donner;
     expect(donner?.type === 'liste' && [donner.refus, ...donner.valeurs.map((v) => [v.refus, refusDeLIntention(hote, appel(v))])], 'Donner : la liste et chaque valeur')
-      .toEqual([REFUSEE, ...(solo.donner?.type === 'liste' ? solo.donner.valeurs : []).map(() => [REFUSEE, REFUSEE])]);
+      .toEqual([REFUSEE, ...(solo.donner?.type === 'liste' ? solo.donner.valeurs : []).map(() => [REFUSEE, HORS_SIEGE])]);
 
     const auSiege1 = gestesDeLObjet(attables({ mode: 'invite', mySeat: 1, gmSeat }));
     expect([...auSiege1.porter.map((b) => b.refus), auSiege1.donner?.refus]).toEqual([REFUSEE, REFUSEE]);
@@ -75,7 +76,7 @@ describe('#5298 — le dépôt d’un héros à la banque (formulaire) : refusé
     const avec = (net: Partial<NetState>): Jeu => ({ ...banc.getState(), net: { ...banc.getState().net, seatNames: { 0: 'Hôte', 2: 'Joueuse' }, ownership: { [id]: 2 }, ...net } });
     const hote = avec({ mode: 'hote', mySeat: 0 });
     const depot = choixOuFormulaire(hote, `depot/${id}`);
-    expect([depot?.refus, refusDeLIntention(hote, { type: 'deposerALaBanque', args: [id, 'planque', 120] })]).toEqual([REFUSEE, REFUSEE]);
+    expect([depot?.refus, refusDeLIntention(hote, { type: 'deposerALaBanque', args: [id, 'planque', 120] })]).toEqual([REFUSEE, HORS_SIEGE]);
     expect(choixOuFormulaire(avec({ mode: 'invite', mySeat: 2 }), `depot/${id}`)?.refus).toBeNull();
   });
 
@@ -113,11 +114,12 @@ describe('#5298 — un service du lieu, décision de groupe : refusé au siège 
   it('chez l’hôte : l’auberge et le port disent le refus de groupe du clic, avant le refus du port (pas de navire)', () => {
     const hote = lieu({ mode: 'hote', mySeat: 0 });
     const groupe = refusDeDecisionDeGroupe(hote);
-    expect(groupe).toBe(t('groupe.refus.siege', { siege: 'MJ' }));
+    expect(groupe).toEqual({ motif: 'siege', siege: 'MJ' });
+    const dit = humanizeRefus(groupe!);
     expect(boutonsDuVerbe(hote, 'prendreLOffre').map((b) => [b.jeu, b.refus, refusDeLIntention(hote, appel(b))])).toEqual([
-      [{ type: 'prendreLOffre', args: ['port', 'entrer'] }, groupe, groupe],
-      [{ type: 'prendreLOffre', args: ['auberge', 'dormir'] }, groupe, groupe],
-      [{ type: 'prendreLOffre', args: ['auberge', 'informations'] }, groupe, groupe],
+      [{ type: 'prendreLOffre', args: ['port', 'entrer'] }, dit, groupe],
+      [{ type: 'prendreLOffre', args: ['auberge', 'dormir'] }, dit, groupe],
+      [{ type: 'prendreLOffre', args: ['auberge', 'informations'] }, dit, groupe],
     ]);
   });
 

@@ -738,7 +738,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
     const rangees = rangeesDuTirageDEspece(ratier, cat);
     const total = rangees[rangees.length - 1].max;
     for (const jet of [1, total]) expect(offrent).toContain(avecLeJetDEspece(ratier, jet, cat).speciesId);
-    expect(remplirJusquAuTirage(recrue('carriere-inexistante'), 'species', cat)).toMatchObject({ refus: expect.any(String) });
+    expect(remplirJusquAuTirage(recrue('carriere-inexistante'), 'species', cat)).toMatchObject({ refus: { motif: 'aucuneEspece', carriere: { id: 'carriere-inexistante' } } });
   });
 
   it('la carrière : la relance pour une dotation, le choix des dotations du niveau 2 et son quota, le gain en dotations', () => {
