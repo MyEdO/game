@@ -184,7 +184,7 @@ async function interlude(page, clic) {
   await clic(revenus)
   await page.reload()
   assert.equal(await page.locator(revenus).getAttribute('aria-pressed'), 'true')
-  assert.match(await page.locator('.perte').innerText(), /perdra/)
+  assert.equal(await page.locator('.perte').count(), 0)
   for (const [width, height] of [[1280, 720], [1707, 780], [390, 820]]) {
     await page.setViewportSize({ width, height })
     await page.evaluate(() => document.fonts.ready)

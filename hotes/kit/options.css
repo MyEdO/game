@@ -1,6 +1,6 @@
 /* Les options (`options.ts`) : le volet des préférences, le registre des règles maison relié de cuir, à deux pages. */
 /* le volet des préférences, qui défile ; une préférence dont la valeur ne tient pas à côté de son nom passe dessous */
-[data-piece="colonne-gestion"].preferences>.fond{padding:30px 18px 20px;display:flex;flex-direction:column;gap:22px;overflow-y:auto;scrollbar-width:none}
+[data-piece="colonne-gestion"].preferences>.fond{padding:30px 18px 20px;display:flex;flex-direction:column;gap:22px;overflow-y:auto}
 .preferences .pref .l{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px}
 .preferences .pref .l>:last-child{margin-left:auto}
 .preferences .pref b{font-weight:400;font-size:15.5px;color:#f0e2c2;white-space:nowrap}
@@ -35,7 +35,7 @@
 .registre-des-regles .regle .ref{display:block;font-size:12.5px;color:#4a2f16;margin-top:2px}
 .registre-des-regles .regle .c{display:flex;align-items:center;gap:10px;margin-left:auto}
 .registre-des-regles .regle :is(.glose,.action){flex:1 0 100%;margin:0}
-.registre-des-regles .regle:not(.pointee,:hover)>.glose{display:none}
+.registre-des-regles:not(.mesure) .regle:not(.pointee,:hover)>.glose{display:none}
 .registre-des-regles .regle:is(.pointee,:hover){background:rgba(255,244,206,.5);box-shadow:0 0 0 1px rgba(138,106,38,.9),0 2px 7px rgba(60,35,5,.3);border-radius:2px;border-bottom-color:transparent}
 .registre-des-regles .regle.modifiee .t b{color:#7c1f14}
 .registre-des-regles .regle.modifiee::before{content:"";position:absolute;left:-13px;top:50%;width:13px;height:13px;margin-top:-7px;border-radius:48% 52% 55% 45%/52% 46% 54% 48%;background:radial-gradient(circle at 38% 30%,#d2553a,#9c2a1a 50%,#5a130b);box-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -55,3 +55,13 @@
 .registre-des-regles.verrou .regle .c>*{opacity:.42;filter:grayscale(1)}
 /* l'avis des règles retirées */
 .avis-des-regles{position:absolute;font-size:13px;color:var(--creme-2)}
+/* sur un écran étroit, dans le flux de la scène : les signets en rangs, les deux pages du registre l'une sous l'autre */
+@media (max-width: 899px) {
+  [data-piece="colonne-gestion"].preferences>.fond{overflow:visible}
+  .scene-fixe>.signets[data-piece]{position:relative;flex-direction:row;flex-wrap:wrap}
+  .registre-des-regles{position:relative;flex-direction:column}
+  .registre-des-regles .feuille{flex:none;overflow:visible}
+  .registre-des-regles .feuille:empty{display:none}
+  .registre-des-regles .feuille::after{display:none}
+  .avis-des-regles{position:relative}
+}

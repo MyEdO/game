@@ -16,3 +16,9 @@
 [data-piece="emplacements"] .feuillet .blanc em{font-size:19px;color:#4a3420}
 [data-piece="emplacements"] .feuillet .blanc .filet{margin:0}
 [data-piece="avis"]{position:absolute;display:flex;align-items:center;gap:11px;font-style:italic;font-size:15px;color:#f0c8b4}
+/* sur un écran étroit, dans le flux de la scène : les feuillets l'un sous l'autre, à la hauteur de ce qu'ils portent */
+@media (max-width: 899px) {
+  [data-piece="emplacements"],[data-piece="avis"]{position:relative;flex-direction:column}
+  [data-piece="emplacements"] .feuillet{flex:none;height:auto}
+  [data-piece="emplacements"] .feuillet .gestes{margin-top:14px}
+}

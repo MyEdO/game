@@ -6,7 +6,7 @@ import { OPTIONAL_RULES, PREFERENCES } from '../../src/noyau/index';
 import { CADRES } from './ecran';
 import { jeuDuClic, type DessinsDeLHote } from './elements';
 import { monterLeGabarit } from './gabarits';
-import { feuilletDuClic, jeuDeLaReglette } from './options';
+import { feuilletDuClic, jeuDeLaReglette, pageDuClic, repartirLesRegles } from './options';
 
 const DESSINS: DessinsDeLHote = {
   icone: () => ({ trace: '' }), fond: () => '', paysage: () => '', portrait: () => '',
@@ -59,6 +59,32 @@ describe('le gabarit des options (#4411, #7160)', () => {
     const second = monter({ pressee: `feuillet/${long}/2` });
     expect(feuilletDuClic(second.querySelector('.feuille.g .pied button'))).toBe(`feuillet/${long}/1`);
     expect(second.querySelectorAll('[data-piece="registre"] .regle').length).toBeGreaterThan(0);
+  });
+
+  it('au registre mesuré, les règles du domaine se répartissent à leur hauteur : la gauche garde ce qui tient, la droite la suite, le reste part à la page suivante que son rond tourne', () => {
+    const long = DOMAINES.find((d) => OPTIONAL_RULES.filter((r) => r.group === d).length > 12)!;
+    const mesurer = (rang: number, parPage: number) => {
+      const page = monter({ pressee: `feuillet/${long}/1`, rang });
+      for (const f of page.querySelectorAll<HTMLElement>('.feuille')) {
+        Object.defineProperty(f, 'clientHeight', { get: () => parPage });
+        Object.defineProperty(f, 'scrollHeight', { get: () => f.querySelectorAll(':scope > .regle').length });
+      }
+      repartirLesRegles(page);
+      return page;
+    };
+    const compte = (page: HTMLElement) => [...page.querySelectorAll('.feuille')].map((f) => f.querySelectorAll(':scope > .regle').length);
+    const premiere = mesurer(0, 4);
+    const total = Number(premiere.querySelector<HTMLElement>('[data-piece="registre"]')!.dataset.total);
+    expect(total).toBeGreaterThan(12);
+    expect(compte(premiere)).toEqual([4, 4]);
+    expect(premiere.querySelector('.feuille.g .pied .glose')!.textContent).toBe(`Règles 1 à 8 sur ${total}`);
+    expect(premiere.querySelector<HTMLButtonElement>('.feuille.g .pied button')!.disabled, 'aucune page avant la première').toBe(true);
+    expect(pageDuClic(premiere.querySelector('.feuille.d .pied button'))).toBe(8);
+    const derniere = mesurer(total - 3, 4);
+    expect(compte(derniere)).toEqual([3, 0]);
+    expect(derniere.querySelector('.feuille.d')!.childElementCount, 'la page de droite sans règle reste blanche').toBe(0);
+    expect(pageDuClic(derniere.querySelector('.feuille.g .pied button'))).toBe('avant');
+    expect(compte(mesurer(0, 0)), 'une règle au moins par page').toEqual([1, 1]);
   });
 
   it('une règle surchargée est modifiée et offre « Défaut » ; la règle pointée l’est seule ; en combat le registre est verrouillé', () => {

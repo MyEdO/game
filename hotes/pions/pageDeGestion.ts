@@ -19,7 +19,7 @@ import { bordDuNavire } from '../kit/bord';
 import { etapeDuComptoir } from '../kit/comptoir';
 import { tracerLaFrise } from '../kit/etapes';
 import { segments } from '../kit/saisies';
-import { feuilletDuClic, jeuDeLaReglette } from '../kit/options';
+import { feuilletDuClic, jeuDeLaReglette, pageDuClic, repartirLesRegles } from '../kit/options';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import { glose, rubrique } from '../kit/textes';
 import { ecranDeLaBande, type BandeAMontrer } from './bande';
@@ -75,8 +75,9 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
   // referment, comme tout geste qui s'y joue.
   const pause = racine.querySelector<HTMLElement>('.pause')!;
   let menu: Menu | undefined;
-  // Les options, que le menu ouvre sur la vue et que leur croix referme : le feuillet du registre qu'elles tiennent ouvert.
-  let options: { feuillet?: string } | undefined;
+  // Les options, que le menu ouvre sur la vue et que leur croix referme : le domaine du registre qu'elles tiennent
+  // ouvert (l'id de son premier feuillet), et le rang de la première règle de chaque page tournée, la montrée en dernier.
+  let options: { domaine?: string; rangs: number[] } | undefined;
   let montree: Vue | undefined;
   const REPRENDRE = 'reprendre';
   const poserLaPause = (ouverte: boolean): void => {
@@ -261,9 +262,10 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       return tracerLaFrise(vue);
     }
     if (options && menu) {
-      vue.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: options.feuillet });
+      vue.innerHTML = monterLeGabarit('options', menu.reglages, dessins, { pressee: options.domaine, rang: options.rangs[options.rangs.length - 1] });
       taille?.observe(vue.querySelector('.ecran-plein')!);
-      return poserLaVue(vue, 720);
+      poserLaVue(vue, 720);
+      return repartirLesRegles(vue);
     }
     if (v.type !== 'onglets') {
       if (v.type === 'repos') { vue.replaceChildren(); return; }
@@ -347,15 +349,18 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
       if (membre) actions.membre(membre.dataset.id!);
     });
   };
-  // Dans les options, un signet ou un rond de feuillet ouvre son feuillet, la réglette d'un curseur le règle.
+  // Dans les options, un signet ouvre son domaine, un rond du pied tourne la page, la réglette d'un curseur le règle.
   racine.addEventListener('click', (ev) => {
     if (!options || !montree || combatOuvert()) return;
-    const feuillet = feuilletDuClic(ev.target);
+    const domaine = feuilletDuClic(ev.target);
+    const page = pageDuClic(ev.target);
     const reglage = jeuDeLaReglette(ev.target, ev.clientX);
-    if (feuillet) {
-      options.feuillet = feuillet;
-      afficher(montree);
-    } else if (reglage) jouer?.(reglage);
+    if (domaine) options = { domaine, rangs: [0] };
+    else if (page === 'avant') options.rangs.pop();
+    else if (page !== null) options.rangs.push(page);
+    else if (reglage) return jouer?.(reglage);
+    else return;
+    afficher(montree);
   });
   return {
     afficher, combat, ecouter,
@@ -364,7 +369,7 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     brancher: (j: (jeu: Jeu) => void, regler: (reglage: Appel) => void = j) => {
       jouer = (jeu) => {
         if ('reglages' in jeu) {
-          options = jeu.reglages ? {} : undefined;
+          options = jeu.reglages ? { rangs: [0] } : undefined;
           if (montree) afficher(montree);
         } else if (options && 'type' in jeu) regler(jeu);
         else j(jeu);

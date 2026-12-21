@@ -1,5 +1,8 @@
 /* La page de rendu des maquettes (#4411) : chaque bloc d'un gabarit ancré dans la vue logique (`../dispositions.md`,
    § « Vue de référence et ancrages »), par-dessus les feuilles des pièces qu'elle charge. Se lie en dernier. */
+/* 2. Gestion : le volet des préférences des options déborde de 5 px sous sa dernière aide ; sa barre de défilement
+   ne se montre pas */
+.preferences>.fond{scrollbar-width:none}
 /* 4. Lieu : le cartouche 24 / 20, le récit 20 dessous, le panneau d'activité au coin haut-droit 24 / 20, le bandeau
    centré à 8 du bas */
 .paysage{width:100%;height:100%}
