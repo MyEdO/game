@@ -16,14 +16,15 @@
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
 import { offreDePasser, recitDeLIssue, releveDuCombat, type Coup, type IssueDuCombat, type Pas } from '../../src/hote/combat';
-import type { Appel, Choix, PanneauDeLHote } from '../../src/hote/elements';
+import { bouton, choix, type Appel, type Choix, type Entite, type PanneauDeLHote } from '../../src/hote/elements';
 import { jouerLeJeu, jouerLeResultat, type CoupJoue, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
-import { brancherLesElements, gesteDuBouton, type DessinsDeLHote } from '../kit/elements';
+import { brancherLesElements, type DessinsDeLHote } from '../kit/elements';
 import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
-import { attenteDuTour, chromeDuCombat } from '../kit/tour';
+import { chromeDuCombat, tourDeCombat } from '../kit/tour';
+import { defilerAuPied } from '../kit/listes';
 import { installerLesListesAChoisir } from '../kit/saisies';
 import { combatAutomatique } from './cadence';
 import { poserLaMain, retirerLaMain } from './mainDuJoueur';
@@ -348,7 +349,7 @@ function garderLActifEnVue(anime = false) {
   const k = Number($('.plateau-cadre').style.getPropertyValue('--k')) || 1;
   const [px, py] = piedDe(actif);
   const cadre = $('.plateau-cadre');
-  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>('.main :is(#barre, .barre-du-tour)')?.getBoundingClientRect().height ?? 0);
+  const hauteurLibre = champ.clientHeight - (scene?.querySelector<HTMLElement>(':is(.main, .attente-du-tour) :is(#barre, .barre-du-tour)')?.getBoundingClientRect().height ?? 0);
   if (!champ.clientWidth) return;
   champ.scrollTo({
     left: cadre.offsetLeft + (px - plateau.cadrage.x) * k - champ.clientWidth / 2,
@@ -407,6 +408,7 @@ function brancherLesClics(ecran: HTMLElement) {
     if (scene === ecran) mettreALEchelle();
     if (enCours?.scene !== ecran) return;
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+    defilerAuPied(ecran);
     ajusterLeRecit();
   });
 }
@@ -941,14 +943,14 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const actif = pions.find((q) => q.id === p.actif);
   if (actif) garderLActifEnVue(anime);
   $('.annonce-du-coup').replaceChildren();
-  const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
   if (r.vivant) {
-    const passer = offresDuDeroule().flatMap((c) => c.valeurs)[0];
-    $('.attente-du-tour').innerHTML = actif ? attenteDuTour({
-      nom: actif.label, portrait: portrait(buste(actif, actif.camp), actif.camp), pv: actif.pv, max: actif.max, annonce,
-      fin: passer ? { dessin: r.vivant.dessins.icone(passer.icone ?? ''), texte: passer.libelle, attrs: `${gesteDuBouton(passer)} title="${esc(passer.detail ?? '')}"` }
-        : { dessin: r.vivant.dessins.icone('interface/attendre'), texte: t('raccourci.finDeTour') },
-    }) : '';
+    const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
+    const annonce = actif ? `${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${actif.label}` : '';
+    const offres = offresDuDeroule();
+    $('.attente-du-tour').innerHTML = rang ? `<div class="scene-fixe">${tourDeCombat({
+      'combat.actif': [rang],
+      'combat.offres': offres.length ? offres : [choix('deroule', t('raccourci.finDeTour'), [{ ...bouton('fin-de-tour', t('raccourci.finDeTour'), { suite: [] }, false, annonce), icone: 'interface/attendre', place: 'fin' }])],
+    }, dessinsDuPas(p))}</div>` : '';
   }
   if (anime) {
     bouclerLesMarques(p, pions);
@@ -970,25 +972,30 @@ const offresDuDeroule = (): Choix[] => {
   return (!r.vivant || combatAutomatique()) && r.i < r.pas.length - 1 ? [offreDePasser()] : [];
 };
 
-/** Pose dans sa scène fixe le chrome du combat (`chromeDuCombat`) du pas posé : son round, son ordre du tour, le journal de
- *  la file jusqu'à lui, entier quand le joueur l'ouvre (`journalOuvert`), « Passer » à la place de la fin du tour tant que l'issue figée se déroule (`offresDuDeroule` ; la source vivante le porte à sa barre d'attente), les portraits tirés des pions du pas ; chaque
- *  ligne du journal glosée (`gloser`), la scène ajustée (`ajusterLaScene`). */
-function poserLeChrome() {
-  const r = enCours!;
-  const p = r.pas[r.i];
+/** Les dessins du pas `p` : ceux de la page, les portraits tirés de ses pions. */
+function dessinsDuPas(p: Pas): DessinsDeLHote {
   const pions = new Map(pionsDuPlateau(p).map((q) => [q.id, q]));
-  const dessins: DessinsDeLHote = {
+  return {
     ...DESSINS_DE_L_ISSUE,
     portrait: (id, taille, choisi) => {
       const q = pions.get(id);
       return q ? portrait(buste(q, q.camp), q.camp, { taille, choisi }) : '';
     },
   };
+}
+
+/** Pose dans sa scène fixe le chrome du combat (`chromeDuCombat`) du pas posé : son round, son ordre du tour, le journal de
+ *  la file jusqu'à lui, entier quand le joueur l'ouvre (`journalOuvert`), « Passer » à la place de la fin du tour tant que l'issue figée se déroule (`offresDuDeroule` ; la source vivante le porte au tour de l'actif qu'elle pose sans main), les portraits tirés des pions du pas (`dessinsDuPas`) ; chaque
+ *  ligne du journal glosée (`gloser`), la scène ajustée (`ajusterLaScene`), le journal et l'ordre du tour lus de leur pied (`defilerAuPied`). */
+function poserLeChrome() {
+  const r = enCours!;
+  const p = r.pas[r.i];
   const lignes = r.pas.slice(0, r.i + 1).flatMap((q) => q['journal.lignes']);
   const chrome = $('.chrome-du-combat > .scene-fixe');
-  chrome.innerHTML = chromeDuCombat({ ...p, 'journal.lignes': lignes, 'combat.offres': r.vivant ? [] : offresDuDeroule() }, dessins, { pressee: r.journalOuvert ? 'journal' : undefined });
+  chrome.innerHTML = chromeDuCombat({ ...p, 'journal.lignes': lignes, 'combat.offres': r.vivant ? [] : offresDuDeroule() }, dessinsDuPas(p), { pressee: r.journalOuvert ? 'journal' : undefined });
   chrome.querySelectorAll<HTMLElement>(':is(#journal, #journal-entier) p').forEach(r.gloser);
   ajusterLaScene(HAUTEUR_DE_LA_SCENE);
+  defilerAuPied(chrome);
 }
 
 /** Le récit de la fin du combat (`GABARITS.recit`) est-il posé sur l'écran de combat ouvert ? */
